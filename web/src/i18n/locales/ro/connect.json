@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Întrebări despre e-mailul tău",
-    "intro": "O aplicație poate căuta și citi căsuțele de e-mail pe care le-ai conectat la Nessie, ca să răspundă la întrebări precum „În care dintre căsuțele mele a ajuns oferta revizuită?”. Deschide <strong>Clienți › Căsuțe de e-mail</strong> și alege <strong>Conectează o aplicație AI</strong>. Aplicația nu citește niciun e-mail până nu permiți:",
+    "intro": "O aplicație poate căuta și citi căsuțele de e-mail pe care le-ai conectat la Nessie, ca să răspundă la întrebări precum „În care dintre căsuțele mele a ajuns oferta revizuită?”. Deschide <strong>Clienți › Căsuțe de e-mail</strong> și alege <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplicația nu citește niciun e-mail până nu permiți:",
     "items": [
       "<strong>Bifezi tu fiecare căsuță.</strong> Pe ecranul de aprobare, bifează <strong>Citește căsuțele alese</strong>, apoi fiecare căsuță pe care aplicația o poate citi. Vezi adresa fiecăreia și dacă este a ta sau partajată cu echipa. La început nu este bifat nimic, iar fiecare echipă în plus are propria alegere.",
       "<strong>Nimic nu se adaugă mai târziu.</strong> O căsuță pe care o conectezi după aceea nu este inclusă niciodată. Ca să schimbi lista, revocă aplicația din <strong>Setări › Securitate › Nessie MCP</strong> și conecteaz-o din nou.",

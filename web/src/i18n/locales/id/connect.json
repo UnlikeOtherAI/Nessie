@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Bertanya tentang email Anda",
-    "intro": "Aplikasi dapat mencari dan membaca kotak surat yang telah Anda hubungkan ke Nessie, untuk menjawab pertanyaan seperti “Kotak masuk mana yang menerima penawaran harga yang direvisi?”. Buka <strong>Klien › Kotak surat</strong> lalu pilih <strong>Hubungkan aplikasi AI</strong>. Aplikasi tidak membaca email apa pun sampai Anda mengizinkannya:",
+    "intro": "Aplikasi dapat mencari dan membaca kotak surat yang telah Anda hubungkan ke Nessie, untuk menjawab pertanyaan seperti “Kotak masuk mana yang menerima penawaran harga yang direvisi?”. Buka <strong>Klien › Kotak surat</strong> lalu pilih <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikasi tidak membaca email apa pun sampai Anda mengizinkannya:",
     "items": [
       "<strong>Anda mencentang setiap kotak surat.</strong> Di layar persetujuan, centang <strong>Baca kotak surat terpilih</strong>, lalu setiap kotak surat yang boleh dibaca aplikasi. Anda melihat alamat masing-masing dan apakah itu milik Anda atau dibagikan dengan tim. Awalnya tidak ada yang dicentang, dan setiap tim tambahan mendapat pilihannya sendiri.",
       "<strong>Tidak ada yang ditambahkan kemudian.</strong> Kotak surat yang Anda hubungkan sesudahnya tidak pernah disertakan. Untuk mengubah daftar, cabut aplikasi di <strong>Pengaturan › Keamanan › Nessie MCP</strong> lalu hubungkan lagi.",

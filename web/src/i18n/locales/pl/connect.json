@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Pytania o pocztę",
-    "intro": "Aplikacja może przeszukiwać i czytać skrzynki pocztowe połączone z Nessie, aby odpowiadać na pytania w rodzaju „Która z moich skrzynek dostała poprawioną ofertę?”. Otwórz <strong>Clients › Skrzynki pocztowe</strong> i wybierz <strong>Połącz aplikację AI</strong>. Aplikacja nie czyta żadnej poczty, dopóki na to nie pozwolisz:",
+    "intro": "Aplikacja może przeszukiwać i czytać skrzynki pocztowe połączone z Nessie, aby odpowiadać na pytania w rodzaju „Która z moich skrzynek dostała poprawioną ofertę?”. Otwórz <strong>Clients › Skrzynki pocztowe</strong> i wybierz <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacja nie czyta żadnej poczty, dopóki na to nie pozwolisz:",
     "items": [
       "<strong>Każdą skrzynkę zaznaczasz sam.</strong> Na ekranie zatwierdzania zaznacz <strong>Czytanie wybranych skrzynek</strong>, a potem każdą skrzynkę, którą aplikacja może czytać. Widzisz adres każdej i to, czy jest Twoja, czy udostępniona zespołowi. Na początku nic nie jest zaznaczone, a każdy kolejny zespół ma własny wybór.",
       "<strong>Nic nie dochodzi później.</strong> Skrzynka połączona potem nigdy nie zostaje dodana. Aby zmienić listę, cofnij dostęp aplikacji w <strong>Ustawienia › Bezpieczeństwo › Nessie MCP</strong> i połącz ją ponownie.",

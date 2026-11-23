@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Chiedere della tua posta",
-    "intro": "Un’app può cercare e leggere le caselle di posta che hai collegato a Nessie, per rispondere a domande come «Quale delle mie caselle ha ricevuto il preventivo rivisto?». Apri <strong>Clienti › Caselle di posta</strong> e scegli <strong>Collega un’app di IA</strong>. L’app non legge alcuna posta finché non lo permetti:",
+    "intro": "Un’app può cercare e leggere le caselle di posta che hai collegato a Nessie, per rispondere a domande come «Quale delle mie caselle ha ricevuto il preventivo rivisto?». Apri <strong>Clienti › Caselle di posta</strong> e scegli <strong>Configura in Le tue impostazioni › Sicurezza › Nessie MCP</strong>. L’app non legge alcuna posta finché non lo permetti:",
     "items": [
       "<strong>Spunti tu ogni casella.</strong> Nella schermata di approvazione spunta <strong>Leggere le caselle scelte</strong>, poi ogni casella che l’app può leggere. Vedi l’indirizzo di ciascuna e se è tua o condivisa con il team. All’inizio non è spuntata nessuna, e ogni team aggiuntivo ha la propria scelta.",
       "<strong>Dopo non si aggiunge nulla.</strong> Una casella che colleghi in seguito non viene mai inclusa. Per cambiare l’elenco, revoca l’app in <strong>Impostazioni › Sicurezza › Nessie MCP</strong> e collegala di nuovo.",

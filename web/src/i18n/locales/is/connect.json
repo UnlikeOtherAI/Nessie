@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Spurningar um póstinn þinn",
-    "intro": "Forrit getur leitað í og lesið pósthólf sem þú hefur tengt við Nessie, til að svara spurningum eins og „Í hvaða pósthólf mitt barst endurskoðaða tilboðið?“. Opnaðu <strong>Viðskiptavinir › Pósthólf</strong> og veldu <strong>Tengja gervigreindarforrit</strong>. Forritið les engan póst fyrr en þú leyfir það:",
+    "intro": "Forrit getur leitað í og lesið pósthólf sem þú hefur tengt við Nessie, til að svara spurningum eins og „Í hvaða pósthólf mitt barst endurskoðaða tilboðið?“. Opnaðu <strong>Viðskiptavinir › Pósthólf</strong> og veldu <strong>Set up in Your settings › Security › Nessie MCP</strong>. Forritið les engan póst fyrr en þú leyfir það:",
     "items": [
       "<strong>Þú hakar við hvert pósthólf.</strong> Á samþykkisskjánum hakarðu við <strong>Lesa valin pósthólf</strong> og síðan við hvert pósthólf sem forritið má lesa. Þú sérð netfang hvers og hvort það er þitt eða deilt með teyminu. Ekkert er hakað í byrjun og hvert viðbótarteymi fær sitt eigið val.",
       "<strong>Engu er bætt við síðar.</strong> Pósthólf sem þú tengir eftir á er aldrei með. Til að breyta listanum skaltu afturkalla forritið undir <strong>Stillingar › Öryggi › Nessie MCP</strong> og tengja það aftur.",

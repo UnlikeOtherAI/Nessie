@@ -1001,8 +1001,7 @@
     "mailDoorway": {
       "title": "Frag eine KI-App nach deinen E-Mails",
       "mailbox": "Claude, ChatGPT oder Codex können die Postfächer durchsuchen, die du beim Verbinden mit Nessie auswählst. Ein hier hinzugefügtes Postfach gibt keiner App Zugriff.",
-      "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen.",
-      "open": "KI-App verbinden"
+      "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen."
     }
   },
   "settingsGate": {

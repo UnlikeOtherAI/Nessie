@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Otázky o vašej pošte",
-    "intro": "Aplikácia môže vyhľadávať a čítať poštové schránky, ktoré ste pripojili k Nessie, a odpovedať na otázky ako „Ktorá z mojich schránok dostala upravenú ponuku?“. Otvorte <strong>Clients › Poštové schránky</strong> a zvoľte <strong>Pripojiť AI aplikáciu</strong>. Aplikácia nečíta žiadnu poštu, kým jej to nepovolíte:",
+    "intro": "Aplikácia môže vyhľadávať a čítať poštové schránky, ktoré ste pripojili k Nessie, a odpovedať na otázky ako „Ktorá z mojich schránok dostala upravenú ponuku?“. Otvorte <strong>Clients › Poštové schránky</strong> a zvoľte <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikácia nečíta žiadnu poštu, kým jej to nepovolíte:",
     "items": [
       "<strong>Každú schránku označujete sami.</strong> Na obrazovke schválenia označte <strong>Čítať vybrané schránky</strong> a potom každú schránku, ktorú aplikácia smie čítať. Pri každej vidíte adresu a či je vaša, alebo zdieľaná s tímom. Na začiatku nie je označená žiadna a každý ďalší tím má vlastnú voľbu.",
       "<strong>Neskôr sa nič nepridá.</strong> Schránka, ktorú pripojíte potom, sa nikdy nezahrnie. Ak chcete zoznam zmeniť, odvolajte aplikáciu v <strong>Nastavenia › Zabezpečenie › Nessie MCP</strong> a pripojte ju znova.",

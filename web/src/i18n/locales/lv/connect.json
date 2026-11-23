@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Jautājumi par jūsu pastu",
-    "intro": "Lietotne var meklēt un lasīt pastkastītes, kuras esat pievienojis Nessie, lai atbildētu uz jautājumiem, piemēram, “Kurā no manām pastkastītēm pienāca pārskatītais piedāvājums?”. Atveriet <strong>Klienti › Pastkastītes</strong> un izvēlieties <strong>Pievienot MI lietotni</strong>. Lietotne nelasa nevienu vēstuli, kamēr to neatļaujat:",
+    "intro": "Lietotne var meklēt un lasīt pastkastītes, kuras esat pievienojis Nessie, lai atbildētu uz jautājumiem, piemēram, “Kurā no manām pastkastītēm pienāca pārskatītais piedāvājums?”. Atveriet <strong>Klienti › Pastkastītes</strong> un izvēlieties <strong>Set up in Your settings › Security › Nessie MCP</strong>. Lietotne nelasa nevienu vēstuli, kamēr to neatļaujat:",
     "items": [
       "<strong>Katru pastkastīti atzīmējat jūs.</strong> Apstiprināšanas ekrānā atzīmējiet <strong>Lasīt izvēlētās pastkastītes</strong> un pēc tam katru pastkastīti, ko lietotne drīkst lasīt. Redzat katras adresi un to, vai tā ir jūsu vai kopīgota ar komandu. Sākumā nekas nav atzīmēts, un katrai papildu komandai ir sava izvēle.",
       "<strong>Vēlāk nekas netiek pievienots.</strong> Pastkastīte, ko pievienojat vēlāk, nekad netiek iekļauta. Lai mainītu sarakstu, atsauciet lietotni sadaļā <strong>Iestatījumi › Drošība › Nessie MCP</strong> un pievienojiet to vēlreiz.",

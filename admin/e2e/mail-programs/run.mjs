@@ -118,8 +118,10 @@ try {
 
     // Clients › Mailboxes leads to Programs; adding a mailbox grants nothing.
     await open(page, 'mail')
-    const connect = page.getByRole('button', { name: 'Connect an AI app', exact: true })
+    const connect = page.getByRole('button', { name: 'Set up in Your settings › Security › Nessie MCP' })
     await connect.waitFor()
+    assert.equal(await page.getByRole('link', { name: 'Read the full guide' }).first().getAttribute('href'),
+      'https://nessie.works/docs/connect')
     await capture(page, 'mailboxes-doorway', width)
     await connect.click()
     await page.waitForFunction(() =>

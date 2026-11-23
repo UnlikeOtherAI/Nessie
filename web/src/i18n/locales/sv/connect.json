@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Fråga om din e-post",
-    "intro": "En app kan söka i och läsa brevlådor som du har kopplat till Nessie, för att svara på frågor som ”Vilken av mina inkorgar fick den reviderade offerten?”. Öppna <strong>Clients › Brevlådor</strong> och välj <strong>Anslut en AI-app</strong>. Appen läser ingen e-post förrän du tillåter det:",
+    "intro": "En app kan söka i och läsa brevlådor som du har kopplat till Nessie, för att svara på frågor som ”Vilken av mina inkorgar fick den reviderade offerten?”. Öppna <strong>Clients › Brevlådor</strong> och välj <strong>Set up in Your settings › Security › Nessie MCP</strong>. Appen läser ingen e-post förrän du tillåter det:",
     "items": [
       "<strong>Du bockar för varje brevlåda.</strong> På godkännandeskärmen bockar du för <strong>Läs valda brevlådor</strong> och sedan varje brevlåda som appen får läsa. Du ser varje adress och om brevlådan är din eller delad med teamet. Inget är förbockat från början, och varje extra team får ett eget val.",
       "<strong>Inget läggs till senare.</strong> En brevlåda som du kopplar efteråt tas aldrig med. För att ändra listan återkallar du appen under <strong>Inställningar › Säkerhet › Nessie MCP</strong> och ansluter den igen.",

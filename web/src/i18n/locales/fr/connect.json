@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Interroger votre messagerie",
-    "intro": "Une application peut rechercher et lire les boîtes mail que vous avez connectées à Nessie, pour répondre à des questions comme « Laquelle de mes boîtes a reçu le devis révisé ? ». Ouvrez <strong>Clients › Boîtes mail</strong> et choisissez <strong>Connecter une application d’IA</strong>. L’application ne lit aucun e-mail tant que vous ne l’autorisez pas :",
+    "intro": "Une application peut rechercher et lire les boîtes mail que vous avez connectées à Nessie, pour répondre à des questions comme « Laquelle de mes boîtes a reçu le devis révisé ? ». Ouvrez <strong>Clients › Boîtes mail</strong> et choisissez <strong>Configurer dans Vos paramètres › Sécurité › Nessie MCP</strong>. L’application ne lit aucun e-mail tant que vous ne l’autorisez pas :",
     "items": [
       "<strong>Vous cochez chaque boîte mail.</strong> Sur l’écran d’approbation, cochez <strong>Lire les boîtes mail choisies</strong>, puis chaque boîte que l’application peut lire. Vous voyez l’adresse de chacune et si elle est à vous ou partagée avec l’équipe. Rien n’est coché au départ, et chaque équipe supplémentaire a son propre choix.",
       "<strong>Rien n’est ajouté plus tard.</strong> Une boîte mail connectée ensuite n’est jamais incluse. Pour changer la liste, révoquez l’application dans <strong>Réglages › Sécurité › Nessie MCP</strong> et connectez-la de nouveau.",

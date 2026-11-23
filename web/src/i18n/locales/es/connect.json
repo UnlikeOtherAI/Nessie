@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Preguntar por tu correo",
-    "intro": "Una app puede buscar y leer los buzones que has conectado a Nessie, para responder preguntas como «¿Cuál de mis buzones recibió el presupuesto revisado?». Abre <strong>Clientes › Buzones</strong> y elige <strong>Conectar una app de IA</strong>. La app no lee ningún correo hasta que lo permitas:",
+    "intro": "Una app puede buscar y leer los buzones que has conectado a Nessie, para responder preguntas como «¿Cuál de mis buzones recibió el presupuesto revisado?». Abre <strong>Clientes › Buzones</strong> y elige <strong>Configurar en Tus ajustes › Seguridad › Nessie MCP</strong>. La app no lee ningún correo hasta que lo permitas:",
     "items": [
       "<strong>Tú marcas cada buzón.</strong> En la pantalla de aprobación, marca <strong>Leer los buzones elegidos</strong> y después cada buzón que la app puede leer. Ves la dirección de cada uno y si es tuyo o compartido con el equipo. Al principio no hay ninguno marcado, y cada equipo adicional tiene su propia elección.",
       "<strong>Después no se añade nada.</strong> Un buzón que conectes más tarde nunca se incluye. Para cambiar la lista, revoca la app en <strong>Ajustes › Seguridad › Nessie MCP</strong> y vuelve a conectarla.",

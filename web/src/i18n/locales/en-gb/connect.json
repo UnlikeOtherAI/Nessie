@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Asking about your mail",
-    "intro": "An app can search and read mailboxes you have connected to Nessie, to answer questions like “Which of my inboxes received the revised quote?”. Open <strong>Clients › Mailboxes</strong> and choose <strong>Connect an AI app</strong>. The app reads no mail until you allow it:",
+    "intro": "An app can search and read mailboxes you have connected to Nessie, to answer questions like “Which of my inboxes received the revised quote?”. Open <strong>Clients › Mailboxes</strong> and choose <strong>Set up in Your settings › Security › Nessie MCP</strong>. The app reads no mail until you allow it:",
     "items": [
       "<strong>You tick each mailbox.</strong> On the approval screen, tick <strong>Read selected mailboxes</strong>, then each mailbox the app may read. You see each address and whether it is yours or shared with the team. Nothing is ticked to start with, and each further team gets its own choice.",
       "<strong>Nothing is added later.</strong> A mailbox you connect afterwards is never included. To change the list, revoke the app under <strong>Settings › Security › Nessie MCP</strong> and connect it again.",
