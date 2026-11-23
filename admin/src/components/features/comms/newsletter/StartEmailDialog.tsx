@@ -49,7 +49,8 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
   if (starting.browsing) {
     return (
       <Dialog description={t('designs.storeLead')} onClose={starting.stopBrowsing} open size="full" title={t('designs.title')}>
-        <DesignStore initial={starting.design ? { choice: starting.design.choice, id: starting.design.design.id } : null}
+        <DesignStore
+          initial={starting.design ? { choice: starting.design.choice, id: starting.design.design.id } : null}
           onLeave={onClose} onUse={starting.useDesign} />
       </Dialog>
     )
