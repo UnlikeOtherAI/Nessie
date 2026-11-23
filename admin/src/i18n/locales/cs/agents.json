@@ -528,7 +528,8 @@
       "add": "Přidat",
       "addLabel": "Přidat do seznamu {{list}}",
       "remove": "Odebrat",
-      "removeRule": "Odebrat {{rule}}"
+      "removeRule": "Odebrat {{rule}}",
+      "invalid": "Zadejte e-mailovou adresu, nebo @ a doménu."
     }
   },
   "settings": {

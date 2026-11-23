@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AGENT_MAIL_INSTRUCTIONS_MAX_LENGTH, DEFAULT_MAILBOX_SIGNATURE_SETTINGS } from '@nessie/schemas'
@@ -41,7 +42,9 @@ export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
   const sender = (list: 'allowed' | 'blocked') => ({
     onAdd: (rule: string, done: () => void) => {
       setError(null)
-      changeSender.mutate({ list, rule }, { onError: reportError, onSuccess: done })
+      changeSender.mutate({ list, rule }, { onSuccess: done, onError: (failure) =>
+        failure instanceof ApiClientError && failure.code === 'INVALID_SENDER'
+          ? setError(t('email.senders.invalid')) : reportError(failure) })
     },
     onRemove: (rule: string) => {
       setError(null)

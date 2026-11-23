@@ -527,7 +527,8 @@
       "add": "Aggiungi",
       "addLabel": "Aggiungi a {{list}}",
       "remove": "Rimuovi",
-      "removeRule": "Rimuovi {{rule}}"
+      "removeRule": "Rimuovi {{rule}}",
+      "invalid": "Inserisci un indirizzo email, oppure @ e un dominio."
     }
   },
   "settings": {
