@@ -64,6 +64,10 @@ dbTest('the personal-assistant state parses its own contract, every required fie
     assert.ok(state, 'the bootstrapped assistant must load')
     assert.ok(state.agent, 'the assistant must carry its agent')
     assert.equal(typeof state.agent.todosEnabled, 'boolean')
+    // Optional on the schema too, and read by the conversation's Browser
+    // doorway: without it nobody could watch or take over the assistant's
+    // browser. The assistant holds the browser like every builtin it may use.
+    assert.equal(state.agent.browserEnabled, true)
 
     // The same hand-assembly dropped `systemPrompt` outright: optional on the
     // schema, so `.parse` accepted the omission and nothing failed. It cost the
