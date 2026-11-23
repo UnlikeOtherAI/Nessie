@@ -12,6 +12,7 @@ import {
   type AuthoredLeaf,
   type NewsletterAuthoredBlock,
 } from './newsletter-designer-authored.js'
+import { checkWrittenBlocks, newsletterIssuesOf as issuesOf } from './newsletter-designer-forgiving.js'
 import { newsletterHtmlToMarkup, newsletterMarkupToHtml, newsletterRichTextAlign } from './newsletter-designer-markup.js'
 import {
   NewsletterDesignerIntoSchema,
@@ -150,24 +151,27 @@ export type NewsletterDesignerResolved =
 
 class Refusal extends Error {}
 
-/**
- * A block is one of many shapes, and "none of them fits" tells a model nothing: say what the shape its type
- * picks out is missing instead, "text: Required" rather than "Invalid input".
- */
-const plainIssues = (issues: z.ZodIssue[]): z.ZodIssue[] => issues.flatMap((issue) => {
-  if (issue.code !== 'invalid_union') return [issue]
-  const members = issue.unionErrors.map((error) => plainIssues(error.issues))
-  const ofItsType = members.filter((member) => !member.some((entry) => entry.path.at(-1) === 'type'))
-  return ofItsType.sort((one, other) => one.length - other.length)[0] ?? [issue]
-})
-
-const issuesOf = (error: z.ZodError): string =>
-  plainIssues(error.issues).map((issue) => `${issue.path.join('.') || 'arguments'}: ${issue.message}`).join('; ')
-
 const parse = <Schema extends z.ZodTypeAny>(schema: Schema, value: unknown): z.infer<Schema> => {
   const parsed = schema.safeParse(value)
   if (!parsed.success) throw new Refusal(issuesOf(parsed.error))
   return parsed.data as z.infer<Schema>
+}
+
+/** A call that writes blocks, read forgivingly; what it left out is said after the call's own note. */
+const written = <Schema extends z.ZodTypeAny>(
+  schema: Schema,
+  args: unknown,
+): { data: z.infer<Schema>; left: string } => {
+  const leftOut: string[] = []
+  const checked = checkWrittenBlocks(schema, args, leftOut)
+  if (!checked.ok) throw new Refusal(checked.reason)
+  if (leftOut.length === 0) return { data: checked.data, left: '' }
+  const subject = leftOut.some((entry) => /\b(subject|previewText)\b.* at the call itself$/.test(entry))
+  return {
+    data: checked.data,
+    left: `\nLeft out, because they are not settings there: ${leftOut.join('; ')}.`
+      + (subject ? ' The subject and preview text are set with email_set_subject.' : ''),
+  }
 }
 
 /** A picture the designer names is one it was shown, or one the email already shows. */
@@ -352,18 +356,18 @@ const resolve = (
 ): { operation: NewsletterDesignerOperation; note: string } => {
   switch (name) {
     case 'email_set': {
-      const parsed = parse(ARGS.email_set, args)
+      const { data: parsed, left } = written(ARGS.email_set, args)
       const content = parsed.blocks.map((block) => blockOf(block, state, context))
       const style = parsed.style ? styleOf(parsed.style) : undefined
       return {
         operation: { op: 'set', content, ...(style && Object.keys(style).length > 0 ? { style } : {}) },
-        note: `The email is replaced. Its blocks: ${idsOf(content) || 'none'}.`,
+        note: `The email is replaced. Its blocks: ${idsOf(content) || 'none'}.${left}`,
       }
     }
     case 'email_insert_block': {
-      const { block: authored, ...place } = parse(ARGS.email_insert_block, args)
+      const { data: { block: authored, ...place }, left } = written(ARGS.email_insert_block, args)
       const block = blockOf(authored, state, context)
-      return { operation: { op: 'insert', block, place: placeOf(place) }, note: `Added as ${idsOf([block])}.` }
+      return { operation: { op: 'insert', block, place: placeOf(place) }, note: `Added as ${idsOf([block])}.${left}` }
     }
     case 'email_update_block': {
       const { id, props } = changesOf(args, state, context)

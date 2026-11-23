@@ -181,10 +181,9 @@ test('email_insert_block refuses what the email cannot hold, saying what it can'
     'Block "title" is a Heading; only a Section, a Card or a Columns block holds blocks.',
   )
   assert.equal(refused('email_insert_block', { block: { type: 'Divider' }, before: 'cta', after: 'title' }), 'Name one place: before, after or into.')
-  // A model cannot write a Columns block inside one, a kind that does not exist, or a setting of another kind.
+  // A model cannot write a Columns block inside one, or a kind that does not exist.
   assert.match(refused('email_insert_block', { block: { type: 'Columns', left: [{ type: 'Columns' }] } }), /block/)
   assert.match(refused('email_insert_block', { block: { type: 'Marquee', url: 'https://x.example' } }), /block/)
-  assert.match(refused('email_insert_block', { block: { type: 'Heading', text: 'Hi', url: 'https://x.example' } }), /block/)
   assert.match(refused('email_insert_block', { block: { type: 'Button', label: 'Go', url: 'javascript:alert(1)' } }), /A link starts with https/)
   // A picture is one the team listed, never an id the model made up.
   assert.equal(
@@ -442,4 +441,43 @@ test('the style takes null for what goes back to its default, and the reference 
   assert.match(NEWSLETTER_DESIGNER_BLOCK_REFERENCE, /value\* \(0–100\)/)
   assert.match(NEWSLETTER_DESIGNER_BLOCK_REFERENCE, /Products: stack or pair\./)
   assert.equal(refused('email_insert_block', { block: { type: 'Products', items: [], phone: 'keep' } }).includes('phone'), true)
+})
+
+test('a call that writes blocks forgives a slip: a list sent as JSON text is read, a setting that is not there is left out and named', () => {
+  // A long list arrives as its JSON text from some models; refusing it costs the whole email written again.
+  const blocks = [{ type: 'Heading', text: 'Autumn at Acme' }, { type: 'Text', text: 'The new roast is here.' }]
+  const set = made('email_set', { blocks: JSON.stringify(blocks), style: JSON.stringify({ accentColor: '#b45309' }), subject: 'Autumn' })
+  assert.deepEqual(order(set.state.document), ['Heading-new-1', 'Text-new-2'])
+  assert.equal(set.state.document.root.props.accentColor, '#b45309')
+  // The subject is another call's: the email is still written, and the answer says where the subject goes.
+  assert.equal(set.state.subject, 'New beans')
+  assert.equal(
+    set.note,
+    'The email is replaced. Its blocks: Heading-new-1 (Heading), Text-new-2 (Text).\n'
+    + 'Left out, because they are not settings there: subject at the call itself. '
+    + 'The subject and preview text are set with email_set_subject.',
+  )
+  // A setting of another kind, however deep, is dropped and named; the block is added without it.
+  const added = made('email_insert_block', {
+    block: JSON.stringify({
+      type: 'Section', background: '#3b2a1a',
+      blocks: [{ type: 'Heading', text: 'Hi', url: 'https://x.example' }, { type: 'Products', items: [{ name: 'Beans', sku: 'B-1' }] }],
+    }),
+  })
+  assert.match(added.note, /\nLeft out, because they are not settings there: url at block\.blocks\.0; sku at block\.blocks\.1\.items\.0\.$/)
+  assert.deepEqual(findNewsletterBlock(added.state.document, 'Heading-new-2')?.props, {
+    align: 'left', id: 'Heading-new-2', level: 'h1', text: 'Hi',
+  })
+  // What is wrong beyond that is still refused, and names the stray setting with it.
+  assert.equal(
+    refused('email_insert_block', { block: { type: 'Heading', level: 'h2', url: 'https://x.example' } }),
+    "block.text: Required; block: Unrecognized key(s) in object: 'url'",
+  )
+  assert.equal(
+    refused('email_insert_block', { block: { type: 'Section', blocks: [{ level: 'h2', text: 'From the blog' }] } }),
+    'block.blocks.0: not a block that goes here: its type is missing, unknown, or one this place does not hold',
+  )
+  // Text that is not JSON stays what it is, and a change to one block is as strict as before.
+  assert.equal(refused('email_set', { blocks: '[{"type": "Heading"' }), 'blocks: Expected array, received string')
+  assert.match(refused('email_update_block', { id: 'title', url: 'https://x.example' }), /A Heading block takes: text, level, align, color\.$/)
 })
