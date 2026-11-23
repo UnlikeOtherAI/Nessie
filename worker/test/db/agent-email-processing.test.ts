@@ -141,6 +141,8 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
       }
       await sweepEmailProcessing(deps)
       if (executionMode === 'external_mcp') {
+        // The first sweep screens it into the Inbox; recovery re-offers the bridge-unavailable admission next.
+        await sweepEmailProcessing(deps)
         const run = await prisma.run.findFirstOrThrow({ where: { agentId: seed.agent.id } })
         const actorContext = buildInboundEmailActorContext({ agentId: seed.agent.id, channelId: seed.channel.id,
           organizationId: seed.org.id, teamId: seed.team.id, principalUserId: seed.user.id,
