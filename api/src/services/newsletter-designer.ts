@@ -2,6 +2,7 @@ import {
   NEWSLETTER_DESIGNER_TOOLS,
   newsletterDesignerView,
   runNewsletterDesignerCall,
+  type NewsletterBrand,
   type NewsletterDesignerChatRequestSchema,
   type NewsletterDesignerState,
 } from '@nessie/schemas'
@@ -19,6 +20,7 @@ import {
   type ChatUsageContext,
 } from './chat-tool-loop.js'
 import { reportDesignerEmptyAnswer, reportDesignerFailure } from './designer.js'
+import { NEWSLETTER_DESIGNER_DESIGN_TOOLS, runNewsletterDesignerDesignCall } from './newsletter-designer-designs.js'
 
 /**
  * The newsletter designer beside the canvas (docs/standards/newsletter.md →
@@ -55,6 +57,8 @@ const RULES = [
   '- A picture is a pictureId from the pictures listed, or a stockId from Nessie\'s stock pictures; with neither it '
     + 'is a placeholder the person fills in.',
   '- Every kind\'s settings are listed with email_set, and are named the same in every tool.',
+  '- To start the email over from one of Nessie\'s designs, find it with email_list_designs and use it with '
+    + 'email_use_design; it replaces the whole email with the team\'s pictures and pages.',
   '- To take a choice back, so the block looks as it would had nobody set it, name that setting null.',
   '- A tool result that ends "Hard to read now" names colours your change made hard to read: put them right '
     + 'before you finish.',
@@ -107,6 +111,8 @@ export const streamNewsletterDesignerChat = async (
   modelClient: ModelClient,
   usageContext: ChatUsageContext,
   corsHeaders: Record<string, string>,
+  /** The team's brand, which a design is made with. */
+  brand: NewsletterBrand,
 ): Promise<void> => {
   let state: NewsletterDesignerState = {
     document: input.document, previewText: input.previewText, subject: input.subject,
@@ -126,6 +132,16 @@ export const streamNewsletterDesignerChat = async (
   const answer = async (toolCall: ChatToolCall): Promise<string> => {
     const parsed = argumentsOf(toolCall)
     if (!parsed) return 'Not changed: the arguments are not JSON.'
+    const design = await runNewsletterDesignerDesignCall(toolCall.name, parsed.args, state, brand)
+    if (design) {
+      if (!design.ok) return `Not changed: ${design.reason}`
+      state = design.state
+      for (const operation of design.operations) {
+        changed = true
+        writeSseEvent(reply, 'tool_call.done', { id: toolCall.id, name: toolCall.name, args: operation })
+      }
+      return design.note
+    }
     const result = runNewsletterDesignerCall(toolCall.name, parsed.args, state, context)
     if (!result.ok) return `Not changed: ${result.reason}`
     state = result.state
@@ -144,7 +160,7 @@ export const streamNewsletterDesignerChat = async (
         modelClient,
         // A call reaches the canvas once it is checked, as `answer` writes it: never as the model types it.
         streams: () => false,
-        tools: NEWSLETTER_DESIGNER_TOOLS,
+        tools: [...NEWSLETTER_DESIGNER_TOOLS, ...NEWSLETTER_DESIGNER_DESIGN_TOOLS],
         usageContext,
       }),
       // Every call is answered, a refusal included: that is how the model corrects itself.

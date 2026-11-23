@@ -1877,10 +1877,7 @@
         "item": "Položka {{number}}",
         "tall": "Obrázek na výšku",
         "person": "Osoba {{number}}"
-      },
-      "emailPlaceholder": "mailto:hello@example.com",
-      "pagePlaceholder": "https://"
-    },
-    "fontSample": "Aa"
+      }
+    }
   }
 }

@@ -1,10 +1,11 @@
 import { checkBudget } from '@nessie/runtime'
 import { NewsletterDesignerChatRequestSchema } from '@nessie/schemas'
+import { readNewsletterSettings } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 
 import { parseInput, sendApiError } from '../../lib/api.js'
 import { buildStreamCorsHeaders } from '../../lib/server-context.js'
-import { visibleCommsTeamIds } from '../../services/comms/access.js'
+import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { resolveDesignerModel } from '../../services/designer.js'
 import { streamNewsletterDesignerChat } from '../../services/newsletter-designer.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
@@ -30,7 +31,9 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
     const body = parseInput(NewsletterDesignerChatRequestSchema, request.body, reply)
     if (!body) return reply
     // Newsletters are a team's: somebody outside the selected Clients team has no email to design.
-    if ((await visibleCommsTeamIds(prisma, actor)).length === 0) {
+    const team = await resolveCommsConversationScope(prisma, actor)
+    const teamId = team?.teamIds[0]
+    if (!team || !teamId) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
       return reply
     }
@@ -55,6 +58,11 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
       return reply
     }
 
+    // A design is made with the team's brand, as the store makes it: its trade, its pages, its own pictures.
+    const { brand } = await readNewsletterSettings(prisma, {
+      actorContext: actor, organizationId: team.organizationId, teamId, userId: team.actorUserId,
+    })
+
     await streamNewsletterDesignerChat(
       reply,
       body,
@@ -74,6 +82,7 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
         mode: config.mode,
         teamHostBaseDomain,
       }),
+      brand,
     )
     return reply
   })

@@ -55,6 +55,7 @@ import {
   newsletterReportText,
   newsletterTemplatesText,
 } from './newsletter-lines.js'
+import { NEWSLETTER_DESIGN_TOOL_RUNNERS } from './newsletter-design-tools.js'
 import { refuseNewsletter } from './newsletter-refusals.js'
 import { result } from './ticket-context.js'
 
@@ -344,4 +345,5 @@ export const NEWSLETTER_TOOL_RUNNERS: Readonly<Record<
   [NEWSLETTER_RECIPIENTS_READ_TOOL_ID]: runNewsletterRecipientsReadTool,
   [NEWSLETTER_TEMPLATE_LIST_TOOL_ID]: runNewsletterTemplateListTool,
   [NEWSLETTER_TEMPLATE_SAVE_TOOL_ID]: runNewsletterTemplateSaveTool,
+  ...NEWSLETTER_DESIGN_TOOL_RUNNERS,
 }

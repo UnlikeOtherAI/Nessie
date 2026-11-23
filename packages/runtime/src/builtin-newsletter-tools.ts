@@ -1,6 +1,9 @@
 import { NEWSLETTER_CAMPAIGN_STATUSES, NEWSLETTER_DESIGNER_TOOLS, NEWSLETTER_RECIPIENT_FILTERS } from '@nessie/schemas'
 
+import { NEWSLETTER_DESIGN_TOOL_DEFINITIONS, NEWSLETTER_DESIGN_TOOL_IDS } from './builtin-newsletter-design-tools.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+export * from './builtin-newsletter-design-tools.js'
 
 export const NEWSLETTER_CAMPAIGN_LIST_TOOL_ID = 'newsletter_campaign_list'
 export const NEWSLETTER_CAMPAIGN_READ_TOOL_ID = 'newsletter_campaign_read'
@@ -35,6 +38,7 @@ export const NEWSLETTER_TOOL_IDS = [
   NEWSLETTER_RECIPIENTS_READ_TOOL_ID,
   NEWSLETTER_TEMPLATE_LIST_TOOL_ID,
   NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
+  ...NEWSLETTER_DESIGN_TOOL_IDS,
 ] as const
 
 /** What a follow-up wake reads, of its own campaign only. */
@@ -146,7 +150,8 @@ export const NEWSLETTER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Replace a draft\'s whole email: every block, in order, and optionally the style. `baseRevision` is the '
       + '`contentRevision` you last read; when the email changed since, nothing is written and you are told to '
       + 'read it again. A block\'s `pictureId` is one newsletter_campaign_read lists; leave it out for a '
-      + 'placeholder or name a stock picture by `stockId`. Returns the new revision and the blocks\' ids.',
+      + 'placeholder or name a stock picture by `stockId` (newsletter_stock_list). To start from a ready-made design, '
+      + 'use newsletter_design_use. Returns the new revision and the blocks\' ids.',
     id: NEWSLETTER_CONTENT_SET_TOOL_ID,
     label: 'Write Newsletter Email',
     parameters: {
@@ -223,4 +228,5 @@ export const NEWSLETTER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
     summary: 'Save a newsletter campaign\'s email as a template.',
   },
+  ...NEWSLETTER_DESIGN_TOOL_DEFINITIONS,
 ]

@@ -1827,10 +1827,7 @@
         "item": "Item {{number}}",
         "tall": "Upright picture",
         "person": "Person {{number}}"
-      },
-      "emailPlaceholder": "mailto:hello@example.com",
-      "pagePlaceholder": "https://"
-    },
-    "fontSample": "Aa"
+      }
+    }
   }
 }

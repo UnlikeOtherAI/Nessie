@@ -24,6 +24,7 @@ import { NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { clientsNewsletterContentTools } from './clients-newsletter-content.js'
+import { clientsNewsletterDesignTools } from './clients-newsletter-designs.js'
 import { CampaignIdSchema, withNewsletter } from './clients-newsletter-runtime.js'
 import { clientsNewsletterSendingTools } from './clients-newsletter-sending.js'
 import { clientsNewsletterSettingsTools } from './clients-newsletter-settings.js'
@@ -180,6 +181,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     }),
   },
   ...clientsNewsletterContentTools(),
+  ...clientsNewsletterDesignTools(),
   ...clientsNewsletterSendingTools(),
   ...clientsNewsletterSettingsTools(),
   {
