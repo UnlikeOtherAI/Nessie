@@ -7,6 +7,7 @@ import { DelegatedCredentialAuthorityError } from '../uoa-delegated-credential-a
 import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { endAgentCredentialGrants, issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 import { hashAuthorizationCode } from './authorization-decision.js'
+import { mintMailboxGrants } from './mailbox-grants.js'
 
 /**
  * The OAuth 2.1 authorization-code grant with PKCE — how ChatGPT, Claude and
@@ -31,6 +32,9 @@ export const AUTHORIZATION_REQUEST_TTL_MS = 10 * 60_000
 const ALL_SCOPES = Object.keys(AgentAccessScope) as AgentAccessScope[]
 // Coding history and execution must be requested by name and approved separately.
 // An older client omitting scope must not silently ask for either new permission.
+// `mail_read` stays requested by such a client: the consent screen offers it
+// unticked with an empty mailbox selection, so nothing is granted unless the
+// person chooses it and the mailboxes it may read.
 const DEFAULT_SCOPES = ALL_SCOPES.filter(scope =>
   scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute')
 
@@ -345,6 +349,13 @@ export const exchangeAuthorizationCode = async (
           skipDuplicates: true,
         })
       }
+      // The mailboxes the person selected in each of those teams, while each still is what they saw.
+      await mintMailboxGrants(tx, {
+        credentialId: credential.credential.id,
+        requestId: request.id,
+        scopes: credential.credential.scopes,
+        teamIds: [...(request.approvedTeamId ? [request.approvedTeamId] : []), ...teams.map(({ teamId }) => teamId)],
+      })
       return { credential, kind: 'issued' }
     }, { timeout: 30_000 })
   } catch (error) {

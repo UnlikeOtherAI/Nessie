@@ -24,6 +24,7 @@ import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import { agentGrantDeps, endAgentCredentialGrants } from '../services/mcp-agent/agent-connection-grant.js'
 import { refreshAgentAccessCredential } from '../services/mcp-agent/oauth-tokens.js'
 import type { MintedAgentCredential } from '../services/mcp-agent/agent-credential.js'
+import { MailboxSelectionsSchema, resolveMailboxSelections } from './mcp-agent-mailboxes.js'
 
 /**
  * Pairing an agent with a person's account (RFC 8628), and managing what that
@@ -57,6 +58,8 @@ const DeviceTokenBodySchema = z.union([
 
 const ApproveBodySchema = z.object({
   approve: z.boolean(),
+  /** The approving team's chosen mailboxes, as reviewed selection proofs. */
+  mailboxSelections: MailboxSelectionsSchema,
   scopes: z.array(ScopeSchema).default([]),
   userCode: z.string().min(1),
 })
@@ -223,11 +226,17 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     // stops an agent naming a workspace its human cannot reach.
     const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
     if (!tenant) return reply
+    const mailboxes = await resolveMailboxSelections(deps, actorContext, {
+      approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,
+      tokens: body.mailboxSelections,
+    }, reply)
+    if (!mailboxes) return reply
 
     const outcome = await decideAgentAuthorization(prisma, {
       approve: body.approve,
       approvedScopes: body.scopes ?? [],
       grant: 'device_code',
+      mailboxes,
       organizationId: actorContext.tenant.organizationId,
       projectId: tenant.projectId,
       requestId: pending.id,
