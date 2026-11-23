@@ -207,9 +207,10 @@ test('a board wears its own icon everywhere it is listed, and is given one where
 })
 
 test('one board-create dialog serves the sidebar and Settings › Boards', () => {
+  // The sidebar is in the first download, so it loads the dialog on demand.
   assert.match(
     source('layouts/admin-shell/ProjectsNavDialogs.tsx'),
-    /from '\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'/,
+    /import\('\.\.\/\.\.\/components\/features\/projects\/kanban\/BoardCreateDialog'\)/,
   )
   assert.match(
     source('pages/project/settings/ProjectBoardsSection.tsx'),

@@ -70,10 +70,12 @@ test('Create offers Ticket directly after Message, and only with a project to pu
     2,
   )
   assert.match(shellHook, /canCreateTicket: projects\.length > 0,/)
-  assert.match(
-    read('layouts/admin-shell/SidebarDialogs.tsx'),
-    /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open=\{createTicketOpen\} \/>/,
-  )
+  // The dialog's code loads on demand, so it is mounted only while it is open.
+  const dialogs = read('layouts/admin-shell/SidebarDialogs.tsx')
+  assert.match(dialogs, /import\('\.\.\/\.\.\/components\/features\/projects\/kanban\/CreateTicketDialog'\)/)
+  assert.match(dialogs, /\{createTicketOpen \? \(\s+<Suspense fallback=\{null\}>\s+<CreateTicketDialog /)
+  assert.match(dialogs, /<CreateTicketDialog onClose=\{onCloseCreateTicket\} open \/>/)
+  assert.match(dialogs, /preloadWhenIdle\(CreateTicketDialog\)/)
 })
 
 test('the native sheet reaches the same handler and hears whether to offer Ticket', () => {
