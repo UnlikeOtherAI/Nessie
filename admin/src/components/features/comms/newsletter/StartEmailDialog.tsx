@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NewsletterCampaign, NewsletterCampaignSummary } from '@nessie/schemas'
+import { designMetaPatch } from '@nessie/newsletter-designs'
 
 import { useStartNewsletterEmail, useUpdateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
 import { Dialog } from '../../../shared/Dialog'
@@ -38,10 +39,7 @@ export const StartEmailDialog = ({ campaign, onClose, onStarted, pastCampaigns }
       // A design's subject and preview text fill the ones nobody has written; the builder opens either way.
       .then(() => {
         if (!design) return undefined
-        const patch = {
-          ...(campaign.subject ? {} : { subject: design.email.subject }),
-          ...(campaign.previewText ? {} : { previewText: design.email.previewText }),
-        }
+        const patch = designMetaPatch(campaign, design.email)
         return Object.keys(patch).length > 0
           ? update.mutateAsync({ id: campaign.id, patch }).then(() => undefined, () => undefined) : undefined
       })

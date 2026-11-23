@@ -288,6 +288,7 @@
     "@nessie/nessie-apps": "workspace:*",
     "@nessie/memory": "workspace:*",
     "@nessie/model-subscriptions": "workspace:*",
+    "@nessie/newsletter-designs": "workspace:*",
     "@nessie/push": "workspace:*",
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
