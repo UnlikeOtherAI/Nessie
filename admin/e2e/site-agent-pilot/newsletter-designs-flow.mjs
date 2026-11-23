@@ -5,6 +5,8 @@ import { resolve } from 'node:path'
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
   + "connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:"
 
+const LOGO = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
 /** The actual design store and brand panel, their page tools driven through the native-absent SDK registry. */
 export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, origin }) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
@@ -12,6 +14,9 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     const response = await route.fetch()
     await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': CSP } })
   })
+  // The practice team's logo: the fixture has no API to relay it from.
+  await context.route('**/api/teams/*/avatar*', (route) => route.fulfill({ status: 200, contentType: 'image/png',
+    body: Buffer.from(LOGO, 'base64') }))
   const page = await context.newPage()
   const errors = []
   const navigations = []
