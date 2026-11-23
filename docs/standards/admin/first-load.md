@@ -115,3 +115,7 @@ because the shell owns it, or loaded on demand with a fallback of its size.
 
 The size budget and how CI measures it are in
 [hosted admin delivery](../build-and-release.md#hosted-admin-delivery-and-the-bundle-budget).
+It measures three sizes. `landing`, everything a conversation needs to
+appear, is the one this standard is about: it shrinks when a surface moves
+out of the landing screen's static imports. A pull request fails on size only
+for weight it adds, and a size never holds a deploy.
