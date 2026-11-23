@@ -321,7 +321,7 @@ test('the HTTP endpoint lists six tools and returns selected schemas without ent
     sections: { id: string; title: string; summary: string; tools: { name: string; title: string }[] }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'agents', 'coding-sessions', 'website', 'clients-inbox', 'clients-outbox',
+    'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'website', 'clients-inbox', 'clients-outbox',
     'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
   ])
   assert.ok(sections.every(section => section.title && section.summary))

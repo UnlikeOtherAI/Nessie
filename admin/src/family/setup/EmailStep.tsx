@@ -155,10 +155,12 @@ export const EmailStep = ({ frame }: { frame: SetupFrameProps }) => {
           <CalendarVisibilityChoice
             labels={{
               ariaLabel: t('sharing.title'),
+              guests: t('sharing.guests'),
               everything: t('sharing.everything'),
               busy: t('sharing.busy'),
               nothing: t('sharing.nothing'),
               help: {
+                guests: t('sharing.guestsHelp'),
                 everything: t('sharing.everythingHelp'),
                 busy: t('sharing.busyHelp'),
                 nothing: t('sharing.nothingHelp'),

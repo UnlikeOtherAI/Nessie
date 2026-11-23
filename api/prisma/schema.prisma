@@ -1412,6 +1412,7 @@ enum ProductIntegrationRunStatus {
 
 model User {
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
+  nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
   createdChannelWebhooks ChannelWebhook[] @relation("ChannelWebhookCreatedBy")
   secretRevealVerifications SecretRevealVerification[]
@@ -1793,6 +1794,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
   mailboxShareRequests MailboxShareRequest[]
   teamDatabases TeamDatabase[]
@@ -2235,6 +2237,7 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  nessieCalendars NessieCalendar[]
   archivedAt DateTime? @map("archived_at")
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -3116,6 +3119,7 @@ model ProjectMember {
 }
 
 model Team {
+  nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
   outboxMutations OutboxAgentMutation[]
   outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
@@ -14224,6 +14228,13 @@ enum AgentAccessScope {
   /// Create and change agents and their sub-agents. Never granted unless the
   /// person ticks it (docs/standards/paired-agents.md).
   agents_write
+  /// See the team's calendar as far as each person shows it, and the person's
+  /// own working hours and time off.
+  calendar_read
+  /// Change the person's own working hours, time off and what the team sees,
+  /// and schedule a meeting on their calendar, which invites its guests. Never
+  /// granted unless the person ticks it (docs/standards/paired-agents.md).
+  calendar_write
 }
 
 enum AgentAuthorizationStatus {
@@ -18599,4 +18610,74 @@ model SalesRelationshipMove {
   relationshipId String @map("relationship_id") @db.Uuid
   movedAt DateTime @default(now()) @map("moved_at")
   @@map("sales_relationship_moves")
+}
+
+/// Whose a calendar kept in Nessie is (docs/standards/nessie-calendars.md).
+enum NessieCalendarOwner {
+  /// One person's own: the team sees it as far as that person shows their calendar.
+  person
+  /// The team's: every member reads it and any member changes it.
+  team
+  /// A project's: read by people who can open the project, changed by those who can change it.
+  project
+}
+
+/// A calendar kept in Nessie: a person's own, the team's, or a project's. It
+/// lives in exactly one team and is never read from another. A person has at
+/// most one in a team: the unique index below holds it, and leaves any number
+/// of team and project calendars, whose owner is null.
+model NessieCalendar {
+  id              String              @id @default(uuid()) @db.Uuid
+  organizationId  String              @map("organization_id") @db.Uuid
+  teamId          String              @map("team_id") @db.Uuid
+  ownerKind       NessieCalendarOwner @map("owner_kind")
+  /// The person, for a personal calendar; null otherwise.
+  ownerUserId     String?             @map("owner_user_id") @db.Uuid
+  /// The project, for a project calendar; null otherwise.
+  projectId       String?             @map("project_id") @db.Uuid
+  name            String
+  createdByUserId String              @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at")
+  updatedAt       DateTime            @updatedAt @map("updated_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  owner        User?                 @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  project      Project?              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  events       NessieCalendarEvent[]
+
+  @@unique([teamId, ownerUserId])
+  @@index([organizationId, teamId])
+  @@index([projectId])
+  @@map("nessie_calendars")
+}
+
+/// One event on a calendar kept in Nessie. It takes time only from the people
+/// named on it: `attendeeUserIds`, or every member of the team when
+/// `everyone` is set (a company holiday). `away` says those people are away
+/// for it rather than in a meeting.
+model NessieCalendarEvent {
+  id              String   @id @default(uuid()) @db.Uuid
+  calendarId      String   @map("calendar_id") @db.Uuid
+  /// Denormalised from the calendar, so a range read stays inside the team by its own columns.
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  title           String
+  startsAt        DateTime @map("starts_at")
+  endsAt          DateTime @map("ends_at")
+  allDay          Boolean  @default(false) @map("all_day")
+  location        String?
+  notes           String?
+  away            Boolean  @default(false)
+  everyone        Boolean  @default(false)
+  attendeeUserIds String[] @default([]) @map("attendee_user_ids") @db.Uuid
+  createdByUserId String   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  calendar NessieCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, startsAt])
+  @@index([calendarId, startsAt])
+  @@map("nessie_calendar_events")
 }

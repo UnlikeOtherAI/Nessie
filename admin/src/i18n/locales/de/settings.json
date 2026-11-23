@@ -842,7 +842,9 @@
       "codingSessionsRead": "Programmiergespräche lesen",
       "codingSessionsExecute": "Programmierarbeiten steuern",
       "agentsRead": "Agenten lesen",
-      "agentsWrite": "Agenten erstellen und ändern"
+      "agentsWrite": "Agenten erstellen und ändern",
+      "calendarRead": "Kalender lesen",
+      "calendarWrite": "Ihren Kalender ändern"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -942,6 +944,14 @@
       "agents_write": {
         "label": "Agenten erstellen und ändern",
         "detail": "Agenten erstellen, die Ihnen gehören, Anweisungen und Modellstufe von Agenten ändern, die Sie bearbeiten dürfen, und ihnen Unteragenten geben. Aus, bis Sie es einschalten."
+      },
+      "calendar_read": {
+        "label": "Teamkalender lesen",
+        "detail": "Den Kalender Ihres Teams sehen, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten."
+      },
+      "calendar_write": {
+        "label": "Ihren Kalender ändern",
+        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen. Aus, bis Sie es einschalten."
       }
     },
     "revokedAt": "widerrufen {{date}}",

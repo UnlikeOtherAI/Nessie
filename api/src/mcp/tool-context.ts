@@ -16,6 +16,7 @@ import type {
 import type { AuthorizedActionContext, NewsletterSignupOrigins, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
 import type { McpAgentsRuntime } from './agents-runtime.js'
+import type { McpCalendarRuntime } from './calendar-runtime.js'
 import type { McpClientsRuntime } from './clients-runtime.js'
 import type { McpSitePagesRuntime } from './site-pages-runtime.js'
 
@@ -77,6 +78,11 @@ export type McpToolContext = {
   agents?: McpAgentsRuntime | null
   telephoneVoice?: ReturnType<typeof import('../services/voice/telephony/agent-telephone-voice.js').createAgentTelephoneVoice>
   sitePages?: McpSitePagesRuntime | null
+  /**
+   * What the calendar tools are built with (`McpCalendarRuntime`). Optional for
+   * partial test contexts; absent, those tools say the calendar is unavailable.
+   */
+  calendar?: McpCalendarRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (
     prisma: PrismaClient,

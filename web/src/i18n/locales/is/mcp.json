@@ -108,7 +108,9 @@
         "clientsSend": "Allt sem viðskiptavinur fær: svar, fyrsta tölvupóst eða textaskilaboð. Aldrei hakað við nema manneskjan geri það",
         "websiteTools": "Síðuverkfæri skráðrar vefsíðu teymisins þíns, keyrð í hýstum vafra sem þú mátt stjórna. Aldrei hakað við nema manneskjan geri það",
         "agentsRead": "Umboðsmenn sem þú sérð, hvernig hver þeirra er uppsettur og hvaða undirmönnum þeir fela vinnu",
-        "agentsWrite": "Að búa til umboðsmenn, breyta fyrirmælum þeirra og líkanstigi og gefa þeim undirmenn. Aldrei hakað við nema manneskjan geri það"
+        "agentsWrite": "Að búa til umboðsmenn, breyta fyrirmælum þeirra og líkanstigi og gefa þeim undirmenn. Aldrei hakað við nema manneskjan geri það",
+        "calendarRead": "Dagatal teymisins eins og hver manneskja sýnir það, hvenær fólk er laust saman, og þinn eigin vinnutími og frí",
+        "calendarWrite": "Þinn eigin vinnutími, frí og það sem teymið sér af dagatalinu þínu, og að skipuleggja fund í dagatalinu þínu, sem sendir boð til gestanna. Aldrei hakað við nema manneskjan geri það"
       },
       "missingScope": "Kall án þess umfangs sem það þarf kemur til baka sem niðurstaða verkfæris sem nefnir umfangið sem á að biðja um, ekki sem flutningsvilla, þannig að líkanið geti skilað einhverju gagnlegu í stað þess að reyna aftur á vegg.",
       "trackers": "Það er engin sér fjölskylda verkfæra fyrir ytri rakningarkerfi. Borð er borð hvort sem verkefni þess eiga uppruna í Nessie eða eru speglaðir úr Linear, Jira, GitHub eða Trello, þannig að eitt verkfærasett nær yfir hvort tveggja, og sérhvert verkefni segir hvort það er. Það sem er ólíkt er skrifun: borð sem er speglað úr lesaðgangsgjafa hafnar skrifi með orðum, og segir umboðsmanninum að hitt kerfið eigi verkmiðann og að endurreyna muni ekki hjálpa."
