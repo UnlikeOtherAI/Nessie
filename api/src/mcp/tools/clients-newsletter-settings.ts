@@ -7,9 +7,11 @@ import {
   NewsletterTemplateCreateSchema,
 } from '@nessie/schemas'
 import {
+  NewsletterError,
   listNewsletterAgents,
   listNewsletterSenders,
   listNewsletterTemplates,
+  readNewsletterCampaign,
   readNewsletterSettings,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -22,13 +24,25 @@ import {
 import {
   listSubscriberAlertAgents, readSubscriberAlertPreference, updateSubscriberAlertPreference,
 } from '../../services/comms/newsletter/subscriber-alerts.js'
+import { clientsRefusal } from '../clients-runtime.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { withNewsletter, withNewsletterRuntime } from './clients-newsletter-runtime.js'
 
 const Id = z.string().uuid()
 const RecordId = z.string().min(1).max(200)
+const SettingsShape = NewsletterSettingsUpdateSchema.innerType().shape
 const SettingsPatch = NewsletterSettingsUpdateSchema.innerType().extend({
-  challenge: NewsletterChallengeSettingsUpdateSchema.omit({ secret: true }).strict().nullable().optional(),
+  defaultAgentId: SettingsShape.defaultAgentId
+    .describe('The team’s default follow-up agent, from nessie_newsletter_agents_list, or null.'),
+  picturesFolder: SettingsShape.picturesFolder.describe('The Documents folder pictures come from: a folder page id '
+    + 'and its space id, from nessie_space_list and nessie_doc_list. You must be able to open it.'),
+  brand: SettingsShape.brand.describe('A part named is replaced whole: industry (a stock trade, or null), '
+    + 'socialLinks, and ownPictures as place → picture id from nessie_newsletter_pictures_list (places from '
+    + 'nessie_newsletter_stock_list).'),
+  challenge: NewsletterChallengeSettingsUpdateSchema.omit({ secret: true }).strict().nullable().optional()
+    .describe('The form challenge provider and site key. The same provider keeps its secret. Another provider '
+      + 'while a secret is held is refused (NEWSLETTER_CHALLENGE_NOT_CONFIGURED): a person changes it with its '
+      + 'secret at challengeSettingsUrl. null removes protection from every form.'),
 })
 const challengeSettingsPath = '/comms/newsletter?tab=settings'
 const challengeSettingsUrl = (adminOrigin: string) => adminOrigin
@@ -58,15 +72,25 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_template_save', title: 'Save a newsletter template', effect: 'write',
-    description: 'Save a newsletter email as a named team template: the content document nessie_newsletter_campaign_get '
-      + 'returns, root style and content blocks as stored, every block kind included.',
+    description: 'Save a campaign’s email (campaignId) as a named team template, as the builder’s Save as template '
+      + 'does. Or pass a content document instead of campaignId. A name the team already uses, in any case, is refused.',
     inputSchema: {
-      ...NewsletterTemplateCreateSchema.shape,
+      name: NewsletterTemplateCreateSchema.shape.name,
+      campaignId: Id.optional().describe('The campaign whose email to save, from nessie_newsletter_campaign_list.'),
       // Declared as an object, not the stored document's schema at every depth: the route's own schema checks it.
-      content: z.record(z.unknown()).describe('The content document: { root: { props: style }, content: blocks }.'),
+      content: z.record(z.unknown()).optional()
+        .describe('Instead of campaignId: a content document, { root: { props: style }, content: blocks }.'),
     },
-    run: (context, input) => withNewsletter(context, 'clients_write', (scope) =>
-      saveTemplate(context.prisma, context.actorContext, scope, NewsletterTemplateCreateSchema.parse(input))),
+    run: (context, { campaignId, content, name }) => withNewsletter(context, 'clients_write', async (scope) => {
+      if ((campaignId === undefined) === (content === undefined)) {
+        return { code: 'VALIDATION_ERROR', error: 'Name one email to save: campaignId or content.' }
+      }
+      const saved = typeof campaignId === 'string'
+        ? (await readNewsletterCampaign(context.prisma, scope, Id.parse(campaignId))).content
+        : content
+      return saveTemplate(context.prisma, context.actorContext, scope,
+        NewsletterTemplateCreateSchema.parse({ content: saved, name }))
+    }),
   },
   {
     name: 'nessie_newsletter_template_delete', title: 'Delete a newsletter template', effect: 'delete',
@@ -90,9 +114,8 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_settings_update', title: 'Update newsletter settings', effect: 'write',
     description: 'Set the default follow-up agent, pictures folder, postal address, brand or form challenge provider '
-      + 'and site key. A brand part named is replaced whole: industry (a stock trade, or null), socialLinks, and '
-      + 'ownPictures as place → picture id from nessie_newsletter_pictures_list (places from nessie_newsletter_stock_list). '
-      + 'Open the returned browser address to enter the challenge secret.',
+      + 'and site key; each part is described on patch. A person enters a challenge secret at the returned '
+      + 'challengeSettingsUrl.',
     inputSchema: { patch: SettingsPatch },
     run: (context, input) => withNewsletterRuntime(context, 'clients_write', async (scope, runtime) => {
       const url = challengeSettingsUrl(runtime.adminOrigin())
@@ -100,14 +123,19 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       if (patch.picturesFolder) {
         await requireReadableNewsletterFolder(context.knowledge, context.actorContext, patch.picturesFolder.spaceId)
       }
-      const settings = await updateSettings(context.prisma, context.actorContext, scope, patch, runtime.secretStore)
-      return { ...settings, challengeSettingsUrl: url }
+      try {
+        const settings = await updateSettings(context.prisma, context.actorContext, scope, patch, runtime.secretStore)
+        return { ...settings, challengeSettingsUrl: url }
+      } catch (error) {
+        if (!(error instanceof NewsletterError) || error.code !== 'NEWSLETTER_CHALLENGE_NOT_CONFIGURED') throw error
+        return { ...clientsRefusal(error), challengeSettingsUrl: url }
+      }
     }),
   },
   {
     name: 'nessie_newsletter_list_agent_set', title: 'Set a list’s newsletter agent', effect: 'write',
-    description: 'Set the follow-up agent for a contact list, or pass null to clear it. '
-      + 'Find eligible agents with nessie_newsletter_agents_list.',
+    description: 'Set the follow-up agent for a contact list (listId from nessie_clients_contactlists_list), or pass '
+      + 'null to clear it. Find eligible agents with nessie_newsletter_agents_list.',
     inputSchema: { listId: Id, ...NewsletterListAgentUpdateSchema.shape },
     run: (context, { listId, ...args }) => withNewsletter(context, 'clients_write', (scope) =>
       setListAgent(context.prisma, context.actorContext, scope, Id.parse(listId),
@@ -129,8 +157,10 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_subscriber_alerts_update', title: 'Update your subscriber alerts', effect: 'write',
-    description: 'Change your own subscriber alert agent, channel, cadence and timezone. '
-      + 'Find eligible agents with nessie_newsletter_subscriber_alert_agents_list.',
+    description: 'Change your own subscriber alerts. All four are required, so read them with '
+      + 'nessie_newsletter_subscriber_alerts_get and send the unchanged ones back. agentId null means your own '
+      + 'Personal Assistant; an agent matters only for channel notification. Eligible agents: '
+      + 'nessie_newsletter_subscriber_alert_agents_list.',
     inputSchema: NewsletterSubscriberAlertPreferenceUpdateSchema.shape,
     run: (context, input) => withNewsletter(context, 'clients_write', (scope) =>
       updateSubscriberAlertPreference(context.prisma, context.actorContext, scope,

@@ -24,7 +24,6 @@ import {
 } from '@nessie/schemas'
 import {
   NewsletterError,
-  listNewsletterPictures,
   readNewsletterCampaign,
   readNewsletterSettings,
   updateNewsletterCampaign,
@@ -34,9 +33,11 @@ import {
 import { z } from 'zod'
 
 import { emitWorkerAuditEvent } from '../execute/policy.js'
+import { personUiLanguage } from '../person-ui-language.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { assertNewsletterWriteDestination, resolveNewsletterPerson, stampNewsletterRead } from './newsletter-access.js'
 import { newsletterNeedsLine } from './newsletter-lines.js'
+import { newsletterPicturesText, readNewsletterPicturesForRun } from './newsletter-pictures.js'
 import { refuseNewsletter } from './newsletter-refusals.js'
 import { result } from './ticket-context.js'
 
@@ -68,9 +69,10 @@ export const runNewsletterDesignListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { category, language = 'en-GB', query = '' } = NewsletterDesignSearchSchema.parse(input)
+  const { category, language: named, query = '' } = NewsletterDesignSearchSchema.parse(input)
   const { scope } = await resolveNewsletterPerson(context)
   stampNewsletterRead(context, scope)
+  const language = named ?? await personUiLanguage(context.prisma, scope.userId)
   const shown = (await loadNewsletterDesignListings())
     .filter((entry) => (!category || entry.category === category) && newsletterDesignMatches(entry, query))
   const lines = shown.map((entry) => `- ${entry.id} (${entry.category}): ${entry.copy[language].name}. `
@@ -84,14 +86,15 @@ export const runNewsletterDesignReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const request = NewsletterDesignRequestSchema.parse(input)
+  const parsed = NewsletterDesignRequestSchema.parse(input)
   const { scope } = await resolveNewsletterPerson(context)
   stampNewsletterRead(context, scope)
+  const request = { ...parsed, language: parsed.language ?? await personUiLanguage(context.prisma, scope.userId) }
   const { brand } = await readNewsletterSettings(context.prisma, scope)
   const made = await makeNewsletterDesignEmail(request, brand)
   if (!made.ok) throw new Error(`Not read: ${made.reason}.`)
   const listing = newsletterDesignListing(made.design)
-  const words = listing.copy[request.language ?? 'en-GB']
+  const words = listing.copy[request.language]
   return result(NEWSLETTER_DESIGN_READ_TOOL_ID, `designId=${listing.id}`, [
     `${listing.id} (${listing.category}): ${words.name}. ${words.summary}`,
     `Colour schemes: ${made.design.palettes.map((palette) => `${palette.id} (accent ${palette.accent}, `
@@ -115,10 +118,11 @@ export const runNewsletterDesignUseTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { baseRevision, campaignId, ...request } = UseInput.parse(input)
+  const { baseRevision, campaignId, ...named } = UseInput.parse(input)
   const { member, scope } = await resolveNewsletterPerson(context)
   assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
+  const request = { ...named, language: named.language ?? await personUiLanguage(context.prisma, scope.userId) }
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, campaignId)
     if (campaign.status !== 'draft') throw new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed')
@@ -169,8 +173,8 @@ export const runNewsletterBrandReadTool = async (
   z.object({}).strict().parse(input)
   const { scope } = await resolveNewsletterPerson(context)
   stampNewsletterRead(context, scope)
-  const [{ brand, picturesFolder }, pictures] = await Promise.all([
-    readNewsletterSettings(context.prisma, scope), listNewsletterPictures(context.prisma, scope),
+  const [{ brand }, pictures] = await Promise.all([
+    readNewsletterSettings(context.prisma, scope), readNewsletterPicturesForRun(context, scope),
   ])
   const own = Object.entries(brand.ownPictures)
   return result(NEWSLETTER_BRAND_READ_TOOL_ID, 'brand', [
@@ -179,9 +183,7 @@ export const runNewsletterBrandReadTool = async (
       : 'none'}.`,
     `Own pictures: ${own.length > 0 ? own.map(([place, id]) => `${place} ${id}`).join('; ') : 'none'}.`,
     '## Pictures to choose from',
-    !picturesFolder ? 'None: a person names the team\'s pictures folder in Clients › Newsletter › Settings.'
-      : pictures.length > 0 ? pictures.map((picture) => `- ${picture.id}: ${JSON.stringify(picture.name)}`).join('\n')
-        : 'The pictures folder has none yet.',
+    newsletterPicturesText(pictures),
   ].join('\n'))
 }
 

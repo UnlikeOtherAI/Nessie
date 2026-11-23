@@ -513,21 +513,24 @@ further reads or writes; see [communication list scope](agent-communication-scop
 
 A builtin agent run prepares a campaign for a person to send. The
 [Personal Assistant](personal-assistant-tools.md) calls the same
-`@nessie/team-admin` functions as the browser routes for these fifteen tools (`packages/runtime/src/builtin-newsletter-tools.ts` and `builtin-newsletter-design-tools.ts`, handlers in
+`@nessie/team-admin` functions as the browser routes for these nineteen tools (`packages/runtime/src/builtin-newsletter-tools.ts`, `builtin-newsletter-design-tools.ts` and `builtin-newsletter-draft-tools.ts`, handlers in
 `worker/src/run/pa-tools/newsletter-*.ts`); every click in Newsletter against its doors is the
 [parity table](newsletter-agent-parity.md):
 
 | Tool | The route's function |
 | --- | --- |
-| `newsletter_campaign_list` | `listNewsletterCampaigns`, with `readNewsletterChoices`: the team's contact lists, the mailboxes the person may send from (`listNewsletterSenders`) and the agents they may choose (`listNewsletterAgents`), by id |
-| `newsletter_campaign_read` | `readNewsletterCampaign`; the email in the designer's view (`newsletterDesignerView`), its `contentRevision` and the team's pictures (`listNewsletterPictures`) |
+| `newsletter_campaign_list` | `listNewsletterCampaigns` in the Newsletter home's order (when sent, due or last changed) and search (name or subject), a page at a time (`cursor`), with `readNewsletterChoices`: the team's contact lists, the mailboxes the person may send from (`listNewsletterSenders`) and the agents they may choose (`listNewsletterAgents`), by id |
+| `newsletter_campaign_read` | `readNewsletterCampaign`, a resend named as one; the email in the designer's view (`newsletterDesignerView`), its `contentRevision` and the team's pictures as the picker lists them for the person (`listNewsletterPictures`) |
 | `newsletter_campaign_create` | `createNewsletterCampaign`, blank, from a template or from another campaign's email |
 | `newsletter_campaign_update` | `updateNewsletterCampaign`, the route's own `NewsletterCampaignUpdateSchema` |
+| `newsletter_campaign_duplicate` / `_resend` | `duplicateNewsletterCampaign` / `createNewsletterResend`: a new draft, with the route's `campaign_created` entry |
 | `newsletter_content_set` | `writeNewsletterContent`, over the revision read |
-| `newsletter_report_read` | `readNewsletterReport` |
+| `newsletter_content_start` | `startNewsletterContent`: Write the email from a saved template or another campaign's email on a draft that exists, written by `writeNewsletterContent` over the revision read |
+| `newsletter_content_edit` | `editNewsletterContent`: the designer's calls but `email_set`, in order, each made by `runNewsletterDesignerCall` on the email as stored; one refused call writes nothing. A changed subject or preview text is written by `updateNewsletterCampaign` |
+| `newsletter_report_read` | `readNewsletterReport`, under the CRM authority `ensureDeepCrmTeamLink` links as the route's `listVisibleCustomerAuthorities` does; the follow-up conversation as a link |
 | `newsletter_recipients_read` | `listNewsletterRecipients`, the route's own `NewsletterRecipientQuerySchema` |
-| `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email) |
-| `newsletter_design_list` / `_read` | `loadNewsletterDesignListings` and `newsletterDesignMatches`; `designEmail` with the team's brand (`readNewsletterSettings`) |
+| `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email; a name the team uses, in any case, is refused) |
+| `newsletter_design_list` / `_read` | `loadNewsletterDesignListings` and `newsletterDesignMatches`; `designEmail` with the team's brand (`readNewsletterSettings`); a design's words default to the language the person reads Nessie in |
 | `newsletter_design_use` | `designEmail`, written by `writeNewsletterContent` over the revision read, then `updateNewsletterCampaign` with `designMetaPatch` |
 | `newsletter_stock_list` | the stock trades and places (`newsletter-stock.ts`) |
 | `newsletter_brand_read` / `_update` | `readNewsletterSettings` and `listNewsletterPictures` / `updateNewsletterSettings` with `{ brand }`, leaving the settings route's audit entry |
@@ -567,6 +570,12 @@ explicitly grant `clients_send`.
 - **What a read brings into a run.** Every tool stamps the team on the run's
   disclosure sink before anything is read: the campaigns are the team's, and
   the people they went to are the team's CRM records as the sender read them.
+  The pictures are listed as the builder's picker lists them for the person:
+  their own listing of the folder's space (`listPageSummaries` with their
+  disclosure viewer), so a picture they may not read is not there, and a folder
+  in a space they cannot open lists none. Each listed picture's versions feed
+  the sink as `kb_list` feeds them; the folder's space adds no scope, because
+  naming the folder released its pictures to the team's newsletters.
   Campaigns are listed without their emails; a read shows the email as
   blocks, never the stored document or the send-time context; recipients
   come a page at a time, by address, filtered by fact as the route filters.
@@ -652,24 +661,26 @@ The same selected-team services back those screens and the following
 
 | Tool suffix | Scope | What it does |
 | --- | --- | --- |
-| `campaign_list`, `campaign_get` | `clients_read` | List campaigns and read a campaign’s email, designer view and content revision |
+| `campaign_list`, `campaign_get` | `clients_read` | List campaigns with their counts; read a campaign’s email, designer view, content revision, what a draft still `needs`, and a sending one’s `sendAuthorization` |
 | `campaign_create`, `campaign_update`, `campaign_delete` | `clients_write` | Start a draft, change campaign fields including its follow-up agent, and delete a draft |
 | `campaign_duplicate` | `clients_write` | Copy a campaign into a new draft with its email, subject, preview text, from name, list and sender |
-| `pictures_list` | `clients_read` | List the available pictures in the team’s Documents folder |
+| `pictures_list` | `clients_read` | List the pictures in the team’s Documents folder that the caller may read, newest first |
 | `design_list`, `design_get`, `stock_list` | `clients_read` | Find designs by kind or words in any language; read one with the team’s brand in a scheme, font pair, pictures and language; list the stock trades and places |
 | `design_use` | `clients_write` | Replace a draft’s email with a design at the last read `baseRevision`, filling an empty subject and preview text |
 | `content_set` | `clients_write` | Write the full email from designer blocks without ids, of all 31 kinds as `NEWSLETTER_DESIGNER_BLOCK_REFERENCE` describes them, at the last read `baseRevision` |
+| `content_start` | `clients_write` | Replace a draft’s email with a saved template’s or another campaign’s at the last read `baseRevision`, as Write the email does (`startNewsletterContent`) |
+| `content_edit` | `clients_write` | Change a draft’s email with an ordered list of the designer’s calls (`email_insert_block`, `_update_block`, `_move_block`, `_remove_block`, `email_set_style`, `email_set_subject`) at the last read `baseRevision`; one refused call writes nothing and names itself (`editNewsletterContent`) |
 | `senders_list`, `agents_list`, `templates_list` | `clients_read` | Discover eligible mailboxes, follow-up agents and saved designs |
-| `template_save`, `template_delete` | `clients_write` | Save a design from the campaign’s content document and delete a saved design |
+| `template_save`, `template_delete` | `clients_write` | Save a campaign’s email (`campaignId`, or a content document) as a template under a name the team does not use yet, and delete a saved design |
 | `campaign_audience_resolve` | `clients_write` | Resolve the audience as the caller until ready, with recipient and skip counts |
-| `campaign_test_send`, `campaign_send`, `campaign_schedule` | `clients_send` | Send a test to the caller’s own email, send now or schedule for later |
+| `campaign_test_send`, `campaign_send`, `campaign_schedule` | `clients_send` | Send a test to the caller’s own email, send now or schedule for later (`at` with Z or an offset). A send also needs `clients_write` for its audience |
 | `campaign_unschedule` | `clients_write` | Return a scheduled campaign to draft and discard the resolved audience |
 | `campaign_resend` | `clients_send` | Create a draft for unopened recipients, new list members or both |
 | `campaign_send_authorization_get` | `clients_read` | Read the held-send authorization and review inputs |
 | `campaign_resume` | `clients_send` | Review and resume a held send at the exact authorization epoch and content revision |
 | `report_read`, `recipients_list` | `clients_read` | Read delivery, tracking, resend counts and recipient details |
 | `settings_get` | `clients_read` | Read newsletter settings, the brand included, and get the browser address for entering the form challenge secret |
-| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, the brand (trade, social pages, own pictures by place) and the challenge provider and site key |
+| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, the brand (trade, social pages, own pictures by place) and the challenge provider and site key; another provider while a secret is held is refused (`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`) |
 | `subscriber_alerts_get`, `subscriber_alert_agents_list` | `clients_read` | Read your own subscriber alert settings and eligible agents |
 | `subscriber_alerts_update` | `clients_write` | Set your own subscriber alert preference |
 | `record_get` | `clients_read` | Read a CRM record’s marketing consent, suppressions and recent campaigns |

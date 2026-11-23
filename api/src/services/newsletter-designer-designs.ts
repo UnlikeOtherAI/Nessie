@@ -14,6 +14,7 @@ import {
   type NewsletterBrand,
   type NewsletterDesignerOperation,
   type NewsletterDesignerState,
+  type UiLanguage,
 } from '@nessie/schemas'
 
 /**
@@ -26,7 +27,10 @@ import {
  * could be.
  */
 
-const LANGUAGE = { type: 'string', enum: [...UiLanguageSchema.options], description: 'The language the person writes in.' }
+const LANGUAGE = {
+  type: 'string', enum: [...UiLanguageSchema.options],
+  description: 'The language the person writes in; left out, the one they read Nessie in.',
+}
 
 export const NEWSLETTER_DESIGNER_DESIGN_TOOLS = [
   {
@@ -80,23 +84,26 @@ export const runNewsletterDesignerDesignCall = async (
   args: unknown,
   state: NewsletterDesignerState,
   brand: NewsletterBrand,
+  /** The language the person reads the admin in, when the request says: a design's words default to it. */
+  readerLanguage: UiLanguage = 'en-GB',
 ): Promise<NewsletterDesignerDesignAnswer | null> => {
   if (name === 'email_list_designs') {
     const parsed = NewsletterDesignSearchSchema.safeParse(args)
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'The search is not valid.')
-    const { category, language = 'en-GB', query = '' } = parsed.data
+    const { category, language = readerLanguage, query = '' } = parsed.data
     const shown = (await loadNewsletterDesignListings())
       .filter((entry) => (!category || entry.category === category) && newsletterDesignMatches(entry, query))
     const lines = shown.map((entry) => `- ${entry.id} (${entry.category}): ${entry.copy[language].name}. `
-      + `${entry.copy[language].summary} Schemes: ${entry.palettes.map((palette) => palette.id).join(', ')}; `
-      + `${entry.fonts.length} font pairs.`)
+      + `${entry.copy[language].summary} Schemes: ${entry.palettes.map((palette) => palette.id).join(', ')}. `
+      + `Fonts: ${entry.fonts.map((pair, index) => `${index} ${pair.heading}/${pair.body}`).join('; ')}.`)
     return { note: lines.length > 0 ? lines.join('\n') : 'No design matches; try other words.', ok: true,
       operations: [], state }
   }
   if (name !== 'email_use_design') return null
   const parsed = NewsletterDesignRequestSchema.safeParse(args)
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'The request is not valid.')
-  const made = await makeNewsletterDesignEmail(parsed.data, brand)
+  const request = { ...parsed.data, language: parsed.data.language ?? readerLanguage }
+  const made = await makeNewsletterDesignEmail(request, brand)
   if (!made.ok) return fail(made.reason)
   const operations: NewsletterDesignerOperation[] = [
     { op: 'set', content: made.email.document.content, style: made.email.document.root.props },

@@ -1,19 +1,23 @@
+import { NEWSLETTER_CONTENT_EDIT_CALLS, NEWSLETTER_CONTENT_EDIT_REFERENCE } from '@nessie/runtime'
 import {
   NEWSLETTER_DESIGNER_BLOCK_REFERENCE,
   NewsletterContentWriteSchema,
   runNewsletterDesignerCall,
 } from '@nessie/schemas'
 import {
+  editNewsletterContent,
   findNewsletterPictures,
   listNewsletterPictures,
+  newsletterPictureIdsIn,
   NewsletterError,
   readNewsletterCampaign,
   readNewsletterPicturesFolder,
+  startNewsletterContent,
   writeNewsletterContent,
 } from '@nessie/team-admin'
-import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 
+import { updateCampaign } from '../../services/comms/newsletter/service.js'
 import { requireReadableNewsletterFolder } from '../../services/comms/newsletter/pictures-access.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { CampaignIdSchema, withNewsletter } from './clients-newsletter-runtime.js'
@@ -32,26 +36,31 @@ const ContentInput = z.object({
       + 'textColor (#rrggbb) and buttonShape (square|rounded|pill); name only what changes.'),
 }).strict()
 
-const PictureIdSchema = z.string().uuid()
+const StartInput = z.object({
+  campaignId: CampaignIdSchema,
+  baseRevision: NewsletterContentWriteSchema.shape.baseRevision,
+  templateId: z.string().uuid().optional().describe('A saved template, from nessie_newsletter_templates_list.'),
+  fromCampaignId: z.string().uuid().optional().describe('A campaign whose email to copy.'),
+}).strict()
 
-/** Every picture id the blocks name at any depth: a Picture's, a Hero's, a Gallery's or a Products grid's items. */
-const pictureIdsIn = (value: unknown): string[] => {
-  if (Array.isArray(value)) return value.flatMap(pictureIdsIn)
-  if (!value || typeof value !== 'object') return []
-  const block = value as Record<string, unknown>
-  const own = PictureIdSchema.safeParse(block['pictureId']).success ? [block['pictureId'] as string] : []
-  return [...own, ...Object.values(block).flatMap(pictureIdsIn)]
-}
+const EditInput = z.object({
+  campaignId: CampaignIdSchema,
+  baseRevision: NewsletterContentWriteSchema.shape.baseRevision,
+  calls: z.array(z.object({
+    name: z.enum(NEWSLETTER_CONTENT_EDIT_CALLS),
+    arguments: z.record(z.unknown()).describe('The call’s arguments.'),
+  }).strict()).min(1).max(50).describe(`The changes, in order:\n${NEWSLETTER_CONTENT_EDIT_REFERENCE}`),
+}).strict()
 
 export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_pictures_list', title: 'List newsletter pictures', effect: 'read',
-    description: 'List the pictures in the newsletter’s Documents folder by name and picture id.',
+    description: 'List the pictures in the newsletter’s Documents folder you may read, newest first, by name and '
+      + 'picture id. To add one, upload it with nessie_doc_file_create into the folder nessie_newsletter_settings_get '
+      + 'names (picturesFolder: its spaceId, and its pageId as parentPageId).',
     inputSchema: {},
     run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
-      const [folder, pictures] = await context.prisma.$transaction(async (tx) => [
-        await readNewsletterPicturesFolder(tx, scope), await listNewsletterPictures(tx, scope),
-      ] as const, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+      const folder = await readNewsletterPicturesFolder(context.prisma, scope)
       if (!folder) return { pictures: [] }
       const { actorContext, knowledge, prisma } = context
       const policy = await context.checkPolicy(prisma, actorContext, 'knowledge_page', 'view')
@@ -60,16 +69,14 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
       }
       if (!knowledge) throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
       const viewer = await requireReadableNewsletterFolder(knowledge, actorContext, folder.spaceId)
-      // Use the picker’s page summaries so a restricted version cannot leak its name.
-      const pages = await knowledge.provider.listPageSummaries({
+      // The picker's own page summaries for this person, so a restricted version cannot leak its name.
+      const listed = await knowledge.provider.listPageSummaries({
         disclosureViewer: knowledge.buildDisclosureViewer(viewer) ?? undefined,
         organizationId: scope.organizationId,
         spaceId: folder.spaceId,
       })
-      const pictureIds = new Set(pictures.map(({ id }) => id))
-      return { pictures: pages.filter(page => page.parentPageId === folder.pageId
-        && page.kind === 'file' && page.latestVersion && pictureIds.has(page.id))
-        .map(({ id, title }) => ({ id, name: title })) }
+      return { pictures: (await listNewsletterPictures(prisma, scope, folder, listed))
+        .map(({ id, name }) => ({ id, name })) }
     }),
   },
   {
@@ -83,13 +90,45 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
       const { campaignId, baseRevision, blocks, style } = ContentInput.parse(input)
       const campaign = await readNewsletterCampaign(context.prisma, scope, campaignId)
       if (campaign.status !== 'draft') throw new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed')
-      const pictureIds = [...new Set(pictureIdsIn(blocks))]
+      const pictureIds = [...new Set(newsletterPictureIdsIn(blocks))]
       const pictures = await findNewsletterPictures(context.prisma, scope, pictureIds)
       const made = runNewsletterDesignerCall('email_set', { blocks, ...(style === undefined ? {} : { style }) }, {
         document: campaign.content, subject: campaign.subject, previewText: campaign.previewText,
       }, { pictureIds: new Set(pictures.keys()) })
       if (!made.ok) throw new NewsletterError('VALIDATION_ERROR', `Not written: ${made.reason}`)
       return writeNewsletterContent(context.prisma, scope, campaignId, { baseRevision, content: made.state.document })
+    }),
+  },
+  {
+    name: 'nessie_newsletter_content_start', title: 'Start a newsletter email again', effect: 'write',
+    description: 'Replace a draft’s whole email with a saved template’s or another campaign’s, as Write the email '
+      + 'does, over the contentRevision from nessie_newsletter_campaign_get as baseRevision. Name templateId or '
+      + 'fromCampaignId. The subject and preview text stay.',
+    inputSchema: StartInput.shape,
+    run: (context, input) => withNewsletter(context, 'clients_write', async (scope) => {
+      const { baseRevision, campaignId, fromCampaignId, templateId } = StartInput.parse(input)
+      if (Boolean(templateId) === Boolean(fromCampaignId)) {
+        return { code: 'VALIDATION_ERROR', error: 'Name one starting point: templateId or fromCampaignId.' }
+      }
+      return startNewsletterContent(context.prisma, scope, campaignId, { baseRevision, start: templateId
+        ? { kind: 'template', templateId } : { campaignId: fromCampaignId as string, kind: 'campaign' } })
+    }),
+  },
+  {
+    name: 'nessie_newsletter_content_edit', title: 'Edit a newsletter email', effect: 'write',
+    description: 'Change a draft’s email a block at a time with the designer’s calls, in order, over the '
+      + 'contentRevision from nessie_newsletter_campaign_get. Block ids are its designer view’s; settings are as '
+      + 'nessie_newsletter_content_set’s blocks describe them. One refused call writes nothing and says which.',
+    inputSchema: EditInput.shape,
+    run: (context, input) => withNewsletter(context, 'clients_write', async (scope) => {
+      const { baseRevision, calls, campaignId } = EditInput.parse(input)
+      const edited = await editNewsletterContent(context.prisma, scope, campaignId, { baseRevision, calls })
+      // The subject and preview text are the campaign's own fields, changed by its own route's update.
+      const updated = Object.keys(edited.meta).length > 0
+        ? await updateCampaign(context.prisma, context.actorContext, scope, campaignId, edited.meta)
+        : edited.campaign
+      return { contentRevision: edited.contentRevision, notes: edited.notes,
+        previewText: updated.previewText, subject: updated.subject }
     }),
   },
 ]

@@ -163,8 +163,10 @@ export const readNewsletterSettings = async (db: NewsletterDb, scope: Newsletter
 
 /**
  * A secret is held only for the provider it was given for: a new one replaces
- * it, another provider drops it, and removing the provider drops both. A
- * dropped secret is erased from the sealed store in the same transaction.
+ * it, and removing the provider drops both. Another provider comes with its
+ * own secret: without one it is refused, so the held secret is never erased
+ * while forms ask for a challenge it would answer. A dropped secret is erased
+ * from the sealed store in the same transaction.
  */
 const challengeChanges = async (
   tx: Prisma.TransactionClient,
@@ -172,6 +174,13 @@ const challengeChanges = async (
   challenge: NewsletterChallengeWrite | null | undefined,
 ) => {
   if (challenge === undefined) return {}
+  // Another provider without its secret would erase the held one while the team's forms still ask for a challenge.
+  if (challenge && !challenge.secretRef && current?.challengeSecretRef
+    && challenge.provider !== current.challengeProvider) {
+    throw new NewsletterError('NEWSLETTER_CHALLENGE_NOT_CONFIGURED', 'Another challenge provider needs its own '
+      + 'secret, entered with it in Newsletter settings; the current provider stays until then. Pass null to '
+      + 'remove protection instead.')
+  }
   const kept = challenge && !challenge.secretRef && challenge.provider === current?.challengeProvider
     ? current.challengeSecretRef : null
   const secretRef = challenge?.secretRef ?? kept

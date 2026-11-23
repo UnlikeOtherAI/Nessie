@@ -132,7 +132,7 @@ export const streamNewsletterDesignerChat = async (
   const answer = async (toolCall: ChatToolCall): Promise<string> => {
     const parsed = argumentsOf(toolCall)
     if (!parsed) return 'Not changed: the arguments are not JSON.'
-    const design = await runNewsletterDesignerDesignCall(toolCall.name, parsed.args, state, brand)
+    const design = await runNewsletterDesignerDesignCall(toolCall.name, parsed.args, state, brand, input.language)
     if (design) {
       if (!design.ok) return `Not changed: ${design.reason}`
       state = design.state
