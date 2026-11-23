@@ -288,8 +288,10 @@ following [the plan](../plans/2026-11-22-lasting-mcp-connections.md):
 - **Only its own use keeps it alive.** Each MCP call and refresh renews the
   grant with `touch: true` (`readDelegatedCredentialAuthority` with `grant`),
   reads the person's current role from the answer, and slides `expiresAt`
-  forward to UOA's deadline, never back. Per-tool team admission reads
-  `/org/me` without touching.
+  forward to UOA's deadline, never back. A call in one of the connection's
+  further teams renews that team's own grant the same way (`admitAgentTeam`),
+  so each team's idle clock follows its own use. The grant handle exists only
+  sealed; the row's `assuranceId` names the UOA request.
 - **Replay ends it.** Every rotated refresh token is kept in
   `agent_refresh_token_retirements`. Within 120 seconds a retired token gets
   the same successor back (sealed under `agent.refresh.successor`); later it

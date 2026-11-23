@@ -5,7 +5,7 @@ import {
   agentGrantResource, decryptWithKeyRing, encryptWithKeyRing, issueUoaAgentGrant, loadUoaDelegatedIdentitySettings,
   renewUoaAgentGrant, revokeUoaAgentGrant, toEncryptionKeyRing, UoaOrgRequestRejectedError,
   type EncryptionKeyRingInput, type UoaAgentGrantRenewal, type UoaAssuranceResolver,
-  type UoaDelegatedIdentitySettings,
+  type UoaDelegatedIdentitySettings, type UoaOrgRequestDeps,
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
@@ -25,6 +25,8 @@ export type AgentGrantDeps = {
   /** `NESSIE_API_PUBLIC_URL`; no grant is issued without it. */
   apiPublicUrl: string | null | undefined
   settings?: UoaDelegatedIdentitySettings | null
+  /** The UOA request transport; tests inject a fake one. */
+  request?: Omit<UoaOrgRequestDeps, 'subjectAssertion'>
 }
 
 /** The grant settings an API instance owns: its key ring, custody resolver and public URL. */
@@ -70,7 +72,7 @@ export const issueAgentConnectionGrant = async (
     issued = await issueUoaAgentGrant(settings, { organizationId: identity.organizationId, subject: identity.subject,
       teamId: identity.teamId, tokenVersion: identity.tokenVersion,
       assuranceCredentialId: identity.assuranceCredentialId },
-    { requestId, connectionId: input.connectionId, resource: agentGrantResource(deps.apiPublicUrl) })
+    { requestId, connectionId: input.connectionId, resource: agentGrantResource(deps.apiPublicUrl) }, deps.request)
   } catch (error) {
     if (!(error instanceof UoaOrgRequestRejectedError)) throw error
     console.warn('[mcp-agent] UOA refused an agent connection grant; the connection keeps its sign-in deadline',
@@ -80,7 +82,8 @@ export const issueAgentConnectionGrant = async (
   const sealed = encryptWithKeyRing(toEncryptionKeyRing(deps.encryptionKeyRing), 'uoa.assurance', issued.handle)
   const custodyId = randomUUID()
   await tx.uoaAssuranceCredential.create({ data: {
-    id: custodyId, kind: 'agent_grant', agentGrantRequestId: requestId, assuranceId: issued.handle,
+    // The handle exists only sealed in `ciphertext`; the public id names the UOA request instead.
+    id: custodyId, kind: 'agent_grant', agentGrantRequestId: requestId, assuranceId: `agent_grant:${requestId}`,
     clientDomain: settings.sourceDomain, subject: identity.subject, organizationId: identity.organizationId,
     teamId: identity.teamId, tokenVersion: identity.tokenVersion, ciphertext: sealed.ciphertext, iv: sealed.iv,
     authTag: sealed.authTag, expiresAt: issued.expiresAt,
@@ -107,7 +110,7 @@ export const renewAgentConnectionGrant = async (
   let renewal: UoaAgentGrantRenewal
   try {
     renewal = await renewUoaAgentGrant(settings, { handle: handleOf(deps, row), requestId: row.agentGrantRequestId,
-      touch })
+      touch }, deps.request)
   } catch (error) {
     if (error instanceof UoaOrgRequestRejectedError && error.statusCode < 500 && error.statusCode !== 408
       && error.statusCode !== 429) return { status: 'denied' }
@@ -134,7 +137,8 @@ export const revokeAgentConnectionGrants = async (
       data: { revokedAt: new Date() } })
     if (!settings || !row.agentGrantRequestId) continue
     try {
-      await revokeUoaAgentGrant(settings, { handle: handleOf(deps, row), requestId: row.agentGrantRequestId })
+      await revokeUoaAgentGrant(settings, { handle: handleOf(deps, row), requestId: row.agentGrantRequestId },
+        deps.request)
     } catch (error) {
       // The local custody is already revoked, so Nessie can no longer use the grant; UOA's own
       // idle clock ends it. Logged so a persistent failure is visible.
