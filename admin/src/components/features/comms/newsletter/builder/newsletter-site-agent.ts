@@ -1,7 +1,8 @@
 import {
   applyNewsletterDesignerOperation, findNewsletterBlock, locateNewsletterBlock, newNewsletterBlock,
   NEWSLETTER_BLOCK_TYPES, NEWSLETTER_COLUMN_SIDES, NewsletterEmailDocumentSchema, newsletterBlocks,
-  newsletterHtmlToMarkup, newsletterMarkupToHtml, newsletterRichTextAlign, type NewsletterBlock, type NewsletterBlockPlaceholders,
+  newsletterHtmlToMarkup, newsletterMarkupToHtml, newsletterRichTextAlign, type NewsletterBlock,
+  type NewsletterBlockPlaceholders,
   type NewsletterColumnSide, type NewsletterDesignerPlace, type NewsletterEmailDocument,
 } from '@nessie/schemas'
 import { validateSiteAgentCapabilityInput, type SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'

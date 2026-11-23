@@ -92,7 +92,7 @@ export const newsletterChangeProperties = (): Record<string, Schema> => ({
   markup: { type: 'string', maxLength: MARKUP_CHARACTERS },
 })
 
-/** The settings of a kind the agent may change, by the names it writes them under; rich text is its markup and its alignment. */
+/** The settings of a kind the agent may change, by the names it writes; rich text is its markup and alignment. */
 export const editableSettings = (type: NewsletterBlockType): string[] => BLOCK_SETTINGS[type].flatMap((setting) =>
   (setting.kind === 'picture' ? [] : setting.kind === 'richtext' ? ['markup', 'align'] : [setting.key]))
 
@@ -102,7 +102,8 @@ const shownValue = (setting: Setting, value: unknown): unknown => {
     const keep = setting.item.filter((item) => item.shown && item.kind !== 'picture').map((item) => item.key)
     const pick = (entry: unknown) => Object.fromEntries(Object.entries(entry as Record<string, unknown>)
       .filter(([key]) => keep.includes(key)))
-    return Array.isArray(value) ? value.map((entry, index) => ({ item: String(index + 1), ...pick(entry) })) : pick(value)
+    return Array.isArray(value)
+      ? value.map((entry, index) => ({ item: String(index + 1), ...pick(entry) })) : pick(value)
   }
   return value
 }

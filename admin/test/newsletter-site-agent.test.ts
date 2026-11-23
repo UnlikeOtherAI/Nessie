@@ -186,7 +186,8 @@ test('newsletter containers move and go with the children the outline names, nev
 
 test('an outlined block out of view is selected to be read, then edited', async () => {
   const fixture = setup()
-  let inventory = await fixture.observe() as Inventory & { outline: Array<{ ref: string; type: string; read?: boolean }> }
+  type Outlined = Inventory & { outline: Array<{ ref: string; type: string; read?: boolean }> }
+  let inventory = await fixture.observe() as Outlined
   assert.equal(inventory.outline.length, 3)
   const unseen = inventory.outline.find((entry) => !entry.read)!
   assert.equal(unseen.type, 'Heading')
