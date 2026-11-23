@@ -49,7 +49,11 @@ const api = {
 } as unknown as ApiClient
 const session = { token: 'newsletter-designs-session', sessionState: 'authenticated', readCurrentAccountSlot: () => null,
   me: { context: { organizationId: identity.organizationId, projectId: identity.teamId, teamId: identity.teamId },
-    user: { id: identity.userId, roleIds: ['owner'], superAdmin: false, preferences: {} } } as MeResponse,
+    user: { id: identity.userId, roleIds: ['owner'], superAdmin: false, preferences: {} },
+    auth: { providerType: 'local' },
+    memberships: [{ organizationId: identity.organizationId, organizationName: 'Practice', projects: [{
+      projectId: identity.teamId, projectName: 'Practice', teams: [{ teamId: identity.teamId, teamName: 'Practice team' }],
+    }] }] } as unknown as MeResponse,
 } as AuthSessionContextValue
 
 let epoch = crypto.randomUUID()
