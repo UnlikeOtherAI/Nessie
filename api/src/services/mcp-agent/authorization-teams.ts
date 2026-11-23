@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 import { replayableUoaIdentity } from './agent-credential.js'
 import { mintAuthorizationCode, type PendingTeam } from './authorization-decision.js'
+import { stagedMailboxRows, type StagedMailboxSelection } from './mailbox-selection.js'
 
 /**
  * One approval, several teams.
@@ -31,6 +32,8 @@ export const pendingTeamsOf = (stored: unknown): PendingTeam[] => {
 export type AuthorizationTeamsProgress = {
   /** The approving team, by either id the team picker may know it by. */
   homeTeamRefs: string[]
+  /** Whether `mail_read` was approved, so each further team offers its own mailbox picker. */
+  mailRead: boolean
   /** Teams recorded so far, the approving team first. */
   recorded: { id: string; name: string }[]
   remaining: PendingTeam[]
@@ -52,6 +55,7 @@ export const authorizationTeamsProgress = async (
 ): Promise<AuthorizationTeamsProgress | null> => {
   const request = await prisma.agentAuthorizationRequest.findFirst({
     select: {
+      approvedScopes: true,
       approvedTeamId: true,
       approvedUoaIdentity: true,
       pendingTeams: true,
@@ -68,6 +72,7 @@ export const authorizationTeamsProgress = async (
   const homeUoaTeam = replayableUoaIdentity(request.approvedUoaIdentity)?.teamId
   return {
     homeTeamRefs: [request.approvedTeamId, ...(homeUoaTeam ? [homeUoaTeam] : [])],
+    mailRead: request.approvedScopes.includes('mail_read'),
     recorded: ids.map((id) => ({ id, name: names.get(id) ?? '' })),
     remaining: pendingTeamsOf(request.pendingTeams),
   }
@@ -105,7 +110,15 @@ export type RecordTeamOutcome =
  */
 export const recordAuthorizationTeam = async (
   prisma: PrismaClient,
-  input: { actorContext: AuthorizedActionContext; requestId: string },
+  input: {
+    actorContext: AuthorizedActionContext
+    /**
+     * Mailboxes verified from this session in this team, staged with the
+     * team's own record. A skipped team stages none.
+     */
+    mailboxes?: readonly StagedMailboxSelection[]
+    requestId: string
+  },
 ): Promise<RecordTeamOutcome> => {
   const { actorContext } = input
   const teamId = actorContext.tenant.teamId
@@ -118,7 +131,7 @@ export const recordAuthorizationTeam = async (
       SELECT id FROM agent_authorization_requests WHERE id = ${input.requestId}::uuid FOR UPDATE
     `)
     const request = await tx.agentAuthorizationRequest.findFirst({
-      select: { approvedTeamId: true, pendingTeams: true },
+      select: { approvedScopes: true, approvedTeamId: true, pendingTeams: true },
       where: {
         approvedByUserId: actorContext.actor.actorId,
         approvedOrganizationId: actorContext.tenant.organizationId,
@@ -146,6 +159,15 @@ export const recordAuthorizationTeam = async (
       update: {},
       where: { requestId_teamId: { requestId: input.requestId, teamId } },
     })
+    const mailboxes = request.approvedScopes.includes('mail_read')
+      ? (input.mailboxes ?? []).filter((mailbox) => mailbox.teamId === teamId)
+      : []
+    if (mailboxes.length > 0) {
+      await tx.agentAuthorizationMailbox.createMany({
+        data: stagedMailboxRows(input.requestId, mailboxes),
+        skipDuplicates: true,
+      })
+    }
     await tx.agentAuthorizationRequest.update({
       data: { pendingTeams: remaining as never },
       where: { id: input.requestId },

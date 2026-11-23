@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
+import { mintMailboxGrants } from './mailbox-grants.js'
 import { DelegatedCredentialAuthorityError } from '../uoa-delegated-credential-authority.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 
@@ -217,6 +218,13 @@ export const redeemDeviceAuthorization = async (
       })
       if (claimed.count !== 1) return { kind: 'invalid_grant' as const }
       const credential = await mintAgentAccessCredential(tx, grant, authorize)
+      // A device approval covers its one approving team, and so do its mailboxes.
+      await mintMailboxGrants(tx, {
+        credentialId: credential.credential.id,
+        requestId: request.id,
+        scopes: credential.credential.scopes,
+        teamIds: request.approvedTeamId ? [request.approvedTeamId] : [],
+      })
       return { credential, kind: 'issued' as const }
     }, { timeout: 30_000 })
   } catch (error) {
