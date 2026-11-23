@@ -544,6 +544,7 @@
     "@ironcalc/workbook": "0.8.3",
     "@nessie/client-core": "workspace:*",
     "@nessie/config": "workspace:*",
+    "@nessie/newsletter-designs": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",

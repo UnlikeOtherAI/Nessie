@@ -6,13 +6,13 @@ import {
   type NewsletterDesign,
   type NewsletterDesignEmail,
 } from '@nessie/schemas'
+import type { DesignChoice } from '@nessie/newsletter-designs'
 
 import { useViewport } from '../../../../../hooks/useViewport'
 import { Icon } from '../../../../primitives/icons'
 import { TabBar } from '../../../../primitives/TabBar'
 import { EmailHtmlFrame } from '../email/EmailHtmlFrame'
 import { useEmailPreviewContext } from '../email/useEmailPreviewContext'
-import type { DesignChoice } from './design-choice'
 import { hostedFontHref, loadHostedFonts } from './hosted-fonts'
 import { useElementWidth } from './useElementWidth'
 

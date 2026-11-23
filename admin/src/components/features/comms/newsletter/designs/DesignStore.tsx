@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NEWSLETTER_EMPTY_BRAND } from '@nessie/schemas'
+import type { DesignChoice, DesignPictures } from '@nessie/newsletter-designs'
 
 import { useNewsletterSettings, useUpdateNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
 import { NewsletterPicturesProvider, useNewsletterPictures } from '../builder/pictures'
-import type { DesignChoice, DesignPictures } from './design-choice'
 import { DesignStorePane, type ChosenDesign } from './DesignStorePane'
 
 type StoreProps = {

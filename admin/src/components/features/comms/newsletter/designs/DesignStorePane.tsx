@@ -10,16 +10,18 @@ import {
   type NewsletterDesignEmail,
   type UiLanguage,
 } from '@nessie/schemas'
-
-import { useViewport } from '../../../../../hooks/useViewport'
-import { Input, Select } from '../../../../shared/FormControls'
 import {
   designEmail,
   firstDesignChoice,
   hasOwnPictures,
+  newsletterDesignListing,
+  newsletterDesignMatches,
   type DesignChoice,
   type DesignPictures,
-} from './design-choice'
+} from '@nessie/newsletter-designs'
+
+import { useViewport } from '../../../../../hooks/useViewport'
+import { Input, Select } from '../../../../shared/FormControls'
 import { DesignPreview } from './DesignPreview'
 import { DESIGN_THUMBNAIL, DesignThumbnail } from './DesignThumbnail'
 import { IndustryStrip } from './IndustryStrip'
@@ -98,15 +100,14 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
     [design.id, designEmail(design, firstDesignChoice(design, pictures), brand, language)])),
   [brand, designs, language, pictures])
 
-  const shown = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase(language)
-    return (designs ?? []).filter((design) => {
-      if (category !== 'all' && design.category !== category) return false
-      if (!needle) return true
-      const copy = copyOf(design, language)
-      return `${copy.name} ${copy.summary}`.toLocaleLowerCase(language).includes(needle)
-    })
-  }, [category, designs, language, query])
+  // What a search reads of each design: its words in every language, so a person finds it in their own.
+  const listings = useMemo(() => new Map((designs ?? []).map((design) => [design.id, newsletterDesignListing(design)])),
+    [designs])
+  const shown = useMemo(() => (designs ?? []).filter((design) => {
+    if (category !== 'all' && design.category !== category) return false
+    const listing = listings.get(design.id)
+    return !listing || newsletterDesignMatches(listing, query)
+  }), [category, designs, listings, query])
 
   if (failed) {
     return (
