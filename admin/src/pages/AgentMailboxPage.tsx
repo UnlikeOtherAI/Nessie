@@ -100,9 +100,10 @@ export const AgentMailboxPage = () => {
             </Link>
           </p>
         ) : <>
-          <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
-            <p className="break-all text-sm text-[color:var(--tx2)]">{mailbox.address}</p>
-            {!mailbox.enabled ? <p className="mt-1 text-sm text-[color:var(--tx3)]">{t('email.disabledHelp')}</p> : null}
+          {/* The id-based address is long; one small line keeps the list readable on a phone. */}
+          <div className="shrink-0 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-2">
+            <p className="break-all text-xs text-[color:var(--tx2)]">{mailbox.address}</p>
+            {!mailbox.enabled ? <p className="mt-1 text-xs text-[color:var(--tx3)]">{t('email.disabledHelp')}</p> : null}
             {actionError ? <Notice tone="danger">{actionError}</Notice> : null}
             {actionNotice ? <p className="mt-1 text-sm text-[color:var(--tx2)]" role="status">{actionNotice}</p> : null}
           </div>
