@@ -589,11 +589,11 @@ explicitly grant `clients_send`.
 - **What a write may carry.** A campaign is the whole team's to read, and its
   list's once a person sends it, and it keeps no basis of its own. So a
   create, an update, an email and a template are written only from what the
-  team or the organisation may read (`assertNewsletterWriteDestination`, the
-  ticket writes' rule for their project, for the team): a run that read a
-  project's documents, a private room or a person's own mail is refused. A
-  shared agent that read a private conversation writes none of them either
-  (`UNSCOPED_CONTENT_SINKS`, the private-conversation write gate); the
+  whole team may read (`assertNewsletterWriteDestination`, the Outbox's and
+  the tables' test `teamAudienceBeyondTeamReadable`): a run that read a
+  closed project's documents, a private room or a person's own mail is
+  refused. A shared agent that read a private conversation writes none of
+  them either (`UNSCOPED_CONTENT_SINKS`, and the same rule here); the
   Personal Assistant, writing as its person in their own conversation, may.
 - **A follow-up wake reads its own campaign.** A `newsletter.activity` wake
   has nobody behind it, so it holds `newsletter_campaign_read`,
