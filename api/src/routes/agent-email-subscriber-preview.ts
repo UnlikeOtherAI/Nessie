@@ -119,12 +119,10 @@ export const registerAgentEmailSubscriberPreviewRoutes = (app: FastifyInstance, 
     const copy = renderSubscriberEmail({ agentName: agent.name, assetOrigin: origins.admin, document, language,
       pictureUrl: (id) => pictures.get(id) ?? null, previewText: args.data.previewText ?? '', stopUrl,
       subject: args.data.subject })
-    const context = (approval.context ?? {}) as Record<string, unknown>
-    const sources = Array.isArray(context.externalDisclosureSources)
-      ? context.externalDisclosureSources.filter((source): source is string => typeof source === 'string') : []
+    // The card says why the email waits; the scopes behind it are ids, which tell a reviewer nothing.
     return createApiResponse(EmailDraftPreviewSchema.parse({
       approvalId: approval.id, bcc: [], cc: [], expiresAt: approval.expiresAt.toISOString(),
-      externalDisclosureSources: sources, html: copy.html, mailboxAddress: mailbox.address,
+      externalDisclosureSources: [], html: copy.html, mailboxAddress: mailbox.address,
       status: approval.status, subject: args.data.subject, text: copy.text, to: [],
     }))
   })

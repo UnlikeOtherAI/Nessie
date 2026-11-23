@@ -116,7 +116,7 @@ export const buildSubscriberEmailApprovalHook = (
         recipientCount: plan.recipients.length,
       },
       escalate: true,
-      reason: 'This email names something one of the people it goes to may not read in the team.',
+      reason: 'It may include something one of the people it goes to cannot see, such as a private chat.',
       requiredApproverUserId: await resolveEmailApprover(prisma, {
         organizationId: context.channel.organizationId,
         userId: context.run.principalUserId ?? context.agent.ownerUserId,

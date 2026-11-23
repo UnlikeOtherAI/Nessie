@@ -253,7 +253,8 @@ export const ApprovalGate = ({
       ) : null}
       {boundaryReason ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
+          {/* A send's reason is its own sentence; the prompt belongs to a note's automated review. */}
+          {isMailSend ? boundaryReason : `${t('child.approvalGate.boundaryPrompt')} ${boundaryReason}`}
         </p>
       ) : null}
       {details && isContentPreview ? (
