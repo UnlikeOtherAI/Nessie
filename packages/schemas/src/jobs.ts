@@ -13,9 +13,13 @@ import {
 import { ProviderToolCallSchema } from '@nessie/executor-protocol/inference-core'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentMentionSchema } from '@nessie/executor-protocol/messaging'
-import { RunCreditLimitSchema } from './run-credit-limit.js'
 
-export { RunCreditLimitSchema } from './run-credit-limit.js'
+/** An exact UOA credit cap selected before a native run is admitted. */
+// Agent defaults are stored as DECIMAL(20,6); rejecting a wider public value
+// before admission avoids a cap that cannot be frozen in the product database.
+export const RunCreditLimitSchema = z.string()
+  .regex(/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/)
+  .refine((value) => value.split('.')[0]!.length <= 14)
 export const RunCreditBudgetIntentSchema = z.object({
   limitCredits: RunCreditLimitSchema,
 }).strict()
