@@ -4,5 +4,6 @@
   "changes": [
     "Pressing Enter in a cloud browser now submits the form or starts a new line, both when you drive the browser yourself and when an agent presses Enter. Before, the key reached the page but did nothing.",
     "Your conversation with the Personal Assistant now shows the Browser button and the live preview while the assistant has a browser open, so you can watch it and take control, as with any other agent."
-  ]
+  ],
+  "pullRequest": 1866
 }
