@@ -62,7 +62,7 @@ material, another room, mail, a closed project) is a restriction.
   (`api/src/routes/agent-email-subscriber-preview.ts`) draws it from the frozen
   call, checked against the approval's argument hash, with the send's own
   builder, only for the pinned reviewer in the approval's team; a picture the
-  reviewer may not read is left out of the preview. The approved continuation
+  reviewer may not read is left out of the preview. The scopes behind the review stay on the approval and are not listed as ids. The run's notice reads as `email_send`'s does ("The email is ready for review"), in the conversation and in the family's chat list. The approved continuation
   re-runs the call; the handler accepts it only with that consumed approval
   (`approvedCall`) and records its id on every copy.
 

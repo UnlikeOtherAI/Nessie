@@ -156,7 +156,7 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
     assert.equal(draft.mailboxAddress, mailbox.address)
     assert.match(draft.html, /£892/)
     assert.match(draft.html, /switched on emails from Atlas/)
-    assert.deepEqual(draft.externalDisclosureSources, [`user:${parent.id}`])
+    assert.deepEqual(draft.externalDisclosureSources, [], 'the card says why; scope ids are not shown')
     state.actor = await actorFor(child.id, 'member')
     assert.equal((await look()).statusCode, 404, 'only the reviewer reads the email')
     await prisma.approvalRequest.update({ data: { resumeState: { args: { ...args, subject: 'Changed' } } },
