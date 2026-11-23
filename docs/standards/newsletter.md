@@ -149,6 +149,23 @@ with a hole in it. A copy is made once per version of a file (`sourceKey`
 `page:<page>:<version>`, or `logo:<sha256>`) and shared by every campaign
 that shows it.
 
+### Designs
+
+Nessie's ready-made emails live in `@nessie/newsletter-designs`
+(`packages/newsletter-designs/src/catalogue/`, one module a design, loaded
+lazily through `NEWSLETTER_DESIGN_LOADERS`), so the admin's design store, the
+API and the worker read the same designs. `designEmail` makes a design's email
+for one choice — colour scheme, font pair, whose pictures (a trade's stock
+pictures, the team's own, or each design's own mix) — with the team's brand
+(`NewsletterSettings.brand`: trade, social pages, own pictures by place); the
+store, `nessie_newsletter_design_use`, `newsletter_design_use` and the
+designer's `email_use_design` all call it, and `designMetaPatch` gives the
+design's subject and preview text to a campaign that has none. A search
+(`newsletterDesignMatches`) finds a design by the words of its name or summary
+in any language, accents and a typing slip aside. A picture a design names is
+a stock picture (`newsletter-stock.ts`: twelve trades, sixteen places, `stockId`
+`<trade>/<place>`) unless the team's own fills its place.
+
 ## Sending
 
 - **Through the team's own mailbox.** The sender is a team
@@ -496,8 +513,9 @@ further reads or writes; see [communication list scope](agent-communication-scop
 
 A builtin agent run prepares a campaign for a person to send. The
 [Personal Assistant](personal-assistant-tools.md) calls the same
-`@nessie/team-admin` functions as the browser routes for these nine tools (`packages/runtime/src/builtin-newsletter-tools.ts`, handlers in
-`worker/src/run/pa-tools/newsletter-*.ts`):
+`@nessie/team-admin` functions as the browser routes for these fifteen tools (`packages/runtime/src/builtin-newsletter-tools.ts` and `builtin-newsletter-design-tools.ts`, handlers in
+`worker/src/run/pa-tools/newsletter-*.ts`); every click in Newsletter against its doors is the
+[parity table](newsletter-agent-parity.md):
 
 | Tool | The route's function |
 | --- | --- |
@@ -509,6 +527,10 @@ A builtin agent run prepares a campaign for a person to send. The
 | `newsletter_report_read` | `readNewsletterReport` |
 | `newsletter_recipients_read` | `listNewsletterRecipients`, the route's own `NewsletterRecipientQuerySchema` |
 | `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email) |
+| `newsletter_design_list` / `_read` | `loadNewsletterDesignListings` and `newsletterDesignMatches`; `designEmail` with the team's brand (`readNewsletterSettings`) |
+| `newsletter_design_use` | `designEmail`, written by `writeNewsletterContent` over the revision read, then `updateNewsletterCampaign` with `designMetaPatch` |
+| `newsletter_stock_list` | the stock trades and places (`newsletter-stock.ts`) |
+| `newsletter_brand_read` / `_update` | `readNewsletterSettings` and `listNewsletterPictures` / `updateNewsletterSettings` with `{ brand }`, leaving the settings route's audit entry |
 
 A builtin run links its draft at `/comms/newsletter/campaigns/<id>` for a
 person to review and send. Working out the audience requires the sender’s
@@ -574,7 +596,11 @@ with seven tools that edit the email open in the browser
 (`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
 `email_set`, `email_insert_block`, `email_update_block`,
 `email_move_block`, `email_remove_block`, `email_set_style` and
-`email_set_subject`. The person's Done saves what it made. It opens on its
+`email_set_subject`, and two of the design store's
+(`api/src/services/newsletter-designer-designs.ts`): `email_list_designs` and
+`email_use_design`, which replaces the email with a design made with the team's
+brand, read by the route, and hands the canvas a `set` operation (and a `meta`
+one for an empty subject or preview text). The person's Done saves what it made. It opens on its
 own only at the widest breakpoint (`2xl`), where four columns have room;
 narrower, a person opens the shared title-bar Assistant action. Newsletter
 designer is the highlighted third choice beside Help and Assistant and is
@@ -630,7 +656,9 @@ The same selected-team services back those screens and the following
 | `campaign_create`, `campaign_update`, `campaign_delete` | `clients_write` | Start a draft, change campaign fields including its follow-up agent, and delete a draft |
 | `campaign_duplicate` | `clients_write` | Copy a campaign into a new draft with its email, subject, preview text, from name, list and sender |
 | `pictures_list` | `clients_read` | List the available pictures in the team’s Documents folder |
-| `content_set` | `clients_write` | Write the full email from designer blocks without ids, at the last read `baseRevision` |
+| `design_list`, `design_get`, `stock_list` | `clients_read` | Find designs by kind or words in any language; read one with the team’s brand in a scheme, font pair, pictures and language; list the stock trades and places |
+| `design_use` | `clients_write` | Replace a draft’s email with a design at the last read `baseRevision`, filling an empty subject and preview text |
+| `content_set` | `clients_write` | Write the full email from designer blocks without ids, of all 31 kinds as `NEWSLETTER_DESIGNER_BLOCK_REFERENCE` describes them, at the last read `baseRevision` |
 | `senders_list`, `agents_list`, `templates_list` | `clients_read` | Discover eligible mailboxes, follow-up agents and saved designs |
 | `template_save`, `template_delete` | `clients_write` | Save a design from the campaign’s content document and delete a saved design |
 | `campaign_audience_resolve` | `clients_write` | Resolve the audience as the caller until ready, with recipient and skip counts |
@@ -640,8 +668,8 @@ The same selected-team services back those screens and the following
 | `campaign_send_authorization_get` | `clients_read` | Read the held-send authorization and review inputs |
 | `campaign_resume` | `clients_send` | Review and resume a held send at the exact authorization epoch and content revision |
 | `report_read`, `recipients_list` | `clients_read` | Read delivery, tracking, resend counts and recipient details |
-| `settings_get` | `clients_read` | Read newsletter settings and get the browser address for entering the form challenge secret |
-| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, and the challenge provider and site key |
+| `settings_get` | `clients_read` | Read newsletter settings, the brand included, and get the browser address for entering the form challenge secret |
+| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, the brand (trade, social pages, own pictures by place) and the challenge provider and site key |
 | `subscriber_alerts_get`, `subscriber_alert_agents_list` | `clients_read` | Read your own subscriber alert settings and eligible agents |
 | `subscriber_alerts_update` | `clients_write` | Set your own subscriber alert preference |
 | `record_get` | `clients_read` | Read a CRM record’s marketing consent, suppressions and recent campaigns |
@@ -887,6 +915,14 @@ fingerprint while the seven semantic definitions remain stable.
   every refusal at the team's edge and the person's rights, a sent campaign
   left as it went, a follow-up wake paging past its payload and reaching
   nothing else), both in the same `test:newsletter` gate.
+- Designs: `@nessie/newsletter-designs` `test/catalogue.test.ts` (the loaders,
+  the listing, searches in several languages and misspelled, requests and
+  their refusals), the admin's `test/newsletter-designs.test.ts` (every design
+  against the contract, hosted fonts and stock files),
+  `worker/test/db/newsletter-design-tools.test.ts`,
+  `api/test/newsletter-designs-mcp-db.test.ts` (also in `test:newsletter-mcp`:
+  designs, brand and all 31 kinds over `/mcp`) and
+  `api/test/newsletter-designer-designs.test.ts`.
 - The designer: `packages/schemas` `newsletter-designer*.test.ts` (the
   markup, each tool call and every refusal), `api/test/newsletter-designer.test.ts`
   (the route and the loop with a scripted model, requests in several
