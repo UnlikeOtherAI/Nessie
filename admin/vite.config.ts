@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
+import { adminBuildPlugins, sentryDocumentDefines } from './vite.build-plugins'
 
 // Both ports come from the one resolver the `predev` guard and the browser
 // harnesses read, so a worktree that takes its own pair moves the server, the
@@ -168,7 +168,7 @@ export default defineConfig(({ command, mode }) => {
     json: { namedExports: false, stringify: true },
     define: {
       // SDK diagnostics are optional production code; error capture stays enabled.
-      ...(command === 'build' ? { __SENTRY_DEBUG__: false } : {}),
+      ...(command === 'build' ? { __SENTRY_DEBUG__: false, ...sentryDocumentDefines } : {}),
       ...(executorApiPublicUrl ? {
         'import.meta.env.VITE_API_PUBLIC_URL': JSON.stringify(executorApiPublicUrl),
         'import.meta.env.VITE_ADMIN_PUBLIC_URL': JSON.stringify(
@@ -176,13 +176,8 @@ export default defineConfig(({ command, mode }) => {
         ),
       } : {}),
     },
-  plugins: [react(), tailwindcss(), ...(uploadSourceMaps ? [sentryVitePlugin({
-    org: env.SENTRY_ORG ?? 'unlikeotherai',
-    project: env.SENTRY_PROJECT ?? 'nessie-admin',
-    authToken: env.SENTRY_AUTH_TOKEN,
-    release: { name: env.VITE_SENTRY_RELEASE },
-    sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
-  })] : []), ...(includeAttachmentViewerFixture ? [{
+  plugins: [react(), tailwindcss(), ...(command === 'build' ? adminBuildPlugins(env, uploadSourceMaps) : []),
+    ...(includeAttachmentViewerFixture ? [{
     name: 'attachment-workbook-download-fixture',
     configureServer(server: import('vite').ViteDevServer) {
       server.middlewares.use((request, response, next) => {
@@ -206,6 +201,7 @@ export default defineConfig(({ command, mode }) => {
   }] : [])],
   build: {
     sourcemap: uploadSourceMaps ? 'hidden' : false,
+    manifest: true,
     assetsDir: 'admin-assets',
     rollupOptions: { output: bundleOutput, treeshake: bundleTreeshake },
   },
@@ -268,6 +264,7 @@ export default defineConfig(({ command, mode }) => {
     || includeNewsletterFixture
     || includeLocalOllamaAgentsFixture ? {
     build: {
+      manifest: true,
       assetsDir: 'admin-assets',
       rollupOptions: {
         output: bundleOutput,
