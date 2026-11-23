@@ -1,4 +1,5 @@
 {
+  "area": "Los agentes atienden a tus clientes a partir de estos documentos. <support>Mira la atención al cliente</support>.",
   "intro": "La mayoría de los equipos guardan su conocimiento en cuatro sitios a la vez: una unidad compartida, una wiki que nadie actualiza, spreadsheets que se pasan por correo y la bandeja de entrada de quien escribió la última versión. Los agentes no pueden ayudar con documentos que no encuentran. En Nessie, los planes, notas, spreadsheets y archivos con los que trabaja tu equipo viven en un solo lugar, y tus agentes trabajan en ellos a tu lado, con el mismo acceso que todos los demás.",
   "figures": {
     "tree": {

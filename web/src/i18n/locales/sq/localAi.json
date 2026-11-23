@@ -50,5 +50,22 @@
     "title": "Konfiguroni",
     "text": "Udhëzuesi hap pas hapi, me adresat e sakta që funksionojnë dhe kuptimin e çdo statusi, është <guide>modelet e IA-së në kompjuterët tuaj</guide>. Instalimi i aplikacionit është te <setup>Konfiguro Nessie Computer</setup>.",
     "cta": "Kërkoni një ftesë"
+  },
+  "routes": {
+    "label": "Ku shkon kërkesa",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Kompjuteri ose rrjeti i zyrës suaj",
+    "plan": {
+      "title": "Plani juaj personal i IA-së",
+      "program": "Codex ose Claude Code",
+      "provider": "OpenAI ose Anthropic",
+      "note": "Modeli punon në cloud-in e ofruesit."
+    },
+    "hosted": {
+      "title": "Një model që strehoni ju",
+      "server": "Serveri juaj i modelit",
+      "note": "Kërkesa nuk del jashtë rrjetit tuaj."
+    }
   }
 }

@@ -4,6 +4,7 @@ import {
   NewsletterCampaignUpdateSchema,
   NewsletterRecipientQuerySchema,
   newsletterDesignerView,
+  newsletterMissingSteps,
   type NewsletterCampaignStart,
 } from '@nessie/schemas'
 import {
@@ -12,6 +13,7 @@ import {
   listNewsletterRecipients,
   readNewsletterCampaign,
   readNewsletterReport,
+  readNewsletterSendAuthorization,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -24,6 +26,7 @@ import { NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { clientsNewsletterContentTools } from './clients-newsletter-content.js'
+import { clientsNewsletterDesignTools } from './clients-newsletter-designs.js'
 import { CampaignIdSchema, withNewsletter } from './clients-newsletter-runtime.js'
 import { clientsNewsletterSendingTools } from './clients-newsletter-sending.js'
 import { clientsNewsletterSettingsTools } from './clients-newsletter-settings.js'
@@ -33,7 +36,9 @@ const FormIdSchema = z.string().uuid().describe('A form id from nessie_contactfo
 /** Paired credentials with an explicit clients_send grant can send as their person. */
 export const clientsNewsletterTools = (): McpToolDefinition[] => [
   {
-    description: 'List the team’s newsletter campaigns: drafts, scheduled, sending and sent.',
+    description: 'List the team’s newsletter campaigns: drafts, scheduled, sending and sent, newest created first, '
+      + 'each with its counts. Performance averages are the mean of each sent campaign’s opened, clicked and '
+      + 'unsubscribed over delivered (sent − bounced), over sent campaigns in its range. A resend names the campaign it re-sends.',
     effect: 'read',
     inputSchema: {},
     title: 'List newsletter campaigns',
@@ -46,7 +51,9 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     },
   },
   {
-    description: 'Read one newsletter campaign as the newsletter page shows it, email included.',
+    description: 'Read one newsletter campaign as the newsletter page shows it, email included: `needs` lists what a '
+      + 'draft still needs before it can go, `resend` names the campaign a resend re-sends, and a sending one carries '
+      + '`sendAuthorization` (status required: held until nessie_newsletter_campaign_resume).',
     effect: 'read',
     inputSchema: { campaignId: CampaignIdSchema },
     title: 'Read a newsletter campaign',
@@ -57,19 +64,27 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       if (!scope) return NOT_IN_CLIENTS
       return clientsCall(async () => {
         const campaign = await readNewsletterCampaign(context.prisma, scope, input.campaignId as string)
-        return { ...campaign, designer: newsletterDesignerView({
-          document: campaign.content, subject: campaign.subject, previewText: campaign.previewText,
-        }) }
+        return {
+          ...campaign,
+          designer: newsletterDesignerView({
+            document: campaign.content, subject: campaign.subject, previewText: campaign.previewText,
+          }),
+          needs: campaign.status === 'draft' ? newsletterMissingSteps(campaign) : [],
+          ...(campaign.status === 'sending'
+            ? { sendAuthorization: await readNewsletterSendAuthorization(context.prisma, scope, campaign.id) } : {}),
+        }
       })
     },
   },
   {
     description:
-      'Start a draft newsletter campaign, blank or from a template or another campaign’s email.',
+      'Start a draft newsletter campaign, blank or from a template or another campaign’s email. For a ready-made '
+      + 'design, start it blank and use nessie_newsletter_design_use.',
     effect: 'write',
     inputSchema: {
       fromCampaignId: z.string().uuid().optional().describe('Start from a copy of this campaign’s email.'),
-      listId: z.string().uuid().nullable().optional().describe('The contact list it goes to.'),
+      listId: z.string().uuid().nullable().optional()
+        .describe('The contact list it goes to, from nessie_clients_contactlists_list.'),
       name: z.string().trim().min(1).max(200).describe('The team’s name for it; recipients see the subject.'),
       templateId: z.string().uuid().optional().describe('Start from this saved template.'),
     },
@@ -114,6 +129,10 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: {
       campaignId: CampaignIdSchema,
       ...NewsletterCampaignUpdateSchema.innerType().shape,
+      listId: NewsletterCampaignUpdateSchema.innerType().shape.listId
+        .describe('A contact list from nessie_clients_contactlists_list, or null. A resend keeps its own.'),
+      senderConnectionId: NewsletterCampaignUpdateSchema.innerType().shape.senderConnectionId
+        .describe('A mailbox from nessie_newsletter_senders_list, or null.'),
     },
     title: 'Update a newsletter campaign',
     name: 'nessie_newsletter_campaign_update',
@@ -150,7 +169,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
   {
     description:
       'List a campaign’s recipients a page at a time: address, name, what became of the email, opens, clicks '
-      + 'and unsubscribes. Pass `nextCursor` back for the next page.',
+      + 'and unsubscribes. For the next page, pass the answer’s meta.nextCursor as `cursor`.',
     effect: 'read',
     inputSchema: {
       campaignId: CampaignIdSchema,
@@ -180,6 +199,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     }),
   },
   ...clientsNewsletterContentTools(),
+  ...clientsNewsletterDesignTools(),
   ...clientsNewsletterSendingTools(),
   ...clientsNewsletterSettingsTools(),
   {

@@ -111,8 +111,11 @@ export const ApprovalGate = ({
   const gate = readApprovalGate(metadata)
   const { approval, clients } = useApprovalPresentation(gate)
   const active = !projectedReceipt && gate?.status === 'pending' && approval.data?.status === 'pending'
+  // An email to an agent's subscribers is shown whole, like any send, on the ordinary card
+  // (docs/standards/agent-email-subscribers.md).
   const mailSendTool = gate?.toolName === 'email_send' || gate?.toolName === 'mailbox_send'
-    || gate?.toolName === 'gmail_draft_send' || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
+    || gate?.toolName === 'gmail_draft_send' || gate?.toolName === 'email_subscribers_send'
+    || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
     ? gate.toolName : undefined
   const isMailSend = Boolean(mailSendTool)
   const isGmailSend = mailSendTool === 'gmail_draft_send'
@@ -223,10 +226,10 @@ export const ApprovalGate = ({
       && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
         && readyFiles.ids.includes(file.id))))
   // Which agent is asking. The same resolution the audit trail uses, for the
-  // same reason: an id answers nothing about whether to say yes.
-  const asker = approval.data?.agentId
-    ? resolveActor('agent', approval.data.agentId)
-    : null
+  // same reason: an id answers nothing about whether to say yes, so an agent the
+  // surface cannot name (a family chat has no agent directory) is left out.
+  const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
+  const asker = resolvedAsker?.named ? resolvedAsker : null
   const submit = (resolution: Resolution) => {
     resolve.mutate(
       { id: gate.approvalId, resolution },
@@ -281,7 +284,8 @@ export const ApprovalGate = ({
       ) : null}
       {boundaryReason ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
+          {/* A send's reason is its own sentence; the prompt belongs to a note's automated review. */}
+          {isMailSend ? boundaryReason : `${t('child.approvalGate.boundaryPrompt')} ${boundaryReason}`}
         </p>
       ) : null}
       {details && isContentPreview ? (

@@ -1,8 +1,8 @@
 # An agent's mailbox is its own store
 
-The expanded product contract for every persistent agent, PA address naming,
-separate receiving/sending controls, Jev reply admission, searchable mail and
-seven-day Spam retention is [emails.md](../emails.md). Its delivery section
+The expanded product contract for every persistent agent's id-based address,
+receiving/sending controls, team-only receiving, Jev screening and admission,
+searchable mail and seven-day Spam and Quarantine retention is [emails.md](../emails.md). Its delivery section
 records the current verification and rollout status.
 
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
@@ -11,7 +11,7 @@ session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
 - **An agent's mailbox is its own store, and everything about it is
-  structural.** Hosted agent email (`support@team.org.nessie.works`, Amazon SES
+  structural.** Hosted agent email (`{mailboxId}@agent.nessie.works`, Amazon SES
   integrated directly, off unless four `NESSIE_EMAIL_*` variables are set) keeps
   mail in `email_messages` rather than `Message` rows, with a private backing
   channel per mailbox and one thread per conversation as the
@@ -21,9 +21,14 @@ file is the rule**.
   receipt id in the same transaction that queues indexing and admission**, so an SNS retry
   cannot double-send or double-spend, while the forgeable `Message-ID` stays a
   threading index that degrades to a new conversation; **receipt delivery queues work rather than waking a run**: SES spam, malware
-  and authentication failures enter Spam before provider calls; bulk/DSN mail
-  is indexed without replies; other mail crosses durable Jev admission against
-  current authorized instructions before any main-agent run; and **sending is gated structurally in
+  and authentication failures, blocked senders and rate-limited floods enter
+  Spam before provider calls; everything else waits in `screening`, read by
+  no list, search, tool or run, until the sender screen (a DMARC-proven team
+  member read live from UOA, or an allowed sender) and Jev's prompt-injection
+  screen move it to the Inbox, Spam or Quarantine — a failed screen is never a
+  pass; only Inbox mail is indexed, and it crosses durable Jev admission against
+  current authorized instructions (the mailbox's own and the agent's) before
+  any main-agent run, DSN mail never; and **sending is gated structurally in
   `email-send-gate.ts` through `forceApproval`**, not in `PolicyRule` rows,
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
   a policy-only gate would be absent wherever nobody configured one. Every
@@ -76,8 +81,8 @@ file is the rule**.
   caller can forget, and counting outside the transaction let two concurrent
   runs both pass the last slot. An email attachment asks the same
   agent-visibility question the mailbox reads ask, so the byte surface and the
-  conversation surface close together. Deleting a mailbox retires its address
-  permanently. Details: `AGENTS.md` → "Agent email"; plan:
+  conversation surface close together. An address is the mailbox's id and is
+  never reused; there is no route that removes an agent's address. Details: `AGENTS.md` → "Agent email"; plan:
   `docs/plans/2026-09-02-agent-email.md`; AWS setup: `docs/deployment/configuration.md`.
 
 ## Detail
@@ -85,8 +90,9 @@ file is the rule**.
 Moved verbatim out of the former `AGENTS.md` → "Agent email — an agent's own mailbox".
 
 
-Every persistent agent can opt into its own address
-(`support@team.org.nessie.works`). People can include it in a thread; replies
+Every persistent agent has its own address
+(`{mailboxId}@agent.nessie.works`), allocated on the first entitled read with
+receiving off. People can include it in a thread; replies
 require sending permission and current authorized instructions and explicit human approval of the frozen draft. **Amazon SES is integrated directly** — the
 deployment's own account sends and receives, an address is unique per
 deployment, and the feature is OFF unless four `NESSIE_EMAIL_*` variables are
@@ -148,6 +154,11 @@ Attachment selection is frozen in the same server-only draft as recipients and b
 
 ## Every agent email is reviewed
 
+The one exception is an agent's email to the members of its own team who
+switched its emails on, when everything the run read is something each of them
+may read in the team: [agent email subscribers](agent-email-subscribers.md).
+Everything below is about every other email.
+
 `email_send` always parks the exact server-frozen draft for human Send/Cancel,
 including older mailboxes whose persisted policy is `auto_reply` or `auto`.
 Jev admission and sending capability authorize preparing a useful reply, not
@@ -178,3 +189,20 @@ mailbox; routing, claiming, waking and the send gate are all structural.
 Read [the product contract](../emails.md) for identities, sending consent and Spam.
 Focused server gates and the local headless inbox journey are linked from
 [agent email UI verification](../testing/agent-email-ui.md).
+
+## Screening received mail
+
+Received mail is held in `screening` until `worker/src/control/agent-email/screening.ts`
+decides it. The sender screen (`sender-admission.ts`) admits a DMARC-proven
+From that is an exact or domain rule on the mailbox's allowed senders, or a
+current member of its team read from the UOA roster as the mailbox's enabling
+authorizer; an unbound install reads its own membership. No roster or member
+address is persisted. Jev then reads the subject and the whole text in bounded
+windows; a `prompt_injection` answer, or text too long to read whole, holds the
+message in Quarantine. Processing claims, fences and retries are the same rows
+and leases as indexing and admission (`processing-claim.ts`). Restore from Spam
+allows the exact sender and screens again; Release from Quarantine is a
+person's override for one message. Approved agent sends add their recipients
+to the allowed senders inside the queueing transaction, never a blocked one.
+The focused gate is `test:agent-email-processing` on `@nessie/worker`, which
+includes `test/db/agent-email-screening.test.ts`.

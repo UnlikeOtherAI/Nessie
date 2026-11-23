@@ -24,7 +24,7 @@ export const termsUrl = 'https://nessie.works/terms'
 
 /** The helpers the landing page introduces, in reading order. */
 export const helperOrder: readonly HelperKey[] = [
-  'nessie', 'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip',
+  'nessie', 'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas',
 ]
 
 export type HelpTopic = 'homework' | 'shopping' | 'calendar' | 'paperwork' | 'chat'

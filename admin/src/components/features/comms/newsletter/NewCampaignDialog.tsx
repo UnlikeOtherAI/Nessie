@@ -2,11 +2,12 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NEWSLETTER_LIMITS, type CommsContactList, type NewsletterCampaignSummary } from '@nessie/schemas'
 
-import { useCreateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
+import { useCreateNewsletterCampaign, useUpdateNewsletterCampaign } from '../../../../facades/comms-newsletter/hooks'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
+import { DesignStore } from './designs/DesignStore'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { StartingPoints } from './StartingPoints'
 import { useStartingPoint } from './useStartingPoint'
@@ -32,6 +33,7 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
   const refusal = useNewsletterRefusal()
   const starting = useStartingPoint(pastCampaigns)
   const create = useCreateNewsletterCampaign()
+  const update = useUpdateNewsletterCampaign()
   const [name, setName] = useState('')
   // Nothing chosen yet means the first list, once the lists are in.
   const [chosenList, setChosenList] = useState<string | null>(initialListId ?? null)
@@ -44,9 +46,28 @@ export const NewCampaignDialog = ({ initialListId, lists, onClose, onCreated, pa
     setAttempted(true)
     if (!name.trim()) return
     setError('')
+    const design = starting.design
     create.mutateAsync({ listId: listId || null, name: name.trim(), start: starting.start() })
+      // A design brings its subject and preview text; the campaign opens whether or not they could be written.
+      .then((campaign) => (design
+        ? update.mutateAsync({
+          id: campaign.id, patch: { previewText: design.email.previewText, subject: design.email.subject },
+        })
+          .then(() => campaign, () => campaign)
+        : campaign))
       .then((campaign) => onCreated(campaign.id))
       .catch((failure: unknown) => setError(refusal(failure, t('new.failed'))))
+  }
+
+  // The design store is a step of this dialog: it takes the dialog over, and gives it back with a design or without.
+  if (starting.browsing) {
+    return (
+      <Dialog description={t('designs.storeLead')} onClose={starting.stopBrowsing} open size="full" title={t('designs.title')}>
+        <DesignStore
+          initial={starting.design ? { choice: starting.design.choice, id: starting.design.design.id } : null}
+          onLeave={onClose} onUse={starting.useDesign} />
+      </Dialog>
+    )
   }
 
   return (

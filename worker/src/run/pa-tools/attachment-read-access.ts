@@ -93,7 +93,7 @@ const recordReadFor = async (
   if (attachment.emailMessageId) {
     const email = await context.prisma.emailMessage.findFirst({
       where: { id: attachment.emailMessageId,
-        folder: { not: 'spam' }, deletedAt: null },
+        folder: { in: ['inbox', 'sent'] }, deletedAt: null },
       select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true,
         conversationId: true },
     })
@@ -118,6 +118,9 @@ const recordReadFor = async (
     else context.consumedSources?.add({ scopeId: member.userId, scopeType: 'user' })
     return
   }
+  // A picture saved from a public web address (`web_picture_save`): its bytes are the public internet's, so
+  // reading it restricts nobody. It is still read only by whom the predicate above let through.
+  if (await context.prisma.webPicture.count({ where: { attachmentId: attachment.id } })) return
   if (attachment.uploaderId === member.userId) {
     // The person's own file: a read of their private material.
     context.consumedSources?.add({ scopeId: member.userId, scopeType: 'user' })

@@ -149,9 +149,48 @@ dbTest('the team week through the tool hides exactly what the Calendar page hide
 
     // The tool's own entry point takes the team scope; the own-calendar arguments are refused with it.
     await assert.rejects(runCalendarEventsListTool(context, { scope: 'team', calendarId: 'primary' }),
-      /only timeMin and timeMax/u)
+      /calendarId and query are for your own calendar/u)
+
+    // Narrowed to Dad and Gran, and asked when they are free for an hour: the page's own finder.
+    tokens.length = 0
+    const narrowed = JSON.parse((await runTeamWeekRead(context, { scope: 'team', timeMin: FROM, timeMax: TO,
+      people: [users.dad!.id, users.gran!.id], freeMinutes: 60 }, fetch)).outputPreview) as TeamCalendarWeek & {
+      freeTime: { slots: { start: string; end: string }[]; checked: string[]; unknown: string[]; hoursNotSet: string[] }
+    }
+    assert.deepEqual(narrowed.people.map((person) => person.displayName).sort(), ['dad', 'gran'])
+    assert.equal(narrowed.roster.length, 4, 'the roster still names the team')
+    assert.deepEqual(tokens, ['token-dad'], 'only the people named are read, and a hidden calendar not at all')
+    assert.deepEqual(narrowed.freeTime.checked, [users.dad!.id])
+    assert.deepEqual(narrowed.freeTime.unknown, [users.gran!.id], 'a hidden calendar is unknown, never free')
+    assert.deepEqual(narrowed.freeTime.hoursNotSet, [users.dad!.id])
+    // Nobody set working hours, so any hour counts: everything outside Dad's one busy stretch.
+    assert.deepEqual(narrowed.freeTime.slots, [
+      { start: FROM, end: '2026-11-17T15:30:00.000Z' },
+      { start: '2026-11-17T17:15:00.000Z', end: TO },
+    ])
+    await assert.rejects(runTeamWeekRead(context, { scope: 'team', people: ['dad'] }, fetch),
+      /people \(user ids from its roster\)/u)
     await assert.rejects(runTeamWeekRead(context, { scope: 'team', timeMin: FROM,
       timeMax: '2027-01-30T00:00:00.000Z' }, fetch), /at most 31 days/u)
+    // A project calendar Tom can open: its name, events and notes reach the answer, so the project's
+    // scope joins the basis, even with no dated ticket in that project.
+    const garden = await prisma.project.create({
+      data: { organizationId: org.id, name: 'Garden', teamId: home.team.id },
+    })
+    await prisma.projectMember.create({ data: { projectId: garden.id, userId: users.tom!.id } })
+    const gardenCalendar = await prisma.nessieCalendar.create({ data: { organizationId: org.id, teamId: home.team.id,
+      ownerKind: 'project', projectId: garden.id, name: 'Garden plan', createdByUserId: users.tom!.id } })
+    await prisma.nessieCalendarEvent.create({ data: { calendarId: gardenCalendar.id, organizationId: org.id,
+      teamId: home.team.id, title: 'Plant bulbs', notes: 'Back bed', createdByUserId: users.tom!.id,
+      startsAt: new Date('2026-11-18T10:00:00Z'), endsAt: new Date('2026-11-18T11:00:00Z'),
+      attendeeUserIds: [users.tom!.id] } })
+    const gardenSources = createConsumedSourceSink()
+    const withCalendar = JSON.parse((await runTeamWeekRead({ ...context, consumedSources: gardenSources },
+      { scope: 'team', timeMin: FROM, timeMax: TO }, fetch)).outputPreview) as TeamCalendarWeek
+    assert.deepEqual(withCalendar.calendars.map((calendar) => calendar.name), ['Garden plan'])
+    assert.ok(gardenSources.list().some((source) => source.scopeType === 'project' && source.scopeId === garden.id),
+      'a project calendar in the answer is that project’s to read')
+
     // Somebody outside the team reads none of it.
     const outsider = { ...context, actorContext: { ...actorContext,
       actor: { actorId: users.outsider!.id, actorType: 'user', roles: ['member'] } } } as BuiltinToolRuntimeContext

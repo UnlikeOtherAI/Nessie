@@ -1,6 +1,6 @@
 # Agent email — hosted mailboxes on Amazon SES
 
-Hosted agent mailboxes give each agent its own address (`support@team.org.nessie.works`),
+Hosted agent mailboxes give each agent its own address (`{mailboxId}@agent.nessie.works`),
 so people can CC an agent into an email thread and it can reply. This is the
 operator guide: AWS setup, configuration, verification and the operating rules.
 
@@ -18,9 +18,8 @@ see [connected-mailboxes.md](connected-mailboxes.md); nothing is configured by
 an operator there and no mail is stored in Nessie.
 
 The feature is **off unless configured**, and partial configuration is named
-rather than degraded: the claim flow refuses with `AGENT_MAIL_UNCONFIGURED`
-listing exactly which variables are missing, the agent's Email address section
-(its page's Access tab) shows an owner that same list, the inbound route answers `503`, and the worker logs
+rather than degraded: the agent's Email section (its page's Access tab) says
+email is not available here and no address is allocated, the inbound route answers `503`, and the worker logs
 `[worker.agent-email] disabled` at boot and registers no handlers.
 
 ## AWS setup (one-time, per deployment)
@@ -47,7 +46,7 @@ for the Nessie Mail account, CLI profiles, activation and recovery.
    Request production access before anyone expects outbound mail to work.
 3. **Point MX at SES inbound**, so mail for the domain reaches you at all:
    ```
-   *.nessie.works.  MX  10 inbound-smtp.<region>.amazonaws.com.
+   agent.nessie.works.  MX  10 inbound-smtp.<region>.amazonaws.com.
    ```
    Preserve the root MX serving human mail. Explicit DNS names can shadow a
    wildcard: verify a nested team/org address. Use `mailout.nessie.works` for
@@ -97,7 +96,7 @@ for the Nessie Mail account, CLI profiles, activation and recovery.
      "Enabled": true,
      "TlsPolicy": "Require",
      "ScanEnabled": true,
-     "Recipients": [".nessie.works"],
+     "Recipients": ["agent.nessie.works"],
      "Actions": [
        {"S3Action": {"BucketName": "nessie-mail-inbound", "ObjectKeyPrefix": "inbound/",
          "TopicArn": "arn:aws:sns:<region>:<account-id>:nessie-mail"}}
@@ -141,7 +140,7 @@ credential chain applies.
 | Variable | Required | Meaning |
 |---|---|---|
 | `NESSIE_EMAIL_SES_REGION` | yes | SES region. Everything above lives in it. |
-| `NESSIE_EMAIL_DOMAIN` | yes | Default mail domain (`nessie.works`). Must be a verified SES identity. |
+| `NESSIE_EMAIL_DOMAIN` | yes | The deployment's mail domain (`nessie.works`). Must be a verified SES identity. Agent addresses are `{mailboxId}@agent.<this domain>`, so `agent.<this domain>` needs the SES inbound MX. |
 | `NESSIE_EMAIL_INBOUND_S3_BUCKET` | yes | Bucket the receipt rule writes raw MIME to. |
 | `NESSIE_EMAIL_SNS_TOPIC_ARN` | yes | The one topic. Notifications from any other topic are refused even when correctly signed. |
 | `NESSIE_EMAIL_SES_ACCESS_KEY_ID` / `NESSIE_EMAIL_SES_SECRET_ACCESS_KEY` | no | Static credentials. Omit both to use the SDK default chain (instance profile / IRSA). |
@@ -179,9 +178,10 @@ configuration is incomplete.
   accepting a message and recording that it did, the message shows
   `delivery_unknown` in the mailbox and stays there — a retry would be a second
   copy in the recipient's inbox, which is not recoverable.
-* **Deleting a mailbox retires its address permanently.** The row is kept and
-  the unique index keeps the local part off the market, so a recycled name can
-  never inherit an old correspondent's trust.
+* **An address is never reused.** It is the mailbox's own id, so no later
+  mailbox can inherit an old correspondent's trust. There is no way to take an
+  agent's address away: turning receiving off keeps it, and deleting the agent
+  ends its mailbox.
 * **Sending requires current authorization**: **Can write emails for you to send** is a separate
   mailbox permission, authorized instructions govern whether it should send,
   and inbound replies pass Jev before waking the agent. The mailbox's send policy decides

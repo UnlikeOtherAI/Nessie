@@ -49,7 +49,8 @@ const sendRecruitError = (reply: FastifyReply, error: unknown): boolean => {
 
 export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
-  const accessDeps = { humanAuthority: deps.humanAuthority, prisma, realtimeHub: deps.realtimeHub }
+  const accessDeps = { humanAuthority: deps.humanAuthority, prisma, realtimeHub: deps.realtimeHub,
+    mailbox: { emailConfig: deps.config.email, uoaAssuranceResolver: deps.uoaAssuranceResolver } }
   const recruits = createNessieRecruitDeps({
     fileService: deps.fileService,
     humanAuthority: deps.humanAuthority,

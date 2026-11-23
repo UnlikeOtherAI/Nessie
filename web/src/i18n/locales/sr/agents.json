@@ -1,4 +1,5 @@
 {
+  "area": "Tražite čet koji dele vaši ljudi i agenti? <communication>Pogledajte timski čet</communication>.",
   "intro": "Svaki tim ima posao koji je jasan, ponavlja se i koji niko ne voli: jutarnja provera, prvi odgovor, rezime, praćenje. U Nessie-ju ga predajete agentu — AI kolegi sa imenom, opisom posla i samo onim pristupom koji mu date — a on obavlja posao tamo gde vaš tim već razgovara.",
   "channelDemo": {
     "channel": "operacije",
@@ -54,5 +55,30 @@
     "title": "Počnite jednim poslom",
     "text": "Izaberite jedan zadatak koji vaš tim ponavlja svake nedelje i predajte ga agentu. <agents>Vodič za agente</agents>, <conversations>rad sa agentom</conversations> i <automations>okidači i automatizacije</automations> prikazuju svaki korak.",
     "cta": "Zatražite pozivnicu"
+  },
+  "reach": {
+    "label": "Čemu agent može da pristupi",
+    "default": {
+      "title": "Podrazumevano",
+      "text": "Nessie-jevi sopstveni alati, kao što su veb pretraga, dokumenti i zadaci."
+    },
+    "switches": "Posle svakog prekidača",
+    "apps": {
+      "title": "Aplikacije",
+      "text": "Aplikacije koje je vaš tim povezao."
+    },
+    "browser": {
+      "title": "Pregledač u oblaku",
+      "text": "Sajtovi u pregledaču tima, u koje je prijavljena osoba."
+    },
+    "computers": {
+      "title": "Računari",
+      "text": "Računari na kojima sme da radi."
+    },
+    "email": {
+      "title": "Imejl",
+      "text": "Sopstvena imejl adresa."
+    },
+    "note": "Svaki prekidač se čuva čim ga pritisnete. Pregledač u oblaku uključuje vlasnik ili administrator organizacije."
   }
 }

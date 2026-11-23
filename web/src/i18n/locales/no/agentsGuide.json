@@ -170,12 +170,15 @@
     "figureCaption": "Tilgang: hver bryter lagres når du trykker på den."
   },
   "email": {
-    "title": "Gi den en e-postadresse",
+    "title": "Agentens e-postadresse",
     "steps": [
-      "Åpne agentens fane <strong>Avansert</strong>, velg <strong>Tilgang</strong> og gå til <strong>E-post</strong>.",
-      "Skriv <strong>Navnet før @</strong>. Nessie sier om det er <strong>Ledig</strong> eller <strong>Tatt</strong>.",
-      "Slå på <strong>Kan skrive e-poster som du sender</strong> hvis den skal lage utkast til svar. Du trykker på <strong>Send</strong> på hvert enkelt.",
-      "Les posten fra e-postadressen under <strong>Hvor den brukes</strong> på fanen <strong>Om</strong>, eller via <strong>Åpne innboks</strong>. Post flyttet til <strong>Søppelpost</strong> slettes etter syv dager; <strong>Gjenopprett til innboks</strong> henter tilbake én."
+      "Hver agent har sin egen adresse. Åpne agentens fane <strong>Avansert</strong>, velg <strong>Tilgang</strong> og gå til <strong>E-post</strong> for å se den, og navnet den sender som: agentens navn og teamets navn.",
+      "Slå på <strong>Motta e-post</strong>. Folk i teamet ditt kan da sende e-post til den. Jev sjekker hver melding først og holder tilbake alt som prøver å ta over agenten, i <strong>Karantene</strong>.",
+      "Under <strong>Når en e-post kommer</strong> skriver du hva den skal gjøre med posten sin, for eksempel åpne en sak for hvert Sentry-varsel, og trykker på <strong>Lagre instruksjoner</strong>. Uten instruksjoner beholder den posten i innboksen og gjør ingenting med den.",
+      "For å la noen utenfor teamet sende e-post til den, legg dem til under <strong>Tillatte avsendere</strong>: en adresse, eller @ og et domene for alle der. Personer den sender e-post til etter at du har trykket på <strong>Send</strong>, legges til for deg. Post fra <strong>Blokkerte avsendere</strong> går rett til <strong>Søppelpost</strong>.",
+      "Slå på <strong>Kan skrive e-poster som du sender</strong> hvis den skal skrive e-poster. Du trykker på <strong>Send</strong> på hver enkelt.",
+      "Slå på <strong>E-post meg det den sender</strong> for å få e-postene den sender til personene som ber om dem, for eksempel en ukentlig rapport. Hver person slår det av og på for seg selv. En eier eller administrator i teamet tillater først agenten å sende til dem, og en e-post som nevner noe en av leserne kanskje ikke har lov til å se, venter på at eieren av agenten trykker på <strong>Send</strong>.",
+      "<strong>Åpne innboks</strong> for å lese posten og hele tråder. Du kan ikke skrive derfra; be agenten om det i stedet. Post i <strong>Søppelpost</strong> eller <strong>Karantene</strong> slettes etter syv dager. <strong>Gjenopprett til innboks</strong> eller <strong>Frigi til innboks</strong> henter tilbake en melding, og <strong>Blokker avsender</strong> stopper noen for godt."
     ],
     "note": "E-post avhenger av hvordan Nessie er satt opp. Der den ikke er det, sier Tilgang <strong>E-post er ikke tilgjengelig her ennå.</strong>"
   },

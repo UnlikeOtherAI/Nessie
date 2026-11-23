@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Bültenler ve formlar",
       "title": "Bültenler, kayıt formları ve iletişim formları",
-      "summary": "Bir kişi listesine bülten hazırlayıp gönderin, performansını görün ve web sitenizde kayıtları ve mesajları toplayın."
+      "summary": "Hazır bir tasarımdan bülten başlatın, bir kişi listesine gönderin, nasıl gittiğini görün ve web sitenizde kayıt formları ile mesajları toplayın."
     },
     "docsOutreach": {
       "navLabel": "Toplu iletişim ve giden kutusu",
@@ -251,6 +251,21 @@
       "navLabel": "Ayarlarınız",
       "title": "Ayarlarınız",
       "summary": "Nasıl göründüğünüzü ve ekibinizin takviminizden ne gördüğünü seçin; bağlı hesaplarınızla ve erişim anahtarlarınızla ilgilenin."
+    },
+    "marketing": {
+      "navLabel": "Sosyal medya ve kampanyalar",
+      "title": "Tarayıcı kullanan ajanlarla pazarlama",
+      "summary": "Ajanlar, bir kez oturum açtığınız bir tarayıcı üzerinden sosyal medya hesaplarınızda ve her web sitesinde çalışır; bültenlerinizi ve kampanyalarınızı gönderir. Dışarı çıkan her şeyi siz onaylarsınız."
+    },
+    "communication": {
+      "navLabel": "Ekip sohbeti",
+      "title": "Ajanlarınızın da çalıştığı ekip sohbeti",
+      "summary": "Tüm ekibiniz için kanallar, konu dizileri, doğrudan mesajlar ve aramalar; Avrupa’da geliştirilmiş ve barındırılıyor. Ajanlar konu dizisinde yanıt verir ve önemli bir adım atmadan önce size sorar."
+    },
+    "support": {
+      "navLabel": "Müşteri desteği",
+      "title": "Bildiklerinizden yanıt veren müşteri desteği",
+      "summary": "Her müşteri kanalı tek bir gelen kutusunda. Bir ajan, seçtiğiniz belgelerden müşterinin dilinde yanıt verir ve emin olmadığında konuşmayı bir kişiye devreder."
     }
   }
 }

@@ -1,4 +1,5 @@
 {
+  "area": "Ag úsáid brabhsálaí le haghaidh meáin shóisialta agus taighde? <marketing>Féach cad a dhéanann gníomhaire margaíochta leis</marketing>.",
   "intro": "Níor tógadh formhór na mbogearraí a úsáideann do ghnólacht riamh do ghníomhairí. An córas áirithinte, tairseach orduithe an tsoláthraí, an córas stoic, tairseach tairiscintí na comhairle, tairseach réadmhaoine, Facebook agus Instagram do chuideachta: níl nascóir ag aon cheann acu, agus ní bheidh ag formhór acu go deo. Níl ceann de dhíth ar ghníomhairí Nessie. Úsáideann siad brabhsálaí, díreach cosúil le duine ar bith eile ar d’fhoireann.",
   "bookingsDemo": {
     "session": "Logáil isteach foirne",
@@ -51,5 +52,23 @@
     "text": "Bíonn brabhsálaí níos moille ná nascóir, agus d’fhéadfadh suíomh gréasáin athrú faoina bhun. Nuair a chuireann córas nasc ceart ar fáil — Google Workspace, Xero, HubSpot nó aon aip san App Store — úsáideann gníomhairí é sin agus coinníonn siad an brabhsálaí do gach rud eile. I do bhogearraí féin, oibríonn <employees>fostaí digiteach</employees> ar an leathanach taobh leis an duine atá á úsáid.",
     "see": "Féach air ag obair i <restaurant>mbialann</restaurant>, i <escapeRoom>seomra éalaithe</escapeRoom>, i <architects>stiúideo ailtireachta</architects> nó i <shop>siopa</shop>.",
     "cta": "Iarr cuireadh"
+  },
+  "reach": {
+    "label": "Na láithreáin a shroicheann gach brabhsálaí",
+    "cloud": {
+      "title": "Brabhsálaí scamall na foirne",
+      "text": "Comhroinntear é idir gníomhairí na foirne, agus a gcluaisíní féin ag gach duine."
+    },
+    "computer": {
+      "title": "Brabhsálaí ar do ríomhaire",
+      "text": "Tríd an aip Nessie atá suiteáilte ansin."
+    },
+    "sites": {
+      "public": "Láithreáin phoiblí",
+      "network": "Córais ar do líonra féin",
+      "address": "Láithreáin nach bhfuil iontaofa ach le seoladh d’oifige"
+    },
+    "yes": "Sroicheann",
+    "no": "Ní shroicheann"
   }
 }

@@ -1,0 +1,252 @@
+{
+  "title": "Calendario",
+  "previousDay": "Giorno precedente",
+  "nextDay": "Giorno successivo",
+  "previousWeek": "Settimana precedente",
+  "nextWeek": "Settimana successiva",
+  "today": "Oggi",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "Tutto il giorno",
+  "busy": "Occupato",
+  "free": "Libero",
+  "away": "Assente",
+  "notWorking": "Fuori orario di lavoro",
+  "untitled": "Senza titolo",
+  "you": "Tu",
+  "loading": "Carico i calendari di tutti…",
+  "error": "Non è stato possibile caricare il calendario.",
+  "tryAgain": "Riprova",
+  "saveFailed": "Il salvataggio non è riuscito. Riprova.",
+  "view": {
+    "label": "Periodo mostrato",
+    "day": "Giorno",
+    "week": "Settimana"
+  },
+  "grid": {
+    "label": "Chi è libero",
+    "person": "Persona"
+  },
+  "people": {
+    "label": "Persone mostrate",
+    "everyone": "Tutti",
+    "some_one": "{{count}} persona su {{total}}",
+    "some_many": "{{count}} persone su {{total}}",
+    "some_other": "{{count}} persone su {{total}}",
+    "search": "Trova una persona",
+    "noMatch": "Nessuno con questo nome.",
+    "showEveryone": "Mostra tutti"
+  },
+  "row": {
+    "openWeek": "Mostra la settimana di {{name}}",
+    "hidden": "Non mostra al team nulla del suo calendario",
+    "notConnected": "Nessun calendario collegato",
+    "unavailable": "Il calendario non può essere letto in questo momento",
+    "needsPermission": "Il tuo account è collegato senza il calendario",
+    "notCountedFree": "Non contato come libero"
+  },
+  "now": {
+    "line": "Adesso, {{time}}",
+    "busyUntil": "Occupato fino alle {{time}}",
+    "freeUntil": "Libero fino alle {{time}}",
+    "freeToday": "Libero per il resto della giornata",
+    "awayUntil": "Assente fino alle {{time}}",
+    "notWorkingUntil": "Fuori orario di lavoro fino alle {{time}}"
+  },
+  "details": {
+    "busyOnly": "Il team vede solo l’orario.",
+    "markedFree": "Segnato come libero, quindi non contato come occupato.",
+    "alsoIn": "Partecipano anche: {{names}}",
+    "with": "Con {{guests}}",
+    "more_one": "e {{count}} altro",
+    "more_many": "e altri {{count}}",
+    "more_other": "e altri {{count}}"
+  },
+  "legend": {
+    "label": "Cosa mostrano le righe",
+    "titled": "Occupato, con il dettaglio",
+    "busy": "Occupato",
+    "free": "Segnato come libero",
+    "off": "Fuori orario di lavoro o assente",
+    "unknown": "Non si può sapere"
+  },
+  "yours": {
+    "title": "Il tuo calendario",
+    "connected": "Viene mostrato {{account}}.",
+    "notConnected": "Collega il tuo calendario e il tuo tempo comparirà qui insieme a quello degli altri.",
+    "noProvider": "Qui non è ancora possibile collegare i calendari.",
+    "connectGoogle": "Collega Google Calendar",
+    "connectMicrosoft": "Collega Outlook",
+    "needsPermission": "{{account}} è collegato solo per la posta. Consenti il calendario per mostrarlo qui.",
+    "needsReconnect": "Devi accedere di nuovo a {{account}}.",
+    "unavailable": "{{account}} non può essere letto in questo momento. Tornerà visibile appena possibile.",
+    "allowCalendar": "Consenti il calendario",
+    "reconnect": "Accedi di nuovo"
+  },
+  "zone": {
+    "ahead": "{{place}}, {{hours}} h avanti",
+    "behind": "{{place}}, {{hours}} h indietro"
+  },
+  "hours": {
+    "title": "Il tuo orario di lavoro",
+    "setForYou": "Per te è impostato dal lunedì al venerdì, dalle 9:00 alle 17:00. Puoi cambiarlo qui quando vuoi.",
+    "from": "{{day}} dalle",
+    "until": "{{day}} fino alle",
+    "zone": "Fuso orario",
+    "invalid": "Ogni giorno deve finire dopo l’inizio, e almeno un giorno deve essere lavorativo."
+  },
+  "timeOff": {
+    "title": "Assenze",
+    "shown": "In questo periodo il team ti vede come assente, senza un motivo.",
+    "from": "Dal",
+    "until": "Al",
+    "add": "Aggiungi un’assenza",
+    "remove": "Rimuovi",
+    "removeLabel": "Rimuovi l’assenza, {{range}}",
+    "invalid": "La fine deve essere dopo l’inizio e al massimo un anno dopo."
+  },
+  "freeTime": {
+    "title": "Liberi tutti",
+    "checked": "Si possono verificare {{checked}} su {{total}}",
+    "nobody": "Nessun calendario può essere verificato",
+    "slot": "Sono tutti liberi, {{when}}. Pianifica una riunione",
+    "length": "Durata della riunione",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Pianifica una riunione",
+    "title": "Pianifica una riunione",
+    "what": "Titolo",
+    "start": "Inizio",
+    "end": "Fine",
+    "guests": "Invitati",
+    "guestsHelp": "Indirizzi email separati da virgole. Ogni invitato riceve un invito dal tuo calendario.",
+    "noAddress": "Non conosciamo l’indirizzo di {{names}}. Aggiungilo per invitarli.",
+    "where": "Luogo o link",
+    "howItWorks": "La riunione viene aggiunta al tuo calendario. Gli invitati rispondono all’invito nel loro.",
+    "cancel": "Annulla",
+    "create": "Crea e invita",
+    "titleRequired": "Dai un titolo alla riunione.",
+    "guestsInvalid": "Controlla gli invitati: ognuno deve essere un indirizzo email e possono essere al massimo {{max}}.",
+    "timeInvalid": "La riunione deve finire dopo l’inizio.",
+    "failed": "Il calendario non ha accettato la riunione. Controlla il calendario prima di riprovare: potrebbe esserci già.",
+    "createdAlone": "La riunione è nel tuo calendario.",
+    "createdInvited_one": "La riunione è nel tuo calendario ed è stato invitato {{count}} invitato.",
+    "createdInvited_many": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
+    "createdInvited_other": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
+    "openAccounts": "Apri Account collegati",
+    "refusal": {
+      "not_connected": "Collega un calendario per pianificare una riunione da qui.",
+      "needs_permission": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche.",
+      "needs_reauthorization": "Devi accedere di nuovo al tuo calendario.",
+      "ambiguous": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
+    }
+  },
+  "help": {
+    "shows": {
+      "title": "Che cosa mostra",
+      "body": "<strong>Calendario</strong> mostra il tempo del tuo team in una sola pagina: una riga per persona, con le ore della giornata in orizzontale. Un blocco colorato è un momento in cui la persona è occupata. Il tratteggio indica il tempo in cui è assente o non lavora. Un blocco verde nella prima riga, <strong>Liberi tutti</strong>, è un momento in cui tutte le persone mostrate lavorano e sono libere."
+    },
+    "sharing": {
+      "title": "Chi vede cosa",
+      "body": "Ogni persona sceglie che cosa il team vede del suo calendario: <strong>Titoli, luoghi e invitati</strong>, <strong>Titoli e luoghi</strong>, <strong>Solo occupato</strong> o <strong>Niente</strong>. Nessuno può cambiare questa scelta al posto di un altro, nemmeno un proprietario o un amministratore. L’orario di lavoro e le assenze sono sempre mostrati."
+    },
+    "steps": {
+      "title": "Vedere chi è libero e pianificare una riunione",
+      "step1": "Apri <strong>Canali</strong> e premi <strong>Panoramica</strong>, sotto <strong>Calendari</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana.",
+      "step2": "Scegli <strong>Giorno</strong> o <strong>Settimana</strong>. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
+      "step3": "Controlla <strong>Il tuo orario di lavoro</strong>. All’inizio è dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari, oppure togli la spunta da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>.",
+      "step4": "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
+      "step5": "Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
+    },
+    "unknown": {
+      "title": "Mai contato come libero",
+      "body": "Una riga che dice <strong>Nessun calendario collegato</strong>, <strong>Il calendario non può essere letto in questo momento</strong> o <strong>Non mostra al team nulla del suo calendario</strong> non viene mai contata come libera. Puoi comunque invitare quella persona."
+    },
+    "agents": {
+      "title": "Agenti",
+      "body": "Gli agenti vedono il calendario del team solo per quanto ciascuno lo mostra, e solo per la persona per cui lavorano. Un agente chiede prima di inviare gli inviti."
+    },
+    "nessie": {
+      "title": "Tenere un calendario in Nessie",
+      "body1": "Alcune cose non sono nel calendario Google o Outlook di nessuno: chiusure aziendali, turni di reperibilità, una sala riunioni, un lancio. Tienile in un calendario in Nessie. Un <strong>Calendario del team</strong> è per tutto il team, un <strong>Calendario di progetto</strong> per le persone di un progetto.",
+      "body2": "Un evento occupa il tempo solo delle persone che nomina. Spunta <strong>Tutto il team</strong> per una chiusura aziendale, oppure nessuno per una data che è solo un promemoria. Non viene inviato nulla a nessuno.",
+      "step1": "In <strong>Calendario</strong>, scorri fino a <strong>Calendari tenuti in Nessie</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
+      "step2": "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento. Compare anche nel menu, sotto <strong>Calendari</strong>: premilo lì per vedere solo quel calendario.",
+      "step3": "Dai all’evento un titolo e un orario, spunta le persone a cui occupa il tempo e premi <strong>Salva evento</strong>. Spunta <strong>In quel periodo sono assenti, per esempio per una festività</strong> per mostrare quelle persone come assenti.",
+      "step4": "Premi un evento per modificarlo o rimuoverlo. Accanto al nome di un calendario, <strong>Rinomina</strong> gli dà un nuovo nome e <strong>Rimuovi</strong> lo rimuove con i suoi eventi.",
+      "after": "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
+    }
+  },
+  "nessie": {
+    "title": "Calendari tenuti in Nessie",
+    "intro": "Per ciò che non è nel calendario Google o Outlook di nessuno: ferie, turni, una sala, un lancio. Un evento occupa il tempo solo delle persone che nomina.",
+    "kind": {
+      "team": "Calendario del team",
+      "project": "Calendario di progetto",
+      "person": "Il tuo calendario in Nessie"
+    },
+    "none": "Ancora nessun calendario del team o di progetto.",
+    "new": "Nuovo calendario",
+    "name": "Nome",
+    "for": "Per",
+    "forTeam": "Tutto il team",
+    "create": "Crea calendario",
+    "rename": "Rinomina",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "remove": "Rimuovi",
+    "removeAsk": "Rimuovere {{name}} e tutti i suoi eventi? L’operazione non si può annullare.",
+    "removeConfirm": "Rimuovi calendario",
+    "keepOwn": "Tieni il tuo calendario in Nessie",
+    "keepOwnHelp": "Nessun calendario Google o Outlook? Tieni qui i tuoi eventi. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in Liberi tutti.",
+    "ownKept": "Tieni un calendario in Nessie. Gli eventi che vi aggiungi sono il tuo tempo.",
+    "addEvent": "Aggiungi un evento",
+    "addEventTo": "Aggiungi un evento a {{name}}",
+    "failed": "Non è stato possibile salvare. Riprova.",
+    "event": {
+      "new": "Nuovo evento",
+      "edit": "Modifica evento",
+      "calendar": "Calendario",
+      "title": "Titolo",
+      "start": "Inizio",
+      "end": "Fine",
+      "allDay": "Tutto il giorno",
+      "place": "Luogo o link",
+      "people": "Persone",
+      "peopleHelp": "L’evento occupa il tempo delle persone indicate qui e di nessun altro. Non viene inviato nulla a nessuno.",
+      "everyone": "Tutto il team",
+      "away": "In quel periodo sono assenti, per esempio per una festività",
+      "notes": "Note",
+      "save": "Salva evento",
+      "remove": "Rimuovi evento",
+      "removeAsk": "Rimuovere questo evento?",
+      "titleRequired": "Dai un titolo all’evento.",
+      "timeInvalid": "L’evento deve finire dopo l’inizio.",
+      "names": "Con {{names}}",
+      "everyoneNamed": "Tutto il team",
+      "to": "Con",
+      "addPerson": "Aggiungi una persona"
+    },
+    "showAll": "Mostra tutti i calendari",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
+    }
+  },
+  "card": {
+    "online": "Online",
+    "inPerson": "Di persona",
+    "tally": "{{label}}: {{count}}",
+    "reply": {
+      "accepted": "Accettato",
+      "declined": "Rifiutato",
+      "tentative": "Forse",
+      "pending": "Nessuna risposta"
+    }
+  }
+}

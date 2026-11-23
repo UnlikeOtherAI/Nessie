@@ -1,0 +1,73 @@
+{
+  "intro": "I gcuideachta bheag, is duine amháin agus liosta nach dtiteann gearr riamh í an mhargaíocht: postálacha na seachtaine seo, an nuachlitir, na tuairimí nár fhreagair aon duine, praghsanna nua an iomaitheora. Tarlaíonn cuid mhór den obair sin ar shuíomhanna gréasáin nach nascann aon uirlis leo. Tá brabhsálaithe ag gníomhairí Nessie, mar sin déanann siad an obair san áit a dtarlaíonn sí, sínithe isteach i do chuntais, agus ceadaíonn tusa gach rud a théann amach.",
+  "socialDemo": {
+    "network": "Do Instagram · cuntas gnó",
+    "post": "Nua ar thap an tseachtain seo: portar an fhómhair.",
+    "person": "Luca Bianchi",
+    "comment": "An seolann sibh go Milano?",
+    "reply": "Seolaimid. Sroicheann orduithe a chuirtear roimh Déardaoin ag an deireadh seachtaine.",
+    "chip": "Postáilte agus freagartha · cheadaigh tú an postáil"
+  },
+  "browsers": {
+    "title": "Oibríonn gníomhairí i do chuntais, trí bhrabhsálaí",
+    "text": "Ní thairgeann Facebook, Instagram ná TikTok nasc d’fhiontar beag a d’fhéadfadh gníomhaire a úsáid. Níl nasc ar bith de dhíth ar bhrabhsálaí. Síneann duine cuntas na cuideachta isteach i mbrabhsálaí na foirne uair amháin, agus oibríonn gníomhaire a bhfuil rochtain brabhsálaí aige ansin mar a d’oibreofá féin: foilsíonn sé an postáil a cheadaigh tú, freagraíonn sé tuairimí i do stíl féin agus tuairiscíonn sé cad a tharla. Téann an focal faire díreach isteach sa leathanach; ní fheiceann an gníomhaire riamh é. Is féidir leat féachaint ar an mbrabhsálaí agus an gníomhaire ag obair, agus smacht a ghlacadh uair ar bith.",
+    "link": "Conas a oibríonn sé, agus cad eile a shroicheann sé: <browsers>gníomhairí le brabhsálaithe</browsers>."
+  },
+  "jobs": {
+    "title": "Cad a dhéanann gníomhaire margaíochta in aon seachtain",
+    "items": [
+      "<strong>Postálacha.</strong> Dréachtaíonn sé postálacha na seachtaine as na rudaí a sheol do chuideachta amach an tseachtain sin, taispeánann sé iad duit sa chainéal agus foilsíonn sé na cinn a cheadaíonn tú.",
+      "<strong>Tuairimí.</strong> Léann sé na tuairimí ar do leathanaigh agus freagraíonn sé na cinn a fhéadann sé; tugann sé na cinn eile chugat.",
+      "<strong>Taighde.</strong> Cuardaíonn sé an gréasán, léann sé suíomhanna agus liostaí praghsanna na n-iomaitheoirí ina bhrabhsálaí, agus scríobhann sé síos i ndoiciméad cad a d’athraigh.",
+      "<strong>Tuarascáil an Luain.</strong> Ag an am a shocraíonn tú, gach Luan, léann sé do chuntas Google Analytics nasctha agus insíonn sé don chainéal cé na figiúirí a d’athraigh."
+    ],
+    "after": "Ní ghineann Nessie pictiúir do phostálacha. Úsáideann an gníomhaire na grianghraif agus an saothar ealaíne a choinníonn tú sna Doiciméid."
+  },
+  "newsletters": {
+    "title": "Nuachlitreacha ó do bhosca poist féin",
+    "text": "Tóg nuachlitir ó bhloic: ceannteideal, téacs, pictiúr, cnaipe. Seol tástáil chuig do bhosca isteach féin, ansin seol nó sceidealaigh chuig liosta teagmhálaithe í ó sheoladh d’fhoirne féin. Taispeánann an tuarascáil cé a d’oscail nó a chliceáil, cé a dhíliostáil agus cé nár seachadadh teachtaireacht chuige, i gcomparáid le do mheán. Is féidir le gníomhaire leanúint suas le daoine a chliceáil ar na naisc, agus ceadaíonn duine an rud a sheolann sé. Cláraíonn síntiúsóirí nua trí fhoirm chlárúcháin a dheimhníonn siad le ríomhphost.",
+    "guide": "Gach céim: <guide>Nuachtlitreacha agus foirmeacha</guide>."
+  },
+  "outreach": {
+    "title": "Teachtaireacht ghearr do go leor daoine",
+    "text": "Teachtaireacht ghearr a sheolann gnó chuig a chustaiméirí, mar shampla “Tá an siopa dúnta Dé Luain” nó “Tosaíonn an biachlár nua Dé hAoine”. Seolann baisc chur chun cinn teachtaireacht ghearr amháin trí théacs nó ríomhphost chuig liosta, aistrithe do gach duine go dtí an teanga atá ar a dtaifead teagmhála, agus léann tú sampla i ngach teanga sula dtéann sí amach. Ní fhaigheann duine teachtaireacht ach amháin má thoiligh sé teachtaireachtaí margaíochta. Nuair a scríobhann gníomhaire chuig gach duine ar leith, fanann gach teachtaireacht sa Bhosca Amach le cúiseanna an ghníomhaire go seolann duine í.",
+    "guide": "Gach céim: <guide>Teagmháil amach agus an Bosca Amach</guide>."
+  },
+  "lists": {
+    "title": "Liosta amháin teagmhálaithe",
+    "text": "Tabhair isteach do theagmhálaithe ó spreadsheet, ó théacs greamaithe, ó lucht féachana Mailchimp nó ó do naisc LinkedIn. Cuirtear gach duine a scríobhann chugat leis freisin. Tá liostaí, toiliú agus gach comhrá ar thaifead amháin sa <crm>CRM</crm>, roinnte le díolacháin agus le tacaíocht."
+  },
+  "control": {
+    "title": "Ní théann aon rud amach gan léamh",
+    "items": [
+      "Ceadaíonn duine gach postáil, nuachlitir agus baisc chur chun cinn sula dtéann sí amach.",
+      "Sula n-aistríonn brabhsálaí gníomhaire go suíomh gréasáin nár iarradh air a úsáid, iarrann sé cead.",
+      "Tá gach postáil agus teachtaireacht sa chainéal nó ar thaifead an teagmhálaí, le léamh ag aon duine san fhoireann."
+    ]
+  },
+  "start": {
+    "title": "Tosaigh le cuntas amháin",
+    "text": "Sínigh cuntas sóisialta amháin isteach i mbrabhsálaí na foirne, tabhair rochtain brabhsálaí do ghníomhaire amháin, agus iarr air postálacha na seachtaine seo chugainn. Féach conas a úsáideann <brewery>grúdlann</brewery>, <restaurant>bialann</restaurant> nó <shop>siopa</shop> é, nó conas a oibríonn <sales>díolacháin</sales> ar na teagmhálaithe céanna.",
+    "cta": "Iarr cuireadh"
+  },
+  "week": {
+    "title": "Gníomhaire margaíochta amháin, seachtain shamplach amháin",
+    "posts": "Poist",
+    "drafted": "Dréachtaithe ag an ngníomhaire",
+    "approved": "Ceadaithe agat",
+    "published": "Foilsithe",
+    "comments": "Nótaí tráchta, lá i ndiaidh lae",
+    "answered": "Freagartha ag an ngníomhaire",
+    "brought": "Tugtha chugat",
+    "days": [
+      "Luan",
+      "Máirt",
+      "Céad",
+      "Déar",
+      "Aoine",
+      "Sath",
+      "Domh"
+    ],
+    "note": "Sampla, ní tomhas."
+  }
+}

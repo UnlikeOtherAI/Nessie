@@ -1,4 +1,5 @@
 {
+  "area": "Sie nutzen einen Browser für Social Media und Recherche? <marketing>Was ein Marketing-Agent damit macht</marketing>.",
   "intro": "Die meisten Programme, die Ihr Unternehmen nutzt, wurden nie für Agenten entwickelt. Das Buchungssystem, das Bestellportal des Lieferanten, das Warenwirtschaftssystem, das Ausschreibungsportal der Gemeinde, das Immobilienportal sowie die Facebook- und Instagram-Seiten Ihres Unternehmens: Keines davon hat eine Schnittstelle, und die meisten werden nie eine bekommen. Nessies Agenten brauchen keine. Sie nutzen einen Browser wie alle anderen in Ihrem Team.",
   "bookingsDemo": {
     "session": "Team-Anmeldung",
@@ -51,5 +52,23 @@
     "text": "Ein Browser ist langsamer als eine Schnittstelle, und eine Website kann sich ändern. Bietet ein System eine direkte Anbindung – etwa Google Workspace, Xero, HubSpot oder eine App aus dem App Store –, verwenden Agenten diese und nutzen den Browser für alles andere. In Ihrer eigenen Software arbeitet ein <employees>digitaler Mitarbeiter</employees> direkt auf der Seite neben der Person, die sie bedient.",
     "see": "Sehen Sie den Einsatz in einem <restaurant>Restaurant</restaurant>, einem <escapeRoom>Escape Room</escapeRoom>, einem <architects>Architekturbüro</architects> oder einem <shop>Geschäft</shop>.",
     "cta": "Einladung anfragen"
+  },
+  "reach": {
+    "label": "Welche Websites jeder Browser erreicht",
+    "cloud": {
+      "title": "Der Cloud-Browser des Teams",
+      "text": "Von den Agenten des Teams gemeinsam genutzt, jeder mit eigenen Tabs."
+    },
+    "computer": {
+      "title": "Ein Browser auf Ihrem Computer",
+      "text": "Über die dort installierte Nessie-App."
+    },
+    "sites": {
+      "public": "Öffentliche Websites",
+      "network": "Systeme in Ihrem eigenen Netzwerk",
+      "address": "Websites, die nur der Adresse Ihres Büros vertrauen"
+    },
+    "yes": "Erreicht",
+    "no": "Erreicht nicht"
   }
 }

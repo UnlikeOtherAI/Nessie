@@ -33,7 +33,7 @@ import {
 
 const BlockRefSchema = z.string().min(1).max(80)
 
-/** The end of a Section, or of one column of a Columns block (which names its side). */
+/** The end of a Section or a Card, or of one column of a Columns block (which names its side). */
 export const NewsletterDesignerIntoSchema = z.object({
   block: BlockRefSchema,
   side: z.enum(NEWSLETTER_COLUMN_SIDES).optional(),
@@ -53,15 +53,21 @@ const MetaShape = {
   subject: z.string().max(NEWSLETTER_LIMITS.subjectCharacters).optional(),
 }
 
+/** The style's settings that change; one of its optional settings named `null` is no longer chosen. */
+export const NewsletterStylePatchSchema = NewsletterEmailStyleSchema.partial().extend({
+  buttonShape: NewsletterEmailStyleSchema.shape.buttonShape.nullable(),
+  cardColor: NewsletterEmailStyleSchema.shape.cardColor.nullable(),
+  headingFontFamily: NewsletterEmailStyleSchema.shape.headingFontFamily.nullable(),
+})
+export type NewsletterStylePatch = z.infer<typeof NewsletterStylePatchSchema>
+
 export const NewsletterDesignerOperationSchema = z.discriminatedUnion('op', [
-  z.object({
-    op: z.literal('set'), content: z.array(NewsletterBlockSchema), style: NewsletterEmailStyleSchema.partial().optional(),
-  }).strict(),
+  z.object({ op: z.literal('set'), content: z.array(NewsletterBlockSchema), style: NewsletterStylePatchSchema.optional() }).strict(),
   z.object({ op: z.literal('insert'), block: NewsletterBlockSchema, place: NewsletterDesignerPlaceSchema }).strict(),
   z.object({ op: z.literal('update'), id: BlockRefSchema, props: z.record(z.unknown()) }).strict(),
   z.object({ op: z.literal('move'), id: BlockRefSchema, place: NewsletterDesignerPlaceSchema }).strict(),
   z.object({ op: z.literal('remove'), id: BlockRefSchema }).strict(),
-  z.object({ op: z.literal('style'), style: NewsletterEmailStyleSchema.partial() }).strict(),
+  z.object({ op: z.literal('style'), style: NewsletterStylePatchSchema }).strict(),
   z.object({ op: z.literal('meta'), ...MetaShape }).strict(),
 ])
 export type NewsletterDesignerOperation = z.infer<typeof NewsletterDesignerOperationSchema>
@@ -97,7 +103,10 @@ const targetOf = (
     const holder = findNewsletterBlock(document, id)
     if (!holder) return noBlock(document, id)
     if (holder.type === 'Section') return { index: holder.props.blocks.length, slot: { container: 'section', id } }
-    if (holder.type !== 'Columns') return `Block "${id}" is a ${holder.type}; only a Section or a Columns block holds blocks.`
+    if (holder.type === 'Card') return { index: holder.props.blocks.length, slot: { container: 'card', id } }
+    if (holder.type !== 'Columns') {
+      return `Block "${id}" is a ${holder.type}; only a Section, a Card or a Columns block holds blocks.`
+    }
     const sides = newsletterColumnSides(holder.props.layout)
     if (!side || !sides.includes(side)) return `Name a side of Columns block "${id}": ${sides.join(', ')}.`
     return { index: holder.props[side].length, slot: { container: 'column', id, side } }
@@ -108,17 +117,15 @@ const targetOf = (
   return { index: where.index + ('after' in place ? 1 : 0), slot: where.slot }
 }
 
-const MISPLACED = 'A Section goes only in the email itself, and a column holds no Columns block or Section.'
+const MISPLACED = 'A Section goes only in the email itself; a column holds single blocks and Cards; '
+  + 'a Card holds single blocks only.'
 
 const edit = (
   document: NewsletterEmailDocument,
   operation: Exclude<NewsletterDesignerOperation, { op: 'meta' }>,
 ): NewsletterEmailDocument | string => {
   switch (operation.op) {
-    case 'set': return {
-      content: operation.content,
-      root: { props: { ...document.root.props, ...operation.style } },
-    }
+    case 'set': return updateNewsletterStyle({ ...document, content: operation.content }, operation.style ?? {})
     case 'style': return updateNewsletterStyle(document, operation.style)
     case 'remove': return findNewsletterBlock(document, operation.id)
       ? removeNewsletterBlock(document, operation.id)

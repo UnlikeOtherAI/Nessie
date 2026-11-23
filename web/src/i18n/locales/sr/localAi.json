@@ -50,5 +50,22 @@
     "title": "Podesite ga",
     "text": "Vodič korak po korak, s tačnim adresama koje rade i značenjem svakog statusa, nalazi se u <guide>AI modeli na sopstvenim računarima</guide>. Instalacija aplikacije opisana je u <setup>Podešavanje Nessie Computer-a</setup>.",
     "cta": "Zatražite pozivnicu"
+  },
+  "routes": {
+    "label": "Kuda ide zahtev",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Vaš računar ili kancelarijska mreža",
+    "plan": {
+      "title": "Vaš sopstveni AI plan",
+      "program": "Codex ili Claude Code",
+      "provider": "OpenAI ili Anthropic",
+      "note": "Model radi u oblaku provajdera."
+    },
+    "hosted": {
+      "title": "Model koji hostujete",
+      "server": "Vaš server modela",
+      "note": "Zahtev ne izlazi iz vaše mreže."
+    }
   }
 }

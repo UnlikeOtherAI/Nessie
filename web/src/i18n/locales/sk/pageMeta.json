@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Newslettery a formuláre",
       "title": "Newslettery, registračné a kontaktné formuláre",
-      "summary": "Vytvorte a odošlite newsletter zoznamu kontaktov, sledujte jeho výsledky a zbierajte registrácie aj správy na svojom webe."
+      "summary": "Začnite newsletter z hotového dizajnu, odošlite ho zoznamu kontaktov, pozrite si, ako dopadol, a zbierajte prihlásenia a správy na svojej webovej stránke."
     },
     "docsOutreach": {
       "navLabel": "Oslovovanie a odchádzajúca pošta",
@@ -251,6 +251,21 @@
       "navLabel": "Vaše nastavenia",
       "title": "Vaše nastavenia",
       "summary": "Vyberte, ako vás vidia ostatní a čo z vášho kalendára vidí tím, a starajte sa o pripojené účty a prístupové kľúče."
+    },
+    "marketing": {
+      "navLabel": "Sociálne siete a kampane",
+      "title": "Marketing od agentov, ktorí majú prehliadače",
+      "summary": "Agenti pracujú vo vašich účtoch na sociálnych sieťach aj na akejkoľvek webovej stránke v prehliadači, do ktorého ste sa raz prihlásili, a posielajú vaše newslettre a kampane. To, čo odíde, schvaľujete vy."
+    },
+    "communication": {
+      "navLabel": "Tímový chat",
+      "title": "Tímový chat, v ktorom pracujú aj vaši agenti",
+      "summary": "Kanály, vlákna, priame správy a hovory pre celý tím, vytvorené a prevádzkované v Európe, s agentmi, ktorí odpovedajú vo vlákne a pred čímkoľvek dôležitým sa opýtajú."
+    },
+    "support": {
+      "navLabel": "Zákaznícka podpora",
+      "title": "Zákaznícka podpora, ktorá odpovedá z toho, čo viete",
+      "summary": "Všetky zákaznícke kanály v jednej schránke. Agent odpovedá z dokumentov, ktoré ste vybrali, v jazyku zákazníka, a keď si nie je istý, odovzdá konverzáciu človeku."
     }
   }
 }

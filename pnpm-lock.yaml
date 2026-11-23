@@ -123,6 +123,9 @@ importers:
       '@nessie/config':
         specifier: workspace:*
         version: link:../packages/config
+      '@nessie/newsletter-designs':
+        specifier: workspace:*
+        version: link:../packages/newsletter-designs
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
@@ -388,6 +391,9 @@ importers:
       '@nessie/model-subscriptions':
         specifier: workspace:*
         version: link:../packages/model-subscriptions
+      '@nessie/newsletter-designs':
+        specifier: workspace:*
+        version: link:../packages/newsletter-designs
       '@nessie/push':
         specifier: workspace:*
         version: link:../packages/push
@@ -1468,6 +1474,25 @@ importers:
         specifier: ^20.19.24
         version: 20.19.39
 
+  packages/newsletter-designs:
+    dependencies:
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^22.13.1
+        version: 22.20.1
+      tsx:
+        specifier: ^4.20.6
+        version: 4.21.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/model-subscriptions:
     dependencies:
       '@nessie/config':
@@ -1976,6 +2001,9 @@ importers:
       '@nessie/model-subscriptions':
         specifier: workspace:*
         version: link:../packages/model-subscriptions
+      '@nessie/newsletter-designs':
+        specifier: workspace:*
+        version: link:../packages/newsletter-designs
       '@nessie/push':
         specifier: workspace:*
         version: link:../packages/push

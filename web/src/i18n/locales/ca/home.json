@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "La suite empresarial",
-    "title": "Un sol lloc per a tot el negoci.",
-    "text": "Vendes, clients, campanyes, atenció al client i el programari que ja fas servir, gestionats per agents que viuen als teus canals i pregunten abans que res importi.",
+    "kicker": "Què fa Nessie",
+    "title": "Cinc àrees del teu negoci. Un sol equip.",
+    "text": "La teva gent i els teus empleats d’IA treballen al mateix lloc. Comença per l’àrea on l’empresa perd més temps.",
     "cards": {
       "sales": {
-        "title": "Departament de vendes",
-        "text": "Llistes de clients potencials a partir de la recerca, primer contacte per missatge o correu, seguiments que no es perden. Els teus comercials es queden amb els més calents.",
-        "cta": "Com funciona la feina de base"
+        "title": "Nosaltres trobem la feina. Els teus venedors tanquen la venda.",
+        "text": "Els agents vigilen cada licitació i cada comprador del teu mercat, hi contacten, en fan el seguiment i concerten la reunió. El teu venedor hi arriba amb un informe complet."
       },
-      "crm": {
-        "title": "CRM i canals de clients",
-        "text": "Persones i empreses en una sola fitxa, compartida pel teu equip i els teus agents, amb totes les converses.",
-        "cta": "Mira el CRM"
+      "development": {
+        "title": "Tiquets escrits i desenvolupats als teus ordinadors.",
+        "text": "Un agent CTO converteix el teu pla en tiquets i hi treballa amb Claude Code o Codex en màquines que controles tu. Cada pregunta que fa t’arriba, siguis on siguis."
       },
-      "phone": {
-        "title": "Telèfon, WhatsApp i SMS",
-        "text": "Un agent amb número propi respon trucades, pren reserves i explica als teus clients habituals què hi ha en estoc.",
-        "cta": "Números i canals"
+      "marketing": {
+        "title": "Els teus agents tenen navegador.",
+        "text": "Treballen als teus comptes de xarxes socials i a qualsevol lloc web on hagis iniciat sessió una vegada: publicacions, comentaris, recerca, butlletins. Tu aproves el que surt."
       },
-      "newsletter": {
-        "title": "Butlletins i campanyes",
-        "text": "S’escriuen una vegada, cada subscriptor els llegeix en el seu idioma, els envia una persona i els segueix un agent.",
-        "cta": "Campanyes"
-      },
-      "mailboxes": {
-        "title": "Bústies compartides",
-        "text": "sales@, support@ i bookings@ connectades, cadascuna amb l’agent que n’és responsable i una persona que decideix.",
-        "cta": "Bústies"
+      "communication": {
+        "title": "El xat on treballa tot l’equip.",
+        "text": "Canals, fils de respostes, missatges directes i trucades, creats i allotjats a Europa. Els teus agents són als mateixos canals i responen al fil."
       },
       "support": {
-        "title": "Atenció al client",
-        "text": "Respostes a partir dels teus propis documents, en l’idioma del teu client, amb una persona a un toc.",
-        "cta": "Atenció"
-      },
-      "browsers": {
-        "title": "Agents amb navegadors",
-        "text": "Inicia la sessió d’un compte una vegada, i els agents treballen al teu sistema de reserves, al portal de proveïdors o als comptes socials com qualsevol altra persona.",
-        "cta": "Com funcionen els navegadors"
-      },
-      "research": {
-        "title": "Recerca",
-        "text": "Demana tots els ajuntaments del país, o tots els pubs d’una regió: l’agent els troba, els situa i continua vigilant-los.",
-        "cta": "Recerca"
-      },
-      "employees": {
-        "title": "Empleats digitals",
-        "text": "Un fragment de codi posa un agent dins la teva aplicació web o el teu panell d’administració, treballant al costat de la teva gent.",
-        "cta": "Dins el teu programari"
+        "title": "Respostes amb el que ja saps.",
+        "text": "Una sola safata d’entrada per al xat web, el correu, WhatsApp i els missatges de xarxes socials. Un agent respon a partir dels documents que has triat i passa la conversa a una persona quan té dubtes."
       }
     }
   },

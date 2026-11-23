@@ -1,4 +1,5 @@
 {
+  "area": "A csevegést keresi, amelyet az emberei és az ügynökei közösen használnak? <communication>Nézze meg a csapatchatet</communication>.",
   "intro": "Minden csapatnak vannak egyértelmű, ismétlődő feladatai, amelyeket senki sem szeret: a reggeli ellenőrzés, az első válasz, az összefoglaló, az utánkövetés. A Nessie-ben átadhatja ezeket egy ügynöknek — egy névvel, munkaköri leírással és kizárólag az Ön által megadott hozzáférésekkel rendelkező AI-munkatársnak —, aki ott végzi el őket, ahol a csapat már most is beszélget.",
   "channelDemo": {
     "channel": "operations",
@@ -54,5 +55,30 @@
     "title": "Kezdje egy feladattal",
     "text": "Válasszon egy hetente ismétlődő feladatot, és bízza egy ügynökre. Az <agents>ügynökökről</agents>, az <conversations>ügynökkel végzett munkáról</conversations> és az <automations>indítókról és automatizálásokról</automations> szóló útmutatók minden lépést bemutatnak.",
     "cta": "Meghívó kérése"
+  },
+  "reach": {
+    "label": "Mit érhet el egy ügynök",
+    "default": {
+      "title": "Alapból",
+      "text": "A Nessie saját eszközei, például webes keresés, dokumentumok és jegyek."
+    },
+    "switches": "Az egyes kapcsolók bekapcsolása után",
+    "apps": {
+      "title": "Alkalmazások",
+      "text": "A csapata által csatlakoztatott alkalmazások."
+    },
+    "browser": {
+      "title": "Felhőböngésző",
+      "text": "Weboldalak a csapat böngészőjében, amelyekbe egy ember jelentkezett be."
+    },
+    "computers": {
+      "title": "Számítógépek",
+      "text": "A számítógépek, amelyeken dolgozhat."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Saját e-mail-cím."
+    },
+    "note": "Minden kapcsoló a megnyomásakor mentődik. A felhőböngészőt szervezeti tulajdonos vagy adminisztrátor kapcsolja be."
   }
 }

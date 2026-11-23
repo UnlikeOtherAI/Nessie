@@ -7,12 +7,19 @@ import {
   NewsletterTestSchema,
 } from '@nessie/schemas'
 import { NewsletterError, readNewsletterSendAuthorization } from '@nessie/team-admin'
+import { z } from 'zod'
 
 import { resolveNewsletterAudience } from '../../services/comms/newsletter/audience.js'
 import { resumeNewsletterCampaign } from '../../services/comms/newsletter/resume.js'
 import { admitCampaign, resendCampaign, sendTest, unscheduleCampaign } from '../../services/comms/newsletter/service.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { CampaignIdSchema, withNewsletter, withNewsletterRuntime } from './clients-newsletter-runtime.js'
+
+const Language = NewsletterSendSchema.shape.language.describe('The language of the email’s footer and its '
+  + 'unsubscribe page: the one the person reads Nessie in, as the page sends its own.')
+/** Any ISO 8601 moment, with Z or an offset; the route's own schema then reads it in UTC. */
+const At = z.string().datetime({ offset: true })
+  .describe('When it goes, ISO 8601 with Z or an offset, for example 2026-12-01T09:00:00+01:00.')
 
 const publicOrigin = (context: McpToolContext) => {
   if (!context.publicOrigin) {
@@ -35,8 +42,8 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_campaign_send', title: 'Send a newsletter', effect: 'write', openWorld: true,
     description: 'Send this draft using its configured mailbox. First finish nessie_newsletter_campaign_audience_resolve '
-      + 'as the sender and review the counts.',
-    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterSendSchema.shape },
+      + 'as the sender and review the counts. Needs clients_send, and clients_write for that audience.',
+    inputSchema: { campaignId: CampaignIdSchema, language: Language },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) =>
       admitCampaign(runtime.sending, context.actorContext, scope, {
         apiOrigin: publicOrigin(context),
@@ -47,11 +54,12 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_campaign_schedule', title: 'Schedule a newsletter', effect: 'write', openWorld: true,
-    description: 'Schedule this draft for a future ISO 8601 time. First finish '
-      + 'nessie_newsletter_campaign_audience_resolve as the sender and review the counts.',
-    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterScheduleSchema.shape },
+    description: 'Schedule this draft for a future time. First finish nessie_newsletter_campaign_audience_resolve as '
+      + 'the sender and review the counts. Needs clients_send, and clients_write for that audience.',
+    inputSchema: { campaignId: CampaignIdSchema, at: At, language: Language },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) => {
-      const { at, language } = NewsletterScheduleSchema.parse(args)
+      const utc = new Date(At.parse(args['at'])).toISOString()
+      const { at, language } = NewsletterScheduleSchema.parse({ ...args, at: utc })
       return admitCampaign(runtime.sending, context.actorContext, scope, {
         apiOrigin: publicOrigin(context), campaignId: CampaignIdSchema.parse(campaignId), language,
         scheduleAt: new Date(at),
@@ -68,7 +76,7 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_campaign_test_send', title: 'Send a newsletter test', effect: 'write', openWorld: true,
     description: 'Send a test copy through the campaign’s mailbox to your own account email address.',
-    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterTestSchema.shape },
+    inputSchema: { campaignId: CampaignIdSchema, language: Language },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) =>
       sendTest(runtime.sending, context.actorContext, scope, { adminOrigin: runtime.adminOrigin(),
         apiOrigin: publicOrigin(context), campaignId: CampaignIdSchema.parse(campaignId),
@@ -85,16 +93,17 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_campaign_send_authorization_get', title: 'Read newsletter send authorization', effect: 'read',
-    description: 'Read a campaign’s send authorization, including the epoch and content revision for a held send.',
+    description: 'Read a campaign’s send authorization: status required means the send is held until '
+      + 'nessie_newsletter_campaign_resume rechecks it, with this epochId and contentRevision.',
     inputSchema: { campaignId: CampaignIdSchema },
     run: (context, { campaignId }) => withNewsletter(context, 'clients_read', (scope) =>
       readNewsletterSendAuthorization(context.prisma, scope, CampaignIdSchema.parse(campaignId))),
   },
   {
     name: 'nessie_newsletter_campaign_resume', title: 'Resume a held newsletter', effect: 'write', openWorld: true,
-    description: 'Recheck and resume a held send with the epoch and content revision from '
-      + 'nessie_newsletter_campaign_send_authorization_get and sender from nessie_newsletter_campaign_get. '
-      + 'Repeat with the returned reviewId until complete.',
+    description: 'Recheck and resume a held send: expectedEpochId is the epochId and contentRevision the '
+      + 'contentRevision nessie_newsletter_campaign_send_authorization_get returns; the sender’s connectionId and '
+      + 'address are nessie_newsletter_campaign_get’s. Repeat with the returned reviewId until complete.',
     inputSchema: { campaignId: CampaignIdSchema, ...NewsletterResumeRequestSchema.shape },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) => {
       if (!context.humanAuthority) throw new NewsletterError('NEWSLETTER_NOT_READY', 'Access could not be confirmed')

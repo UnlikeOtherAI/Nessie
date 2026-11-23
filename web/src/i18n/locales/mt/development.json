@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Sessjoni tal-kodifikazzjoni fit-taqsima Dev ta’ Nessie: Claude Code fuq Mac tal-bini jistaqsi jekk jistax imexxi t-testijiet tal-proġett, b’buttuni biex tapprova jew tirrifjuta.",
     "caption": "Claude Code jistaqsi qabel ma jmexxi kmand. Is-sid iwieġeb minn Dev."
+  },
+  "flow": {
+    "label": "Minn pjan għal kodiċi rivedut",
+    "you": "Int",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Pjan",
+        "text": "Int tiddeskrivi x-xogħol."
+      },
+      {
+        "title": "Biljetti",
+        "text": "Is-CTO jikteb fuq il-bord."
+      },
+      {
+        "title": "Sessjoni",
+        "text": "Claude Code jew Codex jaħdem fuq il-kompjuter tiegħek."
+      },
+      {
+        "title": "Approvazzjoni",
+        "text": "Int twieġeb il-mistoqsijiet tiegħu minn Dev."
+      },
+      {
+        "title": "Reviżjoni",
+        "text": "Int tiċċekkja r-riżultat."
+      }
+    ]
   }
 }

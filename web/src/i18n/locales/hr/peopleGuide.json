@@ -1,5 +1,15 @@
 {
   "intro": "Ljudi prikazuje tko je u timu u kojem radite. Odatle pozivate nove osobe i pratite pozivnice koje još čekaju. Vlasnici i administratori organizacije ovdje također upravljaju svim osobama u organizaciji.",
+  "figures": {
+    "calendar": {
+      "alt": "Stranica Kalendar s jednim retkom po osobi: obojeni blokovi zauzetosti, šrafirano vrijeme odsutnosti i izvan radnog vremena, tri retka koji objašnjavaju zašto se kalendar ne prikazuje i zeleni slobodni blok u prvom retku.",
+      "caption": "Svi slobodni pokazuje kada su svi čiji se kalendar može provjeriti na poslu i slobodni."
+    },
+    "nessieCalendars": {
+      "alt": "Stranica Kalendar s kalendarom tima kao retkom iznad ljudi, s jednim događajem, i isti događaj u retku osobe koju navodi.",
+      "caption": "Kalendar tima je redak iznad ljudi. Njegovi događaji uzimaju vrijeme od ljudi koje navode."
+    }
+  },
   "sections": {
     "where": {
       "title": "Gdje to pronaći",
@@ -55,6 +65,40 @@
       "text": [
         "Osobe kojima je pristup privremeno zaustavljen isključene su s popisa. Da biste ih vidjeli, uključite <strong>Prikaži neaktivne</strong> na kraju reda kartica, na <strong>Članovi</strong> ili <strong>Svi u organizaciji</strong>. Popis tada prikazuje deaktivirane osobe umjesto aktivnih.",
         "Da biste nekome vratili pristup, vlasnik ili administrator uključuje preklopnik, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovno aktiviraj u organizaciji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Pogledajte tko je slobodan i zakažite sastanak",
+      "text": [
+        "<strong>Kalendar</strong> prikazuje vrijeme vašeg tima na jednoj stranici: redak za svaku osobu, s satima dana u nizu. Obojeni blok je vrijeme u kojem je ta osoba zauzeta. Šrafirano vrijeme je vrijeme u kojem je odsutna ili ne radi. Zeleni blok u prvom retku, <strong>Svi slobodni</strong>, je vrijeme u kojem su svi na zaslonu na poslu i slobodni.",
+        "Svaka osoba sama bira što tim vidi od njezina kalendara: <strong>Naslovi, mjesta i gosti</strong>, <strong>Naslovi i mjesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Nitko ne može tu odluku promijeniti umjesto nje, pa ni vlasnik ili administrator. Radno vrijeme i odsutnosti uvijek se prikazuju."
+      ],
+      "steps": [
+        "Otvorite <strong>Kanali</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Poveži Google Calendar</strong> ili <strong>Poveži Outlook</strong> da bi se prikazalo i vaše vrijeme. Zatim se vaš račun prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoj tjedan.",
+        "Odaberite <strong>Dan</strong> ili <strong>Tjedan</strong>. Pritisnite <strong>Svi</strong> da odaberete osobe za prikaz ili pritisnite ime da vidite tjedan te osobe.",
+        "Provjerite <strong>Vaše radno vrijeme</strong>. Zadano je od ponedjeljka do petka, od 09:00 do 17:00: promijenite vremena ili isključite dan koji ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>.",
+        "Odaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
+        "Dajte sastanku naslov, provjerite goste i pritisnite <strong>Stvori i pozovi</strong>. Sastanak ide u vaš kalendar, a vaš kalendar šalje pozivnice."
+      ],
+      "after": [
+        "Redak s porukom <strong>Nije povezan kalendar</strong>, <strong>Kalendar se trenutačno ne može očitati</strong> ili <strong>Tim ne vidi ništa iz njihova kalendara</strong> nikada se ne računa kao slobodan. Tu osobu i dalje možete pozvati.",
+        "Agenti vide kalendar tima samo koliko svaka osoba prikazuje i samo za osobu za koju rade. Agent traži potvrdu prije slanja pozivnica."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Vodite kalendar u aplikaciji Nessie",
+      "text": [
+        "Neke stvari nisu ni u čijem Google ili Outlook kalendaru: dani kada cijela tvrtka ne radi, dežurni raspored, sobe za sastanke, lansiranje. Vodite ih u kalendaru u aplikaciji Nessie. <strong>Kalendar tima</strong> namijenjen je svima u timu, a <strong>Kalendar projekta</strong> ljudima jednog projekta.",
+        "Događaj uzima vrijeme samo od ljudi koje navodi. Označite <strong>Svi u timu</strong> za dan kada cijela tvrtka ne radi, ili ne označite nikoga za datum koji je samo podsjetnik. Ništa se ne šalje nikome."
+      ],
+      "steps": [
+        "Na stranici <strong>Kalendar</strong> pomaknite se do <strong>Kalendari u aplikaciji Nessie</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>.",
+        "Kalendar se pojavljuje kao redak iznad ljudi. Pritisnite plus pored njegova naziva da dodate događaj. Navodi se i pod <strong>Kalendari</strong> u izborniku: pritisnite ga ondje da vidite samo taj kalendar.",
+        "Dajte događaju naslov i vrijeme, označite ljude od kojih uzima vrijeme i pritisnite <strong>Spremi događaj</strong>. Označite <strong>Odsutni su tada, primjerice zbog godišnjeg odmora</strong> da te osobe prikažete kao odsutne.",
+        "Pritisnite događaj da ga promijenite ili uklonite. Pored naziva kalendara, <strong>Preimenuj</strong> mu daje novi naziv, a <strong>Ukloni</strong> ga uklanja zajedno s njegovim događajima."
+      ],
+      "after": [
+        "Nemate Google ili Outlook kalendar? Pritisnite <strong>Vodi svoj kalendar u aplikaciji Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, u mjeri koju vi odaberete, i računate se u <strong>Svi slobodni</strong>."
       ]
     },
     "supervised": {

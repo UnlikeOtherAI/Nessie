@@ -53,5 +53,15 @@
     "title": "Zobacz to w swojej branży",
     "text": "Strona <brewery>browaru</brewery> stosuje strategię SMS-ów na początek dla każdej knajpy w kraju; strony <architects>pracowni architektonicznej</architects> i <builders>firmy budowlanej</builders> śledzą rady i przetargi; strona <recruiters>rekrutacji</recruiters> pozyskuje kandydatów przez noc. Te same mechanizmy działają w <crm>CRM, numerach telefonów i wspólnych skrzynkach</crm>.",
     "cta": "Poproś o zaproszenie"
+  },
+  "day": {
+    "title": "Dzień handlowca",
+    "before": "Bez agentów",
+    "after": "Z agentami",
+    "legwork": "Żmudna robota: listy, pierwsze wiadomości, kontakty następcze, research",
+    "approve": "Zatwierdzanie tego, co wysyłają agenci",
+    "talk": "Rozmowy z zainteresowanymi kupującymi",
+    "hours": "{{count}} godz.",
+    "note": "Ilustracja ośmiogodzinnego dnia, nie pomiar."
   }
 }

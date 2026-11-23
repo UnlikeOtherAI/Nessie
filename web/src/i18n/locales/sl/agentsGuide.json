@@ -170,12 +170,15 @@
     "figureCaption": "Dostop: vsako stikalo se shrani, ko ga pritisnete."
   },
   "email": {
-    "title": "Dajte mu e-poštni naslov",
+    "title": "Njegov e-poštni naslov",
     "steps": [
-      "Odprite zavihek <strong>Napredno</strong> agenta, izberite <strong>Dostop</strong> in pojdite na <strong>E-pošta</strong>.",
-      "Vnesite <strong>Ime pred @</strong>. Nessie pove, ali je <strong>Na voljo</strong> ali <strong>Zasedeno</strong>.",
-      "Vklopite <strong>Lahko piše e-pošto, ki jo pošljete vi</strong>, če naj pripravlja odgovore. Vsakega pošljete s pritiskom na <strong>Pošlji</strong>.",
-      "Njegovo pošto berete iz e-poštnega naslova pod <strong>Kje deluje</strong> na zavihku <strong>O agentu</strong> ali <strong>Odpri nabiralnik</strong>. Pošta, premaknjena v <strong>Neželeno</strong>, se izbriše po sedmih dneh; <strong>Vrni v nabiralnik</strong> jo vrne nazaj."
+      "Vsak agent ima svoj naslov. Odprite zavihek agenta <strong>Napredno</strong>, izberite <strong>Dostop</strong> in pojdite na <strong>E-pošta</strong>, kjer ga vidite skupaj z imenom, v katerem pošilja: ime agenta in ime vaše ekipe.",
+      "Vklopite <strong>Prejemanje e-pošte</strong>. Ljudje v vaši ekipi mu lahko nato pišejo. Jev najprej preveri vsako sporočilo, vse, kar poskuša prevzeti agenta, pa zadrži v <strong>Karanteni</strong>.",
+      "Pod <strong>Ko prispe e-pošta</strong> napišite, kaj naj stori s pošto, na primer odpre nalogo za vsako opozorilo Sentry, in pritisnite <strong>Shrani navodila</strong>. Brez navodil pusti pošto v nabiralniku in z njo ne naredi ničesar.",
+      "Če želite, da mu lahko pošilja e-pošto kdo zunaj ekipe, ga dodajte v <strong>Dovoljene pošiljatelje</strong>: naslov ali @ in domeno za vse iz nje. Naslovniki, ki jim agent piše po tem, ko pritisnete <strong>Pošlji</strong>, se dodajo samodejno. Pošta od <strong>Blokiranih pošiljateljev</strong> gre naravnost v <strong>Neželeno</strong>.",
+      "Vklopite <strong>Lahko piše e-pošto, ki jo pošljete vi</strong>, če naj piše e-pošto. Vsako sporočilo pošljete sami s pritiskom na <strong>Pošlji</strong>.",
+      "Vklopite <strong>Pošiljaj mi, kar pošilja</strong>, če želite prejemati e-pošto, ki jo pošilja osebam, ki jo zahtevajo, na primer tedenska poročila. Vsak posameznik to vklopi in izklopi zase. Lastnik ali skrbnik ekipe agentu najprej dovoli, da jim pošilja, e-pošta, ki omenja nekaj, kar eden od njegovih bralcev morda ne sme videti, pa čaka, da lastnik agenta pritisne <strong>Pošlji</strong>.",
+      "<strong>Odpri nabiralnik</strong>, če želite brati njegovo pošto in celotne niti. Od tam ne morete pisati; namesto tega vprašajte agenta. Pošta v <strong>Neželenem</strong> ali <strong>Karanteni</strong> se izbriše po sedmih dneh. <strong>Vrni v nabiralnik</strong> ali <strong>Sprosti v nabiralnik</strong> vrne sporočilo nazaj, <strong>Blokiraj pošiljatelja</strong> pa za vedno ustavi nekoga."
     ],
     "note": "E-pošta je odvisna od tega, kako je vaš Nessie nastavljen. Kjer ni nastavljena, Dostop pove <strong>E-pošta še ni na voljo tukaj.</strong>"
   },

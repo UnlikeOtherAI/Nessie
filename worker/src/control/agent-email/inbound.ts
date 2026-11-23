@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { resolveChannelOwningTeamId } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  INBOUND_MAILBOX_HOURLY_HARD_CAP,
+  INBOUND_MAILBOX_HOURLY_LIMIT,
+  INBOUND_SENDER_HOURLY_LIMIT,
   InboundObjectTooLargeError,
   parseInboundEmail,
   resolveInboundThreading,
@@ -15,9 +17,8 @@ import {
 } from '@nessie/agent-mail'
 import type { FileService, PgRealtimeTransport } from '@nessie/runtime'
 import { recordConnectorUsage } from '@nessie/runtime'
-import { resolveMailboxByAddress } from '@nessie/team-admin'
+import { matchMailboxSender, resolveMailboxByAddress } from '@nessie/team-admin'
 
-import { buildEmailScopes } from './actor.js'
 import {
   inboundClaimKey,
   storeInboundAttachments,
@@ -38,8 +39,10 @@ import {
  *     is a conditional insert on the receipt id, and the wake happens in the
  *     same transaction — persist-and-wake is one decision, so a retry can
  *     never produce a second run for one message.
- *  3. Spam is placed before provider work; admitted mail queues durable indexing
- *     and Jev evaluation, never a direct main-agent wake.
+ *  3. Spam is placed before provider work: SES verdicts, the mailbox's blocked
+ *     senders and its receiving rate limits are all structural and free.
+ *     Everything else waits in `screening`, unread by anyone, for the
+ *     sender and Jev checks in `screening.ts`; nothing here wakes an agent.
  */
 
 export type InboundEmailDeps = {
@@ -57,6 +60,7 @@ export type InboundOutcome =
   | { status: 'no_mailbox' }
   | { status: 'too_large' }
   | { status: 'missing_object' }
+  | { status: 'rate_limited' }
 
 /**
  * One receipt can name several of our addresses (a catch-all delivery, or a
@@ -133,12 +137,20 @@ const deliverToMailbox = async (
   mailbox: ResolvedMailbox,
 ): Promise<InboundOutcome> => {
   const sender = normalizeSender(parsed.fromAddress ?? 'unknown@invalid')
-  const trusted = authenticatedSender(receipt.verdicts) && Boolean(
-    await deps.prisma.emailTrustedSender.findUnique({
-      where: { mailboxId_address: { mailboxId: mailbox.id, address: sender } },
-    }),
-  )
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000)
+  const [rules, fromSender, toMailbox] = await Promise.all([
+    matchMailboxSender(deps.prisma, { mailboxId: mailbox.id, sender }),
+    deps.prisma.emailMessage.count({ where: { mailboxId: mailbox.id, fromAddress: sender,
+      createdAt: { gte: hourAgo }, direction: 'inbound' } }),
+    deps.prisma.emailMessage.count({ where: { mailboxId: mailbox.id, createdAt: { gte: hourAgo },
+      direction: 'inbound' } }),
+  ])
+  // A flood past the hard cap is not stored at all; below it, excess waits in Spam.
+  if (toMailbox >= INBOUND_MAILBOX_HOURLY_HARD_CAP) return { status: 'rate_limited' }
+  const trusted = authenticatedSender(receipt.verdicts) && rules.allowed
   const spamReason = inboundSpamReason(receipt.verdicts, trusted)
+    ?? (rules.blocked ? 'blocked_sender' : null)
+    ?? (fromSender >= INBOUND_SENDER_HOURLY_LIMIT || toMailbox >= INBOUND_MAILBOX_HOURLY_LIMIT ? 'rate_limited' : null)
   const spamAt = spamReason ? new Date() : null
 
   const occurredAt = resolveOccurredAt(parsed.date, receipt.receivedAt)
@@ -159,7 +171,7 @@ const deliverToMailbox = async (
           classification: parsed.classification,
           conversationId: conversation.id,
           direction: 'inbound',
-          folder: spamReason ? 'spam' : 'inbox',
+          folder: spamReason ? 'spam' : 'screening',
           spamReason,
           spamPlacedAt: spamAt,
           spamExpiresAt: spamAt ? new Date(spamAt.getTime() + 7 * 24 * 60 * 60 * 1000) : null,
@@ -196,8 +208,8 @@ const deliverToMailbox = async (
         await tx.emailMessageProcessing.create({
           data: {
             messageId: emailMessage.id,
-            admissionState: parsed.classification === 'normal' && mailbox.enabled && mailbox.canSend
-              ? 'pending' : 'skipped',
+            screenState: 'pending',
+            admissionState: parsed.classification === 'dsn' ? 'skipped' : 'pending',
           },
         })
       }
@@ -238,27 +250,6 @@ const deliverToMailbox = async (
       units: 1,
     },
   })
-
-  if (!spamReason) {
-    await deps.realtimeTransport.publishWs(
-      buildEmailScopes({
-        agentId: mailbox.agentId,
-        channelId: mailbox.channelId,
-        organizationId: mailbox.organizationId,
-        teamId: await resolveChannelOwningTeamId(deps.prisma, {
-          channelId: mailbox.channelId, organizationId: mailbox.organizationId,
-        }),
-      }),
-      {
-        data: {
-          channelId: mailbox.channelId,
-          mailboxId: mailbox.id,
-          threadId: created.threadId,
-        },
-        event: 'email.received',
-      },
-    )
-  }
 
   return { emailMessageId: created.emailMessageId, status: 'delivered', woke: false }
 }

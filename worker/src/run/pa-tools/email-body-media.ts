@@ -2,7 +2,10 @@ import { loadConfig } from '@nessie/config'
 import { parseAgentId, parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 import type { FileService } from '@nessie/runtime'
 import { findActiveEmailDocumentLinks, readShareableEmailDocument } from '@nessie/team-admin/document-public-links'
-import { decodeClientsReplyToken } from '@nessie/team-admin'
+import {
+  buildSubscriberEmailDocument, decodeClientsReplyToken, SubscriberEmailArgsSchema, subscriberEmailPictureBody,
+  subscriberEmailPictureIds,
+} from '@nessie/team-admin'
 import {
   checkAgentEmailBodyMedia, describeEmailMediaRefusals, EmailMediaError, hasEmailBodyMedia, prepareAgentEmailBodyMedia,
 } from '@nessie/team-admin/email-media'
@@ -59,11 +62,35 @@ const readPage = async (context: EmailMediaContext, pageId: string, input: {
   return opened.page
 }
 
+/**
+ * The pictures of an email an agent sends its subscribers, as the media pipeline's body, so they enter the run's
+ * sources before the gate decides whether a person reviews it; null when it names none, or when its blocks are
+ * refused (the handler says why).
+ */
+const subscriberEmailMediaBody = (args: Record<string, unknown>): string | null => {
+  const parsed = SubscriberEmailArgsSchema.safeParse(args)
+  if (!parsed.success) return null
+  try {
+    const pictureIds = subscriberEmailPictureIds(buildSubscriberEmailDocument(parsed.data))
+    return pictureIds.length ? subscriberEmailPictureBody(pictureIds) : null
+  } catch {
+    return null
+  }
+}
+
+/** The body whose pictures and document links a send admits before its gate, or null when it has none. */
+const sendBodyMedia = (toolName: string, args: Record<string, unknown>): string | null => {
+  if (toolName === 'email_subscribers_send') return subscriberEmailMediaBody(args)
+  if (!['clients_reply', 'mailbox_send', 'email_send'].includes(toolName)
+    || typeof args.text !== 'string' || !hasEmailBodyMedia(args.text)) return null
+  return args.text
+}
+
 /** Admit media alongside ordinary attachments, before the run's disclosure decision. */
 export const admitSendBodyMedia = async (prisma: PrismaClient, context: RunContext,
   actorContext: AuthorizedActionContext, toolName: string, args: Record<string, unknown>) => {
-  if (!['clients_reply', 'mailbox_send', 'email_send'].includes(toolName)
-    || typeof args.text !== 'string' || !hasEmailBodyMedia(args.text)) return
+  const body = sendBodyMedia(toolName, args)
+  if (!body) return
   if (toolName === 'clients_reply') {
     const token = decodeClientsReplyToken(args.replyToken)
     if (!token || !await prisma.commsStream.findFirst({ where: { id: token.s,
@@ -72,7 +99,7 @@ export const admitSendBodyMedia = async (prisma: PrismaClient, context: RunConte
   try {
     const mediaContext = toolName === 'email_send' ? hostedEmailMediaContext(prisma, context, actorContext)
       : runEmailMediaContext(prisma, context, actorContext)
-    await agentEmailMedia(mediaContext, 'send').admit(args.text)
+    await agentEmailMedia(mediaContext, 'send').admit(body)
   } catch (error) {
     if (!(error instanceof Error) || !(error.cause instanceof EmailMediaError)) throw error
     return { decision: 'deny' as const, result: toolDeniedResult(toolName, args, {

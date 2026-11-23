@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Bilteni i obrasci",
       "title": "Bilteni, obrasci za prijavu i kontakt",
-      "summary": "Sastavite i pošaljite bilten popisu kontakata, pogledajte rezultate i prikupljajte prijave i poruke na web-stranici."
+      "summary": "Pokrenite newsletter iz gotovog dizajna, pošaljite ga popisu kontakata, pogledajte kako je prošao i prikupljajte prijave i poruke na svojoj web-stranici."
     },
     "docsOutreach": {
       "navLabel": "Kontaktiranje i odlazne poruke",
@@ -251,6 +251,21 @@
       "navLabel": "Vaše postavke",
       "title": "Vaše postavke",
       "summary": "Odaberite kako izgledate i što vaš tim vidi iz vašeg kalendara te se brinite o povezanim računima i pristupnim ključevima."
+    },
+    "marketing": {
+      "navLabel": "Društvene mreže i kampanje",
+      "title": "Marketing agenata koji imaju preglednike",
+      "summary": "Agenti rade na vašim računima na društvenim mrežama i na bilo kojoj web-stranici putem preglednika u koji ste se jednom prijavili te šalju vaše newslettere i kampanje. Vi odobravate što izlazi."
+    },
+    "communication": {
+      "navLabel": "Timski chat",
+      "title": "Timski chat u kojem rade i vaši agenti",
+      "summary": "Kanali, niti, izravne poruke i pozivi za cijeli tim, izrađeni i hostirani u Europi, s agentima koji odgovaraju u niti i pitaju prije nego što učine išta važno."
+    },
+    "support": {
+      "navLabel": "Podrška kupcima",
+      "title": "Podrška kupcima koja odgovara iz onoga što znate",
+      "summary": "Svi kanali za kupce u jednom sandučiću. Agent odgovara iz dokumenata koje ste odabrali, na jeziku kupca, a kad nije siguran, predaje razgovor osobi."
     }
   }
 }

@@ -842,7 +842,9 @@
       "codingSessionsRead": "Číst konverzace o programování",
       "codingSessionsExecute": "Řídit programátorskou práci",
       "agentsRead": "Čtení agentů",
-      "agentsWrite": "Vytváření a úpravy agentů"
+      "agentsWrite": "Vytváření a úpravy agentů",
+      "calendarRead": "Čtení kalendáře",
+      "calendarWrite": "Změny vašeho kalendáře"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -942,6 +944,14 @@
       "agents_write": {
         "label": "Vytvářet a upravovat agenty",
         "detail": "Vytvářet agenty, které budete vlastnit, měnit pokyny a úroveň modelu u agentů, které můžete upravovat, a přidávat jim podřízené agenty. Vypnuto, dokud tuto možnost nezapnete."
+      },
+      "calendar_read": {
+        "label": "Číst kalendář týmu",
+        "detail": "Vidět kalendář vašeho týmu v rozsahu, v jakém ho každý ukazuje, kdy mají lidé společně volno, a vaši vlastní pracovní dobu a volno."
+      },
+      "calendar_write": {
+        "label": "Měnit váš kalendář",
+        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky. Vypnuto, dokud tuto možnost nezapnete."
       }
     },
     "revokedAt": "odvoláno {{date}}",

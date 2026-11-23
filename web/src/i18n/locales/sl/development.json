@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Seja kodiranja v razdelku Razvoj v Nessie: Claude Code na Macu za izgradnjo sprašuje, ali naj zažene teste projekta, z gumbi za odobritev ali zavrnitev.",
     "caption": "Claude Code vpraša, preden zažene ukaz. Lastnik odgovori iz Razvoja."
+  },
+  "flow": {
+    "label": "Od načrta do pregledane kode",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Načrt",
+        "text": "Opišete delo."
+      },
+      {
+        "title": "Naloge",
+        "text": "CTO jih zapiše na tablo."
+      },
+      {
+        "title": "Seja",
+        "text": "Claude Code ali Codex dela na vašem računalniku."
+      },
+      {
+        "title": "Odobritev",
+        "text": "Na njegova vprašanja odgovorite v Dev."
+      },
+      {
+        "title": "Pregled",
+        "text": "Preverite rezultat."
+      }
+    ]
   }
 }

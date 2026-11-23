@@ -6,7 +6,8 @@
 export const approvalKeys = {
   all: ['approvals'] as const,
   detail: (approvalId?: string) => ['approvals', approvalId ?? null] as const,
-  mailSendDraft: (toolName: 'email_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply', approvalId?: string) =>
+  mailSendDraft: (toolName: 'email_send' | 'email_subscribers_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply',
+    approvalId?: string) =>
     ['approvals', approvalId ?? null, 'mail-send-draft', toolName] as const,
   pendingCount: ['approvals', 'pending-count'] as const,
   ticketPublication: (approvalId?: string) => ['approvals', approvalId ?? null, 'ticket-publication'] as const,

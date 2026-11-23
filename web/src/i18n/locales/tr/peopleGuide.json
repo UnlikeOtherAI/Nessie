@@ -1,5 +1,15 @@
 {
   "intro": "Kişiler, içinde çalıştığınız ekipte kimlerin olduğunu gösterir. Buradan yeni birini davet edebilir ve henüz yanıtlanmamış davetleri takip edebilirsiniz. Kuruluş sahipleri ve yöneticileri aynı sayfada kuruluştaki herkesi de yönetir.",
+  "figures": {
+    "calendar": {
+      "alt": "Her kişi için bir satır bulunan Takvim sayfası: meşgul bloklar, çalışma saatleri dışındaki ve izindeki çizgili alanlar, takvimin neden gösterilmediğini söyleyen üç satır ve ilk satırda yeşil bir boş blok.",
+      "caption": "Herkes boş, takvimi kontrol edilebilen herkesin çalıştığı ve boş olduğu zamanı gösterir."
+    },
+    "nessieCalendars": {
+      "alt": "Takvim sayfasında, kişilerin üstünde bir ekip takvimi satırı ve içinde bir etkinlik var; aynı etkinlik, adını andığı kişinin satırında da görünüyor.",
+      "caption": "Ekip takvimi, kişilerin üstünde bir satırdır. Etkinlikleri, adlarını andıkları kişilerin zamanını alır."
+    }
+  },
   "sections": {
     "where": {
       "title": "Nerede bulunur",
@@ -55,6 +65,40 @@
       "text": [
         "Erişimi duraklatılmış kişiler listelerde yer almaz. Bunları görmek için sekme satırının sonundaki <strong>Etkin olmayanları göster</strong> anahtarını, <strong>Üyeler</strong> ya da <strong>Kuruluştaki herkes</strong> sekmesinde açın. Liste, etkin kişiler yerine devre dışı bırakılmış kişileri gösterir.",
         "Bir kişiye erişimini geri vermek için sahip ya da yönetici anahtarı açar, kişiyi <strong>Kuruluştaki herkes</strong> sekmesinde açar ve <strong>Kuruluşta yeniden etkinleştir</strong> düğmesine basar."
+      ]
+    },
+    "calendar": {
+      "title": "Kimin boş olduğunu görün ve toplantı planlayın",
+      "text": [
+        "<strong>Takvim</strong>, ekibinizin zamanını tek sayfada gösterir: her kişi için bir satır, satırlarda günün saatleri. Renkli blok, o kişinin meşgul olduğu zamandır. Çizgili alan, kişinin izinde olduğu ya da çalışmadığı zamandır. İlk satırdaki yeşil blok, <strong>Herkes boş</strong>, ekranda görünen herkesin çalıştığı ve boş olduğu zamandır.",
+        "Her kişi ekibin takviminden neyi göreceğini seçer: <strong>Başlıklar, yerler ve katılımcılar</strong>, <strong>Başlıklar ve yerler</strong>, <strong>Yalnızca meşgul</strong> ya da <strong>Hiçbir şey</strong>. Kimse bu seçimi bir başkası için değiştiremez; sahip ya da yönetici de dahil. Çalışma saatleri ve izin günleri her zaman görünür."
+      ],
+      "steps": [
+        "<strong>Kanallar</strong> bölümünü açın ve <strong>Takvimler</strong>'in altındaki <strong>Genel görünüm</strong>'e basın. <strong>Sizin takviminiz</strong> altında, kendi zamanınızın da görünmesi için <strong>Google Calendar'ı bağla</strong> ya da <strong>Outlook'u bağla</strong> düğmesine basın. Bağladığınız hesap <strong>Takvimler</strong>'in altında listelenir: kendi haftanızı açmak için ona basın.",
+        "<strong>Gün</strong> ya da <strong>Hafta</strong> seçin. Gösterilecek kişileri seçmek için <strong>Herkes</strong>'e basın ya da birinin adına basarak o kişinin haftasını görün.",
+        "<strong>Çalışma saatleriniz</strong> bölümünü kontrol edin. Varsayılan olarak Pazartesi'den Cuma'ya, 09:00 ile 17:00 arasıdır: saatleri değiştirin ya da çalışmadığınız bir günün işaretini kaldırın. Tatillerinizi <strong>İzin</strong> altına ekleyin.",
+        "Toplantının süresini seçin: <strong>30 dk</strong>, <strong>1 sa</strong> ya da <strong>2 sa</strong>. Ardından <strong>Herkes boş</strong> altındaki yeşil bloğa basın ya da <strong>Toplantı planla</strong> düğmesine basın.",
+        "Toplantıya bir başlık verin, katılımcıları kontrol edin ve <strong>Oluştur ve davet et</strong> düğmesine basın. Toplantı kendi takviminize eklenir ve takviminiz davetleri gönderir."
+      ],
+      "after": [
+        "<strong>Takvim bağlı değil</strong>, <strong>Takvim şu anda okunamıyor</strong> ya da <strong>Ekibe takvimlerinden hiçbir şey göstermiyor</strong> yazan bir satır hiçbir zaman boş sayılmaz. O kişiyi yine de davet edebilirsiniz.",
+        "Ajanlar, ekibin takvimini yalnızca her kişinin paylaştığı kadarıyla ve yalnızca adına çalıştıkları kişi için görür. Bir ajan davet göndermeden önce sorar."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Nessie'de bir takvim tutun",
+      "text": [
+        "Bazı şeyler hiçbir kişinin Google ya da Outlook takvimine girmez: şirket tatilleri, nöbet listesi, bir toplantı odası, bir lansman. Bunları Nessie'deki bir takvimde tutun. <strong>Ekip takvimi</strong> ekipteki herkes içindir, <strong>Proje takvimi</strong> ise bir projenin kişileri içindir.",
+        "Bir etkinlik yalnızca adını andığı kişilerin zamanını alır. Şirket tatili için <strong>Ekipteki herkes</strong> kutusunu işaretleyin; yalnızca hatırlatma olan bir tarih için hiç kimseyi işaretlemeyin. Kimseye bir şey gönderilmez."
+      ],
+      "steps": [
+        "<strong>Takvim</strong>'de <strong>Nessie'de tutulan takvimler</strong> bölümüne kaydırın. <strong>Yeni takvim</strong> altına bir ad yazın, <strong>Tüm ekip</strong> ya da bir proje seçin ve <strong>Takvim oluştur</strong> düğmesine basın.",
+        "Takvim, kişilerin üstünde bir satır olarak görünür. Etkinlik eklemek için adının yanındaki artı işaretine basın. Menüde de <strong>Takvimler</strong>'in altında listelenir: yalnızca o takvimi görmek için ona basın.",
+        "Etkinliğe bir başlık ve bir saat verin, zamanını alan kişileri işaretleyin ve <strong>Etkinliği kaydet</strong> düğmesine basın. Bu kişileri izinde olarak göstermek için <strong>Tatil gibi bir nedenle izinde olurlar</strong> kutusunu işaretleyin.",
+        "Bir etkinliği değiştirmek ya da kaldırmak için ona basın. Bir takvimin adının yanında <strong>Yeniden adlandır</strong> ona yeni bir ad verir, <strong>Kaldır</strong> ise takvimi etkinlikleriyle birlikte kaldırır."
+      ],
+      "after": [
+        "Google ya da Outlook takviminiz yok mu? <strong>Takvimini Nessie'de tut</strong> düğmesine basın. Ekibiniz, seçtiğiniz kadarıyla ne zaman meşgul olduğunuzu görür ve <strong>Herkes boş</strong> kapsamında sayılırsınız."
       ]
     },
     "supervised": {

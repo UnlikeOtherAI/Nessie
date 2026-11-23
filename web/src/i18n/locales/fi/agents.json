@@ -1,4 +1,5 @@
 {
+  "area": "Etsitkö chattia, jota ihmisesi ja agenttisi käyttävät yhdessä? <communication>Katso tiimin chat</communication>.",
   "intro": "Jokaisella tiimillä on selkeitä, toistuvia tehtäviä, joista kukaan ei erityisemmin pidä: aamun tarkistus, ensimmäinen vastaus, yhteenveto ja seuranta. Nessie-tiimissä voit antaa ne agentille — tekoälykollegalle, jolla on nimi, tehtävänkuva ja vain antamasi käyttöoikeudet. Se tekee työn siellä, missä tiimisi jo keskustelee.",
   "channelDemo": {
     "channel": "operations",
@@ -54,5 +55,30 @@
     "title": "Aloita yhdestä tehtävästä",
     "text": "Valitse tehtävä, jonka tiimisi toistaa joka viikko, ja anna se agentille. <agents>Agenttioppaassa</agents>, <conversations>agentin kanssa työskentelyn ohjeissa</conversations> ja <automations>käynnistimiä ja automaatioita käsittelevissä ohjeissa</automations> näet kaikki vaiheet.",
     "cta": "Pyydä kutsua"
+  },
+  "reach": {
+    "label": "Mihin agentti pääsee",
+    "default": {
+      "title": "Oletuksena",
+      "text": "Nessien omat työkalut, kuten verkkohaku, dokumentit ja tiketit."
+    },
+    "switches": "Jokaisen kytkimen jälkeen",
+    "apps": {
+      "title": "Sovellukset",
+      "text": "Tiimisi yhdistämät sovellukset."
+    },
+    "browser": {
+      "title": "Pilviselain",
+      "text": "Tiimin selaimen sivustot, joille ihminen on kirjautunut."
+    },
+    "computers": {
+      "title": "Tietokoneet",
+      "text": "Tietokoneet, joilla se saa työskennellä."
+    },
+    "email": {
+      "title": "Sähköposti",
+      "text": "Oma sähköpostiosoite."
+    },
+    "note": "Jokainen kytkin tallentuu, kun painat sitä. Organisaation omistaja tai ylläpitäjä kytkee pilviselaimen päälle."
   }
 }

@@ -50,5 +50,8 @@
   "privacy": "confidentialite",
   "development": "development",
   "local-ai": "ia-personnelle",
-  "your-settings": "vos-parametres"
+  "your-settings": "vos-parametres",
+  "marketing": "marketing",
+  "communication": "communication",
+  "support": "assistance-client"
 }

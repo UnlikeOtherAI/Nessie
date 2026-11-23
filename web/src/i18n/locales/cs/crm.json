@@ -1,4 +1,5 @@
 {
+  "area": "Odpovídáte zákazníkům? <support>Podívejte se na zákaznickou podporu</support>. Posíláte příspěvky, newslettery a kampaně? <marketing>Podívejte se na marketing</marketing>.",
   "intro": "Zákazníci vám píšou všude: do chatu na vašem webu, na Facebook, na Instagram, do sdílené schránky nebo SMS. Někdo to všechno musí číst, odpovídat na snadné dotazy, dohánět ty těžké a pamatovat si, kdo co řekl. V Nessie je to jedna schránka, kterou sdílí váš tým a vaši agenti, a za ní jeden záznam pro každého zákazníka.",
   "video": {
     "label": "Fronta K odeslání v Klientech: člověk otevře zprávu, kterou připravil agent, přečte si, proč agent vybral tu hospodu, odešle ji, a další vrátí agentovi s poznámkou.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat na webu, Facebook, Instagram a SMS",
-    "text": "Bublinu chatu na váš web přidáte během několika minut: zvolíte její barvu a uvítací zprávu, vyberete složky, ze kterých smí agent odpovídat, a vložíte jeden řádek kódu. Připojte svou Facebook Page a účet Instagram a jejich soukromé zprávy dorazí do stejné schránky. Vlastní mobilní číslo sem přivede i textové zprávy. WhatsApp je na cestě.",
+    "text": "Bublinu chatu na váš web přidáte během několika minut: zvolíte její barvu a uvítací zprávu, vyberete složky, ze kterých smí agent odpovídat, a vložíte jeden řádek kódu. Připojte svou Facebook Page a účet Instagram a jejich soukromé zprávy dorazí do stejné schránky. Vlastní mobilní číslo sem přivede i textové zprávy a číslo WhatsApp Business se připojuje přes Meta.",
     "figure": {
       "alt": "Stránka návrhu chatu na webu, s kroky vlevo a živým náhledem bubliny a panelu chatu vpravo.",
       "caption": "Navrhněte chat na webu a uvidíte ho tak, jak ho uvidí návštěvníci; pak zkopírujte jeden řádek kódu."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Podívejte se, jak to vypadá u <restaurant>restaurace</restaurant>, <shop>obchodu</shop>, <hotel>hotelu</hotel> nebo <escapeRoom>únikové místnosti</escapeRoom>, nebo si přečtěte, jak oddělení <sales>prodeje</sales> běží na stejných kanálech.",
     "cta": "Požádat o pozvánku"
+  },
+  "channels": {
+    "web": "Chat na webu",
+    "email": "E-mail",
+    "text": "Textové zprávy",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jedna karta zákazníka, do které píšou všechny kanály",
+    "stage": "Zákazník",
+    "history": "Všechny konverzace na jednom místě",
+    "items": {
+      "web": "Ptal se na dodací lhůty",
+      "email": "Dostal nabídku",
+      "instagram": "Odpověděl na story",
+      "text": "Potvrdil schůzku"
+    }
   }
 }

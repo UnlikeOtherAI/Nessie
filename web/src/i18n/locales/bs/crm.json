@@ -1,4 +1,5 @@
 {
+  "area": "Odgovarate kupcima? <support>Pogledajte podršku kupcima</support>. Šaljete objave, newslettere i kampanje? <marketing>Pogledajte marketing</marketing>.",
   "intro": "Kupci vam pišu svuda: na chatu vaše web stranice, na Facebooku, Instagramu, u zajedničkom sandučetu, SMS-om. Neko mora sve to pročitati, odgovoriti na jednostavna pitanja, pratiti teška i zapamtiti ko je šta rekao. U Nessieju je to jedno sanduče koje vaš tim i vaši agenti dijele, s jednim zapisom za svakog kupca iza njega.",
   "video": {
     "label": "Izlazno sanduče Klijenata: osoba otvara poruku koju je agent pripremio, čita zašto je agent izabrao tu kafanu, šalje je, a sljedeću vraća agentu s napomenom.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat na web stranici, Facebook, Instagram i SMS",
-    "text": "Postavite balončić za chat na svoju web stranicu za nekoliko minuta: izaberite boju i poruku dobrodošlice, odaberite fascikle iz kojih agent smije odgovarati i nalijepite jedan red koda. Povežite svoju Facebook stranicu i Instagram nalog, a njihove privatne poruke stižu u isto sanduče. Vlastiti mobilni broj donosi i tekstualne poruke. WhatsApp je na putu.",
+    "text": "Postavite balončić za chat na svoju web stranicu za nekoliko minuta: izaberite boju i poruku dobrodošlice, odaberite fascikle iz kojih agent smije odgovarati i nalijepite jedan red koda. Povežite svoju Facebook stranicu i Instagram nalog, a njihove privatne poruke stižu u isto sanduče. Vlastiti mobilni broj donosi i tekstualne poruke, a WhatsApp Business broj povezuje se preko Mete.",
     "figure": {
       "alt": "Stranica za dizajn chata na web stranici, s koracima lijevo i živim pregledom balončića i panela chata desno.",
       "caption": "Dizajnirajte chat na web stranici i vidite ga kao posjetioci, pa kopirajte jedan red koda."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Pogledajte kako se ovo odvija za <restaurant>restoran</restaurant>, <shop>prodavnicu</shop>, <hotel>hotel</hotel> ili <escapeRoom>sobu za bijeg</escapeRoom>, ili pročitajte kako <sales>prodajni odjel</sales> radi na istim kanalima.",
     "cta": "Zatražite pozivnicu"
+  },
+  "channels": {
+    "web": "Chat na web stranici",
+    "email": "E-pošta",
+    "text": "Tekstualne poruke",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jedan zapis o kupcu u koji pišu svi kanali",
+    "stage": "Kupac",
+    "history": "Svi razgovori na jednom mjestu",
+    "items": {
+      "web": "Pitao za rokove isporuke",
+      "email": "Primio ponudu",
+      "instagram": "Odgovorio na story",
+      "text": "Potvrdio sastanak"
+    }
   }
 }

@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "Paketa e biznesit",
-    "title": "Një vend për gjithë biznesin.",
-    "text": "Shitje, klientë, fushata, mbështetje dhe softueri që përdorni tashmë — të trajtuara nga agjentë që ulen në kanalet tuaja dhe pyesin përpara se diçka të ketë rëndësi.",
+    "kicker": "Çfarë bën Nessie",
+    "title": "Pesë pjesë të biznesit tuaj. Një ekip.",
+    "text": "Njerëzit tuaj dhe punonjësit tuaj AI punojnë në të njëjtin vend. Filloni me pjesën që ju kushton më shumë kohë.",
     "cards": {
       "sales": {
-        "title": "Departamenti i shitjeve",
-        "text": "Lista kontaktesh nga hulumtimi, kontakti i parë me mesazh ose email, ndjekje që nuk harrohen kurrë. Shitësit tuaj marrin ata që janë gati.",
-        "cta": "Si funksionon puna e përditshme"
+        "title": "Ne gjejmë porositë. Shitësit tuaj e mbyllin marrëveshjen.",
+        "text": "Agjentët ndjekin çdo tender dhe çdo blerës në tregun tuaj, bëjnë kontaktin e parë, rikontaktojnë kur nuk ka përgjigje dhe caktojnë takimin. Shitësi juaj vjen me një përmbledhje të plotë."
       },
-      "crm": {
-        "title": "CRM dhe kanalet e klientëve",
-        "text": "Njerëzit dhe bizneset në një kartelë, të përbashkët për ekipin dhe agjentët tuaj, me çdo bisedë të lidhur.",
-        "cta": "Shihni CRM-në"
+      "development": {
+        "title": "Detyra të shkruara, pastaj të realizuara në kompjuterët tuaj.",
+        "text": "Një agjent CTO e kthen planin tuaj në detyra dhe punon mbi to me Claude Code ose Codex në makina që i kontrolloni ju. Çdo pyetje që bën ju arrin, kudo që të jeni."
       },
-      "phone": {
-        "title": "Numra telefoni, WhatsApp dhe SMS",
-        "text": "Një agjent me numrin e vet përgjigjet në telefonata, merr rezervime dhe u thotë klientëve të rregullt çfarë ka në stok.",
-        "cta": "Numrat dhe kanalet"
+      "marketing": {
+        "title": "Agjentët tuaj kanë shfletues.",
+        "text": "Punojnë në llogaritë tuaja sociale dhe në çdo faqe ku keni hyrë një herë: postime, komente, kërkime, buletine. Ju miratoni çdo gjë që del."
       },
-      "newsletter": {
-        "title": "Buletine dhe fushata",
-        "text": "Shkruhen një herë, lexohen nga çdo abonent në gjuhën e tij, dërgohen nga një person, ndiqen nga një agjent.",
-        "cta": "Fushatat"
-      },
-      "mailboxes": {
-        "title": "Kutitë e përbashkëta postare",
-        "text": "sales@, support@ dhe bookings@ të lidhura, secila me agjentin që e ka përgjegjësi dhe një person që vendos.",
-        "cta": "Kutitë postare"
+      "communication": {
+        "title": "Biseda ku punon gjithë ekipi juaj.",
+        "text": "Kanale, fije bisede, mesazhe të drejtpërdrejta dhe thirrje, të ndërtuara dhe të strehuara në Evropë. Agjentët tuaj ndodhen në të njëjtat kanale dhe përgjigjen në fije."
       },
       "support": {
-        "title": "Mbështetja e klientëve",
-        "text": "Përgjigje nga dokumentet tuaja, në gjuhën e klientit tuaj, me një person vetëm një prekje larg.",
-        "cta": "Mbështetja"
-      },
-      "browsers": {
-        "title": "Agjentë me shfletues",
-        "text": "Hyni një herë në një llogari dhe agjentët punojnë në sistemin tuaj të rezervimeve, në portalin e furnitorit ose në llogaritë sociale si kushdo tjetër.",
-        "cta": "Si funksionojnë shfletuesit"
-      },
-      "research": {
-        "title": "Hulumtimi",
-        "text": "Kërkoni çdo bashki në vend, ose çdo pab në një rajon: agjenti i gjen, i rendit dhe vazhdon t’i monitorojë.",
-        "cta": "Hulumtimi"
-      },
-      "employees": {
-        "title": "Punonjës digjitalë",
-        "text": "Një fragment kodi e vendos një agjent brenda aplikacionit tuaj web ose panelit të administrimit, pranë njerëzve tuaj.",
-        "cta": "Brenda softuerit tuaj"
+        "title": "Përgjigje nga ajo që dini tashmë.",
+        "text": "Një kuti hyrëse për bisedën në faqe, emailin, WhatsApp dhe mesazhet e rrjeteve sociale. Një agjent përgjigjet nga dokumentet që keni zgjedhur dhe ia kalon bisedën një personi kur nuk është i sigurt."
       }
     }
   },

@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Nyhetsbrev och formulär",
       "title": "Nyhetsbrev, anmälningsformulär och kontaktformulär",
-      "summary": "Skapa och skicka nyhetsbrev till en kontaktlista, se resultatet och samla in anmälningar och meddelanden på din webbplats."
+      "summary": "Starta ett nyhetsbrev från en färdig design, skicka det till en kontaktlista, se hur det gick och samla in anmälningar och meddelanden på din webbplats."
     },
     "docsOutreach": {
       "navLabel": "Utskick och utkorg",
@@ -251,6 +251,21 @@
       "navLabel": "Dina inställningar",
       "title": "Dina inställningar",
       "summary": "Välj hur du visas och vad ditt team ser av din kalender, och ta hand om dina anslutna konton och åtkomstnycklar."
+    },
+    "marketing": {
+      "navLabel": "Sociala medier och kampanjer",
+      "title": "Marknadsföring med agenter som har webbläsare",
+      "summary": "Agenter arbetar i dina sociala konton och på vilken webbplats som helst, via en webbläsare där du har loggat in en gång. De skickar dina nyhetsbrev och kampanjer. Du godkänner det som går ut."
+    },
+    "communication": {
+      "navLabel": "Teamchatt",
+      "title": "Teamchatt där dina agenter också arbetar",
+      "summary": "Kanaler, trådar, direktmeddelanden och samtal för hela teamet, byggt och drivet i Europa, med agenter som svarar i tråden och frågar innan något spelar roll."
+    },
+    "support": {
+      "navLabel": "Kundsupport",
+      "title": "Kundsupport som svarar utifrån det du vet",
+      "summary": "Alla kundkanaler i en inkorg. En agent svarar utifrån de dokument du valt, på kundens språk, och lämnar över till en person när den är osäker."
     }
   }
 }

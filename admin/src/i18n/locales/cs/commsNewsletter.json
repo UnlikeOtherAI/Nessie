@@ -309,6 +309,7 @@
     "deliveredValue_other": "{{count, number}} z {{total, number}}",
     "firstDay": "Prvních 24 hodin",
     "firstDayHelp": "Kdy lidé e-mail otevírali, počítáno od chvíle odeslání.",
+    "afterSending": "Od odeslání",
     "hourTick": "+{{count, number}} h",
     "hourTick_one": "+{{count, number}} h",
     "hourTick_few": "+{{count, number}} h",
@@ -629,7 +630,14 @@
     "placeholders": {
       "heading": "Váš nadpis",
       "text": "Sem napište text. Buďte struční: newsletter se přečte za minutu.",
-      "button": "Číst dál"
+      "button": "Číst dál",
+      "answer": "Sem napište odpověď.",
+      "caption": "Krátký řádek",
+      "label": "Popisek",
+      "month": "Květen",
+      "name": "Vaše jméno",
+      "question": "Na co se lidé ptají?",
+      "role": "Vaše funkce"
     },
     "blocks": {
       "logo": {
@@ -646,7 +654,7 @@
       },
       "image": {
         "name": "Obrázek",
-        "help": "Obrázek ze složky v Dokumentech."
+        "help": "Váš obrázek, nebo jeden z obrázků Nessie."
       },
       "button": {
         "name": "Tlačítko",
@@ -654,7 +662,7 @@
       },
       "columns": {
         "name": "Sloupce",
-        "help": "Dva nebo tři bloky vedle sebe, třeba obrázky s jejich textem."
+        "help": "Až čtyři bloky vedle sebe, třeba obrázky s jejich textem."
       },
       "divider": {
         "name": "Oddělovač",
@@ -667,58 +675,100 @@
       "section": {
         "name": "Pruh",
         "help": "Barevný pruh přes celý e-mail, který drží bloky."
+      },
+      "social": {
+        "name": "Sociální sítě",
+        "help": "Ikony, které vedou na vaše stránky jinde."
+      },
+      "card": {
+        "name": "Karta",
+        "help": "Rámeček vlastní barvy, který drží bloky."
+      },
+      "hero": {
+        "name": "Úvodní obrázek",
+        "help": "Obrázek s titulkem a tlačítkem přes něj."
+      },
+      "gallery": {
+        "name": "Galerie",
+        "help": "Několik obrázků pohromadě."
+      },
+      "video": {
+        "name": "Video",
+        "help": "Záběr z videa s tlačítkem pro přehrání."
+      },
+      "feature": {
+        "name": "Výhoda",
+        "help": "Symbol, nadpis a řádek o jedné věci."
+      },
+      "badge": {
+        "name": "Štítek",
+        "help": "Malá značka, třeba Novinka nebo Sleva."
+      },
+      "quote": {
+        "name": "Citát",
+        "help": "Co kdo řekl, a kdo to byl."
+      },
+      "person": {
+        "name": "Osoba",
+        "help": "Portrét se jménem a funkcí."
+      },
+      "rating": {
+        "name": "Hodnocení",
+        "help": "Hvězdičky z pěti a řádek vedle nich."
+      },
+      "stat": {
+        "name": "Číslo",
+        "help": "Údaj, na kterém záleží, a co počítá."
+      },
+      "steps": {
+        "name": "Kroky",
+        "help": "Věci po pořadí, každá se značkou."
+      },
+      "table": {
+        "name": "Tabulka",
+        "help": "Řádky s názvem a hodnotou, třeba ceník."
+      },
+      "faq": {
+        "name": "Otázky",
+        "help": "Na co se lidé ptají, a odpovědi."
+      },
+      "event": {
+        "name": "Datum",
+        "help": "Den jako list kalendáře vedle toho, co se koná."
+      },
+      "progress": {
+        "name": "Postup",
+        "help": "Jak daleko něco je."
+      },
+      "menu": {
+        "name": "Odkazy",
+        "help": "Řada odkazů, třeba stránky vašeho webu."
+      },
+      "product": {
+        "name": "Produkt",
+        "help": "Jedna věc na prodej s cenou a tlačítkem."
+      },
+      "products": {
+        "name": "Produkty",
+        "help": "Mřížka věcí na prodej."
+      },
+      "price": {
+        "name": "Cena",
+        "help": "Kolik to stojí, a kolik to stálo dřív."
+      },
+      "pricing": {
+        "name": "Tarify",
+        "help": "Tarify vedle sebe na výběr."
+      },
+      "coupon": {
+        "name": "Slevový kód",
+        "help": "Kód, který se zadá při placení."
       }
     },
     "settings": {
-      "back": "Bloky",
-      "align": "Zarovnání",
-      "aligns": {
-        "left": "Vlevo",
-        "center": "Na střed",
-        "right": "Vpravo"
-      },
-      "size": "Velikost",
-      "sizes": {
-        "sm": "Malá",
-        "md": "Střední",
-        "lg": "Velká"
-      },
-      "logoHelp": "Obrázek vašeho týmu, nastavený v části Správa › Tým. Když ho změníte tam, změní se ve všech e-mailech.",
-      "text": "Text",
-      "level": "Styl",
-      "levels": {
-        "1": "Titulek",
-        "2": "Oddíl",
-        "h1": "Titulek",
-        "h2": "Oddíl"
-      },
       "choosePicture": "Vybrat obrázek",
       "changePicture": "Změnit obrázek",
-      "alt": "Popis",
-      "altHelp": "Přečte se nahlas lidem, kteří obrázek nevidí, a zobrazí se, když se obrázek nenačte.",
-      "link": "Odkaz",
-      "linkHelp": "Webová adresa, kterou obrázek po stisknutí otevře. Pokud žádnou nechcete, nechte pole prázdné.",
-      "width": "Šířka",
-      "widths": {
-        "full": "Plná šířka",
-        "half": "Poloviční šířka"
-      },
-      "label": "Text tlačítka",
-      "url": "Odkaz",
-      "urlHelp": "Webová adresa, kterou tlačítko otevře. Kliknutí na něj se započítají do zprávy.",
-      "dividerHelp": "Oddělovač nemá co nastavit.",
-      "height": "Výška",
-      "pictureFolder": "Ze složky Dokumenty › {{path}}",
-      "urlPlaceholder": "https://",
-      "altPlaceholder": "Co je na obrázku",
-      "columnLayout": "Šířky",
-      "columnLayouts": {
-        "equal": "Stejné",
-        "wideLeft": "Širší vlevo",
-        "wideRight": "Širší vpravo",
-        "thirds": "Tři stejné"
-      },
-      "background": "Barva pruhu"
+      "urlPlaceholder": "https://"
     },
     "style": {
       "title": "Styl e-mailu",
@@ -733,7 +783,12 @@
       "fontFallback": "Zobrazí se v Apple Mail a na většině telefonů. Gmail a Outlook místo něj ukážou {{fallback}}.",
       "textColor": "Text",
       "accentColor": "Tlačítka a odkazy",
-      "backgroundColor": "Pozadí"
+      "backgroundColor": "Pozadí",
+      "buttonShape": "Rohy tlačítek",
+      "cardColor": "Barva e-mailu",
+      "headingFont": "Písmo nadpisů",
+      "sameFont": "Stejné jako text",
+      "useSameFont": "Použít písmo textu"
     },
     "pictures": {
       "title": "Vybrat obrázek",
@@ -747,7 +802,45 @@
       "empty": "Ve složce zatím nejsou žádné obrázky. Nahrajte nějaký.",
       "uploading": "Nahrávání…",
       "uploadFailed": "Obrázek se nepodařilo nahrát. Zkuste to znovu.",
-      "gone": "Tento obrázek už ve složce není."
+      "gone": "Tento obrázek už ve složce není.",
+      "source": "Odkud obrázek je",
+      "team": "Vaše obrázky",
+      "stock": "Obrázky Nessie",
+      "none": "Bez obrázku",
+      "industry": "Obor",
+      "stockPicture": "{{industry}}: {{slot}}",
+      "industries": {
+        "travel": "Cestování",
+        "food": "Jídlo a pití",
+        "fashion": "Móda",
+        "beauty": "Krása",
+        "fitness": "Fitness",
+        "technology": "Technologie",
+        "construction": "Stavebnictví",
+        "property": "Reality",
+        "health": "Zdraví",
+        "education": "Vzdělávání",
+        "business": "Podnikání",
+        "events": "Akce"
+      },
+      "slots": {
+        "hero-1": "Scéna 1",
+        "hero-2": "Scéna 2",
+        "wide-1": "Banner",
+        "story-1": "Příběh 1",
+        "story-2": "Příběh 2",
+        "story-3": "Příběh 3",
+        "item-1": "Detail 1",
+        "item-2": "Detail 2",
+        "item-3": "Detail 3",
+        "item-4": "Detail 4",
+        "item-5": "Detail 5",
+        "item-6": "Detail 6",
+        "tall-1": "Na výšku",
+        "person-1": "Osoba 1",
+        "person-2": "Osoba 2",
+        "person-3": "Osoba 3"
+      }
     },
     "footer": {
       "because": "Tento e-mail dostáváte, protože jste se přihlásili k odběru {{list}} od {{team}}.",
@@ -791,8 +884,12 @@
       "outline": "Osnova"
     },
     "categories": {
-      "content": "Psaní",
-      "layout": "Uspořádání"
+      "write": "Psaní",
+      "arrange": "Uspořádání",
+      "showcase": "Předvedení",
+      "people": "Lidé a reference",
+      "information": "Seznamy a údaje",
+      "shop": "Obchod"
     },
     "actions": {
       "remove": "Odebrat",
@@ -842,6 +939,252 @@
     "help": {
       "title": "Upravit tento e-mail",
       "body": "Přidejte bloky a vyberte blok, jehož text nebo styl chcete změnit. Změny se ukládají automaticky. Návrhář newsletterů vám pomůže e-mail napsat a uspořádat."
+    },
+    "fields": {
+      "align": "Zarovnání",
+      "alt": "Popis obrázku",
+      "answer": "Odpověď",
+      "arrangement": "Uspořádání",
+      "badgeText": "Štítek",
+      "bandColour": "Barva pruhu",
+      "border": "Obrys",
+      "boxColour": "Barva rámečku",
+      "buttonLabel": "Text tlačítka",
+      "buttonUrl": "Tlačítko otevře",
+      "buttonWidth": "Šířka tlačítka",
+      "caption": "Popisek",
+      "cardBackground": "Barva karty",
+      "cellBackground": "Barva sloupců",
+      "cellBorder": "Obrys sloupců",
+      "code": "Kód",
+      "color": "Barva",
+      "columnLayout": "Šířky",
+      "corners": "Rohy",
+      "counts": "Co počítá",
+      "day": "Den",
+      "description": "Popis",
+      "details": "Podrobnosti",
+      "featured": "Zvýrazněný",
+      "features": "Co obsahuje",
+      "filmUrl": "Kde je video",
+      "flip": "Na počítači zprava doleva",
+      "header": "Řádek záhlaví",
+      "headerLabel": "Levý nadpis",
+      "headerValue": "Pravý nadpis",
+      "heading": "Nadpis",
+      "height": "Výška",
+      "iconShape": "Tvar ikon",
+      "length": "Délka",
+      "level": "Styl",
+      "link": "Otevře",
+      "linkLabel": "Text odkazu",
+      "look": "Vzhled",
+      "markColor": "Barva uvozovek",
+      "marker": "Značka",
+      "menuLinks": "Odkazy",
+      "month": "Měsíc",
+      "name": "Jméno",
+      "network": "Kam vede",
+      "note": "Poznámka",
+      "number": "Číslo",
+      "perRow": "V řadě",
+      "percent": "Hotovo v procentech",
+      "period": "Období",
+      "phone": "Na telefonu",
+      "picture": "Obrázek",
+      "pictures": "Obrázky",
+      "planName": "Název tarifu",
+      "plans": "Tarify",
+      "position": "Umístění textu",
+      "price": "Cena",
+      "priceNote": "Poznámka",
+      "productName": "Název",
+      "products": "Produkty",
+      "profileUrl": "Adresa",
+      "progressLabel": "Popisek",
+      "question": "Otázka",
+      "questions": "Otázky",
+      "quiet": "Tlumenější tón",
+      "quotation": "Citát",
+      "ratingText": "Text vedle hvězdiček",
+      "role": "Funkce",
+      "rowLabel": "Název",
+      "rowNote": "Poznámka",
+      "rowValue": "Hodnota",
+      "rows": "Řádky",
+      "separator": "Mezi odkazy",
+      "shade": "Závoj",
+      "shape": "Tvar",
+      "size": "Velikost",
+      "socialLinks": "Ikony",
+      "space": "Vnitřní okraj",
+      "stars": "Hvězdičky",
+      "stepText": "Text",
+      "stepTitle": "Nadpis",
+      "steps": "Kroky",
+      "strength": "Síla závoje",
+      "symbol": "Symbol nebo emoji",
+      "text": "Text",
+      "thickness": "Tloušťka",
+      "title": "Nadpis",
+      "tone": "Barva ikon",
+      "total": "Poslední řádek je součet",
+      "valign": "Svislé zarovnání",
+      "was": "Původně",
+      "width": "Šířka",
+      "item": "Položka {{index}}",
+      "eyebrow": "Malý řádek nad nadpisem"
+    },
+    "choices": {
+      "automatic": "Automaticky",
+      "yes": "Ano",
+      "no": "Ne",
+      "align": {
+        "left": "Vlevo",
+        "center": "Na střed",
+        "right": "Vpravo"
+      },
+      "badgeShape": {
+        "pill": "Zaoblený",
+        "square": "Hranatý"
+      },
+      "buttonLook": {
+        "filled": "Vyplněný",
+        "outline": "Obrys"
+      },
+      "buttonShape": {
+        "square": "Hranaté",
+        "rounded": "Zaoblené",
+        "pill": "Oblé"
+      },
+      "buttonWidth": {
+        "auto": "Podle textu",
+        "full": "Na celou šířku"
+      },
+      "cardRadius": {
+        "none": "Hranaté",
+        "md": "Zaoblené",
+        "lg": "Hodně zaoblené"
+      },
+      "columnLayout": {
+        "equal": "Dva stejné",
+        "wideLeft": "Širší vlevo",
+        "wideRight": "Širší vpravo",
+        "narrowLeft": "Úzký vlevo",
+        "narrowRight": "Úzký vpravo",
+        "thirds": "Tři stejné",
+        "quarters": "Čtyři stejné"
+      },
+      "corners": {
+        "square": "Hranaté",
+        "rounded": "Zaoblené",
+        "circle": "Kruh"
+      },
+      "dividerWidth": {
+        "full": "Na celou šířku",
+        "half": "Polovina",
+        "short": "Krátká"
+      },
+      "faqLook": {
+        "lines": "Čáry mezi",
+        "plain": "Bez čar"
+      },
+      "galleryLayout": {
+        "row": "V řadě",
+        "grid": "Dva vedle sebe",
+        "feature": "Jeden velký",
+        "masonry": "Mozaika"
+      },
+      "gridPhone": {
+        "stack": "Pod sebou",
+        "pair": "Dva vedle sebe"
+      },
+      "heroShade": {
+        "dark": "Tmavý",
+        "light": "Světlý",
+        "auto": "Automaticky"
+      },
+      "level": {
+        "giant": "Obří",
+        "display": "Velký titulek",
+        "h1": "Titulek",
+        "h2": "Oddíl",
+        "h3": "Malý"
+      },
+      "menuSeparator": {
+        "none": "Mezera",
+        "dot": "Tečka",
+        "pipe": "Čárka"
+      },
+      "padding": {
+        "none": "Žádný",
+        "sm": "Malý",
+        "md": "Střední",
+        "lg": "Velký"
+      },
+      "phoneColumns": {
+        "stack": "Pod sebou",
+        "keep": "Vedle sebe",
+        "pair": "Dva vedle sebe"
+      },
+      "pictureWidth": {
+        "full": "Na celou šířku",
+        "half": "Polovina",
+        "third": "Třetina",
+        "quarter": "Čtvrtina"
+      },
+      "quoteAlign": {
+        "left": "Vlevo",
+        "center": "Na střed"
+      },
+      "sectionShape": {
+        "band": "Pruh",
+        "box": "Rámeček"
+      },
+      "sideLayout": {
+        "side": "Vedle sebe",
+        "stacked": "Nad sebou"
+      },
+      "size": {
+        "sm": "Malá",
+        "md": "Střední",
+        "lg": "Velká"
+      },
+      "socialShape": {
+        "plain": "Bez podkladu",
+        "circle": "V kruhu"
+      },
+      "socialTone": {
+        "auto": "Automaticky",
+        "dark": "Tmavé",
+        "light": "Světlé"
+      },
+      "stepMarker": {
+        "number": "Čísla",
+        "check": "Fajfky",
+        "dot": "Tečky"
+      },
+      "tableLook": {
+        "lines": "Čáry",
+        "striped": "Pruhy",
+        "plain": "Bez čar"
+      },
+      "valign": {
+        "top": "Nahoře",
+        "middle": "Uprostřed",
+        "bottom": "Dole"
+      },
+      "heroHeight": {
+        "sm": "Malá",
+        "md": "Střední",
+        "lg": "Velká",
+        "xl": "Největší"
+      }
+    },
+    "colour": {
+      "automatic": "Automaticky: barva, která je na svém místě dobře čitelná.",
+      "useAutomatic": "Použít automatickou barvu",
+      "choose": "Vybrat barvu"
     }
   },
   "templates": {
@@ -938,6 +1281,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Ten čas už minul. Vyberte čas v budoucnosti.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "Schránku, ze které se odesílá, teď nejde použít. Zkontrolujte ji v části Správa › E-mailové adresy, nebo vyberte jinou adresu.",
     "NEWSLETTER_TEMPLATE_LIMIT": "Tým už má tolik šablon, kolik může. Nejdřív nějakou smažte v Nové kampani.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "Tým už má šablonu s tímto názvem. Zvolte jiný název.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Ta šablona byla smazána. Vyberte, čím začít, jinak.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Váš účet nemá e-mailovou adresu, takže není kam test poslat.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Tento odkaz není platný.",
@@ -1453,5 +1797,89 @@
     "confirmation_one": "Potvrďte svůj přístup ke zbývajícímu {{count, number}} příjemci a k této schránce.",
     "confirmation_other": "Potvrďte svůj přístup ke zbývajícím {{count, number}} příjemcům a k této schránce.",
     "confirmation_few": "Potvrďte svůj přístup ke zbývajícím {{count, number}} příjemcům a k této schránce."
+  },
+  "designs": {
+    "title": "Návrhy",
+    "storeLead": "Vyberte obor nejbližší tomu vašemu a každý návrh se ukáže s jeho obrázky.",
+    "lead": "Hotové e-maily, které si upravíte po svém: vyberte jeden, zvolte barvy a písma a přepište text.",
+    "browse": "Projít {{count, number}} návrhů",
+    "browse_one": "Projít {{count, number}} návrh",
+    "browse_few": "Projít {{count, number}} návrhy",
+    "browse_other": "Projít {{count, number}} návrhů",
+    "browseAgain": "Vybrat jiný návrh",
+    "all": "Všechny návrhy",
+    "use": "Použít tento návrh",
+    "useHelp": "Každé slovo, obrázek i barvu můžete potom změnit.",
+    "pictures": "Obrázky",
+    "picturesEach": "Směs",
+    "picturesOwn": "Vlastní",
+    "kind": "Druh",
+    "kindAll": "Všechny druhy",
+    "search": "Hledat v návrzích",
+    "none": "Žádný návrh neodpovídá. Zkuste jiný druh nebo méně slov.",
+    "loading": "Načítám návrhy…",
+    "failed": "Návrhy se nepodařilo načíst.",
+    "fonts": "Písma",
+    "colours": "Barvy",
+    "colourScheme": "Barevné schéma {{number}}",
+    "brandLink": "Použít vlastní obrázky a odkazy",
+    "categories": {
+      "newsletter": "Newslettery",
+      "announcement": "Oznámení",
+      "promotion": "Nabídky",
+      "event": "Akce",
+      "welcome": "Uvítání",
+      "story": "Příběhy",
+      "catalogue": "Katalogy",
+      "digest": "Přehledy",
+      "seasonal": "Sezónní",
+      "update": "Novinky"
+    },
+    "industries": {
+      "travel": "Cestování",
+      "food": "Jídlo a pití",
+      "fashion": "Móda",
+      "beauty": "Krása",
+      "fitness": "Fitness",
+      "technology": "Technologie",
+      "construction": "Stavby a řemesla",
+      "property": "Nemovitosti",
+      "health": "Zdraví a péče",
+      "education": "Vzdělávání",
+      "business": "Služby pro firmy",
+      "events": "Akce a události"
+    },
+    "brand": {
+      "title": "Vaše značka",
+      "help": "Co si z vás nese každý návrh, ať začnete s kterýmkoli.",
+      "trade": "Váš obor",
+      "tradeHelp": "Návrhy se ukazují s obrázky z tohoto oboru, dokud nepoužijete vlastní.",
+      "tradeNone": "Nevybráno",
+      "pages": "Vaše stránky",
+      "pagesHelp": "Kam vedou ikony sociálních sítí. Používají je ikony ve všech návrzích.",
+      "network": "Síť",
+      "address": "Adresa vaší stránky {{name}}",
+      "addPage": "Přidat stránku",
+      "removePage": "Odebrat {{name}}",
+      "pictures": "Vaše obrázky",
+      "picturesHelp": "Váš vlastní obrázek pro každé místo v návrhu. Prázdné místo ukáže obrázek z vašeho oboru.",
+      "picturesNoFolder": "Nejdřív níže vyberte složku s obrázky; vlastní obrázky se berou z ní.",
+      "choosePicture": "Vybrat vlastní obrázek pro místo {{place}}",
+      "changePicture": "Změnit vlastní obrázek pro místo {{place}}",
+      "clearPicture": "Odebrat",
+      "failed": "Nepodařilo se to uložit. Zkuste to znovu.",
+      "networks": {
+        "website": "Web",
+        "email": "E-mail"
+      },
+      "places": {
+        "hero": "Hlavní scéna {{number}}",
+        "wide": "Banner",
+        "story": "Článek {{number}}",
+        "item": "Položka {{number}}",
+        "tall": "Obrázek na výšku",
+        "person": "Osoba {{number}}"
+      }
+    }
   }
 }

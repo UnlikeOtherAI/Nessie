@@ -1,0 +1,73 @@
+{
+  "intro": "Markkinointi pienessä yrityksessä on yksi ihminen ja lista, joka ei koskaan lyhene: viikon julkaisut, uutiskirje, kommentit, joihin kukaan ei ole vastannut, kilpailijan uudet hinnat. Suurin osa työstä tapahtuu verkkosivustoilla, joihin mikään työkalu ei ole yhteydessä. Nessien agenteilla on selain, joten ne tekevät työn siellä, missä se tapahtuu, kirjautuneena tileillesi, ja sinä hyväksyt sen, mikä lähtee ulos.",
+  "socialDemo": {
+    "network": "Instagramisi · yritystili",
+    "post": "Uutta hanassa tällä viikolla: syysporter.",
+    "person": "Luca Bianchi",
+    "comment": "Toimitatteko Milanoon?",
+    "reply": "Toimitamme. Ennen torstaita tehdyt tilaukset saapuvat viikonloppuna.",
+    "chip": "Julkaistu ja vastattu · hyväksyit julkaisun"
+  },
+  "browsers": {
+    "title": "Agentit työskentelevät tileilläsi selaimen kautta",
+    "text": "Facebook, Instagram ja TikTok eivät tarjoa pienelle yritykselle yhteyttä, jota agentti voisi käyttää. Selain ei tarvitse sellaista. Ihminen kirjaa yrityksen tilin tiimin selaimeen kerran, ja selaimeen pääsevä agentti työskentelee siellä kuten sinä: se julkaisee hyväksymäsi julkaisun, vastaa kommentteihin tyylilläsi ja kertoo, mitä tapahtui. Salasana menee suoraan sivulle; agentti ei näe sitä koskaan. Voit seurata selainta agentin työskennellessä ja ottaa ohjat milloin tahansa.",
+    "link": "Miten se toimii ja mihin muuhun se yltää: <browsers>selainta käyttävät agentit</browsers>."
+  },
+  "jobs": {
+    "title": "Mitä markkinointiagentti tekee viikon aikana",
+    "items": [
+      "<strong>Julkaisut.</strong> Se luonnostelee viikon julkaisut siitä, mitä yrityksenne on julkaissut tai lanseerannut sillä viikolla, näyttää ne sinulle kanavalla ja julkaisee ne, jotka hyväksyt.",
+      "<strong>Kommentit.</strong> Se lukee sivujesi kommentit ja vastaa niihin, joihin osaa; loput se tuo sinulle.",
+      "<strong>Selvitystyö.</strong> Se hakee verkosta, lukee kilpailijoiden sivustoja ja hinnastoja selaimessaan ja kirjoittaa dokumenttiin, mikä on muuttunut.",
+      "<strong>Maanantairaportti.</strong> Valitsemanasi ajankohtana, esimerkiksi joka maanantaina yhdeksältä, se lukee yhdistetyn Google Analytics -tilisi ja kertoo kanavalla, mitkä luvut ovat muuttuneet."
+    ],
+    "after": "Nessie ei luo kuvia julkaisuihin. Agentti käyttää valokuvia ja grafiikkaa, joita säilytät Dokumenteissa."
+  },
+  "newsletters": {
+    "title": "Uutiskirjeet omasta postilaatikostasi",
+    "text": "Rakenna uutiskirje lohkoista: otsikko, teksti, kuva, painike. Lähetä testi omaan postilaatikkoosi ja lähetä tai ajasta se sitten kontaktilistalle tiimin omasta osoitteesta. Raportti näyttää, ketkä avasivat, klikkasivat, peruivat tilauksen tai joiden viesti palautui, keskiarvoosi verrattuna. Agentti voi ottaa uudelleen yhteyttä niihin, jotka klikkasivat, ja ihminen hyväksyy sen, mitä se lähettää. Uudet tilaajat liittyvät ilmoittautumislomakkeella, jonka he vahvistavat sähköpostilla.",
+    "guide": "Jokainen vaihe: <guide>Uutiskirjeet ja lomakkeet</guide>."
+  },
+  "outreach": {
+    "title": "Lyhyt viesti monelle",
+    "text": "Tavoitteluerä on yksi lyhyt viesti, joka lähtee tekstiviestinä tai sähköpostina listalle, esimerkiksi ”Kauppa on maanantaina kiinni” tai ”Uusi ruokalista alkaa perjantaina”. Se käännetään jokaiselle henkilölle kielelle, joka on merkitty hänen yhteystietoihinsa, ja luet otoksen jokaisella kielellä ennen kuin se lähtee. Viestin saavat vain ne, jotka ovat antaneet suostumuksen markkinointiviesteihin. Kun agentti kirjoittaa jokaiselle erikseen, jokainen viesti odottaa Lähtevät-kohdassa agentin perusteluineen, kunnes ihminen lähettää sen.",
+    "guide": "Jokainen vaihe: <guide>Yhteydenotot ja Lähtevät</guide>."
+  },
+  "lists": {
+    "title": "Yksi lista kontakteistasi",
+    "text": "Tuo kontaktisi taulukosta, liitetystä tekstistä, Mailchimp-yleisöstä tai LinkedIn-yhteyksistäsi. Myös jokainen, joka kirjoittaa sinulle, lisätään. Listat, suostumukset ja jokainen keskustelu ovat yhdessä kortissa <crm>CRM:ssä</crm>, jaettuna myynnin ja tuen kanssa."
+  },
+  "control": {
+    "title": "Mikään ei lähde lukematta",
+    "items": [
+      "Ihminen hyväksyy jokaisen julkaisun, uutiskirjeen ja lähetysviestin ennen kuin se lähtee ulos.",
+      "Ennen kuin agentin selain siirtyy sivustolle, jota kukaan ei ole pyytänyt sitä käyttämään, se kysyy.",
+      "Jokainen julkaisu ja viesti on kanavalla tai kontaktin kortissa, kenen tahansa tiimissä luettavissa."
+    ]
+  },
+  "start": {
+    "title": "Aloita yhdestä tilistä",
+    "text": "Kirjaa yksi some-tili tiimin selaimeen, anna yhdelle agentille pääsy selaimeen ja pyydä siltä ensi viikon julkaisut. Katso, miten <brewery>panimo</brewery>, <restaurant>ravintola</restaurant> tai <shop>kauppa</shop> käyttää sitä, tai miten <sales>myynti</sales> työskentelee samojen kontaktien parissa.",
+    "cta": "Pyydä kutsu"
+  },
+  "week": {
+    "title": "Yksi markkinointiagentti, yksi esimerkkiviikko",
+    "posts": "Julkaisut",
+    "drafted": "Agentin luonnostelemat",
+    "approved": "Sinun hyväksymäsi",
+    "published": "Julkaistu",
+    "comments": "Kommentit päivittäin",
+    "answered": "Agentin vastaamat",
+    "brought": "Tuotu sinulle",
+    "days": [
+      "Ma",
+      "Ti",
+      "Ke",
+      "To",
+      "Pe",
+      "La",
+      "Su"
+    ],
+    "note": "Esimerkki, ei mittaustulos."
+  }
+}

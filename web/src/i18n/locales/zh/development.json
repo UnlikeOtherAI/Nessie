@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Nessie 的 Dev 分区中的一个编程会话：构建用 Mac 上的 Claude Code 请求运行项目的测试，并提供批准和拒绝按钮。",
     "caption": "Claude Code 在运行命令之前会先询问。所有者在 Dev 中作答。"
+  },
+  "flow": {
+    "label": "从计划到已审阅的代码",
+    "you": "你",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "计划",
+        "text": "你描述要做的工作。"
+      },
+      {
+        "title": "工单",
+        "text": "CTO 把它们写到看板上。"
+      },
+      {
+        "title": "会话",
+        "text": "Claude Code 或 Codex 在你的电脑上工作。"
+      },
+      {
+        "title": "审批",
+        "text": "你在 Dev 中回答它的问题。"
+      },
+      {
+        "title": "审阅",
+        "text": "你检查结果。"
+      }
+    ]
   }
 }

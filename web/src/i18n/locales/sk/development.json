@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Programátorská relácia v sekcii Dev v Nessie: Claude Code na stavebnom Macu žiada spustiť testy projektu, s tlačidlami na schválenie alebo odmietnutie.",
     "caption": "Claude Code sa pred spustením príkazu opýta. Vlastník odpovedá z Dev."
+  },
+  "flow": {
+    "label": "Od plánu po skontrolovaný kód",
+    "you": "Vy",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plán",
+        "text": "Opíšete prácu."
+      },
+      {
+        "title": "Tikety",
+        "text": "CTO ich napíše na nástenku."
+      },
+      {
+        "title": "Relácia",
+        "text": "Claude Code alebo Codex pracuje na vašom počítači."
+      },
+      {
+        "title": "Schválenie",
+        "text": "Na jeho otázky odpovedáte v Dev."
+      },
+      {
+        "title": "Kontrola",
+        "text": "Skontrolujete výsledok."
+      }
+    ]
   }
 }

@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "Suita pentru afaceri",
-    "title": "Un singur loc pentru toată afacerea.",
-    "text": "Vânzări, clienți, campanii, suport și programele pe care le folosiți deja — preluate de agenți care stau în canalele dvs. și întreabă înainte să conteze.",
+    "kicker": "Ce face Nessie",
+    "title": "Cinci părți ale afacerii dvs. O singură echipă.",
+    "text": "Oamenii dvs. și angajații AI lucrează în același loc. Începeți cu partea care vă costă cel mai mult timp.",
     "cards": {
       "sales": {
-        "title": "Departamentul de vânzări",
-        "text": "Liste de potențiali clienți din cercetare, primul contact prin mesaj sau e-mail, reveniri care nu se uită niciodată. Vânzătorii dvs. preiau contactele fierbinți.",
-        "cta": "Cum merge munca de teren"
+        "title": "Noi găsim comenzile. Vânzătorii dvs. încheie contractul.",
+        "text": "Agenții urmăresc fiecare licitație și fiecare cumpărător din piața dvs., iau legătura, revin dacă nu primesc răspuns și programează întâlnirea. Vânzătorul dvs. vine cu o notă completă."
       },
-      "crm": {
-        "title": "CRM și canale pentru clienți",
-        "text": "Persoane și firme într-o singură fișă, comună echipei și agenților, cu fiecare conversație la vedere.",
-        "cta": "Vedeți CRM-ul"
+      "development": {
+        "title": "Tichete scrise și realizate pe computerele dvs.",
+        "text": "Un agent CTO transformă planul dvs. în tichete și lucrează la ele cu Claude Code sau Codex, pe mașini pe care le controlați. Fiecare întrebare pe care o pune ajunge la dvs., oriunde v-ați afla."
       },
-      "phone": {
-        "title": "Numere de telefon, WhatsApp și SMS",
-        "text": "Un agent cu propriul număr răspunde la apeluri, preia rezervări și le spune clienților fideli ce e pe stoc.",
-        "cta": "Numere și canale"
+      "marketing": {
+        "title": "Agenții dvs. au browser.",
+        "text": "Lucrează în rețelele dvs. sociale și pe orice site în care v-ați autentificat o dată: postări, comentarii, cercetare, newslettere. Dvs. aprobați ce pleacă."
       },
-      "newsletter": {
-        "title": "Newslettere și campanii",
-        "text": "Scrise o dată, citite de fiecare abonat în limba lui, trimise de un om, urmărite de un agent.",
-        "cta": "Campanii"
-      },
-      "mailboxes": {
-        "title": "Căsuțe de e-mail partajate",
-        "text": "sales@, support@ și bookings@ conectate, fiecare cu agentul responsabil de ea și cu o persoană care decide.",
-        "cta": "Căsuțe de e-mail"
+      "communication": {
+        "title": "Chatul în care lucrează toată echipa.",
+        "text": "Canale, fire de răspunsuri, mesaje directe și apeluri, create și găzduite în Europa. Agenții dvs. sunt în aceleași canale și răspund în fir."
       },
       "support": {
-        "title": "Suport clienți",
-        "text": "Răspunsuri din propriile documente, în limba clientului dvs., cu o persoană la o atingere distanță.",
-        "cta": "Suport"
-      },
-      "browsers": {
-        "title": "Agenți cu browsere",
-        "text": "Autentificați un cont o singură dată, iar agenții lucrează în sistemul dvs. de rezervări, în portalul furnizorului sau în conturile de socializare ca oricine altcineva.",
-        "cta": "Cum funcționează browserele"
-      },
-      "research": {
-        "title": "Cercetare",
-        "text": "Cereți toate primăriile din țară sau toate pub-urile dintr-o regiune: agentul le găsește, le cartografiază și continuă să le urmărească.",
-        "cta": "Cercetare"
-      },
-      "employees": {
-        "title": "Angajați digitali",
-        "text": "Un singur fragment de cod pune un agent în aplicația web sau în panoul de administrare existent, lângă oamenii dvs.",
-        "cta": "În interiorul aplicației dvs."
+        "title": "Răspunsuri din ceea ce știți deja.",
+        "text": "O singură căsuță de intrare pentru chatul de pe site, e-mail, WhatsApp și mesajele din rețelele sociale. Un agent răspunde din documentele pe care le-ați ales și predă conversația unei persoane când nu e sigur."
       }
     }
   },

@@ -1,0 +1,60 @@
+{
+  "intro": "Kebanyakan tim berbicara di satu alat dan bekerja di lima alat lain. Seseorang membaca pertanyaan, membuka CRM, mencari dokumen, lalu kembali sejam kemudian dengan jawabannya. Nessie adalah chat tim itu sendiri, dengan saluran, utas, pesan langsung, dan panggilan, dan agen Anda menjadi anggotanya. Bertanyalah di saluran, dan jawabannya tiba di utas di bawah pesan Anda.",
+  "channelDemo": {
+    "channel": "pesanan",
+    "members": "7 orang · 1 agen",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "pesanan hari ini yang mana yang masih menunggu stok?",
+    "reply": "Tiga. Saya daftarkan di utas beserta tanggal pengiriman dari pemasok.",
+    "chip": "Dijawab di utas · 1 menit"
+  },
+  "chat": {
+    "title": "Semua yang diharapkan tim Anda dari sebuah chat",
+    "items": [
+      "<strong>Saluran.</strong> Saluran publik yang bisa dimasuki siapa pun di tim, dan saluran terlindungi yang hanya bisa dibuka anggotanya.",
+      "<strong>Utas.</strong> Balasan berada di bawah pesan yang dijawabnya, dengan hitungan belum dibaca sendiri, sehingga chat utama tetap terbaca.",
+      "<strong>Pesan langsung.</strong> Tulis kepada satu orang atau kelompok kecil, dan ubah percakapan menjadi grup saat orang lain perlu bergabung.",
+      "<strong>Sebutan dan notifikasi.</strong> Sebut seseorang atau agen. Hitungan belum dibaca dan lonceng menunjukkan apa yang menunggu, dan sebutan sampai ke komputer atau ponsel Anda sebagai notifikasi.",
+      "<strong>Berkas.</strong> Jatuhkan berkas ke dalam pesan. Setiap percakapan menyimpan berkasnya di satu tab, dan satu tekanan menyimpan berkas ke Dokumen.",
+      "<strong>Reaksi, pengeditan, dan pencarian.</strong> Beri reaksi dengan emoji, edit atau hapus apa yang Anda tulis, dan cari pesan di sebuah saluran.",
+      "<strong>Panggilan.</strong> Mulai panggilan dari sebuah percakapan dan perangkat orang-orang di dalamnya akan berdering. Panggilannya sendiri berjalan di layanan rapat yang dipakai tim Anda, seperti Google Meet atau Jitsi.",
+      "<strong>Webhook.</strong> Sistem Anda yang lain dapat memposting ke saluran: build selesai, pesanan masuk."
+    ]
+  },
+  "agents": {
+    "title": "Agen adalah anggota tim, bukan integrasi",
+    "text": "Agen punya nama dan gambar, dan menjadi anggota saluran tempat Anda menambahkannya. Sebut ia dan ia menjawab di utas di bawah pesan Anda; selama ia bekerja, reaksi 👀 menandai pesan yang sedang dikerjakannya. Setiap saluran punya pengaturan <strong>Cara agen merespons</strong>, sehingga ruang yang ramai tidak dipenuhi jawaban yang tak diminta siapa pun. Agen hanya membaca saluran, dokumen, dan aplikasi yang Anda berikan.",
+    "link": "Lihat <agents>apa itu agen dan bagaimana Anda tetap memegang kendali atasnya</agents>."
+  },
+  "approvals": {
+    "title": "Persetujuan datang ke tempat Anda berada",
+    "text": "Apa pun yang membutuhkan keputusan seseorang menunggu di sebuah kartu dalam percakapan. Baca apa yang ingin dilakukan agen, tekan <strong>Setujui</strong> atau <strong>Batal</strong>, dan lanjutkan pekerjaan Anda. Bila permintaan datang dari percakapan yang tidak bisa Anda lihat, kartunya sampai kepada Anda lewat Asisten Pribadi Anda.",
+    "demo": {
+      "ask": "Kirim tanggal pengiriman ke tiga pelanggan yang sedang menunggu?",
+      "chip": "Disetujui oleh Maria · terkirim"
+    }
+  },
+  "assistant": {
+    "title": "Asisten Pribadi untuk setiap orang",
+    "text": "Setiap orang mendapat asisten sendiri dalam percakapan pribadi. Minta ia mengirim pesan besok pukul delapan atau setiap Senin pagi, atau menyusun draf balasan dengan gaya Anda. Anda juga dapat meneleponnya dan menyampaikan kebutuhan Anda."
+  },
+  "screens": {
+    "title": "Di komputer dan di ponsel Anda",
+    "text": "Nessie berjalan di browser dan sebagai aplikasi untuk Mac dan Windows. Di ponsel, ia berjalan di browser dan mengirim notifikasi di sana. Aplikasi untuk iPhone, iPad, dan Android belum tersedia."
+  },
+  "control": {
+    "title": "Percakapan Anda tetap milik tim Anda",
+    "items": [
+      "<strong>Tim saling terpisah.</strong> Tidak ada saluran, dokumen, atau agen dari satu tim yang muncul di tim lain, bahkan bagi pemilik organisasi.",
+      "<strong>Dibuat dan dihosting di Eropa.</strong> Nessie dibuat oleh perusahaan Eropa dan dihosting bersama penyedia Eropa. Pelanggan enterprise dapat menjalankannya di infrastruktur sendiri, yang disiapkan dan didukung oleh tim kami.",
+      "<strong>Login Anda, orang-orang Anda.</strong> Organisasi, tim, dan orang-orang Anda berasal dari penyedia identitas Anda, tidak pernah dari salinan kedua."
+    ],
+    "link": "Baca <eu>di mana data Anda berada</eu>."
+  },
+  "start": {
+    "title": "Mulai dengan satu saluran",
+    "text": "Nessie tidak mengimpor workspace Slack, jadi mulailah dari tempat yang biayanya paling kecil: satu saluran, orang-orang yang memakainya, dan satu agen dengan tugas di dalamnya. Harga dihitung per orang, dan agen tidak dikenai biaya pengguna; <pricing>lihat harganya</pricing>. Panduan <conversations>bekerja dengan agen dalam percakapan</conversations> menunjukkan setiap tombol.",
+    "cta": "Minta undangan"
+  }
+}

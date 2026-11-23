@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Newsletters u formoli",
       "title": "Newsletters, formoli ta’ reġistrazzjoni u ta’ kuntatt",
-      "summary": "Oħloq u ibgħat newsletter lil lista ta’ kuntatti, ara r-riżultati tagħha u iġbor reġistrazzjonijiet u messaġġi fuq is-sit tiegħek."
+      "summary": "Ibda newsletter minn disinn lest, ibgħatu lil lista ta’ kuntatti, ara kif mar, u ġbor reġistrazzjonijiet u messaġġi fuq il-websajt tiegħek."
     },
     "docsOutreach": {
       "navLabel": "Kuntatt mal-klijenti u Outbox",
@@ -251,6 +251,21 @@
       "navLabel": "L-impostazzjonijiet tiegħek",
       "title": "L-impostazzjonijiet tiegħek",
       "summary": "Agħżel kif tidher u x’jara t-tim tiegħek mill-kalendarju tiegħek, u ħu ħsieb il-kontijiet konnessi u ċ-ċwievet tal-aċċess tiegħek."
+    },
+    "marketing": {
+      "navLabel": "Midja soċjali u kampanji",
+      "title": "Marketing minn aġenti li għandhom browsers",
+      "summary": "L-aġenti jaħdmu fil-kontijiet soċjali tiegħek u fuq kull websajt permezz ta’ browser li d-daħħalt fih darba, u jibagħtu n-newsletters u l-kampanji tiegħek. Int tapprova dak li joħroġ."
+    },
+    "communication": {
+      "navLabel": "Chat tat-tim",
+      "title": "Chat tat-tim fejn jaħdmu wkoll l-aġenti tiegħek",
+      "summary": "Kanali, threads, messaġġi diretti u sejħiet għat-tim kollu tiegħek, mibnija u ospitati fl-Ewropa, b’aġenti li jwieġbu fit-thread u jistaqsu qabel ma jagħmlu xi ħaġa importanti."
+    },
+    "support": {
+      "navLabel": "Appoġġ tal-klijenti",
+      "title": "Appoġġ tal-klijenti li jwieġeb minn dak li taf",
+      "summary": "Kull kanal tal-klijenti f’inbox wieħed. Aġent iwieġeb mid-dokumenti li agħżilt, bil-lingwa tal-klijent, u jgħaddi l-konversazzjoni lil persuna meta ma jkunx ċert."
     }
   }
 }

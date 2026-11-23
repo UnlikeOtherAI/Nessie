@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Seisiún códaithe i rannóg Dev de Nessie: Claude Code ar Mac tógála ag iarraidh tástálacha an tionscadail a rith, le cnaipí chun ceadú nó diúltú.",
     "caption": "Iarrann Claude Code cead sula rithfidh sé ordú. Freagraíonn an úinéir ó Dev."
+  },
+  "flow": {
+    "label": "Ó phlean go cód athbhreithnithe",
+    "you": "Tusa",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plean",
+        "text": "Déanann tú cur síos ar an obair."
+      },
+      {
+        "title": "Ticéid",
+        "text": "Scríobhann an CTO ar an gclár iad."
+      },
+      {
+        "title": "Seisiún",
+        "text": "Oibríonn Claude Code nó Codex ar do ríomhaire."
+      },
+      {
+        "title": "Ceadú",
+        "text": "Freagraíonn tú a cheisteanna ó Dev."
+      },
+      {
+        "title": "Athbhreithniú",
+        "text": "Seiceálann tú an toradh."
+      }
+    ]
   }
 }

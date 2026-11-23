@@ -53,5 +53,15 @@
     "title": "Skatiet to savā nozarē",
     "text": "Lapa <brewery>alus darītava</brewery> seko stratēģijai, kas sākas ar īsziņām katram krogam valstī; lapas <architects>arhitektūras birojam</architects> un <builders>celtniekam</builders> novēro pašvaldības un iepirkumus; lapa <recruiters>personāla atlase</recruiters> meklē dažās naktīs. Tie paši mehānismi darbojas uz <crm>CRM, tālruņa numuriem un koplietotām pastkastēm</crm>.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "day": {
+    "title": "Pārdevēja diena",
+    "before": "Bez aģentiem",
+    "after": "Ar aģentiem",
+    "legwork": "Rutīnas darbs: saraksti, pirmās ziņas, atkārtota sazināšanās, izpēte",
+    "approve": "Aģentu sūtītā apstiprināšana",
+    "talk": "Sarunas ar ieinteresētiem pircējiem",
+    "hours": "{{count}} st.",
+    "note": "Astoņu stundu dienas ilustrācija, nevis mērījums."
   }
 }

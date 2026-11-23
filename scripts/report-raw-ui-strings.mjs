@@ -38,7 +38,7 @@ async function sourceFiles(directory) {
 }
 
 const isTechnicalExample = (value, node) => {
-  if (/^(?:https?:|[\w.-]+@[\w.-]+|[\w.-]+\.[a-z]{2,}|\{|#)/i.test(value)) return true;
+  if (/^(?:https?:|mailto:|[\w.-]+@[\w.-]+|[\w.-]+\.[a-z]{2,}|\{|#)/i.test(value)) return true;
   if (/^\/\S+$/.test(value)) return true;
   if (/^[A-Z0-9/ .:_-]+$/.test(value)) return true;
   if (/^(?:Google|Microsoft|iCloud|openai|TLS|STARTTLS)$/.test(value)) return true;

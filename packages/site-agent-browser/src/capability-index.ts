@@ -38,6 +38,38 @@ export const canonicalCapabilityJson = (value: unknown, depth = 0): string => {
   return `{${Object.keys(value).sort().map((key) =>
     `${JSON.stringify(key)}:${canonicalCapabilityJson(value[key], depth + 1)}`).join(',')}}`
 }
+/** What one screen's page tools may declare. Past any of these the whole screen's index is withdrawn. */
+export const SITE_AGENT_CAPABILITY_LIMITS = {
+  definitions: 64, descriptionCharacters: 500, schemaBytes: 8_000, totalBytes: 32_000,
+} as const
+type DeclaredCapability = { name: string; description: string; inputSchema?: Record<string, unknown>
+  annotations?: { readOnlyHint?: boolean; consequentialHint?: boolean } }
+/** A declared tool as the index lists it: canonical schema, annotations made explicit. */
+const indexedDefinition = (tool: DeclaredCapability) => ({ name: tool.name, description: tool.description,
+  inputSchema: JSON.parse(canonicalCapabilityJson(tool.inputSchema ?? { type: 'object' })) as Record<string, unknown>,
+  annotations: { readOnlyHint: tool.annotations?.readOnlyHint === true, untrustedContentHint: true,
+    consequentialHint: tool.annotations?.consequentialHint !== false } })
+const invalidDeclaration = (tool: DeclaredCapability): boolean => !/^[a-zA-Z0-9_.-]{1,128}$/.test(tool.name)
+  || typeof tool.description !== 'string' || !tool.description.length
+  || tool.description.length > SITE_AGENT_CAPABILITY_LIMITS.descriptionCharacters
+/**
+ * Whether one screen's declared tools would be indexed, by the index's own
+ * measure: `invalid` and `truncated` empty the whole screen's page tools, so
+ * an owner tests its declarations against this rather than a figure of its own.
+ */
+export const siteAgentCapabilitiesFit = (tools: readonly DeclaredCapability[]): 'ready' | 'invalid' | 'truncated' => {
+  const definitions: ReturnType<typeof indexedDefinition>[] = []
+  for (const tool of tools) {
+    if (invalidDeclaration(tool)) return 'invalid'
+    if (bytes(JSON.stringify(tool.inputSchema ?? { type: 'object' })) > SITE_AGENT_CAPABILITY_LIMITS.schemaBytes) {
+      return 'truncated'
+    }
+    definitions.push(indexedDefinition(tool))
+    if (definitions.length > SITE_AGENT_CAPABILITY_LIMITS.definitions
+      || bytes(canonicalCapabilityJson(definitions)) > SITE_AGENT_CAPABILITY_LIMITS.totalBytes) return 'truncated'
+  }
+  return 'ready'
+}
 const fingerprint = async (value: unknown): Promise<string> => {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalCapabilityJson(value)))
   return [...new Uint8Array(digest)].map((item) => item.toString(16).padStart(2, '0')).join('')
@@ -114,23 +146,17 @@ export class WebMcpCapabilityIndex {
         }
         }
         for (const { key, tool } of tools) {
-          if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(tool.name) || typeof tool.description !== 'string'
-            || !tool.description.length || tool.description.length > 500) {
-            throw new Error('invalid_native_tool')
-          }
+          if (invalidDeclaration(tool)) throw new Error('invalid_native_tool')
           const schema = tool.inputSchema ?? { type: 'object' }
           if (!isRecord(schema)) throw new Error('invalid_native_schema')
-          if (bytes(JSON.stringify(schema)) > 8_000) {
+          if (bytes(JSON.stringify(schema)) > SITE_AGENT_CAPABILITY_LIMITS.schemaBytes) {
             status = 'truncated'; definitions = []; entries = []; native.clear(); local.clear(); break
           }
-          const definition = { name: tool.name, description: tool.description,
-            inputSchema: JSON.parse(canonicalCapabilityJson(schema)) as Record<string, unknown>, annotations: {
-              readOnlyHint: tool.annotations?.readOnlyHint === true,
-              untrustedContentHint: true, consequentialHint: tool.annotations?.consequentialHint !== false,
-            } }
+          const definition = indexedDefinition({ ...tool, inputSchema: schema })
           definitions.push(definition)
           entries.push({ key, definition })
-          if (definitions.length > 64 || bytes(canonicalCapabilityJson(definitions)) > 32_000) {
+          if (definitions.length > SITE_AGENT_CAPABILITY_LIMITS.definitions
+            || bytes(canonicalCapabilityJson(definitions)) > SITE_AGENT_CAPABILITY_LIMITS.totalBytes) {
             status = 'truncated'; definitions = []; entries = []; native.clear(); local.clear(); break
           }
         }

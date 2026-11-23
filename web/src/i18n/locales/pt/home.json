@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "A suite para o negócio",
-    "title": "Um só lugar para todo o negócio.",
-    "text": "Vendas, clientes, campanhas, apoio ao cliente e o software que já usa — tratados por agentes que estão nos seus canais e perguntam antes de qualquer decisão importante.",
+    "kicker": "O que o Nessie faz",
+    "title": "Cinco áreas do seu negócio. Uma só equipa.",
+    "text": "As suas pessoas e os seus colaboradores de IA trabalham no mesmo sítio. Comece pela área em que a empresa perde mais tempo.",
     "cards": {
       "sales": {
-        "title": "Departamento comercial",
-        "text": "Listas de potenciais clientes a partir de pesquisa, primeiro contacto por mensagem ou email, acompanhamentos que nunca falham. A sua equipa fica com os contactos mais quentes.",
-        "cta": "Como funciona o trabalho de base"
+        "title": "Nós encontramos os negócios. Os seus vendedores fecham o contrato.",
+        "text": "Os agentes acompanham todos os concursos e todos os compradores do seu mercado, fazem o primeiro contacto, voltam a escrever a quem não responde e marcam a reunião. O seu vendedor chega com um briefing completo."
       },
-      "crm": {
-        "title": "CRM e canais de clientes",
-        "text": "Pessoas e empresas numa só ficha, partilhada pela equipa e pelos agentes, com todas as conversas.",
-        "cta": "Ver o CRM"
+      "development": {
+        "title": "Tickets escritos e desenvolvidos nos seus computadores.",
+        "text": "Um agente CTO transforma o seu plano em tickets e trabalha neles com o Claude Code ou o Codex, em máquinas que controla. Cada pergunta que faz chega até si, esteja onde estiver."
       },
-      "phone": {
-        "title": "Números de telefone, WhatsApp e SMS",
-        "text": "Um agente com número próprio atende chamadas, aceita marcações e diz aos clientes habituais o que há em stock.",
-        "cta": "Números e canais"
+      "marketing": {
+        "title": "Os seus agentes têm navegador.",
+        "text": "Trabalham nas suas redes sociais e em qualquer site em que tenha iniciado sessão uma vez: publicações, comentários, pesquisa, newsletters. É você quem aprova o que sai."
       },
-      "newsletter": {
-        "title": "Newsletters e campanhas",
-        "text": "Escrita uma vez, lida por cada subscritor na sua língua, enviada por uma pessoa, acompanhada por um agente.",
-        "cta": "Campanhas"
-      },
-      "mailboxes": {
-        "title": "Caixas de correio partilhadas",
-        "text": "sales@, support@ e bookings@ ligados, cada um com o agente responsável e uma pessoa que decide.",
-        "cta": "Caixas de correio"
+      "communication": {
+        "title": "O chat em que toda a equipa trabalha.",
+        "text": "Canais, fios de respostas, mensagens diretas e chamadas, criados e alojados na Europa. Os seus agentes estão nos mesmos canais e respondem no fio."
       },
       "support": {
-        "title": "Apoio ao cliente",
-        "text": "Respostas a partir dos seus próprios documentos, na língua do seu cliente, com uma pessoa à distância de um toque.",
-        "cta": "Apoio"
-      },
-      "browsers": {
-        "title": "Agentes com navegador",
-        "text": "Inicie sessão numa conta uma só vez e os agentes trabalham no seu sistema de reservas, no portal do fornecedor ou nas redes sociais como qualquer pessoa.",
-        "cta": "Como funcionam os navegadores"
-      },
-      "research": {
-        "title": "Pesquisa",
-        "text": "Peça todas as câmaras municipais do país, ou todos os bares de uma região: o agente encontra-os, mapeia-os e continua a vigiá-los.",
-        "cta": "Pesquisa"
-      },
-      "employees": {
-        "title": "Colaboradores digitais",
-        "text": "Um só excerto de código coloca um agente dentro da sua aplicação web ou do painel de administração, a trabalhar ao lado das suas pessoas.",
-        "cta": "Dentro do seu software"
+        "title": "Respostas com o que já sabe.",
+        "text": "Uma só caixa de entrada para o chat do site, o email, o WhatsApp e as mensagens das redes sociais. Um agente responde a partir dos documentos que escolheu e passa a conversa a uma pessoa quando tem dúvidas."
       }
     }
   },

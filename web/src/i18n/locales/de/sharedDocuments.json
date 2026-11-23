@@ -1,4 +1,5 @@
 {
+  "area": "Agenten beantworten Ihre Kundenanfragen aus diesen Dokumenten. <support>Zum Kundensupport</support>.",
   "intro": "Die meisten Teams halten ihr Wissen gleichzeitig an vier Orten: ein gemeinsames Laufwerk, ein Wiki, das niemand aktualisiert, Spreadsheets, die per E-Mail herumgehen, und der Posteingang desjenigen, der die letzte Fassung geschrieben hat. Agenten können bei Dokumenten nicht helfen, die sie nicht finden. In Nessie liegen die Pläne, Notizen, Spreadsheets und Dateien, mit denen Ihr Team arbeitet, an einem Ort, und Ihre Agenten arbeiten darin neben Ihnen – mit denselben Zugriffsrechten wie alle anderen.",
   "figures": {
     "tree": {

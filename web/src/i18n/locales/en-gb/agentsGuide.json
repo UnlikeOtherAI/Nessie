@@ -170,12 +170,15 @@
     "figureCaption": "Access: each switch saves as you press it."
   },
   "email": {
-    "title": "Give it an email address",
+    "title": "Its email address",
     "steps": [
-      "Open the agent’s <strong>Advanced</strong> tab, choose <strong>Access</strong> and go to <strong>Email</strong>.",
-      "Type the <strong>Name before the @</strong>. Nessie says whether it is <strong>Available</strong> or <strong>Taken</strong>.",
-      "Switch on <strong>Can write emails for you to send</strong> if it should draft replies. You press <strong>Send</strong> on each one.",
-      "Read its mail from its email address under <strong>Where it works</strong> on the <strong>About</strong> tab, or <strong>Open inbox</strong>. Mail moved to <strong>Spam</strong> is deleted after seven days; <strong>Restore to Inbox</strong> brings one back."
+      "Every agent has its own address. Open the agent’s <strong>Advanced</strong> tab, choose <strong>Access</strong> and go to <strong>Email</strong> to see it and the name it sends as: the agent’s name and your team’s.",
+      "Switch on <strong>Receive email</strong>. People in your team can then email it. Jev checks every message first and holds anything that tries to take over the agent in <strong>Quarantine</strong>.",
+      "Under <strong>When an email arrives</strong>, write what it should do with its mail, for example open a ticket for each Sentry alert, and press <strong>Save instructions</strong>. Without instructions it keeps mail in its inbox and does nothing with it.",
+      "To let someone outside the team email it, add them to <strong>Allowed senders</strong>: an address, or @ and a domain for everyone there. People it emails after you press <strong>Send</strong> are added for you. Mail from <strong>Blocked senders</strong> goes straight to <strong>Spam</strong>.",
+      "Switch on <strong>Can write emails for you to send</strong> if it should write emails. You press <strong>Send</strong> on each one.",
+      "Switch on <strong>Email me what it sends</strong> to get the emails it sends to the people who ask for them, such as a weekly report. Each person switches it on and off for themselves. A team owner or admin first allows the agent to send them, and an email that mentions something one of its readers may not see waits for the agent’s owner to press <strong>Send</strong>.",
+      "<strong>Open inbox</strong> to read its mail and whole threads. You can’t write from there; ask the agent instead. Mail in <strong>Spam</strong> or <strong>Quarantine</strong> is deleted after seven days. <strong>Restore to Inbox</strong> or <strong>Release to Inbox</strong> brings a message back, and <strong>Block sender</strong> stops someone for good."
     ],
     "note": "Email depends on how your Nessie is set up. Where it is not, Access says <strong>Email is not available here yet.</strong>"
   },

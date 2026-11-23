@@ -54,5 +54,17 @@
       "alt": "Vista de lista: cada tarea ocupa una línea. Las tareas de las épicas Etiquetas de alérgenos y Fotografía del menú aparecen sangradas debajo de ellas, con su columna, responsable y fecha límite.",
       "caption": "Las épicas agrupan trabajos de mayor alcance."
     }
+  },
+  "holders": {
+    "title": "Quién tiene los tickets de un tablero",
+    "people": "Personas",
+    "agents": "Agentes",
+    "columns": [
+      "Por hacer",
+      "En curso",
+      "Revisión",
+      "Hecho"
+    ],
+    "note": "Un tablero de ejemplo, no una medición. El ticket de un agente espera en Revisión hasta que una persona lo comprueba."
   }
 }

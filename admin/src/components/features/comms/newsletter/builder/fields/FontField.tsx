@@ -112,31 +112,56 @@ const FontPicker = ({ onClose, onPick, value }: {
 /**
  * The email's font: any family Google Fonts serves, picked by how it looks.
  * Under it, the one thing a person needs to know before choosing — where the
- * font shows, and what the other mail apps show instead.
+ * font shows, and what the other mail apps show instead. The headings' own
+ * font may also be left as the text's (`automatic`).
  */
-export const FontField: CustomFieldRender<string> = ({ field, onChange, value }) => {
+const FontChooser = ({ automatic = false, label, onChange, value }: {
+  automatic?: boolean
+  label: string
+  onChange: (family: string | undefined) => void
+  value: string | undefined
+}) => {
   const { t } = useTranslation('commsNewsletter')
   const [open, setOpen] = useState(false)
-  const known = findNewsletterFont(value)
+  const known = value ? findNewsletterFont(value) : null
   return (
-    <FieldLabel el="div" label={field.label ?? ''}>
+    <FieldLabel el="div" label={label}>
       <div className="grid gap-1.5">
         <button
           className="admin-input flex w-full items-center justify-between gap-2 text-left"
           onClick={() => setOpen(true)}
           type="button"
         >
-          <span className="truncate" style={{ fontFamily: newsletterFontStack(value) }}>{known ? value : t('builder.fonts.choose')}</span>
+          <span className="truncate" style={{ fontFamily: value ? newsletterFontStack(value) : undefined }}>
+            {known && value ? value : automatic ? t('builder.style.sameFont') : t('builder.fonts.choose')}
+          </span>
           <span aria-hidden="true" className="text-[color:var(--tx3)]">▾</span>
         </button>
-        <p className="text-xs leading-snug text-[color:var(--tx3)]">
-          {t('builder.style.fontFallback', { fallback: newsletterFontFallbackName(value) })}
-        </p>
+        {value ? (
+          <p className="text-xs leading-snug text-[color:var(--tx3)]">
+            {t('builder.style.fontFallback', { fallback: newsletterFontFallbackName(value) })}
+          </p>
+        ) : null}
+        {automatic && value ? (
+          <button className="justify-self-start text-xs text-[color:var(--lnk)] hover:underline"
+            onClick={() => onChange(undefined)} type="button">
+            {t('builder.style.useSameFont')}
+          </button>
+        ) : null}
       </div>
       {open ? (
         <FontPicker onClose={() => setOpen(false)} onPick={(family) => { onChange(family); setOpen(false) }}
-          value={value} />
+          value={value ?? ''} />
       ) : null}
     </FieldLabel>
   )
 }
+
+export const FontField: CustomFieldRender<string> = ({ field, onChange, value }) => (
+  <FontChooser label={field.label ?? ''} onChange={(family) => { if (family) onChange(family) }} value={value} />
+)
+
+/** The headings' font: the text's own until one is chosen. */
+export const HeadingFontField: CustomFieldRender<string | undefined> = ({ field, onChange, value }) => (
+  <FontChooser automatic label={field.label ?? ''} onChange={onChange} value={value} />
+)

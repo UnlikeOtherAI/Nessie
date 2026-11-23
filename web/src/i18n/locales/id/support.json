@@ -1,0 +1,63 @@
+{
+  "intro": "Sebagian besar pertanyaan dukungan sudah pernah dijawab. Jam buka, kebijakan pengembalian, di mana pesanan berada: jawabannya tertulis di suatu tempat, dan tetap saja seseorang harus mencarinya dan mengetiknya lagi, pada jam berapa pun pelanggan menulis. Di Nessie, agen menjawab pertanyaan itu dari dokumen Anda sendiri, dan karyawan Anda menangani percakapan yang membutuhkan orang.",
+  "inbox": {
+    "title": "Semua saluran pelanggan dalam satu kotak masuk",
+    "text": "Chat di situs web Anda, email, pesan teks, WhatsApp, serta pesan Facebook dan Instagram semuanya tiba di <strong>Klien</strong>. Tim Anda melihat apa yang belum diambil siapa pun, apa yang menjadi miliknya, dan apa yang menunggu pelanggan. Siapa pun dapat menugaskan percakapan, meninggalkan catatan untuk rekan, mengubahnya menjadi tiket, atau menyelesaikannya.",
+    "guide": "Cara kerja kotak masuk: <guide>panduan kotak masuk Klien</guide>. Cara menghubungkan setiap saluran: <channels>Hubungkan saluran pelanggan</channels>."
+  },
+  "answers": {
+    "title": "Jawaban dari dokumen Anda, dan hanya dari situ",
+    "text": "Masukkan apa yang Anda ketahui ke Dokumen: daftar harga, kebijakan pengembalian, buku panduan, jawaban atas dua puluh pertanyaan yang Anda terima setiap hari. Untuk chat di situs web, Anda menentukan folder yang boleh dijadikan sumber jawaban agen. Ia mencarinya berdasarkan makna maupun kata yang persis, dan menjawab dari apa yang ditemukannya di sana. Ia tidak dapat membaca apa pun di luar folder itu, dan pengunjung selalu diberi tahu bahwa AI yang menjawab.",
+    "after": "Saat Anda mengubah dokumen, jawaban berikutnya memakai teks yang baru. Tidak ada yang perlu dilatih ulang. <documents>Cara kerja dokumen di Nessie</documents>."
+  },
+  "roles": {
+    "title": "Anda memilih seberapa banyak yang dikerjakan agen",
+    "text": "Setiap agen di sebuah saluran punya satu peran, dan Anda dapat mengubahnya kapan saja.",
+    "items": [
+      "<strong>Membantu saat diminta.</strong> Agen tidak ikut dalam percakapan sampai salah satu karyawan Anda memintanya menyusun draf atau mencarikan fakta.",
+      "<strong>Draf untuk persetujuan.</strong> Agen menulis setiap balasan, lalu seseorang membacanya dan mengirimkannya.",
+      "<strong>Membalas otomatis.</strong> Agen menjawab sendiri dan berhenti bila ia tidak yakin."
+    ],
+    "after": "Di email, agen selalu menyiapkan balasan dan seseorang menekan Kirim, sehingga tidak ada yang keluar dari alamat perusahaan Anda tanpa dibaca."
+  },
+  "handover": {
+    "title": "Orang selalu hanya satu tekanan jauhnya",
+    "items": [
+      "<strong>Ia bertanya, bukan menebak.</strong> Bila agen tidak bisa menjawab, ia mengatakannya, menyerahkan percakapan ke tim Anda, dan menandainya di kotak masuk.",
+      "<strong>Ambil alih.</strong> Siapa pun di tim dapat menekan <strong>Ambil alih</strong>, menjawab pelanggan, dan mengembalikan percakapan dengan <strong>Lanjutkan balasan otomatis</strong>.",
+      "<strong>Peringatan untuk yang penting.</strong> Agen menyampaikan keluhan atau pelanggan yang siap membeli kepada orang yang ditugaskan pada percakapan itu.",
+      "<strong>Batas yang Anda tentukan.</strong> Anda membatasi jumlah balasan otomatis yang boleh dikirim sebuah saluran per hari. Pesan yang mencoba memberi perintah kepada agen ditandai, dan balasannya menunggu sebagai draf."
+    ]
+  },
+  "language": {
+    "title": "Dalam bahasa pelanggan",
+    "text": "Seorang pelanggan menulis dalam bahasa Jepang. Anda membaca pesannya dalam bahasa Anda dengan <strong>Terjemahkan pesan</strong>, menulis jawaban dalam bahasa Anda, dan pelanggan menerimanya dalam bahasanya. Agen menjawab dalam bahasa yang dipakai pelanggan."
+  },
+  "services": {
+    "title": "Lebih dari sekadar jawaban",
+    "text": "Beberapa pertanyaan berakhir dengan pekerjaan: memesan meja, memeriksa pesanan. Anda menjelaskan setiap layanan yang boleh ditawarkan agen di sebuah saluran. Agen mengisi permintaan untuk layanan itu dan tidak lebih, dan Anda menentukan apakah seseorang menyetujui tiap permintaan. Ia juga dapat menyarankan memindahkan pelanggan ke tahap berikutnya di CRM, dan seseorang menyetujuinya juga.",
+    "link": "Di dalam perangkat lunak Anda sendiri, seorang <employees>karyawan digital</employees> membantu orang yang memakainya, di halaman tempat ia berada."
+  },
+  "start": {
+    "title": "Mulai dengan chat situs web",
+    "steps": [
+      "Buka <strong>Klien</strong> dan tekan <strong>Coba Klien gratis selama sebulan</strong>.",
+      "Simpan jawaban Anda di satu folder di <strong>Dokumen</strong>.",
+      "Tambahkan <channels>chat situs web</channels>, pilih agen dan folder itu, lalu tempelkan satu baris kode ke situs Anda.",
+      "Mulailah dengan <strong>Draf untuk persetujuan</strong> dan baca apa yang ditulis agen. Beralihlah ke <strong>Membalas otomatis</strong> saat Anda sudah percaya."
+    ],
+    "see": "Lihat cara kerjanya di <restaurant>restoran</restaurant>, <shop>toko</shop>, atau <hotel>hotel</hotel>, atau baca tentang <crm>CRM dan saluran pelanggan</crm> yang menjadi dasarnya.",
+    "cta": "Minta undangan"
+  },
+  "flow": {
+    "label": "Bagaimana pertanyaan pelanggan dijawab",
+    "channels": "Tempat pelanggan menulis",
+    "inbox": "Satu kotak masuk",
+    "inboxText": "Setiap percakapan masuk ke Klien.",
+    "agent": "Agen",
+    "agentText": "Mencari di folder yang Anda pilih.",
+    "answer": "Menjawab dari dokumen Anda",
+    "handover": "Atau menyerahkannya ke orang",
+    "handoverText": "Jika dokumen tidak memuat jawabannya."
+  }
+}

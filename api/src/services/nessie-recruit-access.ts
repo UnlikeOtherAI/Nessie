@@ -19,6 +19,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
+import { turnAgentMailboxSendingOn, type AgentMailboxSendingDeps } from './agent-mailbox-consent.js'
 import { emitAuditEvent } from './audit.js'
 
 /**
@@ -42,6 +43,8 @@ export type NessieRecruitAccessDeps = {
   prisma: PrismaClient
   humanAuthority: RouteDeps['humanAuthority']
   realtimeHub?: Pick<RouteDeps['realtimeHub'], 'publishWs'>
+  /** Allowing subscriber emails turns the agent's own mailbox on to send, as the person allowing it. */
+  mailbox?: Omit<AgentMailboxSendingDeps, 'prisma'>
 }
 
 const refused = (access: NessieRecruitAccess): NessieRecruitError => new NessieRecruitError(
@@ -98,6 +101,13 @@ export const setNessieRecruitAccess = async (
   const writer = { actorTeamId: teamId, actorUserId: actor.actor.actorId, agentId: agent.id, organizationId }
   if (NESSIE_RECRUIT_ACCESS_GRANTER[input.access] === 'admin') {
     if (!isAdminActor(actor)) throw refused(input.access)
+    // Emails to subscribers go from the agent's own address, so that address
+    // is turned on to send first, with this person's consent; without email
+    // on this server there is nothing to allow.
+    if (input.access === 'email_subscribers' && input.enabled
+      && !(deps.mailbox && await turnAgentMailboxSendingOn({ ...deps.mailbox, prisma }, actor, agent.id))) {
+      throw new NessieRecruitError('RECRUIT_ACCESS_UNAVAILABLE', 'Email is not available for this agent.')
+    }
     await setAgentExplicitToolAccessEntries(prisma, {
       ...writer, enabled: input.enabled, toolRegistryEntryIds: await explicitEntryIds(prisma, organizationId, toolIds),
     })
@@ -147,7 +157,8 @@ export const grantConfirmedRecruitAccess = async (
       await setNessieRecruitAccess(deps, actor, { access, agentId: input.agentId, enabled: true })
     } catch (error) {
       const skipped = error instanceof NessieRecruitError
-        && (error.code === 'RECRUIT_ACCESS_REFUSED' || error.code === 'RECRUIT_ACCESS_NOT_DECLARED')
+        && (error.code === 'RECRUIT_ACCESS_REFUSED' || error.code === 'RECRUIT_ACCESS_NOT_DECLARED'
+          || error.code === 'RECRUIT_ACCESS_UNAVAILABLE')
       if (!skipped) throw error
     }
   }

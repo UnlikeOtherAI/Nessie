@@ -53,5 +53,15 @@
     "title": "Vedeți-l în meseria dumneavoastră",
     "text": "Pagina <brewery>berăriei</brewery> urmează o strategie bazată pe text pentru fiecare pub din țară; paginile <architects>biroului de arhitectură</architects> și ale <builders>constructorului</builders> urmăresc consiliile locale și licitațiile; pagina <recruiters>recrutării</recruiters> caută candidați peste noapte. Aceleași mecanisme rulează pe <crm>CRM, numere de telefon și cutii poștale comune</crm>.",
     "cta": "Solicitați o invitație"
+  },
+  "day": {
+    "title": "Ziua unui agent de vânzări",
+    "before": "Fără agenți",
+    "after": "Cu agenți",
+    "legwork": "Munca de teren: liste, primele mesaje, urmăriri, cercetare",
+    "approve": "Aprobarea a ce trimit agenții",
+    "talk": "Conversații cu cumpărători interesați",
+    "hours": "{{count}} h",
+    "note": "O ilustrare a unei zile de opt ore, nu o măsurătoare."
   }
 }

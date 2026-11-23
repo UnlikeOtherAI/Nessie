@@ -170,12 +170,15 @@
     "figureCaption": "Åtkomst: varje reglage sparas när du trycker på det."
   },
   "email": {
-    "title": "Ge den en e-postadress",
+    "title": "Dess e-postadress",
     "steps": [
-      "Öppna agentens flik <strong>Avancerat</strong>, välj <strong>Åtkomst</strong> och gå till <strong>E-post</strong>.",
-      "Skriv <strong>Namnet före @</strong>. Nessie säger om det är <strong>Ledigt</strong> eller <strong>Upptaget</strong>.",
-      "Slå på <strong>Kan skriva e-post som du skickar</strong> om den ska skriva utkast till svar. Du trycker på <strong>Skicka</strong> på varje.",
-      "Läs dess post från dess e-postadress under <strong>Var den arbetar</strong> på fliken <strong>Om</strong>, eller <strong>Öppna inkorg</strong>. Post som flyttas till <strong>Skräppost</strong> raderas efter sju dagar; <strong>Återställ till inkorgen</strong> hämtar tillbaka ett meddelande."
+      "Varje agent har en egen adress. Öppna agentens flik <strong>Avancerat</strong>, välj <strong>Åtkomst</strong> och gå till <strong>E-post</strong> för att se adressen och namnet den skickar som: agentens namn och teamets namn.",
+      "Slå på <strong>Ta emot e-post</strong>. Personer i ditt team kan då skicka e-post till den. Jev kontrollerar varje meddelande först och håller kvar allt som försöker ta över agenten i <strong>Karantän</strong>.",
+      "Under <strong>När ett e-postmeddelande kommer</strong> skriver du vad agenten ska göra med sin post, till exempel öppna ett ärende för varje Sentry-avisering, och trycker på <strong>Spara instruktioner</strong>. Utan instruktioner behåller den posten i inkorgen och gör ingenting med den.",
+      "Vill du låta någon utanför teamet skicka e-post till agenten lägger du till personen under <strong>Tillåtna avsändare</strong>: en adress, eller @ och en domän för alla på den domänen. Personer som agenten skickar e-post till efter att du har tryckt på <strong>Skicka</strong> läggs till åt dig. Post från <strong>Blockerade avsändare</strong> hamnar direkt i <strong>Skräppost</strong>.",
+      "Slå på <strong>Kan skriva e-post som du skickar</strong> om agenten ska skriva e-post. Du trycker på <strong>Skicka</strong> på varje e-post.",
+      "Slå på <strong>Maila mig det den skickar</strong> för att få de e-postmeddelanden den skickar till personer som ber om dem, till exempel en veckorapport. Varje person slår på och av det för sig själv. En ägare eller administratör i teamet tillåter först agenten att skicka till dem, och ett e-postmeddelande som nämner något som en av läsarna kanske inte får se väntar på att agentens ägare trycker på <strong>Skicka</strong>.",
+      "<strong>Öppna inkorg</strong> för att läsa agentens post och hela konversationstrådar. Du kan inte skriva därifrån; be agenten i stället. Post i <strong>Skräppost</strong> eller <strong>Karantän</strong> raderas efter sju dagar. <strong>Återställ till inkorgen</strong> eller <strong>Släpp till inkorgen</strong> hämtar tillbaka ett meddelande, och <strong>Blockera avsändare</strong> stoppar någon för gott."
     ],
     "note": "E-post beror på hur din Nessie är installerat. Där det inte är gjort säger Åtkomst <strong>E-post är inte tillgänglig här ännu.</strong>"
   },

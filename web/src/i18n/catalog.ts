@@ -23,6 +23,7 @@ import type boardSourcesGuide from './locales/en-gb/boardSourcesGuide.json'
 import type boardsGuide from './locales/en-gb/boardsGuide.json'
 import type browsers from './locales/en-gb/browsers.json'
 import type browsersGuide from './locales/en-gb/browsersGuide.json'
+import type communication from './locales/en-gb/communication.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
@@ -53,6 +54,7 @@ import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
 import type localAi from './locales/en-gb/localAi.json'
 import type localModelsGuide from './locales/en-gb/localModelsGuide.json'
+import type marketing from './locales/en-gb/marketing.json'
 import type mcp from './locales/en-gb/mcp.json'
 import type microsoft365Guide from './locales/en-gb/microsoft365Guide.json'
 import type newBusiness from './locales/en-gb/newBusiness.json'
@@ -68,6 +70,7 @@ import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
+import type support from './locales/en-gb/support.json'
 import type tablesGuide from './locales/en-gb/tablesGuide.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
@@ -86,6 +89,7 @@ export type Catalogs = {
   boardsGuide: typeof boardsGuide
   browsers: typeof browsers
   browsersGuide: typeof browsersGuide
+  communication: typeof communication
   common: typeof common
   connect: typeof connect
   contact: typeof contact
@@ -116,6 +120,7 @@ export type Catalogs = {
   installation: typeof installation
   localAi: typeof localAi
   localModelsGuide: typeof localModelsGuide
+  marketing: typeof marketing
   mcp: typeof mcp
   microsoft365Guide: typeof microsoft365Guide
   newBusiness: typeof newBusiness
@@ -132,6 +137,7 @@ export type Catalogs = {
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
   spreadsheets: typeof spreadsheets
+  support: typeof support
   tablesGuide: typeof tablesGuide
   terms: typeof terms
   yourSettings: typeof yourSettings

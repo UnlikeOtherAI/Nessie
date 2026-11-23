@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import { PrismaClient } from '@prisma/client'
 import { externalAgentHomeKey } from '@nessie/schemas'
-import { createAgentMailbox, ensureSharedChannelRootInTransaction } from '@nessie/team-admin'
+import { ensureAgentMailbox, ensureSharedChannelRootInTransaction, updateAgentMailbox } from '@nessie/team-admin'
 
 import { listChannelsForUser } from '../src/services/channels.js'
 
@@ -186,19 +186,23 @@ runDatabaseTest('a mailbox for an agent with no project lands in its agent’s t
     ensureSharedChannelRootInTransaction(tx, { organizationId: s.organizationId, teamId: s.teamA.id }))
 
   const agentB = await s.agent('Support B', s.teamB.id)
-  const mailbox = await createAgentMailbox(prisma, {
+  const mailbox = await ensureAgentMailbox(prisma, {
     agentId: agentB.id,
+    baseDomain: 'mail.example.test',
     createdByUserId: s.memberBId,
-    defaultDomain: 'mail.example.test',
-    localPart: `support-${s.suffix.slice(0, 8)}`,
     organizationId: s.organizationId,
-    // Claimed by a member standing in the agent's own team.
+    // Allocated by a member standing in the agent's own team.
     teamId: s.teamB.id,
   })
 
   const placed = await placementOf(prisma, mailbox.channelId)
   assert.equal(placed.project.channelRoot, true)
   assert.equal(placed.project.teamId, s.teamB.id, 'Team B’s root, created for it')
+  assert.ok(!(await listedIn(prisma, s, s.memberBId, s.teamB.id)).includes(mailbox.channelId),
+    'allocating an address puts nobody in its room')
+  // The person who turns receiving on joins the room.
+  assert.ok(await updateAgentMailbox(prisma, { mailboxId: mailbox.id, organizationId: s.organizationId,
+    teamId: s.teamB.id, enabled: true, actorUserId: s.memberBId }))
   assert.deepEqual([placed.team.name, placed.team.projectId], ['Standalone channels', placed.project.id])
   assert.ok(!(await listedIn(prisma, s, s.memberAId, s.teamA.id)).includes(mailbox.channelId), 'not in Team A')
   assert.ok((await listedIn(prisma, s, s.memberBId, s.teamB.id)).includes(mailbox.channelId), 'in Team B')

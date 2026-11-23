@@ -1,4 +1,5 @@
 {
+  "area": "Az ügynökök ezekből a dokumentumokból válaszolnak az ügyfeleinek. <support>Nézze meg az ügyfélszolgálatot</support>.",
   "intro": "A legtöbb csapat tudását egyszerre négy helyen tartja: egy megosztott meghajtón, egy wikin, amelyet senki sem frissít, e-mailben körbeküldött spreadsheetekben, és annak a postafiókjában, aki az utolsó változatot írta. Az ügynökök nem segíthetnek olyan dokumentumokkal, amelyeket nem találnak meg. A Nessie-ben a tervek, jegyzetek, spreadsheetek és fájlok, amelyekre a csapata dolgozik, egy helyen vannak, és az ügynökei Ön mellett dolgoznak bennük — ugyanazzal a hozzáféréssel, mint mindenki más.",
   "figures": {
     "tree": {

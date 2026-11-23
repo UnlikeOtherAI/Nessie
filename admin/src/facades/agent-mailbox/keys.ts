@@ -5,7 +5,7 @@
 
 export const agentMailboxKeys = {
   all: ['agent-email'] as const,
-  options: (agentId: string, localPart?: string) => ['agent-email', 'options', agentId, localPart ?? null] as const,
+  senders: (agentId: string | undefined) => ['agent-email', 'senders', agentId] as const,
   search: (agentId: string | undefined, query: string) => ['agent-email', 'search', agentId, query] as const,
   config: () => ['agent-email', 'config'] as const,
   conversation: (agentId: string | undefined, conversationId: string | undefined, filter: string = 'inbox') =>
@@ -14,4 +14,6 @@ export const agentMailboxKeys = {
     ['agent-email', 'conversations', agentId, filter, cursor ?? null] as const,
   draft: (approvalId: string | undefined) => ['agent-email', 'draft', approvalId] as const,
   mailbox: (agentId: string | undefined) => ['agent-email', 'mailbox', agentId] as const,
+  /** The reader's own switch for the agent's emails to the people who asked for them. */
+  subscription: (agentId: string | undefined) => ['agent-email', 'subscription', agentId] as const,
 }

@@ -1,0 +1,63 @@
+{
+  "intro": "Destek sorularının çoğu daha önce yanıtlanmıştır. Çalışma saatleri, iade koşulları, siparişin nerede olduğu: yanıt bir yerde yazılıdır, yine de müşteri hangi saatte yazarsa yazsın biri onu bulup yeniden yazmak zorundadır. Nessie’de bir ajan bu soruları kendi belgelerinizden yanıtlar, insanlarınız ise bir kişi gerektiren konuşmaları üstlenir.",
+  "inbox": {
+    "title": "Her müşteri kanalı tek bir gelen kutusunda",
+    "text": "Web sitenizdeki sohbet, e-posta, kısa mesajlar, WhatsApp, Facebook ve Instagram mesajlarının hepsi <strong>Clients</strong>’a gelir. Ekibiniz kimsenin üstlenmediğini, kendisine ait olanı ve müşteriyi bekleyeni görür. Herkes bir konuşmayı atayabilir, iş arkadaşlarına not bırakabilir, onu bir bilete dönüştürebilir ya da çözebilir.",
+    "guide": "Gelen kutusu nasıl çalışır: <guide>Clients gelen kutusu kılavuzu</guide>. Her kanal nasıl bağlanır: <channels>Müşteri kanallarını bağlama</channels>."
+  },
+  "answers": {
+    "title": "Belgelerinizden yanıtlar, yalnızca onlardan",
+    "text": "Bildiklerinizi Belgeler’e koyun: fiyat listesi, iade koşulları, kılavuz, her gün aldığınız yirmi sorunun yanıtları. Web sitesi sohbeti için ajanın yanıt verebileceği klasörleri siz belirlersiniz. Ajan bu klasörlerde hem anlama hem tam sözcüklere göre arar ve orada bulduğundan yanıt verir. Bu klasörlerin dışındaki hiçbir şeyi okuyamaz ve ziyaretçilere her zaman bir yapay zekânın yanıt verdiği söylenir.",
+    "after": "Bir belgeyi değiştirdiğinizde bir sonraki yanıt yeni metni kullanır. Hiçbir şeyin yeniden eğitilmesi gerekmez. <documents>Nessie’de belgeler nasıl çalışır</documents>."
+  },
+  "roles": {
+    "title": "Ajanın ne kadarını yapacağını siz seçersiniz",
+    "text": "Bir kanaldaki her ajanın bir rolü vardır ve bunu istediğiniz zaman değiştirebilirsiniz.",
+    "items": [
+      "<strong>İstendiğinde yardım eder.</strong> Ajan, insanlarınızdan biri ondan bir taslak ya da bir bilgi isteyene kadar konuşmanın dışında kalır.",
+      "<strong>Onay için taslaklar.</strong> Ajan her yanıtı yazar; bir kişi okur ve gönderir.",
+      "<strong>Otomatik yanıtlar.</strong> Ajan kendi başına yanıt verir ve emin olmadığında durur."
+    ],
+    "after": "E-postada ajan yanıtı her zaman hazırlar ve bir kişi Gönder’e basar; böylece şirket adresinizden okunmamış hiçbir şey çıkmaz."
+  },
+  "handover": {
+    "title": "Bir kişi her zaman bir basış uzakta",
+    "items": [
+      "<strong>Tahmin etmek yerine sorar.</strong> Ajan yanıtlayamadığında bunu söyler, konuşmayı ekibinize devreder ve gelen kutusunda işaretler.",
+      "<strong>Devral.</strong> Ekipteki herkes <strong>Devral</strong>’a basabilir, müşteriye yanıt verebilir ve konuşmayı <strong>Otomatik yanıtları sürdür</strong> ile ajana geri verebilir.",
+      "<strong>Önemli olanlar için uyarılar.</strong> Ajan bir şikâyeti ya da satın almaya hazır bir müşteriyi, konuşmanın atandığı kişiye bildirir.",
+      "<strong>Sizin koyduğunuz sınırlar.</strong> Bir kanalın günde gönderebileceği otomatik yanıt sayısına üst sınır koyarsınız. Ajana talimat vermeye çalışan bir mesaj işaretlenir ve yanıtı taslak olarak bekler."
+    ]
+  },
+  "language": {
+    "title": "Müşterinin dilinde",
+    "text": "Bir müşteri Japonca yazar. Mesajı <strong>İletiyi çevir</strong> ile kendi dilinizde okursunuz, yanıtınızı kendi dilinizde yazarsınız ve müşteri onu kendi dilinde alır. Ajan, müşterinin yazdığı dilde yanıt verir."
+  },
+  "services": {
+    "title": "Yanıtlardan fazlası",
+    "text": "Bazı sorular bir işle biter: masa ayırtmak, bir siparişi kontrol etmek. Ajanın bir kanalda sunabileceği her hizmeti siz tanımlarsınız. Ajan o hizmet için bir istek formu doldurur, başka bir şey yapmaz; her isteği bir kişinin onaylayıp onaylamayacağına siz karar verirsiniz. Ayrıca bir müşteriyi CRM’de sonraki aşamaya taşımayı önerebilir ve bunu da bir kişi onaylar.",
+    "link": "Kendi yazılımınızın içinde bir <employees>dijital çalışan</employees>, onu kullanan kişiye bulunduğu sayfada yardım eder."
+  },
+  "start": {
+    "title": "Web sitesi sohbetiyle başlayın",
+    "steps": [
+      "<strong>Clients</strong>’ı açın ve <strong>Clients’ı bir ay ücretsiz deneyin</strong>’e basın.",
+      "Yanıtlarınızı <strong>Belgeler</strong> içinde tek bir klasöre koyun.",
+      "Bir <channels>web sitesi sohbeti</channels> ekleyin, ajanı ve o klasörü seçin ve sitenize tek satırlık bir kod yapıştırın.",
+      "<strong>Onay için taslaklar</strong> ile başlayın ve ajanın yazdıklarını okuyun. Ona güvendiğinizde <strong>Otomatik yanıtlar</strong>’a geçin."
+    ],
+    "see": "Bir <restaurant>restoranda</restaurant>, bir <shop>mağazada</shop> ya da bir <hotel>otelde</hotel> iş başında görün; ya da bu desteğin dayandığı <crm>CRM ve müşteri kanalları</crm> hakkında okuyun.",
+    "cta": "Davet isteyin"
+  },
+  "flow": {
+    "label": "Bir müşterinin sorusu nasıl yanıtlanır",
+    "channels": "Müşterilerin yazdığı yerler",
+    "inbox": "Tek gelen kutusu",
+    "inboxText": "Her konuşma Clients’a düşer.",
+    "agent": "Ajan",
+    "agentText": "Seçtiğiniz klasörlerde arar.",
+    "answer": "Belgelerinizden yanıtlar",
+    "handover": "Ya da bir kişiye devreder",
+    "handoverText": "Belgelerde yanıt yoksa."
+  }
+}

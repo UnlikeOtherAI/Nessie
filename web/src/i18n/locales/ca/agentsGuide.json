@@ -170,12 +170,15 @@
     "figureCaption": "Accés: cada interruptor es desa en prémer-lo."
   },
   "email": {
-    "title": "Dona-li una adreça de correu",
+    "title": "La seva adreça de correu",
     "steps": [
-      "Obre la pestanya <strong>Avançat</strong> de l’agent, tria <strong>Accés</strong> i ves a <strong>Correu</strong>.",
-      "Escriu el <strong>Nom abans de l'@</strong>. Nessie indica si és <strong>Disponible</strong> o <strong>Ocupat</strong>.",
-      "Activa <strong>Pot redactar correus perquè els enviïs tu</strong> si ha de preparar respostes en esborrany. Tu prems <strong>Envia</strong> a cadascun.",
-      "Llegeix el seu correu des de la seva adreça de correu, a <strong>On treballa</strong> a la pestanya <strong>Quant a</strong>, o <strong>Obre la safata d’entrada</strong>. El correu mogut a <strong>Spam</strong> se suprimeix al cap de set dies; <strong>Restaura a la safata d’entrada</strong> en torna un."
+      "Cada agent té la seva pròpia adreça. Obre la pestanya <strong>Avançat</strong> de l’agent, tria <strong>Accés</strong> i ves a <strong>Correu</strong> per veure-la i el nom amb què envia: el nom de l’agent i el de l’equip.",
+      "Activa <strong>Rebre correus</strong>. Les persones de l’equip poden aleshores enviar-li correus. El Jev revisa primer cada missatge i reté a la <strong>Quarantena</strong> tot el que intenti prendre el control de l’agent.",
+      "Sota <strong>Quan arriba un correu</strong>, escriu què ha de fer amb el seu correu, per exemple obrir un tiquet per a cada alerta de Sentry, i prem <strong>Desa les instruccions</strong>. Sense instruccions, guarda el correu a la safata d’entrada i no fa res amb ell.",
+      "Perquè algú de fora de l’equip li pugui enviar correus, afegeix-lo a <strong>Remitents permesos</strong>: una adreça, o @ i un domini per a tothom d’aquest domini. Les persones a les quals escriu després que premis <strong>Envia</strong> s’afegeixen per tu. El correu de <strong>Remitents bloquejats</strong> va directament a <strong>Spam</strong>.",
+      "Activa <strong>Pot redactar correus perquè els enviïs tu</strong> si ha d’escriure correus. Tu prems <strong>Envia</strong> a cadascun.",
+      "Activa <strong>Envia’m el que envïi</strong> per rebre els correus que envia a les persones que els demanen, com ara un informe setmanal. Cada persona l’activa i la desactiva per a si mateixa. Un propietari o administrador de l’equip primer permet que l’agent els enviï correus, i un correu que menciona alguna cosa que algun dels seus lectors podria no veure espera que el propietari de l’agent premi <strong>Envia</strong>.",
+      "<strong>Obre la safata d’entrada</strong> per llegir el seu correu i fils sencers. Des d’allà no pots escriure; demana-ho a l’agent. El correu a <strong>Spam</strong> o a la <strong>Quarantena</strong> se suprimeix al cap de set dies. <strong>Restaura a la safata d’entrada</strong> o <strong>Allibera a la safata d’entrada</strong> torna a portar un missatge, i <strong>Bloqueja el remitent</strong> atura algú per sempre."
     ],
     "note": "El correu depèn de com està configurat el teu Nessie. Quan no ho està, l’Accés diu <strong>El correu encara no està disponible aquí.</strong>"
   },

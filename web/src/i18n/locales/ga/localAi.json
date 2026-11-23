@@ -50,5 +50,22 @@
     "title": "Socraigh é",
     "text": "Tá an treoir chéim ar chéim, ina mínítear na seoltaí cruinne a oibríonn agus brí gach stádais, anseo: <guide>Samhlacha AI ar do ríomhairí féin</guide>. Tá suiteáil na haipe in <setup>Socraigh Nessie Computer</setup>.",
     "cta": "Iarr cuireadh"
+  },
+  "routes": {
+    "label": "An áit a dtéann an t-iarratas",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Do ríomhaire nó líonra d’oifige",
+    "plan": {
+      "title": "Do phlean AI féin",
+      "program": "Codex nó Claude Code",
+      "provider": "OpenAI nó Anthropic",
+      "note": "Ritheann an samhail i scamall an tsoláthraí."
+    },
+    "hosted": {
+      "title": "Samhail a óstálann tú",
+      "server": "Do fhreastalaí samhla",
+      "note": "Ní théann an t-iarratas níos faide ná do líonra."
+    }
   }
 }

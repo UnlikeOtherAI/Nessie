@@ -373,12 +373,18 @@ export const AuditActionSchema = z.enum([
   // bounce/complaint the deployment's SES account reports back.
   'email.mailbox.created',
   'email.mailbox.updated',
+  // A person switched an agent's emails on or off for themselves (docs/standards/agent-email-subscribers.md).
+  'agent.email_subscription.updated',
   'email.mailbox.deleted',
   'email.sent',
   'email.send_failed',
   'email.received',
+  'email.mailbox.sender_added',
+  'email.mailbox.sender_removed',
   'email.message.spam',
+  'email.message.block',
   'email.message.restore',
+  'email.message.release',
   'email.bounced',
   'email.complained',
   'email.domain.created',

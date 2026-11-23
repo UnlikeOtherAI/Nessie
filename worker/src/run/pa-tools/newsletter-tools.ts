@@ -15,17 +15,20 @@ import {
   NewsletterCampaignUpdateSchema,
   NewsletterRecipientQuerySchema,
   NewsletterTemplateCreateSchema,
+  newsletterCampaignMatches,
   runNewsletterDesignerCall,
+  sortNewsletterCampaigns,
   type NewsletterCampaignStart,
 } from '@nessie/schemas'
 import {
   NewsletterError,
   createNewsletterCampaign,
+  ensureDeepCrmTeamLink,
   findNewsletterPictures,
   listNewsletterCampaigns,
-  listNewsletterPictures,
   listNewsletterRecipients,
   listNewsletterTemplates,
+  newsletterPictureIdsIn,
   readNewsletterCampaign,
   readNewsletterChoices,
   readNewsletterReport,
@@ -55,6 +58,9 @@ import {
   newsletterReportText,
   newsletterTemplatesText,
 } from './newsletter-lines.js'
+import { NEWSLETTER_DESIGN_TOOL_RUNNERS } from './newsletter-design-tools.js'
+import { NEWSLETTER_DRAFT_TOOL_RUNNERS } from './newsletter-draft-tools.js'
+import { newsletterPicturesText, readNewsletterPicturesForRun } from './newsletter-pictures.js'
 import { refuseNewsletter } from './newsletter-refusals.js'
 import { result } from './ticket-context.js'
 
@@ -71,6 +77,8 @@ const Id = z.string().uuid()
 
 const ListInput = z.object({
   status: z.enum(NEWSLETTER_CAMPAIGN_STATUSES).optional(),
+  q: z.string().max(200).optional(),
+  cursor: z.string().regex(/^\d+$/).optional(),
   limit: z.number().int().min(1).max(100).optional(),
 }).strict()
 const ReadInput = z.object({ campaignId: Id.optional() }).strict()
@@ -121,15 +129,6 @@ const listNamesOf = async (
   select: { id: true, name: true },
 })).map((list) => [list.id, list.name]))
 
-/** Every picture id the authored blocks name, at any depth: the ones the folder is asked about. */
-const pictureIdsIn = (value: unknown): string[] => {
-  if (Array.isArray(value)) return value.flatMap(pictureIdsIn)
-  if (!value || typeof value !== 'object') return []
-  const block = value as Record<string, unknown>
-  const own = block['type'] === 'Picture' && Id.safeParse(block['pictureId']).success ? [block['pictureId'] as string] : []
-  return [...own, ...Object.values(block).flatMap(pictureIdsIn)]
-}
-
 const startOf = (args: z.infer<typeof CreateInput>): NewsletterCampaignStart => {
   if (args.templateId && args.fromCampaignId) throw new Error('Name one starting point: templateId or fromCampaignId.')
   if (args.templateId) return { kind: 'template', templateId: args.templateId }
@@ -149,14 +148,17 @@ export const runNewsletterCampaignListTool = async (
     readNewsletterChoices(context.prisma, scope),
   ])
   const listNames = new Map(choices.lists.map((list) => [list.id, list.name]))
-  const shown = campaigns.filter((campaign) => !args.status || campaign.status === args.status)
-  const limit = args.limit ?? 25
-  return result(NEWSLETTER_CAMPAIGN_LIST_TOOL_ID, args.status ?? 'all', [
+  // The Home's own order and search: by when it went, is due or was last changed; a name or subject containing q.
+  const shown = sortNewsletterCampaigns(campaigns.filter((campaign) => (!args.status
+    || campaign.status === args.status) && newsletterCampaignMatches(campaign, args.q ?? '')))
+  const start = Number(args.cursor ?? 0)
+  const page = shown.slice(start, start + (args.limit ?? 25))
+  const next = start + page.length
+  return result(NEWSLETTER_CAMPAIGN_LIST_TOOL_ID, `${args.status ?? 'all'} q=${args.q ?? ''} cursor=${start}`, [
     '## Campaigns',
-    ...(shown.length > 0
-      ? shown.slice(0, limit).map((campaign) => `- ${newsletterCampaignLine(campaign, listNames)}`)
-      : ['None.']),
-    ...(shown.length > limit ? [`…and ${shown.length - limit} older; raise limit to see them.`] : []),
+    ...(page.length > 0 ? page.map((campaign) => `- ${newsletterCampaignLine(campaign, listNames)}`) : ['None.']),
+    ...(next < shown.length
+      ? [`These are ${start + 1}–${next} of ${shown.length}; pass cursor=${next} for the next ones.`] : []),
     newsletterChoicesText(choices),
   ].join('\n'))
 }
@@ -170,11 +172,11 @@ export const runNewsletterCampaignReadTool = async (
   try {
     const [campaign, pictures, listNames] = await Promise.all([
       readNewsletterCampaign(context.prisma, scope, campaignId),
-      listNewsletterPictures(context.prisma, scope),
+      readNewsletterPicturesForRun(context, scope),
       listNamesOf(context, scope),
     ])
     return result(NEWSLETTER_CAMPAIGN_READ_TOOL_ID, `campaignId=${campaignId}`,
-      newsletterCampaignText(campaign, { listNames, pictures }))
+      newsletterCampaignText(campaign, { listNames, pictures: newsletterPicturesText(pictures) }))
   } catch (error) { return refuseNewsletter(error) }
 }
 
@@ -187,7 +189,7 @@ export const runNewsletterCampaignCreateTool = async (
     listId: args.listId ?? null, name: args.name, start: startOf(args),
   })
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await createNewsletterCampaign(context.prisma, scope, body)
@@ -208,7 +210,7 @@ export const runNewsletterCampaignUpdateTool = async (
   const { campaignId, ...fields } = UpdateInput.parse(input)
   const patch = NewsletterCampaignUpdateSchema.parse(fields)
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await updateNewsletterCampaign(context.prisma, scope, campaignId, patch)
@@ -234,7 +236,7 @@ export const runNewsletterContentSetTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = ContentInput.parse(input)
   const { scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, args.campaignId)
@@ -242,7 +244,8 @@ export const runNewsletterContentSetTool = async (
       throw new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed this way')
     }
     // A picture is one of the team's newsletter pictures, asked of the folder, as the builder lists them.
-    const pictures = await findNewsletterPictures(context.prisma, scope, [...new Set(pictureIdsIn(args.blocks))])
+    const pictureIds = [...new Set(newsletterPictureIdsIn(args.blocks))]
+    const pictures = await findNewsletterPictures(context.prisma, scope, pictureIds)
     const made = runNewsletterDesignerCall('email_set', {
       blocks: args.blocks, ...(args.style === undefined ? {} : { style: args.style }),
     }, {
@@ -266,11 +269,8 @@ export const runNewsletterReportReadTool = async (
   const args = ReadInput.parse(input)
   const { campaignId, scope } = await resolveNewsletterRead(context, args.campaignId)
   try {
-    // Who joined since is counted under the CRM the team's lists are read with now, as the route counts it.
-    const authority = await context.prisma.commsCrmAuthority.findUnique({
-      where: { organizationId_teamId: { organizationId: scope.organizationId, teamId: scope.teamId } },
-      select: { id: true },
-    })
+    // Who joined since is counted under the CRM the team's lists are read with now, linked as the route links it.
+    const authority = await ensureDeepCrmTeamLink(context.prisma, context.actorContext, scope.teamId)
     const [campaign, report] = await Promise.all([
       readNewsletterCampaign(context.prisma, scope, campaignId),
       readNewsletterReport(context.prisma, scope, campaignId, authority?.id ?? null),
@@ -311,7 +311,7 @@ export const runNewsletterTemplateSaveTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = TemplateSaveInput.parse(input)
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, args.campaignId)
@@ -339,4 +339,6 @@ export const NEWSLETTER_TOOL_RUNNERS: Readonly<Record<
   [NEWSLETTER_RECIPIENTS_READ_TOOL_ID]: runNewsletterRecipientsReadTool,
   [NEWSLETTER_TEMPLATE_LIST_TOOL_ID]: runNewsletterTemplateListTool,
   [NEWSLETTER_TEMPLATE_SAVE_TOOL_ID]: runNewsletterTemplateSaveTool,
+  ...NEWSLETTER_DESIGN_TOOL_RUNNERS,
+  ...NEWSLETTER_DRAFT_TOOL_RUNNERS,
 }

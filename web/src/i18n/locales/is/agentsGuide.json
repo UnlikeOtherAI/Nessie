@@ -170,12 +170,15 @@
     "figureCaption": "Aðgangur: hver rofi vistast um leið og þú ýtir á hann."
   },
   "email": {
-    "title": "Gefðu honum netfang",
+    "title": "Netfangið hans",
     "steps": [
-      "Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum, veldu <strong>Aðgangur</strong> og farðu í <strong>Tölvupóstur</strong>.",
-      "Skrifaðu <strong>Nafnið fyrir framan @</strong>. Nessie segir hvort það er <strong>Laust</strong> eða <strong>Í notkun</strong>.",
-      "Kveiktu á <strong>Getur skrifað tölvupóst sem þú sendir</strong> ef hann á að semja drög að svörum. Þú ýtir á <strong>Senda</strong> á hverju þeirra.",
-      "Lestu póstinn hans frá netfanginu hans undir <strong>Hvar hann vinnur</strong> á flipanum <strong>Um</strong>, eða <strong>Opna pósthólf</strong>. Póstur sem færður er í <strong>Ruslpóst</strong> er eytt eftir sjö daga; <strong>Endurheimta í pósthólf</strong> sækir hann aftur."
+      "Hver umboðsmaður fær sitt eigið netfang. Opnaðu flipann <strong>Ítarlegt</strong> hjá umboðsmanninum, veldu <strong>Aðgangur</strong> og farðu í <strong>Tölvupóstur</strong> til að sjá netfangið og nafnið sem hann sendir undir: nafn umboðsmannsins og nafn teymisins þíns.",
+      "Kveiktu á <strong>Taka á móti tölvupósti</strong>. Fólk í teyminu þínu getur þá sent honum tölvupóst. Jev skoðar hvert skeyti fyrst og heldur öllu sem reynir að taka yfir umboðsmanninn í <strong>Sóttkví</strong>.",
+      "Undir <strong>Þegar tölvupóstur berst</strong> skrifarðu hvað hann á að gera við póstinn, til dæmis opna verkmiða fyrir hverja Sentry-viðvörun, og ýtir á <strong>Vista fyrirmæli</strong>. Án fyrirmæla geymir hann póstinn í pósthólfinu og gerir ekkert við hann.",
+      "Til að leyfa einhverjum utan teymisins að senda honum tölvupóst skaltu bæta viðkomandi við <strong>Leyfðir sendendur</strong>: netfangi, eða @ og léni fyrir alla þar. Fólk sem umboðsmaðurinn sendir tölvupóst eftir að þú ýtir á <strong>Senda</strong> er bætt við fyrir þig. Póstur frá <strong>Lokaðir sendendur</strong> fer beint í <strong>Ruslpóst</strong>.",
+      "Kveiktu á <strong>Getur skrifað tölvupóst sem þú sendir</strong> ef hann á að skrifa tölvupósta. Þú ýtir á <strong>Senda</strong> á hvern þeirra.",
+      "Kveiktu á <strong>Sendu mér það sem hann sendir</strong> til að fá tölvupóstana sem hann sendir fólki sem biður um þá, eins og vikuskýrslu. Hver og einn kveikir á því og slekkur fyrir sig. Eigandi eða stjórnandi liðsins heimilar umboðsmanninum fyrst að senda þeim, og tölvupóstur sem nefnir eitthvað sem einhver lesandi hans gæti ekki séð bíður þar til eigandi umboðsmannsins ýtir á <strong>Senda</strong>.",
+      "Opnaðu <strong>Opna pósthólf</strong> til að lesa póstinn hans og heila þræði. Þú getur ekki skrifað þaðan; biddu umboðsmanninn um það í staðinn. Póstur í <strong>Ruslpósti</strong> eða <strong>Sóttkví</strong> er eytt eftir sjö daga. <strong>Endurheimta í pósthólf</strong> eða <strong>Sleppa í pósthólf</strong> sækir skeyti aftur, og <strong>Loka á sendanda</strong> stöðvar einhvern til frambúðar."
     ],
     "note": "Tölvupóstur fer eftir því hvernig Nessie er sett upp hjá þér. Þar sem hann er ekki uppsettur segir flipinn <strong>Tölvupóstur er ekki í boði hér ennþá.</strong>"
   },

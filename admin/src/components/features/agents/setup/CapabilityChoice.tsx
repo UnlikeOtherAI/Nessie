@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ModelResidency } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Pill } from '../../../primitives/Pill'
-import { RadioMark } from '../../../shared/ChoiceGroup'
+import { CardRadio, RadioMark } from '../../../shared/ChoiceGroup'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { estimateLine } from '../../model-tiers/estimate-copy'
 import { runsOnLine } from '../../model-tiers/tier-copy'
@@ -35,13 +35,14 @@ type CapabilityChoiceProps = {
 
 const cardClass = (selected: boolean, disabled: boolean): string =>
   [
-    'grid content-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors',
+    // `relative isolate` holds the radio laid over the card (`CardRadio`) inside it.
+    'relative isolate grid content-start gap-1.5 rounded-xl border p-3.5 text-left transition-colors',
     selected
       ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft)]'
       : 'border-[color:var(--sep)]',
     disabled ? 'cursor-default' : 'cursor-pointer',
     !selected && !disabled ? 'hover:bg-[color:var(--overlay-weak)]' : '',
-    // The radio is visually hidden, so the card carries its focus ring.
+    // The radio is drawn as nothing, so the card carries its focus ring.
     'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
     'has-[:focus-visible]:outline-[color:var(--accent)]',
   ].filter(Boolean).join(' ')
@@ -96,13 +97,11 @@ export const CapabilityChoice = ({
               data-testid={`agent-capability-level-${choice.offer.tier}`}
               key={choice.offer.tier}
             >
-              <input
+              <CardRadio
                 checked={isSelected}
-                className="sr-only"
                 disabled={unavailable}
                 name={name}
                 onChange={() => onSelect(choice.option)}
-                type="radio"
                 value={choice.offer.tier}
               />
               <span className="flex min-w-0 items-center gap-2">

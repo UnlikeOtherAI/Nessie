@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Do czego to służy",
     "text": [
-      "Newsletter to jeden zaprojektowany e-mail, wysłany raz do jednej listy kontaktów z twojej własnej skrzynki. Budujesz go z bloków, testujesz we własnej skrzynce, wysyłasz lub planujesz wysyłkę i widzisz, kto go otworzył, co kliknął i kto zrezygnował.",
+      "Newsletter to jeden zaprojektowany e-mail, wysłany raz do jednej listy kontaktów z twojej własnej skrzynki. Zaczynasz od jednego z gotowych projektów Nessie, prostego układu albo własnego e-maila, zmieniasz go w kreatorze, testujesz we własnej skrzynce, wysyłasz lub planujesz wysyłkę i widzisz, kto go otworzył, w co kliknął i kto zrezygnował.",
       "Formularze zapisu i formularze kontaktowe to sposób, w jaki ludzie trafiają na twoje listy ze strony internetowej. Agent może przygotować kampanię za ciebie, ale wysyła ją wyłącznie osoba."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> ma cztery wiersze: <strong>Kampanie</strong>, <strong>Skuteczność</strong>, <strong>Formularze zapisu</strong> i <strong>Ustawienia</strong>.",
+      "Gotowe projekty otwierasz przez <strong>Nowa kampania</strong> › <strong>Zacznij od</strong> › <strong>Projekty</strong>, a także przez <strong>Napisz e-mail</strong> w szkicu, który nie ma jeszcze e-maila.",
       "<strong>Clients</strong> › <strong>Kontakty</strong> › <strong>Formularze kontaktowe</strong> zawiera formularze, przez które ludzie piszą do ciebie.",
       "Otwórz listę kontaktów i naciśnij <strong>Wyślij newsletter do tej listy</strong> albo <strong>Formularz zapisu na tę listę</strong>; lista jest już wybrana."
     ]
@@ -22,25 +23,117 @@
       "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila."
     ]
   },
+  "designs": {
+    "title": "Zacznij od projektu",
+    "text": [
+      "Nessie ma 51 gotowych e-maili: newslettery, oferty, zaproszenia, powitania i inne. Każdy ma własne obrazy, kolory i czcionki, a wszystkie słowa zmienisz potem."
+    ],
+    "steps": [
+      "Naciśnij <strong>Nowa kampania</strong> albo <strong>Napisz e-mail</strong> w szkicu. W sekcji <strong>Zacznij od</strong> wybierz <strong>Projekty</strong> i naciśnij <strong>Przeglądaj 51 projektów</strong>.",
+      "U góry wybierz branżę najbliższą twojej: <strong>Podróże</strong>, <strong>Jedzenie i napoje</strong>, <strong>Moda</strong> i tak dalej, albo <strong>Mieszanka</strong>. Każdy projekt zostaje narysowany od nowa z obrazami tej branży. Gdy twój zespół ma własne obrazy, <strong>Własne</strong> pokazuje projekty z nimi.",
+      "Zawęź listę przez <strong>Rodzaj</strong> (<strong>Newslettery</strong>, <strong>Oferty</strong>, <strong>Wydarzenia</strong> i inne) albo <strong>Szukaj projektów</strong>.",
+      "Naciśnij projekt, aby otworzyć go w dużym widoku.",
+      "Naciśnij <strong>Użyj tego projektu</strong>. Wracając do kampanii, naciśnij <strong>Utwórz kampanię</strong> albo <strong>Otwórz kreator</strong>."
+    ],
+    "after": [
+      "Projekt staje się e-mailem kampanii, z wybranymi kolorami, czcionkami i obrazami. Dodaje też temat i tekst podglądu, które zmienisz na stronie kampanii; w szkicu uzupełnia tylko te, których jeszcze nie napisałeś. Aby wybrać ponownie przed utworzeniem kampanii, naciśnij <strong>Wybierz inny projekt</strong>."
+    ],
+    "figure": {
+      "alt": "Okno projektów z wybraną w rzędzie branż opcją Jedzenie i napoje oraz czterema projektami newslettera z obrazami kawiarni.",
+      "caption": "Wybierz branżę, a każdy projekt pokaże się ze swoimi obrazami."
+    }
+  },
+  "designPreview": {
+    "title": "Wybierz jego kolory i czcionki",
+    "text": [
+      "Otwarty projekt pokazuje pary czcionek w rzędzie nad e-mailem, a schematy kolorów jako kolumnę kropek po prawej. Naciśnij jeden, aby zobaczyć zmianę e-maila. <strong>Obrazy</strong> zmieniają branżę, a na szerokim ekranie <strong>Komputer</strong> i <strong>Telefon</strong> pokazują e-mail w jednej z dwóch szerokości. <strong>Wszystkie projekty</strong> wraca do listy."
+    ],
+    "figure": {
+      "alt": "Newsletter otwarty w dużym widoku, z czterema parami czcionek nad nim, sześcioma kropkami kolorów po prawej i przyciskiem Użyj tego projektu.",
+      "caption": "Pary czcionek nad e-mailem, schematy kolorów po prawej."
+    }
+  },
+  "brand": {
+    "title": "Twoja marka",
+    "text": [
+      "Przejdź do <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Twoja marka</strong>. To, co tu ustawisz, obowiązuje w każdym projekcie, niezależnie od tego, od którego zaczniesz."
+    ],
+    "items": [
+      "<strong>Twoja branża</strong>: projekty pokazują obrazy tej branży, dopóki nie użyjesz własnych.",
+      "<strong>Twoje strony</strong>: twoja strona internetowa, adres e-mail i strony w mediach społecznościowych. Ikony mediów społecznościowych w każdym projekcie prowadzą tutaj. Naciśnij <strong>Dodaj stronę</strong> dla każdej z nich.",
+      "<strong>Twoje obrazy</strong>: twój obraz dla każdego miejsca, jakie ma projekt, na przykład główna scena, baner lub osoba. Puste miejsce pokazuje obraz z twojej branży. Twoje obrazy pochodzą z folderu obrazów, więc najpierw wybierz ten folder w <strong>Ustawienia</strong> › <strong>Obrazy</strong>."
+    ],
+    "after": [
+      "W sklepie z projektami <strong>Użyj własnych obrazów i linków</strong> prowadzi tutaj."
+    ]
+  },
   "campaign": {
     "title": "Napisz i wyślij kampanię",
     "steps": [
       "Przejdź do <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanie</strong> i naciśnij <strong>Nowa kampania</strong>.",
-      "Nadaj jej <strong>Nazwę</strong> dla twojego zespołu, wybierz, do kogo ją <strong>Wysłać</strong>, wybierz układ lub projekt w sekcji <strong>Zacznij od</strong> i naciśnij <strong>Utwórz kampanię</strong>.",
+      "Nadaj jej <strong>Nazwę</strong> dla twojego zespołu, wybierz, do kogo ją <strong>Wysłać</strong>, a w sekcji <strong>Zacznij od</strong> wybierz projekt, układ, jeden z twoich szablonów albo wcześniejszą kampanię. Naciśnij <strong>Utwórz kampanię</strong>.",
       "Strona kampanii wymienia w sekcji <strong>Sprawdź przed wysłaniem</strong>, czego jeszcze brakuje. Wybierz adres <strong>Od</strong> i napisz <strong>Temat</strong> oraz <strong>Tekst podglądu</strong>.",
       "Naciśnij <strong>Napisz e-mail</strong>. Otworzy się kreator.",
-      "Dodawaj bloki — <strong>Nagłówek</strong>, <strong>Tekst</strong>, <strong>Obraz</strong>, <strong>Przycisk</strong>, <strong>Kolumny</strong> i inne — a czcionki i kolory ustaw w sekcji <strong>Styl e-maila</strong>. Zapisuje się w trakcie pracy. Naciśnij <strong>Gotowe</strong>, by wrócić.",
+      "Dodawaj bloki z listy po lewej i ustaw czcionki oraz kolory w sekcji <strong>Styl e-maila</strong>. Zapisuje się w trakcie pracy. Naciśnij <strong>Gotowe</strong>, by wrócić.",
       "Naciśnij <strong>Wyślij test do mojej skrzynki</strong> i przeczytaj go tak, jak zrobi to odbiorca.",
       "Naciśnij <strong>Wyślij…</strong>. Nessie odczytuje listę i informuje, kto został pominięty i dlaczego. Naciśnij <strong>Wyślij do … osób</strong> albo użyj <strong>Zaplanuj…</strong>, by wybrać godzinę."
     ],
     "after": [
-      "W kreatorze otwórz <strong>Asystent</strong> na pasku tytułu albo w sekcji <strong>Więcej działań na stronie</strong>. Wybierz <strong>Projektant newslettera</strong>: poproś go, by napisał, przestawił lub ostylował e-mail. <strong>Pomoc</strong> daje pisemne wskazówki, a <strong>Asystent</strong> oferuje ogólną pomoc przy stronie. Na tym urządzeniu panel na wszystkich stronach pamięta, czy jest otwarty, czy zamknięty, oraz wybór Pomocy lub Asystenta. Po opuszczeniu projektanta pojawia się ogólny Asystent. Rozmowa i niedokończona wiadomość zostają zachowane.",
+      "W kreatorze otwórz <strong>Asystent</strong> na pasku tytułu albo w sekcji <strong>Więcej działań na stronie</strong>. Wybierz <strong>Projektant newslettera</strong>: poproś go, by napisał, przestawił lub ostylował e-mail. Zna wszystkie bloki, więc możesz poprosić o „cytat zadowolonego klienta pod obrazem na okładce” albo „trzy plany obok siebie, z podświetlonym środkowym”. <strong>Pomoc</strong> daje pisemne wskazówki, a <strong>Asystent</strong> oferuje ogólną pomoc przy stronie. Na tym urządzeniu panel na wszystkich stronach pamięta, czy jest otwarty, czy zamknięty, oraz wybór Pomocy lub Asystenta. Po opuszczeniu projektanta pojawia się ogólny Asystent. Rozmowa i niedokończona wiadomość zostają zachowane.",
       "E-maile wychodzą w tempie około dwudziestu na minutę. Wysłanego e-maila nie da się cofnąć, a wysłanej kampanii nie można edytować; użyj <strong>Duplikuj</strong>, by na jej podstawie zacząć nową."
     ],
     "figure": {
-      "alt": "Kreator newslettera z e-mailem złożonym z nagłówka, obrazu, tekstu i przycisku oraz listą bloków obok.",
-      "caption": "Kreator: bloki po lewej, e-mail w takiej postaci, w jakiej będzie wyglądał, pośrodku."
+      "alt": "Kreator newslettera z pustym e-mailem, blokami pogrupowanymi po lewej i ustawieniami Styl e-maila po prawej.",
+      "caption": "Kreator: bloki w grupach po lewej, e-mail pośrodku, jego styl po prawej."
     }
+  },
+  "blocks": {
+    "title": "Bloki",
+    "text": [
+      "Kreator ma 31 bloków w sześciu grupach. Przeciągnij jeden do e-maila albo naciśnij go, aby dodać po wybranym bloku. Zaznacz blok w e-mailu, aby zmienić jego słowa i ustawienia."
+    ],
+    "terms": [
+      {
+        "term": "Pisanie",
+        "meaning": "<strong>Nagłówek</strong> na tytuł lub nazwę sekcji, <strong>Tekst</strong> na akapit, <strong>Obraz</strong>, <strong>Przycisk</strong> na wyróżniony link, <strong>Logo zespołu</strong> na obraz twojego zespołu oraz <strong>Ikony social media</strong> prowadzące do twoich stron."
+      },
+      {
+        "term": "Układ",
+        "meaning": "<strong>Pas</strong>, kolorowy pasek w poprzek e-maila, który trzyma bloki; <strong>Karta</strong>, pudełko we własnym kolorze, które trzyma bloki; <strong>Kolumny</strong>, do czterech bloków obok siebie; <strong>Separator</strong>, cienka linia; oraz <strong>Odstęp</strong>."
+      },
+      {
+        "term": "Prezentacja",
+        "meaning": "<strong>Obraz na okładce</strong>, obraz z nagłówkiem i przyciskiem na nim; <strong>Galeria</strong> dla kilku obrazów naraz; <strong>Wideo</strong>, kadr z filmu z przyciskiem odtwarzania; <strong>Wyróżnik</strong>, symbol, tytuł i zdanie o jednej rzeczy; oraz <strong>Etykieta</strong>, mały znacznik, na przykład Nowe albo Promocja."
+      },
+      {
+        "term": "Ludzie i dowody",
+        "meaning": "<strong>Cytat</strong>, to, co ktoś powiedział, i kto to powiedział; <strong>Osoba</strong>, portret z imieniem i rolą; <strong>Ocena</strong>, gwiazdki w skali do pięciu; oraz <strong>Liczba</strong>, ważna wartość i to, co liczy."
+      },
+      {
+        "term": "Listy i szczegóły",
+        "meaning": "<strong>Kroki</strong> dla rzeczy w kolejności, <strong>Tabela</strong> dla wierszy nazw i wartości, na przykład cen, <strong>Pytania</strong> z odpowiedziami, <strong>Data</strong> pokazana jak kartka kalendarza obok tego, co się dzieje, <strong>Postęp</strong>, pokazujący, jak daleko coś zaszło, oraz <strong>Linki</strong>, rząd linków, na przykład do podstron twojej strony."
+      },
+      {
+        "term": "Sklep",
+        "meaning": "<strong>Produkt</strong>, jedna rzecz na sprzedaż z ceną i przyciskiem; <strong>Produkty</strong>, siatka takich produktów; <strong>Cena</strong>, co kosztuje i ile kosztowało wcześniej; <strong>Plany</strong> obok siebie do wyboru; oraz <strong>Bon</strong>, kod do użycia przy kasie."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Ustawienia, których szukają ludzie",
+    "items": [
+      "<strong>Obraz na okładce</strong>: <strong>Położenie tekstu</strong> ustawia nagłówek u góry, na środku lub na dole obrazu, a <strong>Zasłona</strong> przyciemnia lub rozjaśnia obraz za słowami.",
+      "<strong>Kolumny</strong>: <strong>Szerokości</strong> ustawia dwie, trzy lub cztery kolumny. <strong>Na telefonie</strong> decyduje, czy ustawią się jedna pod drugą, zostaną obok siebie, czy będą po dwie w rzędzie.",
+      "<strong>Styl e-maila</strong> › <strong>Czcionka nagłówków</strong> daje nagłówkom własną czcionkę; <strong>Taka sama jak tekst</strong> zachowuje jedną czcionkę.",
+      "<strong>Styl e-maila</strong> › <strong>Zaokrąglenie przycisków</strong>: <strong>Prosty</strong>, <strong>Zaokrąglony</strong> albo <strong>Pigułka</strong>, dla każdego przycisku w e-mailu.",
+      "<strong>Styl e-maila</strong> › <strong>Kolor e-maila</strong> to sam e-mail; <strong>Tło</strong> to przestrzeń wokół niego."
+    ]
+  },
+  "pictures": {
+    "title": "Obrazy",
+    "text": [
+      "Naciśnij <strong>Wybierz obraz</strong> na każdym bloku, który go ma. <strong>Twoje obrazy</strong> pokazuje folder obrazów zespołu, gdzie <strong>Prześlij</strong> dodaje nowy. <strong>Obrazy Nessie</strong> to zdjęcia stockowe, z których możesz korzystać, pogrupowane według <strong>Branży</strong>."
+    ]
   },
   "report": {
     "title": "Zobacz, jak poszła kampania",
@@ -118,7 +211,8 @@
       "Każdy e-mail zawiera stopkę z linkiem do wypisania się z listy i z każdego newslettera twojego zespołu. Wypisanie działa od razu.",
       "E-mail wysyła się w języku, w którym go piszesz. Tylko stopka podąża za językiem ustawionym dla nadawcy.",
       "Każdy w zespole może pisać i wysyłać do list zespołu z adresu, z którego ma prawo wysyłać.",
-      "Obrazy pochodzą z jednego folderu w Dokumentach, który wybierasz w <strong>Ustawienia</strong> › <strong>Obrazy</strong>.",
+      "Twoje własne obrazy pochodzą z jednego folderu w Dokumentach, który wybierasz w <strong>Ustawienia</strong> › <strong>Obrazy</strong>. Zdjęcia stockowe Nessie nie wymagają folderu.",
+      "Przyciski, linki, stopka i tekst na kolorowym pasie lub karcie mają kolor, który da się odczytać na tle za nimi, chyba że sam wybierzesz kolor.",
       "Aby zatrzymać boty na formularzach, dodaj Cloudflare Turnstile albo hCaptcha w <strong>Ustawienia</strong> › <strong>Ochrona przed spamem</strong>."
     ]
   }

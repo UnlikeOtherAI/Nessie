@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Hvad det er til",
     "text": [
-      "Et nyhedsbrev er én designet mail, sendt én gang til én kontaktliste fra din egen postkasse. Du bygger det af blokke, tester det i din egen indbakke, sender eller planlægger det og ser, hvem der åbnede det, hvad de klikkede på, og hvem der meldte sig fra.",
+      "Et nyhedsbrev er én designet mail, sendt én gang til én kontaktliste fra din egen postkasse. Du starter fra et af Nessies færdige designs, et enkelt layout eller en mail, du selv har lavet, ændrer det i editoren, tester det i din egen indbakke, sender eller planlægger det og ser, hvem der åbnede det, hvad de klikkede på, og hvem der meldte sig af.",
       "Tilmeldingsformularer og kontaktformularer er den måde, folk kommer på dine lister fra din hjemmeside. En agent kan forberede en kampagne for dig, men kun en person sender den."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Sådan finder du det",
     "items": [
       "<strong>Clients</strong> › <strong>Nyhedsbrev</strong> har fire rækker: <strong>Kampagner</strong>, <strong>Resultater</strong>, <strong>Tilmeldingsformularer</strong> og <strong>Indstillinger</strong>.",
+      "Færdige designs åbnes fra <strong>Ny kampagne</strong> › <strong>Start fra</strong> › <strong>Designs</strong>, og fra <strong>Skriv mailen</strong> på en kladde, der endnu ikke har en mail.",
       "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformularer</strong> rummer de formularer, folk skriver til dig igennem.",
       "Åbn en kontaktliste, og tryk på <strong>Send et nyhedsbrev til denne liste</strong> eller <strong>Tilmeldingsformular til denne liste</strong>, så er listen allerede valgt."
     ]
@@ -22,25 +23,117 @@
       "Din postadresse under <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Afsendelse</strong>. Den trykkes i sidefoden på hver mail."
     ]
   },
+  "designs": {
+    "title": "Start fra et design",
+    "text": [
+      "Nessie har 51 færdige mails: nyhedsbreve, tilbud, invitationer, velkomster og meget mere. Hver enkelt har egne billeder, farver og skrifttyper, og du ændrer hvert ord bagefter."
+    ],
+    "steps": [
+      "Tryk på <strong>Ny kampagne</strong>, eller <strong>Skriv mailen</strong> på en kladde. Under <strong>Start fra</strong> vælger du <strong>Designs</strong> og trykker på <strong>Gennemse 51 designs</strong>.",
+      "Øverst vælger du den branche, der er tættest på din: <strong>Rejser</strong>, <strong>Mad og drikke</strong>, <strong>Mode</strong> og så videre, eller <strong>En blanding</strong>. Hvert design tegnes om med den branches billeder. Når dit team har egne billeder, viser <strong>Dine egne</strong> designs med dem.",
+      "Indsnævr listen med <strong>Type</strong> (<strong>Nyhedsbreve</strong>, <strong>Tilbud</strong>, <strong>Begivenheder</strong> og andre) eller med <strong>Søg i designs</strong>.",
+      "Tryk på et design for at åbne det stort.",
+      "Tryk på <strong>Brug dette design</strong>. Tilbage i kampagnen trykker du på <strong>Opret kampagne</strong> eller <strong>Åbn editoren</strong>."
+    ],
+    "after": [
+      "Designet bliver kampagnens mail med de farver, skrifttyper og billeder, du valgte. Det medbringer også en emnelinje og forhåndsvisningstekst, som du ændrer på kampagnesiden; på en kladde udfylder det kun dem, du ikke har skrevet. Vil du vælge igen, før du opretter kampagnen, tryk på <strong>Vælg et andet design</strong>."
+    ],
+    "figure": {
+      "alt": "Designs-vinduet med Mad og drikke valgt i rækken af brancher og fire nyhedsbrevsdesigns vist med cafébilleder.",
+      "caption": "Vælg en branche, og hvert design vises med sine billeder."
+    }
+  },
+  "designPreview": {
+    "title": "Vælg farver og skrifttyper",
+    "text": [
+      "Et åbent design viser sine skriftpar i en række over mailen og sine farveskemaer som en kolonne af prikker til højre. Tryk på et for at se mailen skifte. <strong>Billeder</strong> skifter branche, og på en bred skærm viser <strong>Desktop</strong> og <strong>Telefon</strong> mailen i en af de to bredder. <strong>Alle designs</strong> går tilbage til listen."
+    ],
+    "figure": {
+      "alt": "Et nyhedsbrevsdesign åbnet stort med fire skriftpar over sig, seks farveprikker ved højre kant og en knap Brug dette design.",
+      "caption": "Skriftpar over mailen, farveskemaer ved højre side."
+    }
+  },
+  "brand": {
+    "title": "Dit brand",
+    "text": [
+      "Gå til <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Dit brand</strong>. Det, du angiver her, bruges af hvert design, uanset hvilket du starter fra."
+    ],
+    "items": [
+      "<strong>Din branche</strong>: designs vises med denne branches billeder, indtil du bruger dine egne.",
+      "<strong>Dine sider</strong>: dit websted, din mailadresse og dine sociale sider. Ikonerne for sociale medier i hvert design fører hertil. Tryk på <strong>Tilføj en side</strong> for hver.",
+      "<strong>Dine billeder</strong>: dit eget billede til hvert sted i et design, f.eks. en hovedscene, et banner eller en person. Et tomt sted viser et billede fra din branche. Dine billeder kommer fra billedmappen, så vælg den mappe først under <strong>Indstillinger</strong> › <strong>Billeder</strong>."
+    ],
+    "after": [
+      "I designbutikken fører <strong>Brug dine egne billeder og links</strong> hertil."
+    ]
+  },
   "campaign": {
     "title": "Skriv og send en kampagne",
     "steps": [
       "Gå til <strong>Clients</strong> › <strong>Nyhedsbrev</strong> › <strong>Kampagner</strong>, og tryk på <strong>Ny kampagne</strong>.",
-      "Giv den et <strong>Navn</strong> til dit team, vælg hvem der skal <strong>Sendes til</strong>, vælg et layout eller design under <strong>Start fra</strong>, og tryk på <strong>Opret kampagne</strong>.",
+      "Giv den et <strong>Navn</strong> til dit team, vælg hvem der skal <strong>Sendes til</strong>, og under <strong>Start fra</strong> vælger du et design, et layout, en af dine skabeloner eller en tidligere kampagne. Tryk på <strong>Opret kampagne</strong>.",
       "Kampagnesiden lister under <strong>Kontrollér før afsendelse</strong>, hvad der stadig mangler. Vælg <strong>Fra</strong>-adressen, og skriv <strong>Emne</strong> og <strong>Forhåndsvisningstekst</strong>.",
       "Tryk på <strong>Skriv mailen</strong>. Editoren åbner.",
-      "Tilføj blokke — <strong>Overskrift</strong>, <strong>Tekst</strong>, <strong>Billede</strong>, <strong>Knap</strong>, <strong>Kolonner</strong> og mere — og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage.",
+      "Tilføj blokke fra listen til venstre og angiv skrifttyper og farver under <strong>Mailstil</strong>. Den gemmer undervejs. Tryk på <strong>Udført</strong> for at gå tilbage.",
       "Tryk på <strong>Send en test til min indbakke</strong>, og læs den, som en modtager vil.",
       "Tryk på <strong>Send…</strong>. Nessie læser listen og fortæller dig, hvem der er udeladt, og hvorfor. Tryk på <strong>Send til … personer</strong>, eller brug <strong>Planlæg…</strong> til at vælge et tidspunkt."
     ],
     "after": [
-      "I editoren åbner du <strong>Assistent</strong> i titellinjen eller under <strong>Flere sidehandlinger</strong>. Vælg <strong>Nyhedsbrevsdesigneren</strong>: bed den skrive, flytte rundt på eller style mailen. <strong>Hjælp</strong> giver skriftlig vejledning, og <strong>Assistent</strong> tilbyder generel hjælp til siden. På denne enhed husker panelet, om det er åbent eller lukket, og valget af Hjælp eller Assistent på alle sider. Når du forlader designeren, vises den almindelige Assistent. Samtalen og den ufærdige besked bevares.",
+      "I editoren åbner du <strong>Assistent</strong> i titellinjen eller under <strong>Flere sidehandlinger</strong>. Vælg <strong>Nyhedsbrevsdesigneren</strong>: bed den skrive, flytte rundt på eller style mailen. Den kender alle blokke, så du kan bede om »et citat fra en glad kunde under forsidebilledet« eller »tre pakker side om side, med den midterste fremhævet«. <strong>Hjælp</strong> giver skriftlig vejledning, og <strong>Assistent</strong> tilbyder generel hjælp til siden. På denne enhed husker panelet, om det er åbent eller lukket, og valget af Hjælp eller Assistent på alle sider. Når du forlader designeren, vises den almindelige Assistent. Samtalen og den ufærdige besked bevares.",
       "Mails sendes ud med omkring tyve i minuttet. En afsendt mail kan ikke tages tilbage, og en afsendt kampagne kan ikke redigeres; brug <strong>Dupliker</strong> for at starte en ny ud fra den."
     ],
     "figure": {
-      "alt": "Nyhedsbrevseditoren med en mail bestående af en overskrift, et billede, tekst og en knap, og listen over blokke ved siden af.",
-      "caption": "Editoren: blokke til venstre, mailen, som den kommer til at se ud, i midten."
+      "alt": "Nyhedsbrevseditoren med en tom mail, blokkene i grupper til venstre og indstillingerne for mailstil til højre.",
+      "caption": "Editoren: blokke i grupper til venstre, mailen i midten og dens stil til højre."
     }
+  },
+  "blocks": {
+    "title": "Blokkene",
+    "text": [
+      "Editoren har 31 blokke i seks grupper. Træk en ind i mailen, eller tryk på den for at tilføje den efter den valgte blok. Vælg en blok i mailen for at ændre dens ord og indstillinger."
+    ],
+    "terms": [
+      {
+        "term": "Skriv",
+        "meaning": "<strong>Overskrift</strong> til en titel eller et afsnitsnavn, <strong>Tekst</strong> til et afsnit, <strong>Billede</strong>, <strong>Knap</strong> til et link, der skiller sig ud, <strong>Holdlogo</strong> til dit teams billede og <strong>Ikoner til sociale medier</strong>, der fører til dine sider."
+      },
+      {
+        "term": "Arranger",
+        "meaning": "<strong>Bånd</strong>, en farvestribe hen over mailen, der holder blokke; <strong>Kort</strong>, en boks i sin egen farve, der holder blokke; <strong>Kolonner</strong>, op til fire blokke side om side; <strong>Skillelinje</strong>, en tynd linje; og <strong>Mellemrum</strong>."
+      },
+      {
+        "term": "Fremhæv",
+        "meaning": "<strong>Forsidebillede</strong>, et billede med en overskrift og en knap ovenpå; <strong>Galleri</strong> til flere billeder sammen; <strong>Video</strong>, et standbillede fra en film med en afspilningsknap; <strong>Fremhævning</strong>, et symbol, en titel og en linje om én ting; og <strong>Mærkat</strong>, et lille mærke som Nyhed eller Tilbud."
+      },
+      {
+        "term": "Mennesker og dokumentation",
+        "meaning": "<strong>Citat</strong>, hvad nogen sagde, og hvem der sagde det; <strong>Person</strong>, et portræt med navn og rolle; <strong>Bedømmelse</strong>, stjerner ud af fem; og <strong>Tal</strong>, et tal der betyder noget, og hvad det tæller."
+      },
+      {
+        "term": "Lister og detaljer",
+        "meaning": "<strong>Trin</strong> til ting i rækkefølge; <strong>Tabel</strong> til rækker af navne og værdier som priser; <strong>Spørgsmål</strong> med svarene; <strong>Dato</strong> vist som en kalenderside ved siden af det, der sker; <strong>Fremskridt</strong> for, hvor langt noget er; og <strong>Links</strong>, en række links som dit websteds sider."
+      },
+      {
+        "term": "Butik",
+        "meaning": "<strong>Produkt</strong>, ét produkt til salg med pris og en knap; <strong>Produkter</strong>, et gitter af dem; <strong>Pris</strong>, hvad det koster, og hvad det før kostede; <strong>Pakker</strong> side om side at vælge imellem; og <strong>Rabatkode</strong>, en kode til brug ved kassen."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Indstillinger, folk leder efter",
+    "items": [
+      "<strong>Forsidebillede</strong>: <strong>Tekst placeres</strong> sætter overskriften øverst, i midten eller nederst på billedet, og <strong>Slør</strong> mørklægger eller lysner billedet bag ordene.",
+      "<strong>Kolonner</strong>: <strong>Bredder</strong> sætter to, tre eller fire kolonner. <strong>På en telefon</strong> bestemmer, om de går under hinanden, bliver side om side eller går to på en række.",
+      "<strong>Mailstil</strong> › <strong>Overskriftsskrift</strong> giver overskrifter en skrifttype for sig selv; <strong>Samme som teksten</strong> beholder én skrifttype.",
+      "<strong>Mailstil</strong> › <strong>Knaphjørner</strong>: <strong>Firkantet</strong>, <strong>Afrundet</strong> eller <strong>Pille</strong>, for alle knapper i mailen.",
+      "<strong>Mailstil</strong> › <strong>Mailfarve</strong> er selve mailen; <strong>Baggrund</strong> er rummet omkring den."
+    ]
+  },
+  "pictures": {
+    "title": "Billeder",
+    "text": [
+      "Tryk på <strong>Vælg et billede</strong> på en blok, der har et. <strong>Dine billeder</strong> viser teamets billedmappe, hvor <strong>Upload</strong> tilføjer et nyt. <strong>Nessies billeder</strong> er stockbilleder, du må bruge, grupperet efter <strong>Branche</strong>."
+    ]
   },
   "report": {
     "title": "Se hvordan en kampagne gik",
@@ -118,7 +211,8 @@
       "Hver mail har en sidefod med et afmeldingslink for listen og for hvert nyhedsbrev fra dit team. Afmelding virker med det samme.",
       "Mailen sendes på det sprog, du skriver den på. Kun sidefoden følger det sprog, der er sat for afsenderen.",
       "Alle i teamet kan skrive og sende til teamets lister fra en postkasse, de må sende fra.",
-      "Billeder kommer fra én mappe i Dokumenter, som du vælger under <strong>Indstillinger</strong> › <strong>Billeder</strong>.",
+      "Dine egne billeder kommer fra én mappe i Dokumenter, som du vælger under <strong>Indstillinger</strong> › <strong>Billeder</strong>. Nessies stockbilleder kræver ingen mappe.",
+      "Knapper, links, sidefoden og tekst på et farvet bånd eller kort får en farve, der kan læses mod det, der er bag den, medmindre du selv vælger en farve.",
       "For at stoppe bots på dine formularer, tilføj Cloudflare Turnstile eller hCaptcha under <strong>Indstillinger</strong> › <strong>Spambeskyttelse</strong>."
     ]
   }

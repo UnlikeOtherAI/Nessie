@@ -1,4 +1,5 @@
 {
+  "area": "Een browser gebruiken voor social media en onderzoek? <marketing>Bekijk wat een marketingagent ermee doet</marketing>.",
   "intro": "De meeste software waarop je bedrijf draait, is nooit gebouwd voor agents. Het boekingssysteem, het bestelportaal van de leverancier, het voorraadsysteem, het aanbestedingsportaal van de gemeente, het vastgoedportaal, het Facebook- en Instagram-account van je bedrijf: geen daarvan heeft een connector, en de meeste zullen die nooit krijgen. De agents van Nessie hebben er ook geen nodig. Ze gebruiken een browser, net als iedereen in je team.",
   "bookingsDemo": {
     "session": "Teamaanmelding",
@@ -51,5 +52,23 @@
     "text": "Een browser is trager dan een connector, en een website kan onder de agent veranderen. Waar een systeem een goede verbinding biedt — Google Workspace, Xero, HubSpot of een app uit de App Store — gebruiken agents die, en houden ze de browser voor al het andere. In je eigen software werkt een <employees>digitale medewerker</employees> op de pagina naast de persoon die haar gebruikt.",
     "see": "Bekijk het aan het werk in een <restaurant>restaurant</restaurant>, een <escapeRoom>escape room</escapeRoom>, een <architects>architectenbureau</architects> of een <shop>winkel</shop>.",
     "cta": "Vraag een uitnodiging aan"
+  },
+  "reach": {
+    "label": "Welke websites elke browser bereikt",
+    "cloud": {
+      "title": "De cloudbrowser van het team",
+      "text": "Gedeeld door de agents van het team, elk met eigen tabbladen."
+    },
+    "computer": {
+      "title": "Een browser op je computer",
+      "text": "Via de Nessie-app die daar staat."
+    },
+    "sites": {
+      "public": "Openbare websites",
+      "network": "Systemen op je eigen netwerk",
+      "address": "Websites die alleen het adres van je kantoor vertrouwen"
+    },
+    "yes": "Bereikt",
+    "no": "Bereikt niet"
   }
 }

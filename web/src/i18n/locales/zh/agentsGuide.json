@@ -170,12 +170,15 @@
     "figureCaption": "权限：每个开关在你按下时即会保存。"
   },
   "email": {
-    "title": "为它设置电子邮箱地址",
+    "title": "它的电子邮箱地址",
     "steps": [
-      "打开智能体的<strong>高级</strong>选项卡，选择<strong>权限</strong>，并进入<strong>电子邮件</strong>。",
-      "输入 <strong>@ 之前的名称</strong>。Nessie 会显示该名称是<strong>可用</strong>还是<strong>已被占用</strong>。",
-      "如果希望它起草回复，请开启<strong>可以撰写供你发送的邮件</strong>。每封邮件都需要你按下<strong>发送</strong>。",
-      "在<strong>概览</strong>选项卡的<strong>在哪里工作</strong>下，点击其电子邮箱地址即可阅读它的邮件，或使用<strong>打开收件箱</strong>。移入<strong>垃圾邮件</strong>的邮件会在七天后被删除；<strong>恢复到收件箱</strong>可以将其找回。"
+      "每个智能体都有自己的地址。打开智能体的<strong>高级</strong>选项卡，选择<strong>权限</strong>，然后进入<strong>电子邮件</strong>，即可查看它的地址，以及它发件时显示的名称：智能体的名称和你团队的名称。",
+      "开启<strong>接收电子邮件</strong>。团队中的人随后便可以给它发邮件。Jev 会先检查每封邮件，并把任何试图接管该智能体的内容保留在<strong>隔离区</strong>中。",
+      "在<strong>邮件到达时</strong>下方，写下它应如何处理邮件，例如为每条 Sentry 提醒打开一个工单，然后按下<strong>保存指令</strong>。没有指令的话，它会把邮件留在收件箱里，不做任何处理。",
+      "要让团队以外的人给它发邮件，请把对方添加到<strong>允许的发件人</strong>：填写一个地址，或填写 @ 加域名以允许该域名下的所有人。你按下<strong>发送</strong>后它发给的人会自动添加。来自<strong>已屏蔽的发件人</strong>的邮件会直接进入<strong>垃圾邮件</strong>。",
+      "如果希望它撰写邮件，请开启<strong>可以撰写供你发送的邮件</strong>。每封邮件都由你按下<strong>发送</strong>。",
+      "开启<strong>把它发出的内容发邮件给我</strong>，即可收到它发给索取邮件的人的邮件，例如每周报告。每个人可以自行开启或关闭。团队的所有者或管理员会先允许智能体向他们发送邮件；提到某位读者可能无权查看内容的邮件，则会等待智能体的所有者按下<strong>发送</strong>。",
+      "<strong>打开收件箱</strong>可阅读它的邮件和完整的邮件往来。你无法在那里写邮件，请改为让智能体来写。<strong>垃圾邮件</strong>或<strong>隔离区</strong>中的邮件会在七天后删除。<strong>恢复到收件箱</strong>或<strong>移回收件箱</strong>可将邮件找回，<strong>屏蔽发件人</strong>则永久阻止某人。"
     ],
     "note": "电子邮件功能取决于你的 Nessie 设置方式。如果未设置，“权限”会显示<strong>此处暂不支持电子邮件。</strong>"
   },

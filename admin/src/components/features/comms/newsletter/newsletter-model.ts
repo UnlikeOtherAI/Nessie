@@ -54,21 +54,12 @@ export const matchesFilter = (campaign: Pick<NewsletterCampaignSummary, 'status'
   filter === 'all' ? true : filter === 'sent' ? campaign.status === 'sent' || campaign.status === 'sending'
     : campaign.status === filter
 
-/** A plain contains match over the name and the subject, so a search finds what the eye would. */
-export const matchesSearch = (campaign: Pick<NewsletterCampaignSummary, 'name' | 'subject'>, query: string): boolean => {
-  const needle = query.trim().toLocaleLowerCase()
-  if (!needle) return true
-  return [campaign.name, campaign.subject].some((value) => value.toLocaleLowerCase().includes(needle))
-}
-
-/** Newest first: by when it was sent, is due, or was last touched. */
-export const campaignMoment = (
-  campaign: Pick<NewsletterCampaignSummary, 'scheduledFor' | 'sentAt' | 'updatedAt'>,
-): string => campaign.sentAt ?? campaign.scheduledFor ?? campaign.updatedAt
-
-export const sortCampaigns = <Campaign extends Pick<NewsletterCampaignSummary,
-  'id' | 'scheduledFor' | 'sentAt' | 'updatedAt'>>(campaigns: readonly Campaign[]): Campaign[] =>
-  [...campaigns].sort((a, b) => campaignMoment(b).localeCompare(campaignMoment(a)) || a.id.localeCompare(b.id))
+// The home's search and order are the contract's own, so an agent's list reads the same way.
+export {
+  newsletterCampaignMatches as matchesSearch,
+  newsletterCampaignMoment as campaignMoment,
+  sortNewsletterCampaigns as sortCampaigns,
+} from '@nessie/schemas'
 
 /** How many people a resend's ticked choices would reach, before the audience is worked out. */
 export const resendCount = (

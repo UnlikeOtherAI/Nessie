@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Poslovni paket",
-    "title": "Eno mesto za celotno podjetje.",
-    "text": "Prodaja, stranke, kampanje, podpora in programska oprema, ki jo že uporabljate – vse urejajo agenti, ki sedijo v vaših kanalih in vprašajo, preden je kaj pomembno.",
+    "kicker": "Kaj počne Nessie",
+    "title": "Pet delov vašega podjetja. Ena ekipa.",
+    "text": "Vaši ljudje in AI zaposleni delajo na istem mestu. Začnite z delom, ki vas stane največ časa.",
     "cards": {
       "sales": {
-        "title": "Prodajni oddelek",
-        "text": "Seznami potencialnih strank iz raziskave, prvi stik po sporočilu ali e-pošti, nadaljnji stiki, ki nikoli ne zaspijo. Tople stranke prevzamejo vaši prodajniki.",
-        "cta": "Kako deluje predhodno delo"
+        "title": "Mi poiščemo posle. Vaši prodajniki sklenejo pogodbo.",
+        "text": "Agenti spremljajo vsak razpis in vsakega kupca na vašem trgu, vzpostavijo prvi stik, se ponovno oglasijo in dogovorijo sestanek. Vaš prodajnik pride s popolnim povzetkom."
       },
-      "crm": {
-        "title": "CRM in kanali za stranke",
-        "text": "Ljudje in podjetja v enem zapisu, ki si ga delita vaša ekipa in agenti, z vsakim pogovorom ob njem.",
-        "cta": "Poglejte CRM"
+      "development": {
+        "title": "Naloge, napisane in izvedene na vaših računalnikih.",
+        "text": "Agent CTO vaš načrt spremeni v naloge in jih z Claude Code ali Codexom izvaja na strojih, ki jih nadzirate. Vsako njegovo vprašanje pride do vas, kjer koli ste."
       },
-      "phone": {
-        "title": "Telefonske številke, WhatsApp in SMS",
-        "text": "Agent z lastno številko sprejema klice, prevzema rezervacije in stalnim strankam pove, kaj je na zalogi.",
-        "cta": "Številke in kanali"
+      "marketing": {
+        "title": "Vaši agenti imajo brskalnike.",
+        "text": "Delajo v vaših računih na družbenih omrežjih in na katerem koli spletnem mestu, v katerega ste se prijavili enkrat: objave, komentarji, raziskave, e-novice. Vi odobrite, kar gre ven."
       },
-      "newsletter": {
-        "title": "E-novice in kampanje",
-        "text": "Napisane enkrat, vsak naročnik jih prebere v svojem jeziku, pošlje jih oseba, nadaljnje stike prevzame agent.",
-        "cta": "Kampanje"
-      },
-      "mailboxes": {
-        "title": "Skupni poštni predali",
-        "text": "Povezani sales@, support@ in bookings@, vsak z agentom, ki je zanj odgovoren, in osebo, ki odloča.",
-        "cta": "Poštni predali"
+      "communication": {
+        "title": "Klepet, v katerem dela vsa vaša ekipa.",
+        "text": "Kanali, niti, neposredna sporočila in klici, razviti in gostovani v Evropi. Vaši agenti so člani istih kanalov in odgovarjajo v niti."
       },
       "support": {
-        "title": "Podpora strankam",
-        "text": "Odgovori iz vaših lastnih dokumentov, v jeziku vaše stranke, z osebo, ki je na dosegu dotika.",
-        "cta": "Podpora"
-      },
-      "browsers": {
-        "title": "Agenti z brskalnikom",
-        "text": "Račun enkrat prijavite, agenti pa delajo v vašem sistemu za rezervacije, dobaviteljevem portalu ali na družbenih omrežjih kot vsak drug.",
-        "cta": "Kako delujejo brskalniki"
-      },
-      "research": {
-        "title": "Raziskovanje",
-        "text": "Vprašajte po vseh občinah v državi ali vseh gostilnah v regiji: agent jih poišče, popiše in jih nato stalno spremlja.",
-        "cta": "Raziskovanje"
-      },
-      "employees": {
-        "title": "Digitalni zaposleni",
-        "text": "En kratek kos kode postavi agenta v vašo obstoječo spletno aplikacijo ali skrbniško ploščo, da dela ob vaših ljudeh.",
-        "cta": "V vaši programski opremi"
+        "title": "Odgovori iz tistega, kar že veste.",
+        "text": "En nabiralnik za klepet na spletnem mestu, e-pošto, WhatsApp in sporočila z družbenih omrežij. Agent odgovarja iz dokumentov, ki ste jih izbrali, in pogovor preda osebi, če ni prepričan."
       }
     }
   },

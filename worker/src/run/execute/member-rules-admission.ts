@@ -4,8 +4,6 @@ import {
   agentHoursState,
   applicableGuidance,
   RunMemberInstructionsSnapshotSchema,
-  UiLanguageSchema,
-  UserPreferencesSchema,
   type AgentHoursReopening,
   type RunExecuteJobPayload,
   type RunMemberInstructionsSnapshot,
@@ -19,6 +17,7 @@ import {
 } from '@nessie/team-admin'
 
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import { personUiLanguage } from '../person-ui-language.js'
 import type { RunContext } from './types.js'
 
 /*
@@ -47,11 +46,6 @@ export type MemberRulesDecision =
   | { kind: 'outside_hours'; memberUserId: string; language: UiLanguage; reopens: AgentHoursReopening }
 
 type AdmissionRun = { continuationOfRunId: string | null; delegationRootRunId: string | null }
-
-const memberLanguage = async (prisma: PrismaClient, userId: string): Promise<UiLanguage> => {
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { preferences: true } })
-  return UiLanguageSchema.safeParse(UserPreferencesSchema.safeParse(user?.preferences).data?.language).data ?? 'en-GB'
-}
 
 /** Applies a pinned snapshot to the run's context: the layer above its instructions, and a child's assistant text. */
 export const applyMemberInstructions = (context: RunContext, snapshot: RunMemberInstructionsSnapshot): void => {
@@ -91,7 +85,7 @@ export const admitMemberRules = async (
     if (rules.rules.hours) {
       const state = agentHoursState(rules.rules.hours, now)
       if (!state.open) {
-        return { kind: 'outside_hours', memberUserId: userId, language: await memberLanguage(prisma, userId),
+        return { kind: 'outside_hours', memberUserId: userId, language: await personUiLanguage(prisma, userId),
           reopens: state.reopens }
       }
     }
