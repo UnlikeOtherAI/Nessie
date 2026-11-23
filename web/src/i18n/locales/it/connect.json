@@ -51,6 +51,17 @@
     "phoneVerification": "Per verificare il tuo numero di telefono, apri il link che ti dà l’app e inserisci il codice ricevuto via SMS in Nessie.",
     "start": "Inizia una conversazione con qualcosa come «elenca i miei progetti Nessie»."
   },
+  "mail": {
+    "heading": "Chiedere della tua posta",
+    "intro": "Un’app può cercare e leggere le caselle di posta che hai collegato a Nessie, per rispondere a domande come «Quale delle mie caselle ha ricevuto il preventivo rivisto?». Apri <strong>Clienti › Caselle di posta</strong> e scegli <strong>Collega un’app di IA</strong>. L’app non legge alcuna posta finché non lo permetti:",
+    "items": [
+      "<strong>Spunti tu ogni casella.</strong> Nella schermata di approvazione spunta <strong>Leggere le caselle scelte</strong>, poi ogni casella che l’app può leggere. Vedi l’indirizzo di ciascuna e se è tua o condivisa con il team. All’inizio non è spuntata nessuna, e ogni team aggiuntivo ha la propria scelta.",
+      "<strong>Dopo non si aggiunge nulla.</strong> Una casella che colleghi in seguito non viene mai inclusa. Per cambiare l’elenco, revoca l’app in <strong>Impostazioni › Sicurezza › Nessie MCP</strong> e collegala di nuovo.",
+      "<strong>Legge soltanto.</strong> L’app può cercare nelle caselle scelte senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta.",
+      "<strong>I canali e-mail di Clienti sono separati.</strong> L’app legge le conversazioni di un canale con il permesso <strong>Leggere Clienti</strong>, e solo ciò che Clienti ha ricevuto."
+    ],
+    "retention": "La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che l’app ha conservato."
+  },
   "manage": {
     "heading": "Vedere e disconnettere ciò che hai collegato",
     "body": "Ogni app collegata è elencata in Nessie sotto <strong>Impostazioni › Sicurezza › Nessie MCP</strong>, con ciò che può fare, i team che raggiunge e quando è stata usata l’ultima volta. Revoca la termina subito. Un proprietario dell’organizzazione vede ogni collegamento dell’organizzazione, e può disattivare del tutto i collegamenti, in <strong>Admin › Sicurezza › Nessie MCP</strong>. Le chiavi di accesso si trovano nella prima scheda di Sicurezza."

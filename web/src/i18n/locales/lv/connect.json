@@ -51,6 +51,17 @@
     "phoneVerification": "Lai apstiprinātu savu tālruņa numuru, atver lietotnes sniegto saiti un ievadi īsziņā saņemto kodu rīkā Nessie.",
     "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
   },
+  "mail": {
+    "heading": "Jautājumi par jūsu pastu",
+    "intro": "Lietotne var meklēt un lasīt pastkastītes, kuras esat pievienojis Nessie, lai atbildētu uz jautājumiem, piemēram, “Kurā no manām pastkastītēm pienāca pārskatītais piedāvājums?”. Atveriet <strong>Klienti › Pastkastītes</strong> un izvēlieties <strong>Pievienot MI lietotni</strong>. Lietotne nelasa nevienu vēstuli, kamēr to neatļaujat:",
+    "items": [
+      "<strong>Katru pastkastīti atzīmējat jūs.</strong> Apstiprināšanas ekrānā atzīmējiet <strong>Lasīt izvēlētās pastkastītes</strong> un pēc tam katru pastkastīti, ko lietotne drīkst lasīt. Redzat katras adresi un to, vai tā ir jūsu vai kopīgota ar komandu. Sākumā nekas nav atzīmēts, un katrai papildu komandai ir sava izvēle.",
+      "<strong>Vēlāk nekas netiek pievienots.</strong> Pastkastīte, ko pievienojat vēlāk, nekad netiek iekļauta. Lai mainītu sarakstu, atsauciet lietotni sadaļā <strong>Iestatījumi › Drošība › Nessie MCP</strong> un pievienojiet to vēlreiz.",
+      "<strong>Tā tikai lasa.</strong> Lietotne var meklēt izvēlētajās pastkastītēs, katru reizi jums nejautājot. Tā nevar sūtīt, dzēst vai atzīmēt vēstules kā izlasītas.",
+      "<strong>Klientu e-pasta kanāli ir atsevišķi.</strong> Lietotne lasa kanāla sarunas ar atļauju <strong>Lasīt Klientus</strong>, un tikai to, ko Klienti ir saņēmuši."
+    ],
+    "retention": "Vēstules, ko lietotne jau ir izlasījusi, paliek pie tās saskaņā ar tās pašas privātuma un glabāšanas noteikumiem. Atsaukšana aptur turpmāku lasīšanu, bet neizdzēš to, ko lietotne saglabāja."
+  },
   "manage": {
     "heading": "Savu savienoto redzēšana un atvienošana",
     "body": "Katra savienotā lietotne ir uzskaitīta Nessie sadaļā <strong>Iestatījumi › Drošība › Nessie MCP</strong>, ar to, ko tā drīkst darīt, kurām komandām tā piekļūst un kad tā pēdējoreiz tika izmantota. Atsaukt to pārtrauc uzreiz. Organizācijas īpašnieks redz katru savienojumu organizācijā un var pilnībā izslēgt savienošanu sadaļā <strong>Admin › Drošība › Nessie MCP</strong>. Piekļuves atslēgas ir Drošības pirmajā cilnē."

@@ -51,6 +51,17 @@
     "phoneVerification": "Për të verifikuar numrin e telefonit, hapni lidhjen që ju jep aplikacioni dhe vendosni kodin e SMS-së në Nessie.",
     "start": "Nisni një bisedë me diçka si “listo projektet e mia në Nessie”."
   },
+  "mail": {
+    "heading": "Pyetje për postën tuaj",
+    "intro": "Një aplikacion mund të kërkojë dhe të lexojë kutitë postare që keni lidhur me Nessie, për t’iu përgjigjur pyetjeve si “Cila nga kutitë e mia mori ofertën e rishikuar?”. Hapni <strong>Klientët › Kutitë postare</strong> dhe zgjidhni <strong>Lidh një aplikacion IA</strong>. Aplikacioni nuk lexon asnjë postë derisa ta lejoni:",
+    "items": [
+      "<strong>Ju shënoni çdo kuti.</strong> Në ekranin e miratimit, shënoni <strong>Lexo kutitë e zgjedhura</strong>, pastaj çdo kuti që aplikacioni mund të lexojë. Shihni adresën e secilës dhe nëse është e juaja apo e ndarë me ekipin. Në fillim nuk është shënuar asgjë, dhe çdo ekip shtesë ka zgjedhjen e vet.",
+      "<strong>Më vonë nuk shtohet asgjë.</strong> Një kuti që e lidhni më pas nuk përfshihet kurrë. Për të ndryshuar listën, revokoni aplikacionin te <strong>Cilësimet › Siguria › Nessie MCP</strong> dhe lidheni sërish.",
+      "<strong>Vetëm lexon.</strong> Aplikacioni mund të kërkojë në kutitë e zgjedhura pa ju pyetur çdo herë. Nuk mund të dërgojë, të fshijë ose të shënojë postën si të lexuar.",
+      "<strong>Kanalet e email-it te Klientët janë të veçanta.</strong> Aplikacioni lexon bisedat e një kanali me lejen <strong>Lexo Klientët</strong>, dhe vetëm atë që kanë marrë Klientët."
+    ],
+    "retention": "Posta që aplikacioni e ka lexuar tashmë mbetet tek ai sipas rregullave të veta të privatësisë dhe ruajtjes. Revokimi ndal leximet e mëtejshme, por nuk fshin atë që ka ruajtur aplikacioni."
+  },
   "manage": {
     "heading": "Shikimi dhe shkëputja e asaj që lidhët",
     "body": "Çdo aplikacion i lidhur shfaqet në Nessie te <strong>Cilësimet › Siguria › Nessie MCP</strong>, me atë që mund të bëjë, cilët ekipe arrin dhe kur u përdor për herë të fundit. Shfuqizo e ndalon menjëherë. Një pronar i organizatës sheh çdo lidhje në organizatë, dhe mund ta çaktivizojë plotësisht lidhjen, te <strong>Admin › Siguria › Nessie MCP</strong>. Çelësat e qasjes janë në skedën e parë të Sigurisë."

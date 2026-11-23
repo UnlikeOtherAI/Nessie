@@ -51,6 +51,17 @@
     "phoneVerification": "Za potrditev telefonske številke odprite povezavo iz aplikacije in v Nessie vnesite kodo iz SMS-a.",
     "start": "Začnite pogovor z nečim takim kot „izpiši moje projekte v Nessie“."
   },
+  "mail": {
+    "heading": "Vprašanja o vaši pošti",
+    "intro": "Aplikacija lahko išče in bere poštne predale, ki ste jih povezali z Nessiejem, da odgovori na vprašanja, kot je »V kateri od mojih predalov je prišla popravljena ponudba?«. Odprite <strong>Clients › Poštni predali</strong> in izberite <strong>Poveži aplikacijo UI</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
+    "items": [
+      "<strong>Vsak predal označite sami.</strong> Na zaslonu za odobritev označite <strong>Branje izbranih predalov</strong>, nato pa vsak predal, ki ga aplikacija sme brati. Vidite naslov vsakega in ali je vaš ali deljen z ekipo. Na začetku ni označeno nič, vsaka dodatna ekipa pa ima svojo izbiro.",
+      "<strong>Kasneje se nič ne doda.</strong> Predal, ki ga povežete pozneje, ni nikoli vključen. Če želite spremeniti seznam, prekličite aplikacijo v <strong>Nastavitve › Varnost › Nessie MCP</strong> in jo znova povežite.",
+      "<strong>Samo bere.</strong> Aplikacija lahko išče po izbranih predalih, ne da bi vas vsakič vprašala. Ne more pošiljati, brisati ali označevati pošte kot prebrane.",
+      "<strong>E-poštni kanali v Clients so ločeni.</strong> Aplikacija bere pogovore kanala z dovoljenjem <strong>Branje Clients</strong>, in le tisto, kar je Clients prejel."
+    ],
+    "retention": "Pošta, ki jo je aplikacija že prebrala, ostane pri njej po njenih lastnih pravilih o zasebnosti in hrambi. Preklic ustavi nadaljnje branje, ne izbriše pa tega, kar je aplikacija obdržala."
+  },
   "manage": {
     "heading": "Pregled in odklop tistega, kar ste povezali",
     "body": "Vsaka povezana aplikacija je našteta v Nessie pod <strong>Nastavitve › Varnost › Nessie MCP</strong>, z navedbo, kaj sme početi, katere ekipe doseže in kdaj je bila nazadnje uporabljena. Prekliči jo takoj konča. Lastnik organizacije vidi vsako povezavo v organizaciji in lahko povezovanje popolnoma izklopi pod <strong>Admin › Varnost › Nessie MCP</strong>. Ključi za dostop so na prvem zavihku razdelka Varnost."

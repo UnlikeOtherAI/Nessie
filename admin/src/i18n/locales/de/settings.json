@@ -837,6 +837,7 @@
       "clientsRead": "Klienten lesen",
       "clientsWrite": "In Klienten arbeiten",
       "clientsSend": "Kunden schreiben",
+      "mailRead": "Ausgewählte Postfächer lesen",
       "separator": ", ",
       "websiteTools": "Website-Werkzeuge",
       "codingSessionsRead": "Programmiergespräche lesen",
@@ -925,6 +926,10 @@
         "label": "Kunden schreiben",
         "detail": "In deinem Namen antworten, E-Mail-/SMS-Gespräche beginnen und geprüfte Nachrichtenserien senden oder fortsetzen. Kunden erhalten diese Nachrichten. Aus, bis du es einschaltest."
       },
+      "mail_read": {
+        "label": "Ausgewählte Postfächer lesen",
+        "detail": "Die Postfächer, die du unten ankreuzt, direkt aus Gmail oder von deinem Mailserver durchsuchen und lesen, ohne dich jedes Mal zu fragen. Es kann keine E-Mails senden, löschen oder als gelesen markieren. Aus, bis du es einschaltest."
+      },
       "website_tools": {
         "label": "Website-Werkzeuge verwenden",
         "detail": "Registrierte Websites über gehostete Browser lesen und bedienen, die Sie steuern dürfen. Seitenaktionen können Website-Daten ändern oder löschen. Dies gewährt weder einen Browser noch eine Anmeldung."
@@ -974,7 +979,31 @@
     "teamBlocked": "{{team}} ließ sich nicht öffnen, ohne sich dort erneut anzumelden.",
     "continueWithout": "Ohne {{team}} fortfahren",
     "cancelConnecting": "Abbrechen",
-    "superUserTemplates": "Als Super-User der Plattform lassen Sie ihn außerdem Arbeitskopien der Agentenvorlagen von Nessie speichern. Das Veröffentlichen bleibt bei Ihnen, im Admin-Bereich."
+    "superUserTemplates": "Als Super-User der Plattform lassen Sie ihn außerdem Arbeitskopien der Agentenvorlagen von Nessie speichern. Das Veröffentlichen bleibt bei Ihnen, im Admin-Bereich.",
+    "mail": {
+      "chooseTitle": "Postfächer, die es in {{team}} lesen darf",
+      "automatic": "Es kann diese Postfächer jederzeit durchsuchen und lesen, ohne dich jedes Mal zu fragen.",
+      "retention": "Bereits gelesene E-Mails bleiben bei dieser App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat.",
+      "noneToChoose": "Du hast in {{team}} kein Postfach, das eine App lesen kann.",
+      "loadFailed": "Deine Postfächer konnten nicht geladen werden.",
+      "loading": "Postfächer werden geladen…",
+      "personal": "Deins",
+      "shared": "Mit dem Team geteilt",
+      "later": "Lass ein Postfach unangekreuzt, damit es privat bleibt. Später verbundene Postfächer kommen nie hinzu.",
+      "clientsHistory": "E-Mail-Kanäle in Klienten stehen hier nicht. Ihre Gespräche liest die App mit „Klienten lesen“, und nur das, was Klienten empfangen hat.",
+      "addTeamWithMail": "Team mit diesen Postfächern hinzufügen",
+      "addTeamWithoutMail": "Team ohne E-Mail hinzufügen",
+      "credentialTitle": "Postfächer, die es in {{team}} lesen darf",
+      "credentialNone": "Es kann in {{team}} kein Postfach lesen.",
+      "credentialEnded": "Diese Verbindung ist beendet, daher kann es kein Postfach lesen.",
+      "credentialChange": "Um diese Postfächer zu ändern, widerrufe die Verbindung unten und verbinde die App erneut. Später verbundene Postfächer kommen nie hinzu."
+    },
+    "mailDoorway": {
+      "title": "Frag eine KI-App nach deinen E-Mails",
+      "mailbox": "Claude, ChatGPT oder Codex können die Postfächer durchsuchen, die du beim Verbinden mit Nessie auswählst. Ein hier hinzugefügtes Postfach gibt keiner App Zugriff.",
+      "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen.",
+      "open": "KI-App verbinden"
+    }
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",

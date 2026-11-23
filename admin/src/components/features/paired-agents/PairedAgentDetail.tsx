@@ -2,6 +2,7 @@ import { Card } from '../../shared/Card'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { useTranslation } from 'react-i18next'
+import { CredentialMailboxes } from './CredentialMailboxes'
 import type { PairedAgentRow } from './PairedAgentsTable'
 import {
   SCOPE_ORDER,
@@ -12,6 +13,8 @@ import {
 
 type PairedAgentDetailProps = {
   credential: PairedAgentRow
+  /** Your own credential: name the mailboxes it reads. The organisation's view never does. */
+  ownCredential?: boolean
 }
 
 /**
@@ -23,7 +26,7 @@ type PairedAgentDetailProps = {
  * person came with ("can this thing edit my documents?") is answered without
  * them having to decode a summary.
  */
-export const PairedAgentDetail = ({ credential }: PairedAgentDetailProps) => {
+export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedAgentDetailProps) => {
   const { i18n, t } = useTranslation('settings')
   const lifecycle = credentialLifecycle(credential)
 
@@ -66,6 +69,10 @@ export const PairedAgentDetail = ({ credential }: PairedAgentDetailProps) => {
           })}
         </div>
       </Card>
+
+      {ownCredential && credential.scopes.includes('mail_read') ? (
+        <CredentialMailboxes active={lifecycle === 'active'} credentialId={credential.id} />
+      ) : null}
 
       <Card as="section">
         <SectionLabel>{t('pairedAgents.credential')}</SectionLabel>

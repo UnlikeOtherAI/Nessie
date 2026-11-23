@@ -51,6 +51,17 @@
     "phoneVerification": "Aby zweryfikować numer telefonu, otwórz link z aplikacji i wpisz kod z SMS-a w Nessie.",
     "start": "Rozpocznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”."
   },
+  "mail": {
+    "heading": "Pytania o pocztę",
+    "intro": "Aplikacja może przeszukiwać i czytać skrzynki pocztowe połączone z Nessie, aby odpowiadać na pytania w rodzaju „Która z moich skrzynek dostała poprawioną ofertę?”. Otwórz <strong>Clients › Skrzynki pocztowe</strong> i wybierz <strong>Połącz aplikację AI</strong>. Aplikacja nie czyta żadnej poczty, dopóki na to nie pozwolisz:",
+    "items": [
+      "<strong>Każdą skrzynkę zaznaczasz sam.</strong> Na ekranie zatwierdzania zaznacz <strong>Czytanie wybranych skrzynek</strong>, a potem każdą skrzynkę, którą aplikacja może czytać. Widzisz adres każdej i to, czy jest Twoja, czy udostępniona zespołowi. Na początku nic nie jest zaznaczone, a każdy kolejny zespół ma własny wybór.",
+      "<strong>Nic nie dochodzi później.</strong> Skrzynka połączona potem nigdy nie zostaje dodana. Aby zmienić listę, cofnij dostęp aplikacji w <strong>Ustawienia › Bezpieczeństwo › Nessie MCP</strong> i połącz ją ponownie.",
+      "<strong>Tylko czyta.</strong> Aplikacja może przeszukiwać wybrane skrzynki bez pytania Cię za każdym razem. Nie może wysyłać ani usuwać poczty ani oznaczać jej jako przeczytanej.",
+      "<strong>Kanały e-mail w Clients są osobne.</strong> Aplikacja czyta rozmowy kanału z uprawnieniem <strong>Czytanie Clients</strong>, i tylko to, co Clients odebrał."
+    ],
+    "retention": "Poczta, którą aplikacja już przeczytała, zostaje w tej aplikacji zgodnie z jej własnymi zasadami prywatności i przechowywania. Cofnięcie dostępu zatrzymuje dalsze czytanie, ale nie usuwa tego, co aplikacja zachowała."
+  },
   "manage": {
     "heading": "Podgląd i odłączanie tego, co połączyłeś",
     "body": "Każda połączona aplikacja jest wymieniona w Nessie w <strong>Ustawienia › Bezpieczeństwo › Nessie MCP</strong>, wraz z tym, co może robić, do których zespołów sięga i kiedy była ostatnio używana. Cofnij kończy ją od razu. Właściciel organizacji widzi każde połączenie w organizacji i może całkowicie wyłączyć łączenie w <strong>Administracja › Bezpieczeństwo › Nessie MCP</strong>. Klucze dostępu znajdują się na pierwszej karcie sekcji Bezpieczeństwo."

@@ -13,6 +13,13 @@ export const agentAccessKeys = {
   // every step that changes it refreshes it too.
   authorizationInProgress: ['agent-access', 'authorization', 'in-progress'] as const,
   credentials: ['agent-access', 'credentials'] as const,
+  // One credential's mailboxes as its owner sees them in a team. Under the
+  // credentials root, so a revoke refreshes it with the list.
+  credentialMailboxes: (credentialId: string, teamId: string) =>
+    ['agent-access', 'credentials', credentialId, 'mailboxes', teamId] as const,
+  // The mailboxes a person may choose for one decision in one team.
+  mailboxChoices: (teamId: string, requestKey: string) =>
+    ['agent-access', 'mailboxes', teamId, requestKey] as const,
   // The organisation-wide list is a different question with a different
   // audience, so it is its own member rather than a parameter on the personal
   // one — a revoke invalidates both through the family root.

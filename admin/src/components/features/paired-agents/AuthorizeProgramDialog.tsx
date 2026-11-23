@@ -12,6 +12,7 @@ import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { otherTeamsInOrganization } from './authorization-team-steps'
+import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
 import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
 
@@ -56,6 +57,8 @@ export const AuthorizeProgramDialog = ({
   const [granted, setGranted] = useGrantedScopes(requested)
   const otherTeams = useMemo(() => otherTeamsInOrganization(me), [me])
   const [chosenTeams, setChosenTeams] = useState<string[]>([])
+  // Each team the approval reaches gets its own choice, including this one.
+  const [mailboxes, setMailboxes] = useMailboxSelection(requestId)
 
   const progress = pending.data?.progress
   const stepping = Boolean(progress)
@@ -71,6 +74,7 @@ export const AuthorizeProgramDialog = ({
             .map((team) => ({ label: team.label, teamRef: team.teamId }))
           : [],
         approve,
+        mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
         requestId,
         scopes: approve ? granted : [],
       },
@@ -100,6 +104,7 @@ export const AuthorizeProgramDialog = ({
 
   const busy = decide.isPending || leaving || (continuing && !stepping)
     || (stepping && (steps.state.kind === 'working' || steps.state.kind === 'leaving'))
+  const choosingMail = stepping && steps.state.kind === 'choosing-mail'
   const host = pending.data?.redirectHost
   const currentTeam = activeTeam(me)?.label
 
@@ -144,12 +149,17 @@ export const AuthorizeProgramDialog = ({
           />
         ) : null}
 
+        {choosingMail ? (
+          <MailboxChoices onSelectedChange={setMailboxes} requestKey={requestId} selected={mailboxes} />
+        ) : null}
+
         {pending.data && !progress && !leaving ? (
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
             lastsWhileUsed={pending.data.lastsWhileUsed === true}
             granted={granted}
+            mail={{ onSelectedChange: setMailboxes, requestKey: requestId, selected: mailboxes }}
             note={t('pairedAgents.verifyRedirect', { host: pending.data.redirectHost })}
             onGrantedChange={setGranted}
             requested={requested}
@@ -171,7 +181,23 @@ export const AuthorizeProgramDialog = ({
               {t('pairedAgents.done')}
             </button>
           ) : stepping ? (
-            steps.state.kind === 'blocked' ? (
+            choosingMail ? (
+              <>
+                <button className="admin-button admin-button-secondary" onClick={steps.cancel} type="button">
+                  {t('pairedAgents.cancelConnecting')}
+                </button>
+                {/* Nothing ticked adds the team without mail. */}
+                <button
+                  className="admin-button admin-button-primary"
+                  onClick={() => steps.addTeam(mailboxes)}
+                  type="button"
+                >
+                  {mailboxes.length > 0
+                    ? t('pairedAgents.mail.addTeamWithMail')
+                    : t('pairedAgents.mail.addTeamWithoutMail')}
+                </button>
+              </>
+            ) : steps.state.kind === 'blocked' ? (
               <>
                 <button className="admin-button admin-button-secondary" onClick={steps.cancel} type="button">
                   {t('pairedAgents.cancelConnecting')}
