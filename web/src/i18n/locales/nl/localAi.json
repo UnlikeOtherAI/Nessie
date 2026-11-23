@@ -50,5 +50,22 @@
     "title": "Instellen",
     "text": "De stap-voor-stap-gids, met de exacte adressen die werken en wat elke status betekent, is <guide>AI-modellen op je eigen computers</guide>. De app installeren staat in <setup>Nessie Computer instellen</setup>.",
     "cta": "Vraag een uitnodiging aan"
+  },
+  "routes": {
+    "label": "Waar het verzoek naartoe gaat",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Je computer of kantoornetwerk",
+    "plan": {
+      "title": "Je eigen AI-abonnement",
+      "program": "Codex of Claude Code",
+      "provider": "OpenAI of Anthropic",
+      "note": "Het model draait in de cloud van de aanbieder."
+    },
+    "hosted": {
+      "title": "Een model dat je zelf host",
+      "server": "Je modelserver",
+      "note": "Het verzoek gaat niet verder dan je netwerk."
+    }
   }
 }

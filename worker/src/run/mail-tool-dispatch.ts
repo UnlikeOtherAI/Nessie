@@ -41,6 +41,7 @@ import {
   runEmailReadTool,
   runEmailSendTool,
 } from './pa-tools.js'
+import { runEmailSubscribersSendTool } from './pa-tools/subscriber-email.js'
 import { wrapTool } from './tool-util.js'
 import { runEmailAccountClientsAccessTool } from './pa-tools/email-account-clients-access.js'
 import { runClientsServiceConfigureTool } from './pa-tools/clients-service-configure.js'
@@ -100,6 +101,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runEmailReadTool(context, args))
     case 'email_send':
       return wrapTool(inputSummary, () => runEmailSendTool(context, args))
+    case 'email_subscribers_send':
+      return wrapTool(inputSummary, () => runEmailSubscribersSendTool(context, args))
     case 'email_account_list':
       return wrapTool(inputSummary, () => runEmailAccountListTool(context))
     case 'email_account_connect':

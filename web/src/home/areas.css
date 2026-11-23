@@ -1,0 +1,264 @@
+/* The five areas the site sells: the header's Solutions panel
+   (home/header.tsx → AreasPanel) and the homepage band under the hero
+   (home/suite.tsx). Both draw `solutionAreas` in home/content.ts. */
+
+/* The Solutions panel: five columns, one per area. Its width counts its padding
+   and border, so on a narrow desktop window the cap it shares with the Docs
+   panel (the window less 32px) holds, and useInsideWindow can keep all of it
+   inside. */
+.n-nav-panel-wide.n-nav-panel-areas {
+  box-sizing: border-box;
+  width: 1058px;
+}
+
+.n-areas-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-areas-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.n-areas-menu-area {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 6px 8px;
+}
+
+.n-areas-menu-area + .n-areas-menu-area {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.n-areas-menu-title {
+  margin: 0;
+  padding: 0 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.n-areas-menu-summary {
+  margin: 4px 0 10px;
+  padding: 0 10px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.n-nav .n-areas-menu-link {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.n-nav .n-areas-menu-link:hover,
+.n-nav .n-areas-menu-link:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.n-nav .n-areas-menu-more {
+  margin-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0 0 10px 10px;
+}
+
+/* In the phone drawer the areas stack, each under its name. */
+@media (max-width: 900px) {
+  .n-nav-panel-wide.n-nav-panel-areas {
+    width: auto;
+  }
+
+  .n-areas-menu-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .n-areas-menu-area {
+    padding: 6px 0;
+  }
+
+  .n-areas-menu-area + .n-areas-menu-area {
+    border-inline-start: 0;
+  }
+
+  .n-areas-menu-title {
+    padding: 4px 12px;
+    color: rgba(255, 255, 255, 0.62);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .n-areas-menu-summary {
+    display: none;
+  }
+
+  .n-nav .n-areas-menu-link {
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .n-nav .n-areas-menu-more {
+    margin-top: 0;
+    border-top: 0;
+  }
+}
+
+/* The homepage band: Sales and Development across the top, three beneath. */
+.n-areas-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+
+/* Each area has its own colour from the site's palette: a light tint for the
+   card, a stronger one behind its picture and a dark shade for its name and
+   its lead link, dark enough to read on the tint. */
+.n-area-card {
+  --n-area-tint: var(--n-foam);
+  --n-area-line: #d3e1fb;
+  --n-area-art: #bfd5fd;
+  --n-area-accent: var(--n-sea);
+  display: flex;
+  grid-column: span 2;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid var(--n-area-line);
+  border-radius: 16px;
+  background: var(--n-area-tint);
+}
+
+.n-area-card[data-area="sales"] {
+  --n-area-tint: #fff7dc;
+  --n-area-line: #f3e2a6;
+  --n-area-art: #fee5a1;
+  --n-area-accent: #8a5a00;
+}
+
+.n-area-card[data-area="development"] {
+  --n-area-tint: #eef4ff;
+  --n-area-line: #d3e1fb;
+  --n-area-art: #bfd5fd;
+  --n-area-accent: #0052d1;
+}
+
+.n-area-card[data-area="marketing"] {
+  --n-area-tint: #fff0f6;
+  --n-area-line: #f9d3e3;
+  --n-area-art: #fecce1;
+  --n-area-accent: #c0246d;
+}
+
+.n-area-card[data-area="communication"] {
+  --n-area-tint: #e9fbf4;
+  --n-area-line: #bfeedb;
+  --n-area-art: #b7f4e1;
+  --n-area-accent: #0a7a57;
+}
+
+.n-area-card[data-area="support"] {
+  --n-area-tint: #f4f1ff;
+  --n-area-line: #ddd5fb;
+  --n-area-art: #d9cefd;
+  --n-area-accent: #6d28d9;
+}
+
+.n-area-card:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+/* Each card opens with its scene, edge to edge, at 16:9 on every screen: on a
+   phone it is the full width of the card, not a thumbnail. */
+.n-area-art {
+  display: block;
+  width: calc(100% + 48px);
+  max-width: none;
+  height: auto;
+  margin: -24px -24px 6px;
+  background: var(--n-area-art);
+  aspect-ratio: 16 / 9;
+}
+
+.n-area-card h3 {
+  margin: 6px 0 0;
+  color: var(--n-area-accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.n-area-card > strong {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.n-area-card > p {
+  margin: 0;
+  color: var(--n-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.n-area-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin: auto 0 0;
+  padding: 10px 0 0;
+  list-style: none;
+}
+
+.n-area-links a {
+  color: var(--n-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.n-area-links a:hover,
+.n-area-links a:focus-visible {
+  color: var(--n-area-accent);
+}
+
+.n-area-links .n-area-lead {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--n-area-accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+[dir="rtl"] .n-area-lead svg {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 900px) {
+  .n-areas-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .n-area-card,
+  .n-area-card:nth-child(-n + 2) {
+    grid-column: auto;
+  }
+}

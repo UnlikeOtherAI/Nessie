@@ -4,7 +4,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { Section } from '../../shared/PageBody'
 import { Row, RowList } from '../../shared/RowList'
-import { agentDisplayName, agentDisplayRole } from '../agents/agent-display-name'
+import { agentDisplayName, agentDisplayRole } from '../../../facades/agents/agent-display-name'
 
 /**
  * The agents that come with Nessie, shown in the store beside what people

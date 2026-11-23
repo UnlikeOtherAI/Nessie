@@ -54,5 +54,17 @@
       "alt": "Vaade Loend: iga pilet ühel real, epicute Allergeenisildid ja Menu photography piletid on nende all taandatud, igaühel oma veeru, määratud isiku ja tähtajaga.",
       "caption": "Epicud hoiavad suuremad tööd koos."
     }
+  },
+  "holders": {
+    "title": "Kellel on ühe tahvli piletid",
+    "people": "Inimesed",
+    "agents": "Agendid",
+    "columns": [
+      "Teha",
+      "Töös",
+      "Ülevaatus",
+      "Valmis"
+    ],
+    "note": "Näidistahvel, mitte mõõtmine. Agendi pilet ootab Ülevaatuses, kuni inimene selle üle vaatab."
   }
 }

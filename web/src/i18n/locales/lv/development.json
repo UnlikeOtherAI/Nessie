@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Kodēšanas sesija Nessie sadaļā Dev: Claude Code uz būvēšanas Mac vēlas palaist projekta testus, ar pogām apstiprināt vai noraidīt.",
     "caption": "Claude Code jautā, pirms izpilda komandu. Īpašnieks atbild no Dev."
+  },
+  "flow": {
+    "label": "No plāna līdz pārskatītam kodam",
+    "you": "Jūs",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plāns",
+        "text": "Jūs aprakstāt darbu."
+      },
+      {
+        "title": "Uzdevumi",
+        "text": "CTO tos ieraksta dēlī."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code vai Codex strādā jūsu datorā."
+      },
+      {
+        "title": "Apstiprinājums",
+        "text": "Uz tā jautājumiem atbildat no Dev."
+      },
+      {
+        "title": "Pārskatīšana",
+        "text": "Jūs pārbaudāt rezultātu."
+      }
+    ]
   }
 }

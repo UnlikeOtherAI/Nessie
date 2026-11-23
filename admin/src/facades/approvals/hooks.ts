@@ -46,7 +46,7 @@ export const useApprovalPresentation = (gate: ApprovalGateMetadata | null) => {
     clients: clientsApprovalPresentation(gate, exact, endpoints.data?.endpoints) }
 }
 
-type MailSendToolName = 'email_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
+type MailSendToolName = 'email_send' | 'email_subscribers_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
 
 /** The exact frozen send, visible only to its pinned approver. */
 export const useMailSendApprovalDraft = (
@@ -61,6 +61,7 @@ export const useMailSendApprovalDraft = (
     queryFn: () => apiClient.get(toolName === 'gmail_draft_send'
       ? `/api/gmail/drafts/approvals/${approvalId}/draft`
       : toolName === 'email_send' ? `/api/agent-email/approvals/${approvalId}/draft`
+        : toolName === 'email_subscribers_send' ? `/api/agent-email/approvals/${approvalId}/subscriber-email`
         : toolName === 'clients_reply' ? `/api/comms/approvals/${approvalId}/draft`
         : `/api/mailbox-connections/approvals/${approvalId}/draft`),
     // A different approval can contain somebody else's complete private email.
@@ -107,6 +108,7 @@ export const useResolveApproval = () => {
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('gmail_draft_send', input.id) })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('clients_reply', input.id) })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('email_send', input.id) })
+      queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('email_subscribers_send', input.id) })
     },
   })
 }

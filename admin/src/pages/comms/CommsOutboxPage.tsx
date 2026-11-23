@@ -10,7 +10,7 @@ import { useEmailComposerMedia } from '../../components/features/comms/useEmailC
 import {
   nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
   type OutboxItem, type OutboxRequest,
-} from '../../components/features/comms/outbox/outbox-model'
+} from '../../facades/comms/outbox-model'
 import { useOutboxDrafts } from '../../components/features/comms/outbox/useOutboxDrafts'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import {
@@ -19,7 +19,7 @@ import {
 } from '../../facades/comms/outbox'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { commsReadAccessDenied } from '../../facades/comms/refresh'
-import { salesStageText } from '../../components/features/comms/sales-stage-text'
+import { salesStageText } from '../../facades/comms/sales-stage-text'
 
 /** What a refused answer means for the person, in the Outbox's own words. */
 const problemKey = (error: unknown): string => {

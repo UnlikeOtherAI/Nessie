@@ -1,11 +1,6 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  MailSurfaceDoorwayMetadataSchema,
-  type ConnectedMailAccountRecord,
-  type ConnectedMailThreadSummary,
-  type MailSurfaceDoorwayMetadata,
-} from '@nessie/schemas'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ConnectedMailAccountRecord, ConnectedMailThreadSummary } from '@nessie/schemas'
 
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -13,22 +8,20 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { GmailDraftCardView } from './GmailDraftCard'
 import { EmailChatCard } from './EmailChatCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
-import { ConnectedMailComposeDialog } from '../connected-mail/ConnectedMailComposeDialog'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
 import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../../../facades/mail/read-state'
-import { useOpenMailSettings } from '../connected-mail/useOpenMailSettings'
+import { useOpenMailSettings } from '../../shared/useOpenMailSettings'
+import { mailDoorwayShowsEmails, readMailSurfaceDoorway, type MailSurfaceDoorway } from './mail-surface-doorway'
 
-export type MailSurfaceDoorway = MailSurfaceDoorwayMetadata
-
-export const readMailSurfaceDoorway = (metadata: Record<string, unknown> | undefined): MailSurfaceDoorway | null => {
-  const parsed = MailSurfaceDoorwayMetadataSchema.safeParse(metadata?.mailSurfaceDoorway)
-  return parsed.success ? parsed.data : null
-}
+// The composer loads when a draft doorway opens, not with every mail card.
+const ConnectedMailComposeDialog = lazyDoorway(() => import('../connected-mail/ConnectedMailComposeDialog')
+  .then((module) => module.ConnectedMailComposeDialog))
 
 const doorwayPath = (doorway: MailSurfaceDoorway, replyMessageId?: string): string => {
   const root = mailPath({ accountId: doorway.accountId, source: doorway.source })
@@ -160,7 +153,7 @@ export const MailSurfaceDoorwayChip = ({ messageId, metadata, projectedReceipt =
   metadata: Record<string, unknown> | undefined
 }) => {
   const doorway = readMailSurfaceDoorway(metadata)
-  if (doorway && (doorway.mode === 'thread' || doorway.threadIds?.length)) {
+  if (doorway && mailDoorwayShowsEmails(doorway)) {
     return <EmailChatCard projectedReceipt={projectedReceipt} doorway={doorway} />
   }
   return !projectedReceipt && <MailSurfaceLauncher messageId={messageId} metadata={metadata} />
@@ -202,6 +195,9 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
   const checkAndOpen = useCallback(async (explicit = false): Promise<ConnectedMailAccountRecord | null> => {
     if (!doorway) return null
     setAccessError(null)
+    // Every way a draft opens — the offer on scrolling into view, Edit, the draft
+    // preview's Edit — passes through this access check, so the composer loads beside it.
+    if (doorway.mode === 'compose') ConnectedMailComposeDialog.preload()
     try {
       const refreshed = await refetchAccounts({ throwOnError: true })
       const next = findAccount(refreshed.data, doorway)
@@ -291,10 +287,12 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
     close()
     navigate(doorwayPath(doorway, replyTo?.id))
   }
+  const preloadComposer = doorway.mode === 'compose' ? ConnectedMailComposeDialog.preload : undefined
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="mail-surface-doorway" ref={targetRef}>
       <span className="text-xs text-[color:var(--tx2)]">{title}</span>
-      {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen(true)} type="button">{doorway.mode === 'compose' ? t('child.mailDoorway.edit') : t('child.mailDoorway.openMail')}</button> : null}
+      {!isGmailDraftDoorway ? <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void checkAndOpen(true)}
+        onFocus={preloadComposer} onPointerEnter={preloadComposer} type="button">{doorway.mode === 'compose' ? t('child.mailDoorway.edit') : t('child.mailDoorway.openMail')}</button> : null}
       {accessError ? <span aria-live="polite" className="text-xs text-[color:var(--danger)]">{accessError}</span> : null}
       {accessError && matchingAccount ? <button className="text-xs font-semibold text-[color:var(--accent)]" onClick={() => openMailSettings(matchingAccount)} type="button">{t('overhaul.openMailboxSettings')}</button> : null}
       {isGmailDraftDoorway && doorway.draftId && authorizedDoorwayAccount ? (
@@ -306,21 +304,23 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
         />
       ) : null}
       {doorway.mode === 'compose' && authorizedDoorwayAccount && account ? (
-        <ConnectedMailComposeDialog
-          account={authorizedDoorwayAccount}
-          address={{ accountId: authorizedDoorwayAccount.id,
-            source: authorizedDoorwayAccount.source, folder: doorway.folder }}
-          gmailDraftId={doorway.draftId}
-          onClose={close}
-          onOpenSettings={() => openMailSettings(authorizedDoorwayAccount)}
-          onSent={close}
-          onStartNewEmail={(id) => {
-            close()
-            navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1${doorway?.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`)
-          }}
-          open={open}
-          replyTo={replyTo}
-        />
+        <Suspense fallback={null}>
+          <ConnectedMailComposeDialog
+            account={authorizedDoorwayAccount}
+            address={{ accountId: authorizedDoorwayAccount.id,
+              source: authorizedDoorwayAccount.source, folder: doorway.folder }}
+            gmailDraftId={doorway.draftId}
+            onClose={close}
+            onOpenSettings={() => openMailSettings(authorizedDoorwayAccount)}
+            onSent={close}
+            onStartNewEmail={(id) => {
+              close()
+              navigate(`${mailPath({ accountId: authorizedDoorwayAccount.id, source: authorizedDoorwayAccount.source })}/compose?compose=${id}&new=1${doorway?.folder ? `&folder=${encodeURIComponent(doorway.folder)}` : ''}`)
+            }}
+            open={open}
+            replyTo={replyTo}
+          />
+        </Suspense>
       ) : (
         <Dialog
           onClose={close}

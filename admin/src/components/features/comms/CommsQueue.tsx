@@ -14,7 +14,7 @@ import {
   useSyncCommsEndpoint,
 } from '../../../facades/comms/hooks'
 import { useCommsStages, useCommsOverviewTeam } from '../../../facades/comms/overview'
-import { salesStageText } from './sales-stage-text'
+import { salesStageText } from '../../../facades/comms/sales-stage-text'
 import { ReplacementStageLink } from './ReplacementStageLink'
 import { retainCommsReadAfterError } from '../../../facades/comms/refresh'
 import { useCommsTeams } from '../../../facades/comms/teams'
@@ -26,7 +26,7 @@ import {
   readInboxView,
   type CommsInboxCriterion,
   type CommsInboxState,
-} from './inbox-criteria'
+} from '../../../facades/comms/inbox-criteria'
 import { loadInboxSort, storeInboxSort } from './inbox-sort'
 import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'

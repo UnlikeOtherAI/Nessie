@@ -8,8 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { Notice } from '../../../primitives/Notice'
-import { conversationPath } from './AgentConversationList'
-import { focusComposerState } from './conversation-intent'
+import { conversationPath } from '../../../../lib/conversation-path'
+import { focusComposerState } from '../../../../facades/agents/conversations/conversation-intent'
 
 /** How long the nudge stands before the list goes quiet again. */
 const NUDGE_VISIBLE_MS = 8_000

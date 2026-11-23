@@ -13,7 +13,7 @@ test('project sidebar section glyphs use the shared muted outline scale', () => 
   const rows = source('layouts/admin-shell/projects-menu/project-section-items.tsx')
   const icon = source('components/primitives/icons/Icon.tsx')
   const styles = source('styles.css')
-  const boardIcon = source('components/features/projects/kanban/BoardIcon.tsx')
+  const boardIcon = source('components/shared/BoardIcon.tsx')
 
   assert.match(sections, /from 'lucide-react'/)
   // A section names its mark and the library draws it: 16px, with the 1.2px

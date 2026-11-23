@@ -1,4 +1,5 @@
 {
+  "area": "Leitarðu að spjallinu sem fólkið þitt og umboðsmenn deila? <communication>Sjá teymisspjall</communication>.",
   "intro": "Í öllum teymum er verk sem er skýrt, endurtekið og engum uppáhalds: morgunathugunin, fyrsta svarið, samantektin, eftirfylgnin. Í Nessie felurðu umboðsmanni það — gervigreindarsamstarfsmanni með nafn, starfslýsingu og aðeins þann aðgang sem þú veitir — og hann vinnur þar sem teymið þitt talar nú þegar saman.",
   "channelDemo": { "channel": "rekstur", "members": "8 manns · 2 umboðsmenn", "person": "Jana Dvořák", "agent": "Rekstur", "ask": "farðu yfir seinar sendingar gærdagsins og skrifaðu drög að afsökunarpóstum", "reply": "Fann 4. Drögin eru tilbúin til sendingar.", "chip": "Lokið í þræðinum · 4 drög til samþykktar" },
   "describe": { "title": "Lýstu starfinu og umboðsmaðurinn er settur upp", "text": "Opnaðu <strong>Nýr umboðsmaður</strong> og segðu umboðsmannahönnuðinum með þínum eigin orðum hvað þú þarft. Hann spyr um það sem hann þarf enn að vita og fyllir út drög við hlið spjallsins — nafn, leiðbeiningar, líkan, vefaðgang og hverjir mega nota hann. Breyttu því sem þarf, ýttu á <strong>Búa til umboðsmann</strong> og hann er tilbúinn.", "figureAlt": "Spjall umboðsmannahönnuðarins við hlið draga að nýjum umboðsmanni sem kallast Sendingaaðstoð", "link": "Skref fyrir skref: <guide>búa til umboðsmann</guide>." },
@@ -8,5 +9,30 @@
   "automations": { "title": "Hann heldur áfram þegar enginn er við tölvuna", "text": "Settu umboðsmann á tímaáætlun eða láttu hann vakna þegar tölvupóstur berst, verkbeiðni færist eða skjal vistast. Eða segðu honum einfaldlega: „alla virka daga klukkan níu skaltu athuga sameiginlega innhólfið og segja mér hvað þarfnast mín.“ Ef athugun finnur ekkert nýtt uppfærir hann eigin stöðulínu í stað þess að fylla rásina.", "link": "Sjáðu <guide>kveikjur og sjálfvirkni</guide>." },
   "approvalDemo": { "ask": "Senda afsökunarpóstana fjóra til viðskiptavinanna sem fengu seinar sendingar í gær?", "chip": "Jana samþykkti · sent" },
   "team": { "title": "Teymi sérfræðinga, ekki einn umboðsmaður sem gerir allt", "text": "Samræmingarumboðsmaður getur falið sérfræðingum hluta verksins — rannsakanda, yfirlesara eða höfund — og hver hefur sitt líkan, sínar leiðbeiningar og sinn aðgang. Umboðsmannshönnuðurinn getur hannað allt teymið með þér og sýnir það sem skýringarmynd áður en nokkuð vistast. Umboðsmenn læra líka af vinnunni og þú getur lesið það sem þeir muna, leiðrétt það eða gleymt því.", "link": "Sjáðu <guide>sérfræðingateymi</guide> og <memories>það sem hann man</memories>." },
-  "start": { "title": "Byrjaðu á einu verki", "text": "Veldu verkefni sem teymið þitt endurtekur vikulega og feldu umboðsmanni það. <agents>Leiðbeiningar um umboðsmenn</agents>, <conversations>vinna með umboðsmanni</conversations> og <automations>kveikjur og sjálfvirkni</automations> sýna hvert skref.", "cta": "Biðja um boð" }
+  "start": { "title": "Byrjaðu á einu verki", "text": "Veldu verkefni sem teymið þitt endurtekur vikulega og feldu umboðsmanni það. <agents>Leiðbeiningar um umboðsmenn</agents>, <conversations>vinna með umboðsmanni</conversations> og <automations>kveikjur og sjálfvirkni</automations> sýna hvert skref.", "cta": "Biðja um boð" },
+  "reach": {
+    "label": "Hverju umboðsmaður nær til",
+    "default": {
+      "title": "Sjálfgefið",
+      "text": "Verkfæri Nessie sjálfs, eins og vefleit, skjöl og verkmiðar."
+    },
+    "switches": "Eftir hvern rofa",
+    "apps": {
+      "title": "Forrit",
+      "text": "Forritin sem teymið þitt hefur tengt."
+    },
+    "browser": {
+      "title": "Skýjavafri",
+      "text": "Vefsíður í vafra teymisins, skráðar inn af manneskju."
+    },
+    "computers": {
+      "title": "Tölvur",
+      "text": "Tölvurnar sem hann má vinna á."
+    },
+    "email": {
+      "title": "Tölvupóstur",
+      "text": "Eigið netfang."
+    },
+    "note": "Hver rofi vistast um leið og þú ýtir á hann. Eigandi eða stjórnandi fyrirtækisins kveikir á skýjavafranum."
+  }
 }

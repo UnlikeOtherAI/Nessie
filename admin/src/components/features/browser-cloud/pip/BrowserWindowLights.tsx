@@ -6,6 +6,8 @@ type BrowserWindowLightsProps = {
   onMinimise: () => void
   /** Absent where there is no window to pop out into: the green light is not drawn. */
   onPopOut?: (() => void) | undefined
+  /** A pointer or focus reached the lights: the window they pop out into starts loading. */
+  onReach?: (() => void) | undefined
 }
 
 /**
@@ -18,7 +20,7 @@ type BrowserWindowLightsProps = {
  * desktop window frame draws (`.desktop-window-control--*`), so a person who
  * knows one knows the other.
  */
-export const BrowserWindowLights = ({ onClose, onMinimise, onPopOut }: BrowserWindowLightsProps) => {
+export const BrowserWindowLights = ({ onClose, onMinimise, onPopOut, onReach }: BrowserWindowLightsProps) => {
   const { t } = useTranslation('browserCloud')
   const [pinnedOpen, setPinnedOpen] = useState(false)
   const act = (action: () => void) => (event: React.MouseEvent) => {
@@ -31,7 +33,9 @@ export const BrowserWindowLights = ({ onClose, onMinimise, onPopOut }: BrowserWi
       className="browser-window-lights"
       data-open={pinnedOpen ? 'true' : 'false'}
       onClick={(event) => event.stopPropagation()}
+      onFocus={onReach}
       onMouseLeave={() => setPinnedOpen(false)}
+      onPointerEnter={onReach}
       role="group"
       aria-label={t('pip.windowControls')}
     >

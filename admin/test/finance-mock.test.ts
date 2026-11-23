@@ -5,7 +5,7 @@ import { financeMockPath } from '../src/components/features/finance/mock-routes'
 import { boundProps, visibleNode, visibleHeaderControls,
   type MockNode, type MockScreen } from '../src/components/features/finance/mock-types'
 import { applyMockFormAction } from '../src/components/features/finance/mock-form-state'
-import { withNativeFinanceDoorway } from '../src/components/features/finance/native-menu'
+import { withNativeFinanceDoorway } from '../src/layouts/admin-shell/clients-menu/native-finance-doorway'
 import type { SidebarMenuModel } from '../src/components/shared/sidebar-menu/model'
 import { financePresentation } from '../src/components/features/finance/mock-presentation'
 

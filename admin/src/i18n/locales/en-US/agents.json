@@ -529,6 +529,11 @@
       "remove": "Remove",
       "removeRule": "Remove {{rule}}",
       "invalid": "Enter an email address, or @ and a domain."
+    },
+    "subscription": {
+      "label": "Email me what it sends",
+      "help": "It emails everyone who switches this on, from its own address. Each person switches it on and off for themselves only.",
+      "failed": "That could not be changed. Try again."
     }
   },
   "settings": {

@@ -183,7 +183,7 @@ A family team's `data-shell='family'` tokens and shared parts follow [the family
   from the conversations' own folder, a project's sections and boards from
   `projects-menu`. A project's documents reach its Docs row from the Docs
   tab, which publishes them in Tree view
-  (`knowledge/finder/project-documents-menu.ts`) and draws no tree of its
+  (`components/shared/project-documents-menu.ts`) and draws no tree of its
   own. The Admin and Your settings tables (`admin-nav-items.tsx`,
   `settings-nav-items.tsx`) name each page's mark in the icon library. The
   measurements and the model are in

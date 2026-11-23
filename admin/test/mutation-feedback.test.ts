@@ -165,6 +165,10 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/channels/workspace/ChannelConversationSurface.tsx':
     'The restricted-message mutation passes its rejected promise to RestrictedMessageCard, which catches it and renders an inline error.',
   'components/features/channels/workspace/useChannelTitleFavorite.ts': REASON,
+  'components/features/channels/useDocumentStreamDialog.tsx':
+    'Stop in the leave confirmation cancels every document being written and lets the navigation go, so a refused '
+    + 'cancel has no screen left to say so on and relies on the app-wide MutationCache.onError toast, as it always '
+    + 'has. The call passed only while this hook shared DocumentStreamDialog.tsx with the popup\'s own Stop.',
   'pages/project/ProjectBoardTab.tsx': REASON,
   'facades/comms/records.ts':
     'useDecideCommsRecord rethrows a refused Approve or Cancel to CommsRecordLines, which catches it and says '

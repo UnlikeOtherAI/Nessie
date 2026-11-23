@@ -1,4 +1,5 @@
 {
+  "area": "Sie suchen den Chat, den Ihre Leute und Agenten teilen? <communication>Zum Team-Chat</communication>.",
   "intro": "In jedem Team gibt es klare, wiederkehrende Aufgaben, die niemand gern erledigt: die morgendliche Prüfung, die erste Antwort, die Zusammenfassung, das Nachfassen. In Nessie übertragen Sie sie einem Agenten – einem KI-Kollegen mit Namen, Aufgabenbeschreibung und genau den Zugriffsrechten, die Sie ihm geben. Er erledigt die Arbeit dort, wo Ihr Team ohnehin kommuniziert.",
   "channelDemo": { "channel": "operations", "members": "8 Personen · 2 Agenten", "person": "Jana Dvořák", "agent": "Ops", "ask": "Prüfe die verspäteten Lieferungen von gestern und entwirf Entschuldigungs-E-Mails", "reply": "4 gefunden. Die Entwürfe sind fertig und warten auf Ihren Versand.", "chip": "Im Thread erledigt · 4 Entwürfe zur Freigabe" },
   "describe": { "title": "Beschreiben Sie die Aufgabe – der Agent wird eingerichtet", "text": "Öffnen Sie <strong>Neuen Agent erstellen</strong> und beschreiben Sie dem Agent Designer in Ihren eigenen Worten, was Sie brauchen. Er fragt nach fehlenden Angaben und erstellt neben dem Chat einen Entwurf mit Name, Anweisungen, Modell, Webzugriff und den Personen, die ihn nutzen dürfen. Ändern Sie, was nötig ist, klicken Sie auf <strong>Agent erstellen</strong> – und schon kann er loslegen.", "figureAlt": "Der Chat mit dem Agent Designer neben dem Entwurf eines neuen Agenten namens Delivery Helper", "link": "Schritt für Schritt: <guide>einen Agenten erstellen</guide>." },
@@ -8,5 +9,30 @@
   "automations": { "title": "Er arbeitet weiter, wenn niemand da ist", "text": "Legen Sie einen Zeitplan für einen Agenten fest oder lassen Sie ihn starten, wenn eine E-Mail eingeht, ein Ticket verschoben oder ein Dokument gespeichert wird. Sie können ihn auch einfach bitten: „Prüfe an jedem Werktag um neun Uhr das gemeinsame Postfach und sag mir, worum ich mich kümmern muss.“ Gibt es nichts Neues, aktualisiert er seinen Status, statt den Kanal mit einer Nachricht zu füllen.", "link": "Erfahren Sie mehr über <guide>Auslöser und Automatisierungen</guide>." },
   "approvalDemo": { "ask": "Sollen die vier Entschuldigungs-E-Mails an die Kunden mit verspäteter Lieferung von gestern versendet werden?", "chip": "Von Jana freigegeben · versendet" },
   "team": { "title": "Ein Team von Spezialisten statt eines Agenten für alles", "text": "Ein koordinierender Agent kann Aufgaben an Spezialisten übergeben – etwa an Recherche, Prüfung oder Textarbeit. Jeder hat ein eigenes Modell, eigene Anweisungen und Zugriffsrechte. Der Agent Designer kann das ganze Team mit Ihnen planen und vor dem Speichern als Diagramm zeigen. Agenten lernen außerdem bei der Arbeit. Sie können nachlesen, korrigieren oder vergessen lassen, woran sie sich erinnern.", "link": "Erfahren Sie mehr über <guide>Spezialistenteams</guide> und <memories>gespeicherte Erinnerungen</memories>." },
-  "start": { "title": "Beginnen Sie mit einer Aufgabe", "text": "Wählen Sie eine Aufgabe, die Ihr Team jede Woche wiederholt, und übertragen Sie sie einem Agenten. Der <agents>Leitfaden zu Agenten</agents>, die Anleitung zur <conversations>Zusammenarbeit mit einem Agenten</conversations> und die Informationen zu <automations>Auslösern und Automatisierungen</automations> führen Sie durch alle Schritte.", "cta": "Einladung anfragen" }
+  "start": { "title": "Beginnen Sie mit einer Aufgabe", "text": "Wählen Sie eine Aufgabe, die Ihr Team jede Woche wiederholt, und übertragen Sie sie einem Agenten. Der <agents>Leitfaden zu Agenten</agents>, die Anleitung zur <conversations>Zusammenarbeit mit einem Agenten</conversations> und die Informationen zu <automations>Auslösern und Automatisierungen</automations> führen Sie durch alle Schritte.", "cta": "Einladung anfragen" },
+  "reach": {
+    "label": "Was ein Agent erreichen kann",
+    "default": {
+      "title": "Standardmäßig",
+      "text": "Nessies eigene Werkzeuge, etwa Websuche, Dokumente und Tickets."
+    },
+    "switches": "Nach jedem Schalter",
+    "apps": {
+      "title": "Apps",
+      "text": "Die Apps, die Ihr Team verbunden hat."
+    },
+    "browser": {
+      "title": "Cloud-Browser",
+      "text": "Websites im Browser des Teams, angemeldet von einer Person."
+    },
+    "computers": {
+      "title": "Computer",
+      "text": "Die Computer, auf denen er arbeiten darf."
+    },
+    "email": {
+      "title": "E-Mail",
+      "text": "Eine eigene E-Mail-Adresse."
+    },
+    "note": "Jeder Schalter wird beim Drücken gespeichert. Den Cloud-Browser schaltet ein Organisationsinhaber oder Administrator ein."
+  }
 }

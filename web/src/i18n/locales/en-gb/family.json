@@ -92,6 +92,11 @@
         "name": "Clip",
         "role": "Paperwork",
         "text": "School forms, council logins, renewals and bills, kept in order and chased on time."
+      },
+      "atlas": {
+        "name": "Atlas",
+        "role": "Holidays",
+        "text": "Finds trips you can afford, costed from your front door and back, and emails the best ones to whoever asks."
       }
     }
   },

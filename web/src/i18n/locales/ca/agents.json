@@ -1,4 +1,5 @@
 {
+  "area": "Busques el xat que comparteixen la teva gent i els agents? <communication>Mira el xat d’equip</communication>.",
   "intro": "Tots els equips tenen feina clara i repetitiva que no és la preferida de ningú: la revisió del matí, la primera resposta, el resum, el seguiment. A Nessie la pots encomanar a un agent —un company d'equip d'IA amb nom, una descripció de la feina i només els accessos que li concedeixis—, que la farà allà on ja es comunica el teu equip.",
   "channelDemo": {
     "channel": "operacions",
@@ -54,5 +55,30 @@
     "title": "Comença amb una tasca",
     "text": "Tria una tasca que l'equip repeteix cada setmana i encomana-la a un agent. La <agents>guia dels agents</agents>, la guia per <conversations>treballar amb un agent</conversations> i la guia dels <automations>activadors i les automatitzacions</automations> t'expliquen cada pas.",
     "cta": "Demana una invitació"
+  },
+  "reach": {
+    "label": "A què pot accedir un agent",
+    "default": {
+      "title": "Per defecte",
+      "text": "Les eines pròpies de Nessie, com la cerca web, els documents i els tiquets."
+    },
+    "switches": "Després de cada opció",
+    "apps": {
+      "title": "Aplicacions",
+      "text": "Les aplicacions que l’equip ha connectat."
+    },
+    "browser": {
+      "title": "Navegador al núvol",
+      "text": "Llocs web al navegador de l’equip, amb la sessió iniciada per una persona."
+    },
+    "computers": {
+      "title": "Ordinadors",
+      "text": "Els ordinadors on pot treballar."
+    },
+    "email": {
+      "title": "Correu",
+      "text": "Una adreça de correu pròpia."
+    },
+    "note": "Cada opció es desa quan la prems. El propietari o l’administrador de l’organització activa el navegador al núvol."
   }
 }

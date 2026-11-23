@@ -1,0 +1,63 @@
+{
+  "intro": "Useimpiin asiakastuen kysymyksiin on vastattu ennenkin. Aukioloajat, palautusehdot, missä tilaus on: vastaus on kirjoitettu jonnekin, ja silti ihmisen täytyy löytää se ja kirjoittaa se uudelleen, mihin aikaan vuorokaudesta asiakas ottaakin yhteyttä. Nessiessä agentti vastaa näihin kysymyksiin omien dokumenttiesi pohjalta, ja ihmisesi hoitavat keskustelut, jotka tarvitsevat ihmisen.",
+  "inbox": {
+    "title": "Kaikki asiakaskanavat yhdessä postilaatikossa",
+    "text": "Verkkosivusi chat, sähköposti, tekstiviestit, WhatsApp sekä Facebook- ja Instagram-viestit saapuvat kaikki kohtaan <strong>Clients</strong>. Tiimisi näkee, mitä kukaan ei ole ottanut hoitaakseen, mikä on heidän omansa ja mikä odottaa asiakasta. Kuka tahansa voi osoittaa keskustelun jollekulle, jättää kollegoille muistiinpanon, muuttaa sen tiketiksi tai merkitä sen ratkaistuksi.",
+    "guide": "Miten postilaatikko toimii: <guide>Vastaa asiakkaille Asiakkaat-postilaatikossa</guide>. Miten yhdistät jokaisen kanavan: <channels>Yhdistä asiakaskanavat</channels>."
+  },
+  "answers": {
+    "title": "Vastaukset dokumenteistasi, eikä muualta",
+    "text": "Laita tietosi Dokumentteihin: hinnasto, palautusehdot, käyttöohje, vastaukset niihin kahteenkymmeneen kysymykseen, joita saat joka päivä. Verkkosivusi chatille nimeät kansiot, joista agentti saa vastata. Se hakee niistä sekä merkityksen että tarkkojen sanojen mukaan ja vastaa löytämänsä perusteella. Se ei voi lukea mitään näiden kansioiden ulkopuolelta, ja kävijöille kerrotaan aina, että vastaaja on tekoäly.",
+    "after": "Kun muutat dokumenttia, seuraava vastaus käyttää uutta tekstiä. Tekoälymallia ei tarvitse kouluttaa uudelleen. <documents>Miten dokumentit toimivat Nessiessä</documents>."
+  },
+  "roles": {
+    "title": "Sinä valitset, kuinka paljon agentti tekee",
+    "text": "Jokaisella kanavan agentilla on yksi rooli, ja voit vaihtaa sitä milloin tahansa.",
+    "items": [
+      "<strong>Auttaa pyydettäessä.</strong> Agentti pysyy poissa keskustelusta, kunnes joku ihmisistäsi pyytää siltä luonnosta tai tietoa.",
+      "<strong>Luonnokset hyväksyttäväksi.</strong> Agentti kirjoittaa jokaisen vastauksen, ja ihminen lukee sen ja lähettää sen.",
+      "<strong>Vastaa automaattisesti.</strong> Agentti vastaa itse ja pysähtyy, kun se on epävarma."
+    ],
+    "after": "Sähköpostissa agentti valmistelee vastauksen aina, ja ihminen painaa Lähetä, joten mikään ei lähde yrityksesi osoitteesta lukematta."
+  },
+  "handover": {
+    "title": "Ihminen on aina yhden painalluksen päässä",
+    "items": [
+      "<strong>Se kysyy arvaamisen sijaan.</strong> Kun agentti ei voi vastata, se sanoo sen, siirtää keskustelun tiimillesi ja merkitsee sen postilaatikkoon.",
+      "<strong>Ota haltuun.</strong> Kuka tahansa tiimissä voi painaa <strong>Ota haltuun</strong>, vastata asiakkaalle ja antaa keskustelun takaisin painikkeella <strong>Jatka automaattisia vastauksia</strong>.",
+      "<strong>Hälytykset tärkeistä asioista.</strong> Agentti ilmoittaa valituksesta tai ostovalmiista asiakkaasta sille, jolle keskustelu on osoitettu.",
+      "<strong>Asettamasi rajat.</strong> Rajaat, kuinka monta automaattista vastausta kanava saa lähettää päivässä. Viesti, joka yrittää antaa agentille ohjeita, merkitään, ja sen vastaus odottaa luonnoksena."
+    ]
+  },
+  "language": {
+    "title": "Asiakkaan kielellä",
+    "text": "Asiakas kirjoittaa japaniksi. Luet viestin omalla kielelläsi painikkeella <strong>Käännä viesti</strong>, kirjoitat vastauksesi omalla kielelläsi, ja asiakas saa sen omalla kielellään. Agentti vastaa samalla kielellä, jolla asiakas kirjoitti."
+  },
+  "services": {
+    "title": "Muutakin kuin vastauksia",
+    "text": "Jotkin kysymykset päättyvät työhön: pöydän varaaminen, tilauksen tarkistaminen. Kuvaat jokaisen palvelun, jota agentti saa tarjota kanavalla. Agentti täyttää juuri sitä palvelua koskevan pyynnön eikä mitään muuta, ja sinä päätät, hyväksyykö ihminen jokaisen. Se voi myös ehdottaa asiakkaan siirtämistä CRM:ssä seuraavaan vaiheeseen, ja senkin hyväksyy ihminen.",
+    "link": "Omassa ohjelmistossasi <employees>digitaalinen työntekijä</employees> auttaa sen käyttäjää sillä sivulla, jolla hän on."
+  },
+  "start": {
+    "title": "Aloita verkkosivun chatista",
+    "steps": [
+      "Avaa <strong>Clients</strong> ja paina <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>.",
+      "Laita vastauksesi yhteen kansioon kohdassa <strong>Dokumentit</strong>.",
+      "Lisää <channels>verkkosivun chat</channels>, valitse agentti ja kyseinen kansio ja liitä yksi koodirivi sivustollesi.",
+      "Aloita roolilla <strong>Luonnokset hyväksyttäväksi</strong> ja lue, mitä agentti kirjoittaa. Vaihda rooliin <strong>Vastaa automaattisesti</strong>, kun luotat siihen."
+    ],
+    "see": "Katso sen työtä <restaurant>ravintolassa</restaurant>, <shop>kaupassa</shop> tai <hotel>hotellissa</hotel>, tai lue <crm>CRM:stä ja asiakaskanavista</crm>, joihin tuki perustuu.",
+    "cta": "Pyydä kutsu"
+  },
+  "flow": {
+    "label": "Miten asiakkaan kysymykseen vastataan",
+    "channels": "Missä asiakkaat kirjoittavat",
+    "inbox": "Yksi postilaatikko",
+    "inboxText": "Jokainen keskustelu päätyy kohtaan Clients.",
+    "agent": "Agentti",
+    "agentText": "Hakee valitsemistasi kansioista.",
+    "answer": "Vastaa dokumenteistasi",
+    "handover": "Tai antaa asian ihmiselle",
+    "handoverText": "Kun dokumenteista ei löydy vastausta."
+  }
+}

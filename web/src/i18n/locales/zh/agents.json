@@ -1,4 +1,5 @@
 {
+  "area": "在找你的同事和智能体共用的聊天？<communication>查看团队聊天</communication>。",
   "intro": "每个团队都有一些重复、明确、却没人喜欢做的工作：晨间检查、首次回复、摘要、跟进。在 Nessie 中，你可以把它交给一个智能体——一位有名字、有岗位说明、且只拥有你授予权限的 AI 同事——它会在你的团队已经沟通的地方完成工作。",
   "channelDemo": {
     "channel": "运营",
@@ -54,5 +55,30 @@
     "title": "从一项工作开始",
     "text": "选择一项团队每周都会重复的任务，交给一个智能体。<agents>智能体指南</agents>、<conversations>与智能体协作</conversations>以及<automations>触发器与自动化</automations>展示了每个步骤。",
     "cta": "申请邀请"
+  },
+  "reach": {
+    "label": "智能体能访问什么",
+    "default": {
+      "title": "默认",
+      "text": "Nessie 自带的工具，如网页搜索、文档和工单。"
+    },
+    "switches": "开启每个开关后",
+    "apps": {
+      "title": "应用",
+      "text": "你的团队已连接的应用。"
+    },
+    "browser": {
+      "title": "云端浏览器",
+      "text": "团队浏览器中的网站，由真人登录。"
+    },
+    "computers": {
+      "title": "电脑",
+      "text": "它可以在其上工作的电脑。"
+    },
+    "email": {
+      "title": "电子邮件",
+      "text": "它自己的电子邮箱地址。"
+    },
+    "note": "每个开关在你按下时即会保存。云端浏览器由组织所有者或管理员开启。"
   }
 }

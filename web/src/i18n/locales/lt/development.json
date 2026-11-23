@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Kodavimo sesija Nessie skiltyje Dev: Claude Code Mac kūrimo kompiuteryje prašo paleisti projekto testus, su mygtukais patvirtinti ar atmesti.",
     "caption": "Claude Code klausia prieš vykdydamas komandą. Savininkas atsako iš Dev."
+  },
+  "flow": {
+    "label": "Nuo plano iki peržiūrėto kodo",
+    "you": "Jūs",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Planas",
+        "text": "Jūs aprašote darbą."
+      },
+      {
+        "title": "Užduotys",
+        "text": "CTO jas surašo lentoje."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ar Codex dirba jūsų kompiuteryje."
+      },
+      {
+        "title": "Patvirtinimas",
+        "text": "Į jo klausimus atsakote iš Dev."
+      },
+      {
+        "title": "Peržiūra",
+        "text": "Jūs patikrinate rezultatą."
+      }
+    ]
   }
 }

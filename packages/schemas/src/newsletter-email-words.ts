@@ -49,6 +49,53 @@ export const NEWSLETTER_FOOTER_WORDS: Record<UiLanguage, NewsletterFooterWords> 
 }
 
 /**
+ * The footer of an email an agent sent to the people who switched its emails
+ * on (docs/standards/agent-email-subscribers.md): why the reader gets it and
+ * the one way to stop it. `{{agent}}` is the agent's name.
+ */
+export type NewsletterSubscriberFooterWords = { because: string; stop: string }
+
+export const NEWSLETTER_SUBSCRIBER_FOOTER_WORDS: Record<UiLanguage, NewsletterSubscriberFooterWords> = {
+  cs: {
+    because: 'Tento e-mail dostáváte, protože jste si v Nessie zapnuli e-maily od {{agent}}.',
+    stop: 'Vypnout e-maily od {{agent}}',
+  },
+  de: {
+    because: 'Sie erhalten diese E-Mail, weil Sie in Nessie die E-Mails von {{agent}} eingeschaltet haben.',
+    stop: 'E-Mails von {{agent}} ausschalten',
+  },
+  'en-GB': {
+    because: 'You are getting this because you switched on emails from {{agent}} in Nessie.',
+    stop: 'Stop emails from {{agent}}',
+  },
+  'en-US': {
+    because: 'You are getting this because you switched on emails from {{agent}} in Nessie.',
+    stop: 'Stop emails from {{agent}}',
+  },
+  es: {
+    because: 'Recibes este correo porque activaste los correos de {{agent}} en Nessie.',
+    stop: 'Dejar de recibir correos de {{agent}}',
+  },
+  fr: {
+    because: 'Vous recevez cet e-mail parce que vous avez activé les e-mails de {{agent}} dans Nessie.',
+    stop: 'Ne plus recevoir les e-mails de {{agent}}',
+  },
+  it: {
+    because: 'Ricevi questa email perché hai attivato le email di {{agent}} in Nessie.',
+    stop: 'Non ricevere più le email di {{agent}}',
+  },
+}
+
+/** A subscriber email's footer, the agent's name written in. */
+export const newsletterSubscriberFooterWordsFor = (
+  language: UiLanguage, agentName: string,
+): NewsletterSubscriberFooterWords => {
+  const words = NEWSLETTER_SUBSCRIBER_FOOTER_WORDS[language]
+  const named = (text: string) => text.replaceAll('{{agent}}', agentName)
+  return { because: named(words.because), stop: named(words.stop) }
+}
+
+/**
  * What an icon is called where it cannot be seen: a network's own name, or the
  * sender's word for a website or an address.
  */

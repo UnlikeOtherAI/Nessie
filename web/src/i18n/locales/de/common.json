@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Verstärken Sie Ihr Team mit KI-Mitarbeitenden",
-    "homeDescription": "Nessie gibt Ihrem Team KI-Mitarbeitende mit eigenen E-Mail-Adressen und Telefonnummern: eine Vertriebsabteilung, die die Vorarbeit erledigt, ein CRM mit allen Kundenkanälen, Kampagnen, Support in jeder Sprache und digitale Mitarbeitende in der Software, die Sie bereits nutzen. Eine europäische Slack-Alternative; Unternehmenskunden können sie auch auf eigener Infrastruktur betreiben, mit unserer Unterstützung. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden.",
+    "homeDescription": "Nessie gibt Ihrem Team KI-Mitarbeitende, die im selben Chat arbeiten wie Ihre Leute. Sie finden neue Aufträge, entwickeln Software auf Ihren eigenen Computern, führen Ihr Marketing über eigene Browser durch und beantworten Kundenanfragen aus Ihren Dokumenten. Eine europäische Slack-Alternative; Unternehmenskunden können sie auch auf eigener Infrastruktur betreiben, mit unserer Unterstützung. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Lösungen",
+      "areas": {
+        "sales": {
+          "label": "Vertrieb",
+          "summary": "Wir finden die Aufträge. Ihr Vertrieb macht den Abschluss."
+        },
+        "development": {
+          "label": "Entwicklung",
+          "summary": "Tickets, geschrieben und umgesetzt auf Ihren eigenen Computern."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenten mit Browsern arbeiten in Ihren eigenen Konten."
+        },
+        "communication": {
+          "label": "Kommunikation",
+          "summary": "Der Team-Chat, in dem auch Ihre Agenten arbeiten."
+        },
+        "support": {
+          "label": "Support",
+          "summary": "Antworten aus Ihren eigenen Dokumenten, auf jedem Kanal."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Neukunden und Aufträge",
           "summary": "Wir beobachten jede Ausschreibung und jeden Käufer in Ihrem Markt; Ihr Vertrieb bekommt fertige Termine."
         },
         "sales": {
-          "label": "Vertriebsabteilung",
-          "summary": "Lead-Listen, Erstkontakt und Nachfassen übernehmen Agenten; warme Leads gehen an Ihre Leute."
+          "label": "Vertriebsabteilung"
         },
         "crm": {
-          "label": "CRM und Kundenkanäle",
-          "summary": "Website-Chat, SMS, gemeinsame Postfächer, Newsletter, soziale Medien."
-        },
-        "employees": {
-          "label": "Digitale Mitarbeitende",
-          "summary": "Ein Snippet bringt einen Agenten in die Software, die Sie bereits nutzen."
-        },
-        "browsers": {
-          "label": "Agenten mit Browser",
-          "summary": "Ein Konto einmal anmelden; Agenten arbeiten auf jeder Website, mit oder ohne Connector."
-        },
-        "sharedDocuments": {
-          "label": "Geteilte Dokumente",
-          "summary": "Dokumente, Spreadsheets und Dateien, in denen Menschen und Agenten gemeinsam arbeiten."
+          "label": "CRM und Kundenkanäle"
         },
         "development": {
-          "label": "Softwareentwicklung",
-          "summary": "Ein CTO-Agent schreibt die Tickets und setzt sie auf Ihren eigenen Computern um."
-        },
-        "localAi": {
-          "label": "Eigene KI-Modelle",
-          "summary": "Agenten mit Ihrem eigenen KI-Abo oder mit selbst betriebenen Modellen ausführen."
-        },
-        "agents": {
-          "label": "KI-Agenten",
-          "summary": "Einen Agenten in einer Unterhaltung beschreiben; die Kontrolle behalten, während er arbeitet."
+          "label": "Softwareentwicklung"
         },
         "projectManagement": {
-          "label": "Projektmanagement",
-          "summary": "Boards und Tickets, auf denen Menschen und Agenten Seite an Seite arbeiten."
+          "label": "Projektmanagement"
+        },
+        "localAi": {
+          "label": "Eigene KI-Modelle"
+        },
+        "marketing": {
+          "label": "Social Media und Kampagnen"
+        },
+        "browsers": {
+          "label": "Agenten mit Browser"
+        },
+        "communication": {
+          "label": "Team-Chat"
+        },
+        "agents": {
+          "label": "KI-Agenten"
+        },
+        "support": {
+          "label": "Kundensupport"
+        },
+        "sharedDocuments": {
+          "label": "Geteilte Dokumente"
+        },
+        "employees": {
+          "label": "Digitale Mitarbeitende"
         },
         "industries": {
           "label": "Branchen",
@@ -118,13 +140,16 @@
       "title": "Lösungen",
       "sales": "Vertriebsabteilung",
       "crm": "CRM und Kundenkanäle",
-      "employees": "Digitale Mitarbeitende",
-      "browsers": "Agenten mit Browser",
-      "sharedDocuments": "Geteilte Dokumente",
       "development": "Softwareentwicklung",
-      "localAi": "Eigene KI-Modelle",
-      "agents": "KI-Agenten",
       "projectManagement": "Projektmanagement",
+      "localAi": "Eigene KI-Modelle",
+      "marketing": "Social Media und Kampagnen",
+      "browsers": "Agenten mit Browser",
+      "communication": "Team-Chat",
+      "agents": "KI-Agenten",
+      "support": "Kundensupport",
+      "sharedDocuments": "Geteilte Dokumente",
+      "employees": "Digitale Mitarbeitende",
       "industries": "Branchen"
     },
     "documentation": {

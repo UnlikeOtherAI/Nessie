@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Një seancë kodimi te seksioni Zhvillimi i Nessie: Claude Code në një Mac ndërtimi kërkon të ekzekutojë testet e projektit, me butona për ta miratuar ose refuzuar.",
     "caption": "Claude Code pyet para se të ekzekutojë një komandë. Pronari përgjigjet nga Zhvillimi."
+  },
+  "flow": {
+    "label": "Nga plani te kodi i shqyrtuar",
+    "you": "Ju",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plani",
+        "text": "Ju e përshkruani punën."
+      },
+      {
+        "title": "Biletat",
+        "text": "CTO i shkruan në tabelë."
+      },
+      {
+        "title": "Seanca",
+        "text": "Claude Code ose Codex punon në kompjuterin tuaj."
+      },
+      {
+        "title": "Miratimi",
+        "text": "Ju iu përgjigjeni pyetjeve të tij te Dev."
+      },
+      {
+        "title": "Shqyrtimi",
+        "text": "Ju e kontrolloni rezultatin."
+      }
+    ]
   }
 }

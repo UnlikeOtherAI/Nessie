@@ -1,6 +1,6 @@
 import type { CommsConversationDetail } from '@nessie/schemas'
 
-import { isMetaProvider } from './provider-names'
+import { isMetaProvider } from '../../../facades/comms/provider-names'
 import { isReplyWindowClosed } from './reply-window'
 
 /*

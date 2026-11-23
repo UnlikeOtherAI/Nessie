@@ -16,11 +16,15 @@ import './styles.css'
 import './family/family.css'
 import './family/help.css'
 import './i18n/language.css'
+import './home/areas.css'
 import './home/region-badge.css'
 import './pages/download/download.css'
 import './pages/dictation.css'
+import './pages/docs-home.css'
 import './pages/new-business/new-business.css'
 import './pages/new-business/visuals.css'
+import './pages/area-visuals/visuals.css'
+import './pages/area-visuals/steps.css'
 
 // Windows draws flag emoji as two letters; this adds a flag-only font there.
 polyfillCountryFlagEmojis('Twemoji Country Flags', flagFont)

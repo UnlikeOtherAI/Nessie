@@ -53,5 +53,15 @@
     "title": "Pogledajte u svojoj delatnosti",
     "text": "Stranica za <brewery>pivaru</brewery> prati strategiju koja počinje SMS-om kroz svaku kafanu u zemlji; stranice za <architects>arhitektonski studio</architects> i <builders>građevinara</builders> prate opštine i javne nabavke; stranica za <recruiters>zapošljavanje</recruiters> pronalazi kandidate preko noći. Isti mehanizmi rade na <crm>CRM-u, telefonskim brojevima i zajedničkim sandučićima</crm>.",
     "cta": "Zatražite pozivnicu"
+  },
+  "day": {
+    "title": "Dan prodavca",
+    "before": "Bez agenata",
+    "after": "Sa agentima",
+    "legwork": "Prljav posao: spiskovi, prve poruke, naknadni kontakti, istraživanje",
+    "approve": "Odobravanje onoga što agenti šalju",
+    "talk": "Razgovori sa zainteresovanim kupcima",
+    "hours": "{{count}} h",
+    "note": "Ilustracija osmočasovnog dana, a ne merenje."
   }
 }

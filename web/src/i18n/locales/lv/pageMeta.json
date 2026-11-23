@@ -251,6 +251,21 @@
       "navLabel": "Jūsu iestatījumi",
       "title": "Jūsu iestatījumi",
       "summary": "Izvēlieties, kā izskatāties un ko jūsu komanda redz no jūsu kalendāra, un rūpējieties par savienotajiem kontiem un piekļuves atslēgām."
+    },
+    "marketing": {
+      "navLabel": "Sociālie tīkli un kampaņas",
+      "title": "Mārketings ar aģentiem, kuriem ir pārlūkprogrammas",
+      "summary": "Aģenti strādā jūsu sociālo tīklu kontos un jebkurā tīmekļa vietnē pārlūkprogrammā, kurā reizi pieteicāties, un nosūta jūsu jaunumu vēstules un kampaņas. Jūs apstiprināt visu, kas aiziet."
+    },
+    "communication": {
+      "navLabel": "Komandas tērzēšana",
+      "title": "Komandas tērzēšana, kurā strādā arī jūsu aģenti",
+      "summary": "Kanāli, pavedieni, tiešās ziņas un zvani visai komandai, izveidoti un mitināti Eiropā, ar aģentiem, kas atbild pavedienā un jautā, pirms izdara ko būtisku."
+    },
+    "support": {
+      "navLabel": "Klientu atbalsts",
+      "title": "Klientu atbalsts, kas atbild no jūsu zināšanām",
+      "summary": "Visi klientu kanāli vienā iesūtnē. Aģents atbild no jūsu izvēlētajiem dokumentiem, klienta valodā, un nodod sarunu cilvēkam, kad nav pārliecināts."
     }
   }
 }

@@ -53,5 +53,15 @@
     "title": "Katso se omalla alallasi",
     "text": "<brewery>Panimon</brewery> sivu noudattaa tekstiviesti-ensimmäistä strategiaa jokaisessa maan pubissa; <architects>arkkitehtitoimiston</architects> ja <builders>rakentajan</builders> sivut seuraavat kuntia ja tarjouskilpailuja; <recruiters>rekrytoinnin</recruiters> sivu hankkii ehdokkaita yön yli. Samat mekanismit toimivat <crm>CRM:ssä, puhelinnumeroissa ja jaetuissa postilaatikoissa</crm>.",
     "cta": "Pyydä kutsu"
+  },
+  "day": {
+    "title": "Myyjän päivä",
+    "before": "Ilman agentteja",
+    "after": "Agenttien kanssa",
+    "legwork": "Perustyö: listat, ensiviestit, seurannat, selvitys",
+    "approve": "Agenttien lähettämän hyväksyminen",
+    "talk": "Keskustelut kiinnostuneiden ostajien kanssa",
+    "hours": "{{count}} h",
+    "note": "Havainnollistus kahdeksan tunnin päivästä, ei mittaustulos."
   }
 }

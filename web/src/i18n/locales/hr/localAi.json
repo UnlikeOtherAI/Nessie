@@ -50,5 +50,22 @@
     "title": "Postavite ga",
     "text": "Vodič s koracima, točnim adresama koje rade i značenjem svakog statusa nalazi se u odjeljku <guide>AI modeli na vlastitim računalima</guide>. Instalacija aplikacije opisana je u odjeljku <setup>Postavljanje Nessie Computera</setup>.",
     "cta": "Zatražite pozivnicu"
+  },
+  "routes": {
+    "label": "Kamo ide zahtjev",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Vaše računalo ili mreža vašeg ureda",
+    "plan": {
+      "title": "Vaš vlastiti AI plan",
+      "program": "Codex ili Claude Code",
+      "provider": "OpenAI ili Anthropic",
+      "note": "Model radi u oblaku pružatelja."
+    },
+    "hosted": {
+      "title": "Model koji sami hostirate",
+      "server": "Vaš model-poslužitelj",
+      "note": "Zahtjev ne izlazi iz vaše mreže."
+    }
   }
 }

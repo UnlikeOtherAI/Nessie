@@ -532,7 +532,7 @@ that no commit, file or requirement was lost before the next wave starts.
   wire schema with it. The feed now loads the card for a message that
   carries one (`card/carries-table-card.ts` decides), the realtime hint and
   the card's pointer are `team-data/pointers.ts`, and `admin/vite.config.ts`
-  marks the other Tables schemas free of side effects. Tables adds under
+  marks the schema packages free of side effects. Tables adds under
   6 kB to the entry and the budgets are unchanged. The rule to keep: nothing
   outside the section statically imports a file under
   `components/features/tables/` except `card/carries-table-card.ts` and

@@ -16,20 +16,14 @@ import { SidePanelShell } from '../../shared/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../channels/thread-panel/thread-panel-layout'
 import { useRefreshAgentCard } from '../../../facades/agent-cards/hooks'
 import { AgentScreenViewer } from './AgentScreenViewer'
+import { SCREEN_PANEL_WIDTH_STORAGE_KEY } from './agent-screen-panel-layout'
 import { BrowserHandoffBar, useBrowserHandoff } from './BrowserHandoffBar'
 import { BrowserLastState } from './BrowserLastState'
-
-/**
- * One width whichever face the column is wearing — the live viewer or the
- * idle card — so a browser starting up never moves a column the reader had
- * already sized.
- */
-const SCREEN_PANEL_WIDTH_STORAGE_KEY = 'nessie.agentScreenPanelWidth'
 
 const directSessionOf = (value: string | null): DirectBrowserSession | null =>
   value === 'personal' || value === 'team' || value === 'private' ? value : null
 
-type AgentScreenPanelProps = {
+export type AgentScreenPanelProps = {
   allowCookieImport?: boolean
   embedded?: boolean
   /**

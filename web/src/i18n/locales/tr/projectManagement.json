@@ -54,5 +54,17 @@
       "alt": "Liste görünümü: her görev tek satırda, Allergen labels ve Menu photography epiklerinin görevleri altlarında girintili; her biri sütunu, atananı ve son tarihiyle.",
       "caption": "Epikler, daha büyük işleri bir arada tutar."
     }
+  },
+  "holders": {
+    "title": "Bir panoda görevler kimde",
+    "people": "Kişiler",
+    "agents": "Ajanlar",
+    "columns": [
+      "Yapılacak",
+      "Devam ediyor",
+      "İnceleme",
+      "Tamamlandı"
+    ],
+    "note": "Örnek bir panodur, ölçüm değildir. Ajanın görevi, bir kişi kontrol edene kadar İnceleme’de bekler."
   }
 }

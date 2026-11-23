@@ -53,5 +53,15 @@
     "title": "Sehen Sie es in Ihrer Branche",
     "text": "Die Seite für <brewery>Brauereien</brewery> zeigt eine Strategie mit Textnachrichten als Erstkontakt für jede Kneipe im Land. Die Seiten für <architects>Architekturbüros</architects> und <builders>Bauunternehmen</builders> beobachten Kommunen und Ausschreibungen. Die Seite für <recruiters>Personalvermittlungen</recruiters> findet über Nacht Kandidaten. Dieselben Abläufe funktionieren mit dem <crm>CRM, Telefonnummern und gemeinsamen Postfächern</crm>.",
     "cta": "Einladung anfragen"
+  },
+  "day": {
+    "title": "Der Tag einer Vertriebsmitarbeiterin",
+    "before": "Ohne Agenten",
+    "after": "Mit Agenten",
+    "legwork": "Fleißarbeit: Listen, erste Nachrichten, Nachfassen, Recherche",
+    "approve": "Freigeben, was die Agenten senden",
+    "talk": "Gespräche mit interessierten Käufern",
+    "hours": "{{count}} Std.",
+    "note": "Eine Illustration eines Achtstundentags, keine Messung."
   }
 }

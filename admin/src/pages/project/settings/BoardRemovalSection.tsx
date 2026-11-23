@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { RemoveBoardBody } from '@nessie/schemas'
-import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
+import { projectBoardName } from '../../../facades/boards/board-name-presentation'
 import { ConfirmDialog } from '../../../components/shared/ConfirmDialog'
 import { Dialog } from '../../../components/shared/Dialog'
 import { FormError } from '../../../components/shared/FormActions'

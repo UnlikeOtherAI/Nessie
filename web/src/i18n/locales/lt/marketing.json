@@ -1,0 +1,73 @@
+{
+  "intro": "Rinkodara mažoje įmonėje — tai vienas žmogus ir niekada netrumpėjantis sąrašas: šios savaitės įrašai, naujienlaiškis, komentarai, į kuriuos niekas neatsakė, konkurento naujos kainos. Didžioji dalis šio darbo vyksta svetainėse, kurių nejungia joks įrankis. Nessie agentai turi naršykles, todėl dirba ten, kur viskas vyksta, prisijungę prie jūsų paskyrų, o jūs patvirtinate, kas išeina.",
+  "socialDemo": {
+    "network": "Jūsų Instagram · verslo paskyra",
+    "post": "Šią savaitę čiaupe: rudens porteris.",
+    "person": "Luca Bianchi",
+    "comment": "Ar siunčiate į Milaną?",
+    "reply": "Siunčiame. Prieš ketvirtadienį pateikti užsakymai atkeliauja savaitgalį.",
+    "chip": "Paskelbta ir atsakyta · įrašą patvirtinote jūs"
+  },
+  "browsers": {
+    "title": "Agentai dirba jūsų paskyrose per naršyklę",
+    "text": "Facebook, Instagram ir TikTok mažai įmonei nesiūlo jokios jungties, kurią galėtų naudoti agentas. Naršyklei jos nereikia. Žmogus vieną kartą prijungia įmonės paskyrą komandos naršyklėje, o agentas su naršyklės prieiga joje dirba taip, kaip dirbtumėte jūs: paskelbia patvirtintą įrašą, jūsų stiliumi atsako į komentarus ir praneša, kas įvyko. Slaptažodis keliauja tiesiai į puslapį; agentas jo niekada nemato. Naršyklę galite stebėti, kol agentas dirba, ir bet kada perimti valdymą.",
+    "link": "Kaip tai veikia ir ką dar jis pasiekia: <browsers>agentai su naršyklėmis</browsers>."
+  },
+  "jobs": {
+    "title": "Ką rinkodaros agentas nuveikia per savaitę",
+    "items": [
+      "<strong>Įrašai.</strong> Jis parengia savaitės įrašų juodraščius iš to, ką išleidote, parodo juos jums kanale ir paskelbia tuos, kuriuos patvirtinate.",
+      "<strong>Komentarai.</strong> Jis skaito komentarus jūsų puslapiuose ir atsako į tuos, į kuriuos gali; likusius atneša jums.",
+      "<strong>Tyrimai.</strong> Jis ieško internete, savo naršyklėje skaito konkurentų svetaines ir kainoraščius ir į dokumentą surašo, kas pasikeitė.",
+      "<strong>Pirmadienio ataskaita.</strong> Jūsų nustatytu laiku, pavyzdžiui, kas pirmadienį devintą valandą, jis perskaito prijungtą Google Analytics paskyrą ir kanale praneša, kurie skaičiai pasikeitė."
+    ],
+    "after": "Nessie negeneruoja paveikslėlių įrašams. Agentas naudoja nuotraukas ir grafiką, kuriuos laikote Dokumentuose."
+  },
+  "newsletters": {
+    "title": "Naujienlaiškiai iš jūsų pašto dėžutės",
+    "text": "Sukurkite naujienlaiškį iš blokų: antraštė, tekstas, paveikslėlis, mygtukas. Išsiųskite bandomąjį laišką į savo gautuosius, tada išsiųskite arba suplanuokite jį kontaktų sąrašui iš savo komandos adreso. Ataskaitoje matote, kas atidarė, paspaudė, atsisakė prenumeratos ar kam laiškas negrįžo, palyginti su jūsų vidurkiu. Agentas gali pakartotinai parašyti paspaudusiems, o ką jis siunčia, patvirtina žmogus. Nauji prenumeratoriai prisijungia per registracijos formą ir patvirtina el. paštu.",
+    "guide": "Kiekvienas žingsnis: <guide>Naujienlaiškiai ir formos</guide>."
+  },
+  "outreach": {
+    "title": "Trumpa žinutė daugeliui žmonių",
+    "text": "Pavyzdžiui: „Parduotuvė pirmadienį uždaryta; naujas meniu nuo penktadienio.“ Siuntimo paketas išsiunčia vieną trumpą žinutę SMS ar el. paštu sąrašui, kiekvienam žmogui išverstą į kalbą, nurodytą jo kontakto įraše, o prieš išsiunčiant kiekvienos kalbos pavyzdį perskaitote jūs. Gauna tik tie, kurie sutiko gauti rinkodaros žinutes. Kai agentas rašo kiekvienam atskirai, kiekviena žinutė su agento priežastimis laukia Siuntimo dėžutėje, kol ją išsiųs žmogus.",
+    "guide": "Kiekvienas žingsnis: <guide>Siuntimas ir Siuntimo dėžutė</guide>."
+  },
+  "lists": {
+    "title": "Vienas kontaktų sąrašas",
+    "text": "Perkelkite kontaktus iš skaičiuoklės, įklijuoto teksto, Mailchimp auditorijos ar savo LinkedIn ryšių. Pridedamas ir kiekvienas, kuris jums parašo. Sąrašai, sutikimai ir kiekvienas pokalbis yra viename įraše <crm>CRM</crm>, bendrame pardavimams ir pagalbai."
+  },
+  "control": {
+    "title": "Nieko neišeina neperskaityta",
+    "items": [
+      "Žmogus patvirtina kiekvieną įrašą, naujienlaiškį ir siuntimo paketą, prieš jam išeinant.",
+      "Prieš agento naršyklei pereinant į svetainę, kurios jai nepavedėte aplankyti, ji paklausia.",
+      "Kiekvienas įrašas ir žinutė yra kanale arba kontakto įraše, kad bet kas iš komandos galėtų juos perskaityti."
+    ]
+  },
+  "start": {
+    "title": "Pradėkite nuo vienos paskyros",
+    "text": "Prijunkite vieną socialinę paskyrą komandos naršyklėje, suteikite vienam agentui naršyklės prieigą ir paprašykite kitos savaitės įrašų. Pažiūrėkite, kaip tai naudoja <brewery>alaus darykla</brewery>, <restaurant>restoranas</restaurant> ar <shop>parduotuvė</shop> arba kaip <sales>pardavimai</sales> dirba su tais pačiais kontaktais.",
+    "cta": "Prašyti kvietimo"
+  },
+  "week": {
+    "title": "Vienas rinkodaros agentas, vienos savaitės pavyzdys",
+    "posts": "Įrašai",
+    "drafted": "Parengė agentas",
+    "approved": "Patvirtinote jūs",
+    "published": "Paskelbta",
+    "comments": "Komentarai pagal dienas",
+    "answered": "Atsakė agentas",
+    "brought": "Perduota jums",
+    "days": [
+      "Pr",
+      "An",
+      "Tr",
+      "Kt",
+      "Pn",
+      "Št",
+      "Sk"
+    ],
+    "note": "Pavyzdys, o ne matavimas."
+  }
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { AgentStatus } from '@nessie/schemas'
 
-import { agentDisplayName, agentDisplayRole, agentStatusLabel } from '../src/components/features/agents/agent-display-name.js'
+import { agentDisplayName, agentDisplayRole, agentStatusLabel } from '../src/facades/agents/agent-display-name.js'
 
 test('fixed global blueprint names and roles are localized by structural identity', () => {
   const labels: Record<string, string> = {

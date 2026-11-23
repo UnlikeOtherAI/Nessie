@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Ikbar it-tim tiegħek b’impjegati tal-AI",
-    "homeDescription": "Nessie tagħti lit-tim tiegħek impjegati tal-AI b’indirizzi tal-email u numri tat-telefon tagħhom stess: dipartiment tal-bejgħ li jagħmel il-ħidma preparatorja, CRM b’kull kanal tal-klijenti, kampanji, appoġġ f’kull lingwa, u impjegati diġitali ġewwa s-softwer li diġà tuża. Alternattiva Ewropea għal Slack; il-klijenti enterprise jistgħu jmexxuha wkoll fuq l-infrastruttura tagħhom, bl-appoġġ tagħna. Installa Nessie Computer biex tqabbad il-magna tiegħek.",
+    "homeDescription": "Nessie tagħti lit-tim tiegħek impjegati tal-AI li jaħdmu fl-istess chat man-nies tiegħek. Isibu negozju ġdid, jibnu softwer fuq il-kompjuters tiegħek stess, imexxu l-marketing tiegħek permezz ta’ browsers tagħhom u jwieġbu lill-klijenti mid-dokumenti tiegħek. Alternattiva Ewropea għal Slack; il-klijenti enterprise jistgħu jmexxuha wkoll fuq l-infrastruttura tagħhom, bl-appoġġ tagħna. Installa Nessie Computer biex tqabbad il-magna tiegħek.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Soluzzjonijiet",
+      "areas": {
+        "sales": {
+          "label": "Bejgħ",
+          "summary": "Aħna nsibu x-xogħol. In-nies tal-bejgħ tiegħek jagħlqu l-ftehim."
+        },
+        "development": {
+          "label": "Żvilupp",
+          "summary": "Tickets miktubin u mibnija fuq il-kompjuters tiegħek stess."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Aġenti bil-browsers jaħdmu fl-accounts tiegħek stess."
+        },
+        "communication": {
+          "label": "Komunikazzjoni",
+          "summary": "Iċ-chat tat-tim fejn jaħdmu wkoll l-aġenti tiegħek."
+        },
+        "support": {
+          "label": "Appoġġ",
+          "summary": "Tweġibiet mid-dokumenti tiegħek stess, fuq kull kanal."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Ordnijiet ġodda",
           "summary": "Nosservaw kull tender u xerrej fis-suq tiegħek; in-nies tal-bejgħ tiegħek jirċievu laqgħat ippjanati."
         },
         "sales": {
-          "label": "Dipartiment tal-bejgħ",
-          "summary": "Listi ta’ leads, l-ewwel kuntatt u s-segwiment mill-aġenti; il-leads sħan jgħaddu lin-nies tiegħek."
+          "label": "Dipartiment tal-bejgħ"
         },
         "crm": {
-          "label": "CRM u kanali tal-klijenti",
-          "summary": "Chat fuq il-websajt, messaġġi tat-test, kaxxi postali kondiviżi, newsletters, midja soċjali."
-        },
-        "employees": {
-          "label": "Impjegati diġitali",
-          "summary": "Snippet wieħed iqiegħed aġent ġewwa s-softwer li diġà tuża."
-        },
-        "browsers": {
-          "label": "Aġenti bil-browsers",
-          "summary": "Idħol f’kont darba biss; l-aġenti jaħdmu f’kull sit, ikollu konnettur jew le."
-        },
-        "sharedDocuments": {
-          "label": "Dokumenti kondiviżi",
-          "summary": "Dokumenti, spreadsheets u fajls li n-nies u l-aġenti jaħdmu fihom flimkien."
+          "label": "CRM u kanali tal-klijenti"
         },
         "development": {
-          "label": "Żvilupp tas-softwer",
-          "summary": "Aġent CTO jikteb it-tickets u jibnihom fuq il-kompjuters tiegħek stess."
-        },
-        "localAi": {
-          "label": "Il-mudelli tal-IA tiegħek",
-          "summary": "Ħaddem l-aġenti fuq il-pjan tal-IA tiegħek jew fuq mudelli li tospita int."
-        },
-        "agents": {
-          "label": "Aġenti tal-IA",
-          "summary": "Iddeskrivi aġent f’konversazzjoni; tibqa’ inti li tmexxi waqt li jaħdem."
+          "label": "Żvilupp tas-softwer"
         },
         "projectManagement": {
-          "label": "Ġestjoni tal-proġetti",
-          "summary": "Bordijiet u biljetti fejn in-nies u l-aġenti jaħdmu ħdejn xulxin."
+          "label": "Ġestjoni tal-proġetti"
+        },
+        "localAi": {
+          "label": "Il-mudelli tal-IA tiegħek"
+        },
+        "marketing": {
+          "label": "Midja soċjali u kampanji"
+        },
+        "browsers": {
+          "label": "Aġenti bil-browsers"
+        },
+        "communication": {
+          "label": "Chat tat-tim"
+        },
+        "agents": {
+          "label": "Aġenti tal-IA"
+        },
+        "support": {
+          "label": "Appoġġ tal-klijenti"
+        },
+        "sharedDocuments": {
+          "label": "Dokumenti kondiviżi"
+        },
+        "employees": {
+          "label": "Impjegati diġitali"
         },
         "industries": {
           "label": "Setturi",
@@ -118,13 +140,16 @@
       "title": "Soluzzjonijiet",
       "sales": "Dipartiment tal-bejgħ",
       "crm": "CRM u kanali tal-klijenti",
-      "employees": "Impjegati diġitali",
-      "browsers": "Aġenti bil-browsers",
-      "sharedDocuments": "Dokumenti kondiviżi",
       "development": "Żvilupp tas-softwer",
-      "localAi": "Il-mudelli tal-IA tiegħek",
-      "agents": "Aġenti tal-IA",
       "projectManagement": "Ġestjoni tal-proġetti",
+      "localAi": "Il-mudelli tal-IA tiegħek",
+      "marketing": "Midja soċjali u kampanji",
+      "browsers": "Aġenti bil-browsers",
+      "communication": "Chat tat-tim",
+      "agents": "Aġenti tal-IA",
+      "support": "Appoġġ tal-klijenti",
+      "sharedDocuments": "Dokumenti kondiviżi",
+      "employees": "Impjegati diġitali",
       "industries": "Setturi"
     },
     "documentation": {

@@ -7,5 +7,17 @@
   "sources": { "title": "Izmantojiet GitHub, Jira, Linear un Trello", "text": "Citā rīkā esošais darbs var tur arī palikt. Savienojiet to ar projektu dēli, un tā uzdevumi parādīsies līdzās Nessie uzdevumiem. Izvēlieties, vai dēlis tos tikai lasa vai drīkst arī pārvietot, un vienreiz sasaistiet to statusus un cilvēkus." },
   "control": { "title": "Jūs saglabājat kontroli", "text": "Katrs projekts pieder vienai komandai, un tā saturs netiek rādīts citai komandai. Aizsargātu projektu var atvērt tikai tā dalībnieki. Aģenti darbojas tiem piešķirto tiesību robežās, darbība, kurai vajadzīgs apstiprinājums, gaida cilvēku, un pabeigtus projektus var arhivēt: tie joprojām ir lasāmi, bet vairs nav rediģējami." },
   "guides": { "title": "Soli pa solim", "text": "Rokasgrāmatās izskaidrota katra daļa: <projects>Projekti</projects> projektu izveidei un dalībnieku pārvaldībai, <boards>Projektu dēļi un uzdevumi</boards> kolonnām, uzdevumiem, epics, laukiem un aģentu darbplūsmām, kā arī <sources>Savienotie avoti</sources> darbam ar GitHub, Jira, Linear un Trello.", "cta": "Sazinieties ar mums" },
-  "figures": { "board": { "alt": "Projekta dēlis ar četrām kolonnām. Kartītēs redzams veids, birkas, budžets un atbildīgais cilvēks vai aģents, piemēram, tekstu autorēšanas vai piegādātāju meklēšanas aģents. Epics grupē savus uzdevumus katrā kolonnā.", "caption": "Cilvēki un aģenti vienā projektu dēlī." }, "ticket": { "alt": "Tekstu autorēšanas aģentam piešķirts uzdevums: apraksts, pievienots PDF fails un saruna, kurā aģents uzdod divus jautājumus un cilvēks uz tiem atbild.", "caption": "Ja kaut kas nav skaidrs, aģents jautā komentāros." }, "list": { "alt": "Saraksta skats: katrs uzdevums savā rindā; epics Allergen labels un Menu photography uzdevumi ir atkāpti zem tām, un katram redzama kolonna, izpildītājs un termiņš.", "caption": "Epics apvieno lielākas darba daļas." } }
+  "figures": { "board": { "alt": "Projekta dēlis ar četrām kolonnām. Kartītēs redzams veids, birkas, budžets un atbildīgais cilvēks vai aģents, piemēram, tekstu autorēšanas vai piegādātāju meklēšanas aģents. Epics grupē savus uzdevumus katrā kolonnā.", "caption": "Cilvēki un aģenti vienā projektu dēlī." }, "ticket": { "alt": "Tekstu autorēšanas aģentam piešķirts uzdevums: apraksts, pievienots PDF fails un saruna, kurā aģents uzdod divus jautājumus un cilvēks uz tiem atbild.", "caption": "Ja kaut kas nav skaidrs, aģents jautā komentāros." }, "list": { "alt": "Saraksta skats: katrs uzdevums savā rindā; epics Allergen labels un Menu photography uzdevumi ir atkāpti zem tām, un katram redzama kolonna, izpildītājs un termiņš.", "caption": "Epics apvieno lielākas darba daļas." } },
+  "holders": {
+    "title": "Kam pieder uzdevumi vienā dēlī",
+    "people": "Cilvēki",
+    "agents": "Aģenti",
+    "columns": [
+      "To do",
+      "In progress",
+      "Review",
+      "Done"
+    ],
+    "note": "Dēļa piemērs, nevis mērījums. Aģenta uzdevums gaida kolonnā Review, līdz cilvēks to pārbauda."
+  }
 }

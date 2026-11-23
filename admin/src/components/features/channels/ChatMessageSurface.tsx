@@ -1,8 +1,10 @@
 import { Fragment, lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  chartIntervalLabel, readInvestigation, readReferenceList, type ChatComponentName, type readVoiceCallRecord,
+  chartIntervalLabel, readInvestigation, readMessageEmbedIds, readReferenceList, readTaskListPresentation,
+  type ChatComponentName, type readVoiceCallRecord,
 } from '@nessie/schemas'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { useCarriesTableCard } from '../tables/card/carries-table-card'
@@ -13,8 +15,11 @@ import { AgentHandoffDoorway } from './AgentHandoffDoorway'
 import { AllowedByRuleCard } from './AllowedByRuleCard'
 import { CommsConnectCard } from './CommsConnectCard'
 import { ConversationCard } from './ConversationCard'
-import { EmailAccountConnectCard } from './EmailAccountConnectCard'
-import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
+import { mailDoorwayShowsEmails, readMailSurfaceDoorway } from './mail-surface-doorway'
+import {
+  DashboardFallback, EmailCardFallback, EmailConnectFallback, EmbeddedWidgetFallback, MailLauncherFallback,
+  ResearchCardFallback, TicketListFallback,
+} from './message-card-fallbacks'
 import { MessageRefChip } from './MessageRefChip'
 import { MessageUiCards } from './MessageUiCards'
 import { ApprovalGate } from './ApprovalGate'
@@ -25,12 +30,27 @@ import { VoiceCallMessage } from './VoiceCallMessage'
 import { WebSearchResultsCard } from './WebSearchResultsCard'
 import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
-import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
 import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
-import { DashboardPresentation } from '../dashboards/DashboardPresentation'
-import { TaskListPresentation } from './TaskListPresentation'
 import { ReferenceListPresentation } from './ReferenceListPresentation'
-import { EmbeddedWidget, readMessageEmbedIds } from '../dashboards/EmbeddedWidget'
+// A card that brings another feature with it loads with the first message that
+// shows one (docs/standards/admin/first-load.md): the ticket list and the board
+// cards it draws, the mail reader and composer, the mailbox connection form,
+// research and dashboards. Each has a fallback of its own waiting shape, so the
+// feed does not move when the code arrives.
+const TaskListPresentation = lazyDoorway(() => import('./TaskListPresentation')
+  .then(module => module.TaskListPresentation))
+const MailSurfaceDoorwayChip = lazyDoorway(() => import('./MailSurfaceDoorway')
+  .then(module => module.MailSurfaceDoorwayChip))
+const EmailAccountConnectCard = lazyDoorway(() => import('./EmailAccountConnectCard')
+  .then(module => module.EmailAccountConnectCard))
+const ResearchRunCard = lazyDoorway(() => import('../deep-water/ResearchRunCard')
+  .then(module => module.ResearchRunCard))
+const ResearchNoticeActions = lazyDoorway(() => import('../deep-water/ResearchRunCard')
+  .then(module => module.ResearchNoticeActions))
+const DashboardPresentation = lazyDoorway(() => import('../dashboards/DashboardPresentation')
+  .then(module => module.DashboardPresentation))
+const EmbeddedWidget = lazyDoorway(() => import('../dashboards/EmbeddedWidget')
+  .then(module => module.EmbeddedWidget))
 // Ordinary messages do not load app connection UI or start its setup hooks.
 const AppSetupCard = lazy(() => import('./AppSetupCard')
   .then(module => ({ default: module.AppSetupCard })))
@@ -77,7 +97,8 @@ export function ChatMessageSurface({
   } : undefined
   const hasRecords = message.role === 'assistant' && !!metadata?.referenceList && !!readReferenceList(metadata)
   const doorway = components.includes('Mail') ? readMailSurfaceDoorway(metadata) : null
-  const mailPreview = doorway && (!projectedReceipt || doorway.mode === 'thread' || Boolean(doorway.threadIds?.length))
+  const mailShowsEmails = doorway ? mailDoorwayShowsEmails(doorway) : false
+  const mailPreview = doorway && (!projectedReceipt || mailShowsEmails)
   const replace = components.some(name => replacesText.has(name)
     || (name === 'RecordList' && hasRecords)
     || (name === 'Table' && tableEnabled) || (name === 'VoiceCall' && !!voiceCall) || (name === 'Mail' && mailPreview))
@@ -101,16 +122,33 @@ export function ChatMessageSurface({
       }
       case 'IntegrationResults': return <MessageUiCards metadata={metadata} isExternalAgent={isExternalAgent} />
       case 'DashboardWidgets': return readMessageEmbedIds(metadata).map(embedId => (
-        <div className="mt-2" key={embedId}><EmbeddedWidget embedId={embedId} surface="message" place={investigationPlace} /></div>
+        <div className="mt-2" key={embedId}>
+          <Suspense fallback={<EmbeddedWidgetFallback />}>
+            <EmbeddedWidget embedId={embedId} surface="message" place={investigationPlace} />
+          </Suspense>
+        </div>
       ))
-      case 'Dashboard': return <DashboardPresentation threadId={message.threadId}
-        metadata={{ dashboardPresentation: metadata?.dashboardPresentation }} />
-      case 'Tickets': return <TaskListPresentation metadata={metadata} messageId={id} threadId={message.threadId}
-        rootMessageId={message.rootMessageId ?? undefined} projectedReceipt={projectedReceipt} readOnly={readOnly} />
+      case 'Dashboard': return <Suspense fallback={<DashboardFallback />}>
+        <DashboardPresentation threadId={message.threadId}
+          metadata={{ dashboardPresentation: metadata?.dashboardPresentation }} />
+      </Suspense>
+      case 'Tickets': {
+        const tickets = readTaskListPresentation(metadata)
+        return <Suspense fallback={tickets && <TicketListFallback count={tickets.taskIds.length} />}>
+          <TaskListPresentation metadata={metadata} messageId={id} threadId={message.threadId} readOnly={readOnly}
+            rootMessageId={message.rootMessageId ?? undefined} projectedReceipt={projectedReceipt} />
+        </Suspense>
+      }
       case 'RecordList': return hasRecords && <ReferenceListPresentation messageId={id} metadata={metadata} />
       case 'ConnectComms': return !projectedReceipt && <CommsConnectCard metadata={metadata} />
-      case 'ConnectEmail': return !projectedReceipt && <EmailAccountConnectCard metadata={metadata} />
-      case 'Mail': return mailPreview && <MailSurfaceDoorwayChip projectedReceipt={projectedReceipt} messageId={id} metadata={metadata} />
+      case 'ConnectEmail': return !projectedReceipt && <Suspense fallback={<EmailConnectFallback />}>
+        <EmailAccountConnectCard metadata={metadata} />
+      </Suspense>
+      case 'Mail': return mailPreview && (
+        <Suspense fallback={mailShowsEmails ? <EmailCardFallback /> : <MailLauncherFallback />}>
+          <MailSurfaceDoorwayChip projectedReceipt={projectedReceipt} messageId={id} metadata={metadata} />
+        </Suspense>
+      )
       case 'Permissions': return !projectedReceipt && <Suspense fallback={null}><ScopeRequestCard metadata={metadata} /></Suspense>
       case 'RuleReceipt': return <AllowedByRuleCard metadata={metadata} />
       case 'AppSetup': return !projectedReceipt && <Suspense fallback={null}><AppSetupCard metadata={metadata} /></Suspense>
@@ -123,8 +161,13 @@ export function ChatMessageSurface({
       case 'Progress': return <TodoProgressCard metadata={metadata} />
       case 'Handoff': return <AgentHandoffDoorway metadata={metadata} />
       case 'Conversation': return <ConversationCard metadata={metadata} />
-      case 'Research': return <ResearchRunCard projectedReceipt={projectedReceipt} metadata={metadata} />
-      case 'ResearchNotice': return <ResearchNoticeActions projectedReceipt={projectedReceipt} metadata={metadata} />
+      case 'Research': return <Suspense fallback={<ResearchCardFallback />}>
+        <ResearchRunCard projectedReceipt={projectedReceipt} metadata={metadata} />
+      </Suspense>
+      // The notice's actions draw nothing until their run is read, so nothing holds their place.
+      case 'ResearchNotice': return <Suspense fallback={null}>
+        <ResearchNoticeActions projectedReceipt={projectedReceipt} metadata={metadata} />
+      </Suspense>
       case 'Outbox': return <OutboxRequestCard metadata={metadata} />
       case 'Table': return tableEnabled && <Suspense fallback={null}><TableCard metadata={metadata} /></Suspense>
       case 'WorkflowRun': return <WorkflowRunCard projectedReceipt={projectedReceipt} metadata={metadata} />

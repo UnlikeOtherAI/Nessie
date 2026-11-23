@@ -4,9 +4,9 @@ import test from 'node:test'
 import type { InfiniteData } from '@tanstack/react-query'
 import type { CommsConversationListResponse, CommsConversationSummary } from '@nessie/schemas'
 
-import { commsInboxCriteria, commsInboxListFilters, commsInboxPath } from '../src/components/features/comms/inbox-criteria.js'
+import { commsInboxCriteria, commsInboxListFilters, commsInboxPath } from '../src/facades/comms/inbox-criteria.js'
 import { queueDateLabel, unreadBadgeLabel } from '../src/components/features/comms/inbox-format.js'
-import { LIFECYCLE_STAGE_TONES, lifecycleStageTone } from '../src/components/features/comms/lifecycle-stage.js'
+import { LIFECYCLE_STAGE_TONES, lifecycleStageTone } from '../src/facades/comms/lifecycle-stage.js'
 import { withConversationUnread } from '../src/facades/comms/unread.js'
 
 /** An Inbox row's time, unread count and stage (docs/plans/2026-09-28-comms/inbox.md §2). */

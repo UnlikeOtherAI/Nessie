@@ -604,7 +604,7 @@ Settled by Ondrej, 2026-09-28:
     navy column beside the Projects menu was a second menu. The project's
     documents are rows under its Docs row, drawn by the Documents tree's own
     `documentsTreePages`. The tab publishes them
-    (`knowledge/finder/project-documents-menu.ts`) and keeps what is open
+    (`components/shared/project-documents-menu.ts`) and keeps what is open
     among the folders while it is on screen; Docs' own chevron is remembered
     beside Boards'.
 

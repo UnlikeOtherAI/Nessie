@@ -8,9 +8,9 @@ import { agentStatusSentence } from '../../../../lib/status-sentences'
 import { Pill } from '../../../primitives/Pill'
 import { useAdminContentFrame } from '../../../shared/AdminContentFrame'
 import { RunStopButton } from '../../../shared/RunStopButton'
-import { AgentAvailability } from '../AgentAvailability'
+import { AgentAvailability } from '../../../shared/AgentAvailability'
 import { agentOwnershipLabel } from '../AgentOwnershipState'
-import { agentDisplayName, agentDisplayRole } from '../agent-display-name'
+import { agentDisplayName, agentDisplayRole } from '../../../../facades/agents/agent-display-name'
 import { useAgentEditViewer } from '../agent-edit-authority'
 
 type AgentPageIntroProps = {

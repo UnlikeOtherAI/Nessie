@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { whenStackSettled } from '../../../../navigation/transition-state'
-import { readFocusComposerIntent } from '../../agents/conversations/conversation-intent'
+import { readFocusComposerIntent } from '../../../../facades/agents/conversations/conversation-intent'
 
 /**
  * Puts the caret in the reply composer when the panel was opened to write in

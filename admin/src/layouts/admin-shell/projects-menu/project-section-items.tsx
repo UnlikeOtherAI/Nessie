@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next'
 
-import type { ProjectDocumentsMenu } from '../../../components/features/knowledge/finder/project-documents-menu'
-import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
-import { BoardIcon } from '../../../components/features/projects/kanban/BoardIcon'
+import type { ProjectDocumentsMenu } from '../../../components/shared/project-documents-menu'
+import { projectBoardName } from '../../../facades/boards/board-name-presentation'
+import { BoardIcon } from '../../../components/shared/BoardIcon'
 import type { IconName } from '../../../components/primitives/icons'
 import {
   sidebarBranch,

@@ -1,5 +1,6 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
@@ -15,9 +16,16 @@ import {
   readResearchBriefPrefill,
   researchBriefHref,
 } from '../../../facades/deep-water/navigation'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useRedirect } from '../../../navigation/redirect'
 import { resolveBriefOrigin, type NewBriefPlace, type OpenNewBrief } from './research-brief-origin'
-import { ResearchBriefDialog } from './ResearchBriefDialog'
+
+// A screen that can show a brief carries this host and nothing of the brief:
+// the dialog (its form, the planner conversation, the report) loads when one
+// is opened, by a press or by an address that names a run
+// (docs/standards/admin/first-load.md).
+const ResearchBriefDialog = lazyDoorway(() =>
+  import('./ResearchBriefDialog').then((module) => module.ResearchBriefDialog))
 
 /**
  * The one place a screen shows a DeepWater research brief over itself.
@@ -73,11 +81,13 @@ export const ResearchBriefHost = ({
   }, [location.state, setSearchParams])
 
   const open = useCallback((next: string) => {
+    ResearchBriefDialog.preload()
     setNewBrief(null)
     writeRunId(next)
   }, [writeRunId])
 
   const openNew = useCallback<OpenNewBrief>((topic, place) => {
+    ResearchBriefDialog.preload()
     if (runId) writeRunId(null)
     setNewBrief({ place, topic: topic ?? '' })
   }, [runId, writeRunId])
@@ -113,16 +123,18 @@ export const ResearchBriefHost = ({
     <ResearchBriefHostContext.Provider value={value}>
       {children}
       {runId || newBrief ? (
-        <ResearchBriefDialog
-          freshForRunId={newBrief?.place?.freshForRunId}
-          initialTopic={newBrief?.topic ?? ''}
-          onClose={close}
-          onCreated={open}
-          onStartAgain={openNew}
-          origin={briefOrigin}
-          runId={runId}
-          screenOrigin={origin}
-        />
+        <Suspense fallback={null}>
+          <ResearchBriefDialog
+            freshForRunId={newBrief?.place?.freshForRunId}
+            initialTopic={newBrief?.topic ?? ''}
+            onClose={close}
+            onCreated={open}
+            onStartAgain={openNew}
+            origin={briefOrigin}
+            runId={runId}
+            screenOrigin={origin}
+          />
+        </Suspense>
       ) : null}
     </ResearchBriefHostContext.Provider>
   )
@@ -143,5 +155,7 @@ export const useResearchBriefDoorway = () => {
     },
     /** A new brief from this screen, pre-filled with a question; null without a host. */
     openNew: host ? host.openNew : null,
+    /** Starts loading the brief's code, for a doorway's pointer-enter and focus. */
+    preload: ResearchBriefDialog.preload,
   }), [host, navigate])
 }

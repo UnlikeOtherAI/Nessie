@@ -50,5 +50,22 @@
     "title": "設定方法を見る",
     "text": "利用できる正確なアドレスと各ステータスの意味を含む手順ガイドは、<guide>自分のコンピューター上のAIモデル</guide>をご覧ください。アプリのインストール方法は<setup>Nessie Computerを設定する</setup>にあります。",
     "cta": "招待をリクエスト"
+  },
+  "routes": {
+    "label": "リクエストの行き先",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "お使いのコンピューターまたはオフィスのネットワーク",
+    "plan": {
+      "title": "自分のAIプラン",
+      "program": "CodexまたはClaude Code",
+      "provider": "OpenAIまたはAnthropic",
+      "note": "モデルは提供元のクラウドで動きます。"
+    },
+    "hosted": {
+      "title": "自分でホストするモデル",
+      "server": "自分のモデルサーバー",
+      "note": "リクエストはネットワークの外に出ません。"
+    }
   }
 }

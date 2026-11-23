@@ -54,5 +54,17 @@
       "alt": "Die Listenansicht: jedes Ticket in einer Zeile, die Tickets der Epics Allergen labels und Menu photography darunter eingerückt, jeweils mit Spalte, zuständiger Person und Frist.",
       "caption": "Epics bündeln größere Aufgaben."
     }
+  },
+  "holders": {
+    "title": "Wer die Tickets eines Boards hat",
+    "people": "Personen",
+    "agents": "Agenten",
+    "columns": [
+      "To do",
+      "In Arbeit",
+      "Review",
+      "Erledigt"
+    ],
+    "note": "Ein Beispiel-Board, keine Messung. Das Ticket eines Agenten wartet in Review, bis eine Person es prüft."
   }
 }

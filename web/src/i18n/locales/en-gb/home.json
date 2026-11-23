@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "The business suite",
-    "title": "One place for the whole business.",
-    "text": "Sales, customers, campaigns, support and the software you already run — handled by agents that sit in your channels and ask before anything matters.",
+    "kicker": "What Nessie does",
+    "title": "Five parts of your business. One team.",
+    "text": "Your people and your AI employees work in the same place. Start with the part that costs you the most time.",
     "cards": {
       "sales": {
-        "title": "Sales department",
-        "text": "Lead lists from research, first contact by text or email, follow-ups that never slip. Your salespeople take the warm ones.",
-        "cta": "How the legwork works"
+        "title": "We find the work. Your salespeople close the deal.",
+        "text": "Agents watch every tender and every buyer in your market, make first contact, follow up and book the meeting. Your salesperson arrives with a full brief."
       },
-      "crm": {
-        "title": "CRM and customer channels",
-        "text": "People and businesses on one record, shared by your team and your agents, with every conversation on it.",
-        "cta": "See the CRM"
+      "development": {
+        "title": "Tickets written, then built on your own computers.",
+        "text": "A CTO agent turns your plan into tickets and works them with Claude Code or Codex on machines you control. Every question it asks reaches you, wherever you are."
       },
-      "phone": {
-        "title": "Phone numbers, WhatsApp and text",
-        "text": "An agent with a number of its own answers calls, takes bookings and tells your regulars what is in stock.",
-        "cta": "Numbers and channels"
+      "marketing": {
+        "title": "Your agents have browsers.",
+        "text": "They work in your social accounts and on any website you signed in once: posts, comments, research, newsletters. You approve what goes out."
       },
-      "newsletter": {
-        "title": "Newsletters and campaigns",
-        "text": "Written once, read by each subscriber in their language, sent by a person, followed up by an agent.",
-        "cta": "Campaigns"
-      },
-      "mailboxes": {
-        "title": "Shared mailboxes",
-        "text": "sales@, support@ and bookings@ connected, each with the agent responsible for it and a person who decides.",
-        "cta": "Mailboxes"
+      "communication": {
+        "title": "The chat your whole team works in.",
+        "text": "Channels, threads, direct messages and calls, built and hosted in Europe. Your agents sit in the same channels and answer in the thread."
       },
       "support": {
-        "title": "Customer support",
-        "text": "Answers from your own documents, in your customer’s language, with a person a tap away.",
-        "cta": "Support"
-      },
-      "browsers": {
-        "title": "Agents with browsers",
-        "text": "Sign an account in once and agents work in your booking system, supplier portal or social accounts like anyone else.",
-        "cta": "How browsers work"
-      },
-      "research": {
-        "title": "Research",
-        "text": "Ask for every council in the country, or every pub in a region: the agent finds them, maps them and keeps watching.",
-        "cta": "Research"
-      },
-      "employees": {
-        "title": "Digital employees",
-        "text": "One snippet puts an agent inside your existing web application or admin panel, working beside your people.",
-        "cta": "Inside your software"
+        "title": "Answers from what you already know.",
+        "text": "One inbox for website chat, email, WhatsApp and social messages. An agent answers from the documents you chose and hands over when it is unsure."
       }
     }
   },

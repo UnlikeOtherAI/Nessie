@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Una sessió de programació a la secció Dev de Nessie: Claude Code en un Mac de compilació demana executar les proves del projecte, amb botons per aprovar o refusar.",
     "caption": "Claude Code demana permís abans d'executar una comanda. El propietari respon des de Dev."
+  },
+  "flow": {
+    "label": "Del pla al codi revisat",
+    "you": "Tu",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Pla",
+        "text": "Tu descrius la feina."
+      },
+      {
+        "title": "Tiquets",
+        "text": "El CTO els escriu al tauler."
+      },
+      {
+        "title": "Sessió",
+        "text": "Claude Code o Codex treballa al teu ordinador."
+      },
+      {
+        "title": "Aprovació",
+        "text": "Respons les seves preguntes des de Dev."
+      },
+      {
+        "title": "Revisió",
+        "text": "Tu comproves el resultat."
+      }
+    ]
   }
 }

@@ -1,9 +1,10 @@
-import { Skeleton } from '../../primitives/Skeleton'
+import { Skeleton, SkeletonBlock } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { useCallback, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 
 import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
@@ -18,14 +19,32 @@ import {
   type ApprovalDuration,
 } from '../../../facades/approvals/gate-hooks'
 import { useToasts } from '../../../providers/ToastProvider'
-import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
-import { OutreachApprovalCard } from '../comms/outreach/OutreachApprovalCard'
-import { CommsRecordApprovalCard } from '../comms/CommsRecordApprovalCard'
-import { MailApprovalForm } from './MailApprovalForm'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
+import { ChatCardShell } from '../../shared/ChatCardShell'
+
+// The gate is part of every conversation, so a request and its Approve and
+// Cancel are never waited for. A request of another feature's own kind — a
+// DeepCRM decision, an outreach batch, a customer record, an email to send —
+// is drawn by that feature's form, which loads when such a request is shown
+// (docs/standards/admin/first-load.md). The two previews drawn inside the
+// ordinary card stay here: its Approve must never be live before the email or
+// the ticket comment it approves can be seen.
+const DeepCrmApprovalCard = lazyDoorway(() => import('../deep-crm/DeepCrmApprovalCard')
+  .then((module) => module.DeepCrmApprovalCard))
+const OutreachApprovalCard = lazyDoorway(() => import('../comms/outreach/OutreachApprovalCard')
+  .then((module) => module.OutreachApprovalCard))
+const CommsRecordApprovalCard = lazyDoorway(() => import('../comms/CommsRecordApprovalCard')
+  .then((module) => module.CommsRecordApprovalCard))
+const MailApprovalForm = lazyDoorway(() => import('./MailApprovalForm')
+  .then((module) => module.MailApprovalForm))
+
+/** Holds a feature's request card open while its code loads; the card then shows its own waiting state. */
+const requestCardFallback = <SkeletonBlock className="mt-2 h-16 w-full max-w-2xl rounded-lg" />
+/** The email form's own waiting shape: one card around the frozen draft's skeleton. */
+const mailFormFallback = <ChatCardShell><Skeleton variant="detail" /></ChatCardShell>
 
 type Resolution = 'approved' | 'rejected'
 
@@ -92,11 +111,15 @@ export const ApprovalGate = ({
   const gate = readApprovalGate(metadata)
   const { approval, clients } = useApprovalPresentation(gate)
   const active = !projectedReceipt && gate?.status === 'pending' && approval.data?.status === 'pending'
+  // An email to an agent's subscribers is shown whole, like any send, on the ordinary card
+  // (docs/standards/agent-email-subscribers.md).
   const mailSendTool = gate?.toolName === 'email_send' || gate?.toolName === 'mailbox_send'
-    || gate?.toolName === 'gmail_draft_send' || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
+    || gate?.toolName === 'gmail_draft_send' || gate?.toolName === 'email_subscribers_send'
+    || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
     ? gate.toolName : undefined
   const isMailSend = Boolean(mailSendTool)
   const isGmailSend = mailSendTool === 'gmail_draft_send'
+  const usesMailForm = mailSendTool === 'clients_reply' || mailSendTool === 'email_send'
   const mailDraft = useMailSendApprovalDraft(
     mailSendTool, isMailSend ? gate?.approvalId : undefined, Boolean(active),
   )
@@ -165,24 +188,30 @@ export const ApprovalGate = ({
     || approval.data?.action === APPROVAL_ACTIONS.deepCrmToolContinue
   ) {
     return <>{messageContent}
-      <DeepCrmApprovalCard
-        approval={approval.data ?? null}
-        gateStatus={gate.status}
-        isError={approval.isError}
-        isRetrying={approval.isFetching}
-        onRetry={() => { void approval.refetch() }}
-      />
+      <Suspense fallback={requestCardFallback}>
+        <DeepCrmApprovalCard
+          approval={approval.data ?? null}
+          gateStatus={gate.status}
+          isError={approval.isError}
+          isRetrying={approval.isFetching}
+          onRetry={() => { void approval.refetch() }}
+        />
+      </Suspense>
     </>
   }
 
   if (gate.action === APPROVAL_ACTIONS.clientsBatchSend) {
-    return <>{messageContent}<OutreachApprovalCard active={Boolean(active)} approval={approval.data}
-      failed={approval.isError} onRetry={() => { void approval.refetch() }} /></>
+    return <>{messageContent}<Suspense fallback={requestCardFallback}>
+      <OutreachApprovalCard active={Boolean(active)} approval={approval.data}
+        failed={approval.isError} onRetry={() => { void approval.refetch() }} />
+    </Suspense></>
   }
 
   // A customer run's proposal is drawn from its entry as the viewer reads it, never from the stored sentence.
   if (gate.action === APPROVAL_ACTIONS.clientsRecordApply) {
-    return <CommsRecordApprovalCard context={approval.data?.context} fallback={comms('records.cardFallback')} />
+    return <Suspense fallback={requestCardFallback}>
+      <CommsRecordApprovalCard context={approval.data?.context} fallback={comms('records.cardFallback')} />
+    </Suspense>
   }
 
   // Server-authored: a plain-language description beats the tool id, and the
@@ -197,10 +226,10 @@ export const ApprovalGate = ({
       && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
         && readyFiles.ids.includes(file.id))))
   // Which agent is asking. The same resolution the audit trail uses, for the
-  // same reason: an id answers nothing about whether to say yes.
-  const asker = approval.data?.agentId
-    ? resolveActor('agent', approval.data.agentId)
-    : null
+  // same reason: an id answers nothing about whether to say yes, so an agent the
+  // surface cannot name (a family chat has no agent directory) is left out.
+  const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
+  const asker = resolvedAsker?.named ? resolvedAsker : null
   const submit = (resolution: Resolution) => {
     resolve.mutate(
       { id: gate.approvalId, resolution },
@@ -218,12 +247,17 @@ export const ApprovalGate = ({
     )
   }
 
-  if (mailSendTool === 'clients_reply' || mailSendTool === 'email_send') {
+  if (usesMailForm) {
+    // The card names its kind before the request itself is read, so the email
+    // form loads beside that read and is there when the request can be answered.
+    if (gate.status === 'pending') MailApprovalForm.preload()
     if (!active) return null
-    return <><MailApprovalForm draft={mailDraft.data} loading={mailDraft.isLoading} failed={mailDraft.isError}
-      pending={resolve.isPending} error={resolve.isError ? t('child.approvalGate.resolveError') : null}
-      onSend={() => resolve.mutate({ id: gate.approvalId, resolution: 'approved' })}
-      onCancel={() => resolve.mutate({ id: gate.approvalId, resolution: 'rejected' })} />
+    return <><Suspense fallback={mailFormFallback}>
+      <MailApprovalForm draft={mailDraft.data} loading={mailDraft.isLoading} failed={mailDraft.isError}
+        pending={resolve.isPending} error={resolve.isError ? t('child.approvalGate.resolveError') : null}
+        onSend={() => resolve.mutate({ id: gate.approvalId, resolution: 'approved' })}
+        onCancel={() => resolve.mutate({ id: gate.approvalId, resolution: 'rejected' })} />
+    </Suspense>
       {clients.conversationPath ? <button className="admin-button admin-button-secondary mt-2" type="button"
         onClick={() => navigate(clients.conversationPath!)}>{comms('sender.openConversation')}</button> : null}</>
   }
@@ -250,7 +284,8 @@ export const ApprovalGate = ({
       ) : null}
       {boundaryReason ? (
         <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          {t('child.approvalGate.boundaryPrompt')} {boundaryReason}
+          {/* A send's reason is its own sentence; the prompt belongs to a note's automated review. */}
+          {isMailSend ? boundaryReason : `${t('child.approvalGate.boundaryPrompt')} ${boundaryReason}`}
         </p>
       ) : null}
       {details && isContentPreview ? (

@@ -53,5 +53,15 @@
     "title": "Se det i din branche",
     "text": "Siden for <brewery>bryggeriet</brewery> følger en sms-først-strategi på tværs af hver pub i landet; siderne for <architects>arkitektfirmaet</architects> og <builders>bygmesteren</builders> overvåger råd og udbud; siden for <recruiters>rekruttering</recruiters> finder kandidater natten over. De samme mekanismer kører i <crm>CRM, telefonnumre og delte postkasser</crm>.",
     "cta": "Anmod om en invitation"
+  },
+  "day": {
+    "title": "En sælgers dag",
+    "before": "Uden agenter",
+    "after": "Med agenter",
+    "legwork": "Det tunge arbejde: lister, første beskeder, opfølgning, research",
+    "approve": "Godkende det, agenterne sender",
+    "talk": "Samtaler med interesserede købere",
+    "hours": "{{count}} t",
+    "note": "En illustration af en otte timers dag, ikke en måling."
   }
 }

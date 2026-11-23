@@ -109,6 +109,12 @@
       "todo": "Ihm erlauben, die E-Mails der Person zu lesen, die darum bittet",
       "done": "Liest die E-Mails der Person, die darum bittet",
       "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Lesen von E-Mails zu erlauben"
+    },
+    "emailSubscribers": {
+      "offer": "Den Personen im Team E-Mails senden, die sie einschalten",
+      "todo": "Ihm erlauben, Personen E-Mails zu senden, die sie einschalten",
+      "done": "Sendet E-Mails an Personen, die sie eingeschaltet haben",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Senden von E-Mails zu erlauben"
     }
   }
 }

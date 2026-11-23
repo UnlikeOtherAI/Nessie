@@ -22,7 +22,7 @@ import {
   type SidebarMenuModel,
 } from './model'
 import { SidebarMenuCollapse } from './SidebarMenuCollapse'
-import { SidebarMenuChildrenView } from './SidebarMenuList'
+import { preloadSidebarMenuReorder, SidebarMenuChildrenView } from './SidebarMenuList'
 import { SidebarRowMenu } from './SidebarRowMenu'
 
 type SidebarMenuProps = {
@@ -146,6 +146,7 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
     useImperativeHandle(ref, () => ({ closeMenus: () => setOpenMenuRowId(null) }), [])
     // A row's menu belongs to the page it was opened on.
     useEffect(() => { setOpenMenuRowId(null) }, [pathname])
+    useEffect(preloadSidebarMenuReorder, [])
 
     const touch = isReactNativeWebView()
     const context = useMemo<SidebarMenuContextValue>(

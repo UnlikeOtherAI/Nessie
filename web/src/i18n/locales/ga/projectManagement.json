@@ -54,5 +54,17 @@
       "alt": "Radharc Liosta: gach ticéad ar líne amháin, ticéid na n-eipiceanna Lipéid aileirgine agus Grianghrafadóireacht biachlainne eangaithe faoina, gach ceann acu lena cholún, sannaí agus sprioc-dáta.",
       "caption": "Coinníonn eipicí píosaí níos mó oibre le chéile."
     }
+  },
+  "holders": {
+    "title": "Cé a shealbhaíonn na ticéid ar chlár amháin",
+    "people": "Daoine",
+    "agents": "Gníomhairí",
+    "columns": [
+      "Le déanamh",
+      "Ar siúl",
+      "Athbhreithniú",
+      "Déanta"
+    ],
+    "note": "Clár samplach, ní tomhas. Fanann ticéad gníomhaire in Athbhreithniú go seiceálfaidh duine é."
   }
 }

@@ -54,5 +54,17 @@
       "alt": "Pogled Seznam: vsaka naloga v eni vrstici, naloge epikov Alergeni in Fotografiranje jedilnika zamaknjene pod njima, vsaka s svojim stolpcem, odgovorno osebo in rokom.",
       "caption": "Epiki držijo skupaj večje kose dela."
     }
+  },
+  "holders": {
+    "title": "Kdo drži naloge na eni tabli",
+    "people": "Ljudje",
+    "agents": "Agenti",
+    "columns": [
+      "Za narediti",
+      "V teku",
+      "Pregled",
+      "Opravljeno"
+    ],
+    "note": "Primer table, ne meritev. Agentova naloga čaka v Pregledu, dokler je oseba ne preveri."
   }
 }
