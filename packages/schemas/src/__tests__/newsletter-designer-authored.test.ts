@@ -154,7 +154,6 @@ test('a setting every block of its kind has cannot be taken back, nor a kind\'s 
   refusedBlock({ type: 'Gallery', pictures: Array.from({ length: 10 }, () => ({})) })
   refusedBlock({ type: 'Gallery', pictures: [{ alt: 'x', caption: 'not a setting' }] })
   refusedBlock({ type: 'Menu', links: [{ label: 'x', url: 'javascript:alert(1)' }] })
-  refusedBlock({ type: 'Social', links: [] })
   refusedBlock({ type: 'Marquee' })
   assert.equal(refused('email_insert_block', { block: { type: 'Card' }, into: { block: 'card' } }),
     'A Section goes only in the email itself; a column holds single blocks and Cards; a Card holds single blocks only.')

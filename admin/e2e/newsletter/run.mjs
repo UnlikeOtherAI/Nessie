@@ -130,8 +130,10 @@ const settle = async (tab) => {
     .every((frame) => frame.contentDocument?.readyState === 'complete' && frame.offsetHeight > 1), null, { timeout: 60_000 })
   await tab.waitForTimeout(500)
 }
-const shoot = async (tab, name, options = {}) => {
-  await settle(tab)
+const shoot = async (tab, name, { settled = true, ...options } = {}) => {
+  // A screen that is still loading has nothing to settle: a frame kept from an earlier visit never fills in.
+  if (settled) await settle(tab)
+  else await tab.waitForTimeout(500)
   await tab.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
   shots += 1
 }
@@ -179,7 +181,9 @@ try {
           throw error
         }
       }
-      await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
+      await shoot(tab, `${screen.name}-${width}.png`, {
+        fullPage: !screen.open && !screen.name.startsWith('builder'), settled: !screen.status,
+      })
       if (screen.name === 'dialog-new-campaign') {
         const dialog = tab.getByRole('dialog', { name: 'New campaign', exact: true })
         const create = dialog.getByRole('button', { name: 'Create campaign', exact: true })
