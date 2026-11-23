@@ -19,6 +19,7 @@ import './i18n/language.css'
 import './home/region-badge.css'
 import './pages/download/download.css'
 import './pages/dictation.css'
+import './pages/docs-home.css'
 import './pages/new-business/new-business.css'
 import './pages/new-business/visuals.css'
 

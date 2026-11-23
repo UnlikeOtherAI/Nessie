@@ -4,8 +4,9 @@
 // panel lists the Overview and one row per category; a category's pages open
 // beside it on hover or keyboard focus, with the pages that sit under another
 // indented beneath it. A category row is itself a link, to its section of the
-// docs home, and carries that section's drawing, small. In the phone drawer
-// the pages fold open under their category instead, from the chevron beside it.
+// docs home, and leads with a close-up of that section's scene. In the phone
+// drawer the pages fold open under their category instead, from the chevron
+// beside it.
 
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -99,10 +100,10 @@ export const DocsMenuPanel = ({ onNavigate }: { onNavigate: () => void }) => {
                   <img
                     alt=""
                     className="n-docs-menu-art"
-                    height={90}
+                    height={128}
                     loading="lazy"
-                    src={docsCategoryArt(category, 'small')}
-                    width={160}
+                    src={docsCategoryArt(category, 'detail')}
+                    width={128}
                   />
                   <strong>
                     {copy.label}

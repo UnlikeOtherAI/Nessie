@@ -40,11 +40,11 @@ test('the tree follows the category order, and every category has words', () => 
   }
 })
 
-test('every category has its drawing, large for the docs home and small for the menu', () => {
+test('every category has its scene, in two widths for the docs home and a detail for the menu', () => {
   for (const category of DOCS_CATEGORIES) {
-    for (const size of ['large', 'small'] as const) {
+    for (const size of ['large', 'medium', 'detail'] as const) {
       const file = resolve(import.meta.dirname, '../public', docsCategoryArt(category, size).slice(1))
-      assert.ok(existsSync(file), `${category} has no ${size} drawing at ${file}`)
+      assert.ok(existsSync(file), `${category} has no ${size} picture at ${file}`)
     }
   }
 })

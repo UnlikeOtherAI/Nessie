@@ -1830,19 +1830,18 @@ button {
   color: rgba(255, 255, 255, 0.4);
 }
 
-/* A category row leads with its docs-home drawing, small. */
+/* A category row leads with a close-up of its docs-home scene. */
 .n-nav .n-docs-menu-category-link {
-  grid-template-columns: 64px minmax(0, 1fr);
-  column-gap: 12px;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 14px;
 }
 
 .n-docs-menu-art {
   grid-row: span 2;
-  align-self: start;
-  width: 64px;
-  height: auto;
-  margin-top: 3px;
-  border-radius: 6px;
+  align-self: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
 }
 
 .n-nav .n-docs-menu-category-shown .n-docs-menu-category-link {
@@ -1950,16 +1949,15 @@ button {
   }
 
   .n-nav .n-docs-menu-category-link {
-    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     align-items: center;
   }
 
   .n-docs-menu-art {
     grid-row: auto;
-    align-self: center;
-    width: 48px;
-    margin-top: 0;
-    border-radius: 4px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
   }
 
   .n-docs-menu-expand {
@@ -4910,33 +4908,6 @@ button {
 .n-prose .n-docs-category-summary {
   margin: 4px 0 0;
   color: var(--n-muted);
-}
-
-/* A category's drawing sits beside its heading and summary; on a phone it
-   comes between the summary and the cards. */
-.n-prose .n-docs-category-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 256px;
-  gap: 16px 32px;
-  align-items: center;
-  margin: 48px 0 0;
-}
-
-.n-prose .n-docs-category-head h2 {
-  margin-top: 0;
-}
-
-.n-prose .n-docs-category-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--n-radius);
-}
-
-@media (max-width: 600px) {
-  .n-prose .n-docs-category-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
