@@ -13,5 +13,6 @@
     "Emails you already wrote stay valid and look the same, except that columns keep equal widths and gaps in more mail apps.",
     "Connected AI apps, Nessie's own agents and the page assistant can list designs, start a campaign's email from one, set your brand and change single blocks of an email.",
     "The newsletter guide on nessie.works/docs covers designs, your brand and the builder's blocks in every website language."
-  ]
+  ],
+  "pullRequest": 1870
 }
