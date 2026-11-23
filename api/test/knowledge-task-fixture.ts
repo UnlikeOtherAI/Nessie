@@ -115,7 +115,12 @@ export const makeApp = (options: MakeAppOptions = {}) => {
   const txPrisma = {
     user: localUser,
     $executeRaw: async () => 0,
-    $queryRaw: async (query: Prisma.Sql) => {
+    $queryRaw: async (query: Prisma.Sql | TemplateStringsArray, ...values: unknown[]) => {
+      if (!('sql' in query)) {
+        assert.match(query.join('?'), /SELECT id FROM projects WHERE id = \?::uuid\s+AND organization_id = \?::uuid AND deleted_at IS NULL FOR SHARE/)
+        const [lockedProjectId, lockedOrganizationId] = values
+        return lockedProjectId === projectId && lockedOrganizationId === organizationId ? [{ id: projectId }] : []
+      }
       assert.ok(query.sql.includes('INSERT INTO knowledge_change_journal'))
       const row = { organizationId: query.values[0], spaceId: query.values[1], kind: query.values[3] }
       journalWrites.push(row)

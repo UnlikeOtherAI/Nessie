@@ -89,7 +89,11 @@ export const createCrmRecordService = (deps: {
     const schema = await (await providerFor(actor, scope, authority)).schema()
     const styles = readProfileMapping(authority)?.optionStyles ?? []
     return {
-      ...schema, ...scope, authorityId: authority.id, authorityBinding: crmCreateAuthorityHash(authority),
+      // The provider's object id wins: a standard-kind scope arrives without one
+      // (often as an explicit `undefined`), and spreading it over the resolved
+      // object left creates with no object id to record their attempt under.
+      ...schema, ...scope, objectId: schema.objectId,
+      authorityId: authority.id, authorityBinding: crmCreateAuthorityHash(authority),
       authorityVersion: authority.updatedAt.toISOString(),
       canConfigure: canConfigureTeamCrm(actor, authority.externalTeamId),
       fields: schema.fields.map((field) => ({ ...field, options: field.options.map((option) => {

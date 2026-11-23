@@ -115,7 +115,7 @@
       "A <strong>Projekt törlése</strong> alatt válassza a <strong>Projekt törlése</strong> lehetőséget, majd a <strong>Törlés</strong> gombot."
     ],
     "after": [
-      "A törlés nem vonható vissza. A Nessie megtagadja, amíg a projektben még vannak dokumentumok, vagy megosztott számítógépek vannak hozzá, és mindegyikhez hivatkozást ad, így semmi sem vész el véletlenül. Egy csapatot tükröző projekt nem törölhető. Ha csak el szeretné tenni, inkább archiválja."
+      "A törlés nem vonható vissza. A Nessie megtagadja, amíg a projektben még vannak dokumentumok, vagy megosztott számítógépek vannak hozzá, és mindegyikhez hivatkozást ad, így semmi sem vész el véletlenül. Egy csapatot tükröző projekt nem törölhető. Ha csak el szeretné tenni, inkább archiválja. A fennmaradó dokumentumok áthelyezése vagy törlése után próbálja újra törölni a projektet."
     ]
   },
   "words": {

@@ -115,7 +115,7 @@
       "Pod <strong>Smazat projekt</strong> zvolte <strong>Smazat projekt</strong> a pak <strong>Smazat</strong>."
     ],
     "after": [
-      "Smazání nelze vrátit zpět. Nessie odmítne, dokud projekt stále drží dokumenty nebo k němu jsou sdílené počítače, a odkáže vás na každý z nich, takže se nic neztratí omylem. Projekt, který zrcadlí tým, nelze smazat. Když ho chcete jen odsunout stranou, raději ho archivujte."
+      "Smazání nelze vrátit zpět. Nessie odmítne, dokud projekt stále drží dokumenty nebo k němu jsou sdílené počítače, a odkáže vás na každý z nich, takže se nic neztratí omylem. Projekt, který zrcadlí tým, nelze smazat. Když ho chcete jen odsunout stranou, raději ho archivujte. Až přesunete nebo smažete zbývající dokumenty, zkuste projekt smazat znovu."
     ]
   },
   "words": {

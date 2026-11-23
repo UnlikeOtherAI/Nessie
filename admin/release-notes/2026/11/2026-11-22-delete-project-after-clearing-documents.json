@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Delete a project after clearing its documents",
+  "changes": [
+    "After you move or delete the remaining documents, the empty Project Documents space and previously deleted documents no longer block project deletion."
+  ]
+}

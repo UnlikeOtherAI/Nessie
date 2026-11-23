@@ -115,7 +115,7 @@
       "W sekcji <strong>Usuń projekt</strong> wybierz <strong>Usuń projekt</strong>, a potem <strong>Usuń</strong>."
     ],
     "after": [
-      "Usunięcia nie da się cofnąć. Nessie odmawia, dopóki projekt nadal zawiera dokumenty albo ma udostępnione mu komputery, i wskazuje każdy z nich, by nic nie przepadło przez przypadek. Projektu odzwierciedlającego zespół nie można usunąć. Jeśli chcesz tylko, by nie przeszkadzał, zarchiwizuj go zamiast tego."
+      "Usunięcia nie da się cofnąć. Nessie odmawia, dopóki projekt nadal zawiera dokumenty albo ma udostępnione mu komputery, i wskazuje każdy z nich, by nic nie przepadło przez przypadek. Projektu odzwierciedlającego zespół nie można usunąć. Jeśli chcesz tylko, by nie przeszkadzał, zarchiwizuj go zamiast tego. Po przeniesieniu lub usunięciu pozostałych dokumentów spróbuj ponownie usunąć projekt."
     ]
   },
   "words": {
