@@ -66,9 +66,9 @@ organisation’s name when the team has none:
 A PA identifies the person it represents and visibly includes `.PA`; it does not
 impersonate that person’s human mailbox. Both names are read at send time:
 UnlikeOtherAI owns people, profiles, organisations, teams and their names, and
-Nessie stores none of them for mail. A team or person name UnlikeOtherAI cannot
-return right now leaves the send waiting to retry, never sent under a guessed
-name. An allocated email address is a mail routing record, never an alternative
+Nessie stores none of them for mail. When UnlikeOtherAI cannot return the
+team's name at send time, the reviewed email goes out under the agent's own
+name; a Personal Assistant's person name is required, as before. An allocated email address is a mail routing record, never an alternative
 human identity or organisation directory.
 
 The PA mailbox key is the person, team and PA identity, not the singleton agent

@@ -16,7 +16,7 @@ UOA to allocate one. The sender name reads the team's and organisation's
 current names from the signed `/org/me` response's exact
 `org.team_directory` entry (`readUoaTeamNames`), matching both stable external
 ids and current membership; a PA's name reads its person's current UOA profile.
-Missing membership or names refuse and retry; there is no guessed name. Ordinary names
+A team name UOA cannot return leaves the agent's own name as the sender; there is no guessed name. Ordinary names
 use a team-scoped database expression index over the single
 `nessie_agent_name_key` function (NFKC, Unicode whitespace trim, database lowercase)
 names, covering direct creation, Designer, Store installation and rename writes.

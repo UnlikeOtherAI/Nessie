@@ -51,4 +51,6 @@ test('recipients read the agent and its team, or the organisation when the team 
   assert.equal(await resolveMailboxSenderName(local, { ...input, displayName: null, teamId: 'team' }),
     'Research - Local org')
   assert.equal(mailboxSenderName('Research', null), 'Research')
+  assert.equal(await resolveMailboxSenderName(bound, { ...input, displayName: null, teamId: 'team' },
+    { readTeamNames: async () => null }), 'Research', 'an unavailable team name never holds a send back')
 })

@@ -53,13 +53,17 @@ export const resolveMailboxTeamLabel = async (
   return names.teamName || names.orgName || null
 }
 
-/** The From name recipients see: `{agent name} - {team name}`. */
+/**
+ * The From name recipients see: `{agent name} - {team name}`. The team part
+ * is cosmetic, so a team name UnlikeOtherAI cannot give right now sends the
+ * email under the agent's own name rather than holding a reviewed email back.
+ */
 export const resolveMailboxSenderName = async (
   prisma: PrismaClient, input: DisplayInput & { teamId: string }, deps: MailboxDisplayDeps = {},
 ): Promise<string> => {
   const [name, team] = await Promise.all([
     resolveMailboxDisplayName(prisma, input, deps),
-    resolveMailboxTeamLabel(prisma, input, deps),
+    resolveMailboxTeamLabel(prisma, input, deps).catch(() => null),
   ])
   return mailboxSenderName(name, team)
 }
