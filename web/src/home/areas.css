@@ -2,9 +2,13 @@
    (home/header.tsx → AreasPanel) and the homepage band under the hero
    (home/suite.tsx). Both draw `solutionAreas` in home/content.ts. */
 
-/* The Solutions panel: five columns, one per area. */
+/* The Solutions panel: five columns, one per area. Its width counts its padding
+   and border, so on a narrow desktop window the cap it shares with the Docs
+   panel (the window less 32px) holds, and useInsideWindow can keep all of it
+   inside. */
 .n-nav-panel-wide.n-nav-panel-areas {
-  width: 1040px;
+  box-sizing: border-box;
+  width: 1058px;
 }
 
 .n-areas-menu ul {

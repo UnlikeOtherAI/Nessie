@@ -1761,6 +1761,27 @@ button {
   transform: none;
 }
 
+/* A closed panel takes no room. Hidden only by opacity, it still widened the
+   page: the Solutions panel hung 47px past the right edge of a 1280px window,
+   so every page scrolled sideways. An open panel fades in from display: none,
+   and `useInsideWindow` (home/docs-menu.tsx) keeps a wide one in the window. */
+@media (min-width: 901px) {
+  .n-nav-panel:not(.n-nav-panel-open) {
+    display: none;
+  }
+
+  .n-nav-panel {
+    transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete;
+  }
+
+  @starting-style {
+    .n-nav-panel-open {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+}
+
 .n-nav .n-nav-panel-item {
   display: grid;
   gap: 2px;
@@ -2177,6 +2198,14 @@ button {
 
 .n-prose a:not(.n-btn):hover {
   text-decoration-color: currentcolor;
+}
+
+/* A button in an article keeps to the column: a long label wraps onto a
+   second line rather than pushing the page wider than a phone. */
+.n-prose .n-btn {
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
 }
 
 .n-prose strong {
