@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { buildViewerThreadWhere } from '../src/agent-conversation-access.js'
 import { buildDisclosureReadableThreadWhere } from '../src/agent-record.js'
-import { ensureAgentMailbox, loadAgentMailbox, updateAgentMailbox, retireAgentMailbox } from '../src/agent-mailbox.js'
+import { ensureAgentMailbox, loadAgentMailbox, updateAgentMailbox } from '../src/agent-mailbox.js'
 import { addMailboxSender, allowMailboxCorrespondents, listMailboxSenders, matchMailboxSender,
   removeMailboxSender } from '../src/agent-mailbox-senders.js'
 
@@ -89,16 +89,13 @@ dbTest('every agent mailbox is its own id under the agent subdomain, once per pe
       teamId: teams[0].id, enabled: true })
     assert.equal(resumed?.id, first.id)
     assert.equal(resumed?.canSend, false)
-    await prisma.emailMessage.update({ where: { id: queued.id }, data: { deliveryState: 'queued' } })
-    await retireAgentMailbox(prisma, { mailboxId: first.id, organizationId: org.id, teamId: teams[0].id })
-    assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })).deliveryState, 'cancelled')
-    const replacement = await ensure(0, 0)
-    assert.notEqual(replacement.address, first.address, 'a retired address is never reused')
+    assert.equal(resumed?.address, first.address, 'turning receiving off and on keeps the address')
+    assert.equal((await ensure(0, 0)).id, first.id)
     const normalHomeThread = await prisma.thread.findFirstOrThrow({ where: { channelId: first.channelId,
       emailConversation: { is: null } } })
     assert.equal(await prisma.thread.count({ where: { id: normalHomeThread.id,
       ...buildViewerThreadWhere(users[0].id, org.id, teams[0].id) } }), 1,
-    'retiring email cannot hide the person’s ordinary PA conversation')
+    'the PA mailbox in its home cannot hide the person’s ordinary PA conversation')
     const privateAgent = await prisma.agent.create({ data: { name: 'Private Scout', organizationId: org.id,
       teamId: teams[0].id, ownerUserId: users[0].id, visibility: 'private' } })
     const privateMailbox = await ensureAgentMailbox(prisma, { agentId: privateAgent.id, organizationId: org.id,

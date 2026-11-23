@@ -210,35 +210,6 @@ export const updateAgentMailbox = async (
     return row ? mailboxRecord(row) : null
   })
 }
-export const retireAgentMailbox = async (
-  prisma: PrismaClient, input: { mailboxId: string; organizationId: string; teamId: string | null },
-  authority: MailboxWriteAuthority = {},
-): Promise<boolean> => {
-  if (!input.teamId) return false
-  const teamId = input.teamId
-  return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${input.mailboxId}::uuid
-      AND organization_id = ${input.organizationId}::uuid AND team_id = ${input.teamId}::uuid FOR UPDATE`
-    const mailbox = await tx.agentMailbox.findFirst({ where: { id: input.mailboxId,
-      organizationId: input.organizationId, teamId },
-      select: { agentId: true, principalUserId: true, agent: { select: { agentKind: true } } } })
-    if (!mailbox || !await assertMailboxWriteAuthority(tx, { ...mailbox,
-      organizationId: input.organizationId, teamId }, authority)) return false
-
-    const changed = await tx.agentMailbox.updateMany({
-      where: { id: input.mailboxId, organizationId: input.organizationId, teamId, retiredAt: null },
-      data: { retiredAt: new Date(), enabled: false, canSend: false,
-        status: 'suspended', statusReason: 'Mailbox retired.' },
-    })
-    if (changed.count) await tx.emailMessage.updateMany({
-      where: { mailboxId: input.mailboxId, organizationId: input.organizationId, direction: 'outbound',
-        OR: [{ deliveryState: 'queued' }, { deliveryState: null }] },
-      data: { deliveryState: 'cancelled' },
-    })
-    return Boolean(changed.count)
-  })
-}
-
 export const resolveMailboxByAddress = async (prisma: PrismaClient, address: string) =>
   prisma.agentMailbox.findFirst({ where: { address: address.toLowerCase(), deletedAt: null,
     retiredAt: null, status: 'active', enabled: true, agent: { deletedAt: null } },

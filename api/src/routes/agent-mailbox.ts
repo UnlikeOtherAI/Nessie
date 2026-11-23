@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
 import { AgentMailboxFilterSchema, UpdateAgentMailboxBodySchema } from '@nessie/schemas'
-import { AgentMailboxError, MailboxSignatureSettingsError, retireAgentMailbox, updateAgentMailbox,
+import { AgentMailboxError, MailboxSignatureSettingsError, updateAgentMailbox,
   writeMailboxSignatureSettings } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
@@ -27,6 +27,8 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   })
   // Every agent a person can use has an address; this read allocates it the
   // first time (receiving and sending off), and is the only read that does.
+  // There is no route that takes an address away: turning receiving off keeps
+  // it, and deleting the agent ends its mailbox.
   app.get('/api/agents/:agentId/mailbox', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
@@ -85,21 +87,6 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
       if (!(error instanceof AgentMailboxError)) throw error
       return sendApiError(reply, 409, error.refusal.toUpperCase(), error.message)
     }
-  })
-  app.delete('/api/agents/:agentId/mailbox', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
-    const { agentId } = request.params as { agentId: string }
-    const existing = await manageableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
-    if (!existing) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-    const retired = await retireAgentMailbox(prisma, { mailboxId: existing.id,
-      organizationId: actor.tenant.organizationId,
-      teamId: actor.tenant.teamId ?? null }, authorityDeps(actor))
-    if (!retired) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
-    await emitAuditEvent(prisma, { action: 'email.mailbox.deleted', actorContext: actor,
-      metadata: { address: existing.address, addressRetired: true }, outcome: 'success',
-        resourceId: existing.id, resourceType: 'agent_mailbox' })
-    return reply.code(204).send()
   })
   app.get('/api/agents/:agentId/mailbox/conversations', async (request, reply) => {
     const actor = requireActorContext(request, reply)

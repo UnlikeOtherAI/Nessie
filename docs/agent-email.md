@@ -178,9 +178,10 @@ configuration is incomplete.
   accepting a message and recording that it did, the message shows
   `delivery_unknown` in the mailbox and stays there — a retry would be a second
   copy in the recipient's inbox, which is not recoverable.
-* **Deleting a mailbox retires its address permanently.** The row is kept and
-  the unique index keeps the local part off the market, so a recycled name can
-  never inherit an old correspondent's trust.
+* **An address is never reused.** It is the mailbox's own id, so no later
+  mailbox can inherit an old correspondent's trust. There is no way to take an
+  agent's address away: turning receiving off keeps it, and deleting the agent
+  ends its mailbox.
 * **Sending requires current authorization**: **Can write emails for you to send** is a separate
   mailbox permission, authorized instructions govern whether it should send,
   and inbound replies pass Jev before waking the agent. The mailbox's send policy decides

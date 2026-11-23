@@ -353,7 +353,7 @@ test follow the verified application deployment.
 Work is complete only after proving:
 
 - Concurrent first reads allocate one id-based address per person, team and
-  agent; a retired address is never reused; nothing is received until
+  agent; an address is never reused; nothing is received until
   receiving is on.
 - Every supported persistent agent has its address, settings and a working
   inbox doorway; PA and private access stays personal.

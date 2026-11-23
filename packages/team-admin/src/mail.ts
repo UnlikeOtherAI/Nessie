@@ -10,7 +10,6 @@ export {
   mailboxRecord,
   loadAgentMailbox,
   resolveMailboxByAddress,
-  retireAgentMailbox,
   updateAgentMailbox,
   type EnsureMailboxInput,
   type MailboxAgent,
