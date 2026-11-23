@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   NEWSLETTER_DESIGN_CATEGORIES,
@@ -22,11 +22,15 @@ import {
 
 import { useViewport } from '../../../../../hooks/useViewport'
 import { Input, Select } from '../../../../shared/FormControls'
+import {
+  createDesignStoreSiteAgentCapabilities, DESIGN_PREVIEW_WIDTHS, type DesignPreviewWidth, type DesignStoreAgentView,
+} from './design-store-site-agent'
 import { DesignPreview } from './DesignPreview'
 import { DESIGN_THUMBNAIL, DesignThumbnail } from './DesignThumbnail'
 import { IndustryStrip } from './IndustryStrip'
 import { useNewsletterDesigns } from './registry'
 import { useElementWidth } from './useElementWidth'
+import { usePageTools } from './usePageTools'
 
 /** A design as a person leaves the store with it: the email it becomes, and what they chose of it. */
 export type ChosenDesign = {
@@ -74,6 +78,8 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
   const [category, setCategory] = useState<'all' | NewsletterDesignCategory>('all')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<{ choice: DesignChoice; id: string } | null>(initial ?? null)
+  const [width, setWidth] = useState<DesignPreviewWidth>('desktop')
+  const root = useRef<HTMLDivElement>(null)
 
   const choosePictures = (next: DesignPictures) => {
     setPictures(next)
@@ -109,37 +115,75 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
     return !listing || newsletterDesignMatches(listing, query)
   }), [category, designs, listings, query])
 
+  const opened = open && designs ? designs.find((design) => design.id === open.id) ?? null : null
+  const openDesign = (design: NewsletterDesign) => {
+    setWidth('desktop')
+    setOpen({ choice: firstDesignChoice(design, pictures), id: design.id })
+  }
+  // Use this design: the open design's email for the choice on screen, the same for the button and its page tool.
+  const startFromOpened = () => {
+    if (!open || !opened) return
+    const email = designEmail(opened, open.choice, brand, language)
+    onUse({ choice: open.choice, design: opened, email, name: copyOf(opened, language).name })
+  }
+
+  // Page tools (docs/standards/newsletter.md → "Current-page Site agent") drive the same state the controls set.
+  const view: DesignStoreAgentView = { designs, failed, kind: category, language, open: opened ? open : null,
+    ownOffered: hasOwnPictures(brand), pictures, search: query, shown, width,
+    widths: viewport.atLeast.md ? DESIGN_PREVIEW_WIDTHS : [] }
+  usePageTools(root, { choosePictures, openDesign, startFromOpened, view }, (read, fence) =>
+    createDesignStoreSiteAgentCapabilities({
+      available: fence.available,
+      view: () => read().view,
+      filter: ({ kind, search }) => fence.commit(() => {
+        if (kind !== undefined) setCategory(kind)
+        if (search !== undefined) setQuery(search)
+      }),
+      pictures: (next) => fence.commit(() => read().choosePictures(next)),
+      open: (id) => fence.commit(() => {
+        const design = read().view.shown.find((entry) => entry.id === id)
+        if (design) read().openDesign(design)
+      }),
+      choose: (choice) => fence.commit(() => setOpen((current) => (current ? { ...current, choice } : current))),
+      width: (next) => fence.commit(() => setWidth(next)),
+      back: () => fence.commit(() => setOpen(null)),
+      // As the button does, without waiting for a paint: using a design closes the store, and its tools with it.
+      use: () => read().startFromOpened(),
+    }))
+  // One element holds the page tools whichever step is on screen.
+  const frame = (content: React.ReactNode) => <div className="flex min-h-0 flex-1 flex-col" ref={root}>{content}</div>
+
   if (failed) {
-    return (
+    return frame(
       <p className="px-4 py-6 text-sm text-[color:var(--danger-text)]">
         {t('designs.failed')}{' '}
         <button className="underline" onClick={retry} type="button">{t('actions.retry')}</button>
-      </p>
+      </p>,
     )
   }
-  if (!designs) return <p className="px-4 py-6 text-sm text-[color:var(--tx3)]">{t('designs.loading')}</p>
+  if (!designs) return frame(<p className="px-4 py-6 text-sm text-[color:var(--tx3)]">{t('designs.loading')}</p>)
 
-  const opened = open ? designs.find((design) => design.id === open.id) ?? null : null
   if (open && opened) {
-    const email = designEmail(opened, open.choice, brand, language)
-    return (
+    return frame(
       <DesignPreview
         choice={open.choice}
         design={opened}
-        email={email}
+        email={designEmail(opened, open.choice, brand, language)}
         onBack={() => setOpen(null)}
         onChoice={(choice) => setOpen({ choice, id: opened.id })}
-        onUse={() => onUse({ choice: open.choice, design: opened, email, name: copyOf(opened, language).name })}
+        onUse={startFromOpened}
+        onWidth={setWidth}
         pictureUrl={pictureUrl}
         pictures={picker}
-      />
+        width={width}
+      />,
     )
   }
 
   const twoAcross = gridWidth > 0 && gridWidth < TWO_ACROSS_BELOW
   const cardWidth = twoAcross ? Math.floor((gridWidth - CARD_GAP) / 2) - CARD_FRAME : DESIGN_THUMBNAIL.width
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
+  return frame(
+    <>
       <IndustryStrip brand={brand} onChange={choosePictures} value={pictures} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[color:var(--sep)] px-1 py-3 sm:gap-x-4 sm:px-4">
         <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
@@ -177,10 +221,12 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
                 <li key={design.id}>
                   <button
                     className="grid w-full gap-2 rounded-md border border-[color:var(--sep)] p-2 text-left transition-colors hover:border-[color:var(--border-strong)] hover:bg-[color:var(--overlay-weak)]"
-                    onClick={() => setOpen({ choice: firstDesignChoice(design, pictures), id: design.id })}
+                    onClick={() => openDesign(design)}
                     type="button"
                   >
-                    {email ? <DesignThumbnail document={email.document} pictureUrl={pictureUrl} width={cardWidth} /> : null}
+                    {email ? (
+                      <DesignThumbnail document={email.document} pictureUrl={pictureUrl} width={cardWidth} />
+                    ) : null}
                     <span className="truncate text-sm font-medium text-[color:var(--tx)]">{copy.name}</span>
                     <span className="flex items-center gap-1" aria-hidden="true">
                       {design.palettes.slice(0, 8).map((palette) => (
@@ -195,6 +241,6 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
           </ul>
         )}
       </div>
-    </div>
+    </>,
   )
 }

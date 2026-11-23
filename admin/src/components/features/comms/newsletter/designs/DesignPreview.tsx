@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   NEWSLETTER_EMAIL_METRICS,
@@ -13,14 +13,13 @@ import { Icon } from '../../../../primitives/icons'
 import { TabBar } from '../../../../primitives/TabBar'
 import { EmailHtmlFrame } from '../email/EmailHtmlFrame'
 import { useEmailPreviewContext } from '../email/useEmailPreviewContext'
+import { DESIGN_PREVIEW_WIDTHS, type DesignPreviewWidth } from './design-store-site-agent'
 import { hostedFontHref, loadHostedFonts } from './hosted-fonts'
 import { useElementWidth } from './useElementWidth'
 
-const WIDTHS = ['desktop', 'phone'] as const
 /** The room kept clear at the email's sides: a margin on the left, the colour dots on the right. */
 const STAGE_LEFT = 12
 const STAGE_RIGHT = 56
-type Width = (typeof WIDTHS)[number]
 
 /**
  * One design, as large as the screen allows, to be tried before it is used: a
@@ -28,21 +27,25 @@ type Width = (typeof WIDTHS)[number]
  * pairs its voice, and the email redraws as each is pressed. What is chosen
  * here is what the campaign starts from.
  */
-export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, pictureUrl, pictures }: {
+export const DesignPreview = ({
+  choice, design, email, onBack, onChoice, onUse, onWidth, pictureUrl, pictures, width,
+}: {
   choice: DesignChoice
   design: NewsletterDesign
   email: NewsletterDesignEmail
   onBack: () => void
   onChoice: (next: DesignChoice) => void
   onUse: () => void
+  onWidth: (next: DesignPreviewWidth) => void
   pictureUrl?: (pictureId: string) => string | null
   /** The control that says whose pictures fill the design: the store's own, shown here as well. */
   pictures: React.ReactNode
+  /** Which width the email is shown at, where the screen is wide enough to offer two. */
+  width: DesignPreviewWidth
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const viewport = useViewport()
   const [stage, stageWidth] = useElementWidth<HTMLDivElement>()
-  const [width, setWidth] = useState<Width>(viewport.atLeast.md ? 'desktop' : 'phone')
   const context = useEmailPreviewContext({ pictureUrl, previewText: email.previewText, subject: email.subject })
   const html = useMemo(() => renderNewsletterHtml(email.document, context), [context, email.document])
   const copy = design.copy[i18n.language as keyof typeof design.copy] ?? design.copy['en-GB']
@@ -68,8 +71,8 @@ export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, 
         {/* A phone shows the email as a phone would; only a wider screen has two widths to offer. */}
         {viewport.atLeast.md ? (
           <TabBar ariaLabel={t('preview.widthLabel')}
-            items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
-            onChange={setWidth} role="radiogroup" size="sm" value={width} />
+            items={DESIGN_PREVIEW_WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
+            onChange={onWidth} role="radiogroup" size="sm" value={width} />
         ) : null}
       </div>
 
