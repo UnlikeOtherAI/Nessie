@@ -84,8 +84,15 @@ export const walkInContext = async (browser, width, shoot) => {
     // A person's record: under its own fields, what the newsletters know, and the way to undo a stop.
     await tab.goto(`${ADMIN_URL}/comms/customers/deepcrm/${fixture.ids.team}/record-1`, { timeout: 300_000 })
     await tab.getByRole('heading', { exact: true, name: 'Casey Morgan' }).waitFor({ timeout: 300_000 })
-    // The record's own fields, and the newsletters under them, are its Details.
-    await tab.getByRole('tab', { exact: true, name: 'Details' }).first().click({ timeout: 60_000 })
+    // The record's own fields, and the newsletters under them, are its Details: a tab, or a choice in the
+    // sections menu where the tabs do not fit.
+    const details = tab.getByRole('tab', { exact: true, name: 'Details' })
+    const sections = tab.getByRole('button', { exact: true, name: 'Record sections' })
+    await details.or(sections).first().waitFor({ timeout: 60_000 })
+    if (await sections.isVisible()) {
+      await sections.click()
+      await tab.getByRole('option', { exact: true, name: 'Details' }).click()
+    } else await details.click()
     await tab.getByText('The last newsletters they got').waitFor({ timeout: 60_000 })
     await tab.getByText('casey@acme.example unsubscribed from Workshop alumni').scrollIntoViewIfNeeded()
     await shoot(tab, `record-page-${width}.png`, { fullPage: true })
