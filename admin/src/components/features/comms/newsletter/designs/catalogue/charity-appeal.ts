@@ -330,7 +330,10 @@ export default defineNewsletterDesign({
           {
             type: 'Pricing', plans: [
               { name: w.gift1Name, price: w.gift1, period: w.once, features: w.gift1Text, buttonLabel: w.gift1Cta },
-              { name: w.gift2Name, price: w.gift2, period: w.once, features: w.gift2Text, buttonLabel: w.gift2Cta, featured: true },
+              {
+                name: w.gift2Name, price: w.gift2, period: w.once, features: w.gift2Text, buttonLabel: w.gift2Cta,
+                featured: true,
+              },
               { name: w.gift3Name, price: w.gift3, period: w.once, features: w.gift3Text, buttonLabel: w.gift3Cta },
             ],
           },
@@ -343,7 +346,8 @@ export default defineNewsletterDesign({
           { type: 'Heading', text: w.impactHeading, level: 'h2', align: 'center' },
           {
             type: 'Columns', layout: 'thirds', phone: 'keep',
-            left: [stat(w.stat1, w.stat1Label)], middle: [stat(w.stat2, w.stat2Label)], right: [stat(w.stat3, w.stat3Label)],
+            left: [stat(w.stat1, w.stat1Label)], middle: [stat(w.stat2, w.stat2Label)],
+            right: [stat(w.stat3, w.stat3Label)],
           },
         ],
       },

@@ -41,7 +41,8 @@ const SocialLinks = ({ stored }: { stored: readonly NewsletterSocialLink[] }) =>
   // Only finished rows are kept: a row still being typed is no page yet.
   const save = (next: NewsletterSocialLink[]) => {
     setError('')
-    update.mutateAsync({ brand: { socialLinks: next.filter((row) => isAddress(row.url)).map((row) => ({ ...row, url: row.url.trim() })) } })
+    const socialLinks = next.filter((row) => isAddress(row.url)).map((row) => ({ ...row, url: row.url.trim() }))
+    update.mutateAsync({ brand: { socialLinks } })
       .catch((failure: unknown) => setError(refusal(failure, t('designs.brand.failed'))))
   }
   const change = (index: number, patch: Partial<NewsletterSocialLink>, commit: boolean) => {
@@ -58,7 +59,9 @@ const SocialLinks = ({ stored }: { stored: readonly NewsletterSocialLink[] }) =>
             <Select aria-label={t('designs.brand.network')}
               onChange={(event) => change(index, { network: event.target.value as NewsletterSocialNetwork }, true)}
               value={row.network}>
-              {NEWSLETTER_SOCIAL_NETWORKS.map((network) => <option key={network} value={network}>{name(network)}</option>)}
+              {NEWSLETTER_SOCIAL_NETWORKS.map((network) => (
+                <option key={network} value={network}>{name(network)}</option>
+              ))}
             </Select>
           </div>
           <div className="min-w-[12rem] flex-1">
@@ -129,7 +132,8 @@ const OwnPictures = ({ brand }: { brand: NewsletterBrand }) => {
                 <span className="truncate">{placeName(slot)}</span>
                 {own ? (
                   <button className="shrink-0 text-[color:var(--tx3)] underline hover:text-[color:var(--danger-text)]"
-                    onClick={() => write(Object.fromEntries(Object.entries(brand.ownPictures).filter(([key]) => key !== slot)))}
+                    onClick={() => write(Object.fromEntries(
+                      Object.entries(brand.ownPictures).filter(([key]) => key !== slot)))}
                     type="button">{t('designs.brand.clearPicture')}</button>
                 ) : null}
               </span>
@@ -167,7 +171,9 @@ export const BrandSettings = ({ brand, picturesFolder }: {
     <SettingsGroup description={t('designs.brand.help')} title={t('designs.brand.title')}>
       <SettingsRow description={t('designs.brand.tradeHelp')} title={t('designs.brand.trade')}>
         <SavedSelect label={t('designs.brand.trade')}
-          onSave={(value) => update.mutateAsync({ brand: { industry: value ? value as NewsletterStockIndustry : null } })}
+          onSave={(value) => update.mutateAsync({
+            brand: { industry: value ? value as NewsletterStockIndustry : null },
+          })}
           size="compact" value={brand.industry ?? NONE}>
           <option value={NONE}>{t('designs.brand.tradeNone')}</option>
           {NEWSLETTER_STOCK_INDUSTRIES.map((industry) => (
