@@ -24,6 +24,14 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
   })
   const fixture = (name, ...args) => page.evaluate(([name, args]) =>
     window.__newsletterDesignsFixture[name](...args), [name, args])
+  // The registry's inspect is asynchronous, so it is polled from here rather than inside waitForFunction.
+  const until = async (check, what) => {
+    const started = Date.now()
+    while (!await check()) {
+      if (Date.now() - started > 30_000) throw new Error(`Timed out waiting for ${what}`)
+      await page.waitForTimeout(100)
+    }
+  }
   const capabilities = async () => (await fixture('inspect')).value?.capabilities?.map((item) => item.name) ?? []
   // Inspect the registry and dispatch in one browser task, as the builder's journey does.
   const action = (name, args = {}) => page.evaluate(async ({ name, args }) => {
@@ -51,12 +59,8 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     .some((write) => JSON.stringify(write) === expected), JSON.stringify(expected))
   try {
     assert.equal((await page.goto(`${origin}/e2e/site-agent-pilot/newsletter-designs.html`))?.status(), 200)
-    await page.waitForFunction(async () => {
-      if (!window.__newsletterDesignsFixture) return false
-      const inventory = await window.__newsletterDesignsFixture.inspect()
-      return inventory.status === 'observed'
-        && inventory.value.capabilities?.some((item) => item.name === 'newsletter_designs_inspect')
-    })
+    await page.waitForFunction(() => Boolean(window.__newsletterDesignsFixture))
+    await until(async () => (await capabilities()).includes('newsletter_designs_inspect'), 'design store page tools')
     assert.equal((await capabilities()).filter((name) => name.startsWith('newsletter_designs_')).length, 8)
     await page.getByRole('searchbox').waitFor()
     let store = await observe('newsletter_designs')
@@ -124,8 +128,7 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
       [{ id: 'event-invite', choice: { fonts: 1, palette, pictures: 'food' } }])
 
     // The brand panel, where the store's trade landed.
-    await page.waitForFunction(async () => (await window.__newsletterDesignsFixture.inspect()).value?.capabilities
-      ?.some((item) => item.name === 'newsletter_brand_inspect'))
+    await until(async () => (await capabilities()).includes('newsletter_brand_inspect'), 'brand page tools')
     assert.equal((await capabilities()).filter((name) => name.startsWith('newsletter_brand_')).length, 5)
     let brand = await observe('newsletter_brand')
     assert.equal(brand.trade, 'food')
