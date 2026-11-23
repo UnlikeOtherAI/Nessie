@@ -64,7 +64,8 @@ const SocialLinks = ({ stored }: { stored: readonly NewsletterSocialLink[] }) =>
           <div className="min-w-[12rem] flex-1">
             <Input aria-label={t('designs.brand.address', { name: name(row.network) })}
               onBlur={() => save(rows)} onChange={(event) => change(index, { url: event.target.value }, false)}
-              placeholder={row.network === 'email' ? 'mailto:hello@example.com' : 'https://'} value={row.url} />
+              placeholder={t(row.network === 'email' ? 'designs.brand.emailPlaceholder' : 'designs.brand.pagePlaceholder')}
+              value={row.url} />
           </div>
           <button aria-label={t('designs.brand.removePage', { name: name(row.network) })}
             className="inline-flex h-9 w-9 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--danger-text)]"

@@ -85,7 +85,9 @@ export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, 
             ].join(' ')} key={`${pair.heading}/${pair.body}`} onClick={() => onChoice({ ...choice, fonts: index })}
             role="radio" type="button">
               <span className="text-lg leading-none text-[color:var(--tx)]"
-                style={{ fontFamily: hostedFontHref(pair.heading) ? `"${pair.heading}"` : undefined }}>Aa</span>
+                style={{ fontFamily: hostedFontHref(pair.heading) ? `"${pair.heading}"` : undefined }}>
+                {t('designs.fontSample')}
+              </span>
               <span className="text-xs text-[color:var(--tx2)]">
                 {pair.heading === pair.body ? pair.heading : `${pair.heading} · ${pair.body}`}
               </span>

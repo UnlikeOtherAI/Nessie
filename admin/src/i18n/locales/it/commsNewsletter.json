@@ -1827,7 +1827,10 @@
         "item": "Oggetto {{number}}",
         "tall": "Immagine verticale",
         "person": "Persona {{number}}"
-      }
-    }
+      },
+      "emailPlaceholder": "mailto:hello@example.com",
+      "pagePlaceholder": "https://"
+    },
+    "fontSample": "Aa"
   }
 }
