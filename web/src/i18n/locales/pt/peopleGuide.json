@@ -1,5 +1,15 @@
 {
   "intro": "Pessoas mostra quem está na equipa em que está a trabalhar. A partir daí pode convidar alguém novo e acompanhar os convites que ainda estão à espera. Os proprietários e administradores da organização também gerem todas as pessoas da organização na mesma página.",
+  "figures": {
+    "calendar": {
+      "alt": "A página Calendário com uma linha por pessoa: blocos ocupados, tempo hachurado de ausência e fora do horário de trabalho, três linhas que dizem porque não se mostra calendário, e um bloco verde de livre na primeira linha.",
+      "caption": "Livres para todos mostra quando todas as pessoas cujo calendário pode ser consultado estão a trabalhar e livres."
+    },
+    "nessieCalendars": {
+      "alt": "A página Calendário com um calendário da equipa como uma linha acima das pessoas, com um evento, e o mesmo evento na linha de uma pessoa que ele nomeia.",
+      "caption": "Um calendário da equipa é uma linha acima das pessoas. Os seus eventos ocupam o tempo das pessoas que nomeiam."
+    }
+  },
   "sections": {
     "where": {
       "title": "Onde encontrar",
@@ -55,6 +65,40 @@
       "text": [
         "As pessoas cujo acesso está suspenso ficam de fora das listas. Para as ver, ative <strong>Mostrar inativos</strong> no fim da linha de separadores, em <strong>Membros</strong> ou em <strong>Todos na organização</strong>. A lista passa então a mostrar as pessoas desativadas em vez das ativas.",
         "Para devolver o acesso a alguém, um proprietário ou administrador ativa o interruptor, abre a pessoa em <strong>Todos na organização</strong> e carrega em <strong>Reativar na organização</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Veja quem está livre e agende uma reunião",
+      "text": [
+        "<strong>Calendário</strong> mostra o tempo da sua equipa numa só página: uma linha para cada pessoa, com as horas do dia na horizontal. Um bloco colorido é tempo em que essa pessoa está ocupada. O tempo hachurado é tempo em que está ausente ou não trabalha. Um bloco verde na primeira linha, <strong>Livres para todos</strong>, é o tempo em que todas as pessoas no ecrã estão a trabalhar e livres.",
+        "Cada pessoa escolhe o que a equipa vê do seu calendário: <strong>Títulos, locais e convidados</strong>, <strong>Títulos e locais</strong>, <strong>Só ocupado</strong> ou <strong>Nada</strong>. Ninguém pode alterar essa escolha por outra pessoa, nem mesmo um proprietário ou administrador. O horário de trabalho e as ausências aparecem sempre."
+      ],
+      "steps": [
+        "Abra <strong>Canais</strong> e carregue em <strong>Visão geral</strong>, em <strong>Calendários</strong>. Em <strong>O seu calendário</strong>, carregue em <strong>Ligar Google Calendar</strong> ou <strong>Ligar Outlook</strong> para que também o seu tempo apareça. A sua conta fica depois listada em <strong>Calendários</strong>: carregue nela para abrir a sua própria semana.",
+        "Escolha <strong>Dia</strong> ou <strong>Semana</strong>. Carregue em <strong>Todos</strong> para escolher as pessoas a mostrar, ou carregue num nome para ver a semana dessa pessoa.",
+        "Verifique <strong>O seu horário de trabalho</strong>. Começa por ser de segunda a sexta-feira, das 09:00 às 17:00: altere as horas ou desmarque um dia em que não trabalha. Adicione férias em <strong>Ausências</strong>.",
+        "Escolha a duração da reunião, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, e depois carregue num bloco verde em <strong>Livres para todos</strong> ou carregue em <strong>Agendar uma reunião</strong>.",
+        "Dê um título à reunião, verifique os convidados e carregue em <strong>Criar e convidar</strong>. A reunião fica no seu próprio calendário, e o seu calendário envia os convites."
+      ],
+      "after": [
+        "Uma linha que diga <strong>Nenhum calendário ligado</strong>, <strong>Não é possível ler o calendário neste momento</strong> ou <strong>Não mostra à equipa nada do calendário</strong> nunca é contada como livre. Pode continuar a convidar essa pessoa.",
+        "Os agentes veem o calendário da equipa apenas na medida em que cada pessoa o mostra, e só para a pessoa para quem estão a trabalhar. Um agente pede autorização antes de enviar convites."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Mantenha um calendário no Nessie",
+      "text": [
+        "Há coisas que não estão no Google Calendar nem no Outlook de ninguém: feriados da empresa, uma escala de prevenção, uma sala de reuniões, um lançamento. Mantenha-as num calendário no Nessie. Um <strong>Calendário da equipa</strong> serve toda a equipa, e um <strong>Calendário do projeto</strong> serve as pessoas de um projeto.",
+        "Um evento ocupa o tempo apenas das pessoas que nomeia. Marque <strong>Todas as pessoas da equipa</strong> para um feriado da empresa, ou não marque ninguém para uma data que serve apenas de lembrete. Nada é enviado a ninguém."
+      ],
+      "steps": [
+        "Em <strong>Calendário</strong>, desloque-se até <strong>Calendários mantidos no Nessie</strong>. Escreva um nome em <strong>Novo calendário</strong>, escolha <strong>Toda a equipa</strong> ou um projeto, e carregue em <strong>Criar calendário</strong>.",
+        "O calendário aparece como uma linha acima das pessoas. Carregue no sinal de mais ao lado do nome para adicionar um evento. Também está listado em <strong>Calendários</strong> no menu: carregue nele aí para ver apenas esse calendário.",
+        "Dê ao evento um título, uma data e uma hora, marque as pessoas cujo tempo ele ocupa, e carregue em <strong>Guardar evento</strong>. Marque <strong>Estão ausentes por causa dele, como num feriado</strong> para mostrar essas pessoas como ausentes.",
+        "Carregue num evento para o alterar ou remover. Ao lado do nome de um calendário, <strong>Renomear</strong> dá-lhe um novo nome e <strong>Remover</strong> remove-o com os seus eventos."
+      ],
+      "after": [
+        "Não tem Google Calendar nem Outlook? Carregue em <strong>Mantenha o seu calendário no Nessie</strong>. A sua equipa vê então quando está ocupado, na medida em que escolher, e conta para <strong>Livres para todos</strong>."
       ]
     },
     "supervised": {

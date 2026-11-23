@@ -108,7 +108,9 @@
         "clientsSend": "Cualquier cosa que reciba un cliente: una respuesta, un primer correo o un SMS. Nunca se marca salvo que la persona lo marque",
         "websiteTools": "Las herramientas de página del sitio web registrado de tu equipo, que se manejan en un navegador alojado que puedes controlar. Nunca se marca salvo que la persona lo marque",
         "agentsRead": "Los agentes que puedes ver, cómo está configurado cada uno y a qué subagentes pasa trabajo",
-        "agentsWrite": "Crear agentes, cambiar sus instrucciones y su nivel de modelo, y darles subagentes. Nunca se marca salvo que la persona lo marque"
+        "agentsWrite": "Crear agentes, cambiar sus instrucciones y su nivel de modelo, y darles subagentes. Nunca se marca salvo que la persona lo marque",
+        "calendarRead": "El calendario de tu equipo en la medida en que cada persona lo muestra, cuándo están libres a la vez, y tu propio horario de trabajo y tus ausencias",
+        "calendarWrite": "Tu propio horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y la programación de una reunión en tu calendario, que invita a sus asistentes. Nunca se marca salvo que la persona lo marque"
       },
       "missingScope": "Una llamada sin el ámbito que necesita se devuelve como resultado de herramienta que nombra el ámbito que debe pedirse, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
       "trackers": "No hay una familia separada de herramientas para los gestores externos. Un tablero es un tablero tanto si sus tareas se originan en Nessie como si se reflejan desde Linear, Jira, GitHub o Trello, así que un solo conjunto de herramientas cubre ambos casos, y cada tarea indica de cuál procede. Lo que cambia es la escritura: un tablero reflejado desde una fuente de solo lectura rechaza una escritura con palabras, indicando al agente que el otro sistema es el propietario del ticket y que reintentar no servirá de nada."

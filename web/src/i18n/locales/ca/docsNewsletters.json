@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Per a què serveix",
     "text": [
-      "Un butlletí és un sol correu electrònic dissenyat, enviat una vegada a una sola llista de contactes, des de la teva pròpia bústia. El construeixes a partir de blocs, el proves a la teva pròpia safata d'entrada, l'envies o el programes, i veus qui l'ha obert, en què ha fet clic i qui s'ha donat de baixa.",
+      "Un butlletí és un sol correu electrònic dissenyat, enviat una vegada a una sola llista de contactes, des de la teva pròpia bústia. Comences amb un dels dissenys acabats de Nessie, una maqueta senzilla o un correu propi, el canvies a l'editor, el proves a la teva safata d'entrada, l'envies o el programes, i veus qui l'ha obert, en què ha fet clic i qui s'ha donat de baixa.",
       "Els formularis de subscripció i els formularis de contacte són la manera com la gent entra a les teves llistes des de la teva web. Un agent pot preparar una campanya per a tu, però només una persona l'envia."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "On trobar-ho",
     "items": [
       "<strong>Clients</strong> › <strong>Butlletí</strong> té quatre files: <strong>Campanyes</strong>, <strong>Rendiment</strong>, <strong>Formularis de subscripció</strong> i <strong>Configuració</strong>.",
+      "Els dissenys acabats s'obren des de <strong>Campanya nova</strong> › <strong>Comença a partir de</strong> › <strong>Dissenys</strong>, i des de <strong>Escriu el correu</strong> en un esborrany que encara no té cap correu.",
       "<strong>Clients</strong> › <strong>Contactes</strong> › <strong>Formularis de contacte</strong> conté els formularis amb què la gent t'escriu.",
       "Obre una llista de contactes i prem <strong>Envia un butlletí a aquesta llista</strong> o <strong>Formulari de subscripció per a aquesta llista</strong>, i la llista ja estarà triada."
     ]
@@ -22,25 +23,117 @@
       "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic."
     ]
   },
+  "designs": {
+    "title": "Comença amb un disseny",
+    "text": [
+      "Nessie té 51 correus acabats: butlletins, ofertes, invitacions, benvingudes i més. Cadascun porta les seves pròpies imatges, colors i tipografies, i després canvies totes les paraules."
+    ],
+    "steps": [
+      "Prem <strong>Campanya nova</strong>, o <strong>Escriu el correu</strong> en un esborrany. Sota <strong>Comença a partir de</strong>, tria <strong>Dissenys</strong> i prem <strong>Explora 51 dissenys</strong>.",
+      "A dalt, escull el sector més proper al teu: <strong>Viatges</strong>, <strong>Menjar i begudes</strong>, <strong>Moda</strong> i així successivament, o <strong>Barreja</strong>. Cada disseny es redibuixa amb les imatges d'aquell sector. Quan el teu equip tingui les seves pròpies imatges, <strong>Els teus</strong> mostra els dissenys amb elles.",
+      "Redueix la llista amb <strong>Tipus</strong> (<strong>Butlletins</strong>, <strong>Ofertes</strong>, <strong>Esdeveniments</strong> i altres) o amb <strong>Cerca dissenys</strong>.",
+      "Prem un disseny per obrir-lo en gran.",
+      "Prem <strong>Usa aquest disseny</strong>. De tornada a la campanya, prem <strong>Crea la campanya</strong> o <strong>Obre l'editor</strong>."
+    ],
+    "after": [
+      "El disseny es converteix en el correu de la campanya, amb els colors, les tipografies i les imatges que has triat. També porta un assumpte i un text de vista prèvia, que canvies a la pàgina de la campanya; en un esborrany, només omple els que no has escrit. Per triar-ne un altre abans de crear la campanya, prem <strong>Tria un altre disseny</strong>."
+    ],
+    "figure": {
+      "alt": "La finestra de Dissenys amb Menjar i begudes triat a la fila de sectors, i quatre dissenys de butlletins amb imatges de cafeteries.",
+      "caption": "Tria un sector i cada disseny es mostra amb les seves imatges."
+    }
+  },
+  "designPreview": {
+    "title": "Tria'n els colors i les tipografies",
+    "text": [
+      "Un disseny obert mostra les parelles de tipografies en una fila sobre el correu, i els seus esquemes de color com una columna de punts a la dreta. Prem-ne un per veure canviar el correu. <strong>Imatges</strong> canvia el sector, i en una pantalla ampla <strong>Escriptori</strong> i <strong>Telèfon</strong> mostren el correu en qualsevol de les dues amplades. <strong>Tots els dissenys</strong> torna a la llista."
+    ],
+    "figure": {
+      "alt": "Un disseny de butlletí obert en gran, amb quatre parelles de tipografies sobre ell, sis punts de color a la vora dreta i un botó Usa aquest disseny.",
+      "caption": "Parelles de tipografies sobre el correu, esquemes de color a la dreta."
+    }
+  },
+  "brand": {
+    "title": "La teva marca",
+    "text": [
+      "Ves a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>La teva marca</strong>. El que hi configuris el porta cada disseny, independentment del que triïs per començar."
+    ],
+    "items": [
+      "<strong>El teu sector</strong>: els dissenys es mostren amb les imatges d'aquest sector fins que n'usis de pròpies.",
+      "<strong>Les teves pàgines</strong>: el teu lloc web, la teva adreça de correu i les pàgines de xarxes socials. Les icones de xarxes socials de cada disseny porten aquí. Prem <strong>Afegeix una pàgina</strong> per a cadascuna.",
+      "<strong>Les teves imatges</strong>: la teva pròpia imatge per a cada lloc del disseny, com una escena principal, un bàner o una persona. Un lloc buit mostra una imatge del teu sector. Les teves imatges surten de la carpeta d'imatges, així que tria primer aquesta carpeta a <strong>Configuració</strong> › <strong>Imatges</strong>."
+    ],
+    "after": [
+      "A la botiga de dissenys, <strong>Usa les teves imatges i enllaços</strong> porta aquí."
+    ]
+  },
   "campaign": {
     "title": "Escriu i envia una campanya",
     "steps": [
       "Ves a <strong>Clients</strong> › <strong>Butlletí</strong> › <strong>Campanyes</strong> i prem <strong>Campanya nova</strong>.",
-      "Posa-li un <strong>Nom</strong> per al teu equip, tria a qui <strong>Enviar a</strong>, escull una maqueta o un disseny a <strong>Comença a partir de</strong>, i prem <strong>Crea la campanya</strong>.",
+      "Posa-li un <strong>Nom</strong> per al teu equip, tria a qui <strong>Enviar a</strong>, escull un disseny, una maqueta o una de les teves plantilles, o una campanya anterior, a <strong>Comença a partir de</strong>, i prem <strong>Crea la campanya</strong>.",
       "La pàgina de la campanya enumera el que encara falta a <strong>Comprova abans d'enviar</strong>. Tria l'adreça <strong>De</strong> i escriu l'<strong>Assumpte</strong> i el <strong>Text de vista prèvia</strong>.",
       "Prem <strong>Escriu el correu</strong>. S'obre l'editor.",
-      "Afegeix blocs —<strong>Títol</strong>, <strong>Text</strong>, <strong>Imatge</strong>, <strong>Botó</strong>, <strong>Columnes</strong> i més— i defineix les tipografies i els colors a <strong>Estil del correu</strong>. Es desa a mesura que avances. Prem <strong>Fet</strong> per tornar.",
+      "Afegeix blocs de la llista de l'esquerra i defineix les tipografies i els colors a <strong>Estil del correu</strong>. Es desa a mesura que avances. Prem <strong>Fet</strong> per tornar.",
       "Prem <strong>Envia una prova a la meva safata d'entrada</strong> i llegeix-la com la llegirà un destinatari.",
       "Prem <strong>Envia…</strong>. Nessie llegeix la llista i t'indica qui queda fora i per què. Prem <strong>Envia a … persones</strong>, o fes servir <strong>Programa…</strong> per triar una hora."
     ],
     "after": [
-      "A l'editor, obre <strong>Assistent</strong> a la barra del títol o a <strong>Més accions de la pàgina</strong>. Selecciona <strong>Dissenyador de butlletins</strong>: demana-li que escrigui, reorganitzi o estilitzi el correu. <strong>Ajuda</strong> ofereix una guia escrita i <strong>Assistent</strong> ofereix ajuda general de la pàgina. En aquest dispositiu, el panell recorda si és obert o tancat i la tria d’Ajuda o Assistent a totes les pàgines. En sortir del dissenyador, es mostra l’Assistent general. Es conserven la conversa i el missatge sense acabar.",
+      "A l'editor, obre <strong>Assistent</strong> a la barra del títol o a <strong>Més accions de la pàgina</strong>. Selecciona <strong>Dissenyador de butlletins</strong>: demana-li que escrigui, reorganitzi o estilitzi el correu. Coneix tots els blocs, així que pots demanar «una cita d'un client satisfet sota la imatge de portada» o «tres plans un al costat de l'altre, amb el del mig destacat». <strong>Ajuda</strong> ofereix una guia escrita i <strong>Assistent</strong> ofereix ajuda general de la pàgina. En aquest dispositiu, el panell recorda si és obert o tancat i la tria d'Ajuda o Assistent a totes les pàgines. En sortir del dissenyador, es mostra l'Assistent general. Es conserven la conversa i el missatge sense acabar.",
       "Els correus surten a unes vint per minut. Un correu enviat no es pot retirar, i una campanya enviada no es pot editar; fes servir <strong>Duplica</strong> per començar-ne una de nova a partir d'ella."
     ],
     "figure": {
-      "alt": "L'editor de butlletins amb un correu format per un títol, una imatge, un text i un botó, i la llista de blocs al costat.",
-      "caption": "L'editor: els blocs a l'esquerra, i el correu tal com es veurà al mig."
+      "alt": "L'editor de butlletins amb un correu buit, els blocs en grups a l'esquerra i la configuració de l'Estil del correu a la dreta.",
+      "caption": "L'editor: els blocs en grups a l'esquerra, el correu al mig i el seu estil a la dreta."
     }
+  },
+  "blocks": {
+    "title": "Els blocs",
+    "text": [
+      "El constructor té 31 blocs en sis grups. Arrossega'n un al correu o prem-lo per afegir-lo després del bloc seleccionat. Selecciona un bloc al correu per canviar-ne les paraules i la configuració."
+    ],
+    "terms": [
+      {
+        "term": "Escriure",
+        "meaning": "<strong>Encapçalament</strong> per a un títol o un nom de secció, <strong>Text</strong> per a un paràgraf, <strong>Imatge</strong>, <strong>Botó</strong> per a un enllaç que destaqui, <strong>Logotip de l'equip</strong> per a la imatge del teu equip, i <strong>Icones de xarxes socials</strong> que porten a les teves pàgines."
+      },
+      {
+        "term": "Organitzar",
+        "meaning": "<strong>Franja</strong>, una banda de color a través del correu que conté blocs; <strong>Targeta</strong>, una caixa del seu propi color que conté blocs; <strong>Columnes</strong>, fins a quatre blocs un al costat de l'altre; <strong>Separador</strong>, una línia fina; i <strong>Espai</strong>."
+      },
+      {
+        "term": "Destacar",
+        "meaning": "<strong>Imatge de portada</strong>, una imatge amb un titular i un botó a sobre; <strong>Galeria</strong> per a diverses imatges juntes; <strong>Vídeo</strong>, un fotograma d'una pel·lícula amb un botó de reproducció; <strong>Destacat</strong>, un símbol, un títol i una línia sobre una cosa; i <strong>Etiqueta</strong>, una petita marca com Nou o Oferta."
+      },
+      {
+        "term": "Persones i proves",
+        "meaning": "<strong>Cita</strong>, què ha dit algú i qui ho ha dit; <strong>Persona</strong>, un retrat amb un nom i un càrrec; <strong>Valoració</strong>, estrelles sobre cinc; i <strong>Xifra</strong>, una quantitat que importa i què compta."
+      },
+      {
+        "term": "Llistes i detalls",
+        "meaning": "<strong>Passos</strong> per a coses en ordre; <strong>Taula</strong> per a files de noms i valors, com els preus; <strong>Preguntes</strong> amb les seves respostes; <strong>Data</strong> mostrada com una pàgina de calendari al costat del que passa; <strong>Progrés</strong> per a com de avançat està alguna cosa; i <strong>Enllaços</strong>, una fila d'enllaços com les pàgines del teu lloc web."
+      },
+      {
+        "term": "Botiga",
+        "meaning": "<strong>Producte</strong>, una cosa a la venda amb el seu preu i un botó; <strong>Productes</strong>, una graella d'aquests; <strong>Preu</strong>, què costa i què costava abans; <strong>Plans</strong> un al costat de l'altre per triar; i <strong>Cupó</strong>, un codi per usar al pagament."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Configuracions que la gent busca",
+    "items": [
+      "<strong>Imatge de portada</strong>: <strong>Posició del text</strong> situa el títol a dalt, al mig o a baix de la imatge, i <strong>Vel</strong> enfosqueix o aclareix la imatge darrere les paraules.",
+      "<strong>Columnes</strong>: <strong>Amplades</strong> defineix dues, tres o quatre columnes. <strong>En un mòbil</strong> decideix si es posen una sota l'altra, es mantenen una al costat de l'altra o van dues per fila.",
+      "<strong>Estil del correu</strong> › <strong>Tipografia dels títols</strong> dona als títols una tipografia pròpia; <strong>La mateixa que el text</strong> en manté una sola.",
+      "<strong>Estil del correu</strong> › <strong>Arrodoniment dels botons</strong>: <strong>Quadrat</strong>, <strong>Arrodonit</strong> o <strong>Píndola</strong>, per a tots els botons del correu.",
+      "<strong>Estil del correu</strong> › <strong>Color del correu</strong> és el correu mateix; <strong>Fons</strong> és l'espai al voltant."
+    ]
+  },
+  "pictures": {
+    "title": "Imatges",
+    "text": [
+      "Prem <strong>Tria una imatge</strong> a qualsevol bloc que en tingui. <strong>Les teves imatges</strong> mostra la carpeta d'imatges de l'equip, on <strong>Puja</strong> n'afegeix una de nova. <strong>Imatges de Nessie</strong> són imatges d'estoc que pots usar, agrupades per <strong>Sector</strong>."
+    ]
   },
   "report": {
     "title": "Mira com ha anat una campanya",
@@ -118,7 +211,8 @@
       "Cada correu porta un peu amb un enllaç de baixa per a la llista i per a cada butlletí del teu equip. La baixa funciona de seguida.",
       "El correu s'envia en la llengua en què l'escrius. Només el peu segueix la llengua configurada per a l'remitent.",
       "Qualsevol persona de l'equip pot escriure i enviar a les llistes de l'equip, des d'una bústia des de la qual tingui permís per enviar.",
-      "Les imatges vénen d'una sola carpeta de Documents, que triï a <strong>Configuració</strong> › <strong>Imatges</strong>.",
+      "Les teves imatges surten d'una sola carpeta de Documents, que tries a <strong>Configuració</strong> › <strong>Imatges</strong>. Les imatges d'estoc de Nessie no necessiten cap carpeta.",
+      "Els botons, els enllaços, el peu i el text sobre una franja o una targeta de color prenen un color que es pot llegir sobre el que hi ha darrere, tret que en triïs un tu mateix.",
       "Per aturar els robots dels teus formularis, afegeix Cloudflare Turnstile o hCaptcha a <strong>Configuració</strong> › <strong>Protecció contra el correu brossa</strong>."
     ]
   }

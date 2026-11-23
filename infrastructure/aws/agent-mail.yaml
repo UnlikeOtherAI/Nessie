@@ -127,7 +127,7 @@ Resources:
         TlsPolicy: Require
         ScanEnabled: true
         Recipients:
-          - !Sub '.${Domain}'
+          - !Sub 'agent.${Domain}'
         Actions:
           - S3Action:
               BucketName: !Ref InboundBucket
@@ -167,7 +167,7 @@ Resources:
                   - !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/nessie-agent-mail'
                 Condition:
                   StringLike:
-                    ses:FromAddress: !Sub '*@*.${Domain}'
+                    ses:FromAddress: !Sub '*@agent.${Domain}'
               - Effect: Allow
                 Action: ses:GetEmailIdentity
                 Resource: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}'

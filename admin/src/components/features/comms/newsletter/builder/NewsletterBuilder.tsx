@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  UiLanguageSchema,
   newsletterPictureIds,
   type NewsletterCampaign,
   type NewsletterEmailDocument,
@@ -15,6 +16,7 @@ import { EmailPreviewDialog } from '../email/EmailPreviewDialog'
 import { useNewsletterTeam } from '../email/useNewsletterTeam'
 import { BuilderCanvasProvider, type BuilderCanvas } from './builder-config'
 import { BuilderDesigner, type BuilderMeta } from './BuilderDesigner'
+import { canvasRenderContext } from './canvas-render'
 import { BuilderLayout } from './BuilderLayout'
 import { NewsletterEditor } from './NewsletterEditor'
 import { NewsletterPicturesProvider, useNewsletterPictures } from './pictures'
@@ -37,7 +39,7 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
   onChange: (next: NewsletterEmailDocument) => void
   save: ReturnType<typeof useBuilderSave>
 }) => {
-  const { t } = useTranslation('commsNewsletter')
+  const { i18n, t } = useTranslation('commsNewsletter')
   const team = useNewsletterTeam()
   const settings = useNewsletterSettings()
   const pictures = useNewsletterPictures()
@@ -52,6 +54,12 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
     writeMeta({ id: campaign.id, patch })
   }, [campaign.id, writeMeta])
 
+  const postalAddress = settings.data?.postalAddress ?? ''
+  const language = UiLanguageSchema.safeParse(i18n.language)
+  const render = useMemo(() => canvasRenderContext({
+    assetOrigin: window.location.origin, language: language.success ? language.data : 'en-GB', logoUrl: team.logoUrl,
+    noPicture: t('builder.noPicture'), pictureUrl: pictures.urlFor, postalAddress, teamName: team.name,
+  }), [language.data, language.success, pictures.urlFor, postalAddress, t, team.logoUrl, team.name])
   const canvas = useMemo<BuilderCanvas>(() => ({
     empty: document.content.length === 0,
     emptyHint: t('builder.emptyCanvas'),
@@ -59,10 +67,10 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
     labels: { noPicture: t('builder.noPicture') },
     logoUrl: team.logoUrl,
     pictureUrl: pictures.urlFor,
-    postalAddress: settings.data?.postalAddress ?? '',
+    postalAddress,
+    render,
     teamName: team.name,
-  }), [document.content.length, pictures.urlFor, settings.data?.postalAddress, t, team.logoUrl, team.name,
-    words.footer])
+  }), [document.content.length, pictures.urlFor, postalAddress, render, t, team.logoUrl, team.name, words.footer])
 
   const done = () => { void save.flush().then(onDone) }
 

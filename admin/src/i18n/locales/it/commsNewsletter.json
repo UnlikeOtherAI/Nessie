@@ -292,6 +292,7 @@
     "deliveredValue_other": "{{count, number}} su {{total, number}}",
     "firstDay": "Le prime 24 ore",
     "firstDayHelp": "Quando le persone l’hanno aperta, a partire dal momento dell’invio.",
+    "afterSending": "Dopo l'invio",
     "hourTick": "+{{count, number}} h",
     "hourTick_one": "+{{count, number}} h",
     "hourTick_other": "+{{count, number}} h",
@@ -597,7 +598,14 @@
     "placeholders": {
       "heading": "Il tuo titolo",
       "text": "Scrivi qui il tuo testo. Sii breve: una newsletter si legge in un minuto.",
-      "button": "Leggi di più"
+      "button": "Leggi di più",
+      "answer": "Scrivi qui la risposta.",
+      "caption": "Una riga breve",
+      "label": "Etichetta",
+      "month": "Maggio",
+      "name": "Il tuo nome",
+      "question": "Una domanda che fanno le persone?",
+      "role": "Il tuo ruolo"
     },
     "blocks": {
       "logo": {
@@ -614,7 +622,7 @@
       },
       "image": {
         "name": "Immagine",
-        "help": "Un’immagine dalla tua cartella in Documenti."
+        "help": "Un’immagine tua o una di Nessie."
       },
       "button": {
         "name": "Pulsante",
@@ -622,7 +630,7 @@
       },
       "columns": {
         "name": "Colonne",
-        "help": "Due o tre blocchi affiancati, come immagini con il loro testo."
+        "help": "Fino a quattro blocchi affiancati, come immagini con il loro testo."
       },
       "divider": {
         "name": "Divisore",
@@ -635,58 +643,100 @@
       "section": {
         "name": "Fascia",
         "help": "Una striscia di colore per tutta la larghezza dell’email, che contiene blocchi."
+      },
+      "social": {
+        "name": "Social",
+        "help": "Icone che portano alle tue pagine altrove."
+      },
+      "card": {
+        "name": "Scheda",
+        "help": "Un riquadro del suo colore che contiene blocchi."
+      },
+      "hero": {
+        "name": "Immagine di copertina",
+        "help": "Un’immagine con un titolo e un pulsante sopra."
+      },
+      "gallery": {
+        "name": "Galleria",
+        "help": "Più immagini insieme."
+      },
+      "video": {
+        "name": "Video",
+        "help": "Un fotogramma di un video con il pulsante di riproduzione."
+      },
+      "feature": {
+        "name": "Vantaggio",
+        "help": "Un simbolo, un titolo e una riga su una cosa."
+      },
+      "badge": {
+        "name": "Etichetta",
+        "help": "Un piccolo segno come Novità o Saldi."
+      },
+      "quote": {
+        "name": "Citazione",
+        "help": "Che cosa ha detto qualcuno, e chi."
+      },
+      "person": {
+        "name": "Persona",
+        "help": "Un ritratto con nome e ruolo."
+      },
+      "rating": {
+        "name": "Valutazione",
+        "help": "Stelle su cinque e una riga accanto."
+      },
+      "stat": {
+        "name": "Numero",
+        "help": "Una cifra che conta e che cosa misura."
+      },
+      "steps": {
+        "name": "Passaggi",
+        "help": "Cose in ordine, ognuna con un segno."
+      },
+      "table": {
+        "name": "Tabella",
+        "help": "Righe con un nome e un valore, come i prezzi."
+      },
+      "faq": {
+        "name": "Domande",
+        "help": "Che cosa chiedono le persone, ognuna con la sua risposta."
+      },
+      "event": {
+        "name": "Data",
+        "help": "Un giorno come foglio di calendario accanto a ciò che accade."
+      },
+      "progress": {
+        "name": "Avanzamento",
+        "help": "A che punto è qualcosa."
+      },
+      "menu": {
+        "name": "Link",
+        "help": "Una fila di link, come le pagine del tuo sito."
+      },
+      "product": {
+        "name": "Prodotto",
+        "help": "Un articolo in vendita con il suo prezzo e un pulsante."
+      },
+      "products": {
+        "name": "Prodotti",
+        "help": "Una griglia di articoli in vendita."
+      },
+      "price": {
+        "name": "Prezzo",
+        "help": "Quanto costa, e quanto costava prima."
+      },
+      "pricing": {
+        "name": "Piani",
+        "help": "Piani affiancati tra cui scegliere."
+      },
+      "coupon": {
+        "name": "Buono sconto",
+        "help": "Un codice da usare al pagamento."
       }
     },
     "settings": {
-      "back": "Blocchi",
-      "align": "Allineamento",
-      "aligns": {
-        "left": "Sinistra",
-        "center": "Centro",
-        "right": "Destra"
-      },
-      "size": "Dimensione",
-      "sizes": {
-        "sm": "Piccola",
-        "md": "Media",
-        "lg": "Grande"
-      },
-      "logoHelp": "L’immagine del tuo team, impostata in Admin › Team. Cambiala lì e ogni email si aggiorna.",
-      "text": "Testo",
-      "level": "Stile",
-      "levels": {
-        "1": "Titolo",
-        "2": "Sezione",
-        "h1": "Titolo",
-        "h2": "Sezione"
-      },
       "choosePicture": "Scegli un’immagine",
       "changePicture": "Cambia immagine",
-      "alt": "Descrizione",
-      "altHelp": "Letta ad alta voce a chi non può vedere l’immagine, e mostrata quando non si carica.",
-      "link": "Link",
-      "linkHelp": "Un indirizzo web che l’immagine apre quando la si preme. Lascia vuoto se non serve.",
-      "width": "Larghezza",
-      "widths": {
-        "full": "Larghezza piena",
-        "half": "Metà larghezza"
-      },
-      "label": "Testo del pulsante",
-      "url": "Link",
-      "urlHelp": "L’indirizzo web che il pulsante apre. I clic vengono contati nel report.",
-      "dividerHelp": "Un divisore non ha nulla da impostare.",
-      "height": "Altezza",
-      "pictureFolder": "Da Documenti › {{path}}",
-      "urlPlaceholder": "https://",
-      "altPlaceholder": "Cosa mostra l’immagine",
-      "columnLayout": "Larghezze",
-      "columnLayouts": {
-        "equal": "Uguali",
-        "wideLeft": "Più larga a sinistra",
-        "wideRight": "Più larga a destra",
-        "thirds": "Tre uguali"
-      },
-      "background": "Colore della fascia"
+      "urlPlaceholder": "https://"
     },
     "style": {
       "title": "Stile dell’email",
@@ -701,7 +751,12 @@
       "fontFallback": "Si vede in Apple Mail e sulla maggior parte dei telefoni. Gmail e Outlook mostrano invece {{fallback}}.",
       "textColor": "Testo",
       "accentColor": "Pulsanti e link",
-      "backgroundColor": "Sfondo"
+      "backgroundColor": "Sfondo",
+      "buttonShape": "Angoli dei pulsanti",
+      "cardColor": "Colore dell’email",
+      "headingFont": "Carattere dei titoli",
+      "sameFont": "Come il testo",
+      "useSameFont": "Usa il carattere del testo"
     },
     "pictures": {
       "title": "Scegli un’immagine",
@@ -714,7 +769,45 @@
       "empty": "Ancora nessuna immagine nella cartella. Caricane una.",
       "uploading": "Caricamento…",
       "uploadFailed": "Non è stato possibile caricare l’immagine. Riprova.",
-      "gone": "Questa immagine non è più nella cartella."
+      "gone": "Questa immagine non è più nella cartella.",
+      "source": "Da dove viene l’immagine",
+      "team": "Le tue immagini",
+      "stock": "Immagini di Nessie",
+      "none": "Nessuna immagine",
+      "industry": "Settore",
+      "stockPicture": "{{industry}}: {{slot}}",
+      "industries": {
+        "travel": "Viaggi",
+        "food": "Cibo e bevande",
+        "fashion": "Moda",
+        "beauty": "Bellezza",
+        "fitness": "Fitness",
+        "technology": "Tecnologia",
+        "construction": "Edilizia",
+        "property": "Immobili",
+        "health": "Salute",
+        "education": "Istruzione",
+        "business": "Impresa",
+        "events": "Eventi"
+      },
+      "slots": {
+        "hero-1": "Scena 1",
+        "hero-2": "Scena 2",
+        "wide-1": "Banner",
+        "story-1": "Storia 1",
+        "story-2": "Storia 2",
+        "story-3": "Storia 3",
+        "item-1": "Primo piano 1",
+        "item-2": "Primo piano 2",
+        "item-3": "Primo piano 3",
+        "item-4": "Primo piano 4",
+        "item-5": "Primo piano 5",
+        "item-6": "Primo piano 6",
+        "tall-1": "Verticale",
+        "person-1": "Persona 1",
+        "person-2": "Persona 2",
+        "person-3": "Persona 3"
+      }
     },
     "footer": {
       "because": "Ricevi questa email perché hai scelto di ricevere {{list}} da {{team}}.",
@@ -758,8 +851,12 @@
       "outline": "Struttura"
     },
     "categories": {
-      "content": "Scrivi",
-      "layout": "Disponi"
+      "write": "Scrivere",
+      "arrange": "Disporre",
+      "showcase": "Mettere in mostra",
+      "people": "Persone e prove",
+      "information": "Elenchi e dati",
+      "shop": "Negozio"
     },
     "actions": {
       "remove": "Rimuovi",
@@ -808,6 +905,252 @@
     "help": {
       "title": "Modifica questa email",
       "body": "Aggiungi blocchi e selezionane uno per modificarne il testo o lo stile. Le modifiche vengono salvate automaticamente. Il designer di newsletter può aiutarti a scrivere e organizzare l’email."
+    },
+    "fields": {
+      "align": "Allineamento",
+      "alt": "Descrizione dell’immagine",
+      "answer": "Risposta",
+      "arrangement": "Disposizione",
+      "badgeText": "Etichetta",
+      "bandColour": "Colore della fascia",
+      "border": "Contorno",
+      "boxColour": "Colore del riquadro",
+      "buttonLabel": "Testo del pulsante",
+      "buttonUrl": "Il pulsante apre",
+      "buttonWidth": "Larghezza del pulsante",
+      "caption": "Didascalia",
+      "cardBackground": "Colore della scheda",
+      "cellBackground": "Colore delle colonne",
+      "cellBorder": "Contorno delle colonne",
+      "code": "Codice",
+      "color": "Colore",
+      "columnLayout": "Larghezze",
+      "corners": "Angoli",
+      "counts": "Che cosa conta",
+      "day": "Giorno",
+      "description": "Descrizione",
+      "details": "Dettagli",
+      "featured": "In evidenza",
+      "features": "Che cosa include",
+      "filmUrl": "Dove si trova il video",
+      "flip": "Da destra a sinistra sul computer",
+      "header": "Riga di intestazione",
+      "headerLabel": "Intestazione a sinistra",
+      "headerValue": "Intestazione a destra",
+      "heading": "Titolo",
+      "height": "Altezza",
+      "iconShape": "Forma delle icone",
+      "length": "Lunghezza",
+      "level": "Stile",
+      "link": "Apre",
+      "linkLabel": "Testo del link",
+      "look": "Aspetto",
+      "markColor": "Colore delle virgolette",
+      "marker": "Segno",
+      "menuLinks": "Link",
+      "month": "Mese",
+      "name": "Nome",
+      "network": "Dove porta",
+      "note": "Nota",
+      "number": "Numero",
+      "perRow": "Per riga",
+      "percent": "Percentuale raggiunta",
+      "period": "Periodo",
+      "phone": "Sul telefono",
+      "picture": "Immagine",
+      "pictures": "Immagini",
+      "planName": "Nome del piano",
+      "plans": "Piani",
+      "position": "Posizione del testo",
+      "price": "Prezzo",
+      "priceNote": "Nota",
+      "productName": "Nome",
+      "products": "Prodotti",
+      "profileUrl": "Indirizzo",
+      "progressLabel": "Etichetta",
+      "question": "Domanda",
+      "questions": "Domande",
+      "quiet": "Tono più tenue",
+      "quotation": "Citazione",
+      "ratingText": "Testo accanto alle stelle",
+      "role": "Ruolo",
+      "rowLabel": "Nome",
+      "rowNote": "Nota",
+      "rowValue": "Valore",
+      "rows": "Righe",
+      "separator": "Tra i link",
+      "shade": "Velo",
+      "shape": "Forma",
+      "size": "Dimensione",
+      "socialLinks": "Icone",
+      "space": "Margine interno",
+      "stars": "Stelle",
+      "stepText": "Testo",
+      "stepTitle": "Titolo",
+      "steps": "Passaggi",
+      "strength": "Intensità del velo",
+      "symbol": "Simbolo o emoji",
+      "text": "Testo",
+      "thickness": "Spessore",
+      "title": "Titolo",
+      "tone": "Colore delle icone",
+      "total": "L’ultima riga è il totale",
+      "valign": "Allineamento verticale",
+      "was": "Prima",
+      "width": "Larghezza",
+      "item": "Elemento {{index}}",
+      "eyebrow": "Riga piccola sopra il titolo"
+    },
+    "choices": {
+      "automatic": "Automatico",
+      "yes": "Sì",
+      "no": "No",
+      "align": {
+        "left": "Sinistra",
+        "center": "Centro",
+        "right": "Destra"
+      },
+      "badgeShape": {
+        "pill": "Arrotondata",
+        "square": "Squadrata"
+      },
+      "buttonLook": {
+        "filled": "Pieno",
+        "outline": "Contorno"
+      },
+      "buttonShape": {
+        "square": "Squadrati",
+        "rounded": "Arrotondati",
+        "pill": "Pillola"
+      },
+      "buttonWidth": {
+        "auto": "Adatta al testo",
+        "full": "Tutta la larghezza"
+      },
+      "cardRadius": {
+        "none": "Squadrati",
+        "md": "Arrotondati",
+        "lg": "Molto arrotondati"
+      },
+      "columnLayout": {
+        "equal": "Due uguali",
+        "wideLeft": "Più larga a sinistra",
+        "wideRight": "Più larga a destra",
+        "narrowLeft": "Stretta a sinistra",
+        "narrowRight": "Stretta a destra",
+        "thirds": "Tre uguali",
+        "quarters": "Quattro uguali"
+      },
+      "corners": {
+        "square": "Squadrati",
+        "rounded": "Arrotondati",
+        "circle": "Cerchio"
+      },
+      "dividerWidth": {
+        "full": "Tutta la larghezza",
+        "half": "Metà",
+        "short": "Corta"
+      },
+      "faqLook": {
+        "lines": "Linee tra le voci",
+        "plain": "Semplice"
+      },
+      "galleryLayout": {
+        "row": "In fila",
+        "grid": "Due affiancate",
+        "feature": "Una grande",
+        "masonry": "Mosaico"
+      },
+      "gridPhone": {
+        "stack": "Una sotto l’altra",
+        "pair": "Due affiancate"
+      },
+      "heroShade": {
+        "dark": "Scuro",
+        "light": "Chiaro",
+        "auto": "Automatico"
+      },
+      "level": {
+        "giant": "Gigante",
+        "display": "Grande",
+        "h1": "Titolo",
+        "h2": "Sezione",
+        "h3": "Piccolo"
+      },
+      "menuSeparator": {
+        "none": "Spazio",
+        "dot": "Punto",
+        "pipe": "Trattino"
+      },
+      "padding": {
+        "none": "Nessuno",
+        "sm": "Piccolo",
+        "md": "Medio",
+        "lg": "Grande"
+      },
+      "phoneColumns": {
+        "stack": "Una sotto l’altra",
+        "keep": "Affiancate",
+        "pair": "Due affiancate"
+      },
+      "pictureWidth": {
+        "full": "Tutta la larghezza",
+        "half": "Metà",
+        "third": "Un terzo",
+        "quarter": "Un quarto"
+      },
+      "quoteAlign": {
+        "left": "Sinistra",
+        "center": "Centro"
+      },
+      "sectionShape": {
+        "band": "Fascia",
+        "box": "Riquadro"
+      },
+      "sideLayout": {
+        "side": "Affiancati",
+        "stacked": "Uno sopra l’altro"
+      },
+      "size": {
+        "sm": "Piccola",
+        "md": "Media",
+        "lg": "Grande"
+      },
+      "socialShape": {
+        "plain": "Semplici",
+        "circle": "In un cerchio"
+      },
+      "socialTone": {
+        "auto": "Automatico",
+        "dark": "Scure",
+        "light": "Chiare"
+      },
+      "stepMarker": {
+        "number": "Numeri",
+        "check": "Spunte",
+        "dot": "Punti"
+      },
+      "tableLook": {
+        "lines": "Linee",
+        "striped": "A righe",
+        "plain": "Semplice"
+      },
+      "valign": {
+        "top": "In alto",
+        "middle": "Al centro",
+        "bottom": "In basso"
+      },
+      "heroHeight": {
+        "sm": "Piccola",
+        "md": "Media",
+        "lg": "Grande",
+        "xl": "Molto grande"
+      }
+    },
+    "colour": {
+      "automatic": "Automatico: il colore che si legge bene dove si trova.",
+      "useAutomatic": "Usa il colore automatico",
+      "choose": "Scegli un colore"
     }
   },
   "templates": {
@@ -904,6 +1247,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Quel momento è passato. Scegline uno nel futuro.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "La casella da cui si invia non si può usare in questo momento. Controllala in Admin › Indirizzi email, oppure scegli un altro indirizzo.",
     "NEWSLETTER_TEMPLATE_LIMIT": "Il team ha già tutti i modelli che può tenere. Prima eliminane uno in Nuova campagna.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "Il team ha già un modello con questo nome. Scegli un altro nome.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Quel modello è stato eliminato. Scegli un altro punto di partenza.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Il tuo account non ha un indirizzo email, quindi non c’è dove inviare un test.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Questo link non è valido.",
@@ -1404,5 +1748,88 @@
     "expired": "La verifica delle autorizzazioni è scaduta. Conferma di nuovo per riavviare i controlli.",
     "confirmation_one": "Conferma il tuo accesso al {{count, number}} destinatario rimanente e a questa casella.",
     "confirmation_other": "Conferma il tuo accesso ai {{count, number}} destinatari rimanenti e a questa casella."
+  },
+  "designs": {
+    "title": "Modelli",
+    "storeLead": "Scegli il settore più vicino al tuo e ogni modello viene mostrato con le sue immagini.",
+    "lead": "Email pronte da fare tue: scegline una, scegli colori e caratteri, poi cambia il testo.",
+    "browse": "Sfoglia {{count, number}} modelli",
+    "browse_one": "Sfoglia {{count, number}} modello",
+    "browse_other": "Sfoglia {{count, number}} modelli",
+    "browseAgain": "Scegli un altro modello",
+    "all": "Tutti i modelli",
+    "use": "Usa questo modello",
+    "useHelp": "Dopo potrai cambiare ogni parola, immagine e colore.",
+    "pictures": "Immagini",
+    "picturesEach": "Miste",
+    "picturesOwn": "Le tue",
+    "kind": "Tipo",
+    "kindAll": "Tutti i tipi",
+    "search": "Cerca tra i modelli",
+    "none": "Nessun modello corrisponde. Prova un altro tipo o meno parole.",
+    "loading": "Caricamento dei modelli…",
+    "failed": "Non è stato possibile caricare i modelli.",
+    "fonts": "Caratteri",
+    "colours": "Colori",
+    "colourScheme": "Combinazione di colori {{number}}",
+    "brandLink": "Usa le tue immagini e i tuoi link",
+    "categories": {
+      "newsletter": "Newsletter",
+      "announcement": "Annunci",
+      "promotion": "Offerte",
+      "event": "Eventi",
+      "welcome": "Benvenuti",
+      "story": "Storie",
+      "catalogue": "Cataloghi",
+      "digest": "Rassegne",
+      "seasonal": "Stagionali",
+      "update": "Novità"
+    },
+    "industries": {
+      "travel": "Viaggi",
+      "food": "Cibo e bevande",
+      "fashion": "Moda",
+      "beauty": "Bellezza",
+      "fitness": "Fitness",
+      "technology": "Tecnologia",
+      "construction": "Edilizia e artigianato",
+      "property": "Immobiliare",
+      "health": "Salute e assistenza",
+      "education": "Istruzione",
+      "business": "Servizi alle imprese",
+      "events": "Eventi"
+    },
+    "brand": {
+      "title": "Il tuo marchio",
+      "help": "Ciò che ogni modello porta di te, da qualunque tu parta.",
+      "trade": "Il tuo settore",
+      "tradeHelp": "I modelli vengono mostrati con immagini di questo settore finché non usi le tue.",
+      "tradeNone": "Non scelto",
+      "pages": "Le tue pagine",
+      "pagesHelp": "Dove portano le tue icone social. Le icone di ogni modello usano questi indirizzi.",
+      "network": "Rete",
+      "address": "Indirizzo della tua pagina {{name}}",
+      "addPage": "Aggiungi una pagina",
+      "removePage": "Rimuovi {{name}}",
+      "pictures": "Le tue immagini",
+      "picturesHelp": "La tua immagine per ogni posto di un modello. Un posto vuoto mostra un’immagine del tuo settore.",
+      "picturesNoFolder": "Scegli prima una cartella di immagini qui sotto; le tue immagini vengono da lì.",
+      "choosePicture": "Scegli la tua immagine per {{place}}",
+      "changePicture": "Cambia la tua immagine per {{place}}",
+      "clearPicture": "Rimuovi",
+      "failed": "Non è stato possibile salvare. Riprova.",
+      "networks": {
+        "website": "Sito web",
+        "email": "Email"
+      },
+      "places": {
+        "hero": "Scena principale {{number}}",
+        "wide": "Banner",
+        "story": "Articolo {{number}}",
+        "item": "Oggetto {{number}}",
+        "tall": "Immagine verticale",
+        "person": "Persona {{number}}"
+      }
+    }
   }
 }

@@ -108,7 +108,9 @@
         "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sauf si la personne le coche",
         "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche",
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
-        "agentsWrite": "Créer des agents, modifier leurs instructions et leur niveau de modèle, et leur donner des sous-agents. Jamais coché, sauf si la personne le coche"
+        "agentsWrite": "Créer des agents, modifier leurs instructions et leur niveau de modèle, et leur donner des sous-agents. Jamais coché, sauf si la personne le coche",
+        "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
+        "calendarWrite": "Vos propres horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et la planification d’une réunion dans votre calendrier, qui invite ses participants. Jamais coché, sauf si la personne le coche"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."

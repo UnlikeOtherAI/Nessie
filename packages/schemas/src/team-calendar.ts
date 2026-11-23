@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
+import { NessieCalendarSchema } from './nessie-calendar.js'
 import { PersonColourSchema } from './person-settings.js'
+import { WorkingHoursSchema } from './working-hours.js'
 
 /**
  * What the people in a team see of a person's connected calendar there, and
@@ -11,8 +13,21 @@ import { PersonColourSchema } from './person-settings.js'
 /** The person's own choice, in the settings cascade at the personal level. */
 export const CALENDAR_VISIBILITY_SETTING_KEY = 'calendar.teamVisibility'
 
-export const CalendarVisibilitySchema = z.enum(['everything', 'busy', 'nothing'])
+/**
+ * From the most shown to the least: `guests` is everything and who each
+ * event is with; `everything` is title, time and place; `busy` is time alone;
+ * `nothing` is nothing. `guests` is a level of its own, so a person who chose
+ * `everything` before it existed shows nobody's name without choosing to.
+ */
+export const CalendarVisibilitySchema = z.enum(['guests', 'everything', 'busy', 'nothing'])
 export type CalendarVisibility = z.infer<typeof CalendarVisibilitySchema>
+
+/** The most guests one event names; a longer list is cut and says how many more. */
+export const TEAM_CALENDAR_MAX_GUESTS = 20
+
+/** What a guest answered. `pending` is no answer yet. */
+export const GuestReplySchema = z.enum(['accepted', 'declined', 'tentative', 'pending'])
+export type GuestReply = z.infer<typeof GuestReplySchema>
 
 /** A person who never chose shows teammates that they are busy, nothing more. */
 export const DEFAULT_CALENDAR_VISIBILITY: CalendarVisibility = 'busy'
@@ -30,10 +45,25 @@ export const parseCalendarVisibility = (stored: unknown, present: boolean): Cale
 /** The longest range one read covers: a week view, with room for a month. */
 export const TEAM_CALENDAR_MAX_RANGE_DAYS = 31
 
+/** The most people one read can be narrowed to by name. */
+export const TEAM_CALENDAR_MAX_PEOPLE = 100
+
+const USER_ID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+const PEOPLE_LIST = new RegExp(`^${USER_ID}(,${USER_ID})*$`, 'iu')
+
 export const TeamCalendarQuerySchema = z.object({
   from: z.string().datetime({ offset: true }),
   to: z.string().datetime({ offset: true }),
+  /**
+   * Narrow the read to these people: user ids, comma-separated. Absent means
+   * everyone in the team. Only the named people's calendars are read; the
+   * roster still names everybody, so the page can offer them.
+   */
+  people: z.string().regex(PEOPLE_LIST).optional(),
 }).strict().superRefine((value, context) => {
+  if (value.people && value.people.split(',').length > TEAM_CALENDAR_MAX_PEOPLE) {
+    context.addIssue({ code: 'custom', message: `At most ${TEAM_CALENDAR_MAX_PEOPLE} people.`, path: ['people'] })
+  }
   const from = Date.parse(value.from)
   const to = Date.parse(value.to)
   if (!(to > from)) {
@@ -43,6 +73,10 @@ export const TeamCalendarQuerySchema = z.object({
   }
 })
 export type TeamCalendarQuery = z.infer<typeof TeamCalendarQuerySchema>
+
+/** The people a query names, lower-cased and without repeats; null when it names nobody. */
+export const teamCalendarPeopleOf = (query: Pick<TeamCalendarQuery, 'people'>): string[] | null =>
+  query.people ? [...new Set(query.people.toLowerCase().split(','))] : null
 
 /**
  * One event as the reader may see it. `start` and `end` are instants, or dates
@@ -57,8 +91,61 @@ export const TeamCalendarEventSchema = z.object({
   allDay: z.boolean(),
   title: z.string().optional(),
   location: z.string().optional(),
+  /**
+   * Time the owner marked free at the provider: drawn where the reader may
+   * see the event, never counted as busy. A busy block never carries it,
+   * because free time is left out of "only busy" altogether.
+   */
+  free: z.literal(true).optional(),
+  /**
+   * Out of office at the provider (Google's out-of-office event, Microsoft's
+   * "away" status): the person is away, not in a meeting. Carried on a busy
+   * block too, because being away is what its owner meant others to know.
+   */
+  away: z.literal(true).optional(),
+  /**
+   * Who the event is with, by address, without the owner: present only where
+   * the owner shows guests, or the reader is the owner. `moreGuests` counts
+   * the ones left out of a long list.
+   */
+  guests: z.array(z.string()).max(TEAM_CALENDAR_MAX_GUESTS).optional(),
+  moreGuests: z.number().int().positive().optional(),
+  /** What each guest answered, in the order of `guests`: present with them, and only then. */
+  guestReplies: z.array(GuestReplySchema).max(TEAM_CALENDAR_MAX_GUESTS).optional(),
+  /**
+   * The event has a video link, or its place is a link: it is held online.
+   * Present only where the title is shown.
+   */
+  online: z.literal(true).optional(),
+  /**
+   * For an event of a calendar kept in Nessie, shown with its title: the
+   * teammates it takes time from, by user id; `everyone` when it names the
+   * whole team.
+   */
+  people: z.array(z.string()).max(100).optional(),
+  everyone: z.literal(true).optional(),
+  /**
+   * One meeting on more than one person's row in this answer: events carrying
+   * the same `meeting` are one meeting. Present only on an event shown with
+   * its title, and only when another person's row shows it with its title
+   * too, so it says nothing the two rows do not already say side by side. The
+   * value is made for this answer and names nothing at the provider.
+   */
+  meeting: z.string().optional(),
 }).strict()
 export type TeamCalendarEvent = z.infer<typeof TeamCalendarEventSchema>
+
+/**
+ * Time a person marked themselves away, here in Nessie (`person.timeOff`,
+ * time-off.ts). `id` is present on the reader's own row only: it names the
+ * stretch in its owner's list.
+ */
+export const TeamCalendarTimeOffSchema = z.object({
+  id: z.string().optional(),
+  start: z.string(),
+  end: z.string(),
+}).strict()
+export type TeamCalendarTimeOff = z.infer<typeof TeamCalendarTimeOffSchema>
 
 /**
  * Where a person's calendar stands, as the reader may know it.
@@ -94,6 +181,13 @@ export const TeamCalendarPersonSchema = z.object({
   colour: PersonColourSchema.nullable(),
   calendar: TeamCalendarStateSchema,
   events: z.array(TeamCalendarEventSchema),
+  /**
+   * The hours the person works, in their own zone; null when they set none.
+   * Shown whatever they show of their calendar: they wrote it for the team.
+   */
+  workingHours: WorkingHoursSchema.nullable(),
+  /** Time the person marked themselves away here, in the range. Shown as the hours are. */
+  timeOff: z.array(TeamCalendarTimeOffSchema),
   /** The reader's own accounts; absent on everybody else's row. */
   connections: z.array(TeamCalendarOwnConnectionSchema).optional(),
 }).strict()
@@ -110,10 +204,69 @@ export const TeamCalendarItemSchema = z.object({
 }).strict()
 export type TeamCalendarItem = z.infer<typeof TeamCalendarItemSchema>
 
+/**
+ * A person of the team as the people filter names them: who they are and
+ * their colour, nothing of their calendar. Everybody on the roster is listed,
+ * whoever the read was narrowed to.
+ */
+export const TeamCalendarRosterPersonSchema = z.object({
+  userId: z.string(),
+  displayName: z.string().nullable(),
+  self: z.boolean(),
+  colour: PersonColourSchema.nullable(),
+}).strict()
+export type TeamCalendarRosterPerson = z.infer<typeof TeamCalendarRosterPersonSchema>
+
 export const TeamCalendarWeekSchema = z.object({
   from: z.string(),
   to: z.string(),
+  /** The team's current people, the reader first. */
+  roster: z.array(TeamCalendarRosterPersonSchema),
+  /** The people whose calendars were read: everyone, or those the query named. */
   people: z.array(TeamCalendarPersonSchema),
   items: z.array(TeamCalendarItemSchema),
+  /**
+   * The calendars kept in Nessie that the reader may read in this team (the
+   * team's, the projects' they can open, their own), with their events in the
+   * range. Absent in an answer from before they existed.
+   */
+  calendars: z.array(NessieCalendarSchema).default([]),
 }).strict()
 export type TeamCalendarWeek = z.infer<typeof TeamCalendarWeekSchema>
+
+/**
+ * A meeting created from the Calendar page: one event on the organiser's own
+ * calendar, with the others as guests by address. The provider sends the
+ * invitations; nobody else's calendar is written.
+ */
+export const MEETING_MAX_GUESTS = 100
+
+export const MeetingCreateSchema = z.object({
+  title: z.string().trim().min(1).max(500),
+  start: z.string().datetime({ offset: true }),
+  end: z.string().datetime({ offset: true }),
+  guests: z.array(z.string().trim().email().max(320)).max(MEETING_MAX_GUESTS),
+  location: z.string().trim().max(500).optional(),
+  description: z.string().trim().max(20_000).optional(),
+}).strict().superRefine((value, context) => {
+  if (!(Date.parse(value.end) > Date.parse(value.start))) {
+    context.addIssue({ code: 'custom', message: 'The meeting must end after it starts.', path: ['end'] })
+  }
+})
+export type MeetingCreate = z.infer<typeof MeetingCreateSchema>
+
+export const MeetingCreatedSchema = z.object({
+  id: z.string(),
+  provider: z.enum(['google', 'microsoft']),
+  /** How many guests the provider was asked to invite. */
+  invited: z.number().int().nonnegative(),
+}).strict()
+export type MeetingCreated = z.infer<typeof MeetingCreatedSchema>
+
+/**
+ * Why the organiser's calendar cannot take the meeting, as the remedy the
+ * dialog offers: connect a calendar, allow changes on it, sign in again, or
+ * (two calendars that both could) choose in Settings.
+ */
+export const MeetingRefusalSchema = z.enum(['not_connected', 'needs_permission', 'needs_reauthorization', 'ambiguous'])
+export type MeetingRefusal = z.infer<typeof MeetingRefusalSchema>

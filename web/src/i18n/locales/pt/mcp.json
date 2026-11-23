@@ -108,7 +108,9 @@
         "clientsSend": "Tudo o que um cliente recebe: uma resposta, um primeiro email ou um texto. Nunca marcado a não ser que a pessoa o marque",
         "websiteTools": "As ferramentas de página do site registado da sua equipa, operadas num navegador alojado que pode controlar. Nunca marcado a não ser que a pessoa o marque",
         "agentsRead": "Os agentes que vê, como está configurado cada um e a quais subagentes entrega trabalho",
-        "agentsWrite": "Criar agentes, alterar as suas instruções e nível de modelo, e dar-lhes subagentes. Nunca marcado a não ser que a pessoa o marque"
+        "agentsWrite": "Criar agentes, alterar as suas instruções e nível de modelo, e dar-lhes subagentes. Nunca marcado a não ser que a pessoa o marque",
+        "calendarRead": "O calendário da sua equipa, tal como cada pessoa o mostra, quando as pessoas estão livres em conjunto, e o seu próprio horário de trabalho e as suas ausências",
+        "calendarWrite": "O seu próprio horário de trabalho, as suas ausências e o que a sua equipa vê do seu calendário, e agendar uma reunião no seu calendário, que convida os convidados. Nunca marcado a não ser que a pessoa o marque"
       },
       "missingScope": "Uma chamada sem o âmbito de que precisa volta como resultado de ferramenta a indicar o âmbito que deve pedir, e não como erro de transporte, para que o modelo possa reportar algo útil em vez de insistir contra uma parede.",
       "trackers": "Não existe uma família separada de ferramentas para gestores de tickets externos. Um quadro é um quadro, quer as suas tarefas tenham origem no Nessie quer sejam espelhadas do Linear, do Jira, do GitHub ou do Trello; por isso, um único conjunto de ferramentas cobre ambos, e cada tarefa indica de qual é. O que muda é a escrita: um quadro espelhado de uma fonte só de leitura recusa uma escrita por palavras, dizendo ao agente que o outro sistema é dono do ticket e que tentar de novo não ajuda."

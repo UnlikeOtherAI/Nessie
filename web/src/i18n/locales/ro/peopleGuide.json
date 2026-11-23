@@ -1,5 +1,15 @@
 {
   "intro": "Persoane arată cine face parte din echipa în care lucrați. De aici invitați o persoană nouă și urmăriți invitațiile care așteaptă încă. Proprietarii și administratorii organizației gestionează, pe aceeași pagină, și toate persoanele din organizație.",
+  "figures": {
+    "calendar": {
+      "alt": "Pagina Calendar cu un rând pentru fiecare persoană: blocuri ocupate, timp hașurat pentru plecare și în afara programului de lucru, trei rânduri care spun de ce nu se arată niciun calendar și un bloc liber verde în primul rând.",
+      "caption": "Liber pentru toți arată când toți cei al căror calendar poate fi verificat lucrează și sunt liberi."
+    },
+    "nessieCalendars": {
+      "alt": "Pagina Calendar cu un calendar al echipei sub forma unui rând deasupra persoanelor, cu un eveniment, și același eveniment pe rândul unei persoane pe care o numește.",
+      "caption": "Un calendar al echipei este un rând deasupra persoanelor. Evenimentele sale ocupă timp de la persoanele pe care le numesc."
+    }
+  },
   "sections": {
     "where": {
       "title": "Unde o găsiți",
@@ -55,6 +65,40 @@
       "text": [
         "Persoanele al căror acces este suspendat nu apar în liste. Ca să le vedeți, activați <strong>Arată inactivii</strong> la capătul rândului de file, pe <strong>Membri</strong> sau <strong>Toți din organizație</strong>. Lista afișează atunci persoanele dezactivate în locul celor active.",
         "Pentru a-i restabili cuiva accesul, un proprietar sau administrator activează comutatorul, deschide persoana la <strong>Toți din organizație</strong> și apasă <strong>Reactivează în organizație</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Vedeți cine este liber și programați o întâlnire",
+      "text": [
+        "<strong>Calendar</strong> arată timpul echipei dvs. pe o singură pagină: un rând pentru fiecare persoană, cu orele zilei una lângă alta. Un bloc colorat este timpul în care persoana respectivă este ocupată. Timpul hașurat este timpul în care este plecată sau nu lucrează. Un bloc verde din primul rând, <strong>Liber pentru toți</strong>, este timpul în care toți cei de pe ecran lucrează și sunt liberi.",
+        "Fiecare persoană alege ce vede echipa din calendarul ei: <strong>Titluri, locuri și invitați</strong>, <strong>Titluri și locuri</strong>, <strong>Doar ocupat</strong> sau <strong>Nimic</strong>. Nimeni nu poate schimba această alegere pentru altcineva, nici proprietarul sau administratorul. Programul de lucru și concediile se afișează mereu."
+      ],
+      "steps": [
+        "Deschideți <strong>Canale</strong> și apăsați <strong>Prezentare generală</strong> din secțiunea <strong>Calendare</strong>. Sub <strong>Calendarul dvs.</strong>, apăsați <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>, ca să apară și timpul dvs. Contul dvs. apare apoi sub <strong>Calendare</strong>: apăsați-l ca să deschideți propria săptămână.",
+        "Alegeți <strong>Zi</strong> sau <strong>Săptămână</strong>. Apăsați <strong>Toți</strong> ca să alegeți persoanele afișate sau apăsați un nume ca să vedeți săptămâna acelei persoane.",
+        "Verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>.",
+        "Alegeți cât durează întâlnirea, <strong>30 min</strong>, <strong>1 h</strong> sau <strong>2 h</strong>, apoi apăsați un bloc verde din <strong>Liber pentru toți</strong> sau apăsați <strong>Programați o întâlnire</strong>.",
+        "Dați întâlnirii un titlu, verificați invitații și apăsați <strong>Creați și invitați</strong>. Întâlnirea se adaugă în calendarul dvs., iar calendarul dvs. trimite invitațiile."
+      ],
+      "after": [
+        "Un rând care spune <strong>Niciun calendar conectat</strong>, <strong>Calendarul nu poate fi citit acum</strong> sau <strong>Nu arată echipei nimic din calendar</strong> nu se numără niciodată drept liber. Îi puteți trimite în continuare invitație persoanei respective.",
+        "Agenții văd calendarul echipei doar în măsura în care fiecare persoană îl arată și doar pentru persoana pentru care lucrează. Un agent cere permisiunea înainte să trimită invitații."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Țineți un calendar în Nessie",
+      "text": [
+        "Unele lucruri nu se află în niciun calendar Google sau Outlook: zilele de sărbătoare ale companiei, un program de gardă, o sală de ședințe, o lansare. Țineți-le într-un calendar din Nessie. Un <strong>Calendar al echipei</strong> este pentru toți din echipă, iar un <strong>Calendar al proiectului</strong> este pentru oamenii unui singur proiect.",
+        "Un eveniment ocupă timp doar de la persoanele pe care le numește. Bifați <strong>Toți din echipă</strong> pentru o zi de sărbătoare a companiei sau nu bifați pe nimeni pentru o dată care este doar un memento. Nu se trimite nimic nimănui."
+      ],
+      "steps": [
+        "În <strong>Calendar</strong>, derulați până la <strong>Calendare păstrate în Nessie</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>.",
+        "Calendarul apare ca un rând deasupra persoanelor. Apăsați semnul plus de lângă numele lui ca să adăugați un eveniment. Apare și sub <strong>Calendare</strong> în meniu: apăsați-l acolo ca să vedeți doar acel calendar.",
+        "Dați evenimentului un titlu și o oră, bifați persoanele de la care ia timp și apăsați <strong>Salvați evenimentul</strong>. Bifați <strong>Sunt plecați în acest timp, de exemplu în concediu</strong> ca să-i arătați ca plecați.",
+        "Apăsați un eveniment ca să-l modificați sau să-l eliminați. Lângă numele unui calendar, <strong>Redenumiți</strong> îi dă un nume nou, iar <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale."
+      ],
+      "after": [
+        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>."
       ]
     },
     "supervised": {

@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 import { UiLanguageSchema } from './identity.js'
-import { NewsletterEmailDocumentSchema } from './newsletter-email.js'
+import { NEWSLETTER_EMAIL_LIMITS, NewsletterEmailDocumentSchema, NewsletterSocialLinkSchema } from './newsletter-email.js'
+import { NEWSLETTER_STOCK_INDUSTRIES, NEWSLETTER_STOCK_SLOT_IDS, type NewsletterStockSlot } from './newsletter-stock.js'
 import { NewsletterUnsubscribeReasonSchema, type NewsletterUnsubscribeScope } from './newsletter-recipient.js'
 
 export * from './newsletter-recipient.js'
@@ -115,6 +116,24 @@ export const NewsletterCampaignSummarySchema = z.object({
   updatedAt: z.string().datetime(),
 }).strict()
 export type NewsletterCampaignSummary = z.infer<typeof NewsletterCampaignSummarySchema>
+
+/** When a campaign is placed on the Newsletter home: when it was sent, is due, or was last changed. */
+export const newsletterCampaignMoment = (
+  campaign: Pick<NewsletterCampaignSummary, 'scheduledFor' | 'sentAt' | 'updatedAt'>,
+): string => campaign.sentAt ?? campaign.scheduledFor ?? campaign.updatedAt
+
+/** The Newsletter home's order, which an agent's list follows too: newest first by that moment, then by id. */
+export const sortNewsletterCampaigns = <Campaign extends Pick<NewsletterCampaignSummary,
+  'id' | 'scheduledFor' | 'sentAt' | 'updatedAt'>>(campaigns: readonly Campaign[]): Campaign[] => [...campaigns]
+  .sort((a, b) => newsletterCampaignMoment(b).localeCompare(newsletterCampaignMoment(a)) || a.id.localeCompare(b.id))
+
+/** The home's search: a plain contains match over the name and the subject, whatever the language. */
+export const newsletterCampaignMatches = (
+  campaign: Pick<NewsletterCampaignSummary, 'name' | 'subject'>, query: string,
+): boolean => {
+  const needle = query.trim().toLocaleLowerCase()
+  return !needle || [campaign.name, campaign.subject].some((value) => value.toLocaleLowerCase().includes(needle))
+}
 
 /** What every recipient's copy of a campaign shares, fixed when the send was admitted. */
 export const NewsletterSendContextSchema = z.object({
@@ -307,7 +326,27 @@ export const NewsletterChallengeSettingsUpdateSchema = z.object({
 }).strict()
 export type NewsletterChallengeSettingsUpdate = z.infer<typeof NewsletterChallengeSettingsUpdateSchema>
 
+/**
+ * What a team's newsletters carry of the team itself, whichever design they
+ * start from (docs/standards/newsletter.md → "Designs"): the industry whose
+ * stock pictures a design is shown with, the team's own pictures for the same
+ * places, and its pages elsewhere for a Social block.
+ */
+export const NewsletterBrandSchema = z.object({
+  /** Null until somebody on the team picks one. */
+  industry: z.enum(NEWSLETTER_STOCK_INDUSTRIES).nullable(),
+  /** The team's own pictures by place: files of its pictures folder, by Documents page id. */
+  ownPictures: z.record(
+    z.enum(NEWSLETTER_STOCK_SLOT_IDS as [NewsletterStockSlot, ...NewsletterStockSlot[]]), z.string().uuid(),
+  ),
+  socialLinks: z.array(NewsletterSocialLinkSchema).max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
+}).strict()
+export type NewsletterBrand = z.infer<typeof NewsletterBrandSchema>
+
+export const NEWSLETTER_EMPTY_BRAND: NewsletterBrand = { industry: null, ownPictures: {}, socialLinks: [] }
+
 export const NewsletterSettingsSchema = z.object({
+  brand: NewsletterBrandSchema,
   /** Null until the team enters a provider's keys. */
   challenge: NewsletterChallengeSettingsSchema.nullable(),
   followUp: NewsletterFollowUpSchema,
@@ -319,6 +358,8 @@ export const NewsletterSettingsSchema = z.object({
 export type NewsletterSettings = z.infer<typeof NewsletterSettingsSchema>
 
 export const NewsletterSettingsUpdateSchema = z.object({
+  /** The parts of the brand that change; each named part is replaced whole. */
+  brand: NewsletterBrandSchema.partial(),
   /** Null removes the provider; a form that asked for a challenge then stops asking. */
   challenge: NewsletterChallengeSettingsUpdateSchema.nullable(),
   defaultAgentId: z.string().uuid().nullable(),
@@ -353,7 +394,6 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_NOT_SENT',
   'NEWSLETTER_PICTURE_UNAVAILABLE',
   'NEWSLETTER_PICTURES_FOLDER_NOT_FOUND',
-  'NEWSLETTER_PICTURE_UNAVAILABLE',
   'NEWSLETTER_SCHEDULE_IN_PAST',
   'NEWSLETTER_SENDER_UNAVAILABLE',
   /** The confirmation link names nobody, or a signup that expired. */
@@ -364,6 +404,8 @@ export const NEWSLETTER_ERROR_CODES = [
   /** Too many submits from one place, or for one address, for now. */
   'NEWSLETTER_SIGNUP_TOO_MANY',
   'NEWSLETTER_TEMPLATE_LIMIT',
+  /** The team already keeps a template of that name, whatever its capitals or spacing. */
+  'NEWSLETTER_TEMPLATE_NAME_TAKEN',
   'NEWSLETTER_TEMPLATE_NOT_FOUND',
   'NEWSLETTER_TEST_NO_ADDRESS',
   'NEWSLETTER_UNSUBSCRIBE_LINK_INVALID',

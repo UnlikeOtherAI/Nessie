@@ -40,7 +40,10 @@ import {
 import { newsletterEffectiveAgent, newsletterMissingSteps } from '../newsletter.js'
 
 const PICTURE = '11111111-1111-4111-8111-111111111111'
-const WORDS = { button: 'Read more', heading: 'A heading', text: 'Some words.' }
+const WORDS = {
+  answer: 'An answer.', button: 'Read more', caption: 'A note', heading: 'A heading', label: 'A label', month: 'May',
+  name: 'A name', question: 'A question?', role: 'A role', text: 'Some words.',
+}
 
 const heading: NewsletterBlock = { props: { align: 'left', id: 'h', level: 'h1', text: 'October <news>' }, type: 'Heading' }
 const text: NewsletterBlock = {
@@ -62,6 +65,7 @@ const columns: NewsletterBlock = {
     layout: 'wideLeft',
     left: [{ props: { align: 'left', id: 'cl', level: 'h2', text: 'Left' }, type: 'Heading' }],
     middle: [],
+    middleRight: [],
     right: [{ props: { align: 'left', id: 'cr', label: 'Right', url: '' }, type: 'Button' }],
   },
   type: 'Columns',
@@ -120,7 +124,7 @@ test('a stored document is validated: known blocks, unique ids, a real font, hex
   const nested = sample()
   const outer = nested.content.find((entry) => entry.type === 'Columns')
   assert.ok(outer && outer.type === 'Columns')
-  ;(outer.props.left as unknown[]).push({ props: { id: 'x', layout: 'equal', left: [], middle: [], right: [] }, type: 'Columns' })
+  ;(outer.props.left as unknown[]).push({ props: { id: 'x', layout: 'equal', left: [], middle: [], middleRight: [], right: [] }, type: 'Columns' })
   assert.equal(NewsletterEmailDocumentSchema.safeParse(nested).success, false)
   const script = sample()
   ;(script.content[4] as { props: { url: string } }).props.url = 'javascript:alert(1)'
@@ -205,9 +209,11 @@ test('the email is tables with every text escaped and every web link counted', (
   assert.match(html, /<div style="font-size:16px;line-height:1\.55;"><p style="margin:0;">Hello/)
   assert.match(html, /<li style="margin:0 0 4px 0;"><p style="margin:0;">One<\/p>/)
   assert.match(html, /<p style="margin:12px 0 0 0;text-align:center;">Bye<\/p>/)
-  // Columns keep their shares and stack on a phone.
-  assert.match(html, /class="nl-col nl-col-gap" width="66%"/)
-  assert.match(html, /class="nl-col" width="34%"/)
+  // Columns keep their shares of the row once the gap between them is taken out, and stack on a phone,
+  // where the gap is a cell of its own that becomes the space between them.
+  assert.match(html, /class="nl-col" width="63\.54%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Left/)
+  assert.match(html, /<td class="nl-gap" width="3\.73%"/)
+  assert.match(html, /class="nl-col" width="32\.73%"/)
   assert.match(html, /\.nl-col\{display:block !important;width:100% !important/)
   // Outlook is told the fallback outright.
   assert.match(html, /<!--\[if mso\]>.*Helvetica, Arial/)
@@ -230,6 +236,7 @@ const banded = (): NewsletterEmailDocument => structuredClone({
             layout: 'thirds',
             left: [{ props: { align: 'left', id: 'one', level: 'h2', text: 'One' }, type: 'Heading' }],
             middle: [{ props: { align: 'left', id: 'two', level: 'h2', text: 'Two' }, type: 'Heading' }],
+            middleRight: [],
             right: [{ props: { align: 'left', id: 'tri', level: 'h2', text: 'Three' }, type: 'Heading' }],
           },
           type: 'Columns',
@@ -265,10 +272,10 @@ test('a Section is a band from edge to edge; three columns hold a middle, and on
   assert.ok(html.includes(band('#eef1f5', '#1f2937', '0px 0px 8px 8px')))
   // The heading between them keeps the card's padding where it meets a band.
   assert.match(html, /<td class="nl-row nl-row-top nl-row-bottom" style="padding:32px 32px 32px 32px;"><h1/)
-  // Three columns, each but the last with a gap below it on a phone.
-  assert.match(html, /class="nl-col nl-col-gap" width="33\.33%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One/)
-  assert.match(html, /class="nl-col nl-col-gap" width="33\.34%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two/)
-  assert.match(html, /class="nl-col" width="33\.33%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three/)
+  // Three equal columns with a gap cell between each two, which stacks as the space between them on a phone.
+  assert.match(html, new RegExp(String.raw`class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"`))
+  assert.match(html, new RegExp(String.raw`class="nl-col" width="30\.85%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"`))
+  assert.match(html, new RegExp(String.raw`class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three<\/h2><\/td><\/tr><\/table><\/td><\/tr>`))
   assert.deepEqual(renderNewsletterText(banded(), context()).split('\n\n').slice(0, 5),
     ['Acme Coffee', 'October <news>', 'One', 'Two', 'Three'])
   assert.equal(newsletterBandTextColor(NEWSLETTER_DEFAULT_STYLE, '#fde68a'), NEWSLETTER_DEFAULT_STYLE.textColor)

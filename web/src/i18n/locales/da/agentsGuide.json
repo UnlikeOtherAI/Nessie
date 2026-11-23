@@ -170,12 +170,14 @@
     "figureCaption": "Adgang: hver kontakt gemmes, når du trykker på den."
   },
   "email": {
-    "title": "Giv den en mailadresse",
+    "title": "Dens mailadresse",
     "steps": [
-      "Åbn agentens fane <strong>Avanceret</strong>, vælg <strong>Adgang</strong>, og gå til <strong>Mail</strong>.",
-      "Skriv <strong>Navnet før @</strong>. Nessie siger, om det er <strong>Ledigt</strong> eller <strong>Optaget</strong>.",
-      "Slå <strong>Kan skrive mails, som du sender</strong> til, hvis den skal skrive svarudkast. Du trykker på <strong>Send</strong> på hver enkelt.",
-      "Læs dens mail fra dens mailadresse under <strong>Hvor den arbejder</strong> på fanen <strong>Om</strong>, eller <strong>Åbn indbakke</strong>. Mail flyttet til <strong>Spam</strong> slettes efter syv dage; <strong>Gendan til indbakke</strong> henter en tilbage."
+      "Hver agent har sin egen adresse. Åbn agentens fane <strong>Avanceret</strong>, vælg <strong>Adgang</strong> og gå til <strong>Mail</strong> for at se den og det navn, den sender under: agentens navn og dit teams.",
+      "Slå <strong>Modtag mails</strong> til. Så kan folk i dit team skrive til den. Jev tjekker først hver besked og holder alt, der forsøger at overtage agenten, tilbage i <strong>Karantæne</strong>.",
+      "Under <strong>Når en mail kommer</strong> skriver du, hvad den skal gøre med sin post, fx at oprette en sag for hver Sentry-advarsel, og trykker på <strong>Gem instruktioner</strong>. Uden instruktioner beholder den posten i indbakken og gør ikke noget ved den.",
+      "Hvis nogen uden for teamet skal kunne skrive til den, tilføjer du dem under <strong>Tilladte afsendere</strong>: en adresse, eller @ og et domæne for alle der. Personer, den skriver til, efter at du har trykket på <strong>Send</strong>, bliver tilføjet for dig. Post fra <strong>Blokerede afsendere</strong> går direkte til <strong>Spam</strong>.",
+      "Slå <strong>Kan skrive mails, som du sender</strong> til, hvis den skal skrive mails. Du trykker på <strong>Send</strong> på hver enkelt.",
+      "<strong>Åbn indbakke</strong> for at læse dens post og hele tråde. Du kan ikke skrive derfra; bed agenten i stedet. Post i <strong>Spam</strong> eller <strong>Karantæne</strong> slettes efter syv dage. <strong>Gendan til indbakke</strong> eller <strong>Frigiv til indbakke</strong> henter en besked tilbage, og <strong>Bloker afsender</strong> stopper en person for altid."
     ],
     "note": "Mail afhænger af, hvordan din Nessie er sat op. Hvor den ikke er, siger Adgang <strong>Mail er ikke tilgængelig her endnu.</strong>"
   },

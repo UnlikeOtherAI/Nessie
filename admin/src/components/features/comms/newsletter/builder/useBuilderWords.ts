@@ -1,14 +1,16 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Dictionary } from '@puckeditor/core'
-import { NEWSLETTER_FOOTER_WORDS, UiLanguageSchema, type NewsletterBlockType } from '@nessie/schemas'
+import {
+  NEWSLETTER_BLOCK_TYPES, NEWSLETTER_FOOTER_WORDS, NEWSLETTER_SOCIAL_NETWORKS, UiLanguageSchema, newsletterSocialName,
+  type NewsletterSocialNetwork,
+} from '@nessie/schemas'
 
+import { newsletterPlaceholders } from '../email/placeholders'
+import { BLOCK_GROUPS, BLOCK_KEYS } from './block-catalogue'
 import type { BuilderWords } from './builder-config'
 
-export const BLOCK_KEYS: Record<NewsletterBlockType, string> = {
-  Button: 'button', Columns: 'columns', Divider: 'divider', Heading: 'heading', Logo: 'logo', Picture: 'image',
-  Section: 'section', Spacer: 'spacer', Text: 'text',
-}
+export { BLOCK_KEYS } from './block-catalogue'
 
 /**
  * Every word the builder shows, in the reader's language: the block and
@@ -20,56 +22,38 @@ export const useBuilderWords = (teamName: string): { dictionary: Dictionary; wor
   return useMemo(() => {
     const language = UiLanguageSchema.safeParse(i18n.language)
     // The footer is drawn as it will be sent: in the sender's language, from the one table the sender reads.
-    const footer = NEWSLETTER_FOOTER_WORDS[language.success ? language.data : 'en-GB']
+    const reader = language.success ? language.data : 'en-GB'
+    const footer = NEWSLETTER_FOOTER_WORDS[reader]
+    // A network is called what the sent email calls it: its own name, or the reader's word for a website or email.
+    const network = (value: string) => ((NEWSLETTER_SOCIAL_NETWORKS as readonly string[]).includes(value)
+      ? newsletterSocialName(value as NewsletterSocialNetwork, reader) : value)
     const named = (text: string) => text.replaceAll('{{team}}', teamName)
     const words: BuilderWords = {
-      align: {
-        center: t('builder.settings.aligns.center'), label: t('builder.settings.align'),
-        left: t('builder.settings.aligns.left'), right: t('builder.settings.aligns.right'),
-      },
-      blocks: {
-        Button: t('builder.blocks.button.name'), Columns: t('builder.blocks.columns.name'),
-        Divider: t('builder.blocks.divider.name'), Heading: t('builder.blocks.heading.name'),
-        Logo: t('builder.blocks.logo.name'), Picture: t('builder.blocks.image.name'),
-        Section: t('builder.blocks.section.name'), Spacer: t('builder.blocks.spacer.name'),
-        Text: t('builder.blocks.text.name'),
-      },
-      button: {
-        label: t('builder.settings.label'), url: t('builder.settings.url'), urlPlaceholder: t('builder.settings.urlPlaceholder'),
-      },
-      categories: { content: t('builder.categories.content'), layout: t('builder.categories.layout') },
-      columns: {
-        equal: t('builder.settings.columnLayouts.equal'), label: t('builder.settings.columnLayout'),
-        thirds: t('builder.settings.columnLayouts.thirds'),
-        wideLeft: t('builder.settings.columnLayouts.wideLeft'), wideRight: t('builder.settings.columnLayouts.wideRight'),
-      },
+      blocks: Object.fromEntries(NEWSLETTER_BLOCK_TYPES.map((type) =>
+        [type, t(`builder.blocks.${BLOCK_KEYS[type]}.name`)])) as BuilderWords['blocks'],
+      categories: Object.fromEntries(BLOCK_GROUPS.map((group) =>
+        [group, t(`builder.categories.${group}`)])) as BuilderWords['categories'],
       footer: {
         because: named(footer.because),
         unsubscribe: named(footer.unsubscribe),
         unsubscribeAll: named(footer.unsubscribeAll),
       },
-      heading: {
-        large: t('builder.settings.levels.h1'), level: t('builder.settings.level'),
-        small: t('builder.settings.levels.h2'), text: t('builder.settings.text'),
+      placeholders: newsletterPlaceholders(t),
+      settings: {
+        automatic: t('builder.choices.automatic'),
+        choice: (list, value) => (list === 'network' ? network(value) : t(`builder.choices.${list}.${value}`)),
+        field: (label) => t(`builder.fields.${label}`),
+        item: (index) => t('builder.fields.item', { index }),
+        linkPlaceholder: t('builder.settings.urlPlaceholder'),
+        no: t('builder.choices.no'),
+        yes: t('builder.choices.yes'),
       },
-      logo: { size: t('builder.settings.size') },
-      picture: {
-        alt: t('builder.settings.alt'), altHelp: t('builder.settings.altPlaceholder'),
-        choose: t('builder.blocks.image.name'), full: t('builder.settings.widths.full'),
-        half: t('builder.settings.widths.half'), link: t('builder.settings.link'), width: t('builder.settings.width'),
-      },
-      placeholders: {
-        button: t('builder.placeholders.button'), heading: t('builder.placeholders.heading'),
-        text: t('builder.placeholders.text'),
-      },
-      section: { background: t('builder.settings.background') },
-      size: { lg: t('builder.settings.sizes.lg'), md: t('builder.settings.sizes.md'), sm: t('builder.settings.sizes.sm') },
-      spacer: { height: t('builder.settings.height') },
       style: {
         accentColor: t('builder.style.accentColor'), backgroundColor: t('builder.style.backgroundColor'),
-        fontFamily: t('builder.style.font'), textColor: t('builder.style.textColor'),
+        buttonShape: t('builder.style.buttonShape'), cardColor: t('builder.style.cardColor'),
+        fontFamily: t('builder.style.font'), headingFontFamily: t('builder.style.headingFont'),
+        textColor: t('builder.style.textColor'),
       },
-      text: { body: t('builder.settings.text') },
     }
     const dictionary: Dictionary = {
       'action-delete': t('builder.actions.remove'),
@@ -78,9 +62,9 @@ export const useBuilderWords = (teamName: string): { dictionary: Dictionary; wor
       'field-richtext-align-center': t('builder.richText.alignCenter'),
       'field-richtext-align-left': t('builder.richText.alignLeft'),
       'field-richtext-align-right': t('builder.richText.alignRight'),
-      'field-richtext-alignselect-center': t('builder.settings.aligns.center'),
-      'field-richtext-alignselect-left': t('builder.settings.aligns.left'),
-      'field-richtext-alignselect-right': t('builder.settings.aligns.right'),
+      'field-richtext-alignselect-center': t('builder.choices.align.center'),
+      'field-richtext-alignselect-left': t('builder.choices.align.left'),
+      'field-richtext-alignselect-right': t('builder.choices.align.right'),
       'field-richtext-blockquote': t('builder.richText.quote'),
       'field-richtext-bold': t('builder.richText.bold'),
       'field-richtext-italic': t('builder.richText.italic'),

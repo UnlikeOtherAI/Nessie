@@ -37,7 +37,7 @@ export const searchAgentMailboxMessages = async (
       ${snippet} AS snippet, m.occurred_at AS "occurredAt",
       greatest(${semantic},ts_rank_cd(${document},websearch_to_tsquery('simple',${query}))) AS score
     FROM email_messages m LEFT JOIN email_message_processing p ON p.message_id = m.id ${bestChunk}
-    WHERE m.mailbox_id = ${input.mailboxId}::uuid AND m.deleted_at IS NULL AND m.folder <> 'spam'
+    WHERE m.mailbox_id = ${input.mailboxId}::uuid AND m.deleted_at IS NULL AND m.folder IN ('inbox', 'sent')
       AND (${document} @@ websearch_to_tsquery('simple',${query}) OR ${semantic} >= 0.65)
     ORDER BY score DESC,m.occurred_at DESC,m.id LIMIT ${Math.min(Math.max(input.limit ?? 30, 1), 50)}
   `)

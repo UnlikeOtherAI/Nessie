@@ -5,6 +5,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
 import { Pill } from '../../../primitives/Pill'
+import { ChartDataTable } from '../../../shared/ChartDataTable'
 import { DataTable } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Section } from '../../../shared/PageBody'
@@ -117,7 +118,15 @@ export const PerformanceTab = ({ campaigns, lists, now, onOpen }: {
             </p>
           ) : null}
           <Section description={t('performance.trendHelp')} title={t('performance.trend')}>
-            <div className="h-56 w-full">
+            <div className="relative h-56 w-full">
+              <ChartDataTable
+                caption={t('performance.trend')}
+                columns={[t('table.campaign'), t('performance.opened'), t('performance.clicked')]}
+                rows={points.map((point) => ({
+                  key: point.id, label: `${point.campaign} · ${formatDay(point.day, locale)}`,
+                  values: [formatPercent(point.open, locale), formatPercent(point.click, locale)],
+                }))}
+              />
               <ResponsiveContainer height="100%" width="100%">
                 <LineChart data={points} margin={{ bottom: 0, left: 0, right: 8, top: 4 }}>
                   <CartesianGrid stroke="var(--sep)" strokeDasharray="3 3" vertical={false} />

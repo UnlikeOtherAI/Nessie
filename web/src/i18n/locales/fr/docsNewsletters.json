@@ -2,7 +2,7 @@
   "purpose": {
     "title": "À quoi cela sert",
     "text": [
-      "Une newsletter est un e-mail conçu une fois et envoyé une seule fois à une liste de contacts, depuis votre propre boîte. Vous la composez à partir de blocs, vous la testez dans votre propre boîte de réception, vous l’envoyez ou la planifiez, puis vous voyez qui l’a ouverte, sur quoi il a cliqué et qui s’est désabonné.",
+      "Une newsletter est un e-mail conçu, envoyé une fois à une liste de contacts, depuis votre propre boîte. Vous partez d’un modèle terminé de Nessie, d’une mise en page simple ou d’un e-mail à vous, vous le modifiez dans l’éditeur, vous le testez dans votre propre boîte de réception, vous l’envoyez ou le planifiez, et vous voyez qui l’a ouvert, sur quoi on a cliqué et qui s’est désabonné.",
       "Les formulaires d’inscription et les formulaires de contact permettent aux personnes de rejoindre vos listes depuis votre site web. Un agent peut préparer une campagne pour vous, mais seule une personne peut l’envoyer."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Où le trouver",
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> comporte quatre lignes : <strong>Campagnes</strong>, <strong>Performances</strong>, <strong>Formulaires d’inscription</strong> et <strong>Réglages</strong>.",
+      "Les modèles terminés s’ouvrent depuis <strong>Nouvelle campagne</strong> › <strong>Partir de</strong> › <strong>Modèles</strong>, et depuis <strong>Rédiger l’e-mail</strong> sur un brouillon qui n’a pas encore d’e-mail.",
       "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Formulaires de contact</strong> regroupe les formulaires par lesquels les personnes vous écrivent.",
       "Ouvrez une liste de contacts et appuyez sur <strong>Envoyer une newsletter à cette liste</strong> ou <strong>Formulaire d’inscription pour cette liste</strong> : la liste est déjà choisie."
     ]
@@ -22,25 +23,117 @@
       "Votre adresse postale sous <strong>Newsletter</strong> › <strong>Réglages</strong> › <strong>Envoi</strong>. Elle est imprimée dans le pied de page de chaque e-mail."
     ]
   },
+  "designs": {
+    "title": "Partir d’un modèle",
+    "text": [
+      "Nessie propose 51 e-mails terminés : newsletters, offres, invitations, messages de bienvenue et plus encore. Chacun a ses propres images, couleurs et polices, et vous modifiez ensuite chaque mot."
+    ],
+    "steps": [
+      "Appuyez sur <strong>Nouvelle campagne</strong>, ou sur <strong>Rédiger l’e-mail</strong> sur un brouillon. Sous <strong>Partir de</strong>, choisissez <strong>Modèles</strong> et appuyez sur <strong>Parcourir 51 modèles</strong>.",
+      "En haut, choisissez le secteur le plus proche du vôtre : <strong>Voyage</strong>, <strong>Restauration et boissons</strong>, <strong>Mode</strong> et d’autres, ou <strong>Variées</strong>. Chaque modèle est redessiné avec les images de ce secteur. Dès que votre équipe a ses propres images, <strong>Les vôtres</strong> montre les modèles avec elles.",
+      "Affinez la liste avec <strong>Type</strong> (<strong>Newsletters</strong>, <strong>Offres</strong>, <strong>Événements</strong> et d’autres) ou avec <strong>Rechercher un modèle</strong>.",
+      "Appuyez sur un modèle pour l’ouvrir en grand.",
+      "Appuyez sur <strong>Utiliser ce modèle</strong>. De retour dans la campagne, appuyez sur <strong>Créer la campagne</strong> ou <strong>Ouvrir l’éditeur</strong>."
+    ],
+    "after": [
+      "Le modèle devient l’e-mail de la campagne, avec les couleurs, les polices et les images que vous avez choisies. Il apporte aussi un objet et un texte d’aperçu, que vous modifiez sur la page de la campagne ; sur un brouillon, il ne remplit que ceux que vous n’avez pas encore rédigés. Pour choisir à nouveau avant de créer la campagne, appuyez sur <strong>Choisir un autre modèle</strong>."
+    ],
+    "figure": {
+      "alt": "La fenêtre Modèles avec Restauration et boissons choisi dans la rangée des secteurs, et quatre modèles de newsletter affichés avec des images de café.",
+      "caption": "Choisissez un secteur et chaque modèle s’affiche avec ses images."
+    }
+  },
+  "designPreview": {
+    "title": "Choisir ses couleurs et ses polices",
+    "text": [
+      "Un modèle ouvert montre ses associations de polices en une rangée au-dessus de l’e-mail et ses palettes de couleurs en une colonne de points à droite. Appuyez sur l’une d’elles pour voir l’e-mail changer. <strong>Images</strong> change le secteur et, sur un grand écran, <strong>Ordinateur</strong> et <strong>Téléphone</strong> montrent l’e-mail dans l’une ou l’autre largeur. <strong>Tous les modèles</strong> revient à la liste."
+    ],
+    "figure": {
+      "alt": "Un modèle de newsletter ouvert en grand, avec quatre associations de polices au-dessus, six points de couleur sur son bord droit et un bouton Utiliser ce modèle.",
+      "caption": "Associations de polices au-dessus de l’e-mail, palettes de couleurs à sa droite."
+    }
+  },
+  "brand": {
+    "title": "Votre marque",
+    "text": [
+      "Rendez-vous dans <strong>Newsletter</strong> › <strong>Réglages</strong> › <strong>Votre marque</strong>. Ce que vous réglez ici est repris par chaque modèle, quel que soit celui dont vous partez."
+    ],
+    "items": [
+      "<strong>Votre secteur</strong> : les modèles s’affichent avec les images de ce secteur tant que vous n’utilisez pas les vôtres.",
+      "<strong>Vos pages</strong> : votre site web, votre adresse e-mail et vos pages sur les réseaux sociaux. Les icônes de réseaux sociaux de chaque modèle mènent ici. Appuyez sur <strong>Ajouter une page</strong> pour chacune.",
+      "<strong>Vos images</strong> : votre propre image pour chaque emplacement d’un modèle, comme une scène principale, une bannière ou une personne. Un emplacement vide affiche une image de votre secteur. Vos images proviennent du dossier d’images ; choisissez donc d’abord ce dossier sous <strong>Réglages</strong> › <strong>Images</strong>."
+    ],
+    "after": [
+      "Dans la boutique de modèles, <strong>Utiliser vos propres images et liens</strong> mène ici."
+    ]
+  },
   "campaign": {
     "title": "Rédiger et envoyer une campagne",
     "steps": [
       "Rendez-vous dans <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campagnes</strong> et appuyez sur <strong>Nouvelle campagne</strong>.",
-      "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez à qui <strong>Envoyer</strong>, sélectionnez une mise en page ou un modèle sous <strong>Partir de</strong>, puis appuyez sur <strong>Créer la campagne</strong>.",
+      "Donnez-lui un <strong>Nom</strong> pour votre équipe, choisissez à qui <strong>Envoyer à</strong>, et sous <strong>Partir de</strong> sélectionnez un modèle, une mise en page, l’un de vos gabarits ou une campagne passée. Appuyez sur <strong>Créer la campagne</strong>.",
       "La page de la campagne liste ce qui manque encore sous <strong>Vérifier avant l’envoi</strong>. Choisissez l’adresse <strong>De</strong> et rédigez l’<strong>Objet</strong> et le <strong>Texte d’aperçu</strong>.",
       "Appuyez sur <strong>Rédiger l’e-mail</strong>. L’éditeur s’ouvre.",
-      "Ajoutez des blocs — <strong>Titre</strong>, <strong>Texte</strong>, <strong>Image</strong>, <strong>Bouton</strong>, <strong>Colonnes</strong> et d’autres — et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. Il s’enregistre au fur et à mesure. Appuyez sur <strong>Terminé</strong> pour revenir en arrière.",
+      "Ajoutez des blocs depuis la liste de gauche et réglez les polices et les couleurs sous <strong>Style de l’e-mail</strong>. Il s’enregistre au fur et à mesure. Appuyez sur <strong>Terminé</strong> pour revenir en arrière.",
       "Appuyez sur <strong>Envoyer un test dans ma boîte</strong> et lisez-le comme le fera un destinataire.",
       "Appuyez sur <strong>Envoyer…</strong>. Nessie lit la liste et vous indique qui est laissé de côté, et pourquoi. Appuyez sur <strong>Envoyer à … personnes</strong>, ou utilisez <strong>Planifier…</strong> pour choisir une heure."
     ],
     "after": [
-      "Dans l’éditeur, ouvrez <strong>Assistant</strong> dans la barre de titre ou sous <strong>Autres actions de la page</strong>. Sélectionnez <strong>Concepteur de newsletter</strong>: demandez-lui de rédiger, réorganiser ou styliser l’e-mail. <strong>Aide</strong> fournit des indications écrites, et <strong>Assistant</strong> propose une aide générale sur la page. Sur cet appareil, le panneau conserve son état ouvert ou fermé et votre choix Aide ou Assistant sur toutes les pages. En quittant le concepteur, vous retrouvez l’Assistant général. Votre conversation et votre message inachevé sont conservés.",
+      "Dans l’éditeur, ouvrez <strong>Assistant</strong> dans la barre de titre ou sous <strong>Autres actions de la page</strong>. Sélectionnez <strong>Concepteur de newsletter</strong> : demandez-lui de rédiger, réorganiser ou styliser l’e-mail. Il connaît chaque bloc, vous pouvez donc lui demander « une citation d’un client satisfait sous l’image de couverture » ou « trois formules côte à côte, celle du milieu mise en valeur ». <strong>Aide</strong> fournit des indications écrites, et <strong>Assistant</strong> propose une aide générale sur la page. Sur cet appareil, le panneau conserve son état ouvert ou fermé et votre choix Aide ou Assistant sur toutes les pages. En quittant le concepteur, vous retrouvez l’Assistant général. Votre conversation et votre message inachevé sont conservés.",
       "Les e-mails partent à environ vingt par minute. Un e-mail envoyé ne peut pas être rappelé, et une campagne envoyée ne peut pas être modifiée ; utilisez <strong>Dupliquer</strong> pour en démarrer une nouvelle à partir de celle-ci."
     ],
     "figure": {
-      "alt": "L’éditeur de newsletter avec un e-mail composé d’un titre, d’une image, d’un texte et d’un bouton, et la liste des blocs à côté.",
-      "caption": "L’éditeur : les blocs à gauche, l’e-mail tel qu’il apparaîtra au centre."
+      "alt": "L’éditeur de newsletter avec un e-mail vide, les blocs en groupes à gauche et les réglages du Style de l’e-mail à droite.",
+      "caption": "L’éditeur : les blocs en groupes à gauche, l’e-mail au centre, son style à droite."
     }
+  },
+  "blocks": {
+    "title": "Les blocs",
+    "text": [
+      "L’éditeur compte 31 blocs répartis en six groupes. Faites glisser un bloc dans l’e-mail, ou appuyez dessus pour l’ajouter après le bloc sélectionné. Sélectionnez un bloc dans l’e-mail pour modifier son texte et ses réglages."
+    ],
+    "terms": [
+      {
+        "term": "Écrire",
+        "meaning": "<strong>Titre</strong> pour un intitulé ou un nom de section, <strong>Texte</strong> pour un paragraphe, <strong>Image</strong>, <strong>Bouton</strong> pour un lien qui se remarque, <strong>Logo de l’équipe</strong> pour l’image de votre équipe et <strong>Réseaux sociaux</strong> qui mènent à vos pages."
+      },
+      {
+        "term": "Disposer",
+        "meaning": "<strong>Bandeau</strong>, une bande de couleur sur toute la largeur de l’e-mail qui contient des blocs ; <strong>Carte</strong>, une boîte de sa propre couleur qui contient des blocs ; <strong>Colonnes</strong>, jusqu’à quatre blocs côte à côte ; <strong>Séparateur</strong>, un trait fin ; et <strong>Espace</strong>."
+      },
+      {
+        "term": "Mettre en valeur",
+        "meaning": "<strong>Image de couverture</strong>, une image avec un titre et un bouton par-dessus ; <strong>Galerie</strong> pour plusieurs images ensemble ; <strong>Vidéo</strong>, une image fixe d’un film avec un bouton de lecture ; <strong>Atout</strong>, un symbole, un titre et une ligne sur un sujet ; et <strong>Étiquette</strong>, une petite étiquette comme Nouveau ou Soldes."
+      },
+      {
+        "term": "Personnes et preuves",
+        "meaning": "<strong>Citation</strong>, ce que quelqu’un a dit et qui l’a dit ; <strong>Personne</strong>, un portrait avec un nom et une fonction ; <strong>Note</strong>, des étoiles sur cinq ; et <strong>Chiffre</strong>, un chiffre qui compte et ce qu’il mesure."
+      },
+      {
+        "term": "Listes et détails",
+        "meaning": "<strong>Étapes</strong> pour des choses dans l’ordre, <strong>Tableau</strong> pour des lignes de noms et de valeurs comme des prix, <strong>Questions</strong> avec leurs réponses, <strong>Date</strong> affichée comme une page de calendrier à côté de ce qui a lieu, <strong>Progression</strong> pour l’avancement de quelque chose, et <strong>Liens</strong>, une rangée de liens comme les pages de votre site."
+      },
+      {
+        "term": "Boutique",
+        "meaning": "<strong>Produit</strong>, un article en vente avec son prix et un bouton ; <strong>Produits</strong>, une grille d’articles ; <strong>Prix</strong>, ce que cela coûte et ce que cela coûtait avant ; <strong>Formules</strong> côte à côte à choisir ; et <strong>Code promo</strong>, un code à utiliser en caisse."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Les réglages que l’on cherche",
+    "items": [
+      "<strong>Image de couverture</strong> : <strong>Place du texte</strong> met le titre en haut, au milieu ou en bas de l’image, et <strong>Voile</strong> assombrit ou éclaircit l’image derrière le texte.",
+      "<strong>Colonnes</strong> : <strong>Largeurs</strong> définit deux, trois ou quatre colonnes. <strong>Sur téléphone</strong> décide si elles passent l’une sous l’autre, restent côte à côte ou vont par deux.",
+      "<strong>Style de l’e-mail</strong> › <strong>Police des titres</strong> donne aux titres une police à part ; <strong>Comme le texte</strong> garde une seule police.",
+      "<strong>Style de l’e-mail</strong> › <strong>Coins des boutons</strong> : <strong>Carrés</strong>, <strong>Arrondis</strong> ou <strong>Pilule</strong>, pour tous les boutons de l’e-mail.",
+      "<strong>Style de l’e-mail</strong> › <strong>Couleur de l’e-mail</strong> est l’e-mail lui-même ; <strong>Arrière-plan</strong> est l’espace autour."
+    ]
+  },
+  "pictures": {
+    "title": "Images",
+    "text": [
+      "Appuyez sur <strong>Choisir une image</strong> sur tout bloc qui en comporte une. <strong>Vos images</strong> montre le dossier d’images de l’équipe, où <strong>Importer</strong> en ajoute une nouvelle. Les <strong>Images de Nessie</strong> sont des images libres que vous pouvez utiliser, regroupées par <strong>Secteur</strong>."
+    ]
   },
   "report": {
     "title": "Voir les résultats d’une campagne",
@@ -118,7 +211,8 @@
       "Chaque e-mail comporte un pied de page avec un lien de désabonnement pour la liste et pour chaque newsletter de votre équipe. Le désabonnement prend effet immédiatement.",
       "L’e-mail est envoyé dans la langue dans laquelle vous le rédigez. Seul le pied de page suit la langue définie pour l’expéditeur.",
       "Toute personne de l’équipe peut rédiger et envoyer vers les listes de l’équipe, depuis une boîte depuis laquelle elle est autorisée à envoyer.",
-      "Les images proviennent d’un seul dossier de Documents, que vous choisissez sous <strong>Réglages</strong> › <strong>Images</strong>.",
+      "Vos propres images proviennent d’un seul dossier de Documents, que vous choisissez sous <strong>Réglages</strong> › <strong>Images</strong>. Les images libres de Nessie n’ont besoin d’aucun dossier.",
+      "Les boutons, les liens, le pied de page et le texte sur un bandeau ou une carte de couleur prennent une couleur lisible sur ce qu’il y a derrière, sauf si vous choisissez vous-même une couleur.",
       "Pour empêcher les robots d’utiliser vos formulaires, ajoutez Cloudflare Turnstile ou hCaptcha sous <strong>Réglages</strong> › <strong>Protection contre le spam</strong>."
     ]
   }

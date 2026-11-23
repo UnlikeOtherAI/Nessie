@@ -170,12 +170,14 @@
     "figureCaption": "Accesso: ogni interruttore viene salvato appena lo premi."
   },
   "email": {
-    "title": "Dargli un indirizzo email",
+    "title": "Il suo indirizzo email",
     "steps": [
-      "Apri la scheda <strong>Avanzate</strong> dell’agente, scegli <strong>Accesso</strong> e vai su <strong>Email</strong>.",
-      "Scrivi il <strong>Nome prima della @</strong>. Nessie indica se è <strong>Disponibile</strong> oppure <strong>Già in uso</strong>.",
-      "Attiva <strong>Può scrivere email che tu invii</strong> se deve preparare risposte in bozza. Sei tu a premere <strong>Invia</strong> su ciascuna.",
-      "Leggi la sua posta dal suo indirizzo email, sotto <strong>Dove lavora</strong> nella scheda <strong>Informazioni</strong>, oppure <strong>Apri casella</strong>. La posta spostata in <strong>Spam</strong> viene eliminata dopo sette giorni; <strong>Ripristina nella Posta in arrivo</strong> ne riporta indietro una."
+      "Ogni agente ha un proprio indirizzo. Apri la scheda <strong>Avanzate</strong> dell’agente, scegli <strong>Accesso</strong> e vai su <strong>E-mail</strong> per vedere l’indirizzo e il nome con cui invia: quello dell’agente e quello del tuo team.",
+      "Attiva <strong>Ricevi email</strong>. Le persone del tuo team possono così scrivergli. Jev controlla prima ogni messaggio e trattiene in <strong>Quarantena</strong> tutto ciò che cerca di prendere il controllo dell’agente.",
+      "In <strong>Quando arriva un’email</strong> scrivi cosa deve fare con la posta, per esempio aprire un ticket per ogni avviso di Sentry, poi premi <strong>Salva istruzioni</strong>. Senza istruzioni, la posta resta nella casella e l’agente non fa nulla.",
+      "Per far scrivere all’agente anche a qualcuno fuori dal team, aggiungilo in <strong>Mittenti consentiti</strong>: un indirizzo, oppure @ e un dominio per tutti gli indirizzi di quel dominio. Le persone a cui scrive dopo che premi <strong>Invia</strong> vengono aggiunte automaticamente. La posta dei <strong>Mittenti bloccati</strong> finisce direttamente in <strong>Spam</strong>.",
+      "Attiva <strong>Può scrivere email che invii tu</strong> se deve scrivere email. Su ciascuna premi tu <strong>Invia</strong>.",
+      "Usa <strong>Apri posta in arrivo</strong> per leggere la posta e le conversazioni complete. Da lì non si può scrivere: chiedi invece all’agente. La posta in <strong>Spam</strong> o in <strong>Quarantena</strong> viene eliminata dopo sette giorni. <strong>Ripristina nella posta in arrivo</strong> o <strong>Rilascia nella posta in arrivo</strong> riporta indietro un messaggio, e <strong>Blocca mittente</strong> ferma qualcuno in modo definitivo."
     ],
     "note": "L’email dipende da come è configurato il tuo Nessie. Dove non è configurata, la scheda mostra <strong>L’email non è ancora disponibile qui.</strong>"
   },

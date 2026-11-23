@@ -43,9 +43,11 @@
   },
   "sharing": {
     "title": "What the family sees of your calendar",
+    "guests": "Everything and who with",
     "everything": "Everything",
     "busy": "Only busy",
     "nothing": "Nothing",
+    "guestsHelp": "The family sees what's on, when, where and who with. Anything you marked private still shows only as busy.",
     "everythingHelp": "The family sees what's on, when and where. Anything you marked private still shows only as busy.",
     "busyHelp": "The family sees when you're busy, and nothing about what it is.",
     "nothingHelp": "The family sees nothing of your calendar. You still see your own week here.",

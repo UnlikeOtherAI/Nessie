@@ -1,5 +1,15 @@
 {
   "intro": "Mensen toont wie er zit in het team waarin je werkt. Vanaf daar nodig je iemand nieuw uit en volg je uitnodigingen die nog openstaan. Eigenaren en beheerders van de organisatie beheren op dezelfde pagina ook iedereen in de organisatie.",
+  "figures": {
+    "calendar": {
+      "alt": "De pagina Agenda met één rij per persoon: bezette blokken, gearceerde tijd buiten werktijden en weg, drie rijen die aangeven waarom er geen agenda wordt getoond, en een groen vrij blok in de eerste rij.",
+      "caption": "Vrij voor iedereen toont wanneer iedereen wiens agenda gecontroleerd kan worden aan het werk en vrij is."
+    },
+    "nessieCalendars": {
+      "alt": "De pagina Agenda met een teamagenda als rij boven de personen, met één afspraak, en dezelfde afspraak op de rij van een persoon die erin wordt genoemd.",
+      "caption": "Een teamagenda is een rij boven de personen. De afspraken nemen tijd in van de personen die ze noemen."
+    }
+  },
   "sections": {
     "where": {
       "title": "Waar je het vindt",
@@ -55,6 +65,40 @@
       "text": [
         "Mensen wier toegang is gepauzeerd, staan niet in de lijsten. Om ze te zien, zet je aan het eind van de tabbalk <strong>Inactieve tonen</strong> aan, bij <strong>Leden</strong> of <strong>Iedereen in de organisatie</strong>. De lijst toont dan de gedeactiveerde mensen in plaats van de actieve.",
         "Om iemands toegang terug te geven, zet een eigenaar of beheerder de schakelaar aan, opent de persoon bij <strong>Iedereen in de organisatie</strong> en drukt op <strong>Opnieuw activeren in organisatie</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zie wie vrij is en plan een vergadering",
+      "text": [
+        "<strong>Agenda</strong> toont de tijd van je team op één pagina: een rij per persoon, met de uren van de dag naast elkaar. Een gekleurd blok is tijd waarin die persoon bezet is. Gearceerde tijd is tijd waarin die persoon weg is of niet werkt. Een groen blok in de eerste rij, <strong>Vrij voor iedereen</strong>, is tijd waarin iedereen op het scherm aan het werk is en vrij is.",
+        "Elke persoon kiest wat het team van zijn of haar agenda ziet: <strong>Titels, locaties en gasten</strong>, <strong>Titels en locaties</strong>, <strong>Alleen bezet</strong> of <strong>Niets</strong>. Niemand kan die keuze voor iemand anders wijzigen, ook geen eigenaar of beheerder. Werktijden en verlof worden altijd getoond."
+      ],
+      "steps": [
+        "Open <strong>Kanalen</strong> en druk onder <strong>Agenda's</strong> op <strong>Overzicht</strong>. Druk onder <strong>Jouw agenda</strong> op <strong>Google Calendar koppelen</strong> of <strong>Outlook koppelen</strong>, zodat ook jouw eigen tijd wordt getoond. Jouw account staat daarna onder <strong>Agenda's</strong>: druk erop om je eigen week te openen.",
+        "Kies <strong>Dag</strong> of <strong>Week</strong>. Druk op <strong>Iedereen</strong> om de mensen te kiezen die je wilt tonen, of druk op een naam om de week van die persoon te zien.",
+        "Controleer <strong>Jouw werktijden</strong>. Die staan standaard op maandag tot en met vrijdag, 09:00 tot 17:00: wijzig de tijden, of vink een dag uit die je niet werkt. Voeg vakantie toe onder <strong>Verlof</strong>.",
+        "Kies hoe lang de vergadering duurt: <strong>30 min</strong>, <strong>1 u</strong> of <strong>2 u</strong>. Druk daarna op een groen blok in <strong>Vrij voor iedereen</strong> of druk op <strong>Vergadering plannen</strong>.",
+        "Geef de vergadering een titel, controleer de gasten en druk op <strong>Aanmaken en uitnodigen</strong>. De vergadering komt in je eigen agenda, en je agenda verstuurt de uitnodigingen."
+      ],
+      "after": [
+        "Een rij met <strong>Geen agenda gekoppeld</strong>, <strong>Agenda kan nu niet worden gelezen</strong> of <strong>Toont het team niets van hun agenda</strong> telt nooit als vrij. Je kunt die persoon wel nog uitnodigen.",
+        "Agents zien de agenda van het team alleen voor zover elke persoon die toont, en alleen voor de persoon voor wie ze werken. Een agent vraagt eerst toestemming voordat die uitnodigingen verstuurt."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Houd een agenda bij in Nessie",
+      "text": [
+        "Sommige dingen staan in niemands Google- of Outlook-agenda: bedrijfsvrije dagen, een wachtrooster, een vergaderruimte, een lancering. Houd ze bij in een agenda in Nessie. Een <strong>Teamagenda</strong> is voor iedereen in het team, en een <strong>Projectagenda</strong> is voor de mensen van één project.",
+        "Een afspraak neemt alleen tijd in van de mensen die erin worden genoemd. Vink <strong>Iedereen in het team</strong> aan voor een bedrijfsvrije dag, of vink niemand aan voor een datum die alleen een herinnering is. Er wordt niets naar iemand verstuurd."
+      ],
+      "steps": [
+        "Ga naar <strong>Agenda</strong> en scrol naar <strong>Agenda’s in Nessie</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>.",
+        "De agenda verschijnt als rij boven de personen. Druk op het plusteken naast de naam om een afspraak toe te voegen. Die staat ook onder <strong>Agenda's</strong> in het menu: druk er daar op om alleen die agenda te zien.",
+        "Geef de afspraak een titel en een tijd, vink de personen aan die er tijd voor nemen, en druk op <strong>Afspraak opslaan</strong>. Vink <strong>Ze zijn ervoor weg, zoals bij vakantie</strong> aan om die personen als weg te tonen.",
+        "Druk op een afspraak om die te wijzigen of te verwijderen. Naast de naam van een agenda geeft <strong>Hernoemen</strong> de agenda een nieuwe naam, en <strong>Verwijderen</strong> verwijdert de agenda met haar afspraken."
+      ],
+      "after": [
+        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>."
       ]
     },
     "supervised": {

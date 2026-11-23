@@ -87,7 +87,38 @@ test('lists a range of the default calendar in UTC and reads the documented even
     status: 'confirmed',
     free: false,
     private: false,
+    away: false,
+    declined: false,
   }])
+  assert.ok(url.searchParams.get('$select')?.split(',').includes('iCalUId'))
+  assert.ok(url.searchParams.get('$select')?.split(',').includes('responseStatus'))
+})
+
+test('reads a meeting\'s own name and the owner\'s "no" to it', async () => {
+  const { fetch } = recorder([{ status: 200, body: { value: [
+    { ...DOCUMENTED_EVENT, id: 'going', iCalUId: '040000008200E00074C5B7101A82E008',
+      responseStatus: { response: 'accepted', time: '2017-04-10T08:00:00Z' } },
+    { ...DOCUMENTED_EVENT, id: 'not-going', iCalUId: '040000008200E00074C5B7101A82E009',
+      responseStatus: { response: 'declined', time: '2017-04-10T08:00:00Z' } },
+  ] } }])
+  const events = await listMicrosoftEvents(fetch, 'token', { timeMin: '2017-04-15T00:00:00Z', timeMax: '2017-04-16T00:00:00Z' })
+  assert.deepEqual(events.map((event) => [event.id, event.uid, event.declined]), [
+    ['going', '040000008200E00074C5B7101A82E008', false],
+    ['not-going', '040000008200E00074C5B7101A82E009', true],
+  ])
+})
+
+test('reads an event shown as "away" as out of office', async () => {
+  const { fetch } = recorder([{ status: 200, body: { value: [
+    { ...DOCUMENTED_EVENT, id: 'oof', showAs: 'oof' },
+    { ...DOCUMENTED_EVENT, id: 'elsewhere', showAs: 'workingElsewhere' },
+  ] } }])
+  const events = await listMicrosoftEvents(fetch, 'token', { timeMin: '2017-04-15T00:00:00Z', timeMax: '2017-04-16T00:00:00Z' })
+  assert.deepEqual(events.map((event) => [event.id, event.away, event.free]), [
+    ['oof', true, false],
+    // Working elsewhere is still working: busy, and not away.
+    ['elsewhere', false, false],
+  ])
 })
 
 test('reads an all-day, private and free event for what it is', async () => {

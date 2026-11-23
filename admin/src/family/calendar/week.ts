@@ -1,64 +1,13 @@
-import type { PersonColour, TeamCalendarItem, TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
+import type { TeamCalendarItem, TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
+
+import { DAY_MS, dayKey, localDate } from '../../components/features/team-calendar/days'
 
 /**
  * The family's week laid out for drawing: which entries fall on which local
- * day, whose colour each takes, and which of one person's timed entries
- * overlap. Pure, so the page's states are tested without a browser.
+ * day and which of one person's timed entries overlap. Pure, so the page's
+ * states are tested without a browser. Days and people's colours are the
+ * shared ones in `components/features/team-calendar/days`.
  */
-
-export const DAY_MS = 24 * 60 * 60 * 1000
-
-/** Midnight at the start of the local Monday of `date`'s week. */
-export const startOfWeek = (date: Date): Date => {
-  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  const weekday = (start.getDay() + 6) % 7
-  start.setDate(start.getDate() - weekday)
-  return start
-}
-
-export const addDays = (date: Date, days: number): Date => {
-  const next = new Date(date)
-  next.setDate(next.getDate() + days)
-  return next
-}
-
-/** A local calendar date as `YYYY-MM-DD`. */
-export const dayKey = (date: Date): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-
-export const weekDays = (start: Date): Date[] => Array.from({ length: 7 }, (_, index) => addDays(start, index))
-
-/** The family's own colours, given in turn to people who chose none. */
-export const ROTATION_COLOURS = ['blue', 'pink', 'green', 'sun'] as const satisfies readonly PersonColour[]
-export type { PersonColour }
-
-/**
- * Each person's colour: the one they chose (`person.colour`), or else the
- * family's colours in turn, the reader first, skipping colours somebody chose
- * while any are left.
- */
-export const personColours = (
-  people: readonly Pick<TeamCalendarPerson, 'userId' | 'colour'>[],
-): Map<string, PersonColour> => {
-  const chosen = new Set(people.flatMap((person) => (person.colour ? [person.colour] : [])))
-  const free = ROTATION_COLOURS.filter((colour) => !chosen.has(colour))
-  const rotation: readonly PersonColour[] = free.length > 0 ? free : ROTATION_COLOURS
-  let next = 0
-  return new Map(people.map((person) => [
-    person.userId,
-    person.colour ?? rotation[next++ % rotation.length]!,
-  ]))
-}
-
-/** Each person on the week with the colour they are drawn in, as an entry names its owner. */
-export const entryPeopleOf = (
-  people: readonly Pick<TeamCalendarPerson, 'userId' | 'colour' | 'displayName'>[],
-): Map<string, { userId: string; displayName: string | null; colour: PersonColour }> => {
-  const colours = personColours(people)
-  return new Map(people.map((person) => [
-    person.userId, { userId: person.userId, displayName: person.displayName, colour: colours.get(person.userId)! },
-  ]))
-}
 
 export type WeekEntry = {
   key: string
@@ -78,11 +27,6 @@ export type WeekEntry = {
 }
 
 export type WeekDay = { date: Date; key: string; entries: WeekEntry[]; clashes: number }
-
-const localDate = (value: string): Date => {
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number)
-  return new Date(year!, month! - 1, day!)
-}
 
 const eventEntries = (person: TeamCalendarPerson): WeekEntry[] => person.events.map((event) => {
   const start = event.allDay ? localDate(event.start) : new Date(event.start)

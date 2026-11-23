@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import type { NewsletterCampaignReport } from '@nessie/schemas'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
+import { ChartDataTable } from '../../../shared/ChartDataTable'
+
 const axisStyle = { fill: 'var(--tx3)', fontSize: 11 } as const
 
 type Point = { clicks: number; hour: number; opens: number }
@@ -25,7 +27,15 @@ const HourTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ 
 export const FirstDayChart = ({ firstDay }: { firstDay: NewsletterCampaignReport['firstDay'] }) => {
   const { t } = useTranslation('commsNewsletter')
   return (
-    <div className="grid gap-2">
+    <div className="relative grid gap-2">
+      <ChartDataTable
+        caption={t('report.firstDay')}
+        columns={[t('report.afterSending'), t('report.opens'), t('report.clicks')]}
+        rows={firstDay.map((point) => ({
+          key: String(point.hour), label: t('report.hourAfter', { count: point.hour }),
+          values: [t('report.opensCount', { count: point.opens }), t('report.clicksCount', { count: point.clicks })],
+        }))}
+      />
       <div className="h-48 w-full">
         <ResponsiveContainer height="100%" width="100%">
           <AreaChart data={firstDay} margin={{ bottom: 0, left: 0, right: 8, top: 4 }}>

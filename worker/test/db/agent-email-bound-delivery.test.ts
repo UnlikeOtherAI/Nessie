@@ -9,7 +9,7 @@ import { loadAgentMailboxForRun } from '../../src/run/pa-tools/agent-email-conte
 import { assertExternalReplyDelivery } from '../../src/control/agent-email/external-reply.js'
 import { dispatchQueuedEmail } from '../../src/control/agent-email/outbound.js'
 import { externalEmailFixture, mailEnvironment } from './agent-email-external-fixture.js'
-import { createAgentMailbox, updateAgentMailbox, retireAgentMailbox } from '@nessie/team-admin'
+import { ensureAgentMailbox, updateAgentMailbox } from '@nessie/team-admin'
 import { runDatabaseTest } from './support.js'
 
 const encryption = 'isolated-agent-email-authority-encryption'
@@ -66,13 +66,11 @@ runDatabaseTest('bound reviewed email retries an authority outage and sends only
     const secondAgent = await f.prisma.agent.create({ data: { organizationId: f.seed.org.id,
       teamId: f.seed.team.id, projectId: f.seed.project.id, name: 'Independent product agent', role: 'assistant' } })
     const beforeWriteRequests = requests
-    const secondMailbox = await createAgentMailbox(f.prisma, { agentId: secondAgent.id,
-      organizationId: f.seed.org.id, teamId: f.seed.team.id, localPart: `atomic-${randomUUID()}`,
-      defaultDomain: 'team.example.nessie.works', createdByUserId: f.seed.user.id, inferenceOrigin: origin },
-    { actorContext: actor })
+    const secondMailbox = await ensureAgentMailbox(f.prisma, { agentId: secondAgent.id,
+      organizationId: f.seed.org.id, teamId: f.seed.team.id, baseDomain: 'example.nessie.works',
+      createdByUserId: f.seed.user.id }, { actorContext: actor })
     assert.equal(secondMailbox.agentId, secondAgent.id)
-    assert.equal(await retireAgentMailbox(f.prisma, { mailboxId: secondMailbox.id,
-      organizationId: f.seed.org.id, teamId: f.seed.team.id }, { actorContext: actor }), true)
+    assert.equal(secondMailbox.enabled, false, 'a bound read allocates an address that receives nothing yet')
     assert.ok(await updateAgentMailbox(f.prisma, { ...writeScope, sendPolicy: 'approval' }, { actorContext: actor }))
     assert.equal(await updateAgentMailbox(f.prisma, { ...writeScope, sendPolicy: 'approval' }), null,
       'a bound writer cannot omit its original prepared actor')
@@ -125,7 +123,6 @@ runDatabaseTest('bound reviewed email retries an authority outage and sends only
     await f.prisma.uoaAssuranceCredential.update({ where: { id: proofId }, data: { revokedAt: new Date() } })
     assert.equal(await updateAgentMailbox(f.prisma, { ...writeScope, displayName: 'replacement' },
       { actorContext: fresh.actorContext }), null)
-    assert.equal(await retireAgentMailbox(f.prisma, writeScope, { actorContext: fresh.actorContext }), false)
     const unchanged = await f.prisma.agentMailbox.findUniqueOrThrow({ where: { id: writeScope.mailboxId } })
     assert.equal(unchanged.retiredAt, null)
     await assert.rejects(assertExternalReplyDelivery(f.prisma, sent, { humanAuthorityAdmission: admission }),

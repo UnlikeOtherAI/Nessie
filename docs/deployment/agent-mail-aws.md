@@ -42,7 +42,7 @@ Cloudflare zone `nessie.works` holds these records:
 | Name | Type | Target/purpose |
 | --- | --- | --- |
 | `nessie.works` | MX | Existing `mail.unlikeotherai.com`, preserved for human mail |
-| `*.nessie.works` | MX, priority 10 | `inbound-smtp.eu-west-1.amazonaws.com` |
+| `*.nessie.works` | MX, priority 10 | `inbound-smtp.eu-west-1.amazonaws.com` (agent mail now uses only `agent.nessie.works`; publish it as an explicit MX in the receiving account's region) |
 | Three SES selectors under `_domainkey.nessie.works` | CNAME | SES RSA-2048 Easy DKIM |
 | `mailout.nessie.works` | MX, priority 10 | `feedback-smtp.eu-west-1.amazonses.com` |
 | `mailout.nessie.works` | TXT | `v=spf1 include:amazonses.com -all` |
@@ -69,13 +69,13 @@ source for stack `nessie-agent-mail` in eu-west-1:
   restricted to the same account and region.
 - SQS `nessie-agent-mail-failed-deliveries`: encrypted, 14-day retention,
   receiving only failed deliveries from that SNS topic.
-- SES rule set `nessie-agent-mail`, rule `agent-subdomains`: recipients
-  `.nessie.works`, TLS required, spam/virus scanning enabled, S3 action with
+- SES rule set `nessie-agent-mail`, rule `agent-subdomains`: recipient
+  domain `agent.nessie.works` (every agent address is `{mailboxId}@agent.nessie.works`), TLS required, spam/virus scanning enabled, S3 action with
   its own `TopicArn`. A separate SNS action does not provide the object-key
   receipt payload the worker requires.
 - Configuration set `nessie-agent-mail`: bounce, complaint and delivery
   notifications to the same topic.
-- IAM `nessie-agent-mail-runtime`: send only from agent subdomains under the
+- IAM `nessie-agent-mail-runtime`: send only from `*@agent.nessie.works` under the
   verified identity, read/delete only this staging prefix, read the identity,
   and confirm only this SNS topic's subscription. No console sign-in,
   administrator policy, mailbox management or unrelated AWS access.
