@@ -282,16 +282,20 @@ try {
     }
 
     if (flow) {
-      // A first send: new campaign from a preset, a subject, the sender, a block added in the builder,
-      // then Send through the audience step to the campaign going out.
+      // A first send: new campaign from a design of the store, a subject, the sender, a block added in the
+      // builder, then Send through the audience step to the campaign going out.
       await open(tab, HOME)
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
       const dialog = tab.getByRole('dialog')
       await dialog.getByRole('textbox', { name: 'Name' }).fill('Flow test')
-      // The starting points are labels over hidden radios, so the card is what a person presses.
+      // The store is a step of this dialog: a card opens a design, and using it comes back to the dialog with it.
       await dialog.getByRole('tab', { exact: true, name: 'Designs' }).click()
-      await dialog.getByText('Announcement', { exact: true }).click()
+      await dialog.getByRole('button', { name: /^Browse \d+ designs$/ }).click()
+      await dialog.locator('ul > li > button').first().click({ timeout: 120_000 })
+      await dialog.getByRole('button', { exact: true, name: 'Use this design' }).click()
+      await dialog.getByRole('button', { exact: true, name: 'Choose another design' }).waitFor({ timeout: 30_000 })
+      assert.equal(await dialog.getByRole('textbox', { name: 'Name' }).inputValue(), 'Flow test')
       await dialog.getByRole('button', { name: 'Create campaign' }).click()
       await see(tab, 'Check before sending')
       await tab.getByRole('textbox', { name: 'Subject line' }).fill('Flow test subject')
