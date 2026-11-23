@@ -292,6 +292,7 @@
     "deliveredValue_other": "{{count, number}} de {{total, number}}",
     "firstDay": "Las primeras 24 horas",
     "firstDayHelp": "Cuándo lo abrió la gente, contado desde el momento del envío.",
+    "afterSending": "Tras el envío",
     "hourTick": "+{{count, number}} h",
     "hourTick_one": "+{{count, number}} h",
     "hourTick_other": "+{{count, number}} h",

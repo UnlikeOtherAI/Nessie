@@ -378,6 +378,18 @@ try {
       // A resend to the people the October letter missed: the choice, then its own audience, then the send.
       await open(tab, OCTOBER)
       await see(tab, 'The first 24 hours')
+      // A chart's numbers, which only a hover showed, are a table a screen reader and a page tool read.
+      const firstDay = tab.getByRole('table', { name: 'The first 24 hours' })
+      assert.equal(await firstDay.getByRole('row').count(), 25)
+      await firstDay.getByRole('rowheader', { exact: true, name: '1 hour after sending' }).waitFor({ state: 'attached' })
+      await open(tab, `${HOME}?tab=performance`)
+      await see(tab, 'Opened on average')
+      const trend = tab.getByRole('table', { name: 'Over time' })
+      assert.ok(await trend.getByRole('row').count() > 1)
+      assert.equal(await trend.getByRole('columnheader').allTextContents().then((names) => names.join('|')),
+        'Campaign|Opened|Clicked')
+      await open(tab, OCTOBER)
+      await see(tab, 'The first 24 hours')
       await press(tab, 'Resend…')
       await tab.getByRole('dialog').getByRole('checkbox', { name: /did not open/ }).check()
       await tab.getByRole('dialog').getByRole('button', { name: 'Continue' }).click()
