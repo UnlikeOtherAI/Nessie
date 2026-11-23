@@ -49,7 +49,8 @@ const SCREENS = [
   { headline: 'A delivery is still finishing.', name: 'permission-inflight',
     query: page(GOING_OUT, 'state=sending,permission-inflight') },
   { headline: 'Send your first newsletter', name: 'home-first-time', query: page(HOME, 'state=empty') },
-  { headline: 'What this is', name: 'home-loading', query: page(HOME, 'state=loading') },
+  // A loading screen is a skeleton whose words are its accessible name; a phone shows no help beside it.
+  { name: 'home-loading', query: page(HOME, 'state=loading'), status: 'Loading campaigns' },
   { headline: 'The campaigns could not be loaded', name: 'home-failed', query: page(HOME, 'state=failing') },
   { headline: 'October hours', name: 'home-campaigns', query: page(HOME) },
   { headline: 'October hours', name: 'home-campaigns-no-help', query: page(HOME, 'help=0') },
