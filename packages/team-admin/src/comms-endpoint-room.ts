@@ -37,7 +37,7 @@ const roomSlug = (endpoint: { id: string; label: string }): string => {
 /**
  * The endpoint's room: the one it already has, or a new one — a public
  * standard `client_channel` owned by the endpoint's team, with no project,
- * with its own General thread, as `createAgentMailbox` makes its room. The
+ * with its own General thread, as `ensureAgentMailbox` makes its room. The
  * caller holds the endpoint's advisory lock.
  */
 export const ensureCommsEndpointRoom = async (
