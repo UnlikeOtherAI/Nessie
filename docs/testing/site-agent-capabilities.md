@@ -32,6 +32,32 @@ without bypassing the SDK's covered-target refusal. The Finance inventory
 compares every ordinary visible control with its advertised reference; native
 file inputs remain an explicit human-picker boundary.
 
+Card choices had the same fault: `ChoiceGroup`'s `card` variant, New
+campaign's starting points and an agent's level cards drew a label around a
+visually hidden (`sr-only`) radio, a clipped 1 px box that hit-tests as its
+label, so `page_click` on the radio answered `covered`. The shared `CardRadio`
+(`components/shared/ChoiceGroup.tsx`) lays the real radio, drawn as nothing,
+over its whole card inside the card's isolated stacking context; the card
+still draws the look and the focus ring, and the radio is still the one
+arrow-key stop and announced value. `test:e2e:site-agent-newsletter-designs`
+presses a layout card and a signup form's Look card through `page_inspect` and
+`page_click` at both widths, and picks the campaign already shown in New
+campaign's past-campaign select with `page_select`, which chooses it.
+
+Page tools register under the index's own limits: one schema over 8,000
+bytes, a description over 500 characters, more than 64 tools or 32,000 bytes
+in all empties the whole screen's index. `siteAgentCapabilitiesFit` exports
+that measure; an owner tests its screen's declared tools with it (the
+newsletter builder, design store and brand panel do, in
+`newsletter-builder-settings.test.ts`).
+
+Charts draw their numbers in an SVG whose values a hover shows. A chart that
+carries numbers a person reads also renders them as `ChartDataTable`
+(`components/shared/ChartDataTable.tsx`): a visually hidden table, named by the
+chart's title, that a screen reader and `page_inspect`'s page text both read.
+The newsletter report's first 24 hours and the Performance trend use it;
+`test:e2e:newsletter` reads both tables.
+
 | Surface owner | Additional current-page functions |
 | --- | --- |
 | Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
@@ -41,8 +67,8 @@ file inputs remain an explicit human-picker boundary.
 | Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
 | Uploaded document | Original source chunks and browser-local staging followed by a version-fenced ordinary file upload, regardless of format |
 | Wireframe preview | Package file inspection and atomic revision-fenced edits through the existing package owner |
-| Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
-| Newsletter design store | Bounded design inventory, kind/search filter through the search box's state, whose pictures, open, colour scheme, font pair, preview width, back and Use this design through the store's own state and `onUse` |
+| Newsletter builder | Settings of the preview blocks shown in full (or, taller than the preview, filling it) and an outline of every block's kind and place; selecting an outlined block scrolls it in to be read; edits (list items by handle, Text markup with underline and struck words, and alignment), ordering, insertion, removal, Duplicate and styles (`null` restores the heading font, email colour and button corners) through Puck and its existing autosave |
+| Newsletter design store | Bounded design inventory with each design's kind and summary, kind/search filter through the search box's state, whose pictures, open (with the design's colour schemes, font pairs and picture places), colour scheme, font pair, preview width, back and Use this design through the store's own state and `onUse` |
 | Newsletter brand panel | Trade, pages-elsewhere list, clearing one place's own picture and opening the existing picture picker, through the settings write the controls make; choosing a picture stays with the picker |
 | Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
 | Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |
@@ -117,6 +143,15 @@ The newsletter semantic-capability journey inspects and dispatches a fresh
 capability in one browser evaluation, avoiding an artificial Playwright/CDP gap
 between its ref and execution; its callback still checks the supplied
 newsletter observation against current selected block and document state.
+The preview is a frame with its own scroller, which the generic `page_scroll`
+does not reach (it scrolls the host page): the journey shows a scroll leaves the
+inspected blocks as they were, then selects a far heading from
+`newsletter_inspect`'s outline, which scrolls it into the preview to be read and
+edited, and edits a Text block taller than the preview while it fills it. It
+also keeps a Text block's alignment through a markup edit, duplicates a block
+as its Duplicate button does and resets style settings with `null`. The
+outline names kinds and places only; settings are read only for blocks a
+person can see.
 `test:e2e:site-agent-newsletter-designs` renders the actual `DesignStore` in a
 dialog and `BrandSettings` over a schema-checked settings endpoint at 1280 and
 390 px: it filters, searches in Czech, names a trade (asserting the settings
