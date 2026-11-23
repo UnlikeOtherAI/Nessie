@@ -185,6 +185,20 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   assert.deepEqual(week.freeTime.checked.sort(), [users.jana!.id, users.petr!.id].sort())
   assert.ok(!JSON.stringify(day.payload).includes('demo@google.com'), 'the meeting\'s name at the provider is not sent')
 
+  // A connected app finds the tools in the Calendar section and runs one through the runner for its effect.
+  const listed = await reader('nessie_tool_section_list')
+  const section = (listed.payload.sections as { id: string; tools: { name: string }[] }[])
+    .find((candidate) => candidate.id === 'calendar')!
+  assert.equal(section.tools.length, 14)
+  assert.ok(section.tools.some((tool) => tool.name === 'nessie_calendar_meeting_create'))
+  const ran = await reader('nessie_tool_run_read', { name: 'nessie_calendar_get', arguments: { from: FROM, to: TO } })
+  assert.equal(ran.isError, false)
+  assert.deepEqual((ran.payload as unknown as TeamCalendarWeek).people.map((person) => person.displayName),
+    ['jana', 'petr', 'eva'], 'the runner answers what the tool answers')
+  const wrongRunner = await reader('nessie_tool_run_read', {
+    name: 'nessie_calendar_sharing_set', arguments: { sharing: 'guests' } })
+  assert.equal(wrongRunner.isError, true, 'a tool that changes something is not run by the reading runner')
+
   const narrowed = await reader('nessie_calendar_get', { from: FROM, to: TO, people: [users.petr!.id] })
   assert.deepEqual((narrowed.payload as unknown as TeamCalendarWeek).people.map((person) => person.displayName), ['petr'])
   const tooLong = await reader('nessie_calendar_get', { from: FROM, to: '2027-02-01T00:00:00.000Z' })

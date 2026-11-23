@@ -30,7 +30,7 @@
   "people": {
     "label": "Angezeigte Personen",
     "everyone": "Alle",
-    "some_one": "{{count}} von {{total}} Person",
+    "some_one": "{{count}} von {{total}} Personen",
     "some_other": "{{count}} von {{total}} Personen",
     "search": "Person suchen",
     "noMatch": "Niemand mit diesem Namen.",
