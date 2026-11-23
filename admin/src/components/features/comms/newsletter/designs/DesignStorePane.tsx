@@ -147,7 +147,8 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
       choose: (choice) => fence.commit(() => setOpen((current) => (current ? { ...current, choice } : current))),
       width: (next) => fence.commit(() => setWidth(next)),
       back: () => fence.commit(() => setOpen(null)),
-      use: () => fence.commit(() => read().startFromOpened()),
+      // As the button does, without waiting for a paint: using a design closes the store, and its tools with it.
+      use: () => read().startFromOpened(),
     }))
   // One element holds the page tools whichever step is on screen.
   const frame = (content: React.ReactNode) => <div className="flex min-h-0 flex-1 flex-col" ref={root}>{content}</div>
