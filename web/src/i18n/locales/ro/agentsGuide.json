@@ -170,12 +170,14 @@
     "figureCaption": "Acces: fiecare comutator se salvează imediat ce îl apăsați."
   },
   "email": {
-    "title": "Dați-i o adresă de e-mail",
+    "title": "Adresa de e-mail a agentului",
     "steps": [
-      "Deschideți fila <strong>Avansat</strong> a agentului, alegeți <strong>Acces</strong> și mergeți la <strong>E-mail</strong>.",
-      "Scrieți <strong>Numele dinaintea @</strong>. Nessie vă spune dacă este <strong>Disponibil</strong> sau <strong>Luat</strong>.",
-      "Activați <strong>Poate scrie e-mailuri pe care să le trimiteți</strong> dacă trebuie să scrie ciorne de răspunsuri. Apăsați dumneavoastră <strong>Trimite</strong> pentru fiecare.",
-      "Citiți e-mailurile lui din adresa de e-mail de sub <strong>Unde lucrează</strong>, de pe fila <strong>Despre</strong>, sau din <strong>Deschideți căsuța de intrare</strong>. E-mailurile mutate în <strong>Spam</strong> sunt șterse după șapte zile; <strong>Restaurați în căsuța de intrare</strong> aduce înapoi unul."
+      "Fiecare agent are propria adresă. Deschideți fila <strong>Avansat</strong> a agentului, alegeți <strong>Acces</strong> și mergeți la <strong>E-mail</strong> ca să o vedeți, împreună cu numele din care trimite: numele agentului și al echipei dumneavoastră.",
+      "Activați <strong>Primește e-mailuri</strong>. Oamenii din echipa dumneavoastră îi pot scrie acum. Jev verifică mai întâi fiecare mesaj și ține în <strong>Carantină</strong> orice încearcă să preia agentul.",
+      "Sub <strong>Când sosește un e-mail</strong>, scrieți ce trebuie să facă cu poșta sa, de exemplu să deschidă un tichet pentru fiecare alertă Sentry, și apăsați <strong>Salvează instrucțiunile</strong>. Fără instrucțiuni, păstrează poșta în căsuța de intrare și nu face nimic cu ea.",
+      "Ca să-i poată scrie cineva din afara echipei, adăugați persoana la <strong>Expeditori permiși</strong>: o adresă, sau @ și un domeniu pentru toți cei de acolo. Persoanele cărora le scrie după ce apăsați <strong>Trimite</strong> sunt adăugate pentru dumneavoastră. Poșta de la <strong>Expeditori blocați</strong> merge direct în <strong>Spam</strong>.",
+      "Activați <strong>Poate scrie e-mailuri pe care să le trimiteți</strong> dacă trebuie să scrie e-mailuri. Apăsați dumneavoastră <strong>Trimite</strong> la fiecare.",
+      "<strong>Deschideți căsuța de intrare</strong> ca să citiți poșta și conversațiile întregi. De acolo nu puteți scrie; cereți agentului. Poșta din <strong>Spam</strong> sau <strong>Carantină</strong> se șterge după șapte zile. <strong>Restaurați în căsuța de intrare</strong> sau <strong>Eliberați în căsuța de intrare</strong> readuce un mesaj, iar <strong>Blocați expeditorul</strong> oprește pe cineva definitiv."
     ],
     "note": "E-mailul depinde de modul în care este configurat Nessie. Acolo unde nu este configurat, Accesul spune <strong>E-mailul nu este disponibil încă aici.</strong>"
   },

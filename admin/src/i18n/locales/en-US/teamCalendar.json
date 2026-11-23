@@ -1,0 +1,249 @@
+{
+  "title": "Calendar",
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "today": "Today",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "All day",
+  "busy": "Busy",
+  "free": "Free",
+  "away": "Away",
+  "notWorking": "Not working",
+  "untitled": "No title",
+  "you": "You",
+  "loading": "Getting everyone's calendar…",
+  "error": "The calendar couldn't be loaded.",
+  "tryAgain": "Try again",
+  "saveFailed": "That didn't save. Try again.",
+  "view": {
+    "label": "Time shown",
+    "day": "Day",
+    "week": "Week"
+  },
+  "grid": {
+    "label": "Who is free",
+    "person": "Person"
+  },
+  "people": {
+    "label": "People shown",
+    "everyone": "Everyone",
+    "some_one": "{{count}} of {{total}} people",
+    "some_other": "{{count}} of {{total}} people",
+    "search": "Find a person",
+    "noMatch": "Nobody by that name.",
+    "showEveryone": "Show everyone"
+  },
+  "row": {
+    "openWeek": "Show {{name}}'s week",
+    "hidden": "Shows the team nothing of their calendar",
+    "notConnected": "No calendar connected",
+    "unavailable": "Calendar can't be read right now",
+    "needsPermission": "Your account is connected without its calendar",
+    "notCountedFree": "Not counted as free"
+  },
+  "now": {
+    "line": "Now, {{time}}",
+    "busyUntil": "Busy until {{time}}",
+    "freeUntil": "Free until {{time}}",
+    "freeToday": "Free for the rest of today",
+    "awayUntil": "Away until {{time}}",
+    "notWorkingUntil": "Not working until {{time}}"
+  },
+  "details": {
+    "busyOnly": "Only the time is shown to the team.",
+    "markedFree": "Marked as free, so it is not counted as busy.",
+    "alsoIn": "Also in this meeting: {{names}}",
+    "with": "With {{guests}}",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
+  },
+  "legend": {
+    "label": "What the rows show",
+    "titled": "Busy, with what it is",
+    "busy": "Busy",
+    "free": "Marked free",
+    "off": "Not working or away",
+    "unknown": "Can't tell"
+  },
+  "yours": {
+    "title": "Your calendar",
+    "connected": "Showing {{account}}.",
+    "notConnected": "Connect your calendar and your time shows here with everyone else's.",
+    "noProvider": "Calendars can't be connected here yet.",
+    "connectGoogle": "Connect Google Calendar",
+    "connectMicrosoft": "Connect Outlook",
+    "needsPermission": "{{account}} is connected for email only. Allow the calendar to show it here.",
+    "needsReconnect": "{{account}} needs you to sign in again.",
+    "unavailable": "{{account}} can't be read right now. It will show again when it can.",
+    "allowCalendar": "Allow calendar",
+    "reconnect": "Sign in again"
+  },
+  "zone": {
+    "ahead": "{{place}}, {{hours}} h ahead",
+    "behind": "{{place}}, {{hours}} h behind"
+  },
+  "hours": {
+    "title": "Your working hours",
+    "setForYou": "These are set to Monday to Friday, 9:00 AM to 5:00 PM for you. Change them here whenever you like.",
+    "from": "{{day}} from",
+    "until": "{{day}} until",
+    "zone": "Time zone",
+    "invalid": "Each day needs an end later than its start, and at least one day has to be a working day."
+  },
+  "timeOff": {
+    "title": "Time off",
+    "shown": "Your team sees you as away for this time, with no reason given.",
+    "from": "From",
+    "until": "Until",
+    "add": "Add time off",
+    "remove": "Remove",
+    "removeLabel": "Remove time off, {{range}}",
+    "invalid": "The end has to be after the start, and within a year of it."
+  },
+  "freeTime": {
+    "title": "Free for all",
+    "checked": "{{checked}} of {{total}} can be checked",
+    "nobody": "Nobody's calendar can be checked",
+    "slot": "Everyone is free, {{when}}. Schedule a meeting",
+    "length": "Meeting length",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Schedule a meeting",
+    "title": "Schedule a meeting",
+    "what": "Title",
+    "start": "Starts",
+    "end": "Ends",
+    "guests": "Guests",
+    "guestsHelp": "Email addresses, separated by commas. Each guest gets an invitation from your calendar.",
+    "noAddress": "No address is known for {{names}}. Add theirs to invite them.",
+    "where": "Place or link",
+    "howItWorks": "The meeting goes on your own calendar. Guests answer the invitation in theirs.",
+    "cancel": "Cancel",
+    "create": "Create and invite",
+    "titleRequired": "Give the meeting a title.",
+    "guestsInvalid": "Check the guests: each has to be an email address, and there can be at most {{max}}.",
+    "timeInvalid": "The meeting has to end after it starts.",
+    "failed": "The calendar did not take the meeting. Check your calendar before trying again: it may be there.",
+    "createdAlone": "The meeting is on your calendar.",
+    "createdInvited_one": "The meeting is on your calendar and {{count}} guest was invited.",
+    "createdInvited_other": "The meeting is on your calendar and {{count}} guests were invited.",
+    "openAccounts": "Open Connected accounts",
+    "refusal": {
+      "not_connected": "Connect a calendar to schedule a meeting from here.",
+      "needs_permission": "Your calendar is connected for reading only. Allow changes to it first.",
+      "needs_reauthorization": "Your calendar needs you to sign in again.",
+      "ambiguous": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+    }
+  },
+  "help": {
+    "shows": {
+      "title": "What it shows",
+      "body": "<strong>Calendar</strong> shows your team's time on one page: a row for each person, with the hours of the day across. A colored block is time that person is busy. Hatched time is time they are away or not working. A green block in the first row, <strong>Free for all</strong>, is time when everyone on screen is working and free."
+    },
+    "sharing": {
+      "title": "Who sees what",
+      "body": "Each person chooses what the team sees of their calendar: <strong>Titles, places and guests</strong>, <strong>Titles and places</strong>, <strong>Only busy</strong> or <strong>Nothing</strong>. Nobody can change that choice for someone else, an owner or admin included. Working hours and time off always show."
+    },
+    "steps": {
+      "title": "See who is free and schedule a meeting",
+      "step1": "Open <strong>Channels</strong> and press <strong>Overview</strong> under <strong>Calendars</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
+      "step2": "Choose <strong>Day</strong> or <strong>Week</strong>. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
+      "step3": "Check <strong>Your working hours</strong>. They start as Monday to Friday, 9:00 AM to 5:00 PM: change the times, or untick a day you do not work. Add vacations under <strong>Time off</strong>.",
+      "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
+      "step5": "Give the meeting a title, check the guests and press <strong>Create and invite</strong>. The meeting goes on your own calendar, and your calendar sends the invitations."
+    },
+    "unknown": {
+      "title": "Never counted as free",
+      "body": "A row that says <strong>No calendar connected</strong>, <strong>Calendar can't be read right now</strong> or <strong>Shows the team nothing of their calendar</strong> is never counted as free. You can still invite that person."
+    },
+    "agents": {
+      "title": "Agents",
+      "body": "Agents see the team's calendar only as far as each person shows it, and only for the person they are working for. An agent asks before it sends invitations."
+    },
+    "nessie": {
+      "title": "Keep a calendar in Nessie",
+      "body1": "Some things are on nobody’s Google or Outlook calendar: company holidays, an on-call schedule, a meeting room, a launch. Keep them on a calendar in Nessie. A <strong>Team calendar</strong> is for everyone in the team, and a <strong>Project calendar</strong> is for the people of one project.",
+      "body2": "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or tick nobody for a date that is only a reminder. Nothing is sent to anybody.",
+      "step1": "On <strong>Calendar</strong>, scroll to <strong>Calendars kept in Nessie</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+      "step2": "The calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
+      "step3": "Give the event a title and a time, tick the people it takes time from, and press <strong>Save event</strong>. Tick <strong>They are away for it, such as a holiday</strong> to show those people as away.",
+      "step4": "Press an event to change or remove it. Beside a calendar’s name, <strong>Rename</strong> gives it a new name and <strong>Remove</strong> removes it with its events.",
+      "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
+    }
+  },
+  "nessie": {
+    "title": "Calendars kept in Nessie",
+    "intro": "For what is on nobody’s Google or Outlook calendar: holidays, a rota, a room, a launch. An event takes time only from the people it names.",
+    "kind": {
+      "team": "Team calendar",
+      "project": "Project calendar",
+      "person": "Your calendar in Nessie"
+    },
+    "none": "No team or project calendars yet.",
+    "new": "New calendar",
+    "name": "Name",
+    "for": "For",
+    "forTeam": "The whole team",
+    "create": "Create calendar",
+    "rename": "Rename",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "removeAsk": "Remove {{name}} and every event on it? This cannot be undone.",
+    "removeConfirm": "Remove calendar",
+    "keepOwn": "Keep your calendar in Nessie",
+    "keepOwnHelp": "No Google or Outlook calendar? Keep your events here. Your team then sees when you are busy, as far as you choose, and you count in Free for all.",
+    "ownKept": "You keep a calendar in Nessie. Events you add to it are your own time.",
+    "addEvent": "Add an event",
+    "addEventTo": "Add an event to {{name}}",
+    "failed": "That could not be saved. Try again.",
+    "event": {
+      "new": "New event",
+      "edit": "Edit event",
+      "calendar": "Calendar",
+      "title": "Title",
+      "start": "Starts",
+      "end": "Ends",
+      "allDay": "All day",
+      "place": "Place or link",
+      "people": "People",
+      "peopleHelp": "The event takes time from the people named here, and from nobody else. Nothing is sent to anybody.",
+      "everyone": "Everyone in the team",
+      "away": "They are away for it, such as a holiday",
+      "notes": "Notes",
+      "save": "Save event",
+      "remove": "Remove event",
+      "removeAsk": "Remove this event?",
+      "titleRequired": "Give the event a title.",
+      "timeInvalid": "The event must end after it starts.",
+      "names": "With {{names}}",
+      "everyoneNamed": "Everyone in the team",
+      "to": "With",
+      "addPerson": "Add a person"
+    },
+    "showAll": "Show all calendars",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
+    }
+  },
+  "card": {
+    "online": "Online",
+    "inPerson": "In person",
+    "tally": "{{label}}: {{count}}",
+    "reply": {
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "tentative": "Maybe",
+      "pending": "Not answered"
+    }
+  }
+}

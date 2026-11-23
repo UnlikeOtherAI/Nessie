@@ -170,12 +170,14 @@
     "figureCaption": "Accès : chaque interrupteur est enregistré au moment où vous l’actionnez."
   },
   "email": {
-    "title": "Lui donner une adresse e-mail",
+    "title": "Son adresse e-mail",
     "steps": [
-      "Ouvrez l’onglet <strong>Avancé</strong> de l’agent, choisissez <strong>Accès</strong> et rendez-vous dans <strong>E-mail</strong>.",
-      "Saisissez le <strong>Nom avant le @</strong>. Nessie indique si l’adresse est <strong>Disponible</strong> ou <strong>Déjà prise</strong>.",
-      "Activez <strong>Peut rédiger des e-mails que vous enverrez</strong> s’il doit proposer des réponses. Vous appuyez sur <strong>Envoyer</strong> pour chacune.",
-      "Lisez son courrier depuis son adresse e-mail sous <strong>Où il travaille</strong> dans l’onglet <strong>À propos</strong>, ou <strong>Ouvrir la boîte de réception</strong>. Le courrier déplacé dans <strong>Spam</strong> est supprimé au bout de sept jours ; <strong>Restaurer dans la boîte de réception</strong> le remet en place."
+      "Chaque agent a sa propre adresse. Ouvrez l’onglet <strong>Avancé</strong> de l’agent, choisissez <strong>Accès</strong>, puis rendez-vous dans <strong>E-mail</strong> pour la voir, ainsi que le nom sous lequel il envoie ses messages : le nom de l’agent et celui de votre équipe.",
+      "Activez <strong>Recevoir des e-mails</strong>. Les membres de votre équipe peuvent alors lui écrire. Jev vérifie d’abord chaque message et place en <strong>Quarantaine</strong> tout ce qui tente de prendre le contrôle de l’agent.",
+      "Sous <strong>Quand un e-mail arrive</strong>, décrivez ce qu’il doit faire des messages reçus, par exemple ouvrir un ticket pour chaque alerte Sentry, puis appuyez sur <strong>Enregistrer les instructions</strong>. Sans instructions, il garde les messages dans sa boîte de réception sans rien en faire.",
+      "Pour laisser quelqu’un hors de l’équipe lui écrire, ajoutez-le dans <strong>Expéditeurs autorisés</strong> : une adresse, ou @ suivi d’un domaine pour tout le monde sur ce domaine. Les personnes à qui il écrit après que vous avez appuyé sur <strong>Envoyer</strong> y sont ajoutées pour vous. Les messages venant de <strong>Expéditeurs bloqués</strong> vont directement dans <strong>Spam</strong>.",
+      "Activez <strong>Peut rédiger des e-mails que vous envoyez</strong> s’il doit rédiger des messages. Vous appuyez sur <strong>Envoyer</strong> pour chacun d’eux.",
+      "Utilisez <strong>Ouvrir la boîte de réception</strong> pour lire ses messages et les fils complets. Vous ne pouvez pas y écrire ; demandez plutôt à l’agent. Les messages placés dans <strong>Spam</strong> ou <strong>Quarantaine</strong> sont supprimés au bout de sept jours. <strong>Restaurer dans la boîte de réception</strong> ou <strong>Libérer vers la boîte de réception</strong> remet un message en place, et <strong>Bloquer l’expéditeur</strong> bloque quelqu’un définitivement."
     ],
     "note": "L’e-mail dépend de la configuration de votre Nessie. Lorsqu’elle n’est pas disponible, Accès indique <strong>L’e-mail n’est pas encore disponible ici.</strong>"
   },

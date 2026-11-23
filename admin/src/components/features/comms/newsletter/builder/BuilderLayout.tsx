@@ -14,7 +14,7 @@ import { useTabParam } from '../../../../../navigation/useTabParam'
 import { BlockList } from './BlockList'
 import { ROOT_ZONE, zoneHolds } from './BuilderActionBar'
 import type { BuilderSaveState } from './useBuilderSave'
-import { BLOCK_KEYS } from './useBuilderWords'
+import { BLOCK_KEYS } from './block-catalogue'
 
 const usePuck = createUsePuck()
 
@@ -86,7 +86,7 @@ export const BuilderLayout = ({
   const add = (type: NewsletterBlockType) => {
     const { appState } = getPuck()
     const at = appState.ui.itemSelector
-    const zone = at?.zone && zoneHolds(at.zone, type) ? at.zone : ROOT_ZONE
+    const zone = at?.zone && zoneHolds(at.zone, type, (id) => getPuck().getItemById(id)) ? at.zone : ROOT_ZONE
     const index = at && zone === at.zone ? at.index + 1 : appState.data.content.length
     dispatch({ componentType: type, destinationIndex: index, destinationZone: zone, type: 'insert' })
     dispatch({ type: 'setUi', ui: { itemSelector: { index, zone } } })

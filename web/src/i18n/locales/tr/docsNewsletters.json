@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Ne için",
     "text": [
-      "Bülten, kendi posta kutunuzdan tek bir kişi listesine bir kez gönderilen, tasarlanmış tek bir e-postadır. Bloklardan oluşturur, kendi gelen kutunuzda denersiniz, gönderir ya da zamanlarsınız ve kimin açtığını, neye tıkladığını ve kimin ayrıldığını görürsünüz.",
+      "Bülten, bir kişi listesine kendi posta kutunuzdan bir kez gönderilen, tasarlanmış tek bir e-postadır. Nessie’nin hazır tasarımlarından birinden, basit bir düzenden ya da kendi e-postanızdan başlarsınız; düzenleyicide değiştirirsiniz, kendi gelen kutunuzda denersiniz, gönderir ya da zamanlarsınız ve kimin açtığını, neye tıkladığını ve kimin ayrıldığını görürsünüz.",
       "Kayıt formları ve iletişim formları, insanların web sitenizden listelerinize nasıl girdiğidir. Bir ajan sizin için bir kampanya hazırlayabilir, ancak göndermesini yalnızca bir kişi yapar."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Clients</strong> › <strong>Bülten</strong>’in dört satırı vardır: <strong>Kampanyalar</strong>, <strong>Performans</strong>, <strong>Kayıt formları</strong> ve <strong>Ayarlar</strong>.",
+      "Hazır tasarımlar <strong>Yeni kampanya</strong> › <strong>Başlangıç noktası</strong> › <strong>Tasarımlar</strong> yolundan, henüz e-postası olmayan bir taslakta ise <strong>E-postayı yaz</strong>’dan açılır.",
       "<strong>Clients</strong> › <strong>Kişiler</strong> › <strong>İletişim formları</strong>, insanların size yazdığı formları tutar.",
       "Bir kişi listesini açın ve <strong>Bu listeye bülten gönder</strong> ya da <strong>Bu liste için kayıt formu</strong>’na basın; liste zaten seçilmiş olur."
     ]
@@ -22,25 +23,117 @@
       "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar."
     ]
   },
+  "designs": {
+    "title": "Bir tasarımdan başlayın",
+    "text": [
+      "Nessie’de 51 hazır e-posta var: bültenler, teklifler, davetiyeler, karşılama mesajları ve daha fazlası. Her biri kendi resimleri, renkleri ve yazı tipleriyle gelir; sonrasında her kelimeyi değiştirirsiniz."
+    ],
+    "steps": [
+      "<strong>Yeni kampanya</strong>’ya ya da bir taslakta <strong>E-postayı yaz</strong>’a basın. <strong>Başlangıç noktası</strong> altında <strong>Tasarımlar</strong>’ı seçin ve <strong>51 tasarıma göz at</strong>’a basın.",
+      "Üstte size en yakın sektörü seçin: <strong>Seyahat</strong>, <strong>Yiyecek ve içecek</strong>, <strong>Moda</strong> vb. ya da <strong>Karışık</strong>. Her tasarım o sektörün resimleriyle yeniden çizilir. Ekibiniz kendi resimlerine sahip olduğunda <strong>Sizin</strong>, tasarımları bu resimlerle gösterir.",
+      "Listeyi <strong>Tür</strong> (<strong>Bültenler</strong>, <strong>Teklifler</strong>, <strong>Etkinlikler</strong> ve diğerleri) ile ya da <strong>Tasarımlarda ara</strong> ile daraltın.",
+      "Büyük açmak için bir tasarıma basın.",
+      "<strong>Bu tasarımı kullan</strong>’a basın. Kampanyaya döndüğünüzde <strong>Kampanya oluştur</strong> ya da <strong>Düzenleyiciyi aç</strong>’a basın."
+    ],
+    "after": [
+      "Tasarım, seçtiğiniz renkler, yazı tipleri ve resimlerle kampanyanın e-postası olur. Ayrıca bir konu ve önizleme metni de getirir; bunları kampanya sayfasında değiştirirsiniz. Taslakta yalnızca henüz yazmadıklarınızı doldurur. Kampanyayı oluşturmadan önce yeniden seçmek için <strong>Başka bir tasarım seç</strong>’e basın."
+    ],
+    "figure": {
+      "alt": "Tasarımlar penceresi; sektör satırında Yiyecek ve içecek seçili, kafe resimleriyle dört bülten tasarımı gösteriliyor.",
+      "caption": "Bir sektör seçin, her tasarım onun resimleriyle gösterilir."
+    }
+  },
+  "designPreview": {
+    "title": "Renklerini ve yazı tiplerini seçin",
+    "text": [
+      "Açık bir tasarım, e-postanın üstünde bir satırda yazı tipi çiftlerini, sağda ise renk şemalarını nokta sütunu olarak gösterir. Birine basarak e-postanın değiştiğini görün. <strong>Resimler</strong> sektörü değiştirir; geniş ekranda <strong>Masaüstü</strong> ve <strong>Telefon</strong> e-postayı her genişlikte gösterir. <strong>Tüm tasarımlar</strong> listeye geri döner."
+    ],
+    "figure": {
+      "alt": "Büyük açılmış bir bülten tasarımı; üstte dört yazı tipi çifti, sağ kenarında altı renk noktası ve Bu tasarımı kullan düğmesi.",
+      "caption": "E-postanın üstünde yazı tipi çiftleri, sağında renk şemaları."
+    }
+  },
+  "brand": {
+    "title": "Markanız",
+    "text": [
+      "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Markanız</strong>’a gidin. Burada ayarladığınız her şey, hangi tasarımdan başlarsanız başlayın, her tasarıma taşınır."
+    ],
+    "items": [
+      "<strong>Sektörünüz</strong>: kendi resimlerinizi kullanana kadar tasarımlar bu sektörün resimleriyle gösterilir.",
+      "<strong>Sayfalarınız</strong>: web siteniz, e-posta adresiniz ve sosyal medya sayfalarınız. Her tasarımdaki sosyal simgeler buraya gider. Her biri için <strong>Sayfa ekle</strong>’ye basın.",
+      "<strong>Resimleriniz</strong>: bir tasarımın sahip olduğu her yer için kendi resminiz; örneğin ana sahne, afiş ya da bir kişi. Boş bırakılan yerde sektörünüzden bir resim gösterilir. Resimleriniz resim klasöründen gelir, bu yüzden önce <strong>Ayarlar</strong> › <strong>Resimler</strong> altından o klasörü seçin."
+    ],
+    "after": [
+      "Tasarım mağazasında <strong>Kendi resimlerinizi ve bağlantılarınızı kullanın</strong> buraya götürür."
+    ]
+  },
   "campaign": {
     "title": "Bir kampanya yazın ve gönderin",
     "steps": [
       "<strong>Clients</strong> › <strong>Bülten</strong> › <strong>Kampanyalar</strong>’a gidin ve <strong>Yeni kampanya</strong>’ya basın.",
-      "Ekibiniz için bir <strong>Ad</strong> verin, kime <strong>Gönderilecek</strong> seçin, <strong>Başlangıç noktası</strong> altında bir düzen ya da tasarım seçin ve <strong>Kampanya oluştur</strong>’a basın.",
+      "Ekibiniz için bir <strong>Ad</strong> verin, <strong>Gönderilecek</strong> kişileri seçin ve <strong>Başlangıç noktası</strong> altında bir tasarım, bir düzen, şablonlarınızdan biri ya da geçmiş bir kampanya seçin. <strong>Kampanya oluştur</strong>’a basın.",
       "Kampanya sayfası, <strong>Göndermeden önce denetle</strong> altında hâlâ neyin gerektiğini listeler. <strong>Gönderen</strong> adresini seçin ve <strong>Konu</strong> ile <strong>Ön izleme metni</strong>’ni yazın.",
       "<strong>E-postayı yaz</strong>’a basın. Düzenleyici açılır.",
-      "<strong>Başlık</strong>, <strong>Metin</strong>, <strong>Resim</strong>, <strong>Düğme</strong>, <strong>Sütunlar</strong> ve daha fazla bloğu ekleyin; yazı tiplerini ve renkleri <strong>E-posta stili</strong> altında ayarlayın. İlerledikçe kaydeder. Geri dönmek için <strong>Bitti</strong>’ye basın.",
+      "Soldaki listeden blokları ekleyin ve yazı tiplerini ve renkleri <strong>E-posta stili</strong> altında ayarlayın. Çalıştıkça kaydeder. Geri dönmek için <strong>Bitti</strong>’ye basın.",
       "<strong>Gelen kutuma test gönder</strong>’e basın ve e-postayı bir alıcının göreceği gibi okuyun.",
       "<strong>Gönder…</strong>’e basın. Nessie listeyi okur ve kimin dışarıda bırakıldığını ve nedenini söyler. <strong>… kişiye gönder</strong>’e basın ya da bir saat seçmek için <strong>Zamanla…</strong>’yı kullanın."
     ],
     "after": [
-      "Düzenleyicide, başlık çubuğunda ya da <strong>Diğer sayfa işlemleri</strong> altında <strong>Asistan</strong>’ı açın. Seçin: <strong>Bülten tasarımcısı</strong>: e-postayı yazmasını, yeniden düzenlemesini ya da biçimlendirmesini isteyin. <strong>Yardım</strong> yazılı rehberlik verir ve <strong>Asistan</strong> genel sayfa yardımı sunar. Bu cihazda panel tüm sayfalarda açık veya kapalı durumunu ve Yardım ya da Asistan seçiminizi hatırlar. Tasarımcıdan ayrılınca genel Asistan görünür. Sohbetiniz ve yarım kalan mesajınız korunur.",
+      "Düzenleyicide, başlık çubuğunda ya da <strong>Diğer sayfa işlemleri</strong> altında <strong>Asistan</strong>’ı açın. Seçin: <strong>Bülten tasarımcısı</strong>: e-postayı yazmasını, yeniden düzenlemesini ya da biçimlendirmesini isteyin. Her bloğu bilir, bu yüzden “kapak resminin altında mutlu bir müşteriden alıntı” ya da “yan yana üç plan, ortadakinin vurgulanmış olduğu” gibi istekte bulunabilirsiniz. <strong>Yardım</strong> yazılı rehberlik verir ve <strong>Asistan</strong> genel sayfa yardımı sunar. Bu cihazda panel tüm sayfalarda açık veya kapalı durumunu ve Yardım ya da Asistan seçiminizi hatırlar. Tasarımcıdan ayrılınca genel Asistan görünür. Sohbetiniz ve yarım kalan mesajınız korunur.",
       "E-postalar dakikada yaklaşık yirmi tane gider. Gönderilmiş bir e-posta geri alınamaz ve gönderilmiş bir kampanya düzenlenemez; ondan yeni bir tane başlatmak için <strong>Kopyala</strong>’yı kullanın."
     ],
     "figure": {
-      "alt": "Bir başlık, bir resim, metin ve bir düğmeden oluşan bir e-posta ile yanında blok listesi bulunan bülten düzenleyicisi.",
-      "caption": "Düzenleyici: solda bloklar, ortada e-postanın görüneceği hali."
+      "alt": "Boş bir e-postayla bülten düzenleyicisi; soldaki bloklar gruplar halinde, sağda E-posta stili ayarları.",
+      "caption": "Düzenleyici: solda gruplar halinde bloklar, ortada e-posta, sağda stili."
     }
+  },
+  "blocks": {
+    "title": "Bloklar",
+    "text": [
+      "Düzenleyicide altı grupta 31 blok bulunur. Birini e-postaya sürükleyin ya da seçili bloktan sonra eklemek için üzerine basın. Sözlerini ve ayarlarını değiştirmek için e-postada bir bloğu seçin."
+    ],
+    "terms": [
+      {
+        "term": "Yaz",
+        "meaning": "Bir başlık ya da bölüm adı için <strong>Başlık</strong>, paragraf için <strong>Metin</strong>, <strong>Resim</strong>, öne çıkan bir bağlantı için <strong>Düğme</strong>, ekibinizin resmi için <strong>Ekip logosu</strong> ve sayfalarınıza giden <strong>Sosyal simgeler</strong>."
+      },
+      {
+        "term": "Düzenle",
+        "meaning": "Blokları taşıyan, e-posta boyunca uzanan bir renk şeridi olan <strong>Bant</strong>; kendi rengindeki, blokları taşıyan bir kutu olan <strong>Kart</strong>; yan yana en fazla dört blok olan <strong>Sütunlar</strong>; ince bir çizgi olan <strong>Ayırıcı</strong>; ve <strong>Boşluk</strong>."
+      },
+      {
+        "term": "Öne çıkar",
+        "meaning": "Üzerinde başlık ve düğme bulunan bir resim olan <strong>Kapak resmi</strong>; birkaç resmi bir arada gösteren <strong>Galeri</strong>; oynatma düğmeli bir filmden kare olan <strong>Video</strong>; bir şeyi anlatan bir simge, başlık ve satır olan <strong>Özellik</strong>; ve Yeni ya da İndirim gibi küçük bir etiket olan <strong>Etiket</strong>."
+      },
+      {
+        "term": "İnsanlar ve kanıt",
+        "meaning": "<strong>Alıntı</strong>, birinin söylediği ve kim olduğu; adı ve rolü olan bir portre olan <strong>Kişi</strong>; beş üzerinden yıldız olan <strong>Puan</strong>; ve önemli bir rakam ile neyi saydığı olan <strong>Sayı</strong>."
+      },
+      {
+        "term": "Listeler ve ayrıntılar",
+        "meaning": "Sıralı şeyler için <strong>Adımlar</strong>, fiyatlar gibi ad ve değer satırları için <strong>Tablo</strong>, yanıtlarıyla <strong>Sorular</strong>, yanında olan biten şeyin takvim sayfası olarak gösterilen <strong>Tarih</strong>, bir şeyin ne kadar ilerlediğini gösteren <strong>İlerleme</strong> ve sitenizin sayfaları gibi bir bağlantı satırı olan <strong>Bağlantılar</strong>."
+      },
+      {
+        "term": "Mağaza",
+        "meaning": "Fiyatı ve bir düğmesi olan satıştaki tek bir şey olan <strong>Ürün</strong>; bunların ızgarası olan <strong>Ürünler</strong>; ne kadar olduğu ve daha önce ne kadar olduğu olan <strong>Fiyat</strong>; seçmeniz için yan yana <strong>Paketler</strong>; ve ödeme ekranında kullanılacak bir kod olan <strong>Kupon</strong>."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "İnsanların aradığı ayarlar",
+    "items": [
+      "<strong>Kapak resmi</strong>: <strong>Sözcüklerin konumu</strong> başlığı resmin üstüne, ortasına ya da altına yerleştirir; <strong>Perde</strong> ise sözcüklerin arkasındaki resmi koyulaştırır ya da açar.",
+      "<strong>Sütunlar</strong>: <strong>Genişlikler</strong> iki, üç ya da dört sütun ayarlar. <strong>Telefonda</strong>, altalta mı gideceklerine, yan yana mı kalacaklarına ya da ikişer ikişer mi olacaklarına karar verir.",
+      "<strong>E-posta stili</strong> › <strong>Başlık yazı tipi</strong> başlıklara kendi yazı tipini verir; <strong>Metinle aynı</strong> tek yazı tipini korur.",
+      "<strong>E-posta stili</strong> › <strong>Düğme köşeleri</strong>: e-postadaki her düğme için <strong>Köşeli</strong>, <strong>Yuvarlatılmış</strong> ya da <strong>Hap</strong>.",
+      "<strong>E-posta stili</strong> › <strong>E-posta rengi</strong> e-postanın kendisidir; <strong>Arka plan</strong> onun çevresindeki alandır."
+    ]
+  },
+  "pictures": {
+    "title": "Resimler",
+    "text": [
+      "Resmi olan her blokta <strong>Bir resim seç</strong>’e basın. <strong>Resimleriniz</strong> ekibin resim klasörünü gösterir; burada <strong>Yükle</strong> yeni bir tane ekler. <strong>Nessie’nin resimleri</strong>, <strong>Sektöre</strong> göre gruplanmış, kullanabileceğiniz stok resimlerdir."
+    ]
   },
   "report": {
     "title": "Bir kampanyanın nasıl gittiğini görün",
@@ -118,7 +211,8 @@
       "Her e-postada, liste için ve ekibinizden gelen her bülten için bir abonelikten çıkma bağlantısı bulunan bir altbilgi yer alır. Abonelikten çıkmak anında çalışır.",
       "E-posta, yazdığınız dilde gönderilir. Yalnızca altbilgi, gönderen için ayarlanmış dili izler.",
       "Ekipteki herkes, gönderebileceği bir posta kutusundan, ekibin listelerine yazabilir ve gönderebilir.",
-      "Resimler, <strong>Ayarlar</strong> › <strong>Resimler</strong> altında seçtiğiniz Belgeler içindeki tek bir klasörden gelir.",
+      "Resimleriniz, <strong>Ayarlar</strong> › <strong>Resimler</strong> altında seçtiğiniz Belgeler içindeki tek bir klasörden gelir. Nessie’nin stok resimleri klasör gerektirmez.",
+      "Düğmeler, bağlantılar, altbilgi ve renkli bir bant ya da kart üzerindeki metin, siz kendiniz bir renk seçmediğiniz sürece, arkasındaki renge karşı okunabilir bir renk alır.",
       "Formlarınıza botların girmesini önlemek için <strong>Ayarlar</strong> › <strong>Spam koruması</strong> altında Cloudflare Turnstile ya da hCaptcha ekleyin."
     ]
   }

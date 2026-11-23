@@ -1,3 +1,4 @@
+import teamCalendar from './teamCalendar.json'
 import finance from './finance.json'
 import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
@@ -131,6 +132,7 @@ export default {
   siteAgents,
   outreachTemplates,
   dev,
+  teamCalendar,
   finance,
   tables,
   tablesGrid,

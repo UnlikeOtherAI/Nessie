@@ -1,5 +1,15 @@
 {
   "intro": "Persones mostra qui hi ha a l’equip en què treballes. Des d’allà pots convidar algú de nou i seguir les invitacions que encara estan pendents. Els propietaris i administradors de l’organització també gestionen totes les persones de l’organització a la mateixa pàgina.",
+  "figures": {
+    "calendar": {
+      "alt": "La pàgina Calendari amb una fila per persona: blocs ocupats, temps ratllat d’absència i fora de l’horari laboral, tres files que diuen per què no es mostra cap calendari, i un bloc verd de lliure a la primera fila.",
+      "caption": "Lliure per a tothom mostra quan tots els que tenen el calendari comprovable estan treballant i lliures."
+    },
+    "nessieCalendars": {
+      "alt": "La pàgina Calendari amb un calendari d’equip com a fila sobre les persones, amb un esdeveniment, i el mateix esdeveniment a la fila de la persona a qui nomena.",
+      "caption": "Un calendari d’equip és una fila sobre les persones. Els seus esdeveniments treuen temps de les persones que nomenen."
+    }
+  },
   "sections": {
     "where": {
       "title": "On trobar-ho",
@@ -55,6 +65,40 @@
       "text": [
         "Les persones amb l’accés pausat no apareixen a les llistes. Per veure-les, activa <strong>Mostra els inactius</strong> al final de la fila de pestanyes, a <strong>Membres</strong> o a <strong>Tothom a l’organització</strong>. La llista mostra llavors les persones desactivades en lloc de les actives.",
         "Per tornar l’accés a algú, un propietari o administrador activa l’interruptor, obre la persona a <strong>Tothom a l’organització</strong> i prem <strong>Reactiva a l’organització</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Mira qui està lliure i programa una reunió",
+      "text": [
+        "<strong>Calendari</strong> mostra el temps de l’equip en una sola pàgina: una fila per persona, amb les hores del dia de costat. Un bloc de color és temps en què aquella persona està ocupada. El temps ratllat és temps en què està fora o no treballa. Un bloc verd a la primera fila, <strong>Lliure per a tothom</strong>, és el temps en què tothom a la pantalla treballa i està lliure.",
+        "Cada persona tria què veu l’equip del seu calendari: <strong>Títols, llocs i convidats</strong>, <strong>Títols i llocs</strong>, <strong>Només ocupat</strong> o <strong>Res</strong>. Ningú no pot canviar aquesta opció per a una altra persona, ni tan sols un propietari o administrador. L’horari laboral i les absències sempre es mostren."
+      ],
+      "steps": [
+        "Obre <strong>Canals</strong> i prem <strong>Visió general</strong> sota <strong>Calendaris</strong>. Sota <strong>El teu calendari</strong>, prem <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong> perquè el teu propi temps també es mostri. El teu compte apareix després sota <strong>Calendaris</strong>: prem-lo per obrir la teva pròpia setmana.",
+        "Tria <strong>Dia</strong> o <strong>Setmana</strong>. Prem <strong>Tothom</strong> per triar les persones que es mostren, o prem un nom per veure la setmana d’aquella persona.",
+        "Revisa <strong>El teu horari laboral</strong>. Comença de dilluns a divendres, de les 09:00 a les 17:00: canvia les hores, o desmarca un dia que no treballes. Afegeix les vacances a <strong>Absències</strong>.",
+        "Tria la durada de la reunió, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, i després prem un bloc verd de <strong>Lliure per a tothom</strong> o prem <strong>Programa una reunió</strong>.",
+        "Posa un títol a la reunió, revisa els convidats i prem <strong>Crea i convida</strong>. La reunió va al teu propi calendari, i el teu calendari envia les invitacions."
+      ],
+      "after": [
+        "Una fila que diu <strong>No hi ha cap calendari connectat</strong>, <strong>El calendari no es pot llegir ara mateix</strong> o <strong>No mostra a l’equip res del seu calendari</strong> mai no es compta com a lliure. Encara pots convidar aquella persona.",
+        "Els agents només veuen el calendari de l’equip en la mesura que cada persona el mostra, i només per a la persona per a qui treballen. Un agent demana permís abans d’enviar invitacions."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Guarda un calendari a Nessie",
+      "text": [
+        "Hi ha coses que no són al calendari de ningú de Google o d’Outlook: festius d’empresa, un torn de guàrdia, una sala de reunions, un llançament. Guarda-les en un calendari a Nessie. Un <strong>Calendari d’equip</strong> és per a tothom de l’equip, i un <strong>Calendari de projecte</strong> és per a les persones d’un projecte.",
+        "Un esdeveniment només treu temps de les persones que nomena. Marca <strong>Tothom de l’equip</strong> per a un festiu d’empresa, o no marquis ningú per a una data que només és un recordatori. No s’envia res a ningú."
+      ],
+      "steps": [
+        "A <strong>Calendari</strong>, desplaça’t fins a <strong>Calendaris guardats a Nessie</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>.",
+        "El calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment. També apareix sota <strong>Calendaris</strong> al menú: prem-lo allà per veure només aquest calendari.",
+        "Posa un títol i una hora a l’esdeveniment, marca les persones a qui treu temps, i prem <strong>Desa l’esdeveniment</strong>. Marca <strong>Estan fora per a això, com unes vacances</strong> per mostrar aquestes persones com a fora.",
+        "Prem un esdeveniment per canviar-lo o treure’l. Al costat del nom d’un calendari, <strong>Canvia el nom</strong> li dona un nom nou i <strong>Elimina</strong> l’elimina amb els seus esdeveniments."
+      ],
+      "after": [
+        "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>."
       ]
     },
     "supervised": {

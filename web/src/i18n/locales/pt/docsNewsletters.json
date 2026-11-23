@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Para que serve",
     "text": [
-      "Uma newsletter é um email desenhado, enviado uma vez a uma lista de contactos, a partir da sua própria caixa de correio. Monta-a a partir de blocos, testa-a na sua própria caixa de entrada, envia-a ou agenda-a, e vê quem a abriu, em que clicou e quem saiu.",
+      "Uma newsletter é um email desenhado, enviado uma vez a uma lista de contactos, a partir da sua própria caixa de correio. Começa por um dos desenhos prontos do Nessie, por um layout simples ou por um email seu, altera-o no editor, testa-o na sua própria caixa de entrada, envia-o ou agenda-o, e vê quem o abriu, em que clicou e quem saiu.",
       "Os formulários de inscrição e os formulários de contacto são a forma de as pessoas entrarem nas suas listas a partir do seu site. Um agente pode preparar uma campanha para si, mas só uma pessoa a envia."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Clientes</strong> › <strong>Newsletter</strong> tem quatro linhas: <strong>Campanhas</strong>, <strong>Desempenho</strong>, <strong>Formulários de inscrição</strong> e <strong>Definições</strong>.",
+      "Os desenhos prontos abrem-se em <strong>Nova campanha</strong> › <strong>Começar a partir de</strong> › <strong>Desenhos</strong>, e em <strong>Escrever o email</strong> num rascunho que ainda não tem email.",
       "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formulários de contacto</strong> guarda os formulários através dos quais as pessoas lhe escrevem.",
       "Abra uma lista de contactos e carregue em <strong>Enviar uma newsletter para esta lista</strong> ou em <strong>Formulário de inscrição para esta lista</strong>, e a lista já fica escolhida."
     ]
@@ -22,25 +23,117 @@
       "A sua morada postal em <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>Envio</strong>. Aparece no rodapé de cada email."
     ]
   },
+  "designs": {
+    "title": "Começar a partir de um desenho",
+    "text": [
+      "O Nessie tem 51 emails prontos: newsletters, ofertas, convites, boas-vindas e mais. Cada um vem com as suas próprias imagens, cores e tipos de letra, e depois altera todas as palavras."
+    ],
+    "steps": [
+      "Carregue em <strong>Nova campanha</strong>, ou em <strong>Escrever o email</strong> num rascunho. Em <strong>Começar a partir de</strong>, escolha <strong>Desenhos</strong> e carregue em <strong>Ver os 51 desenhos</strong>.",
+      "No topo, escolha o setor mais próximo do seu: <strong>Viagens</strong>, <strong>Comida e bebida</strong>, <strong>Moda</strong> e assim por diante, ou <strong>Uma mistura</strong>. Cada desenho é redesenhado com as imagens desse setor. Quando a sua equipa tiver imagens próprias, <strong>Os seus</strong> mostra os desenhos com elas.",
+      "Restrinja a lista com <strong>Tipo</strong> (<strong>Newsletters</strong>, <strong>Ofertas</strong>, <strong>Eventos</strong> e outros) ou com <strong>Pesquisar desenhos</strong>.",
+      "Carregue num desenho para o abrir em grande.",
+      "Carregue em <strong>Usar este desenho</strong>. De volta à campanha, carregue em <strong>Criar campanha</strong> ou em <strong>Abrir o editor</strong>."
+    ],
+    "after": [
+      "O desenho passa a ser o email da campanha, com as cores, os tipos de letra e as imagens que escolheu. Traz também um assunto e um texto de pré-visualização, que altera na página da campanha; num rascunho, preenche apenas os que ainda não escreveu. Para escolher de novo antes de criar a campanha, carregue em <strong>Escolher outro desenho</strong>."
+    ],
+    "figure": {
+      "alt": "A janela dos Desenhos com Comida e bebida escolhido na linha de setores, e quatro desenhos de newsletter mostrados com imagens de cafés.",
+      "caption": "Escolha um setor e cada desenho aparece com as suas imagens."
+    }
+  },
+  "designPreview": {
+    "title": "Escolha as suas cores e tipos de letra",
+    "text": [
+      "Um desenho aberto mostra os seus pares de tipos de letra numa linha acima do email e os seus esquemas de cores como uma coluna de pontos à direita. Carregue num para ver o email mudar. <strong>Imagens</strong> muda o setor, e num ecrã largo <strong>Computador</strong> e <strong>Telemóvel</strong> mostram o email em qualquer das larguras. <strong>Todos os desenhos</strong> volta à lista."
+    ],
+    "figure": {
+      "alt": "Um desenho de newsletter aberto em grande, com quatro pares de tipos de letra por cima, seis pontos de cor à direita e um botão Usar este desenho.",
+      "caption": "Pares de tipos de letra acima do email, esquemas de cores à direita."
+    }
+  },
+  "brand": {
+    "title": "A sua marca",
+    "text": [
+      "Vá a <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>A sua marca</strong>. O que define aqui é levado por todos os desenhos, seja qual for o que escolher para começar."
+    ],
+    "items": [
+      "<strong>O seu setor</strong>: os desenhos mostram as imagens deste setor até usar as suas.",
+      "<strong>As suas páginas</strong>: o seu site, endereço de email e páginas nas redes sociais. Os ícones sociais de cada desenho levam para aqui. Carregue em <strong>Acrescentar uma página</strong> para cada uma.",
+      "<strong>As suas imagens</strong>: a sua imagem para cada sítio que um desenho tem, como uma cena principal, um banner ou uma pessoa. Um sítio vazio mostra uma imagem do seu setor. As suas imagens vêm da pasta de imagens, por isso escolha essa pasta primeiro em <strong>Definições</strong> › <strong>Imagens</strong>."
+    ],
+    "after": [
+      "Na loja de desenhos, <strong>Usar as suas imagens e ligações</strong> leva para aqui."
+    ]
+  },
   "campaign": {
     "title": "Escreva e envie uma campanha",
     "steps": [
       "Vá a <strong>Clientes</strong> › <strong>Newsletter</strong> › <strong>Campanhas</strong> e carregue em <strong>Nova campanha</strong>.",
-      "Dê-lhe um <strong>Nome</strong> para a sua equipa, escolha a quem <strong>Enviar para</strong>, escolha um layout ou desenho em <strong>Começar a partir de</strong>, e carregue em <strong>Criar campanha</strong>.",
+      "Dê-lhe um <strong>Nome</strong> para a sua equipa, escolha a quem <strong>Enviar para</strong>, e em <strong>Começar a partir de</strong> escolha um desenho, um layout, um dos seus modelos ou uma campanha anterior. Carregue em <strong>Criar campanha</strong>.",
       "A página da campanha lista o que ainda falta em <strong>Verificar antes de enviar</strong>. Escolha o endereço <strong>De</strong> e escreva o <strong>Assunto</strong> e o <strong>Texto de pré-visualização</strong>.",
       "Carregue em <strong>Escrever o email</strong>. Abre-se o editor.",
-      "Acrescente blocos — <strong>Título</strong>, <strong>Texto</strong>, <strong>Imagem</strong>, <strong>Botão</strong>, <strong>Colunas</strong> e mais — e defina tipos de letra e cores em <strong>Estilo do email</strong>. Guarda à medida que trabalha. Carregue em <strong>Concluído</strong> para voltar atrás.",
+      "Acrescente blocos da lista à esquerda e defina tipos de letra e cores em <strong>Estilo do email</strong>. Guarda à medida que trabalha. Carregue em <strong>Concluído</strong> para voltar.",
       "Carregue em <strong>Enviar um teste para a minha caixa de entrada</strong> e leia-o como o destinatário o lerá.",
       "Carregue em <strong>Enviar…</strong>. O Nessie lê a lista e indica quem fica de fora e porquê. Carregue em <strong>Enviar para … pessoas</strong>, ou use <strong>Agendar…</strong> para escolher uma hora."
     ],
     "after": [
-      "No editor, abra o <strong>Assistente</strong> na barra de título ou em <strong>Mais ações da página</strong>. Selecione <strong>Designer de newsletters</strong>: peça-lhe que escreva, reorganize ou estilize o email. <strong>Ajuda</strong> dá orientação escrita e o <strong>Assistente</strong> oferece ajuda geral na página. Neste dispositivo, o painel recorda em todas as páginas se está aberto ou fechado e a escolha de Ajuda ou Assistente. Ao sair do designer, aparece o Assistente geral. A conversa e a mensagem por terminar são mantidas.",
+      "No editor, abra o <strong>Assistente</strong> na barra de título ou em <strong>Mais ações da página</strong>. Selecione <strong>Designer de newsletters</strong>: peça-lhe que escreva, reorganize ou estilize o email. Conhece todos os blocos, por isso pode pedir «uma citação de um cliente satisfeito por baixo da imagem de capa» ou «três planos lado a lado, com o do meio destacado». <strong>Ajuda</strong> dá orientação escrita e o <strong>Assistente</strong> oferece ajuda geral na página. Neste dispositivo, o painel recorda em todas as páginas se está aberto ou fechado e a escolha de Ajuda ou Assistente. Ao sair do designer, aparece o Assistente geral. A conversa e a mensagem por terminar são mantidas.",
       "Os emails saem à razão de cerca de vinte por minuto. Um email enviado não pode ser retirado, e uma campanha enviada não pode ser editada; use <strong>Duplicar</strong> para criar uma nova a partir dela."
     ],
     "figure": {
-      "alt": "O editor de newsletters com um email composto por um título, uma imagem, texto e um botão, e a lista de blocos ao lado.",
-      "caption": "O editor: blocos à esquerda, o email tal como ficará ao centro."
+      "alt": "O editor de newsletters com um email vazio, os blocos em grupos à esquerda e as definições de Estilo do email à direita.",
+      "caption": "O editor: blocos em grupos à esquerda, o email ao centro, o seu estilo à direita."
     }
+  },
+  "blocks": {
+    "title": "Os blocos",
+    "text": [
+      "O editor tem 31 blocos em seis grupos. Arraste um para o email, ou carregue nele para o acrescentar depois do bloco selecionado. Selecione um bloco no email para alterar as suas palavras e definições."
+    ],
+    "terms": [
+      {
+        "term": "Escrever",
+        "meaning": "<strong>Título</strong> para um título ou nome de secção, <strong>Texto</strong> para um parágrafo, <strong>Imagem</strong>, <strong>Botão</strong> para uma ligação que se destaca, <strong>Logótipo da equipa</strong> para a imagem da sua equipa, e <strong>Ícones sociais</strong> que levam às suas páginas."
+      },
+      {
+        "term": "Organizar",
+        "meaning": "<strong>Faixa</strong>, uma tira de cor que atravessa o email e contém blocos; <strong>Cartão</strong>, uma caixa da sua própria cor que contém blocos; <strong>Colunas</strong>, até quatro blocos lado a lado; <strong>Divisor</strong>, uma linha fina; e <strong>Espaço</strong>."
+      },
+      {
+        "term": "Destaques",
+        "meaning": "<strong>Imagem de capa</strong>, uma imagem com um título e um botão por cima; <strong>Galeria</strong> para várias imagens juntas; <strong>Vídeo</strong>, uma imagem fixa de um filme com um botão de reprodução; <strong>Destaque</strong>, um símbolo, um título e uma linha sobre uma coisa; e <strong>Etiqueta</strong>, uma pequena marca como Novo ou Promoção."
+      },
+      {
+        "term": "Pessoas e provas",
+        "meaning": "<strong>Citação</strong>, o que alguém disse e quem o disse; <strong>Pessoa</strong>, um retrato com um nome e uma função; <strong>Avaliação</strong>, estrelas em cinco; e <strong>Número</strong>, um valor que importa e o que conta."
+      },
+      {
+        "term": "Listas e pormenores",
+        "meaning": "<strong>Passos</strong> para coisas por ordem, <strong>Tabela</strong> para linhas de nomes e valores como preços, <strong>Perguntas</strong> com as respostas, <strong>Data</strong> mostrada como uma folha de calendário ao lado do que acontece, <strong>Progresso</strong> para indicar quanto falta a algo, e <strong>Ligações</strong>, uma linha de ligações como as páginas do seu site."
+      },
+      {
+        "term": "Loja",
+        "meaning": "<strong>Produto</strong>, uma coisa à venda com o preço e um botão; <strong>Produtos</strong>, uma grelha deles; <strong>Preço</strong>, quanto custa e quanto custava antes; <strong>Planos</strong> lado a lado para escolher; e <strong>Cupão</strong>, um código a usar no checkout."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Definições que as pessoas procuram",
+    "items": [
+      "<strong>Imagem de capa</strong>: <strong>Texto posicionado</strong> coloca o título no topo, no meio ou em baixo da imagem, e <strong>Véu</strong> escurece ou clareia a imagem por trás das palavras.",
+      "<strong>Colunas</strong>: <strong>Larguras</strong> define duas, três ou quatro colunas. <strong>No telemóvel</strong> decide se ficam umas por baixo das outras, se continuam lado a lado, ou se ficam duas por linha.",
+      "<strong>Estilo do email</strong> › <strong>Tipo de letra dos títulos</strong> dá aos títulos um tipo de letra próprio; <strong>Igual ao texto</strong> mantém um só tipo de letra.",
+      "<strong>Estilo do email</strong> › <strong>Cantos dos botões</strong>: <strong>Quadrados</strong>, <strong>Arredondados</strong> ou <strong>Pílula</strong>, para todos os botões do email.",
+      "<strong>Estilo do email</strong> › <strong>Cor do email</strong> é o próprio email; <strong>Fundo</strong> é o espaço à volta dele."
+    ]
+  },
+  "pictures": {
+    "title": "Imagens",
+    "text": [
+      "Carregue em <strong>Escolher uma imagem</strong> em qualquer bloco que tenha uma. <strong>As suas imagens</strong> mostra a pasta de imagens da equipa, onde <strong>Carregar</strong> acrescenta uma nova. <strong>As imagens do Nessie</strong> são imagens de stock que pode usar, agrupadas por <strong>Indústria</strong>."
+    ]
   },
   "report": {
     "title": "Veja como correu uma campanha",
@@ -118,7 +211,8 @@
       "Cada email leva um rodapé com uma ligação para cancelar a subscrição da lista e de cada newsletter da sua equipa. Cancelar a subscrição funciona de imediato.",
       "O email é enviado na língua em que o escreve. Só o rodapé segue a língua definida para o remetente.",
       "Qualquer pessoa da equipa pode escrever e enviar para as listas da equipa, a partir de uma caixa de correio de onde possa enviar.",
-      "As imagens vêm de uma pasta dos Documentos, que escolhe em <strong>Definições</strong> › <strong>Imagens</strong>.",
+      "As suas imagens próprias vêm de uma pasta nos Documentos, que escolhe em <strong>Definições</strong> › <strong>Imagens</strong>. As imagens de stock do Nessie não precisam de pasta.",
+      "Botões, ligações, o rodapé e o texto sobre uma faixa ou cartão coloridos recebem uma cor legível contra o que está por trás, a menos que defina uma cor manualmente.",
       "Para travar robôs nos seus formulários, acrescente o Cloudflare Turnstile ou o hCaptcha em <strong>Definições</strong> › <strong>Proteção contra spam</strong>."
     ]
   }

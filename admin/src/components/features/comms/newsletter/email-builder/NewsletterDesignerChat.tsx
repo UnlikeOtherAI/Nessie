@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { UiLanguageSchema } from '@nessie/schemas'
 
 import {
   useNewsletterDesignerChat,
@@ -16,12 +17,14 @@ const DESIGNER = { id: 'newsletter-designer', name: 'Newsletter designer', role:
  * canvas's own `applyDocument`, so each change can be undone there — and to
  * the subject line; the builder's Done saves it.
  */
-export const NewsletterDesignerChat = ({ campaignName, onClose, ...canvas }: NewsletterDesignerChatOptions & {
+export const NewsletterDesignerChat = ({ campaignName, onClose, ...canvas }: Omit<NewsletterDesignerChatOptions, 'language'> & {
   campaignName: string
   onClose?: () => void
 }) => {
-  const { t } = useTranslation('commsNewsletter')
-  const chat = useNewsletterDesignerChat(canvas)
+  const { i18n, t } = useTranslation('commsNewsletter')
+  // The reader's language, as the design store reads it, so a design the designer uses is written in it.
+  const parsed = UiLanguageSchema.safeParse(i18n.language)
+  const chat = useNewsletterDesignerChat({ ...canvas, language: parsed.success ? parsed.data : 'en-GB' })
   return (
     <DesignerChat
       {...chat}

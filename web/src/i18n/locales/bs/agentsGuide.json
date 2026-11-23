@@ -170,12 +170,14 @@
     "figureCaption": "Pristup: svaki prekidač se čuva čim ga pritisnete."
   },
   "email": {
-    "title": "Dajte mu adresu e-pošte",
+    "title": "Njegova adresa e-pošte",
     "steps": [
-      "Otvorite karticu <strong>Napredno</strong> agenta, izaberite <strong>Pristup</strong> i idite na <strong>E-poštu</strong>.",
-      "Ukucajte <strong>Ime prije @</strong>. Nessie kaže da li je <strong>Dostupno</strong> ili <strong>Zauzeto</strong>.",
-      "Uključite <strong>Može pisati e-poruke za slanje</strong> ako treba da piše nacrte odgovora. Vi pritiskate <strong>Pošalji</strong> na svakom.",
-      "Čitajte njegovu poštu s njegove e-adrese pod <strong>Gdje radi</strong> na kartici <strong>O agentu</strong>, ili <strong>Otvori sanduče</strong>. Pošta premještena u <strong>Neželjenu</strong> briše se nakon sedam dana; <strong>Vrati u Sanduče</strong> vraća jednu."
+      "Svaki agent ima svoju adresu. Otvorite karticu <strong>Napredno</strong> agenta, izaberite <strong>Pristup</strong> i idite na <strong>E-poštu</strong> da vidite adresu i ime pod kojim šalje poruke: ime agenta i ime vašeg tima.",
+      "Uključite <strong>Prima e-poštu</strong>. Ljudi iz vašeg tima mu tada mogu slati e-poruke. Jev prvo provjerava svaku poruku i zadržava sve što pokušava preuzeti agenta u <strong>Karantinu</strong>.",
+      "Pod <strong>Kada stigne e-poruka</strong> napišite šta treba da radi s njenom poštom, na primjer da otvori tiket za svako Sentry upozorenje, i pritisnite <strong>Sačuvaj upute</strong>. Bez uputa on zadržava poštu u sanduču i ne radi ništa s njom.",
+      "Ako želite da neko van tima piše agentu, dodajte ga u <strong>Dozvoljene pošiljaoce</strong>: adresu, ili @ i naziv domena za svakoga ko je u njemu. Ljudi kojima on piše nakon što pritisnete <strong>Pošalji</strong> dodaju se za vas. Pošta od <strong>Blokiranih pošiljalaca</strong> ide ravno u <strong>Neželjenu</strong>.",
+      "Uključite <strong>Može pisati e-poruke za slanje</strong> ako treba da piše e-poruke. Vi pritiskate <strong>Pošalji</strong> na svakoj.",
+      "<strong>Otvori sanduče</strong> za čitanje njegove pošte i cijelih niti. Odatle ne možete pisati; zamolite agenta. Pošta u <strong>Neželjenoj</strong> ili <strong>Karantinu</strong> briše se nakon sedam dana. <strong>Vrati u Sanduče</strong> ili <strong>Otpusti u Sanduče</strong> vraća poruku, a <strong>Blokiraj pošiljaoca</strong> zauvijek zaustavlja nekoga."
     ],
     "note": "E-pošta zavisi od toga kako je vaš Nessie postavljen. Tamo gdje nije, Pristup kaže <strong>E-pošta ovdje još nije dostupna.</strong>"
   },

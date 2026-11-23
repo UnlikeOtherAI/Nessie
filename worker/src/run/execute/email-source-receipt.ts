@@ -16,7 +16,7 @@ export const authorizeEmailSourceReceipt = async (
   prisma: PrismaClient, payload: RunExecuteJobPayload, context: RunContext, source: AdmittedSourceVersion,
 ): Promise<void> => {
   const message = await prisma.emailMessage.findFirst({ where: {
-    id: source.id, folder: { not: 'spam' }, deletedAt: null,
+    id: source.id, folder: { in: ['inbox', 'sent'] }, deletedAt: null,
     mailbox: { organizationId: context.channel.organizationId,
       teamId: context.channel.owningTeamId ?? context.channel.teamId },
   }, select: { id: true, mailboxId: true, subject: true, textBody: true, processingVersion: true } })

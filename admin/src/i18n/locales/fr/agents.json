@@ -505,18 +505,30 @@
     "sending": "Envoi",
     "canSend": "Peut rédiger des e-mails que vous envoyez",
     "canSendHelp": "Vous appuyez sur Envoyer pour chacun.",
-    "disabledHelp": "L’e-mail est désactivé. La réception et l’envoi sont arrêtés ; l’adresse et l’historique sont conservés.",
+    "disabledHelp": "La réception est désactivée. Les e-mails envoyés à cette adresse n’arrivent pas ; l’adresse et l’historique sont conservés.",
     "readOnly": "Vous pouvez lire cette boîte. Son gestionnaire peut modifier les autorisations d’e-mail.",
     "loadFailed": "Impossible de charger les paramètres d’e-mail.",
     "updateFailed": "Impossible de modifier les paramètres d’e-mail.",
     "suspended": "L’e-mail est temporairement suspendu. Contactez votre administrateur.",
-    "address": "Adresse e-mail",
-    "addressName": "Nom avant le @",
-    "labelState": {
-      "available": "Disponible",
-      "taken": "Déjà prise",
-      "invalid": "Utilisez des lettres, des chiffres, des points ou des tirets.",
-      "failed": "Impossible de vérifier cette adresse. Réessayez."
+    "receive": "Recevoir des e-mails",
+    "receiveHelp": "Les e-mails des membres de cette équipe et des expéditeurs que vous autorisez ci-dessous parviennent à l’agent. Jev vérifie d’abord chaque message pour repérer les tentatives de prise de contrôle de l’agent.",
+    "sendsAs": "Envoie en tant que {{name}}",
+    "noAccess": "Vous ne pouvez pas voir les e-mails de cet agent.",
+    "instructions": "Quand un e-mail arrive",
+    "instructionsHelp": "Indiquez à l’agent quoi faire de son courrier. Sans instructions, il garde les e-mails dans sa boîte de réception et n’en fait rien.",
+    "instructionsPlaceholder": "Par exemple : alertes Sentry – ouvrir un ticket sur le tableau Bugs.",
+    "saveInstructions": "Enregistrer les instructions",
+    "senders": {
+      "allowed": "Expéditeurs autorisés",
+      "allowedHelp": "En plus des membres de cette équipe. Une adresse, ou @ suivi d’un domaine pour tout le monde à ce domaine. Les personnes à qui l’agent écrit après que vous avez appuyé sur Envoyer sont ajoutées ici.",
+      "blocked": "Expéditeurs bloqués",
+      "blockedHelp": "Leurs e-mails vont directement dans les spams.",
+      "placeholder": "nom@example.com ou @example.com",
+      "add": "Ajouter",
+      "addLabel": "Ajouter à {{list}}",
+      "remove": "Retirer",
+      "removeRule": "Retirer {{rule}}",
+      "invalid": "Saisissez une adresse e-mail, ou @ suivi d’un domaine."
     }
   },
   "settings": {
@@ -673,7 +685,7 @@
   "mailbox": {
     "title": "Boîte de réception de {{name}}",
     "noAddress": "Aucune adresse pour le moment",
-    "noAddressHelp": "Cet agent n’a pas d’adresse e-mail. L’e-mail peut être activé dans Accès.",
+    "noAddressHelp": "Vous ne pouvez pas lire ici les e-mails de cet agent.",
     "filter": "Filtrer les conversations",
     "all": "Toutes",
     "inbox": "Reçus",
@@ -685,11 +697,11 @@
     "conversationFailed": "Impossible de charger cette conversation.",
     "loadingMessages": "Chargement des messages…",
     "spam": "Spam",
-    "spamRetention": "Le Spam est supprimé définitivement sept jours après son déplacement ici. Restaurer dans la boîte de réception : les prochains e-mails de cet expéditeur éviteront le Spam.",
+    "spamRetention": "Les e-mails dans les spams sont supprimés définitivement sept jours après y avoir été déplacés. Restaurer un message autorise son expéditeur.",
     "spamExpires": "Supprimé définitivement le {{date}}",
     "restore": "Restaurer dans la boîte de réception",
     "markSpam": "Marquer comme Spam",
-    "restored": "Restauré dans la boîte de réception. Les prochains e-mails de cet expéditeur éviteront le Spam.",
+    "restored": "Restauré. Jev le vérifie, et son expéditeur est désormais autorisé.",
     "markedSpam": "Déplacé dans Spam.",
     "actionFailed": "Impossible de modifier ce message.",
     "search": "Rechercher un e-mail",
@@ -697,7 +709,25 @@
     "noResults": "Aucun e-mail correspondant.",
     "searchFailed": "Impossible de rechercher dans cette boîte.",
     "searching": "Recherche d’e-mails…",
-    "openAccess": "Ouvrir Accès"
+    "openAccess": "Ouvrir Accès",
+    "quarantine": "Quarantaine",
+    "quarantineRetention": "Jev a retenu ces messages car ils pourraient tenter de prendre le contrôle de l’agent. Ils sont supprimés sept jours après leur arrivée ici. Ne libérez un message que si vous lui faites confiance.",
+    "release": "Libérer vers la boîte de réception",
+    "released": "Libéré vers la boîte de réception.",
+    "block": "Bloquer l’expéditeur",
+    "blocked": "Expéditeur bloqué. Ses e-mails vont désormais dans les spams.",
+    "holdReason": {
+      "malware": "Le service de messagerie a trouvé un logiciel malveillant dans ce message.",
+      "authentication_failed": "Le domaine de l’expéditeur n’a pas confirmé avoir envoyé ce message.",
+      "provider_spam": "Le service de messagerie a marqué ce message comme spam.",
+      "user_marked": "Quelqu’un a marqué ce message comme spam.",
+      "sender_not_allowed": "L’expéditeur ne fait pas partie de cette équipe et n’est pas dans la liste des expéditeurs autorisés.",
+      "sender_unverified": "L’adresse de l’expéditeur n’a pas pu être vérifiée.",
+      "blocked_sender": "L’expéditeur est bloqué.",
+      "rate_limited": "Trop de messages sont arrivés au cours de la dernière heure.",
+      "prompt_injection": "Jev a trouvé un texte qui tente de donner des instructions à l’agent ou d’en prendre le contrôle.",
+      "too_long_to_screen": "Trop long pour être vérifié par Jev. Ne le libérez que si vous lui faites confiance."
+    }
   },
   "personalAssistant": {
     "title": "Assistant personnel"

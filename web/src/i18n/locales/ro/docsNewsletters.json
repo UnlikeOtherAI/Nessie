@@ -2,7 +2,7 @@
   "purpose": {
     "title": "La ce servește",
     "text": [
-      "Un buletin informativ este un singur e-mail proiectat, trimis o singură dată unei singure liste de contacte, din propria dvs. cutie poștală. Îl construiți din blocuri, îl testați în propria căsuță de intrare, îl trimiteți sau îl programați și vedeți cine l-a deschis, pe ce a dat clic și cine s-a dezabonat.",
+      "Un buletin informativ este un singur e-mail proiectat, trimis o singură dată unei singure liste de contacte, din propria dvs. cutie poștală. Porniți de la unul dintre designurile gata făcute ale Nessie, de la un aspect simplu sau de la un e-mail propriu, îl modificați în editor, îl testați în propria căsuță de intrare, îl trimiteți sau îl programați și vedeți cine l-a deschis, pe ce a dat clic și cine s-a dezabonat.",
       "Formularele de înscriere și formularele de contact sunt modul în care oamenii ajung pe listele dvs. de pe site-ul web. Un agent poate pregăti o campanie pentru dumneavoastră, dar doar o persoană o trimite."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Clienți</strong> › <strong>Buletin informativ</strong> are patru rânduri: <strong>Campanii</strong>, <strong>Performanță</strong>, <strong>Formulare de înscriere</strong> și <strong>Setări</strong>.",
+      "Designurile gata făcute se deschid din <strong>Campanie nouă</strong> › <strong>Pornește de la</strong> › <strong>Designuri</strong>, și din <strong>Scrieți e-mailul</strong> pe o ciornă care nu are încă un e-mail.",
       "<strong>Clienți</strong> › <strong>Contacte</strong> › <strong>Formulare de contact</strong> păstrează formularele prin care vă scriu oamenii.",
       "Deschideți o listă de contacte și apăsați <strong>Trimite un buletin informativ către această listă</strong> sau <strong>Formular de înscriere pentru această listă</strong>, iar lista este deja aleasă."
     ]
@@ -22,25 +23,117 @@
       "Adresa dvs. poștală sub <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Se trimite</strong>. Apare în subsolul fiecărui e-mail."
     ]
   },
+  "designs": {
+    "title": "Porniți de la un design",
+    "text": [
+      "Nessie are 51 de e-mailuri gata făcute: buletine informative, oferte, invitații, mesaje de bun venit și altele. Fiecare vine cu propriile imagini, culori și fonturi, iar toate cuvintele le schimbați ulterior."
+    ],
+    "steps": [
+      "Apăsați <strong>Campanie nouă</strong>, sau <strong>Scrieți e-mailul</strong> pe o ciornă. Sub <strong>Pornește de la</strong>, alegeți <strong>Designuri</strong> și apăsați <strong>Vezi cele 51 de designuri</strong>.",
+      "Sus, alegeți domeniul cel mai apropiat de al dvs.: <strong>Călătorii</strong>, <strong>Mâncare și băuturi</strong>, <strong>Modă</strong> și așa mai departe, sau <strong>Un amestec</strong>. Fiecare design este desenat din nou cu imaginile acelui domeniu. Când echipa dvs. are propriile imagini, <strong>Ale tale</strong> arată designurile cu ele.",
+      "Restrângeți lista cu <strong>Tip</strong> (<strong>Buletine informative</strong>, <strong>Oferte</strong>, <strong>Evenimente</strong> și altele) sau cu <strong>Caută designuri</strong>.",
+      "Apăsați pe un design ca să-l deschideți mare.",
+      "Apăsați <strong>Folosește acest design</strong>. Înapoi în campanie, apăsați <strong>Creați campania</strong> sau <strong>Deschideți editorul</strong>."
+    ],
+    "after": [
+      "Designul devine e-mailul campaniei, cu culorile, fonturile și imaginile alese. Aduce și un subiect și un text de previzualizare, pe care le schimbați pe pagina campaniei; pe o ciornă, completează doar pe cele pe care nu le-ați scris. Ca să alegeți din nou înainte de a crea campania, apăsați <strong>Alege alt design</strong>."
+    ],
+    "figure": {
+      "alt": "Fereastra Designuri cu Mâncare și băuturi selectat în rândul domeniilor și patru designuri de buletin informativ arătate cu imagini de cafenele.",
+      "caption": "Alegeți un domeniu și fiecare design apare cu imaginile sale."
+    }
+  },
+  "designPreview": {
+    "title": "Alegeți culorile și fonturile",
+    "text": [
+      "Un design deschis arată perechile sale de fonturi pe un rând deasupra e-mailului și schemele de culori ca o coloană de puncte în dreapta. Apăsați una ca să vedeți e-mailul schimbându-se. <strong>Imagini</strong> schimbă domeniul, iar pe un ecran lat <strong>Desktop</strong> și <strong>Telefon</strong> arată e-mailul la oricare lățime. <strong>Toate designurile</strong> revine la listă."
+    ],
+    "figure": {
+      "alt": "Un design de buletin informativ deschis mare, cu patru perechi de fonturi deasupra, șase puncte de culoare în dreapta și un buton Folosește acest design.",
+      "caption": "Perechile de fonturi deasupra e-mailului, schemele de culori în dreapta."
+    }
+  },
+  "brand": {
+    "title": "Brandul dvs.",
+    "text": [
+      "Mergeți la <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Brandul dvs.</strong>. Ce setați aici este preluat de fiecare design, indiferent de cel de la care porniți."
+    ],
+    "items": [
+      "<strong>Domeniul dvs.</strong>: designurile sunt arătate cu imaginile acestui domeniu până când folosiți ale dvs.",
+      "<strong>Paginile dvs.</strong>: site-ul, adresa de e-mail și paginile de social media. Pictogramele sociale din fiecare design duc aici. Apăsați <strong>Adaugă o pagină</strong> pentru fiecare.",
+      "<strong>Imaginile dvs.</strong>: propria imagine pentru fiecare loc pe care îl are un design, cum ar fi o scenă principală, un banner sau o persoană. Un loc gol arată o imagine din domeniul dvs. Imaginile dvs. vin din dosarul de imagini, deci alegeți mai întâi acel dosar la <strong>Setări</strong> › <strong>Imagini</strong>."
+    ],
+    "after": [
+      "În magazinul de designuri, <strong>Folosiți propriile imagini și linkuri</strong> duce aici."
+    ]
+  },
   "campaign": {
     "title": "Scrieți și trimiteți o campanie",
     "steps": [
       "Mergeți la <strong>Clienți</strong> › <strong>Buletin informativ</strong> › <strong>Campanii</strong> și apăsați <strong>Campanie nouă</strong>.",
-      "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți cui să <strong>Trimite către</strong>, alegeți un model sau un design sub <strong>Pornește de la</strong> și apăsați <strong>Creați campania</strong>.",
+      "Dați-i un <strong>Nume</strong> pentru echipa dvs., alegeți cui să <strong>Trimite către</strong>, iar sub <strong>Pornește de la</strong> alegeți un design, un aspect, unul dintre șabloanele dvs. sau o campanie anterioară. Apăsați <strong>Creați campania</strong>.",
       "Pagina campaniei listează ce mai lipsește sub <strong>Verificați înainte de trimitere</strong>. Alegeți adresa <strong>De la</strong> și scrieți <strong>Subiect</strong> și <strong>Text de previzualizare</strong>.",
       "Apăsați <strong>Scrieți e-mailul</strong>. Se deschide editorul.",
-      "Adăugați blocuri — <strong>Titlu</strong>, <strong>Text</strong>, <strong>Imagine</strong>, <strong>Buton</strong>, <strong>Coloane</strong> și altele — și setați fonturile și culorile sub <strong>Stilul e-mailului</strong>. Se salvează pe parcurs. Apăsați <strong>Gata</strong> ca să reveniți.",
+      "Adăugați blocuri din lista din stânga și setați fonturile și culorile sub <strong>Stilul e-mailului</strong>. Se salvează pe parcurs. Apăsați <strong>Gata</strong> ca să reveniți.",
       "Apăsați <strong>Trimite un test în căsuța mea de intrare</strong> și citiți-l așa cum îl va citi un destinatar.",
       "Apăsați <strong>Trimite…</strong>. Nessie citește lista și vă spune cine este exclus și de ce. Apăsați <strong>Trimiteți la … persoane</strong> sau folosiți <strong>Programați…</strong> ca să alegeți o oră."
     ],
     "after": [
-      "În editor, deschideți <strong>Asistent</strong> din bara de titlu sau din <strong>Mai multe acțiuni pe pagină</strong>. Selectați <strong>Designerul buletinului informativ</strong>: cereți-i să scrie, să rearanjeze sau să stilizeze e-mailul. <strong>Ajutor</strong> oferă ghidaj scris, iar <strong>Asistent</strong> oferă ajutor general pe pagină. Pe acest dispozitiv, panoul reține pe toate paginile dacă este deschis sau închis și alegerea Ajutor sau Asistent. Când părăsiți designerul, apare Asistentul general. Conversația și mesajul nefinalizat se păstrează.",
+      "În editor, deschideți <strong>Asistent</strong> din bara de titlu sau din <strong>Mai multe acțiuni pe pagină</strong>. Selectați <strong>Designerul buletinului informativ</strong>: cereți-i să scrie, să rearanjeze sau să stilizeze e-mailul. Cunoaște toate blocurile, așa că puteți cere „un citat de la un client mulțumit sub imaginea de copertă” sau „trei planuri alăturate, cu cel din mijloc evidențiat”. <strong>Ajutor</strong> oferă ghidaj scris, iar <strong>Asistent</strong> oferă ajutor general pe pagină. Pe acest dispozitiv, panoul reține pe toate paginile dacă este deschis sau închis și alegerea Ajutor sau Asistent. Când părăsiți designerul, apare Asistentul general. Conversația și mesajul nefinalizat se păstrează.",
       "E-mailurile pleacă cu aproximativ douăzeci pe minut. Un e-mail trimis nu poate fi retras, iar o campanie trimisă nu mai poate fi editată; folosiți <strong>Duplică</strong> ca să începeți una nouă din ea."
     ],
     "figure": {
-      "alt": "Editorul de buletine informative cu un e-mail format dintr-un titlu, o imagine, un text și un buton, iar lista de blocuri alături.",
-      "caption": "Editorul: blocurile în stânga, e-mailul așa cum va arăta în mijloc."
+      "alt": "Editorul de buletin informativ cu un e-mail gol, blocurile grupate în stânga și setările Stilul e-mailului în dreapta.",
+      "caption": "Editorul: blocurile grupate în stânga, e-mailul în mijloc, stilul lui în dreapta."
     }
+  },
+  "blocks": {
+    "title": "Blocurile",
+    "text": [
+      "Editorul are 31 de blocuri în șase grupe. Trageți unul în e-mail sau apăsați pe el ca să-l adăugați după blocul selectat. Selectați un bloc din e-mail ca să schimbați cuvintele și setările lui."
+    ],
+    "terms": [
+      {
+        "term": "Scrie",
+        "meaning": "<strong>Titlu</strong> pentru un titlu sau un nume de secțiune, <strong>Text</strong> pentru un paragraf, <strong>Imagine</strong>, <strong>Buton</strong> pentru un link care iese în evidență, <strong>Logo echipă</strong> pentru imaginea echipei dvs. și <strong>Pictograme sociale</strong> care duc la paginile dvs."
+      },
+      {
+        "term": "Aranjează",
+        "meaning": "<strong>Bandă</strong>, o fâșie de culoare pe toată lățimea e-mailului, care ține blocuri; <strong>Card</strong>, o casetă în culoarea sa, care ține blocuri; <strong>Coloane</strong>, până la patru blocuri alăturate; <strong>Separator</strong>, o linie subțire; și <strong>Spațiu</strong>."
+      },
+      {
+        "term": "Prezintă",
+        "meaning": "<strong>Imagine de copertă</strong>, o imagine cu un titlu și un buton peste ea; <strong>Galerie</strong> pentru mai multe imagini împreună; <strong>Video</strong>, un cadru dintr-un film cu un buton de redare; <strong>Caracteristică</strong>, un simbol, un titlu și o linie despre un lucru; și <strong>Etichetă</strong>, un mic marcaj precum Nou sau Reducere."
+      },
+      {
+        "term": "Oameni și dovezi",
+        "meaning": "<strong>Citat</strong>, ce a spus cineva și cine a spus; <strong>Persoană</strong>, un portret cu nume și rol; <strong>Evaluare</strong>, stele din cinci; și <strong>Cifră</strong>, o valoare care contează și ce numără."
+      },
+      {
+        "term": "Liste și detalii",
+        "meaning": "<strong>Pași</strong> pentru lucruri în ordine, <strong>Tabel</strong> pentru rânduri de nume și valori precum prețurile, <strong>Întrebări</strong> cu răspunsurile lor, <strong>Dată</strong> arătată ca o foaie de calendar lângă ce se întâmplă, <strong>Progres</strong> pentru cât de departe este ceva, și <strong>Linkuri</strong>, un rând de linkuri precum paginile site-ului dvs."
+      },
+      {
+        "term": "Magazin",
+        "meaning": "<strong>Produs</strong>, un lucru de vânzare cu prețul și un buton; <strong>Produse</strong>, o grilă de ele; <strong>Preț</strong>, cât costă și cât costa înainte; <strong>Planuri</strong> alăturate din care să alegeți; și <strong>Voucher</strong>, un cod de folosit la casă."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Setări pe care le caută oamenii",
+    "items": [
+      "<strong>Imagine de copertă</strong>: <strong>Textul stă</strong> așază titlul sus, la mijloc sau jos pe imagine, iar <strong>Văl</strong> întunecă sau luminează imaginea din spatele cuvintelor.",
+      "<strong>Coloane</strong>: <strong>Lățimi</strong> setează două, trei sau patru coloane. <strong>Pe telefon</strong> decide dacă se așază una sub alta, rămân alăturate sau merg câte două pe rând.",
+      "<strong>Stilul e-mailului</strong> › <strong>Font titluri</strong> dă titlurilor un font propriu; <strong>La fel ca textul</strong> păstrează un singur font.",
+      "<strong>Stilul e-mailului</strong> › <strong>Colțuri butoane</strong>: <strong>Drept</strong>, <strong>Rotunjit</strong> sau <strong>Pastilă</strong>, pentru fiecare buton din e-mail.",
+      "<strong>Stilul e-mailului</strong> › <strong>Culoarea e-mailului</strong> este chiar e-mailul; <strong>Fundal</strong> este spațiul din jurul lui."
+    ]
+  },
+  "pictures": {
+    "title": "Imagini",
+    "text": [
+      "Apăsați <strong>Alegeți o imagine</strong> pe orice bloc care are una. <strong>Imaginile dvs.</strong> arată dosarul de imagini al echipei, unde <strong>Încărcați</strong> adaugă una nouă. <strong>Imaginile Nessie</strong> sunt imagini de stoc pe care le puteți folosi, grupate după <strong>Industrie</strong>."
+    ]
   },
   "report": {
     "title": "Vedeți cum a mers o campanie",
@@ -118,7 +211,8 @@
       "Fiecare e-mail are un subsol cu un link de dezabonare pentru listă și pentru fiecare buletin informativ al echipei dvs. Dezabonarea funcționează imediat.",
       "E-mailul se trimite în limba în care îl scrieți. Doar subsolul urmează limba setată pentru expeditor.",
       "Oricine din echipă poate scrie și trimite către listele echipei, de pe o cutie poștală de pe care are voie să trimită.",
-      "Imaginile vin dintr-un singur dosar din Documente, pe care îl alegeți sub <strong>Setări</strong> › <strong>Imagini</strong>.",
+      "Imaginile dvs. vin dintr-un singur dosar din Documente, pe care îl alegeți sub <strong>Setări</strong> › <strong>Imagini</strong>. Imaginile de stoc Nessie nu au nevoie de dosar.",
+      "Butoanele, linkurile, subsolul și textul de pe o bandă sau un card colorat primesc o culoare care se poate citi pe fundalul de sub ele, dacă nu alegeți singuri o culoare.",
       "Ca să opriți roboții de pe formularele dvs., adăugați Cloudflare Turnstile sau hCaptcha sub <strong>Setări</strong> › <strong>Protecție împotriva spamului</strong>."
     ]
   }

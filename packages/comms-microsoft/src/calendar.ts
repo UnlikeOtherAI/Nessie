@@ -42,6 +42,12 @@ export type MicrosoftCalendarEvent = {
   free: boolean
   /** Marked private or confidential: its details stay its owner's. */
   private: boolean
+  /** Shown as "away" (`showAs: oof`): its owner is out of office. */
+  away: boolean
+  /** The meeting's own name (`iCalUId`): the same on every guest's calendar, at any provider. */
+  uid?: string
+  /** The calendar's owner said no to it: it is on their calendar, and not their time. */
+  declined: boolean
 }
 
 type DateTimeTimeZone = { dateTime?: unknown; timeZone?: unknown }
@@ -54,6 +60,8 @@ type RawEvent = {
   isAllDay?: unknown
   isCancelled?: unknown
   showAs?: unknown
+  iCalUId?: unknown
+  responseStatus?: { response?: unknown }
   sensitivity?: unknown
   location?: { displayName?: unknown }
   attendees?: { emailAddress?: { address?: unknown }; status?: { response?: unknown } }[]
@@ -115,12 +123,15 @@ const toEvent = (raw: unknown): MicrosoftCalendarEvent[] => {
     status: event.isCancelled === true ? 'cancelled' : 'confirmed',
     free: event.showAs === 'free',
     private: sensitivity === 'private' || sensitivity === 'confidential',
+    away: event.showAs === 'oof',
+    ...(text(event.iCalUId) ? { uid: text(event.iCalUId) } : {}),
+    declined: event.responseStatus?.response === 'declined',
   }]
 }
 
 const EVENT_SELECT = [
   'id', 'subject', 'bodyPreview', 'start', 'end', 'isAllDay', 'isCancelled', 'showAs',
-  'sensitivity', 'location', 'attendees', 'organizer', 'onlineMeeting',
+  'sensitivity', 'location', 'attendees', 'organizer', 'onlineMeeting', 'iCalUId', 'responseStatus',
 ].join(',')
 
 const calendarPath = (calendarId: string | undefined): string =>

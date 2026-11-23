@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "E-novica je ena oblikovana e-poštna sporočila, poslana enkrat enemu seznamu stikov, iz vašega lastnega poštnega predala. Sestavite jo iz blokov, preizkusite v svojem nabiralniku, pošljete ali načrtujete in vidite, kdo jo je odprl, kaj je kliknil in kdo se je odjavil.",
+      "E-novica je eno oblikovano e-poštno sporočilo, poslano enkrat enemu seznamu stikov, iz vašega lastnega poštnega predala. Začnete z eno od gotovih zasnov Nessie, s preprosto postavitvijo ali s svojim e-poštnim sporočilom, jo uredite v urejevalniku, preizkusite v svojem nabiralniku, pošljete ali načrtujete in vidite, kdo jo je odprl, kaj je kliknil in kdo se je odjavil.",
       "Prijavni obrazci in stični obrazci so način, kako ljudje prek vaše spletne strani pridejo na vaše sezname. Agent lahko pripravi kampanjo zanj, vendar jo pošlje samo oseba."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Kje jo najdete",
     "items": [
       "<strong>Clients</strong> › <strong>E-novica</strong> ima štiri vrstice: <strong>Kampanje</strong>, <strong>Uspešnost</strong>, <strong>Obrazci za prijavo</strong> in <strong>Nastavitve</strong>.",
+      "Gotove zasnove se odprejo prek <strong>Nova kampanja</strong> › <strong>Začni z</strong> › <strong>Zasnove</strong> in prek <strong>Napiši e-pošto</strong> pri osnutku, ki še nima e-pošte.",
       "<strong>Clients</strong> › <strong>Stiki</strong> › <strong>Stični obrazci</strong> hrani obrazce, prek katerih vam ljudje pišejo.",
       "Odprite seznam stikov in pritisnite <strong>Pošlji e-novico temu seznamu</strong> ali <strong>Obrazec za prijavo za ta seznam</strong>; seznam je že izbran."
     ]
@@ -22,25 +23,117 @@
       "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila."
     ]
   },
+  "designs": {
+    "title": "Začnite z zasnovo",
+    "text": [
+      "Nessie ima 51 gotovih e-poštnih sporočil: e-novice, ponudbe, vabila, dobrodošlice in še več. Vsako pride s svojimi slikami, barvami in pisavami, vse besede pa spremenite pozneje."
+    ],
+    "steps": [
+      "Pritisnite <strong>Nova kampanja</strong> ali <strong>Napiši e-pošto</strong> pri osnutku. Pod <strong>Začni z</strong> izberite <strong>Zasnove</strong> in pritisnite <strong>Poglej 51 zasnov</strong>.",
+      "Na vrhu izberite panogo, ki je vaši najbližja: <strong>Potovanja</strong>, <strong>Hrana in pijača</strong>, <strong>Moda</strong> in tako naprej, ali <strong>Mešanica</strong>. Vsaka zasnova je narisana z uporabo slik te panoge. Ko bo imela vaša ekipa lastne slike, <strong>Vaše</strong> pokaže zasnove z njimi.",
+      "Seznam zožite s <strong>Vrsto</strong> (<strong>E-novice</strong>, <strong>Ponudbe</strong>, <strong>Dogodki</strong> in druge) ali z <strong>Iskanjem zasnov</strong>.",
+      "Pritisnite zasnovo, da jo odprete na celo širino.",
+      "Pritisnite <strong>Uporabi to zasnovo</strong>. Ko se vrnete v kampanjo, pritisnite <strong>Ustvari kampanjo</strong> ali <strong>Odpri urejevalnik</strong>."
+    ],
+    "after": [
+      "Zasnova postane e-pošta kampanje z barvami, pisavami in slikami, ki ste jih izbrali. Prinese tudi zadevo in predogled besedila, ki ju spremenite na strani kampanje; pri osnutku dopolni le tiste, ki jih še niste napisali. Če želite izbrati znova, preden ustvarite kampanjo, pritisnite <strong>Izberi drugo zasnovo</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Zasnove z izbrano Hrano in pijačo v vrsti panog ter štiri zasnove e-novic s slikami kavarn.",
+      "caption": "Izberite panogo in vsaka zasnova se prikaže s svojimi slikami."
+    }
+  },
+  "designPreview": {
+    "title": "Izberite barve in pisave",
+    "text": [
+      "Odprta zasnova prikazuje pare pisav v vrsti nad e-pošto, barvne sheme pa kot stolpec pik na desni. Pritisnite eno, da vidite, kako se e-pošta spremeni. <strong>Slike</strong> spremenijo panogo, na širokem zaslonu pa <strong>Namizje</strong> in <strong>Telefon</strong> prikažeta e-pošto v eni od širin. <strong>Vse zasnove</strong> vrnejo na seznam."
+    ],
+    "figure": {
+      "alt": "Zasnova e-novice, odprta na celo širino, s štirimi pari pisav nad njo, šestimi barvnimi pikami na desni in gumbom Uporabi to zasnovo.",
+      "caption": "Pari pisav nad e-pošto, barvne sheme na desni."
+    }
+  },
+  "brand": {
+    "title": "Vaša blagovna znamka",
+    "text": [
+      "Pojdite na <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Vaša blagovna znamka</strong>. Kar tukaj nastavite, prenaša vsaka zasnova, ne glede na to, s katero začnete."
+    ],
+    "items": [
+      "<strong>Vaša panoga</strong>: zasnove so prikazane s slikami te panoge, dokler ne uporabite lastnih.",
+      "<strong>Vaše strani</strong>: vaše spletno mesto, e-poštni naslov in strani na družabnih omrežjih. Ikone družabnih omrežij v vsaki zasnovi vodijo sem. Pritisnite <strong>Dodaj stran</strong> za vsako.",
+      "<strong>Vaše slike</strong>: vaša lastna slika za vsako mesto, ki ga zasnova ima, na primer glavni prizor, pasico ali osebo. Prazno mesto prikaže sliko iz vaše panoge. Vaše slike pridejo iz mape slik, zato najprej izberite to mapo pod <strong>Nastavitve</strong> › <strong>Slike</strong>."
+    ],
+    "after": [
+      "V trgovini z zasnovami <strong>Uporabi lastne slike in povezave</strong> vodi sem."
+    ]
+  },
   "campaign": {
     "title": "Napišite in pošljite kampanjo",
     "steps": [
       "Pojdite na <strong>Clients</strong> › <strong>E-novica</strong> › <strong>Kampanje</strong> in pritisnite <strong>Nova kampanja</strong>.",
-      "Dajte ji <strong>Ime</strong> za vašo ekipo, izberite, komu jo <strong>Pošlji</strong>, izberite postavitev ali zasnovo pod <strong>Začni z</strong> in pritisnite <strong>Ustvari kampanjo</strong>.",
+      "Dajte ji <strong>Ime</strong> za vašo ekipo, izberite, komu jo <strong>Pošlji</strong>, pod <strong>Začni z</strong> pa izberite zasnovo, postavitev, eno od svojih predlog ali prejšnjo kampanjo. Pritisnite <strong>Ustvari kampanjo</strong>.",
       "Stran kampanje pod <strong>Preveri pred pošiljanjem</strong> našteje, kaj je še treba. Izberite naslov <strong>Od</strong> ter napišite <strong>Zadevo</strong> in <strong>Predogled besedila</strong>.",
       "Pritisnite <strong>Napiši e-pošto</strong>. Odpre se urejevalnik.",
-      "Dodajte bloke – <strong>Naslov</strong>, <strong>Besedilo</strong>, <strong>Slika</strong>, <strong>Gumb</strong>, <strong>Stolpci</strong> in drugi – ter nastavite pisave in barve pod <strong>Slog e-pošte</strong>. Shranjuje se sproti. Pritisnite <strong>Končano</strong>, da se vrnete.",
+      "Dodajte bloke s seznama na levi in nastavite pisave ter barve pod <strong>Slog e-pošte</strong>. Shranjuje se sproti. Pritisnite <strong>Končano</strong>, da se vrnete.",
       "Pritisnite <strong>Pošlji preizkus v moj nabiralnik</strong> in ga preberite, kot ga bo prejemnik.",
       "Pritisnite <strong>Pošlji…</strong>. Nessie prebere seznam in vam pove, kdo je izpuščen in zakaj. Pritisnite <strong>Pošlji … osebam</strong> ali uporabite <strong>Načrtuj…</strong>, da izberete čas."
     ],
     "after": [
-      "V urejevalniku v naslovni vrstici ali pod <strong>Več dejanj na strani</strong> odprite <strong>Pomočnik</strong>. Izberite <strong>Oblikovalec e-novic</strong>: prosite ga, naj napiše, preuredi ali oblikuje e-pošto. <strong>Pomoč</strong> da pisna navodila, <strong>Pomočnik</strong> pa ponuja splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita.",
+      "V urejevalniku v naslovni vrstici ali pod <strong>Več dejanj na strani</strong> odprite <strong>Pomočnik</strong>. Izberite <strong>Oblikovalec e-novic</strong>: prosite ga, naj napiše, preuredi ali oblikuje e-pošto. Pozna vse bloke, zato lahko prosite za „citat zadovoljne stranke pod naslovno sliko“ ali „tri načrte drug ob drugem, s poudarjenim srednjim“. <strong>Pomoč</strong> da pisna navodila, <strong>Pomočnik</strong> pa ponuja splošno pomoč pri strani. Na tej napravi si panel na vseh straneh zapomni, ali je odprt ali zaprt, in izbiro Pomoči ali Pomočnika. Ko zapustite oblikovalca, se prikaže splošni Pomočnik. Pogovor in nedokončano sporočilo se ohranita.",
       "E-pošta odhaja približno dvajset na minuto. Poslane e-pošte ni mogoče preklicati, poslane kampanje pa ni mogoče urejati; uporabite <strong>Podvoji</strong>, da iz nje začnete novo."
     ],
     "figure": {
-      "alt": "Urejevalnik e-novic z e-pošto, sestavljeno iz naslova, slike, besedila in gumba, ter seznam blokov ob njej.",
-      "caption": "Urejevalnik: bloki na levi, e-pošta, kakršna bo videti, v sredini."
+      "alt": "Urejevalnik e-novic s prazno e-pošto, bloki v skupinah na levi in nastavitvami Slog e-pošte na desni.",
+      "caption": "Urejevalnik: bloki v skupinah na levi, e-pošta na sredini, njen slog na desni."
     }
+  },
+  "blocks": {
+    "title": "Bloki",
+    "text": [
+      "Urejevalnik ima 31 blokov v šestih skupinah. Povlecite enega v e-pošto ali ga pritisnite, da ga dodate za izbranim blokom. V e-pošti izberite blok, če želite spremeniti njegove besede in nastavitve."
+    ],
+    "terms": [
+      {
+        "term": "Pisanje",
+        "meaning": "<strong>Naslov</strong> za naslov ali ime razdelka, <strong>Besedilo</strong> za odstavek, <strong>Slika</strong>, <strong>Gumb</strong> za povezavo, ki izstopa, <strong>Logotip ekipe</strong> za sliko vaše ekipe in <strong>Ikone družabnih omrežij</strong>, ki vodijo na vaše strani."
+      },
+      {
+        "term": "Razporejanje",
+        "meaning": "<strong>Trak</strong>, barvni pas čez e-pošto, ki drži bloke; <strong>Kartica</strong>, škatla v lastni barvi, ki drži bloke; <strong>Stolpci</strong>, do štirje bloki drug ob drugem; <strong>Ločilo</strong>, tanka črta; in <strong>Presledek</strong>."
+      },
+      {
+        "term": "Predstavitev",
+        "meaning": "<strong>Naslovna slika</strong>, slika z naslovom in gumbom čez njo; <strong>Galerija</strong> za več slik skupaj; <strong>Video</strong>, posnetek iz filma z gumbom za predvajanje; <strong>Značilnost</strong>, simbol, naslov in vrstica o eni stvari; in <strong>Oznaka</strong>, majhna nalepka, na primer Novo ali Akcija."
+      },
+      {
+        "term": "Ljudje in dokazi",
+        "meaning": "<strong>Citat</strong>, kar je nekdo rekel in kdo je to rekel; <strong>Oseba</strong>, portret z imenom in vlogo; <strong>Ocena</strong>, zvezdice od pet; in <strong>Število</strong>, številka, ki šteje, in to, kar šteje."
+      },
+      {
+        "term": "Seznami in podrobnosti",
+        "meaning": "<strong>Koraki</strong> za stvari v zaporedju, <strong>Tabela</strong> za vrstice imen in vrednosti, na primer cen, <strong>Vprašanja</strong> z odgovori, <strong>Datum</strong>, prikazan kot list koledarja ob tem, kar se dogaja, <strong>Napredek</strong>, ki pove, kako daleč je nekaj, in <strong>Povezave</strong>, vrsta povezav, na primer do strani vašega spletnega mesta."
+      },
+      {
+        "term": "Trgovina",
+        "meaning": "<strong>Izdelek</strong>, ena stvar na prodaj s ceno in gumbom; <strong>Izdelki</strong>, mreža takih; <strong>Cena</strong>, koliko stane in koliko je stala prej; <strong>Načrti</strong> drug ob drugem za izbiro; in <strong>Bon</strong>, koda za uporabo pri blagajni."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Nastavitve, ki jih ljudje iščejo",
+    "items": [
+      "<strong>Naslovna slika</strong>: <strong>Besedilo je</strong> postavi naslov na vrh, sredino ali dno slike, <strong>Zavesa</strong> pa potemni ali posvetli sliko za besedami.",
+      "<strong>Stolpci</strong>: <strong>Širine</strong> nastavijo dva, tri ali štiri stolpce. <strong>Na telefonu</strong> odloči, ali gredo drug pod drugega, ostanejo drug ob drugem ali pa so dva v vrsti.",
+      "<strong>Slog e-pošte</strong> › <strong>Pisava naslovov</strong> da naslovom lastno pisavo; <strong>Enako kot besedilo</strong> ohrani eno pisavo.",
+      "<strong>Slog e-pošte</strong> › <strong>Vogali gumbov</strong>: <strong>Ostri</strong>, <strong>Zaobljeni</strong> ali <strong>Pilula</strong>, za vse gumbe v e-pošti.",
+      "<strong>Slog e-pošte</strong> › <strong>Barva e-pošte</strong> je sama e-pošta; <strong>Ozadje</strong> je prostor okoli nje."
+    ]
+  },
+  "pictures": {
+    "title": "Slike",
+    "text": [
+      "Pritisnite <strong>Izberi sliko</strong> na katerem koli bloku, ki jo ima. <strong>Vaše slike</strong> prikažejo mapo slik ekipe, kjer <strong>Naloži</strong> doda novo. <strong>Slike Nessie</strong> so stock slike, ki jih smete uporabljati, razvrščene po <strong>Industriji</strong>."
+    ]
   },
   "report": {
     "title": "Oglejte si, kako je kampanja uspela",
@@ -118,7 +211,8 @@
       "Vsaka e-pošta vsebuje nogo s povezavo za odjavo za seznam in za vsako e-novico vaše ekipe. Odjava deluje takoj.",
       "E-pošta se pošlje v jeziku, v katerem jo napišete. Samo noga sledi jeziku, nastavljenemu za pošiljatelja.",
       "Kdorkoli v ekipi lahko piše in pošilja seznamom ekipe z e-poštnega predala, s katerega sme pošiljati.",
-      "Slike prihajajo iz ene mape v Dokumentih, ki jo izberete pod <strong>Nastavitve</strong> › <strong>Slike</strong>.",
+      "Vaše lastne slike prihajajo iz ene mape v Dokumentih, ki jo izberete pod <strong>Nastavitve</strong> › <strong>Slike</strong>. Stock slike Nessie mape ne potrebujejo.",
+      "Gumbi, povezave, noga in besedilo na barvnem traku ali kartici dobijo barvo, ki se bere na podlagi za njimi, razen če sami izberete barvo.",
       "Da preprečite robote na svojih obrazcih, dodajte Cloudflare Turnstile ali hCaptcha pod <strong>Nastavitve</strong> › <strong>Zaščita pred neželeno pošto</strong>."
     ]
   }

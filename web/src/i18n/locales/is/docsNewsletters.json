@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Til hvers þetta er",
     "text": [
-      "Fréttabréf er einn hannaður tölvupóstur sendur einu sinni á einn tengiliðalista, úr þínu eigin pósthólfi. Þú smíðar það úr einingum, prófar það í þínu eigin pósthólfi, sendir það eða tímasetur, og sérð hver opnaði það, hverju hann smellti á og hver hætti.",
+      "Fréttabréf er einn hannaður tölvupóstur sendur einu sinni á einn tengiliðalista, úr þínu eigin pósthólfi. Þú byrjar á tilbúinni hönnun frá Nessie, einföldu útliti eða þínum eigin tölvupósti, breytir honum í smíðaritlinum, prófar hann í þínu eigin pósthólfi, sendir eða tímasetur hann og sérð hver opnaði hann, hverju hann smellti á og hver hætti.",
       "Skráningareyðublöð og tengiliðaeyðublöð eru leiðin fyrir fólk inn á listana þína úr vefsíðunni þinni. Umboðsmaður getur undirbúið herferð fyrir þig, en aðeins manneskja sendir hana."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Viðskiptavinir</strong> › <strong>Fréttabréf</strong> hefur fjórar línur: <strong>Herferðir</strong>, <strong>Árangur</strong>, <strong>Skráningareyðublöð</strong> og <strong>Stillingar</strong>.",
+      "Tilbúnar hönnunir opnast frá <strong>Ný herferð</strong> › <strong>Byrja frá</strong> › <strong>Hönnun</strong>, og frá <strong>Skrifa tölvupóstinn</strong> á drögum sem er ekki komið tölvupóstur á.",
       "<strong>Viðskiptavinir</strong> › <strong>Tengiliðir</strong> › <strong>Tengiliðaeyðublöð</strong> geymir þau eyðublöð sem fólk skrifar þér í gegnum.",
       "Opnaðu tengiliðalista og ýttu á <strong>Senda fréttabréf á þennan lista</strong> eða <strong>Skráningareyðublað fyrir þennan lista</strong>, og listinn er þegar valinn."
     ]
@@ -22,25 +23,117 @@
       "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti."
     ]
   },
+  "designs": {
+    "title": "Byrjaðu á hönnun",
+    "text": [
+      "Nessie á 51 fullbúinn tölvupóst: fréttabréf, tilboð, boðsbréf, velkomin og fleira. Hver kemur með sínar eigin myndir, liti og leturgerðir, og þú breytir öllum orðum á eftir."
+    ],
+    "steps": [
+      "Ýttu á <strong>Ný herferð</strong>, eða <strong>Skrifa tölvupóstinn</strong> á drögum. Undir <strong>Byrja frá</strong> velurðu <strong>Hönnun</strong> og ýtir á <strong>Skoða 51 hönnun</strong>.",
+      "Efst velurðu þá atvinnugrein sem er næst þinni: <strong>Ferðalög</strong>, <strong>Matur og drykkur</strong>, <strong>Tíska</strong> og svo framvegis, eða <strong>Blanda</strong>. Hver hönnun er teiknuð upp aftur með myndum úr þeirri atvinnugrein. Þegar teymið þitt á sínar eigin myndir sýnir <strong>Þínar</strong> hönnunirnar með þeim.",
+      "Þrengdu listann með <strong>Tegund</strong> (<strong>Fréttabréf</strong>, <strong>Tilboð</strong>, <strong>Viðburðir</strong> og aðrar) eða <strong>Leita í hönnunum</strong>.",
+      "Ýttu á hönnun til að opna hana stóra.",
+      "Ýttu á <strong>Nota þessa hönnun</strong>. Þegar þú ert kominn aftur í herferðina ýtirðu á <strong>Búa til herferð</strong> eða <strong>Opna smíðaritilinn</strong>."
+    ],
+    "after": [
+      "Hönnunin verður tölvupóstur herferðarinnar, með litunum, leturgerðunum og myndunum sem þú valdir. Hún kemur líka með efnislínu og forskoðunartexta, sem þú breytir á síðu herferðarinnar; á drögum fyllir hún aðeins þá reiti sem þú hefur ekki skrifað. Til að velja aftur áður en þú býrð til herferðina, ýttu á <strong>Velja aðra hönnun</strong>."
+    ],
+    "figure": {
+      "alt": "Hönnunargluggi með Matur og drykkur valið í röð atvinnugreina, og fjórar fréttabréfshönnunir með kaffihúsamyndum.",
+      "caption": "Veldu atvinnugrein og hver hönnun birtist með sínum myndum."
+    }
+  },
+  "designPreview": {
+    "title": "Veldu liti og leturgerðir",
+    "text": [
+      "Opin hönnun sýnir leturpör í röð fyrir ofan tölvupóstinn og litasamsetningar sem dálk af punktum hægra megin. Ýttu á eina til að sjá tölvupóstinn breytast. <strong>Myndir</strong> skiptir um atvinnugrein og á breiðum skjá sýna <strong>Tölva</strong> og <strong>Sími</strong> tölvupóstinn í annarri hvorri breiddinni. <strong>Allar hönnunir</strong> fer aftur á listann."
+    ],
+    "figure": {
+      "alt": "Fréttabréfshönnun opin stór, fjögur leturpör fyrir ofan hana, sex litapunktar við hægri jaðarinn og hnappurinn Nota þessa hönnun.",
+      "caption": "Leturpör fyrir ofan tölvupóstinn, litasamsetningar hægra megin."
+    }
+  },
+  "brand": {
+    "title": "Þitt vörumerki",
+    "text": [
+      "Farðu í <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Þitt vörumerki</strong>. Það sem þú stillir hér fylgir hverri hönnun, hvaða hönnun sem þú byrjar á."
+    ],
+    "items": [
+      "<strong>Þín atvinnugrein</strong>: hönnunirnar birtast með myndum þessarar atvinnugreinar þangað til þú notar þínar eigin.",
+      "<strong>Þínar síður</strong>: vefsíðan þín, netfang og samfélagsmiðlasíður. Samfélagstáknin í hverri hönnun vísa hingað. Ýttu á <strong>Bæta við síðu</strong> fyrir hverja.",
+      "<strong>Þínar myndir</strong>: þín eigin mynd fyrir hvern stað þar sem hönnun er með mynd, eins og aðalsenu, borða eða manneskju. Autt svæði sýnir mynd úr þinni atvinnugrein. Myndirnar þínar koma úr myndamöppunni, svo veldu hana fyrst undir <strong>Stillingar</strong> › <strong>Myndir</strong>."
+    ],
+    "after": [
+      "Í hönnunarversluninni leiðir <strong>Nota þínar eigin myndir og tengla</strong> hingað."
+    ]
+  },
   "campaign": {
     "title": "Skrifaðu og sendu herferð",
     "steps": [
       "Farðu í <strong>Viðskiptavinir</strong> › <strong>Fréttabréf</strong> › <strong>Herferðir</strong> og ýttu á <strong>Ný herferð</strong>.",
-      "Gefðu henni <strong>Heiti</strong> fyrir teymið þitt, veldu hverjum á að <strong>Senda til</strong>, veldu útlit eða hönnun undir <strong>Byrja frá</strong>, og ýttu á <strong>Búa til herferð</strong>.",
+      "Gefðu henni <strong>Heiti</strong> fyrir teymið þitt, veldu hverjum á að <strong>Senda til</strong>, og undir <strong>Byrja frá</strong> veldu hönnun, útlit, eitt af þínum sniðmátum eða fyrri herferð. Ýttu á <strong>Búa til herferð</strong>.",
       "Herferðarsíðan listar það sem enn vantar undir <strong>Athugaðu áður en sent er</strong>. Veldu <strong>Frá</strong>-netfangið og skrifaðu <strong>Efnislínuna</strong> og <strong>Forskoðunartextann</strong>.",
       "Ýttu á <strong>Skrifa tölvupóstinn</strong>. Smíðaritillinn opnast.",
-      "Bættu við einingum — <strong>Fyrirsögn</strong>, <strong>Texti</strong>, <strong>Mynd</strong>, <strong>Hnappur</strong>, <strong>Dálkar</strong> og fleira — og stilltu leturgerðir og liti undir <strong>Stíll tölvupósts</strong>. Hann vistast jafnóðum. Ýttu á <strong>Lokið</strong> til að fara til baka.",
+      "Bættu við einingum úr listanum vinstra megin og stilltu leturgerðir og liti undir <strong>Stíll tölvupósts</strong>. Hann vistast jafnóðum. Ýttu á <strong>Lokið</strong> til að fara til baka.",
       "Ýttu á <strong>Senda prófun í pósthólfið mitt</strong> og lestu hann eins og móttakandi myndi gera.",
       "Ýttu á <strong>Senda…</strong>. Nessie les listann og segir þér hverjir eru skildir eftir og hvers vegna. Ýttu á <strong>Senda til … manneskja</strong>, eða notaðu <strong>Tímasetja…</strong> til að velja tíma."
     ],
     "after": [
-      "Í smíðaritlinum opnarðu <strong>Aðstoðarmann</strong> í titilstikunni eða undir <strong>Fleiri aðgerðum á síðu</strong>. Veldu <strong>Fréttabréfshönnuðurinn</strong>: biddu hann um að skrifa, raða upp á nýtt eða stílfæra tölvupóstinn. <strong>Hjálp</strong> gefur skriflegar leiðbeiningar og <strong>Aðstoðarmaður</strong> býður almenna hjálp við síðuna. Á þessu tæki man spjaldið á öllum síðum hvort það er opið eða lokað og hvort þú valdir Hjálp eða Aðstoðarmann. Þegar þú ferð úr hönnuðinum birtist almenni Aðstoðarmaðurinn. Samtalið og ólokin skilaboð varðveitast.",
+      "Í smíðaritlinum opnarðu <strong>Aðstoðarmann</strong> í titilstikunni eða undir <strong>Fleiri aðgerðum á síðu</strong>. Veldu <strong>Fréttabréfshönnuðurinn</strong>: biðjið hann um að skrifa, raða upp á nýtt eða stílfæra tölvupóstinn. Hann þekkir allar einingarnar, svo þú getur beðið um „tilvitnun frá ánægðum viðskiptavini undir forsíðumyndinni“ eða „þrjá pakka hlið við hlið, með þeim í miðjunni auðkenndum“. <strong>Hjálp</strong> gefur skriflegar leiðbeiningar og <strong>Aðstoðarmaður</strong> býður almenna hjálp við síðuna. Á þessu tæki man spjaldið á öllum síðum hvort það er opið eða lokað og hvort þú valdir Hjálp eða Aðstoðarmann. Þegar þú ferð úr hönnuðinum birtist almenni Aðstoðarmaðurinn. Samtalið og ólokin skilaboð varðveitast.",
       "Tölvupóstar fara út um tuttugu á mínútu. Sendur tölvupóstur verður ekki tekinn til baka, og send herferð er ekki hægt að breyta; notaðu <strong>Afrita</strong> til að byrja nýja út frá henni."
     ],
     "figure": {
-      "alt": "Smíðaritill fréttabréfs með tölvupósti úr fyrirsögn, mynd, texta og hnappi, og listi yfir einingarnar við hliðina.",
-      "caption": "Smíðaritillinn: einingar vinstra megin, tölvupósturinn eins og hann mun líta út í miðjunni."
+      "alt": "Smíðaritill fréttabréfs með tómum tölvupósti, einingarnar í hópum vinstra megin og stillingar Stíls tölvupósts hægra megin.",
+      "caption": "Smíðaritillinn: einingar vinstra megin, tölvupósturinn í miðjunni, stíll hans hægra megin."
     }
+  },
+  "blocks": {
+    "title": "Einingarnar",
+    "text": [
+      "Smíðaritillinn hefur 31 einingu í sex flokkum. Dragðu eina inn í tölvupóstinn, eða ýttu á hana til að bæta henni við á eftir þeirri sem er valin. Veldu einingu í tölvupóstinum til að breyta orðunum og stillingunum."
+    ],
+    "terms": [
+      {
+        "term": "Skrifa",
+        "meaning": "<strong>Fyrirsögn</strong> fyrir titil eða heiti kafla, <strong>Texti</strong> fyrir málsgrein, <strong>Mynd</strong>, <strong>Hnappur</strong> fyrir áberandi tengil, <strong>Merki liðsins</strong> fyrir mynd teymisins þíns, og <strong>Samfélagstákn</strong> sem vísa á síðurnar þínar."
+      },
+      {
+        "term": "Raða",
+        "meaning": "<strong>Borði</strong>, litarönd þvert yfir tölvupóstinn sem heldur utan um einingar; <strong>Spjald</strong>, kassi í eigin lit sem heldur utan um einingar; <strong>Dálkar</strong>, allt að fjórar einingar hlið við hlið; <strong>Skil</strong>, þunn lína; og <strong>Bil</strong>."
+      },
+      {
+        "term": "Sýna",
+        "meaning": "<strong>Forsíðumynd</strong>, mynd með fyrirsögn og hnappi yfir sér; <strong>Myndasafn</strong> fyrir nokkrar myndir saman; <strong>Myndskeið</strong>, kyrrmynd úr kvikmynd með spilunarhnappi; <strong>Atriði</strong>, tákn, titill og lína um eitt atriði; og <strong>Merki</strong>, lítið merki eins og Nýtt eða Tilboð."
+      },
+      {
+        "term": "Fólk og sönnun",
+        "meaning": "<strong>Tilvitnun</strong>, hvað einhver sagði og hver sagði það; <strong>Manneskja</strong>, portrett með nafni og hlutverki; <strong>Einkunn</strong>, stjörnur af fimm; og <strong>Tala</strong>, tala sem skiptir máli og það sem hún telur."
+      },
+      {
+        "term": "Listar og upplýsingar",
+        "meaning": "<strong>Skref</strong> fyrir atriði í röð, <strong>Tafla</strong> fyrir raðir af nöfnum og gildum eins og verðum, <strong>Spurningar</strong> með svörum sínum, <strong>Dagsetning</strong> birt sem dagatalsblað við hlið þess sem gerist, <strong>Framvinda</strong> til að sýna hversu langt eitthvað er komið, og <strong>Tenglar</strong>, röð tengla eins og síður vefsvæðisins þíns."
+      },
+      {
+        "term": "Verslun",
+        "meaning": "<strong>Vara</strong>, einn hlutur til sölu með verði og hnappi; <strong>Vörur</strong>, reitur af þeim; <strong>Verð</strong>, hvað það kostar og hvað það kostaði áður; <strong>Áætlanir</strong> hlið við hlið til að velja úr; og <strong>Gjafabréf</strong>, kóði til notkunar við greiðslu."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Stillingar sem fólk leitar að",
+    "items": [
+      "<strong>Forsíðumynd</strong>: <strong>Texti er</strong> setur fyrirsögnina efst, í miðju eða neðst á myndinni, og <strong>Hula</strong> dökkvar eða ljósar myndina á bak við orðin.",
+      "<strong>Dálkar</strong>: <strong>Breiddir</strong> stillir tvo, þrjá eða fjóra dálka. <strong>Í síma</strong> ræður hvort þeir fara hver undir annan, haldast hlið við hlið eða fara tveir í röð.",
+      "<strong>Stíll tölvupósts</strong> › <strong>Fyrirsagnaleturgerð</strong> gefur fyrirsögnum sína eigin leturgerð; <strong>Eins og texti</strong> heldur einni leturgerð.",
+      "<strong>Stíll tölvupósts</strong> › <strong>Hnappahorn</strong>: <strong>Ferhyrnt</strong>, <strong>Ávöl</strong> eða <strong>Pilla</strong>, fyrir alla hnappa í tölvupóstinum.",
+      "<strong>Stíll tölvupósts</strong> › <strong>Litur tölvupósts</strong> er tölvupósturinn sjálfur; <strong>Bakgrunnur</strong> er rýmið í kringum hann."
+    ]
+  },
+  "pictures": {
+    "title": "Myndir",
+    "text": [
+      "Ýttu á <strong>Velja mynd</strong> á hverri einingu sem er með mynd. <strong>Þínar myndir</strong> sýnir myndamöppu teymisins, þar sem <strong>Hlaða upp</strong> bætir við nýrri. <strong>Myndir frá Nessie</strong> eru lagermyndir sem þú mátt nota, flokkaðar eftir <strong>Atvinnugrein</strong>."
+    ]
   },
   "report": {
     "title": "Sjáðu hvernig herferð gekk",
@@ -118,7 +211,8 @@
       "Sérhver tölvupóstur ber fót með afskráningartengli fyrir listann og fyrir hvert fréttabréf frá teyminu þínu. Afskráning virkar strax.",
       "Tölvupósturinn er sendur á tungumálinu sem þú skrifar hann á. Aðeins fóturinn fylgir tungumálinu sem stillt er fyrir sendandann.",
       "Hver sem er í teyminu getur skrifað og sent á lista teymisins, úr pósthólfi sem viðkomandi má senda úr.",
-      "Myndir koma úr einni möppu í Skjölum, sem þú velur undir <strong>Stillingar</strong> › <strong>Myndir</strong>.",
+      "Þínar myndir koma úr einni möppu í Skjölum, sem þú velur undir <strong>Stillingar</strong> › <strong>Myndir</strong>. Lagermyndir Nessie þurfa enga möppu.",
+      "Hnappar, tenglar, fóturinn og texti á litaðri rönd eða spjaldi fá lit sem sést vel á því sem er á bak við þá, nema þú veljir lit sjálf/ur.",
       "Til að stöðva vélmenni á eyðublöðunum þínum skaltu bæta við Cloudflare Turnstile eða hCaptcha undir <strong>Stillingar</strong> › <strong>Ruslpóstsvörn</strong>."
     ]
   }

@@ -1,5 +1,15 @@
 {
   "intro": "Personnes affiche les membres de l’équipe dans laquelle vous travaillez. Vous pouvez y inviter une nouvelle personne et suivre les invitations encore en attente. Les propriétaires et les admins de l’organisation gèrent aussi toutes les personnes de l’organisation sur la même page.",
+  "figures": {
+    "calendar": {
+      "alt": "La page Calendrier avec une ligne par personne : des blocs occupés, des hachures pour les absences et le temps hors horaires de travail, trois lignes qui disent pourquoi aucun calendrier n’est affiché, et un bloc vert libre sur la première ligne.",
+      "caption": "Libre pour tous montre quand toutes les personnes dont le calendrier peut être vérifié travaillent et sont libres."
+    },
+    "nessieCalendars": {
+      "alt": "La page Calendrier avec un calendrier d’équipe sur une ligne au-dessus des personnes, contenant un événement, et le même événement sur la ligne d’une personne qu’il nomme.",
+      "caption": "Un calendrier d’équipe est une ligne au-dessus des personnes. Ses événements prennent du temps aux personnes qu’ils nomment."
+    }
+  },
   "sections": {
     "where": {
       "title": "Où le trouver",
@@ -55,6 +65,40 @@
       "text": [
         "Les personnes dont l’accès est suspendu n’apparaissent pas dans les listes. Pour les voir, activez <strong>Afficher les inactifs</strong> à la fin de la rangée d’onglets, sur <strong>Membres</strong> ou sur <strong>Tout le monde dans l’organisation</strong>. La liste affiche alors les personnes désactivées à la place des personnes actives.",
         "Pour rétablir l’accès d’une personne, un propriétaire ou un admin active l’interrupteur, ouvre la personne sur <strong>Tout le monde dans l’organisation</strong> et appuie sur <strong>Réactiver dans l’organisation</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Voir qui est libre et planifier une réunion",
+      "text": [
+        "<strong>Calendrier</strong> montre le temps de votre équipe sur une seule page : une ligne par personne, avec les heures de la journée en travers. Un bloc de couleur est un moment où la personne est occupée. Les hachures marquent le temps où elle est absente ou ne travaille pas. Un bloc vert sur la première ligne, <strong>Libre pour tous</strong>, est un moment où toutes les personnes affichées travaillent et sont libres.",
+        "Chaque personne choisit ce que l’équipe voit de son calendrier : <strong>Titres, lieux et invités</strong>, <strong>Titres et lieux</strong>, <strong>Occupé seulement</strong> ou <strong>Rien</strong>. Personne ne peut changer ce choix à sa place, pas même un propriétaire ou un administrateur. Les horaires de travail et les absences sont toujours affichés."
+      ],
+      "steps": [
+        "Ouvrez <strong>Canaux</strong> et appuyez sur <strong>Vue d’ensemble</strong>, sous <strong>Calendriers</strong>. Sous <strong>Votre calendrier</strong>, appuyez sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong> pour que votre temps apparaisse aussi. Votre compte figure ensuite sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
+        "Choisissez <strong>Jour</strong> ou <strong>Semaine</strong>. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
+        "Vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour où vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>.",
+        "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",
+        "Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."
+      ],
+      "after": [
+        "Une ligne qui indique <strong>Aucun calendrier connecté</strong>, <strong>Le calendrier ne peut pas être lu pour le moment</strong> ou <strong>Ne montre rien de son calendrier à l’équipe</strong> n’est jamais comptée comme libre. Vous pouvez quand même inviter cette personne.",
+        "Les agents ne voient le calendrier de l’équipe que dans la mesure où chacun le montre, et seulement pour la personne pour laquelle ils travaillent. Un agent demande avant d’envoyer des invitations."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Tenir un calendrier dans Nessie",
+      "text": [
+        "Certaines choses ne figurent dans aucun calendrier Google ou Outlook : fermeture de l’entreprise, planning d’astreinte, salle de réunion, lancement. Tenez-les dans un calendrier dans Nessie. Un <strong>Calendrier d’équipe</strong> est pour toute l’équipe, un <strong>Calendrier de projet</strong> pour les personnes d’un projet.",
+        "Un événement ne prend du temps qu’aux personnes qu’il nomme. Cochez <strong>Toute l’équipe</strong> pour une fermeture de l’entreprise, ou ne cochez personne pour une date qui n’est qu’un rappel. Rien n’est envoyé à qui que ce soit."
+      ],
+      "steps": [
+        "Dans <strong>Calendrier</strong>, faites défiler jusqu’à <strong>Calendriers tenus dans Nessie</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>.",
+        "Le calendrier apparaît sur une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement. Il figure aussi dans le menu, sous <strong>Calendriers</strong> : appuyez dessus pour voir ce calendrier seul.",
+        "Donnez un titre et une heure à l’événement, cochez les personnes à qui il prend du temps, puis appuyez sur <strong>Enregistrer l’événement</strong>. Cochez <strong>Elles sont absentes pendant ce temps, par exemple un jour férié</strong> pour afficher ces personnes comme absentes.",
+        "Appuyez sur un événement pour le modifier ou le supprimer. À côté du nom d’un calendrier, <strong>Renommer</strong> lui donne un nouveau nom et <strong>Supprimer</strong> le supprime avec ses événements."
+      ],
+      "after": [
+        "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>."
       ]
     },
     "supervised": {

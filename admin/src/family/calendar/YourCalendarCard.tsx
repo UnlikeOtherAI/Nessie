@@ -2,8 +2,7 @@ import type { TeamCalendarOwnConnection, TeamCalendarPerson } from '@nessie/sche
 import { useTranslation } from 'react-i18next'
 
 import { CalendarVisibilityChoice } from '../../components/features/calendar-sharing/CalendarVisibilityChoice'
-import { useCommsProviders } from '../../facades/connections/hooks'
-import { useConnectCalendar } from '../../facades/team-calendar/hooks'
+import { useOwnCalendar } from '../../components/features/team-calendar/useOwnCalendar'
 import { FamilyButton, FamilyCard } from '../shell'
 
 const stepCopy = (state: TeamCalendarOwnConnection['state']) =>
@@ -17,44 +16,37 @@ const stepCopy = (state: TeamCalendarOwnConnection['state']) =>
  */
 export const YourCalendarCard = ({ self }: { self: TeamCalendarPerson | undefined }) => {
   const { t } = useTranslation('family-calendar')
-  const providers = useCommsProviders()
-  const calendar = useConnectCalendar()
-  const available = (provider: 'google' | 'microsoft') =>
-    providers.data?.providers.some((entry) => entry.provider === provider && entry.available) ?? false
-  const connections = self?.connections ?? []
-  const attention = connections.filter((connection) => connection.state !== 'connected')
-  const connected = connections.filter((connection) => connection.state === 'connected')
-  const noProvider = !providers.isLoading && !available('google') && !available('microsoft')
+  const own = useOwnCalendar(self)
   return (
     <FamilyCard className="fcal-yours" title={t('yours.title')}>
       <div className="fcal-yours-body">
-        {connected.map((connection) => (
+        {own.connected.map((connection) => (
           <p className="fcal-yours-line" key={connection.id}>{t('yours.connected', { account: connection.account })}</p>
         ))}
-        {self?.calendar === 'not_connected' ? (
+        {own.notConnected ? (
           <div className="fcal-yours-step">
-            <p className="fcal-yours-line">{noProvider ? t('yours.noProvider') : t('yours.notConnected')}</p>
+            <p className="fcal-yours-line">{own.noProvider ? t('yours.noProvider') : t('yours.notConnected')}</p>
             <div className="fcal-yours-actions">
-              {available('google') ? (
-                <FamilyButton disabled={calendar.isPending} onClick={() => void calendar.connect({ provider: 'google' })}>
+              {own.canConnect.google ? (
+                <FamilyButton disabled={own.isPending} onClick={() => own.connect({ provider: 'google' })}>
                   {t('yours.connectGoogle')}
                 </FamilyButton>
               ) : null}
-              {available('microsoft') ? (
-                <FamilyButton disabled={calendar.isPending} onClick={() => void calendar.connect({ provider: 'microsoft' })} tone="quiet">
+              {own.canConnect.microsoft ? (
+                <FamilyButton disabled={own.isPending} onClick={() => own.connect({ provider: 'microsoft' })} tone="quiet">
                   {t('yours.connectMicrosoft')}
                 </FamilyButton>
               ) : null}
             </div>
           </div>
         ) : null}
-        {attention.map((connection) => (
+        {own.attention.map((connection) => (
           <div className="fcal-yours-step" key={connection.id}>
             <p className="fcal-yours-line">{t(stepCopy(connection.state), { account: connection.account })}</p>
             {connection.state === 'unavailable' ? null : (
               <FamilyButton
-                disabled={calendar.isPending}
-                onClick={() => void calendar.connect({ provider: connection.provider, connectionId: connection.id })}
+                disabled={own.isPending}
+                onClick={() => own.connect({ provider: connection.provider, connectionId: connection.id })}
               >
                 {t(connection.state === 'needs_permission' ? 'yours.allowCalendar' : 'yours.reconnect')}
               </FamilyButton>
@@ -66,10 +58,12 @@ export const YourCalendarCard = ({ self }: { self: TeamCalendarPerson | undefine
           <CalendarVisibilityChoice
             labels={{
               ariaLabel: t('sharing.title'),
+              guests: t('sharing.guests'),
               everything: t('sharing.everything'),
               busy: t('sharing.busy'),
               nothing: t('sharing.nothing'),
               help: {
+                guests: t('sharing.guestsHelp'),
                 everything: t('sharing.everythingHelp'),
                 busy: t('sharing.busyHelp'),
                 nothing: t('sharing.nothingHelp'),

@@ -170,12 +170,14 @@
     "figureCaption": "Rochtain: sábháiltear gach lasc de réir mar a bhrúnn tú é."
   },
   "email": {
-    "title": "Tabhair seoladh ríomhphoist dó",
+    "title": "A sheoladh ríomhphoist",
     "steps": [
-      "Oscail cluaisín <strong>Ardchéimnithe</strong> an ghníomhaire, roghnaigh <strong>Rochtain</strong> agus téigh go <strong>Ríomhphost</strong>.",
-      "Clóscríobh an <strong>Ainm roimh an @</strong>. Deir Nessie an bhfuil sé <strong>Ar fáil</strong> nó <strong>Tógtha</strong>.",
-      "Cas ar <strong>Is féidir leis ríomhphost a scríobh duit a sheoladh</strong> má chóir dó freagraí a dhréachtú. Brúigh tú <strong>Seol</strong> ar gach ceann acu.",
-      "Léigh a phost ó a sheoladh ríomhphoist faoi <strong>Cá n-oibríonn sé</strong> ar an gcluaisín <strong>Faoi</strong>, nó <strong>Oscail bosca isteach</strong>. Scriosfar post a bogadh go <strong>Turscar</strong> tar éis seacht lá; aisghabhann <strong>Aisghabh go dtí an Bosca isteach</strong> ríomhphost amháin ar ais."
+      "Tá seoladh ag gach gníomhaire ar leith. Oscail cluaisín <strong>Ardchéimnithe</strong> an ghníomhaire, roghnaigh <strong>Rochtain</strong> agus téigh go <strong>Ríomhphost</strong> chun an seoladh a fheiceáil, chomh maith leis an ainm a sheolann sé faoi: ainm an ghníomhaire agus ainm d’fhoirne.",
+      "Cas ar <strong>Glac le ríomhphost</strong>. Is féidir le baill d’fhoirne ríomhphost a sheoladh chuige ansin. Seiceálann Jev gach teachtaireacht ar dtús agus cuireann sé aon rud a iarrann smacht ar an ngníomhaire i <strong>Coraintín</strong>.",
+      "Faoi <strong>Nuair a thagann ríomhphost</strong>, scríobh cad ba chóir dó a dhéanamh lena phost, mar shampla ticeád a oscailt do gach foláireamh Sentry, agus brúigh <strong>Sábháil treoracha</strong>. Gan treoracha coinníonn sé an post ina bhosca isteach agus ní dhéanann sé tada leis.",
+      "Chun ligean do dhuine lasmuigh den fhoireann ríomhphost a sheoladh chuige, cuir isteach iad i <strong>Seoltóirí ceadaithe</strong>: seoladh, nó @ agus fearann do gach duine ann. Cuirtear daoine a seolann sé ríomhphost chucu go huathoibríoch tar éis duit <strong>Seol</strong> a bhrú. Téann post ó <strong>Seoltóirí faoi bhac</strong> díreach go <strong>Turscar</strong>.",
+      "Cas ar <strong>Is féidir leis ríomhphoist a scríobh duit a sheoladh</strong> má chóir dó ríomhphoist a scríobh. Brúigh tú <strong>Seol</strong> ar gach ceann acu.",
+      "Úsáid <strong>Oscail bosca isteach</strong> chun a phost agus na snáitheanna iomlána a léamh. Ní féidir leat scríobh as sin; iarr ar an ngníomhaire é sin a dhéanamh. Scriosfar post i <strong>Turscar</strong> nó i <strong>Coraintín</strong> tar éis seacht lá. Aisghabhann <strong>Aisghabh go dtí an Bosca isteach</strong> teachtaireacht, agus <strong>Scaoil go dtí an Bosca isteach</strong> an ceann eile; cuireann <strong>Cuir cosc ar an seoltóir</strong> cosc ar dhuine go buan."
     ],
     "note": "Braitheann ríomhphost ar conas a shocraítear do Nessie. Mura ndéantar é, deir Rochtain <strong>Níl ríomhphost ar fáil anseo go fóill.</strong>"
   },

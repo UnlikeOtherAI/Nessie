@@ -105,6 +105,9 @@
   "sidebar": {
     "threads": "Hilos",
     "unreadMessages": "Mensajes sin leer",
+    "calendars": "Calendarios",
+    "calendarOverview": "Resumen",
+    "calendarOwn": "Tu calendario",
     "unreadCount": "Sin leer ({{count}})",
     "createChannel": "Crear canal",
     "sharedChannels": "Canales compartidos",

@@ -271,8 +271,11 @@ A team's provider, site key and secret are Newsletter › Settings
 (`NewsletterSettingsSchema.challenge`). The secret is sealed in the secret
 store the moment it is written and only its reference is kept
 (`challengeSecretRef`); settings answer `secretSet`, never the secret. A new
-site key keeps the secret, another provider drops it, and removing the
-provider drops both and turns the challenge off on every form of the team. A
+site key keeps the secret; another provider comes with its own secret, which
+replaces the held one, and without one it is refused
+(`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`), so no write erases the secret while
+forms still ask for the challenge; removing the provider drops both and turns
+the challenge off on every form of the team. A
 form may ask for the challenge only while the team holds a provider's key and
 secret (`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`); the public form says which
 widget to draw (`challenge: { provider, siteKey }`).

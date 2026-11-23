@@ -1,6 +1,7 @@
 // /docs/people: who is in the team you are working in, inviting someone, and —
 // for the organisation's owners and admins — everyone in the organisation, on
-// Admin › People; then supervised members, the guidance, hours and agents a
+// Admin › People, and the team's Calendar (docs/standards/team-calendar.md);
+// then supervised members, the guidance, hours and agents a
 // team's admins set for one member, their alerts and the safeguarding rule
 // (docs/standards/member-supervision.md, member-agent-rules.md,
 // safeguarding-review.md). Words in the `peopleGuide` catalog; order and ids
@@ -16,6 +17,16 @@ const sections: GuideSection[] = [
   { id: 'invite-someone', key: 'invite' },
   { id: 'everyone-in-the-organisation', key: 'organisation' },
   { id: 'show-inactive-people', key: 'inactive' },
+  {
+    figures: [{ height: 552, key: 'calendar', src: '/media/people/team-calendar.webp', width: 1280 }],
+    id: 'team-calendar',
+    key: 'calendar',
+  },
+  {
+    figures: [{ height: 596, key: 'nessieCalendars', src: '/media/people/team-calendar-nessie.webp', width: 1280 }],
+    id: 'calendars-kept-in-nessie',
+    key: 'nessieCalendars',
+  },
   {
     id: 'supervised-members',
     key: 'supervised',

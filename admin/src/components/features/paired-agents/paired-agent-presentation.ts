@@ -22,15 +22,19 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'coding_sessions_execute',
   'agents_read',
   'agents_write',
+  'calendar_read',
+  'calendar_write',
 ]
 
 /**
- * Customer messages, website operations, coding conversation access and
- * creating or changing agents require the person to choose each permission.
- * Reading and directing work are separate.
+ * Customer messages, website operations, coding conversation access, creating
+ * or changing agents, and changing a calendar (a meeting invites its guests)
+ * require the person to choose each permission. Reading and directing work
+ * are separate.
  */
 export const UNTICKED_SCOPES: readonly AgentAccessScope[] = [
   'clients_send', 'website_tools', 'coding_sessions_read', 'coding_sessions_execute', 'agents_write',
+  'calendar_write',
 ]
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
@@ -107,7 +111,12 @@ export const describeScopes = (
     : scopes.includes('agents_read')
       ? t('pairedAgents.scopeSummary.agentsRead')
       : null
-  const labels = [boards, documents, clients, send, website, codingRead, codingExecute, agents]
+  const calendar = scopes.includes('calendar_write')
+    ? t('pairedAgents.scopeSummary.calendarWrite')
+    : scopes.includes('calendar_read')
+      ? t('pairedAgents.scopeSummary.calendarRead')
+      : null
+  const labels = [boards, documents, clients, send, website, codingRead, codingExecute, agents, calendar]
     .filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')

@@ -45,6 +45,8 @@ export type NewsletterMessageInput = {
 const renderContextFor = (input: NewsletterMessageInput): NewsletterRenderContext => {
   const { campaign, origins, recipient, sendContext } = input
   const shared = {
+    // Nessie's own stock pictures and social icons are files of the admin's public folder.
+    assetOrigin: origins.admin,
     language: sendContext.language,
     logoUrl: sendContext.logoUrl,
     pictureUrl: (pictureId: string) => sendContext.pictures[pictureId] ?? null,

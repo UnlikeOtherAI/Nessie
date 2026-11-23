@@ -4,12 +4,18 @@ import { MessageEmbedOriginSchema, UoaSessionIdentitySchema, type AuthorizedActi
 
 export type MailboxWriteAuthority = { actorContext?: AuthorizedActionContext }
 
-/** Current product edit access and original custody commit with the mailbox change, without HTTP. */
+/**
+ * Current product access and original custody commit with the mailbox change,
+ * without HTTP. Allocating an address needs only read access — every agent a
+ * person can use has one, and a new mailbox receives nothing until somebody
+ * who manages the agent turns receiving on. Every other change needs manage.
+ */
 export const assertMailboxWriteAuthority = async (
   tx: Prisma.TransactionClient,
   input: { organizationId: string; teamId: string; agentId: string; principalUserId: string | null;
     createdByUserId?: string; consentOrigin?: unknown },
   deps: MailboxWriteAuthority,
+  level: 'read' | 'manage' = 'manage',
 ): Promise<boolean> => {
   const organization = await tx.organization.findUnique({ where: { id: input.organizationId },
     select: { externalOrgId: true } })
@@ -37,5 +43,6 @@ export const assertMailboxWriteAuthority = async (
   if (!locked.length) return false
   const authority = await resolveAgentMailboxAuthority(tx as unknown as PrismaClient, { ...input, userId,
     uoaIdentity: actor.actionContext.uoaIdentity }, { liveEntitlements: decision.entitlements })
-  return authority.canManage && authority.principalUserId === input.principalUserId
+  return (level === 'read' ? authority.canRead : authority.canManage)
+    && authority.principalUserId === input.principalUserId
 }
