@@ -102,7 +102,7 @@ const SCREENS = [
   { headline: 'Every newsletter from Acme Coffee', name: 'public-unsubscribe-all', query: page('/newsletter/unsubscribe/tok-jana?scope=all') },
   { headline: 'no longer gets', name: 'public-already', query: page('/newsletter/unsubscribe/tok-left') },
   { headline: 'This link is not valid', name: 'public-invalid', query: page('/newsletter/unsubscribe/tok-nobody') },
-  { headline: 'One moment', name: 'public-loading', query: page('/newsletter/unsubscribe/tok-jana', 'state=loading') },
+  { name: 'public-loading', query: page('/newsletter/unsubscribe/tok-jana', 'state=loading'), status: 'One moment' },
   { headline: 'The last newsletters they got', name: 'record-section', query: page('/fixture/record') },
 ]
 
@@ -148,8 +148,7 @@ const press = async (tab, name) => {
 /** A table folds a value into its first cell below 48rem and hides it above, so only a visible match counts. */
 const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
-const seeStatus = (tab, name, timeout = 60_000) =>
-  tab.locator('main').getByRole('status', { name }).first().waitFor({ timeout })
+const seeStatus = (tab, name, timeout = 60_000) => tab.getByRole('status', { name }).first().waitFor({ timeout })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
 const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
 
