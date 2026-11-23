@@ -150,7 +150,8 @@ const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
 const seeStatus = (tab, name, timeout = 60_000) => tab.getByRole('status', { name }).first().waitFor({ timeout })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
-const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
+// A cold Vite bundles the builder's own dependencies the first time it is opened, which can take minutes once.
+const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 300_000 })
 
 try {
   await mkdir(output, { recursive: true })
