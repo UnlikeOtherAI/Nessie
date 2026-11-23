@@ -3,13 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS,
-  createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS } from '@nessie/runtime'
 import {
   NEWSLETTER_ACTIVITY_BOUNDS,
   NEWSLETTER_ACTIVITY_INTERNAL_EVENT,
   NEWSLETTER_SEND_TOPIC,
-  type NewsletterEmailDocument,
 } from '@nessie/schemas'
 
 import { tellNewsletterFollowUp } from '../../src/control/newsletter/follow-up.js'
@@ -26,7 +24,10 @@ import { NEWSLETTER_TOOL_RUNNERS } from '../../src/run/pa-tools/newsletter-tools
 import { builtinCatalogOperations } from '../../src/run/tool-catalog-adapter.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runJobOf } from './internal-event-fixture.js'
-import { job, seedNewsletter, type NewsletterSeed } from './newsletter-follow-up-fixture.js'
+import { job, seedNewsletter } from './newsletter-follow-up-fixture.js'
+import {
+  auditActions, call, contentOf, idOf, refusedWith, revisionOf, seedTeam, toolContext,
+} from './newsletter-tools-fixture.js'
 import { assertGlobalQueuesQuiet } from './support.js'
 
 // The newsletter tools (docs/standards/newsletter.md → "Agents"): an agent
@@ -35,76 +36,6 @@ import { assertGlobalQueuesQuiet } from './support.js'
 // nothing sends.
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
-
-type Actor = { userId: string } | { agentId: string; purpose?: string; deliveryId?: string }
-
-const call = async (
-  context: BuiltinToolRuntimeContext,
-  tool: string,
-  input: Record<string, unknown> = {},
-): Promise<string> => {
-  const runner = NEWSLETTER_TOOL_RUNNERS[tool]
-  assert.ok(runner, `${tool} is dispatched`)
-  if (context.actorContext.actor.actorType === 'user' || context.actorContext.actionContext.effectiveUserId) {
-    const prepared = await prepareActorHumanAuthority(context.humanAuthorityAdmission!, context.actorContext)
-    if (prepared.actorContext) context.actorContext = prepared.actorContext
-  }
-  return runner(context, input).then((answer) => answer.outputPreview)
-}
-
-const refusedWith = (expected: string | RegExp) => (error: unknown): boolean => {
-  assert.ok(error instanceof Error)
-  if (typeof expected === 'string') assert.equal(error.message, expected)
-  else assert.match(error.message, expected)
-  return true
-}
-
-/** One team's Clients, as a person in it: a list, a mailbox, a pictures folder with one picture, a follow-up agent. */
-const seedTeam = async (prisma: PrismaClient, s: NewsletterSeed) => {
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.ownerId } })
-  const team = await prisma.team.findUniqueOrThrow({ where: { id: s.teamId }, select: { projectId: true } })
-  const listId = await s.list('Regulars')
-  const mailbox = await prisma.mailboxConnection.create({ data: {
-    address: `news-${randomUUID().slice(0, 8)}@acme.test`, imapHost: 'mail.acme.test', imapPort: 993, label: 'News',
-    organizationId: s.organizationId, smtpHost: 'mail.acme.test', smtpPort: 465, smtpSecurity: 'tls', status: 'active',
-    teamId: s.teamId, username: 'news',
-  } })
-  const space = await prisma.knowledgeSpace.create({ data: {
-    createdBy: s.ownerId, name: 'Marketing', organizationId: s.organizationId, projectId: team.projectId!,
-  } })
-  const page = (title: string, kind: 'file' | 'folder', parentPageId: string | null = null) =>
-    prisma.knowledgePage.create({ data: {
-      createdBy: s.ownerId, kind, organizationId: s.organizationId, parentPageId, projectId: team.projectId!,
-      spaceId: space.id, title,
-    } })
-  const picture = async (title: string, parentPageId: string) => {
-    const file = await page(title, 'file', parentPageId)
-    const attachment = await prisma.attachment.create({ data: {
-      filename: title, kind: 'file', mime: 'image/png', organizationId: s.organizationId, sizeBytes: 10n,
-      storageKey: `test/${randomUUID()}`,
-    } })
-    await prisma.knowledgePageVersion.create({ data: {
-      attachmentId: attachment.id, authorId: s.ownerId, authorType: 'user', pageId: file.id, versionNumber: 1,
-    } })
-    return file.id
-  }
-  const folder = await page('Newsletter pictures', 'folder')
-  const elsewhere = await page('Drafts', 'folder')
-  const beans = await picture('Beans.png', folder.id)
-  // A picture of the same team, outside the folder the team named: never one an email may show.
-  const outside = await picture('Private.png', elsewhere.id)
-  await prisma.newsletterSettings.create({ data: {
-    organizationId: s.organizationId, picturesFolderPageId: folder.id, picturesSpaceId: space.id, teamId: s.teamId,
-  } })
-  // An agent a person may choose: a team agent they can see working, in one of the team's public rooms.
-  const agentId = await s.agent('Scout')
-  const room = await prisma.channel.create({ data: {
-    label: 'cafe', organizationId: s.organizationId, projectId: team.projectId!, slug: `cafe-${randomUUID().slice(0, 8)}`,
-    teamId: s.teamId, visibility: 'public',
-  } })
-  await prisma.agentBinding.create({ data: { agentId, channelId: room.id } })
-  return { agentId, beans, listId, mailboxId: mailbox.id, outside, roomId: room.id }
-}
 
 /** Arguments each tool would take, so a refusal is about who asks, never about what was asked. */
 const argumentsFor = (campaignId: string): Record<string, Record<string, unknown>> => ({
@@ -117,52 +48,13 @@ const argumentsFor = (campaignId: string): Record<string, Record<string, unknown
   newsletter_recipients_read: { campaignId },
   newsletter_template_list: {},
   newsletter_template_save: { campaignId, name: 'Kept' },
+  newsletter_design_list: {},
+  newsletter_design_read: { designId: 'event-invite' },
+  newsletter_design_use: { campaignId, baseRevision: 0, designId: 'event-invite' },
+  newsletter_stock_list: {},
+  newsletter_brand_read: {},
+  newsletter_brand_update: { industry: 'food' },
 })
-
-const toolContext = (
-  prisma: PrismaClient,
-  s: NewsletterSeed,
-  actor: Actor,
-  teamId: string = s.teamId,
-): BuiltinToolRuntimeContext => ({
-  humanAuthorityAdmission: createUoaHumanAdmission(prisma),
-  actorContext: 'userId' in actor
-    ? {
-        actor: { actorId: actor.userId, actorType: 'user', roles: ['member'] },
-        actionContext: { requestId: `req-${randomUUID()}` },
-        tenant: { organizationId: s.organizationId, teamId },
-      }
-    : {
-        actor: { actorId: actor.agentId, actorType: 'agent', roles: ['system'] },
-        actionContext: {
-          requestId: `req-${randomUUID()}`,
-          ...(actor.purpose ? { purpose: actor.purpose } : {}),
-          ...(actor.deliveryId ? { internalEventDeliveryId: actor.deliveryId } : {}),
-        },
-        tenant: { organizationId: s.organizationId },
-      },
-  agentId: 'agentId' in actor ? actor.agentId : randomUUID(),
-  agentKind: 'personal_assistant',
-  channel: { id: randomUUID(), organizationId: s.organizationId, owningTeamId: teamId },
-  consumedSources: createConsumedSourceSink(),
-  prisma,
-  run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
-  runContext: {},
-  toolCallId: `call_${randomUUID()}`,
-} as unknown as BuiltinToolRuntimeContext)
-
-const idOf = (answer: string): string => /campaignId=([0-9a-f-]{36})/.exec(answer)?.[1] ?? assert.fail(answer)
-const revisionOf = (answer: string): number =>
-  Number(/contentRevision=(\d+)/.exec(answer)?.[1] ?? assert.fail(answer))
-
-const contentOf = async (prisma: PrismaClient, campaignId: string) => {
-  const row = await prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: campaignId } })
-  return { document: row.content as unknown as NewsletterEmailDocument, revision: row.contentRevision, row }
-}
-
-const auditActions = async (prisma: PrismaClient, organizationId: string, resourceId: string) =>
-  (await prisma.auditLog.findMany({ where: { organizationId, resourceId }, orderBy: { createdAt: 'asc' } }))
-    .map((entry) => ({ action: entry.action, actorId: entry.actorId, teamId: entry.teamId }))
 
 runDatabaseTest('a person\'s agent prepares a draft: start it, address it, write its email, keep it as a template', async (t) => {
   const prisma = new PrismaClient()
@@ -465,7 +357,7 @@ test('a shared agent that read a private conversation writes nothing into a news
     })
   }
   for (const tool of ['newsletter_campaign_create', 'newsletter_campaign_update', 'newsletter_content_set',
-    'newsletter_template_save']) {
+    'newsletter_template_save', 'newsletter_design_use', 'newsletter_brand_update']) {
     assert.equal(gate(tool, 'shared'), true, tool)
     // The Personal Assistant writes as its person, in that person's own conversation.
     assert.equal(gate(tool, 'personal_assistant'), false, tool)
@@ -474,7 +366,7 @@ test('a shared agent that read a private conversation writes nothing into a news
     'newsletter_recipients_read', 'newsletter_template_list']) assert.equal(gate(tool, 'shared'), false, tool)
 })
 
-test('who is offered the tools: a person all nine, a follow-up wake its reads, a customer\'s wake none', () => {
+test('who is offered the tools: a person all fifteen, a follow-up wake its reads, a customer\'s wake none', () => {
   const base = { clientsChannels: true, isHandoffTurn: false, todosEnabled: false }
   const offered = (withheld: ReadonlySet<string>) => NEWSLETTER_TOOL_IDS.filter((id) => !withheld.has(id)).sort()
   assert.deepEqual(offered(resolveWithheldRunToolIds({ ...base, newsletterAccess: 'person' })), [...NEWSLETTER_TOOL_IDS].sort())

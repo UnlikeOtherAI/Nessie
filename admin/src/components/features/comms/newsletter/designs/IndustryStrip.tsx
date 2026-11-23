@@ -6,9 +6,9 @@ import {
   type NewsletterBrand,
   type NewsletterStockIndustry,
 } from '@nessie/schemas'
+import { hasOwnPictures, type DesignPictures } from '@nessie/newsletter-designs'
 
 import { Icon } from '../../../../primitives/icons'
-import { hasOwnPictures, type DesignPictures } from './design-choice'
 
 const small = (industry: NewsletterStockIndustry): string => newsletterStockPath(newsletterStockId(industry, 'hero-1'), true)
 /** Four trades at once: what "each design's own" looks like. */

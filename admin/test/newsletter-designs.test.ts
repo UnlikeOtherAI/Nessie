@@ -29,7 +29,7 @@ import { NEWSLETTER_HOSTED_FONT_FAMILIES } from '../src/components/features/comm
  * a stock picture that is not on disk fails before a person can pick it.
  */
 const here = dirname(fileURLToPath(import.meta.url))
-const CATALOGUE = resolve(here, '../src/components/features/comms/newsletter/designs/catalogue')
+const CATALOGUE = resolve(here, '../../packages/newsletter-designs/src/catalogue')
 const PUBLIC = resolve(here, '../public')
 
 const files = readdirSync(CATALOGUE).filter((name) => name.endsWith('.ts')).sort()

@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { NEWSLETTER_EMPTY_BRAND } from '@nessie/schemas'
+import type { DesignChoice, DesignPictures } from '@nessie/newsletter-designs'
 
 import { useNewsletterSettings, useUpdateNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
 import { useOpenRoute } from '../../../../../navigation/useOpenRoute'
 import { NewsletterPicturesProvider, useNewsletterPictures } from '../builder/pictures'
-import type { DesignChoice, DesignPictures } from './design-choice'
 import { DesignStorePane, type ChosenDesign } from './DesignStorePane'
 
 type StoreProps = {
@@ -15,14 +15,14 @@ type StoreProps = {
 }
 
 const Store = ({ initial, onLeave, onUse }: StoreProps) => {
-  const openRoute = useOpenRoute()
+  const navigate = useOpenRoute()
   const settings = useNewsletterSettings()
   const update = useUpdateNewsletterSettings()
   const pictures = useNewsletterPictures()
   const brand = settings.data?.brand ?? NEWSLETTER_EMPTY_BRAND
   const { mutate } = update
-  // An industry somebody names is the team's from then on; "each design's own" and the team's pictures are a
-  // look, not a choice to keep.
+  // An industry somebody names is the team's from then on; "each design's own" and the team's pictures are a look,
+  // not a choice to keep.
   const onPictures = (next: DesignPictures) => {
     if (next === 'each' || next === 'own' || next === brand.industry) return
     mutate({ brand: { industry: next } })
@@ -32,7 +32,7 @@ const Store = ({ initial, onLeave, onUse }: StoreProps) => {
       brand={brand}
       initial={initial}
       onPictures={onPictures}
-      onSettings={() => { onLeave(); openRoute('/comms/newsletter?tab=settings') }}
+      onSettings={() => { onLeave(); void navigate('/comms/newsletter?tab=settings') }}
       onUse={onUse}
       pictureUrl={pictures.urlFor}
     />

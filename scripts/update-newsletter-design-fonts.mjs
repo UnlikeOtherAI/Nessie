@@ -12,7 +12,7 @@
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 
 const root = new URL('..', import.meta.url)
-const catalogue = new URL('admin/src/components/features/comms/newsletter/designs/catalogue/', root)
+const catalogue = new URL('packages/newsletter-designs/src/catalogue/', root)
 const fonts = new URL('admin/public/newsletter-fonts/', root)
 const list = new URL('admin/src/components/features/comms/newsletter/designs/hosted-font-families.ts', root)
 // Google answers with woff2 and one block a script only to a browser it knows.

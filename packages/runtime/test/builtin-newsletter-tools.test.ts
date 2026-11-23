@@ -7,6 +7,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   EFFECTFUL_BUILTIN_TOOL_IDS,
   NEWSLETTER_CONTENT_SET_TOOL_ID,
+  NEWSLETTER_DESIGN_TOOL_IDS,
   NEWSLETTER_FOLLOW_UP_TOOL_IDS,
   NEWSLETTER_RECIPIENTS_READ_TOOL_ID,
   NEWSLETTER_TOOL_IDS,
@@ -20,11 +21,13 @@ import {
 
 const newsletter = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'newsletter')
 const READS = new Set(['newsletter_campaign_list', 'newsletter_campaign_read', 'newsletter_report_read',
-  'newsletter_recipients_read', 'newsletter_template_list'])
+  'newsletter_recipients_read', 'newsletter_template_list', 'newsletter_design_list', 'newsletter_design_read',
+  'newsletter_stock_list', 'newsletter_brand_read'])
 
-test('the family is the nine buttons short of Send, in its own category', () => {
+test('the family is the fifteen buttons short of Send, designs and brand included, in its own category', () => {
   assert.deepEqual(newsletter.map((tool) => tool.id).sort(), [...NEWSLETTER_TOOL_IDS].sort())
-  assert.equal(new Set(NEWSLETTER_TOOL_IDS).size, 9)
+  assert.equal(new Set(NEWSLETTER_TOOL_IDS).size, 15)
+  for (const id of NEWSLETTER_DESIGN_TOOL_IDS) assert.ok((NEWSLETTER_TOOL_IDS as readonly string[]).includes(id), id)
   assert.ok(findToolCategory('newsletter'), 'a category the vocabulary names')
 })
 
@@ -65,4 +68,12 @@ test('the email is written in the newsletter designer\'s own form', () => {
   assert.equal(contentSet.parameters.properties['blocks'], designer['blocks'])
   assert.equal(contentSet.parameters.properties['style'], designer['style'])
   assert.deepEqual(contentSet.parameters.required, ['campaignId', 'baseRevision', 'blocks'])
+})
+
+test('the design and brand tools are lean: their declarations stay small beside the email form', () => {
+  const declared = JSON.stringify(newsletter.filter((tool) => (NEWSLETTER_DESIGN_TOOL_IDS as readonly string[])
+    .includes(tool.id)).map((tool) => tool.parameters))
+  assert.ok(declared.length < 6_000, `${declared.length} characters`)
+  const use = newsletter.find((tool) => tool.id === 'newsletter_design_use')
+  assert.deepEqual(use?.parameters.required, ['campaignId', 'baseRevision', 'designId'])
 })
