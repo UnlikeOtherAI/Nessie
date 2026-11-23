@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { createMailFixtures } from './fixtures.mjs'
+import { createMailFixtures, startMailReaderSession } from './fixtures.mjs'
+
+// Gmail uses a textarea and IMAP uses the shared rich text editor.
+export const composeBodyText = field => field.evaluate(element =>
+  element.isContentEditable ? element.innerText : element.value)
 
 const projectAddress = 'decisions@team.example'
 const senderAddress = 'sender@example.test'
@@ -75,12 +79,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
     const fixture = replyFixture(source)
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: language,
       hasTouch: width === 390 })
-    await context.addInitScript(language => {
-      localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
-      localStorage.setItem('nessie.language', language)
-      class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; send() {} close() {} }
-      window.WebSocket = QuietWebSocket
-    }, language)
+    await context.addInitScript(startMailReaderSession, language)
     await context.route('**/api/**', fixture.respond)
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
@@ -102,7 +101,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       assert.ok(await all().evaluate(element => element.getBoundingClientRect().height) >= (width === 390 ? 44 : 32))
       await shot('reader')
       await one().click()
-      const field = name => page.getByLabel(words.compose[name], { exact: true })
+      const field = name => page.getByRole('textbox', { name: words.compose[name], exact: true })
       await field('to').waitFor()
       assert.equal(await field('to').inputValue(), senderAddress)
       assert.equal(await field('cc').inputValue(), '')
@@ -111,12 +110,12 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       assert.equal(await field('message').evaluate(element => Boolean(element.closest('[inert]'))), false)
       console.log(`Reply composer input: entering inert=${inertBeforeClick}, clicked interactive=true`)
       await field('message').fill('Sender-only draft')
-      assert.equal(await field('message').inputValue(), 'Sender-only draft')
+      assert.equal(await composeBodyText(field('message')), 'Sender-only draft')
       await page.goBack()
       await all().click()
       await field('to').waitFor()
       assert.ok(page.url().includes('replyAll=1'))
-      assert.equal(await field('from').inputValue(), fixture.ownAddress)
+      await page.getByTestId('mail-compose').getByText(fixture.ownAddress, { exact: true }).waitFor()
       assert.equal(await field('to').inputValue(), `${senderAddress}, ${projectAddress}`)
       assert.equal(await field('cc').inputValue(), copyAddress)
       assert.equal(await field('bcc').inputValue(), '')
@@ -125,15 +124,15 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await page.goBack()
       await one().click()
       await field('message').click()
-      assert.equal(await field('message').inputValue(), 'Sender-only draft')
+      assert.equal(await composeBodyText(field('message')), 'Sender-only draft')
       assert.equal(await field('cc').inputValue(), '')
       await page.goBack()
       await all().click()
       await field('message').click()
-      assert.equal(await field('message').inputValue(), 'The decision stays with everyone in this discussion.')
+      assert.equal(await composeBodyText(field('message')), 'The decision stays with everyone in this discussion.')
       await page.reload({ waitUntil: 'domcontentloaded' })
       await field('message').click()
-      assert.equal(await field('message').inputValue(), 'The decision stays with everyone in this discussion.')
+      assert.equal(await composeBodyText(field('message')), 'The decision stays with everyone in this discussion.')
       await shot('composer')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       assert.equal(fixture.writes.length, 0, 'opening, typing, reload and Back must never send')
@@ -143,7 +142,7 @@ export const replyAllJourneys = async (browser, adminUrl, artifacts) => {
       await denied
       await page.locator('form p[aria-live="polite"]').last().waitFor()
       assert.equal(await field('cc').inputValue(), copyAddress)
-      assert.equal(await field('message').inputValue(), 'The decision stays with everyone in this discussion.')
+      assert.equal(await composeBodyText(field('message')), 'The decision stays with everyone in this discussion.')
       await shot('refusal')
       const delivered = page.waitForResponse(response => response.request().method() === 'POST'
         && new URL(response.url()).pathname.endsWith('/send') && response.status() === 200)
