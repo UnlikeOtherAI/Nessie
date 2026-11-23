@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Nessie opens with a much smaller first download",
+  "changes": [
+    "Nessie now downloads only its frame and navigation before the first screen appears. Dialogs, drawers, panels and message cards load the first time you open them, and the ones people open most are fetched in the background once the screen is up.",
+    "The sign-in page and public pages, such as shared documents and contact forms, no longer download the conversation screen's code.",
+    "Internal: a lint gate keeps feature code out of the first download, and the size check now fails only a change that adds weight. It no longer stops deployments."
+  ]
+}
