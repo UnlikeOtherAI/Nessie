@@ -70,7 +70,7 @@ test('the shell, the admin helper and the router name the same route', () => {
   assert.match(surfaces, /'\/documents\/:spaceId\/:pageId'/)
   // The route must stay out of the admin shell, or every document window
   // would open a second sidebar, rail and tab bar.
-  const routeAt = router.indexOf('...createPublicRoutes(lazyElement)')
+  const routeAt = router.indexOf('...createPublicRoutes(suspended)')
   const shellAt = router.indexOf('element: <AdminShellLayout />')
   assert.ok(routeAt > 0 && shellAt > 0 && routeAt < shellAt)
 })
