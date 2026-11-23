@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
-import { createPgListener, createPgPool, PgQueueProvider, type QueueJob, type QueueSubscription } from '@nessie/runtime'
+import { createPgListener, createPgPool, createUoaHumanAdmission, PgQueueProvider, type QueueJob,
+  type QueueSubscription } from '@nessie/runtime'
 import { COMMS_AGENT_WAKE_TOPIC } from '@nessie/schemas'
 import { registerWorkerClientsSubscriptions } from '../../worker/src/worker-subscriptions-clients.js'
 
@@ -25,6 +26,8 @@ export const consumeQuestionAnswerWake = async (prisma: PrismaClient, expectedJo
     registerWorkerClientsSubscriptions({ prisma, abortSignal: abort.signal,
       config: loadConfig({ argv: [], env: {} }), encryptionKeyRing: 'synthetic-question-wake-ring',
       fileService: {} as Deps['fileService'], realtimeTransport: {} as Deps['realtimeTransport'],
+      // The worker's own admission, as `startWorker` builds it.
+      humanAuthorityAdmission: createUoaHumanAdmission(prisma),
       subscribe: (topic, handler, options) => {
         if (topic !== COMMS_AGENT_WAKE_TOPIC) {
           return { done: Promise.resolve(), stop: () => {}, abandon: async () => {} }
