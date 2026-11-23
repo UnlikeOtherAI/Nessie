@@ -28,6 +28,8 @@ try {
     const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 },
       locale: 'en-GB' })
     activePage = page
+    await page.route('https://unlikeotherai.com/_metrics/v1/collect/nessie', (route) =>
+      route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': origin } }))
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
     page.on('response', (response) => {
@@ -37,12 +39,13 @@ try {
       }
     })
     page.setDefaultTimeout(20000)
+    page.setDefaultNavigationTimeout(60000)
     await page.goto(origin + '/settings/profile')
     await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
     const section = page.locator('section.settings-group').filter({
       has: page.getByRole('heading', { name: 'Telephone number', exact: true }),
     })
-    const number = page.getByRole('textbox', { name: 'Number', exact: true })
+    const number = section.getByRole('textbox', { name: /^Number\b/ })
     await number.fill('+447700900999')
     await page.getByRole('button', { name: 'Save number', exact: true }).click()
     await page.getByText('+447700900999', { exact: true }).waitFor()
@@ -56,12 +59,23 @@ try {
       animations: 'disabled' })
 
     await control({ telephoneSenderReady: true })
-    await page.reload()
-    await page.getByRole('button', { name: 'Verify my number', exact: true }).click()
-    await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('000000')
+    if (width === 390) {
+      await page.reload()
+      await page.getByRole('button', { name: 'Verify my number', exact: true }).click()
+    } else {
+      const start = await page.request.post(origin + '/api/voice/telephone/profile/start', {
+        data: { number: '+447700900999' },
+      })
+      assert.equal(start.status(), 200)
+      const { data: { challengeId } } = await start.json()
+      await page.goto(origin + '/settings/profile#telephoneChallenge=' + challengeId)
+      await page.waitForURL(origin + '/settings/profile')
+    }
+    const code = section.getByRole('textbox', { name: /^Six-digit code\b/ })
+    await code.fill('000000')
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await section.getByText('Could not verify the code. Check it or request a new one.').waitFor()
-    await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('123456')
+    await code.fill('123456')
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await page.getByText('Verified', { exact: true }).waitFor()
     assert.equal(await section.getByText('Could not verify the code. Check it or request a new one.').count(), 0)

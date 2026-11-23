@@ -115,7 +115,7 @@ export const newsletterWorld = async (t: test.TestContext) => {
     sharedModelClient: null,
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  registerCommsNewsletterRoutes(app, deps, {
+  const options: NewsletterRouteOptions = {
     audienceLimits: world.limits,
     deliver: async (connection, message) => {
       await world.deliver(connection.id, message)
@@ -123,7 +123,8 @@ export const newsletterWorld = async (t: test.TestContext) => {
     },
     fetchTeamLogo: async () => world.logo,
     resolveProvider: async () => crm.provider,
-  })
+  }
+  registerCommsNewsletterRoutes(app, deps, options)
   registerNewsletterPublicRoutes(app, deps)
 
   const campaignIds = async () => (await prisma.newsletterCampaign.findMany({
@@ -250,6 +251,8 @@ export const newsletterWorld = async (t: test.TestContext) => {
     blobs: storage.blobs,
     crm,
     delivered,
+    deps,
+    options,
     fileService,
     get,
     prisma,

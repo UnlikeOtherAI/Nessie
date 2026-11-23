@@ -6,13 +6,25 @@
       "Jūsų pardavėjai sudaro sandorį."
     ],
     "cta": "Susisiekite su mumis",
-    "how": "Kaip tai veikia",
-    "proof": "Tokiu būdu B2B pardavimus jau vykdome vienai didžiausių Europos automobilių grupių."
+    "how": "Kaip tai veikia"
   },
   "why": {
     "kicker": "Kodėl tai veikia",
     "title": "Tai, kam pardavimų komandai nelieka laiko.",
     "text": "Geras pardavėjas gali tinkamai sekti kelias dešimtis pirkėjų. Mūsų agentai seka visus, kasdien, ir niekada nepamiršta atsakyti.",
+    "chart": {
+      "person": {
+        "title": "Vienas pardavėjas",
+        "text": "Kelios dešimtys pirkėjų, tinkamai prižiūrimų"
+      },
+      "agents": {
+        "title": "Mūsų agentai",
+        "text": "Kiekvienas pirkėjas, kasdien"
+      },
+      "followed": "Prižiūrimi",
+      "missed": "Neprižiūrimi",
+      "note": "Kiekvienas taškas – vienas jūsų rinkos pirkėjas."
+    },
     "points": {
       "tenders": {
         "title": "Kiekvienas konkursas jo paskelbimo dieną",
@@ -34,22 +46,27 @@
     "text": "Agentas yra DI pardavėjas su savo el. pašto adresu ir telefono numeriu. Agentus nustatome ir valdome kartu su jūsų pardavimų komanda.",
     "steps": [
       {
+        "stage": "Visa jūsų rinka",
         "title": "Jūs nurodote rinką",
         "text": "Pasakykite, ką parduodate ir kas to perka. Kartu išsirenkame šalis, pirkėjus ir konkursų portalus, kuriuos stebėti."
       },
       {
+        "stage": "Viskas, kas nauja, kasdien",
         "title": "Agentai ją stebi",
         "text": "Kasdien jie skaito naujus konkursus, užklausas ir naujienas apie kiekvieną jūsų sąrašo pirkėją."
       },
       {
+        "stage": "Tinkamos progos",
         "title": "Randa kelią pas pirkėją",
         "text": "Kiekvienai progai išsiaiškina, kas sprendžia, ką pirkta anksčiau ir koks požiūris greičiausiai sulauks atsakymo."
       },
       {
+        "stage": "Pirkėjai pokalbyje",
         "title": "Susisiekia su pirkėju",
         "text": "El. paštu, SMS žinute ir socialiniuose tinkluose, pradėdami jūsų patvirtinta žinute. Į kiekvieną atsakymą atsakoma, o kai niekas neatsako, parašoma dar kartą."
       },
       {
+        "stage": "Susitikimas jūsų kalendoriuje",
         "title": "Jūs gaunate susitikimą",
         "text": "Kai pirkėjas pasirengęs kalbėtis, agentas suderina susitikimą su jūsų pardavėju ir parašo santrauką."
       }
@@ -103,7 +120,30 @@
           "text": "Savo pristatymo rodiklius ir du klientus, kuriems ji galėtų paskambinti."
         }
       ],
+      "contact": "Kontaktai",
+      "files": {
+        "title": "Paruošta jums",
+        "spec": "Jų specifikacija kitų metų užsakymui",
+        "quote": "Kainos pasiūlymo juodraštis jūsų peržiūrai",
+        "thread": "Visas pokalbis iki šiol",
+        "invite": "Kalendoriaus kvietimas"
+      },
       "source": "Parašė agentas pagal visą pokalbį ir savo atliktą tyrimą."
+    },
+    "timeline": {
+      "title": "Kaip potencialus klientas sušilo",
+      "span": "Trys savaitės",
+      "weeks": [
+        "1 savaitė",
+        "2 savaitė",
+        "3 savaitė"
+      ],
+      "legend": {
+        "email": "El. laiškas iš agento",
+        "text": "SMS žinutė iš agento",
+        "reply": "Pirkėjo atsakymas",
+        "meeting": "Susitikimas užregistruotas"
+      }
     },
     "after": "Jūsų pardavėjas atlieka tai, ką gali tik žmogus: susitikimą."
   },

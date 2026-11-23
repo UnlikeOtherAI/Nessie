@@ -3,8 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { lazyClientRecordEffects, readClientForRecordLine } from '../../services/comms/clients-record-effect.js'
-import { listConversationRecords } from '../../services/comms/conversation-records.js'
+import { createConversationRecordsReader } from '../../services/comms/conversation-records-reader.js'
 import type { RouteDeps } from '../types.js'
 
 const ConversationParams = z.object({ id: z.string().uuid() }).strict()
@@ -18,23 +17,13 @@ const ConversationParams = z.object({ id: z.string().uuid() }).strict()
  * read as that viewer, through their own CRM and people directory.
  */
 export const registerCommsConversationRecordRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const services = lazyClientRecordEffects(deps)
+  const list = createConversationRecordsReader(deps)
   app.get('/api/comms/conversations/:id/records', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(ConversationParams, request.params, reply, 'params')
     if (!params) return reply
-    const records = await listConversationRecords(deps.prisma, actor, params.id, {
-      readClient: (viewer, reference) => readClientForRecordLine(services(), viewer, reference),
-      readPeople: async (viewer, userIds) => {
-        const teamId = viewer.tenant.teamId
-        if (!teamId) return new Map()
-        const identity = viewer.actionContext.uoaIdentity
-        const people = await deps.personDisplays.resolve(deps.prisma, { organizationId: viewer.tenant.organizationId,
-          teamId, userIds, ...(identity ? { identity } : {}) })
-        return new Map(people.map((person) => [person.userId, person.displayName]))
-      },
-    })
+    const records = await list(actor, params.id)
     if (!records) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     return createApiResponse(CommsConversationRecordsSchema.parse(records))
   })

@@ -46,8 +46,9 @@
     "items": [
       "<strong>Zgłoszenia:</strong> znajdować projekty i tablice, tworzyć, edytować i przenosić zgłoszenia, komentować, dołączać pliki oraz zarządzać etykietami, typami zgłoszeń i listami kontrolnymi.",
       "<strong>Dokumenty:</strong> czytać przestrzenie wiedzy, pisać i edytować dokumenty oraz spreadsheety oraz prosić cię o opublikowanie jednego z nich.",
-      "<strong>Clients:</strong> czytać i obsługiwać skrzynkę klienta obejmującą e-mail, SMS, Facebooka, Instagrama i czat na stronie; prowadzić kontakty i listy kontaktów; przygotowywać kampanie newsletterowe, które zawsze wysyła osoba; czytać zgłoszenia z formularzy kontaktowych."
+      "<strong>Clients:</strong> wszystko, co można robić w Clients: skrzynkę klientów obejmującą e-mail, SMS, Facebooka, Instagrama i czat na stronie, Outbox, kontakty i karty klientów, outreach, newslettery, formularze, kanały, numery telefonów i firmową stopkę e-mail. Kilka czynności zawsze należy do Ciebie: logowanie na stronie dostawcy, wpisywanie hasła, płatności, publiczne udostępnianie dokumentu i odpowiadanie na kartę zatwierdzenia."
     ],
+    "phoneVerification": "Aby zweryfikować numer telefonu, otwórz link z aplikacji i wpisz kod z SMS-a w Nessie.",
     "start": "Rozpocznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”."
   },
   "manage": {

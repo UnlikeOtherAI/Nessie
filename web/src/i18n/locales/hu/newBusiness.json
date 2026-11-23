@@ -6,13 +6,25 @@
       "Az Ön értékesítői megkötik az üzletet."
     ],
     "cta": "Beszéljünk",
-    "how": "Hogyan működik",
-    "proof": "Európa egyik legnagyobb autóipari csoportjának már így végezzük a B2B értékesítését."
+    "how": "Hogyan működik"
   },
   "why": {
     "kicker": "Miért működik",
     "title": "Amire egyetlen értékesítő csapatnak sincs elég ideje.",
     "text": "Egy jó értékesítő néhány tucat vevőt tud rendesen követni. Az ügynökeink mindet követik, minden nap, és soha nem felejtenek válaszolni.",
+    "chart": {
+      "person": {
+        "title": "Egy értékesítő",
+        "text": "Néhány tucat vevő, rendesen követve"
+      },
+      "agents": {
+        "title": "Az ügynökeink",
+        "text": "Minden vevő, minden nap"
+      },
+      "followed": "Gondozott",
+      "missed": "Gondozatlan",
+      "note": "Minden pont egy vevő az Ön piacán."
+    },
     "points": {
       "tenders": {
         "title": "Minden pályázat, a megjelenése napján",
@@ -34,22 +46,27 @@
     "text": "Az ügynök egy MI-értékesítő, saját e-mail-címmel és telefonszámmal. Mi állítjuk be az ügynököket, és az Ön értékesítő csapatával együtt működtetjük őket.",
     "steps": [
       {
+        "stage": "Az Ön teljes piaca",
         "title": "Ön megnevezi a piacot",
         "text": "Mondja el, mit ad el, és ki vásárolja. Közösen kiválasztjuk az országokat, a vevőket és a figyelendő pályázati portálokat."
       },
       {
+        "stage": "Minden új, minden nap",
         "title": "Az ügynökök figyelik",
         "text": "Minden nap elolvassák az új pályázatokat, az érdeklődéseket és a listáján szereplő vevők híreit."
       },
       {
+        "stage": "A megfelelő lehetőségek",
         "title": "Utat találnak a vevőhöz",
         "text": "Minden lehetőségnél kiderítik, ki dönt, mit vettek eddig, és melyik megközelítésre jön a legnagyobb eséllyel válasz."
       },
       {
+        "stage": "Beszélgetésben lévő vevők",
         "title": "Felveszik a kapcsolatot",
         "text": "E-mailben, SMS-ben és közösségi médiában, az Ön által jóváhagyott üzenettel nyitva. Minden válaszra válaszolnak, ha pedig a vevő hallgat, újra megkeresik."
       },
       {
+        "stage": "Találkozó az Ön naptárában",
         "title": "Ön megkapja a találkozót",
         "text": "Amikor a vevő kész a beszélgetésre, az ügynök lefoglalja a találkozót az értékesítőjével, és megírja az összefoglalót."
       }
@@ -103,7 +120,30 @@
           "text": "A szállítási teljesítményedet és két ügyfelet, akit felhívhat."
         }
       ],
+      "contact": "Elérhetőség",
+      "files": {
+        "title": "Kész neked",
+        "spec": "Az ő specifikációjuk a jövő évi megrendeléshez",
+        "quote": "Árajánlat-tervezet, készen az ellenőrzésedre",
+        "thread": "A teljes eddigi beszélgetés",
+        "invite": "Naptármeghívó"
+      },
       "source": "Az ügynök írta a teljes beszélgetés és a saját kutatása alapján."
+    },
+    "timeline": {
+      "title": "Hogyan melegedett fel az érdeklődő",
+      "span": "Három hét",
+      "weeks": [
+        "1. hét",
+        "2. hét",
+        "3. hét"
+      ],
+      "legend": {
+        "email": "Az ügynök e-mailje",
+        "text": "Az ügynök SMS-e",
+        "reply": "A vevő válasza",
+        "meeting": "Lefoglalt találkozó"
+      }
     },
     "after": "Az értékesítője azt végzi, amit csak ember tud: a találkozót."
   },

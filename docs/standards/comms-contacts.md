@@ -52,6 +52,32 @@ coverage. The headless `@nessie/admin` `test:e2e:identity-assignment` journey
 proves the rendered chooser and its stateful request flow at desktop and phone
 widths; it does not write to a live CRM provider.
 
+## MCP
+
+These tools use the selected Clients team. Contacts and suggestions are in
+**Clients › People**. A linked person's record and conversation customer
+details show assigned addresses and numbers.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_contact_list` | `clients_read` | List People or unlinked contacts. Filter by channel (`endpointId`) or lifecycle stage (`stage`). A contact list excludes other filters. |
+| `nessie_clients_contact_counts` | `clients_read` | Read the People, unlinked and open suggestion counts. |
+| `nessie_clients_contact_get` | `clients_read` | Read a contact's channel identities, current assignment keys and contact revision. |
+| `nessie_clients_contact_assignments_list` | `clients_read` | List the addresses and numbers assigned to a CRM person, business or location. |
+| `nessie_clients_contact_identity_assign` | `clients_write` | Assign or clear an identity. Pass the current contact revision and assignment key, and reuse the same request UUID on retry. |
+| `nessie_clients_contact_record_link` | `clients_write` | Link a contact to a readable CRM person record. |
+| `nessie_clients_contact_record_unlink` | `clients_write` | Remove a contact's current record link. |
+| `nessie_clients_contact_merge` | `clients_write` | Merge contacts using both observed revisions. If their CRM records differ, choose the record to keep and whether to request a CRM merge. |
+| `nessie_clients_contact_identity_split` | `clients_write` | Move one of a contact's identities to a new contact. |
+| `nessie_clients_contact_merge_unmerge` | `clients_write` | Undo a merge using the returned `mergeId`. |
+| `nessie_clients_contact_merge_retry_crm` | `clients_write` | Retry an unfinished CRM merge step using the returned `mergeId`. |
+| `nessie_clients_contact_suggestion_list` | `clients_read` | List open or dismissed merge and link suggestions. |
+| `nessie_clients_contact_suggestion_dismiss` | `clients_write` | Dismiss an open suggestion. |
+| `nessie_clients_contact_suggestion_reopen` | `clients_write` | Return a dismissed suggestion to the open list. |
+
+Changes require the same channel-manager standing as the People page. A merge,
+undo or retry reports the CRM step's current state, including a pending approval.
+
 ## The name shortlist distance
 
 `NAME_SHORTLIST_MAX_DISTANCE` in `packages/schemas/src/comms-contacts.ts` is the

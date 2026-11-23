@@ -268,11 +268,17 @@ export const stackLinks = [
 ] as const
 
 /**
- * Footer columns. Every entry is a destination that exists — a link to a page
- * nobody has written is worse than no link, and the columns shrank to what is
- * real rather than keeping four tidy rows of `#top`.
+ * The page the footer features under its logo, in the words of its Solutions
+ * menu entry (`common.nav.solutions.items`).
  */
-/** Footer columns; each key names its title and labels in `common.footer`. */
+export const footerFeature = { href: '/new-business', key: 'newBusiness' } as const
+
+/**
+ * Footer columns; each key names its title and labels in `common.footer`.
+ * Every entry is a destination that exists — a link to a page nobody has
+ * written is worse than no link. No column runs longer than six rows: a
+ * `split` column flows into two, and the documentation is its categories.
+ */
 export const footerColumns = [
   {
     key: 'product',
@@ -287,8 +293,8 @@ export const footerColumns = [
   },
   {
     key: 'solutions',
+    // Winning new business is not repeated here: it is the footer's feature.
     links: [
-      { href: '/new-business', key: 'newBusiness' },
       { href: '/sales', key: 'sales' },
       { href: '/crm', key: 'crm' },
       { href: '/employees', key: 'employees' },
@@ -300,8 +306,9 @@ export const footerColumns = [
       { href: '/local-ai', key: 'localAi' },
       { href: '#industries', key: 'industries' },
     ],
+    split: true,
   },
-  // Its links are every docs page, read from the page registry by the footer.
+  // Its links are the docs categories, read from the docs tree by the footer.
   { key: 'documentation', links: [] },
   {
     key: 'why',

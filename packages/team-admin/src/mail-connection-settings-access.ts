@@ -10,6 +10,7 @@ export type MailConnectionSettingsAccess = {
   kind: 'mailbox' | 'comms'
   id: string
   ownerUserId: string | null
+  address: string
   /** The private owner, or a selected-team manager for a team mailbox. */
   canManage: boolean
   pollIntervalMinutes: number | null
@@ -61,11 +62,12 @@ export const withMailConnectionSettingsAccess = async <T>(
       ...(canReadTeam ? [{ ownerUserId: null, teamId: viewer.teamId }] : []),
     ] }
     const select = { pollIntervalMinutes: true, ownerUserId: true }
-    const row = kind === 'comms' ? await tx.commsConnection.findFirst({ where: commsWhere, select })
-      : await tx.mailboxConnection.findFirst({ where: mailboxWhere, select })
+    const row = kind === 'comms'
+      ? await tx.commsConnection.findFirst({ where: commsWhere, select: { ...select, externalUserId: true } })
+      : await tx.mailboxConnection.findFirst({ where: mailboxWhere, select: { ...select, address: true } })
     if (!row) return null
     const canManage = row.ownerUserId === viewer.userId || row.ownerUserId === null && manager
     return run(tx, { kind, id: target.id, ownerUserId: row.ownerUserId, canManage,
-      pollIntervalMinutes: row.pollIntervalMinutes, commsWhere, mailboxWhere })
+      address: 'address' in row ? row.address : row.externalUserId, pollIntervalMinutes: row.pollIntervalMinutes, commsWhere, mailboxWhere })
   })
 }

@@ -1,4 +1,3 @@
-import { canReadSpace } from '@nessie/knowledge'
 import {
   NewsletterAgentsResponseSchema,
   NewsletterConsentUpdateSchema,
@@ -10,13 +9,11 @@ import {
   NewsletterTemplateCreateSchema,
   NewsletterTemplateSchema,
   NewsletterTemplatesResponseSchema,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   listNewsletterAgents,
   listNewsletterSenders,
   listNewsletterTemplates,
-  NewsletterError,
   readNewsletterSettings,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -24,6 +21,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput } from '../../lib/api.js'
 import { readRecordStanding, setRecordConsent } from '../../services/comms/newsletter/consent.js'
+import { requireReadableNewsletterFolder } from '../../services/comms/newsletter/pictures-access.js'
 import {
   deleteTemplate,
   removeSuppression,
@@ -59,18 +57,6 @@ export const registerCommsNewsletterSettingsRoutes = (
 ): void => {
   const { prisma } = deps
   const documents = createKnowledgeAccess(deps)
-
-  /**
-   * Naming a folder as the team's pictures folder is what lets its pictures
-   * be shown to the world, so the person naming it must be able to open it:
-   * a folder they cannot read answers exactly as one that does not exist.
-   */
-  const requireReadableFolder = async (actor: AuthorizedActionContext, spaceId: string): Promise<void> => {
-    const space = await documents.provider.getSpace(actor.tenant.organizationId, spaceId)
-    if (!space || !canReadSpace(space, await documents.buildViewer(actor))) {
-      throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
-    }
-  }
 
   app.get(`${NEWSLETTER_ROOT}/templates`, async (request, reply) => {
     const actor = context.actorFor(request, reply)
@@ -117,7 +103,7 @@ export const registerCommsNewsletterSettingsRoutes = (
     const scope = actor && body && await context.scopeFor(actor, reply)
     if (!actor || !body || !scope) return reply
     try {
-      if (body.picturesFolder) await requireReadableFolder(actor, body.picturesFolder.spaceId)
+      if (body.picturesFolder) await requireReadableNewsletterFolder(documents, actor, body.picturesFolder.spaceId)
       return createApiResponse(NewsletterSettingsSchema.parse(
         await updateSettings(prisma, actor, scope, body, deps.mcpSecretStore),
       ))

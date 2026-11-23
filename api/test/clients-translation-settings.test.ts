@@ -22,15 +22,20 @@ const storeWith = (row: Row | null) => {
   const writes: Array<Record<string, unknown>> = []
   const prisma = { commsTranslationPolicy: {
     findUnique: async () => current,
-    create: async ({ data }: { data: Row }) => {
+    createManyAndReturn: async ({ data: [data] }: { data: [Row] }) => {
+      if (current) return []
       writes.push(data)
       current = data
-      return current
+      return [current]
     },
-    update: async ({ data }: { data: Omit<Row, 'revision'> & { revision: { increment: number } } }) => {
+    updateManyAndReturn: async ({ data, where }: {
+      data: Omit<Row, 'revision'> & { revision: { increment: number } }
+      where: { teamId: string; revision: number }
+    }) => {
+      if (!current || current.teamId !== where.teamId || current.revision !== where.revision) return []
       writes.push(data)
-      current = { ...current!, ...data, revision: current!.revision + data.revision.increment }
-      return current
+      current = { ...current, ...data, revision: current.revision + data.revision.increment }
+      return [current]
     },
   } } as never
   return { prisma, writes, row: () => current }

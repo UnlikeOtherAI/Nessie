@@ -5,6 +5,7 @@ import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { openMcpDocument } from './document-access.js'
+import { spaceCreateTool } from './document-spaces.js'
 
 /**
  * Documents — the knowledge base.
@@ -142,6 +143,7 @@ export const documentTools = (): McpToolDefinition[] => [
       return { spaces: result.data }
     },
   },
+  spaceCreateTool,
   {
     description: 'List the documents in a knowledge space.',
     inputSchema: { spaceId: z.string().uuid() },
@@ -184,7 +186,8 @@ export const documentTools = (): McpToolDefinition[] => [
           ? ['nessie_doc_package_read', 'nessie_doc_package_edit'] : page.kind === 'spreadsheet'
             ? ['nessie_sheet_describe', 'nessie_sheet_read_range', 'nessie_sheet_write_range'] : page.kind === 'document'
               ? ['nessie_doc_update'] : []
-      return { page, editingTools }
+      return { page, editingTools, ...(page.kind === 'file' && !page.publishedReadOnly
+        ? { attachmentId: page.latestVersion?.attachmentId ?? null } : {}) }
     },
   },
   {

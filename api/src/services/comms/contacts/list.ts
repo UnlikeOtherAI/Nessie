@@ -36,6 +36,19 @@ import { loadVisibleSuggestions } from './suggestion-rows.js'
 /** The views this service answers; the route refuses `suggestions` and reads `all` as `people`. */
 export type ContactListInput = Omit<CommsContactListQuery, 'view'> & { view: 'people' | 'unlinked' }
 
+export const validateContactListFilters = (query: Pick<CommsContactListQuery,
+  'view' | 'stage' | 'teamId' | 'listId' | 'endpointId' | 'q'>): ContactActionError | undefined => {
+  const invalid = (message: string) => new ContactActionError(400, 'VALIDATION_ERROR', message)
+  if (query.view === 'suggestions') return invalid('Merge suggestions are listed by /api/comms/contact-suggestions')
+  if (query.stage && !query.teamId) return invalid('A lifecycle stage needs a team')
+  if (query.listId && (query.stage || query.endpointId || query.q?.trim())) {
+    return invalid('A contact list is read without another filter')
+  }
+  if (query.view === 'unlinked' && (query.stage || query.listId)) {
+    return invalid('Contacts not in the CRM have no stage or list')
+  }
+}
+
 const OffsetCursorSchema = z.object({ offset: z.number().int().nonnegative() }).strict()
 
 const encodeCursor = (offset: number): string =>

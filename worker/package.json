@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./dist/index.js"
     },
+    "./attachment-content": {
+      "types": "./src/attachment-content.ts",
+      "default": "./dist/attachment-content.js"
+    },
     "./context-policy": {
       "types": "./src/context-policy.ts",
       "default": "./dist/context-policy.js"

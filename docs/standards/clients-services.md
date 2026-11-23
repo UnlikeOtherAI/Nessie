@@ -363,14 +363,21 @@ a new connection or permission card from the confined run.
   It covers private booking dates both distinct from and shared with activity
   timestamps, so permitted metadata cannot be mistaken for a leaked form value.
 
-## Verification
+## MCP
 
-Paired MCP programs discover manageable channels with
-`nessie_clients_service_channels_list`, then list/save/pause/delete services
-and read conversation requests through `nessie_clients_service_*`. Reads need
-`clients_read` and changes need `clients_write`. HTTP and MCP use the same
-selected-team writer and resource checks; removing requires `remove: true` and
-open requests still block it. Defining a service grants no new connection.
+Paired programs use the same selected-team checks as the Services section.
+The service uses existing app, browser and calendar permissions.
+
+| Scope | Tool | What it does |
+| --- | --- | --- |
+| `clients_read` | `nessie_clients_service_channels_list` | Finds channels whose services you can manage. |
+| `clients_read` | `nessie_clients_service_list` | Reads a channel’s definitions, revisions, limits and health. |
+| `clients_write` | `nessie_clients_service_save` | Creates or updates a definition using a stable service UUID. |
+| `clients_write` | `nessie_clients_service_pause` | Pauses or resumes a service and preserves its history. |
+| `clients_write` | `nessie_clients_service_delete` | Removes a service with `remove: true` once its requests are closed. |
+| `clients_read` | `nessie_clients_service_requests_list` | Reads a conversation’s request outcomes and links to agent activity. Customer field values stay private. |
+
+## Verification
 
 `pnpm exec turbo run test:clients-services` with `DATABASE_URL` exported
 ([focused gates](../testing/focused-gates.md#mail-and-clients)). In

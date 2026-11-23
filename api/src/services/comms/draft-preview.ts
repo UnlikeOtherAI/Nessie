@@ -19,14 +19,14 @@ export class ClientsDraftPreviewError extends Error {
   }
 }
 
-/** A human reads exactly the frozen Clients call. Recipients and subject are
+/** Read exactly the frozen Clients call pinned to the viewer. Recipients and subject are
  * resolved from its current source stream, just as the final SMTP send does. */
 export const readClientsDraftPreview = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string,
   expectedConversationId?: string, files?: FileService,
   sourceAuthority: CommsSourceAuthorityDeps = {},
 ) => {
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
+  if (actor.actor.actorType !== 'user') return null
   const approval = await prisma.approvalRequest.findFirst({ where: {
     id: approvalId, organizationId: actor.tenant.organizationId, status: 'pending',
     expiresAt: { gt: new Date() }, action: 'tool.invoke', toolName: 'clients_reply',
@@ -120,7 +120,7 @@ export const readConversationClientsDraftPreview = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, conversationId: string, files?: FileService,
   sourceAuthority: CommsSourceAuthorityDeps = {},
 ) => {
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
+  if (actor.actor.actorType !== 'user') return null
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!access?.permissions.canNote || !access.conversation.agentThreadId) return null
   const approval = await prisma.approvalRequest.findFirst({ where: {
