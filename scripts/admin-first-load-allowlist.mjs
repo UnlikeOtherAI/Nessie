@@ -40,8 +40,6 @@ const SHELL = [
   'admin/src/layouts/admin-shell/comms-menu.ts -> admin/src/components/features/comms/inbox-criteria.ts',
   'admin/src/layouts/admin-shell/comms-menu.ts -> admin/src/components/features/comms/outreach/outreach-model.ts',
   // ---- Projects sidebar ----
-  'admin/src/layouts/admin-shell/ProjectsNavDialogs.tsx -> admin/src/components/features/projects/kanban/BoardCreateDialog.tsx',
-  'admin/src/layouts/admin-shell/SidebarDialogs.tsx -> admin/src/components/features/projects/kanban/CreateTicketDialog.tsx',
   // ---- Channels sidebar and search ----
   'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/HighlightedText.tsx',
   'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/SearchModeToggle.tsx',
