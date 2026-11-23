@@ -8,7 +8,6 @@ const EXISTING = 'Imported statically when the gate landed; the first-load refac
 
 const SHELL = [
   // ---- Router: the landing route ----
-  'admin/src/router.tsx -> admin/src/pages/ChannelsPage.tsx',
   // ---- Shell frame: layout, alerts bell, user menu ----
   'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/agents/AgentDetailDrawer.tsx',
   'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/announcements/AnnouncementStrip.tsx',

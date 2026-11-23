@@ -12,7 +12,9 @@ import {
   PREWARM_TTL_MS,
   matchPrewarm,
   prewarmRowHandlers,
+  prewarmScreenCode,
 } from '../src/navigation/prewarm.js'
+import { registerConversationScreenCode } from '../src/navigation/screen-code.js'
 import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
 import { createReadQueryCache } from '../src/lib/read-query-cache'
 import { deniedReadFamilies } from '../src/providers/read-cache-policy'
@@ -312,4 +314,35 @@ test('agent intent needs admitted team content and fences a late read after the 
     assert.equal(queryClient.getQueryData(agentKeys.detail('assistant', content.generation)), undefined)
     assert.equal(queryClient.getQueryData(agentKeys.detail('assistant', readTeamContentContext().generation)), undefined)
   } finally { queryClient.clear() }
+})
+
+test('intent to enter Channels starts the conversation screen, and no other intent does', () => {
+  // docs/standards/admin/first-load.md: the screen loads on demand, so a
+  // navigation into its section asks for its code before the push.
+  let starts = 0
+  registerConversationScreenCode(() => { starts += 1 })
+  try {
+    for (const to of [
+      '/channels', '/channels/channel-1', '/channels/channel-1?tab=files',
+      '/channels/channel-1/threads/thread-1', '/channels/new', '/threads', '/unread-messages',
+    ]) {
+      const before = starts
+      prewarmScreenCode(to)
+      assert.equal(starts, before + 1, to)
+    }
+    for (const to of ['/projects/project-1/board', '/admin/agents/agent-1', '/knowledge-base', '/login']) {
+      const before = starts
+      prewarmScreenCode(to)
+      assert.equal(starts, before, to)
+    }
+  } finally {
+    registerConversationScreenCode(() => undefined)
+  }
+  // Ahead of the TTL guard: the row's burst is cheap, and code that is here is never fetched again.
+  assert.match(
+    readSource('../src/navigation/prewarm.ts'),
+    /return useCallback\(\(to: string\) => \{\n {4}prewarmScreenCode\(to\)\n {4}const matched = matchPrewarm\(to\)/,
+  )
+  // The router's lazy-page module is what names the loader.
+  assert.match(readSource('../src/router-lazy-pages.ts'), /registerConversationScreenCode\(preloadChannelsPage\)/)
 })

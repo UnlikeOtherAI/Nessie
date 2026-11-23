@@ -2,9 +2,10 @@ import { createClientsRoutes } from './router-clients-routes'
 import { createPublicRoutes } from './router-public-routes'
 import { createFamilyRoutes } from './family/shell/routes'
 import { FamilyShellLayout } from './family/shell/FamilyShellLayout'
-import { Suspense, type ComponentType, type ReactElement } from 'react'
+import { Suspense, useEffect, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createBrowserRouter, useLocation } from 'react-router-dom'
 import { resolveRootLandingPath } from './facades/billing/checkout-return'
+import { preloadWhenIdle } from './hooks/lazy-doorway'
 import { consumeDesktopPendingPath } from './lib/desktop'
 import { readNativePendingPushPath } from './lib/native-shell'
 import { usePhoneLayout } from './navigation/mobile-shell'
@@ -16,7 +17,6 @@ import type { SkeletonVariant } from './components/primitives/Skeleton'
 import { RouteLoading } from './components/shared/RouteLoading'
 import { SuperAdminRoute } from './components/shared/SuperAdminRoute'
 import { BootstrapPage } from './pages/BootstrapPage'
-import { ChannelsPage } from './pages/ChannelsPage'
 import { LoginRoute } from './pages/LoginRoute'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
@@ -55,6 +55,7 @@ import {
   BillingInvoicesPage,
   BoardSettingsPage,
   ChannelConversationComposePage,
+  ChannelsPage,
   CompanyAccountPage,
   CompanyConnectionsPage,
   ComputersPage,
@@ -128,20 +129,32 @@ import {
   UsagePage,
   WorkflowDesignerPage,
   YourComputersPage,
+  preloadChannelsPage,
 } from './router-lazy-pages'
 
-// Every route below is imported eagerly except the seven eager names above:
-// the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`; the
-// provider callback completes on `LoginRoute` itself), the catch-all, the error screen
-// (`RouteErrorPage`), and `ChannelsPage` — the
-// first screen almost every session lands on. Everything else is behind
-// `React.lazy` in `router-lazy-pages.ts`, so the entry chunk stops shipping
-// the workflow designer, the agent designer, every settings tab and every
-// governance page before a reader ever opens a channel
-// (docs/plans/2026-09-05-admin-architecture-review/audit/05-pages-routing.md
-// F1, audit/09-boundary-errors-tests.md F5). `lazyElement` is the one
-// Suspense boundary: it lives here, not in `RootLayout`/`AdminShellLayout`,
-// so a suspended screen still lands inside the same container the settle
+// Every screen below loads on demand. The names imported eagerly above are
+// what a session needs before, or instead of, a screen: the shell and layout
+// roots (`RootLayout`, `AdminShellLayout`, `FamilyShellLayout`), the auth gate
+// (`LoginRoute`, `BootstrapPage`; the provider callback completes on
+// `LoginRoute` itself), the catch-all (`NotFoundPage`) and the error screen
+// (`RouteErrorPage`, which is what a screen that failed to load shows).
+// Everything else is behind `React.lazy` in `router-lazy-pages.ts`, so the
+// first download stops shipping the conversation, the workflow designer, the
+// agent designer, every settings tab and every governance page before a
+// reader opens one (docs/standards/admin/first-load.md;
+// docs/plans/2026-09-05-admin-architecture-review/audit/05-pages-routing.md
+// F1, audit/09-boundary-errors-tests.md F5).
+//
+// The conversation screen (`ChannelsPage`) is lazy too, but it is where almost
+// every session lands, so its code is asked for ahead of its route
+// (`preloadChannelsPage`): by `main.tsx` when the document opens in Channels,
+// by `ConversationCodeWhenIdle` below from every other work screen, and by a
+// prewarmed navigation into Channels (`navigation/prewarm.ts`). Code that has
+// arrived renders without this boundary's fallback.
+//
+// `suspended` is the one Suspense boundary: it lives here, not in
+// `RootLayout`/`AdminShellLayout`, so a suspended screen still lands inside
+// the same container the settle
 // (docs/navigation/verification-and-settle.md §12) measures for its `h1`,
 // and the fallback is the shared `Skeleton` so a loading chunk reads like a
 // loading screen, never a jump in the push/pop motion (§3).
@@ -151,10 +164,28 @@ import {
 // would read the Skeleton (e2e/navigation/lib/freeze.mjs).
 const routeLoading = (variant: SkeletonVariant): ReactElement => <RouteLoading variant={variant} />
 
-const lazyElement = (Component: ComponentType, variant: SkeletonVariant, superAdminOnly = false): ReactElement => {
-  const page = <Suspense fallback={routeLoading(variant)}>
+// `beside` mounts with the screen, so only once the screen's code has arrived.
+// The public pages and a family team's screens take the boundary alone: none
+// of them leads to the conversation screen.
+const suspended = (Component: ComponentType, variant: SkeletonVariant, beside: ReactNode = null): ReactElement => (
+  <Suspense fallback={routeLoading(variant)}>
     <Component />
+    {beside}
   </Suspense>
+)
+
+// A work screen is up, so the next thing most people open is a conversation:
+// its code loads once the browser is idle, and entering chat from another
+// section does not wait for it.
+const ConversationCodeWhenIdle = () => {
+  useEffect(() => {
+    preloadWhenIdle({ preload: preloadChannelsPage })
+  }, [])
+  return null
+}
+
+const lazyElement = (Component: ComponentType, variant: SkeletonVariant, superAdminOnly = false): ReactElement => {
+  const page = suspended(Component, variant, <ConversationCodeWhenIdle />)
   return superAdminOnly ? <SuperAdminRoute>{page}</SuperAdminRoute> : page
 }
 
@@ -198,7 +229,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     path: '/login',
     element: <LoginRoute />,
   },
-  ...createPublicRoutes(lazyElement),
+  ...createPublicRoutes(suspended),
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   {
@@ -210,7 +241,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         // The Channels team stays mounted when a new-message sheet opens,
         // so wider layouts retain the source conversation beneath the composer.
         path: '/channels',
-        element: <ChannelsPage />,
+        element: lazyElement(ChannelsPage, 'feed'),
         children: [
           { index: true },
           {
@@ -523,7 +554,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         element: lazyElement(FeedbackPage, 'detail'),
       },
       // A family team's frame and sections (family/shell, docs/navigation/overview.md).
-      { element: <FamilyShellLayout />, children: [...createFamilyRoutes(lazyElement)] },
+      { element: <FamilyShellLayout />, children: [...createFamilyRoutes(suspended)] },
     ],
   },
   {

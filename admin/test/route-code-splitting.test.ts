@@ -11,13 +11,15 @@ import { DECLARED_ROUTER_FILES, FAMILY_ROUTER_FILES } from '../../scripts/lint-n
  * The declared router modules statically import only the pages a session needs before the
  * shell can even decide where to send it: the auth gate (`LoginRoute`,
  * `BootstrapPage`; the provider callback completes on `LoginRoute`), the catch-all
- * (`NotFoundPage`), the router's error screen (`RouteErrorPage`, which must
+ * (`NotFoundPage`) and the router's error screen (`RouteErrorPage`, which must
  * explain a lazy screen whose file a deploy removed and so cannot itself be
- * lazy), and `ChannelsPage` — the first screen almost every
- * session lands on. Everything else is `React.lazy`, routed through the
- * router's one `lazyElement` Suspense wrapper (fallback: the shared
+ * lazy). Everything else is `React.lazy`, routed through the
+ * router's one Suspense boundary (fallback: the shared
  * `Skeleton` primitive, never a second `<h1>` — docs/navigation/verification-
- * and-settle.md §12, §3). This walks the declared router modules as text and holds
+ * and-settle.md §12, §3). That includes `ChannelsPage`, the screen almost
+ * every session lands on: it is lazy like the rest, and its code is asked for
+ * ahead of its route instead (docs/standards/admin/first-load.md).
+ * This walks the declared router modules as text and holds
  * both lists exact in both directions: the eager set can only shrink on
  * purpose, and a new lazy route must go through `lazyElement`.
  *
@@ -45,8 +47,12 @@ const LAZY_PAGES_PATH = new URL('../src/router-lazy-pages.ts', import.meta.url)
 const lazySource = readFileSync(LAZY_PAGES_PATH, 'utf8').replaceAll('\r\n', '\n')
 
 const EAGER_PAGES = [
-  'BootstrapPage', 'ChannelsPage', 'LoginRoute', 'NotFoundPage', 'RouteErrorPage',
+  'BootstrapPage', 'LoginRoute', 'NotFoundPage', 'RouteErrorPage',
 ]
+
+// What `router-lazy-pages.ts` exports besides pages: the one way to ask for
+// the conversation screen's code ahead of its route.
+const EARLY_LOAD = 'preloadChannelsPage'
 
 // Non-page structural elements a route may reference directly (never through
 // lazyElement): the two eager layouts, the redirect primitive, the landing and
@@ -87,6 +93,9 @@ test('each eager page is imported from the page file that shares its name', () =
 // import path and default-export name out of a bounded window after it,
 // rather than one regex spanning the whole (sometimes multi-line) call —
 // prettier wraps some of these across three lines and not others.
+// A page whose code can be started early names its loader instead
+// (`lazy(screen.load)`, with `const screen = earlyLoad(() => import(...))`
+// beside it); the same two facts are then read from that loader.
 type LazyDecl = { exportName: string | null; file: string; name: string; path: string | null }
 
 const declarationsIn = (file: string, text: string): LazyDecl[] => [
@@ -94,7 +103,10 @@ const declarationsIn = (file: string, text: string): LazyDecl[] => [
 ].map(
   (match) => {
     const name = match[1]
-    const window = text.slice(match.index ?? 0, (match.index ?? 0) + 300)
+    const call = (match.index ?? 0) + match[0].length
+    const loader = text.slice(call).match(/^([A-Za-z0-9_]+)\.load\)/)?.[1]
+    const start = loader ? text.indexOf(`const ${loader} = earlyLoad(`) : match.index ?? 0
+    const window = start < 0 ? '' : text.slice(start, start + 300)
     const pathMatch = window.match(/import\('([^']+)'\)/)
     const exportMatch = window.match(/default:\s*m\.([A-Za-z0-9_]+)/)
     return { exportName: exportMatch?.[1] ?? null, file, name, path: pathMatch?.[1] ?? null }
@@ -125,7 +137,7 @@ test('every lazily declared page is imported by the router, and nothing else is'
     if (familyFiles.has(DECLARED_ROUTER_FILES[index])) return []
     const importBlock = moduleSource.match(/import \{([^}]+)\} from '\.\/router-lazy-pages'/)
     assert.ok(importBlock, `${DECLARED_ROUTER_FILES[index]} must import its pages from ./router-lazy-pages`)
-    return importBlock[1].split(',').map((name) => name.trim()).filter(Boolean)
+    return importBlock[1].split(',').map((name) => name.trim()).filter((name) => name && name !== EARLY_LOAD)
   })
   assert.deepEqual(
     imported.slice().sort(),
@@ -174,10 +186,13 @@ test('no route renders a page directly as JSX; only layouts, redirects and eager
 })
 
 test('the Suspense fallback renders Skeleton and never a second <h1>', () => {
-  const fallbackMatch = source.match(/const lazyElement[\s\S]*?\n(?:\)|})\n/)
-  assert.ok(fallbackMatch, 'lazyElement wrapper definition not found in router.tsx')
+  const fallbackMatch = source.match(/const suspended[\s\S]*?\n(?:\)|})\n/)
+  assert.ok(fallbackMatch, 'the Suspense boundary definition not found in router.tsx')
   const body = fallbackMatch[0]
   assert.match(body, /<Suspense fallback=\{routeLoading\(variant\)\}>/)
+  // One boundary: a work screen's `lazyElement` is that boundary, never a second one.
+  assert.equal(routerSources[0].match(/<Suspense[ >]/g)?.length, 1)
+  assert.match(source, /const lazyElement[\s\S]*?const page = suspended\(Component, variant, /)
   assert.match(
     source,
     /const routeLoading = \(variant: SkeletonVariant\): ReactElement => <RouteLoading variant=\{variant\} \/>/,
@@ -205,4 +220,19 @@ test('a family section declares its own pages lazily and imports none of them st
 test('lazy page names are unique across the app and the family sections', () => {
   const names = lazyDeclarations.map((decl) => decl.name)
   assert.equal(new Set(names).size, names.length)
+})
+
+test('the conversation screen is lazy, with one early load that every caller shares', () => {
+  const router = routerSources[0]
+  assert.match(router, /path: '\/channels',\n        element: lazyElement\(ChannelsPage, 'feed'\)/)
+  // One loader behind both the route and the early start, so the download is shared.
+  assert.match(lazySource, /const conversationScreen = earlyLoad\(\(\) =>\s*import\('\.\/pages\/ChannelsPage'\)/)
+  assert.match(lazySource, /export const ChannelsPage = lazy\(conversationScreen\.load\)/)
+  assert.match(lazySource, /export const preloadChannelsPage = conversationScreen\.preload/)
+  assert.equal(lazySource.match(/import\('\.\/pages\/ChannelsPage'\)/g)?.length, 1)
+  // A work screen starts it once idle; a public page or a family screen never does.
+  assert.match(router, /preloadWhenIdle\(\{ preload: preloadChannelsPage \}\)/)
+  assert.match(router, /const page = suspended\(Component, variant, <ConversationCodeWhenIdle \/>\)/)
+  assert.match(router, /\.\.\.createPublicRoutes\(suspended\)/)
+  assert.match(router, /\.\.\.createFamilyRoutes\(suspended\)/)
 })
