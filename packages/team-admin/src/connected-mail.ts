@@ -187,6 +187,11 @@ export const gmailCredential = async (
   }
 }
 
+const accountIdFilter = (ids: string[] | undefined) => {
+  if (!ids) return {}
+  return { id: ids.length === 1 ? ids[0]! : { in: ids } }
+}
+
 /** Every account this person can read now; stale team membership drops out live. */
 export const listConnectedMailAccounts = async (
   prisma: PrismaClient,
@@ -200,7 +205,7 @@ export const listConnectedMailAccounts = async (
   const [gmail, mailboxes] = await Promise.all([
     gmailIds?.length === 0 ? [] : prisma.commsConnection.findMany({
       where: {
-        ...(gmailIds ? { id: { in: gmailIds } } : {}),
+        ...accountIdFilter(gmailIds),
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
         teamId: actor.teamId,
@@ -220,7 +225,7 @@ export const listConnectedMailAccounts = async (
     }),
     mailboxIds?.length === 0 ? [] : prisma.mailboxConnection.findMany({
       where: {
-        ...(mailboxIds ? { id: { in: mailboxIds } } : {}),
+        ...accountIdFilter(mailboxIds),
         organizationId: actor.organizationId,
         OR: [
           { ownerUserId: actor.userId, teamId: null },
