@@ -314,8 +314,8 @@ try {
       await see(tab, 'Check before sending')
       await press(tab, 'Send…')
       await inDialog(tab, 'cannot be taken back')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
-      await see(tab, 'Sent to 400 of 1,812')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
+      await see(tab, 'Sent to 400 of 1,810')
       await shoot(tab, `flow-sent-${width}.png`)
 
       // A layout is a start too: three columns on bands, drawn in the builder as they will be sent.
@@ -361,12 +361,12 @@ try {
       await see(tab, 'Check before sending')
       await press(tab, 'Send…')
       await inDialog(tab, 'cannot be taken back')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
       await inDialog(tab, 'The list changed since it was first read')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).waitFor({ timeout: 60_000 })
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).waitFor({ timeout: 60_000 })
       await shoot(tab, `dialog-send-list-moved-${width}.png`)
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
-      await see(tab, 'Sent to 400 of 1,812')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
+      await see(tab, 'Sent to 400 of 1,810')
 
       // A test goes to the person asking, so it needs no list; a picture that left the folder stops it, and the send.
       await open(tab, DRAFT)
@@ -382,7 +382,7 @@ try {
       await see(tab, 'A picture in the email is no longer in the pictures folder')
       await press(tab, 'Send…')
       await inDialog(tab, 'cannot be taken back')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
       await inDialog(tab, 'A picture in the email is no longer in the pictures folder')
       await shoot(tab, `dialog-send-picture-gone-${width}.png`)
 
