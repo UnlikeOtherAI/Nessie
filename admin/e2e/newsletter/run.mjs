@@ -453,6 +453,15 @@ try {
     if (inContext) await walkInContext(browser, width, shoot)
   }
   console.log(`Newsletter suite passed: ${shots} pictures in ${output}`)
+} catch (error) {
+  // What was on screen when a step failed, for whoever reads the failure.
+  for (const context of browser.contexts()) {
+    for (const open of context.pages()) {
+      const width = open.viewportSize()?.width ?? 0
+      await open.screenshot({ path: resolve(output, `newsletter-failure-${width}.png`) }).catch(() => undefined)
+    }
+  }
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)
