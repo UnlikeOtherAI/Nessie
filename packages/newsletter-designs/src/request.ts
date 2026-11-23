@@ -51,5 +51,6 @@ export const makeNewsletterDesignEmail = async (
   if (!design) return { ok: false, reason: `there is no design "${request.designId}"; list the designs to find its id` }
   const chosen = designChoiceFor(design, request, brand)
   if (!chosen.ok) return chosen
-  return { choice: chosen.choice, design, email: designEmail(design, chosen.choice, brand, request.language ?? 'en-GB'), ok: true }
+  const email = designEmail(design, chosen.choice, brand, request.language ?? 'en-GB')
+  return { choice: chosen.choice, design, email, ok: true }
 }

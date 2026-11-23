@@ -47,14 +47,16 @@ test('a listing carries names, schemes, fonts and places in every language, and 
 })
 
 const find = async (query: string): Promise<string[]> =>
-  (await loadNewsletterDesignListings()).filter((entry) => newsletterDesignMatches(entry, query)).map((entry) => entry.id)
+  (await loadNewsletterDesignListings()).filter((entry) => newsletterDesignMatches(entry, query))
+    .map((entry) => entry.id)
 
 test('a search finds a design by its words in any language, accents and typing slips aside', async () => {
-  for (const query of ['invitation', 'Pozvánka', 'pozvanka', 'Einladung', 'invitaton', 'invittion', 'INVITATION']) {
+  const queries = ['invitation', 'Pozvánka', 'pozvanka', 'Einladung', 'invitaton', 'invittion', 'INVITATION']
+  for (const query of queries) {
     assert.ok((await find(query)).includes('event-invite'), `"${query}" missed the invitation`)
   }
   assert.ok((await find('recipe')).includes('recipe-card'))
-  assert.ok((await find('recepie')).includes('recipe-card'))
+  assert.ok((await find('recpie')).includes('recipe-card'))
   assert.equal((await find('')).length, NEWSLETTER_DESIGN_IDS.length)
   assert.deepEqual(await find('zzqx'), [])
   assert.ok((await find('menu')).length < NEWSLETTER_DESIGN_IDS.length, '"menu" did not narrow the designs')

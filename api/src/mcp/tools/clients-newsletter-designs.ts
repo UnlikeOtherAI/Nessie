@@ -19,7 +19,9 @@ import {
   newsletterStockId,
   newsletterStockPath,
 } from '@nessie/schemas'
-import { NewsletterError, readNewsletterCampaign, readNewsletterSettings, writeNewsletterContent } from '@nessie/team-admin'
+import {
+  NewsletterError, readNewsletterCampaign, readNewsletterSettings, writeNewsletterContent,
+} from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { updateCampaign } from '../../services/comms/newsletter/service.js'

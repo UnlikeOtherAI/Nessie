@@ -16,7 +16,8 @@ const order = (id: string): number => {
 }
 
 /** Every design's id, in the order the store shows them. */
-export const NEWSLETTER_DESIGN_IDS: readonly NewsletterDesignId[] = (Object.keys(NEWSLETTER_DESIGN_LOADERS) as NewsletterDesignId[])
+export const NEWSLETTER_DESIGN_IDS: readonly NewsletterDesignId[] =
+  (Object.keys(NEWSLETTER_DESIGN_LOADERS) as NewsletterDesignId[])
   .sort((one, other) => order(one) - order(other) || one.localeCompare(other))
 
 /**
@@ -27,7 +28,8 @@ export const NEWSLETTER_DESIGN_IDS: readonly NewsletterDesignId[] = (Object.keys
  */
 const designOf = (module: { default: object }): NewsletterDesign => module.default as NewsletterDesign
 
-export const isNewsletterDesignId = (id: string): id is NewsletterDesignId => Object.hasOwn(NEWSLETTER_DESIGN_LOADERS, id)
+export const isNewsletterDesignId = (id: string): id is NewsletterDesignId =>
+  Object.hasOwn(NEWSLETTER_DESIGN_LOADERS, id)
 
 /** One design, or null for an id that is none. */
 export const loadNewsletterDesign = async (id: string): Promise<NewsletterDesign | null> =>
