@@ -42,13 +42,27 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     return result.value
   }
   const choose = async (type) => {
-    const inventory = await observe()
-    const block = inventory.blocks.find((item) => item.type === type)
-    assert.ok(block, `No visible ${type}`)
-    const result = await action('newsletter_select', { observation: inventory.observation, block: block.ref })
-    assert.equal(result.value.status, 'selected', JSON.stringify(result))
-    // Selection scrolls the Puck preview. Observe only after its write-lease geometry settles.
-    await page.evaluate(async () => {
+    // Observe and select in one browser task, for the reason `action` gives: a round trip between them can
+    // see the preview's geometry move and retire the observation it was holding.
+    const result = await page.evaluate(async (type) => {
+      const fixture = window.__newsletterSiteAgentFixture
+      const run = async (name, args) => {
+        const inventory = await fixture.inspect()
+        const tool = inventory.value.capabilities.find((item) => item.name === name)
+        return fixture.execute({ ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint,
+          arguments: args })
+      }
+      const seen = await run('newsletter_inspect', {})
+      const block = seen.value.blocks.find((item) => item.type === type)
+      if (!block) return { status: 'failed', error: `No visible ${type}` }
+      return run('newsletter_select', { observation: seen.value.observation, block: block.ref })
+    }, type)
+    assert.equal(result.value?.status, 'selected', JSON.stringify(result))
+    await settle()
+    return observe()
+  }
+  // Selection scrolls the Puck preview. Observe only after its write-lease geometry settles.
+  const settle = () => page.evaluate(async () => {
       const frame = document.querySelector('iframe')
       const started = performance.now()
       let previous, stableSince = started
@@ -61,6 +75,27 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
       }
       throw new Error('Newsletter selection geometry did not settle')
     })
+  /**
+   * Select an outlined block of a kind, as the Outline does: by default the last one the inspection did not
+   * read, or with `first` the first of its kind wherever it is.
+   */
+  const reveal = async (type, first = false) => {
+    const result = await page.evaluate(async ({ type, first }) => {
+      const fixture = window.__newsletterSiteAgentFixture
+      const run = async (name, args) => {
+        const inventory = await fixture.inspect()
+        const tool = inventory.value.capabilities.find((item) => item.name === name)
+        return fixture.execute({ ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint,
+          arguments: args })
+      }
+      const seen = await run('newsletter_inspect', {})
+      const entry = first ? seen.value.outline.find((item) => item.type === type)
+        : seen.value.outline.filter((item) => item.type === type && !item.read).at(-1)
+      if (!entry) return { status: 'failed', error: `No unread ${type} in the outline` }
+      return run('newsletter_select', { observation: seen.value.observation, block: entry.ref })
+    }, { type, first })
+    assert.equal(result.value?.status, 'selected', JSON.stringify(result))
+    await settle()
     return observe()
   }
   const screenshot = (name) => page.screenshot({ path: resolve(directory, `newsletter-${name}-${width}.png`),
@@ -73,8 +108,10 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
   try {
     assert.equal((await page.goto(`${origin}/e2e/site-agent-pilot/newsletter.html`))?.status(), 200)
     await page.waitForFunction(async () => {
+      // The fixture's module registers itself once its locale catalogs have loaded.
+      if (!window.__newsletterSiteAgentFixture) return false
       const inventory = await window.__newsletterSiteAgentFixture.inspect()
-      return inventory.status === 'observed' && inventory.value.capabilities?.length === 7
+      return inventory.status === 'observed' && inventory.value.capabilities?.length === 8
     })
     await page.frameLocator('iframe').getByRole('heading', { name: 'Newsletter practice', exact: true }).waitFor()
     assert.equal(await page.frameLocator('iframe').locator('link[href^="https://fonts.googleapis.com/"]').count(), 0)
@@ -167,6 +204,68 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     applied(await action('newsletter_style', { observation: observed.observation, changes: { accentColor: '#123456' } }))
     await page.waitForFunction(() => window.__newsletterSiteAgentFixture.persisted().root.props.accentColor === '#123456')
     await screenshot('ordered')
+
+    // Out of view. The generic page_scroll moves the host page, not the preview's own scroller, so it brings
+    // nothing new into the preview; the outline names every block, and selecting one there scrolls it in.
+    observed = await observe()
+    const seenBefore = observed.blocks.length
+    assert.equal(observed.outline.length, (await page.evaluate(() => window.__newsletterSiteAgentFixture.document()))
+      .content.length)
+    assert.equal(JSON.stringify(observed).includes('OFFSCREEN_NEWSLETTER_SENTINEL'), false)
+    const scrolled = await page.evaluate(() =>
+      window.__newsletterSiteAgentFixture.act('page_scroll', { direction: 'down', amount: 2000 }))
+    assert.equal(scrolled.status, 'dispatched', JSON.stringify(scrolled))
+    observed = await observe()
+    assert.equal(JSON.stringify(observed).includes('OFFSCREEN_NEWSLETTER_SENTINEL'), false)
+    assert.equal(observed.blocks.length, seenBefore)
+    observed = await reveal('Heading')
+    let far = observed.blocks.find((item) => item.props.text === 'OFFSCREEN_NEWSLETTER_SENTINEL')
+    assert.ok(far?.selected, JSON.stringify(observed.blocks.map(({ type, props }) => ({ type, text: props.text }))))
+    applied(await action('newsletter_edit', { observation: observed.observation, block: far.ref,
+      changes: { text: 'Found far down' } }))
+    await page.frameLocator('iframe').getByRole('heading', { name: 'Found far down', exact: true }).waitFor()
+    await screenshot('revealed')
+    // A block taller than the preview is read and edited while it fills it.
+    observed = await reveal('Text')
+    far = observed.blocks.find((item) => item.props.markup?.includes('PARTIAL_NEWSLETTER_SENTINEL'))
+    assert.ok(far?.selected, JSON.stringify(observed.outline))
+    applied(await action('newsletter_edit', { observation: observed.observation, block: far.ref,
+      changes: { align: 'center' } }))
+    assert.ok(await page.evaluate(() => window.__newsletterSiteAgentFixture.document().content
+      .find((item) => item.type === 'Text' && item.props.html.includes('PARTIAL_NEWSLETTER_SENTINEL'))
+      .props.html.startsWith('<p style="text-align: center">')))
+
+    // A Text block keeps its alignment when its words change, and underline and struck words go both ways.
+    observed = await choose('Text')
+    block = observed.blocks.find((item) => item.type === 'Text' && item.selected)
+    applied(await action('newsletter_edit', { observation: observed.observation, block: block.ref,
+      changes: { align: 'right' } }))
+    observed = await observe()
+    block = observed.blocks.find((item) => item.type === 'Text' && item.selected)
+    applied(await action('newsletter_edit', { observation: observed.observation, block: block.ref,
+      changes: { markup: 'Now __underlined__ and ~~struck~~' } }))
+    observed = await observe()
+    block = observed.blocks.find((item) => item.type === 'Text' && item.selected)
+    assert.equal(block.props.markup, 'Now __underlined__ and ~~struck~~')
+    assert.equal(block.props.align, 'right')
+
+    // Duplicate, as the block's own Duplicate button does.
+    const buttons = async () => (await page.evaluate(() => window.__newsletterSiteAgentFixture.document()))
+      .content.filter((item) => item.type === 'Button').length
+    const buttonsBefore = await buttons()
+    observed = await reveal('Button', true)
+    block = observed.blocks.find((item) => item.type === 'Button' && item.selected)
+    applied(await action('newsletter_duplicate', { observation: observed.observation, block: block.ref }))
+    assert.equal(await buttons(), buttonsBefore + 1)
+    await page.getByTestId('newsletter-save-state').filter({ hasText: /^saved$/ }).waitFor()
+    assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.persisted().content
+      .filter((item) => item.type === 'Button').length), buttonsBefore + 1)
+
+    // The heading font and the button corners go back to their defaults.
+    observed = await observe()
+    applied(await action('newsletter_style', { observation: observed.observation,
+      changes: { headingFontFamily: null, buttonShape: null } }))
+    await screenshot('duplicated')
     assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations()), baseline)
     await page.getByRole('button', { name: 'Hide preview from agent', exact: true }).click()
     assert.equal((await snapshot()).value.capabilities.length, 0)
@@ -177,7 +276,7 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     await screenshot('readonly')
     await page.getByRole('button', { name: 'Allow editing', exact: true }).click()
     await page.waitForFunction(async () =>
-      (await window.__newsletterSiteAgentFixture.inspect()).value.capabilities.length === 7)
+      (await window.__newsletterSiteAgentFixture.inspect()).value.capabilities.length === 8)
     observed = await choose('Heading')
     block = observed.blocks.find((item) => item.type === 'Heading')
     await page.evaluate(() => window.__newsletterSiteAgentFixture.conflict())

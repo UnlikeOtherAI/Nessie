@@ -4,8 +4,6 @@ import {
   NewsletterEmailDocumentSchema,
   type NewsletterBlock,
   type NewsletterEmailDocument,
-  type NewsletterLeafBlock,
-  type NewsletterSectionChild,
 } from '@nessie/schemas'
 import sanitizeHtml from 'sanitize-html'
 
@@ -50,24 +48,27 @@ const RICH_TEXT: sanitizeHtml.IOptions = {
 
 export const sanitizeNewsletterRichText = (html: string): string => sanitizeHtml(html, RICH_TEXT)
 
-const sanitizeLeaf = (block: NewsletterLeafBlock): NewsletterLeafBlock =>
-  (block.type === 'Text'
-    ? { ...block, props: { ...block.props, html: sanitizeNewsletterRichText(block.props.html) } }
-    : block)
+const isBlock = (value: unknown): value is NewsletterBlock =>
+  typeof value === 'object' && value !== null && typeof (value as { type?: unknown }).type === 'string'
+  && typeof (value as { props?: unknown }).props === 'object' && (value as { props?: unknown }).props !== null
 
+/**
+ * A block with its own rich text reduced, and that of every block it holds:
+ * the walk follows any list of blocks among its settings — a Section's and a
+ * Card's, each of a Columns block's places — so a place the contract adds is
+ * walked the day it is added, and no Text block is reached only by name.
+ */
 const sanitizeBlock = (block: NewsletterBlock): NewsletterBlock => {
-  if (block.type === 'Section') {
-    const blocks = block.props.blocks.map(sanitizeBlock) as NewsletterSectionChild[]
-    return { ...block, props: { ...block.props, blocks } }
+  if (block.type === 'Text') {
+    return { ...block, props: { ...block.props, html: sanitizeNewsletterRichText(block.props.html) } }
   }
-  if (block.type !== 'Columns') return sanitizeLeaf(block)
-  const { left, middle, right } = block.props
+  const held = Object.entries(block.props).filter((entry): entry is [string, NewsletterBlock[]] =>
+    Array.isArray(entry[1]) && entry[1].length > 0 && entry[1].every(isBlock))
+  if (held.length === 0) return block
   return {
     ...block,
-    props: {
-      ...block.props, left: left.map(sanitizeLeaf), middle: middle.map(sanitizeLeaf), right: right.map(sanitizeLeaf),
-    },
-  }
+    props: { ...block.props, ...Object.fromEntries(held.map(([key, list]) => [key, list.map(sanitizeBlock)])) },
+  } as NewsletterBlock
 }
 
 /** The same email with every Text block's rich text reduced to what the contract allows. */

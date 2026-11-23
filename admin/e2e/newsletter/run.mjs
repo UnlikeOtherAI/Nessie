@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { walkEveryBlock } from './builder-blocks.mjs'
 import { walkInContext } from './in-context.mjs'
 
 /**
@@ -48,7 +49,8 @@ const SCREENS = [
   { headline: 'A delivery is still finishing.', name: 'permission-inflight',
     query: page(GOING_OUT, 'state=sending,permission-inflight') },
   { headline: 'Send your first newsletter', name: 'home-first-time', query: page(HOME, 'state=empty') },
-  { headline: 'What this is', name: 'home-loading', query: page(HOME, 'state=loading') },
+  // Rows arrive in the table's own frame, so its heading is what shows; a phone has no help beside it.
+  { column: 'Campaign', name: 'home-loading', query: page(HOME, 'state=loading') },
   { headline: 'The campaigns could not be loaded', name: 'home-failed', query: page(HOME, 'state=failing') },
   { headline: 'October hours', name: 'home-campaigns', query: page(HOME) },
   { headline: 'October hours', name: 'home-campaigns-no-help', query: page(HOME, 'help=0') },
@@ -70,7 +72,8 @@ const SCREENS = [
   { headline: 'Still needed', name: 'draft-incomplete', query: page(BLANK) },
   { dialog: 'Start the email', name: 'dialog-start-email', open: 'Write the email', query: page(BLANK) },
   { headline: 'No mailbox is connected yet', name: 'draft-no-mailbox', query: page(BLANK, 'state=no-senders') },
-  { headline: 'Loading the campaign', name: 'campaign-loading', query: page(DRAFT, 'state=loading') },
+  // A loading screen is a skeleton whose words are its accessible name, never visible text.
+  { name: 'campaign-loading', query: page(DRAFT, 'state=loading'), status: 'Loading the campaign' },
   { headline: 'The campaign could not be loaded', name: 'campaign-failed', query: page(DRAFT, 'state=failing') },
   { headline: 'does not exist any more', name: 'campaign-gone', query: page(campaign(999)) },
   { headline: 'Unschedule', name: 'scheduled', query: page(SCHEDULED) },
@@ -100,7 +103,7 @@ const SCREENS = [
   { headline: 'Every newsletter from Acme Coffee', name: 'public-unsubscribe-all', query: page('/newsletter/unsubscribe/tok-jana?scope=all') },
   { headline: 'no longer gets', name: 'public-already', query: page('/newsletter/unsubscribe/tok-left') },
   { headline: 'This link is not valid', name: 'public-invalid', query: page('/newsletter/unsubscribe/tok-nobody') },
-  { headline: 'One moment', name: 'public-loading', query: page('/newsletter/unsubscribe/tok-jana', 'state=loading') },
+  { name: 'public-loading', query: page('/newsletter/unsubscribe/tok-jana', 'state=loading'), status: 'One moment' },
   { headline: 'The last newsletters they got', name: 'record-section', query: page('/fixture/record') },
 ]
 
@@ -109,6 +112,8 @@ const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.NEWSLETTER_FLOW !== '0'
 const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
+// NEWSLETTER_BLOCKS=0 skips adding every one of the 31 blocks to an empty draft and comparing it with Preview.
+const everyBlock = process.env.NEWSLETTER_BLOCKS !== '0'
 // NEWSLETTER_IN_CONTEXT=0 skips the record page and the list's door, which compile the whole admin.
 const inContext = process.env.NEWSLETTER_IN_CONTEXT !== '0'
 // NEWSLETTER_WIDTHS=390 reruns one width while its pictures are being fixed.
@@ -126,8 +131,10 @@ const settle = async (tab) => {
     .every((frame) => frame.contentDocument?.readyState === 'complete' && frame.offsetHeight > 1), null, { timeout: 60_000 })
   await tab.waitForTimeout(500)
 }
-const shoot = async (tab, name, options = {}) => {
-  await settle(tab)
+const shoot = async (tab, name, { settled = true, ...options } = {}) => {
+  // A screen that is still loading has nothing to settle: a frame kept from an earlier visit never fills in.
+  if (settled) await settle(tab)
+  else await tab.waitForTimeout(500)
   await tab.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
   shots += 1
 }
@@ -142,8 +149,12 @@ const press = async (tab, name) => {
 /** A table folds a value into its first cell below 48rem and hides it above, so only a visible match counts. */
 const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
+const seeStatus = (tab, name, timeout = 60_000) => tab.getByRole('status', { name }).first().waitFor({ timeout })
+const seeColumn = (tab, name) =>
+  tab.getByRole('columnheader', { exact: true, name }).first().waitFor({ timeout: 120_000 })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
-const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
+// A cold Vite bundles the builder's own dependencies the first time it is opened, which can take minutes once.
+const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 300_000 })
 
 try {
   await mkdir(output, { recursive: true })
@@ -166,13 +177,17 @@ try {
         if (screen.tab) await tab.getByRole('dialog').getByRole('tab', { exact: true, name: screen.tab }).click()
       } else {
         try {
-          await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
+          if (screen.status) await seeStatus(tab, screen.status, 120_000)
+          else if (screen.column) await seeColumn(tab, screen.column)
+          else await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
         } catch (error) {
           await shoot(tab, `${screen.name}-failed-${width}.png`, { fullPage: true })
           throw error
         }
       }
-      await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
+      await shoot(tab, `${screen.name}-${width}.png`, {
+        fullPage: !screen.open && !screen.name.startsWith('builder'), settled: !screen.status,
+      })
       if (screen.name === 'dialog-new-campaign') {
         const dialog = tab.getByRole('dialog', { name: 'New campaign', exact: true })
         const create = dialog.getByRole('button', { name: 'Create campaign', exact: true })
@@ -264,17 +279,28 @@ try {
       await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
     }
 
+    if (everyBlock) {
+      await open(tab, `${BLANK}/content`, 'designer=0')
+      await see(tab, 'No subject yet')
+      await walkEveryBlock({ pathFor: (name) => resolve(output, name), press, see, tab, width })
+      shots += 2
+    }
+
     if (flow) {
-      // A first send: new campaign from a preset, a subject, the sender, a block added in the builder,
-      // then Send through the audience step to the campaign going out.
+      // A first send: new campaign from a design of the store, a subject, the sender, a block added in the
+      // builder, then Send through the audience step to the campaign going out.
       await open(tab, HOME)
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
       const dialog = tab.getByRole('dialog')
       await dialog.getByRole('textbox', { name: 'Name' }).fill('Flow test')
-      // The starting points are labels over hidden radios, so the card is what a person presses.
+      // The store is a step of this dialog: a card opens a design, and using it comes back to the dialog with it.
       await dialog.getByRole('tab', { exact: true, name: 'Designs' }).click()
-      await dialog.getByText('Announcement', { exact: true }).click()
+      await dialog.getByRole('button', { name: /^Browse \d+ designs$/ }).click()
+      await dialog.locator('ul > li > button').first().click({ timeout: 120_000 })
+      await dialog.getByRole('button', { exact: true, name: 'Use this design' }).click()
+      await dialog.getByRole('button', { exact: true, name: 'Choose another design' }).waitFor({ timeout: 30_000 })
+      assert.equal(await dialog.getByRole('textbox', { name: 'Name' }).inputValue(), 'Flow test')
       await dialog.getByRole('button', { name: 'Create campaign' }).click()
       await see(tab, 'Check before sending')
       await tab.getByRole('textbox', { name: 'Subject line' }).fill('Flow test subject')
@@ -293,8 +319,8 @@ try {
       await see(tab, 'Check before sending')
       await press(tab, 'Send…')
       await inDialog(tab, 'cannot be taken back')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
-      await see(tab, 'Sent to 400 of 1,812')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
+      await see(tab, 'Sent to 400 of 1,810')
       await shoot(tab, `flow-sent-${width}.png`)
 
       // A layout is a start too: three columns on bands, drawn in the builder as they will be sent.
@@ -302,7 +328,8 @@ try {
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
       await tab.getByRole('dialog').getByRole('textbox', { name: 'Name' }).fill('Layout test')
-      await tab.getByRole('dialog').getByText('1:3 columns, banded', { exact: true }).click()
+      // A card choice is its radio, drawn over the whole card.
+      await tab.getByRole('dialog').getByRole('radio', { name: /^1:3 columns, banded/ }).check()
       await tab.getByRole('dialog').getByRole('button', { name: 'Create campaign' }).click()
       await see(tab, 'Check before sending')
       await tab.getByRole('button', { name: 'Edit the email' }).click()
@@ -316,7 +343,7 @@ try {
       await see(tab, 'Still needed')
       await press(tab, 'Write the email')
       await inDialog(tab, 'Start the email')
-      await tab.getByRole('dialog').getByText('Picture beside text', { exact: true }).click()
+      await tab.getByRole('dialog').getByRole('radio', { name: /^Picture beside text/ }).check()
       await tab.getByRole('dialog').getByRole('button', { name: 'Open the builder' }).click()
       await see(tab, 'No subject yet')
       await tab.locator('iframe#preview-frame').contentFrame().getByText('A smaller heading').first().waitFor({ timeout: 60_000 })
@@ -340,12 +367,12 @@ try {
       await see(tab, 'Check before sending')
       await press(tab, 'Send…')
       await inDialog(tab, 'cannot be taken back')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
       await inDialog(tab, 'The list changed since it was first read')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).waitFor({ timeout: 60_000 })
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).waitFor({ timeout: 60_000 })
       await shoot(tab, `dialog-send-list-moved-${width}.png`)
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
-      await see(tab, 'Sent to 400 of 1,812')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
+      await see(tab, 'Sent to 400 of 1,810')
 
       // A test goes to the person asking, so it needs no list; a picture that left the folder stops it, and the send.
       await open(tab, DRAFT)
@@ -361,11 +388,23 @@ try {
       await see(tab, 'A picture in the email is no longer in the pictures folder')
       await press(tab, 'Send…')
       await inDialog(tab, 'cannot be taken back')
-      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,810 people' }).click()
       await inDialog(tab, 'A picture in the email is no longer in the pictures folder')
       await shoot(tab, `dialog-send-picture-gone-${width}.png`)
 
       // A resend to the people the October letter missed: the choice, then its own audience, then the send.
+      await open(tab, OCTOBER)
+      await see(tab, 'The first 24 hours')
+      // A chart's numbers, which only a hover showed, are a table a screen reader and a page tool read.
+      const firstDay = tab.getByRole('table', { name: 'The first 24 hours' })
+      assert.equal(await firstDay.getByRole('row').count(), 25)
+      await firstDay.getByRole('rowheader', { exact: true, name: '1 hour after sending' }).waitFor({ state: 'attached' })
+      await open(tab, `${HOME}?tab=performance`)
+      await see(tab, 'Opened on average')
+      const trend = tab.getByRole('table', { name: 'Over time' })
+      assert.ok(await trend.getByRole('row').count() > 1)
+      assert.equal(await trend.getByRole('columnheader').allTextContents().then((names) => names.join('|')),
+        'Campaign|Opened|Clicked')
       await open(tab, OCTOBER)
       await see(tab, 'The first 24 hours')
       await press(tab, 'Resend…')
@@ -432,6 +471,15 @@ try {
     if (inContext) await walkInContext(browser, width, shoot)
   }
   console.log(`Newsletter suite passed: ${shots} pictures in ${output}`)
+} catch (error) {
+  // What was on screen when a step failed, for whoever reads the failure.
+  for (const context of browser.contexts()) {
+    for (const open of context.pages()) {
+      const width = open.viewportSize()?.width ?? 0
+      await open.screenshot({ path: resolve(output, `newsletter-failure-${width}.png`) }).catch(() => undefined)
+    }
+  }
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)

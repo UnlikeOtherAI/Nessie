@@ -68,21 +68,26 @@ A list member is a CRM record by reference
 ## The email
 
 - **One document, the builder's own.** `NewsletterEmailDocumentSchema` is the
-  `@puckeditor/core` `Data` shape: a `root` whose props are the style (font,
-  three colours) and a `content` list of `{ type, props }` blocks — Logo,
-  Heading, Text, Picture, Button, Columns, Section, Divider, Spacer. The
-  canvas edits it, the API stores it, the sender renders it; nothing is
-  translated between them.
-- **Three deep at most, and where a block may go is one rule.** A Section is
-  a band of colour from one edge of the card to the other (the builder calls
-  it a Band); it sits in the email itself and holds blocks and Columns. A
-  Columns block holds single blocks in two columns, or three (`thirds`, the
-  only layout with a `middle`). `newsletterSlotHolds` is that rule for the
+  `@puckeditor/core` `Data` shape: a `root` whose props are the style (fonts,
+  colours, button corners) and a `content` list of `{ type, props }` blocks of
+  the 31 kinds in `NEWSLETTER_BLOCK_TYPES`: eight parts (Logo, Heading, Text,
+  Picture, Button, Social, Divider, Spacer), three that hold others and twenty
+  finished elements (`newsletter-email-elements.ts`, Hero to Products). Every
+  setting added since the first nine kinds is optional, so a stored email
+  stays valid. The canvas edits it, the API stores it, the sender renders it.
+- **Where a block may go is one rule.** A Section is a band of colour across
+  the card, or a box inside its margins (the builder calls it a Band); it sits
+  in the email itself and holds blocks, Cards and Columns. Columns hold single
+  blocks and Cards in up to four places; a Card holds single blocks on a
+  colour or outline of its own. `newsletterSlotHolds` is that rule for the
   stored email, the designer's tools and the canvas's drop zones alike, and
-  the tree edits are `newsletter-email-edit.ts`. Three columns falling to two
-  keep the middle's blocks, after the left's. Text on a band is the email's
-  own colour while it reads there, else white or near-black
-  (`newsletterBandTextColor`), so a dark band needs no second setting.
+  the tree edits are `newsletter-email-edit.ts`. Columns falling to fewer keep
+  the dropped place's blocks, after the place before it.
+- **What reads where is decided once.** Text, links, a button's label and the
+  footer take the colour with the better contrast on the surface they sit on
+  (`newsletter-email-look.ts`), so a dark band needs no second setting, and
+  `auditNewsletterContrast` names any pair that still falls short: a design
+  must pass it, and the designer is told what a change made hard to read.
 - **Every write is parsed and its rich text reduced.** A Text block's `html`
   is cut down to `NEWSLETTER_RICH_TEXT` (paragraphs, lists, bold, italic,
   underline, strike, links, quotes; a paragraph's alignment) by
@@ -129,8 +134,10 @@ listed after the ones it serves.
 ### Pictures
 
 Pictures are files in one Documents folder the team names
-(`NewsletterSettings.picturesSpaceId` / `picturesFolderPageId`); a Picture
-block holds the file's page id. The builder lists and uploads through the
+(`NewsletterSettings.picturesSpaceId` / `picturesFolderPageId`); a block holds
+the file's page id (`pictureId`), or names one of Nessie's stock pictures
+(`stockId`, a public file of the admin addressed from `assetOrigin`, never
+copied). The builder lists and uploads through the
 Documents routes it already has. When a send is admitted, each picture's
 current bytes and the team's logo are copied to a `NewsletterAsset`
 (`fileService.copy`), and the email names that copy's public address — so a
@@ -148,6 +155,23 @@ whole (`NEWSLETTER_PICTURE_UNAVAILABLE`, with the page ids) rather than sent
 with a hole in it. A copy is made once per version of a file (`sourceKey`
 `page:<page>:<version>`, or `logo:<sha256>`) and shared by every campaign
 that shows it.
+
+### Designs
+
+Nessie's ready-made emails live in `@nessie/newsletter-designs`
+(`packages/newsletter-designs/src/catalogue/`, one module a design, loaded
+lazily through `NEWSLETTER_DESIGN_LOADERS`), so the admin's design store, the
+API and the worker read the same designs. `designEmail` makes a design's email
+for one choice — colour scheme, font pair, whose pictures (a trade's stock
+pictures, the team's own, or each design's own mix) — with the team's brand
+(`NewsletterSettings.brand`: trade, social pages, own pictures by place); the
+store, `nessie_newsletter_design_use`, `newsletter_design_use` and the
+designer's `email_use_design` all call it, and `designMetaPatch` gives the
+design's subject and preview text to a campaign that has none. A search
+(`newsletterDesignMatches`) finds a design by the words of its name or summary
+in any language, accents and a typing slip aside. A picture a design names is
+a stock picture (`newsletter-stock.ts`: twelve trades, sixteen places, `stockId`
+`<trade>/<place>`) unless the team's own fills its place.
 
 ## Sending
 
@@ -496,19 +520,27 @@ further reads or writes; see [communication list scope](agent-communication-scop
 
 A builtin agent run prepares a campaign for a person to send. The
 [Personal Assistant](personal-assistant-tools.md) calls the same
-`@nessie/team-admin` functions as the browser routes for these nine tools (`packages/runtime/src/builtin-newsletter-tools.ts`, handlers in
-`worker/src/run/pa-tools/newsletter-*.ts`):
+`@nessie/team-admin` functions as the browser routes for these nineteen tools (`packages/runtime/src/builtin-newsletter-tools.ts`, `builtin-newsletter-design-tools.ts` and `builtin-newsletter-draft-tools.ts`, handlers in
+`worker/src/run/pa-tools/newsletter-*.ts`); every click in Newsletter against its doors is the
+[parity table](newsletter-agent-parity.md):
 
 | Tool | The route's function |
 | --- | --- |
-| `newsletter_campaign_list` | `listNewsletterCampaigns`, with `readNewsletterChoices`: the team's contact lists, the mailboxes the person may send from (`listNewsletterSenders`) and the agents they may choose (`listNewsletterAgents`), by id |
-| `newsletter_campaign_read` | `readNewsletterCampaign`; the email in the designer's view (`newsletterDesignerView`), its `contentRevision` and the team's pictures (`listNewsletterPictures`) |
+| `newsletter_campaign_list` | `listNewsletterCampaigns` in the Newsletter home's order (when sent, due or last changed) and search (name or subject), a page at a time (`cursor`), with `readNewsletterChoices`: the team's contact lists, the mailboxes the person may send from (`listNewsletterSenders`) and the agents they may choose (`listNewsletterAgents`), by id |
+| `newsletter_campaign_read` | `readNewsletterCampaign`, a resend named as one; the email in the designer's view (`newsletterDesignerView`), its `contentRevision` and the team's pictures as the picker lists them for the person (`listNewsletterPictures`) |
 | `newsletter_campaign_create` | `createNewsletterCampaign`, blank, from a template or from another campaign's email |
 | `newsletter_campaign_update` | `updateNewsletterCampaign`, the route's own `NewsletterCampaignUpdateSchema` |
+| `newsletter_campaign_duplicate` / `_resend` | `duplicateNewsletterCampaign` / `createNewsletterResend`: a new draft, with the route's `campaign_created` entry |
 | `newsletter_content_set` | `writeNewsletterContent`, over the revision read |
-| `newsletter_report_read` | `readNewsletterReport` |
+| `newsletter_content_start` | `startNewsletterContent`: Write the email from a saved template or another campaign's email on a draft that exists, written by `writeNewsletterContent` over the revision read |
+| `newsletter_content_edit` | `editNewsletterContent`: the designer's calls but `email_set`, in order, each made by `runNewsletterDesignerCall` on the email as stored; one refused call writes nothing. A changed subject or preview text is written by `updateNewsletterCampaign` |
+| `newsletter_report_read` | `readNewsletterReport`, under the CRM authority `ensureDeepCrmTeamLink` links as the route's `listVisibleCustomerAuthorities` does; the follow-up conversation as a link |
 | `newsletter_recipients_read` | `listNewsletterRecipients`, the route's own `NewsletterRecipientQuerySchema` |
-| `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email) |
+| `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email; a name the team uses, in any case, is refused) |
+| `newsletter_design_list` / `_read` | `loadNewsletterDesignListings` and `newsletterDesignMatches`; `designEmail` with the team's brand (`readNewsletterSettings`); a design's words default to the language the person reads Nessie in |
+| `newsletter_design_use` | `designEmail`, written by `writeNewsletterContent` over the revision read, then `updateNewsletterCampaign` with `designMetaPatch` |
+| `newsletter_stock_list` | the stock trades and places (`newsletter-stock.ts`) |
+| `newsletter_brand_read` / `_update` | `readNewsletterSettings` and `listNewsletterPictures` / `updateNewsletterSettings` with `{ brand }`, leaving the settings route's audit entry |
 
 A builtin run links its draft at `/comms/newsletter/campaigns/<id>` for a
 person to review and send. Working out the audience requires the sender’s
@@ -545,17 +577,23 @@ explicitly grant `clients_send`.
 - **What a read brings into a run.** Every tool stamps the team on the run's
   disclosure sink before anything is read: the campaigns are the team's, and
   the people they went to are the team's CRM records as the sender read them.
+  The pictures are listed as the builder's picker lists them for the person:
+  their own listing of the folder's space (`listPageSummaries` with their
+  disclosure viewer), so a picture they may not read is not there, and a folder
+  in a space they cannot open lists none. Each listed picture's versions feed
+  the sink as `kb_list` feeds them; the folder's space adds no scope, because
+  naming the folder released its pictures to the team's newsletters.
   Campaigns are listed without their emails; a read shows the email as
   blocks, never the stored document or the send-time context; recipients
   come a page at a time, by address, filtered by fact as the route filters.
 - **What a write may carry.** A campaign is the whole team's to read, and its
   list's once a person sends it, and it keeps no basis of its own. So a
   create, an update, an email and a template are written only from what the
-  team or the organisation may read (`assertNewsletterWriteDestination`, the
-  ticket writes' rule for their project, for the team): a run that read a
-  project's documents, a private room or a person's own mail is refused. A
-  shared agent that read a private conversation writes none of them either
-  (`UNSCOPED_CONTENT_SINKS`, the private-conversation write gate); the
+  whole team may read (`assertNewsletterWriteDestination`, the Outbox's and
+  the tables' test `teamAudienceBeyondTeamReadable`): a run that read a
+  closed project's documents, a private room or a person's own mail is
+  refused. A shared agent that read a private conversation writes none of
+  them either (`UNSCOPED_CONTENT_SINKS`, and the same rule here); the
   Personal Assistant, writing as its person in their own conversation, may.
 - **A follow-up wake reads its own campaign.** A `newsletter.activity` wake
   has nobody behind it, so it holds `newsletter_campaign_read`,
@@ -574,7 +612,11 @@ with seven tools that edit the email open in the browser
 (`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
 `email_set`, `email_insert_block`, `email_update_block`,
 `email_move_block`, `email_remove_block`, `email_set_style` and
-`email_set_subject`. The person's Done saves what it made. It opens on its
+`email_set_subject`, and two of the design store's
+(`api/src/services/newsletter-designer-designs.ts`): `email_list_designs` and
+`email_use_design`, which replaces the email with a design made with the team's
+brand, read by the route, and hands the canvas a `set` operation (and a `meta`
+one for an empty subject or preview text). The person's Done saves what it made. It opens on its
 own only at the widest breakpoint (`2xl`), where four columns have room;
 narrower, a person opens the shared title-bar Assistant action. Newsletter
 designer is the highlighted third choice beside Help and Assistant and is
@@ -602,7 +644,10 @@ beside it (`BuilderLayout.tsx`).
   not there lists the ones that are, a picture nobody listed, a font that is
   not a Google Fonts family, a band or Columns block where it cannot go — so
   the model corrects itself in the same turn. A new block's id is the
-  server's, told to the model in the result.
+  server's, told to the model in the result. The two calls that write blocks
+  forgive a slip rather than have the email written again
+  (`newsletter-designer-forgiving.ts`): a list sent as its JSON text is read,
+  and a setting the place does not have is left out and named in the result.
 - **The browser makes the checked change** (`tool_call.done` carries the
   operation; `applyNewsletterDesignerOperation`) on the email as it is on the
   canvas then, with the function the server used and through the canvas's own
@@ -626,22 +671,26 @@ The same selected-team services back those screens and the following
 
 | Tool suffix | Scope | What it does |
 | --- | --- | --- |
-| `campaign_list`, `campaign_get` | `clients_read` | List campaigns and read a campaign’s email, designer view and content revision |
+| `campaign_list`, `campaign_get` | `clients_read` | List campaigns with their counts; read a campaign’s email, designer view, content revision, what a draft still `needs`, and a sending one’s `sendAuthorization` |
 | `campaign_create`, `campaign_update`, `campaign_delete` | `clients_write` | Start a draft, change campaign fields including its follow-up agent, and delete a draft |
 | `campaign_duplicate` | `clients_write` | Copy a campaign into a new draft with its email, subject, preview text, from name, list and sender |
-| `pictures_list` | `clients_read` | List the available pictures in the team’s Documents folder |
-| `content_set` | `clients_write` | Write the full email from designer blocks without ids, at the last read `baseRevision` |
+| `pictures_list` | `clients_read` | List the pictures in the team’s Documents folder that the caller may read, newest first |
+| `design_list`, `design_get`, `stock_list` | `clients_read` | Find designs by kind or words in any language; read one with the team’s brand in a scheme, font pair, pictures and language; list the stock trades and places |
+| `design_use` | `clients_write` | Replace a draft’s email with a design at the last read `baseRevision`, filling an empty subject and preview text |
+| `content_set` | `clients_write` | Write the full email from designer blocks without ids, of all 31 kinds as `NEWSLETTER_DESIGNER_BLOCK_REFERENCE` describes them, at the last read `baseRevision` |
+| `content_start` | `clients_write` | Replace a draft’s email with a saved template’s or another campaign’s at the last read `baseRevision`, as Write the email does (`startNewsletterContent`) |
+| `content_edit` | `clients_write` | Change a draft’s email with an ordered list of the designer’s calls (`email_insert_block`, `_update_block`, `_move_block`, `_remove_block`, `email_set_style`, `email_set_subject`) at the last read `baseRevision`; one refused call writes nothing and names itself (`editNewsletterContent`) |
 | `senders_list`, `agents_list`, `templates_list` | `clients_read` | Discover eligible mailboxes, follow-up agents and saved designs |
-| `template_save`, `template_delete` | `clients_write` | Save a design from the campaign’s content document and delete a saved design |
+| `template_save`, `template_delete` | `clients_write` | Save a campaign’s email (`campaignId`, or a content document) as a template under a name the team does not use yet, and delete a saved design |
 | `campaign_audience_resolve` | `clients_write` | Resolve the audience as the caller until ready, with recipient and skip counts |
-| `campaign_test_send`, `campaign_send`, `campaign_schedule` | `clients_send` | Send a test to the caller’s own email, send now or schedule for later |
+| `campaign_test_send`, `campaign_send`, `campaign_schedule` | `clients_send` | Send a test to the caller’s own email, send now or schedule for later (`at` with Z or an offset). A send also needs `clients_write` for its audience |
 | `campaign_unschedule` | `clients_write` | Return a scheduled campaign to draft and discard the resolved audience |
 | `campaign_resend` | `clients_send` | Create a draft for unopened recipients, new list members or both |
 | `campaign_send_authorization_get` | `clients_read` | Read the held-send authorization and review inputs |
 | `campaign_resume` | `clients_send` | Review and resume a held send at the exact authorization epoch and content revision |
 | `report_read`, `recipients_list` | `clients_read` | Read delivery, tracking, resend counts and recipient details |
-| `settings_get` | `clients_read` | Read newsletter settings and get the browser address for entering the form challenge secret |
-| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, and the challenge provider and site key |
+| `settings_get` | `clients_read` | Read newsletter settings, the brand included, and get the browser address for entering the form challenge secret |
+| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, the brand (trade, social pages, own pictures by place) and the challenge provider and site key; another provider while a secret is held is refused (`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`) |
 | `subscriber_alerts_get`, `subscriber_alert_agents_list` | `clients_read` | Read your own subscriber alert settings and eligible agents |
 | `subscriber_alerts_update` | `clients_write` | Set your own subscriber alert preference |
 | `record_get` | `clients_read` | Read a CRM record’s marketing consent, suppressions and recent campaigns |
@@ -794,22 +843,57 @@ The campaign builder's `NewsletterEditor` owns Puck's document, schema-checked
 `onChange`, and the shared Site agent registration. Config-owned block renderers
 publish their own element refs. Inspection clips those elements against their
 frame viewport, visible parent preview and scroll ancestors. It never walks a
-frame document or exposes unrendered blocks, held child arrays, stored block IDs
-or picture IDs. Each result has bounded text and transient block references;
-capability names and schemas contain no campaign or team data.
-Only fully visible blocks receive references: a partially clipped long block
-cannot expose its offscreen text through backing props. The page root needs
-only an intersection so unrelated fully visible blocks remain available.
+frame document or exposes held child arrays, stored block IDs or picture IDs.
+Each result has bounded text and transient block references; capability names
+and schemas contain no campaign or team data.
+Settings are read only for blocks the preview shows in full: a partially
+clipped block cannot expose its offscreen text through backing props, and a
+block taller than the preview counts as shown while it fills it. Every block is
+also listed in an `outline` (kind, place and a short reference, no settings),
+and `newsletter_select` brings any outlined block into view, centred or
+top-aligned when it is taller than the preview, before it is read or edited
+(`newsletter_select_to_read_first`). The page root needs only an intersection
+so unrelated fully visible blocks remain available.
 Protected descendants exclude their whole block without hiding unrelated
 blocks. Inspection returns only properties represented by the canvas; stored
 link targets and picture alt drafts remain with their fields and picker.
 
+The design store and Settings › Brand carry page tools of their own over the
+state and settings write their controls use
+(`designs/design-store-site-agent.ts`, `designs/brand-site-agent.ts`).
+`newsletter_designs_inspect` reports the store's step, kind, search and whose
+pictures, and either the designs shown (24 at most, one-use refs with id, name,
+summary and colour scheme ids) or the open design's colour schemes, font pairs,
+picture places and widths; `newsletter_designs_filter` sets the kind and search through the
+search box's state (`newsletterDesignMatches`), `newsletter_designs_pictures`
+chooses whose pictures (naming a trade keeps it as the team's, as the store's
+picker does), and `newsletter_designs_open`, `_choose`, `_width`, `_back` and
+`_use` (the button's own `onUse`) follow. `newsletter_brand_inspect` reports
+the trade, the pages rows and which places have the team's own picture;
+`newsletter_brand_trade`, `_pages` and `_clear_picture` write through
+`useUpdateNewsletterSettings`; `newsletter_brand_open_picker` only opens
+`PicturePicker`, whose choice stays with its own controls. Every call is fenced
+by the selected team, the surface, cancellation, its schema and a one-use
+observation. `test:site-agents` covers both; the local headless
+`test:e2e:site-agent-newsletter-designs` runs the store and panel at 1280 and
+390 px. The whole map of clicks to tools is the
+[parity table](newsletter-agent-parity.md).
+
 `newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
-`newsletter_insert`, `newsletter_remove` and `newsletter_style` use Puck's public
-selection and `setData` API plus the shared document operations. Rich text is
-authored as the designer's safe markup, never raw HTML. Picture selection stays
-in the authorized picture picker. Carried children must all be visible before
-moving or deleting a container, or changing its column layout. The fixed footer
+`newsletter_insert`, `newsletter_remove`, `newsletter_duplicate` and
+`newsletter_style` use Puck's public selection, `setData` and action API plus
+the shared document operations; `newsletter_duplicate` dispatches the action
+the block's own Duplicate button dispatches. Rich text is authored as the
+designer's safe markup, never raw HTML, and a Text block keeps its alignment
+unless `align` names another. A list's items are identified by the `item`
+handle inspection gives each one: an edit that echoes a handle keeps that
+item's picture, link and the other settings the agent cannot read wherever the
+item is placed, an entry without a handle is a new item, and an unknown or
+repeated handle is refused (`newsletter_unknown_list_item`). `newsletter_style`
+takes `null` for the heading font, the email colour and the button corners,
+which go back to their defaults. Picture selection stays in the authorized
+picture picker. A container is moved, removed or given another column layout
+once its children are outlined; they need not all be visible. The fixed footer
 is outside the editable block inventory.
 
 Writes require a fresh observation and the selected block where applicable.
@@ -887,6 +971,14 @@ fingerprint while the seven semantic definitions remain stable.
   every refusal at the team's edge and the person's rights, a sent campaign
   left as it went, a follow-up wake paging past its payload and reaching
   nothing else), both in the same `test:newsletter` gate.
+- Designs: `@nessie/newsletter-designs` `test/catalogue.test.ts` (the loaders,
+  the listing, searches in several languages and misspelled, requests and
+  their refusals), the admin's `test/newsletter-designs.test.ts` (every design
+  against the contract, hosted fonts and stock files),
+  `worker/test/db/newsletter-design-tools.test.ts`,
+  `api/test/newsletter-designs-mcp-db.test.ts` (also in `test:newsletter-mcp`:
+  designs, brand and all 31 kinds over `/mcp`) and
+  `api/test/newsletter-designer-designs.test.ts`.
 - The designer: `packages/schemas` `newsletter-designer*.test.ts` (the
   markup, each tool call and every refusal), `api/test/newsletter-designer.test.ts`
   (the route and the loop with a scripted model, requests in several

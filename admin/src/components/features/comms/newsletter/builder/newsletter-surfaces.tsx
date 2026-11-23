@@ -32,15 +32,14 @@ const positive = (rect: Rect) => rect.right > rect.left && rect.bottom > rect.to
 const contains = (outer: Rect, inner: Rect) => outer.left <= inner.left && outer.top <= inner.top
   && outer.right >= inner.right && outer.bottom >= inner.bottom
 
-/** Pixel clipping in the element's own viewport, never responsive/device classification. */
-const visibleRect = (element: HTMLElement): Rect | null => {
+/** The window an element is seen through in its own viewport: the viewport and every clipping ancestor. */
+const clipOf = (element: HTMLElement): Rect | null => {
   const window = element.ownerDocument.defaultView
   if (!window || !element.isConnected || element.closest(PROTECTED)) {
     return null
   }
-  let rect = intersect(element.getBoundingClientRect(), { left: 0, top: 0,
-    right: element.ownerDocument.documentElement.clientWidth,
-    bottom: element.ownerDocument.documentElement.clientHeight })
+  let rect: Rect = { left: 0, top: 0, right: element.ownerDocument.documentElement.clientWidth,
+    bottom: element.ownerDocument.documentElement.clientHeight }
   for (let node: HTMLElement | null = element; node; node = node.parentElement) {
     const style = window.getComputedStyle(node)
     if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) return null
@@ -48,17 +47,38 @@ const visibleRect = (element: HTMLElement): Rect | null => {
       rect = intersect(rect, node.getBoundingClientRect())
     }
   }
-  return positive(rect) ? rect : null
+  return rect
 }
 
-/** Return geometry only for a renderer-owned element through its visible owning preview frame. */
+/** Pixel clipping in the element's own viewport, never responsive/device classification. */
+const visibleRect = (element: HTMLElement): Rect | null => {
+  const clip = clipOf(element)
+  const rect = clip ? intersect(element.getBoundingClientRect(), clip) : null
+  return rect && positive(rect) ? rect : null
+}
+
+/**
+ * Whether a block taller than the window it is seen through fills that
+ * window from top to bottom and is in it side to side: such a block is never
+ * wholly in view, and filling the view is as much of it as a person sees.
+ */
+const fills = (whole: Rect, window: Rect) => whole.top <= window.top + 0.5 && whole.bottom >= window.bottom - 0.5
+  && whole.left >= window.left - 0.5 && whole.right <= window.right + 0.5
+
+/**
+ * Return geometry only for a renderer-owned element through its visible owning
+ * preview frame. `fullyVisible` asks for one wholly in view, or — taller than
+ * the preview — one that fills it.
+ */
 export const newsletterSurfaceGeometry = (
   element: HTMLElement, root: HTMLElement, fullyVisible = false,
 ): string | null => {
   const local = visibleRect(element)
   const parent = visibleRect(root)
   if (!local || !parent) return null
-  if (fullyVisible && !contains(local, element.getBoundingClientRect())) return null
+  const own = element.getBoundingClientRect()
+  const tall = fullyVisible && !contains(local, own)
+  if (tall && !fills(own, clipOf(element)!)) return null
   const frame = element.ownerDocument.defaultView?.frameElement
   if (!(frame instanceof root.ownerDocument.defaultView!.HTMLElement) || !root.contains(frame)) return null
   const frameRect = visibleRect(frame)
@@ -69,6 +89,7 @@ export const newsletterSurfaceGeometry = (
   const projected = { left: bounds.left + local.left * x, top: bounds.top + local.top * y,
     right: bounds.left + local.right * x, bottom: bounds.top + local.bottom * y }
   const mapped = intersect(intersect(projected, frameRect), parent)
+  // What shows inside the frame must show whole through it: a tall block's view is clipped by the frame alone.
   if (fullyVisible && !contains(mapped, projected)) return null
   return positive(mapped) ? JSON.stringify([local, mapped]) : null
 }

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Untuk apa ini",
     "text": [
-      "Buletin adalah satu email yang didesain dan dikirim sekali ke satu daftar kontak, dari kotak surat Anda sendiri. Anda menyusunnya dari blok, mengujinya di kotak masuk Anda sendiri, mengirim atau menjadwalkannya, dan melihat siapa yang membukanya, apa yang mereka klik, dan siapa yang berhenti berlangganan.",
+      "Buletin adalah satu email yang didesain dan dikirim sekali ke satu daftar kontak, dari kotak surat Anda sendiri. Anda mulai dari salah satu desain jadi Nessie, tata letak sederhana, atau email Anda sendiri, mengubahnya di penyusun, mengujinya di kotak masuk Anda sendiri, mengirim atau menjadwalkannya, dan melihat siapa yang membukanya, apa yang mereka klik, dan siapa yang berhenti berlangganan.",
       "Formulir pendaftaran dan formulir kontak adalah cara orang masuk ke daftar Anda dari situs web Anda. Agen dapat menyiapkan kampanye untuk Anda, tetapi hanya seseorang yang mengirimnya."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Klien</strong> › <strong>Buletin</strong> memiliki empat baris: <strong>Kampanye</strong>, <strong>Kinerja</strong>, <strong>Formulir pendaftaran</strong>, dan <strong>Pengaturan</strong>.",
+      "Desain jadi terbuka dari <strong>Kampanye baru</strong> › <strong>Mulai dari</strong> › <strong>Desain</strong>, dan dari <strong>Tulis emailnya</strong> pada draf yang belum memiliki email.",
       "<strong>Klien</strong> › <strong>Kontak</strong> › <strong>Formulir kontak</strong> berisi formulir tempat orang menulis kepada Anda.",
       "Buka sebuah daftar kontak dan tekan <strong>Kirim buletin ke daftar ini</strong> atau <strong>Formulir pendaftaran untuk daftar ini</strong>, dan daftarnya sudah dipilih."
     ]
@@ -22,25 +23,117 @@
       "Alamat pos Anda di <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Pengiriman</strong>. Alamat itu dicetak di bagian bawah setiap email."
     ]
   },
+  "designs": {
+    "title": "Mulai dari desain",
+    "text": [
+      "Nessie memiliki 51 email jadi: buletin, penawaran, undangan, ucapan selamat datang, dan lainnya. Setiap desain datang dengan gambar, warna, dan font sendiri, dan Anda dapat mengubah setiap kata setelahnya."
+    ],
+    "steps": [
+      "Tekan <strong>Kampanye baru</strong>, atau <strong>Tulis emailnya</strong> pada draf. Di bawah <strong>Mulai dari</strong>, pilih <strong>Desain</strong> dan tekan <strong>Telusuri 51 desain</strong>.",
+      "Di bagian atas, pilih bidang usaha yang paling dekat dengan Anda: <strong>Perjalanan</strong>, <strong>Makanan dan minuman</strong>, <strong>Fesyen</strong> dan seterusnya, atau <strong>Campuran</strong>. Setiap desain digambar ulang dengan gambar bidang usaha tersebut. Setelah tim Anda memiliki gambar sendiri, <strong>Milik Anda</strong> menampilkan desain dengan gambar tersebut.",
+      "Persempit daftar dengan <strong>Jenis</strong> (<strong>Buletin</strong>, <strong>Penawaran</strong>, <strong>Acara</strong> dan lainnya) atau <strong>Cari desain</strong>.",
+      "Tekan desain untuk membukanya dalam ukuran besar.",
+      "Tekan <strong>Gunakan desain ini</strong>. Kembali ke kampanye, tekan <strong>Buat kampanye</strong> atau <strong>Buka penyusun</strong>."
+    ],
+    "after": [
+      "Desain menjadi email kampanye, dengan warna, font, dan gambar yang Anda pilih. Desain juga membawa subjek dan teks pratinjau, yang Anda ubah di halaman kampanye; pada draf, desain hanya mengisi yang belum Anda tulis. Untuk memilih lagi sebelum membuat kampanye, tekan <strong>Pilih desain lain</strong>."
+    ],
+    "figure": {
+      "alt": "Jendela Desain dengan Makanan dan minuman dipilih di baris bidang usaha, dan empat desain buletin ditampilkan dengan gambar kafe.",
+      "caption": "Pilih bidang usaha dan setiap desain ditampilkan dengan gambarnya."
+    }
+  },
+  "designPreview": {
+    "title": "Pilih warna dan font-nya",
+    "text": [
+      "Desain yang terbuka menampilkan pasangan font dalam satu baris di atas email dan skema warnanya sebagai kolom titik di sisi kanan. Tekan salah satu untuk melihat email berubah. <strong>Gambar</strong> mengubah bidang usaha, dan di layar lebar <strong>Desktop</strong> serta <strong>Ponsel</strong> menampilkan email pada kedua lebar. <strong>Semua desain</strong> kembali ke daftar."
+    ],
+    "figure": {
+      "alt": "Desain buletin dibuka besar, empat pasangan font di atasnya, enam titik warna di tepi kanan, dan tombol Gunakan desain ini.",
+      "caption": "Pasangan font di atas email, skema warna di sisi kanannya."
+    }
+  },
+  "brand": {
+    "title": "Merek Anda",
+    "text": [
+      "Buka <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Merek Anda</strong>. Yang Anda atur di sini dibawa oleh setiap desain, apa pun desain yang Anda mulai."
+    ],
+    "items": [
+      "<strong>Bidang usaha Anda</strong>: desain ditampilkan dengan gambar bidang usaha ini sampai Anda menggunakan gambar sendiri.",
+      "<strong>Halaman Anda</strong>: situs web, alamat email, dan halaman media sosial Anda. Ikon media sosial di setiap desain mengarah ke sini. Tekan <strong>Tambah halaman</strong> untuk setiap halaman.",
+      "<strong>Gambar Anda</strong>: gambar Anda sendiri untuk setiap tempat yang ada gambarnya dalam desain, seperti pemandangan utama, spanduk, atau seseorang. Tempat yang dibiarkan kosong menampilkan gambar dari bidang usaha Anda. Gambar Anda berasal dari folder gambar, jadi pilih folder itu terlebih dahulu di <strong>Pengaturan</strong> › <strong>Gambar</strong>."
+    ],
+    "after": [
+      "Di toko desain, <strong>Gunakan gambar dan tautan Anda sendiri</strong> mengarahkan ke sini."
+    ]
+  },
   "campaign": {
     "title": "Tulis dan kirim kampanye",
     "steps": [
       "Buka <strong>Klien</strong> › <strong>Buletin</strong> › <strong>Kampanye</strong> dan tekan <strong>Kampanye baru</strong>.",
-      "Beri <strong>Nama</strong> untuk tim Anda, pilih siapa yang akan <strong>Dikirimi</strong>, pilih tata letak atau desain di bawah <strong>Mulai dari</strong>, lalu tekan <strong>Buat kampanye</strong>.",
+      "Beri <strong>Nama</strong> untuk tim Anda, pilih siapa yang akan <strong>Dikirimi</strong>, dan di bawah <strong>Mulai dari</strong> pilih desain, tata letak, salah satu templat Anda, atau kampanye sebelumnya. Tekan <strong>Buat kampanye</strong>.",
       "Halaman kampanye mencantumkan apa yang masih diperlukan di bawah <strong>Periksa sebelum mengirim</strong>. Pilih alamat <strong>Dari</strong> dan tulis <strong>Subjek</strong> serta <strong>Teks pratinjau</strong>.",
       "Tekan <strong>Tulis emailnya</strong>. Penyusun terbuka.",
-      "Tambahkan blok — <strong>Judul</strong>, <strong>Teks</strong>, <strong>Gambar</strong>, <strong>Tombol</strong>, <strong>Kolom</strong>, dan lainnya — lalu atur font dan warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali.",
+      "Tambahkan blok dari daftar di sebelah kiri dan atur font serta warna di bawah <strong>Gaya email</strong>. Ia tersimpan saat Anda bekerja. Tekan <strong>Selesai</strong> untuk kembali.",
       "Tekan <strong>Kirim uji coba ke kotak masuk saya</strong> dan bacalah seperti yang akan dibaca penerima.",
       "Tekan <strong>Kirim…</strong>. Nessie membaca daftarnya dan memberi tahu Anda siapa yang dikecualikan dan mengapa. Tekan <strong>Kirim ke … orang</strong>, atau gunakan <strong>Jadwalkan…</strong> untuk memilih waktu."
     ],
     "after": [
-      "Di penyusun, buka <strong>Asisten</strong> di bilah judul atau di bawah <strong>Tindakan halaman lainnya</strong>. Pilih <strong>Perancang Buletin</strong>: mintalah ia menulis, menata ulang, atau mendesain email. <strong>Bantuan</strong> memberikan panduan tertulis dan <strong>Asisten</strong> menawarkan bantuan umum untuk halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan desainer, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan.",
+      "Di penyusun, buka <strong>Asisten</strong> di bilah judul atau di bawah <strong>Tindakan halaman lainnya</strong>. Pilih <strong>Perancang Buletin</strong>: mintalah ia menulis, menata ulang, atau mendesain email. Ia mengenal setiap blok, jadi Anda dapat meminta “kutipan dari pelanggan yang puas di bawah gambar sampul” atau “tiga paket berjajar, dengan yang di tengah disorot”. <strong>Bantuan</strong> memberikan panduan tertulis dan <strong>Asisten</strong> menawarkan bantuan umum untuk halaman. Di perangkat ini, panel mengingat status terbuka atau tertutup dan pilihan Bantuan atau Asisten di semua halaman. Saat meninggalkan perancang, Asisten umum ditampilkan. Percakapan dan pesan yang belum selesai tetap tersimpan.",
       "Email dikirim sekitar dua puluh per menit. Email yang sudah terkirim tidak dapat ditarik kembali, dan kampanye yang sudah terkirim tidak dapat diedit; gunakan <strong>Duplikat</strong> untuk memulai yang baru darinya."
     ],
     "figure": {
-      "alt": "Penyusun buletin dengan email yang terdiri dari judul, gambar, teks, dan tombol, serta daftar blok di sampingnya.",
-      "caption": "Penyusun: blok di sebelah kiri, email seperti yang akan tampil di tengah."
+      "alt": "Penyusun buletin dengan email kosong, blok dalam kelompok di sebelah kiri, dan pengaturan Gaya email di sebelah kanan.",
+      "caption": "Penyusun: blok dalam kelompok di kiri, email di tengah, gayanya di kanan."
     }
+  },
+  "blocks": {
+    "title": "Blok",
+    "text": [
+      "Penyusun memiliki 31 blok dalam enam kelompok. Seret satu ke dalam email, atau tekan untuk menambahkannya setelah blok yang dipilih. Pilih blok di dalam email untuk mengubah kata dan pengaturannya."
+    ],
+    "terms": [
+      {
+        "term": "Tulis",
+        "meaning": "<strong>Judul</strong> untuk judul atau nama bagian, <strong>Teks</strong> untuk paragraf, <strong>Gambar</strong>, <strong>Tombol</strong> untuk tautan yang menonjol, <strong>Logo tim</strong> untuk gambar tim Anda, dan <strong>Ikon sosial</strong> yang mengarah ke halaman Anda."
+      },
+      {
+        "term": "Atur",
+        "meaning": "<strong>Pita</strong>, jalur warna melintasi email yang menampung blok; <strong>Kartu</strong>, kotak berwarna sendiri yang menampung blok; <strong>Kolom</strong>, hingga empat blok berjajar; <strong>Pembagi</strong>, garis tipis; dan <strong>Spasi</strong>."
+      },
+      {
+        "term": "Tampilkan",
+        "meaning": "<strong>Gambar sampul</strong>, gambar dengan judul dan tombol di atasnya; <strong>Galeri</strong> untuk beberapa gambar sekaligus; <strong>Video</strong>, cuplikan dari film dengan tombol putar; <strong>Fitur</strong>, simbol, judul, dan baris tentang satu hal; dan <strong>Label</strong>, tag kecil seperti Baru atau Obral."
+      },
+      {
+        "term": "Orang dan bukti",
+        "meaning": "<strong>Kutipan</strong>, apa yang dikatakan seseorang dan siapa yang mengatakannya; <strong>Orang</strong>, potret dengan nama dan peran; <strong>Penilaian</strong>, bintang dari lima; dan <strong>Angka</strong>, angka penting dan apa yang dihitungnya."
+      },
+      {
+        "term": "Daftar dan rincian",
+        "meaning": "<strong>Langkah</strong> untuk hal-hal yang berurutan, <strong>Tabel</strong> untuk baris nama dan nilai seperti harga, <strong>Pertanyaan</strong> beserta jawabannya, <strong>Tanggal</strong> ditampilkan sebagai halaman kalender di samping kejadiannya, <strong>Kemajuan</strong> untuk menunjukkan seberapa jauh sesuatu, dan <strong>Tautan</strong>, deretan tautan seperti halaman situs Anda."
+      },
+      {
+        "term": "Toko",
+        "meaning": "<strong>Produk</strong>, satu barang untuk dijual dengan harga dan tombolnya; <strong>Produk-produk</strong>, kisinya; <strong>Harga</strong>, berapa harganya dan berapa harga sebelumnya; <strong>Paket</strong> berjajar untuk dipilih; dan <strong>Voucher</strong>, kode untuk digunakan saat checkout."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Pengaturan yang dicari orang",
+    "items": [
+      "<strong>Gambar sampul</strong>: <strong>Posisi teks</strong> menempatkan judul di atas, tengah, atau bawah gambar, dan <strong>Tirai</strong> menggelapkan atau mencerahkan gambar di belakang teks.",
+      "<strong>Kolom</strong>: <strong>Lebar</strong> mengatur dua, tiga, atau empat kolom. <strong>Di ponsel</strong> menentukan apakah kolom tersusun satu di bawah lainnya, tetap berjajar, atau berjajar dua-dua.",
+      "<strong>Gaya email</strong> › <strong>Font judul</strong> memberi judul font tersendiri; <strong>Sama dengan teks</strong> mempertahankan satu font.",
+      "<strong>Gaya email</strong> › <strong>Sudut tombol</strong>: <strong>Persegi</strong>, <strong>Membulat</strong>, atau <strong>Pil</strong>, untuk setiap tombol dalam email.",
+      "<strong>Gaya email</strong> › <strong>Warna email</strong> adalah email itu sendiri; <strong>Latar belakang</strong> adalah ruang di sekitarnya."
+    ]
+  },
+  "pictures": {
+    "title": "Gambar",
+    "text": [
+      "Tekan <strong>Pilih gambar</strong> pada blok mana pun yang memiliki gambar. <strong>Gambar Anda</strong> menampilkan folder gambar tim, tempat <strong>Unggah</strong> menambahkan yang baru. <strong>Gambar Nessie</strong> adalah gambar stok yang boleh Anda gunakan, dikelompokkan menurut <strong>Industri</strong>."
+    ]
   },
   "report": {
     "title": "Lihat hasil sebuah kampanye",
@@ -118,7 +211,8 @@
       "Setiap email memiliki bagian bawah dengan tautan berhenti berlangganan untuk daftar dan untuk setiap buletin dari tim Anda. Berhenti berlangganan berlaku seketika.",
       "Email dikirim dalam bahasa yang Anda tulis. Hanya bagian bawah yang mengikuti bahasa yang diatur untuk pengirim.",
       "Siapa pun di tim dapat menulis dan mengirim ke daftar tim, dari kotak surat yang boleh mereka gunakan untuk mengirim.",
-      "Gambar berasal dari satu folder di Dokumen, yang Anda pilih di <strong>Pengaturan</strong> › <strong>Gambar</strong>.",
+      "Gambar Anda berasal dari satu folder di Dokumen, yang Anda pilih di <strong>Pengaturan</strong> › <strong>Gambar</strong>. Gambar stok Nessie tidak memerlukan folder.",
+      "Tombol, tautan, footer, dan teks pada pita atau kartu berwarna mengambil warna yang dapat dibaca di atas latar di belakangnya, kecuali Anda memilih warna sendiri.",
       "Untuk menghentikan bot pada formulir Anda, tambahkan Cloudflare Turnstile atau hCaptcha di <strong>Pengaturan</strong> › <strong>Perlindungan spam</strong>."
     ]
   }

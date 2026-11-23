@@ -6,12 +6,9 @@ import {
   OUTREACH_CHANNELS,
   outreachAudienceFromTool,
   outreachBatchCardWords,
-  UiLanguageSchema,
-  UserPreferencesSchema,
   type OutreachBatchApprovalContext,
   type OutreachBatchPreview,
   type OutreachChannel,
-  type UiLanguage,
 } from '@nessie/schemas'
 import {
   APPROVAL_EXPIRY_UNATTENDED_MS,
@@ -26,6 +23,7 @@ import {
 import type { ZodError } from 'zod'
 
 import { openApprovalCard } from '../approval-card.js'
+import { personUiLanguage } from '../person-ui-language.js'
 import { clientsBatchApprover } from '../execute/clients-batch-gate.js'
 import { teamAudienceBeyondTeamReadable, teamAudienceRefusal } from '../execute/crm-write-disclosure.js'
 import { toolPersonReader } from '../person-displays.js'
@@ -93,11 +91,6 @@ const translationOn = async (context: BuiltinToolRuntimeContext, teamId: string)
   const policy = await context.prisma.commsTranslationPolicy.findUnique({ where: { teamId },
     select: { enabled: true, modelTier: true } })
   return Boolean(policy?.enabled && policy.modelTier)
-}
-
-const uiLanguageOf = async (context: BuiltinToolRuntimeContext, userId: string): Promise<UiLanguage> => {
-  const user = await context.prisma.user.findUnique({ where: { id: userId }, select: { preferences: true } })
-  return UiLanguageSchema.safeParse(UserPreferencesSchema.safeParse(user?.preferences).data?.language).data ?? 'en-GB'
 }
 
 const nameOf = async (context: BuiltinToolRuntimeContext, userId: string): Promise<string | null> => {
@@ -187,7 +180,7 @@ export const runClientsBatchProposeTool = async (
   let preview: OutreachBatchPreview | null = null
   let approvalId: string
   let approvers: string[]
-  const ui = await uiLanguageOf(context, approverUserId)
+  const ui = await personUiLanguage(context.prisma, approverUserId)
   const words = outreachBatchCardWords(batch, ui)
   try {
     if (batch.templateId && (await outreachTemplateVariants(context.prisma, batch.templateId, channel.provider))

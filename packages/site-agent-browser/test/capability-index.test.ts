@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canonicalCapabilityJson, WebMcpCapabilityIndex, type RegisteredPageTool } from '../src/capability-index.js'
+import {
+  canonicalCapabilityJson, siteAgentCapabilitiesFit, WebMcpCapabilityIndex, type RegisteredPageTool,
+} from '../src/capability-index.js'
 import { PAGE_TOOL_DESCRIPTORS } from '../src/page-tools.js'
 import { SITE_AGENT_INPUT_SUPPORT, SITE_AGENT_FILL_TYPES, siteAgentInputOperations } from '../src/control-support.js'
 
@@ -98,6 +100,25 @@ test('truncated, unavailable and incomplete indexes are explicit, empty and inel
   f.context.getTools = async () => []
   assert.equal((await f.index.inspect([], PAGE_TOOL_DESCRIPTORS, false)).capabilityStatus, 'truncated')
   f.index.dispose()
+})
+
+test('the exported measure answers as the index does for every limit an owner can cross', async () => {
+  const sized = (length: number) => ({ type: 'object', properties: { text: { type: 'string', description: 'x'.repeat(length) } } })
+  const cases = [
+    { tools: [{ name: 'fits', description: 'Fits.', inputSchema: sized(7_800) }], expected: 'ready' },
+    { tools: [{ name: 'wide', description: 'Too wide.', inputSchema: sized(8_000) }], expected: 'truncated' },
+    { tools: Array.from({ length: 65 }, (_, index) => ({ name: `tool_${index}`, description: 'One.' })), expected: 'truncated' },
+    { tools: Array.from({ length: 5 }, (_, index) => ({ name: `big_${index}`, description: 'Big.', inputSchema: sized(7_000) })),
+      expected: 'truncated' },
+  ] as const
+  for (const { tools, expected } of cases) {
+    assert.equal(siteAgentCapabilitiesFit(tools), expected)
+    const f = setup()
+    f.set(tools.map((tool) => ({ ...f.tool(), ...tool })))
+    assert.equal((await f.index.inspect([], PAGE_TOOL_DESCRIPTORS)).capabilityStatus, expected)
+    f.index.dispose()
+  }
+  assert.equal(siteAgentCapabilitiesFit([{ name: 'long', description: 'x'.repeat(501) }]), 'invalid')
 })
 
 test('a partial page observation cannot execute an unscoped native tool', async () => {

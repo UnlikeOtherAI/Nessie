@@ -3,6 +3,7 @@ import {
   NewsletterSignupFormUpdateSchema,
   NewsletterSignupQuerySchema,
   newsletterSignupPageUrl,
+  renderNewsletterSignupAssistantBrief,
   renderNewsletterSignupEmbedCode,
 } from '@nessie/schemas'
 import {
@@ -32,6 +33,22 @@ import {
 const FormId = z.string().uuid().describe('A form id from nessie_newsletter_signup_form_list.')
 const SignupId = z.string().uuid().describe('A signup id from nessie_newsletter_signup_list.')
 
+const Changes = NewsletterSignupFormUpdateSchema.innerType().extend({
+  fields: NewsletterSignupFormUpdateSchema.innerType().shape.fields.describe('Every field, in order, replacing the '
+    + 'form’s. Each: propertyKey from nessie_newsletter_signup_form_properties; kind from that property’s type '
+    + '(email → email, phone → phone, enum → choice, anything else → text); tag, the name its input posts under: '
+    + '2–24 of A–Z, 0–9 and _, starting with a letter, as the property key in capitals (FNAME), unique; label; help '
+    + '("" for none); required; options: label/value pairs from the property’s own for a choice, [] otherwise. '
+    + 'Exactly one field is the email: kind email, tag EMAIL, required.'),
+  channel: NewsletterSignupFormUpdateSchema.innerType().shape.channel
+    .describe('List the form under Clients › Channels once it runs on a site.'),
+  listId: NewsletterSignupFormUpdateSchema.innerType().shape.listId
+    .describe('The contact list signups join, from nessie_clients_contactlists_list.'),
+  senderConnectionId: NewsletterSignupFormUpdateSchema.innerType().shape.senderConnectionId
+    .describe('The mailbox that sends the confirmation email, from nessie_newsletter_senders_list. Without one '
+      + 'the form takes no signups.'),
+}).refine((patch) => Object.keys(patch).length > 0, 'Nothing to change.')
+
 export const clientsSignupFormTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_signup_form_list',
@@ -46,7 +63,8 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_signup_form_get',
     title: 'Read a newsletter signup form',
-    description: 'Read a signup form’s settings, HTML embed code and hosted address. Find the form with nessie_newsletter_signup_form_list.',
+    description: 'Read a signup form’s settings, HTML embed code, hosted address and the brief the Embed tab hands a '
+      + 'coding assistant to put it on a site. Find the form with nessie_newsletter_signup_form_list.',
     effect: 'read',
     inputSchema: { formId: FormId },
     run: (context, { formId }) => withPublicFormScope(context, 'clients_read', async (scope) => {
@@ -54,9 +72,11 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
       const publicForm = await loadNewsletterSignupPublicForm(context.prisma, form.id)
       if (!publicForm) throw newsletterSignupFormNotFound()
       const origins = publicFormOrigins(context)
+      const view = newsletterSignupFormPublicView(publicForm)
       return {
         ...form,
-        embedCode: renderNewsletterSignupEmbedCode(newsletterSignupFormPublicView(publicForm), origins),
+        assistantBrief: renderNewsletterSignupAssistantBrief(view, origins),
+        embedCode: renderNewsletterSignupEmbedCode(view, origins),
         pageUrl: newsletterSignupPageUrl(origins, form.id),
       }
     }),
@@ -75,7 +95,9 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_signup_form_create',
     title: 'Create a newsletter signup form',
-    description: 'Create a signup form with the default words and email field for its language. Set listId to null to create a list for it.',
+    description: 'Create a signup form with the default words and email field for its language. Set listId to null '
+      + 'to create a list for it. It takes the mailbox of the team’s last campaign when you may send from it; '
+      + 'otherwise it takes no signups until nessie_newsletter_signup_form_update sets one.',
     effect: 'write',
     openWorld: true,
     inputSchema: NewsletterSignupFormCreateSchema.shape,
@@ -88,7 +110,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     description: 'Change a signup form’s settings. Read the form first with nessie_newsletter_signup_form_get, and pass the complete ordered array if replacing fields.',
     effect: 'write',
     openWorld: true,
-    inputSchema: { formId: FormId, changes: NewsletterSignupFormUpdateSchema },
+    inputSchema: { formId: FormId, changes: Changes },
     run: (context, { formId, changes }) => withPublicFormSettings(
       context,
       Boolean((changes as { senderConnectionId?: string } | undefined)?.senderConnectionId),

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   CommsContactListSchema,
+  NEWSLETTER_EMPTY_BRAND,
   NewsletterRecordStandingSchema,
   NewsletterSettingsSchema,
 } from '@nessie/schemas'
@@ -20,7 +21,7 @@ const LIST = CommsContactListSchema.parse({
   count: 1, createdAt: '2026-01-12T09:00:00.000Z', id: '50000000-0000-4000-8000-000000000001', name: 'Newsletter',
 })
 const SETTINGS = NewsletterSettingsSchema.parse({
-  challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '',
+  brand: NEWSLETTER_EMPTY_BRAND, challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '',
 })
 const standing = () => NewsletterRecordStandingSchema.parse({
   consent: { at: '2026-06-06T08:12:00.000Z', source: 'unsubscribe', state: 'declined' },
@@ -66,6 +67,14 @@ export const walkInContext = async (browser, width, shoot) => {
     if (path === '/api/comms/newsletter/campaigns') return json(route, { campaigns: [] })
     if (path === '/api/comms/newsletter/templates') return json(route, { templates: [] })
     if (path === '/api/comms/newsletter/settings') return json(route, SETTINGS)
+    // The record page also asks whether anyone is watching the record: nobody is.
+    if (path.endsWith('/watch/targets')) return json(route, { agentIds: [] })
+    if (path.endsWith('/watch')) return json(route, { watch: null })
+    // And for the record's history and next steps: there are none.
+    if (path.includes('/journal/')) return json(route, { items: [], nextCursor: null })
+    if (path === '/api/comms/tasks' && method === 'GET') {
+      return json(route, { items: [], meta: { page: 1, pageCount: 1, total: 0, pageSize: 3 } })
+    }
     return fixture.respond(route, request)
   })
   const tab = await context.newPage()
@@ -75,6 +84,15 @@ export const walkInContext = async (browser, width, shoot) => {
     // A person's record: under its own fields, what the newsletters know, and the way to undo a stop.
     await tab.goto(`${ADMIN_URL}/comms/customers/deepcrm/${fixture.ids.team}/record-1`, { timeout: 300_000 })
     await tab.getByRole('heading', { exact: true, name: 'Casey Morgan' }).waitFor({ timeout: 300_000 })
+    // The record's own fields, and the newsletters under them, are its Details: a tab, or a choice in the
+    // sections menu where the tabs do not fit.
+    const details = tab.getByRole('tab', { exact: true, name: 'Details' })
+    const sections = tab.getByRole('button', { exact: true, name: 'Record sections' })
+    await details.or(sections).first().waitFor({ timeout: 60_000 })
+    if (await sections.isVisible()) {
+      await sections.click()
+      await tab.getByRole('option', { exact: true, name: 'Details' }).click()
+    } else await details.click()
     await tab.getByText('The last newsletters they got').waitFor({ timeout: 60_000 })
     await tab.getByText('casey@acme.example unsubscribed from Workshop alumni').scrollIntoViewIfNeeded()
     await shoot(tab, `record-page-${width}.png`, { fullPage: true })
@@ -102,6 +120,10 @@ export const walkInContext = async (browser, width, shoot) => {
     assert.equal(new URL(tab.url()).search, '', 'the instruction is consumed: Back and a reload land on the page alone')
     await shoot(tab, `list-door-new-campaign-${width}.png`)
     assert.deepEqual(errors, [], `page errors at ${width}px`)
+  } catch (error) {
+    // What the page showed when a step did not find what it waited for.
+    await shoot(tab, `in-context-failed-${width}.png`, { fullPage: true, settled: false }).catch(() => {})
+    throw error
   } finally {
     await context.close()
   }

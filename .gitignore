@@ -26,6 +26,8 @@ macos/**/xcshareddata/
 !admin/src/components/features/browser-cloud/start-page-google.png
 # The Nessie Computer app icon the Computers page draws on its mock desktops.
 !admin/public/nessie-computer-icon.png
+# The newsletter Social block's icons (scripts/generate-newsletter-social-icons.mjs).
+!admin/public/newsletter-social/**/*.png
 tmp/
 coverage/
 .artifacts/

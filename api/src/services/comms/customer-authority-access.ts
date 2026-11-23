@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { ensureDeepCrmTeamLink } from '@nessie/team-admin'
 
 import { visibleCommsTeamIds } from './access.js'
-import { ensureDeepCrmTeamLink } from './deepcrm-team-link.js'
 
 /** Resolve CRM authority from live team entitlement, not session team claims. */
 export const listVisibleCustomerAuthorities = async (
