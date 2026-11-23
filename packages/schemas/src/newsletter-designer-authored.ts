@@ -136,8 +136,9 @@ const BASIC = {
     width: z.enum(NEWSLETTER_BUTTON_WIDTHS).optional(),
   },
   Social: {
+    // No minimum: a person may take every page off a stored block, and what was read must be writable again.
     links: z.array(z.object({ network: z.enum(NEWSLETTER_SOCIAL_NETWORKS), url: LinkSchema.default('') }).strict())
-      .min(1).max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
+      .max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
     align: AlignSchema.default('center'),
     tone: z.enum(NEWSLETTER_SOCIAL_TONES).optional(),
     iconShape: z.enum(NEWSLETTER_SOCIAL_SHAPES).optional(),

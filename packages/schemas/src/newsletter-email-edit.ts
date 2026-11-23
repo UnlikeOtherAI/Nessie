@@ -161,8 +161,11 @@ export const updateNewsletterBlock = (
   const where = locateNewsletterBlock(document, id)
   if (!where) return document
   const named = Object.entries(patch).filter(([key]) => !HELD.has(key))
-  const changes = Object.fromEntries(named.filter(([, value]) => value !== null))
-  const cleared = new Set(named.filter(([, value]) => value === null).map(([key]) => key))
+  // `null` takes an optional setting back to nobody's choice; a picture's `pictureId` is kept as null, which is
+  // how a block says it has no picture of the team's (and how it changes to a stock picture).
+  const stays = ([key, value]: [string, unknown]): boolean => value !== null || key === 'pictureId'
+  const changes = Object.fromEntries(named.filter(stays))
+  const cleared = new Set(named.filter((entry) => !stays(entry)).map(([key]) => key))
   const changed = (entry: NewsletterBlock): NewsletterBlock => {
     const kept = Object.fromEntries(Object.entries(entry.props).filter(([key]) => !cleared.has(key)))
     const next = { ...entry, props: { ...kept, ...changes } } as NewsletterBlock
