@@ -49,5 +49,25 @@
     "title": "Începeți cu un singur cont",
     "text": "Autentificați un cont de rețea socială în browserul echipei, dați unui agent acces la browser și cereți-i postările pentru săptămâna viitoare. Vedeți cum îl folosește o <brewery>fabrică de bere</brewery>, un <restaurant>restaurant</restaurant> sau un <shop>magazin</shop>, sau cum lucrează <sales>vânzările</sales> cu aceleași contacte.",
     "cta": "Solicitați o invitație"
+  },
+  "week": {
+    "title": "Un agent de marketing, o săptămână-exemplu",
+    "posts": "Postări",
+    "drafted": "Redactate de agent",
+    "approved": "Aprobate de dvs.",
+    "published": "Publicate",
+    "comments": "Comentarii, zi de zi",
+    "answered": "Cu răspuns de la agent",
+    "brought": "Aduse la dvs.",
+    "days": [
+      "Lun",
+      "Mar",
+      "Mie",
+      "Joi",
+      "Vin",
+      "Sâm",
+      "Dum"
+    ],
+    "note": "Un exemplu, nu o măsurătoare."
   }
 }

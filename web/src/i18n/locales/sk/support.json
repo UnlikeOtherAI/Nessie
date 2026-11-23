@@ -48,5 +48,16 @@
     ],
     "see": "Pozrite si, ako to funguje v <restaurant>reštaurácii</restaurant>, <shop>obchode</shop> alebo <hotel>hoteli</hotel>, alebo si prečítajte o <crm>CRM a zákazníckych kanáloch</crm>, na ktorých podpora stojí.",
     "cta": "Požiadať o pozvánku"
+  },
+  "flow": {
+    "label": "Ako sa odpovedá na otázku zákazníka",
+    "channels": "Kde zákazníci píšu",
+    "inbox": "Jedna schránka",
+    "inboxText": "Každý rozhovor skončí v Clients.",
+    "agent": "Agent",
+    "agentText": "Hľadá vo vybraných priečinkoch.",
+    "answer": "Odpovedá z vašich dokumentov",
+    "handover": "Alebo ho odovzdá človeku",
+    "handoverText": "Keď odpoveď v dokumentoch nie je."
   }
 }

@@ -52,5 +52,23 @@
     "text": "Browser lebih lambat daripada konektor, dan situs web dapat berubah sewaktu-waktu. Jika suatu sistem menyediakan koneksi langsung — seperti Google Workspace, Xero, HubSpot, atau aplikasi apa pun di App Store — agen menggunakannya dan memakai browser untuk kebutuhan lainnya. Di perangkat lunak Anda sendiri, <employees>pegawai digital</employees> bekerja di halaman yang sama dengan orang yang menggunakannya.",
     "see": "Lihat cara kerjanya di <restaurant>restoran</restaurant>, <escapeRoom>ruang pelarian</escapeRoom>, <architects>studio arsitektur</architects>, atau <shop>toko</shop>.",
     "cta": "Minta undangan"
+  },
+  "reach": {
+    "label": "Situs web apa saja yang dijangkau tiap browser",
+    "cloud": {
+      "title": "Peramban cloud tim",
+      "text": "Dipakai bersama oleh agen tim, masing-masing dengan tab sendiri."
+    },
+    "computer": {
+      "title": "Browser di komputer Anda",
+      "text": "Lewat aplikasi Nessie yang terpasang di sana."
+    },
+    "sites": {
+      "public": "Situs web publik",
+      "network": "Sistem di jaringan Anda sendiri",
+      "address": "Situs web yang hanya memercayai alamat kantor Anda"
+    },
+    "yes": "Menjangkau",
+    "no": "Tidak menjangkau"
   }
 }

@@ -48,5 +48,16 @@
     ],
     "see": "看看它在<restaurant>餐厅</restaurant>、<shop>店铺</shop>或<hotel>酒店</hotel>里是怎么工作的，或者了解支撑它的 <crm>CRM 和客户渠道</crm>。",
     "cta": "申请邀请"
+  },
+  "flow": {
+    "label": "客户的问题如何得到解答",
+    "channels": "客户留言的渠道",
+    "inbox": "统一收件箱",
+    "inboxText": "每段对话都会进入 Clients。",
+    "agent": "智能体",
+    "agentText": "在你选定的文件夹中搜索。",
+    "answer": "依据你的文档作答",
+    "handover": "或转交给真人",
+    "handoverText": "文档中没有答案时。"
   }
 }

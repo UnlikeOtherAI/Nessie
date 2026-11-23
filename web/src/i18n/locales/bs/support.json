@@ -48,5 +48,16 @@
     ],
     "see": "Pogledajte ga na djelu u <restaurant>restoranu</restaurant>, <shop>radnji</shop> ili <hotel>hotelu</hotel>, ili pročitajte o <crm>CRM-u i kanalima za kupce</crm> na kojima podrška počiva.",
     "cta": "Zatražite pozivnicu"
+  },
+  "flow": {
+    "label": "Kako se odgovara na pitanje kupca",
+    "channels": "Gdje kupci pišu",
+    "inbox": "Jedno sanduče",
+    "inboxText": "Svaki razgovor stiže u Klijente.",
+    "agent": "Agent",
+    "agentText": "Pretražuje foldere koje ste izabrali.",
+    "answer": "Odgovara iz vaših dokumenata",
+    "handover": "Ili ga predaje osobi",
+    "handoverText": "Kad dokumenti nemaju odgovor."
   }
 }

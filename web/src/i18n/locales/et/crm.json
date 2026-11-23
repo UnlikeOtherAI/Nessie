@@ -66,5 +66,24 @@
   "close": {
     "see": "Vaata, kuidas see toimib <restaurant>restoranis</restaurant>, <shop>poes</shop>, <hotel>hotellis</hotel> või <escapeRoom>põgenemistoas</escapeRoom>, või loe, kuidas <sales>müügiosakond</sales> töötab samade kanalitega.",
     "cta": "Taotle kutset"
+  },
+  "channels": {
+    "web": "Veebilehe vestlus",
+    "email": "E-post",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Üks kliendikirje, kuhu iga kanal kirjutab",
+    "stage": "Klient",
+    "history": "Kõik vestlused ühes kohas",
+    "items": {
+      "web": "Küsis tarneaegade kohta",
+      "email": "Sai pakkumise",
+      "instagram": "Vastas loole",
+      "text": "Kinnitas kohtumise"
+    }
   }
 }

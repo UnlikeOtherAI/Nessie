@@ -49,5 +49,25 @@
     "title": "Začněte jedním účtem",
     "text": "Přihlaste jeden účet na sociální síti v prohlížeči týmu, dejte jednomu agentovi přístup k prohlížeči a požádejte ho o příspěvky na příští týden. Podívejte se, jak to používá <brewery>pivovar</brewery>, <restaurant>restaurace</restaurant> nebo <shop>obchod</shop>, nebo jak na stejných kontaktech běží <sales>prodej</sales>.",
     "cta": "Požádat o pozvánku"
+  },
+  "week": {
+    "title": "Jeden marketingový agent, jeden ukázkový týden",
+    "posts": "Příspěvky",
+    "drafted": "Připravil agent",
+    "approved": "Schválili jste vy",
+    "published": "Zveřejněno",
+    "comments": "Komentáře den po dni",
+    "answered": "Odpověděl agent",
+    "brought": "Předáno vám",
+    "days": [
+      "Po",
+      "Út",
+      "St",
+      "Čt",
+      "Pá",
+      "So",
+      "Ne"
+    ],
+    "note": "Ukázka, ne měření."
   }
 }

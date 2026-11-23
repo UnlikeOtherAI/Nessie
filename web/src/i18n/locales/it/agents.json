@@ -55,5 +55,30 @@
     "title": "Comincia con un’attività",
     "text": "Scegli un compito che il team ripete ogni settimana e affidalo a un agente. La <agents>guida agli agenti</agents>, <conversations>lavorare con un agente</conversations> e <automations>attivatori e automazioni</automations> spiegano ogni passaggio.",
     "cta": "Richiedi un invito"
+  },
+  "reach": {
+    "label": "Cosa può raggiungere un agente",
+    "default": {
+      "title": "Di default",
+      "text": "Gli strumenti di Nessie, come ricerca web, documenti e ticket."
+    },
+    "switches": "Dopo ogni interruttore",
+    "apps": {
+      "title": "App",
+      "text": "Le app che il tuo team ha collegato."
+    },
+    "browser": {
+      "title": "Browser nel cloud",
+      "text": "Siti nel browser del team, con l’accesso fatto da una persona."
+    },
+    "computers": {
+      "title": "Computer",
+      "text": "I computer su cui può lavorare."
+    },
+    "email": {
+      "title": "Email",
+      "text": "Un indirizzo email tutto suo."
+    },
+    "note": "Ogni interruttore viene salvato appena lo premi. Il browser nel cloud lo attiva un proprietario o amministratore dell’organizzazione."
   }
 }

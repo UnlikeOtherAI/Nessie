@@ -66,5 +66,24 @@
   "close": {
     "see": "Bekijk hoe dit werkt voor een <restaurant>restaurant</restaurant>, een <shop>winkel</shop>, een <hotel>hotel</hotel> of een <escapeRoom>escape room</escapeRoom>, of lees hoe de <sales>verkoopafdeling</sales> draait op dezelfde kanalen.",
     "cta": "Vraag een uitnodiging aan"
+  },
+  "channels": {
+    "web": "Chat op de website",
+    "email": "E-mail",
+    "text": "Sms-berichten",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Eén klantdossier waar elk kanaal in schrijft",
+    "stage": "Klant",
+    "history": "Elk gesprek, op één plek",
+    "items": {
+      "web": "Vroeg naar levertijden",
+      "email": "Kreeg de offerte",
+      "instagram": "Reageerde op een story",
+      "text": "Bevestigde de afspraak"
+    }
   }
 }

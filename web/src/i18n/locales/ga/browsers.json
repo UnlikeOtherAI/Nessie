@@ -52,5 +52,23 @@
     "text": "Bíonn brabhsálaí níos moille ná nascóir, agus d’fhéadfadh suíomh gréasáin athrú faoina bhun. Nuair a chuireann córas nasc ceart ar fáil — Google Workspace, Xero, HubSpot nó aon aip san App Store — úsáideann gníomhairí é sin agus coinníonn siad an brabhsálaí do gach rud eile. I do bhogearraí féin, oibríonn <employees>fostaí digiteach</employees> ar an leathanach taobh leis an duine atá á úsáid.",
     "see": "Féach air ag obair i <restaurant>mbialann</restaurant>, i <escapeRoom>seomra éalaithe</escapeRoom>, i <architects>stiúideo ailtireachta</architects> nó i <shop>siopa</shop>.",
     "cta": "Iarr cuireadh"
+  },
+  "reach": {
+    "label": "Na láithreáin a shroicheann gach brabhsálaí",
+    "cloud": {
+      "title": "Brabhsálaí scamall na foirne",
+      "text": "Comhroinntear é idir gníomhairí na foirne, agus a gcluaisíní féin ag gach duine."
+    },
+    "computer": {
+      "title": "Brabhsálaí ar do ríomhaire",
+      "text": "Tríd an aip Nessie atá suiteáilte ansin."
+    },
+    "sites": {
+      "public": "Láithreáin phoiblí",
+      "network": "Córais ar do líonra féin",
+      "address": "Láithreáin nach bhfuil iontaofa ach le seoladh d’oifige"
+    },
+    "yes": "Sroicheann",
+    "no": "Ní shroicheann"
   }
 }

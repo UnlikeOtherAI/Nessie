@@ -48,5 +48,16 @@
     ],
     "see": "Féach air ag obair i <restaurant>mbialann</restaurant>, i <shop>siopa</shop> nó in <hotel>óstán</hotel>, nó léigh faoin <crm>CRM agus na cainéil custaiméirí</crm> a bhfuil an tacaíocht tógtha orthu.",
     "cta": "Iarr cuireadh"
+  },
+  "flow": {
+    "label": "Conas a fhreagraítear ceist custaiméara",
+    "channels": "An áit a scríobhann custaiméirí",
+    "inbox": "Bosca isteach amháin",
+    "inboxText": "Tagann gach comhrá isteach i Clients.",
+    "agent": "An gníomhaire",
+    "agentText": "Cuardaíonn sé na fillteáin a roghnaigh tú.",
+    "answer": "Freagraíonn sé as do dhoiciméid",
+    "handover": "Nó tugann sé do dhuine é",
+    "handoverText": "Nuair nach bhfuil an freagra sna doiciméid."
   }
 }

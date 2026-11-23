@@ -66,5 +66,24 @@
   "close": {
     "see": "Pažiūrėkite, kaip tai veikia <restaurant>restorane</restaurant>, <shop>parduotuvėje</shop>, <hotel>viešbutyje</hotel> ar <escapeRoom>pabėgimo kambaryje</escapeRoom>, arba skaitykite, kaip <sales>pardavimų skyrius</sales> veikia tais pačiais kanalais.",
     "cta": "Prašyti kvietimo"
+  },
+  "channels": {
+    "web": "Svetainės pokalbis",
+    "email": "El. paštas",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Vienas kliento įrašas, į kurį rašo kiekvienas kanalas",
+    "stage": "Klientas",
+    "history": "Visi pokalbiai vienoje vietoje",
+    "items": {
+      "web": "Teiravosi dėl pristatymo laiko",
+      "email": "Gavo pasiūlymą",
+      "instagram": "Atsakė į istoriją",
+      "text": "Patvirtino susitikimą"
+    }
   }
 }

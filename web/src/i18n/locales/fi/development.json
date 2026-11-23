@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Koodaussessio Nessien Dev-osiossa: Claude Code build-Macilla pyytää ajamaan projektin testit, ja painikkeina hyväksyminen ja hylkääminen.",
     "caption": "Claude Code kysyy ennen kuin ajaa komennon. Omistaja vastaa Devistä."
+  },
+  "flow": {
+    "label": "Suunnitelmasta tarkistettuun koodiin",
+    "you": "Sinä",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Suunnitelma",
+        "text": "Sinä kuvaat työn."
+      },
+      {
+        "title": "Tiketit",
+        "text": "CTO kirjoittaa ne taululle."
+      },
+      {
+        "title": "Istunto",
+        "text": "Claude Code tai Codex työskentelee tietokoneellasi."
+      },
+      {
+        "title": "Hyväksyntä",
+        "text": "Vastaat sen kysymyksiin Devissä."
+      },
+      {
+        "title": "Tarkistus",
+        "text": "Tarkistat tuloksen."
+      }
+    ]
   }
 }

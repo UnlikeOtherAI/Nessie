@@ -66,5 +66,24 @@
   "close": {
     "see": "Pogledajte kako se ovo odvija za <restaurant>restoran</restaurant>, <shop>prodavnicu</shop>, <hotel>hotel</hotel> ili <escapeRoom>sobu za bijeg</escapeRoom>, ili pročitajte kako <sales>prodajni odjel</sales> radi na istim kanalima.",
     "cta": "Zatražite pozivnicu"
+  },
+  "channels": {
+    "web": "Chat na web stranici",
+    "email": "E-pošta",
+    "text": "Tekstualne poruke",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jedan zapis o kupcu u koji pišu svi kanali",
+    "stage": "Kupac",
+    "history": "Svi razgovori na jednom mjestu",
+    "items": {
+      "web": "Pitao za rokove isporuke",
+      "email": "Primio ponudu",
+      "instagram": "Odgovorio na story",
+      "text": "Potvrdio sastanak"
+    }
   }
 }

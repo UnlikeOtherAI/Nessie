@@ -52,5 +52,23 @@
     "text": "浏览器比连接器慢，而且网站可能随时改变。在系统提供正式连接的情况下——例如 Google Workspace、Xero、HubSpot，或 App Store 中的任何应用——智能体会改用该连接，而只在其他所有场合使用浏览器。在你自己的软件内部，<employees>数字员工</employees>会在使用者身边的页面上工作。",
     "see": "欢迎在<restaurant>餐厅</restaurant>、<escapeRoom>密室逃脱</escapeRoom>、<architects>建筑设计工作室</architects>或<shop>商店</shop>中，亲眼看看它的实际运作。",
     "cta": "申请邀请"
+  },
+  "reach": {
+    "label": "每种浏览器能访问哪些网站",
+    "cloud": {
+      "title": "团队的云端浏览器",
+      "text": "由团队的智能体共用，各自拥有独立的标签页。"
+    },
+    "computer": {
+      "title": "你电脑上的浏览器",
+      "text": "通过安装在那里的 Nessie 应用。"
+    },
+    "sites": {
+      "public": "公开网站",
+      "network": "你自己网络中的系统",
+      "address": "只信任你办公室地址的网站"
+    },
+    "yes": "可访问",
+    "no": "无法访问"
   }
 }

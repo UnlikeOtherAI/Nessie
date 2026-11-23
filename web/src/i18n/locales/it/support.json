@@ -48,5 +48,16 @@
     ],
     "see": "Guardalo al lavoro in un <restaurant>ristorante</restaurant>, in un <shop>negozio</shop> o in un <hotel>hotel</hotel>, oppure leggi del <crm>CRM e dei canali con i clienti</crm> su cui si basa l’assistenza.",
     "cta": "Richiedi un invito"
+  },
+  "flow": {
+    "label": "Come si risponde alla domanda di un cliente",
+    "channels": "Dove scrivono i clienti",
+    "inbox": "Una sola casella",
+    "inboxText": "Ogni conversazione arriva in Clienti.",
+    "agent": "L’agente",
+    "agentText": "Cerca nelle cartelle che hai scelto.",
+    "answer": "Risponde dai tuoi documenti",
+    "handover": "Oppure la passa a una persona",
+    "handoverText": "Quando i documenti non hanno la risposta."
   }
 }

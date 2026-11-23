@@ -50,5 +50,22 @@
     "title": "Sett det opp",
     "text": "Veiledningen steg for steg, med de nøyaktige adressene som fungerer, og hva hver status betyr, er <guide>KI-modeller på dine egne maskiner</guide>. Installasjon av appen står i <setup>Sett opp Nessie Computer</setup>.",
     "cta": "Be om en invitasjon"
+  },
+  "routes": {
+    "label": "Hvor forespørselen går",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Datamaskinen eller kontornettverket ditt",
+    "plan": {
+      "title": "Din egen KI-plan",
+      "program": "Codex eller Claude Code",
+      "provider": "OpenAI eller Anthropic",
+      "note": "Modellen kjører i leverandørens sky."
+    },
+    "hosted": {
+      "title": "En modell du driver selv",
+      "server": "Modellserveren din",
+      "note": "Forespørselen går ikke lenger enn nettverket ditt."
+    }
   }
 }

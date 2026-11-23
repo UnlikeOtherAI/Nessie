@@ -49,5 +49,25 @@
     "title": "Kezdje egyetlen fiókkal",
     "text": "Jelentkeztessen be egy közösségi fiókot a csapat böngészőjébe, adjon egy ügynöknek böngészőhozzáférést, és kérje el tőle a jövő heti bejegyzéseket. Nézze meg, hogyan használja egy <brewery>sörfőzde</brewery>, egy <restaurant>étterem</restaurant> vagy egy <shop>üzlet</shop>, vagy hogyan dolgozik az <sales>értékesítés</sales> ugyanezekkel a kapcsolatokkal.",
     "cta": "Meghívó kérése"
+  },
+  "week": {
+    "title": "Egy marketingügynök, egy példahét",
+    "posts": "Bejegyzések",
+    "drafted": "Az ügynök megírta",
+    "approved": "Ön jóváhagyta",
+    "published": "Közzétéve",
+    "comments": "Hozzászólások napról napra",
+    "answered": "Az ügynök megválaszolta",
+    "brought": "Önhöz került",
+    "days": [
+      "H",
+      "K",
+      "Sze",
+      "Cs",
+      "P",
+      "Szo",
+      "V"
+    ],
+    "note": "Példa, nem mérés."
   }
 }

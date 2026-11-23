@@ -66,5 +66,24 @@
   "close": {
     "see": "看看这一切在<restaurant>餐厅</restaurant>、<shop>商店</shop>、<hotel>酒店</hotel>或<escapeRoom>密室逃脱</escapeRoom>中如何运作，或阅读<sales>销售部门</sales>如何在同样的渠道上运行。",
     "cta": "申请邀请"
+  },
+  "channels": {
+    "web": "网站聊天",
+    "email": "电子邮件",
+    "text": "短信",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "所有渠道共同写入的一份客户记录",
+    "stage": "客户",
+    "history": "所有对话，集中一处",
+    "items": {
+      "web": "询问了送货时间",
+      "email": "收到了报价",
+      "instagram": "回复了一条快拍",
+      "text": "确认了会面"
+    }
   }
 }

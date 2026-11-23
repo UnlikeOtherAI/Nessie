@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Eine Coding-Sitzung im Bereich Dev von Nessie: Claude Code auf einem Build-Mac möchte die Tests des Projekts ausführen, mit Schaltflächen zum Genehmigen oder Ablehnen.",
     "caption": "Claude Code fragt, bevor es einen Befehl ausführt. Der Eigentümer antwortet aus Dev."
+  },
+  "flow": {
+    "label": "Von einem Plan zu geprüftem Code",
+    "you": "Sie",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Sie beschreiben die Aufgabe."
+      },
+      {
+        "title": "Tickets",
+        "text": "Der CTO schreibt sie aufs Board."
+      },
+      {
+        "title": "Sitzung",
+        "text": "Claude Code oder Codex arbeitet auf Ihrem Computer."
+      },
+      {
+        "title": "Freigabe",
+        "text": "Sie beantworten seine Fragen in Dev."
+      },
+      {
+        "title": "Review",
+        "text": "Sie prüfen das Ergebnis."
+      }
+    ]
   }
 }

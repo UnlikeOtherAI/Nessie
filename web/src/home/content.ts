@@ -1,11 +1,6 @@
 import {
-  faBullhorn,
   faClock,
-  faCode,
   faCoins,
-  faComments,
-  faHandshake,
-  faHeadset,
   faEnvelopeOpenText,
   faGlobe,
   faHashtag,
@@ -190,18 +185,15 @@ export function useAiBandCopy() {
 // The areas band, straight under the hero: the five areas, each a card that
 // opens the page the area leads with and names the pages behind it. The
 // card's words live in `home.suite`; a page's label is its Solutions menu one.
-const areaIcons: Record<SolutionAreaKey, IconDefinition> = {
-  communication: faComments,
-  development: faCode,
-  marketing: faBullhorn,
-  sales: faHandshake,
-  support: faHeadset,
-}
+// Each card opens with a scene of the area at work, drawn in the site's
+// colours on the area's own colour (web/public/media/areas/, no words, so one
+// picture serves every language). The area's page opens with the same picture.
+export const areaArt = (key: SolutionAreaKey) => ({ height: 540, src: `/media/areas/${key}.webp`, width: 960 })
 
 export const suiteBand = {
   cards: solutionAreas.map(({ items, key }) => ({
+    art: areaArt(key),
     href: items[0].href,
-    icon: areaIcons[key],
     key,
     lead: items[0].key,
     links: items.slice(1),
@@ -213,9 +205,9 @@ export function useSuiteCopy() {
   const { areas, items } = useCopy('common').nav.solutions
   return {
     ...rest,
-    cards: suiteBand.cards.map(({ href, icon, key, lead, links }) => ({
+    cards: suiteBand.cards.map(({ art, href, key, lead, links }) => ({
+      art,
       href,
-      icon,
       key,
       label: areas[key].label,
       lead: items[lead].label,

@@ -48,5 +48,16 @@
     ],
     "see": "Mira’l en acció en un <restaurant>restaurant</restaurant>, una <shop>botiga</shop> o un <hotel>hotel</hotel>, o llegeix sobre el <crm>CRM i els canals de clients</crm> en què es basa l’atenció.",
     "cta": "Sol·licita una invitació"
+  },
+  "flow": {
+    "label": "Com es respon la pregunta d’un client",
+    "channels": "On escriuen els clients",
+    "inbox": "Una sola safata d’entrada",
+    "inboxText": "Cada conversa arriba a Clients.",
+    "agent": "L’agent",
+    "agentText": "Cerca a les carpetes que has triat.",
+    "answer": "Respon amb els teus documents",
+    "handover": "O la passa a una persona",
+    "handoverText": "Quan els documents no tenen la resposta."
   }
 }

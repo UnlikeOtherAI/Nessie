@@ -49,5 +49,25 @@
     "title": "Begin met één account",
     "text": "Meld één socialemedia-account aan in de browser van het team, geef één agent browsertoegang en vraag om de berichten voor volgende week. Bekijk hoe een <brewery>brouwerij</brewery>, een <restaurant>restaurant</restaurant> of een <shop>winkel</shop> het gebruikt, of hoe <sales>verkoop</sales> werkt met dezelfde contacten.",
     "cta": "Vraag een uitnodiging aan"
+  },
+  "week": {
+    "title": "Eén marketingagent, één voorbeeldweek",
+    "posts": "Berichten",
+    "drafted": "Opgesteld door de agent",
+    "approved": "Goedgekeurd door jou",
+    "published": "Gepubliceerd",
+    "comments": "Reacties, dag voor dag",
+    "answered": "Beantwoord door de agent",
+    "brought": "Aan jou voorgelegd",
+    "days": [
+      "Ma",
+      "Di",
+      "Wo",
+      "Do",
+      "Vr",
+      "Za",
+      "Zo"
+    ],
+    "note": "Een voorbeeld, geen meting."
   }
 }

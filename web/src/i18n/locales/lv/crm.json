@@ -66,5 +66,24 @@
   "close": {
     "see": "Skatiet, kā tas izskatās <restaurant>restorānam</restaurant>, <shop>veikalam</shop>, <hotel>viesnīcai</hotel> vai <escapeRoom>izbēgšanas istabai</escapeRoom>, vai lasiet, kā <sales>pārdošanas nodaļa</sales> darbojas tajos pašos kanālos.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "channels": {
+    "web": "Tērzēšana vietnē",
+    "email": "E-pasts",
+    "text": "Īsziņas",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Viens klienta ieraksts, kurā raksta katrs kanāls",
+    "stage": "Klients",
+    "history": "Visas sarunas vienuviet",
+    "items": {
+      "web": "Jautāja par piegādes laiku",
+      "email": "Saņēma piedāvājumu",
+      "instagram": "Atbildēja uz stāstu",
+      "text": "Apstiprināja tikšanos"
+    }
   }
 }

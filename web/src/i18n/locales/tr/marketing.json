@@ -49,5 +49,25 @@
     "title": "Tek bir hesapla başlayın",
     "text": "Bir sosyal medya hesabında ekibin tarayıcısında oturum açın, bir ajana tarayıcı erişimi verin ve ondan gelecek haftanın paylaşımlarını isteyin. Bir <brewery>bira fabrikasının</brewery>, bir <restaurant>restoranın</restaurant> ya da bir <shop>mağazanın</shop> bunu nasıl kullandığına ya da <sales>satışın</sales> aynı kişilerle nasıl çalıştığına bakın.",
     "cta": "Davet isteyin"
+  },
+  "week": {
+    "title": "Bir pazarlama ajanı, örnek bir hafta",
+    "posts": "Gönderiler",
+    "drafted": "Ajanın hazırladığı taslaklar",
+    "approved": "Sizin onayladıklarınız",
+    "published": "Yayınlanan",
+    "comments": "Yorumlar, gün gün",
+    "answered": "Ajanın yanıtladığı",
+    "brought": "Size iletilen",
+    "days": [
+      "Pzt",
+      "Sal",
+      "Çar",
+      "Per",
+      "Cum",
+      "Cmt",
+      "Paz"
+    ],
+    "note": "Bir örnektir, ölçüm değildir."
   }
 }

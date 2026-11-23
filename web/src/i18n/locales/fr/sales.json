@@ -53,5 +53,15 @@
     "title": "Voyez-le dans votre métier",
     "text": "La page <brewery>brasserie</brewery> suit une stratégie fondée sur le SMS pour chaque bar du pays ; les pages <architects>cabinet d’architecture</architects> et <builders>entreprise du bâtiment</builders> surveillent les collectivités et les appels d’offres ; la page <recruiters>recrutement</recruiters> recherche des candidats pendant la nuit. Les mêmes mécanismes fonctionnent avec le <crm>CRM, les numéros de téléphone et les boîtes partagées</crm>.",
     "cta": "Demander une invitation"
+  },
+  "day": {
+    "title": "La journée d’un commercial",
+    "before": "Sans agents",
+    "after": "Avec des agents",
+    "legwork": "Le gros du travail : listes, premiers messages, relances, recherches",
+    "approve": "Approuver ce que les agents envoient",
+    "talk": "Échanges avec des acheteurs intéressés",
+    "hours": "{{count}} h",
+    "note": "Une illustration d’une journée de huit heures, pas une mesure."
   }
 }

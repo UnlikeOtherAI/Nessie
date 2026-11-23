@@ -57,5 +57,15 @@
     "title": "See it in your trade",
     "text": "The <brewery>brewery</brewery> page follows a text-first strategy across every pub in the country; the <architects>architecture studio</architects> and <builders>builder</builders> pages watch councils and tenders; the <recruiters>recruitment</recruiters> page sources overnight. The same mechanisms run on the <crm>CRM, phone numbers and shared mailboxes</crm>.",
     "cta": "Request an invitation"
+  },
+  "day": {
+    "title": "A salesperson’s day",
+    "before": "Without agents",
+    "after": "With agents",
+    "legwork": "Legwork: lists, first messages, follow-ups, research",
+    "approve": "Approving what the agents send",
+    "talk": "Conversations with interested buyers",
+    "hours": "{{count}} h",
+    "note": "An illustration of an eight-hour day, not a measurement."
   }
 }

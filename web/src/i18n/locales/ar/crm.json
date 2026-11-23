@@ -66,5 +66,24 @@
   "close": {
     "see": "اطّلع على كيف يسير هذا الأمر لدى <restaurant>مطعم</restaurant> أو <shop>متجر</shop> أو <hotel>فندق</hotel> أو <escapeRoom>غرفة هروب</escapeRoom>، أو اقرأ كيف يعمل <sales>قسم المبيعات</sales> على القنوات نفسها.",
     "cta": "اطلب دعوة"
+  },
+  "channels": {
+    "web": "دردشة الموقع",
+    "email": "البريد الإلكتروني",
+    "text": "الرسائل النصية",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "سجل عميل واحد تكتب فيه كل القنوات",
+    "stage": "عميل",
+    "history": "كل المحادثات في مكان واحد",
+    "items": {
+      "web": "سأل عن مواعيد التسليم",
+      "email": "تلقّى العرض",
+      "instagram": "ردّ على ستوري",
+      "text": "أكّد الموعد"
+    }
   }
 }

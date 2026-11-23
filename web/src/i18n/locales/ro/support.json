@@ -48,5 +48,16 @@
     ],
     "see": "Vedeți-l la lucru într-un <restaurant>restaurant</restaurant>, un <shop>magazin</shop> sau un <hotel>hotel</hotel>, sau citiți despre <crm>CRM și canalele pentru clienți</crm> pe care se sprijină asistența.",
     "cta": "Solicitați o invitație"
+  },
+  "flow": {
+    "label": "Cum se răspunde la întrebarea unui client",
+    "channels": "Unde scriu clienții",
+    "inbox": "O singură căsuță de intrare",
+    "inboxText": "Fiecare conversație ajunge în Clienți.",
+    "agent": "Agentul",
+    "agentText": "Caută în dosarele alese de dvs.",
+    "answer": "Răspunde din documentele dvs.",
+    "handover": "Sau o dă unei persoane",
+    "handoverText": "Când documentele nu au răspunsul."
   }
 }

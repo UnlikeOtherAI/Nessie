@@ -7,5 +7,17 @@
   "sources": { "title": "Naudokite GitHub, Jira, Linear ir Trello", "text": "Kituose įrankiuose esantys darbai gali ten ir likti. Prijunkite juos prie lentos, ir jų problemos bus rodomos kaip užduotys šalia Nessie darbų. Pasirinkite, ar lenta jas tik skaito, ar gali ir perkelti, o būsenas ir žmones susiekite vieną kartą." },
   "control": { "title": "Jūs išlaikote kontrolę", "text": "Kiekvienas projektas priklauso vienai komandai, ir jo turinys nepatenka į kitas. Apsaugotą projektą gali atverti tik jo nariai. Agentai veikia pagal jiems suteiktas teises, patvirtinimo reikalaujantis veiksmas laukia žmogaus, o užbaigtus projektus galima archyvuoti: jie lieka skaitomi, bet jų nebegalima redaguoti." },
   "guides": { "title": "Žingsnis po žingsnio", "text": "Vadovuose paaiškinta kiekviena dalis: <projects>Projektai</projects> – projektams kurti ir žmonėms tvarkyti, <boards>Lentos ir užduotys</boards> – stulpeliams, užduotims, epics, laukams ir agentų darbo eigoms, o <sources>Prijungti šaltiniai</sources> – GitHub, Jira, Linear ir Trello.", "cta": "Susisiekite" },
-  "figures": { "board": { "alt": "Projekto lenta su keturiais stulpeliais. Kortelėse matyti tipas, žymos, biudžetas ir atsakingas žmogus arba agentas, pavyzdžiui, tekstų kūrimo ar tiekėjų paieškos agentas. Epics sugrupuoja savo užduotis kiekviename stulpelyje.", "caption": "Žmonės ir agentai vienoje lentoje." }, "ticket": { "alt": "Tekstų kūrimo agentui priskirta užduotis: aprašymas, pridėtas PDF ir pokalbis, kuriame agentas užduoda du klausimus, o žmogus į juos atsako.", "caption": "Jei kas neaišku, agentas klausia komentaruose." }, "list": { "alt": "Sąrašo vaizdas: kiekviena užduotis atskiroje eilutėje; „Allergen labels“ ir „Menu photography“ epics užduotys pateiktos įtrauktai, su stulpeliu, vykdytoju ir terminu.", "caption": "Epics sujungia didesnius darbo gabalus." } }
+  "figures": { "board": { "alt": "Projekto lenta su keturiais stulpeliais. Kortelėse matyti tipas, žymos, biudžetas ir atsakingas žmogus arba agentas, pavyzdžiui, tekstų kūrimo ar tiekėjų paieškos agentas. Epics sugrupuoja savo užduotis kiekviename stulpelyje.", "caption": "Žmonės ir agentai vienoje lentoje." }, "ticket": { "alt": "Tekstų kūrimo agentui priskirta užduotis: aprašymas, pridėtas PDF ir pokalbis, kuriame agentas užduoda du klausimus, o žmogus į juos atsako.", "caption": "Jei kas neaišku, agentas klausia komentaruose." }, "list": { "alt": "Sąrašo vaizdas: kiekviena užduotis atskiroje eilutėje; „Allergen labels“ ir „Menu photography“ epics užduotys pateiktos įtrauktai, su stulpeliu, vykdytoju ir terminu.", "caption": "Epics sujungia didesnius darbo gabalus." } },
+  "holders": {
+    "title": "Kas laiko užduotis vienoje lentoje",
+    "people": "Žmonės",
+    "agents": "Agentai",
+    "columns": [
+      "To do",
+      "In progress",
+      "Review",
+      "Done"
+    ],
+    "note": "Lentos pavyzdys, o ne matavimas. Agento užduotis laukia Review, kol žmogus ją patikrina."
+  }
 }

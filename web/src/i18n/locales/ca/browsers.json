@@ -52,5 +52,23 @@
     "text": "Un navegador és més lent que un connector, i el lloc web pot canviar. Quan un sistema ofereix una connexió adequada —Google Workspace, Xero, HubSpot o qualsevol aplicació de l'App Store—, els agents fan servir aquesta connexió i reserven el navegador per a la resta. Dins del teu propi programari, un <employees>empleat digital</employees> treballa a la pàgina al costat de la persona que la fa servir.",
     "see": "Mira'l en acció en un <restaurant>restaurant</restaurant>, una <escapeRoom>sala d'escapament</escapeRoom>, un <architects>estudi d'arquitectura</architects> o una <shop>botiga</shop>.",
     "cta": "Demana una invitació"
+  },
+  "reach": {
+    "label": "A quins llocs web arriba cada navegador",
+    "cloud": {
+      "title": "El navegador de l’equip al núvol",
+      "text": "Els agents de l’equip el comparteixen, cadascun amb les seves pestanyes."
+    },
+    "computer": {
+      "title": "Un navegador al teu ordinador",
+      "text": "Amb l’aplicació de Nessie instal·lada allà."
+    },
+    "sites": {
+      "public": "Llocs web públics",
+      "network": "Sistemes de la teva xarxa",
+      "address": "Llocs que només confien en l’adreça de l’oficina"
+    },
+    "yes": "Hi arriba",
+    "no": "No hi arriba"
   }
 }

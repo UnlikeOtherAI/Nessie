@@ -55,5 +55,30 @@
     "title": "Empieza con una tarea",
     "text": "Elige una tarea que tu equipo repita cada semana y asígnasela a un agente. La <agents>guía de agentes</agents>, la guía sobre <conversations>cómo trabajar con un agente</conversations> y la de <automations>desencadenantes y automatizaciones</automations> te explican cada paso.",
     "cta": "Solicita una invitación"
+  },
+  "reach": {
+    "label": "A qué puede llegar un agente",
+    "default": {
+      "title": "Por defecto",
+      "text": "Las herramientas propias de Nessie, como la búsqueda web, los documentos y los tickets."
+    },
+    "switches": "Tras cada interruptor",
+    "apps": {
+      "title": "Aplicaciones",
+      "text": "Las aplicaciones que tu equipo ha conectado."
+    },
+    "browser": {
+      "title": "Navegador en la nube",
+      "text": "Sitios web en el navegador del equipo, con la sesión iniciada por una persona."
+    },
+    "computers": {
+      "title": "Ordenadores",
+      "text": "Los ordenadores en los que puede trabajar."
+    },
+    "email": {
+      "title": "Correo",
+      "text": "Una dirección de correo propia."
+    },
+    "note": "Cada interruptor se guarda al pulsarlo. Un propietario o administrador de la organización activa el navegador en la nube."
   }
 }

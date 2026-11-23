@@ -50,5 +50,22 @@
     "title": "Configurazione",
     "text": "La <guide>guida ai modelli IA sui tuoi computer</guide> spiega ogni passaggio, indica gli indirizzi esatti compatibili e illustra tutti gli stati. Per installare l’app, consulta <setup>Configurare Nessie Computer</setup>.",
     "cta": "Richiedi un invito"
+  },
+  "routes": {
+    "label": "Dove va la richiesta",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Il tuo computer o la rete dell’ufficio",
+    "plan": {
+      "title": "Il tuo piano IA",
+      "program": "Codex o Claude Code",
+      "provider": "OpenAI o Anthropic",
+      "note": "Il modello gira nel cloud del fornitore."
+    },
+    "hosted": {
+      "title": "Un modello ospitato da te",
+      "server": "Il tuo server di modelli",
+      "note": "La richiesta non esce dalla tua rete."
+    }
   }
 }

@@ -54,5 +54,17 @@
       "alt": "A vista Lista: cada ticket numa linha, com os tickets dos épicos Rótulos de alergénios e Fotografia do menu indentados por baixo, cada um com a sua coluna, responsável e prazo.",
       "caption": "Os épicos mantêm juntos os trabalhos maiores."
     }
+  },
+  "holders": {
+    "title": "Quem tem os tickets num quadro",
+    "people": "Pessoas",
+    "agents": "Agentes",
+    "columns": [
+      "A fazer",
+      "Em curso",
+      "Revisão",
+      "Concluído"
+    ],
+    "note": "Um quadro de exemplo, não uma medição. O ticket de um agente fica em Revisão até uma pessoa o verificar."
   }
 }

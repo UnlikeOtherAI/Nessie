@@ -49,5 +49,25 @@
     "title": "Počnite s jednim nalogom",
     "text": "Prijavite jedan nalog društvene mreže u pregledač tima, dajte jednom agentu pristup pregledaču i zatražite od njega objave za sledeću nedelju. Pogledajte kako ga koristi <brewery>pivara</brewery>, <restaurant>restoran</restaurant> ili <shop>radnja</shop>, ili kako <sales>prodaja</sales> radi na istim kontaktima.",
     "cta": "Zatražite pozivnicu"
+  },
+  "week": {
+    "title": "Jedan marketinški agent, jedna primerna nedelja",
+    "posts": "Objave",
+    "drafted": "Nacrti agenta",
+    "approved": "Odobrili ste",
+    "published": "Objavljeno",
+    "comments": "Komentari dan po dan",
+    "answered": "Odgovorio agent",
+    "brought": "Prosleđeno vama",
+    "days": [
+      "Pon",
+      "Uto",
+      "Sre",
+      "Čet",
+      "Pet",
+      "Sub",
+      "Ned"
+    ],
+    "note": "Primer, a ne merenje."
   }
 }

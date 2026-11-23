@@ -48,5 +48,16 @@
     ],
     "see": "Sjáðu það að verki á <restaurant>veitingastað</restaurant>, í <shop>verslun</shop> eða á <hotel>hóteli</hotel>, eða lestu um <crm>CRM og samskiptaleiðir viðskiptavina</crm> sem þjónustan byggir á.",
     "cta": "Biðja um boð"
+  },
+  "flow": {
+    "label": "Hvernig spurningu viðskiptavinar er svarað",
+    "channels": "Þar sem viðskiptavinir skrifa",
+    "inbox": "Eitt pósthólf",
+    "inboxText": "Hvert samtal lendir í Viðskiptavinum.",
+    "agent": "Umboðsmaðurinn",
+    "agentText": "Leitar í möppunum sem þú valdir.",
+    "answer": "Svarar úr skjölunum þínum",
+    "handover": "Eða afhendir manneskju",
+    "handoverText": "Þegar svarið er ekki í skjölunum."
   }
 }

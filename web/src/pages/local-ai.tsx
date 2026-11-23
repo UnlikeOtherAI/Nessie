@@ -3,6 +3,7 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { LocalAiRoutes } from './area-visuals/local-ai-routes'
 import { GuideFigure } from './guide-section'
 import { localModelsMedia } from './local-models-media'
 
@@ -21,6 +22,7 @@ export const LocalAiPage = () => {
 
       <h2 id="two-ways">{copy.ways.title}</h2>
       <ul>{copy.ways.items.map((item) => <li key={item}><Rich text={item} /></li>)}</ul>
+      <LocalAiRoutes />
       <p>{copy.ways.after}</p>
       <GuideFigure copy={copy.ways.figure} picture={localModelsMedia.aiTab} />
 

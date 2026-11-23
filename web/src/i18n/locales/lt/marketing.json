@@ -49,5 +49,25 @@
     "title": "Pradėkite nuo vienos paskyros",
     "text": "Prijunkite vieną socialinę paskyrą komandos naršyklėje, suteikite vienam agentui naršyklės prieigą ir paprašykite kitos savaitės įrašų. Pažiūrėkite, kaip tai naudoja <brewery>alaus darykla</brewery>, <restaurant>restoranas</restaurant> ar <shop>parduotuvė</shop> arba kaip <sales>pardavimai</sales> dirba su tais pačiais kontaktais.",
     "cta": "Prašyti kvietimo"
+  },
+  "week": {
+    "title": "Vienas rinkodaros agentas, vienos savaitės pavyzdys",
+    "posts": "Įrašai",
+    "drafted": "Parengė agentas",
+    "approved": "Patvirtinote jūs",
+    "published": "Paskelbta",
+    "comments": "Komentarai pagal dienas",
+    "answered": "Atsakė agentas",
+    "brought": "Perduota jums",
+    "days": [
+      "Pr",
+      "An",
+      "Tr",
+      "Kt",
+      "Pn",
+      "Št",
+      "Sk"
+    ],
+    "note": "Pavyzdys, o ne matavimas."
   }
 }

@@ -66,5 +66,24 @@
   "close": {
     "see": "Katso, miten tämä toimii <restaurant>ravintolassa</restaurant>, <shop>kaupassa</shop>, <hotel>hotellissa</hotel> tai <escapeRoom>pakohuoneessa</escapeRoom>, tai lue, miten <sales>myyntiosasto</sales> toimii samoilla kanavilla.",
     "cta": "Pyydä kutsu"
+  },
+  "channels": {
+    "web": "Verkkosivun chat",
+    "email": "Sähköposti",
+    "text": "Tekstiviestit",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Yksi asiakastietue, johon jokainen kanava kirjoittaa",
+    "stage": "Asiakas",
+    "history": "Kaikki keskustelut yhdessä paikassa",
+    "items": {
+      "web": "Kysyi toimitusajoista",
+      "email": "Sai tarjouksen",
+      "instagram": "Vastasi tarinaan",
+      "text": "Vahvisti tapaamisen"
+    }
   }
 }

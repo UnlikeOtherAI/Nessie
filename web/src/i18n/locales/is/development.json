@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Forritunarlota í Dev-hluta Nessie: Claude Code á smíðatölvu biður um að keyra próf verkefnisins og býður upp á hnappa til að samþykkja eða hafna.",
     "caption": "Claude Code spyr áður en það keyrir skipun. Eigandinn svarar í Dev."
+  },
+  "flow": {
+    "label": "Frá áætlun til yfirfarins kóða",
+    "you": "Þú",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Áætlun",
+        "text": "Þú lýsir verkinu."
+      },
+      {
+        "title": "Verkmiðar",
+        "text": "CTO skrifar þá á borðið."
+      },
+      {
+        "title": "Lota",
+        "text": "Claude Code eða Codex vinnur á tölvunni þinni."
+      },
+      {
+        "title": "Samþykki",
+        "text": "Þú svarar spurningum þess úr Dev."
+      },
+      {
+        "title": "Yfirferð",
+        "text": "Þú ferð yfir niðurstöðuna."
+      }
+    ]
   }
 }

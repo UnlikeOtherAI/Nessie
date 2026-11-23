@@ -44,5 +44,22 @@
     "title": "Setja upp",
     "text": "Skref-fyrir-skref leiðbeiningar, með nákvæmum vistföngum sem virka og útskýringu á hverri stöðu, eru í <guide>Gervigreindarlíkön á þínum eigin tölvum</guide>. Uppsetning forritsins er í <setup>Setja upp Nessie Computer</setup>.",
     "cta": "Biðja um boð"
+  },
+  "routes": {
+    "label": "Hvert beiðnin fer",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Tölvan þín eða skrifstofunetið",
+    "plan": {
+      "title": "Þín eigin gervigreindaráskrift",
+      "program": "Codex eða Claude Code",
+      "provider": "OpenAI eða Anthropic",
+      "note": "Líkanið keyrir í skýi þjónustuaðilans."
+    },
+    "hosted": {
+      "title": "Líkan sem þú hýsir",
+      "server": "Líkanaþjónninn þinn",
+      "note": "Beiðnin fer ekki út fyrir netið þitt."
+    }
   }
 }

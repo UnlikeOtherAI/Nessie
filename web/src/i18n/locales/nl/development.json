@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Een codesessie in het onderdeel Dev van Nessie: Claude Code op een build-Mac vraagt om de tests van het project te draaien, met knoppen om goed te keuren of af te wijzen.",
     "caption": "Claude Code vraagt eerst toestemming voordat het een opdracht uitvoert. De eigenaar beantwoordt dat vanuit Dev."
+  },
+  "flow": {
+    "label": "Van plan naar gecontroleerde code",
+    "you": "Jij",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Jij beschrijft het werk."
+      },
+      {
+        "title": "Tickets",
+        "text": "De CTO schrijft ze op het bord."
+      },
+      {
+        "title": "Sessie",
+        "text": "Claude Code of Codex werkt op je computer."
+      },
+      {
+        "title": "Goedkeuring",
+        "text": "Jij beantwoordt zijn vragen vanuit Dev."
+      },
+      {
+        "title": "Controle",
+        "text": "Jij bekijkt het resultaat."
+      }
+    ]
   }
 }

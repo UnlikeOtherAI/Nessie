@@ -48,5 +48,16 @@
     ],
     "see": "See it at work in a <restaurant>restaurant</restaurant>, a <shop>shop</shop> or a <hotel>hotel</hotel>, or read about the <crm>CRM and customer channels</crm> behind it.",
     "cta": "Request an invitation"
+  },
+  "flow": {
+    "label": "How a customer’s question is answered",
+    "channels": "Where customers write",
+    "inbox": "One inbox",
+    "inboxText": "Every conversation lands in Clients.",
+    "agent": "The agent",
+    "agentText": "Searches the folders you chose.",
+    "answer": "Answers from your documents",
+    "handover": "Or hands it to a person",
+    "handoverText": "When the documents do not have the answer."
   }
 }

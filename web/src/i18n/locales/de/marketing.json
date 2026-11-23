@@ -49,5 +49,25 @@
     "title": "Beginnen Sie mit einem Konto",
     "text": "Melden Sie ein Social-Media-Konto im Browser des Teams an, geben Sie einem Agenten Browserzugriff und bitten Sie ihn um die Beiträge der nächsten Woche. Sehen Sie, wie eine <brewery>Brauerei</brewery>, ein <restaurant>Restaurant</restaurant> oder ein <shop>Geschäft</shop> das nutzt, oder wie der <sales>Vertrieb</sales> mit denselben Kontakten arbeitet.",
     "cta": "Einladung anfordern"
+  },
+  "week": {
+    "title": "Ein Marketing-Agent, eine Beispielwoche",
+    "posts": "Beiträge",
+    "drafted": "Vom Agenten entworfen",
+    "approved": "Von Ihnen freigegeben",
+    "published": "Veröffentlicht",
+    "comments": "Kommentare, Tag für Tag",
+    "answered": "Vom Agenten beantwortet",
+    "brought": "An Sie weitergereicht",
+    "days": [
+      "Mo",
+      "Di",
+      "Mi",
+      "Do",
+      "Fr",
+      "Sa",
+      "So"
+    ],
+    "note": "Ein Beispiel, keine Messung."
   }
 }

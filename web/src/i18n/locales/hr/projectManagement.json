@@ -54,5 +54,17 @@
       "alt": "Prikaz Popis: svaki zadatak u jednom retku, zadaci epova Allergen labels i Menu photography uvučeni ispod njih, svaki sa svojim stupcem, zaduženom osobom i rokom.",
       "caption": "Epici okupljaju veće cjeline posla."
     }
+  },
+  "holders": {
+    "title": "Tko drži zadatke na jednoj ploči",
+    "people": "Ljudi",
+    "agents": "Agenti",
+    "columns": [
+      "Za napraviti",
+      "U tijeku",
+      "Pregled",
+      "Gotovo"
+    ],
+    "note": "Primjer ploče, a ne mjerenje. Agentov zadatak čeka u Pregledu dok ga osoba ne provjeri."
   }
 }

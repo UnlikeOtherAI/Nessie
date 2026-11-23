@@ -49,5 +49,25 @@
     "title": "Zacznij od jednego konta",
     "text": "Zaloguj jedno konto społecznościowe w przeglądarce zespołu, daj jednemu agentowi dostęp do przeglądarki i poproś go o posty na przyszły tydzień. Zobacz, jak używa tego <brewery>browar</brewery>, <restaurant>restauracja</restaurant> albo <shop>sklep</shop>, lub jak na tych samych kontaktach działa <sales>sprzedaż</sales>.",
     "cta": "Poproś o zaproszenie"
+  },
+  "week": {
+    "title": "Jeden agent marketingowy, jeden przykładowy tydzień",
+    "posts": "Posty",
+    "drafted": "Napisane przez agenta",
+    "approved": "Zatwierdzone przez ciebie",
+    "published": "Opublikowane",
+    "comments": "Komentarze, dzień po dniu",
+    "answered": "Odpowiedział agent",
+    "brought": "Przekazane tobie",
+    "days": [
+      "Pn",
+      "Wt",
+      "Śr",
+      "Czw",
+      "Pt",
+      "Sob",
+      "Nd"
+    ],
+    "note": "Przykład, nie pomiar."
   }
 }

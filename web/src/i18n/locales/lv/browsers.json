@@ -52,5 +52,23 @@
     "text": "Pārlūkprogramma ir lēnāka nekā savienotājs, un tīmekļa vietne zem tās var mainīties. Kur sistēma piedāvā pienācīgu savienojumu — Google Workspace, Xero, HubSpot vai jebkura lietotne Lietotņu veikalā —, aģenti izmanto to un pārlūkprogrammu atstāj visam pārējam. Jūsu pašu programmatūrā <employees>digitālais darbinieks</employees> strādā lapā blakus personai, kas to lieto.",
     "see": "Redziet to darbībā <restaurant>restorānā</restaurant>, <escapeRoom>izbēgšanas istabā</escapeRoom>, <architects>arhitektu birojā</architects> vai <shop>veikalā</shop>.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "reach": {
+    "label": "Kādas vietnes sasniedz katra pārlūkprogramma",
+    "cloud": {
+      "title": "Komandas mākoņa pārlūkprogramma",
+      "text": "To koplieto komandas aģenti, katram savas cilnes."
+    },
+    "computer": {
+      "title": "Pārlūkprogramma jūsu datorā",
+      "text": "Ar tur instalēto Nessie lietotni."
+    },
+    "sites": {
+      "public": "Publiskas vietnes",
+      "network": "Sistēmas jūsu pašu tīklā",
+      "address": "Vietnes, kas uzticas tikai jūsu biroja adresei"
+    },
+    "yes": "Sasniedz",
+    "no": "Nesasniedz"
   }
 }
