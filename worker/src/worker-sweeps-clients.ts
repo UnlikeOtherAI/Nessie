@@ -53,7 +53,7 @@ const startMetaVerifySweep = (deps: { prisma: PrismaClient; abortSignal: AbortSi
 
 const startQuestionAnswerRecovery = (deps: {
   prisma: PrismaClient; abortSignal: AbortSignal; realtimeTransport: PgRealtimeTransport
-  humanAuthorityAdmission?: HumanAuthorityAdmission
+  humanAuthorityAdmission: HumanAuthorityAdmission
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
 }) => {
   let running = false
@@ -78,8 +78,8 @@ const startQuestionAnswerRecovery = (deps: {
  * the newsletter, outreach and Outbox sweeps.
  */
 export const startClientsSweeps = (deps: {
-  humanAuthorityAdmission?: HumanAuthorityAdmission
-  personDisplays?: LivePersonDisplayResolver
+  humanAuthorityAdmission: HumanAuthorityAdmission
+  personDisplays: LivePersonDisplayResolver
 
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   pool: SweepLockPool
