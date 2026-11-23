@@ -108,7 +108,9 @@
         "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un SMS. Nu se bifează niciodată decât dacă persoana îl bifează",
         "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează",
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
-        "agentsWrite": "Crearea agenților, schimbarea instrucțiunilor și a nivelului de model ai acestora și darea de subagenți. Nu se bifează niciodată decât dacă persoana îl bifează"
+        "agentsWrite": "Crearea agenților, schimbarea instrucțiunilor și a nivelului de model ai acestora și darea de subagenți. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
+        "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează"
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
       "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."

@@ -105,6 +105,9 @@
   "sidebar": {
     "threads": "Threads",
     "unreadMessages": "Ungelesene Nachrichten",
+    "calendars": "Kalender",
+    "calendarOverview": "Übersicht",
+    "calendarOwn": "Ihr Kalender",
     "unreadCount": "Ungelesen ({{count}})",
     "createChannel": "Kanal erstellen",
     "sharedChannels": "Gemeinsame Kanäle",

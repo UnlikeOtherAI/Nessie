@@ -6,7 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, computeScopeHash, sealSecret } from '@nessie/comms-connect'
 import { writeScopedSetting } from '@nessie/runtime'
 import {
-  CALENDAR_VISIBILITY_SETTING_KEY, PERSON_COLOUR_SETTING_KEY, type AuthorizedActionContext, type TeamCalendarWeek,
+  CALENDAR_VISIBILITY_SETTING_KEY, defaultWorkingHours, PERSON_COLOUR_SETTING_KEY, TIME_OFF_SETTING_KEY,
+  WORKING_HOURS_SETTING_KEY, type AuthorizedActionContext, type TeamCalendarWeek,
 } from '@nessie/schemas'
 import { projectTaskVisibilityFor } from '@nessie/team-admin'
 
@@ -32,9 +33,12 @@ const googleEvents = (token: string) => {
   switch (token) {
     case 'token-mum': return [
       { id: 'mum-1', summary: 'Dentist', location: 'High St', status: 'confirmed',
+        attendees: [{ email: 'mum-google@example.test' }, { email: 'reception@dentist.test' }],
         start: { dateTime: '2026-11-17T09:00:00+00:00' }, end: { dateTime: '2026-11-17T10:00:00+00:00' } },
       { id: 'mum-2', summary: 'Therapy', visibility: 'private', status: 'confirmed',
         start: { dateTime: '2026-11-18T12:00:00+00:00' }, end: { dateTime: '2026-11-18T13:00:00+00:00' } },
+      { id: 'mum-3', summary: 'Hold', visibility: 'private', transparency: 'transparent', status: 'confirmed',
+        start: { dateTime: '2026-11-20T09:00:00+00:00' }, end: { dateTime: '2026-11-20T10:00:00+00:00' } },
     ]
     case 'token-gran': return [{ id: 'gran-1', summary: 'Bridge club', status: 'confirmed',
       start: { dateTime: '2026-11-19T14:00:00+00:00' }, end: { dateTime: '2026-11-19T16:00:00+00:00' } }]
@@ -52,6 +56,8 @@ const graphDadEvents = [
     start: { dateTime: '2026-11-18T12:00:00.0000000', timeZone: 'UTC' }, end: { dateTime: '2026-11-18T13:00:00.0000000', timeZone: 'UTC' } },
   { id: 'dad-3', subject: 'Cancelled', showAs: 'busy', sensitivity: 'normal', isAllDay: false, isCancelled: true,
     start: { dateTime: '2026-11-18T08:00:00.0000000', timeZone: 'UTC' }, end: { dateTime: '2026-11-18T09:00:00.0000000', timeZone: 'UTC' } },
+  { id: 'dad-4', subject: 'Away', showAs: 'oof', sensitivity: 'normal', isAllDay: false, isCancelled: false,
+    start: { dateTime: '2026-11-20T09:00:00.0000000', timeZone: 'UTC' }, end: { dateTime: '2026-11-20T17:00:00.0000000', timeZone: 'UTC' } },
 ]
 
 const recordingFetch = (calls: Call[], failing: Set<string>) => async (
@@ -138,6 +144,19 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
     await colour('gran', 'sun')
     await colour('outsider', 'orange')
     // Dad and Tom chose no colour.
+    const own = (name: (typeof names)[number], key: string, value: unknown) => writeScopedSetting(prisma, {
+      organizationId: org.id, scope: 'user', userId: users[name]!.id, key, value, locked: false, updatedByUserId: users[name]!.id,
+    })
+    // Gran hides her calendar, and still tells the team when she works and when she is away.
+    const granHours = defaultWorkingHours('Europe/London')
+    await own('gran', WORKING_HOURS_SETTING_KEY, granHours)
+    await own('gran', TIME_OFF_SETTING_KEY, { entries: [
+      { id: 'off-gran-1', start: '2026-11-19T00:00:00.000Z', end: '2026-11-21T00:00:00.000Z' },
+      { id: 'off-gran-2', start: '2026-12-24T00:00:00.000Z', end: '2026-12-27T00:00:00.000Z' },
+    ] })
+    await own('mum', TIME_OFF_SETTING_KEY, { entries: [
+      { id: 'off-mum-1', start: '2026-11-22T12:00:00.000Z', end: '2026-11-22T18:00:00.000Z' },
+    ] })
 
     await prisma.task.create({ data: { organizationId: org.id, teamId: home.id, title: 'Swimming',
       dueDate: new Date('2026-11-19T17:00:00Z'), createdByUserId: users.mum!.id, assigneeUserId: users.tom!.id } })
@@ -163,8 +182,9 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
         teamId: context.tenant.teamId!, userId: context.actor.actorId,
       }),
     } as unknown as RouteDeps, { fetch: recordingFetch(calls, failing) })
-    const read = async () => {
-      const response = await app.inject({ method: 'GET', url: `/api/calendar/team-week?from=${FROM}&to=${TO}` })
+    const read = async (people?: string) => {
+      const response = await app.inject({ method: 'GET',
+        url: `/api/calendar/team-week?from=${FROM}&to=${TO}${people === undefined ? '' : `&people=${people}`}` })
       return { status: response.statusCode, body: response.json() as { data: TeamCalendarWeek } & { error?: { code: string } } }
     }
     const byName = (week: TeamCalendarWeek) => new Map(week.people.map((person) => [person.displayName, person]))
@@ -177,16 +197,32 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       assert.deepEqual([...people.keys()], ['mum', 'dad', 'gran', 'tom'], 'the reader first, and nobody from another team')
       const mum = people.get('mum')!
       assert.equal(mum.self, true)
-      assert.deepEqual(mum.events.map((event) => event.title), ['Dentist', 'Therapy'], 'the owner sees their own week whole')
+      assert.deepEqual(mum.events.map((event) => event.title), ['Dentist', 'Therapy', 'Hold'], 'the owner sees their own week whole')
+      assert.deepEqual(mum.events.map((event) => event.free ?? false), [false, false, true], 'and which of it they marked free')
+      assert.deepEqual(first.body.data.roster, [
+        { userId: users.mum!.id, displayName: 'mum', self: true, colour: 'violet' },
+        { userId: users.dad!.id, displayName: 'dad', self: false, colour: null },
+        { userId: users.gran!.id, displayName: 'gran', self: false, colour: 'sun' },
+        { userId: users.tom!.id, displayName: 'tom', self: false, colour: null },
+      ], 'the roster names the team, the reader first, and nothing of anybody\'s calendar')
       const dad = people.get('dad')!
       assert.equal(dad.sharing, 'busy')
       assert.equal(dad.calendar, 'connected')
-      assert.deepEqual(dad.events, [{ id: 'e0', start: '2026-11-17T15:30:00.000Z', end: '2026-11-17T17:15:00.000Z', allDay: false }],
-        'only busy: a time, no title or place; free and cancelled time is left out')
+      assert.deepEqual(dad.events, [
+        { id: 'e0', start: '2026-11-17T15:30:00.000Z', end: '2026-11-17T17:15:00.000Z', allDay: false },
+        { id: 'e1', start: '2026-11-20T09:00:00.000Z', end: '2026-11-20T17:00:00.000Z', allDay: false, away: true },
+      ], 'only busy: a time, no title or place; free and cancelled time is left out; out of office says so')
       const gran = people.get('gran')!
       assert.equal(gran.calendar, 'hidden')
       assert.deepEqual(gran.events, [])
       assert.equal(calls.some((call) => call.token === 'token-gran'), false, 'a calendar that shows nothing is not even read')
+      assert.deepEqual(gran.workingHours, granHours, 'her hours are hers to tell the team, whatever she shows of her calendar')
+      assert.deepEqual(gran.timeOff, [{ start: '2026-11-19T00:00:00.000Z', end: '2026-11-21T00:00:00.000Z' }],
+        'and so is her time off in the range, without the id that names it in her own list')
+      assert.equal(dad.workingHours, null, 'no hours set is no hours')
+      assert.deepEqual(mum.timeOff, [{ id: 'off-mum-1', start: '2026-11-22T12:00:00.000Z', end: '2026-11-22T18:00:00.000Z' }],
+        'the reader\'s own time off carries its id')
+      assert.deepEqual(mum.events[0]!.guests, ['reception@dentist.test'], 'the owner sees who an event is with, never herself')
       assert.equal(people.get('tom')!.calendar, 'not_connected', 'a mail-only account is, to a teammate, no calendar')
       assert.equal(people.get('tom')!.connections, undefined, 'nobody sees another person\'s accounts')
       assert.equal(calls.some((call) => call.token === 'token-outsider' || call.token === 'token-dad-work'), false,
@@ -198,18 +234,44 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       // Tom reads it: Mum shows everything, except what she marked private.
       actor = actorFor('tom', home.id)
       const tomView = byName((await read()).body.data)
-      assert.deepEqual(tomView.get('mum')!.events.map((event) => event.title ?? 'busy'), ['Dentist', 'busy'])
+      assert.deepEqual(tomView.get('mum')!.events.map((event) => event.title ?? 'busy'), ['Dentist', 'busy'],
+        'a private event is a busy block; a private one marked free is no block at all')
       assert.equal(tomView.get('mum')!.events[0]!.location, 'High St')
+      assert.equal(tomView.get('mum')!.events[0]!.guests, undefined, 'everything is title, time and place: nobody\'s name')
+      assert.deepEqual(tomView.get('mum')!.timeOff, [{ start: '2026-11-22T12:00:00.000Z', end: '2026-11-22T18:00:00.000Z' }])
+      // Mum chooses to show guests too; private events stay blocks.
+      await choose('mum', 'guests')
+      const withGuests = byName((await read()).body.data).get('mum')!
+      assert.equal(withGuests.sharing, 'guests')
+      assert.deepEqual(withGuests.events.map((event) => event.guests ?? null), [['reception@dentist.test'], null])
+      assert.deepEqual(withGuests.events.map((event) => event.title ?? 'busy'), ['Dentist', 'busy'])
+      await choose('mum', 'everything')
       const tomSelf = tomView.get('tom')!
       assert.equal(tomSelf.calendar, 'needs_permission')
       assert.deepEqual(tomSelf.connections, [{ id: tomMail.id, provider: 'microsoft', account: 'tom-microsoft@example.test', state: 'needs_permission' }])
 
       // Dad changes his choice; the next read follows it at once.
       await choose('dad', 'everything')
-      assert.deepEqual(byName((await read()).body.data).get('dad')!.events.map((event) => event.title), ['Football run', 'Lunch maybe'])
+      const dadShown = byName((await read()).body.data).get('dad')!.events
+      assert.deepEqual(dadShown.map((event) => event.title), ['Football run', 'Lunch maybe', 'Away'])
+      assert.deepEqual(dadShown.map((event) => event.free ?? false), [false, true, false], 'free time is shown as free, never as busy')
+      assert.deepEqual(dadShown.map((event) => event.away ?? false), [false, false, true])
       await choose('dad', 'nothing')
       assert.equal(byName((await read()).body.data).get('dad')!.calendar, 'hidden')
       await choose('dad', 'busy')
+
+      // Narrowed to Dad and a stranger: only Dad's calendar is read, the roster still names everybody.
+      calls.length = 0
+      const narrowed = (await read(`${users.dad!.id},${users.outsider!.id}`)).body.data
+      assert.deepEqual(narrowed.people.map((person) => person.displayName), ['dad'],
+        'a name outside the team selects nobody')
+      assert.deepEqual(narrowed.roster.map((person) => person.displayName), ['tom', 'mum', 'dad', 'gran'])
+      assert.deepEqual([...new Set(calls.map((call) => call.token))], ['token-dad'], 'nobody else\'s calendar is read')
+      assert.equal(narrowed.roster.find((person) => person.displayName === 'mum')!.colour, 'violet')
+      // Names that are not ids are refused before anything is read.
+      calls.length = 0
+      assert.equal((await read('dad')).status, 400)
+      assert.equal(calls.length, 0)
 
       // A calendar that cannot be read is said to be unavailable, never an empty week.
       failing.add('token-dad')
@@ -227,6 +289,11 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       await prisma.scopedSetting.updateMany({ where: { organizationId: org.id, userId: users.mum!.id, key: PERSON_COLOUR_SETTING_KEY },
         data: { value: 'magenta' } })
       assert.equal(byName((await read()).body.data).get('mum')!.colour, null)
+
+      // Hours that do not parse are no hours, and the read still answers.
+      await prisma.scopedSetting.updateMany({ where: { organizationId: org.id, userId: users.gran!.id, key: WORKING_HOURS_SETTING_KEY },
+        data: { value: { timeZone: 'Europe/London' } } })
+      assert.equal(byName((await read()).body.data).get('gran')!.workingHours, null)
 
       // Someone outside the selected team reads nothing of it.
       actor = actorFor('outsider', home.id)

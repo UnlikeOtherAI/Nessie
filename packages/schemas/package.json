@@ -77,7 +77,7 @@
     "test:email-media-agents": "node --test --import tsx src/__tests__/connected-mail.test.ts",
     "test:email-media": "node --test --test-concurrency=1 --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/comms-email-draft.test.ts",
     "test:document-public-links": "node --test --import tsx src/__tests__/document-public-links.test.ts src/__tests__/rich-email.test.ts",
-    "test:family-calendar": "node --test --import tsx src/__tests__/microsoft-capabilities.test.ts src/__tests__/team-calendar.test.ts src/__tests__/google-capabilities.test.ts",
+    "test:family-calendar": "node --test --import tsx src/__tests__/microsoft-capabilities.test.ts src/__tests__/team-calendar.test.ts src/__tests__/team-availability.test.ts src/__tests__/google-capabilities.test.ts",
     "test:family-rules": "node --test --import tsx src/__tests__/agent-hours.test.ts",
     "test:family-me": "node --test --import tsx src/__tests__/person-settings.test.ts src/__tests__/team-calendar.test.ts",
     "test:family-setup": "node --test --import tsx src/__tests__/person-first-run.test.ts src/__tests__/person-settings.test.ts",

@@ -61,9 +61,11 @@
   },
   "sharing": {
     "title": "Co z vašeho kalendáře vidí rodina",
+    "guests": "Všechno i s kým",
     "everything": "Všechno",
     "busy": "Jen obsazené časy",
     "nothing": "Nic",
+    "guestsHelp": "Rodina vidí, co máte v plánu, kdy, kde a s kým. Co jste označili jako soukromé, uvidí jen jako obsazený čas.",
     "everythingHelp": "Rodina vidí, co máte v plánu, kdy a kde. Co jste označili jako soukromé, uvidí jen jako obsazený čas.",
     "busyHelp": "Rodina vidí, kdy máte obsazeno, ale ne co to je.",
     "nothingHelp": "Rodina z vašeho kalendáře neuvidí nic. Svůj týden dál vidíte v Kalendáři.",

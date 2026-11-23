@@ -6,6 +6,7 @@ import { agentTelephoneVoiceTools } from './tools/agent-telephone-voice.js'
 import { agentTemplateTools } from './tools/agent-templates.js'
 import { agentTools } from './tools/agents.js'
 import { boardTools } from './tools/boards.js'
+import { calendarTools } from './tools/calendar.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsChannelTools } from './tools/clients-channels.js'
@@ -118,6 +119,14 @@ export const nessieMcpToolSections = (
       ...agentTools(),
       ...agentTemplateTools(),
       ...agentTelephoneVoiceTools(),
+    ],
+  },
+  {
+    id: 'calendar',
+    title: 'Calendar',
+    summary: 'See who in the team is busy, away or free, schedule a meeting, and keep calendars in Nessie.',
+    tools: [
+      ...calendarTools(),
     ],
   },
   {

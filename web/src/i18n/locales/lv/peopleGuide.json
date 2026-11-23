@@ -1,5 +1,15 @@
 {
   "intro": "Cilvēki parāda, kas ir komandā, ar kuru jūs strādājat. Šeit varat uzaicināt jaunu cilvēku un sekot uzaicinājumiem, kas vēl gaida atbildi. Organizācijas īpašnieki un administratori šajā pašā lapā pārvalda arī visus organizācijas cilvēkus.",
+  "figures": {
+    "calendar": {
+      "alt": "Kalendāra lapa ar vienu rindu katram cilvēkam: aizņemti bloki, svītrots laiks prombūtnē un ārpus darba laika, trīs rindas, kas skaidro, kāpēc kalendārs nav rādīts, un zaļš brīvs bloks pirmajā rindā.",
+      "caption": "Brīvi visiem rāda, kad visi, kuru kalendāru var pārbaudīt, strādā un ir brīvi."
+    },
+    "nessieCalendars": {
+      "alt": "Lapa Kalendārs ar komandas kalendāru kā rindu virs cilvēkiem, kurā ir viens notikums, un tas pats notikums tā cilvēka rindā, kuru tas nosauc.",
+      "caption": "Komandas kalendārs ir rinda virs cilvēkiem. Tā notikumi aizņem laiku no cilvēkiem, kurus tie nosauc."
+    }
+  },
   "sections": {
     "where": {
       "title": "Kur to atrast",
@@ -55,6 +65,40 @@
       "text": [
         "Cilvēki, kuru piekļuve ir apturēta, netiek rādīti sarakstos. Lai tos redzētu, ieslēdziet <strong>Rādīt neaktīvos</strong> cilnes rindas beigās, cilnē <strong>Dalībnieki</strong> vai <strong>Visi organizācijā</strong>. Saraksts tad rāda deaktivizētos cilvēkus aktīvo vietā.",
         "Lai atjaunotu kādam piekļuvi, īpašnieks vai administrators ieslēdz slēdzi, atver cilvēku sadaļā <strong>Visi organizācijā</strong> un nospiež <strong>Reaktivizēt organizācijā</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Redziet, kas ir brīvs, un ieplānojiet sapulci",
+      "text": [
+        "<strong>Kalendārs</strong> rāda jūsu komandas laiku vienā lapā: katram cilvēkam ir sava rinda, un dienas stundas ir attēlotas pa visu lapu. Krāsains bloks ir laiks, kad šis cilvēks ir aizņemts. Svītrots laiks ir laiks, kad viņš ir prombūtnē vai nestrādā. Zaļš bloks pirmajā rindā, <strong>Brīvi visiem</strong>, ir laiks, kad visi ekrānā redzamie cilvēki strādā un ir brīvi.",
+        "Katrs cilvēks izvēlas, ko komanda redz no viņa kalendāra: <strong>Nosaukumi, vietas un viesi</strong>, <strong>Nosaukumi un vietas</strong>, <strong>Tikai aizņemts</strong> vai <strong>Nekas</strong>. Nevienu citu izvēli nevar mainīt, pat ne īpašnieks vai administrators. Darba laiks un prombūtne vienmēr ir redzami."
+      ],
+      "steps": [
+        "Atveriet <strong>Kanāli</strong> un sadaļā <strong>Kalendāri</strong> nospiediet <strong>Pārskats</strong>. Sadaļā <strong>Jūsu kalendārs</strong> nospiediet <strong>Savienot Google Calendar</strong> vai <strong>Savienot Outlook</strong>, lai redzētu arī savu laiku. Pēc tam jūsu konts ir uzskaitīts sadaļā <strong>Kalendāri</strong>: nospiediet to, lai atvērtu savu nedēļu.",
+        "Izvēlieties <strong>Diena</strong> vai <strong>Nedēļa</strong>. Nospiediet <strong>Visi</strong>, lai izvēlētos cilvēkus, ko rādīt, vai nospiediet vārdu, lai redzētu šīs personas nedēļu.",
+        "Pārbaudiet <strong>Jūsu darba laiks</strong>. Sākotnēji tas ir no pirmdienas līdz piektdienai, no 09:00 līdz 17:00. Mainiet laikus vai noņemiet atzīmi no dienas, kurā nestrādājat. Brīvdienas pievienojiet zem <strong>Prombūtne</strong>.",
+        "Izvēlieties sapulces ilgumu: <strong>30 min</strong>, <strong>1 h</strong> vai <strong>2 h</strong>, pēc tam nospiediet zaļu bloku rindā <strong>Brīvi visiem</strong> vai nospiediet <strong>Ieplānot sapulci</strong>.",
+        "Dodiet sapulcei nosaukumu, pārbaudiet viesus un nospiediet <strong>Izveidot un uzaicināt</strong>. Sapulce tiek pievienota jūsu kalendāram, un jūsu kalendārs nosūta uzaicinājumus."
+      ],
+      "after": [
+        "Rinda, kurā rakstīts <strong>Kalendārs nav savienots</strong>, <strong>Kalendāru pašlaik nevar nolasīt</strong> vai <strong>Komandai nerāda neko no sava kalendāra</strong>, nekad netiek skaitīta kā brīva. Šo cilvēku joprojām varat uzaicināt.",
+        "Aģenti redz komandas kalendāru tikai tik tālu, cik katrs cilvēks to rāda, un tikai cilvēkam, kura labā viņi strādā. Aģents jautā, pirms nosūta uzaicinājumus."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Glabājiet kalendāru Nessie",
+      "text": [
+        "Dažas lietas nav nevienā Google vai Outlook kalendārā: uzņēmuma brīvdienas, dežūru grafiks, sapulču telpa, palaišana. Glabājiet tās kalendārā Nessie. <strong>Komandas kalendārs</strong> ir paredzēts visiem komandas dalībniekiem, bet <strong>Projekta kalendārs</strong> – viena projekta dalībniekiem.",
+        "Notikums aizņem laiku tikai no cilvēkiem, kurus tas nosauc. Atzīmējiet <strong>Visi komandā</strong> uzņēmuma brīvdienai vai neatzīmējiet nevienu datumam, kas ir tikai atgādinājums. Nekas nevienam netiek nosūtīts."
+      ],
+      "steps": [
+        "Lapā <strong>Kalendārs</strong> ritiniet līdz <strong>Kalendāri, ko glabā Nessie</strong>. Ierakstiet nosaukumu zem <strong>Jauns kalendārs</strong>, izvēlieties <strong>Visa komanda</strong> vai projektu un nospiediet <strong>Izveidot kalendāru</strong>.",
+        "Kalendārs parādās kā rinda virs cilvēkiem. Nospiediet plusu blakus tā nosaukumam, lai pievienotu notikumu. Tas ir uzskaitīts arī sadaļā <strong>Kalendāri</strong> izvēlnē: nospiediet to tur, lai redzētu tikai šo kalendāru.",
+        "Piešķiriet notikumam nosaukumu un laiku, atzīmējiet cilvēkus, no kuriem tas aizņem laiku, un nospiediet <strong>Saglabāt notikumu</strong>. Atzīmējiet <strong>Viņi šajā laikā ir prombūtnē, piemēram, atvaļinājumā</strong>, lai šos cilvēkus rādītu kā prombūtnē.",
+        "Nospiediet notikumu, lai to mainītu vai noņemtu. Blakus kalendāra nosaukumam <strong>Pārdēvēt</strong> piešķir jaunu nosaukumu, bet <strong>Noņemt</strong> noņem kalendāru kopā ar tā notikumiem."
+      ],
+      "after": [
+        "Nav Google vai Outlook kalendāra? Nospiediet <strong>Glabāt kalendāru Nessie</strong>. Jūsu komanda tad redz, kad esat aizņemts, tiktāl, cik izvēlaties, un jūs skaitāties <strong>Brīvi visiem</strong>."
       ]
     },
     "supervised": {

@@ -1,5 +1,15 @@
 {
   "intro": "Persone mostra chi fa parte del team in cui stai lavorando. Da qui puoi invitare qualcuno di nuovo e seguire gli inviti ancora in attesa. Proprietari e amministratori dell’organizzazione gestiscono anche tutte le persone dell’organizzazione nella stessa pagina.",
+  "figures": {
+    "calendar": {
+      "alt": "La pagina Calendario con una riga per persona: blocchi occupati, tratteggio per le assenze e per il tempo fuori orario di lavoro, tre righe che dicono perché non viene mostrato alcun calendario e un blocco verde libero nella prima riga.",
+      "caption": "Liberi tutti mostra quando tutte le persone il cui calendario può essere verificato lavorano e sono libere."
+    },
+    "nessieCalendars": {
+      "alt": "La pagina Calendario con un calendario del team come riga sopra le persone, con un evento, e lo stesso evento nella riga di una persona che nomina.",
+      "caption": "Un calendario del team è una riga sopra le persone. I suoi eventi occupano il tempo delle persone che nominano."
+    }
+  },
   "sections": {
     "where": {
       "title": "Dove trovarlo",
@@ -55,6 +65,40 @@
       "text": [
         "Le persone con l’accesso sospeso non compaiono nelle liste. Per vederle, attiva <strong>Mostra inattivi</strong> alla fine della riga delle schede, su <strong>Membri</strong> o su <strong>Tutti nell’organizzazione</strong>. La lista mostra allora le persone disattivate al posto di quelle attive.",
         "Per ridare l’accesso a qualcuno, un proprietario o un amministratore attiva l’interruttore, apre la persona su <strong>Tutti nell’organizzazione</strong> e preme <strong>Riattiva nell’organizzazione</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Vedere chi è libero e pianificare una riunione",
+      "text": [
+        "<strong>Calendario</strong> mostra il tempo del tuo team in una sola pagina: una riga per persona, con le ore della giornata in orizzontale. Un blocco colorato è un momento in cui la persona è occupata. Il tratteggio indica il tempo in cui è assente o non lavora. Un blocco verde nella prima riga, <strong>Liberi tutti</strong>, è un momento in cui tutte le persone mostrate lavorano e sono libere.",
+        "Ogni persona sceglie che cosa il team vede del suo calendario: <strong>Titoli, luoghi e invitati</strong>, <strong>Titoli e luoghi</strong>, <strong>Solo occupato</strong> o <strong>Niente</strong>. Nessuno può cambiare questa scelta al posto di un altro, nemmeno un proprietario o un amministratore. L’orario di lavoro e le assenze sono sempre mostrati."
+      ],
+      "steps": [
+        "Apri <strong>Canali</strong> e premi <strong>Panoramica</strong>, sotto <strong>Calendari</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana.",
+        "Scegli <strong>Giorno</strong> o <strong>Settimana</strong>. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
+        "Controlla <strong>Il tuo orario di lavoro</strong>. All’inizio è dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari, oppure togli la spunta da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>.",
+        "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
+        "Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
+      ],
+      "after": [
+        "Una riga che dice <strong>Nessun calendario collegato</strong>, <strong>Il calendario non può essere letto in questo momento</strong> o <strong>Non mostra al team nulla del suo calendario</strong> non viene mai contata come libera. Puoi comunque invitare quella persona.",
+        "Gli agenti vedono il calendario del team solo per quanto ciascuno lo mostra, e solo per la persona per cui lavorano. Un agente chiede prima di inviare gli inviti."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Tenere un calendario in Nessie",
+      "text": [
+        "Alcune cose non sono nel calendario Google o Outlook di nessuno: chiusure aziendali, turni di reperibilità, una sala riunioni, un lancio. Tienile in un calendario in Nessie. Un <strong>Calendario del team</strong> è per tutto il team, un <strong>Calendario di progetto</strong> per le persone di un progetto.",
+        "Un evento occupa il tempo solo delle persone che nomina. Spunta <strong>Tutto il team</strong> per una chiusura aziendale, oppure nessuno per una data che è solo un promemoria. Non viene inviato nulla a nessuno."
+      ],
+      "steps": [
+        "In <strong>Calendario</strong>, scorri fino a <strong>Calendari tenuti in Nessie</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
+        "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento. Compare anche nel menu, sotto <strong>Calendari</strong>: premilo lì per vedere solo quel calendario.",
+        "Dai all’evento un titolo e un orario, spunta le persone a cui occupa il tempo e premi <strong>Salva evento</strong>. Spunta <strong>In quel periodo sono assenti, per esempio per una festività</strong> per mostrare quelle persone come assenti.",
+        "Premi un evento per modificarlo o rimuoverlo. Accanto al nome di un calendario, <strong>Rinomina</strong> gli dà un nuovo nome e <strong>Rimuovi</strong> lo rimuove con i suoi eventi."
+      ],
+      "after": [
+        "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
       ]
     },
     "supervised": {

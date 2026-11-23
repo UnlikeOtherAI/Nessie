@@ -108,7 +108,9 @@
         "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad neatzīmēts, ja persona to neatzīmē",
         "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē",
         "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
-        "agentsWrite": "Aģentu izveide, to norādījumu un modeļa līmeņa maiņa un apakšaģentu piešķiršana. Nekad netiek atzīmēts, ja persona to neatzīmē"
+        "agentsWrite": "Aģentu izveide, to norādījumu un modeļa līmeņa maiņa un apakšaģentu piešķiršana. Nekad netiek atzīmēts, ja persona to neatzīmē",
+        "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
+        "calendarWrite": "Jūsu pašu darba laiks, prombūtne un tas, ko jūsu komanda redz no jūsu kalendāra, kā arī sapulces ieplānošana jūsu kalendārā, kas nosūta uzaicinājumus viesiem. Nekad netiek atzīmēts, ja persona to neatzīmē"
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."

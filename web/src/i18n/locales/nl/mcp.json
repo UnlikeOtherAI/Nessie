@@ -108,7 +108,9 @@
         "clientsSend": "Alles wat een klant ontvangt: een antwoord, een eerste e-mail of een sms. Nooit aangevinkt tenzij de persoon het aanvinkt",
         "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren. Nooit aangevinkt tenzij de persoon het aanvinkt",
         "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
-        "agentsWrite": "Agents aanmaken, hun instructies en modelniveau wijzigen, en ze subagents geven. Nooit aangevinkt tenzij de persoon het aanvinkt"
+        "agentsWrite": "Agents aanmaken, hun instructies en modelniveau wijzigen, en ze subagents geven. Nooit aangevinkt tenzij de persoon het aanvinkt",
+        "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
+        "calendarWrite": "Je eigen werktijden, verlof en wat je team van je agenda ziet, en een vergadering inplannen in je agenda, die de gasten uitnodigt. Nooit aangevinkt tenzij de persoon het aanvinkt"
       },
       "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
       "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."

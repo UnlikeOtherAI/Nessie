@@ -1,5 +1,15 @@
 {
   "intro": "Persuni juri min qiegħed fit-tim li qiegħed taħdem fih. Minn hemm tista’ tistieden lil xi ħadd ġdid u ssegwi l-istediniet li għadhom qed jistennew. Sidien u amministraturi tal-organizzazzjoni jmexxu wkoll lil kulħadd fl-organizzazzjoni fl-istess paġna.",
+  "figures": {
+    "calendar": {
+      "alt": "Il-paġna tal-Kalendarju b’ringiela għal kull persuna: blokki okkupati, ħin b’linji diagonali barra mill-ħinijiet tax-xogħol, tliet ringieli li jgħidu għaliex ma jidher l-ebda kalendarju, u blokk aħdar liberu fl-ewwel ringiela.",
+      "caption": "Kulħadd liberu juri meta kulħadd li l-kalendarju tiegħu jista’ jiġi ċċekkjat ikun qed jaħdem u liberu."
+    },
+    "nessieCalendars": {
+      "alt": "Il-paġna tal-Kalendarju b’kalendarju tat-tim bħala ringiela fuq in-nies, b’avveniment wieħed, u l-istess avveniment fuq ir-ringiela ta’ persuna li jsemmi.",
+      "caption": "Kalendarju tat-tim huwa ringiela fuq in-nies. L-avvenimenti tiegħu jieħdu ħin mingħand in-nies li jsemmu."
+    }
+  },
   "sections": {
     "where": {
       "title": "Fejn tinsab",
@@ -55,6 +65,40 @@
       "text": [
         "Nies li l-aċċess tagħhom huwa mwaqqaf ma jidhrux fil-listi. Biex tarahom, ixgħel <strong>Uri l-inattivi</strong> fl-aħħar tar-ringiela tat-tabs, fuq <strong>Membri</strong> jew fuq <strong>Kulħadd fl-organizzazzjoni</strong>. Il-lista mbagħad turi n-nies iddiżattivati minflok dawk attivi.",
         "Biex terġa’ tagħti l-aċċess lil xi ħadd, sid jew amministratur jixgħel l-iswiċċ, jiftaħ il-persuna fuq <strong>Kulħadd fl-organizzazzjoni</strong> u jagħfas <strong>Erġa’ attiva fl-organizzazzjoni</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Ara min hu disponibbli u ipprogramma laqgħa",
+      "text": [
+        "<strong>Kalendarju</strong> juri l-ħin tat-tim tiegħek f’paġna waħda: ringiela għal kull persuna, bis-sigħat tal-ġurnata mdawra fuq it-tul. Blokk ikkuluriat huwa ħin li dik il-persuna tkun okkupata. Ħin b’linji diagonali huwa ħin meta jkunu barra jew ma jkunux qed jaħdmu. Blokk aħdar fl-ewwel ringiela, <strong>Kulħadd liberu</strong>, huwa ħin meta kulħadd fuq l-iskrin ikun qed jaħdem u liberu.",
+        "Kull persuna tagħżel x’jara t-tim mill-kalendarju tagħha: <strong>Titoli, postijiet u mistiedna</strong>, <strong>Titoli u postijiet</strong>, <strong>Biss okkupat</strong> jew <strong>Xejn</strong>. Ħadd ma jista’ jibdel din l-għażla għal persuna oħra, anki sid jew amministratur. Il-ħinijiet tax-xogħol u l-assenzi dejjem jidhru."
+      ],
+      "steps": [
+        "Iftaħ <strong>Kanali</strong> u agħfas <strong>Ħarsa ġenerali</strong> taħt <strong>Kalendarji</strong>. Taħt <strong>Il-kalendarju tiegħek</strong>, agħfas <strong>Ikkonnettja Google Calendar</strong> jew <strong>Ikkonnettja Outlook</strong> biex il-ħin tiegħek ukoll jidher. Imbagħad il-kont tiegħek jidher taħt <strong>Kalendarji</strong>: agħfas fuqu biex tiftaħ il-ġimgħa tiegħek.",
+        "Agħżel <strong>Jum</strong> jew <strong>Ġimgħa</strong>. Agħfas <strong>Kulħadd</strong> biex tagħżel in-nies li jridu jidhru, jew agħfas isem biex tara l-ġimgħa ta’ dik il-persuna.",
+        "Iċċekkja <strong>Il-ħinijiet tax-xogħol tiegħek</strong>. Jibdew mit-Tnejn sal-Ġimgħa, 09:00 sal-17:00: ibdel il-ħinijiet, jew neħħi t-tick minn ġurnata li ma taħdimx. Żid il-btajjel taħt <strong>Assenzi</strong>.",
+        "Agħżel kemm idum il-laqgħa, <strong>30 min</strong>, <strong>1 h</strong> jew <strong>2 h</strong>, imbagħad agħfas blokk aħdar f’<strong>Kulħadd liberu</strong> jew agħfas <strong>Ipprogramma laqgħa</strong>.",
+        "Agħti isem lil-laqgħa, iċċekkja l-mistiedna u agħfas <strong>Oħloq u stieden</strong>. Il-laqgħa tmur fuq il-kalendarju tiegħek, u l-kalendarju tiegħek jibgħat l-istedini."
+      ],
+      "after": [
+        "Ringiela li tgħid <strong>L-ebda kalendarju konness</strong>, <strong>Il-kalendarju ma jistax jinqara issa</strong> jew <strong>Ma juri lit-tim xejn mill-kalendarju tiegħu</strong> qatt ma titqies bħala ħielsa. Tista’ xorta tistieden lil dik il-persuna.",
+        "L-aġenti jaraw il-kalendarju tat-tim biss sal-punt li kull persuna turih, u biss għall-persuna li qed jaħdmu għaliha. Aġent jistaqsi qabel jibgħat l-istedini."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Żomm kalendarju f’Nessie",
+      "text": [
+        "Xi affarijiet ma jinsabux fuq ebda kalendarju ta’ Google jew Outlook ta’ ħadd: vaganzi tal-kumpanija, rota ta’ reperibbiltà, kamra tal-laqgħat, tnedija. Żommhom fuq kalendarju f’Nessie. <strong>Kalendarju tat-tim</strong> huwa għal kulħadd fit-tim, u <strong>Kalendarju tal-proġett</strong> huwa għan-nies ta’ proġett wieħed.",
+        "Avveniment jieħu ħin biss mingħand in-nies li jsemmi. Iċċekkja <strong>Kulħadd fit-tim</strong> għal vaganza tal-kumpanija, jew ma tiċċekkja lil ħadd għal data li hija biss tfakkir. Xejn ma jintbagħat lil ħadd."
+      ],
+      "steps": [
+        "Fuq <strong>Kalendarju</strong>, iskrolla sa <strong>Kalendarji miżmuma f’Nessie</strong>. Ikteb isem taħt <strong>Kalendarju ġdid</strong>, agħżel <strong>It-tim kollu</strong> jew proġett, u agħfas <strong>Oħloq kalendarju</strong>.",
+        "Il-kalendarju jidher bħala ringiela fuq in-nies. Agħfas is-sinjal + ħdejn ismu biex iżżid avveniment. Jidher ukoll taħt <strong>Kalendarji</strong> fil-menu: agħfas fuqu hemm biex tara dak il-kalendarju waħdu.",
+        "Agħti l-avveniment titlu u ħin, iċċekkja n-nies li jieħu minnhom il-ħin, u agħfas <strong>Ħażżen l-avveniment</strong>. Iċċekkja <strong>Huma barra għalih, bħal vaganza</strong> biex turi dawk in-nies bħala barra.",
+        "Agħfas avveniment biex tbiddlu jew tneħħih. Ħdejn isem kalendarju, <strong>Ibdel l-isem</strong> jagħtih isem ġdid u <strong>Neħħi</strong> jneħħih mal-avvenimenti tiegħu."
+      ],
+      "after": [
+        "Ma għandekx kalendarju ta’ Google jew Outlook? Agħfas <strong>Żomm il-kalendarju tiegħek f’Nessie</strong>. It-tim tiegħek imbagħad jara meta int okkupat, sal-punt li tagħżel, u int tgħodd f’<strong>Kulħadd liberu</strong>."
       ]
     },
     "supervised": {

@@ -569,6 +569,59 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
 client against Postgres; the focused gate is `test:sub-agent-templates`
 ([focused gates](../testing/focused-gates.md)).
 
+## Calendar
+
+Two scopes reach the team calendar ([the team calendar](team-calendar.md)):
+`calendar_read` sees the team's days as far as each person shows them and the
+person's own working hours and time off; `calendar_write` changes the person's
+own settings and schedules a meeting on their own calendar.
+
+- **`calendar_write` is never ticked for the person** (`UNTICKED_SCOPES`). A
+  meeting invites its guests: their calendar provider mails people who may be
+  outside the team, at once.
+- **One function each, the page's own.** `api/src/services/team-calendar.ts`
+  holds the functions the Calendar page's routes call
+  (`readTeamWeekForPerson`, `scheduleMeetingForPerson`) and the person's own
+  settings, written through the audited writer the settings route uses
+  (`writeScopedSettingView`). The tools call those as the person who
+  approved the credential, so a program sees of each teammate exactly what
+  that person shows the team, and never more than its person would on the
+  page.
+- **Reading** (`calendar_read`): `nessie_calendar_get` takes `from`, `to`
+  (at most 31 days), `people` (user ids from its `roster`) and `freeMinutes`,
+  which adds the times the people read are free together
+  (`commonFreeTimeAnswer`, the page's own arithmetic). A person whose calendar
+  is hidden, unreadable or not connected is named as unknown and never free.
+  Events carrying the same `meeting` are one meeting on several calendars.
+  `nessie_calendar_availability_get` reads the person's own working hours,
+  time off and what the team sees.
+- **Changing** (`calendar_write`): `nessie_calendar_working_hours_set`,
+  `nessie_calendar_time_off_add`, `nessie_calendar_time_off_remove` and
+  `nessie_calendar_sharing_set` write only the person's own personal-level
+  rows; there is no tool that changes anybody else's, as there is no control
+  that does.
+- **A meeting** (`calendar_write`, declared open-world):
+  `nessie_calendar_meeting_create` puts one event on the person's own
+  connected calendar and the provider invites the guests. Nobody else's
+  calendar is written. A calendar that cannot take it is refused with the
+  remedy (`reason`: `not_connected`, `needs_permission`,
+  `needs_reauthorization`, `ambiguous`). A provider that does not confirm
+  answers `outcome: "unknown"` and is never retried: the meeting may exist.
+
+- **Calendars kept in Nessie** ([the standard](nessie-calendars.md)) take
+  the same two scopes: `nessie_calendar_list` reads which calendars the
+  person may read and which of their own accounts hold a calendar, and `nessie_calendar_create`, `_rename`, `_remove`,
+  `nessie_calendar_event_create`, `_event_update` and `_event_remove` change
+  them, by the `/api/calendars` routes' own functions. Nothing is sent to
+  anybody for these events, so only the meeting tool is open-world.
+
+`api/test/mcp-calendar-tools-db.test.ts` drives the seven tools through an MCP
+client against Postgres with recorded provider answers, and holds every
+calendar tool to its scope; `api/test/nessie-calendars-db.test.ts` covers the
+Nessie calendar tools. Both run in the
+`test:family-calendar` gate
+([focused gates](../testing/focused-gates/family-calendar.md)).
+
 ## Tool sections
 
 A connected app sees six tools in `tools/list`.
@@ -584,7 +637,7 @@ A connected app sees six tools in `tools/list`.
    runner to use.
 
 The sections are Projects and tickets, Documents, Tables (when enabled),
-Agents, Coding sessions, Website, Clients · Inbox, Clients · Outbox and email,
+Agents, Calendar, Coding sessions, Website, Clients · Inbox, Clients · Outbox and email,
 Clients · People and CRM, Clients · Campaigns, Clients · Channels, and
 Clients · Phone. Document sharing is in Documents.
 

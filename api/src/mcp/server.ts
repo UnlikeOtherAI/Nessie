@@ -113,7 +113,7 @@ export const buildNessieMcpServer = (
     },
     {
       instructions: [
-        'Nessie is a team workspace for projects and tickets, documents, agents, coding sessions, websites and customer work. Tables are available where enabled.',
+        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites and customer work. Tables are available where enabled.',
         'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
         'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
         'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',

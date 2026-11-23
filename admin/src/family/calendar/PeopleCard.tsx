@@ -5,7 +5,8 @@ import { UserAvatar } from '../../components/shared/UserAvatar'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyCard, FamilyPicture } from '../shell'
-import { personLine, type PersonColour } from './week'
+import type { PersonColour } from '../../components/features/team-calendar/days'
+import { personLine } from './week'
 
 /**
  * Whose week this is: each person in their colour with their picture, and one

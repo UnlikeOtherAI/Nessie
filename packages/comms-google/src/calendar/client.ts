@@ -65,6 +65,14 @@ export type CalendarEvent = {
   free?: boolean
   /** Private or confidential: its details stay its owner's. */
   private?: boolean
+  /** An out-of-office event (`eventType: outOfOffice`): its owner is away. */
+  away?: boolean
+  /** A working-location marker (`eventType: workingLocation`): where its owner works, not an event. */
+  workingLocation?: boolean
+  /** The meeting's own name (`iCalUID`): the same on every guest's calendar, at any provider. */
+  uid?: string
+  /** The calendar's owner said no to it: it is on their calendar, and not their time. */
+  declined?: boolean
 }
 
 type RawEvent = {
@@ -75,11 +83,13 @@ type RawEvent = {
   status?: unknown
   transparency?: unknown
   visibility?: unknown
+  eventType?: unknown
+  iCalUID?: unknown
   hangoutLink?: unknown
   start?: { dateTime?: unknown; date?: unknown }
   end?: { dateTime?: unknown; date?: unknown }
   organizer?: { email?: unknown }
-  attendees?: { email?: unknown; responseStatus?: unknown }[]
+  attendees?: { email?: unknown; responseStatus?: unknown; self?: unknown }[]
   conferenceData?: { entryPoints?: { uri?: unknown; entryPointType?: unknown }[] }
 }
 
@@ -142,6 +152,11 @@ const toEvent = (raw: unknown): CalendarEvent[] => {
     status: typeof event.status === 'string' ? event.status : 'confirmed',
     ...(event.transparency === 'transparent' ? { free: true } : {}),
     ...(event.visibility === 'private' || event.visibility === 'confidential' ? { private: true } : {}),
+    ...(event.eventType === 'outOfOffice' ? { away: true } : {}),
+    ...(event.eventType === 'workingLocation' ? { workingLocation: true } : {}),
+    ...(typeof event.iCalUID === 'string' && event.iCalUID.length > 0 ? { uid: event.iCalUID } : {}),
+    ...((event.attendees ?? []).some((attendee) => attendee?.self === true && attendee.responseStatus === 'declined')
+      ? { declined: true } : {}),
   }]
 }
 

@@ -67,6 +67,7 @@ const renderChannelsMenu = (shown: Partial<ChannelsMenuInput>): string =>
               onNavigateDm: nothing,
               onNavigateNewConversation: nothing,
               onNavigateProject: nothing,
+              onNavigateCalendar: nothing,
               onNavigateThreads: nothing,
               onNavigateUnreadMessages: nothing,
               onOpenCreateChannel: nothing,

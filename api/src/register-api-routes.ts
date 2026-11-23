@@ -42,6 +42,8 @@ import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerTeamCalendarRoutes } from './routes/team-calendar.js'
+import { registerNessieCalendarRoutes } from './routes/nessie-calendars.js'
+import { registerTeamCalendarMeetingRoutes } from './routes/team-calendar-meetings.js'
 import { registerLocalInferenceRoutes } from './routes/local-inference.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
@@ -474,6 +476,8 @@ export const registerApiRoutes = (
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerTeamCalendarRoutes(app, deps)
+  registerTeamCalendarMeetingRoutes(app, deps)
+  registerNessieCalendarRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerModelTierPlanRoutes(app, deps)
   registerModelResidencyRoutes(app, deps)
