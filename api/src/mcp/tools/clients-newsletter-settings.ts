@@ -58,9 +58,13 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_template_save', title: 'Save a newsletter template', effect: 'write',
-    description: 'Save a newsletter email as a named team template. Use the content document returned by '
-      + 'nessie_newsletter_campaign_get, with root style and content blocks.',
-    inputSchema: NewsletterTemplateCreateSchema.shape,
+    description: 'Save a newsletter email as a named team template: the content document nessie_newsletter_campaign_get '
+      + 'returns, root style and content blocks as stored, every block kind included.',
+    inputSchema: {
+      ...NewsletterTemplateCreateSchema.shape,
+      // Declared as an object, not the stored document's schema at every depth: the route's own schema checks it.
+      content: z.record(z.unknown()).describe('The content document: { root: { props: style }, content: blocks }.'),
+    },
     run: (context, input) => withNewsletter(context, 'clients_write', (scope) =>
       saveTemplate(context.prisma, context.actorContext, scope, NewsletterTemplateCreateSchema.parse(input))),
   },
@@ -75,8 +79,8 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_settings_get', title: 'Read newsletter settings', effect: 'read',
-    description: 'Read the team’s follow-up choices, pictures folder, postal address and form challenge settings. '
-      + 'Returns the browser address for entering a challenge secret.',
+    description: 'Read the team’s follow-up choices, pictures folder, postal address, brand (trade, social pages, '
+      + 'own pictures by place) and form challenge settings. Returns the browser address for entering a challenge secret.',
     inputSchema: {},
     run: (context) => withNewsletterRuntime(context, 'clients_read', async (scope, runtime) => ({
       ...await readNewsletterSettings(context.prisma, scope),
@@ -85,7 +89,9 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_newsletter_settings_update', title: 'Update newsletter settings', effect: 'write',
-    description: 'Set the default follow-up agent, pictures folder, postal address or form challenge provider and site key. '
+    description: 'Set the default follow-up agent, pictures folder, postal address, brand or form challenge provider '
+      + 'and site key. A brand part named is replaced whole: industry (a stock trade, or null), socialLinks, and '
+      + 'ownPictures as place → picture id from nessie_newsletter_pictures_list (places from nessie_newsletter_stock_list). '
       + 'Open the returned browser address to enter the challenge secret.',
     inputSchema: { patch: SettingsPatch },
     run: (context, input) => withNewsletterRuntime(context, 'clients_write', async (scope, runtime) => {
