@@ -160,6 +160,33 @@ export const chatToolDoorway = ({
 }
 
 /**
+ * Whether a tool column has to stand down for the panel already beside the
+ * conversation.
+ *
+ * Two 400px panels plus the shell's own 389px of chrome leave a 1280px window
+ * 91px of conversation, and below `xl` they are not columns at all — each is a
+ * layer over the chat, so a second one means two scrims and a covered panel.
+ * Narrower than `2xl`, then, a thread and a tool cannot both stand. A tool the
+ * URL names is the exception: a screen the reader navigated to is never
+ * crowded out from under them.
+ *
+ * One rule, read by the dock and by the space held for it while its code
+ * loads, so the two cannot disagree about whether a column is coming.
+ */
+export const chatToolColumnCrowded = ({
+  otherPanelOpen,
+  roomForBoth,
+  routed,
+}: {
+  /** A reply thread or a presented dashboard already holds the right-hand column. */
+  otherPanelOpen: boolean
+  /** The window is at least `2xl` wide. */
+  roomForBoth: boolean
+  /** The tool is open because the URL says so. */
+  routed: boolean
+}): boolean => otherPanelOpen && !roomForBoth && !routed
+
+/**
  * How high the doorway sits among the conversation's own header actions: above
  * everything but Join, which is the one control that has to be answered before
  * the conversation is usable at all.
