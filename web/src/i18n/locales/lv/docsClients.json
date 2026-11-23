@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [
-      "Klienti ir vieta, kur dzīvo katra saruna ar klientu neatkarīgi no kanāla, pa kuru tā ienāca: e-pasts, īsziņa, Facebook, Instagram vai tērzēšana jūsu tīmekļa vietnē. Jūsu komanda un aģenti strādā vienā iesūtnē, tāpēc persona var redzēt, ko teica aģents, pārņemt sarunu un to atdot atpakaļ."
+      "Klienti ir vieta, kur dzīvo katra saruna ar klientu neatkarīgi no kanāla, pa kuru tā ienāca: e-pasts, īsziņa, WhatsApp, Facebook, Instagram vai tērzēšana jūsu tīmekļa vietnē. Jūsu komanda un aģenti strādā vienā iesūtnē, tāpēc persona var redzēt, ko teica aģents, pārņemt sarunu un to atdot atpakaļ."
     ]
   },
   "where": {
     "title": "Kur to atrast",
     "items": [
       "Nospiediet <strong>Klienti</strong> galvenajā navigācijā. Tas atveras <strong>Pārskatā</strong>.",
-      "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>.",
+      "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Iesūtne</strong> atver <strong>Pievienot kanālu</strong>.",
       "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",
       "Visas komandas iestatījumi atrodas zem <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong> un <strong>Valodas un tulkošana</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Pirms sākat",
     "items": [
       "Kad pirmo reizi atverat Klientus, tie piedāvā <strong>Izmēģiniet Klientus bez maksas uz mēnesi</strong>. Nekas netiek iekasēts, kamēr neizvēlaties plānu.",
-      "Sarunas sāk ienākt, kad kanāls ir savienots. To vienreiz dara administrators; skatiet <channels>Klientu kanāli</channels>."
+      "Sarunas sāk ienākt, kad kanāls ir savienots. To var izdarīt ikviens komandā, sev vai komandai; skatiet <channels>Klientu kanāli</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mani",
-        "meaning": "Sarunas, kas piešķirtas jums."
+        "meaning": "Sarunas, kas piešķirtas jums, un jūsu personīgo kanālu sarunas. Sadaļā <strong>Izejošie</strong> <strong>Mani</strong> glabā ziņas, kas sagatavotas jūsu personīgajos kanālos, jūsu pieprasījumiem un jums piešķirtajās sarunās."
       },
       {
         "term": "Nepiešķirtie",
@@ -187,17 +187,21 @@
       {
         "term": "Piegāde nav apstiprināta",
         "meaning": "Kanāls pieņēma jūsu atbildi, bet nekad nepateica, vai tā ir nonākusi."
+      },
+      {
+        "term": "Tikai jums",
+        "meaning": "Personīgs kanāls. Nevienam citam nav tiesību lasīt vai atbildēt uz tā sarunām, tāpēc tās nekad netiek piešķirtas: sarunā, kur komandas sarunā būtu redzams, kas to apstrādā, redzams <strong>Tikai jums</strong>."
       }
     ]
   },
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "Administratori savieno kanālus; ikviens komandā var atbildēt, piešķirt un atrisināt.",
+      "Ikviens komandā var savienot kanālu, sev vai komandai; Facebook un Instagram nepieciešams organizācijas īpašnieks vai administrators. Kanālā, kas savienots kā <strong>Komanda</strong>, ikviens komandā var atbildēt neatkarīgi no tā, kam sarunu piešķirts.",
       "Aģents vienā sarunā nosūta tikai ierobežotu automātisko atbilžu skaitu stundā un dienā, tad pauzē un par to saka.",
-      "Facebook un Instagram ļauj atbildēt tikai 24 stundu laikā pēc klienta pēdējās ziņas. Atbildes lodziņš jums parāda, kad šis logs ir aizvēries.",
-      "Sadaļā Klienti atveriet Iesūtne → Konti. Jūsu personīgās pastkastes ir redzamas blakus komandas kanāliem. Pastkastes iestatījumus atveriet tās izvēlnē.",
-      "Pastkastes iestatījumos varat piešķirt piekļuvi konkrētam aģentam, nodot īpašumtiesības citai personai vai ļaut komandai lasīt esošās un turpmākās vēstules un to pielikumus. Jaunajam Gmail īpašniekam ir jāpierakstās. Sūtīšanu no komandas pastkastes iespējo atsevišķi."
+      "Facebook, Instagram un WhatsApp ļauj atbildēt tikai 24 stundu laikā pēc klienta pēdējās ziņas. Atbildes lodziņš jums parāda, kad šis logs ir aizvēries.",
+      "Sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> jūsu personīgie kanāli redzami blakus komandas kanāliem, atzīmēti ar <strong>Tikai jums</strong>. Atveriet personīgās pastkastes izvēlni un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, lai to pārvaldītu.",
+      "Pastkastes iestatījumos varat piešķirt piekļuvi konkrētam aģentam, nodot īpašumtiesības citai personai vai kopīgot pastkasti ar savu komandu; skatiet <share>Kanāla kopīgošana ar komandu</share>. Jaunajam Gmail īpašniekam ir jāpierakstās."
     ]
   }
 }

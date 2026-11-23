@@ -23,13 +23,14 @@ export const outreachSenderBinding = (endpoint: {
 /**
  * The channel a person may send this batch from: an active endpoint of the
  * selected team, on a channel batches use, on which they hold a responder or
- * manager grant — the rule every first message to a customer follows.
+ * manager grant — the rule every first message to a customer follows. A
+ * WhatsApp number connected through Meta's Cloud API is one-to-one only.
  */
 export const outreachSenderUsable = async (
   db: OutreachDb, scope: OutreachScope, endpointId: string, options: { managersOnly?: boolean } = {},
 ) => {
   const endpoint = await db.commsEndpoint.findFirst({ where: { id: endpointId, organizationId: scope.organizationId,
-    status: 'active', teamId: scope.teamId, provider: { in: [...OUTREACH_CHANNELS] } },
+    status: 'active', teamId: scope.teamId, provider: { in: [...OUTREACH_CHANNELS] }, whatsAppConnection: null },
   select: { address: true, externalAccountId: true, id: true, organizationId: true, provider: true, teamId: true } })
   const grant = endpoint ? await db.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
     endpointId: endpoint.id, userId: scope.userId } }, select: { role: true } }) : null

@@ -129,7 +129,8 @@
     "with_agent": "U agenta teď není žádná zpráva. Zpráva, kterou vrátíte s poznámkou, tu počká, dokud ji agent nepřepíše.",
     "sent": "Odsud se zatím nic neodeslalo.",
     "skipped": "Žádná zpráva nebyla přeskočena.",
-    "scheduled": "Nic není naplánováno. Naplánovaná zpráva tu čeká, dokud neodejde."
+    "scheduled": "Nic není naplánováno. Naplánovaná zpráva tu čeká, dokud neodejde.",
+    "mine": "V tomto seznamu pro vás nejsou žádné zprávy."
   },
   "row": {
     "rewritten": "Přepsáno",

@@ -2,23 +2,25 @@
   "purpose": {
     "title": "À quoi cela sert",
     "text": [
-      "Un canal est une adresse à laquelle écrivent vos clients : une bulle de chat sur votre site web, votre page Facebook ou votre compte Instagram, une adresse e-mail partagée ou un numéro de téléphone mobile. Connectez-le une fois, et ses messages arrivent dans la boîte de réception Clients, où votre équipe et les agents que vous affectez au canal y répondent."
+      "Un canal est une adresse à laquelle écrivent vos clients : une bulle de chat sur votre site web, votre page Facebook ou votre compte Instagram, une adresse e-mail, un numéro de téléphone mobile ou un numéro WhatsApp Business. Connectez-le une fois, pour vous ou pour votre équipe : ses messages arrivent dans la boîte de réception Clients, où vous, votre équipe et les agents que vous affectez au canal y répondent."
     ]
   },
   "where": {
     "title": "Où le trouver",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong> liste chaque canal, avec <strong>Ajouter un canal</strong> en haut.",
-      "Dans le menu Clients, chaque canal a sa propre ligne sous <strong>Boîte de réception</strong> › <strong>Comptes</strong>.",
+      "Dans le menu Clients, chaque canal a sa propre ligne sous <strong>Boîte de réception</strong> › <strong>Comptes</strong>, et vos canaux personnels sont marqués <strong>Vous uniquement</strong>. Le + à côté de <strong>Boîte de réception</strong> ouvre aussi <strong>Ajouter un canal</strong>.",
       "Les numéros de téléphone mobiles se trouvent sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>, et les adresses e-mail partagées sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>. Ouvrez votre adresse dans la liste des adresses e-mail pour en gérer les réglages. Seuls les propriétaires et les administrateurs de l’organisation peuvent gérer les adresses e-mail de l’équipe et les numéros de téléphone."
     ]
   },
   "before": {
     "title": "Avant de commencer",
     "items": [
-      "Les membres de l’équipe peuvent ajouter un canal e-mail pour une adresse qu’ils gèrent. Les autres types de canaux nécessitent un propriétaire ou un administrateur de l’organisation.",
+      "Tout membre de l’équipe peut ajouter un chat de site web, une adresse e-mail, un numéro de téléphone mobile ou un numéro WhatsApp. Facebook et Instagram nécessitent un propriétaire ou un administrateur de l’organisation.",
       "Pour Facebook et Instagram : une page Facebook que vous gérez avec la tâche Messagerie, et, pour Instagram, un compte professionnel relié à cette page.",
-      "Pour l’e-mail : une adresse d’équipe partagée reliée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>."
+      "Pour l’e-mail : une adresse que vous pouvez utiliser pour vous connecter. Les propriétaires et administrateurs de l’organisation peuvent aussi ajouter une boîte mail d’équipe reliée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>.",
+      "Pour un numéro de téléphone mobile : un numéro qu’un propriétaire ou un administrateur de l’organisation a ajouté sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>, pour vous ou pour votre équipe.",
+      "Pour WhatsApp : un numéro WhatsApp Business que vous pouvez vérifier en vous connectant avec Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Répondre à une adresse e-mail partagée",
+    "title": "Connecter une adresse e-mail",
     "steps": [
-      "Dans Ajouter un canal, choisissez E-mail et connectez une adresse que vous gérez. Pour Gmail, utilisez un mot de passe d’application. Seules les personnes à qui vous donnez accès peuvent lire le nouveau canal.",
-      "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Choisir la boîte</strong> sous <strong>E-mail</strong>, sélectionnez la boîte de l’équipe et appuyez sur <strong>Ajouter la boîte</strong>. Tous les membres de l’équipe peuvent alors lire ses messages partagés.",
-      "Le canal démarre en <strong>Lecture seule</strong>. Lorsque plus rien d’autre ne répond depuis cette adresse, renseignez <strong>Commencer à envoyer depuis Nessie</strong> et appuyez sur <strong>Activer l’envoi</strong>.",
-      "Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez une personne qui reste dans l’équipe ; Nessie lit la boîte avec ses accès."
+      "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Ajouter une adresse e-mail</strong> sous <strong>E-mail</strong>.",
+      "Sous <strong>Pour qui est-ce ?</strong>, choisissez <strong>Personnel</strong> ou <strong>Équipe</strong>, puis appuyez sur <strong>Connecter pour moi</strong> ou sur <strong>Connecter pour</strong> suivi du nom de votre équipe.",
+      "Dans <strong>Connecter un e-mail</strong>, saisissez l’adresse et appuyez sur <strong>Continuer</strong>. Une adresse Gmail ou Google Workspace ouvre la connexion Google, et choisir Google ouvre la connexion sans adresse. Pour toute autre adresse, Nessie recherche ses paramètres sécurisés et demande votre mot de passe.",
+      "Pour un canal d’équipe, les réglages de l’adresse s’ouvrent ensuite sur <strong>Partager avec</strong> et le nom de votre équipe. Terminez à cet endroit, comme décrit dans <share>Partager un canal avec votre équipe</share>."
     ],
     "after": [
       "Pour l’e-mail, un agent prépare les réponses et une personne appuie toujours sur Envoyer.",
-      "Dans Connecter une adresse e-mail, choisissez Google pour ouvrir la connexion Google sans saisir d’adresse. Pour Gmail ou une adresse Google Workspace reconnue, Continuer ouvre aussi la connexion Google."
+      "Si vous pouvez ajouter des boîtes mail d’équipe, choisir <strong>Équipe</strong> les affiche sous <strong>Boîte mail</strong>. Sélectionnez-en une et appuyez sur <strong>Ajouter la boîte mail</strong>, ou sur <strong>Ajouter une adresse e-mail</strong> pour en connecter une nouvelle.",
+      "Une boîte mail d’équipe ajoutée ainsi démarre en <strong>Lecture seule</strong>. Lorsque plus rien d’autre ne répond depuis cette adresse, renseignez <strong>Commencer à envoyer depuis Nessie</strong> et appuyez sur <strong>Activer l’envoi</strong>. Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez une personne qui reste dans l’équipe ; Nessie lit la boîte avec ses accès.",
+      "Une adresse que vous partagez avec l’équipe peut envoyer des réponses immédiatement."
     ]
   },
   "sms": {
     "title": "Ajouter un numéro de téléphone mobile",
     "text": [
       "Un propriétaire ou administrateur de l’organisation ajoute un numéro sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong> › <strong>Ajouter un numéro</strong> : choisissez l’entreprise et le pays, envoyez la demande propre au pays et attendez l’approbation, puis choisissez un numéro et payez-le chaque mois. Choisissez l’équipe qui l’utilise, et sous <strong>Où les SMS entrants doivent-ils aller ?</strong>, choisissez <strong>Boîte de réception Clients</strong> ou un agent.",
-      "Les SMS sont payés avec les crédits prépayés de l’équipe. Votre serveur doit avoir la messagerie SMS configurée ; sinon, la page l’indique."
+      "Toute personne autorisée à utiliser un numéro le connecte ensuite dans Clients."
+    ],
+    "steps": [
+      "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Connecter</strong> sous <strong>SMS</strong>.",
+      "Sous <strong>Pour qui est-ce ?</strong>, choisissez <strong>Personnel</strong> pour un numéro qui vous est attribué, ou <strong>Équipe</strong> pour l’un des numéros de l’équipe.",
+      "Sélectionnez-le sous <strong>Numéro</strong> et appuyez sur <strong>Connecter pour moi</strong> ou sur <strong>Connecter pour</strong> suivi du nom de votre équipe."
+    ],
+    "after": [
+      "Seuls les numéros que vous pouvez utiliser sont listés. S’il n’y en a aucun, la fenêtre indique qu’un propriétaire ou un administrateur de l’organisation ajoute des numéros de téléphone sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>.",
+      "Un numéro personnel ouvre la liste de ses conversations, marquées <strong>Vous uniquement</strong>.",
+      "Les SMS sur un numéro d’équipe sont payés avec les crédits prépayés de l’équipe. Votre serveur doit avoir la messagerie SMS configurée ; sinon, la fenêtre le signale."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Lecture seule",
         "meaning": "L’agent lit les conversations du canal, ses messages de la Boîte d’envoi et sa prospection. Il ne répond, ne rédige ni ne prépare jamais de messages."
+      },
+      {
+        "term": "Vous uniquement",
+        "meaning": "Un canal personnel. Seule la personne qui l’a connecté peut lire et répondre."
+      },
+      {
+        "term": "Configuration en cours",
+        "meaning": "Meta n’a pas encore confirmé un nouveau numéro WhatsApp. Les réponses restent désactivées tant qu’il ne l’a pas fait. Appuyez sur <strong>Réessayer</strong> pour vérifier à nouveau."
       }
     ]
   },
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "WhatsApp n’est pas encore disponible comme canal Clients.",
-      "Facebook et Instagram n’autorisent une réponse que dans les 24 heures suivant le dernier message du client.",
+      "Un numéro WhatsApp que vous connectez ici sert aux conversations. Il n’est pas proposé pour les modèles Outreach sous <strong>Soumettre pour approbation</strong>.",
+      "Facebook, Instagram et WhatsApp n’autorisent une réponse que dans les 24 heures suivant le dernier message du client.",
       "Un agent de chat de site web ne lit que les dossiers que vous avez choisis, quoi qu’il puisse voir ailleurs.",
       "Un agent envoie au plus 8 réponses automatiques par heure et 30 par jour à une même conversation.",
-      "Les boîtes que vous reliez en votre nom, avec <strong>Connecter une boîte mail</strong> sous <strong>Boîtes mail</strong>, sont votre propre courrier. Ce ne sont pas des canaux d’équipe. Si la liste est vide, choisissez <strong>Connecter votre première boîte mail</strong>."
+      "Une adresse e-mail que vous connectez en tant que <strong>Personnel</strong> reste votre propre courrier, marqué <strong>Vous uniquement</strong>. Elle ne devient un canal d’équipe que si vous la partagez."
+    ]
+  },
+  "audience": {
+    "title": "Personnel ou équipe",
+    "text": [
+      "Lorsque vous ajoutez une adresse e-mail, un numéro de téléphone mobile ou un numéro WhatsApp, Nessie demande <strong>Pour qui est-ce ?</strong> Choisissez avant de le connecter."
+    ],
+    "items": [
+      "<strong>Personnel</strong>, sélectionné par défaut : vous seul pouvez lire et répondre. Le canal est marqué <strong>Vous uniquement</strong>.",
+      "<strong>Équipe</strong> : tous les membres de votre équipe peuvent lire et répondre, quelle que soit la personne à qui la conversation est attribuée. L’attribution indique qui la traite."
+    ],
+    "after": [
+      "Appuyez sur <strong>Connecter pour moi</strong> ou sur <strong>Connecter pour</strong> suivi du nom de votre équipe. Pour WhatsApp, le bouton est <strong>Connecter</strong>.",
+      "Personne d’autre ne peut ouvrir votre canal personnel : ni la personne à qui une conversation est attribuée, ni un propriétaire ou un administrateur de l’organisation. Vous seul le gérez.",
+      "Un canal d’équipe est géré par la personne qui l’a connecté, ainsi que par les propriétaires et administrateurs de l’organisation dans l’équipe. Ils peuvent le reconnecter ou le déconnecter, et choisir ses agents. La déconnexion arrête les nouveaux messages, mais ce que l’équipe a déjà reste à l’équipe.",
+      "Les chats de site web, Facebook et Instagram appartiennent toujours à l’équipe. Pour ceux-ci, ainsi que pour une boîte mail d’équipe ajoutée depuis <strong>Admin</strong> › <strong>Adresses e-mail</strong>, ce sont les personnes sous <strong>Qui peut répondre</strong> qui répondent.",
+      "Vous pouvez partager un canal personnel avec l’équipe plus tard. Un canal d’équipe ne peut pas redevenir personnel. Voir <share>Partager un canal avec votre équipe</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Connecter WhatsApp",
+    "text": [
+      "Répondez aux clients qui écrivent à votre numéro WhatsApp Business. Vous vous connectez avec Meta, et Nessie vérifie le numéro avant l’arrivée de tout message."
+    ],
+    "steps": [
+      "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Connecter</strong> sous <strong>WhatsApp</strong>.",
+      "Sous <strong>Pour qui est-ce ?</strong>, choisissez <strong>Personnel</strong> ou <strong>Équipe</strong> et appuyez sur <strong>Connecter pour moi</strong> ou sur <strong>Connecter pour</strong> suivi du nom de votre équipe.",
+      "Appuyez sur <strong>Continuer avec Meta</strong> et suivez les étapes de Meta pour choisir votre entreprise et votre numéro.",
+      "De retour dans Nessie, vérifiez le numéro. Il s’affiche sous la forme <strong>Numéro se terminant par</strong> suivi de ses quatre derniers chiffres, avec votre choix <strong>Personnel</strong> ou <strong>Équipe</strong> à côté.",
+      "Si Meta demande l’enregistrement du numéro, Nessie demande son <strong>Code PIN WhatsApp</strong> à six chiffres. Si le numéro n’a pas encore de code PIN, choisissez-en un maintenant. Appuyez de nouveau sur le bouton pour terminer."
+    ],
+    "after": [
+      "Le canal s’ouvre, et les nouveaux messages adressés au numéro arrivent dans la boîte de réception.",
+      "Si le code PIN ne correspond pas, Nessie l’indique et propose <strong>Ouvrir le Gestionnaire WhatsApp</strong>, où vous pouvez le réinitialiser.",
+      "Si Nessie affiche <strong>Configuration en cours</strong>, appuyez sur <strong>Réessayer</strong>. Les réponses restent désactivées tant que Meta n’a pas confirmé le numéro.",
+      "La connexion à Meta dure 15 minutes. Passé ce délai, reconnectez-vous à Meta.",
+      "Vous pouvez répondre dans les 24 heures suivant le dernier message du client, par un texte de 4 096 caractères au maximum. Au-delà, votre brouillon reste dans la zone de réponse, mais <strong>Envoyer</strong> reste désactivé jusqu’à ce que le client écrive à nouveau.",
+      "Les photos, messages vocaux, vidéos et fichiers envoyés par les clients sont conservés avec leur message. Les réponses sont uniquement du texte.",
+      "Nessie n’envoie jamais une réponse deux fois. Si WhatsApp ne confirme pas l’arrivée d’une réponse, le message affiche <strong>Livraison non confirmée</strong>.",
+      "Les agents n’agissent que sur un numéro WhatsApp connecté en tant qu’<strong>Équipe</strong>."
+    ]
+  },
+  "share": {
+    "title": "Partager un canal avec votre équipe",
+    "text": [
+      "Une adresse e-mail, un numéro de téléphone mobile ou un numéro WhatsApp personnel peut devenir celui de l’équipe. Le partage ne fonctionne que dans un sens : le canal ne peut plus redevenir personnel."
+    ],
+    "steps": [
+      "Ouvrez le canal. Pour une adresse e-mail, ouvrez son menu sous <strong>Boîte de réception</strong> › <strong>Comptes</strong> et choisissez <strong>Ouvrir les réglages de la boîte</strong>, ou ouvrez-le depuis <strong>Vos paramètres</strong> › <strong>Comptes connectés</strong>. Pour un numéro mobile ou WhatsApp, ouvrez-le sous <strong>Boîte de réception</strong> › <strong>Comptes</strong>.",
+      "Appuyez sur <strong>Partager avec</strong> et le nom de votre équipe.",
+      "Lisez ce que l’équipe recevra : les messages anciens et futurs, leurs fichiers et contacts, ainsi que le droit de répondre. Vos anciennes notes privées, brouillons et approbations restent les vôtres.",
+      "Appuyez de nouveau sur <strong>Partager avec</strong> et le nom de votre équipe pour confirmer. <strong>Annuler</strong> garde le canal personnel."
+    ],
+    "after": [
+      "Pour Gmail, Nessie peut d’abord vous demander d’appuyer sur <strong>Continuer avec Google</strong> pour autoriser la lecture et l’envoi de courriers. Le canal d’équipe fonctionne ensuite via votre connexion Google. Vos libellés, vos conversations avec les agents, Drive et Agenda restent privés.",
+      "Pour toute autre adresse e-mail, saisissez le <strong>Mot de passe pour la connexion de l’équipe</strong> et appuyez sur <strong>Envoyer les messages de vérification</strong>. Nessie envoie un message à l’adresse et un message depuis celle-ci. Lorsque les deux sont arrivés, appuyez sur <strong>Vérifier la réception</strong>, puis sur <strong>Partager avec</strong> et le nom de votre équipe.",
+      "Partager une boîte mail désactive vos actions privées de réception sur celle-ci.",
+      "Partager un numéro mobile partage ses SMS avec les expéditeurs externes et les réponses de votre assistant à ces derniers, y compris les créneaux horaires proposés. Vos propres conversations avec votre assistant restent privées. Dès lors, l’équipe paie les réponses : il lui faut donc des crédits prépayés et un agent d’équipe qui répond sur ce numéro. S’il manque l’un des deux, la fenêtre vous demande de les configurer sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>.",
+      "Si votre équipe dispose déjà d’un canal pour cette adresse e-mail, la fenêtre propose à la place <strong>Ouvrir le canal de l’équipe</strong>, et votre copie reste privée.",
+      "Si une réponse est encore en cours d’envoi, attendez que son statut soit mis à jour, puis partagez."
     ]
   }
 }

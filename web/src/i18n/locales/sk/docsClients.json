@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Na čo slúži",
     "text": [
-      "Clients je miesto, kde žije každá konverzácia so zákazníkom, bez ohľadu na to, cez aký kanál prišla: e-mail, textová správa, Facebook, Instagram alebo chat na vašej webovej stránke. Váš tím a vaši agenti pracujú v tej istej schránke, takže človek vidí, čo agent povedal, môže konverzáciu prevziať a vrátiť ju."
+      "Clients je miesto, kde žije každá konverzácia so zákazníkom, bez ohľadu na to, cez aký kanál prišla: e-mail, textová správa, WhatsApp, Facebook, Instagram alebo chat na vašej webovej stránke. Váš tím a vaši agenti pracujú v tej istej schránke, takže človek vidí, čo agent povedal, môže konverzáciu prevziať a vrátiť ju."
     ]
   },
   "where": {
     "title": "Kde to nájdete",
     "items": [
       "Stlačte <strong>Clients</strong> v hlavnej navigácii. Otvorí sa na <strong>Dashboarde</strong>.",
-      "Ponuka Clients má <strong>Schránku</strong> so <strong>Všetko</strong>, <strong>Moje</strong> a <strong>Nepriradené</strong>, potom jeden riadok pre každý kanál pod <strong>Účty</strong> a jeden pre každú fázu pod <strong>Životným cyklom</strong>.",
+      "Ponuka Clients má <strong>Schránku</strong> so <strong>Všetko</strong>, <strong>Moje</strong> a <strong>Nepriradené</strong>, potom jeden riadok pre každý kanál pod <strong>Účty</strong> a jeden pre každú fázu pod <strong>Životným cyklom</strong>. Osobné kanály sú označené <strong>Iba vy</strong> a znamienko + vedľa <strong>Schránky</strong> otvára <strong>Pridať kanál</strong>.",
       "<strong>Úlohy</strong> v hornej časti ponuky vypisuje nadväzujúce kroky, ktoré musí váš tím urobiť.",
       "Nastavenia pre celý tím sú pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanály</strong>, <strong>Uložené odpovede</strong> a <strong>Jazyky a preklad</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Predtým, než začnete",
     "items": [
       "Keď prvýkrát otvoríte Clients, ponúkne <strong>Vyskúšať Clients zadarmo na mesiac</strong>. Nič sa neúčtuje, kým nevyberiete plán.",
-      "Konverzácie prichádzajú, keď je kanál pripojený. Správca to urobí raz; pozri <channels>Zákaznícke kanály</channels>."
+      "Konverzácie prichádzajú, keď je kanál pripojený. Pripojiť ho môže ktokoľvek v tíme, pre seba alebo pre tím; pozri <channels>Zákaznícke kanály</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Moje",
-        "meaning": "Konverzácie priradené vám."
+        "meaning": "Konverzácie na vašich osobných kanáloch a tímové konverzácie priradené vám. V <strong>Odoslané</strong> položka <strong>Moje</strong> obsahuje správy pripravené na vašich osobných kanáloch, pre vaše vlastné požiadavky a v konverzáciách priradených vám."
       },
       {
         "term": "Nepriradené",
@@ -187,17 +187,21 @@
       {
         "term": "Doručenie nepotvrdené",
         "meaning": "Kanál prijal vašu odpoveď, ale nikdy nepovedal, či dorazila."
+      },
+      {
+        "term": "Iba vy",
+        "meaning": "Osobný kanál. Nikto iný nemôže čítať alebo odpovedať na jeho konverzácie, preto nikdy nie sú priradené: tam, kde tímová konverzácia ukazuje, kto ju vybavuje, konverzácia zobrazuje <strong>Iba vy</strong>."
       }
     ]
   },
   "good": {
     "title": "Dobré vedieť",
     "items": [
-      "Kanály pripájajú správcovia; každý v tíme môže odpovedať, priradiť a vyriešiť.",
+      "Pripojiť kanál môže ktokoľvek v tíme, pre seba alebo pre tím; Facebook a Instagram vyžadujú vlastníka alebo správcu organizácie. Na kanáli pripojenom ako <strong>Tímový</strong> môže odpovedať každý v tíme, bez ohľadu na to, komu je konverzácia priradená.",
       "Agent odošle len obmedzený počet automatických odpovedí za hodinu a za deň do jednej konverzácie, potom sa pozastaví a povie to.",
-      "Facebook a Instagram umožňujú odpoveď iba do 24 hodín od poslednej správy zákazníka. Pole odpovede vám povie, kedy toto okno uzavrelo.",
-      "V časti Klienti otvorte Doručená pošta → Účty. Svoje osobné schránky nájdete vedľa tímových kanálov. Nastavenia schránky otvoríte z jej ponuky.",
-      "V nastaveniach schránky môžete povoliť prístup konkrétnemu agentovi, previesť vlastníctvo na inú osobu alebo umožniť tímu čítať doterajšie aj budúce správy a prílohy. Nový vlastník schránky Gmail sa musí prihlásiť. Odosielanie z tímovej schránky sa povoľuje samostatne."
+      "Facebook, Instagram a WhatsApp umožňujú odpoveď iba do 24 hodín od poslednej správy zákazníka. Pole odpovede vám povie, kedy toto okno uzavrelo.",
+      "V časti <strong>Schránka</strong> › <strong>Účty</strong> sa vaše osobné kanály zobrazujú vedľa tímových kanálov, označené <strong>Iba vy</strong>. Otvorte ponuku osobnej poštovej schránky a vyberte <strong>Otvoriť nastavenia schránky</strong>, ak ju chcete spravovať.",
+      "V nastaveniach schránky môžete povoliť prístup konkrétnemu agentovi, previesť vlastníctvo na inú osobu alebo schránku zdieľať s tímom; pozri <share>Zdieľanie kanála s tímom</share>. Nový vlastník Gmailu sa musí prihlásiť."
     ]
   }
 }

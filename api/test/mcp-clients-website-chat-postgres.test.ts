@@ -81,9 +81,11 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       const elsewhere = await pair(adminId, ['clients_read', 'clients_write'], otherTeamId, otherProjectId)
       const readOnly = await pair(adminId, ['clients_read'])
       const writeOnly = await pair(adminId, ['clients_write'])
-      const denied = await call(member, 'create', { label: 'Website' })
-      assert.equal(denied.isError, true)
-      assert.equal(denied.payload.code, 'FORBIDDEN')
+      // Anyone in the team adds a website chat and manages the one they made.
+      const own = await call(member, 'create', { label: 'Website' })
+      assert.equal(own.isError, false, JSON.stringify(own.payload))
+      const ownRead = await call(member, 'get', { endpointId: own.payload.endpointId })
+      assert.equal(ownRead.isError, false, JSON.stringify(ownRead.payload))
       assert.equal((await call(readOnly, 'create', { label: 'Website' })).payload.scope, 'clients_write')
 
       const created = await call(manager, 'create', { label: 'Help centre', domain: 'shop.example.test' })
@@ -100,10 +102,13 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       assert.deepEqual(widget, await readPage())
       assert.match(widget.key, /^wc_[A-Za-z0-9_-]{24}$/)
       assert.equal(snippet, `<script src="https://api.example.test/api/widget/v1/chat.js" data-key="${widget.key}" async></script>`)
+      // Another person's website chat stays closed to a member until its manager adds them as one.
+      assert.equal((await call(member, 'get', target)).payload.code, 'NOT_FOUND')
       await prisma.commsEndpointGrant.create({
         data: { endpointId: target.endpointId, userId: memberId, role: 'manager', grantedByUserId: adminId },
       })
-      assert.equal((await call(member, 'get', target)).payload.code, 'NOT_FOUND')
+      const granted = await call(member, 'get', target)
+      assert.equal(granted.isError, false, JSON.stringify(granted.payload))
 
       for (const [tool, args, scope] of [
         ['get', target, 'clients_read'],

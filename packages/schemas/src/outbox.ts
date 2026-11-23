@@ -207,6 +207,8 @@ export const OutboxItemSchema = z.object({
   agent: z.object({ id: z.string().uuid(), name: z.string() }).strict().nullable(),
   /** The team's account it leaves from: an address, or a number and its name. */
   from: z.string(),
+  /** Who can read that account: only its owner, or the whole team; absent for channels set up before audiences. */
+  fromAudience: z.enum(['personal', 'team']).optional(),
   preparedAt: z.string().datetime(),
   reason: z.string(),
   findings: z.array(OutboxFindingSchema),
@@ -278,6 +280,7 @@ export type OutboxSummary = z.infer<typeof OutboxSummarySchema>
 export const OutboxListQuerySchema = z.object({
   cursor: z.string().min(1).max(1024).optional(),
   lifecycle: z.string().min(1).max(64).optional(),
+  mine: z.literal('true').optional(),
   view: OutboxViewSchema.optional(),
   request: z.string().uuid().optional(),
   /** The doorway from a conversation: the item it was sent from. */

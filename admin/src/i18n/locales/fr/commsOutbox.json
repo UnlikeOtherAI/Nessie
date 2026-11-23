@@ -127,7 +127,8 @@
     "with_agent": "Aucun message n'est chez un agent. Un message renvoyé avec une note attend ici que l'agent le réécrive.",
     "sent": "Rien n'a encore été envoyé depuis la boîte d'envoi.",
     "skipped": "Aucun message n'a été ignoré.",
-    "scheduled": "Rien n'est planifié. Un message planifié attend ici jusqu'à son départ."
+    "scheduled": "Rien n'est planifié. Un message planifié attend ici jusqu'à son départ.",
+    "mine": "Vous n’avez aucun message dans cette liste."
   },
   "row": {
     "rewritten": "Réécrit",

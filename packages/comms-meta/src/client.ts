@@ -1,4 +1,5 @@
 import type { CommsReplyLimit } from '@nessie/schemas'
+import { sendWhatsAppText, whatsAppMediaUrl } from './client-whatsapp.js'
 import { safeFetch } from '@nessie/runtime'
 
 import {
@@ -50,6 +51,8 @@ export type MetaHistoryConversation = {
 }
 
 export type MetaGraphClient = {
+  whatsAppMediaUrl?(input: Parameters<typeof whatsAppMediaUrl>[1]): ReturnType<typeof whatsAppMediaUrl>
+  sendWhatsAppText?(input: Parameters<typeof sendWhatsAppText>[1]): Promise<string>
   buildAuthorizeUrl(input: { redirectUri: string; state: string }): string
   exchangeCode(input: { code: string; redirectUri: string }): Promise<{ userToken: string }>
   listPages(input: { userToken: string }): Promise<MetaPage[]>
@@ -109,6 +112,8 @@ export const createMetaGraphClient = (deps: {
 }): MetaGraphClient => {
   const context: MetaCallContext = { config: deps.config, fetchImpl: deps.fetchImpl ?? safeFetch }
   return {
+    whatsAppMediaUrl: input => whatsAppMediaUrl(context, input),
+    sendWhatsAppText: input => sendWhatsAppText(context, input),
     buildAuthorizeUrl: (input) => buildAuthorizeUrl(context, input),
     exchangeCode: (input) => exchangeCode(context, input),
     listPages: (input) => listPages(context, input),

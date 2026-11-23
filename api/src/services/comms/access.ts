@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
+import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { isLiveCommsTeamMember, sharedClientsEndpointWhere, sharedMailboxIsActive, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import { listSelectedTeamPeople } from '../selected-team-people.js'
 
@@ -34,7 +34,11 @@ export const visibleCommsTeamIds = async (
   return member ? [teamId] : []
 }
 
-/** An endpoint requires both live membership and its own audience admission. */
+/**
+ * An endpoint requires both live membership and its own audience admission.
+ * A paired agent credential acts for its person on team channels only: a
+ * Personal channel is read by its owner in Nessie, never through an agent.
+ */
 export const visibleCommsEndpointWhere = async (
   prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
@@ -42,6 +46,8 @@ export const visibleCommsEndpointWhere = async (
   organizationId: actor.tenant.organizationId,
   teamId: { in: await visibleCommsTeamIds(prisma, actor) },
   ...commsEndpointAudienceWhere(actor.actor.actorId),
+  ...sharedClientsEndpointWhere,
+  ...(actor.actionContext.agentCredentialId ? { personalOwnerUserId: null } : {}),
 })
 
 export const visibleCommsEndpoints = async (
@@ -98,16 +104,21 @@ export const eligibleCommsResponders = async (
   const users = await eligibleCommsAssignees(prisma, actor, teamIds, directory)
   const uniqueEndpointIds = [...new Set(endpointIds)]
   if (uniqueEndpointIds.length === 0 || users.length === 0) return []
+  const endpoints = await prisma.commsEndpoint.findMany({ where: { id: { in: uniqueEndpointIds },
+    organizationId: actor.tenant.organizationId, teamId: { in: teamIds } }, select: { id: true, audience: true } })
+  if (endpoints.length !== uniqueEndpointIds.length || endpoints.some(e => e.audience === 'personal')) return []
+  const legacyIds = endpoints.filter(e => e.audience !== 'team').map(e => e.id)
+  if (!legacyIds.length) return users
   const grants = await prisma.commsEndpointGrant.groupBy({
     by: ['userId'],
     where: {
-      endpointId: { in: uniqueEndpointIds },
+      endpointId: { in: legacyIds },
       userId: { in: users.map((user) => user.id) },
     },
     _count: { endpointId: true },
   })
   const granted = new Set(grants.filter((grant) =>
-    grant._count.endpointId === uniqueEndpointIds.length).map((grant) => grant.userId))
+    grant._count.endpointId === legacyIds.length).map((grant) => grant.userId))
   return users.filter((user) => granted.has(user.id))
 }
 
@@ -127,6 +138,8 @@ export const loadCommsConversationAccess = async (
       streams: { include: { stream: { include: { endpoint: {
         include: {
           mailboxConnection: { select: { status: true, teamId: true, organizationId: true } },
+          gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
+          whatsAppConnection: { select: { subscribedAt: true } },
           metaPageConnection: { select: { status: true } },
           smsAllocations: { where: { endedAt: null }, select: { number: {
             select: { status: true, routingReady: true, registrationReady: true },
@@ -137,28 +150,30 @@ export const loadCommsConversationAccess = async (
     },
   })
   if (!conversation) return null
-  const roles = conversation.streams.map((link) =>
-    link.stream.endpoint.grants[0]?.role ?? null)
-  const canHandle = roles.every((role) => role === 'responder' || role === 'manager')
-  const canManage = roles.every((role) => role === 'manager')
-  // The same grant and assignee conditions for every provider; what differs is
-  // the store that holds the sender's credential.
-  const canReply = canHandle && conversation.assignedUserId === actor.actor.actorId
+  const endpoints = conversation.streams.map(link => link.stream.endpoint)
+  const personal = endpoints.some(endpoint => endpoint.audience === 'personal')
+  const canHandle = endpoints.every(endpoint => endpoint.audience === 'team'
+    || (endpoint.audience === 'personal' ? endpoint.personalOwnerUserId === actor.actor.actorId
+      : endpoint.grants.some(grant => grant.role === 'manager' || grant.role === 'responder')))
+  const canManage = endpoints.every(endpoint => endpoint.grants.some(grant => grant.role === 'manager')
+    || (endpoint.audience === 'team' && isAdminActor(actor)))
+  const canReply = canHandle && (endpoints.every(endpoint => endpoint.audience !== null)
+    || conversation.assignedUserId === actor.actor.actorId)
     && conversation.streams.some(({ stream: { endpoint, customerAddress } }) => endpoint.status === 'active'
       && (endpoint.provider === 'email'
-        ? endpoint.mailboxConnection?.status === 'active'
+        ? sharedMailboxIsActive(endpoint)
         : endpoint.provider === 'sms'
           ? SmsE164.safeParse(customerAddress).success && endpoint.smsAllocations[0]?.number.status === 'active'
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
-          : endpoint.provider === 'web'
+          : endpoint.provider === 'web' || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
             // A website chat has no provider credential: an active one sends.
             || ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
               && endpoint.metaPageConnection?.status === 'active')))
   const permissions = {
     canRead: true,
     canNote: canHandle,
-    canClaim: canHandle,
-    canAssign: canManage,
+    canClaim: !personal && canHandle,
+    canAssign: !personal && canManage,
     canUpdateState: canHandle,
     canReply,
     canManage,

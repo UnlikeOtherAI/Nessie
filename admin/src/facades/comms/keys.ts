@@ -32,6 +32,12 @@ export const customerCommsKeys = {
     ['customer-comms', 'agent-channels', agentId, teamId] as const,
   endpointServices: (id: string) => ['customer-comms', 'endpoint-services', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
+  whatsAppStatus: () => ['customer-comms', 'whatsapp-status'] as const,
+  /** The numbers a person may connect for one audience, in their selected team. */
+  smsNumbers: (userId: string | null | undefined, teamId: string | null | undefined, audience: string) =>
+    ['customer-comms', 'sms-numbers', userId, teamId, audience] as const,
+  personalSms: (userId: string | null | undefined, teamId: string | null | undefined, endpointId: string) =>
+    ['customer-comms', 'personal-sms', userId, teamId, endpointId] as const,
   websiteChat: (endpointId: string) => ['customer-comms', 'website-chat', endpointId] as const,
   websiteChatFolders: (endpointId: string) => ['customer-comms', 'website-chat', endpointId, 'folders'] as const,
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,

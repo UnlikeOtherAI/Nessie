@@ -138,11 +138,11 @@ export const syncCommsMessageAttachments = async (
   const message = await deps.prisma.commsMessage.findUnique({
     where: { id: payload.messageId },
     select: {
-      id: true, providerMessageId: true, providerDeletedAt: true, attachmentSummary: true,
+      id: true, providerMessageId: true, whatsAppMediaId: true, providerDeletedAt: true, attachmentSummary: true,
       conversation: { select: { organizationId: true } },
       stream: { select: { externalStreamId: true, endpoint: { select: {
         id: true, provider: true, organizationId: true, monitorUserId: true,
-        metaPageConnectionId: true, mailboxConnectionId: true,
+        teamId: true, metaPageConnectionId: true, mailboxConnectionId: true, gmailConnectionId: true,
       } } } },
     },
   })

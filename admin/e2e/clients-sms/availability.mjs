@@ -39,8 +39,12 @@ export const verifyAdminDoorway = async ({ page, origin, artifacts, control }) =
   await resize(page, 1280)
   const card = await openSmsCard(page, origin)
   await page.screenshot({ path: join(artifacts, 'clients-add-channel-sms-1280.png'), fullPage: true })
+  // Connecting a number is a member's choice of Personal or Team inside the dialog, not a trip to Admin.
   await card.getByTestId('add-channel-sms').click()
-  await page.waitForURL((url) => url.pathname === '/admin/phone-numbers')
+  await page.getByRole('radio', { name: /Personal/ }).waitFor()
+  assert.ok(await page.getByRole('radio', { name: /Personal/ }).isChecked(), 'Personal is chosen first')
+  await page.screenshot({ path: join(artifacts, 'clients-add-channel-sms-audience-1280.png'), fullPage: true })
+  await page.keyboard.press('Escape')
   await control({ role: 'member', teamId })
   await page.goto(origin + '/admin')
   await page.getByRole('link', { name: 'Agents', exact: true }).first().waitFor()

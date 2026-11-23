@@ -7,10 +7,12 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
 
-export const useCommsCrmSuggestions = (conversationId: string) => {
+/** A personal channel's customers never reach the team's CRM, so there is nothing to ask for them. */
+export const useCommsCrmSuggestions = (conversationId: string, enabled = true) => {
   const api = useApiClient()
   const retry = useCommsCrmSuggestionRetry(conversationId)
   const query = useQuery({
+    enabled,
     queryKey: customerCommsKeys.crmSuggestions(conversationId),
     queryFn: async () => CommsCrmSuggestionListResponseSchema.parse(await api.get(
       `/api/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions`,

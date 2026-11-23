@@ -22,10 +22,9 @@ export const createApiLoggerOptions = () => ({
   // Redact the `token` query param (used by the WebSocket upgrade path
   // because the browser WS API cannot set headers) from access logs.
   redact: {
-    paths: ['req.url'],
-    censor: (value: unknown) =>
-      typeof value === 'string'
-        ? redactRequestLogUrl(value)
-        : value,
+    paths: ['req.url', 'req.body.pin', 'req.body.proof', 'body.pin', 'body.proof'],
+    censor: (value: unknown, path: string[] = ['req', 'url']) => path.at(-1) === 'url'
+      ? typeof value === 'string' ? redactRequestLogUrl(value) : value
+      : '[REDACTED]',
   },
 })

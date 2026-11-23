@@ -36,6 +36,10 @@ test('the address holds the list and the request; To review is the default and u
   assert.equal(outboxPath({ view: 'to_review' }), '/comms/outbox')
   assert.equal(outboxItemPath('a b', { view: 'sent' }), '/comms/outbox/a%20b?view=sent')
   assert.equal(outboxConversationPath('c1'), '/comms/conversations/c1')
+  const mine = { mine: true, request: REQUEST, view: 'scheduled' } as const
+  assert.deepEqual(outboxCriteria(new URL(outboxPath(mine), 'https://example.test').search), mine)
+  assert.deepEqual(outboxCriteria('?mine=false'), { view: 'to_review' })
+  assert.match(outboxItemPath('a', mine), /[?&]mine=true/)
 })
 
 test('a message being sent is listed with the sent ones, and answering opens the next in the same list', () => {

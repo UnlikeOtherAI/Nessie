@@ -14,7 +14,7 @@ import type { RouteDeps } from '../../routes/types.js'
 import { CommsChannelError } from './channel-error.js'
 import { visibleCommsEndpointWhere, visibleCommsTeamIds } from './access.js'
 import type { SyncInputSchema } from './channel-inputs.js'
-import { enrollReadOnlyMailbox } from './enroll-mailbox.js'
+import { enrollMailbox } from './enroll-mailbox.js'
 import { findManagedCommsEndpoint } from './endpoint-manager.js'
 import { commsEndpointRecord, commsEndpointRecordInclude } from './endpoint-record.js'
 import { createContactServiceDeps } from './contacts/deps.js'
@@ -44,9 +44,14 @@ const endpointDirectoryRow = (actor: AuthorizedActionContext, endpoint: Paramete
   role: endpoint.grants[0]?.role ?? null,
 })
 
+/** A personal channel shared with the team is listed once, as the Team channel it became. */
+const listedChannelWhere = async (prisma: PrismaClient, actor: AuthorizedActionContext) => ({
+  ...await visibleCommsEndpointWhere(prisma, actor), promotedToEndpointId: null,
+})
+
 export const listClientsChannelDetails = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
   const endpoints = await prisma.commsEndpoint.findMany({
-    where: await visibleCommsEndpointWhere(prisma, actor),
+    where: await listedChannelWhere(prisma, actor),
     include: commsEndpointRecordInclude(actor.actor.actorId),
     orderBy: { label: 'asc' },
   })
@@ -63,7 +68,7 @@ export const listChannelDirectory = async (prisma: PrismaClient, actor: Authoriz
 
 export const getClientsChannel = async (prisma: PrismaClient, actor: AuthorizedActionContext, endpointId: string) => {
   const endpoint = await prisma.commsEndpoint.findFirst({
-    where: { ...await visibleCommsEndpointWhere(prisma, actor), id: endpointId },
+    where: { ...await listedChannelWhere(prisma, actor), id: endpointId },
     include: commsEndpointRecordInclude(actor.actor.actorId),
   })
   if (!endpoint) throw new CommsChannelError(404, 'NOT_FOUND', 'Endpoint not found')
@@ -76,7 +81,7 @@ export const listClientsChannels = async (prisma: PrismaClient, actor: Authorize
     orderBy: { label: 'asc' },
     select: { address: true, grants: { select: { role: true }, where: { userId: actor.actor.actorId } },
       id: true, label: true, provider: true, status: true },
-    where: await visibleCommsEndpointWhere(prisma, actor),
+    where: await listedChannelWhere(prisma, actor),
   })
   return { channels: endpoints.map(({ grants, ...endpoint }) => ({ ...endpoint, role: grants[0]?.role ?? null })) }
 }
@@ -106,7 +111,7 @@ export const enrollClientsChannel = async (
       include: { grants: { where: { userId: actor.actor.actorId }, select: { id: true } } },
     })
     if (existing) return existing.grantRequired && existing.grants.length === 0 ? null : existing
-    return enrollReadOnlyMailbox(tx, actor, teamId, mailbox, { grantRequired: mailbox.clientsOnly })
+    return enrollMailbox(tx, actor, teamId, mailbox, { grantRequired: mailbox.clientsOnly })
   })
   if (!endpoint) throw new CommsChannelError(404, 'NOT_FOUND', 'Endpoint not found')
   return { id: endpoint.id }

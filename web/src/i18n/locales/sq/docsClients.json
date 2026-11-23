@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [
-      "Klientët është vendi ku jeton çdo bisedë me një klient, në çdo kanal nga erdhi: email, mesazh tekst, Facebook, Instagram ose biseda e faqes suaj. Ekipi juaj dhe agjentët tuaj punojnë në të njëjtën kuti hyrëse, kështu që një person mund të shohë çfarë tha një agjent, të marrë përsipër një bisedë dhe ta kthejë."
+      "Klientët është vendi ku jeton çdo bisedë me një klient, në çdo kanal nga erdhi: email, mesazh tekst, WhatsApp, Facebook, Instagram ose biseda e faqes suaj. Ekipi juaj dhe agjentët tuaj punojnë në të njëjtën kuti hyrëse, kështu që një person mund të shohë çfarë tha një agjent, të marrë përsipër një bisedë dhe ta kthejë."
     ]
   },
   "where": {
     "title": "Ku ta gjeni",
     "items": [
       "Shtypni <strong>Klientët</strong> në navigimin kryesor. Hapet te <strong>Paneli</strong>.",
-      "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>.",
+      "Menuja e Klientëve ka <strong>Kutinë hyrëse</strong> me <strong>Të gjitha</strong>, <strong>Të mijat</strong> dhe <strong>Të pacaktuara</strong>, pastaj një rresht për çdo kanal nën <strong>Llogaritë</strong> dhe një për çdo fazë nën <strong>Ciklin e jetës</strong>. Kanalet personale shënohen me <strong>Vetëm ju</strong>, dhe shenja + pranë <strong>Kutisë hyrëse</strong> hap <strong>Shto kanal</strong>.",
       "<strong>Detyrat</strong>, në krye të menusë, liston ndjekjet që ekipi juaj duhet t’i bëjë.",
       "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Klientët</strong>: <strong>Kanalet</strong>, <strong>Përgjigje të ruajtura</strong> dhe <strong>Gjuhët & përkthimi</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Para se të filloni",
     "items": [
       "Hera e parë që hapni Klientët, ju ofron <strong>Provoni Klientët falas për një muaj</strong>. Asgjë nuk paguhet deri sa të zgjidhni një plan.",
-      "Bisedat arrijnë pasi lidhet një kanal. Një administrator e bën këtë një herë; shihni <channels>Kanalet e klientëve</channels>."
+      "Bisedat arrijnë pasi lidhet një kanal. Kushdo në ekip mund ta lidhë, për veten ose për ekipin; shihni <channels>Kanalet e klientëve</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Të mijat",
-        "meaning": "Bisedat e caktuara te ju."
+        "meaning": "Bisedat në kanalet tuaja personale dhe bisedat e ekipit të caktuara te ju. Te <strong>Kutia dalëse</strong>, <strong>Të mijat</strong> mban mesazhet e përgatitura në kanalet tuaja personale, për kërkesat tuaja dhe në bisedat e caktuara te ju."
       },
       {
         "term": "Të pacaktuara",
@@ -187,17 +187,21 @@
       {
         "term": "Dorëzim i pakonfirmuar",
         "meaning": "Kanali pranoi përgjigjen tuaj, por nuk tha kurrë nëse arriti."
+      },
+      {
+        "term": "Vetëm ju",
+        "meaning": "Një kanal personal. Askush tjetër nuk mund të lexojë ose t’i përgjigjet bisedave të tij, prandaj ato nuk caktohen kurrë: biseda shfaq <strong>Vetëm ju</strong> aty ku një bisedë e ekipit tregon kush po e trajton."
       }
     ]
   },
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "Administratorët lidhin kanalet; çdokush në ekip mund të përgjigjet, caktojë dhe zgjidhë.",
+      "Kushdo në ekip mund të lidhë një kanal, për veten ose për ekipin; Facebook dhe Instagram kërkojnë një pronar ose administrator të organizatës. Në një kanal të lidhur si <strong>Ekipi</strong>, çdokush në ekip mund t’i përgjigjet, kujtdo qoftë e caktuar biseda.",
       "Një agjent dërgon vetëm një numër të kufizuar përgjigjesh automatike në orë dhe në ditë për një bisedë, pastaj pauzon dhe e thotë këtë.",
-      "Facebook dhe Instagram lejojnë një përgjigje vetëm brenda 24 orësh nga mesazhi i fundit i klientit. Kutia e përgjigjes ju tregon kur ka mbaruar ky afat.",
-      "Te Klientët, hapni Posta hyrëse → Llogaritë. Kutitë tuaja personale postare shfaqen pranë kanaleve të ekipit. Cilësimet e një kutie postare mund t’i hapni nga menyja e saj.",
-      "Te cilësimet e kutisë postare mund t’i jepni qasje një agjenti të caktuar, t’ia kaloni pronësinë një personi tjetër ose ta lejoni ekipin të lexojë mesazhet dhe bashkëngjitjet ekzistuese dhe të ardhshme. Pronari i ri i llogarisë Gmail duhet të hyjë në llogari. Dërgimi nga kutia postare e ekipit aktivizohet veçmas."
+      "Facebook, Instagram dhe WhatsApp lejojnë një përgjigje vetëm brenda 24 orësh nga mesazhi i fundit i klientit. Kutia e përgjigjes ju tregon kur ka mbaruar ky afat.",
+      "Te Klientët, hapni <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>. Kutitë tuaja personale postare shfaqen pranë kanaleve të ekipit, të shënuara me <strong>Vetëm ju</strong>. Hapni menunë e një kutie postare personale dhe zgjidhni <strong>Hap cilësimet e kutisë postare</strong> për ta menaxhuar.",
+      "Te cilësimet e kutisë postare mund t’i jepni qasje një agjenti të caktuar, t’ia kaloni pronësinë një personi tjetër ose ta ndani me ekipin; shihni <share>Ndaj një kanal me ekipin tuaj</share>. Pronari i ri i Gmail duhet të hyjë në llogari."
     ]
   }
 }

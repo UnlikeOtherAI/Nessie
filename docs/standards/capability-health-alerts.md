@@ -85,7 +85,9 @@ restated there:
   `clients_attention` `UserAlert` per recipient
   (`worker/src/control/comms-attention-alerts.ts`): a channel entering
   `provider_needs_reauthorization` goes to its managers, keyed
-  `clients-attention:endpoint:<id>:<healthRevision>`; an agent's handover or a
+  `clients-attention:endpoint:<id>:<healthRevision>` (a WhatsApp number Meta
+  stopped accepting enters it from a refused send or media fetch; a Personal
+  number's only manager is its owner); an agent's handover or a
   customer's automatic replies pausing goes to the channel's monitor, else its
   managers, keyed `clients-attention:conversation:<id>:<revision>` — except
   that a website chat's own stop (its automatic replies paused, or the UTC

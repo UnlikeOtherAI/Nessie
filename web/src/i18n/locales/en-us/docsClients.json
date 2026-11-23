@@ -2,14 +2,14 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
+      "Clients is where every conversation with a customer lives, whichever channel it came in on: email, text message, WhatsApp, Facebook, Instagram or the chat on your website. Your team and your agents work in the same inbox, so a person can see what an agent said, take a conversation over and hand it back."
     ]
   },
   "where": {
     "title": "Where to find it",
     "items": [
       "Press <strong>Clients</strong> in the main navigation. It opens on the <strong>Dashboard</strong>.",
-      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>.",
+      "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
       "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Before you start",
     "items": [
       "The first time you open Clients, it offers <strong>Try Clients free for a month</strong>. Nothing is charged until you choose a plan.",
-      "Conversations arrive once a channel is connected. An administrator does that once; see <channels>Customer channels</channels>."
+      "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mine",
-        "meaning": "Conversations assigned to you."
+        "meaning": "Conversations on your personal channels, and team conversations assigned to you. In the <strong>Outbox</strong>, <strong>Mine</strong> keeps the messages prepared on your personal channels, for your own requests and in conversations assigned to you."
       },
       {
         "term": "Unassigned",
@@ -187,17 +187,21 @@
       {
         "term": "Delivery unconfirmed",
         "meaning": "The channel took your reply but never said whether it arrived."
+      },
+      {
+        "term": "Only you",
+        "meaning": "A personal channel. Nobody else can read or answer its conversations, so they are never assigned: the conversation shows <strong>Only you</strong> where a team conversation shows who is handling it."
       }
     ]
   },
   "good": {
     "title": "Good to know",
     "items": [
-      "Administrators connect channels; everyone on the team can answer, assign and resolve.",
+      "Anyone in the team can connect a channel, for themselves or for the team; Facebook and Instagram need an organization owner or admin. On a channel connected as <strong>Team</strong>, everyone in the team can reply, whoever the conversation is assigned to.",
       "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
-      "Facebook and Instagram allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
-      "Open Clients → Inbox → Accounts. Your personal mailboxes appear beside team channels, marked Only you. Open a mailbox’s menu to go to its settings.",
-      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or let the team read existing and future messages and attachments. A new Gmail owner must sign in. Sending from a team mailbox is enabled separately."
+      "Facebook, Instagram and WhatsApp allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
+      "Under <strong>Inbox</strong> › <strong>Accounts</strong>, your personal channels appear beside team channels, marked <strong>Only you</strong>. Open a personal mailbox's menu and choose <strong>Open mailbox settings</strong> to manage it.",
+      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in."
     ]
   }
 }

@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Mire való",
     "text": [
-      "A csatorna olyan cím, amelyre az ügyfelei írnak: csevegőbuborék a weboldalán, a Facebook-oldala vagy Instagram-fiókja, közös e-mail-cím vagy mobilszám. Egyszer kell csatlakoztatni, és az üzenetei a Clients postafiókjába érkeznek, ahol a csapata és a csatornára helyezett ügynökei válaszolnak rájuk."
+      "A csatorna olyan cím, amelyre az ügyfelei írnak: csevegőbuborék a weboldalán, a Facebook-oldala vagy Instagram-fiókja, e-mail-cím, mobilszám vagy WhatsApp Business-szám. Egyszer kell csatlakoztatni, saját magának vagy a csapatának, és az üzenetei a Clients postafiókjába érkeznek, ahol Ön, a csapata és a csatornára helyezett ügynökei válaszolnak rájuk."
     ]
   },
   "where": {
     "title": "Hol találja",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Csatornák</strong>: itt látható minden csatorna, a tetején a <strong>Csatorna hozzáadása</strong> gombbal.",
-      "A Clients menüben minden csatornának saját sora van a <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt.",
+      "A Clients menüben minden csatornának saját sora van a <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt, a személyes csatornák pedig <strong>Csak Ön</strong> jelzéssel vannak megjelölve. A <strong>Postafiók</strong> melletti + gombbal is megnyílik a <strong>Csatorna hozzáadása</strong>.",
       "A mobilszámok az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt, a közös e-mail-címek pedig az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt vannak. A beállítások kezeléséhez nyisd meg a saját címedet az e-mail-címek listájában. A csapat e-mail-címeit és telefonszámait csak a szervezet tulajdonosai és adminisztrátorai kezelhetik."
     ]
   },
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "A csapattagok az általuk kezelt címhez e-mail-csatornát adhatnak hozzá. Más csatornatípusokhoz a szervezet tulajdonosa vagy rendszergazdája szükséges.",
+      "A csapat bármely tagja hozzáadhat webes csevegést, e-mail-címet, mobilszámot vagy WhatsApp-számot. A Facebookhoz és az Instagramhoz a szervezet tulajdonosa vagy adminisztrátora szükséges.",
       "Facebook és Instagram esetén: egy Facebook-oldal, amelyet az Üzenetküldés feladattal kezel, és Instagram esetén egy ahhoz az oldalhoz kapcsolt profi fiók.",
-      "E-mail esetén: egy közös csapat-cím, amelyet az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztattak."
+      "E-mail esetén: egy cím, amelyhez Ön hozzáfér. A szervezet tulajdonosai és adminisztrátorai az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatott közös csapat-postafiókot is hozzáadhatnak.",
+      "Mobilszám esetén: olyan szám, amelyet a szervezet tulajdonosa vagy adminisztrátora adott hozzá az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt, Önnek vagy a csapatának.",
+      "WhatsApp esetén: egy WhatsApp Business-szám, amelyet a Meta-bejelentkezéskor ellenőrizhet."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Közös e-mail-cím megválaszolása",
+    "title": "E-mail-cím csatlakoztatása",
     "steps": [
-      "Csatorna hozzáadásakor válaszd az E-mail lehetőséget, és csatlakoztass egy általad kezelt címet. A Gmailhez használj alkalmazásjelszót. Az új csatornát csak azok olvashatják, akiknek hozzáférést adsz.",
-      "A <strong>Csatorna hozzáadása</strong> részben nyomja meg a <strong>Postafiók kiválasztása</strong> gombot az <strong>E-mail</strong> alatt, válassza ki a csapat postafiókját, és nyomja meg a <strong>Postafiók hozzáadása</strong> gombot. A csapat minden tagja ezután olvashatja a közös üzeneteit.",
-      "A csatorna <strong>Csak olvasható</strong> állapotban indul. Amikor onnan már semmi más nem válaszol, töltse ki a <strong>Küldés indítása a Nessie-ből</strong> részt, és nyomja meg a <strong>Küldés aktiválása</strong> gombot.",
-      "A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot."
+      "Az <strong>Csatorna hozzáadása</strong> részben nyomja meg az <strong>E-mail-cím hozzáadása</strong> gombot az <strong>E-mail</strong> alatt.",
+      "A <strong>Kinek szól?</strong> kérdésnél válassza a <strong>Személyes</strong> vagy a <strong>Csapat</strong> lehetőséget, majd nyomja meg a <strong>Csatlakoztatás nekem</strong> vagy a <strong>Csatlakoztatás ide</strong> gombot és csapata nevét.",
+      "Az <strong>E-mail csatlakoztatása</strong> ablakban adja meg a címet, és nyomja meg a <strong>Folytatás</strong> gombot. Gmail- vagy Google Workspace-cím esetén megnyílik a Google-bejelentkezés, és ha a Google lehetőséget választja, cím megadása nélkül nyílik meg. Más címnél a Nessie megkeresi a biztonságos beállításokat, és kéri a jelszavát.",
+      "Csapatcsatorna esetén az adott cím beállításai ezután a <strong>Megosztás ezzel</strong> lehetőségnél és csapata nevénél nyílnak meg. Itt fejezze be, ahogy a <share>Csatorna megosztása a csapatával</share> részben leírjuk."
     ],
     "after": [
       "E-mailnél az ügynök előkészíti a válaszokat, és egy személy mindig megnyomja a Küldés gombot.",
-      "Az e-mail csatlakoztatásánál válassza a Google lehetőséget: a Google-bejelentkezés cím megadása nélkül megnyílik. Gmail vagy felismert Google Workspace-cím esetén a Folytatás is a Google-bejelentkezést nyitja meg."
+      "Ha vannak hozzáadható csapat-postafiókok, a <strong>Csapat</strong> választása ezeket a <strong>Postafiók</strong> alatt listázza. Válasszon egyet, és nyomja meg a <strong>Postafiók hozzáadása</strong> gombot, vagy nyomja meg az <strong>E-mail-cím hozzáadása</strong> gombot új cím csatlakoztatásához.",
+      "Így hozzáadott csapat-postafiók <strong>Csak olvasható</strong> állapotban indul. Amikor onnan már semmi más nem válaszol, töltse ki a <strong>Küldés indítása a Nessie-ből</strong> részt, és nyomja meg a <strong>Küldés aktiválása</strong> gombot. A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot.",
+      "A csapattal megosztott cím azonnal küldhet válaszokat."
     ]
   },
   "sms": {
     "title": "Mobilszám hozzáadása",
     "text": [
       "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Szám hozzáadása</strong> alatt ad hozzá számot: válassza ki a vállalkozást és az országot, küldje el az ország előírt kérelmét, és várja meg a jóváhagyást; majd válasszon egy számot, és fizessen érte havonta. Válassza ki a használó csapatot, és a <strong>Hová menjenek a bejövő SMS-ek?</strong> alatt válassza a <strong>Clients postafiókját</strong> vagy egy ügynököt.",
-      "Az SMS-ek a csapat előre fizetett kreditjeiből fizetendők. A szerverének SMS-küldésre kell beállítva lennie; ha nincs, az oldal ezt megmondja."
+      "Akinek joga van egy számot használni, az a Clientsben csatlakoztatja."
+    ],
+    "steps": [
+      "Az <strong>Csatorna hozzáadása</strong> részben nyomja meg az <strong>SMS</strong> melletti <strong>Csatlakoztatás</strong> gombot.",
+      "A <strong>Kinek szól?</strong> kérdésnél válassza a <strong>Személyes</strong> lehetőséget az Önnek adott számhoz, vagy a <strong>Csapat</strong> lehetőséget a csapat egyik számához.",
+      "Válassza ki a <strong>Szám</strong> alatt, majd nyomja meg a <strong>Csatlakoztatás nekem</strong> vagy a <strong>Csatlakoztatás ide</strong> gombot és csapata nevét."
+    ],
+    "after": [
+      "Csak azok a számok jelennek meg, amelyeket használhat. Ha nincs ilyen, a párbeszédablak azt mondja, hogy a szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt ad hozzá számokat.",
+      "Személyes szám esetén megnyílik a beszélgetéseinek listája, <strong>Csak Ön</strong> jelzéssel.",
+      "A csapatszámon érkező SMS-ek díját a csapat előre fizetett kreditjeiből fedezik. A szervernek be kell lennie állítva az SMS-küldésre; ha nincs, a párbeszédablak ezt jelzi."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Csak olvas",
         "meaning": "Az ügynök olvassa a csatorna beszélgetéseit, a Kimenő üzenetekben lévő üzeneteit és a megkereséseit. Soha nem válaszol, nem ír piszkozatot és nem készít elő üzeneteket."
+      },
+      {
+        "term": "Csak Ön",
+        "meaning": "Személyes csatorna. Csak az olvashatja és válaszolhat rá, aki csatlakoztatta."
+      },
+      {
+        "term": "Beállítás befejezése",
+        "meaning": "A Meta még nem erősítette meg az új WhatsApp-számot. A válaszok addig tiltva maradnak. Nyomja meg a <strong>Újrapróbálkozás</strong> gombot az újbóli ellenőrzéshez."
       }
     ]
   },
   "good": {
     "title": "Jó tudni",
     "items": [
-      "A WhatsApp még nem érhető el Clients-csatornaként.",
-      "A Facebook és az Instagram csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ.",
+      "Az itt csatlakoztatott WhatsApp-szám a beszélgetésekhez való. Nem kínálják az Outreach-sablonokhoz a <strong>Jóváhagyásra küldés</strong> alatt.",
+      "A Facebook, az Instagram és a WhatsApp az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ.",
       "A weboldali csevegés ügynöke csak az Ön által kiválasztott mappákat olvassa, bármi mást lásson is máshol.",
       "Egy ügynök óránként legfeljebb 8, naponta legfeljebb 30 automatikus választ küld egy beszélgetésbe, majd szünetel, és ezt megmondja.",
-      "A saját nevében csatlakoztatott postafiókok, amelyeket a <strong>Postafiókok</strong> alatt a <strong>Postafiók csatlakoztatása</strong> gombbal adott hozzá, az Ön saját levelei. Nem csapatcsatornák. Ha a lista üres, válaszd az <strong>Első postafiók csatlakoztatása</strong> lehetőséget."
+      "A <strong>Személyes</strong> csatornaként csatlakoztatott e-mail-cím az Ön saját levele marad, <strong>Csak Ön</strong> jelzéssel. Csak akkor válik csapatcsatornává, ha megosztja."
+    ]
+  },
+  "audience": {
+    "title": "Személyes vagy csapat",
+    "text": [
+      "Amikor e-mail-címet, mobilszámot vagy WhatsApp-számot ad hozzá, a Nessie megkérdezi: <strong>Kinek szól?</strong> Csatlakoztatás előtt válasszon."
+    ],
+    "items": [
+      "<strong>Személyes</strong>, kezdetben ez van kiválasztva: csak Ön olvashatja és válaszolhat. A csatorna <strong>Csak Ön</strong> jelzéssel van megjelölve.",
+      "<strong>Csapat</strong>: a csapat minden tagja olvashatja és megválaszolhatja, függetlenül attól, kihez van rendelve a beszélgetés. A beszélgetés hozzárendelése megmutatja, ki kezeli."
+    ],
+    "after": [
+      "Nyomja meg a <strong>Csatlakoztatás nekem</strong> gombot, vagy a <strong>Csatlakoztatás ide</strong> gombot és csapata nevét. WhatsApp esetén a gomb neve <strong>Csatlakoztatás</strong>.",
+      "Senki más nem nyithatja meg az Ön személyes csatornáját: sem az a személy, akihez a beszélgetés van rendelve, sem a szervezet tulajdonosa vagy adminisztrátora. Csak Ön kezeli.",
+      "A csapatcsatornát az kezeli, aki csatlakoztatta, valamint a szervezet tulajdonosai és adminisztrátorai a csapatban. Újracsatlakoztathatják vagy leválaszthatják, és kiválaszthatják az ügynökeit. A leválasztás leállítja az új üzenetek érkezését, de ami a csapatnál már megvan, az a csapatnál marad.",
+      "A webes csevegés, a Facebook és az Instagram mindig a csapaté. Ezeken, valamint az <strong>Admin</strong> › <strong>E-mail-címek</strong> menüből hozzáadott csapat-postafiókon a <strong>Ki válaszolhat</strong> alatt szereplő személyek válaszolnak.",
+      "Személyes csatornáját később megoszthatja a csapattal. A csapatcsatorna nem válhat személyessé. Lásd: <share>Csatorna megosztása a csapatával</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "WhatsApp csatlakoztatása",
+    "text": [
+      "Válaszoljon azoknak az ügyfeleknek, akik a WhatsApp Business-számára írnak. A Meta-fiókjával jelentkezik be, a Nessie pedig ellenőrzi a számot, mielőtt üzenet érkezne."
+    ],
+    "steps": [
+      "Az <strong>Csatorna hozzáadása</strong> részben nyomja meg a <strong>WhatsApp</strong> melletti <strong>Csatlakoztatás</strong> gombot.",
+      "A <strong>Kinek szól?</strong> kérdésnél válassza a <strong>Személyes</strong> vagy a <strong>Csapat</strong> lehetőséget, majd nyomja meg a <strong>Csatlakoztatás nekem</strong> vagy a <strong>Csatlakoztatás ide</strong> gombot és csapata nevét.",
+      "Nyomja meg a <strong>Folytatás a Metával</strong> gombot, és kövesse a Meta lépéseit a vállalkozás és a szám kiválasztásához.",
+      "A Nessie-ben visszatérve ellenőrizze a számot. Ez <strong>A szám vége:</strong> formában jelenik meg, az utolsó négy számjegyével, mellette pedig a <strong>Személyes</strong> vagy a <strong>Csapat</strong> választás.",
+      "Ha a Meta megköveteli a szám regisztrálását, a Nessie kéri a hatjegyű <strong>WhatsApp PIN-kódot</strong>. Ha a számnak még nincs PIN-kódja, most válasszon egyet. A befejezéshez nyomja meg újra a gombot."
+    ],
+    "after": [
+      "A csatorna megnyílik, és a számra érkező új üzenetek a Postafiókba kerülnek.",
+      "Ha a PIN-kód nem egyezik, a Nessie ezt jelzi, és felajánlja a <strong>WhatsApp Manager megnyitása</strong> lehetőséget, ahol visszaállíthatja.",
+      "Ha a Nessie a <strong>Beállítás befejezése</strong> üzenetet jeleníti meg, nyomja meg a <strong>Újrapróbálkozás</strong> gombot. A válaszok addig tiltva maradnak, amíg a Meta meg nem erősíti a számot.",
+      "A Meta-bejelentkezés 15 percig érvényes. Utána jelentkezzen be újra a Metával.",
+      "Az ügyfél utolsó üzenetétől számított 24 órán belül válaszolhat, legfeljebb 4 096 karakteres szövegben. Ezután a vázlat a válaszmezőben marad, de a <strong>Küldés</strong> gomb addig inaktív, amíg az ügyfél újra nem ír.",
+      "Az ügyfelek által küldött fotók, hangüzenetek, videók és fájlok az üzenetükkel együtt megmaradnak. A válaszok csak szövegesek.",
+      "A Nessie soha nem küld kétszer választ. Ha a WhatsApp nem erősíti meg, hogy a válasz megérkezett, az üzenet a <strong>Kézbesítés nem igazolt</strong> állapotot mutatja.",
+      "Az ügynökök csak olyan WhatsApp-számon dolgoznak, amely <strong>Csapat</strong> státusszal van csatlakoztatva."
+    ]
+  },
+  "share": {
+    "title": "Csatorna megosztása a csapatával",
+    "text": [
+      "Egy személyes e-mail-cím, mobilszám vagy WhatsApp-szám a csapaté is lehet. A megosztás egy irányba működik: a csatorna később nem tehető újra személyessé."
+    ],
+    "steps": [
+      "Nyissa meg a csatornát. E-mail-cím esetén nyissa meg a menüjét a <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt, és válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget, vagy nyissa meg a <strong>Saját beállítások</strong> › <strong>Csatlakoztatott fiókok</strong> menüből. Mobil- vagy WhatsApp-szám esetén nyissa meg a <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt.",
+      "Nyomja meg a <strong>Megosztás ezzel</strong> gombot, és csapata nevét.",
+      "Olvassa el, mit kap a csapat: a korábbi és a jövőbeli üzeneteket, azok fájljait és kapcsolatait, valamint a válaszadás jogát. Az Ön korábbi személyes jegyzetei, vázlatai és jóváhagyásai Önnél maradnak.",
+      "A megerősítéshez nyomja meg újra a <strong>Megosztás ezzel</strong> gombot és csapata nevét. A <strong>Mégse</strong> gomb a csatornát személyesen hagyja."
+    ],
+    "after": [
+      "Gmail esetén a Nessie előbb megkérheti, hogy nyomja meg a <strong>Folytatás a Google-lal</strong> gombot, hogy engedélyezze a levelek olvasását és küldését. A csapatcsatorna ezután az Ön Google-kapcsolatán keresztül működik. A címkéi, az ügynökökkel folytatott beszélgetései, a Drive és a Naptár privátok maradnak.",
+      "Minden más e-mail-címnél adja meg a <strong>Jelszó a csapatkapcsolathoz</strong> mezőt, majd nyomja meg a <strong>Ellenőrző e-mailek küldése</strong> gombot. A Nessie egy üzenetet küld a címre, és egyet onnan. Ha mindkettő megérkezett, nyomja meg a <strong>Kézbesítés ellenőrzése</strong> gombot, majd a <strong>Megosztás ezzel</strong> gombot és csapata nevét.",
+      "A postafiók megosztása kikapcsolja a rajta lévő személyes bejövő műveleteit.",
+      "Mobilszám megosztása a szöveges üzeneteit megosztja külső feladókkal, valamint az asszisztense válaszait nekik, beleértve az esetlegesen felajánlott szabad időpontokat. Az asszisztenssel folytatott saját beszélgetései privátok maradnak. Ettől kezdve a csapat fizeti a válaszokat, ezért előre fizetett kredit és a számra válaszoló csapatügynök szükséges. Ha bármelyik hiányzik, a párbeszédablak felkéri, hogy állítsa be az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt.",
+      "Ha csapata már rendelkezik csatornával ehhez az e-mail-címhez, a párbeszédablak helyette a <strong>Csapatcsatorna megnyitása</strong> lehetőséget kínálja, az Ön saját példánya pedig privát marad.",
+      "Ha egy válasz még küldés alatt van, várja meg, amíg az állapota frissül, majd ossza meg."
     ]
   }
 }

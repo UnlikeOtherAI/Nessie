@@ -36,13 +36,15 @@ const space = (
   createdBy: fixture.adminId, ...(facts.restricted ? { sensitivityTier: 'restricted' as const } : {}),
 } }).then((row) => row.id)
 
-databaseTest('an administrator creates a website chat in the selected team; a member cannot', async () => {
+databaseTest('a team member can create and configure a website chat in the selected team', async () => {
   await withWebsiteChatFixture(async (fixture) => {
     const app = websiteChatApp(fixture, fixture.adminId)
     const memberApp = websiteChatApp(fixture, fixture.memberId, ['member'])
     try {
-      const refused = await memberApp.inject(send('POST', '/api/comms/website-chat', { label: 'Website' }))
-      assert.deepEqual([refused.statusCode, refused.json().error.code], [403, 'FORBIDDEN'])
+      const memberEndpoint = await createChat(memberApp, { label: 'Member website' })
+      const memberRead = await memberApp.inject({ method: 'GET', url: widgetUrl(memberEndpoint) })
+      assert.equal(memberRead.statusCode, 200)
+      assert.equal((await app.inject({ method: 'GET', url: widgetUrl(memberEndpoint) })).statusCode, 404)
 
       const endpointId = await createChat(app, { label: 'Help centre', domain: 'Shop.Example.com' })
       const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({

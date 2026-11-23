@@ -1,25 +1,31 @@
 import type { PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { visibleCommsTeamIds } from './access.js'
+import { sharedClientsEndpointWhere } from '@nessie/team-admin'
+import { visibleCommsEndpointWhere } from './access.js'
 
 /**
- * A live member manages a restricted email channel when it grants them
- * manager access. Team-visible channels retain the administrator requirement.
+ * Active team members may manage a website chat or restricted email channel when granted management.
  */
 export const findManagedCommsEndpoint = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   id: string,
 ) => {
-  const teamIds = await visibleCommsTeamIds(prisma, actor)
+  const visible = await visibleCommsEndpointWhere(prisma, actor)
   return prisma.commsEndpoint.findFirst({
     where: {
+      ...sharedClientsEndpointWhere,
       id,
-      organizationId: actor.tenant.organizationId,
-      teamId: { in: teamIds },
-      grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
-      ...(isAdminActor(actor) ? {} : { provider: 'email', grantRequired: true }),
+      AND: [visible],
+      OR: [
+        ...(isAdminActor(actor) ? [{ audience: 'team' as const }] : []),
+        {
+          grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
+          ...(isAdminActor(actor) ? {} : { OR: [{ audience: { in: ['team', 'personal'] } },
+            { provider: 'web' }, { provider: 'email', grantRequired: true }] }),
+        },
+      ],
     },
     include: { mailboxConnection: true, metaPageConnection: true },
   })
