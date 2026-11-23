@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie/schemas'
 
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
+import { conversationPath } from '../../../../lib/conversation-path'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
@@ -17,10 +18,10 @@ import {
   conversationRoomLabel,
   conversationDisplayTitle,
   formatConversationTime,
-} from './conversation-presentation'
+} from '../../../../facades/agents/conversations/conversation-presentation'
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
 import { communicationPath, useAgentCommunications } from '../../../../facades/agents/communications'
-import { useAgentConversationRows } from './useAgentConversationRows'
+import { useAgentConversationRows } from '../../../../facades/agents/conversations/useAgentConversationRows'
 
 /**
  * Each presentation's row id. The column's are its own: an agent DM can show
@@ -41,11 +42,6 @@ const FOLD_CLASSES = {
 /** How often an open list asks again: closely only while a listed row is running. */
 export const openListCadence = (conversations: readonly { activeRun: unknown }[]): number =>
   conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
-
-/** Where a conversation lives — one spelling of the route, for every caller. */
-export const conversationPath = (conversation: { id: string; channel: { id: string } }): string =>
-  `/channels/${encodeURIComponent(conversation.channel.id)}`
-  + `/threads/${encodeURIComponent(conversation.id)}`
 
 type AgentConversationListProps = {
   agentId: string | undefined

@@ -6,7 +6,7 @@ import type { AgentRecord } from '../../../lib/api-client'
 import { useAgentEditViewer, useCanEditAgent } from './agent-edit-authority'
 import { AgentIdentityBlock } from './AgentIdentityBlock'
 import { agentOwnershipLabel } from './AgentOwnershipState'
-import { agentDisplayName } from './agent-display-name'
+import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 
 type AgentDetailDrawerProps = {
   agent: AgentRecord | null

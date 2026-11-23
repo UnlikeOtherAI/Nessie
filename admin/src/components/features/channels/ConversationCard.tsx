@@ -13,7 +13,7 @@ import {
   conversationDisplayTitle,
   conversationRoomLabel,
   formatConversationTime,
-} from '../agents/conversations/conversation-presentation'
+} from '../../../facades/agents/conversations/conversation-presentation'
 import {
   conversationBodyLine,
   conversationStatus,
