@@ -39,8 +39,11 @@ const TeamWeekSchema = z.object({
 
 /**
  * What the answer drew on, for the disclosure basis: the person's own events
- * are theirs, a teammate's shown events and projectless tickets are the
- * team's, and a project's tickets are that project's.
+ * and calendar are theirs, a teammate's shown events, projectless tickets and
+ * the team's calendar are the team's, and a project's tickets and calendar
+ * are that project's. A project calendar's titled events on people's rows
+ * come only from calendars listed in `week.calendars`, so its scope covers
+ * them too.
  */
 const recordWeekBasis = (
   context: BuiltinToolRuntimeContext,
@@ -49,17 +52,22 @@ const recordWeekBasis = (
 ): void => {
   const sink = context.consumedSources
   if (!sink) return
-  if (week.people.some((person) => person.self && person.events.length > 0)) {
+  if (week.people.some((person) => person.self && person.events.length > 0)
+    || week.calendars.some((calendar) => calendar.kind === 'person' && calendar.events.length > 0)) {
     sink.add({ scopeType: 'user', scopeId: member.userId })
   }
   const teamShown = week.people.some((person) => !person.self && person.events.length > 0)
     || week.items.some((item) => item.projectId === null)
+    || week.calendars.some((calendar) => calendar.kind === 'team')
   if (teamShown) sink.add({ scopeType: 'team', scopeId: member.teamId })
   // An owner or admin reaches every project by role; a project basis would withhold the reply from them.
   if (member.isOrganizationAdmin) return
-  for (const projectId of new Set(week.items.flatMap((item) => (item.projectId ? [item.projectId] : [])))) {
-    sink.add({ scopeType: 'project', scopeId: projectId })
-  }
+  const projectIds = [
+    ...week.items.flatMap((item) => (item.projectId ? [item.projectId] : [])),
+    ...week.calendars.flatMap((calendar) => (calendar.kind === 'project' && calendar.projectId
+      ? [calendar.projectId] : [])),
+  ]
+  for (const projectId of new Set(projectIds)) sink.add({ scopeType: 'project', scopeId: projectId })
 }
 
 export const runTeamWeekRead = async (

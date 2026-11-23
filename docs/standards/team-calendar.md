@@ -350,9 +350,11 @@ see on the Calendar page, and a person outside the team gets nothing.
   people read, with the asker's own hours as the fallback. People in
   `unknown` could not be checked and are never free.
 - A run with no person behind it has no reader, so it reads nothing.
-- The answer is stamped `user` (the person's own events), `team` (what
-  teammates show the team, and projectless tickets) and `project` (a
-  project's tickets, except for an organisation owner or admin), so a reply
+- The answer is stamped `user` (the person's own events and calendar),
+  `team` (what teammates show the team, projectless tickets and the team's
+  calendar) and `project` (a project's tickets and its calendar, whose
+  events carry their titles and notes, except for an organisation owner or
+  admin), so a reply
   in a room reaches only people who could read what it drew on
   ([disclosure boundaries](disclosure-boundaries.md#a-teammates-calendar-shown-by-its-owners-choice)).
 - Changing an entry stays on the person's own calendar
@@ -361,6 +363,7 @@ see on the Calendar page, and a person outside the team gets nothing.
 
 Pinned by `worker/test/team-week-tool-db.test.ts`: the tool's answer equals
 the page's for the same person, busy is a time only, nothing shown is nothing
-read, a private event is busy, another team is absent.
+read, a private event is busy, another team is absent, and a project
+calendar in the answer stamps its project.
 
 Gates: [family calendar](../testing/focused-gates/family-calendar.md).
