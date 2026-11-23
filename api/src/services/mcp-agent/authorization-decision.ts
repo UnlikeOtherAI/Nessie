@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 import type { AgentAccessScope, AgentAuthorizationGrant, PrismaClient } from '@prisma/client'
 
+import { stagedMailboxRows, type StagedMailboxSelection } from './mailbox-selection.js'
+
 /**
  * A person's decision on a pairing request, whichever way the request arrived.
  *
@@ -69,6 +71,12 @@ export const decideAgentAuthorization = async (
     approve: boolean
     approvedScopes: AgentAccessScope[]
     grant: AgentAuthorizationGrant
+    /**
+     * Mailboxes verified for the approving team (`verifyMailboxSelections`),
+     * staged with the decision itself so a decision that loses its race stages
+     * nothing. Kept only when `mail_read` is granted.
+     */
+    mailboxes?: readonly StagedMailboxSelection[]
     organizationId: string
     /**
      * Further teams to record before the approval completes. Only the
@@ -100,37 +108,47 @@ export const decideAgentAuthorization = async (
     ? mintAuthorizationCode()
     : undefined
 
-  const decided = await prisma.agentAuthorizationRequest.updateMany({
-    data: input.approve
-      ? {
-          approvedAt: new Date(),
-          approvedByUserId: input.userId,
-          approvedOrganizationId: input.organizationId,
-          approvedProjectId: input.projectId,
-          approvedScopes: granted,
-          approvedTeamId: input.teamId,
-          ...(input.uoaIdentity === undefined || input.uoaIdentity === null
-            ? {}
-            : { approvedUoaIdentity: input.uoaIdentity as never }),
-          ...(minted ? minted.data : {}),
-          // With further teams to record the request stays pending, held by
-          // `approvedByUserId`: no credential can come of it until the
-          // approver finishes.
-          ...(morePending
-            ? { pendingTeams: input.pendingTeams as never, status: 'pending' as const }
-            : { status: 'approved' as const }),
-        }
-      : { status: 'denied' },
-    // Conditional, so a second approver — or a decision racing the expiry
-    // sweep — cannot overwrite a decision already made.
-    where: {
-      expiresAt: { gt: new Date() },
-      grant: input.grant,
-      id: input.requestId,
-      status: 'pending',
-      // Not already approved and waiting on further teams.
-      approvedByUserId: null,
-    },
+  const mailboxes = input.approve && granted.includes('mail_read')
+    ? (input.mailboxes ?? []).filter((mailbox) => mailbox.teamId === input.teamId)
+    : []
+
+  const decided = await prisma.$transaction(async (tx) => {
+    const changed = await tx.agentAuthorizationRequest.updateMany({
+      data: input.approve
+        ? {
+            approvedAt: new Date(),
+            approvedByUserId: input.userId,
+            approvedOrganizationId: input.organizationId,
+            approvedProjectId: input.projectId,
+            approvedScopes: granted,
+            approvedTeamId: input.teamId,
+            ...(input.uoaIdentity === undefined || input.uoaIdentity === null
+              ? {}
+              : { approvedUoaIdentity: input.uoaIdentity as never }),
+            ...(minted ? minted.data : {}),
+            // With further teams to record the request stays pending, held by
+            // `approvedByUserId`: no credential can come of it until the
+            // approver finishes.
+            ...(morePending
+              ? { pendingTeams: input.pendingTeams as never, status: 'pending' as const }
+              : { status: 'approved' as const }),
+          }
+        : { status: 'denied' },
+      // Conditional, so a second approver — or a decision racing the expiry
+      // sweep — cannot overwrite a decision already made.
+      where: {
+        expiresAt: { gt: new Date() },
+        grant: input.grant,
+        id: input.requestId,
+        status: 'pending',
+        // Not already approved and waiting on further teams.
+        approvedByUserId: null,
+      },
+    })
+    if (changed.count === 1 && mailboxes.length > 0) {
+      await tx.agentAuthorizationMailbox.createMany({ data: stagedMailboxRows(input.requestId, mailboxes) })
+    }
+    return changed
   })
 
   if (decided.count !== 1) return { kind: 'not_pending' }

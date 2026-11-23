@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
+import { MailboxSelectionsSchema, resolveMailboxSelections } from './mcp-agent-mailboxes.js'
 import { AGENT_CREDENTIAL_TTL_MS } from '../services/mcp-agent/agent-credential.js'
 import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
 import { decisionRedirect, loadPendingOAuthAuthorization } from '../services/mcp-agent/authorization-code.js'
@@ -37,6 +38,8 @@ const DecideBodySchema = z.object({
     teamRef: z.string().trim().min(1).max(200),
   })).max(50).default([]),
   approve: z.boolean(),
+  /** The approving team's chosen mailboxes, as reviewed selection proofs. */
+  mailboxSelections: MailboxSelectionsSchema,
   requestId: z.string().uuid(),
   scopes: z.array(z.nativeEnum(AgentAccessScope)).default([]),
 })
@@ -44,6 +47,8 @@ const DecideBodySchema = z.object({
 const RequestBodySchema = z.object({ requestId: z.string().uuid() })
 
 const TeamStepBodySchema = RequestBodySchema.extend({
+  /** This team's chosen mailboxes, from a session in this team. Ignored on a skip. */
+  mailboxSelections: MailboxSelectionsSchema,
   /** A chosen team the person could not open, dropped instead of recorded. */
   skip: z.string().trim().min(1).max(200).optional(),
 })
@@ -112,11 +117,17 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
 
     const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
     if (!tenant) return reply
+    const mailboxes = await resolveMailboxSelections(deps, actorContext, {
+      approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,
+      tokens: body.mailboxSelections,
+    }, reply)
+    if (!mailboxes) return reply
 
     const outcome = await decideAgentAuthorization(prisma, {
       approve: body.approve,
       approvedScopes: body.scopes,
       grant: 'authorization_code',
+      mailboxes,
       organizationId: actorContext.tenant.organizationId,
       ...(body.approve ? { pendingTeams: body.additionalTeams } : {}),
       projectId: tenant.projectId,
@@ -173,7 +184,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     }
 
     const approval = await prisma.agentAuthorizationRequest.findFirst({
-      select: { approvedScopes: true },
+      select: { approvedScopes: true, requestedScopes: true },
       where: { approvedByUserId: actorContext.actor.actorId, id: body.requestId, status: 'pending' },
     })
     if (!approval) {
@@ -187,8 +198,13 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       reply,
     )
     if (!tenant) return reply
+    const mailboxes = await resolveMailboxSelections(deps, actorContext, {
+      approve: true, approvedScopes: approval.approvedScopes, requestedScopes: approval.requestedScopes,
+      tokens: body.mailboxSelections,
+    }, reply)
+    if (!mailboxes) return reply
 
-    const outcome = await recordAuthorizationTeam(prisma, { actorContext, requestId: body.requestId })
+    const outcome = await recordAuthorizationTeam(prisma, { actorContext, mailboxes, requestId: body.requestId })
     if (outcome.kind === 'not_pending') {
       sendApiError(reply, 409, 'PAIRING_ALREADY_DECIDED', ALREADY_DECIDED)
       return reply

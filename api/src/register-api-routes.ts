@@ -211,6 +211,7 @@ import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
 import { registerMcpAgentConsentRoutes } from './routes/mcp-agent-consent.js'
+import { registerMcpAgentMailboxRoutes } from './routes/mcp-agent-mailboxes.js'
 import { registerMcpAgentOAuthRoutes } from './routes/mcp-agent-oauth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
 import { registerMcpDiscoveryRoutes } from './routes/mcp-discovery.js'
@@ -270,6 +271,7 @@ export const registerApiRoutes = (
   registerMcpAgentAuthRoutes(app, deps)
   registerMcpAgentOAuthRoutes(app, deps)
   registerMcpAgentConsentRoutes(app, deps)
+  registerMcpAgentMailboxRoutes(app, deps)
   // One spreadsheet service per process: the model cache and the presence
   // budget are its closure state, and the page routes' restore branch, the
   // spreadsheet routes, the live lane, folder sync's renditions and the MCP

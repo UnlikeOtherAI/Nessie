@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 
 import { buildCommsConnectorContext } from './comms-credential-coordinator.js'
+import { deleteProgramMailboxGrants } from './program-mailbox-grants.js'
 
 type CommsConnectionRow = Prisma.CommsConnectionGetPayload<object>
 
@@ -173,6 +174,7 @@ export const disconnectOwnedCommsConnection = async (
     }
     await tx.gmailMailboxTransfer.deleteMany({ where: { sourceId: current.id } })
     await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: current.id } })
+    await deleteProgramMailboxGrants(tx, { commsConnectionId: current.id })
     await tx.commsConnectionCredential.deleteMany({ where: { connectionId: current.id } })
     await tx.commsConnection.update({ data: { status: 'disconnected', authorizationRevision: { increment: 1 } },
       where: { id: current.id } })
