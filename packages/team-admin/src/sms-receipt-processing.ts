@@ -1,4 +1,4 @@
-import { PERSONAL_SMS_REPLY_TOPIC, personalSmsScope } from './personal-sms-scope.js'
+import { PERSONAL_SMS_REPLY_TOPIC, personalSmsOwnerAt, personalSmsScope } from './personal-sms-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { enqueueQueueJob } from '@nessie/db'
@@ -41,7 +41,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       const event = SmsInboundWebhook.parse(receipt.fields)
       const occurredAt = new Date(z.object({ nessieOccurredAt: z.string().datetime() }).parse(
         receipt.fields).nessieOccurredAt)
-      const allocation = receipt.allocation
+      const allocation = { ...receipt.allocation, personalOwnerSub: personalSmsOwnerAt(receipt.allocation, occurredAt) }
       if (!input.recoverInbox && (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt))) {
         await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: allocation.numberId, address: event.From } },
           create: { numberId: allocation.numberId, address: event.From, optedOut: event.OptOutType === 'STOP' },

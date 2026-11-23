@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Til hvers þetta er",
     "text": [
-      "Viðskiptavinir er þar sem hvert samtal við viðskiptavin á heima, á hvaða rás sem það kom: tölvupóstur, textaskilaboð, Facebook, Instagram eða spjallið á vefsíðunni þinni. Teymið þitt og umboðsmennirnir vinna í sama pósthólfinu, þannig að manneskja getur séð hvað umboðsmaður sagði, tekið samtal yfir og skilað því aftur."
+      "Viðskiptavinir er þar sem hvert samtal við viðskiptavin á heima, á hvaða rás sem það kom: tölvupóstur, textaskilaboð, WhatsApp, Facebook, Instagram eða spjallið á vefsíðunni þinni. Teymið þitt og umboðsmennirnir vinna í sama pósthólfinu, þannig að manneskja getur séð hvað umboðsmaður sagði, tekið samtal yfir og skilað því aftur."
     ]
   },
   "where": {
     "title": "Hvar þetta er",
     "items": [
       "Ýttu á <strong>Viðskiptavini</strong> í aðalleiðsögninni. Hann opnast á <strong>Yfirliti</strong>.",
-      "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>.",
+      "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>. Persónulegu rásirnar þínar eru merktar <strong>Aðeins þú</strong> og hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar <strong>Bæta við rás</strong>.",
       "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
       "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Áður en þú byrjar",
     "items": [
       "Í fyrsta skipti sem þú opnar Viðskiptavini býðst þér <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>. Ekkert er innheimt fyrr en þú velur áskrift.",
-      "Samtöl berast þegar rás er tengd. Stjórnandi gerir það einu sinni; sjá <channels>Rásir viðskiptavina</channels>."
+      "Samtöl berast þegar rás er tengd. Allir í teyminu geta tengt rás, fyrir sjálfa sig eða teymið; sjá <channels>Rásir viðskiptavina</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mín",
-        "meaning": "Samtöl úthlutuð þér."
+        "meaning": "Samtöl á persónulegu rásunum þínum og teymissamtöl sem eru úthlutuð þér. Í <strong>Úthólf</strong> geymir <strong>Mín</strong> skilaboðin sem eru tilbúin á persónulegu rásunum þínum, fyrir þínar eigin beiðnir og í samtölum sem eru úthlutuð þér."
       },
       {
         "term": "Úthlutað ekki",
@@ -187,17 +187,21 @@
       {
         "term": "Afhending óstaðfest",
         "meaning": "Rásin tók við svarinu þínu en sagði aldrei hvort það hefði borist."
+      },
+      {
+        "term": "Aðeins þú",
+        "meaning": "Persónuleg rás. Enginn annar getur lesið eða svarað samtölum hennar, þau eru því aldrei úthlutuð: samtalið sýnir <strong>Aðeins þú</strong> þar sem teymissamtal sýnir hver sinnir því."
       }
     ]
   },
   "good": {
     "title": "Gott að vita",
     "items": [
-      "Stjórnendur tengja rásir; allir í teyminu geta svarað, úthlutað og leyst.",
+      "Allir í teyminu geta tengt rás, fyrir sjálfa sig eða teymið; Facebook og Instagram krefjast eiganda eða stjórnanda stofnunarinnar. Á rás sem er tengd sem <strong>Teymi</strong> geta allir í teyminu svarað, óháð því hverjum samtalið er úthlutað.",
       "Umboðsmaður sendir aðeins takmarkaðan fjölda sjálfvirkra svara á klukkustund og á dag í eitt samtal, og stöðvast þá og segir frá því.",
-      "Facebook og Instagram leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar sá gluggi er lokaður.",
-      "Undir Viðskiptavinir skaltu opna Innhólf → Reikningar. Persónulegu pósthólfin þín birtast við hlið rása teymisins. Opnaðu stillingar pósthólfs í valmynd þess.",
-      "Í stillingum pósthólfsins geturðu veitt tilteknum aðstoðarmanni aðgang, fært eignarhaldið til annars einstaklings eða leyft teyminu að lesa eldri og nýjan póst ásamt viðhengjum. Nýr eigandi Gmail-hólfs þarf að skrá sig inn. Sending úr pósthólfi teymisins er virkjuð sérstaklega."
+      "Facebook, Instagram og WhatsApp leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar sá gluggi er lokaður.",
+      "Undir <strong>Pósthólf</strong> › <strong>Reikningar</strong> birtast persónulegu rásirnar þínar við hlið teymisrása, merktar <strong>Aðeins þú</strong>. Opnaðu valmynd persónulegs pósthólfs og veldu <strong>Opna stillingar pósthólfs</strong> til að sýsla við það.",
+      "Í stillingum pósthólfsins geturðu veitt tilteknum umboðsmanni aðgang, flutt eignarhald til annars manns eða deilt pósthólfinu með teyminu; sjá <share>Deila rás með teyminu þínu</share>. Nýr eigandi Gmail þarf að skrá sig inn."
     ]
   }
 }

@@ -1,3 +1,5 @@
+import { sendSharedGmailReply } from './comms-gmail-reply.js'
+import { sharedMailboxIsActive } from './comms-endpoint-monitor.js'
 import type { ResolvedEmailBodyMedia } from './email-media-resolve.js'
 import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
 import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
@@ -93,7 +95,10 @@ const sendCommsMailboxMessage = async (
   const stream = await prisma.commsStream.findFirst({
     where: { id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
       endpoint: { organizationId: input.organizationId, provider: 'email' } },
-    include: { endpoint: { include: { mailboxConnection: true } },
+    include: { endpoint: { include: { mailboxConnection: true, gmailConnection: { select: { id: true, status: true,
+      teamId: true,
+      ownerUserId: true, providerAccountId: true, externalUserId: true, authorizationRevision: true,
+        grantedScopes: true, disabledCapabilities: true } } } },
       conversations: { where: { conversationId: input.conversationId },
         select: { conversation: { select: { topic: true } } } } },
   })
@@ -101,8 +106,9 @@ const sendCommsMailboxMessage = async (
   if (input.admitOutboxClaim
     && stream?.customerAddress.toLowerCase() !== input.reviewedPrimary?.toLowerCase()) throw changed()
   const connection = endpoint?.mailboxConnection
-  if (!stream || !endpoint || endpoint.status !== 'active' || !connection || connection.status !== 'active'
-    || connection.teamId !== endpoint.teamId || !await input.authorize()) throw unavailable()
+  const google = endpoint?.gmailConnection
+  if (!stream || !endpoint || endpoint.status !== 'active' || !sharedMailboxIsActive(endpoint)
+    || (!connection && !google) || !await input.authorize()) throw unavailable()
   const standing = await prepareCommsReplyAgentAuthority(prisma, input)
   let ownerUserId: string
   if (input.author.kind === 'agent') {
@@ -151,8 +157,8 @@ const sendCommsMailboxMessage = async (
     if (input.author.kind === 'agent' && !await input.authorizeDraftSend?.()) throw unavailable()
   }
   // The signature is fixed once, here, before the claim stores the body and the send fingerprints it.
-  const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: 'mailbox',
-    mailboxId: connection.id, address: connection.address, body: input.body,
+  const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: google ? 'comms' : 'mailbox',
+    mailboxId: google?.id ?? connection!.id, address: endpoint.address, body: input.body,
     teamId: endpoint.teamId, documentLinks: deps.emailDocumentLinks,
     mediaAuthority: deps.emailMediaAuthority ?? 'refuse',
     bodyMedia: input.bodyMedia, resolvedBodyMedia: input.resolvedBodyMedia,
@@ -169,6 +175,24 @@ const sendCommsMailboxMessage = async (
   })
   if (claim === 'limit') throw new CommsMailboxReplyError(409, 'REPLY_LIMIT_REACHED', 'The agent reached its reply limit')
   if (claim !== 'claimed') throw changed()
+  if (google?.providerAccountId && endpoint.monitorUserId && endpoint.audience === 'team') {
+    try {
+      const outcome = await sendSharedGmailReply(prisma, input, { endpointId: endpoint.id, teamId: endpoint.teamId,
+        connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
+          address: endpoint.address,
+        revision: google.authorizationRevision, scopes: google.grantedScopes, blocked: google.disabledCapabilities,
+        recipient: stream.customerAddress, title: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
+        ...(input.inReplyToMessageId ? { threadId: stream.externalStreamId } : {}),
+          replyReference: replyingTo?.rfcMessageId ?? undefined,
+        signed: { ...signed, html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html },
+          agentAuthority: standing }, deps)
+      return { messageId: outcome.id, deliveryState: outcome.deliveryState }
+    } catch (error) {
+      throw new CommsMailboxReplyError(409, error instanceof ConnectedMailError ? error.code : 'REPLY_UNAVAILABLE',
+        'The shared Gmail reply could not be confirmed')
+    }
+  }
+  if (!connection) throw unavailable()
   let result
   try {
     result = await dispatchMailboxSendAction(prisma, {

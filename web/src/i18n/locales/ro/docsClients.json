@@ -2,14 +2,14 @@
   "purpose": {
     "title": "La ce servește",
     "text": [
-      "Clienți este locul în care trăiește fiecare conversație cu un client, indiferent de canalul pe care a sosit: e-mail, mesaj text, Facebook, Instagram sau chatul de pe site-ul dvs. Echipa dvs. și agenții lucrează în aceeași căsuță de intrare, așa că o persoană poate vedea ce a spus un agent, poate prelua o conversație și o poate preda înapoi."
+      "Clienți este locul în care trăiește fiecare conversație cu un client, indiferent de canalul pe care a sosit: e-mail, mesaj text, WhatsApp, Facebook, Instagram sau chatul de pe site-ul dvs. Echipa dvs. și agenții lucrează în aceeași căsuță de intrare, așa că o persoană poate vedea ce a spus un agent, poate prelua o conversație și o poate preda înapoi."
     ]
   },
   "where": {
     "title": "Unde îl găsiți",
     "items": [
       "Apăsați <strong>Clienți</strong> în navigarea principală. Se deschide pe <strong>Tablou de bord</strong>.",
-      "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>.",
+      "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
       "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Înainte de a începe",
     "items": [
       "Prima dată când deschideți Clienți, vi se propune <strong>Încercați Clienți gratuit o lună</strong>. Nu se taxează nimic până alegeți un plan.",
-      "Conversațiile sosesc după ce un canal este conectat. Un administrator face asta o singură dată; vedeți <channels>Canalele cu clienții</channels>."
+      "Conversațiile sosesc după ce un canal este conectat. Oricine din echipă poate conecta unul, pentru sine sau pentru echipă; vedeți <channels>Canalele cu clienții</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Ale mele",
-        "meaning": "Conversații atribuite dumneavoastră."
+        "meaning": "Conversații de pe canalele dvs. personale și conversații ale echipei atribuite dvs. În <strong>Outbox</strong>, <strong>Ale mele</strong> păstrează mesajele pregătite pe canalele dvs. personale, pentru propriile cereri și în conversațiile atribuite dvs."
       },
       {
         "term": "Neatribuit",
@@ -187,17 +187,21 @@
       {
         "term": "Delivery unconfirmed",
         "meaning": "Canalul a preluat răspunsul dvs., dar nu a spus niciodată dacă a ajuns."
+      },
+      {
+        "term": "Doar dvs.",
+        "meaning": "Un canal personal. Nimeni altcineva nu poate citi sau răspunde la conversațiile lui, deci nu sunt niciodată atribuite: conversația arată <strong>Doar dvs.</strong> acolo unde o conversație a echipei arată cine se ocupă de ea."
       }
     ]
   },
   "good": {
     "title": "Bine de știut",
     "items": [
-      "Administratorii conectează canalele; oricine din echipă poate răspunde, atribui și rezolva.",
+      "Oricine din echipă poate conecta un canal, pentru sine sau pentru echipă; Facebook și Instagram necesită un proprietar sau administrator al organizației. Pe un canal conectat ca <strong>Echipă</strong>, toți din echipă pot răspunde, indiferent cui este atribuită conversația.",
       "Un agent trimite doar un număr limitat de răspunsuri automate pe oră și pe zi către o singură conversație, apoi se oprește și spune acest lucru.",
-      "Facebook și Instagram permit un răspuns doar în 24 de ore de la ultimul mesaj al clientului. Caseta de răspuns vă spune când s-a închis această fereastră.",
-      "În Clienți, deschideți Mesaje primite → Conturi. Cutiile poștale personale apar lângă canalele echipei. Deschideți setările unei cutii poștale din meniul acesteia.",
-      "În setările căsuței poștale poți da acces unui anumit agent, poți transfera proprietatea altei persoane sau poți permite echipei să citească mesajele și atașamentele existente și viitoare. Noul proprietar al contului Gmail trebuie să se conecteze. Trimiterea din căsuța echipei se activează separat."
+      "Facebook, Instagram și WhatsApp permit un răspuns doar în 24 de ore de la ultimul mesaj al clientului. Caseta de răspuns vă arată când s-a închis acest interval.",
+      "În Clienți, deschideți <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>. Canalele dvs. personale apar lângă canalele echipei, marcate cu <strong>Doar dvs.</strong> Deschideți meniul unei cutii poștale și alegeți <strong>Deschideți setările cutiei poștale</strong> pentru a o gestiona.",
+      "În setările cutiei poștale puteți da acces unui anumit agent, puteți transfera proprietatea altei persoane sau puteți partaja cutia cu echipa; vedeți <share>Partajați un canal cu echipa dvs.</share>. Noul proprietar al contului Gmail trebuie să se conecteze."
     ]
   }
 }

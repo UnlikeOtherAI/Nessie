@@ -1,6 +1,5 @@
 import type { KnowledgeProvider, SpaceViewer } from '@nessie/knowledge'
 import {
-  isAdminActor,
   WebsiteChatCreateResponseSchema,
   WebsiteChatKeyRotationSchema,
   WebsiteChatSupportEnabledSchema,
@@ -47,10 +46,8 @@ const actorIds = (actor: AuthorizedActionContext) => ({
 })
 
 export const createWebsiteChatAccess = ({ prisma, knowledge, fileService }: WebsiteChatAccessDeps) => ({
+  /** Any live member of the selected team adds a website chat; a website chat is always the team's. */
   creator(actor: AuthorizedActionContext) {
-    if (!isAdminActor(actor)) {
-      throw new WebsiteChatError(403, 'FORBIDDEN', 'Only an administrator can add a website chat')
-    }
     return async (chat: WebsiteChatCreateInput) => {
       const teamId = actor.tenant.teamId
       if (!teamId || !(await visibleCommsTeamIds(prisma, actor)).includes(teamId)) {

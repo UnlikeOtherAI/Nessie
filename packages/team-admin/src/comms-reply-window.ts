@@ -31,11 +31,12 @@ export const commsReplyWindow = (input: {
   humanAgentTag: boolean
   now: Date
 }): CommsReplyWindow => {
-  if (!metaProviderOf(input.provider)) return { state: 'none', closesAt: null, extended: false }
+  const whatsApp = input.provider === 'whatsapp'
+  if (!whatsApp && !metaProviderOf(input.provider)) return { state: 'none', closesAt: null, extended: false }
   if (!input.lastInboundAt) return { state: 'closed', closesAt: null, extended: false }
   const opened = input.lastInboundAt.getTime()
   const standardCloses = opened + STANDARD_WINDOW_MS
-  const personExtended = input.author === 'person' && input.humanAgentTag
+  const personExtended = !whatsApp && input.author === 'person' && input.humanAgentTag
   const closes = personExtended ? opened + HUMAN_AGENT_WINDOW_MS : standardCloses
   const now = input.now.getTime()
   if (now >= closes) {
@@ -50,6 +51,7 @@ export const commsReplyWindow = (input: {
 
 /** The provider's text limit, read from the Meta package; null for email. */
 export const commsReplyLimit = (provider: CommsEndpointProvider): CommsReplyLimit | null => {
+  if (provider === 'whatsapp') return { unit: 'characters', max: 4096 }
   const meta = metaProviderOf(provider)
   return meta ? META_REPLY_LIMITS[meta] : null
 }

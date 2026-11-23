@@ -16,6 +16,7 @@ import {
 import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
 import { admitMemberRules, type MemberRulesDecision } from './member-rules-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { ticketReferenceNeedsWorkKickoff } from '../ticket-reference.js'
 
 // Everything a run job decides before it may claim its run: whether there is
 // still a run to execute at all, and where its reply will land. Nothing here
@@ -150,6 +151,10 @@ export const admitRunJob = async (
 
   const message = await loadTriggerMessage(deps, payload.messageId)
   if (!message) {
+    return null
+  }
+  if (await ticketReferenceNeedsWorkKickoff(deps.prisma, message.metadata, context.run.threadId)) {
+    await cancelRunBeforeExecution(deps, context)
     return null
   }
   return { context, message, ...(memberRules.kind === 'outside_hours' ? { outsideHours: memberRules } : {}) }

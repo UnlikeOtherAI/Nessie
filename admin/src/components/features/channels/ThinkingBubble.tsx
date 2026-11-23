@@ -8,6 +8,7 @@ import {
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { RunPauseButton, RunStopButton } from '../../shared/RunStopButton'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { InFlightCard } from './InFlightCard'
 import { thinkingLineLabel } from './thinking-line-label'
 
 // The ticker is lossy: only this many trailing lines stay in the DOM, and the
@@ -107,7 +108,7 @@ export const ThinkingBubble = ({
     </div>
   )
 
-  return (
+  const bubble = (
     <div
       className={containerClass(variant, oneLine)}
       data-one-line={oneLine ? 'true' : undefined}
@@ -143,5 +144,11 @@ export const ThinkingBubble = ({
         <RunStopButton agentName={agentName} runId={entry.runId} />
       </div>
     </div>
+  )
+  return (
+    <>
+      {entry.cardPreviews?.map((event) => <InFlightCard key={event.cardId} event={event} compact={compact} />)}
+      {bubble}
+    </>
   )
 }

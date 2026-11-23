@@ -304,6 +304,7 @@ export const startWorker = async (
   })
   await registerWorkerIntegrationSubscriptions({
     humanAuthorityAdmission,
+    personDisplays,
     abortSignal: abortController.signal,
     config,
     encryptionKeyRing,
@@ -323,6 +324,7 @@ export const startWorker = async (
     config,
     deepCrm,
     encryptionKeyRing,
+    humanAuthorityAdmission,
     uoaAssuranceResolver,
     fileService,
     prisma,
@@ -330,7 +332,8 @@ export const startWorker = async (
     subscribe,
   })
   registerWorkerClientsAlertSubscriptions({
-    abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
+    abortSignal: abortController.signal, config, encryptionKeyRing, humanAuthorityAdmission, personDisplays,
+    prisma, subscribe,
   })
   registerWorkerExecutorAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, humanAuthorityAdmission, personDisplays,

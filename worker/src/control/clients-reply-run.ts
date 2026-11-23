@@ -69,7 +69,7 @@ export type ClientsReplyRunOutcome =
 
 const HOUR_MS = 60 * 60 * 1000
 const PROVIDER_NAMES: Readonly<Record<string, string>> = {
-  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat',
+  facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email', web: 'Website chat',
 }
 
 const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })

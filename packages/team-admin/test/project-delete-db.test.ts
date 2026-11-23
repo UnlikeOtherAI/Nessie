@@ -3,6 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import {
+  createNativeKnowledgeProvider,
+  ensureProjectDocumentsSpace,
+  ProjectDocumentsUnavailableError,
+} from '@nessie/knowledge'
 
 import { createProjectForUser, deleteProject } from '../src/index.js'
 
@@ -179,6 +184,51 @@ runDatabaseTest('a knowledge space refuses the delete and survives it', async ()
       await prisma.knowledgeSpace.count({ where: { id: space.id } }),
       1,
     )
+
+    await createNativeKnowledgeProvider(prisma).archiveSpace(sown.organizationId, space.id)
+    assert.deepEqual(await deleteProject(prisma, sown), { kind: 'deleted' })
+    assert.ok((await prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: space.id } })).deletedAt)
+  })
+})
+
+runDatabaseTest('deleting the last project document clears the blocker and retains its history', async () => {
+  await withSeed(async (prisma, sown) => {
+    const { organizationId, projectId, userId } = sown
+    const provision = { organizationId, projectId, actorId: userId }
+    const { spaceId } = await ensureProjectDocumentsSpace(prisma, provision)
+    const provider = createNativeKnowledgeProvider(prisma)
+    const page = await provider.createPage({
+      organizationId, projectId, spaceId, title: 'Verification notes', body: 'Test notes',
+      createdBy: userId, authorId: userId, authorType: 'user',
+    })
+    const legacy = await prisma.knowledgePage.create({
+      data: {
+        organizationId, projectId, spaceId, title: 'Previously deleted notes',
+        createdBy: userId, deletedAt: new Date(),
+      },
+    })
+
+    const blocked = await deleteProject(prisma, sown)
+    assert.equal(blocked.kind, 'blocked')
+    assert.deepEqual(blocked.blocks.map(({ code, count }) => ({ code, count })), [
+      { code: 'PROJECT_HAS_KNOWLEDGE', count: 1 },
+    ])
+    assert.equal((await prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: spaceId } })).deletedAt, null)
+
+    await provider.archivePage(organizationId, page.id)
+    const archived = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: page.id } })
+    assert.equal(archived.status, 'archived')
+    assert.ok(archived.archivedAt)
+    assert.deepEqual(await deleteProject(prisma, sown), { kind: 'deleted' })
+
+    const project = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
+    const home = await prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: spaceId } })
+    assert.ok(project.deletedAt)
+    assert.deepEqual(home.deletedAt, project.deletedAt)
+    assert.deepEqual(await prisma.knowledgePage.findUniqueOrThrow({ where: { id: page.id } }), archived)
+    assert.deepEqual(await prisma.knowledgePage.findUniqueOrThrow({ where: { id: legacy.id } }), legacy)
+    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 1)
+    await assert.rejects(ensureProjectDocumentsSpace(prisma, provision), ProjectDocumentsUnavailableError)
   })
 })
 

@@ -1,4 +1,52 @@
 {
+  "phoneShare": {
+    "sms": "Everyone in {{team}} can read and reply to new texts on {{number}}. Earlier texts with verified outside senders and the assistant’s replies, including any availability it shared, will also be visible. The team pays for replies.",
+    "funding": "Set up prepaid credits and a funded team responder in Admin › Phone numbers, then try again.",
+    "action": "Share with {{team}}",
+    "consequence": "Everyone in {{team}} can read past and future WhatsApp exchanges on {{number}}, see their contacts and files, and reply. Shared history stays with the team.",
+    "private": "Your earlier private notes, drafts and approvals stay with you.",
+    "sending": "A reply is awaiting delivery confirmation. Try again after its status updates.",
+    "oneWay": "You can’t make it personal again."
+  },
+  "smsChannel": {
+    "choose": "Choose a number",
+    "unavailable": "This number is unavailable.",
+    "privateHistory": "Messages you write in these conversations stay in Nessie.",
+    "empty": "No text messages yet.",
+    "more": "Show earlier conversations"
+  },
+  "whatsappSetup": {
+    "description": "Receive messages and reply within 24 hours.",
+    "meta": "Continue with Meta",
+    "checking": "Checking your WhatsApp number…",
+    "number": "Number ending in {{digits}}",
+    "pin": "WhatsApp PIN",
+    "pinHelp": "Enter your number’s six-digit PIN. If it doesn’t have one yet, choose one now.",
+    "pinMismatch": "That PIN doesn’t match this number. You can reset it in WhatsApp Manager.",
+    "pinRequired": "Enter the six-digit PIN to register this number.",
+    "manager": "Open WhatsApp Manager",
+    "limited": "Too many attempts. Try again later.",
+    "finishing": "Finishing setup. Retry to check the number and finish connecting it.",
+    "expired": "This sign-in expired. Sign in with Meta again.",
+    "duplicate": "This number is already connected to Nessie.",
+    "member": "Only a current team member can connect this number.",
+    "unavailable": "The number could not be verified. Sign in with Meta to try again.",
+    "retry": "Retry"
+  },
+  "audience": {
+    "question": "Who is this for?",
+    "personal": "Personal",
+    "team": "Team",
+    "personalHint": "Only you can read and reply.",
+    "teamHint": "Everyone in {{team}} can read and reply.",
+    "back": "Back",
+    "connectPersonal": "Connect for me",
+    "connectTeam": "Connect for {{team}}",
+    "onlyYou": "Only you",
+    "sharedWithTeam": "Shared with {{team}}",
+    "shareTitle": "Share {{address}} with {{team}}?",
+    "cancel": "Cancel"
+  },
   "navigation": {
     "businesses": "Businesses",
     "locations": "Locations",
@@ -101,7 +149,7 @@
       "metaOpening": "Opening Facebook…",
       "metaFailed": "Facebook couldn't be reached. Try again in a moment.",
       "mailbox": "Email",
-      "mailboxDescription": "Email sent to a mailbox your team shares.",
+      "mailboxDescription": "Email sent to your own address or to one your team shares.",
       "mailboxUnavailable": "Your team has no shared email address yet.",
       "mailboxLabel": "Mailbox",
       "mailboxOption": "{{label}} · {{address}}",
@@ -113,16 +161,18 @@
       "mailboxChoose": "Choose mailbox",
       "mailboxConnect": "Add email address",
       "sms": "SMS",
-      "smsDescription": "Texts to a mobile number your team sends from.",
+      "smsDescription": "Texts to your own mobile number or to one your team sends from.",
       "smsAction": "Phone numbers",
       "web": "Website chat",
       "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
       "webAction": "Add website chat",
-      "webAdminOnly": "An administrator adds channels."
+      "webAdminOnly": "An administrator adds channels.",
+      "metaAdminOnly": "An organisation owner or admin connects Facebook and Instagram."
     },
     "channelState": {
       "connected": "Connected",
       "read_only": "Read only",
+      "finishing_setup": "Finishing setup",
       "needs_reconnecting": "Needs reconnecting",
       "disconnected": "Disconnected"
     },
@@ -130,6 +180,15 @@
       "needsReconnecting": "Facebook stopped accepting Nessie's access to this account. New messages aren't arriving.",
       "askAdministrator": "Ask an administrator to reconnect it.",
       "reconnect": "Reconnect"
+    },
+    "whatsapp": {
+      "finishing": "Setup isn't finished. Replies and agents stay off until WhatsApp confirms this number.",
+      "finishSetup": "Finish setup",
+      "needsReconnecting": "WhatsApp stopped accepting Nessie's access to this number. Replies are paused until it's reconnected."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie can't read or send this mail until its owner reconnects the Google account it was shared from.",
+      "askOwner": "Ask the person who shared it to reconnect it."
     },
     "metaHealth": {
       "title": "Incoming messages",

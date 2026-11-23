@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Til hvers þetta er",
     "text": [
-      "Rás er vistfang sem viðskiptavinir skrifa á: spjallbóla á vefsíðunni þinni, Facebook-síðan þín eða Instagram-reikningurinn, sameiginlegt netfang eða farsímanúmer. Tengdu hana einu sinni og skilaboðin berast í pósthólf Viðskiptavina, þar sem teymið þitt og umboðsmennirnir sem þú setur á rásina svara þeim."
+      "Rás er vistfang sem viðskiptavinir skrifa á: spjallbóla á vefsíðunni þinni, Facebook-síðan þín eða Instagram-reikningurinn, netfang, farsímanúmer eða WhatsApp Business-númer. Tengdu hana einu sinni, fyrir sjálfan þig eða teymið þitt, og skilaboðin berast í pósthólf Viðskiptavina, þar sem þú, teymið þitt og umboðsmennirnir sem þú setur á rásina svara þeim."
     ]
   },
   "where": {
     "title": "Hvar þetta er",
     "items": [
       "<strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Rásir</strong> listar allar rásir, með <strong>Bæta við rás</strong> efst.",
-      "Í valmynd Viðskiptavina er hver rás með sína eigin línu undir <strong>Pósthólf</strong> › <strong>Reikningar</strong>.",
+      "Í valmynd Viðskiptavina er hver rás með sína eigin línu undir <strong>Pósthólf</strong> › <strong>Reikningar</strong>, og persónulegar rásir þínar eru merktar <strong>Aðeins þú</strong>. Hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar líka <strong>Bæta við rás</strong>.",
       "Farsímanúmer eru undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>, og sameiginleg netföng undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Opnaðu þitt eigið netfang á listanum yfir netföng til að breyta stillingum þess. Aðeins eigendur og stjórnendur fyrirtækisins geta stýrt netföngum teymisins og símanúmerum."
     ]
   },
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "Teymismeðlimir geta bætt við tölvupóstrás fyrir netfang sem þeir ráða yfir. Aðrar gerðir rása krefjast eiganda eða stjórnanda stofnunarinnar.",
+      "Allir í teyminu geta bætt við spjalli á vefsíðu, netfangi, farsímanúmeri eða WhatsApp-númeri. Facebook og Instagram krefjast eiganda eða stjórnanda stofnunarinnar.",
       "Fyrir Facebook og Instagram: Facebook-síða sem þú stýrir með Skilaboðaverkefninu og, fyrir Instagram, atvinnureikningur tengdur þeirri síðu.",
-      "Fyrir tölvupóst: sameiginlegt netfang teymisins tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>."
+      "Fyrir tölvupóst: netfang sem þú getur skráð þig inn á. Eigendur og stjórnendur stofnunarinnar geta líka bætt við sameiginlegu teymispósthólfi sem er tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>.",
+      "Fyrir farsímanúmer: númer sem eigandi eða stjórnandi stofnunarinnar hefur bætt við undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>, fyrir þig eða teymið þitt.",
+      "Fyrir WhatsApp: WhatsApp Business-númer sem þú getur staðfest þegar þú skráir þig inn með Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Svaraðu sameiginlegu netfangi",
+    "title": "Tengja netfang",
     "steps": [
-      "Við að bæta við rás skaltu velja tölvupóst og tengja netfang sem þú ræður yfir. Fyrir Gmail skaltu nota forritslykilorð. Aðeins fólk sem þú veitir aðgang getur lesið nýju rásina.",
-      "Undir <strong>Bæta við rás</strong> ýtirðu á <strong>Veldu pósthólf</strong> við <strong>Tölvupóst</strong>, velur pósthólf teymisins og ýtir á <strong>Bæta við pósthólfi</strong>. Allir í teyminu geta þá lesið sameiginlegu skilaboðin þess.",
-      "Rásin byrjar sem <strong>Aðeins lestur</strong>. Þegar ekkert annað svarar úr því netfangi lengur skaltu fylla út <strong>Byrja að senda frá Nessie</strong> og ýta á <strong>Virkja sendingu</strong>.",
-      "Undir <strong>Les innkomin skilaboð sem</strong> velurðu einhvern sem er áfram í teyminu; Nessie les pósthólfið með hans aðgangi."
+      "Í <strong>Bæta við rás</strong> ýtirðu á <strong>Bæta við netfangi</strong> undir <strong>Tölvupóstur</strong>.",
+      "Undir <strong>Fyrir hvern er þetta?</strong> velurðu <strong>Persónulegt</strong> eða <strong>Teymi</strong>, og ýtir síðan á <strong>Tengja fyrir mig</strong> eða <strong>Tengja fyrir</strong> og nafn teymisins þíns.",
+      "Í <strong>Tengja tölvupóst</strong> slærðu inn netfangið og ýtir á <strong>Halda áfram</strong>. Gmail- eða Google Workspace-netfang opnar Google-innskráningu, og ef þú velur Google opnast hún án netfangs. Fyrir önnur netföng leitar Nessie að öruggum stillingum og biður um lykilorðið þitt.",
+      "Fyrir teymisrás opnast stillingar netfangsins síðan á <strong>Deila með</strong> og nafni teymisins þíns. Ljúktu við þar, eins og lýst er í <share>Deila rás með teyminu þínu</share>."
     ],
     "after": [
       "Á tölvupósti semur umboðsmaðurinn svör og manneskja ýtir alltaf á Senda.",
-      "Veldu Google í glugganum til að tengja tölvupóst til að opna Google-innskráningu án þess að slá inn netfang. Fyrir Gmail eða greint Google Workspace-netfang opnar Halda áfram einnig Google-innskráningu."
+      "Ef það eru teymispósthólf sem þú getur bætt við listar valið á <strong>Teymi</strong> þau undir <strong>Pósthólf</strong>. Veldu eitt og ýttu á <strong>Bæta við pósthólfi</strong>, eða ýttu á <strong>Bæta við netfangi</strong> til að tengja nýtt.",
+      "Teymispósthólf sem bætt er við á þennan hátt byrjar sem <strong>Aðeins lestur</strong>. Þegar ekkert annað svarar úr því netfangi lengur skaltu fylla út <strong>Byrja að senda frá Nessie</strong> og ýta á <strong>Virkja sendingu</strong>. Undir <strong>Les innkomin skilaboð sem</strong> velurðu einhvern sem er áfram í teyminu; Nessie les pósthólfið með hans aðgangi.",
+      "Netfang sem þú deilir með teyminu getur sent svör strax."
     ]
   },
   "sms": {
     "title": "Bættu við farsímanúmeri",
     "text": [
       "Eigandi eða stjórnandi fyrirtækisins bætir við númeri undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong> › <strong>Bæta við númeri</strong>: velur fyrirtækið og landið, sendir umsókn landsins og bíður eftir samþykki, velur síðan númer og greiðir fyrir það mánaðarlega. Veldu teymið sem notar það, og undir <strong>Hvert eiga innkomin textaskilaboð að fara?</strong> velurðu <strong>Pósthólf Viðskiptavina</strong> eða umboðsmann.",
-      "Textaskilaboð eru greidd af fyrirframgreiddum einingum teymisins. Þjónninn þinn verður að hafa textaskilaboð sett upp; ef hann hefur það ekki segir síðan það."
+      "Hver sem má nota númer tengir það svo í Viðskiptavinum."
+    ],
+    "steps": [
+      "Í <strong>Bæta við rás</strong> ýtirðu á <strong>Tengja</strong> undir <strong>SMS</strong>.",
+      "Undir <strong>Fyrir hvern er þetta?</strong> velurðu <strong>Persónulegt</strong> fyrir númer sem þér hefur verið úthlutað, eða <strong>Teymi</strong> fyrir eitt af númerum teymisins.",
+      "Veldu það undir <strong>Númer</strong> og ýttu á <strong>Tengja fyrir mig</strong> eða <strong>Tengja fyrir</strong> og nafn teymisins þíns."
+    ],
+    "after": [
+      "Aðeins númer sem þú mátt nota eru skráð. Þegar engin eru til segir glugginn að eigandi eða stjórnandi stofnunarinnar bæti við símanúmerum undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>.",
+      "Persónulegt númer opnar lista yfir samtöl þess, merkt <strong>Aðeins þú</strong>.",
+      "Textaskilaboð á teymisnúmeri eru greidd af fyrirframgreiddum einingum teymisins. Þjónninn þinn verður að hafa textaskilaboð sett upp; ef hann hefur það ekki segir glugginn það."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Aðeins lestur",
         "meaning": "Umboðsmaðurinn les samtöl rásarinnar, skilaboð hennar í Útsendingarhólfinu og útsendingar. Hann svarar aldrei, semur ekki drög og útbýr ekki skilaboð."
+      },
+      {
+        "term": "Aðeins þú",
+        "meaning": "Persónuleg rás. Aðeins sá sem tengdi hana getur lesið og svarað."
+      },
+      {
+        "term": "Ljúka uppsetningu",
+        "meaning": "Meta hefur ekki enn staðfest nýtt WhatsApp-númer. Svör eru óvirk þangað til það gerist. Ýttu á <strong>Reyna aftur</strong> til að athuga aftur."
       }
     ]
   },
   "good": {
     "title": "Gott að vita",
     "items": [
-      "WhatsApp er ekki í boði sem rás í Viðskiptavinum ennþá.",
-      "Facebook og Instagram leyfa svar innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins.",
+      "WhatsApp-númer sem þú tengir hér er fyrir samtöl. Það er ekki boðið fyrir Outreach-sniðmát undir <strong>Senda til samþykktar</strong>.",
+      "Facebook, Instagram og WhatsApp leyfa svar innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins.",
       "Umboðsmaður spjalls á vefsíðu les aðeins möppurnar sem þú valdir, hvað sem annað hann kann að sjá annars staðar.",
       "Umboðsmaður sendir í mesta lagi 8 sjálfvirk svör á klukkustund og 30 á dag í eitt samtal.",
-      "Pósthólf sem þú tengir sem sjálfan þig, með <strong>Tengja pósthólf</strong> undir <strong>Pósthólf</strong>, eru þinn eigin póstur. Þau eru ekki rás teymisins. Ef listinn er tómur skaltu velja <strong>Tengja fyrsta pósthólfið þitt</strong>."
+      "Netfang sem þú tengir sem <strong>Persónulegt</strong> helst þinn eigin póstur, merkt <strong>Aðeins þú</strong>. Það verður teymisrás aðeins ef þú deilir því."
+    ]
+  },
+  "audience": {
+    "title": "Persónulegt eða teymi",
+    "text": [
+      "Þegar þú bætir við netfangi, farsímanúmeri eða WhatsApp-númeri spyr Nessie <strong>Fyrir hvern er þetta?</strong> Veldu áður en þú tengir það."
+    ],
+    "items": [
+      "<strong>Persónulegt</strong>, valið í upphafi: aðeins þú getur lesið og svarað. Rásin er merkt <strong>Aðeins þú</strong>.",
+      "<strong>Teymi</strong>: allir í teyminu þínu geta lesið og svarað, óháð því hverjum samtalið er úthlutað. Úthlutun samtals sýnir hver sinnir því."
+    ],
+    "after": [
+      "Ýttu á <strong>Tengja fyrir mig</strong> eða <strong>Tengja fyrir</strong> og nafn teymisins þíns. Fyrir WhatsApp er hnappurinn <strong>Tengja</strong>.",
+      "Enginn annar getur opnað persónulegu rásina þína: hvorki sá sem samtalið er úthlutað til né eigandi eða stjórnandi stofnunarinnar. Aðeins þú sýslar við hana.",
+      "Teymisrás er umsjónarmál þess sem tengdi hana og eigenda og stjórnenda stofnunarinnar í teyminu. Þau geta tengt hana aftur eða aftengt hana og valið umboðsmenn hennar. Aftenging stöðvar ný skilaboð, en það sem teymið hefur nú þegar helst hjá teyminu.",
+      "Spjall á vefsíðu, Facebook og Instagram eru alltaf í eigu teymisins. Á þeim, og á sameiginlegu teymispósthólfi sem bætt er við frá <strong>Stjórnun</strong> › <strong>Netföng</strong>, svara fólkið undir <strong>Hver getur svarað</strong>.",
+      "Þú getur deilt persónulegri rás með teyminu síðar. Teymisrás getur ekki orðið persónuleg. Sjá <share>Deila rás með teyminu þínu</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Tengja WhatsApp",
+    "text": [
+      "Svaraðu viðskiptavinum sem senda skilaboð á WhatsApp Business-númerið þitt. Þú skráir þig inn með Meta og Nessie athugar númerið áður en skilaboð berast."
+    ],
+    "steps": [
+      "Í <strong>Bæta við rás</strong> ýtirðu á <strong>Tengja</strong> undir <strong>WhatsApp</strong>.",
+      "Undir <strong>Fyrir hvern er þetta?</strong> velurðu <strong>Persónulegt</strong> eða <strong>Teymi</strong> og ýtir á <strong>Tengja fyrir mig</strong> eða <strong>Tengja fyrir</strong> og nafn teymisins þíns.",
+      "Ýttu á <strong>Halda áfram með Meta</strong> og fylgdu skrefum Meta til að velja fyrirtækið og númerið þitt.",
+      "Aftur í Nessie skaltu athuga númerið. Það birtist sem <strong>Númer endar á</strong> með síðustu fjórum tölustöfunum, og valið <strong>Persónulegt</strong> eða <strong>Teymi</strong> við hliðina.",
+      "Ef Meta þarf að númerið sé skráð biður Nessie um sex stafa <strong>WhatsApp-PIN</strong>. Ef númerið er ekki með PIN ennþá skaltu velja einn núna. Ýttu aftur á hnappinn til að ljúka."
+    ],
+    "after": [
+      "Rásin opnast og ný skilaboð á númerið berast í pósthólfið.",
+      "Ef PIN passar ekki segir Nessie frá því og býður upp á <strong>Opna WhatsApp Manager</strong>, þar sem þú getur endurstillt það.",
+      "Ef Nessie segir <strong>Ljúka uppsetningu</strong> skaltu ýta á <strong>Reyna aftur</strong>. Svör eru óvirk þangað til Meta staðfestir númerið.",
+      "Innskráning hjá Meta gildir í 15 mínútur. Eftir það skaltu skrá þig inn aftur með Meta.",
+      "Þú getur svarað innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins, í texta allt að 4.096 stöfum. Eftir það helst drögin þín í svarreitnum, en <strong>Senda</strong> er óvirkt þangað til viðskiptavinurinn skrifar aftur.",
+      "Myndir, talskilaboð, myndbönd og skrár sem viðskiptavinir senda eru geymd með skilaboðunum. Svör eru aðeins texti.",
+      "Nessie sendir aldrei svar tvisvar. Ef WhatsApp staðfestir ekki að svarið hafi borist sýnir skilaboðið <strong>Afhending óstaðfest</strong>.",
+      "Umboðsmenn vinna aðeins á WhatsApp-númeri sem er tengt sem <strong>Teymi</strong>."
+    ]
+  },
+  "share": {
+    "title": "Deila rás með teyminu þínu",
+    "text": [
+      "Persónulegt netfang, farsímanúmer eða WhatsApp-númer getur orðið að númeri teymisins. Deiling virkar í eina átt: ekki er hægt að gera rásina persónulega aftur."
+    ],
+    "steps": [
+      "Opnaðu rásina. Fyrir netfang skaltu opna valmyndina undir <strong>Pósthólf</strong> › <strong>Reikningar</strong> og velja <strong>Opna stillingar pósthólfs</strong>, eða opna hana úr <strong>Stillingarnar þínar</strong> › <strong>Tengdir reikningar</strong>. Fyrir farsíma- eða WhatsApp-númer skaltu opna það undir <strong>Pósthólf</strong> › <strong>Reikningar</strong>.",
+      "Ýttu á <strong>Deila með</strong> og nafn teymisins þíns.",
+      "Lestu hvað teymið fær: fyrri og framtíðar skilaboð, skrár og tengiliði þeirra og réttinn til að svara. Fyrri einkaglósur þínar, drög og samþykki haldast hjá þér.",
+      "Ýttu aftur á <strong>Deila með</strong> og nafn teymisins þíns til að staðfesta. <strong>Hætta við</strong> heldur rásinni persónulegri."
+    ],
+    "after": [
+      "Fyrir Gmail gæti Nessie fyrst beðið þig um að ýta á <strong>Halda áfram með Google</strong> til að leyfa lestur og sendingu pósts. Teymisrásin virkar þá í gegnum Google-tenginguna þína. Merkimiðar þínir, samtöl við umboðsmenn, Drive og Dagatal haldast einkamál.",
+      "Fyrir önnur netföng skaltu slá inn <strong>Lykilorð fyrir teymistenginguna</strong> og ýta á <strong>Senda staðfestingarpósta</strong>. Nessie sendir einn póst á netfangið og einn frá því. Þegar báðir hafa borist skaltu ýta á <strong>Athuga afhendingu</strong>, og svo á <strong>Deila með</strong> og nafn teymisins þíns.",
+      "Ef þú deilir pósthólfi slekkurðu á persónulegum aðgerðum þínum á innkomnum pósti í því.",
+      "Ef þú deilir farsímanúmeri deilirðu textaskilaboðum þess með utanaðkomandi sendendum og svörum aðstoðarmannsins þíns til þeirra, þar með talið tímum sem hann bauð upp á. Þín eigin samtöl við aðstoðarmanninn haldast persónuleg. Frá þeim tímapunkti borgar teymið fyrir svörin, þannig að það þarf fyrirframgreiddar einingar og umboðsmann í teyminu sem svarar númerinu. Ef eitthvað af þessu vantar biður glugginn þig um að setja það upp undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>.",
+      "Ef teymið þitt er nú þegar með rás fyrir það netfang býður glugginn í staðinn upp á <strong>Opna teymisrás</strong>, og afrit þitt helst persónulegt.",
+      "Ef svar er enn í sendingu skaltu bíða þar til staða þess uppfærist og deila svo."
     ]
   }
 }

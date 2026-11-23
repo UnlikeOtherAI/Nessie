@@ -514,11 +514,10 @@ of a project either: any member may remove any member, themselves included.
   `Project.deletedAt`, and `deletedAt` with `archivedAt` on every channel still
   in it, in one transaction. No row is removed: boards, tasks, fields, sources,
   iterations, members, channels and their history stay intact for a restore.
-  Knowledge, executors and a UOA-bound team anchor still refuse the delete
-  (`PROJECT_HAS_KNOWLEDGE`, `PROJECT_HAS_EXECUTORS`,
-  `PROJECT_HAS_EXTERNAL_TEAMS`), because their data is reachable from surfaces
-  that do not pass through the project's own entitlement. Channels no longer
-  block. A system DM is never among the channels stamped: the system teams
+  Live documents, separately managed active knowledge spaces, executors and
+  UOA-bound team anchors block deletion. The empty Project Documents home is
+  archived in the same transaction and document history is retained.
+  A system DM is never among the channels stamped: the system teams
   hang from the channel-root project, which this route refuses outright.
 - `DELETE /api/channels/:channelId` (`deleteChannel`, gated by
   `canModifyChannel`) stamps `Channel.deletedAt` together with `archivedAt`, so

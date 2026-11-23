@@ -39,7 +39,8 @@ export const StatusBadge = ({ presence }: { presence: PresenceView | null }) => 
 }
 
 interface ChannelMessageRowProps {
-  /** A projected exchange can be copied, but has no message mutations. */
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   message: ThreadMessageRecord
@@ -89,6 +90,7 @@ interface ChannelMessageRowProps {
 // One feed row owns focus and author identity. Cards, attachments and reply
 // actions are message payload, so they live in ChannelMessageBody.
 export const ChannelMessageRow = ({
+  projectedReceipt = false,
   readOnly = false,
   authorIdentities,
   message, folded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
@@ -309,6 +311,7 @@ export const ChannelMessageRow = ({
           ) : message.editedAt ? <span className="text-xs italic text-[color:var(--tx3)]">{t('messageFeed.edited')}</span> : null}
         </div>
         <ChannelMessageBody
+          projectedReceipt={projectedReceipt}
           readOnly={readOnly}
           viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
           canDelete={canManageOwnMessage}

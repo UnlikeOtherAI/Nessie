@@ -57,6 +57,13 @@
     "readyReason": "it’s ready",
     "researchButtonReason": "Research with DeepWater — {{reason}}"
   },
+  "plans": {
+    "compare": "Compare research plans",
+    "working": "Working plan",
+    "section": "Single-section study",
+    "dates": "Alternative date range",
+    "suggest": "Suggest a different approach"
+  },
   "brief": {
     "continue": "Continue the brief",
     "view": "View brief",

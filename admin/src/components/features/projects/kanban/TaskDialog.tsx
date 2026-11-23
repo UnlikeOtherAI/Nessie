@@ -37,6 +37,7 @@ type TaskDialogTab = 'details' | 'checklist'
 const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist']
 
 type TaskDialogProps = {
+  readOnly?: boolean
   open: boolean
   onClose: () => void
   // When set, the dialog edits this task; otherwise it creates a new one.
@@ -63,6 +64,7 @@ export const TaskDialog = (props: TaskDialogProps) =>
   <TaskDialogEditor key={props.task?.id ?? 'new'} {...props} />
 
 const TaskDialogEditor = ({
+  readOnly = false,
   open,
   onClose,
   task,
@@ -180,7 +182,8 @@ const TaskDialogEditor = ({
     (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
     [setDraft],
   )
-  const autosave = useTaskDialogAutosave({ draft: taskDraft.draft, patchDraft, task, taskColumnId })
+  const autosave = useTaskDialogAutosave({ draft: taskDraft.draft, patchDraft,
+    task: readOnly ? null : task, taskColumnId })
   // An open ticket starts from what it holds each time it is opened.
   const { reset: resetAutosave } = autosave
   const openedRef = useRef({ baseline, taskColumnId })
@@ -237,7 +240,7 @@ const TaskDialogEditor = ({
 
   const archived = task ? isArchivedStatus(task.status) : false
   // The server decides; a viewer outside the project reads the ticket only.
-  const canEdit = (task ? task.viewerCanEdit : true)
+  const canEdit = !readOnly && (task ? task.viewerCanEdit : true)
     && !projects.find((project) => project.id === fieldsProjectId)?.archivedAt
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
@@ -299,7 +302,7 @@ const TaskDialogEditor = ({
         </div>
       ) : null}
 
-      {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab taskId={task.id} /> : null}
+      {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={readOnly} taskId={task.id} /> : null}
 
       {sourceView ? source?.header(sourceView) : null}
 

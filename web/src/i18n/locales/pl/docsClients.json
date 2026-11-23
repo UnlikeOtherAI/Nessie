@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Do czego to służy",
     "text": [
-      "Clients to miejsce, w którym żyje każda rozmowa z klientem, niezależnie od kanału, którym przyszła: e-mail, SMS, Facebook, Instagram albo czat na twojej stronie. Twój zespół i agenci pracują w tej samej skrzynce, więc osoba może zobaczyć, co powiedział agent, przejąć rozmowę i oddać ją z powrotem."
+      "Clients to miejsce, w którym żyje każda rozmowa z klientem, niezależnie od kanału, którym przyszła: e-mail, SMS, WhatsApp, Facebook, Instagram albo czat na twojej stronie. Twój zespół i agenci pracują w tej samej skrzynce, więc osoba może zobaczyć, co powiedział agent, przejąć rozmowę i oddać ją z powrotem."
     ]
   },
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
       "Naciśnij <strong>Clients</strong> w głównej nawigacji. Otwiera się na <strong>Pulpicie</strong>.",
-      "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>.",
+      "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
       "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
       "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Zanim zaczniesz",
     "items": [
       "Gdy po raz pierwszy otworzysz Clients, pojawi się propozycja <strong>Wypróbuj Clients za darmo przez miesiąc</strong>. Nic nie zostanie naliczone, dopóki nie wybierzesz planu.",
-      "Rozmowy zaczynają przychodzić, gdy kanał zostanie połączony. Robi to raz administrator; zobacz <channels>Kanały z klientami</channels>."
+      "Rozmowy zaczynają przychodzić, gdy kanał zostanie połączony. Każdy w zespole może połączyć kanał, dla siebie lub dla zespołu; zobacz <channels>Kanały z klientami</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Moje",
-        "meaning": "Rozmowy przypisane do ciebie."
+        "meaning": "Rozmowy na twoich osobistych kanałach oraz rozmowy zespołu przypisane do ciebie. W <strong>Outbox</strong> <strong>Moje</strong> zawiera wiadomości przygotowane na twoich osobistych kanałach, do twoich własnych próśb i w rozmowach przypisanych do ciebie."
       },
       {
         "term": "Nieprzydzielone",
@@ -187,17 +187,21 @@
       {
         "term": "Dostarczenie niepotwierdzone",
         "meaning": "Kanał przyjął twoją odpowiedź, ale nigdy nie potwierdził, czy dotarła."
+      },
+      {
+        "term": "Tylko ty",
+        "meaning": "Kanał osobisty. Nikt inny nie może czytać ani odpowiadać na jego rozmowy, więc nigdy nie są przypisywane: rozmowa pokazuje <strong>Tylko ty</strong> tam, gdzie rozmowa zespołu pokazuje, kto się nią zajmuje."
       }
     ]
   },
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "Administratorzy łączą kanały; każdy w zespole może odpowiadać, przydzielać i rozwiązywać sprawy.",
+      "Każdy w zespole może połączyć kanał, dla siebie lub dla zespołu; Facebook i Instagram wymagają właściciela lub administratora organizacji. Na kanale połączonym jako <strong>Zespół</strong> wszyscy w zespole mogą odpowiadać, niezależnie od tego, komu przypisano rozmowę.",
       "Agent wysyła tylko ograniczoną liczbę automatycznych odpowiedzi na godzinę i na dzień do jednej rozmowy, a potem się wstrzymuje i o tym informuje.",
-      "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
-      "W sekcji Klienci otwórz Skrzynka odbiorcza → Konta. Twoje prywatne skrzynki znajdziesz obok kanałów zespołu. Ustawienia skrzynki otworzysz z jej menu.",
-      "W ustawieniach skrzynki możesz przyznać dostęp wybranemu agentowi, przekazać skrzynkę innej osobie lub zezwolić zespołowi na czytanie dotychczasowych i przyszłych wiadomości wraz z załącznikami. Nowy właściciel konta Gmail musi się zalogować. Wysyłanie ze skrzynki zespołu włącza się osobno."
+      "Facebook, Instagram i WhatsApp pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
+      "W sekcji Klienci otwórz <strong>Skrzynka odbiorcza</strong> › <strong>Konta</strong>. Twoje osobiste skrzynki pojawiają się obok kanałów zespołu, oznaczone jako <strong>Tylko ty</strong>. Otwórz menu skrzynki i wybierz <strong>Otwórz ustawienia skrzynki</strong>, aby nią zarządzać.",
+      "W ustawieniach skrzynki możesz zezwolić wybranemu agentowi na dostęp, przekazać własność innej osobie lub udostępnić skrzynkę zespołowi; zobacz <share>Udostępnij kanał swojemu zespołowi</share>. Nowy właściciel konta Gmail musi się zalogować."
     ]
   }
 }

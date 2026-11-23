@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
     "text": [
-      "Is in Clients a mhaireann gach comhrá le custaiméir, cibé cainéal a tháinig sé air: ríomhphost, teachtaireacht téacs, Facebook, Instagram nó comhrá ar do shuíomh gréasáin. Oibríonn d’fhoireann agus do ghníomhairí sa bhosca isteach céanna, ionas gur féidir le duine a fheiceáil cad a dúirt gníomhaire, comhrá a ghlacadh thar ceann an ghníomhaire agus é a thabhairt ar ais."
+      "Is in Clients a mhaireann gach comhrá le custaiméir, cibé cainéal a tháinig sé air: ríomhphost, teachtaireacht téacs, WhatsApp, Facebook, Instagram nó comhrá ar do shuíomh gréasáin. Oibríonn d’fhoireann agus do ghníomhairí sa bhosca isteach céanna, ionas gur féidir le duine a fheiceáil cad a dúirt gníomhaire, comhrá a ghlacadh thar ceann an ghníomhaire agus é a thabhairt ar ais."
     ]
   },
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
       "Brúigh <strong>Clients</strong> sa phríomhnascleanúint. Osclaíonn sé ar an <strong>Dashboard</strong>.",
-      "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>.",
+      "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Sula dtosaíonn tú",
     "items": [
       "An chéad uair a osclaíonn tú Clients, tairgeann sé <strong>Bain triail as Clients saor in aisce ar feadh míosa</strong>. Ní ghearrtar aon rud go dtí go roghnaíonn tú plean.",
-      "Tagann comhráite nuair a bhíonn cainéal nasctha. Déanann riarthóir é sin uair amháin; féach <channels>Cainéil custaiméirí</channels>."
+      "Tagann comhráite nuair a bhíonn cainéal nasctha. Is féidir le duine ar bith san fhoireann ceann a nascadh, dó féin nó don fhoireann; féach <channels>Cainéil custaiméirí</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Liomsa",
-        "meaning": "Comhráite sannta duitse."
+        "meaning": "Comhráite ar do chainéil phearsanta, agus comhráite foirne sannta duitse. Sa <strong>Bhosca amach</strong>, coimeádann <strong>Liomsa</strong> na teachtaireachtaí ullmhaithe ar do chainéil phearsanta, do d’iarrataí féin agus i gcomhráite sannta duitse."
       },
       {
         "term": "Neamhshannta",
@@ -187,17 +187,21 @@
       {
         "term": "Seachadadh gan deimhniú",
         "meaning": "Ghlac an cainéal le do fhreagra ach níor dúirt sé riamh an ndeachaigh sé i gcion."
+      },
+      {
+        "term": "Tusa amháin",
+        "meaning": "Cainéal pearsanta. Ní féidir le duine ar bith eile a chomhráite a léamh ná freagairt, mar sin ní shannfar iad riamh: taispeánann an comhrá <strong>Tusa amháin</strong> sa mhéid a thaispeánann comhrá foirne cé atá ag láimhseáil é."
       }
     ]
   },
   "good": {
     "title": "Go maith le fios",
     "items": [
-      "Nascann riarthóirí cainéil; is féidir le gach duine san fhoireann freagairt, sannadh agus réiteach.",
+      "Is féidir le duine ar bith san fhoireann cainéal a nascadh, dó féin nó don fhoireann; teastaíonn úinéir nó riarthóir na heagraíochta do Facebook agus Instagram. Ar chainéal nasctha mar <strong>Foireann</strong>, is féidir le gach duine san fhoireann freagairt, cibé duine a bhfuil an comhrá sannta dó.",
       "Seolann gníomhaire líon teoranta de fhreagraí uathoibríocha in aghaidh na huaire agus an lae do chomhrá amháin, ansin cuireann sé ar sos é agus deir sé sin.",
-      "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara amháin. Insíonn an bosca freagartha duit nuair a dhúnann an fhuinneog sin.",
-      "Faoi Chliaint, oscail Bosca isteach → Cuntais. Tá do bhoscaí poist pearsanta taobh le cainéil na foirne. Oscail socruithe bosca poist óna roghchlár.",
-      "I socruithe an bhosca ríomhphoist, is féidir leat rochtain a thabhairt do ghníomhaire ar leith, úinéireacht a aistriú chuig duine eile, nó cead a thabhairt don fhoireann teachtaireachtaí agus ceangaltáin atá ann cheana agus a thiocfaidh amach anseo a léamh. Ní mór d’úinéir nua Gmail síniú isteach. Cuirtear seoladh ó bhosca na foirne ar siúl ar leithligh."
+      "Ceadaíonn Facebook, Instagram agus WhatsApp freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara amháin. Insíonn an bosca freagartha duit nuair a dhúnann an fhuinneog sin.",
+      "Faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>, tá do bhoscaí poist pearsanta taobh le cainéil na foirne, marcáilte <strong>Tusa amháin</strong>. Oscail roghchlár boscaí poist pearsanta agus roghnaigh <strong>Oscail socruithe an bhosca phoist</strong> chun é a bhainistiú.",
+      "I socruithe an bhosca phoist, is féidir leat gníomhaire ar leith a cheadú, úinéireacht a aistriú chuig duine eile, nó an bosca a roinnt leis an bhfoireann; féach <share>Roinn cainéal leis an bhfoireann</share>. Caithfidh úinéir nua Gmail síniú isteach."
     ]
   }
 }

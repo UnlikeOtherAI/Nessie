@@ -57,6 +57,9 @@ export const findOrCreateDmChannel = async (
     where: {
       organizationId: input.organizationId,
       userId: { in: participantUserIds },
+      deactivatedAt: null,
+      ...(input.targetUserId !== input.currentUserId
+        ? { user: { teamMembers: { some: { teamId: input.teamId } } } } : {}),
     },
   })
   if (memberCount !== participantUserIds.length) {

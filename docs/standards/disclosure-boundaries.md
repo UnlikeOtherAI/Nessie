@@ -96,7 +96,7 @@ read, and rule 4 never applies to it.
 
 ## How the rest of this file applies them
 
-- In shared rooms, private mail, attachments, draft cards and replies stay scoped to the owner, including when an authorized agent reads the mailbox.
+- A private mailbox read retains its owner’s user basis on the answer, including in the owner's conversation with an agent. This lets the existing disclosure check withhold the answer if a supervisor later opens that conversation. The same rule covers a shared room, an attachment and a draft card.
 
 - **A read that enters a run's context feeds the disclosure sink, in the same
   change.** An agent reaches material its audience cannot, and what stops it

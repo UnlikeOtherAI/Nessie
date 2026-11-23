@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Para que serve",
     "text": [
-      "Um canal é um endereço para onde os seus clientes escrevem: um balão de chat no seu site, a sua Página de Facebook ou conta de Instagram, um endereço de email partilhado ou um número de telemóvel. Ligue-o uma vez e as mensagens chegam à caixa de entrada de Clientes, onde a sua equipa e os agentes que colocou no canal as respondem."
+      "Um canal é um endereço para onde os seus clientes escrevem: um balão de chat no seu site, a sua Página de Facebook ou conta de Instagram, um endereço de email, um número de telemóvel ou um número de WhatsApp Business. Ligue-o uma vez, para si ou para a sua equipa, e as mensagens chegam à caixa de entrada de Clientes, onde a sua equipa e os agentes que colocou no canal as respondem."
     ]
   },
   "where": {
     "title": "Onde o encontrar",
     "items": [
       "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canais</strong> lista todos os canais, com <strong>Adicionar canal</strong> no topo.",
-      "No menu de Clientes, cada canal tem a sua própria linha em <strong>Caixa de entrada</strong> › <strong>Contas</strong>.",
+      "No menu de Clientes, cada canal tem a sua própria linha em <strong>Caixa de entrada</strong> › <strong>Contas</strong>, e os seus canais pessoais estão marcados com <strong>Só você</strong>. O + ao lado de <strong>Caixa de entrada</strong> abre também <strong>Adicionar canal</strong>.",
       "Os números de telemóvel estão em <strong>Admin</strong> › <strong>Números de telefone</strong>, e os endereços de email partilhados em <strong>Admin</strong> › <strong>Endereços de email</strong>. Abra o seu endereço na lista de endereços de e-mail para gerir as definições. Só os proprietários e administradores da organização podem gerir os endereços de e-mail da equipa e os números de telefone."
     ]
   },
   "before": {
     "title": "Antes de começar",
     "items": [
-      "Os membros da equipa podem adicionar um canal de e-mail para um endereço que controlam. Os outros tipos de canal exigem um proprietário ou administrador da organização.",
+      "Qualquer pessoa da equipa pode adicionar um chat de site, um endereço de email, um número de telemóvel ou um número de WhatsApp. O Facebook e o Instagram exigem um proprietário ou administrador da organização.",
       "Para o Facebook e o Instagram: uma Página de Facebook que gere com a tarefa de Mensagens e, para o Instagram, uma conta profissional ligada a essa Página.",
-      "Para o email: um endereço partilhado da equipa, ligado em <strong>Admin</strong> › <strong>Endereços de email</strong>."
+      "Para o email: um endereço no qual possa iniciar sessão. Os proprietários e administradores da organização podem também adicionar uma caixa de correio partilhada da equipa, ligada em <strong>Admin</strong> › <strong>Endereços de email</strong>.",
+      "Para um número de telemóvel: um número que um proprietário ou administrador da organização adicionou em <strong>Admin</strong> › <strong>Números de telemóvel</strong>, para si ou para a equipa.",
+      "Para o WhatsApp: um número de WhatsApp Business que possa validar ao iniciar sessão com a Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Responder a um endereço de email partilhado",
+    "title": "Ligar um endereço de email",
     "steps": [
-      "Ao adicionar um canal, escolha E-mail e ligue um endereço que controla. Para o Gmail, utilize uma palavra-passe de aplicação. Só as pessoas a quem der acesso podem ler o novo canal.",
-      "Em <strong>Adicionar canal</strong>, carregue em <strong>Escolher caixa de correio</strong> em <strong>Email</strong>, escolha a caixa de correio da equipa e carregue em <strong>Adicionar caixa de correio</strong>. Toda a equipa pode então ler as suas mensagens partilhadas.",
-      "O canal começa como <strong>Só de leitura</strong>. Quando mais nada responder a partir desse endereço, preencha <strong>Começar a enviar a partir do Nessie</strong> e carregue em <strong>Ativar envio</strong>.",
-      "Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa."
+      "Em <strong>Adicionar canal</strong>, carregue em <strong>Adicionar endereço de email</strong> em <strong>Email</strong>.",
+      "Em <strong>Para quem é?</strong>, escolha <strong>Pessoal</strong> ou <strong>Equipa</strong> e carregue em <strong>Ligar para mim</strong> ou em <strong>Ligar para</strong> e o nome da sua equipa.",
+      "Em <strong>Ligar email</strong>, introduza o endereço e carregue em <strong>Continuar</strong>. Um endereço Gmail ou Google Workspace abre o início de sessão da Google, e escolher Google abre-o sem endereço. Para qualquer outro endereço, o Nessie procura as definições seguras e pede a sua palavra-passe.",
+      "Num canal de equipa, as definições do endereço abrem depois em <strong>Partilhar com</strong> e no nome da sua equipa. Conclua aí, como descrito em <share>Partilhar um canal com a sua equipa</share>."
     ],
     "after": [
       "No email, um agente prepara as respostas e uma pessoa carrega sempre em Enviar.",
-      "Em Ligar email, escolha Google para abrir o início de sessão do Google sem introduzir um endereço. Para Gmail ou um endereço Google Workspace detetado, Continuar também abre o início de sessão do Google."
+      "Se houver caixas de correio de equipa que pode adicionar, escolher <strong>Equipa</strong> lista-as em <strong>Caixa de correio</strong>. Escolha uma e carregue em <strong>Adicionar caixa de correio</strong>, ou carregue em <strong>Adicionar endereço de email</strong> para ligar uma nova.",
+      "Uma caixa de correio de equipa adicionada assim começa como <strong>Só de leitura</strong>. Quando mais nada responder a partir desse endereço, preencha <strong>Começar a enviar a partir do Nessie</strong> e carregue em <strong>Ativar envio</strong>. Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa.",
+      "Um endereço que partilha com a equipa pode enviar respostas de imediato."
     ]
   },
   "sms": {
     "title": "Adicionar um número de telemóvel",
     "text": [
       "Um proprietário ou administrador da organização adiciona um número em <strong>Admin</strong> › <strong>Números de telefone</strong> › <strong>Adicionar número</strong>: escolha a empresa e o país, envie o pedido do país e aguarde a aprovação, depois escolha um número e pague-o mensalmente. Escolha a equipa que o usa e, em <strong>Para onde devem ir as mensagens recebidas?</strong>, escolha a <strong>Caixa de entrada de Clientes</strong> ou um agente.",
-      "As mensagens de texto são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, a página indica-o."
+      "Quem puder usar um número liga-o depois em Clientes."
+    ],
+    "steps": [
+      "Em <strong>Adicionar canal</strong>, carregue em <strong>Ligar</strong> em <strong>SMS</strong>.",
+      "Em <strong>Para quem é?</strong>, escolha <strong>Pessoal</strong> para um número que lhe foi atribuído, ou <strong>Equipa</strong> para um dos números da equipa.",
+      "Escolha-o em <strong>Número</strong> e carregue em <strong>Ligar para mim</strong> ou em <strong>Ligar para</strong> e o nome da sua equipa."
+    ],
+    "after": [
+      "Só são listados os números que pode usar. Quando não há nenhum, o diálogo indica que um proprietário ou administrador da organização adiciona números de telemóvel em <strong>Admin</strong> › <strong>Números de telemóvel</strong>.",
+      "Um número pessoal abre uma lista das suas conversas, marcadas com <strong>Só você</strong>.",
+      "As mensagens num número de equipa são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, o diálogo indica-o."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Só de leitura",
         "meaning": "O agente lê as conversas do canal, as suas mensagens da Caixa de saída e a sua prospeção. Nunca responde, redige nem prepara mensagens."
+      },
+      {
+        "term": "Só você",
+        "meaning": "Um canal pessoal. Só a pessoa que o ligou pode ler e responder."
+      },
+      {
+        "term": "A concluir a configuração",
+        "meaning": "A Meta ainda não confirmou um novo número de WhatsApp. As respostas ficam desativadas até confirmar. Carregue em <strong>Tentar novamente</strong> para verificar de novo."
       }
     ]
   },
   "good": {
     "title": "Bom saber",
     "items": [
-      "O WhatsApp ainda não está disponível como canal de Clientes.",
-      "O Facebook e o Instagram permitem uma resposta até 24 horas depois da última mensagem do cliente.",
+      "Um número de WhatsApp que liga aqui serve para conversas. Não é disponibilizado para modelos do Outreach em <strong>Submeter para aprovação</strong>.",
+      "O Facebook, o Instagram e o WhatsApp permitem uma resposta até 24 horas depois da última mensagem do cliente.",
       "Um agente do chat do site lê apenas as pastas que escolheu, seja o que for que possa ver noutro lado.",
       "Um agente envia no máximo 8 respostas automáticas por hora e 30 por dia para uma mesma conversa.",
-      "As caixas de correio que liga em seu nome, com <strong>Ligar uma caixa de correio</strong> em <strong>Caixas de correio</strong>, são o seu próprio correio. Não são um canal da equipa. Se a lista estiver vazia, escolha <strong>Ligar a sua primeira caixa de correio</strong>."
+      "Um endereço de email que liga como <strong>Pessoal</strong> continua a ser o seu correio, marcado com <strong>Só você</strong>. Só passa a ser um canal da equipa se o partilhar."
+    ]
+  },
+  "audience": {
+    "title": "Pessoal ou de equipa",
+    "text": [
+      "Quando adiciona um endereço de email, um número de telemóvel ou um número de WhatsApp, o Nessie pergunta <strong>Para quem é?</strong> Escolha antes de ligar."
+    ],
+    "items": [
+      "<strong>Pessoal</strong>, selecionado para começar: só você pode ler e responder. O canal fica marcado com <strong>Só você</strong>.",
+      "<strong>Equipa</strong>: todos na sua equipa podem ler e responder, independentemente de quem a conversa está atribuída. Atribuir uma conversa indica quem a está a tratar."
+    ],
+    "after": [
+      "Carregue em <strong>Ligar para mim</strong> ou em <strong>Ligar para</strong> e o nome da sua equipa. No WhatsApp, o botão é <strong>Ligar</strong>.",
+      "Mais ninguém pode abrir o seu canal pessoal: nem a pessoa a quem a conversa está atribuída, nem um proprietário ou administrador da organização. Só você o gere.",
+      "Um canal de equipa é gerido por quem o ligou e pelos proprietários e administradores da organização na equipa. Podem voltar a ligá-lo ou desligá-lo e escolher os seus agentes. Desligar interrompe as novas mensagens, e o que a equipa já tem fica com a equipa.",
+      "Os chats de sites, o Facebook e o Instagram são sempre da equipa. Nestes, e numa caixa de correio partilhada adicionada em <strong>Admin</strong> › <strong>Endereços de email</strong>, respondem as pessoas em <strong>Quem pode responder</strong>.",
+      "Pode partilhar um canal pessoal com a equipa mais tarde. Um canal de equipa não pode tornar-se pessoal. Veja <share>Partilhar um canal com a sua equipa</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Ligar o WhatsApp",
+    "text": [
+      "Responda aos clientes que escrevem para o seu número de WhatsApp Business. Inicia sessão com a Meta, e o Nessie valida o número antes de chegar qualquer mensagem."
+    ],
+    "steps": [
+      "Em <strong>Adicionar canal</strong>, carregue em <strong>Ligar</strong> em <strong>WhatsApp</strong>.",
+      "Em <strong>Para quem é?</strong>, escolha <strong>Pessoal</strong> ou <strong>Equipa</strong> e carregue em <strong>Ligar para mim</strong> ou em <strong>Ligar para</strong> e o nome da sua equipa.",
+      "Carregue em <strong>Continuar com a Meta</strong> e siga os passos da Meta para escolher a sua empresa e o número.",
+      "De volta ao Nessie, verifique o número. Aparece como <strong>Número terminado em</strong> com os últimos quatro dígitos, e ao lado a sua escolha de <strong>Pessoal</strong> ou <strong>Equipa</strong>.",
+      "Se a Meta precisar que o número esteja registado, o Nessie pede o <strong>PIN do WhatsApp</strong> de seis dígitos. Se o número ainda não tiver PIN, escolha um agora. Carregue no botão novamente para concluir."
+    ],
+    "after": [
+      "O canal abre-se, e as novas mensagens para o número chegam à Caixa de entrada.",
+      "Se o PIN não corresponder, o Nessie indica-o e oferece <strong>Abrir o WhatsApp Manager</strong>, onde o pode repor.",
+      "Se o Nessie disser <strong>A concluir a configuração</strong>, carregue em <strong>Tentar novamente</strong>. As respostas ficam desativadas até a Meta confirmar o número.",
+      "O início de sessão na Meta dura 15 minutos. Depois disso, inicie sessão na Meta novamente.",
+      "Pode responder até 24 horas depois da última mensagem do cliente, em texto com até 4096 caracteres. Depois disso, o seu rascunho fica na caixa de resposta, mas <strong>Enviar</strong> fica desativado até o cliente escrever novamente.",
+      "As fotos, mensagens de voz, vídeos e ficheiros que os clientes enviam ficam guardados com a respetiva mensagem. As respostas são só texto.",
+      "O Nessie nunca envia uma resposta duas vezes. Se o WhatsApp não confirmar que a resposta chegou, a mensagem mostra <strong>Entrega não confirmada</strong>.",
+      "Os agentes só trabalham num número de WhatsApp ligado como <strong>Equipa</strong>."
+    ]
+  },
+  "share": {
+    "title": "Partilhar um canal com a sua equipa",
+    "text": [
+      "Um endereço de email pessoal, um número de telemóvel ou um número de WhatsApp pode passar a ser da equipa. A partilha funciona num só sentido: o canal não pode voltar a ser pessoal."
+    ],
+    "steps": [
+      "Abra o canal. Para um endereço de email, abra o seu menu em <strong>Caixa de entrada</strong> › <strong>Contas</strong> e escolha <strong>Abrir definições da caixa de correio</strong>, ou abra-o em <strong>As suas definições</strong> › <strong>Contas ligadas</strong>. Para um número de telemóvel ou WhatsApp, abra-o em <strong>Caixa de entrada</strong> › <strong>Contas</strong>.",
+      "Carregue em <strong>Partilhar com</strong> e no nome da sua equipa.",
+      "Leia o que a equipa vai receber: mensagens anteriores e futuras, os respetivos ficheiros e contactos, e o direito de responder. As suas notas privadas, rascunhos e aprovações anteriores ficam consigo.",
+      "Carregue novamente em <strong>Partilhar com</strong> e no nome da sua equipa para confirmar. <strong>Cancelar</strong> mantém o canal pessoal."
+    ],
+    "after": [
+      "No caso do Gmail, o Nessie pode pedir primeiro que carregue em <strong>Continuar com a Google</strong> para permitir ler e enviar correio. O canal da equipa passa então a funcionar através da sua ligação à Google. As suas etiquetas, conversas com agentes, Drive e Calendário mantêm-se privados.",
+      "Para qualquer outro endereço de email, introduza a <strong>Palavra-passe para a ligação da equipa</strong> e carregue em <strong>Enviar emails de verificação</strong>. O Nessie envia uma mensagem para o endereço e uma a partir dele. Quando ambas tiverem chegado, carregue em <strong>Verificar entrega</strong> e depois em <strong>Partilhar com</strong> e no nome da sua equipa.",
+      "Partilhar uma caixa de correio desliga as suas ações privadas de correio recebido nela.",
+      "Partilhar um número de telemóvel partilha as suas mensagens com remetentes externos e as respostas do seu assistente a eles, incluindo os horários livres que tiver proposto. As suas próprias conversas com o assistente mantêm-se privadas. A partir daí, a equipa paga as respostas, por isso são necessários créditos pré-pagos e um agente da equipa que responda a esse número. Se algum deles faltar, o diálogo pede que os configure em <strong>Admin</strong> › <strong>Números de telemóvel</strong>.",
+      "Se a sua equipa já tiver um canal para esse endereço de email, o diálogo oferece em vez disso <strong>Abrir canal da equipa</strong>, e a sua própria cópia mantém-se privada.",
+      "Se uma resposta ainda estiver a ser enviada, aguarde até o estado ser atualizado e só depois partilhe."
     ]
   }
 }

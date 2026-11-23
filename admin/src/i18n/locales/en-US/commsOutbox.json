@@ -127,7 +127,8 @@
     "with_agent": "No messages are with an agent. One you send back with a note waits here until the agent rewrites it.",
     "sent": "Nothing has been sent from the Outbox yet.",
     "skipped": "No messages have been skipped.",
-    "scheduled": "Nothing is scheduled. A message you schedule waits here until it goes."
+    "scheduled": "Nothing is scheduled. A message you schedule waits here until it goes.",
+    "mine": "No messages for you in this list."
   },
   "row": {
     "rewritten": "Rewritten",

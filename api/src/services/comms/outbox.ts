@@ -84,12 +84,16 @@ export const outboxItemViews = async (
   deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   rows: readonly OutboxItemRow[],
 ): Promise<OutboxItem[]> => {
-  const [sendable, answerable, names] = await Promise.all([
+  const senderIds = [...new Set(rows.map((row) => row.emailSenderEndpointId ?? row.endpointId))]
+  const [sendable, answerable, names, senders] = await Promise.all([
     outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => outboxSenderIdFor(row))),
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
+    deps.prisma.commsEndpoint.findMany({ where: { id: { in: senderIds }, organizationId: scope.organizationId },
+      select: { id: true, audience: true } }),
   ])
-  return rows.map((row) => outboxItemView(row, { answerable, names, sendable }))
+  const audiences = new Map(senders.flatMap((sender) => sender.audience ? [[sender.id, sender.audience] as const] : []))
+  return rows.map((row) => outboxItemView(row, { answerable, audiences, names, sendable }))
 }
 
 export const readOutboxItem = async (

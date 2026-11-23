@@ -115,7 +115,7 @@
       "En <strong>Eliminar proyecto</strong>, elige <strong>Eliminar proyecto</strong> y luego <strong>Eliminar</strong>."
     ],
     "after": [
-      "Eliminar no se puede deshacer. Nessie lo rechaza mientras el proyecto todavía tenga documentos o ordenadores compartidos con él, y te enlaza a cada uno, para que nada se pierda por accidente. Un proyecto que refleja un equipo no se puede eliminar. Cuando solo quieres quitarlo de en medio, archívalo en su lugar."
+      "Eliminar no se puede deshacer. Nessie lo rechaza mientras el proyecto todavía tenga documentos o ordenadores compartidos con él, y te enlaza a cada uno, para que nada se pierda por accidente. Un proyecto que refleja un equipo no se puede eliminar. Cuando solo quieres quitarlo de en medio, archívalo en su lugar. Tras mover o eliminar los documentos restantes, vuelve a intentar eliminar el proyecto."
     ]
   },
   "words": {

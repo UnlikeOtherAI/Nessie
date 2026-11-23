@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "title": "Connect Clients channels for yourself or your team, and answer WhatsApp in the Inbox",
+  "changes": [
+    "Anyone in a team can add an email address, a mobile number, a WhatsApp number or a website chat from Clients › Inbox › Add channel. Facebook and Instagram still need an organisation owner or admin.",
+    "When you add an email address, mobile number or WhatsApp number, choose Personal (only you can read and reply; selected first) or Team (everyone in the team can read and reply, whoever the conversation is assigned to).",
+    "Personal channels are marked Only you, in the Inbox list and in place of the assignee in the conversation. Inbox › Mine shows conversations on your personal channels and team conversations assigned to you, and the Outbox has the same Mine filter and names who can read the account beside From.",
+    "You can share a personal channel with your team from its settings or its page. The dialog names the history, files and future messages the team gets. Your private notes, drafts and approvals stay with you, and sharing cannot be undone.",
+    "Sharing a Gmail address uses your Google connection; your labels, Drive and Calendar stay private. Sharing any other email address first checks that it both receives and sends mail. An administrator no longer has to approve a shared mailbox.",
+    "Sharing a mobile number shares texts with outside senders and the assistant's replies to them. Your own conversations with your assistant stay private, and the team needs prepaid credits and an agent that answers the number.",
+    "Connect a WhatsApp Business number by signing in with Meta. Nessie asks for the WhatsApp PIN only when Meta needs the number registered.",
+    "WhatsApp replies are text of up to 4,096 characters, sent within 24 hours of the customer's last message. After that, the draft stays in the reply box but Send is off. Photos, voice messages, videos and files customers send are kept with their message.",
+    "A WhatsApp number connected this way is not offered for Outreach templates or batches.",
+    "You can disconnect a team WhatsApp number or a shared Gmail channel; the history stays with the team. Reconnect the same WhatsApp number from its channel page, which also offers Finish setup when Meta has not confirmed the number yet. To reconnect a shared Gmail, share the same address with your team again; its channel comes back with its history.",
+    "When Meta stops accepting a WhatsApp number or a shared Gmail address loses its Google access, the channel shows Needs reconnecting and replies stop until it is reconnected."
+  ],
+  "pullRequest": 1865
+}

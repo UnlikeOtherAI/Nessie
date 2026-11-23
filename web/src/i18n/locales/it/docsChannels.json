@@ -2,23 +2,25 @@
   "purpose": {
     "title": "A cosa serve",
     "text": [
-      "Un canale è un indirizzo a cui scrivono i tuoi clienti: una bolla di chat sul tuo sito, la tua pagina Facebook o il tuo account Instagram, un indirizzo email condiviso o un numero di cellulare. Lo colleghi una volta e i suoi messaggi arrivano nella casella di Clienti, dove il tuo team e gli agenti che hai messo sul canale rispondono."
+      "Un canale è un indirizzo a cui scrivono i tuoi clienti: una bolla di chat sul tuo sito, la tua pagina Facebook o il tuo account Instagram, un indirizzo email, un numero di cellulare o un numero WhatsApp Business. Lo colleghi una volta, per te o per il tuo team, e i suoi messaggi arrivano nella casella di Clienti, dove tu, il tuo team e gli agenti che hai messo sul canale rispondete."
     ]
   },
   "where": {
     "title": "Dove trovarlo",
     "items": [
       "<strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong> elenca ogni canale, con <strong>Aggiungi canale</strong> in cima.",
-      "Nel menu Clienti, ogni canale ha la sua riga sotto <strong>Inbox</strong> › <strong>Account</strong>.",
+      "Nel menu Clienti, ogni canale ha la sua riga sotto <strong>Posta in arrivo</strong> › <strong>Account</strong>, e i tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>. Il + accanto a <strong>Posta in arrivo</strong> apre anche <strong>Aggiungi canale</strong>.",
       "I numeri di cellulare si trovano in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, e gli indirizzi email condivisi in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Apri il tuo indirizzo nell’elenco degli indirizzi email per gestirne le impostazioni. Solo i proprietari e gli amministratori dell’organizzazione possono gestire gli indirizzi email del team e i numeri di telefono."
     ]
   },
   "before": {
     "title": "Prima di iniziare",
     "items": [
-      "I membri del team possono aggiungere un canale email per un indirizzo che gestiscono. Gli altri tipi di canale richiedono un proprietario o un amministratore dell’organizzazione.",
+      "Chiunque nel team può aggiungere una chat sul sito, un indirizzo email, un numero di cellulare o un numero WhatsApp. Facebook e Instagram richiedono un proprietario o un amministratore dell’organizzazione.",
       "Per Facebook e Instagram: una pagina Facebook che gestisci con l’attività Messaggistica, e, per Instagram, un account professionale collegato a quella pagina.",
-      "Per l’email: un indirizzo condiviso del team collegato in <strong>Admin</strong> › <strong>Indirizzi email</strong>."
+      "Per l’email: un indirizzo a cui puoi accedere. I proprietari e gli amministratori dell’organizzazione possono anche aggiungere una casella del team collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>.",
+      "Per un numero di cellulare: un numero che un proprietario o un amministratore dell’organizzazione ha aggiunto in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, per te o per il tuo team.",
+      "Per WhatsApp: un numero WhatsApp Business che puoi verificare quando accedi con Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Rispondere a un indirizzo email condiviso",
+    "title": "Collega un indirizzo email",
     "steps": [
-      "Quando aggiungi un canale, scegli Email e collega un indirizzo che gestisci. Per Gmail, usa una password per l’app. Solo le persone a cui dai accesso possono leggere il nuovo canale.",
-      "In <strong>Aggiungi canale</strong>, premi <strong>Scegli casella</strong> su <strong>Email</strong>, seleziona la casella del team e premi <strong>Aggiungi casella</strong>. Tutti nel team possono poi leggere i suoi messaggi condivisi.",
-      "Il canale parte come <strong>Solo lettura</strong>. Quando nient’altro risponde più da quell’indirizzo, compila <strong>Inizia a inviare da Nessie</strong> e premi <strong>Attiva l’invio</strong>.",
-      "In <strong>Legge la posta in arrivo come</strong>, scegli qualcuno che resta nel team; Nessie legge la casella con il suo accesso."
+      "In <strong>Aggiungi canale</strong>, premi <strong>Aggiungi indirizzo email</strong> su <strong>Email</strong>.",
+      "In <strong>Per chi è?</strong>, scegli <strong>Personale</strong> o <strong>Team</strong>, poi premi <strong>Collega per me</strong> oppure <strong>Collega per</strong> e il nome del tuo team.",
+      "In <strong>Collega email</strong>, inserisci l’indirizzo e premi <strong>Continua</strong>. Un indirizzo Gmail o Google Workspace apre l’accesso a Google, e scegliendo Google si apre senza indirizzo. Per qualsiasi altro indirizzo, Nessie cerca le sue impostazioni sicure e chiede la tua password.",
+      "Per un canale del team, le impostazioni dell’indirizzo si aprono poi su <strong>Condividi con</strong> e sul nome del tuo team. Completa lì, come descritto in <share>Condividi un canale con il tuo team</share>."
     ],
     "after": [
       "Per l’email, un agente prepara le risposte e una persona preme sempre Invia.",
-      "In Collega email, scegli Google per aprire l’accesso a Google senza inserire un indirizzo. Per Gmail o un indirizzo Google Workspace riconosciuto, anche Continua apre l’accesso a Google."
+      "Se ci sono caselle del team che puoi aggiungere, scegliendo <strong>Team</strong> le elenca sotto <strong>Casella</strong>. Sceglila e premi <strong>Aggiungi casella</strong>, oppure premi <strong>Aggiungi indirizzo email</strong> per collegarne una nuova.",
+      "Una casella del team aggiunta in questo modo inizia come <strong>Sola lettura</strong>. Quando nient’altro risponde più da quell’indirizzo, compila <strong>Inizia a inviare da Nessie</strong> e premi <strong>Attiva invio</strong>. In <strong>Legge la posta in arrivo come</strong>, scegli qualcuno che resta nel team; Nessie legge la casella con il suo accesso.",
+      "Un indirizzo che condividi con il team può inviare risposte subito."
     ]
   },
   "sms": {
     "title": "Aggiungere un numero di cellulare",
     "text": [
       "Un proprietario o amministratore dell’organizzazione aggiunge un numero in <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Aggiungi numero</strong>: sceglie l’attività e il paese, invia la domanda del paese e attende l’approvazione, poi sceglie un numero e lo paga mensilmente. Sceglie il team che lo usa, e in <strong>Dove devono andare gli SMS in arrivo?</strong> seleziona <strong>Inbox di Clienti</strong> oppure un agente.",
-      "Gli SMS vengono pagati con i crediti prepagati del team. Il tuo server deve avere la messaggistica SMS configurata; se non l’ha, la pagina lo segnala."
+      "Chiunque possa usare un numero lo collega poi in Clienti."
+    ],
+    "steps": [
+      "In <strong>Aggiungi canale</strong>, premi <strong>Collega</strong> su <strong>SMS</strong>.",
+      "In <strong>Per chi è?</strong>, scegli <strong>Personale</strong> per un numero assegnato a te, oppure <strong>Team</strong> per uno dei numeri del team.",
+      "Scegline uno in <strong>Numero</strong> e premi <strong>Collega per me</strong> oppure <strong>Collega per</strong> e il nome del tuo team."
+    ],
+    "after": [
+      "Vengono elencati solo i numeri che puoi usare. Quando non ce ne sono, la finestra dice che un proprietario o un amministratore dell’organizzazione aggiunge numeri di telefono in <strong>Admin</strong> › <strong>Numeri di telefono</strong>.",
+      "Un numero personale apre un elenco delle sue conversazioni, contrassegnate con <strong>Solo tu</strong>.",
+      "Gli SMS su un numero del team vengono pagati con i crediti prepagati del team. Il tuo server deve avere la messaggistica SMS configurata; se non l’ha, la finestra lo segnala."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Solo lettura",
         "meaning": "L’agente legge le conversazioni del canale, i suoi messaggi dell’Outbox e il suo outreach. Non risponde, non redige e non prepara mai messaggi."
+      },
+      {
+        "term": "Solo tu",
+        "meaning": "Un canale personale. Solo la persona che lo ha collegato può leggere e rispondere."
+      },
+      {
+        "term": "Configurazione in corso",
+        "meaning": "Meta non ha ancora confermato un nuovo numero WhatsApp. Le risposte restano disattivate finché non lo fa. Premi <strong>Riprova</strong> per controllare di nuovo."
       }
     ]
   },
   "good": {
     "title": "Da sapere",
     "items": [
-      "WhatsApp non è ancora disponibile come canale di Clienti.",
-      "Facebook e Instagram consentono una risposta entro 24 ore dall’ultimo messaggio del cliente.",
+      "Un numero WhatsApp che colleghi qui serve per le conversazioni. Non viene proposto per i modelli di Outreach sotto <strong>Invia per approvazione</strong>.",
+      "Facebook, Instagram e WhatsApp consentono una risposta entro 24 ore dall’ultimo messaggio del cliente.",
       "Un agente della chat del sito legge solo le cartelle che hai scelto, qualunque cosa possa vedere altrove.",
       "Un agente invia al massimo 8 risposte automatiche all’ora e 30 al giorno a una stessa conversazione.",
-      "Le caselle che colleghi come te stesso, con <strong>Collega una casella</strong> in <strong>Caselle di posta</strong>, sono la tua posta personale. Non sono un canale del team. Se l’elenco è vuoto, scegli <strong>Collega la tua prima casella</strong>."
+      "Un indirizzo email che colleghi come <strong>Personale</strong> resta la tua posta, contrassegnata con <strong>Solo tu</strong>. Diventa un canale del team solo se lo condividi."
+    ]
+  },
+  "audience": {
+    "title": "Personale o team",
+    "text": [
+      "Quando aggiungi un indirizzo email, un numero di cellulare o un numero WhatsApp, Nessie chiede <strong>Per chi è?</strong> Scegli prima di collegarlo."
+    ],
+    "items": [
+      "<strong>Personale</strong>, selezionato all’inizio: solo tu puoi leggere e rispondere. Il canale è contrassegnato con <strong>Solo tu</strong>.",
+      "<strong>Team</strong>: tutti nel tuo team possono leggere e rispondere, a prescindere da chi è assegnata la conversazione. Assegnare una conversazione indica chi se ne occupa."
+    ],
+    "after": [
+      "Premi <strong>Collega per me</strong> oppure <strong>Collega per</strong> e il nome del tuo team. Per WhatsApp, il pulsante è <strong>Collega</strong>.",
+      "Nessun altro può aprire il tuo canale personale: né la persona a cui è assegnata una conversazione, né un proprietario o un amministratore dell’organizzazione. Lo gestisci solo tu.",
+      "Un canale del team è gestito da chi lo ha collegato e dai proprietari e dagli amministratori dell’organizzazione nel team. Possono ricollegarlo o scollegarlo e scegliere i suoi agenti. Scollegarlo interrompe i nuovi messaggi, mentre ciò che il team ha già resta al team.",
+      "Le chat sul sito, Facebook e Instagram appartengono sempre al team. Su di essi, e su una casella del team aggiunta da <strong>Admin</strong> › <strong>Indirizzi email</strong>, rispondono le persone indicate sotto <strong>Chi può rispondere</strong>.",
+      "Puoi condividere un canale personale con il team in seguito. Un canale del team non può diventare personale. Vedi <share>Condividi un canale con il tuo team</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Collega WhatsApp",
+    "text": [
+      "Rispondi ai clienti che scrivono al tuo numero WhatsApp Business. Accedi con Meta, e Nessie verifica il numero prima che arrivi qualsiasi messaggio."
+    ],
+    "steps": [
+      "In <strong>Aggiungi canale</strong>, premi <strong>Collega</strong> su <strong>WhatsApp</strong>.",
+      "In <strong>Per chi è?</strong>, scegli <strong>Personale</strong> o <strong>Team</strong> e premi <strong>Collega per me</strong> oppure <strong>Collega per</strong> e il nome del tuo team.",
+      "Premi <strong>Continua con Meta</strong> e segui i passaggi di Meta per scegliere la tua attività e il numero.",
+      "Tornato in Nessie, controlla il numero. Compare come <strong>Numero che termina con</strong> e le ultime quattro cifre, con la tua scelta tra <strong>Personale</strong> o <strong>Team</strong> accanto.",
+      "Se Meta richiede che il numero sia registrato, Nessie chiede il suo <strong>PIN di WhatsApp</strong> di sei cifre. Se il numero non ha ancora un PIN, scegline uno ora. Premi di nuovo il pulsante per completare."
+    ],
+    "after": [
+      "Il canale si apre e i nuovi messaggi inviati al numero arrivano in Posta in arrivo.",
+      "Se il PIN non corrisponde, Nessie lo dice e propone <strong>Apri WhatsApp Manager</strong>, dove puoi reimpostarlo.",
+      "Se Nessie dice <strong>Configurazione in corso</strong>, premi <strong>Riprova</strong>. Le risposte restano disattivate finché Meta non conferma il numero.",
+      "L’accesso a Meta dura 15 minuti. Dopo, accedi di nuovo con Meta.",
+      "Puoi rispondere entro 24 ore dall’ultimo messaggio del cliente, con un testo di massimo 4.096 caratteri. Dopo, la bozza resta nella casella di risposta, ma <strong>Invia</strong> è disattivato finché il cliente non scrive di nuovo.",
+      "Foto, messaggi vocali, video e file inviati dai clienti vengono conservati insieme al loro messaggio. Le risposte sono solo testo.",
+      "Nessie non invia mai due volte la stessa risposta. Se WhatsApp non conferma che la risposta è arrivata, il messaggio mostra <strong>Consegna non confermata</strong>.",
+      "Gli agenti lavorano solo su un numero WhatsApp collegato come <strong>Team</strong>."
+    ]
+  },
+  "share": {
+    "title": "Condividi un canale con il tuo team",
+    "text": [
+      "Un indirizzo email personale, un numero di cellulare o un numero WhatsApp può diventare del team. La condivisione funziona in una sola direzione: il canale non può più tornare personale."
+    ],
+    "steps": [
+      "Apri il canale. Per un indirizzo email, apri il suo menu sotto <strong>Posta in arrivo</strong> › <strong>Account</strong> e scegli <strong>Apri impostazioni della casella</strong>, oppure aprilo da <strong>Le tue impostazioni</strong> › <strong>Account connessi</strong>. Per un numero di cellulare o WhatsApp, aprilo sotto <strong>Posta in arrivo</strong> › <strong>Account</strong>.",
+      "Premi <strong>Condividi con</strong> e il nome del tuo team.",
+      "Leggi cosa otterrà il team: messaggi passati e futuri, i loro file e contatti, e il diritto di rispondere. Le tue note private, bozze e approvazioni precedenti restano tue.",
+      "Premi di nuovo <strong>Condividi con</strong> e il nome del tuo team per confermare. <strong>Annulla</strong> mantiene il canale personale."
+    ],
+    "after": [
+      "Per Gmail, Nessie potrebbe prima chiederti di premere <strong>Continua con Google</strong> per consentire la lettura e l’invio della posta. Il canale del team funziona poi tramite la tua connessione Google. Le tue etichette, le conversazioni con gli agenti, Drive e Calendar restano privati.",
+      "Per qualsiasi altro indirizzo email, inserisci la <strong>Password per la connessione del team</strong> e premi <strong>Invia i messaggi di verifica</strong>. Nessie invia un messaggio all’indirizzo e uno da esso. Quando entrambi sono arrivati, premi <strong>Verifica la consegna</strong>, poi <strong>Condividi con</strong> e il nome del tuo team.",
+      "Condividere una casella disattiva le tue azioni private sulla posta in arrivo.",
+      "Condividere un numero di cellulare condivide i suoi SMS con i mittenti esterni e le risposte del tuo assistente a loro, incluse eventuali disponibilità proposte. Le tue conversazioni private con il tuo assistente restano private. Da quel momento il team paga le risposte, quindi servono crediti prepagati e un agente del team che risponde al numero. Se manca uno dei due, la finestra ti chiede di configurarli in <strong>Admin</strong> › <strong>Numeri di telefono</strong>.",
+      "Se il tuo team ha già un canale per quell’indirizzo email, la finestra offre invece <strong>Apri il canale del team</strong>, e la tua copia resta privata.",
+      "Se una risposta è ancora in invio, attendi che il suo stato si aggiorni, poi condividi."
     ]
   }
 }

@@ -37,6 +37,16 @@
       "Quan un agent et menciona amb <strong>@</strong>, o publica una targeta que t'anomena perquè responguis, reps una entrada a la campana i la mateixa notificació als teus dispositius que quan et menciona una persona. <strong>Configuració › Notificacions › Mencions</strong> activa o desactiva la notificació als dispositius. Silenciar el canal també l'atura; l'entrada a la campana es manté."
     ]
   },
+  "mentionTeammate": {
+    "title": "Mencionar algú de l’equip que no forma part del canal",
+    "intro": "En un missatge del canal o una resposta dins d’un fil, escriu @, selecciona la persona i prem Envia. Si no és membre del canal, Nessie et mostra una targeta que només veus tu, fins i tot als canals públics. Totes les opcions publiquen el missatge original allà on l’has escrit.",
+    "choices": [
+      "<strong>Publica i envia un missatge directe</strong> també envia a la persona una còpia del text que has escrit en un xat individual. No s’hi inclouen fitxers ni l’historial del canal i la persona continua fora del canal.",
+      "<strong>Afegeix al canal i publica</strong> incorpora la persona com a membre si tens permís. Així podrà llegir el canal i veure la menció.",
+      "<strong>Publica només al canal</strong> deixa la persona fora del canal. Aquesta opció no envia cap missatge directe ni cap avís addicional per la menció amb @. Els anuncis obligatoris de l’equip i les confirmacions requerides tenen les seves pròpies regles de notificació."
+    ],
+    "cancel": "Per continuar editant, tanca la targeta, prem Esc o torna enrere abans de triar. Es conserven l’esborrany i els fitxers adjunts."
+  },
   "webhooks": {
     "title": "Enviar alertes des d'altres eines",
     "intro": "Dona a una eina, com ara el teu sistema de monitoratge, un servidor de compilació o un script, la seva pròpia adreça en un canal. Tot el que hi enviï apareix al canal com un missatge amb el nom que hagis triat.",
@@ -133,11 +143,28 @@
     "title": "Canviar l’aspecte d’un agent",
     "text": "Demana a l’agent en una conversa que canviï el seu avatar. Tria un estil per generar un retrat o conserva la icona predeterminada. Només tu pots veure el retrat del teu assistent personal."
   },
+  "results": {
+    "title": "Treballar amb els resultats a la conversa",
+    "items": [
+      "En una llista de tiquets, tria <strong>Compara els tiquets</strong>. Filtra o ordena la llista i marca els que t’interessin. Des de la targeta, comparteix la selecció o demana a l’agent que compari les prioritats al fil on es va publicar la llista. Si tens permís, tria una prioritat nova i desa-la.",
+      "En el resum de Deep Water, obre <strong>Compara els plans de recerca</strong>. Canvia de pla i edita’n les seccions o el període. Cada pla conserva els seus canvis. Inicia el que prefereixis o demana un enfocament diferent.",
+      "Demana a l’agent una llista de documents, correus o registres del CRM. Tria una fila per llegir-la sobre la conversa. Tanca la previsualització per tornar a la mateixa pàgina o obre el registre complet. Només veuràs els elements als quals tens accés.",
+      "Obre el camp de preguntes d’un resultat de cerca web o tria un període en un gràfic que ho permeti. Per preguntar per un interval, tria el període final. Hi pots incloure fins a set períodes consecutius. Escriu la pregunta i envia-la al fil de respostes amb la teva selecció.",
+      "Obrir una pàgina nova de resultats web comporta una cerca de pagament. Si preguntes per un resultat d’aquella pàgina, Nessie torna a comprovar el teu accés i l’agent utilitza el resultat triat per respondre. La pregunta no comporta un segon càrrec per cerca.",
+      "Al cap de 15 minuts d’obrir una pàgina de resultats, cal actualitzar el resultat abans de preguntar-hi res. La pregunta es conserva al camp de text. Tria <strong>Actualitza la cerca</strong> per autoritzar una altra cerca de pagament. Revisa el resultat i els canvis que hi pugui haver i tria <strong>Confirma i pregunta</strong> per enviar la pregunta. Si el resultat ha desaparegut, pots triar-ne un altre i fer servir l’esborrany."
+    ]
+  },
   "cards": {
     "title": "Targetes i entrada segura",
     "items": [
       "Els agents fan servir targetes per a tot el que hauries de decidir o omplir: un esborrany de correu per enviar, una elecció entre opcions, un pla per aprovar.",
-      "Prémer un botó d'una targeta escriu un missatge normal teu a la conversa, perquè tothom pugui veure què s'ha decidit i qui ho ha decidit.",
+      "Tria una opció a la targeta blanca de la conversa. Algunes targetes permeten triar-ne més d’una. Quan enviïs la resposta, a la conversa es veurà qui ha respost.",
+      "Segons què triïs, pot aparèixer un altre camp, com ara la sala d’una reunió presencial. Si canvies d’opció i el camp desapareix, la resposta d’aquell camp es descarta.",
+      "Desplega els detalls per consultar les dades de la targeta sense demanar cap altre missatge a l’agent.",
+      "Pots continuar cercant el text dels missatges antics encara que els botons de les targetes ja no hi siguin.",
+      "Pots preguntar per una decisió anterior a la mateixa conversa. L’agent pot tornar a consultar els detalls de la targeta que té permís per llegir.",
+      "Damunt del quadre de missatge, <strong>Pendent de la teva resposta</strong> mostra una targeta que pots contestar. Respon-hi directament o ves al missatge per llegir la conversa original.",
+      "Mentre l’agent prepara la targeta, en pots veure el títol i un fragment. Un cop publicada, utilitza els controls disponibles. Si l’estat enllaça amb l’execució que ha publicat la targeta, selecciona’l per llegir el raonament de l’agent a la conversa.",
       "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa.",
       "Quan un agent no pot obrir alguna cosa perquè cal un compte, com ara un enllaç a un fitxer d'un repositori privat, t'ofereix la connexió en una targeta. Tria l'aplicació i inicia la sessió dins de la targeta; només tu la pots fer servir. Si la teva petició necessita aquesta connexió, l'agent continua tan bon punt funciona.",
       "La targeta suggereix aplicacions creades o revisades per Nessie, les aplicacions pròpies de la teva organització i les que ja has connectat. Una aplicació que Nessie no ha revisat només se suggereix quan la publica el mateix creador del servei, i l'agent et diu que Nessie no l'ha revisada.",

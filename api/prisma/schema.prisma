@@ -1411,6 +1411,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
   personalAssistantPortraits PersonalAssistantPortrait[]
   createdChannelWebhooks ChannelWebhook[] @relation("ChannelWebhookCreatedBy")
   secretRevealVerifications SecretRevealVerification[]
@@ -4091,6 +4092,7 @@ enum MessageEmbeddingSource {
 }
 
 model Message {
+  referenceList MessageReferenceList?
   /// Server-derived optional embedding provenance; omission never downgrades.
   embeddingSource MessageEmbeddingSource? @map("embedding_source")
   // One validated channel-classification outcome, reused on queue redelivery.
@@ -4161,6 +4163,15 @@ model Message {
   @@index([agentId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_agent_id_created_at_id_keyset_idx")
   @@index([rootMessageId, createdAt])
   @@map("messages")
+}
+
+// Private source locators. Feed and search projections only see the public marker.
+model MessageReferenceList {
+  messageId String  @id @map("message_id") @db.Uuid
+  sources   Json    @db.JsonB
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@map("message_reference_lists")
 }
 
 /// A derived semantic projection of the canonical Message.  It intentionally
@@ -11509,6 +11520,7 @@ enum CommsSubscriptionStatus {
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
+  sharedClientsEndpoint CommsEndpoint?
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   authorizationOrigin Json? @map("authorization_origin")
   /// Product routing preferences only; per selected team, never an access grant.
@@ -11595,6 +11607,7 @@ model MailboxShareRequest {
   consentOrigin      Json      @map("consent_origin")
   credentialEnvelope String    @map("credential_envelope")
   challengeHash      String    @map("challenge_hash")
+  smtpChallengeHash  String?   @map("smtp_challenge_hash")
   verifiedAt         DateTime? @map("verified_at")
   expiresAt          DateTime  @map("expires_at")
 
@@ -13906,6 +13919,8 @@ model MailboxConnection {
 /// make a retry identifiable without giving a lost DATA response permission to
 /// send a second copy.
 model MailboxSendAction {
+  /// Ownership at preparation. A private send cannot be replayed after a handover or sharing decision.
+  sourceRevision     Int?                   @map("source_revision")
   id                 String                 @id @db.Uuid
   organizationId     String                 @map("organization_id") @db.Uuid
   ownerUserId        String                 @map("owner_user_id") @db.Uuid
@@ -14660,6 +14675,11 @@ model AgentConversationSuggestions {
 // Customer communication is separate from the per-user connector event store.
 // A shared endpoint is deliberately enrolled; a personal connection cannot
 // become visible merely because its owner opens Comms.
+enum ClientsChannelAudience {
+  personal
+  team
+}
+
 enum CommsEndpointProvider {
   sms
   email
@@ -14809,6 +14829,10 @@ model CommsEndpoint {
   salesEvidence SalesRelationshipEvidenceEndpoint[]
   salesSources SalesRelationshipSource[]
   salesRelationships SalesRelationship[]
+  /// Explicit, mail-only sharing of an owner's Google connection with this team.
+  gmailConnectionId String? @unique @map("gmail_connection_id") @db.Uuid
+  gmailProviderAccountId String? @map("gmail_provider_account_id")
+  gmailConnection CommsConnection? @relation(fields: [gmailConnectionId], references: [id], onDelete: SetNull)
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   monitorAuthorizationOrigin Json? @map("monitor_authorization_origin")
   monitorAuthorityRevision Int @default(0) @map("monitor_authority_revision")
@@ -14818,6 +14842,16 @@ model CommsEndpoint {
   teamId              String              @map("team_id") @db.Uuid
   provider            CommsEndpointProvider
   /// True for channels whose readers need a current endpoint grant.
+  /// Null preserves the admission rules in force before a member chose an audience.
+  audience            ClientsChannelAudience?
+  personalOwnerUserId String? @map("personal_owner_user_id") @db.Uuid
+  whatsAppConnection  CommsWhatsAppConnection?
+  /// Private history, notes and approval links remain on the original channel after promotion.
+  promotedToEndpointId String? @unique @map("promoted_to_endpoint_id") @db.Uuid
+  promotedTo CommsEndpoint? @relation("PromotedClientsChannel", fields: [promotedToEndpointId], references: [id], onDelete: SetNull)
+  promotedFrom CommsEndpoint? @relation("PromotedClientsChannel")
+  personalOwner       User? @relation("PersonalClientsChannelOwner", fields: [personalOwnerUserId], references: [id], onDelete: Restrict)
+  sharedAt            DateTime? @map("shared_at")
   grantRequired       Boolean             @default(false) @map("grant_required")
   externalAccountId   String              @map("external_account_id")
   label               String
@@ -15144,6 +15178,8 @@ model SmsAllocation {
   /// Product routing ownership. Null is a team number; a UOA subject claims a personal line.
   /// The name and membership remain UOA-owned and are resolved live for display/admission.
   personalOwnerSub String? @map("personal_owner_sub")
+  /// SMS-only promotion. The personal owner and private voice history keep their original authority.
+  messagingSharedAt DateTime? @map("messaging_shared_at")
   startedAt DateTime @default(now()) @map("started_at")
   endedAt DateTime? @map("ended_at")
   number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
@@ -15304,6 +15340,18 @@ model SmsOptOut {
 enum CommsEndpointGrantRole {
   responder
   manager
+}
+
+model CommsWhatsAppConnection {
+  endpointId      String @id @map("endpoint_id") @db.Uuid
+  businessId      String @map("business_id")
+  phoneId         String @unique @map("phone_id")
+  tokenCiphertext String? @map("token_ciphertext")
+  subscribedAt    DateTime? @map("subscribed_at")
+  setupClaimId    String?   @map("setup_claim_id") @db.Uuid
+  setupRetryAt    DateTime? @map("setup_retry_at")
+  endpoint        CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  @@map("comms_whatsapp_connections")
 }
 
 model CommsEndpointGrant {
@@ -15472,6 +15520,8 @@ model CommsConversationStream {
 }
 
 model CommsMessage {
+  /// Provider media locator. The attachment worker rechecks audience before using it.
+  whatsAppMediaId    String?           @map("whatsapp_media_id")
   /// Verified inbound qualification and actual envelope participant, recorded by channel intake.
   salesInboundKind   String?           @map("sales_inbound_kind")
   salesParticipant   String?           @map("sales_participant")

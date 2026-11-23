@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Vad det är till för",
     "text": [
-      "Clients är där varje konversation med en kund finns, oavsett vilken kanal den kom in på: e-post, sms, Facebook, Instagram eller chatten på din webbplats. Ditt team och dina agenter arbetar i samma inkorg, så att en person kan se vad en agent sa, ta över en konversation och lämna tillbaka den."
+      "Clients är där varje konversation med en kund finns, oavsett vilken kanal den kom in på: e-post, sms, WhatsApp, Facebook, Instagram eller chatten på din webbplats. Ditt team och dina agenter arbetar i samma inkorg, så att en person kan se vad en agent sa, ta över en konversation och lämna tillbaka den."
     ]
   },
   "where": {
     "title": "Så hittar du det",
     "items": [
       "Tryck på <strong>Clients</strong> i huvudnavigeringen. Den öppnas på <strong>Översikt</strong>.",
-      "Clients-menyn har <strong>Inkorg</strong> med <strong>Alla</strong>, <strong>Mina</strong> och <strong>Ej tilldelade</strong>, sedan en rad per kanal under <strong>Konton</strong> och en per steg under <strong>Livscykel</strong>.",
+      "Clients-menyn har <strong>Inkorg</strong> med <strong>Alla</strong>, <strong>Mina</strong> och <strong>Ej tilldelade</strong>, sedan en rad per kanal under <strong>Konton</strong> och en per steg under <strong>Livscykel</strong>. Dina personliga kanaler är markerade med <strong>Endast du</strong>, och plustecknet bredvid <strong>Inkorg</strong> öppnar <strong>Lägg till kanal</strong>.",
       "<strong>Uppgifter</strong>, överst i menyn, listar de uppföljningar ditt team måste göra.",
       "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Sparade svar</strong> och <strong>Språk och översättning</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Innan du börjar",
     "items": [
       "Första gången du öppnar Clients erbjuds <strong>Prova Clients gratis i en månad</strong>. Ingenting debiteras förrän du väljer en plan.",
-      "Konversationer kommer in när en kanal är ansluten. En administratör gör det en gång; se <channels>Kundkanaler</channels>."
+      "Konversationer kommer in när en kanal är ansluten. Vem som helst i teamet kan ansluta en, för sig själv eller för teamet; se <channels>Kundkanaler</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mina",
-        "meaning": "Konversationer tilldelade dig."
+        "meaning": "Konversationer på dina personliga kanaler och teamkonversationer som är tilldelade dig. I <strong>Utkorg</strong> visar <strong>Mina</strong> meddelanden som förberetts på dina personliga kanaler, för dina egna begäranden och i konversationer som är tilldelade dig."
       },
       {
         "term": "Ej tilldelade",
@@ -187,17 +187,21 @@
       {
         "term": "Leverans obekräftad",
         "meaning": "Kanalen tog emot ditt svar men sa aldrig om det kom fram."
+      },
+      {
+        "term": "Endast du",
+        "meaning": "En personlig kanal. Ingen annan kan läsa eller svara på dess konversationer, så de tilldelas aldrig: konversationen visar <strong>Endast du</strong> där en teamkonversation visar vem som hanterar den."
       }
     ]
   },
   "good": {
     "title": "Bra att veta",
     "items": [
-      "Administratörer ansluter kanaler; alla i teamet kan svara, tilldela och lösa.",
+      "Vem som helst i teamet kan ansluta en kanal, för sig själv eller för teamet; Facebook och Instagram kräver en ägare eller administratör för organisationen. På en kanal ansluten som <strong>Team</strong> kan alla i teamet svara, oavsett vem samtalet är tilldelat.",
       "En agent skickar bara ett begränsat antal automatiska svar per timme och per dygn till en och samma konversation, och pausar sedan och säger det.",
-      "Facebook och Instagram tillåter ett svar bara inom 24 timmar från kundens senaste meddelande. Svarsrutan säger när det fönstret har stängt.",
-      "Öppna Kunder → Inkorg → Konton. Dina personliga brevlådor visas bredvid teamets kanaler. Öppna en brevlådas inställningar via dess meny.",
-      "I brevlådans inställningar kan du ge en viss agent åtkomst, överföra ägarskapet till en annan person eller låta teamet läsa befintliga och framtida meddelanden och bilagor. Den nya ägaren av ett Gmail-konto måste logga in. Att skicka från teamets brevlåda aktiveras separat."
+      "Facebook, Instagram och WhatsApp tillåter ett svar bara inom 24 timmar från kundens senaste meddelande. Svarsrutan säger när det fönstret har stängt.",
+      "Under <strong>Inkorg</strong> › <strong>Konton</strong> visas dina personliga kanaler bredvid teamkanalerna, markerade med <strong>Endast du</strong>. Öppna en personlig postlådas meny och välj <strong>Öppna postlådans inställningar</strong> för att hantera den.",
+      "I postlådans inställningar kan du tillåta en viss agent, överföra ägarskapet till en annan person eller dela postlådan med teamet; se <share>Dela en kanal med ditt team</share>. En ny Gmail-ägare måste logga in."
     ]
   }
 }

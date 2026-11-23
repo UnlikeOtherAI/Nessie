@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useMessageAttachmentSource } from '../../shared/message-attachment-source'
 import { attachmentPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
@@ -34,6 +35,7 @@ export const VoiceTranscriptDialog = ({
 }: VoiceTranscriptDialogProps) => {
   const { t } = useTranslation('channels')
   const { token } = useAuthSession()
+  const source = useMessageAttachmentSource()
 
   return (
     // No `description`: the transcript file opens with its own header naming
@@ -47,7 +49,7 @@ export const VoiceTranscriptDialog = ({
     >
       <div className="max-h-[70dvh] overflow-y-auto px-1 py-2">
         <RetryableTextFilePreview
-          downloadPath={attachmentPath(attachmentId)}
+          downloadPath={source?.filePath(attachmentId) ?? attachmentPath(attachmentId)}
           render={({ text, truncated }) => (
             <>
               <MessageMarkdown allowRemoteImages={false} renderInlineText={(inline) => inline}>

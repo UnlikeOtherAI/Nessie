@@ -37,6 +37,16 @@
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
   },
+  "mentionTeammate": {
+    "title": "Ein Teammitglied erwähnen, das dem Kanal noch nicht beigetreten ist",
+    "intro": "Tippen Sie in einem Kanalbeitrag oder einer Thread-Antwort @, wählen Sie die Person aus und drücken Sie auf Senden. Ist sie kein Kanalmitglied, zeigt Nessie eine Karte, die nur Sie sehen, auch in einem öffentlichen Kanal. Bei jeder Auswahl erscheint Ihre ursprüngliche Nachricht dort, wo Sie sie verfasst haben.",
+    "choices": [
+      "<strong>Hier posten und Direktnachricht senden</strong> schickt der Person zusätzlich eine Kopie Ihres eingegebenen Textes im Einzelchat. Dateien und Kanalverlauf werden nicht mitgeschickt. Die Person wird kein Kanalmitglied.",
+      "<strong>Zum Kanal hinzufügen und posten</strong> nimmt die Person in den Kanal auf, sofern Sie dazu berechtigt sind. Sie kann den Kanal und Ihre Erwähnung lesen.",
+      "<strong>Nur im Kanal posten</strong> lässt die Mitgliedschaft unverändert. Diese Auswahl sendet weder eine Direktnachricht noch eine zusätzliche Benachrichtigung über die @Erwähnung. Für verpflichtende Teamankündigungen und erforderliche Bestätigungen gelten eigene Benachrichtigungsregeln."
+    ],
+    "cancel": "Um weiterzuschreiben, schließen Sie die Karte vor der Auswahl, drücken Sie Escape oder gehen Sie zurück. Ihr Entwurf und die Anhänge bleiben erhalten."
+  },
   "webhooks": {
     "title": "Benachrichtigungen aus anderen Tools senden",
     "intro": "Geben Sie einem Tool, etwa Ihrem Monitoring, einem Build-Server oder einem Skript, eine eigene Adresse in einem Kanal. Alles, was es dorthin sendet, erscheint im Kanal als Nachricht unter dem Namen, den Sie gewählt haben.",
@@ -133,11 +143,28 @@
     "title": "Das Aussehen eines Agenten ändern",
     "text": "Bitte den Agenten in einem Gespräch, seinen Avatar zu ändern. Wähle einen Stil, um ein Porträt zu erstellen, oder behalte das Standardsymbol. Nur du siehst das Porträt deines persönlichen Assistenten."
   },
+  "results": {
+    "title": "Mit Ergebnissen im Gespräch arbeiten",
+    "items": [
+      "Wählen Sie in einer Ticketliste <strong>Tickets vergleichen</strong>. Filtern oder sortieren Sie die Liste und markieren Sie die gewünschten Tickets. Teilen Sie die Auswahl oder bitten Sie den Agenten um einen Vergleich der Prioritäten. Beides erscheint im Thread, in dem die Ticketliste veröffentlicht wurde. Mit der entsprechenden Berechtigung können Sie eine neue Priorität wählen und speichern.",
+      "Öffnen Sie im Deep-Water-Briefing <strong>Recherchepläne vergleichen</strong>. Wechseln Sie zwischen den Plänen und bearbeiten Sie die Kapitel oder den Zeitraum. Jeder Plan behält seine Änderungen. Starten Sie den gewünschten Plan oder bitten Sie um einen anderen Ansatz.",
+      "Bitten Sie den Agenten um eine Liste von Dokumenten, E-Mails oder CRM-Einträgen. Wählen Sie eine Zeile, um eine Vorschau über dem Gespräch zu öffnen. Schließen Sie diese, um zur selben Listenseite zurückzukehren, oder öffnen Sie den vollständigen Eintrag. Sie sehen nur Einträge, auf die Sie zugreifen dürfen.",
+      "Öffnen Sie bei einem Websuchergebnis das Fragefeld oder wählen Sie in einem Diagramm einen Zeitraum, falls angeboten. Wählen Sie für einen Zeitraum die letzte Periode aus. Dieser kann bis zu sieben aufeinanderfolgende Perioden umfassen. Geben Sie Ihre Frage ein und senden Sie sie mit der Auswahl in den Antwortverlauf.",
+      "Das Öffnen einer neuen Seite mit Websuchergebnissen zählt als eine kostenpflichtige Suche. Fragen Sie nach einem Ergebnis auf dieser Seite, prüft Nessie Ihren Zugriff erneut und der Agent nutzt den gewählten Treffer für seine Antwort. Für diese Frage fällt keine zweite Suchgebühr an.",
+      "15 Minuten nach dem Öffnen einer Ergebnisseite muss der Treffer aktualisiert werden. Ihre Frage bleibt im Eingabefeld. Mit <strong>Suche aktualisieren</strong> stimmen Sie einer weiteren kostenpflichtigen Suche zu. Prüfen Sie den zurückgegebenen Treffer und etwaige Änderungen. Mit <strong>Bestätigen und fragen</strong> senden Sie die Frage. Fehlt der Treffer, können Sie Ihren Entwurf für einen anderen Treffer verwenden."
+    ]
+  },
   "cards": {
     "title": "Karten und sichere Eingabe",
     "items": [
       "Agenten verwenden Karten für alles, worüber Sie entscheiden oder das Sie ausfüllen sollen: einen E-Mail-Entwurf zum Senden, eine Auswahl zwischen Optionen, einen Plan zur Genehmigung.",
-      "Drücken Sie eine Schaltfläche auf einer Karte, schreibt das eine gewöhnliche Nachricht von Ihnen in die Unterhaltung, sodass alle sehen können, was entschieden wurde und von wem.",
+      "Wählen Sie auf der weißen Karte im Gespräch eine Option. Manche Karten erlauben eine Mehrfachauswahl. Nach dem Absenden ist im Gespräch zu sehen, wer geantwortet hat.",
+      "Je nach Auswahl erscheint ein weiteres Feld, etwa für den Raum bei einem Treffen vor Ort. Wenn Sie Ihre Auswahl ändern und das Feld verschwindet, wird Ihre Eingabe in diesem Feld ignoriert.",
+      "Klappen Sie die Details auf, um die Daten auf der Karte anzusehen, ohne eine weitere Nachricht vom Agenten anzufordern.",
+      "Sie können ältere Beiträge weiterhin anhand ihres Textes finden, auch wenn die Schaltflächen auf den Karten inzwischen fehlen.",
+      "Fragen Sie im selben Gespräch nach einer früheren Entscheidung. Der Agent kann die Kartendetails, auf die er zugreifen darf, erneut öffnen.",
+      "Über dem Nachrichtenfeld zeigt <strong>Deine Antwort steht aus</strong> eine Karte, die Sie beantworten können. Wählen Sie Hier antworten oder lesen Sie über Zur Nachricht den ursprünglichen Austausch.",
+      "Während der Agent eine Karte vorbereitet, sehen Sie unter Umständen schon Titel und Auszug. Nach dem Veröffentlichen stehen die Bedienelemente bereit. Wenn der Status den Lauf verlinkt, der die Karte veröffentlicht hat, können Sie darüber den Gedankengang des Agenten im Gespräch öffnen.",
       "Braucht eine Website oder ein Dienst ein Passwort oder einen Code, veröffentlicht der Agent eine Karte für die sichere Eingabe. Was Sie eintippen, geht direkt an die Stelle, die es braucht; der Agent sieht es nie, und es erscheint nie in der Unterhaltung.",
       "Wenn ein Agent etwas nicht öffnen kann, weil dafür ein Konto nötig ist, etwa einen Link zu einer Datei in einem privaten Repository, bietet er die Verbindung in einer Karte an. Wählen Sie die App und melden Sie sich direkt in der Karte an; nur Sie können sie verwenden. Braucht Ihre Anfrage diese Verbindung, macht der Agent weiter, sobald sie funktioniert.",
       "Die Karte schlägt Apps vor, die Nessie erstellt oder geprüft hat, die eigenen Apps Ihrer Organisation und Apps, die Sie bereits verbunden haben. Eine App, die Nessie nicht geprüft hat, wird nur vorgeschlagen, wenn der Anbieter des Dienstes sie selbst veröffentlicht, und der Agent sagt Ihnen, dass Nessie sie nicht geprüft hat.",

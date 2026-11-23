@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Ne için",
     "text": [
-      "Clients, hangi kanaldan gelmiş olursa olsun müşterilerle olan her konuşmanın yaşadığı yerdir: e-posta, kısa mesaj, Facebook, Instagram ya da web sitenizdeki sohbet. Ekibiniz ve ajanlarınız aynı gelen kutusunda çalışır; böylece bir kişi, bir ajanın ne söylediğini görebilir, bir konuşmayı devralabilir ve geri verebilir."
+      "Clients, hangi kanaldan gelmiş olursa olsun müşterilerle olan her konuşmanın yaşadığı yerdir: e-posta, kısa mesaj, WhatsApp, Facebook, Instagram ya da web sitenizdeki sohbet. Ekibiniz ve ajanlarınız aynı gelen kutusunda çalışır; böylece bir kişi, bir ajanın ne söylediğini görebilir, bir konuşmayı devralabilir ve geri verebilir."
     ]
   },
   "where": {
     "title": "Nerede bulunur",
     "items": [
       "Ana gezinmede <strong>Clients</strong>’a basın. <strong>Gösterge paneli</strong>’nde açılır.",
-      "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır.",
+      "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
       "Tüm ekip için ayarlar <strong>Yönetici</strong> › <strong>Clients</strong> altındadır: <strong>Kanallar</strong>, <strong>Kayıtlı yanıtlar</strong> ve <strong>Diller ve çeviri</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Başlamadan önce",
     "items": [
       "Clients’ı ilk açtığınızda <strong>Clients’ı bir ay ücretsiz deneyin</strong> seçeneğini sunar. Bir plan seçene kadar hiçbir ücret alınmaz.",
-      "Bir kanal bağlandığında konuşmalar gelmeye başlar. Bunu bir yönetici bir kez yapar; bkz. <channels>Müşteri kanalları</channels>."
+      "Bir kanal bağlandığında konuşmalar gelmeye başlar. Ekipteki herkes kendisi ya da ekip için bir kanal bağlayabilir; bkz. <channels>Müşteri kanalları</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Benim",
-        "meaning": "Size atanmış konuşmalar."
+        "meaning": "Kişisel kanallarınızdaki konuşmalar ve size atanmış ekip konuşmaları. <strong>Outbox</strong>’ta <strong>Benim</strong>, kişisel kanallarınızda, kendi isteklerinizde ve size atanmış konuşmalarda hazırlanan iletileri tutar."
       },
       {
         "term": "Atanmamış",
@@ -187,17 +187,21 @@
       {
         "term": "Teslim onaylanmadı",
         "meaning": "Kanal yanıtınızı aldı ama ulaşıp ulaşmadığını hiç söylemedi."
+      },
+      {
+        "term": "Yalnızca siz",
+        "meaning": "Kişisel bir kanal. Başka kimse konuşmalarını okuyamaz ya da yanıtlayamaz, bu nedenle bunlar hiçbir zaman atanmaz: konuşmada <strong>Yalnızca siz</strong> görünür; ekip konuşmasında ise onu kimin yürüttüğü gösterilir."
       }
     ]
   },
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "Kanalları yöneticiler bağlar; ekipteki herkes yanıtlayabilir, atayabilir ve çözebilir.",
+      "Ekipteki herkes kendisi ya da ekip için bir kanal bağlayabilir; Facebook ve Instagram için kuruluş sahibi veya yöneticisi gerekir. <strong>Ekip</strong> olarak bağlanan bir kanalda, konuşma kime atanmış olursa olsun ekipteki herkes yanıtlayabilir.",
       "Bir ajan, tek bir konuşmaya saatte ve günde yalnızca sınırlı sayıda otomatik yanıt gönderir; sonra duraklar ve bunu söyler.",
-      "Facebook ve Instagram, yanıtı yalnızca müşterinin son mesajından sonraki 24 saat içinde verilmesine izin verir. Yanıt kutusu, bu süre dolduğunda size söyler.",
-      "Müşteriler bölümünde Gelen kutusu → Hesaplar yolunu açın. Kişisel posta kutularınız ekip kanallarının yanında görünür. Posta kutusunun ayarlarına kendi menüsünden ulaşabilirsiniz.",
-      "Posta kutusu ayarlarından belirli bir aracıya erişim verebilir, sahipliği başka bir kişiye devredebilir veya ekibin mevcut ve gelecekteki iletileri ve ekleri okumasına izin verebilirsiniz. Gmail hesabının yeni sahibi oturum açmalıdır. Ekip posta kutusundan ileti gönderme ayrı olarak etkinleştirilir."
+      "Facebook, Instagram ve WhatsApp yalnızca müşterinin son mesajından itibaren 24 saat içinde yanıt verilmesine izin verir. Yanıt kutusu, bu pencere kapandığında size bunu söyler.",
+      "<strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altında kişisel kanallarınız, ekip kanallarının yanında <strong>Yalnızca siz</strong> olarak işaretlenmiş görünür. Kişisel bir posta kutusunun menüsünü açıp <strong>Posta kutusu ayarlarını aç</strong>’ı seçerek onu yönetin.",
+      "Posta kutusu ayarlarında belirli bir ajana izin verebilir, sahipliği başka bir kişiye devredebilir ya da posta kutusunu <share>Bir kanalı ekibinizle paylaşın</share> bölümünde anlatıldığı gibi ekiple paylaşabilirsiniz. Yeni bir Gmail sahibinin oturum açması gerekir."
     ]
   }
 }

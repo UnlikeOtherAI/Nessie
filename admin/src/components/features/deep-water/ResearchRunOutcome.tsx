@@ -35,6 +35,7 @@ const documentHref = (report: { spaceId: string; pageId: string }): string =>
 
 export const ResearchRunOutcome = ({
   actionsOnly = false,
+  projectedReceipt = false,
   meUserId,
   onStartAgain,
   run,
@@ -46,6 +47,7 @@ export const ResearchRunOutcome = ({
    * telling of the same outcome.
    */
   actionsOnly?: boolean
+  projectedReceipt?: boolean
   meUserId: string | null
   /**
    * A new brief pre-filled with this research's question, coming back where
@@ -136,12 +138,12 @@ export const ResearchRunOutcome = ({
           {actionsOnly ? null : (
             <p className="text-sm text-[color:var(--warning-text)]">{blockedReasonCopy(blocked, run, meUserId)}</p>
           )}
-          {needsNewBrief && requester && onStartAgain ? <button
+          {!projectedReceipt && needsNewBrief && requester && onStartAgain ? <button
             className="admin-button admin-button-secondary admin-button-compact min-h-11!"
             onClick={() => onStartAgain('', { ...startAgainPlace(run), freshForRunId: run.id })} type="button">
             {t('common.newResearch')}
           </button> : null}
-          {!needsNewBrief && run.viewer.canRetryDelivery ? (
+          {!projectedReceipt && !needsNewBrief && run.viewer.canRetryDelivery ? (
             <button
               className="admin-button admin-button-secondary admin-button-compact min-h-11!"
               disabled={retry.isPending}
@@ -156,7 +158,7 @@ export const ResearchRunOutcome = ({
       {retryError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{retryError}</p> : null}
       {reportAction && (actionsOnly || !hasStages) ? <div>{reportAction}</div> : null}
       <ResearchArtifactActions run={run} />
-      {run.status === 'failed' && ownPersonResearch && onStartAgain && !needsNewBrief ? (
+      {!projectedReceipt && run.status === 'failed' && ownPersonResearch && onStartAgain && !needsNewBrief ? (
         <div>
           <button
             className="admin-button admin-button-secondary admin-button-compact min-h-11!"

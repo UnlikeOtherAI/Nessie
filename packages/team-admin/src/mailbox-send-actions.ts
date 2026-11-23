@@ -1,3 +1,4 @@
+import { humanMayDispatchReply } from './comms-human-reply.js'
 import { hasEmailBodyMedia } from './email-body-media.js'
 import { createHash, randomUUID } from 'node:crypto'
 
@@ -205,7 +206,7 @@ const requireCommsDispatchClaim = async (
     }
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
-        where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true,
+        where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true, audience: true,
           mailboxConnection: { select: { status: true, teamId: true } } },
       }),
       tx.commsStream.findFirst({
@@ -224,9 +225,9 @@ const requireCommsDispatchClaim = async (
           organizationId: input.organizationId,
           sendFenceRevision: claim.sendFenceRevision,
           ...(claim.author?.kind === 'agent'
-            ? { assignedUserId: null, automationPausedAt: null } : { assignedUserId: input.ownerUserId }),
+            ? { assignedUserId: null, automationPausedAt: null } : {}),
         },
-        select: { id: true },
+        select: { id: true, assignedUserId: true },
       }),
       tx.commsEndpointGrant.findUnique({
         where: { endpointId_userId: {
@@ -236,16 +237,18 @@ const requireCommsDispatchClaim = async (
       }),
     ])
     if (claim.admitOutboxClaim && !await claim.admitOutboxClaim(tx, true)) return false
-    if (endpoint?.status !== 'active' || !stream || !conversation || !grant
+    if (endpoint?.status !== 'active' || !stream || !conversation
       || endpoint.mailboxConnection?.status !== 'active'
       || endpoint.mailboxConnection.teamId !== endpoint.teamId) return false
+    if (claim.author?.kind !== 'agent' && !await humanMayDispatchReply(tx, enrolled.id,
+      input.ownerUserId, conversation.assignedUserId)) return false
     if (claim.author?.kind === 'agent') {
       const role = await findAgentChannelRole(tx, { endpointId: enrolled.id, agentId: claim.author.agentId })
       const agent = await tx.agent.findFirst({ where: { id: claim.author.agentId,
         organizationId: endpoint.organizationId, teamId: endpoint.teamId, visibility: 'team',
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
-      if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
+      if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant?.role !== 'manager') return false
       if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)
         || !await claim.authorizeSavedAgent?.(tx)) return false
     }
@@ -265,7 +268,7 @@ const requireCommsDispatchClaim = async (
         const available = await tx.commsConversation.count({ where: { id: source.c,
           organizationId: input.organizationId, sendFenceRevision: source.f,
           ...(claim.author?.kind === 'agent' ? { assignedUserId: null, automationPausedAt: null }
-            : { assignedUserId: input.ownerUserId }) } })
+            : endpoint.audience === null ? { assignedUserId: input.ownerUserId } : {}) } })
         const held = await tx.commsStream.count({ where: { id: source.s, endpointId: enrolled.id,
           sendClaimId: input.clientRequestId } })
         if (!available || !held) return false
@@ -312,6 +315,7 @@ export const dispatchMailboxSendAction = async (
     create: {
       id, organizationId: input.organizationId, ownerUserId: input.ownerUserId,
       connectionId: input.connection.id, clientRequestId: input.clientRequestId,
+      sourceRevision: input.connection.ownerUserId ? input.connection.ownershipRevision : null,
       contentFingerprint: fingerprint, messageId,
     },
     update: {},
@@ -327,6 +331,9 @@ export const dispatchMailboxSendAction = async (
     return { status: 'dispatching', actionId: action.id, messageId: action.messageId }
   }
   if (action.state === 'sent') return { status: 'sent', actionId: action.id, messageId: action.messageId }
+  if (action.sourceRevision !== null && action.sourceRevision !== input.connection.ownershipRevision) {
+    throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+  }
   const claimedAt = new Date()
   const claimed = await prisma.mailboxSendAction.updateMany({
     where: { id: action.id, state: 'ready' }, data: { state: 'dispatching', claimedAt },

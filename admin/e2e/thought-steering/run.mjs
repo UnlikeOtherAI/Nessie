@@ -58,8 +58,10 @@ const open = async (browser, contextOptions, api, caseName) => {
       console.log(`[browser] ${entry.text()}`)
     }
   })
-  await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=${caseName}`)
-  await page.locator('[data-message-feed]').waitFor()
+  await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=${caseName}`, {
+    waitUntil: 'domcontentloaded', timeout: 120_000,
+  })
+  await page.locator('[data-message-feed]').waitFor({ timeout: 120_000 })
   return { context, errors, page }
 }
 
@@ -443,13 +445,43 @@ const agentContext = async (browser, options, width) => {
   await context.close()
 }
 
-const admin = await startAdmin({ reuseExisting: false })
+const cardPreview = async (browser, options, width) => {
+  const api = createMockApi()
+  const { context, errors, page } = await open(browser, options, api, 'dm')
+  const { editor } = at(page)
+  const draft = 'Please include delivery times'
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'midnight' })
+  await editor.fill(draft)
+  const cardId = '70000000-0000-4000-8000-000000000900'
+  const preview = page.locator(`[data-card-preview="${cardId}"]`)
+  const send = (state) => fixture(page, 'cardPreview', { runId: ids.runMain, cardId, preview: state, content: '' })
+  await send({ phase: 'preparing' })
+  await preview.getByRole('status').waitFor()
+  assert.equal(await preview.locator('.chat-card').evaluate(node => getComputedStyle(node).backgroundColor),
+    'rgb(255, 255, 255)')
+  const original = await preview.elementHandle()
+  const start = await page.evaluate(() => performance.now())
+  await send({ phase: 'display', title: 'Compare delivery times', detail: 'Three suppliers responded.' })
+  await preview.getByText('Three suppliers responded.').waitFor()
+  console.log(`Card preview frame to readable copy at ${width}: ${Math.round(await page.evaluate(() => performance.now()) - start)} ms`)
+  assert.equal(await preview.evaluate((node, previous) => node === previous, original), true)
+  assert.equal(await preview.locator('a, button, input, select, textarea, [tabindex]').count(), 0)
+  assert.equal(await editor.evaluate((node) => node === document.activeElement), true)
+  await fixture(page, 'endRun', ids.runMain)
+  await preview.waitFor({ state: 'detached' })
+  assert.equal(await editor.innerText(), draft)
+  assert.equal(await editor.evaluate((node) => node === document.activeElement), true)
+  assert.deepEqual(errors, [])
+  await context.close()
+}
+
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_THOUGHT_STEERING_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
   for (const [width, options] of WIDTHS) {
     const proofs = [
-      oneOnOne, endedFirst, answeringInThread, sharedRoom, reopenedFromReply, withheldRecord, agentContext,
+      oneOnOne, endedFirst, answeringInThread, sharedRoom, reopenedFromReply, withheldRecord, agentContext, cardPreview,
     ]
     for (const proof of proofs) {
       try {
