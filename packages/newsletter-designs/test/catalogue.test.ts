@@ -60,6 +60,9 @@ test('a search finds a design by its words in any language, accents and typing s
   assert.equal((await find('')).length, NEWSLETTER_DESIGN_IDS.length)
   assert.deepEqual(await find('zzqx'), [])
   assert.ok((await find('menu')).length < NEWSLETTER_DESIGN_IDS.length, '"menu" did not narrow the designs')
+  // A slip is forgiven, a different word is not: an invitation is no recipe, a menu no appeal.
+  assert.deepEqual(await find('pozvanka'), ['event-invite'])
+  assert.equal((await find('menu')).includes('charity-appeal'), false)
 })
 
 test('a request names a scheme, a font pair and whose pictures the design has, or says why not', async () => {
