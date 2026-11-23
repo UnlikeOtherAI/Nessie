@@ -644,7 +644,10 @@ beside it (`BuilderLayout.tsx`).
   not there lists the ones that are, a picture nobody listed, a font that is
   not a Google Fonts family, a band or Columns block where it cannot go — so
   the model corrects itself in the same turn. A new block's id is the
-  server's, told to the model in the result.
+  server's, told to the model in the result. The two calls that write blocks
+  forgive a slip rather than have the email written again
+  (`newsletter-designer-forgiving.ts`): a list sent as its JSON text is read,
+  and a setting the place does not have is left out and named in the result.
 - **The browser makes the checked change** (`tool_call.done` carries the
   operation; `applyNewsletterDesignerOperation`) on the email as it is on the
   canvas then, with the function the server used and through the canvas's own
