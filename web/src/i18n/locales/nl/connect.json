@@ -51,6 +51,17 @@
     "phoneVerification": "Open de link van je gekoppelde app en voer de sms-code in Nessie in om je telefoonnummer te verifiëren.",
     "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
   },
+  "mail": {
+    "heading": "Vragen over je mail",
+    "intro": "Een app kan de mailboxen doorzoeken en lezen die je met Nessie hebt verbonden, om vragen te beantwoorden zoals „In welke van mijn inboxen kwam de herziene offerte binnen?”. Open <strong>Clients › Mailboxen</strong> en kies <strong>AI-app verbinden</strong>. De app leest geen mail tot je dat toestaat:",
+    "items": [
+      "<strong>Je vinkt elke mailbox zelf aan.</strong> Vink op het goedkeuringsscherm <strong>Gekozen mailboxen lezen</strong> aan en daarna elke mailbox die de app mag lezen. Je ziet het adres van elke mailbox en of die van jou is of met het team gedeeld. Er is in het begin niets aangevinkt, en elk extra team krijgt een eigen keuze.",
+      "<strong>Later komt er niets bij.</strong> Een mailbox die je daarna verbindt, valt er nooit onder. Om de lijst te wijzigen, trek je de app in onder <strong>Instellingen › Beveiliging › Nessie MCP</strong> en verbind je hem opnieuw.",
+      "<strong>Hij leest alleen.</strong> De app kan in de gekozen mailboxen zoeken zonder het je elke keer te vragen. Hij kan geen mail versturen, verwijderen of als gelezen markeren.",
+      "<strong>E-mailkanalen in Clients staan los.</strong> De app leest de gesprekken van een kanaal met de machtiging <strong>Clients lezen</strong>, en alleen wat Clients heeft ontvangen."
+    ],
+    "retention": "Mail die de app al heeft gelezen, blijft bij die app volgens haar eigen privacy- en bewaarregels. Intrekken stopt verder lezen, maar verwijdert niet wat de app heeft bewaard."
+  },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",
     "body": "Elke gekoppelde app staat in Nessie vermeld onder <strong>Instellingen › Beveiliging › Nessie MCP</strong>, met wat ze mogen doen, welke teams ze bereiken en wanneer ze voor het laatst zijn gebruikt. Intrekken beëindigt de verbinding meteen. Een eigenaar van de organisatie ziet elke verbinding in de organisatie, en kan koppelen helemaal uitschakelen onder <strong>Admin › Beveiliging › Nessie MCP</strong>. Toegangssleutels staan op het eerste tabblad van Beveiliging."

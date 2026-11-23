@@ -92,6 +92,15 @@ codex mcp login nessie`}</code></pre>
       <p>{copy.can.phoneVerification}</p>
       <p>{copy.can.start}</p>
 
+      <h2>{copy.mail.heading}</h2>
+      <p><Rich text={copy.mail.intro} /></p>
+      <ul>
+        {copy.mail.items.map((item) => (
+          <li key={item}><Rich text={item} /></li>
+        ))}
+      </ul>
+      <p>{copy.mail.retention}</p>
+
       <h2>{copy.manage.heading}</h2>
       <p><Rich text={copy.manage.body} /></p>
 

@@ -6,7 +6,15 @@ import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Checkbox } from '../../primitives/Checkbox'
+import { MailboxChoices } from './MailboxChoices'
 import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
+
+/** The mailboxes ticked for this decision, offered once the mail permission is ticked. */
+export type PairingMailSelection = {
+  onSelectedChange: (next: string[]) => void
+  requestKey: string
+  selected: string[]
+}
 
 /**
  * The scopes a person grants, starting from the ordinary workspace scopes asked for.
@@ -48,6 +56,7 @@ export const PairingDecision = ({
   credentialExpiresAt,
   granted,
   lastsWhileUsed,
+  mail,
   note,
   onGrantedChange,
   requested,
@@ -59,6 +68,8 @@ export const PairingDecision = ({
   granted: AgentAccessScope[]
   /** Until revoked or 90 days unused, instead of a date. */
   lastsWhileUsed?: boolean
+  /** Which mailboxes the program may read, when it asked to read mail. */
+  mail?: PairingMailSelection
   note: ReactNode
   onGrantedChange: (next: AgentAccessScope[]) => void
   requested: AgentAccessScope[]
@@ -108,6 +119,13 @@ export const PairingDecision = ({
           />
         ))}
       </div>
+      {mail && granted.includes('mail_read') ? (
+        <MailboxChoices
+          onSelectedChange={mail.onSelectedChange}
+          requestKey={mail.requestKey}
+          selected={mail.selected}
+        />
+      ) : null}
       {children}
     </div>
   )

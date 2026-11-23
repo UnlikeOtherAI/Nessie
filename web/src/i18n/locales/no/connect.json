@@ -51,6 +51,17 @@
     "phoneVerification": "Bekreft telefonnummeret ditt ved å åpne lenken fra appen og skrive inn SMS-koden i Nessie.",
     "start": "Start en samtale med noe som «list mine Nessie-prosjekter»."
   },
+  "mail": {
+    "heading": "Spør om e-posten din",
+    "intro": "En app kan søke i og lese postkassene du har koblet til Nessie, for å svare på spørsmål som «Hvilken av innboksene mine fikk det reviderte tilbudet?». Åpne <strong>Clients › Postkasser</strong> og velg <strong>Koble til en KI-app</strong>. Appen leser ingen e-post før du tillater det:",
+    "items": [
+      "<strong>Du huker av hver postkasse.</strong> På godkjenningsskjermen huker du av for <strong>Les valgte postkasser</strong> og deretter hver postkasse appen kan lese. Du ser adressen til hver og om den er din eller delt med teamet. Ingenting er avhuket i starten, og hvert ekstra team får sitt eget valg.",
+      "<strong>Ingenting legges til senere.</strong> En postkasse du kobler til etterpå, blir aldri med. For å endre listen tilbakekaller du appen under <strong>Innstillinger › Sikkerhet › Nessie MCP</strong> og kobler den til på nytt.",
+      "<strong>Den leser bare.</strong> Appen kan søke i de valgte postkassene uten å spørre deg hver gang. Den kan ikke sende, slette eller merke e-post som lest.",
+      "<strong>E-postkanaler i Clients er atskilt.</strong> Appen leser samtalene i en kanal med tillatelsen <strong>Les Clients</strong>, og bare det Clients har mottatt."
+    ],
+    "retention": "E-post appen allerede har lest, blir værende hos appen etter dens egne regler for personvern og lagring. Tilbakekalling stopper videre lesing, men sletter ikke det appen har beholdt."
+  },
   "manage": {
     "heading": "Se og koble fra det du har koblet til",
     "body": "Hver tilkoblet app er listet i Nessie under <strong>Innstillinger › Sikkerhet › Nessie MCP</strong>, med hva den får lov til, hvilke team den når, og når den sist ble brukt. Tilbakekall avslutter den med en gang. En eier i organisasjonen ser alle koblinger i organisasjonen, og kan slå av tilkobling helt, under <strong>Admin › Sikkerhet › Nessie MCP</strong>. Tilgangsnøkler finnes på den første fanen under Sikkerhet."

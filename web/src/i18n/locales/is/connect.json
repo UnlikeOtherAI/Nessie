@@ -51,6 +51,17 @@
     "phoneVerification": "Til að staðfesta símanúmerið þitt skaltu opna hlekkinn sem forritið gefur þér og slá inn SMS-kóðann í Nessie.",
     "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
   },
+  "mail": {
+    "heading": "Spurningar um póstinn þinn",
+    "intro": "Forrit getur leitað í og lesið pósthólf sem þú hefur tengt við Nessie, til að svara spurningum eins og „Í hvaða pósthólf mitt barst endurskoðaða tilboðið?“. Opnaðu <strong>Viðskiptavinir › Pósthólf</strong> og veldu <strong>Tengja gervigreindarforrit</strong>. Forritið les engan póst fyrr en þú leyfir það:",
+    "items": [
+      "<strong>Þú hakar við hvert pósthólf.</strong> Á samþykkisskjánum hakarðu við <strong>Lesa valin pósthólf</strong> og síðan við hvert pósthólf sem forritið má lesa. Þú sérð netfang hvers og hvort það er þitt eða deilt með teyminu. Ekkert er hakað í byrjun og hvert viðbótarteymi fær sitt eigið val.",
+      "<strong>Engu er bætt við síðar.</strong> Pósthólf sem þú tengir eftir á er aldrei með. Til að breyta listanum skaltu afturkalla forritið undir <strong>Stillingar › Öryggi › Nessie MCP</strong> og tengja það aftur.",
+      "<strong>Það les bara.</strong> Forritið getur leitað í völdum pósthólfum án þess að spyrja þig í hvert skipti. Það getur ekki sent, eytt eða merkt póst sem lesinn.",
+      "<strong>Tölvupóstrásir Viðskiptavina eru aðskildar.</strong> Forritið les samtöl rásar með heimildinni <strong>Lesa Viðskiptavini</strong>, og aðeins það sem Viðskiptavinir hafa tekið á móti."
+    ],
+    "retention": "Póstur sem forritið hefur þegar lesið verður eftir hjá því samkvæmt eigin reglum þess um persónuvernd og varðveislu. Afturköllun stöðvar frekari lestur en eyðir ekki því sem forritið geymdi."
+  },
   "manage": {
     "heading": "Að sjá og aftengja það sem þú tengdir",
     "body": "Sérhvert tengt forrit er skráð í Nessie undir <strong>Stillingar › Öryggi › Nessie MCP</strong>, með því hvað það má gera, hvaða teymi það nær til og hvenær það var notað síðast. Afturkalla lýkur því strax. Eigandi fyrirtækis sér allar tengingar í fyrirtækinu og getur slökkt alveg á tengingum undir <strong>Stjórnun › Öryggi › Nessie MCP</strong>. Aðgangslyklar eru á fyrsta flipanum undir Öryggi."
