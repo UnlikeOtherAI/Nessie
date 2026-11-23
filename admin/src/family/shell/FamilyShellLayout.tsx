@@ -5,7 +5,6 @@ import { useAppViewport } from '../../navigation/app-viewport'
 import { useMobileLayout, useNativePhoneApp, useNavigationLayout } from '../../navigation/mobile-shell'
 import { SeededRoute, useShellRoutes } from '../../navigation/SeededRoute'
 import { SHELL_MAIN_ID, SkipToContentLink } from '../../navigation/SkipToContentLink'
-import { AgentIdentityProvider } from '../../providers/AgentIdentityProvider'
 import { ToastProvider } from '../../providers/ToastProvider'
 import { PhoneNavigationViewport } from '../../layouts/admin-shell/PhoneNavigationViewport'
 import { TransientMenuProvider } from '../../layouts/admin-shell/TransientMenuContext'
@@ -43,9 +42,7 @@ const FamilyFrame = () => {
   const phoneLayout = navigationLayout === 'single'
   // A cold start seeds the screens beneath the landed route from the same table.
   const seed = (path: string): ReactNode => <SeededRoute pathname={path} routes={routes} />
-  // The agent directory the work shell mounts too: a card in a chat names the helper that asks, not its id.
   return (
-    <AgentIdentityProvider>
     <ToastProvider>
       <TransientMenuProvider>
         <SkipToContentLink />
@@ -61,6 +58,5 @@ const FamilyFrame = () => {
         {nativePhoneApp ? <FamilyNativeMore /> : null}
       </TransientMenuProvider>
     </ToastProvider>
-    </AgentIdentityProvider>
   )
 }
