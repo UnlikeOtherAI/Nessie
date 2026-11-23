@@ -464,7 +464,9 @@ test('a call that writes blocks forgives a slip: a list sent as JSON text is rea
       blocks: [{ type: 'Heading', text: 'Hi', url: 'https://x.example' }, { type: 'Products', items: [{ name: 'Beans', sku: 'B-1' }] }],
     }),
   })
-  assert.match(added.note, /\nLeft out, because they are not settings there: url at block\.blocks\.0; sku at block\.blocks\.1\.items\.0\.$/)
+  assert.ok(added.note.endsWith(
+    '\nLeft out, because they are not settings there: url at block.blocks.0; sku at block.blocks.1.items.0.',
+  ), added.note)
   assert.deepEqual(findNewsletterBlock(added.state.document, 'Heading-new-2')?.props, {
     align: 'left', id: 'Heading-new-2', level: 'h1', text: 'Hi',
   })
@@ -478,9 +480,10 @@ test('a call that writes blocks forgives a slip: a list sent as JSON text is rea
     'block.blocks.0: not a block that goes here: its type is missing, unknown, or one this place does not hold',
   )
   // JSON text that does not parse is refused in words that say so; a change to one block is as strict as before.
-  assert.match(
+  assert.equal(
     refused('email_set', { blocks: '[{"type": "Heading", "text": "Hi"}}]' }),
-    /^blocks: sent as text that is not valid JSON; send the list or object itself\. It breaks after ".*"text\\": \\"Hi\\"}"\.$/,
+    'blocks: sent as text that is not valid JSON; send the list or object itself. '
+    + `It breaks after ${JSON.stringify('[{"type": "Heading", "text": "Hi"}')}.`,
   )
   assert.equal(refused('email_insert_block', { block: 'a heading please' }), 'block: Expected object, received string')
   assert.match(refused('email_update_block', { id: 'title', url: 'https://x.example' }), /A Heading block takes: text, level, align, color\.$/)
