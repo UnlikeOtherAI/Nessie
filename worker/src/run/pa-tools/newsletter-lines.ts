@@ -62,25 +62,6 @@ const countsLine = (campaign: NewsletterCampaignSummary): string => {
     + `${counts.bounced} bounced, ${counts.failed} failed.`
 }
 
-/**
- * When a campaign is placed on the Newsletter home: when it was sent, is due,
- * or was last changed. The home sorts by this, newest first
- * (`sortCampaigns` in the admin's `newsletter-model.ts`).
- */
-const campaignMoment = (campaign: NewsletterCampaignSummary): string =>
-  campaign.sentAt ?? campaign.scheduledFor ?? campaign.updatedAt
-
-export const sortNewsletterCampaignsAsHome = <Campaign extends NewsletterCampaignSummary>(
-  campaigns: readonly Campaign[],
-): Campaign[] => [...campaigns]
-  .sort((a, b) => campaignMoment(b).localeCompare(campaignMoment(a)) || a.id.localeCompare(b.id))
-
-/** The home's search: a plain contains match over the name and the subject. */
-export const newsletterCampaignMatches = (campaign: NewsletterCampaignSummary, query: string): boolean => {
-  const needle = query.trim().toLocaleLowerCase()
-  return !needle || [campaign.name, campaign.subject].some((value) => value.toLocaleLowerCase().includes(needle))
-}
-
 const resendWords = (campaign: NewsletterCampaignSummary): string => {
   if (!campaign.resend) return ''
   const who = [campaign.resend.unopened ? 'who did not open it' : '', campaign.resend.newPeople ? 'who joined since' : '']
