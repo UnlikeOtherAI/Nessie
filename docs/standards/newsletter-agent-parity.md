@@ -57,13 +57,14 @@ column; "gap" marks one that is not deliberate.
 
 | Action (where) | Route / function | Paired MCP | Builtin | Page tool | Why absent |
 | --- | --- | --- | --- | --- | --- |
-| Browse, filter by kind, search designs (`DesignStorePane`) | `loadNewsletterDesigns`, `newsletterDesignMatches` | `nessie_newsletter_design_list` | `newsletter_design_list` | `newsletter_designs_inspect`, `newsletter_designs_filter` | |
+| Browse, filter by kind, search designs (`DesignStorePane`) | `loadNewsletterDesigns`, `newsletterDesignMatches` | `nessie_newsletter_design_list` | `newsletter_design_list` | `newsletter_designs_inspect` (24 designs at most, `truncated`), `newsletter_designs_filter` | |
+| Try again after the designs failed to load | `useNewsletterDesigns().retry` | — | — | generic (inspect reports `failed`) | The catalogue is in the server's own bundle; an MCP or builtin call loads it or fails |
 | Whose pictures: each design's own, the team's, a trade (`IndustryStrip`) | `designChoiceFor`; a trade picked here is saved as the brand's (`PUT /settings`) | `pictures` on `nessie_newsletter_design_get` / `_use`; trade via `nessie_newsletter_settings_update` | `pictures` on `newsletter_design_read` / `_use`; trade via `newsletter_brand_update` | `newsletter_designs_pictures` | |
-| Open a design; choose its colour scheme and font pair; desktop or phone width (`DesignPreview`) | `designEmail` | `nessie_newsletter_design_get` (`palette`, `fonts`, `language`) | `newsletter_design_read` | `newsletter_designs_open`, `newsletter_designs_choose`, `newsletter_designs_width` | Width is how the preview is drawn; MCP and builtins read the email itself |
+| Open a design; choose its colour scheme and font pair; desktop or phone width (`DesignPreview`) | `designEmail` | `nessie_newsletter_design_get` (`palette`, `fonts`, `language`) | `newsletter_design_read` | `newsletter_designs_open`, `newsletter_designs_choose`, `newsletter_designs_width`, `newsletter_designs_back` | Width is how the preview is drawn; MCP and builtins read the email itself |
 | Use this design | see "New campaign … from a design" | `nessie_newsletter_design_use` | `newsletter_design_use` | `newsletter_designs_use` | |
-| Trade (Settings › Brand) | `PUT /settings` `brand.industry`, `updateNewsletterSettings` | `nessie_newsletter_settings_update` (`patch.brand.industry`) | `newsletter_brand_update` | `newsletter_brand_set` | |
-| Social pages | `PUT /settings` `brand.socialLinks` | `nessie_newsletter_settings_update` (`patch.brand.socialLinks`) | `newsletter_brand_update` | `newsletter_brand_set` | |
-| Own picture for a place; clear it | `PUT /settings` `brand.ownPictures` (`nextNewsletterBrand` keeps only the folder's pictures) | `nessie_newsletter_settings_update` (`patch.brand.ownPictures`) | `newsletter_brand_update` | `newsletter_brand_clear_picture`, `newsletter_brand_pick_picture` (opens the picker; the choice is the picker's) | |
+| Trade (Settings › Brand) | `PUT /settings` `brand.industry`, `updateNewsletterSettings` | `nessie_newsletter_settings_update` (`patch.brand.industry`) | `newsletter_brand_update` | `newsletter_brand_trade` | |
+| Social pages | `PUT /settings` `brand.socialLinks` | `nessie_newsletter_settings_update` (`patch.brand.socialLinks`) | `newsletter_brand_update` | `newsletter_brand_pages` (the whole list of finished rows) | |
+| Own picture for a place; clear it | `PUT /settings` `brand.ownPictures` (`nextNewsletterBrand` keeps only the folder's pictures) | `nessie_newsletter_settings_update` (`patch.brand.ownPictures`) | `newsletter_brand_update` | `newsletter_brand_clear_picture`, `newsletter_brand_open_picker` (opens `PicturePicker`; choosing stays with the picker's controls) | |
 | Read the brand | `GET /settings` | `nessie_newsletter_settings_get` | `newsletter_brand_read` | `newsletter_brand_inspect` | |
 
 ## Settings

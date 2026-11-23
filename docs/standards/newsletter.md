@@ -832,6 +832,27 @@ Protected descendants exclude their whole block without hiding unrelated
 blocks. Inspection returns only properties represented by the canvas; stored
 link targets and picture alt drafts remain with their fields and picker.
 
+The design store and Settings › Brand carry page tools of their own over the
+state and settings write their controls use
+(`designs/design-store-site-agent.ts`, `designs/brand-site-agent.ts`).
+`newsletter_designs_inspect` reports the store's step, kind, search and whose
+pictures, and either the designs shown (24 at most, one-use refs with id, name,
+summary and colour scheme ids) or the open design's colour schemes, font pairs
+and widths; `newsletter_designs_filter` sets the kind and search through the
+search box's state (`newsletterDesignMatches`), `newsletter_designs_pictures`
+chooses whose pictures (naming a trade keeps it as the team's, as the store's
+picker does), and `newsletter_designs_open`, `_choose`, `_width`, `_back` and
+`_use` (the button's own `onUse`) follow. `newsletter_brand_inspect` reports
+the trade, the pages rows and which places have the team's own picture;
+`newsletter_brand_trade`, `_pages` and `_clear_picture` write through
+`useUpdateNewsletterSettings`; `newsletter_brand_open_picker` only opens
+`PicturePicker`, whose choice stays with its own controls. Every call is fenced
+by the selected team, the surface, cancellation, its schema and a one-use
+observation. `test:site-agents` covers both; the local headless
+`test:e2e:site-agent-newsletter-designs` runs the store and panel at 1280 and
+390 px. The whole map of clicks to tools is the
+[parity table](newsletter-agent-parity.md).
+
 `newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
 `newsletter_insert`, `newsletter_remove` and `newsletter_style` use Puck's public
 selection and `setData` API plus the shared document operations. Rich text is
