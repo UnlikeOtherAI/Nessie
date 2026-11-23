@@ -4,7 +4,7 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import type { EmailDocumentShare } from '@nessie/schemas'
 
-import type { OutboxItem } from '../src/components/features/comms/outbox/outbox-model'
+import type { OutboxItem } from '../src/facades/comms/outbox-model'
 import { OUTBOX_FOLDS_KEY } from '../src/components/features/comms/outbox/outbox-folds'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 

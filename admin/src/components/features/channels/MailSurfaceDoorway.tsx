@@ -21,7 +21,7 @@ import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailCo
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
 import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../../../facades/mail/read-state'
-import { useOpenMailSettings } from '../connected-mail/useOpenMailSettings'
+import { useOpenMailSettings } from '../../shared/useOpenMailSettings'
 
 export type MailSurfaceDoorway = MailSurfaceDoorwayMetadata
 

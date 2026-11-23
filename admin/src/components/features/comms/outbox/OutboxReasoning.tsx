@@ -8,7 +8,7 @@ import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { Disclosure } from '../../../shared/Disclosure'
 import { OutboxEvidenceList } from './OutboxEvidenceList'
 import { useOutboxFolds, type OutboxFold } from './outbox-folds'
-import type { OutboxItem } from './outbox-model'
+import type { OutboxItem } from '../../../../facades/comms/outbox-model'
 
 /**
  * Under the message, what a reviewer needs to agree with it: the agent's

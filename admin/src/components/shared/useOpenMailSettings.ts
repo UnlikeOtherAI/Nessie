@@ -1,11 +1,11 @@
-import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback } from 'react'
 
 
 import {
   connectedMailSettingsPath,
   type MailSettingsTarget,
-} from '../../../facades/mail/settings-path'
+} from '../../facades/mail/settings-path'
 
 /**
  * Opens where a connected mail account is managed: a person's own on Connected

@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import { OutboxConversationChip } from '../../src/components/features/comms/outbox/OutboxConversationChip'
 import { OutboxRequestCard } from '../../src/components/features/comms/outbox/OutboxRequestCard'
-import { OUTBOX_PATH } from '../../src/components/features/comms/outbox/outbox-model'
+import { OUTBOX_PATH } from '../../src/facades/comms/outbox-model'
 import { SidebarMenu } from '../../src/components/shared/sidebar-menu'
 import { useOutboxSummary } from '../../src/facades/comms/outbox'
 import { initializeLocalization } from '../../src/i18n/i18n'

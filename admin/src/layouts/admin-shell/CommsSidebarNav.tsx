@@ -1,13 +1,11 @@
 import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
-import { DeleteListDialog, NewListDialog } from '../../components/features/comms/contacts/ContactListDialogs'
-import { AddChannelDialog } from '../../components/features/comms/AddChannelDialog'
-import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
+import { mailboxProblem, mailboxProblemStatus } from '../../facades/mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
+import { lazyDoorway, preloadWhenIdle } from '../../hooks/lazy-doorway'
 import { useContactLists } from '../../facades/comms-contact-lists/hooks'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import {
@@ -21,14 +19,23 @@ import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useClientsSmsNumbers } from '../../facades/comms/clients-sms'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { useOutboxSummary } from '../../facades/comms/outbox'
-import { salesStageText } from '../../components/features/comms/sales-stage-text'
+import { salesStageText } from '../../facades/comms/sales-stage-text'
 import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
-import { useOpenMailSettings } from '../../components/features/connected-mail/useOpenMailSettings'
+import { useOpenMailSettings } from '../../components/shared/useOpenMailSettings'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
 import { isReactNativeWebView } from '../../lib/native-shell'
-import { withNativeFinanceDoorway } from '../../components/features/finance/native-menu'
+import { withNativeFinanceDoorway } from './clients-menu/native-finance-doorway'
+
+// The menu's dialogs stay out of the first download (docs/standards/admin/first-load.md).
+const AddContactsDialog = lazyDoorway(() => import('../../components/features/comms/add-contacts/AddContactsDialog')
+  .then((module) => module.AddContactsDialog))
+const contactListDialogs = () => import('../../components/features/comms/contacts/ContactListDialogs')
+const NewListDialog = lazyDoorway(() => contactListDialogs().then((module) => module.NewListDialog))
+const DeleteListDialog = lazyDoorway(() => contactListDialogs().then((module) => module.DeleteListDialog))
+const AddChannelDialog = lazyDoorway(() => import('../../components/features/comms/AddChannelDialog')
+  .then((module) => module.AddChannelDialog))
 
 /**
  * The Clients menu: what the section knows, handed to the one sidebar menu as
@@ -48,6 +55,8 @@ export const CommsSidebarNav = () => {
   // Which list dialog is open: a new list, or one of the team's being deleted. A list is renamed on its page.
   const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' } | null>(null)
   const [addingChannel, setAddingChannel] = useState(false)
+  // Stays mounted once loaded, so closing still plays the dialog's exit.
+  const [channelDialogLoaded, setChannelDialogLoaded] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
   const { t: finance } = useTranslation('finance')
@@ -124,6 +133,9 @@ export const CommsSidebarNav = () => {
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
   const openMailboxSettings = useOpenMailSettings()
+  // The menu's model gives an action a press and nothing to hover or focus, so
+  // its dialogs are fetched once the menu is up and the browser is idle.
+  useEffect(() => { preloadWhenIdle(AddContactsDialog, NewListDialog, DeleteListDialog, AddChannelDialog) }, [])
 
   return (
     <>
@@ -150,7 +162,7 @@ export const CommsSidebarNav = () => {
           mailboxOrder: mailboxOrder.order,
           onReorderMailboxes: mailboxOrder.reorder,
           onMailboxSettings: openMailboxSettings,
-          onAddChannel: () => setAddingChannel(true),
+          onAddChannel: () => { setChannelDialogLoaded(true); setAddingChannel(true) },
           lists: lists.data,
           onCreateContact: addContacts,
           onCreateList: () => setListDialog({ kind: 'new' }),
@@ -165,26 +177,38 @@ export const CommsSidebarNav = () => {
           teams,
         }), isReactNativeWebView() && sectionFeatures.enabled('finance'), finance('title'))}
       />
-      <AddContactsDialog
-        importId={null}
-        onBatchId={continueOnContacts}
-        onClose={() => setAdding(false)}
-        onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'people' })) }}
-        onReset={noImportToForget}
-        open={adding && !onContacts}
-      />
+      {adding ? (
+        <Suspense fallback={null}>
+          <AddContactsDialog
+            importId={null}
+            onBatchId={continueOnContacts}
+            onClose={() => setAdding(false)}
+            onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'people' })) }}
+            onReset={noImportToForget}
+            open={!onContacts}
+          />
+        </Suspense>
+      ) : null}
       {listDialog?.kind === 'new' ? (
-        <NewListDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
-          onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'people' }))} />
+        <Suspense fallback={null}>
+          <NewListDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
+            onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'people' }))} />
+        </Suspense>
       ) : null}
 
       {listDialog?.kind === 'delete' && dialogList ? (
-        <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
-          // The list on screen is gone: its page would say so, so go to everyone instead.
-          onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
+        <Suspense fallback={null}>
+          <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
+            // The list on screen is gone: its page would say so, so go to everyone instead.
+            onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
+        </Suspense>
       ) : null}
-      <AddChannelDialog availableMailboxes={channelOptions.data?.availableMailboxes ?? []}
-        onClose={() => setAddingChannel(false)} open={addingChannel} />
+      {channelDialogLoaded ? (
+        <Suspense fallback={null}>
+          <AddChannelDialog availableMailboxes={channelOptions.data?.availableMailboxes ?? []}
+            onClose={() => setAddingChannel(false)} open={addingChannel} />
+        </Suspense>
+      ) : null}
     </>
   )
 }

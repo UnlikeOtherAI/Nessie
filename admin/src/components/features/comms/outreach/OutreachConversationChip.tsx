@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { useOutreachBatches } from '../../../../facades/comms/outreach'
 import { Icon } from '../../../primitives/icons'
-import { outreachBatchPath } from './outreach-model'
+import { outreachBatchPath } from '../../../../facades/comms/outreach-paths'
 
 /**
  * "Sent in: Saturday closure" under a conversation's header, when a batch

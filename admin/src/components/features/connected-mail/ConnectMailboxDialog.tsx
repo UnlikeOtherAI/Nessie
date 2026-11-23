@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
-import { MailProviderMark } from '../mailbox/MailProviderMark'
+import { MailProviderMark } from '../../shared/MailProviderMark'
 import { Icon } from '../../primitives/icons'
 import { Dialog } from '../../shared/Dialog'
 import { Row, RowList } from '../../shared/RowList'

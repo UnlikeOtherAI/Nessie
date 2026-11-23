@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { OutboxDraftSession } from '../src/components/features/comms/outbox/outbox-draft-session'
-import type { OutboxItem } from '../src/components/features/comms/outbox/outbox-model'
+import type { OutboxItem } from '../src/facades/comms/outbox-model'
 
 const item = { id: 'draft', status: 'to_review', canChange: true, revision: 4, message: { body: 'Original' } } as OutboxItem
 const refused = () => { throw new Error('Unexpected debounced save') }

@@ -2,7 +2,7 @@ import { Lock, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { useSessionTeam } from '../../../../facades/projects/hooks'
-import type { OutboxItem } from './outbox-model'
+import type { OutboxItem } from '../../../../facades/comms/outbox-model'
 
 /**
  * Who can read the account a message leaves from, beside From: Only you for a

@@ -1,6 +1,6 @@
 import type { CommsEndpoint } from '@nessie/schemas'
 
-import { getStoredJson, setStoredJson } from '../../../../lib/storage'
+import { getStoredJson, setStoredJson } from '../../lib/storage'
 
 /**
  * What a team has set up in Clients, read from structural facts alone: a

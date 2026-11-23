@@ -9,13 +9,13 @@ import {
   commsInboxCriteria,
   commsInboxPath,
   type CommsInboxCriteria,
-} from '../../components/features/comms/inbox-criteria'
+} from '../../facades/comms/inbox-criteria'
 import {
   OUTREACH_HOME_PATH,
   OUTREACH_HOME_TABS,
   outreachHomePath,
   type OutreachHomeTab,
-} from '../../components/features/comms/outreach/outreach-model'
+} from '../../facades/comms/outreach-paths'
 
 export type CommsMenuSection =
   | 'dashboard' | 'inbox' | 'newsletter' | 'outreach' | 'contacts' | 'businesses' | 'locations'

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 
 import { Icon } from '../../../primitives/icons'
 import { SetupStep } from '../../../shared/SetupStep'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 
 export type ClientsSetupGuideProps = {
   /** The reader may add a channel (an organisation administrator). */

@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsEndpoint } from '@nessie/schemas'
 
-import { useOpenMailSettings } from '../../components/features/connected-mail/useOpenMailSettings'
-import { isMetaProvider, providerName } from '../../components/features/comms/provider-names'
+import { useOpenMailSettings } from '../../components/shared/useOpenMailSettings'
+import { isMetaProvider, providerName } from '../../facades/comms/provider-names'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { useSyncCommsEndpoint } from '../../facades/comms/hooks'
 
