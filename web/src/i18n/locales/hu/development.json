@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Egy kódolási munkamenet a Nessie Dev szakaszában: a Claude Code egy buildelő Macen a projekt tesztjeinek futtatását kéri, jóváhagyás és elutasítás gombokkal.",
     "caption": "A Claude Code parancs futtatása előtt kérdez. A tulajdonos a Dev-ből válaszol."
+  },
+  "flow": {
+    "label": "A tervtől az ellenőrzött kódig",
+    "you": "Ön",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Terv",
+        "text": "Ön leírja a munkát."
+      },
+      {
+        "title": "Jegyek",
+        "text": "A CTO felírja őket a táblára."
+      },
+      {
+        "title": "Munkamenet",
+        "text": "A Claude Code vagy a Codex az Ön számítógépén dolgozik."
+      },
+      {
+        "title": "Jóváhagyás",
+        "text": "A kérdéseire a Dev-ben válaszol."
+      },
+      {
+        "title": "Ellenőrzés",
+        "text": "Ön átnézi az eredményt."
+      }
+    ]
   }
 }

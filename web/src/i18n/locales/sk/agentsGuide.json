@@ -170,12 +170,15 @@
     "figureCaption": "Prístup: každý prepínač sa uloží hneď, ako ho stlačíte."
   },
   "email": {
-    "title": "Dajte mu e-mailovú adresu",
+    "title": "Jeho e-mailová adresa",
     "steps": [
-      "Otvorte kartu <strong>Rozšírené</strong> agenta, vyberte <strong>Prístup</strong> a prejdite na <strong>E-mail</strong>.",
-      "Napíšte <strong>Meno pred @</strong>. Nessie vám povie, či je <strong>Dostupné</strong>, alebo <strong>Obsadené</strong>.",
-      "Zapnite <strong>Môže písať e-maily, ktoré odošlete vy</strong>, ak má pripravovať odpovede. Každú odošlete stlačením <strong>Odoslať</strong>.",
-      "Čítajte jeho poštu z jeho e-mailovej adresy pod <strong>Kde pracuje</strong> na karte <strong>Info</strong>, alebo <strong>Otvoriť schránku</strong>. Pošta presunutá do <strong>Spamu</strong> sa odstráni po siedmich dňoch; <strong>Obnoviť do Doručených</strong> ju vráti späť."
+      "Každý agent má vlastnú adresu. Otvorte kartu agenta <strong>Rozšírené</strong>, vyberte <strong>Prístup</strong> a prejdite na <strong>E-mail</strong>, kde ju uvidíte aj s menom, z ktorého posiela: menom agenta a menom vášho tímu.",
+      "Zapnite <strong>Prijímať e-maily</strong>. Ľudia vo vašom tíme mu potom môžu písať. Jev najprv skontroluje každú správu a všetko, čo sa snaží prevziať agenta, zadrží v <strong>Karanténe</strong>.",
+      "V časti <strong>Keď príde e-mail</strong> napíšte, čo má robiť s jeho poštou, napríklad otvoriť tiket pre každé upozornenie zo Sentry, a stlačte <strong>Uložiť pokyny</strong>. Bez pokynov nechá poštu v schránke a neurobí s ňou nič.",
+      "Ak chcete, aby mu mohol písať niekto mimo tímu, pridajte ho do <strong>Povolených odosielateľov</strong>: adresu alebo @ a doménu pre všetkých z nej. Ľudia, ktorým pošle e-mail po tom, ako stlačíte <strong>Odoslať</strong>, sa pridajú za vás. Pošta od <strong>Blokovaných odosielateľov</strong> ide priamo do <strong>Spamu</strong>.",
+      "Zapnite <strong>Môže písať e-maily, ktoré odošlete vy</strong>, ak má písať e-maily. Každý odošlete stlačením <strong>Odoslať</strong>.",
+      "Zapnite <strong>Posielať mi, čo odosiela</strong>, aby ste dostávali e-maily, ktoré odosiela ľuďom, ktorí o ne žiadajú, napríklad týždenný prehľad. Každý si to zapína a vypína sám. Vlastník alebo správca tímu mu najprv povolí posielať im správy, a e-mail, ktorý spomína niečo, čo jeden z jeho čitateľov nemusí vidieť, čaká, kým vlastník agenta stlačí <strong>Odoslať</strong>.",
+      "<strong>Otvoriť schránku</strong>, ak chcete čítať jeho poštu a celé vlákna. Odtiaľ nemôžete písať; namiesto toho požiadajte agenta. E-maily v <strong>Spame</strong> alebo <strong>Karanténe</strong> sa po siedmich dňoch odstránia. <strong>Obnoviť do Doručených</strong> alebo <strong>Uvoľniť do Doručených</strong> vráti správu späť a <strong>Zablokovať odosielateľa</strong> natrvalo zastaví niekoho."
     ],
     "note": "E-mail závisí od toho, ako je vaše Nessie nastavené. Kde nie je, Prístup hovorí <strong>E-mail tu zatiaľ nie je k dispozícii.</strong>"
   },

@@ -50,5 +50,22 @@
     "title": "进行设置",
     "text": "分步指南，包括可以正常使用的确切地址，以及每种状态的含义，请参阅<guide>你自己电脑上的 AI 模型</guide>。应用的安装说明位于<setup>设置 Nessie Computer</setup>中。",
     "cta": "申请邀请"
+  },
+  "routes": {
+    "label": "请求的去向",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "你的电脑或办公室网络",
+    "plan": {
+      "title": "你自己的 AI 套餐",
+      "program": "Codex 或 Claude Code",
+      "provider": "OpenAI 或 Anthropic",
+      "note": "模型在服务商的云端运行。"
+    },
+    "hosted": {
+      "title": "你自己托管的模型",
+      "server": "你的模型服务器",
+      "note": "请求不会离开你的网络。"
+    }
   }
 }

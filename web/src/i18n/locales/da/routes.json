@@ -50,5 +50,8 @@
   "privacy": "privatliv",
   "development": "development",
   "local-ai": "egen-ai",
-  "your-settings": "dine-indstillinger"
+  "your-settings": "dine-indstillinger",
+  "marketing": "marketing",
+  "communication": "kommunikation",
+  "support": "kundesupport"
 }

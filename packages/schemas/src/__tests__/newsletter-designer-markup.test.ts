@@ -124,10 +124,10 @@ test('rich text reads back as the markup that makes it', () => {
 })
 
 test('what an editor writes reads as markup too', () => {
-  // Paragraphs inside list items, as a rich-text editor makes them; underline and strike have no mark.
+  // Paragraphs inside list items, as a rich-text editor makes them; underlined and struck words keep their marks.
   assert.equal(
     newsletterHtmlToMarkup('<ul><li><p>One</p></li><li><p>Two <u>under</u> <s>gone</s></p></li></ul><p>After&nbsp;&amp; all</p>'),
-    '- One\n- Two under gone\n\nAfter & all',
+    '- One\n- Two __under__ ~~gone~~\n\nAfter & all',
   )
   assert.equal(
     newsletterHtmlToMarkup('<p style="text-align: center">Dear <b>Jana</b>,<br/>welcome.</p><blockquote><p>Quote one</p><p>Quote two</p></blockquote>'),

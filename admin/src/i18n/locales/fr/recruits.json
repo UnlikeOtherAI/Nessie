@@ -109,6 +109,12 @@
       "todo": "Lui permettre de lire les e-mails de la personne qui le demande",
       "done": "Lit les e-mails de la personne qui le demande",
       "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de lire les e-mails"
+    },
+    "emailSubscribers": {
+      "offer": "Envoyer des e-mails aux personnes de l’équipe qui les activent",
+      "todo": "Lui permettre d’envoyer des e-mails à ceux qui les activent",
+      "done": "Envoie des e-mails à ceux qui les ont activés",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre d’envoyer des e-mails"
     }
   }
 }

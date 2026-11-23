@@ -1,4 +1,5 @@
 {
+  "area": "Kërkoni bisedën që ndajnë njerëzit dhe agjentët tuaj? <communication>Shihni bisedën e ekipit</communication>.",
   "intro": "Çdo ekip ka punë që është e qartë, e përsëritur dhe askujt nuk i pëlqen: kontrolli i mëngjesit, përgjigjja e parë, përmbledhja, ndjekja. Në Nessie ia jepni një agjenti — një koleg AI me emër, përshkrim pune dhe vetëm qasjen që i jepni ju — dhe ai e kryen punën aty ku ekipi juaj tashmë flet.",
   "channelDemo": {
     "channel": "operacionet",
@@ -54,5 +55,30 @@
     "title": "Filloni me një punë",
     "text": "Zgjidhni një detyrë që ekipi juaj e përsërit çdo javë dhe ia jepni një agjenti. <agents>udhërrëfyesi i agjentëve</agents>, <conversations>puna me një agjent</conversations> dhe <automations>aktivizuesit dhe automatizimet</automations> tregojnë çdo hap.",
     "cta": "Kërkoni një ftesë"
+  },
+  "reach": {
+    "label": "Çfarë mund të arrijë një agjent",
+    "default": {
+      "title": "Si parazgjedhje",
+      "text": "Mjetet e vetë Nessie, si kërkimi në internet, dokumentet dhe biletat."
+    },
+    "switches": "Pas çdo ndërruesi",
+    "apps": {
+      "title": "Aplikacionet",
+      "text": "Aplikacionet që ka lidhur ekipi juaj."
+    },
+    "browser": {
+      "title": "Shfletuesi në cloud",
+      "text": "Faqe interneti në shfletuesin e ekipit, ku ka hyrë një person."
+    },
+    "computers": {
+      "title": "Kompjuterët",
+      "text": "Kompjuterët ku mund të punojë."
+    },
+    "email": {
+      "title": "Email",
+      "text": "Një adresë emaili e vetja."
+    },
+    "note": "Çdo ndërrues ruhet sapo e shtypni. Shfletuesin në cloud e aktivizon një pronar ose administrator i organizatës."
   }
 }

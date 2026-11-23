@@ -1,5 +1,15 @@
 {
   "intro": "Personer viser, hvem der er i det team, du arbejder i. Herfra inviterer du en ny person og følger invitationer, der stadig venter. Organisationens ejere og administratorer administrerer også alle i organisationen på samme side.",
+  "figures": {
+    "calendar": {
+      "alt": "Siden Kalender med én række pr. person: optaget-blokke, skraveret tid væk og uden for arbejdstid, tre rækker der forklarer, hvorfor ingen kalender vises, og en grøn ledig blok i første række.",
+      "caption": "Ledig for alle viser, hvornår alle, hvis kalender kan tjekkes, arbejder og er ledige."
+    },
+    "nessieCalendars": {
+      "alt": "Siden Kalender med en teamkalender som en række over personerne, med én begivenhed, og den samme begivenhed på rækken for den person, den nævner.",
+      "caption": "En teamkalender er en række over personerne. Dens begivenheder optager tid hos de personer, de nævner."
+    }
+  },
   "sections": {
     "where": {
       "title": "Sådan finder du det",
@@ -55,6 +65,40 @@
       "text": [
         "Personer, hvis adgang er sat på pause, er udeladt af listerne. For at se dem slår du <strong>Vis inaktive</strong> til i enden af fanerækken, på <strong>Medlemmer</strong> eller <strong>Alle i organisationen</strong>. Listen viser så de deaktiverede personer i stedet for de aktive.",
         "For at give nogen adgangen tilbage slår en ejer eller administrator kontakten til, åbner personen under <strong>Alle i organisationen</strong> og trykker på <strong>Genaktiver i organisationen</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Se, hvem der er ledige, og planlæg et møde",
+      "text": [
+        "<strong>Kalender</strong> viser dit teams tid på én side: en række for hver person, med dagens timer hen over siden. En farvet blok er tid, hvor den person er optaget. Skraveret tid er tid, hvor de er væk eller ikke arbejder. En grøn blok i første række, <strong>Ledig for alle</strong>, er tid, hvor alle på skærmen arbejder og er ledige.",
+        "Hver person vælger, hvad teamet ser af deres kalender: <strong>Titler, steder og gæster</strong>, <strong>Titler og steder</strong>, <strong>Kun optaget</strong> eller <strong>Intet</strong>. Ingen kan ændre det valg for en anden, heller ikke en ejer eller administrator. Arbejdstider og fravær vises altid."
+      ],
+      "steps": [
+        "Åbn <strong>Kanaler</strong> og tryk på <strong>Oversigt</strong> under <strong>Kalendere</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Forbind Google Calendar</strong> eller <strong>Forbind Outlook</strong>, så din egen tid også vises. Din konto vises så under <strong>Kalendere</strong>: tryk på den for at åbne din egen uge.",
+        "Vælg <strong>Dag</strong> eller <strong>Uge</strong>. Tryk på <strong>Alle</strong> for at vælge de personer, der skal vises, eller tryk på et navn for at se den persons uge.",
+        "Tjek <strong>Dine arbejdstider</strong>. De starter som mandag til fredag, kl. 09.00 til 17.00: ændr tidspunkterne, eller fjern markeringen ved en dag, du ikke arbejder. Tilføj ferie under <strong>Fravær</strong>.",
+        "Vælg hvor lang mødet er, <strong>30 min</strong>, <strong>1 t</strong> eller <strong>2 t</strong>, og tryk derefter på en grøn blok i <strong>Ledig for alle</strong> eller tryk på <strong>Planlæg et møde</strong>.",
+        "Giv mødet en titel, kontrollér gæsterne, og tryk på <strong>Opret og inviter</strong>. Mødet kommer i din egen kalender, og din kalender sender invitationerne."
+      ],
+      "after": [
+        "En række, der siger <strong>Ingen kalender forbundet</strong>, <strong>Kalenderen kan ikke læses lige nu</strong> eller <strong>Viser teamet intet af deres kalender</strong>, tælles aldrig som ledig. Du kan stadig invitere den person.",
+        "Agenter ser teamets kalender kun i det omfang, hver person viser den, og kun for den person, de arbejder for. En agent spørger, før den sender invitationer."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Hold en kalender i Nessie",
+      "text": [
+        "Nogle ting står i ingens Google- eller Outlook-kalender: firmafridage, en vagtplan, et mødelokale, en lancering. Hold dem i en kalender i Nessie. En <strong>Teamkalender</strong> er for alle i teamet, og en <strong>Projektkalender</strong> er for de personer i ét projekt.",
+        "En begivenhed optager kun tid hos de personer, den nævner. Sæt kryds ved <strong>Alle i teamet</strong> ved en firmafridag, eller sæt kryds ved ingen ved en dato, der kun er en påmindelse. Der sendes ikke noget til nogen."
+      ],
+      "steps": [
+        "Åbn <strong>Kalender</strong>, og rul ned til <strong>Kalendere i Nessie</strong>. Skriv et navn under <strong>Ny kalender</strong>, vælg <strong>Hele teamet</strong> eller et projekt, og tryk på <strong>Opret kalender</strong>.",
+        "Kalenderen vises som en række over personerne. Tryk på plustegnet ved siden af dens navn for at tilføje en begivenhed. Den står også under <strong>Kalendere</strong> i menuen: tryk på den dér for kun at se den kalender.",
+        "Giv begivenheden en titel og et tidspunkt, sæt kryds ved de personer, den optager tid hos, og tryk på <strong>Gem begivenhed</strong>. Sæt kryds ved <strong>De er væk i den, f.eks. en ferie</strong> for at vise disse personer som væk.",
+        "Tryk på en begivenhed for at ændre eller fjerne den. Ved siden af en kalenders navn giver <strong>Omdøb</strong> den et nyt navn, og <strong>Fjern</strong> fjerner den sammen med dens begivenheder."
+      ],
+      "after": [
+        "Ingen Google- eller Outlook-kalender? Tryk på <strong>Hold din kalender i Nessie</strong>. Dit team ser derefter, hvornår du er optaget, i det omfang du vælger, og du tæller med i <strong>Ledig for alle</strong>."
       ]
     },
     "supervised": {

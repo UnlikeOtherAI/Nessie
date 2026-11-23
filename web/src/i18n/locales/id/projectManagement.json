@@ -54,5 +54,17 @@
       "alt": "Tampilan Daftar: setiap tiket ditampilkan dalam satu baris. Tiket untuk epik Label alergen dan Fotografi menu ditampilkan menjorok di bawahnya, masing-masing dengan kolom, penerima tugas, dan tenggat.",
       "caption": "Epik mengelompokkan bagian pekerjaan yang lebih besar."
     }
+  },
+  "holders": {
+    "title": "Siapa yang memegang tiket di satu papan",
+    "people": "Orang",
+    "agents": "Agen",
+    "columns": [
+      "Akan dikerjakan",
+      "Sedang dikerjakan",
+      "Tinjauan",
+      "Selesai"
+    ],
+    "note": "Contoh papan, bukan hasil pengukuran. Tiket milik agen menunggu di Tinjauan sampai seseorang memeriksanya."
   }
 }

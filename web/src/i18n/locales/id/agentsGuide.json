@@ -170,12 +170,15 @@
     "figureCaption": "Akses: setiap sakelar tersimpan saat Anda menekannya."
   },
   "email": {
-    "title": "Berikan alamat email",
+    "title": "Alamat emailnya",
     "steps": [
-      "Buka tab <strong>Lanjutan</strong> agen, pilih <strong>Akses</strong>, dan buka <strong>Email</strong>.",
-      "Ketik <strong>Nama sebelum @</strong>. Nessie memberi tahu apakah alamatnya <strong>Tersedia</strong> atau <strong>Sudah dipakai</strong>.",
-      "Aktifkan <strong>Dapat menulis email untuk Anda kirim</strong> jika agen seharusnya membuat draf balasan. Anda menekan <strong>Kirim</strong> pada setiap balasan.",
-      "Baca emailnya dari alamat email agen di bawah <strong>Tempat bekerja</strong> pada tab <strong>Tentang</strong>, atau <strong>Buka kotak masuk</strong>. Email yang dipindahkan ke <strong>Spam</strong> dihapus setelah tujuh hari; <strong>Pulihkan ke Kotak masuk</strong> mengembalikan satu email."
+      "Setiap agen punya alamatnya sendiri. Buka tab <strong>Lanjutan</strong> agen, pilih <strong>Akses</strong>, lalu buka <strong>Email</strong> untuk melihat alamat itu dan nama pengirimnya: nama agen dan nama tim Anda.",
+      "Aktifkan <strong>Terima email</strong>. Orang di tim Anda kemudian bisa mengirim email ke agen. Jev memeriksa setiap pesan lebih dulu dan menahan apa pun yang mencoba mengambil alih agen di <strong>Karantina</strong>.",
+      "Di bagian <strong>Saat email masuk</strong>, tulis apa yang harus dilakukan agen terhadap emailnya, misalnya membuka tiket untuk setiap peringatan Sentry, lalu tekan <strong>Simpan instruksi</strong>. Tanpa instruksi, email tetap berada di kotak masuknya dan agen tidak melakukan apa pun.",
+      "Untuk mengizinkan orang di luar tim mengirim email ke agen, tambahkan mereka ke <strong>Pengirim yang diizinkan</strong>: sebuah alamat, atau @ dan domain untuk semua alamat di domain itu. Orang yang dikirimi email oleh agen setelah Anda menekan <strong>Kirim</strong> otomatis ditambahkan. Email dari <strong>Pengirim yang diblokir</strong> langsung masuk ke <strong>Spam</strong>.",
+      "Aktifkan <strong>Dapat menulis email untuk Anda kirim</strong> jika agen perlu menulis email. Anda menekan <strong>Kirim</strong> pada setiap email.",
+      "Aktifkan <strong>Kirimkan kepada saya apa yang dikirimnya</strong> untuk menerima email yang dikirimnya kepada orang yang memintanya, misalnya laporan mingguan. Setiap orang mengaktifkan dan menonaktifkannya sendiri. Pemilik atau admin tim terlebih dahulu mengizinkan agen mengirim email kepada mereka, dan email yang menyebutkan sesuatu yang mungkin tidak dapat dilihat salah satu pembacanya akan menunggu sampai pemilik agen menekan <strong>Kirim</strong>.",
+      "<strong>Buka kotak masuk</strong> untuk membaca email dan seluruh utasnya. Dari sana Anda tidak bisa menulis; mintalah agen. Email di <strong>Spam</strong> atau <strong>Karantina</strong> dihapus setelah tujuh hari. <strong>Pulihkan ke Kotak masuk</strong> atau <strong>Lepaskan ke Kotak masuk</strong> mengembalikan satu pesan, dan <strong>Blokir pengirim</strong> menghentikan seseorang untuk selamanya."
     ],
     "note": "Email bergantung pada cara Nessie Anda disiapkan. Jika belum disiapkan, Akses akan menampilkan <strong>Email belum tersedia di sini.</strong>"
   },

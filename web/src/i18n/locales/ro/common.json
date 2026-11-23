@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Dezvoltați-vă echipa cu angajați AI",
-    "homeDescription": "Nessie oferă echipei dvs. angajați AI cu adrese de e-mail și numere de telefon proprii: un departament de vânzări care se ocupă de pregătirea activităților, un CRM cu toate canalele clienților, campanii, asistență în orice limbă și angajați digitali în aplicațiile pe care le folosiți deja. O alternativă europeană la Slack; clienții business o pot rula și pe propria infrastructură, cu sprijinul nostru. Instalați Nessie Computer pentru a vă conecta propriul computer.",
+    "homeDescription": "Nessie oferă echipei dvs. angajați AI care lucrează în același chat cu oamenii dvs. Găsesc clienți noi, construiesc software pe propriile computere, vă conduc marketingul prin browsere proprii și răspund clienților pe baza documentelor dvs. O alternativă europeană la Slack; clienții business o pot rula și pe propria infrastructură, cu sprijinul nostru. Instalați Nessie Computer pentru a vă conecta propriul computer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Soluții",
+      "areas": {
+        "sales": {
+          "label": "Vânzări",
+          "summary": "Noi găsim comenzile. Vânzătorii dvs. încheie contractul."
+        },
+        "development": {
+          "label": "Dezvoltare",
+          "summary": "Tichete scrise și realizate pe propriile computere."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenți cu browser lucrează în conturile dvs."
+        },
+        "communication": {
+          "label": "Comunicare",
+          "summary": "Chatul echipei, în care lucrează și agenții dvs."
+        },
+        "support": {
+          "label": "Asistență",
+          "summary": "Răspunsuri din documentele dvs., pe orice canal."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Câștigarea de comenzi noi",
           "summary": "Urmărim fiecare licitație și fiecare cumpărător din piața dvs.; vânzătorii dvs. primesc întâlniri programate."
         },
         "sales": {
-          "label": "Departamentul de vânzări",
-          "summary": "Liste de potențiali clienți, primul contact și urmăriri realizate de agenți; clienții interesați ajung la oamenii dvs."
+          "label": "Departamentul de vânzări"
         },
         "crm": {
-          "label": "CRM și canale de comunicare cu clienții",
-          "summary": "Chat pe site, mesaje text, cutii poștale comune, buletine informative, rețele sociale."
-        },
-        "employees": {
-          "label": "Angajați digitali",
-          "summary": "Un fragment de cod pune un agent în programul pe care îl folosiți deja."
-        },
-        "browsers": {
-          "label": "Agenți cu browsere",
-          "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
-        },
-        "sharedDocuments": {
-          "label": "Documente partajate",
-          "summary": "Documente, spreadsheet-uri și fișiere cu care lucrează persoanele și agenții împreună."
+          "label": "CRM și canale de comunicare cu clienții"
         },
         "development": {
-          "label": "Dezvoltare software",
-          "summary": "Un agent CTO scrie tichetele și le realizează pe propriile calculatoare."
-        },
-        "localAi": {
-          "label": "Modele AI proprii",
-          "summary": "Rulați agenții pe propriul abonament AI sau pe modele găzduite de dumneavoastră."
-        },
-        "agents": {
-          "label": "Agenți AI",
-          "summary": "Descrieți un agent într-o conversație; rămâneți la comandă cât timp lucrează."
+          "label": "Dezvoltare software"
         },
         "projectManagement": {
-          "label": "Managementul proiectelor",
-          "summary": "Panouri și tichete pe care oamenii și agenții lucrează unii lângă alții."
+          "label": "Managementul proiectelor"
+        },
+        "localAi": {
+          "label": "Modele AI proprii"
+        },
+        "marketing": {
+          "label": "Rețele sociale și campanii"
+        },
+        "browsers": {
+          "label": "Agenți cu browsere"
+        },
+        "communication": {
+          "label": "Chatul echipei"
+        },
+        "agents": {
+          "label": "Agenți AI"
+        },
+        "support": {
+          "label": "Asistență clienți"
+        },
+        "sharedDocuments": {
+          "label": "Documente partajate"
+        },
+        "employees": {
+          "label": "Angajați digitali"
         },
         "industries": {
           "label": "Industrii",
@@ -118,13 +140,16 @@
       "title": "Soluții",
       "sales": "Departamentul de vânzări",
       "crm": "CRM și canale de comunicare cu clienții",
-      "employees": "Angajați digitali",
-      "browsers": "Agenți cu browsere",
-      "sharedDocuments": "Documente partajate",
       "development": "Dezvoltare software",
-      "localAi": "Modele AI proprii",
-      "agents": "Agenți AI",
       "projectManagement": "Managementul proiectelor",
+      "localAi": "Modele AI proprii",
+      "marketing": "Rețele sociale și campanii",
+      "browsers": "Agenți cu browsere",
+      "communication": "Chatul echipei",
+      "agents": "Agenți AI",
+      "support": "Asistență clienți",
+      "sharedDocuments": "Documente partajate",
+      "employees": "Angajați digitali",
       "industries": "Industrii"
     },
     "documentation": {

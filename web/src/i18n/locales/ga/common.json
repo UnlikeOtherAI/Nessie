@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fás do fhoireann le fostaithe intleachta shaorga",
-    "homeDescription": "Tugann Nessie fostaithe intleachta saorga do d’fhoireann, le seoltaí ríomhphoist agus uimhreacha gutháin dá gcuid féin: roinn díolacháin a dhéanann an obair ullmhúcháin, CRM le gach cainéal custaiméara, feachtais, tacaíocht i ngach teanga agus fostaithe digiteacha sna bogearraí a úsáideann tú cheana. Malairt Eorpach ar Slack é; is féidir le custaiméirí fiontair é a rith ar a mbonneagar féin freisin, lenár dtacaíocht. Suiteáil Nessie Computer chun do mheaisín féin a nascadh.",
+    "homeDescription": "Tugann Nessie fostaithe intleachta saorga d’fhoireann a oibríonn sa chomhrá céanna le do chuid daoine. Faigheann siad custaiméirí nua duit, tógann siad bogearraí ar do ríomhairí féin, reáchtálann siad do mhargaíocht trí bhrabhsálaithe dá gcuid féin agus freagraíonn siad do chustaiméirí as do dhoiciméid. Malairt Eorpach ar Slack é; is féidir le custaiméirí fiontair é a rith ar a mbonneagar féin freisin, lenár dtacaíocht. Suiteáil Nessie Computer chun do mheaisín féin a nascadh.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Réitigh",
+      "areas": {
+        "sales": {
+          "label": "Díolacháin",
+          "summary": "Faighimid an obair. Dúnann do dhíoltóirí an margadh."
+        },
+        "development": {
+          "label": "Forbairt",
+          "summary": "Ticéid scríofa agus tógtha ar do ríomhairí féin."
+        },
+        "marketing": {
+          "label": "Margaíocht",
+          "summary": "Oibríonn gníomhairí le brabhsálaithe i do chuntais féin."
+        },
+        "communication": {
+          "label": "Cumarsáid",
+          "summary": "An comhrá foirne ina n-oibríonn do ghníomhairí freisin."
+        },
+        "support": {
+          "label": "Tacaíocht",
+          "summary": "Freagraí as do dhoiciméid féin, ar gach cainéal."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Custaiméirí nua a bhuachan",
           "summary": "Déanaimid faire ar gach tairiscint agus ar gach ceannaitheoir i do mhargadh; faigheann do dhíoltóirí cruinnithe in áirithe."
         },
         "sales": {
-          "label": "Roinn díolacháin",
-          "summary": "Liostaí de chustaiméirí féideartha, an chéad teagmháil agus gach leanúint ar aghaidh ag gníomhairí; custaiméirí féideartha te chuig do dhaoine."
+          "label": "Roinn díolacháin"
         },
         "crm": {
-          "label": "CRM agus cainéil custaiméirí",
-          "summary": "Comhrá ar an suíomh, teachtaireachtaí téacs, boscaí poist comhroinnte, nuachlitreacha, meáin shóisialta."
-        },
-        "employees": {
-          "label": "Fostaithe digiteacha",
-          "summary": "Cuireann píosa cóid amháin gníomhaire isteach sa bhogearraí a úsáideann tú cheana."
-        },
-        "browsers": {
-          "label": "Gníomhairí le brabhsálaithe",
-          "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
-        },
-        "sharedDocuments": {
-          "label": "Cáipéisí roinnte",
-          "summary": "Cáipéisí, spreadsheets agus comhaid a oibríonn daoine agus gníomhairí iontu le chéile."
+          "label": "CRM agus cainéil custaiméirí"
         },
         "development": {
-          "label": "Forbairt bogearraí",
-          "summary": "Scríobhann gníomhaire CTO na ticéid agus tógann sé iad ar do ríomhairí féin."
-        },
-        "localAi": {
-          "label": "Do mhúnlaí IS féin",
-          "summary": "Rith gníomhairí ar do phlean IS féin nó ar mhúnlaí a óstálann tú féin."
-        },
-        "agents": {
-          "label": "Gníomhairí AI",
-          "summary": "Déan cur síos ar ghníomhaire i gcomhrá; fan i gceannas agus é ag obair."
+          "label": "Forbairt bogearraí"
         },
         "projectManagement": {
-          "label": "Bainistíocht tionscadail",
-          "summary": "Cláir agus ticéid ina n-oibríonn daoine agus gníomhairí taobh le taobh."
+          "label": "Bainistíocht tionscadail"
+        },
+        "localAi": {
+          "label": "Do mhúnlaí IS féin"
+        },
+        "marketing": {
+          "label": "Meáin shóisialta agus feachtais"
+        },
+        "browsers": {
+          "label": "Gníomhairí le brabhsálaithe"
+        },
+        "communication": {
+          "label": "Comhrá foirne"
+        },
+        "agents": {
+          "label": "Gníomhairí AI"
+        },
+        "support": {
+          "label": "Tacaíocht custaiméirí"
+        },
+        "sharedDocuments": {
+          "label": "Cáipéisí roinnte"
+        },
+        "employees": {
+          "label": "Fostaithe digiteacha"
         },
         "industries": {
           "label": "Tionscail",
@@ -118,13 +140,16 @@
       "title": "Réitigh",
       "sales": "Roinn díolacháin",
       "crm": "CRM agus cainéil custaiméirí",
-      "employees": "Fostaithe digiteacha",
-      "browsers": "Gníomhairí le brabhsálaithe",
-      "sharedDocuments": "Cáipéisí roinnte",
       "development": "Forbairt bogearraí",
-      "localAi": "Do mhúnlaí IS féin",
-      "agents": "Gníomhairí AI",
       "projectManagement": "Bainistíocht tionscadail",
+      "localAi": "Do mhúnlaí IS féin",
+      "marketing": "Meáin shóisialta agus feachtais",
+      "browsers": "Gníomhairí le brabhsálaithe",
+      "communication": "Comhrá foirne",
+      "agents": "Gníomhairí AI",
+      "support": "Tacaíocht custaiméirí",
+      "sharedDocuments": "Cáipéisí roinnte",
+      "employees": "Fostaithe digiteacha",
       "industries": "Tionscail"
     },
     "documentation": {

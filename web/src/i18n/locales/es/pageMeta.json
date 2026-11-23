@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Boletines y formularios",
       "title": "Boletines, formularios de suscripción y de contacto",
-      "summary": "Crea y envía un boletín a una lista de contactos, consulta sus resultados y recibe suscripciones y mensajes en tu sitio web."
+      "summary": "Empieza un boletín desde un diseño terminado, envíalo a una lista de contactos, consulta cómo le fue y recibe suscripciones y mensajes en tu sitio web."
     },
     "docsOutreach": {
       "navLabel": "Contacto y bandeja de salida",
@@ -251,6 +251,21 @@
       "navLabel": "Tus ajustes",
       "title": "Tus ajustes",
       "summary": "Elige cómo apareces y qué ve tu equipo de tu calendario, y cuida tus cuentas conectadas y tus claves de acceso."
+    },
+    "marketing": {
+      "navLabel": "Redes sociales y campañas",
+      "title": "Marketing llevado por agentes con navegador",
+      "summary": "Los agentes trabajan en tus cuentas de redes sociales y en cualquier sitio web, a través de un navegador en el que alguien inició sesión una vez, y envían tus boletines y campañas. Tú apruebas todo lo que sale."
+    },
+    "communication": {
+      "navLabel": "Chat de equipo",
+      "title": "Un chat de equipo donde tus agentes también trabajan",
+      "summary": "Canales, hilos, mensajes directos y llamadas para todo tu equipo, creados y alojados en Europa, con agentes que responden en el hilo y preguntan a una persona antes de cualquier decisión importante."
+    },
+    "support": {
+      "navLabel": "Atención al cliente",
+      "title": "Atención al cliente que responde con lo que sabes",
+      "summary": "Todos los canales de clientes en una sola bandeja. Un agente responde a partir de los documentos que elegiste, en el idioma del cliente, y pasa la conversación a una persona cuando no está seguro."
     }
   }
 }

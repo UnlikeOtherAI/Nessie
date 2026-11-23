@@ -50,5 +50,22 @@
     "title": "Iestatiet to",
     "text": "Soli pa solim rokasgrāmata ar precīzām adresēm, kas darbojas, un to, ko nozīmē katrs statuss, ir <guide>MI modeļi jūsu pašu datoros</guide>. Lietotnes instalēšana ir sadaļā <setup>Nessie Computer iestatīšana</setup>.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "routes": {
+    "label": "Kur nonāk pieprasījums",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Jūsu dators vai biroja tīkls",
+    "plan": {
+      "title": "Jūsu pašu MI plāns",
+      "program": "Codex vai Claude Code",
+      "provider": "OpenAI vai Anthropic",
+      "note": "Modelis darbojas nodrošinātāja mākonī."
+    },
+    "hosted": {
+      "title": "Modelis, ko mitināt jūs",
+      "server": "Jūsu modeļu serveris",
+      "note": "Pieprasījums nenonāk tālāk par jūsu tīklu."
+    }
   }
 }

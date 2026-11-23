@@ -4,7 +4,7 @@ import { Puck, useGetPuck, type Data, type Dictionary } from '@puckeditor/core'
 import { NewsletterEmailDocumentSchema, type NewsletterEmailDocument } from '@nessie/schemas'
 import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import '@puckeditor/core/no-external.css'
-import { BuilderActionBar } from './BuilderActionBar'
+import { BuilderActionBar, ROOT_ZONE } from './BuilderActionBar'
 import { createBuilderConfig, type BuilderWords } from './builder-config'
 import { createNewsletterSiteAgentCapabilities } from './newsletter-site-agent'
 import {
@@ -14,6 +14,8 @@ import {
 import type { BuilderSaveState } from './useBuilderSave'
 import { isCurrentTeamContent, readTeamContentContext } from '../../../../../lib/team-content-context'
 import './builder.css'
+
+const painted = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
   canEdit: boolean; root: { current: HTMLDivElement | null }; saveState: BuilderSaveState
@@ -40,14 +42,31 @@ const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
         const itemSelector = id ? getPuck().getSelectorForId(id) : null
         if (id && !itemSelector) return false
         flushSync(() => getPuck().dispatch({ type: 'setUi', ui: { itemSelector } }))
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        await painted()
+        // As choosing it in the Outline does: the chosen block is brought into the preview, at once rather than
+        // smoothly, so the inspection after it reads where it settled. Centred, as the frame's foot can sit below
+        // the screen's; one taller than the preview starts at its top, filling it.
+        const element = id ? surfaces.blocks.get(id) : null
+        if (element) {
+          const tall = element.getBoundingClientRect().height > element.ownerDocument.documentElement.clientHeight
+          element.scrollIntoView({ behavior: 'instant', block: tall ? 'start' : 'center', inline: 'nearest' })
+        }
+        await painted()
+        return true
+      },
+      duplicate: async (id) => {
+        const at = getPuck().getSelectorForId(id)
+        if (!at) return false
+        // The action Puck's own Duplicate button dispatches; its copy goes after the block and is selected.
+        flushSync(() => getPuck().dispatch({ type: 'duplicate', sourceIndex: at.index, sourceZone: at.zone ?? ROOT_ZONE }))
+        await painted()
         return true
       },
       permitted: (action, block) => getPuck().getPermissions(block
         ? action === 'insert' ? { type: block.type } : { item: block } : { root: true })[action],
       apply: async (document) => {
         flushSync(() => getPuck().dispatch({ type: 'setData', data: document as Data }))
-        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        await painted()
       },
       placeholders: words.placeholders,
       saveState: () => latest.current.saveState,

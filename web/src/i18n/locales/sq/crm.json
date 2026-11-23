@@ -1,4 +1,5 @@
 {
+  "area": "U përgjigjeni klientëve? <support>Shihni mbështetjen e klientëve</support>. Dërgoni postime, buletine dhe fushata? <marketing>Shihni marketingun</marketing>.",
   "intro": "Klientët ju shkruajnë kudo: çati-bisedën e faqes suaj, Facebook, Instagram, kutinë e përbashkët, një mesazh tekst. Dikush duhet ta lexojë gjithë atë, t’u përgjigjet pyetjeve të thjeshta, t’i ndjekë ato të vështirat dhe të mbajë mend kush tha çfarë. Në Nessie kjo është një kuti e vetme hyrëse që ekipi juaj dhe agjentët e ndajnë, me një regjistër për çdo klient pas saj.",
   "video": {
     "label": "Kutia e daljes së Klientëve: një person hap një mesazh që përgatiti një agjent, lexon pse agjenti zgjodhi atë lokal, e dërgon, dhe e kthen tjetrin te agjenti me një shënim.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Biseda në faqe, Facebook, Instagram dhe tekst",
-    "text": "Vendosni një flluskë bisede në faqen tuaj në pak minuta: zgjidhni ngjyrën dhe mesazhin e mirëseardhjes, zgjidhni dosjet nga të cilave mund t’i përgjigjet agjenti, dhe ngjitni një rresht kodi. Lidhni Faqen tuaj në Facebook dhe llogarinë tuaj në Instagram, dhe mesazhet e tyre private mbërrijnë në të njëjtën kuti hyrëse. Një numër celular i juaji sjell edhe mesazhet tekst. WhatsApp është në rrugë.",
+    "text": "Vendosni një flluskë bisede në faqen tuaj në pak minuta: zgjidhni ngjyrën dhe mesazhin e mirëseardhjes, zgjidhni dosjet nga të cilat mund t’i përgjigjet agjenti, dhe ngjitni një rresht kodi. Lidhni Faqen tuaj në Facebook dhe llogarinë tuaj në Instagram, dhe mesazhet e tyre private mbërrijnë në të njëjtën kuti hyrëse. Një numër celular i juaji sjell edhe mesazhet tekst, dhe një numër WhatsApp Business lidhet përmes Meta.",
     "figure": {
       "alt": "Faqja e hartimit të bisedës së faqes, me hapat në të majtë dhe një pamje e drejtpërdrejtë e flluskës dhe panelit të bisedës në të djathtë.",
       "caption": "Hartoni bisedën e faqes dhe shikojeni ashtu si do ta shohin vizitorët, pastaj kopjoni një rresht kodi."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Shihni si shkon kjo për një <restaurant>restorant</restaurant>, një <shop>dyqan</shop>, një <hotel>hotel</hotel> ose një <escapeRoom>dhomë arratisjeje</escapeRoom>, ose lexoni si funksionon <sales>departamenti i shitjeve</sales> në të njëjtat kanale.",
     "cta": "Kërkoni një ftesë"
+  },
+  "channels": {
+    "web": "Biseda në faqe",
+    "email": "Emaili",
+    "text": "Mesazhet tekst",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Një regjistrim klienti ku shkruan çdo kanal",
+    "stage": "Klient",
+    "history": "Çdo bisedë, në një vend",
+    "items": {
+      "web": "Pyetje për afatet e dorëzimit",
+      "email": "Oferta e marrë",
+      "instagram": "Përgjigje ndaj një storie",
+      "text": "Takimi i konfirmuar"
+    }
   }
 }

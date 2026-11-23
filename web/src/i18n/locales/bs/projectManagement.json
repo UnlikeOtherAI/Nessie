@@ -54,5 +54,17 @@
       "alt": "Prikaz List: svaki zadatak u jednom redu, zadaci epica Allergen labels i Menu photography uvučeni ispod njih, svaki sa svojom kolonom, zaduženom osobom i rokom.",
       "caption": "Epici okupljaju veće cjeline posla."
     }
+  },
+  "holders": {
+    "title": "Ko drži tikete na jednoj ploči",
+    "people": "Ljudi",
+    "agents": "Agenti",
+    "columns": [
+      "To do",
+      "In progress",
+      "Review",
+      "Done"
+    ],
+    "note": "Primjer ploče, a ne mjerenje. Tiket agenta čeka u Review dok ga osoba ne provjeri."
   }
 }

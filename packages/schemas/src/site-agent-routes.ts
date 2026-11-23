@@ -5,6 +5,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/knowledge-base/pages/:pageId",
   "/threads",
   "/unread-messages",
+  "/calendar",
   "/channels",
   "/channels/new",
   "/channels/:channelId/threads/:threadId/replies/:rootMessageId",

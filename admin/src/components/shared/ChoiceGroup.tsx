@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 import { useId } from 'react'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
@@ -54,12 +54,37 @@ type ChoiceGroupProps<T extends string> = {
   variant?: ChoiceVariant
 }
 
+/**
+ * The radio of a card choice: a real radio, drawn as nothing and laid over the
+ * whole card, inside the card's own stacking context (`relative isolate`).
+ *
+ * It was visually hidden (`sr-only`), a 1 px clipped box that hit testing
+ * passes through to the card's label — and a label is not a control, so a
+ * page tool's press of the radio was refused as covered (finding recorded in
+ * docs/testing/site-agent-capabilities.md; `Checkbox` was rebuilt the same way).
+ * Laid over the card, a press anywhere lands on the radio itself, for a pointer
+ * and a page tool alike; it is still the one arrow-key stop and the one
+ * announced value, named by the label around it, and the card draws its look.
+ */
+export const CardRadio = (props: Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'type'>) => (
+  <input
+    {...props}
+    className={[
+      'absolute inset-0 z-[var(--layer-stack)] m-0 h-full w-full appearance-none border-0 bg-transparent',
+      // The card carries the focus ring, as it did for the hidden radio.
+      'outline-none',
+      props.disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+    ].join(' ')}
+    type="radio"
+  />
+)
+
 const cardClass = (selected: boolean, disabled: boolean): string =>
   [
-    // `relative` holds the visually hidden radio inside its card: positioned against the page instead, a card
-    // far down a scrolling screen made the whole document that much taller.
-    'relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 text-left transition-colors',
-    // The radio is visually hidden, so the card carries its focus ring.
+    // `relative isolate` holds the radio laid over the card inside it, and its stacking inside the card: positioned
+    // against the page instead, a card far down a scrolling screen made the whole document that much taller.
+    'relative isolate grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 text-left transition-colors',
+    // The radio is drawn as nothing, so the card carries its focus ring.
     'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
     'has-[:focus-visible]:outline-[color:var(--accent)]',
     // An option that cannot be chosen reads as unavailable, and says why in its own description.
@@ -127,17 +152,15 @@ export const ChoiceGroup = <T extends string>({
             return (
               <label className={cardClass(selected, option.disabled === true)} key={option.value}>
                 {/*
-                  * A real radio, visually hidden. It is what makes the group one
-                  * arrow-key stop with one announced value, which every
-                  * button-row version of this lost.
+                  * A real radio. It is what makes the group one arrow-key stop
+                  * with one announced value, which every button-row version of
+                  * this lost.
                   */}
-                <input
+                <CardRadio
                   checked={selected}
-                  className="sr-only"
                   disabled={option.disabled}
                   name={name}
                   onChange={() => onChange(option.value)}
-                  type="radio"
                   value={option.value}
                 />
                 <RadioMark selected={selected} />

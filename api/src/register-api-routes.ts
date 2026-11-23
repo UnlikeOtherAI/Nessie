@@ -42,6 +42,8 @@ import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerScopedSettingsRoutes } from './routes/scoped-settings.js'
 import { registerTeamCalendarRoutes } from './routes/team-calendar.js'
+import { registerNessieCalendarRoutes } from './routes/nessie-calendars.js'
+import { registerTeamCalendarMeetingRoutes } from './routes/team-calendar-meetings.js'
 import { registerLocalInferenceRoutes } from './routes/local-inference.js'
 import { registerAgentCardRoutes } from './routes/agent-cards.js'
 import { registerApprovalRoutes } from './routes/approvals.js'
@@ -124,6 +126,7 @@ import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publicat
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
 import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
+import { registerAgentEmailSubscriptionRoutes } from './routes/agent-email-subscription.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
 import { registerEmailMediaRoutes } from './routes/email-media.js'
@@ -379,6 +382,7 @@ export const registerApiRoutes = (
   registerAgentEmailDraftRoutes(app, deps)
   registerTicketPublicationPreviewRoutes(app, deps)
   registerAgentMailboxRoutes(app, deps)
+  registerAgentEmailSubscriptionRoutes(app, deps)
   registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
@@ -474,6 +478,8 @@ export const registerApiRoutes = (
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerTeamCalendarRoutes(app, deps)
+  registerTeamCalendarMeetingRoutes(app, deps)
+  registerNessieCalendarRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerModelTierPlanRoutes(app, deps)
   registerModelResidencyRoutes(app, deps)

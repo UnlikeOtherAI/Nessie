@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Palieliniet savu komandu ar MI darbiniekiem",
-    "homeDescription": "Nessie jūsu komandai nodrošina MI darbiniekus ar savām e-pasta adresēm un tālruņa numuriem: pārdošanas nodaļu, kas paveic sagatavošanas darbu, CRM ar visiem klientu kanāliem, kampaņas, atbalstu ikvienā valodā un digitālos darbiniekus programmatūrā, ko jau lietojat. Eiropas alternatīva Slack; uzņēmumu klienti Nessie var darbināt arī savā infrastruktūrā ar mūsu atbalstu. Instalējiet Nessie Computer, lai pievienotu savu datoru.",
+    "homeDescription": "Nessie jūsu komandai nodrošina MI darbiniekus, kas strādā tajā pašā tērzēšanā, kur jūsu cilvēki. Tie atrod jaunus pasūtījumus, raksta programmatūru jūsu pašu datoros, vada mārketingu savās pārlūkprogrammās un atbild klientiem no jūsu dokumentiem. Eiropas alternatīva Slack; uzņēmumu klienti Nessie var darbināt arī savā infrastruktūrā ar mūsu atbalstu. Instalējiet Nessie Computer, lai pievienotu savu datoru.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Risinājumi",
+      "areas": {
+        "sales": {
+          "label": "Pārdošana",
+          "summary": "Mēs atrodam pasūtījumus. Jūsu pārdevēji noslēdz darījumu."
+        },
+        "development": {
+          "label": "Izstrāde",
+          "summary": "Uzdevumi tiek uzrakstīti un izstrādāti jūsu pašu datoros."
+        },
+        "marketing": {
+          "label": "Mārketings",
+          "summary": "Aģenti ar pārlūkprogrammām strādā jūsu pašu kontos."
+        },
+        "communication": {
+          "label": "Komunikācija",
+          "summary": "Komandas tērzēšana, kurā strādā arī jūsu aģenti."
+        },
+        "support": {
+          "label": "Atbalsts",
+          "summary": "Atbildes no jūsu pašu dokumentiem, visos kanālos."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Jaunu pasūtījumu iegūšana",
           "summary": "Mēs vērojam katru konkursu un pircēju jūsu tirgū; jūsu pārdevēji saņem sarunātas tikšanās."
         },
         "sales": {
-          "label": "Pārdošanas nodaļa",
-          "summary": "Klientu sarakstus, pirmo kontaktu un turpmākos soļus veic aģenti; siltos potenciālos klientus nodod jūsu cilvēkiem."
+          "label": "Pārdošanas nodaļa"
         },
         "crm": {
-          "label": "CRM un klientu kanāli",
-          "summary": "Tīmekļa tērzēšana, īsziņas, kopīgas pastkastes, jaunumu vēstules, sociālie tīkli."
-        },
-        "employees": {
-          "label": "Digitālie darbinieki",
-          "summary": "Viens koda fragments ievieto aģentu programmatūrā, ko jau lietojat."
-        },
-        "browsers": {
-          "label": "Aģenti ar pārlūkprogrammu",
-          "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
-        },
-        "sharedDocuments": {
-          "label": "Kopīgie dokumenti",
-          "summary": "Dokumenti, spreadsheets un faili, ko cilvēki un aģenti kopīgi apstrādā."
+          "label": "CRM un klientu kanāli"
         },
         "development": {
-          "label": "Programmatūras izstrāde",
-          "summary": "CTO aģents uzraksta biļetes un izstrādā tās jūsu pašu datoros."
-        },
-        "localAi": {
-          "label": "Savi MI modeļi",
-          "summary": "Darbiniet aģentus ar savu MI abonementu vai ar pašu mitinātiem modeļiem."
-        },
-        "agents": {
-          "label": "MI aģenti",
-          "summary": "Aprakstiet aģentu sarunā; darba laikā paliekiet vadībā."
+          "label": "Programmatūras izstrāde"
         },
         "projectManagement": {
-          "label": "Projektu vadība",
-          "summary": "Dēļi un uzdevumi, kuros cilvēki un aģenti strādā līdzās."
+          "label": "Projektu vadība"
+        },
+        "localAi": {
+          "label": "Savi MI modeļi"
+        },
+        "marketing": {
+          "label": "Sociālie tīkli un kampaņas"
+        },
+        "browsers": {
+          "label": "Aģenti ar pārlūkprogrammu"
+        },
+        "communication": {
+          "label": "Komandas tērzēšana"
+        },
+        "agents": {
+          "label": "MI aģenti"
+        },
+        "support": {
+          "label": "Klientu atbalsts"
+        },
+        "sharedDocuments": {
+          "label": "Kopīgie dokumenti"
+        },
+        "employees": {
+          "label": "Digitālie darbinieki"
         },
         "industries": {
           "label": "Nozares",
@@ -118,13 +140,16 @@
       "title": "Risinājumi",
       "sales": "Pārdošanas nodaļa",
       "crm": "CRM un klientu kanāli",
-      "employees": "Digitālie darbinieki",
-      "browsers": "Aģenti ar pārlūkprogrammu",
-      "sharedDocuments": "Kopīgie dokumenti",
       "development": "Programmatūras izstrāde",
-      "localAi": "Savi MI modeļi",
-      "agents": "MI aģenti",
       "projectManagement": "Projektu vadība",
+      "localAi": "Savi MI modeļi",
+      "marketing": "Sociālie tīkli un kampaņas",
+      "browsers": "Aģenti ar pārlūkprogrammu",
+      "communication": "Komandas tērzēšana",
+      "agents": "MI aģenti",
+      "support": "Klientu atbalsts",
+      "sharedDocuments": "Kopīgie dokumenti",
+      "employees": "Digitālie darbinieki",
       "industries": "Nozares"
     },
     "documentation": {

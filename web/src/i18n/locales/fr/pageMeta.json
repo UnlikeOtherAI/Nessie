@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Newsletters et formulaires",
       "title": "Newsletters, formulaires d’inscription et de contact",
-      "summary": "Créez et envoyez une newsletter à une liste de contacts, consultez ses résultats et recueillez des inscriptions et des messages sur votre site."
+      "summary": "Partez d’un modèle de newsletter terminé, envoyez-le à une liste de contacts, consultez ses résultats et recueillez des inscriptions et des messages sur votre site."
     },
     "docsOutreach": {
       "navLabel": "Prospection et boîte d’envoi",
@@ -251,6 +251,21 @@
       "navLabel": "Vos paramètres",
       "title": "Vos paramètres",
       "summary": "Choisissez votre apparence et ce que votre équipe voit de votre agenda, et gérez vos comptes connectés et vos clés d’accès."
+    },
+    "marketing": {
+      "navLabel": "Réseaux sociaux et campagnes",
+      "title": "Un marketing mené par des agents dotés d’un navigateur",
+      "summary": "Les agents travaillent dans vos comptes de réseaux sociaux et sur n’importe quel site, via un navigateur où quelqu’un s’est connecté une fois, et envoient vos newsletters et campagnes. Vous approuvez tout ce qui part."
+    },
+    "communication": {
+      "navLabel": "Chat d’équipe",
+      "title": "Un chat d’équipe où vos agents travaillent aussi",
+      "summary": "Canaux, fils, messages directs et appels pour toute votre équipe, conçus et hébergés en Europe, avec des agents qui répondent dans le fil et demandent avant que ça compte."
+    },
+    "support": {
+      "navLabel": "Assistance client",
+      "title": "Une assistance client qui répond à partir de ce que vous savez",
+      "summary": "Tous les canaux clients dans une seule boîte de réception. Un agent répond à partir des documents que vous avez choisis, dans la langue du client, et passe la main à une personne dans le doute."
     }
   }
 }

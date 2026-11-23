@@ -50,5 +50,22 @@
     "title": "Einrichtung",
     "text": "Die Schritt-für-Schritt-Anleitung mit passenden Adressen und Erklärungen zu allen Status finden Sie unter <guide>KI-Modelle auf eigenen Computern</guide>. Wie Sie die App installieren, steht unter <setup>Nessie Computer einrichten</setup>.",
     "cta": "Einladung anfragen"
+  },
+  "routes": {
+    "label": "Wohin die Anfrage geht",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Ihr Computer oder Ihr Firmennetzwerk",
+    "plan": {
+      "title": "Ihr eigener KI-Tarif",
+      "program": "Codex oder Claude Code",
+      "provider": "OpenAI oder Anthropic",
+      "note": "Das Modell läuft in der Cloud des Anbieters."
+    },
+    "hosted": {
+      "title": "Ein Modell, das Sie selbst betreiben",
+      "server": "Ihr Modellserver",
+      "note": "Die Anfrage verlässt Ihr Netzwerk nicht."
+    }
   }
 }

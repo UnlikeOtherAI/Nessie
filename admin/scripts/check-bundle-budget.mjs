@@ -60,7 +60,14 @@ export const BUDGETS = {
   // (email media, document links, signature design) join what every screen loads. The insert dialogs and the
   // shared-document page are lazy. The hosted image measured entry 4,260,486 raw / 1,297,139 gzip and initial
   // 4,935,129 raw / 1,504,349 gzip, 0.1 per cent over, so every budget moves by about 1.2 per cent.
-  // 2026-11-23: the shell stopped importing feature code (docs/standards/admin/first-load.md): the
+  // 2026-11-23: main went over at PR 1865 (Personal or Team Clients channels: the audience picker and channel
+  // sharing reach the Inbox's static Add channel flow), entry 4,303,980 → 4,325,445 raw / 1,311,197 → 1,317,684
+  // gzip, and every main image since has failed this check. PR 1871 then adds 29.4 kB raw / 9.3 kB gzip, from
+  // each source PR's own measured build: the Team calendar (1867) about 8.6 kB raw, the agent mailbox (1869)
+  // about 0.5 kB, and the newsletter designs, store and brand (1870) the remaining 20 kB or so. The hosted image
+  // measured entry 4,354,833 raw / 1,326,972 gzip and initial 5,029,985 raw / 1,534,303 gzip, so every budget
+  // moves by about 1 per cent past those, as before.
+  // 2026-11-24: the shell stopped importing feature code (docs/standards/admin/first-load.md): the
   // conversation screen became a chunk of its own, dialogs, panels and cards load when they open, and the
   // schema packages ride with the code that uses them. A build of that tree measured entry 1,509,390 raw /
   // 462,836 gzip, initial 1,986,283 raw / 610,431 gzip and landing 3,111,871 raw / 1,005,950 gzip (130 files),

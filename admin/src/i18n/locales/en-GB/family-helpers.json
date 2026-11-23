@@ -87,6 +87,10 @@
     "clip": {
       "job": "Paperwork",
       "about": "Keeps on top of school forms, renewals and bills, and chases them on time."
+    },
+    "atlas": {
+      "job": "Holidays",
+      "about": "Finds holidays the family can afford, costs them from door to door and emails the best ones to whoever asks."
     }
   },
   "access": {
@@ -107,6 +111,13 @@
     "calendarRead": "See the family’s week, as each person shares it",
     "calendarWrite": "Change a calendar entry when its owner says so",
     "browser": "Use websites for you in a browser",
-    "emailRead": "Read your email when you ask it to"
+    "emailRead": "Read your email when you ask it to",
+    "emailSubscribers": "Email its finds to family members who switch them on"
+  },
+  "emails": {
+    "label": "Email me {{name}}’s finds",
+    "on": "On. Only you can switch it off.",
+    "off": "{{name}} does not email you.",
+    "failed": "That could not be changed. Try again."
   }
 }

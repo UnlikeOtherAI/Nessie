@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Viðskiptapakkinn",
-    "title": "Einn staður fyrir allan reksturinn.",
-    "text": "Sala, viðskiptavinir, herferðir, þjónusta og hugbúnaðurinn sem þú notar nú þegar — í höndum fulltrúa sem sitja í rásunum þínum og spyrja áður en nokkuð skiptir máli.",
+    "kicker": "Hvað Nessie gerir",
+    "title": "Fimm hlutar af rekstrinum. Eitt teymi.",
+    "text": "Fólkið þitt og gervigreindarstarfsfólkið vinnur á sama stað. Byrjaðu á þeim hluta sem kostar þig mestan tíma.",
     "cards": {
       "sales": {
-        "title": "Söludeild",
-        "text": "Viðskiptavinalistar úr rannsókn, fyrsta samband með skilaboðum eða tölvupósti, eftirfylgni sem gleymist aldrei. Sölufólkið þitt tekur þá volgu.",
-        "cta": "Hvernig undirbúningsvinnan fer fram"
+        "title": "Við finnum verkefnin. Sölufólkið þitt lokar samningnum.",
+        "text": "Umboðsmenn fylgjast með hverju útboði og hverjum kaupanda á þínum markaði, hafa fyrst samband, fylgja því eftir og bóka fundinn. Sölumaðurinn þinn mætir með fulla samantekt."
       },
-      "crm": {
-        "title": "CRM og samskiptarásir",
-        "text": "Fólk og fyrirtæki á einni skrá, sameiginlegri fyrir teymið og fulltrúana, með öll samtöl á sínum stað.",
-        "cta": "Skoða CRM"
+      "development": {
+        "title": "Verkbeiðnir skrifaðar og smíðaðar á þínum eigin tölvum.",
+        "text": "Tæknistjóri-umboðsmaður breytir áætluninni þinni í verkbeiðnir og vinnur þær með Claude Code eða Codex á vélum sem þú stjórnar. Hver spurning sem hann spyr kemst til þín, hvar sem þú ert."
       },
-      "phone": {
-        "title": "Símanúmer, WhatsApp og smáskilaboð",
-        "text": "Fulltrúi með eigið númer svarar símtölum, tekur við bókunum og segir fastakúnnum þínum hvað er til á lager.",
-        "cta": "Númer og samskiptarásir"
+      "marketing": {
+        "title": "Umboðsmennirnir þínir hafa vafra.",
+        "text": "Þeir vinna á samfélagsmiðlunum þínum og hvaða vefsvæði sem er sem þú skráðir þig inn á einu sinni: færslur, athugasemdir, rannsóknir, fréttabréf. Þú samþykkir allt sem fer út."
       },
-      "newsletter": {
-        "title": "Fréttabréf og herferðir",
-        "text": "Skrifað einu sinni, lesið af hverjum áskrifanda á hans eigin tungumáli, sent af manneskju og fylgt eftir af fulltrúa.",
-        "cta": "Herferðir"
-      },
-      "mailboxes": {
-        "title": "Sameiginleg pósthólf",
-        "text": "sales@, support@ og bookings@ tengd, hvert með fulltrúanum sem ber ábyrgð á því og manneskju sem ákveður.",
-        "cta": "Pósthólf"
+      "communication": {
+        "title": "Spjallið sem allt teymið vinnur í.",
+        "text": "Rásir, þræðir, bein skilaboð og símtöl, smíðuð og hýst í Evrópu. Umboðsmennirnir þínir sitja í sömu rásum og svara í þræðinum."
       },
       "support": {
-        "title": "Þjónusta við viðskiptavini",
-        "text": "Svör úr þínum eigin skjölum, á tungumáli viðskiptavinarins, með manneskju í seilingarfjarlægð.",
-        "cta": "Þjónusta"
-      },
-      "browsers": {
-        "title": "Fulltrúar með vafra",
-        "text": "Skráðu reikning inn einu sinni og fulltrúar vinna í bókunarkerfinu þínu, birgjagáttinni eða samfélagsmiðlareikningunum eins og hver annar.",
-        "cta": "Hvernig vafrar virka"
-      },
-      "research": {
-        "title": "Rannsóknir",
-        "text": "Biddu um öll sveitarfélög landsins, eða hverja krá í landshluta: fulltrúinn finnur þau, flokkar þau og heldur áfram að fylgjast með.",
-        "cta": "Rannsóknir"
-      },
-      "employees": {
-        "title": "Stafrænt starfsfólk",
-        "text": "Eitt kóðabrot setur fulltrúa inn í vefforritið eða stjórnborðið sem þú átt fyrir, þar sem hann vinnur við hlið fólksins þíns.",
-        "cta": "Inni í þínum hugbúnaði"
+        "title": "Svör úr því sem þú veist nú þegar.",
+        "text": "Eitt pósthólf fyrir vefspjall, tölvupóst, WhatsApp og skilaboð af samfélagsmiðlum. Umboðsmaður svarar úr skjölunum sem þú valdir og lætur manneskju taka við þegar hann er óviss."
       }
     }
   },

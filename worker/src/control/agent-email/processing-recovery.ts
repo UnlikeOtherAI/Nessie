@@ -30,7 +30,7 @@ export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingMode
       const state = await tx.emailMessageProcessing.findUnique({ where: { messageId: source.id } })
       if (!state) {
         await tx.emailMessageProcessing.create({ data: {
-          messageId: source.id, version: source.processingVersion, admissionState: 'skipped',
+          messageId: source.id, version: source.processingVersion, screenState: 'safe', admissionState: 'skipped',
           admissionDecision: { wake: false, reason: 'history_backfill_is_not_reply_authority' },
         } })
         return
@@ -52,6 +52,16 @@ export const recoverEmailProcessing = async (prisma: PrismaClient, embeddingMode
       } })
     })
   }
+  // A screen that ran out of attempts retries on its own after the long backoff;
+  // the message stays unread in screening meanwhile, never passed by default.
+  await prisma.emailMessageProcessing.updateMany({ where: {
+    screenState: 'pending', screenAttempts: { gte: 5 },
+    OR: [{ leaseUntil: null }, { leaseUntil: { lt: new Date() } }],
+  }, data: { screenState: 'failed', lastError: 'screen_attempt_limit' } })
+  await prisma.emailMessageProcessing.updateMany({ where: {
+    screenState: 'failed', nextAttemptAt: { lte: new Date() },
+    OR: [{ leaseUntil: null }, { leaseUntil: { lt: new Date() } }],
+  }, data: { screenState: 'pending', screenAttempts: 0 } })
   await prisma.emailMessageProcessing.updateMany({ where: {
     indexState: 'pending', indexAttempts: { gte: 5 },
     OR: [{ leaseUntil: null }, { leaseUntil: { lt: new Date() } }],

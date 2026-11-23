@@ -170,12 +170,15 @@
     "figureCaption": "Toegang: elke schakelaar wordt opgeslagen zodra je erop drukt."
   },
   "email": {
-    "title": "Geef hem een e-mailadres",
+    "title": "Het e-mailadres van de agent",
     "steps": [
-      "Open het tabblad <strong>Geavanceerd</strong> van de agent, kies <strong>Toegang</strong> en ga naar <strong>E-mail</strong>.",
-      "Typ de <strong>Naam vóór de @</strong>. Nessie zegt of die <strong>Beschikbaar</strong> of <strong>Bezet</strong> is.",
-      "Zet <strong>Kan e-mails schrijven om te versturen</strong> aan als hij antwoorden moet opstellen. Je drukt bij elk antwoord zelf op <strong>Verzenden</strong>.",
-      "Lees zijn post via het e-mailadres onder <strong>Waar hij werkt</strong> op het tabblad <strong>Info</strong>, of via <strong>Inbox openen</strong>. Post die naar <strong>Spam</strong> is verplaatst, wordt na zeven dagen verwijderd; <strong>Terugzetten naar Inbox</strong> haalt er één terug."
+      "Elke agent heeft een eigen adres. Open het tabblad <strong>Geavanceerd</strong> van de agent, kies <strong>Toegang</strong> en ga naar <strong>E-mail</strong> om het adres te zien, en de naam waarmee hij verstuurt: de naam van de agent en die van je team.",
+      "Zet <strong>E-mail ontvangen</strong> aan. Mensen in je team kunnen hem dan e-mailen. Jev controleert eerst elk bericht en houdt alles wat de agent probeert over te nemen vast in <strong>Quarantaine</strong>.",
+      "Schrijf onder <strong>Wanneer er een e-mail binnenkomt</strong> wat hij met zijn post moet doen, bijvoorbeeld een ticket openen voor elke Sentry-melding, en druk op <strong>Instructies opslaan</strong>. Zonder instructies bewaart hij post in zijn inbox en doet hij er niets mee.",
+      "Wil je dat iemand van buiten het team hem kan e-mailen, voeg die persoon dan toe aan <strong>Toegestane afzenders</strong>: een adres, of @ en een domein voor iedereen daarvan. Mensen die hij e-mailt nadat jij op <strong>Verzenden</strong> hebt gedrukt, worden voor je toegevoegd. Post van <strong>Geblokkeerde afzenders</strong> gaat meteen naar <strong>Spam</strong>.",
+      "Zet <strong>Kan e-mails schrijven om te versturen</strong> aan als hij e-mails moet schrijven. Bij elke e-mail druk je zelf op <strong>Verzenden</strong>.",
+      "Zet <strong>Mail mij wat hij verstuurt</strong> aan om de e-mails te ontvangen die hij naar de mensen stuurt die erom vragen, bijvoorbeeld een wekelijks rapport. Iedereen zet het voor zichzelf aan en uit. Een eigenaar of beheerder van het team staat de agent eerst toe hen e-mails te sturen, en een e-mail die iets noemt wat een van zijn lezers misschien niet mag zien, wacht tot de eigenaar van de agent op <strong>Verzenden</strong> drukt.",
+      "Open <strong>Inbox openen</strong> om zijn post en hele gesprekken te lezen. Je kunt daar niet schrijven; vraag de agent dat. Post in <strong>Spam</strong> of <strong>Quarantaine</strong> wordt na zeven dagen verwijderd. <strong>Terugzetten naar Inbox</strong> of <strong>Vrijgeven aan Inbox</strong> haalt een bericht terug, en <strong>Afzender blokkeren</strong> houdt iemand voorgoed tegen."
     ],
     "note": "E-mail hangt af van hoe je Nessie is ingesteld. Waar dat niet zo is, zegt Toegang <strong>E-mail is hier nog niet beschikbaar.</strong>"
   },

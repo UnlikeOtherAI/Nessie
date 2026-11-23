@@ -1,0 +1,255 @@
+{
+  "title": "Kalendář",
+  "previousDay": "Předchozí den",
+  "nextDay": "Další den",
+  "previousWeek": "Předchozí týden",
+  "nextWeek": "Další týden",
+  "today": "Dnes",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "Celý den",
+  "busy": "Zaneprázdněn",
+  "free": "Volno",
+  "away": "Pryč",
+  "notWorking": "Mimo pracovní dobu",
+  "untitled": "Bez názvu",
+  "you": "Vy",
+  "loading": "Načítám kalendáře všech…",
+  "error": "Kalendář se nepodařilo načíst.",
+  "tryAgain": "Zkusit znovu",
+  "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+  "view": {
+    "label": "Zobrazený čas",
+    "day": "Den",
+    "week": "Týden"
+  },
+  "grid": {
+    "label": "Kdo má čas",
+    "person": "Osoba"
+  },
+  "people": {
+    "label": "Zobrazení lidé",
+    "everyone": "Všichni",
+    "some_one": "{{count}} z {{total}} lidí",
+    "some_few": "{{count}} z {{total}} lidí",
+    "some_many": "{{count}} z {{total}} lidí",
+    "some_other": "{{count}} z {{total}} lidí",
+    "search": "Najít člověka",
+    "noMatch": "Nikdo takový tu není.",
+    "showEveryone": "Zobrazit všechny"
+  },
+  "row": {
+    "openWeek": "Zobrazit týden: {{name}}",
+    "hidden": "Neukazuje týmu ze svého kalendáře nic",
+    "notConnected": "Žádný připojený kalendář",
+    "unavailable": "Kalendář teď nejde přečíst",
+    "needsPermission": "Váš účet je připojený bez kalendáře",
+    "notCountedFree": "Nepočítá se jako volno"
+  },
+  "now": {
+    "line": "Teď, {{time}}",
+    "busyUntil": "Zaneprázdněn do {{time}}",
+    "freeUntil": "Volno do {{time}}",
+    "freeToday": "Po zbytek dne volno",
+    "awayUntil": "Pryč do {{time}}",
+    "notWorkingUntil": "Mimo pracovní dobu do {{time}}"
+  },
+  "details": {
+    "busyOnly": "Tým vidí jen čas.",
+    "markedFree": "Označeno jako volno, takže se nepočítá jako zaneprázdnění.",
+    "alsoIn": "Na schůzce je také: {{names}}",
+    "with": "Účastní se: {{guests}}",
+    "more_one": "a {{count}} další",
+    "more_few": "a {{count}} další",
+    "more_many": "a {{count}} dalších",
+    "more_other": "a {{count}} dalších"
+  },
+  "legend": {
+    "label": "Co řádky ukazují",
+    "titled": "Zaneprázdněn, s popisem",
+    "busy": "Zaneprázdněn",
+    "free": "Označeno jako volno",
+    "off": "Mimo pracovní dobu nebo pryč",
+    "unknown": "Nelze zjistit"
+  },
+  "yours": {
+    "title": "Váš kalendář",
+    "connected": "Zobrazuje se {{account}}.",
+    "notConnected": "Připojte svůj kalendář a váš čas se tu ukáže spolu s ostatními.",
+    "noProvider": "Kalendáře tu zatím připojit nejde.",
+    "connectGoogle": "Připojit Kalendář Google",
+    "connectMicrosoft": "Připojit Outlook",
+    "needsPermission": "Účet {{account}} je připojený jen pro e-mail. Povolte kalendář, aby se tu zobrazil.",
+    "needsReconnect": "K účtu {{account}} se musíte znovu přihlásit.",
+    "unavailable": "Účet {{account}} teď nejde přečíst. Zobrazí se, až to půjde.",
+    "allowCalendar": "Povolit kalendář",
+    "reconnect": "Přihlásit se znovu"
+  },
+  "zone": {
+    "ahead": "{{place}}, o {{hours}} h napřed",
+    "behind": "{{place}}, o {{hours}} h pozadu"
+  },
+  "hours": {
+    "title": "Vaše pracovní doba",
+    "setForYou": "Nastavili jsme vám pondělí až pátek od 9:00 do 17:00. Kdykoli si to tady můžete změnit.",
+    "from": "{{day}} od",
+    "until": "{{day}} do",
+    "zone": "Časové pásmo",
+    "invalid": "Každý den musí končit později, než začíná, a aspoň jeden den musí být pracovní."
+  },
+  "timeOff": {
+    "title": "Volno",
+    "shown": "Tým vás v tomto čase uvidí jako nepřítomného, bez udání důvodu.",
+    "from": "Od",
+    "until": "Do",
+    "add": "Přidat volno",
+    "remove": "Odebrat",
+    "removeLabel": "Odebrat volno, {{range}}",
+    "invalid": "Konec musí být po začátku a nejvýše rok po něm."
+  },
+  "freeTime": {
+    "title": "Volno pro všechny",
+    "checked": "Ověřit lze {{checked}} z {{total}}",
+    "nobody": "Žádný kalendář nejde ověřit",
+    "slot": "Všichni mají volno, {{when}}. Naplánovat schůzku",
+    "length": "Délka schůzky",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Naplánovat schůzku",
+    "title": "Naplánovat schůzku",
+    "what": "Název",
+    "start": "Začátek",
+    "end": "Konec",
+    "guests": "Hosté",
+    "guestsHelp": "E-mailové adresy oddělené čárkami. Každý host dostane pozvánku z vašeho kalendáře.",
+    "noAddress": "Neznáme adresu těchto lidí: {{names}}. Doplňte ji, abyste je pozvali.",
+    "where": "Místo nebo odkaz",
+    "howItWorks": "Schůzka se uloží do vašeho kalendáře. Hosté na pozvánku odpoví ve svém.",
+    "cancel": "Zrušit",
+    "create": "Vytvořit a pozvat",
+    "titleRequired": "Dejte schůzce název.",
+    "guestsInvalid": "Zkontrolujte hosty: každý musí být e-mailová adresa a může jich být nejvýše {{max}}.",
+    "timeInvalid": "Schůzka musí končit později, než začíná.",
+    "failed": "Kalendář schůzku nepřijal. Než to zkusíte znovu, podívejte se do kalendáře: může tam být.",
+    "createdAlone": "Schůzka je ve vašem kalendáři.",
+    "createdInvited_one": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosta.",
+    "createdInvited_few": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosty.",
+    "createdInvited_many": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosta.",
+    "createdInvited_other": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hostů.",
+    "openAccounts": "Otevřít Připojené účty",
+    "refusal": {
+      "not_connected": "Abyste odsud mohli naplánovat schůzku, připojte kalendář.",
+      "needs_permission": "Váš kalendář je připojený jen pro čtení. Nejdřív v něm povolte změny.",
+      "needs_reauthorization": "Ke kalendáři se musíte znovu přihlásit.",
+      "ambiguous": "Máte připojených víc kalendářů. Odpojte ten, který nechcete, a zkuste to znovu."
+    }
+  },
+  "help": {
+    "shows": {
+      "title": "Co stránka ukazuje",
+      "body": "<strong>Kalendář</strong> ukazuje čas celého týmu na jedné stránce: každý člověk má svůj řádek a napříč běží hodiny dne. Barevný blok je doba, kdy má daný člověk obsazeno. Šrafovaně je doba, kdy je pryč nebo nepracuje. Zelený blok v prvním řádku, <strong>Volno pro všechny</strong>, je doba, kdy všichni na obrazovce pracují a mají volno."
+    },
+    "sharing": {
+      "title": "Kdo co vidí",
+      "body": "Každý si sám volí, co tým z jeho kalendáře uvidí: <strong>Názvy, místa a hosté</strong>, <strong>Názvy a místa</strong>, <strong>Jen obsazené časy</strong> nebo <strong>Nic</strong>. Tuhle volbu za něj nikdo změnit nemůže, ani vlastník nebo správce. Pracovní doba a volno se zobrazují vždy."
+    },
+    "steps": {
+      "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
+      "step1": "Otevřete <strong>Kanály</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Přehled</strong>. V části <strong>Váš kalendář</strong> stiskněte <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>, aby se zobrazil i váš čas. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
+      "step2": "Zvolte <strong>Den</strong> nebo <strong>Týden</strong>. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
+      "step3": "Zkontrolujte část <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek od 9:00 do 17:00: změňte časy, nebo zrušte zaškrtnutí u dne, kdy nepracujete. Dovolenou přidáte v části <strong>Volno</strong>.",
+      "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
+      "step5": "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+    },
+    "unknown": {
+      "title": "Co se nikdy nepočítá jako volno",
+      "body": "Řádek, u kterého stojí <strong>Žádný připojený kalendář</strong>, <strong>Kalendář teď nejde přečíst</strong> nebo <strong>Neukazuje týmu ze svého kalendáře nic</strong>, se nikdy nepočítá jako volno. Toho člověka ale pozvat můžete."
+    },
+    "agents": {
+      "title": "Agenti",
+      "body": "Agenti vidí kalendář týmu jen tolik, kolik každý ukazuje, a jen za člověka, pro kterého pracují. Než agent rozešle pozvánky, zeptá se."
+    },
+    "nessie": {
+      "title": "Vedení kalendáře v Nessie",
+      "body1": "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
+      "body2": "Událost bere čas jen lidem, které jmenuje. Pro celofiremní volno zaškrtněte <strong>Všichni v týmu</strong>; u data, které je jen připomínkou, nezaškrtávejte nikoho. Nikomu se nic neposílá.",
+      "step1": "Na stránce <strong>Kalendář</strong> sjeďte k části <strong>Kalendáře vedené v Nessie</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+      "step2": "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce v části <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
+      "step3": "Dejte události název a čas, zaškrtněte lidi, kterým bere čas, a stiskněte <strong>Uložit událost</strong>. Zaškrtnutím <strong>Jsou po tu dobu pryč, například svátek</strong> se tito lidé ukážou jako nepřítomní.",
+      "step4": "Stisknutím události ji upravíte nebo odeberete. Vedle názvu kalendáře mu tlačítko <strong>Přejmenovat</strong> dá nový název a <strong>Odebrat</strong> ho odebere i s událostmi.",
+      "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+    }
+  },
+  "nessie": {
+    "title": "Kalendáře vedené v Nessie",
+    "intro": "Pro to, co není v ničím kalendáři Google ani Outlook: dovolené, rozpis služeb, zasedačka, uvedení na trh. Událost bere čas jen lidem, které jmenuje.",
+    "kind": {
+      "team": "Týmový kalendář",
+      "project": "Kalendář projektu",
+      "person": "Váš kalendář v Nessie"
+    },
+    "none": "Zatím žádné týmové ani projektové kalendáře.",
+    "new": "Nový kalendář",
+    "name": "Název",
+    "for": "Pro",
+    "forTeam": "Celý tým",
+    "create": "Vytvořit kalendář",
+    "rename": "Přejmenovat",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "remove": "Odebrat",
+    "removeAsk": "Odebrat kalendář {{name}} i se všemi událostmi? Tento krok nelze vrátit.",
+    "removeConfirm": "Odebrat kalendář",
+    "keepOwn": "Vést svůj kalendář v Nessie",
+    "keepOwnHelp": "Nemáte kalendář Google ani Outlook? Veďte si události tady. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku Volno pro všechny.",
+    "ownKept": "Vedete si kalendář v Nessie. Události, které do něj přidáte, jsou váš vlastní čas.",
+    "addEvent": "Přidat událost",
+    "addEventTo": "Přidat událost do kalendáře {{name}}",
+    "failed": "Uložení se nepodařilo. Zkuste to znovu.",
+    "event": {
+      "new": "Nová událost",
+      "edit": "Upravit událost",
+      "calendar": "Kalendář",
+      "title": "Název",
+      "start": "Začátek",
+      "end": "Konec",
+      "allDay": "Celý den",
+      "place": "Místo nebo odkaz",
+      "people": "Lidé",
+      "peopleHelp": "Událost bere čas lidem, které tu uvedete, a nikomu jinému. Nikomu se nic neposílá.",
+      "everyone": "Všichni v týmu",
+      "away": "Jsou po tu dobu pryč, například svátek",
+      "notes": "Poznámky",
+      "save": "Uložit událost",
+      "remove": "Odebrat událost",
+      "removeAsk": "Odebrat tuto událost?",
+      "titleRequired": "Zadejte název události.",
+      "timeInvalid": "Událost musí skončit později, než začne.",
+      "names": "Účastní se: {{names}}",
+      "everyoneNamed": "Všichni v týmu",
+      "to": "S kým",
+      "addPerson": "Přidat člověka"
+    },
+    "showAll": "Zobrazit všechny kalendáře",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
+    }
+  },
+  "card": {
+    "online": "Online",
+    "inPerson": "Osobně",
+    "tally": "{{label}}: {{count}}",
+    "reply": {
+      "accepted": "Přijato",
+      "declined": "Odmítnuto",
+      "tentative": "Možná",
+      "pending": "Bez odpovědi"
+    }
+  }
+}

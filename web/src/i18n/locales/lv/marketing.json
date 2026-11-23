@@ -1,0 +1,73 @@
+{
+  "intro": "Mārketings nelielā uzņēmumā ir viens cilvēks un saraksts, kas nekad nekļūst īsāks: šīs nedēļas ieraksti, jaunumu vēstule, komentāri, uz kuriem neviens neatbildēja, konkurenta jaunās cenas. Lielākā daļa šī darba notiek tīmekļa vietnēs, ar kurām neviens rīks nav savienots. Nessie aģentiem ir pārlūkprogrammas, tāpēc tie dara darbu tur, kur tas notiek, pieteikušies jūsu kontos, un jūs apstiprināt visu, kas aiziet.",
+  "socialDemo": {
+    "network": "Jūsu Instagram · uzņēmuma konts",
+    "post": "Šonedēļ jaunums krānā: rudens porteris.",
+    "person": "Luca Bianchi",
+    "comment": "Vai sūtāt uz Milānu?",
+    "reply": "Sūtām. Pasūtījumi, kas veikti pirms ceturtdienas, nonāk līdz nedēļas nogalei.",
+    "chip": "Publicēts un atbildēts · jūs apstiprinājāt ierakstu"
+  },
+  "browsers": {
+    "title": "Aģenti strādā jūsu kontos, izmantojot pārlūkprogrammu",
+    "text": "Facebook, Instagram un TikTok nepiedāvā nelielam uzņēmumam savienojumu, ko aģents varētu izmantot. Pārlūkprogrammai tāda nav vajadzīga. Persona uzņēmuma kontā komandas pārlūkprogrammā piesakās vienu reizi, un aģents ar piekļuvi pārlūkprogrammai tur strādā tā, kā strādātu jūs: publicē jūsu apstiprināto ierakstu, atbild uz komentāriem jūsu stilā un ziņo, kas noticis. Parole nonāk tieši lapā; aģents to nekad neredz. Jūs varat vērot pārlūkprogrammu, kamēr aģents strādā, un jebkurā brīdī pārņemt vadību.",
+    "link": "Kā tas darbojas un ko vēl tas aptver: <browsers>aģenti ar pārlūkprogrammām</browsers>."
+  },
+  "jobs": {
+    "title": "Ko mārketinga aģents dara nedēļas laikā",
+    "items": [
+      "<strong>Ieraksti.</strong> Tas sagatavo nedēļas ierakstus no tā, ko izlaidāt, parāda jums tos kanālā un publicē tos, ko apstiprināt.",
+      "<strong>Komentāri.</strong> Tas lasa komentārus jūsu lapās un atbild uz tiem, uz kuriem var; pārējos atnes jums.",
+      "<strong>Izpēte.</strong> Tas meklē tīmeklī, lasa konkurentu vietnes un cenrāžus savā pārlūkprogrammā un ieraksta dokumentā, kas mainījies.",
+      "<strong>Pirmdienas ziņojums.</strong> Jūsu iestatītajā laikā, piemēram, katru pirmdienu deviņos, tas nolasa jūsu pievienoto Google Analytics kontu un pasaka kanālam, kuri skaitļi mainījušies."
+    ],
+    "after": "Nessie neģenerē attēlus ierakstiem. Aģents izmanto fotoattēlus un grafiku, ko glabājat sadaļā Dokumenti."
+  },
+  "newsletters": {
+    "title": "Jaunumu vēstules no jūsu pašu pastkastes",
+    "text": "Veidojiet jaunumu vēstuli no blokiem: virsraksts, teksts, attēls, poga. Nosūtiet testu uz savu iesūtni, tad nosūtiet vai ieplānojiet to kontaktu sarakstam no savas komandas adreses. Pārskats parāda, kas atvēra, noklikšķināja, atteicās vai kam vēstule neaizgāja, salīdzinājumā ar jūsu vidējo rādītāju. Aģents var sazināties atkārtoti ar tiem, kas noklikšķināja, un persona apstiprina to, ko tas sūta. Jaunie abonenti pievienojas ar pieteikšanās veidlapu, ko apstiprina pa e-pastu.",
+    "guide": "Katrs solis: <guide>Jaunumu vēstules un veidlapas</guide>."
+  },
+  "outreach": {
+    "title": "Īsa ziņa daudziem cilvēkiem",
+    "text": "Piemēram: „Veikals pirmdien ir slēgts; jaunā ēdienkarte sākas piektdien.” Sazināšanās kampaņa nosūta vienu īsu ziņu sarakstam kā īsziņu vai e-pastu, katrai personai iztulkotu valodā, kas norādīta viņas kontakta ierakstā, un jūs izlasāt paraugu katrā valodā, pirms tā aiziet. Ziņu saņem tikai tie, kas piekrituši mārketinga ziņām. Kad aģents raksta katram atsevišķi, katra ziņa gaida izejošajās ziņās kopā ar aģenta iemesliem, līdz persona to nosūta.",
+    "guide": "Katrs solis: <guide>Sazināšanās un izejošās ziņas</guide>."
+  },
+  "lists": {
+    "title": "Viens kontaktu saraksts",
+    "text": "Ievietojiet kontaktus no izklājlapas, ielīmēta teksta, Mailchimp auditorijas vai savām LinkedIn saitēm. Tiek pievienots arī ikviens, kas jums raksta. Saraksti, piekrišana un katra saruna ir vienā ierakstā <crm>CRM</crm>, kas kopīgs ar pārdošanu un atbalstu."
+  },
+  "control": {
+    "title": "Nekas neaiziet neizlasīts",
+    "items": [
+      "Persona apstiprina katru ierakstu, jaunumu vēstuli un sazināšanās kampaņu, pirms tie aiziet.",
+      "Pirms aģenta pārlūkprogramma pāriet uz vietni, ko tai nav lūgts apmeklēt, tā jautā.",
+      "Katrs ieraksts un ziņa ir kanālā vai kontakta ierakstā, lai ikviens komandā to varētu izlasīt."
+    ]
+  },
+  "start": {
+    "title": "Sāciet ar vienu kontu",
+    "text": "Piesakieties komandas pārlūkprogrammā vienā sociālo tīklu kontā, dodiet vienam aģentam piekļuvi pārlūkprogrammai un palūdziet nākamās nedēļas ierakstus. Skatiet, kā to izmanto <brewery>alus darītava</brewery>, <restaurant>restorāns</restaurant> vai <shop>veikals</shop>, vai kā ar tiem pašiem kontaktiem strādā <sales>pārdošana</sales>.",
+    "cta": "Pieprasīt uzaicinājumu"
+  },
+  "week": {
+    "title": "Viens mārketinga aģents, viena parauga nedēļa",
+    "posts": "Ieraksti",
+    "drafted": "Sagatavoja aģents",
+    "approved": "Apstiprinājāt jūs",
+    "published": "Publicēts",
+    "comments": "Komentāri pa dienām",
+    "answered": "Atbildēja aģents",
+    "brought": "Nodots jums",
+    "days": [
+      "Pr",
+      "Ot",
+      "Tr",
+      "Ce",
+      "Pk",
+      "Se",
+      "Sv"
+    ],
+    "note": "Piemērs, nevis mērījums."
+  }
+}

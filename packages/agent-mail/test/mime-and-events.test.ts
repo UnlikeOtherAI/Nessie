@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildAddress, normalizeAddress, validateLocalPart } from '../src/address.js'
+import { normalizeAddress } from '../src/address.js'
+import { agentMailAddress, normalizeSenderRule, senderMatchesAnyRule, senderRuleCandidates } from '../src/agent-address.js'
 import { buildOutboundMime, parseInboundEmail, replySubject } from '../src/mime.js'
 import { resolveAgentMailReadiness } from '../src/readiness.js'
 import { bounceIsPermanent, parseSesNotification } from '../src/ses-events.js'
@@ -280,15 +281,24 @@ test('an unrecognised SES payload is dropped, never guessed at', () => {
   assert.equal(parseSesNotification('not json'), null)
 })
 
-test('local-part rules reject reserved, malformed and out-of-range names', () => {
-  assert.equal(validateLocalPart('research').ok, true)
-  assert.equal(validateLocalPart('Research').ok, true, 'case is normalized, not rejected')
-  assert.equal(validateLocalPart('postmaster').ok, false)
-  assert.equal(validateLocalPart('ab').ok, false)
-  assert.equal(validateLocalPart('a..b').ok, false)
-  assert.equal(validateLocalPart('-lead').ok, false)
-  assert.equal(validateLocalPart('has space').ok, false)
-  assert.equal(buildAddress('Research', 'Nessie.Works'), 'research@nessie.works')
+test('an agent address is its mailbox id under the agent subdomain', () => {
+  assert.equal(agentMailAddress('0B6F5D2E-1C3A-4E5F-8A9B-0C1D2E3F4A5B', 'Nessie.Works.'),
+    '0b6f5d2e-1c3a-4e5f-8a9b-0c1d2e3f4a5b@agent.nessie.works')
+})
+
+test('sender rules are an exact address or a whole domain and its subdomains', () => {
+  assert.equal(normalizeSenderRule(' Alerts@Sentry.io '), 'alerts@sentry.io')
+  assert.equal(normalizeSenderRule('@Sentry.io'), '@sentry.io')
+  assert.equal(normalizeSenderRule('sentry.io'), null)
+  assert.equal(normalizeSenderRule('@not a domain'), null)
+  assert.equal(normalizeSenderRule('two@@example.com'), null)
+  const rules = ['@sentry.io', 'jane@example.com']
+  assert.equal(senderMatchesAnyRule('noreply@md.sentry.io', rules), true)
+  assert.equal(senderMatchesAnyRule('alerts@sentry.io', rules), true)
+  assert.equal(senderMatchesAnyRule('alerts@evilsentry.io', rules), false)
+  assert.equal(senderMatchesAnyRule('JANE@example.com', rules), true)
+  assert.equal(senderMatchesAnyRule('john@example.com', rules), false)
+  assert.deepEqual(senderRuleCandidates('a@md.sentry.io'), ['a@md.sentry.io', '@md.sentry.io', '@sentry.io'])
 })
 
 test('address normalization extracts from a display-name header and refuses junk', () => {

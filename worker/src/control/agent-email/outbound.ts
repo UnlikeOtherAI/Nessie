@@ -11,7 +11,7 @@ import {
 import { assertMailboxExecutionAuthority } from './authority.js'
 import { recordConnectorUsage, QueueRetryAfterError, EmailAttachmentError } from '@nessie/runtime'
 import { HostedEmailSourceBindingSchema, type UoaSessionIdentity } from '@nessie/schemas'
-import { loadSignatureInlineImages, resolveMailboxDisplayName } from '@nessie/team-admin'
+import { allowMailboxCorrespondents, loadSignatureInlineImages, resolveMailboxSenderName } from '@nessie/team-admin'
 import type { EmailAttachment, FileService } from '@nessie/runtime'
 import { outboundFileManifest, readOutboundFiles, resumeOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
 import { enqueueQueueJob } from '../../queue.js'
@@ -147,7 +147,8 @@ export const queueOutboundEmail = async (
   })
   if (!mailbox) throw new Error('Mailbox not found.')
   await assertMailboxExecutionAuthority(deps.prisma, mailbox, deps)
-  const fromName = await resolveMailboxDisplayName(deps.prisma, { ...mailbox, uoaIdentity: input.uoaIdentity },
+  // Recipients read `{agent name} - {team name}`; both names are current, never a stored copy.
+  const fromName = await resolveMailboxSenderName(deps.prisma, { ...mailbox, uoaIdentity: input.uoaIdentity },
     { assuranceResolver: deps.humanAuthorityAdmission?.assuranceResolver })
   await input.beforePrepare?.()
 
@@ -208,6 +209,9 @@ export const queueOutboundEmail = async (
       data: { lastMessageAt: new Date(), messageCount: { increment: 1 } },
       where: { id: conversationId },
     })
+    // A person reviewed and sent this exact email, so its recipients may answer it.
+    await allowMailboxCorrespondents(tx, { mailboxId: mailbox.id,
+      recipients: [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])] })
     const queued = { conversationId, id: created.id, rfcMessageId }
     if (input.onQueued) await input.onQueued(tx, queued)
     else await enqueueQueueJob(tx, { idempotencyKey: `agent-email:send:${created.id}`,
@@ -254,7 +258,7 @@ const resolveOutboundThread = async (
       const newest = await tx.emailMessage.findFirst({
         orderBy: { occurredAt: 'desc' },
         select: { referencesIds: true, rfcMessageId: true },
-        where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null,
+        where: { conversationId: conversation.id, direction: 'inbound', folder: 'inbox', deletedAt: null,
           ...(frozen?.sourceMessageId ? { id: frozen.sourceMessageId } : {}) },
       })
       if (frozen?.sourceMessageId && !newest) throw new Error('Frozen email reply source is unavailable.')

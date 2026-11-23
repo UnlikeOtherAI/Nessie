@@ -170,12 +170,15 @@
     "figureCaption": "Dostęp: każdy przełącznik zapisuje się przy naciśnięciu."
   },
   "email": {
-    "title": "Daj mu adres e-mail",
+    "title": "Adres e-mail agenta",
     "steps": [
-      "Otwórz kartę <strong>Zaawansowane</strong> agenta, wybierz <strong>Dostęp</strong> i przejdź do <strong>E-mail</strong>.",
-      "Wpisz <strong>Nazwę przed @</strong>. Nessie informuje, czy jest <strong>Dostępna</strong>, czy <strong>Zajęta</strong>.",
-      "Włącz <strong>Może pisać e-maile do wysłania przez ciebie</strong>, jeśli ma przygotowywać odpowiedzi. Każdą wysyłasz, naciskając <strong>Wyślij</strong>.",
-      "Czytaj jego pocztę z jego adresu e-mail w sekcji <strong>Gdzie pracuje</strong> na karcie <strong>O agencie</strong> albo przez <strong>Otwórz skrzynkę</strong>. Wiadomości przeniesione do <strong>Spamu</strong> są usuwane po siedmiu dniach; <strong>Przywróć do Skrzynki</strong> przywraca jedną z nich."
+      "Każdy agent ma własny adres. Otwórz kartę <strong>Zaawansowane</strong> agenta, wybierz <strong>Dostęp</strong> i przejdź do <strong>E-mail</strong>, aby zobaczyć adres oraz nazwę, z której agent wysyła: nazwę agenta i nazwę twojego zespołu.",
+      "Włącz <strong>Odbieranie e-maili</strong>. Osoby z twojego zespołu mogą wtedy pisać do agenta. Jev najpierw sprawdza każdą wiadomość i wstrzymuje w <strong>Kwarantannie</strong> wszystko, co próbuje przejąć agenta.",
+      "W sekcji <strong>Gdy przychodzi e-mail</strong> napisz, co agent ma robić z pocztą, na przykład otwierać zgłoszenie dla każdego alertu Sentry, i naciśnij <strong>Zapisz instrukcje</strong>. Bez instrukcji agent zostawia pocztę w skrzynce i nic z nią nie robi.",
+      "Aby ktoś spoza zespołu mógł do niego pisać, dodaj tę osobę do <strong>Dozwolonych nadawców</strong>: adres albo @ i domenę dla wszystkich z tej domeny. Osoby, do których agent napisze po tym, jak naciśniesz <strong>Wyślij</strong>, zostaną dodane za ciebie. Poczta od <strong>Zablokowanych nadawców</strong> trafia od razu do <strong>Spamu</strong>.",
+      "Włącz <strong>Może pisać e-maile do wysłania przez ciebie</strong>, jeśli agent ma pisać e-maile. Każdy z nich wysyłasz, naciskając <strong>Wyślij</strong>.",
+      "Włącz <strong>Wysyłaj mi to, co on wysyła</strong>, aby otrzymywać e-maile, które wysyła do osób proszących o nie, na przykład tygodniowy raport. Każda osoba włącza i wyłącza to dla siebie. Właściciel lub administrator zespołu najpierw zezwala agentowi wysyłać do nich wiadomości, a e-mail wspominający coś, czego jeden z jego czytelników może nie widzieć, czeka, aż właściciel agenta naciśnie <strong>Wyślij</strong>.",
+      "<strong>Otwórz skrzynkę</strong>, aby przeczytać jego pocztę i całe wątki. Stamtąd nie da się pisać; zamiast tego poproś agenta. Wiadomości w <strong>Spamie</strong> lub <strong>Kwarantannie</strong> są usuwane po siedmiu dniach. <strong>Przywróć do Skrzynki</strong> albo <strong>Zwolnij do Skrzynki</strong> przywraca wiadomość, a <strong>Zablokuj nadawcę</strong> blokuje kogoś na stałe."
     ],
     "note": "E-mail zależy od tego, jak skonfigurowano twój Nessie. Tam, gdzie nie jest skonfigurowany, Dostęp mówi <strong>E-mail nie jest tu jeszcze dostępny.</strong>"
   },

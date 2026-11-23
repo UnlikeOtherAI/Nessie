@@ -23,6 +23,7 @@ import { BoardSourcesGuidePage } from './board-sources-guide'
 import { BoardsGuidePage } from './boards-guide'
 import { BrowsersPage } from './browsers'
 import { BrowsersGuidePage } from './browsers-guide'
+import { CommunicationPage } from './communication'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
@@ -44,6 +45,7 @@ import { FolderSyncPage } from './folder-sync'
 import { InstallationPage } from './installation'
 import { LocalAiPage } from './local-ai'
 import { LocalModelsGuidePage } from './local-models-guide'
+import { MarketingPage } from './marketing'
 import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
 import { NewBusinessPage } from './new-business'
@@ -56,6 +58,7 @@ import { SalesAgentGuidePage } from './sales-agent-guide'
 import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
 import { SpreadsheetsPage } from './spreadsheets'
+import { SupportPage } from './support'
 import { TablesGuidePage } from './tables-guide'
 import { TermsPage } from './terms'
 import { YourSettingsPage } from './your-settings'
@@ -151,6 +154,31 @@ export const pages: Page[] = [
     group: 'solutions',
     namespaces: ['crm'],
     path: '/crm',
+  },
+  {
+    // The marketing area's page: agents with browsers in the team's social
+    // accounts, and what Clients sends. `/browsers` has the mechanics.
+    Component: MarketingPage,
+    copy: pageMetaCopy('marketing'),
+    group: 'solutions',
+    namespaces: ['demos', 'docsNewsletters', 'docsOutreach', 'marketing'],
+    path: '/marketing',
+  },
+  {
+    // The communication area's page: the team chat itself.
+    Component: CommunicationPage,
+    copy: pageMetaCopy('communication'),
+    group: 'solutions',
+    namespaces: ['communication', 'demos'],
+    path: '/communication',
+  },
+  {
+    // The support area's page: the Clients inbox and answers from documents.
+    Component: SupportPage,
+    copy: pageMetaCopy('support'),
+    group: 'solutions',
+    namespaces: ['crm', 'docsChannels', 'support'],
+    path: '/support',
   },
   {
     Component: EmployeesPage,

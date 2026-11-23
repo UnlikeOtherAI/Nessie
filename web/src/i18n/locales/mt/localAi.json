@@ -50,5 +50,22 @@
     "title": "Waqqafha",
     "text": "Il-gwida pass pass, bl-indirizzi eżatti li jaħdmu u tifsira ta’ kull status, hija <guide>Mudelli tal-IA fuq il-kompjuters tiegħek</guide>. L-installazzjoni tal-app hija f’<setup>Waqqaf Nessie Computer</setup>.",
     "cta": "Itlob stedina"
+  },
+  "routes": {
+    "label": "Fejn imur it-talba",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Il-kompjuter jew in-netwerk tal-uffiċċju tiegħek",
+    "plan": {
+      "title": "Il-pjan tal-IA tiegħek",
+      "program": "Codex jew Claude Code",
+      "provider": "OpenAI jew Anthropic",
+      "note": "Il-mudell jaħdem fuq il-cloud tal-provditur."
+    },
+    "hosted": {
+      "title": "Mudell li tospita int",
+      "server": "Is-server tal-mudelli tiegħek",
+      "note": "It-talba ma tmurx lil hinn min-netwerk tiegħek."
+    }
   }
 }

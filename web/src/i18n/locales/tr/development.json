@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Nessie’nin Dev bölümünde bir kodlama oturumu: bir derleme Mac’inde Claude Code, projenin testlerini çalıştırmak istiyor; onaylama ve reddetme düğmeleriyle.",
     "caption": "Claude Code bir komut çalıştırmadan önce sorar. Sahibi, Dev’den yanıtlar."
+  },
+  "flow": {
+    "label": "Plandan incelenmiş koda",
+    "you": "Siz",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "İşi siz anlatırsınız."
+      },
+      {
+        "title": "Görevler",
+        "text": "CTO bunları panoya yazar."
+      },
+      {
+        "title": "Oturum",
+        "text": "Claude Code veya Codex bilgisayarınızda çalışır."
+      },
+      {
+        "title": "Onay",
+        "text": "Sorularını Dev’den yanıtlarsınız."
+      },
+      {
+        "title": "İnceleme",
+        "text": "Sonucu siz kontrol edersiniz."
+      }
+    ]
   }
 }

@@ -170,12 +170,15 @@
     "figureCaption": "Pristup: svaki prekidač se čuva čim ga pritisnete."
   },
   "email": {
-    "title": "Dajte mu imejl adresu",
+    "title": "Njegova imejl adresa",
     "steps": [
-      "Otvorite karticu <strong>Napredno</strong> agenta, izaberite <strong>Pristup</strong> i idite na <strong>Imejl</strong>.",
-      "Ukucajte <strong>Ime pre @</strong>. Nessie kaže da li je <strong>Dostupno</strong> ili <strong>Zauzeto</strong>.",
-      "Uključite <strong>Može da piše imejlove koje vi šaljete</strong> ako treba da pravi nacrte odgovora. Vi pritiskate <strong>Pošalji</strong> na svakom.",
-      "Čitajte njegovu poštu sa njegove imejl adrese pod <strong>Gde radi</strong> na kartici <strong>O agentu</strong>, ili <strong>Otvori inbox</strong>. Pošta premeštena u <strong>Neželjenu</strong> briše se posle sedam dana; <strong>Vrati u inbox</strong> vraća jednu."
+      "Svaki agent ima sopstvenu adresu. Otvorite karticu agenta <strong>Napredno</strong>, izaberite <strong>Pristup</strong> i idite na <strong>Imejl</strong> da je vidite, zajedno sa imenom sa kojim šalje poruke: ime agenta i ime vašeg tima.",
+      "Uključite <strong>Prijem imejla</strong>. Ljudi u vašem timu mu tada mogu slati imejlove. Jev prvo proverava svaku poruku i zadržava sve što pokušava da preuzme agenta u <strong>Karantin</strong>.",
+      "U delu <strong>Kada stigne imejl</strong> napišite šta treba da radi sa svojom poštom, na primer da otvori zadatak za svako Sentry upozorenje, i pritisnite <strong>Sačuvaj uputstva</strong>. Bez uputstava zadržava poštu u inboxu i ništa ne radi s njom.",
+      "Da bi neko van tima mogao da mu šalje imejlove, dodajte ga u <strong>Dozvoljene pošiljaoce</strong>: adresu, ili @ i domen za sve iz tog domena. Ljudi kojima pošalje imejl posle toga što vi pritisnete <strong>Pošalji</strong> dodaju se za vas. Pošta od <strong>Blokiranih pošiljalaca</strong> ide pravo u <strong>Neželjenu</strong>.",
+      "Uključite <strong>Može da piše imejlove koje vi šaljete</strong> ako treba da piše imejlove. Svaki pošaljete vi, pritiskom na <strong>Pošalji</strong>.",
+      "Uključite <strong>Pošiljaj mi ono što šalje</strong> da biste dobijali e-poruke koje on šalje ljudima koji ih traže, na primer nedeljni izveštaj. Svaka osoba to sama uključuje i isključuje. Vlasnik ili administrator tima prvo dozvoljava agentu da im šalje, a e-poruka koja pominje nešto što jedan od njegovih čitalaca možda ne sme da vidi čeka da vlasnik agenta pritisne <strong>Pošalji</strong>.",
+      "<strong>Otvori inbox</strong> da pročitate njegovu poštu i cele niti. Odatle ne možete da pišete; umesto toga zatražite od agenta. Pošta u <strong>Neželjenoj</strong> ili <strong>Karantinu</strong> briše se posle sedam dana. <strong>Vrati u inbox</strong> ili <strong>Pusti u inbox</strong> vraća poruku, a <strong>Blokiraj pošiljaoca</strong> zauvek zaustavlja nekoga."
     ],
     "note": "Imejl zavisi od toga kako je vaš Nessie podešen. Gde nije, Pristup kaže <strong>Imejl ovde još nije dostupan.</strong>"
   },

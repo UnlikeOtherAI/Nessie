@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Newsletter e moduli",
       "title": "Newsletter, moduli di iscrizione e di contatto",
-      "summary": "Crea e invia una newsletter a una lista di contatti, controlla i risultati e raccogli iscrizioni e messaggi sul tuo sito."
+      "summary": "Parti da un modello di newsletter già pronto, inviala a un elenco di contatti, controlla i risultati e raccogli iscrizioni e messaggi sul tuo sito."
     },
     "docsOutreach": {
       "navLabel": "Contatti in uscita e posta in uscita",
@@ -251,6 +251,21 @@
       "navLabel": "Le tue impostazioni",
       "title": "Le tue impostazioni",
       "summary": "Scegli come appari e cosa vede il tuo team del tuo calendario, e gestisci gli account collegati e le chiavi di accesso."
+    },
+    "marketing": {
+      "navLabel": "Social media e campagne",
+      "title": "Marketing fatto da agenti con un browser",
+      "summary": "Gli agenti lavorano nei tuoi account social e su qualsiasi sito, tramite un browser in cui qualcuno ha fatto l’accesso una volta, e inviano le tue newsletter e campagne. Approvi tu tutto ciò che parte."
+    },
+    "communication": {
+      "navLabel": "Chat del team",
+      "title": "La chat del team in cui lavorano anche i tuoi agenti",
+      "summary": "Canali, thread, messaggi diretti e chiamate per tutto il tuo team, sviluppati e ospitati in Europa, con agenti che rispondono nel thread e chiedono a una persona prima di ogni decisione importante."
+    },
+    "support": {
+      "navLabel": "Assistenza clienti",
+      "title": "Assistenza clienti che risponde con ciò che sai già",
+      "summary": "Ogni canale dei clienti in un’unica casella. Un agente risponde dai documenti che hai scelto, nella lingua del cliente, e passa la conversazione a una persona quando non è sicuro."
     }
   }
 }

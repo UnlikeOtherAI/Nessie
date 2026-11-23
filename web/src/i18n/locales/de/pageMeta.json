@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Newsletter und Formulare",
       "title": "Newsletter, Anmelde- und Kontaktformulare",
-      "summary": "Erstellen und versenden Sie Newsletter an Kontaktlisten, prüfen Sie die Ergebnisse und sammeln Sie Anmeldungen und Nachrichten auf Ihrer Website."
+      "summary": "Beginnen Sie einen Newsletter mit einer fertigen Vorlage, senden Sie ihn an eine Kontaktliste, prüfen Sie das Ergebnis und sammeln Sie Anmeldungen und Nachrichten auf Ihrer Website."
     },
     "docsOutreach": {
       "navLabel": "Kontaktaufnahme und Postausgang",
@@ -251,6 +251,21 @@
       "navLabel": "Ihre Einstellungen",
       "title": "Ihre Einstellungen",
       "summary": "Wählen Sie, wie Sie erscheinen und was Ihr Team von Ihrem Kalender sieht, und kümmern Sie sich um Ihre verbundenen Konten und Zugriffsschlüssel."
+    },
+    "marketing": {
+      "navLabel": "Social Media und Kampagnen",
+      "title": "Marketing durch Agenten mit Browsern",
+      "summary": "Agenten arbeiten in Ihren Social-Media-Konten und auf jeder Website über einen Browser, in dem Sie sich einmal angemeldet haben, und versenden Ihre Newsletter und Kampagnen. Sie genehmigen, was hinausgeht."
+    },
+    "communication": {
+      "navLabel": "Team-Chat",
+      "title": "Team-Chat, in dem auch Ihre Agenten arbeiten",
+      "summary": "Kanäle, Threads, Direktnachrichten und Anrufe für Ihr ganzes Team, in Europa entwickelt und gehostet, mit Agenten, die im Thread antworten und vor jeder wichtigen Handlung nachfragen."
+    },
+    "support": {
+      "navLabel": "Kundensupport",
+      "title": "Kundensupport, der aus Ihrem Wissen antwortet",
+      "summary": "Alle Kundenkanäle in einem Posteingang. Ein Agent antwortet aus den Dokumenten, die Sie ausgewählt haben, in der Sprache des Kunden und übergibt an eine Person, wenn er unsicher ist."
     }
   }
 }

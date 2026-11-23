@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Sesja kodowania w sekcji Dev Nessie: Claude Code na maszynie do budowania z Mac pyta o uruchomienie testów projektu, z przyciskami zatwierdzenia lub odrzucenia.",
     "caption": "Claude Code pyta, zanim uruchomi polecenie. Właściciel odpowiada z Dev."
+  },
+  "flow": {
+    "label": "Od planu do sprawdzonego kodu",
+    "you": "Ty",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Opisujesz pracę."
+      },
+      {
+        "title": "Zgłoszenia",
+        "text": "CTO zapisuje je na tablicy."
+      },
+      {
+        "title": "Sesja",
+        "text": "Claude Code lub Codex pracuje na twoim komputerze."
+      },
+      {
+        "title": "Zatwierdzenie",
+        "text": "Odpowiadasz na jego pytania z Dev."
+      },
+      {
+        "title": "Przegląd",
+        "text": "Sprawdzasz wynik."
+      }
+    ]
   }
 }

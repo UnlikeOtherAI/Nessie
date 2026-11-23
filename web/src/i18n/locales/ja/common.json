@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — AI社員でチームを強化",
-    "homeDescription": "Nessieは、専用のメールアドレスと電話番号を持つAI社員をチームに提供します。下準備を担う営業部門、すべての顧客チャンネルに対応するCRM、キャンペーン、あらゆる言語でのサポート、そして既存のソフトウェアの中で働くデジタル社員です。欧州製のSlack代替製品で、企業のお客様は当社のサポートのもと、自社のインフラ上で運用することもできます。ご自身のマシンを接続するにはNessie Computerをインストールしてください。",
+    "homeDescription": "Nessieは、チームの人と同じチャットで働くAI社員を提供します。新規案件を見つけ、御社のコンピューター上でソフトウェアを開発し、専用のブラウザーでマーケティングを運用し、御社のドキュメントをもとにお客様へ回答します。欧州製のSlack代替製品で、企業のお客様は当社のサポートのもと、自社のインフラ上で運用することもできます。ご自身のマシンを接続するにはNessie Computerをインストールしてください。",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "ソリューション",
+      "areas": {
+        "sales": {
+          "label": "営業",
+          "summary": "案件を見つけるのは、私たち。成約するのは、御社の営業担当。"
+        },
+        "development": {
+          "label": "開発",
+          "summary": "チケットの作成から実装まで、御社のコンピューターで。"
+        },
+        "marketing": {
+          "label": "マーケティング",
+          "summary": "ブラウザーを使うエージェントが、御社のアカウントで作業します。"
+        },
+        "communication": {
+          "label": "コミュニケーション",
+          "summary": "エージェントも一緒に働くチームチャット。"
+        },
+        "support": {
+          "label": "サポート",
+          "summary": "御社のドキュメントをもとに、すべてのチャンネルで回答します。"
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "新規受注の獲得",
           "summary": "御社の市場にあるすべての入札と買い手を見守り、営業担当者に設定済みの商談をお渡しします。"
         },
         "sales": {
-          "label": "営業部門",
-          "summary": "見込み客リスト、初回連絡、フォローアップはエージェントが担当し、有望な見込み客は担当者へ引き継ぎます。"
+          "label": "営業部門"
         },
         "crm": {
-          "label": "CRMと顧客チャンネル",
-          "summary": "ウェブサイトチャット、テキスト、共有メールボックス、ニュースレター、ソーシャル。"
-        },
-        "employees": {
-          "label": "デジタル社員",
-          "summary": "1つのスニペットを貼るだけで、普段お使いのソフトウェアの中にエージェントを組み込めます。"
-        },
-        "browsers": {
-          "label": "ブラウザを使うエージェント",
-          "summary": "アカウントに一度サインインすれば、コネクタの有無にかかわらず、エージェントがどのWebサイトでも作業します。"
-        },
-        "sharedDocuments": {
-          "label": "共有ドキュメント",
-          "summary": "人とエージェントが一緒に作業するドキュメント、spreadsheet、ファイル。"
+          "label": "CRMと顧客チャンネル"
         },
         "development": {
-          "label": "ソフトウェア開発",
-          "summary": "CTO エージェントがチケットを書き、あなた自身のコンピューターで実装します。"
-        },
-        "localAi": {
-          "label": "自分の AI モデル",
-          "summary": "自分の AI プランや自分でホストするモデルでエージェントを動かせます。"
-        },
-        "agents": {
-          "label": "AIエージェント",
-          "summary": "会話でエージェントを説明し、作業中も主導権を握り続けます。"
+          "label": "ソフトウェア開発"
         },
         "projectManagement": {
-          "label": "プロジェクト管理",
-          "summary": "人とエージェントが並んで作業するボードとチケット。"
+          "label": "プロジェクト管理"
+        },
+        "localAi": {
+          "label": "自分の AI モデル"
+        },
+        "marketing": {
+          "label": "SNSとキャンペーン"
+        },
+        "browsers": {
+          "label": "ブラウザを使うエージェント"
+        },
+        "communication": {
+          "label": "チームチャット"
+        },
+        "agents": {
+          "label": "AIエージェント"
+        },
+        "support": {
+          "label": "顧客サポート"
+        },
+        "sharedDocuments": {
+          "label": "共有ドキュメント"
+        },
+        "employees": {
+          "label": "デジタル社員"
         },
         "industries": {
           "label": "業種別",
@@ -118,13 +140,16 @@
       "title": "ソリューション",
       "sales": "営業部門",
       "crm": "CRMと顧客チャンネル",
-      "employees": "デジタル社員",
-      "browsers": "ブラウザを使うエージェント",
-      "sharedDocuments": "共有ドキュメント",
       "development": "ソフトウェア開発",
-      "localAi": "自分の AI モデル",
-      "agents": "AIエージェント",
       "projectManagement": "プロジェクト管理",
+      "localAi": "自分の AI モデル",
+      "marketing": "SNSとキャンペーン",
+      "browsers": "ブラウザを使うエージェント",
+      "communication": "チームチャット",
+      "agents": "AIエージェント",
+      "support": "顧客サポート",
+      "sharedDocuments": "共有ドキュメント",
+      "employees": "デジタル社員",
       "industries": "業種別"
     },
     "documentation": {

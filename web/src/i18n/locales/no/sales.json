@@ -53,5 +53,15 @@
     "title": "Se det i ditt fag",
     "text": "Siden for <brewery>bryggeri</brewery> følger en tekst-først-strategi på tvers av hver pub i landet; sidene for <architects>arkitektkontor</architects> og <builders>byggefirma</builders> følger kommuner og anbud; siden for <recruiters>rekruttering</recruiters> henter kandidater over natten. De samme mekanismene kjører på <crm>CRM, telefonnumre og delte postbokser</crm>.",
     "cta": "Be om en invitasjon"
+  },
+  "day": {
+    "title": "En selgers dag",
+    "before": "Uten agenter",
+    "after": "Med agenter",
+    "legwork": "Forarbeid: lister, første meldinger, oppfølging, research",
+    "approve": "Godkjenne det agentene sender",
+    "talk": "Samtaler med interesserte kjøpere",
+    "hours": "{{count}} t",
+    "note": "En illustrasjon av en arbeidsdag på åtte timer, ikke en måling."
   }
 }

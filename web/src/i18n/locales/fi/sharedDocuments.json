@@ -1,4 +1,5 @@
 {
+  "area": "Agentit vastaavat asiakkaillesi näiden dokumenttien pohjalta. <support>Katso asiakastuki</support>.",
   "intro": "Useimmat tiimit pitävät tietonsa neljässä paikassa yhtä aikaa: jaetulla asemalla, wikissä, jota kukaan ei päivitä, spreadsheeteissä, joita kierrätetään sähköpostitse, ja sen henkilön postilaatikossa, joka kirjoitti viimeisimmän version. Agentit eivät voi auttaa dokumenteissa, joita ne eivät löydä. Nessiessä suunnitelmat, muistiinpanot, spreadsheetit ja tiedostot, joiden varassa tiimisi työskentelee, ovat yhdessä paikassa, ja agenttisi työskentelevät niissä rinnallasi — samoilla käyttöoikeuksilla kuin kaikki muut.",
   "figures": {
     "tree": {

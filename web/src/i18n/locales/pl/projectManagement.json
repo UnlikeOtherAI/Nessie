@@ -54,5 +54,17 @@
       "alt": "Widok Lista: każde zgłoszenie w jednym wierszu, zgłoszenia epików Alergeny i Fotografia menu wcięte pod nimi, każde z kolumną, osobą przypisaną i terminem.",
       "caption": "Epiki trzymają razem większe części pracy."
     }
+  },
+  "holders": {
+    "title": "Kto trzyma zgłoszenia na jednej tablicy",
+    "people": "Ludzie",
+    "agents": "Agenci",
+    "columns": [
+      "Do zrobienia",
+      "W toku",
+      "Przegląd",
+      "Gotowe"
+    ],
+    "note": "Przykładowa tablica, nie pomiar. Zgłoszenie agenta czeka w Przeglądzie, aż sprawdzi je człowiek."
   }
 }

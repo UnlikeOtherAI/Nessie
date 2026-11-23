@@ -2,22 +2,21 @@
 
 The product contract is [agent email](../emails.md). Mailboxes are keyed by
 agent, selected team and nullable principal. PA and private inboxes reuse their
-existing personal homes; shared inbox operations use a private system channel.
+existing personal homes; shared inbox operations use a private system channel
+that starts without members. Every agent's address is `{mailboxId}@agent.<domain>`,
+allocated by `ensureAgentMailbox` on the first entitled read under one advisory
+lock per agent, team and principal, with receiving and sending off.
 `resolveAgentMailboxAuthority` is the live read/edit gate, and
 `canReadAgentMailbox` applies it to a specific mailbox, including attachments
 and operations-room reads. A paused mailbox remains readable but cannot receive
-or send; retirement reserves its address permanently.
+or send, and keeps its address.
 
-The address options route reads authoritative `slug` and `orgSlug` from the
-signed `/org/me` response's exact `org.team_directory` entry, matching both
-stable external organisation and selected-team ids and current membership.
-That API supports authorised cross-product organisations; the domain-only
-`/domain/teams/:id/address` endpoint is origin-domain scoped and is not the
-mailbox label contract. Missing membership, labels or credentials refuse;
-there is no guessed-label or alternate-domain fallback. PA names also use
-the existing UOA APIs. PA assignments persist only a stable subject,
-mail label and collision number. An organisation-scoped transaction lock and
-unique constraints reserve assignments and mailbox identities. Ordinary names
+Addresses carry no team, organisation or person label, so nothing is read from
+UOA to allocate one. The sender name reads the team's and organisation's
+current names from the signed `/org/me` response's exact
+`org.team_directory` entry (`readUoaTeamNames`), matching both stable external
+ids and current membership; a PA's name reads its person's current UOA profile.
+A team name UOA cannot return leaves the agent's own name as the sender; there is no guessed name. Ordinary names
 use a team-scoped database expression index over the single
 `nessie_agent_name_key` function (NFKC, Unicode whitespace trim, database lowercase)
 names, covering direct creation, Designer, Store installation and rename writes.
@@ -27,10 +26,10 @@ already reserved. The preceding migration records every exact change in
 `agent_name_remediations`; the index migration still reports and refuses any
 remaining collision rather than silently changing it.
 
-New database capability defaults are off. Existing active mailboxes preserve
-their earlier explicit allocation and send-policy permissions during migration.
-Newly allocated mailboxes enable receipt but leave sending off, and use
-`approval`. Older stored `auto_reply`/`auto` values remain readable but cannot
+New database capability defaults are off. Existing mailboxes keep their
+permissions; the 2026-11-23 migration re-addresses them as their id under the
+agent subdomain. Newly allocated mailboxes leave receipt and sending off, and
+use `approval`. Older stored `auto_reply`/`auto` values remain readable but cannot
 bypass human approval. Jev admits useful draft preparation; the exact reviewed
 approval is required at queueing and at SES. Enabling stores
 the authorizing principal's existing inference origin and a fresh consent id;
@@ -39,8 +38,10 @@ epoch, never infer authority from the sender's headers. Pausing retains history
 and address identity; resuming does not automatically restore sending.
 
 Focused coverage is `packages/team-admin/test/agent-mailbox-identity-db.test.ts`:
-ASCII normalization, concurrent PA assignment, the same person's number across
-teams, principal separation, pause/resume and concurrent Unicode agent names.
+concurrent first reads, one mailbox per person and team, principal separation,
+pause/resume keeping the address, sender lists and concurrent
+Unicode agent names; `agent-mailbox-display.test.ts` and `uoa-team-names.test.ts`
+cover sender names.
 Run `test:agent-email-identity --filter=@nessie/team-admin` through Turbo with an exclusive migrated `DATABASE_URL`, bounded
 concurrency and the workspace dependency builds. The integration run also needs
 the API mailbox and worker email gates plus the shared UI journey. Shared mailbox
@@ -78,11 +79,6 @@ agent visibility removes these scopes immediately.
 Run the runtime projection gate through the same Turbo task with
 `--filter=@nessie/worker`; it exercises offered tools and call authorization.
 
-
-PA preview and allocation reserve the fully rendered local part across the
-organisation. Numeric base labels and retired addresses participate alongside
-assignment numbers; a unique expression index protects the final assignment
-identity. An existing subject keeps its original base and number.
 
 The same exact required scopes are passed for message feeds, read cursors,
 conversation previews, unread/activity previews, history reads and disclosure

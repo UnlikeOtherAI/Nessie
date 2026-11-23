@@ -174,7 +174,7 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
       )}
 
       <Section title={t('access.email')}>
-        <AgentEmailSection agentId={agent.id} followsName={agent.agentKind === 'personal_assistant'} key={agent.id} />
+        <AgentEmailSection agentId={agent.id} key={agent.id} />
       </Section>
 
       {/* A Clients channel takes a team agent, or its owner's Personal Assistant on a personal number. */}

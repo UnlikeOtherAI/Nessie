@@ -170,12 +170,15 @@
     "figureCaption": "Aċċess: kull switch jisejvja hekk kif tagħfsu."
   },
   "email": {
-    "title": "Agħtih indirizz tal-email",
+    "title": "L-indirizz tal-email tiegħu",
     "steps": [
-      "Iftaħ it-tab <strong>Avvanzat</strong> tal-aġent, agħżel <strong>Aċċess</strong> u mur għal <strong>Email</strong>.",
-      "Ikteb l-<strong>Isem qabel il-@</strong>. Nessie jgħid jekk huwiex <strong>Disponibbli</strong> jew <strong>Mehud</strong>.",
-      "Ixgħel <strong>Jista’ jikteb emails biex tibgħat</strong> jekk għandu jabbozza tweġibiet. Int tagħfas <strong>Ibgħat</strong> fuq kull wieħed.",
-      "Aqra l-posta tiegħu mill-indirizz tal-email tiegħu taħt <strong>Fejn jaħdem</strong> fit-tab <strong>Dwar</strong>, jew <strong>Iftaħ il-kaxxa tal-posta</strong>. Il-posta mmexxija għal <strong>Spam</strong> titħassar wara sebat ijiem; <strong>Erġa’ tpoġġi fil-Kaxxa tal-Posta</strong> iġġibha lura."
+      "Kull aġent għandu l-indirizz tiegħu stess. Iftaħ it-tab <strong>Avvanzat</strong> tal-aġent, agħżel <strong>Aċċess</strong> u mur għal <strong>Email</strong> biex tara l-indirizz u l-isem li bih jibgħat: l-isem tal-aġent u dak tat-tim tiegħek.",
+      "Ixgħel <strong>Jirċievi email</strong>. Imbagħad il-membri tat-tim tiegħek jistgħu jibagħtulu email. Jev jiċċekkja kull messaġġ l-ewwel u jżomm kull ma jipprova jieħu kontroll tal-aġent fil-<strong>Kwarantina</strong>.",
+      "Taħt <strong>Meta jasal email</strong>, ikteb x’għandu jagħmel bil-posta tiegħu, pereżempju tiftaħ kompitu għal kull allarm ta’ Sentry, u agħfas <strong>Ħażen l-istruzzjonijiet</strong>. Mingħajr istruzzjonijiet iżomm il-posta fil-kaxxa tiegħu u ma jagħmel xejn biha.",
+      "Biex xi ħadd barra mit-tim jibagħtlu email, żidu fil-<strong>Mittenti permessi</strong>: indirizz, jew @ u d-dominju għal kulħadd hemm. In-nies li jibgħatilhom wara li tagħfas <strong>Ibgħat</strong> jiżdiedu għalik awtomatikament. Il-posta mill-<strong>Mittenti mblukkati</strong> tmur direttament fl-<strong>Spam</strong>.",
+      "Ixgħel <strong>Jista’ jikteb emails biex tibgħat</strong> jekk għandu jikteb emails. Int tagħfas <strong>Ibgħat</strong> fuq kull wieħed.",
+      "Ixgħel <strong>Ibgħatli dak li jibgħat</strong> biex tirċievi l-emails li jibgħat lill-persuni li jitolbuhom, bħal rapport kull ġimgħa. Kull persuna tixgħelha u titfiha għaliha nnifisha. Sid jew amministratur tat-tim l-ewwel jagħti lill-aġent il-permess li jibgħathom, u email li jsemmi xi ħaġa li wieħed mill-qarrejja tiegħu jista’ ma jarax jistenna li s-sid tal-aġent jagħfas <strong>Ibgħat</strong>.",
+      "<strong>Iftaħ il-kaxxa tal-posta</strong> biex taqra l-posta tiegħu u l-ħjut kollha. Ma tistax tikteb minn hemm; staqsih lill-aġent. Il-posta f’<strong>Spam</strong> jew f’<strong>Kwarantina</strong> titħassar wara sebat ijiem. <strong>Erġa’ tpoġġi fil-Kaxxa tal-Posta</strong> jew <strong>Ħalli jidħol fil-Kaxxa tal-Posta</strong> iġġib messaġġ lura, u <strong>Iblukkja l-mittent</strong> iwaqqaf lil xi ħadd għal dejjem."
     ],
     "note": "L-email jiddependi kif inhu mwaqqaf Nessie tiegħek. Fejn ma jkunx, l-Aċċess jgħid <strong>L-email mhix disponibbli hawn għadhom.</strong>"
   },

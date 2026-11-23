@@ -54,5 +54,17 @@
       "alt": "La vista de llista: cada tasca ocupa una línia; les tasques de les èpiques Etiquetes d'al·lèrgens i Fotografia del menú apareixen sagnades a sota, cadascuna amb la columna, el responsable i el termini.",
       "caption": "Les èpiques agrupen les feines més grans."
     }
+  },
+  "holders": {
+    "title": "Qui té els tiquets d’un tauler",
+    "people": "Persones",
+    "agents": "Agents",
+    "columns": [
+      "Per fer",
+      "En curs",
+      "Revisió",
+      "Fet"
+    ],
+    "note": "Un tauler d’exemple, no una mesura. El tiquet d’un agent espera a Revisió fins que una persona el comprova."
   }
 }

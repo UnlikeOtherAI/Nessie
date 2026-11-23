@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Nuachtlitreacha agus foirmeacha",
       "title": "Nuachtlitreacha, foirmeacha clárúcháin agus teagmhála",
-      "summary": "Cruthaigh nuachtlitir agus seol chuig liosta teagmhálaithe í, féach ar a torthaí agus bailigh clárúcháin agus teachtaireachtaí ar do shuíomh gréasáin."
+      "summary": "Tosaigh nuachlitir ó dhearadh críochnaithe, seol chuig liosta teagmhálaithe í, féach ar a feidhmíocht, agus bailigh clárúcháin agus teachtaireachtaí ar do shuíomh gréasáin."
     },
     "docsOutreach": {
       "navLabel": "Teagmháil amach agus an Bosca Amach",
@@ -251,6 +251,21 @@
       "navLabel": "Do shocruithe",
       "title": "Do shocruithe",
       "summary": "Roghnaigh an chuma atá ort agus cad a fheiceann d’fhoireann de d’fhéilire, agus tabhair aire do do chuntais nasctha agus d’eochracha rochtana."
+    },
+    "marketing": {
+      "navLabel": "Meáin shóisialta agus feachtais",
+      "title": "Margaíocht ag gníomhairí a bhfuil brabhsálaithe acu",
+      "summary": "Oibríonn gníomhairí i do chuntais shóisialta agus ar aon suíomh gréasáin trí bhrabhsálaí ar shínigh tú isteach ann uair amháin, agus seolann siad do nuachlitreacha agus do fheachtais. Ceadaíonn tusa gach rud a théann amach."
+    },
+    "communication": {
+      "navLabel": "Comhrá foirne",
+      "title": "Comhrá foirne ina n-oibríonn do ghníomhairí freisin",
+      "summary": "Cainéil, snáitheanna, teachtaireachtaí díreacha agus glaonna do d’fhoireann ar fad, tógtha agus óstáilte san Eoraip, le gníomhairí a fhreagraíonn sa snáithe agus a fhiafraíonn díot sula ndéanann siad aon rud tábhachtach."
+    },
+    "support": {
+      "navLabel": "Tacaíocht custaiméirí",
+      "title": "Tacaíocht custaiméirí a fhreagraíonn as an méid a bhfuil ar eolas agat",
+      "summary": "Gach cainéal custaiméara in aon bhosca isteach amháin. Freagraíonn gníomhaire as na doiciméid a roghnaigh tú, i dteanga an chustaiméara, agus tugann sé an comhrá do dhuine nuair nach bhfuil sé cinnte."
     }
   }
 }

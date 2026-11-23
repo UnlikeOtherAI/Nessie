@@ -1,5 +1,15 @@
 {
   "intro": "A Személyek oldalon látja, kik tartoznak ahhoz a csapathoz, amellyel dolgozik. Innen új személyt hívhat meg, és nyomon követheti a még függőben lévő meghívókat. A szervezet tulajdonosai és adminisztrátorai ugyanezen az oldalon kezelik a szervezet összes személyét is.",
+  "figures": {
+    "calendar": {
+      "alt": "A Naptár oldal, soronként egy személlyel: foglalt blokkok, csíkozott idő a távollét és a munkaidőn kívüli idő jelzésére, három sor, amely megmondja, miért nem látszik naptár, és egy zöld szabad blokk az első sorban.",
+      "caption": "A Mindenki szabad azt mutatja, mikor dolgozik és szabad mindenki, akinek a naptárát ellenőrizni lehet."
+    },
+    "nessieCalendars": {
+      "alt": "A Naptár oldal: csapatnaptár sorként az emberek fölött, benne egy eseménnyel, és ugyanez az esemény annak a személynek a sorában, akit megnevez.",
+      "caption": "A csapatnaptár sor az emberek fölött áll. Az eseményei azoknak a személyeknek veszik el az idejét, akiket megneveznek."
+    }
+  },
   "sections": {
     "where": {
       "title": "Hol találja",
@@ -55,6 +65,40 @@
       "text": [
         "A hozzáférésük szüneteltetett személyek kimaradnak a listákból. Ha látni szeretné őket, kapcsolja be az <strong>Inaktívak megjelenítése</strong> kapcsolót a fülsor végén, a <strong>Tagok</strong> vagy az <strong>A szervezet összes tagja</strong> oldalon. A lista ekkor a deaktivált személyeket mutatja az aktívak helyett.",
         "Ha vissza szeretné adni valakinek a hozzáférését, egy tulajdonos vagy adminisztrátor bekapcsolja a kapcsolót, megnyitja a személyt az <strong>A szervezet összes tagja</strong> fülön, és megnyomja a <strong>Újraaktiválás a szervezetben</strong> gombot."
+      ]
+    },
+    "calendar": {
+      "title": "Nézze meg, ki szabad, és ütemezzen megbeszélést",
+      "text": [
+        "A <strong>Naptár</strong> a csapat idejét egy oldalon mutatja: minden személynek külön sora van, a nap óráit pedig vízszintesen látja. A színes blokk az az idő, amikor az adott személy foglalt. A csíkozott idő az az idő, amikor távol van vagy nem dolgozik. Az első sorban lévő zöld blokk, a <strong>Mindenki szabad</strong>, azt az időt jelzi, amikor a képernyőn látható mindenki dolgozik és szabad.",
+        "Mindenki maga választja ki, mit lát a csapat a saját naptárából: <strong>Címek, helyek és vendégek</strong>, <strong>Címek és helyek</strong>, <strong>Csak foglalt</strong> vagy <strong>Semmi</strong>. Ezt a választást senki nem módosíthatja más helyett, még a tulajdonos vagy az adminisztrátor sem. A munkaidő és a szabadság mindig látszik."
+      ],
+      "steps": [
+        "Nyissa meg a <strong>Csatornák</strong> menüt, és a <strong>Naptárak</strong> alatt nyomja meg az <strong>Áttekintés</strong> pontot. A <strong>Saját naptár</strong> alatt nyomja meg a <strong>Google Calendar csatlakoztatása</strong> vagy az <strong>Outlook csatlakoztatása</strong> gombot, hogy a saját ideje is megjelenjen. A fiókja ezután a <strong>Naptárak</strong> alatt szerepel: nyomja meg, hogy megnyissa a saját heti nézetét.",
+        "Válassza a <strong>Nap</strong> vagy a <strong>Hét</strong> nézetet. Nyomja meg a <strong>Mindenki</strong> gombot a megjelenítendő személyek kiválasztásához, vagy nyomjon egy nevet, ha csak annak a személynek a heti beosztását szeretné látni.",
+        "Ellenőrizze az <strong>Az Ön munkaideje</strong> részt. Alapértelmezés szerint hétfőtől péntekig, 09:00-tól 17:00-ig tart: módosíthatja az időpontokat, vagy kiveheti a pipát azokról a napokról, amikor nem dolgozik. Szabadságot a <strong>Szabadság</strong> alatt adhat hozzá.",
+        "Válassza ki, mennyi ideig tartson a megbeszélés: <strong>30 perc</strong>, <strong>1 óra</strong> vagy <strong>2 óra</strong>, majd nyomjon egy zöld blokkra a <strong>Mindenki szabad</strong> sorban, vagy nyomja meg a <strong>Megbeszélés ütemezése</strong> gombot.",
+        "Adjon címet a megbeszélésnek, ellenőrizze a vendégeket, majd nyomja meg a <strong>Létrehozás és meghívás</strong> gombot. A megbeszélés a saját naptárába kerül, a naptárja pedig elküldi a meghívókat."
+      ],
+      "after": [
+        "Az a sor, amelyen a <strong>Nincs naptár csatlakoztatva</strong>, a <strong>A naptár most nem olvasható</strong> vagy a <strong>A csapat semmit nem lát a naptárából</strong> szöveg áll, soha nem számít szabadnak. Ezt a személyt így is meghívhatja.",
+        "Az ügynökök csak annyit látnak a csapat naptárából, amennyit mindenki megmutat, és csak annak a személynek a nevében, akinek dolgoznak. Az ügynök a meghívók küldése előtt rákérdez."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Naptár vezetése a Nessie-ben",
+      "text": [
+        "Vannak dolgok, amelyek senki Google- vagy Outlook-naptárában nincsenek rajta: céges szabadnapok, ügyeleti beosztás, tárgyalóterem, indulás. Vezesse őket a Nessie-ben lévő naptárban. A <strong>Csapatnaptár</strong> az egész csapatnak szól, a <strong>Projektnaptár</strong> pedig egy projekt munkatársainak.",
+        "Az esemény csak azoknak a személyeknek veszi el az idejét, akiket megnevez. Egy céges szabadnapnál pipálja be a <strong>Mindenki a csapatból</strong> opciót, egy csak emlékeztetőül szolgáló dátumnál pedig ne pipáljon be senkit. Senkinek nem megy ki értesítés."
+      ],
+      "steps": [
+        "A <strong>Naptár</strong> oldalon görgessen a <strong>Nessie-ben vezetett naptárak</strong> részhez. Írjon be nevet az <strong>Új naptár</strong> alá, válassza az <strong>Az egész csapat</strong> lehetőséget vagy egy projektet, majd nyomja meg a <strong>Naptár létrehozása</strong> gombot.",
+        "A naptár sorként jelenik meg az emberek fölött. A neve melletti plusz jelre nyomva adhat hozzá eseményt. A menüben a <strong>Naptárak</strong> alatt is szerepel: nyomja meg ott, hogy csak ezt a naptárat lássa.",
+        "Adjon eseménynek címet és időpontot, pipálja be azokat a személyeket, akiknek az idejét elveszi, majd nyomja meg az <strong>Esemény mentése</strong> gombot. Pipálja be a <strong>Távol vannak, például szabadság miatt</strong> opciót, hogy ezek a személyek távollévőként jelenjenek meg.",
+        "Egy eseményre nyomva módosíthatja vagy törölheti. A naptár neve melletti <strong>Átnevezés</strong> új nevet ad neki, a <strong>Törlés</strong> pedig eltávolítja az eseményeivel együtt."
+      ],
+      "after": [
+        "Nincs Google- vagy Outlook-naptárja? Nyomja meg a <strong>Naptár vezetése a Nessie-ben</strong> gombot. Csapata ekkor látja, mikor van elfoglalva, a saját választása szerinti mértékben, és Ön beleszámít a <strong>Mindenki szabad</strong> részbe."
       ]
     },
     "supervised": {

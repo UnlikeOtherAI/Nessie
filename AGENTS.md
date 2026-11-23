@@ -460,9 +460,9 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`. CLI agents use the device grant.
-  Both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach. [Tool sections](docs/standards/paired-agents.md#tool-sections) are Projects and tickets, Documents, Tables when enabled, Agents, Coding sessions, Website, Clients · Inbox, Clients · Outbox and email, Clients · People and CRM, Clients · Campaigns, Clients · Channels, and Clients · Phone.
+  Both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach. [Tool sections](docs/standards/paired-agents.md#tool-sections) are Projects and tickets, Documents, Tables when enabled, Agents, Calendar, Coding sessions, Website, Clients · Inbox, Clients · Outbox and email, Clients · People and CRM, Clients · Campaigns, Clients · Channels, and Clients · Phone.
   Every Clients action mirrors the UI except the person-only steps listed there; messaging customers, calls, purchases and batch or newsletter Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
-  `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents through the functions the agent screens call. `https://nessie.works/mcp` is a
+  `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents, and `calendar_read`/`calendar_write` the [team calendar](docs/standards/team-calendar.md) and [calendars kept in Nessie](docs/standards/nessie-calendars.md), through the functions their screens call. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
@@ -662,7 +662,7 @@ when one changes, the same turn updates it, not this section.
   `TOOL_CATEGORIES`; no surface infers a category from an id prefix.
   Read [`docs/standards/tool-categories.md`](docs/standards/tool-categories.md)
   before writing code here.
-- **An agent's mailbox is its own store.** Read [agent email](docs/standards/agent-email.md)
+- **An agent's mailbox is its own store.** Emails to the team members who switched an agent's emails on follow [agent email subscribers](docs/standards/agent-email-subscribers.md); flight search and web pictures follow [travel search](docs/standards/travel-search.md). Read [agent email](docs/standards/agent-email.md)
   before writing code here; its scope and verification section links the product contract and inbox journey.
 - **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
@@ -804,7 +804,7 @@ when one changes, the same turn updates it, not this section.
   is a capability in one catalog and every check on it fails closed; an approval
   over provider content binds the content, not its handle. Read
   [Google](docs/standards/google-workspace.md) or [Microsoft 365](docs/standards/microsoft-365.md)
-  before writing code here; the Microsoft calendar follows [Microsoft calendar](docs/standards/microsoft-calendar.md), and what teammates see of a person's calendar follows [the team calendar](docs/standards/team-calendar.md).
+  before writing code here; the Microsoft calendar follows [Microsoft calendar](docs/standards/microsoft-calendar.md), and what teammates see of a person's calendar, working hours and time off, the Calendar page and a meeting for a group follow [the team calendar](docs/standards/team-calendar.md).
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
 - **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.

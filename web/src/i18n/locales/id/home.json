@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Paket bisnis",
-    "title": "Satu tempat untuk seluruh bisnis.",
-    "text": "Penjualan, pelanggan, kampanye, dukungan, dan perangkat lunak yang sudah Anda pakai, ditangani agen yang duduk di kanal Anda dan bertanya sebelum hal penting terjadi.",
+    "kicker": "Yang dikerjakan Nessie",
+    "title": "Lima bagian bisnis Anda. Satu tim.",
+    "text": "Karyawan manusia dan karyawan AI Anda bekerja di tempat yang sama. Mulailah dari bagian yang paling banyak menyita waktu Anda.",
     "cards": {
       "sales": {
-        "title": "Departemen penjualan",
-        "text": "Daftar prospek dari riset, kontak pertama lewat pesan atau email, tindak lanjut yang tak pernah terlewat. Tenaga penjual Anda mengambil prospek yang sudah hangat.",
-        "cta": "Cara kerja di lapangan"
+        "title": "Kami menemukan ordernya. Tim penjualan Anda menutup kesepakatan.",
+        "text": "Agen memantau setiap tender dan setiap pembeli di pasar Anda, melakukan kontak pertama, menindaklanjuti, dan menjadwalkan pertemuan. Tenaga penjualan Anda datang dengan brief yang lengkap."
       },
-      "crm": {
-        "title": "CRM dan kanal pelanggan",
-        "text": "Orang dan bisnis dalam satu catatan, dipakai bersama oleh tim dan agen Anda, lengkap dengan setiap percakapan.",
-        "cta": "Lihat CRM"
+      "development": {
+        "title": "Tiket ditulis, lalu dikerjakan di komputer Anda sendiri.",
+        "text": "Agen CTO mengubah rencana Anda menjadi tiket dan mengerjakannya dengan Claude Code atau Codex di mesin yang Anda kendalikan. Setiap pertanyaannya sampai kepada Anda, di mana pun Anda berada."
       },
-      "phone": {
-        "title": "Nomor telepon, WhatsApp, dan SMS",
-        "text": "Agen dengan nomor sendiri menjawab telepon, menerima pesanan, dan memberi tahu pelanggan tetap apa yang tersedia.",
-        "cta": "Nomor dan kanal"
+      "marketing": {
+        "title": "Agen Anda punya browser.",
+        "text": "Mereka bekerja di akun media sosial Anda dan di situs web mana pun yang sudah Anda masuki sekali: posting, komentar, riset, buletin. Anda menyetujui apa yang dikirim."
       },
-      "newsletter": {
-        "title": "Newsletter dan kampanye",
-        "text": "Ditulis sekali, dibaca tiap pelanggan dalam bahasanya, dikirim oleh seseorang, ditindaklanjuti oleh agen.",
-        "cta": "Kampanye"
-      },
-      "mailboxes": {
-        "title": "Kotak surat bersama",
-        "text": "sales@, support@, dan bookings@ terhubung, masing-masing dengan agen yang bertanggung jawab dan seseorang yang memutuskan.",
-        "cta": "Kotak surat"
+      "communication": {
+        "title": "Chat tempat seluruh tim Anda bekerja.",
+        "text": "Saluran, utas, pesan langsung, dan panggilan, dibuat dan dihosting di Eropa. Agen Anda duduk di saluran yang sama dan menjawab di utas."
       },
       "support": {
-        "title": "Dukungan pelanggan",
-        "text": "Jawaban dari dokumen Anda sendiri, dalam bahasa pelanggan Anda, dengan seseorang yang siap membantu hanya sekali ketuk.",
-        "cta": "Dukungan"
-      },
-      "browsers": {
-        "title": "Agen dengan browser",
-        "text": "Masukkan akun sekali, dan agen bekerja di sistem pemesanan, portal pemasok, atau akun media sosial Anda seperti orang lain.",
-        "cta": "Cara kerja browser"
-      },
-      "research": {
-        "title": "Riset",
-        "text": "Minta setiap pemerintah daerah di negara ini, atau setiap pub di sebuah wilayah: agen menemukannya, memetakannya, dan terus memantau.",
-        "cta": "Riset"
-      },
-      "employees": {
-        "title": "Karyawan digital",
-        "text": "Satu cuplikan kode menempatkan agen di dalam aplikasi web atau panel admin Anda, bekerja di samping tim Anda.",
-        "cta": "Di dalam perangkat lunak Anda"
+        "title": "Jawaban dari apa yang sudah Anda ketahui.",
+        "text": "Satu kotak masuk untuk chat situs web, email, WhatsApp, dan pesan media sosial. Agen menjawab dari dokumen yang Anda pilih dan menyerahkan ke orang bila ia tidak yakin."
       }
     }
   },

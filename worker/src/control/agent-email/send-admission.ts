@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { mailboxInstructions } from './instructions.js'
 
 /** A queued reviewed reply is still this exact admitted receipt when it reaches SES. */
 export const assertQueuedEmailReceiptAdmission = async (
@@ -19,10 +20,11 @@ export const assertQueuedEmailReceiptAdmission = async (
     mailboxId: message.mailboxId, conversationId: message.conversationId, folder: 'inbox', deletedAt: null,
     processing: { admissionState: 'admitted' } },
     select: { processing: { select: { admissionDecision: true, authorizationOrigin: true } },
-      mailbox: { select: { inferenceOrigin: true, agent: { select: { systemPrompt: true } } } } } })
+      mailbox: { select: { inferenceOrigin: true, incomingInstructions: true,
+        agent: { select: { systemPrompt: true } } } } } })
   const decision = source?.processing?.admissionDecision
   if (!source || !decision || typeof decision !== 'object' || Array.isArray(decision)
-    || decision.instruction !== (source.mailbox.agent.systemPrompt ?? '')
+    || decision.instruction !== mailboxInstructions(source.mailbox)
     || JSON.stringify(source.processing?.authorizationOrigin) !== JSON.stringify(source.mailbox.inferenceOrigin)) {
     throw new Error('Mail reply instruction or receipt changed')
   }

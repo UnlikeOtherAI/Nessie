@@ -170,12 +170,15 @@
     "figureCaption": "Acesso: cada interruptor é guardado quando o carrega."
   },
   "email": {
-    "title": "Dar-lhe um endereço de email",
+    "title": "O endereço de email do agente",
     "steps": [
-      "Abra o separador <strong>Avançado</strong> do agente, escolha <strong>Acesso</strong> e vá a <strong>Email</strong>.",
-      "Escreva o <strong>Nome antes do @</strong>. O Nessie indica se está <strong>Disponível</strong> ou <strong>Ocupado</strong>.",
-      "Ative <strong>Pode escrever emails para enviar</strong> se deve redigir respostas. Carrega em <strong>Enviar</strong> em cada uma.",
-      "Leia o seu correio a partir do endereço de email em <strong>Onde trabalha</strong> no separador <strong>Sobre</strong>, ou em <strong>Abrir caixa de entrada</strong>. O correio movido para <strong>Spam</strong> é eliminado ao fim de sete dias; <strong>Restaurar para a Caixa de entrada</strong> traz de volta uma mensagem."
+      "Cada agente tem o seu próprio endereço. Abra o separador <strong>Avançado</strong> do agente, escolha <strong>Acesso</strong> e vá a <strong>Email</strong> para o ver, bem como o nome com que envia: o nome do agente e o da sua equipa.",
+      "Ative <strong>Receber email</strong>. As pessoas da sua equipa podem então enviar-lhe emails. A Jev verifica primeiro cada mensagem e retém em <strong>Quarentena</strong> tudo o que tente tomar o controlo do agente.",
+      "Em <strong>Quando chega um email</strong>, escreva o que deve fazer com o correio, por exemplo abrir um ticket para cada alerta do Sentry, e carregue em <strong>Guardar instruções</strong>. Sem instruções, mantém o correio na caixa de entrada e não faz nada com ele.",
+      "Para permitir que alguém de fora da equipa lhe envie emails, adicione essa pessoa a <strong>Remetentes permitidos</strong>: um endereço, ou @ e um domínio para todos os que lá estão. As pessoas a quem ele envia email depois de carregar em <strong>Enviar</strong> são adicionadas por si. O correio de <strong>Remetentes bloqueados</strong> vai diretamente para o <strong>Spam</strong>.",
+      "Ative <strong>Pode escrever emails para enviar</strong> se o agente deve escrever emails. Carrega em <strong>Enviar</strong> em cada um.",
+      "Ative <strong>Enviar-me por email o que envia</strong> para receber os emails que envia às pessoas que os pedem, como um relatório semanal. Cada pessoa ativa e desativa para si própria. Um proprietário ou administrador da equipa primeiro permite ao agente enviar-lhes mensagens, e um email que mencione algo que um dos seus leitores possa não ver fica à espera de que o proprietário do agente carregue em <strong>Enviar</strong>.",
+      "<strong>Abrir caixa de entrada</strong> para ler o correio e as conversas completas. Não pode escrever a partir daí; peça ao agente. O correio em <strong>Spam</strong> ou <strong>Quarentena</strong> é eliminado ao fim de sete dias. <strong>Restaurar para a Caixa de entrada</strong> ou <strong>Libertar para a Caixa de entrada</strong> traz uma mensagem de volta, e <strong>Bloquear remetente</strong> impede alguém de forma definitiva."
     ],
     "note": "O email depende da configuração do seu Nessie. Quando não está configurado, o Acesso diz <strong>O email ainda não está disponível aqui.</strong>"
   },

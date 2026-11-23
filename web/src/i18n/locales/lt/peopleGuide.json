@@ -1,5 +1,15 @@
 {
   "intro": "Žmonės rodo, kas yra komandoje, su kuria dirbate. Čia galite pakviesti naują žmogų ir sekti kvietimus, kurie dar laukia atsakymo. Organizacijos savininkai ir administratoriai šiame puslapyje tvarko ir visus organizacijos žmones.",
+  "figures": {
+    "calendar": {
+      "alt": "Kalendoriaus puslapis su kiekvienam žmogui sava eilute: užimti blokai, brūkšniuotas laikas, kai žmogaus nėra ir kai jis nedirba, trys eilutės, paaiškinančios, kodėl kalendorius nerodomas, ir žalias laisvas blokas pirmoje eilutėje.",
+      "caption": "Visiems laisva rodoma, kai visi, kurių kalendorių galima patikrinti, dirba ir yra laisvi."
+    },
+    "nessieCalendars": {
+      "alt": "Kalendoriaus puslapis: komandos kalendorius rodomas kaip eilutė virš žmonių, joje yra vienas įvykis, o tas pats įvykis matomas ir eilutėje žmogaus, kurį jis nurodo.",
+      "caption": "Komandos kalendorius – tai eilutė virš žmonių. Jo įvykiai atima laiką iš jame nurodytų žmonių."
+    }
+  },
   "sections": {
     "where": {
       "title": "Kur tai rasti",
@@ -55,6 +65,40 @@
       "text": [
         "Žmonės, kurių prieiga sustabdyta, neįtraukiami į sąrašus. Norėdami juos matyti, įjunkite <strong>Rodyti neaktyvius</strong> skirtukų eilutės gale, skirtuke <strong>Nariai</strong> arba <strong>Visi organizacijoje</strong>. Sąraše tuomet vietoj aktyvių rodomi deaktyvuoti žmonės.",
         "Norėdami grąžinti kam nors prieigą, savininkas ar administratorius įjungia jungiklį, atidaro žmogų skirtuke <strong>Visi organizacijoje</strong> ir spusteli <strong>Vėl aktyvuoti organizacijoje</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Sužinokite, kas laisvas, ir suplanuokite susitikimą",
+      "text": [
+        "<strong>Kalendorius</strong> rodo jūsų komandos laiką viename puslapyje: kiekvienam žmogui sava eilutė, o dienos valandos išdėstytos per visą plotį. Spalvotas blokas – laikas, kai tas žmogus užimtas. Brūkšniuotas laikas – laikas, kai jo nėra arba jis nedirba. Žalias blokas pirmoje eilutėje, <strong>Visiems laisva</strong>, – laikas, kai visi ekrane esantys žmonės dirba ir yra laisvi.",
+        "Kiekvienas žmogus pats pasirenka, ką komanda mato iš jo kalendoriaus: <strong>Pavadinimus, vietas ir dalyvius</strong>, <strong>Pavadinimus ir vietas</strong>, <strong>Tik užimtumą</strong> arba <strong>Nieko</strong>. Niekas negali šio pasirinkimo pakeisti už kitą žmogų, net organizacijos savininkas ar administratorius. Darbo laikas ir nebuvimas visada rodomi."
+      ],
+      "steps": [
+        "Atidarykite <strong>Kanalai</strong> ir paspauskite <strong>Apžvalga</strong>, esančią skiltyje <strong>Kalendoriai</strong>. Skiltyje <strong>Jūsų kalendorius</strong> paspauskite <strong>Prijungti Google Calendar</strong> arba <strong>Prijungti Outlook</strong>, kad būtų rodomas ir jūsų laikas. Tada jūsų paskyra bus išvardyta skiltyje <strong>Kalendoriai</strong>: paspauskite ją, kad atvertumėte savo savaitę.",
+        "Pasirinkite <strong>Diena</strong> arba <strong>Savaitė</strong>. Paspauskite <strong>Visi</strong>, kad pasirinktumėte rodomus žmones, arba paspauskite vardą, kad pamatytumėte to žmogaus savaitę.",
+        "Patikrinkite <strong>Jūsų darbo laikas</strong>. Iš pradžių nurodyta pirmadienis–penktadienis, nuo 09:00 iki 17:00: pakeiskite laikus arba išjunkite dieną, kurią nedirbate. Atostogas pridėkite skiltyje <strong>Nebuvimas</strong>.",
+        "Pasirinkite susitikimo trukmę – <strong>30 min</strong>, <strong>1 val.</strong> arba <strong>2 val.</strong>, tada paspauskite žalią bloką skiltyje <strong>Visiems laisva</strong> arba paspauskite <strong>Suplanuoti susitikimą</strong>.",
+        "Suteikite susitikimui pavadinimą, patikrinkite dalyvius ir paspauskite <strong>Sukurti ir pakviesti</strong>. Susitikimas atsiras jūsų kalendoriuje, o kvietimus išsiųs jūsų kalendorius."
+      ],
+      "after": [
+        "Eilutė su užrašu <strong>Kalendorius neprijungtas</strong>, <strong>Kalendoriaus dabar nepavyksta nuskaityti</strong> arba <strong>Komandai nieko nerodo iš savo kalendoriaus</strong> niekada neskaičiuojama kaip laisva. Vis tiek galite pakviesti tą žmogų.",
+        "Agentai mato komandos kalendorių tik tiek, kiek kiekvienas žmogus jo rodo, ir tik tam žmogui, kuriam dirba. Prieš siųsdamas kvietimus agentas klausia."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Laikykite kalendorių Nessie",
+      "text": [
+        "Kai kurių dalykų nėra nei Google, nei Outlook kalendoriuje: bendros įmonės atostogos, budėjimo grafikas, posėdžių kambarys, paleidimas. Laikykite juos kalendoriuje Nessie. <strong>Komandos kalendorius</strong> skirtas visiems komandos nariams, o <strong>Projekto kalendorius</strong> – vieno projekto žmonėms.",
+        "Įvykis atima laiką tik iš jame nurodytų žmonių. Bendroms įmonės atostogoms pažymėkite <strong>Visi komandos nariai</strong>, o jei data tik priminimas, nieko nepažymėkite. Niekam nieko nesiunčiama."
+      ],
+      "steps": [
+        "Atidarykite <strong>Kalendorius</strong> ir slinkite iki <strong>Kalendoriai, laikomi Nessie</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>.",
+        "Kalendorius rodomas kaip eilutė virš žmonių. Paspauskite pliuso ženklą šalia jo pavadinimo, kad pridėtumėte įvykį. Jis taip pat išvardytas meniu skiltyje <strong>Kalendoriai</strong>: paspauskite jį ten, kad pamatytumėte tik šį kalendorių.",
+        "Suteikite įvykiui pavadinimą ir laiką, pažymėkite žmones, iš kurių jis atima laiką, ir paspauskite <strong>Išsaugoti įvykį</strong>. Pažymėkite <strong>Jie nėra dėl jo, pavyzdžiui atostogų</strong>, kad tie žmonės būtų rodomi kaip nesantys.",
+        "Paspauskite įvykį, kad jį pakeistumėte arba pašalintumėte. Šalia kalendoriaus pavadinimo <strong>Pervadinti</strong> suteikia jam naują pavadinimą, o <strong>Pašalinti</strong> pašalina jį kartu su įvykiais."
+      ],
+      "after": [
+        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>."
       ]
     },
     "supervised": {

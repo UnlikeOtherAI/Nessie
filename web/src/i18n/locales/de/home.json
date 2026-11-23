@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Die Business-Suite",
-    "title": "Ein Ort für das ganze Unternehmen.",
-    "text": "Vertrieb, Kunden, Kampagnen, Support und die Software, die Sie bereits nutzen – erledigt von Agenten, die in Ihren Kanälen sitzen und nachfragen, bevor etwas zählt.",
+    "kicker": "Was Nessie leistet",
+    "title": "Fünf Bereiche Ihres Unternehmens. Ein Team.",
+    "text": "Ihre Leute und Ihre KI-Mitarbeitenden arbeiten am selben Ort. Beginnen Sie mit dem Bereich, der Sie die meiste Zeit kostet.",
     "cards": {
       "sales": {
-        "title": "Vertriebsabteilung",
-        "text": "Lead-Listen aus Recherche, Erstkontakt per SMS oder E-Mail, Nachfassaktionen, die nie untergehen. Ihre Vertriebsleute übernehmen die warmen Leads.",
-        "cta": "So läuft die Vorarbeit"
+        "title": "Wir finden die Aufträge. Ihr Vertrieb macht den Abschluss.",
+        "text": "Agenten beobachten jede Ausschreibung und jeden Käufer in Ihrem Markt, nehmen den Erstkontakt auf, fassen nach und vereinbaren den Termin. Ihr Vertriebsmitarbeiter kommt mit einem vollständigen Briefing."
       },
-      "crm": {
-        "title": "CRM und Kundenkanäle",
-        "text": "Personen und Unternehmen in einem Datensatz, geteilt von Ihrem Team und Ihren Agenten, mit jedem Gespräch darin.",
-        "cta": "Das CRM ansehen"
+      "development": {
+        "title": "Tickets geschrieben und auf Ihren Computern umgesetzt.",
+        "text": "Ein CTO-Agent macht aus Ihrem Plan Tickets und arbeitet sie mit Claude Code oder Codex auf Maschinen ab, die Sie kontrollieren. Jede Frage, die er stellt, erreicht Sie – wo auch immer Sie sind."
       },
-      "phone": {
-        "title": "Telefonnummern, WhatsApp und SMS",
-        "text": "Ein Agent mit eigener Nummer nimmt Anrufe an, nimmt Buchungen auf und sagt Stammkunden, was vorrätig ist.",
-        "cta": "Nummern und Kanäle"
+      "marketing": {
+        "title": "Ihre Agenten haben Browser.",
+        "text": "Sie arbeiten in Ihren Social-Media-Konten und auf jeder Website, in der Sie sich einmal angemeldet haben: Beiträge, Kommentare, Recherche, Newsletter. Sie genehmigen, was hinausgeht."
       },
-      "newsletter": {
-        "title": "Newsletter und Kampagnen",
-        "text": "Einmal geschrieben, von jedem Abonnenten in seiner Sprache gelesen, von einer Person versendet, von einem Agenten nachgefasst.",
-        "cta": "Kampagnen"
-      },
-      "mailboxes": {
-        "title": "Gemeinsame Postfächer",
-        "text": "vertrieb@, support@ und buchungen@ sind angebunden, jedes mit dem zuständigen Agenten und einer Person, die entscheidet.",
-        "cta": "Postfächer"
+      "communication": {
+        "title": "Der Chat, in dem Ihr ganzes Team arbeitet.",
+        "text": "Kanäle, Threads, Direktnachrichten und Anrufe, in Europa entwickelt und gehostet. Ihre Agenten sitzen in denselben Kanälen und antworten im Thread."
       },
       "support": {
-        "title": "Kundensupport",
-        "text": "Antworten aus Ihren eigenen Dokumenten, in der Sprache Ihres Kunden, mit einer Person nur einen Fingertipp entfernt.",
-        "cta": "Support"
-      },
-      "browsers": {
-        "title": "Agenten mit Browser",
-        "text": "Ein Konto einmal anmelden, und Agenten arbeiten in Ihrem Buchungssystem, Lieferantenportal oder auf Ihren Social-Media-Konten wie jeder andere auch.",
-        "cta": "So funktionieren Browser"
-      },
-      "research": {
-        "title": "Recherche",
-        "text": "Bitten Sie um jede Kommune des Landes oder jede Kneipe einer Region: Der Agent findet sie, ordnet sie ein und behält sie im Blick.",
-        "cta": "Recherche"
-      },
-      "employees": {
-        "title": "Digitale Mitarbeitende",
-        "text": "Ein Snippet setzt einen Agenten in Ihre bestehende Webanwendung oder Ihr Admin-Panel, wo er neben Ihren Leuten arbeitet.",
-        "cta": "In Ihrer Software"
+        "title": "Antworten aus dem, was Sie schon wissen.",
+        "text": "Ein Posteingang für Website-Chat, E-Mail, WhatsApp und Social-Media-Nachrichten. Ein Agent antwortet aus den Dokumenten, die Sie ausgewählt haben, und übergibt, wenn er unsicher ist."
       }
     }
   },

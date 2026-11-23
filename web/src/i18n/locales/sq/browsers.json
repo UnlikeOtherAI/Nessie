@@ -1,4 +1,5 @@
 {
+  "area": "Përdorni një shfletues për rrjetet sociale dhe kërkimet? <marketing>Shihni çfarë bën me të një agjent marketingu</marketing>.",
   "intro": "Pjesa më e madhe e softuerit me të cilin funksionon biznesi juaj nuk u ndërtua kurrë për agjentë. Sistemi i rezervimeve, portali i porosisë së furnitorit, sistemi i stokut, portali i tenderëve të komunës, portali i pronave, Facebook-u dhe Instagram-i i kompanisë suaj: asnjëri nuk ka lidhës, dhe shumica nuk do të kenë kurrë. Agjentët e Nessie nuk kanë nevojë për një të tillë. Ata përdorin një shfletues, si çdokush tjetër në ekipin tuaj.",
   "bookingsDemo": {
     "session": "Hyrje e ekipit",
@@ -51,5 +52,23 @@
     "text": "Një shfletues është më i ngadaltë se një lidhës, dhe një faqe interneti mund të ndryshojë nën të. Aty ku një sistem ofron një lidhje të rregullt — Google Workspace, Xero, HubSpot, ose çdo aplikacion në Dyqanin e aplikacioneve — agjentët e përdorin atë në vend të kësaj, dhe e mbajnë shfletuesin për gjithçka tjetër. Brenda softuerit tuaj, një <employees>punonjës digjital</employees> punon në faqe pranë personit që e përdor.",
     "see": "Shikojeni në punë në një <restaurant>restorant</restaurant>, një <escapeRoom>dhomë arratisjeje</escapeRoom>, një <architects>studio arkitekture</architects> ose një <shop>dyqan</shop>.",
     "cta": "Kërkoni një ftesë"
+  },
+  "reach": {
+    "label": "Cilat faqe interneti arrin çdo shfletues",
+    "cloud": {
+      "title": "Shfletuesi i ekipit në cloud",
+      "text": "E ndajnë agjentët e ekipit, secili me skedat e veta."
+    },
+    "computer": {
+      "title": "Një shfletues në kompjuterin tuaj",
+      "text": "Përmes aplikacionit Nessie të instaluar atje."
+    },
+    "sites": {
+      "public": "Faqe interneti publike",
+      "network": "Sisteme në rrjetin tuaj",
+      "address": "Faqe që i besojnë vetëm adresës së zyrës suaj"
+    },
+    "yes": "Arrin",
+    "no": "Nuk arrin"
   }
 }

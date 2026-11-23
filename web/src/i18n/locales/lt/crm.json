@@ -1,4 +1,5 @@
 {
+  "area": "Atsakote klientams? <support>Žr. klientų pagalbą</support>. Siunčiate įrašus, naujienlaiškius ir kampanijas? <marketing>Žr. rinkodarą</marketing>.",
   "intro": "Klientai rašo jums visur: svetainės pokalbių langelyje, Facebook, Instagram, bendroje pašto dėžutėje, SMS. Kažkas turi perskaityti viską, atsakyti į paprastus klausimus, sekti sudėtingus ir prisiminti, kas ką pasakė. „Nessie“ tai yra viena bendra gautųjų dėžutė jūsų komandai ir agentams, o už jos — vienas įrašas kiekvienam klientui.",
   "video": {
     "label": "Klientų siuntimo dėžutė: žmogus atidaro agento paruoštą žinutę, perskaito, kodėl agentas pasirinko tą kavinę, ją išsiunčia, o kitą grąžina agentui su pastaba.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Svetainės pokalbis, Facebook, Instagram ir SMS",
-    "text": "Per kelias minutes įdėkite pokalbių langelį į savo svetainę: pasirinkite jo spalvą ir pasisveikinimo žinutę, pasirinkite aplankus, iš kurių agentas gali atsakyti, ir įklijuokite vieną kodo eilutę. Prijunkite savo Facebook puslapį ir Instagram paskyrą — jų privačios žinutės pasiekia tą pačią gautųjų dėžutę. Jūsų pačių mobilusis numeris taip pat atneša SMS žinutes. WhatsApp jau kelyje.",
+    "text": "Per kelias minutes įdėkite pokalbių langelį į savo svetainę: pasirinkite jo spalvą ir pasisveikinimo žinutę, pasirinkite aplankus, iš kurių agentas gali atsakyti, ir įklijuokite vieną kodo eilutę. Prijunkite savo Facebook puslapį ir Instagram paskyrą — jų privačios žinutės pasiekia tuos pačius gautuosius. Jūsų pačių mobilusis numeris taip pat atneša SMS žinutes, o WhatsApp Business numeris prijungiamas per Meta.",
     "figure": {
       "alt": "Svetainės pokalbio dizaino puslapis: kairėje žingsniai, dešinėje gyva pokalbio langelio ir skydelio peržiūra.",
       "caption": "Suprojektuokite svetainės pokalbį ir pamatykite jį taip, kaip jį matys lankytojai, tada nukopijuokite vieną kodo eilutę."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Pažiūrėkite, kaip tai veikia <restaurant>restorane</restaurant>, <shop>parduotuvėje</shop>, <hotel>viešbutyje</hotel> ar <escapeRoom>pabėgimo kambaryje</escapeRoom>, arba skaitykite, kaip <sales>pardavimų skyrius</sales> veikia tais pačiais kanalais.",
     "cta": "Prašyti kvietimo"
+  },
+  "channels": {
+    "web": "Svetainės pokalbis",
+    "email": "El. paštas",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Vienas kliento įrašas, į kurį rašo kiekvienas kanalas",
+    "stage": "Klientas",
+    "history": "Visi pokalbiai vienoje vietoje",
+    "items": {
+      "web": "Teiravosi dėl pristatymo laiko",
+      "email": "Gavo pasiūlymą",
+      "instagram": "Atsakė į istoriją",
+      "text": "Patvirtino susitikimą"
+    }
   }
 }

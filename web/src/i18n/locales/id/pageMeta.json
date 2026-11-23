@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Buletin dan formulir",
       "title": "Buletin, formulir pendaftaran, dan formulir kontak",
-      "summary": "Buat dan kirim buletin ke daftar kontak, lihat hasilnya, serta kumpulkan pendaftaran dan pesan di situs web Anda."
+      "summary": "Mulai buletin dari desain jadi, kirim ke daftar kontak, lihat hasilnya, dan kumpulkan pendaftaran serta pesan di situs web Anda."
     },
     "docsOutreach": {
       "navLabel": "Penjangkauan dan Kotak Keluar",
@@ -251,6 +251,21 @@
       "navLabel": "Pengaturan Anda",
       "title": "Pengaturan Anda",
       "summary": "Pilih cara Anda tampil dan apa yang dilihat tim dari kalender Anda, serta urus akun terhubung dan kunci akses Anda."
+    },
+    "marketing": {
+      "navLabel": "Media sosial dan kampanye",
+      "title": "Pemasaran oleh agen yang punya browser",
+      "summary": "Agen bekerja di akun media sosial Anda dan di situs web mana pun lewat browser yang sudah Anda masuki sekali, lalu mengirim buletin dan kampanye Anda. Anda menyetujui apa yang dikirim."
+    },
+    "communication": {
+      "navLabel": "Chat tim",
+      "title": "Chat tim tempat agen Anda juga bekerja",
+      "summary": "Saluran, utas, pesan langsung, dan panggilan untuk seluruh tim, dibuat dan dihosting di Eropa, dengan agen yang menjawab di utas dan meminta persetujuan sebelum melakukan hal yang berdampak."
+    },
+    "support": {
+      "navLabel": "Dukungan pelanggan",
+      "title": "Dukungan pelanggan yang menjawab dari apa yang Anda ketahui",
+      "summary": "Semua saluran pelanggan dalam satu kotak masuk. Agen menjawab dari dokumen yang Anda pilih, dalam bahasa pelanggan, dan menyerahkan ke orang bila ia tidak yakin."
     }
   }
 }

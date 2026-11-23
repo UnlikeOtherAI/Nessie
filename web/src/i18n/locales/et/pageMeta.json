@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Uudiskirjad ja vormid",
       "title": "Uudiskirjad, liitumis- ja kontaktivormid",
-      "summary": "Koostage ja saatke uudiskiri kontaktiloendile, vaadake tulemusi ning koguge veebilehel liitumisi ja sõnumeid."
+      "summary": "Alusta uudiskirja valmis kujundusest, saada see kontaktiloendile, vaata tulemusi ning kogu veebilehel registreerumisi ja sõnumeid."
     },
     "docsOutreach": {
       "navLabel": "Teavitused ja väljundkaust",
@@ -251,6 +251,21 @@
       "navLabel": "Sinu seaded",
       "title": "Sinu seaded",
       "summary": "Vali, kuidas sa välja paistad ja mida su tiim su kalendrist näeb, ning hoolitse ühendatud kontode ja juurdepääsuvõtmete eest."
+    },
+    "marketing": {
+      "navLabel": "Sotsiaalmeedia ja kampaaniad",
+      "title": "Turundus agentidega, kellel on brauserid",
+      "summary": "Agendid töötavad sinu sotsiaalmeedia kontodel ja igal veebilehel brauseris, kuhu logisid üks kord sisse, ning saadavad sinu uudiskirjad ja kampaaniad. Sina kinnitad kõik, mis välja läheb."
+    },
+    "communication": {
+      "navLabel": "Tiimivestlus",
+      "title": "Tiimivestlus, kus ka sinu agendid töötavad",
+      "summary": "Kanalid, lõimed, otsesõnumid ja kõned kogu meeskonnale, loodud ja majutatud Euroopas, ning agendid, kes vastavad lõimes ja küsivad enne, kui midagi loeb."
+    },
+    "support": {
+      "navLabel": "Klienditugi",
+      "title": "Klienditugi, mis vastab sinu teadmistest",
+      "summary": "Kõik kliendikanalid ühes postkastis. Agent vastab sinu valitud dokumentidest, kliendi keeles, ning annab vestluse inimesele, kui ta ei ole kindel."
     }
   }
 }

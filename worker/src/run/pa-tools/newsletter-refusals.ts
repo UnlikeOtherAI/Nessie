@@ -19,6 +19,8 @@ const SENTENCES: Partial<Record<NewsletterRefusalCode, string>> = {
     + 'names the mailboxes they may.',
   NEWSLETTER_TEMPLATE_LIMIT: 'This team keeps as many templates as it can. A person can delete one in Clients › '
     + 'Newsletter.',
+  NEWSLETTER_TEMPLATE_NAME_TAKEN: 'Not saved: the team already has a template of that name, whatever its capitals '
+    + 'or spacing. Save under another name; newsletter_template_list lists the names in use.',
   NEWSLETTER_TEMPLATE_NOT_FOUND: 'There is no such template in this team. newsletter_template_list lists them.',
 }
 

@@ -1,5 +1,15 @@
 {
   "intro": "Unter Personen sehen Sie, wer in dem Team ist, mit dem Sie gerade arbeiten. Von dort laden Sie neue Personen ein und verfolgen Einladungen, die noch offen sind. Eigentümer und Administratoren der Organisation verwalten auf derselben Seite auch alle Personen in der Organisation.",
+  "figures": {
+    "calendar": {
+      "alt": "Die Kalenderseite mit einer Zeile pro Person: beschäftigte Blöcke, schraffierte Abwesenheit und Zeit außerhalb der Arbeitszeit, drei Zeilen, die sagen, warum kein Kalender gezeigt wird, und ein grüner freier Block in der ersten Zeile.",
+      "caption": "Alle frei zeigt, wann alle, deren Kalender geprüft werden kann, arbeiten und frei sind."
+    },
+    "nessieCalendars": {
+      "alt": "Die Kalenderseite mit einem Teamkalender als Zeile über den Personen, darin ein Termin, und demselben Termin in der Zeile einer Person, die er nennt.",
+      "caption": "Ein Teamkalender ist eine Zeile über den Personen. Seine Termine beanspruchen die Zeit der Personen, die sie nennen."
+    }
+  },
   "sections": {
     "where": {
       "title": "Wo Sie es finden",
@@ -55,6 +65,40 @@
       "text": [
         "Personen, deren Zugang pausiert ist, fehlen in den Listen. Um sie zu sehen, schalten Sie am Ende der Tab-Leiste <strong>Inaktive anzeigen</strong> ein, bei <strong>Mitglieder</strong> oder <strong>Alle in der Organisation</strong>. Die Liste zeigt dann die deaktivierten Personen anstelle der aktiven.",
         "Damit eine Person ihren Zugang zurückbekommt, schaltet ein Eigentümer oder Administrator den Schalter ein, öffnet die Person unter <strong>Alle in der Organisation</strong> und drückt <strong>In der Organisation reaktivieren</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Sehen, wer Zeit hat, und einen Termin planen",
+      "text": [
+        "<strong>Kalender</strong> zeigt die Zeit Ihres Teams auf einer Seite: eine Zeile pro Person, quer dazu die Stunden des Tages. Ein farbiger Block ist Zeit, in der die Person beschäftigt ist. Schraffiert ist Zeit, in der sie abwesend ist oder nicht arbeitet. Ein grüner Block in der ersten Zeile, <strong>Alle frei</strong>, ist Zeit, in der alle Angezeigten arbeiten und frei sind.",
+        "Jede Person entscheidet selbst, was das Team von ihrem Kalender sieht: <strong>Titel, Orte und Gäste</strong>, <strong>Titel und Orte</strong>, <strong>Nur beschäftigt</strong> oder <strong>Nichts</strong>. Niemand kann diese Wahl für jemand anderen ändern, auch kein Inhaber oder Admin. Arbeitszeiten und Abwesenheiten werden immer angezeigt."
+      ],
+      "steps": [
+        "Öffnen Sie <strong>Kanäle</strong> und drücken Sie unter <strong>Kalender</strong> auf <strong>Übersicht</strong>. Drücken Sie unter <strong>Ihr Kalender</strong> auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>, damit auch Ihre Zeit erscheint. Ihr Konto steht danach unter <strong>Kalender</strong>: Drücken Sie darauf, um Ihre eigene Woche zu öffnen.",
+        "Wählen Sie <strong>Tag</strong> oder <strong>Woche</strong>. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
+        "Prüfen Sie <strong>Ihre Arbeitszeiten</strong>. Sie beginnen mit Montag bis Freitag, 09:00 bis 17:00 Uhr: Ändern Sie die Zeiten oder entfernen Sie das Häkchen bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein.",
+        "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>.",
+        "Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
+      ],
+      "after": [
+        "Eine Zeile mit <strong>Kein Kalender verbunden</strong>, <strong>Der Kalender kann gerade nicht gelesen werden</strong> oder <strong>Zeigt dem Team nichts aus dem Kalender</strong> zählt nie als frei. Einladen können Sie die Person trotzdem.",
+        "Agenten sehen den Kalender des Teams nur so weit, wie jede Person ihn zeigt, und nur für die Person, für die sie arbeiten. Ein Agent fragt nach, bevor er Einladungen verschickt."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Einen Kalender in Nessie führen",
+      "text": [
+        "Manches steht in keinem Google- oder Outlook-Kalender: Betriebsferien, ein Bereitschaftsplan, ein Besprechungsraum, ein Start. Führen Sie es in einem Kalender in Nessie. Ein <strong>Teamkalender</strong> ist für alle im Team, ein <strong>Projektkalender</strong> für die Personen eines Projekts.",
+        "Ein Termin beansprucht nur die Zeit der Personen, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder niemanden, wenn das Datum nur eine Erinnerung ist. Es wird nichts verschickt."
+      ],
+      "steps": [
+        "Scrollen Sie auf <strong>Kalender</strong> zu <strong>In Nessie geführte Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und drücken Sie <strong>Kalender erstellen</strong>.",
+        "Der Kalender erscheint als Zeile über den Personen. Mit dem Plus neben seinem Namen fügen Sie einen Termin hinzu. Er steht auch im Menü unter <strong>Kalender</strong>: Drücken Sie dort darauf, um nur diesen Kalender zu sehen.",
+        "Geben Sie dem Termin einen Titel und eine Zeit, haken Sie die Personen an, deren Zeit er beansprucht, und drücken Sie <strong>Termin speichern</strong>. Mit <strong>Sie sind in dieser Zeit abwesend, etwa an einem Feiertag</strong> werden diese Personen als abwesend angezeigt.",
+        "Drücken Sie auf einen Termin, um ihn zu ändern oder zu entfernen. Neben dem Namen eines Kalenders gibt <strong>Umbenennen</strong> ihm einen neuen Namen, und <strong>Entfernen</strong> entfernt ihn samt seinen Terminen."
+      ],
+      "after": [
+        "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."
       ]
     },
     "supervised": {

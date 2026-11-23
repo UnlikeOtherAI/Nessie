@@ -1,4 +1,5 @@
 {
+  "area": "Meklējat tērzēšanu, ko koplieto jūsu cilvēki un aģenti? <communication>Skatiet komandas tērzēšanu</communication>.",
   "intro": "Katrai komandai ir darbs, kas ir skaidrs, atkārtots un neviens to nemīl: rīta pārbaude, pirmā atbilde, kopsavilkums, turpmākais solis. Nessie ļauj to nodot aģentam — MI kolēģim ar vārdu, amata aprakstu un tikai tādu piekļuvi, kādu tam piešķirat — un tas veic darbu tur, kur jūsu komanda jau sazinās.",
   "channelDemo": {
     "channel": "operations",
@@ -54,5 +55,30 @@
     "title": "Sāciet ar vienu darbu",
     "text": "Izvēlieties vienu uzdevumu, ko jūsu komanda atkārto katru nedēļu, un nododiet to aģentam. <agents>Aģentu rokasgrāmata</agents>, <conversations>darbs ar aģentu</conversations> un <automations>trigeri un automatizācija</automations> parāda katru soli.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "reach": {
+    "label": "Ko aģents var sasniegt",
+    "default": {
+      "title": "Pēc noklusējuma",
+      "text": "Paša Nessie rīki: tīmekļa meklēšana, dokumenti, uzdevumi."
+    },
+    "switches": "Pēc katra slēdža",
+    "apps": {
+      "title": "Lietotnes",
+      "text": "Komandas pievienotās lietotnes."
+    },
+    "browser": {
+      "title": "Mākoņa pārlūkprogramma",
+      "text": "Vietnes komandas pārlūkprogrammā, kurās pieteicies cilvēks."
+    },
+    "computers": {
+      "title": "Datori",
+      "text": "Datori, kuros tas drīkst strādāt."
+    },
+    "email": {
+      "title": "E-pasts",
+      "text": "Sava e-pasta adrese."
+    },
+    "note": "Katrs slēdzis saglabājas, tiklīdz to nospiežat. Mākoņa pārlūkprogrammu ieslēdz organizācijas īpašnieks vai administrators."
   }
 }

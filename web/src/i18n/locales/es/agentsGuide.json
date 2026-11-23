@@ -170,12 +170,15 @@
     "figureCaption": "Acceso: cada interruptor se guarda al pulsarlo."
   },
   "email": {
-    "title": "Dale una dirección de correo",
+    "title": "Su dirección de correo",
     "steps": [
-      "Abre la pestaña <strong>Avanzado</strong> del agente, elige <strong>Acceso</strong> y ve a <strong>Correo</strong>.",
-      "Escribe el <strong>Nombre antes de la @</strong>. Nessie indica si está <strong>Disponible</strong> u <strong>Ocupado</strong>.",
-      "Activa <strong>Puede redactar correos para que los envíes</strong> si debe preparar respuestas. Tú pulsas <strong>Enviar</strong> en cada una.",
-      "Lee su correo desde su dirección de correo, bajo <strong>Dónde trabaja</strong> en la pestaña <strong>Acerca de</strong>, o con <strong>Abrir bandeja de entrada</strong>. El correo movido a <strong>Spam</strong> se elimina a los siete días; <strong>Restaurar en la bandeja de entrada</strong> devuelve uno."
+      "Cada agente tiene su propia dirección. Abre la pestaña <strong>Avanzado</strong> del agente, elige <strong>Acceso</strong> y ve a <strong>Correo</strong> para verla, junto con el nombre con el que envía: el nombre del agente y el de tu equipo.",
+      "Activa <strong>Recibir correo</strong>. Así, las personas de tu equipo podrán escribirle. Jev revisa primero cada mensaje y retiene en <strong>Cuarentena</strong> cualquiera que intente tomar el control del agente.",
+      "En <strong>Cuando llega un correo</strong>, escribe qué debe hacer con su correo, por ejemplo abrir un ticket por cada alerta de Sentry, y pulsa <strong>Guardar instrucciones</strong>. Sin instrucciones, guarda el correo en su bandeja de entrada y no hace nada con él.",
+      "Para que alguien de fuera del equipo le escriba, añádelo en <strong>Remitentes permitidos</strong>: una dirección, o @ y un dominio para todos los de ese dominio. Las personas a las que el agente escribe después de que pulses <strong>Enviar</strong> se añaden por ti. El correo de los <strong>Remitentes bloqueados</strong> va directamente a <strong>Spam</strong>.",
+      "Activa <strong>Puede escribir correos para que tú los envíes</strong> si debe redactar correos. Tú pulsas <strong>Enviar</strong> en cada uno.",
+      "Activa <strong>Enviarme sus correos</strong> para recibir los correos que envía a quienes los piden, como un informe semanal. Cada persona lo activa y desactiva solo para sí misma. Primero, un propietario o administrador del equipo debe permitir que el agente los envíe, y un correo que menciona algo que alguno de sus lectores no puede ver espera a que el propietario del agente pulse <strong>Enviar</strong>.",
+      "<strong>Abrir bandeja de entrada</strong> para leer su correo y conversaciones completas. Desde ahí no puedes escribir; pídeselo al agente. El correo en <strong>Spam</strong> o en <strong>Cuarentena</strong> se elimina a los siete días. <strong>Restaurar en la bandeja de entrada</strong> o <strong>Liberar a la bandeja de entrada</strong> devuelve un mensaje, y <strong>Bloquear remitente</strong> bloquea a alguien para siempre."
     ],
     "note": "El correo depende de cómo esté configurado tu Nessie. Cuando no lo está, Acceso muestra <strong>El correo todavía no está disponible aquí.</strong>"
   },

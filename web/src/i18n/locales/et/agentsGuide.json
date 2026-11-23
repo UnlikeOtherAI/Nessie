@@ -170,12 +170,15 @@
     "figureCaption": "Ligipääs: iga lüliti salvestub, kui vajutad."
   },
   "email": {
-    "title": "Anna talle e-posti aadress",
+    "title": "Tema e-posti aadress",
     "steps": [
-      "Ava agendi vahekaart <strong>Täpsemalt</strong>, vali <strong>Ligipääs</strong> ja mine jaotisse <strong>E-post</strong>.",
-      "Kirjuta <strong>Nimi enne @-märki</strong>. Nessie ütleb, kas see on <strong>Saadaval</strong> või <strong>Võetud</strong>.",
-      "Lülita sisse <strong>Võib kirjutada sinu saadetavaid e-kirju</strong>, kui ta peaks koostama vastuseid. Iga vastuse puhul vajutad sina <strong>Saada</strong>.",
-      "Loe tema posti selle e-posti aadressilt jaotises <strong>Kus ta töötab</strong> vahekaardil <strong>Teave</strong> või <strong>Ava postkast</strong>. Kaust <strong>Rämpspost</strong> kustutab kirjad pärast seitset päeva; <strong>Taasta postkasti</strong> toob ühe tagasi."
+      "Igal agendil on oma aadress. Ava agendi vahekaart <strong>Täpsemalt</strong>, vali <strong>Ligipääs</strong> ja mine jaotisse <strong>E-post</strong>, et näha aadressi ja nime, millega ta saadab: agendi nime ja sinu meeskonna nime.",
+      "Lülita sisse <strong>Võta e-kirju vastu</strong>. Siis saavad sinu meeskonna inimesed talle kirjutada. Jev kontrollib iga sõnumit enne ja hoiab kõik, mis üritab agenti üle võtta, kaustas <strong>Karantiin</strong>.",
+      "Jaotises <strong>Kui e-kiri saabub</strong> kirjuta, mida ta oma postiga tegema peab, näiteks iga Sentry hoiatuse kohta pileti avamine, ja vajuta <strong>Salvesta juhised</strong>. Ilma juhisteta jätab ta kirjad postkasti ega tee nendega midagi.",
+      "Et keegi väljaspool meeskonda saaks talle kirjutada, lisa ta jaotisse <strong>Lubatud saatjad</strong>: aadress või @ ja domeen kõigile seal. Inimesed, kellele agent kirjutab pärast seda, kui vajutad <strong>Saada</strong>, lisatakse sinu eest. Kirjad jaotisse <strong>Blokeeritud saatjad</strong> kuuluvatelt saatjatelt lähevad otse kausta <strong>Rämpspost</strong>.",
+      "Lülita sisse <strong>Võib kirjutada sinu saadetavaid e-kirju</strong>, kui ta peaks e-kirju koostama. Iga kirja puhul vajutad sina <strong>Saada</strong>.",
+      "Lülita sisse <strong>Saada mulle, mida ta saadab</strong>, et saada e-kirjad, mida ta saadab inimestele, kes neid küsivad, näiteks nädalaraport. Iga inimene lülitab selle enda jaoks sisse ja välja. Meeskonna omanik või administraator lubab agendil neile esmalt saata, ja e-kiri, mis mainib midagi, mida mõni tema lugejatest ei pruugi näha, ootab, kuni agendi omanik vajutab nuppu <strong>Saada</strong>.",
+      "<strong>Ava postkast</strong>, et lugeda tema kirju ja terveid lõimi. Sealt ei saa kirjutada; palu selleks agendilt. Kaustas <strong>Rämpspost</strong> või <strong>Karantiin</strong> olevad kirjad kustutatakse seitsme päeva pärast. <strong>Taasta postkasti</strong> või <strong>Vabasta postkasti</strong> toob sõnumi tagasi ning <strong>Blokeeri saatja</strong> peatab kellegi jäädavalt."
     ],
     "note": "E-post sõltub sellest, kuidas sinu Nessie on seadistatud. Kui ei ole, ütleb Ligipääs <strong>E-post ei ole siin veel saadaval.</strong>"
   },

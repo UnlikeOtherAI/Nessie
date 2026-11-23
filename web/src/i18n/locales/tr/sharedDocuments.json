@@ -1,4 +1,5 @@
 {
+  "area": "Ajanlar müşterilerinize bu belgelerden yanıt verir. <support>Müşteri desteğine bakın</support>.",
   "intro": "Çoğu ekip bilgisini aynı anda dört yerde tutar: paylaşılan bir sürücü, kimsenin güncellemediği bir wiki, e-postayla dolaştırılan spreadsheet’ler ve son sürümü yazan kişinin gelen kutusu. Ajanlar, bulamadıkları belgelerde yardımcı olamaz. Nessie’de ekibinizin üzerinde çalıştığı planlar, notlar, spreadsheet’ler ve dosyalar tek bir yerde durur; ajanlarınız da herkesle aynı erişimle, sizin yanınızda onların içinde çalışır.",
   "figures": {
     "tree": {

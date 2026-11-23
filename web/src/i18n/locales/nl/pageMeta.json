@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Nieuwsbrieven en formulieren",
       "title": "Nieuwsbrieven, aanmeld- en contactformulieren",
-      "summary": "Maak een nieuwsbrief voor een contactenlijst en verstuur die, bekijk de resultaten en verzamel aanmeldingen en berichten op je website."
+      "summary": "Start een nieuwsbrief vanuit een afgewerkt ontwerp, verstuur hem naar een contactlijst, bekijk hoe hij het deed, en verzamel aanmeldingen en berichten op je website."
     },
     "docsOutreach": {
       "navLabel": "Outreach en Outbox",
@@ -251,6 +251,21 @@
       "navLabel": "Jouw instellingen",
       "title": "Jouw instellingen",
       "summary": "Kies hoe je eruitziet en wat je team van je agenda ziet, en beheer je gekoppelde accounts en toegangssleutels."
+    },
+    "marketing": {
+      "navLabel": "Social media en campagnes",
+      "title": "Marketing door agents met browsers",
+      "summary": "Agents werken in je socialemedia-accounts en op elke website via een browser waarin je één keer bent aangemeld, en versturen je nieuwsbrieven en campagnes. Jij keurt goed wat er de deur uit gaat."
+    },
+    "communication": {
+      "navLabel": "Teamchat",
+      "title": "Teamchat waarin ook je agents werken",
+      "summary": "Kanalen, threads, privéberichten en oproepen voor je hele team, in Europa gebouwd en gehost, met agents die in de thread antwoorden en eerst vragen voordat ze iets met gevolgen doen."
+    },
+    "support": {
+      "navLabel": "Klantenservice",
+      "title": "Klantenservice die antwoordt vanuit wat je weet",
+      "summary": "Elk klantkanaal in één inbox. Een agent antwoordt vanuit de documenten die je hebt gekozen, in de taal van de klant, en draagt het gesprek over aan een persoon als hij het niet zeker weet."
     }
   }
 }

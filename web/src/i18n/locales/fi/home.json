@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "Yrityksen työkalupakki",
-    "title": "Koko yritys yhdessä paikassa.",
-    "text": "Myynti, asiakkaat, kampanjat, tuki ja ohjelmistot, joita jo käytät – agenttien hoidettavana. Ne istuvat kanavillasi ja kysyvät ennen kuin mikään on tärkeää.",
+    "kicker": "Mitä Nessie tekee",
+    "title": "Viisi osaa yrityksestäsi. Yksi tiimi.",
+    "text": "Ihmisesi ja tekoälytyöntekijäsi työskentelevät samassa paikassa. Aloita siitä osasta, joka vie eniten aikaasi.",
     "cards": {
       "sales": {
-        "title": "Myyntiosasto",
-        "text": "Liidilistat selvitystyön pohjalta, ensikontakti tekstiviestillä tai sähköpostilla ja seurannat, jotka eivät unohdu. Myyjäsi ottavat lämpimät kontaktit.",
-        "cta": "Näin pohjatyö hoituu"
+        "title": "Löydämme tilaukset. Myyjäsi tekevät kaupat.",
+        "text": "Agentit seuraavat jokaista tarjouspyyntöä ja jokaista ostajaa markkinallasi, ottavat ensimmäisen yhteyden, tekevät jatkokontaktin ja varaavat tapaamisen. Myyjäsi saapuu tapaamiseen täydellisten taustatietojen kanssa."
       },
-      "crm": {
-        "title": "CRM ja asiakaskanavat",
-        "text": "Ihmiset ja yritykset samalla kortilla, tiimisi ja agenttiesi yhteisessä käytössä, jokainen keskustelu mukana.",
-        "cta": "Tutustu CRM:ään"
+      "development": {
+        "title": "Tiketit kirjoitetaan ja toteutetaan omilla koneillasi.",
+        "text": "CTO-agentti muuttaa suunnitelmasi tiketeiksi ja työstää ne Claude Codella tai Codexilla koneilla, joita hallitset itse. Jokainen sen esittämä kysymys tavoittaa sinut, missä tahansa oletkin."
       },
-      "phone": {
-        "title": "Puhelinnumerot, WhatsApp ja tekstiviestit",
-        "text": "Agentti, jolla on oma numero, vastaa puheluihin, ottaa varauksia ja kertoo kanta-asiakkaille, mitä on varastossa.",
-        "cta": "Numerot ja kanavat"
+      "marketing": {
+        "title": "Agenteillasi on selain.",
+        "text": "Ne työskentelevät some-tileilläsi ja millä tahansa sivustolla, jolle kirjauduit kerran: julkaisut, kommentit, selvitystyö, uutiskirjeet. Sinä hyväksyt sen, mikä lähtee ulos."
       },
-      "newsletter": {
-        "title": "Uutiskirjeet ja kampanjat",
-        "text": "Kirjoitetaan kerran, jokainen tilaaja lukee sen omalla kielellään, ihminen lähettää, agentti seuraa perään.",
-        "cta": "Kampanjat"
-      },
-      "mailboxes": {
-        "title": "Jaetut postilaatikot",
-        "text": "sales@, support@ ja bookings@ liitettyinä, kullakin vastuussa oleva agentti ja päättävä ihminen.",
-        "cta": "Postilaatikot"
+      "communication": {
+        "title": "Chat, jossa koko tiimisi työskentelee.",
+        "text": "Kanavat, ketjut, yksityisviestit ja puhelut, rakennettu ja ylläpidetty Euroopassa. Agenttisi ovat samoilla kanavilla ja vastaavat ketjussa."
       },
       "support": {
-        "title": "Asiakastuki",
-        "text": "Vastaukset omista dokumenteistasi asiakkaasi kielellä, ihminen vain napautuksen päässä.",
-        "cta": "Tuki"
-      },
-      "browsers": {
-        "title": "Selaimia käyttävät agentit",
-        "text": "Kirjaa tili sisään kerran, ja agentit työskentelevät varausjärjestelmässäsi, toimittajaportaalissasi tai sosiaalisen median tileilläsi kuten kuka tahansa.",
-        "cta": "Näin selaimet toimivat"
-      },
-      "research": {
-        "title": "Tutkimus",
-        "text": "Pyydä maan jokaista kuntaa tai alueen jokaista pubia: agentti löytää ne, kartoittaa ne ja seuraa niitä edelleen.",
-        "cta": "Tutkimus"
-      },
-      "employees": {
-        "title": "Digitaaliset työntekijät",
-        "text": "Yksi koodinpätkä tuo agentin olemassa olevaan verkkosovellukseesi tai hallintapaneeliisi työskentelemään ihmistesi rinnalla.",
-        "cta": "Ohjelmistosi sisällä"
+        "title": "Vastaukset sen perusteella, minkä jo tiedät.",
+        "text": "Yksi postilaatikko verkkosivun chatille, sähköpostille, WhatsAppille ja sosiaalisen median viesteille. Agentti vastaa valitsemiesi dokumenttien pohjalta ja siirtää keskustelun ihmiselle, kun se on epävarma."
       }
     }
   },

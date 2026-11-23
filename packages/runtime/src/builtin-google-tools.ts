@@ -220,7 +220,12 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'calendar as far as that teammate shows the team (everything, only busy '
       + 'blocks, or nothing), the asker’s own in full, and the team’s dated '
       + 'tickets the asker can see. A busy block is all you know of it. Give '
-      + 'timeMin and timeMax, at most 31 days apart.',
+      + 'timeMin and timeMax, at most 31 days apart. Each person also carries '
+      + 'their working hours and time off. With scope "team", people narrows '
+      + 'the read to those teammates (user ids from the answer’s roster), and '
+      + 'freeMinutes adds freeTime: when everyone read is working and free for '
+      + 'that long. People listed there as unknown could not be checked; never '
+      + 'treat them as free.',
     parameters: {
       type: 'object',
       properties: {
@@ -233,6 +238,15 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         timeMin: { type: 'string', description: 'ISO 8601 start of the range.' },
         timeMax: { type: 'string', description: 'ISO 8601 end of the range.' },
         query: { type: 'string', description: 'Free-text search within events.' },
+        people: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Team scope only: user ids from the roster, to read only those teammates.',
+        },
+        freeMinutes: {
+          type: 'integer',
+          description: 'Team scope only: also answer when everyone read is free together for this many minutes.',
+        },
       },
     },
   },

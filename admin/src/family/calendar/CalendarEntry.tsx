@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import type { PersonColour, WeekEntry } from './week'
+import type { PersonColour } from '../../components/features/team-calendar/days'
+import type { WeekEntry } from './week'
 
 export type EntryPerson = { userId: string; displayName: string | null; colour: PersonColour }
 

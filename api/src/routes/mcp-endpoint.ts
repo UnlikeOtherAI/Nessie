@@ -13,6 +13,7 @@ import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
 import { commsAdminBaseUrl } from './comms/oauth-config.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
@@ -88,6 +89,10 @@ export const registerMcpEndpointRoutes = (
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
+  // The Calendar page's own functions; a provider failure is logged by its cause's name only.
+  const calendar = createMcpCalendarRuntime(deps, {
+    warn: (details, message) => app.log.warn(details, message),
+  })
   const telephoneVoice = createAgentTelephoneVoice(deps)
 
   // Built once: it constructs the knowledge provider, which registers the
@@ -171,6 +176,7 @@ export const registerMcpEndpointRoutes = (
         agents,
         telephoneVoice,
         sitePages,
+        calendar,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
         // The same narrowing the task routes apply. Owners see the whole

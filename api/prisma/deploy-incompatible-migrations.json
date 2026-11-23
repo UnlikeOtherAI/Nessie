@@ -170,5 +170,9 @@
   {
     "migration": "20261122131959_pre_investigation_checkpoint_sources",
     "reason": "Previous workers can park a run with an array of source links. Drain the previous API and workers before converting their final checkpoints so pending approvals and card answers can resume."
+  },
+  {
+    "migration": "20261123000000_agent_mail_for_every_agent",
+    "reason": "Drops personal_assistant_mail_assignments, which the previous release still reads when it allocates a Personal Assistant mailbox, and starts screening inbound mail before indexing. Drain the previous API and worker generation so an older worker cannot index or wake on unscreened mail."
   }
 ]

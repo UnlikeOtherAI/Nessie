@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Fréttabréf og eyðublöð",
       "title": "Fréttabréf, skráningar- og tengiliðaeyðublöð",
-      "summary": "Búðu til og sendu fréttabréf á tengiliðalista, skoðaðu árangurinn og safnaðu skráningum og skilaboðum á vefsvæðinu þínu."
+      "summary": "Byrjaðu fréttabréf á fullbúinni hönnun, sendu það á tengiliðalista, skoðaðu hvernig það gekk og safnaðu skráningum og skilaboðum á vefsvæðinu þínu."
     },
     "docsOutreach": {
       "navLabel": "Útsendingar og úthólfið",
@@ -251,6 +251,21 @@
       "navLabel": "Stillingarnar þínar",
       "title": "Stillingarnar þínar",
       "summary": "Veldu hvernig þú birtist og hvað teymið þitt sér af dagatalinu þínu, og hugsaðu um tengda reikninga og aðgangslykla."
+    },
+    "marketing": {
+      "navLabel": "Samfélagsmiðlar og herferðir",
+      "title": "Markaðsmál í höndum umboðsmanna með vafra",
+      "summary": "Umboðsmenn vinna á samfélagsmiðlunum þínum og hvaða vefsvæði sem er í gegnum vafra sem þú skráðir þig inn í einu sinni, og senda fréttabréfin og herferðirnar. Þú samþykkir allt sem fer út."
+    },
+    "communication": {
+      "navLabel": "Teymisspjall",
+      "title": "Teymisspjall þar sem umboðsmennirnir vinna líka",
+      "summary": "Rásir, þræðir, bein skilaboð og símtöl fyrir allt teymið, smíðað og hýst í Evrópu, með umboðsmönnum sem svara í þræðinum og spyrja áður en þeir gera nokkuð sem hefur afleiðingar."
+    },
+    "support": {
+      "navLabel": "Þjónusta við viðskiptavini",
+      "title": "Þjónusta við viðskiptavini sem svarar úr því sem þú veist",
+      "summary": "Allar samskiptaleiðir viðskiptavina í einu pósthólfi. Umboðsmaður svarar úr skjölunum sem þú valdir, á tungumáli viðskiptavinarins, og lætur manneskju taka við þegar hann er óviss."
     }
   }
 }

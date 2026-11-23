@@ -1,4 +1,5 @@
 {
+  "area": "Bruker du en nettleser til sosiale medier og research? <marketing>Se hva en markedsføringsagent gjør med en</marketing>.",
   "intro": "Det meste av programvaren virksomheten din kjører på, ble aldri laget for agenter. Bookingsystemet, leverandørens bestillingsportal, lagersystemet, kommunens anbudsportal, eiendomsportalen, bedriftens Facebook og Instagram: ingen av dem har en kobling, og de fleste vil aldri få en. Nessies agenter trenger ikke en. De bruker en nettleser, akkurat som alle andre på teamet ditt.",
   "bookingsDemo": {
     "session": "Teamets innlogging",
@@ -51,5 +52,23 @@
     "text": "En nettleser er tregere enn en kobling, og en nettside kan endre seg under den. Der et system tilbyr en ordentlig tilkobling – Google Workspace, Xero, HubSpot, eller en hvilken som helst app i App Store – bruker agenter den i stedet, og beholder nettleseren til alt annet. Inne i din egen programvare jobber en <employees>digital medarbeider</employees> på siden ved siden av personen som bruker den.",
     "see": "Se den i arbeid på en <restaurant>restaurant</restaurant>, et <escapeRoom>rømningsrom</escapeRoom>, et <architects>arkitektkontor</architects> eller en <shop>butikk</shop>.",
     "cta": "Be om en invitasjon"
+  },
+  "reach": {
+    "label": "Hvilke nettsteder hver nettleser når",
+    "cloud": {
+      "title": "Teamets nettleser i skyen",
+      "text": "Deles av teamets agenter, hver med egne faner."
+    },
+    "computer": {
+      "title": "En nettleser på datamaskinen din",
+      "text": "Gjennom Nessie-appen som er installert der."
+    },
+    "sites": {
+      "public": "Offentlige nettsteder",
+      "network": "Systemer på ditt eget nettverk",
+      "address": "Nettsteder som bare stoler på kontorets adresse"
+    },
+    "yes": "Når",
+    "no": "Når ikke"
   }
 }

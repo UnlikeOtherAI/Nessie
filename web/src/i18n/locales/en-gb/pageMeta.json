@@ -125,7 +125,7 @@
     "docsNewsletters": {
       "navLabel": "Newsletters and forms",
       "title": "Newsletters, signup forms and contact forms",
-      "summary": "Build and send a newsletter to a contact list, see how it did, and collect signups and messages on your website."
+      "summary": "Start a newsletter from a finished design, send it to a contact list, see how it did, and collect signups and messages on your website."
     },
     "docsOutreach": {
       "navLabel": "Outreach and the Outbox",
@@ -251,6 +251,21 @@
       "navLabel": "Your settings",
       "title": "Your settings",
       "summary": "Choose how you appear and what your team sees of your calendar, and look after your connected accounts and access keys."
+    },
+    "marketing": {
+      "navLabel": "Social media and campaigns",
+      "title": "Marketing by agents that have browsers",
+      "summary": "Agents work in your social accounts and on any website through a browser you signed in once, and send your newsletters and campaigns. You approve what goes out."
+    },
+    "communication": {
+      "navLabel": "Team chat",
+      "title": "Team chat where your agents work too",
+      "summary": "Channels, threads, direct messages and calls for your whole team, built and hosted in Europe, with agents that answer in the thread and ask before anything matters."
+    },
+    "support": {
+      "navLabel": "Customer support",
+      "title": "Customer support that answers from what you know",
+      "summary": "Every customer channel in one inbox. An agent answers from the documents you chose, in the customer’s language, and hands over to a person when it is unsure."
     }
   }
 }

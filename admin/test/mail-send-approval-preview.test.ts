@@ -26,7 +26,10 @@ test('both private mail-send approvals use one frozen-draft preview contract', (
   )
   assert.match(hooks, /\/api\/gmail\/drafts\/approvals\/\$\{approvalId\}\/draft/)
   assert.match(hooks, /\/api\/mailbox-connections\/approvals\/\$\{approvalId\}\/draft/)
+  // An email to an agent's subscribers is shown whole on its review card too.
+  assert.match(hooks, /\/api\/agent-email\/approvals\/\$\{approvalId\}\/subscriber-email/)
   assert.match(gate, /gate\?\.toolName === 'mailbox_send'\s*\|\| gate\?\.toolName === 'gmail_draft_send'/)
+  assert.match(gate, /\|\| gate\?\.toolName === 'email_subscribers_send'/)
   assert.match(gate, /active && isMailSend && mailDraft\.data/)
   assert.match(gate, /active && isGmailSend && mailDraft\.data/)
   assert.match(gate, /<MailboxSendApprovalPreview draft=\{mailDraft\.data\}/)

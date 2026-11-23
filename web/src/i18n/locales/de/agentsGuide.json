@@ -170,12 +170,15 @@
     "figureCaption": "Zugriff: Jeder Schalter wird beim Drücken sofort gespeichert."
   },
   "email": {
-    "title": "Geben Sie ihm eine E-Mail-Adresse",
+    "title": "Seine E-Mail-Adresse",
     "steps": [
-      "Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten, wählen Sie <strong>Zugriff</strong> und gehen Sie zu <strong>E-Mail</strong>.",
-      "Geben Sie den <strong>Namen vor dem @</strong> ein. Nessie zeigt an, ob er <strong>Verfügbar</strong> oder <strong>Vergeben</strong> ist.",
-      "Schalten Sie <strong>Kann E-Mails zum Senden durch Sie schreiben</strong> ein, wenn er Antworten entwerfen soll. Jede davon senden Sie selbst mit <strong>Senden</strong>.",
-      "Lesen Sie seine Post über seine E-Mail-Adresse unter <strong>Wo er arbeitet</strong> auf dem Tab <strong>Info</strong> oder über <strong>Posteingang öffnen</strong>. Post, die in den <strong>Spam</strong>-Ordner verschoben wurde, wird nach sieben Tagen gelöscht; mit <strong>In den Posteingang zurückholen</strong> holen Sie eine Nachricht zurück."
+      "Jeder Agent hat seine eigene Adresse. Öffnen Sie den Tab <strong>Erweitert</strong> des Agenten, wählen Sie <strong>Zugriff</strong> und gehen Sie zu <strong>E-Mail</strong>. Dort sehen Sie die Adresse und den Namen, unter dem er sendet: den Namen des Agenten und den Ihres Teams.",
+      "Schalten Sie <strong>E-Mails empfangen</strong> ein. Dann können Personen aus Ihrem Team ihm schreiben. Jev prüft jede Nachricht zuerst und hält alles, was versucht, den Agenten zu übernehmen, in der <strong>Quarantäne</strong> zurück.",
+      "Schreiben Sie unter <strong>Wenn eine E-Mail ankommt</strong>, was mit ihrer Post geschehen soll, etwa ein Ticket für jede Sentry-Warnung anlegen, und drücken Sie auf <strong>Anweisungen speichern</strong>. Ohne Anweisungen behält er die Post im Posteingang und tut nichts damit.",
+      "Damit jemand von außerhalb des Teams ihm schreiben kann, fügen Sie die Person unter <strong>Erlaubte Absender</strong> hinzu: eine Adresse oder @ und eine Domain für alle dort. Personen, denen er schreibt, nachdem Sie auf <strong>Senden</strong> gedrückt haben, werden für Sie ergänzt. Post von <strong>Blockierte Absender</strong> landet direkt im <strong>Spam</strong>.",
+      "Schalten Sie <strong>Darf E-Mails schreiben, die Sie senden</strong> ein, wenn er E-Mails schreiben soll. Sie drücken bei jeder einzelnen auf <strong>Senden</strong>.",
+      "Schalten Sie <strong>Mir seine E-Mails senden</strong> ein, um die E-Mails zu erhalten, die er an alle sendet, die darum gebeten haben, etwa einen wöchentlichen Bericht. Jede Person schaltet das nur für sich selbst ein und aus. Ein Teaminhaber oder Admin muss dem Agenten das Senden zuerst erlauben, und eine E-Mail, die etwas erwähnt, das einer ihrer Leser nicht sehen darf, wartet, bis der Inhaber des Agenten auf <strong>Senden</strong> drückt.",
+      "<strong>Posteingang öffnen</strong>, um seine Post und ganze Unterhaltungen zu lesen. Von dort können Sie nicht schreiben; bitten Sie stattdessen den Agenten. Nachrichten im <strong>Spam</strong> oder in der <strong>Quarantäne</strong> werden nach sieben Tagen gelöscht. <strong>Im Posteingang wiederherstellen</strong> oder <strong>In den Posteingang freigeben</strong> holt eine Nachricht zurück, und <strong>Absender blockieren</strong> sperrt jemanden dauerhaft."
     ],
     "note": "E-Mail hängt davon ab, wie Ihr Nessie eingerichtet ist. Ist es nicht eingerichtet, zeigt der Zugriff <strong>E-Mail ist hier noch nicht verfügbar.</strong>"
   },

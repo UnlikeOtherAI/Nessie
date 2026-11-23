@@ -1,11 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord, type AuthorizedActionContext,
-  type EmailConversationRecord, type EmailMessageRecord, type MailboxSignatureSettings,
-  type PaginationMeta, type UpdateMailboxSignatureSettingsBody,
-} from '@nessie/schemas'
-import { loadAgentMailbox, readMailboxSignatureSettings, resolveMailboxDisplayName,
-  writeMailboxSignatureSettings, type MailboxRecord } from '@nessie/team-admin'
+import { READABLE_EMAIL_FOLDERS } from '@nessie/agent-mail'
+import { buildPage, decodeKeysetCursor, EmailHoldReasonSchema, encodeKeysetCursor, type AgentMailboxFilter,
+  type AgentMailboxRecord, type AuthorizedActionContext, type EmailConversationRecord, type EmailMessageRecord,
+  type MailboxSignatureSettings, type PaginationMeta, type UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
+import { ensureAgentMailbox, loadAgentMailbox, mailboxSenderName, readMailboxSignatureSettings,
+  resolveMailboxDisplayName, resolveMailboxTeamLabel, writeMailboxSignatureSettings,
+  type MailboxRecord } from '@nessie/team-admin'
 import { queryAgentMailConversations, resolveAgentMailboxAuthority,
   type MailboxViewer, type MailboxAuthorityDeps } from '@nessie/runtime'
 
@@ -22,21 +22,43 @@ export const updateManagedAgentMailboxSignature = (
   kind: 'agent', mailboxId: mailbox.id, write,
 }))
 
-export const presentMailbox = (mailbox: MailboxRecord, signature: MailboxSignatureSettings): AgentMailboxRecord => ({
+export const presentMailbox = (
+  mailbox: MailboxRecord & { senderName?: string | null }, signature: MailboxSignatureSettings,
+): AgentMailboxRecord => ({
   address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
   createdAt: mailbox.createdAt.toISOString(), displayName: mailbox.displayName, domain: mailbox.domain,
+  senderName: mailbox.senderName ?? null, incomingInstructions: mailbox.incomingInstructions,
   id: mailbox.id, enabled: mailbox.enabled, canSend: mailbox.canSend, canManage: mailbox.canManage ?? false,
   sendPolicy: mailbox.sendPolicy as AgentMailboxRecord['sendPolicy'],
   status: mailbox.status as AgentMailboxRecord['status'], statusReason: mailbox.statusReason, signature,
 })
 
-/** The agent-mailbox read, signature settings included (defaults when none are stored). */
+/** The From name recipients see; a team name UOA cannot give right now leaves it unknown, not guessed. */
+export const mailboxSenderNameFor = async (
+  prisma: PrismaClient, mailbox: MailboxRecord, input: Pick<MailboxViewer, 'organizationId' | 'uoaIdentity'>,
+  deps: MailboxAuthorityDeps = {},
+): Promise<string | null> => {
+  if (!mailbox.displayName) return null
+  try {
+    return mailboxSenderName(mailbox.displayName, await resolveMailboxTeamLabel(prisma, {
+      organizationId: input.organizationId, teamId: mailbox.teamId, uoaIdentity: input.uoaIdentity,
+    }, deps))
+  } catch {
+    return null
+  }
+}
+
+/** The agent-mailbox read, signature settings and sender name included. */
 export const presentMailboxWithSignature = async (
-  prisma: PrismaClient, mailbox: MailboxRecord, organizationId: string,
-): Promise<AgentMailboxRecord> =>
-  presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, {
-    kind: 'agent', mailboxId: mailbox.id, organizationId,
-  }))
+  prisma: PrismaClient, mailbox: MailboxRecord, viewer: Pick<MailboxViewer, 'organizationId' | 'uoaIdentity'>,
+  deps: MailboxAuthorityDeps = {},
+): Promise<AgentMailboxRecord> => {
+  const [signature, senderName] = await Promise.all([
+    readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id, organizationId: viewer.organizationId }),
+    mailboxSenderNameFor(prisma, mailbox, viewer, deps),
+  ])
+  return presentMailbox({ ...mailbox, senderName }, signature)
+}
 
 type ReadableMailbox = MailboxRecord & { displayName: string; canManage: boolean }
 
@@ -49,6 +71,24 @@ export const readableMailboxForAgent = async (
   return mailbox ? { ...mailbox, canManage: authority.canManage,
     displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,
       organizationId: input.organizationId, uoaIdentity: input.uoaIdentity }, deps) } : null
+}
+/**
+ * Every agent a person can use has an address: the first read by somebody
+ * entitled to it allocates one (receiving and sending off). This is the only
+ * read that allocates; every other mailbox route reads what exists.
+ */
+export const ensureReadableMailboxForAgent = async (
+  prisma: PrismaClient, input: MailboxViewer & { baseDomain: string },
+  deps: MailboxAuthorityDeps & Pick<NonNullable<Parameters<typeof ensureAgentMailbox>[2]>, 'actorContext'> = {},
+): Promise<{ mailbox: MailboxRecord; allocated: boolean } | null> => {
+  const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
+  if (!authority.canRead) return null
+  const existing = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
+  const ensured = existing ? null : await ensureAgentMailbox(prisma, { agentId: input.agentId,
+    organizationId: input.organizationId, teamId: input.teamId, baseDomain: input.baseDomain,
+    createdByUserId: input.userId, principalUserId: authority.principalUserId }, { actorContext: deps.actorContext })
+  const mailbox = await readableMailboxForAgent(prisma, input, deps)
+  return mailbox ? { mailbox, allocated: Boolean(ensured?.allocated) } : null
 }
 export const manageableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
@@ -68,6 +108,11 @@ type ConversationRow = {
   snippet: string
 }
 
+const holdReason = (value: string | null): EmailMessageRecord['holdReason'] => {
+  const parsed = EmailHoldReasonSchema.safeParse(value)
+  return parsed.success ? parsed.data : null
+}
+
 const asStringList = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
 
@@ -77,13 +122,13 @@ export const listMailboxConversations = async (
     mailboxId: string
     limit: number
     cursor?: string
-    filter: 'all' | 'inbox' | 'sent' | 'spam'
+    filter: 'all' | AgentMailboxFilter
   },
 ): Promise<{ items: EmailConversationRecord[]; pagination: PaginationMeta }> => {
   const cursor = decodeKeysetCursor(input.cursor)
   const messageWhere: Prisma.EmailMessageWhereInput = {
     deletedAt: null,
-    folder: input.filter === 'spam' ? 'spam' : { not: 'spam' },
+    folder: input.filter === 'spam' || input.filter === 'quarantine' ? input.filter : { in: [...READABLE_EMAIL_FOLDERS] },
     ...(input.filter === 'inbox' ? { direction: 'inbound' } : {}),
     ...(input.filter === 'sent' ? { direction: 'outbound' } : {}),
   }
@@ -150,7 +195,7 @@ export const listMailboxConversations = async (
 
 export const listConversationMessages = async (
   prisma: PrismaClient,
-  input: { conversationId: string; mailboxId: string; filter?: 'inbox' | 'sent' | 'spam' },
+  input: { conversationId: string; mailboxId: string; filter?: AgentMailboxFilter },
 ): Promise<EmailMessageRecord[] | null> => {
   // The mailbox gate alone is not enough: a conversation id is a global UUID,
   // so the pair is re-checked here and an unreadable one is shaped exactly like
@@ -167,6 +212,7 @@ export const listConversationMessages = async (
       ccAddresses: true,
       classification: true,
       folder: true,
+      spamReason: true,
       spamExpiresAt: true,
       deliveryState: true,
       direction: true,
@@ -181,7 +227,8 @@ export const listConversationMessages = async (
       toAddresses: true,
     },
     where: { conversationId: input.conversationId, deletedAt: null,
-      folder: input.filter === 'spam' ? 'spam' : { not: 'spam' } },
+      folder: input.filter === 'spam' || input.filter === 'quarantine' ? input.filter
+        : { in: [...READABLE_EMAIL_FOLDERS] } },
   })
 
   const attachments = await prisma.attachment.findMany({
@@ -207,6 +254,7 @@ export const listConversationMessages = async (
     ccAddresses: asStringList(message.ccAddresses),
     classification: message.classification,
     folder: message.folder as EmailMessageRecord['folder'],
+    holdReason: holdReason(message.spamReason),
     spamExpiresAt: message.spamExpiresAt?.toISOString() ?? null,
     deliveryState: message.deliveryState,
     direction: message.direction,

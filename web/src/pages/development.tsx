@@ -3,6 +3,8 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { AreaHero } from './area-visuals/area-hero'
+import { DevelopmentFlow } from './area-visuals/development-flow'
 import { DocFigure } from './doc-media'
 
 // Software development in Nessie: an agent the team calls CTO writes and
@@ -19,8 +21,10 @@ export const DevelopmentPage = () => {
   const copy = useCopy('development')
   return (
     <>
+      <AreaHero area="development" />
       <p>{copy.intro}</p>
 
+      <DevelopmentFlow />
       <DocFigure
         alt={copy.figure.alt}
         caption={copy.figure.caption}

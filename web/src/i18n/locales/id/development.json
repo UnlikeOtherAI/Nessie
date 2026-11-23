@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Sebuah sesi pengodean di bagian Dev Nessie: Claude Code di Mac build meminta untuk menjalankan tes proyek, dengan tombol untuk menyetujui atau menolak.",
     "caption": "Claude Code bertanya sebelum menjalankan perintah. Pemilik menjawab dari Dev."
+  },
+  "flow": {
+    "label": "Dari rencana hingga kode yang ditinjau",
+    "you": "Anda",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Rencana",
+        "text": "Anda menjelaskan pekerjaannya."
+      },
+      {
+        "title": "Tiket",
+        "text": "CTO menuliskannya di papan."
+      },
+      {
+        "title": "Sesi",
+        "text": "Claude Code atau Codex bekerja di komputer Anda."
+      },
+      {
+        "title": "Persetujuan",
+        "text": "Anda menjawab pertanyaannya dari Dev."
+      },
+      {
+        "title": "Tinjauan",
+        "text": "Anda memeriksa hasilnya."
+      }
+    ]
   }
 }

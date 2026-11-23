@@ -17,6 +17,7 @@ import { Textarea } from '../../../shared/FormControls'
 import { QueryState } from '../../../shared/QueryState'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../shared/SettingsRows'
 import { KnowledgeDocumentPicker } from '../../knowledge/KnowledgeDocumentPicker'
+import { BrandSettings } from './designs/BrandSettings'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { picturesFolderLabel } from './newsletter-format'
 import { EMAIL_ADDRESSES_PATH } from './newsletter-model'
@@ -177,6 +178,7 @@ export const NewsletterSettingsTab = () => {
                 </SettingsRow>
               ))}
             </SettingsGroup>
+            <BrandSettings brand={stored.brand} picturesFolder={stored.picturesFolder} />
             <SettingsGroup description={t('settings.pictures.help')} title={t('settings.pictures.title')}>
               <SettingsRow description={stored.picturesFolder
                 ? picturesFolderLabel(stored.picturesFolder) : t('settings.pictures.none')}

@@ -1,0 +1,59 @@
+import { ApiClientError } from '@nessie/client-core'
+import { useQueryClient } from '@tanstack/react-query'
+import { MeetingRefusalSchema, type MeetingCreate, type MeetingCreated, type MeetingRefusal } from '@nessie/schemas'
+import { useMemo } from 'react'
+
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
+import { useUsers } from '../users/hooks'
+import { useFullTeamRoster } from '../users/team-members'
+import { teamCalendarKeys } from './keys'
+
+/**
+ * Schedule a meeting (`POST /api/calendar/meetings`): one event on the
+ * organiser's own calendar, the guests invited by the provider. It is the
+ * function agents' `calendar_event_create` calls
+ * (docs/standards/team-calendar.md → "A meeting for a group"). Never retried:
+ * an unclear answer may mean the meeting exists.
+ */
+export const useScheduleMeeting = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (meeting: MeetingCreate) => apiClient.post<MeetingCreated>('/api/calendar/meetings', meeting),
+    // The new event is on the organiser's row at the next read.
+    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: teamCalendarKeys.all }) },
+    retry: false,
+  })
+}
+
+/** Why the organiser's calendar would not take the meeting, when the server named a remedy. */
+export const meetingRefusalOf = (error: unknown): MeetingRefusal | null => {
+  if (!(error instanceof ApiClientError) || error.code !== 'CALENDAR_NOT_WRITABLE') return null
+  const parsed = MeetingRefusalSchema.safeParse((error.details as { reason?: unknown } | undefined)?.reason)
+  return parsed.success ? parsed.data : null
+}
+
+/**
+ * The addresses the team's people are invited at, by user id, read from the
+ * directory the reader already sees: the sign-in provider's roster, or the
+ * local people of an install without one. Used only to fill the guests field,
+ * which the organiser reads before anything is sent; a person with no address
+ * here is simply not filled in.
+ */
+export const useTeamGuestAddresses = (teamId: string | null, enabled: boolean): Map<string, string> => {
+  const roster = useFullTeamRoster(teamId, 'ACTIVE', enabled)
+  // An install with no sign-in provider has no roster to ask; its people are the local ones.
+  const users = useUsers(enabled && roster.isError)
+  return useMemo(() => {
+    const addresses = new Map<string, string>()
+    for (const member of roster.data ?? []) {
+      if (member.userId && member.email) addresses.set(member.userId, member.email)
+    }
+    for (const user of users.data ?? []) {
+      const email = (user as { email?: string | null }).email
+      if (email && !addresses.has(user.id)) addresses.set(user.id, email)
+    }
+    return addresses
+  }, [roster.data, users.data])
+}

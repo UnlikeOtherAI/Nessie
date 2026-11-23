@@ -1,4 +1,3 @@
-import { assertTeamWriteDestination } from './team-write-destination.js'
 import { NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS } from '@nessie/runtime'
 import {
   NEWSLETTER_ACTIVITY_EVENT,
@@ -13,6 +12,7 @@ import {
   type NewsletterTeamScope,
 } from '@nessie/team-admin'
 
+import { teamAudienceBeyondTeamReadable } from '../execute/crm-write-disclosure.js'
 import { internalEventRunOf } from '../execute/internal-event-run-setup.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -76,7 +76,9 @@ export const resolveNewsletterPerson = async (
     userId: member.userId,
   })
   if (!live) throw new Error(NEWSLETTER_NOT_IN_TEAM)
-  return { member, scope: { organizationId: member.organizationId, teamId: member.teamId, userId: member.userId } }
+  // The run's own actor goes with the scope, as a route's request actor does: a mailbox is read under its authority.
+  return { member, scope: { actorContext: context.actorContext, organizationId: member.organizationId,
+    teamId: member.teamId, userId: member.userId } }
 }
 
 /** The campaign a follow-up wake is about, while the run's agent still follows it up; null otherwise. */
@@ -139,13 +141,22 @@ export const NEWSLETTER_RESTRICTED_SOURCES = 'Not written: this run read materia
 /**
  * A newsletter write makes what the run holds readable to the whole team,
  * and to a list's inboxes once a person sends it, and it carries no basis of
- * its own: everything the run consumed must already be the team's or the
- * organisation's to read. The ticket writes' rule for their project
- * (`assertProjectWriteDestination`), for the team.
+ * its own: everything the run consumed must already be the team's to read,
+ * by the Outbox's and the tables' test (`teamAudienceBeyondTeamReadable`).
+ * A private conversation's own words are the person's to put there: the
+ * Personal Assistant writes as its person in their own conversation, and a
+ * shared agent that read one writes nothing, here as at the gate.
  */
-export const assertNewsletterWriteDestination = (
+export const assertNewsletterWriteDestination = async (
   context: BuiltinToolRuntimeContext,
   scope: NewsletterTeamScope,
-): void => {
-  assertTeamWriteDestination(context, scope, NEWSLETTER_RESTRICTED_SOURCES)
+): Promise<void> => {
+  const sources = context.consumedSources
+  if (!sources) return
+  const { blocking } = await teamAudienceBeyondTeamReadable(context.prisma, sources, {
+    organizationId: scope.organizationId, teamId: scope.teamId,
+  })
+  if (blocking.length > 0 || (context.agentKind === 'shared' && sources.privateConversationSources().length > 0)) {
+    throw new Error(NEWSLETTER_RESTRICTED_SOURCES)
+  }
 }

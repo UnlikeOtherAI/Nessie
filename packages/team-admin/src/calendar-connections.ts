@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { GoogleCapabilityIdSchema } from '@nessie/schemas'
+import { GoogleCapabilityIdSchema, type GuestReply } from '@nessie/schemas'
 import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessie/comms-connect'
@@ -143,6 +143,35 @@ export class MicrosoftCalendarConnectionError extends CommsCredentialCoordinator
   }
 }
 
+/**
+ * The person's own calendar accounts in this team, as the Calendars list names
+ * them: which account, and whether its calendar can be read, needs the
+ * calendar allowed, or needs signing in again. No provider is asked.
+ */
+export const listUserCalendarAccounts = async (
+  prisma: Pick<PrismaClient, 'commsConnection'>,
+  input: { organizationId: string; teamId: string; userId: string },
+): Promise<{ id: string; provider: CalendarProvider; account: string
+  state: 'connected' | 'needs_permission' | 'needs_reauthorization' }[]> => {
+  const rows = await prisma.commsConnection.findMany({
+    where: {
+      organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId,
+      provider: { in: [...CALENDAR_PROVIDERS] }, status: { not: 'disconnected' },
+    },
+    orderBy: { createdAt: 'asc' },
+    select: {
+      id: true, provider: true, status: true, externalUserId: true, grantedScopes: true, disabledCapabilities: true,
+    },
+  })
+  return rows.map((row) => ({
+    id: row.id,
+    provider: row.provider as CalendarProvider,
+    account: row.externalUserId,
+    state: row.status === 'needs_reauthorization' ? 'needs_reauthorization'
+      : calendarCapabilityUsable(row, 'calendar.read') ? 'connected' : 'needs_permission',
+  }))
+}
+
 export type CalendarCredential = ConnectorConnectionContext & { provider: CalendarProvider }
 
 /** Select, then open only that account's credential, refreshing it through the one coordinator. */
@@ -177,9 +206,62 @@ export const loadUserCalendarCredential = async (
   }
 }
 
-/** One event of a person's calendar, provider-neutral, with its owner's markings. */
+/**
+ * One event of a person's calendar, provider-neutral, with its owner's
+ * markings: free, private, away (out of office), declined, and who it is
+ * with, by address, the account's own left out. `meetingKey` is the same on
+ * every guest's copy of one meeting (the provider's `iCalUID` and the start,
+ * so each occurrence of a repeating meeting is its own); it never leaves the
+ * server.
+ */
 export type ConnectedCalendarEvent = Pick<CalendarEvent, 'id' | 'title' | 'start' | 'end' | 'allDay' | 'location' | 'status'>
-  & { free: boolean; private: boolean }
+  & {
+    free: boolean; private: boolean; away: boolean; declined: boolean
+    guests: string[]
+    /** What each guest answered, in the order of `guests`. */
+    guestReplies: GuestReply[]
+    /** It has a video link, or its place is a link. */
+    online: boolean
+    meetingKey?: string
+  }
+
+/** Each provider's word for a reply, as the one the page uses. Anything else is no answer yet. */
+const replyOf = (status: string): GuestReply => {
+  switch (status) {
+    case 'accepted': case 'organizer': return 'accepted'
+    case 'declined': return 'declined'
+    case 'tentative': case 'tentativelyAccepted': return 'tentative'
+    default: return 'pending'
+  }
+}
+
+/** Held online: a video link on the event, or a place that is a link. */
+export const isOnlineEvent = (event: { meetingUri?: string; location?: string | null }): boolean =>
+  Boolean(event.meetingUri) || /^https?:\/\//iu.test(event.location?.trim() ?? '')
+
+const meetingKeyOf = (event: { uid?: string; start: string; allDay: boolean }): { meetingKey?: string } => {
+  if (!event.uid || !event.start) return {}
+  const start = event.allDay ? event.start.slice(0, 10) : new Date(event.start).toISOString()
+  return { meetingKey: `${event.uid}\n${start}` }
+}
+
+/** The other people on an event and what each answered: each address once, never the account reading it. */
+const guestsOf = (
+  attendees: readonly { email: string; responseStatus: string }[], account: string | undefined,
+): Pick<ConnectedCalendarEvent, 'guests' | 'guestReplies'> => {
+  const own = account?.toLowerCase()
+  const seen = new Set<string>()
+  const others = attendees.filter(({ email }) => {
+    const key = email.toLowerCase()
+    if (!email || key === own || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  return {
+    guests: others.map(({ email }) => email),
+    guestReplies: others.map((guest) => replyOf(guest.responseStatus)),
+  }
+}
 
 type CalendarFetch = Parameters<typeof listEvents>[0]
 
@@ -190,7 +272,7 @@ type CalendarFetch = Parameters<typeof listEvents>[0]
  */
 export const readConnectionCalendarRange = async (
   fetchImpl: CalendarFetch,
-  credential: Pick<CalendarCredential, 'provider' | 'credential'>,
+  credential: Pick<CalendarCredential, 'provider' | 'credential'> & { externalUserId?: string },
   range: { timeMin: string; timeMax: string },
 ): Promise<ConnectedCalendarEvent[]> => {
   const token = credential.credential.accessToken
@@ -198,15 +280,19 @@ export const readConnectionCalendarRange = async (
     return (await listMicrosoftEvents(fetchImpl, token, range)).map((event) => ({
       id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
       ...(event.location ? { location: event.location } : {}), status: event.status,
-      free: event.free, private: event.private,
+      free: event.free, private: event.private, away: event.away, declined: event.declined,
+      ...guestsOf(event.attendees, credential.externalUserId), online: isOnlineEvent(event), ...meetingKeyOf(event),
     }))
   }
   const events = await listEvents(fetchImpl, token, { ...range, maxResults: 100 })
   if (events.length >= 100) throw new CalendarRangeTooLargeError()
-  return events.map((event) => ({
+  // A working-location marker says where its owner works that day; it is not an event.
+  return events.filter((event) => !event.workingLocation).map((event) => ({
     id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
     ...(event.location ? { location: event.location } : {}), status: event.status,
-    free: event.free === true, private: event.private === true,
+    free: event.free === true, private: event.private === true, away: event.away === true,
+    declined: event.declined === true,
+    ...guestsOf(event.attendees, credential.externalUserId), online: isOnlineEvent(event), ...meetingKeyOf(event),
   }))
 }
 

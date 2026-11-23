@@ -1,6 +1,7 @@
 import type { NessieRecruitAccess, NessieRecruitKey, NessieRecruitOfferedTo, ToolCategoryId } from '@nessie/schemas'
 
 import type { NessieRecruit } from '../types.js'
+import * as atlas from './atlas-instructions.js'
 import * as atom from './atom-instructions.js'
 import * as basil from './basil-instructions.js'
 import * as clip from './clip-instructions.js'
@@ -109,5 +110,16 @@ export const FAMILY_RECRUITS: readonly NessieRecruit[] = [
     name: clip.CLIP_NAME, personality: clip.CLIP_PERSONALITY, role: clip.CLIP_ROLE,
     skillSlug: clip.CLIP_SKILL_SLUG,
     toolCategories: ['conversation', 'files', 'knowledge', 'browser', 'scheduling'],
+  }),
+  // Finds and costs holidays on the web (flight search, the browser), keeps its Holidays note, designs an
+  // email from the newsletter designs and sends it to the family members who switched its emails on, on
+  // the schedule the family chose.
+  familyRecruit({
+    access: ['browser', 'email_subscribers'],
+    audience: atlas.ATLAS_AUDIENCE, for: atlas.ATLAS_FOR, instructions: atlas.ATLAS_INSTRUCTIONS, key: 'atlas',
+    name: atlas.ATLAS_NAME, personality: atlas.ATLAS_PERSONALITY, role: atlas.ATLAS_ROLE,
+    skillSlug: atlas.ATLAS_SKILL_SLUG,
+    toolCategories: ['conversation', 'files', 'knowledge', 'web', 'browser', 'scheduling', 'newsletter',
+      'agent-mailbox'],
   }),
 ]

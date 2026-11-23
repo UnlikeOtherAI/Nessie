@@ -1,9 +1,12 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   NEWSLETTER_COLUMN_WIDTHS,
+  NEWSLETTER_EMAIL_METRICS,
+  isNewsletterElement,
   newsletterColumnSides,
   type NewsletterAlign,
   type NewsletterBlock,
+  type NewsletterElementBlock,
   type NewsletterEmailDocument,
 } from '@nessie/schemas'
 
@@ -53,17 +56,49 @@ const textAlign = (html: string): NewsletterAlign => {
   return found === 'center' || found === 'right' ? found : 'left'
 }
 
+/** A picture's grey frame at a share of the row. */
+const Frame = ({ ratio = '16 / 9', width = '100%' }: { ratio?: string; width?: string }) =>
+  <div style={{ ...bar(width, 0, SHADE.solid), aspectRatio: ratio, height: 'auto' }} />
+
+/** A row of small frames: a gallery, a grid of things for sale, plans side by side. */
+const Tiles = ({ count }: { count: number }) => (
+  <div style={{ display: 'flex', gap: GAP }}>
+    {Array.from({ length: count }, (_, index) => (
+      <div key={index} style={{ flex: '1 1 0' }}><Frame ratio="1 / 1" /></div>
+    ))}
+  </div>
+)
+
+/** The elements by their shape: a picture, a row of them, a short mark, or lines of words. */
+const elementShape = (block: NewsletterElementBlock, onBand: boolean) => {
+  switch (block.type) {
+    case 'Hero': return <Frame ratio="2 / 1" />
+    case 'Video': return <Frame />
+    case 'Product': return block.props.layout === 'side'
+      ? <div style={{ display: 'flex', gap: GAP }}><Frame ratio="1 / 1" width="40%" /><Lines align="left" onBand={onBand} /></div>
+      : <Frame ratio="1 / 1" width="60%" />
+    case 'Gallery': return <Tiles count={Math.max(1, Math.min(block.props.pictures.length, 3))} />
+    case 'Products': return <Tiles count={block.props.perRow} />
+    case 'Pricing': return <Tiles count={Math.max(1, block.props.plans.length)} />
+    case 'Badge': case 'Coupon': case 'Menu': case 'Price': case 'Progress': case 'Rating': case 'Stat':
+      return <div style={bar('32%', 6, SHADE.button, 'align' in block.props ? block.props.align : 'left')} />
+    default: return <Lines align="left" onBand={onBand} />
+  }
+}
+
 const Shape = ({ block, onBand }: { block: NewsletterBlock; onBand: boolean }) => {
+  if (isNewsletterElement(block)) return elementShape(block, onBand)
   switch (block.type) {
     case 'Logo': return <div style={bar('26%', 10, SHADE.band, block.props.align)} />
+    case 'Social': return <div style={bar('24%', 6, SHADE.button, block.props.align)} />
     case 'Heading': {
-      const large = block.props.level === 'h1'
+      const large = block.props.level === 'h1' || block.props.level === 'display' || block.props.level === 'giant'
       return <div style={bar(large ? '62%' : '48%', large ? 6 : 4, SHADE.solid, block.props.align)} />
     }
     case 'Text': return <Lines align={textAlign(block.props.html)} onBand={onBand} />
     case 'Picture': return (
       <div style={{
-        ...bar(block.props.width === 'half' ? '50%' : '100%', 0, SHADE.solid, block.props.align),
+        ...bar(`${NEWSLETTER_EMAIL_METRICS.picture[block.props.width] * 100}%`, 0, SHADE.solid, block.props.align),
         aspectRatio: '16 / 9', height: 'auto',
       }} />
     )
@@ -85,6 +120,13 @@ const Shape = ({ block, onBand }: { block: NewsletterBlock; onBand: boolean }) =
         </div>
       )
     }
+    case 'Card': return (
+      <div style={{
+        border: `1px solid ${SHADE.band}`, borderRadius: 3, display: 'flex', flexDirection: 'column', gap: 4, padding: 5,
+      }}>
+        {block.props.blocks.map((child) => <Shape block={child} key={child.props.id} onBand={onBand} />)}
+      </div>
+    )
     case 'Section': return (
       <div style={{
         background: SHADE.band, display: 'flex', flexDirection: 'column', gap: GAP,

@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Mihin se on tarkoitettu",
     "text": [
-      "Uutiskirje on yksi suunniteltu sähköposti, joka lähetetään kerran yhdelle kontaktilistalle omasta postilaatikostasi. Rakennat sen lohkoista, testaat sitä omassa postilaatikossasi, lähetät tai ajastat sen ja näet, kuka sen avasi, mitä hän klikkasi ja kuka erosi.",
+      "Uutiskirje on yksi suunniteltu sähköposti, joka lähetetään kerran yhdelle kontaktilistalle omasta postilaatikostasi. Aloitat jostakin Nessien valmiista malleista, tavallisesta asettelusta tai omasta sähköpostista, muokkaat sitä editorissa, testaat sitä omassa postilaatikossasi, lähetät tai ajastat sen ja näet, kuka sen avasi, mitä hän klikkasi ja kuka erosi.",
       "Ilmoittautumislomakkeet ja yhteydenottolomakkeet ovat tapa, jolla ihmiset päätyvät listoillesi verkkosivultasi. Agentti voi valmistella kampanjan puolestasi, mutta vain henkilö lähettää sen."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "<strong>Clients</strong> › <strong>Uutiskirje</strong> sisältää neljä riviä: <strong>Kampanjat</strong>, <strong>Suorituskyky</strong>, <strong>Ilmoittautumislomakkeet</strong> ja <strong>Asetukset</strong>.",
+      "Valmiit mallit avautuvat kohdasta <strong>Uusi kampanja</strong> › <strong>Aloita</strong> › <strong>Mallit</strong>, ja luonnoksessa, jossa ei vielä ole sähköpostia, kohdasta <strong>Kirjoita sähköposti</strong>.",
       "<strong>Clients</strong> › <strong>Kontaktit</strong> › <strong>Yhteydenottolomakkeet</strong> sisältää lomakkeet, joiden kautta ihmiset kirjoittavat sinulle.",
       "Avaa kontaktilista ja paina <strong>Lähetä uutiskirje tälle listalle</strong> tai <strong>Ilmoittautumislomake tälle listalle</strong>, jolloin lista on jo valittu."
     ]
@@ -22,25 +23,117 @@
       "Postiosoitteesi kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Lähettäminen</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen."
     ]
   },
+  "designs": {
+    "title": "Aloita mallista",
+    "text": [
+      "Nessiellä on 51 valmista sähköpostia: uutiskirjeitä, tarjouksia, kutsuja, tervetuloviestejä ja muuta. Jokaisessa on omat kuvat, värit ja fontit, ja muutat kaikki sanat jälkeenpäin."
+    ],
+    "steps": [
+      "Paina <strong>Uusi kampanja</strong> tai luonnoksen kohdalla <strong>Kirjoita sähköposti</strong>. Valitse kohdasta <strong>Aloita</strong> <strong>Mallit</strong> ja paina <strong>Selaa 51 mallia</strong>.",
+      "Valitse ylhäältä lähinnä omaa alaasi: <strong>Matkailu</strong>, <strong>Ruoka ja juoma</strong>, <strong>Muoti</strong> ja muita, tai <strong>Sekoitus</strong>. Jokainen malli piirretään uudelleen kyseisen alan kuvilla. Kun tiimilläsi on omia kuvia, <strong>Omat</strong> näyttää mallit niillä.",
+      "Kapenna listaa kohdalla <strong>Laji</strong> (<strong>Uutiskirjeet</strong>, <strong>Tarjoukset</strong>, <strong>Tapahtumat</strong> ja muut) tai kohdalla <strong>Hae malleja</strong>.",
+      "Paina mallia avataksesi sen suurena.",
+      "Paina <strong>Käytä tätä mallia</strong>. Takaisin kampanjassa paina <strong>Luo kampanja</strong> tai <strong>Avaa editori</strong>."
+    ],
+    "after": [
+      "Malli tulee kampanjan sähköpostiksi valitsemillasi väreillä, fonteilla ja kuvilla. Se tuo mukanaan myös aiheen ja esikatselutekstin, jotka muutat kampanjasivulla; luonnoksessa se täyttää vain ne, joita et ole vielä kirjoittanut. Jos haluat valita uudelleen ennen kampanjan luomista, paina <strong>Valitse toinen malli</strong>."
+    ],
+    "figure": {
+      "alt": "Mallit-ikkuna, jossa Ruoka ja juoma on valittu alojen rivistä, ja neljä uutiskirjemallia kahvilan kuvilla.",
+      "caption": "Valitse ala, ja jokainen malli näytetään omilla kuvillaan."
+    }
+  },
+  "designPreview": {
+    "title": "Valitse sen värit ja fontit",
+    "text": [
+      "Avoimessa mallissa fonttiparit näkyvät rivinä sähköpostin yläpuolella ja väriyhdistelmät pystyrivinä pisteinä oikealla. Paina yhtä, niin sähköposti muuttuu. <strong>Kuvat</strong> vaihtaa alaa, ja leveällä näytöllä <strong>Työpöytä</strong> ja <strong>Puhelin</strong> näyttävät sähköpostin kummassakin leveydessä. <strong>Kaikki mallit</strong> palaa listaan."
+    ],
+    "figure": {
+      "alt": "Uutiskirjemalli avattuna suurena, neljä fonttiparia sen yläpuolella, kuusi väripistettä oikeassa reunassa ja Käytä tätä mallia -painike.",
+      "caption": "Fonttiparit sähköpostin yläpuolella, väriyhdistelmät sen oikealla puolella."
+    }
+  },
+  "brand": {
+    "title": "Oma brändisi",
+    "text": [
+      "Mene kohtaan <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Oma brändi</strong>. Tässä asettamasi tieto kulkee jokaiseen malliin, mistä tahansa aloitatkin."
+    ],
+    "items": [
+      "<strong>Oma alasi</strong>: mallit näytetään tämän alan kuvilla, kunnes käytät omia.",
+      "<strong>Omat sivusi</strong>: verkkosivusi, sähköpostiosoitteesi ja somesivusi. Jokaisen mallin somekuvakkeet vievät tänne. Paina <strong>Lisää sivu</strong> jokaista varten.",
+      "<strong>Omat kuvasi</strong>: oma kuvasi jokaiseen paikkaan, johon mallissa on kuva, kuten pääkuvaan, banneriin tai henkilöön. Tyhjä paikka näyttää kuvan omalta alaltasi. Omat kuvasi tulevat kuvakansiosta, joten valitse se ensin kohdasta <strong>Asetukset</strong> › <strong>Kuvat</strong>."
+    ],
+    "after": [
+      "Suunnittelukaupassa <strong>Käytä omia kuvia ja linkkejä</strong> vie tänne."
+    ]
+  },
   "campaign": {
     "title": "Kirjoita ja lähetä kampanja",
     "steps": [
       "Mene kohtaan <strong>Clients</strong> › <strong>Uutiskirje</strong> › <strong>Kampanjat</strong> ja paina <strong>Uusi kampanja</strong>.",
-      "Anna sille <strong>Nimi</strong> tiimiäsi varten, valitse, kenelle <strong>Lähetetään</strong>, valitse asettelu tai malli kohdasta <strong>Aloita</strong> ja paina <strong>Luo kampanja</strong>.",
+      "Anna sille <strong>Nimi</strong> tiimiäsi varten, valitse, kenelle <strong>Lähetetään</strong>, ja valitse kohdasta <strong>Aloita</strong> malli, asettelu, yksi omista malleistasi tai aiempi kampanja. Paina <strong>Luo kampanja</strong>.",
       "Kampanjan sivu listaa kohdassa <strong>Tarkista ennen lähettämistä</strong>, mitä vielä tarvitaan. Valitse <strong>Lähettäjä</strong>-osoite ja kirjoita <strong>Aihe</strong> ja <strong>Esikatselun teksti</strong>.",
       "Paina <strong>Kirjoita sähköposti</strong>. Editori avautuu.",
-      "Lisää lohkoja — <strong>Otsikko</strong>, <strong>Teksti</strong>, <strong>Kuva</strong>, <strong>Painike</strong>, <strong>Sarakkeet</strong> ja muita — ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin.",
+      "Lisää lohkoja vasemmalla olevasta listasta ja aseta fontit ja värit kohdassa <strong>Sähköpostin tyyli</strong>. Se tallentuu työn edetessä. Paina <strong>Valmis</strong> palataksesi takaisin.",
       "Paina <strong>Lähetä testi postilaatikkooni</strong> ja lue viesti niin kuin vastaanottaja lukee sen.",
       "Paina <strong>Lähetä…</strong>. Nessie lukee listan ja kertoo, ketkä jäävät pois ja miksi. Paina <strong>Lähetä … ihmiselle</strong> tai valitse <strong>Ajasta…</strong> ja valitse aika."
     ],
     "after": [
-      "Editorissa avaa <strong>Avustaja</strong> otsikkopalkista tai kohdasta <strong>Lisätoiminnot</strong>. Valitse <strong>Uutiskirjesuunnittelija</strong>: pyydä sitä kirjoittamaan, järjestämään uudelleen tai tyylittelemään sähköposti. <strong>Ohje</strong> antaa kirjallista opastusta ja <strong>Avustaja</strong> yleistä apua sivulle. Tällä laitteella paneeli muistaa kaikilla sivuilla, onko se auki vai kiinni ja valitsitko Ohjeen vai Avustajan. Kun poistut suunnittelijasta, näkyviin tulee yleinen Avustaja. Keskustelu ja keskeneräinen viesti säilyvät.",
+      "Editorissa avaa <strong>Avustaja</strong> otsikkopalkista tai kohdasta <strong>Lisätoiminnot</strong>. Valitse <strong>Uutiskirjesuunnittelija</strong>: pyydä sitä kirjoittamaan, järjestämään uudelleen tai tyylittelemään sähköposti. Se tuntee jokaisen lohkon, joten voit pyytää esimerkiksi “tyytyväisen asiakkaan lainauksen kansikuvan alla” tai “kolme pakettia rinnakkain, keskimmäinen korostettuna”. <strong>Ohje</strong> antaa kirjallista opastusta ja <strong>Avustaja</strong> yleistä apua sivulle. Tällä laitteella paneeli muistaa kaikilla sivuilla, onko se auki vai kiinni ja valitsitko Ohjeen vai Avustajan. Kun poistut suunnittelijasta, näkyviin tulee yleinen Avustaja. Keskustelu ja keskeneräinen viesti säilyvät.",
       "Sähköpostit lähtevät noin kaksikymmentä minuutissa. Lähetettyä sähköpostia ei voi perua, eikä lähetettyä kampanjaa voi muokata; käytä <strong>Monista</strong> aloittaaksesi siitä uuden."
     ],
     "figure": {
-      "alt": "Uutiskirjeen editori, jossa sähköposti koostuu otsikosta, kuvasta, tekstistä ja painikkeesta, ja lohkojen luettelo vieressä.",
-      "caption": "Editori: lohkot vasemmalla, sähköposti sellaisena kuin se näyttää keskellä."
+      "alt": "Uutiskirjeen editori, jossa on tyhjä sähköposti, lohkot ryhmiteltyinä vasemmalla ja Sähköpostin tyyli -asetukset oikealla.",
+      "caption": "Editori: lohkot ryhmissä vasemmalla, sähköposti keskellä ja sen tyyli oikealla."
     }
+  },
+  "blocks": {
+    "title": "Lohkot",
+    "text": [
+      "Editorissa on 31 lohkoa kuudessa ryhmässä. Vedä yksi sähköpostiin tai paina sitä lisätäksesi sen valitun lohkon jälkeen. Valitse lohko sähköpostissa muuttaaksesi sen sanoja ja asetuksia."
+    ],
+    "terms": [
+      {
+        "term": "Kirjoita",
+        "meaning": "<strong>Otsikko</strong> otsikolle tai osion nimelle, <strong>Teksti</strong> kappaleelle, <strong>Kuva</strong>, <strong>Painike</strong> erottuvalle linkille, <strong>Tiimin logo</strong> tiimisi kuvalle ja <strong>Somekuvakkeet</strong>, jotka vievät sivuillesi."
+      },
+      {
+        "term": "Järjestä",
+        "meaning": "<strong>Nauha</strong>, väripalkki sähköpostin poikki, joka pitää sisällään lohkoja; <strong>Kortti</strong>, oman värinen laatikko, joka pitää sisällään lohkoja; <strong>Sarakkeet</strong>, enintään neljä lohkoa vierekkäin; <strong>Erotin</strong>, ohut viiva; ja <strong>Väli</strong>."
+      },
+      {
+        "term": "Esittele",
+        "meaning": "<strong>Kansikuva</strong>, kuva otsikon ja painikkeen kanssa sen päällä; <strong>Galleria</strong> useille kuville yhdessä; <strong>Video</strong>, kuvakaappaus elokuvasta soittopainikkeella; <strong>Ominaisuus</strong>, symboli, otsikko ja rivi yhdestä asiasta; ja <strong>Tunniste</strong>, pieni merkki kuten Uusi tai Ale."
+      },
+      {
+        "term": "Ihmiset ja todisteet",
+        "meaning": "<strong>Lainaus</strong>, mitä joku sanoi ja kuka sanoi; <strong>Henkilö</strong>, muotokuva nimen ja roolin kanssa; <strong>Arvostelu</strong>, tähdet viidestä; ja <strong>Luku</strong>, tärkeä luku ja se, mitä se laskee."
+      },
+      {
+        "term": "Luettelot ja tiedot",
+        "meaning": "<strong>Vaiheet</strong> asioille, jotka tapahtuvat järjestyksessä, <strong>Taulukko</strong> nimi- ja arvorivejä varten, kuten hinnat, <strong>Kysymykset</strong> vastauksineen, <strong>Päivämäärä</strong> kalenterisivuna tapahtuman vieressä, <strong>Edistyminen</strong> kertomaan, kuinka pitkällä jokin on, ja <strong>Linkit</strong>, rivi linkkejä kuten verkkosivusi sivut."
+      },
+      {
+        "term": "Kauppa",
+        "meaning": "<strong>Tuote</strong>, yksi myytävä asia hintoineen ja painikkeineen; <strong>Tuotteet</strong>, ruudukko niistä; <strong>Hinta</strong>, mitä se maksaa ja mitä se maksoi ennen; <strong>Paketit</strong> rinnakkain valittavaksi; ja <strong>Kuponki</strong>, koodi, jonka voi käyttää kassalla."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Asetukset, joita ihmiset etsivät",
+    "items": [
+      "<strong>Kansikuva</strong>: <strong>Teksti sijaitsee</strong> asettaa otsikon kuvan yläosaan, keskelle tai alareunaan, ja <strong>Peite</strong> tummentaa tai vaalentaa kuvaa sanojen takana.",
+      "<strong>Sarakkeet</strong>: <strong>Leveydet</strong> asettaa kaksi, kolme tai neljä saraketta. <strong>Puhelimessa</strong> päätetään, menevätkö ne peräkkäin, pysyvätkö vierekkäin vai menevätkö kaksi rinnakkain.",
+      "<strong>Sähköpostin tyyli</strong> › <strong>Otsikkofontti</strong> antaa otsikoille oman fontin; <strong>Sama kuin teksti</strong> pitää yhden fontin.",
+      "<strong>Sähköpostin tyyli</strong> › <strong>Painikkeiden kulmat</strong>: <strong>Neliö</strong>, <strong>Pyöristetty</strong> tai <strong>Pilleri</strong>, kaikille sähköpostin painikkeille.",
+      "<strong>Sähköpostin tyyli</strong> › <strong>Sähköpostin väri</strong> on itse sähköposti; <strong>Tausta</strong> on sen ympärillä oleva tila."
+    ]
+  },
+  "pictures": {
+    "title": "Kuvat",
+    "text": [
+      "Paina <strong>Valitse kuva</strong> millä tahansa lohkolla, jossa on kuva. <strong>Omat kuvat</strong> näyttää tiimin kuvakansion, johon <strong>Lataa</strong> lisää uuden. <strong>Nessien kuvat</strong> ovat käyttöön sallittuja valmiita kuvia, ryhmiteltyinä <strong>Toimialan</strong> mukaan."
+    ]
   },
   "report": {
     "title": "Katso, miten kampanja meni",
@@ -118,7 +211,8 @@
       "Jokaisessa sähköpostissa on alatunniste, jossa on tilausten peruutuslinkki listalle ja jokaiselle tiimisi uutiskirjeelle. Eroaminen onnistuu heti.",
       "Sähköposti lähtee kielellä, jolla kirjoitat sen. Vain alatunniste seuraa lähettäjälle asetettua kieltä.",
       "Kuka tahansa tiimissä voi kirjoittaa ja lähettää tiimin listoille postilaatikosta, josta hänellä on lupa lähettää.",
-      "Kuvat tulevat yhdestä Dokumentit-kansiosta, jonka valitset kohdassa <strong>Asetukset</strong> › <strong>Kuvat</strong>.",
+      "Omat kuvasi tulevat yhdestä Dokumentit-kansiosta, jonka valitset kohdassa <strong>Asetukset</strong> › <strong>Kuvat</strong>. Nessien valmiit kuvat eivät tarvitse kansiota.",
+      "Painikkeet, linkit, alatunniste ja teksti värillisellä nauhalla tai kortilla saavat värin, joka erottuu taustasta, ellet valitse väriä itse.",
       "Estääksesi botit lomakkeiltasi lisää Cloudflare Turnstile tai hCaptcha kohdassa <strong>Asetukset</strong> › <strong>Roskapostisuojaus</strong>."
     ]
   }

@@ -170,12 +170,15 @@
     "figureCaption": "Přístup: každý přepínač se uloží, jakmile ho stisknete."
   },
   "email": {
-    "title": "Dejte mu e-mailovou adresu",
+    "title": "Jeho e-mailová adresa",
     "steps": [
-      "Otevřete kartu <strong>Pokročilé</strong> agenta, zvolte <strong>Přístup</strong> a přejděte na <strong>E-mail</strong>.",
-      "Napište <strong>Název před znakem @</strong>. Nessie vám řekne, zda je adresa <strong>Dostupná</strong>, nebo <strong>Obsazená</strong>.",
-      "Zapněte <strong>Může psát e-maily, které odešlete vy</strong>, pokud má připravovat koncepty odpovědí. U každého stisknete <strong>Odeslat</strong> vy.",
-      "Jeho poštu čtěte z jeho e-mailové adresy pod <strong>Kde pracuje</strong> na kartě <strong>O agentovi</strong>, nebo přes <strong>Otevřít doručenou poštu</strong>. Pošta přesunutá do <strong>Spamu</strong> se smaže po sedmi dnech; <strong>Obnovit do doručené pošty</strong> ji vrátí zpět."
+      "Každý agent má vlastní adresu. Otevřete kartu <strong>Pokročilé</strong> agenta, zvolte <strong>Přístup</strong> a přejděte na <strong>E-mail</strong>, kde ji uvidíte spolu se jménem, pod kterým odesílá: jménem agenta a názvem vašeho týmu.",
+      "Zapněte <strong>Přijímat e-maily</strong>. Lidé z vašeho týmu mu pak mohou psát. Jev nejdřív prověří každou zprávu a cokoli, co se pokouší agenta převzít, zadrží v <strong>Karanténě</strong>.",
+      "Pod <strong>Když přijde e-mail</strong> napište, co má s poštou dělat, třeba založit tiket pro každé upozornění ze Sentry, a stiskněte <strong>Uložit pokyny</strong>. Bez pokynů nechá poštu v doručené poště a nic s ní neudělá.",
+      "Chcete-li, aby mu mohl psát někdo mimo tým, přidejte ho do seznamu <strong>Povolení odesílatelé</strong>: e-mailovou adresu, nebo @ a doménu pro všechny z ní. Lidé, kterým agent napíše poté, co stisknete <strong>Odeslat</strong>, se přidají sami. Pošta od odesílatelů v seznamu <strong>Blokovaní odesílatelé</strong> jde rovnou do <strong>Spamu</strong>.",
+      "Zapněte <strong>Může psát e-maily, které odešlete vy</strong>, pokud má e-maily psát. Každý z nich odešlete stisknutím <strong>Odeslat</strong>.",
+      "Zapněte <strong>Posílat mi jeho e-maily</strong> a budou vám chodit e-maily, které agent posílá lidem, kteří o ně stojí, třeba týdenní přehled. Každý si je zapíná a vypíná sám za sebe. Posílat je agentovi nejdřív musí dovolit vlastník nebo správce týmu. E-mail, který zmiňuje něco, co některý z jeho čtenářů nesmí vidět, počká, až vlastník agenta stiskne <strong>Odeslat</strong>.",
+      "<strong>Otevřít doručenou poštu</strong> slouží ke čtení jeho pošty a celých vláken. Odtud psát nejde; požádejte o to agenta. Pošta ve <strong>Spamu</strong> nebo <strong>Karanténě</strong> se smaže po sedmi dnech. <strong>Obnovit do doručené pošty</strong> nebo <strong>Uvolnit do doručené pošty</strong> zprávu vrátí a <strong>Blokovat odesílatele</strong> poštu od odesílatele zastaví natrvalo."
     ],
     "note": "E-mail závisí na tom, jak je vaše Nessie nastavena. Tam, kde není, Přístup říká <strong>E-mail zde zatím není k dispozici.</strong>"
   },
