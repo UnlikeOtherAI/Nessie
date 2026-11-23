@@ -61,7 +61,6 @@ const SHELL = [
 
 const DOORWAY = [
   // ---- Conversation tabs ----
-  'admin/src/components/features/agents/AgentTriggerPanel.tsx -> admin/src/components/features/triggers/TriggerEditorDialog.tsx',
   // ---- Overlays, calls and tool rail ----
   'admin/src/components/features/browser-cloud/AgentBrowserPanel.tsx -> admin/src/components/features/browser-cloud/ChromeCookieImportDialog.tsx',
   'admin/src/components/features/browser-cloud/BrowserLastState.tsx -> admin/src/components/features/browser-cloud/ChromeCookieImportDialog.tsx',
