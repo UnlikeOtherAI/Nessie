@@ -3,7 +3,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { revalidateCompletedDelegationResult } from '../delegation/dispatch.js'
 import { assertDelegationLineageReadable, delegationLineage } from '../delegation/records.js'
-import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt } from './context-state-store.js'
+import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt, type EvidenceInvestigationReader } from './context-state-store.js'
 import { listContextEvidencePage } from './context-evidence-directory.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -12,6 +12,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 type ReturnedEvidenceInput = {
   deps: ExecutionDependencies; payload: RunExecuteJobPayload; context: RunContext;
   assignmentId: string;
+  authorizeInvestigations?: EvidenceInvestigationReader
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void>
 }
 
@@ -53,7 +54,7 @@ export const readReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & 
     select: { runId: true } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this assignment')
   return readContextEvidence({ prisma: input.deps.prisma, runId: row.runId, contextKey: scope.contextKey,
-    evidenceId: input.evidenceId, authorize: input.authorize })
+    evidenceId: input.evidenceId, authorizeInvestigations: input.authorizeInvestigations, authorize: input.authorize })
 }
 
 /** A finite directory preserves access to originals omitted from the compact sixteen-reference hint. */
@@ -63,5 +64,5 @@ export const listReturnedWorkerEvidence = async (input: ReturnedEvidenceInput & 
   const scope = await returnedScope(input)
   const where = { runId: { in: scope.runIds }, contextKey: scope.contextKey }
   return listContextEvidencePage({ prisma: input.deps.prisma, where, cursor: input.cursor,
-    limit: input.limit ?? 16, authorize: input.authorize })
+    limit: input.limit ?? 16, authorizeInvestigations: input.authorizeInvestigations, authorize: input.authorize })
 }

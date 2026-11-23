@@ -350,23 +350,23 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     page: KnowledgePageRecord,
     viewer: SpaceViewer,
     mode: 'read' | 'write',
-    reply: FastifyReply,
+    reply: FastifyReply | null,
     publishedProjection = false,
   ): Promise<KnowledgeSpaceRecord | false> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
     if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
+      if (reply) sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return false
     }
     // A page of another team answers exactly as a missing page does, before
     // any share is consulted.
     if (!isSpaceInViewerTeam(space, viewer)) {
-      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+      if (reply) sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return false
     }
     const spaceAllows = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
     if (!spaceAllows && !(await pageShareAllows(actorContext, page, viewer, mode))) {
-      denyAccess(reply, mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED')
+      if (reply) denyAccess(reply, mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED')
       return false
     }
 
@@ -379,7 +379,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     if (await canReadPageVersion(viewer, page)) return space
     if (mode === 'read' && publishedProjection
       && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return space
-    denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
+    if (reply) denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }
 
@@ -500,11 +500,21 @@ export const requireAgentCoreDocumentEditAuthority = async (
 ): Promise<boolean> => {
   const core = await isAgentCoreDocumentPage(deps.prisma, pageId)
   if (!core) return true
+  const refusal = await agentCoreDocumentEditRefusal(deps.prisma, actorContext, core)
+  if (!refusal) return true
+  sendApiError(reply, refusal.status, refusal.code, refusal.error)
+  return false
+}
+
+export const agentCoreDocumentEditRefusal = async (
+  prisma: RouteDeps['prisma'],
+  actorContext: AuthorizedActionContext,
+  core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
+) => {
   if (actorContext.actor.actorType !== 'user') {
-    sendApiError(reply, 403, 'AGENT_CORE_HUMAN_EDIT_REQUIRED', 'Only an authorized person may edit active agent instructions')
-    return false
+    return { status: 403, code: 'AGENT_CORE_HUMAN_EDIT_REQUIRED', error: 'Only an authorized person may edit active agent instructions' }
   }
-  const agent = await deps.prisma.agent.findFirst({
+  const agent = await prisma.agent.findFirst({
     where: { id: core.agentId, organizationId: actorContext.tenant.organizationId },
     select: {
       id: true,
@@ -516,23 +526,21 @@ export const requireAgentCoreDocumentEditAuthority = async (
     },
   })
   if (!agent) {
-    sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-    return false
+    return { status: 404, code: 'AGENT_NOT_FOUND', error: 'Agent not found' }
   }
   try {
     // `assertAgentFieldAuthority` resolves the live entitlement before the
     // provider begins its write transaction. The mutable page writer then uses
     // a revision CAS, preventing a stale editor from racing a newer human edit.
-    await assertAgentFieldAuthority(deps.prisma, {
+    await assertAgentFieldAuthority(prisma, {
       organizationId: actorContext.tenant.organizationId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     }, agent, {})
-    return true
+    return null
   } catch (error) {
     if (error instanceof AgentEditAuthorityError) {
-      sendApiError(reply, 403, error.code, error.message)
-      return false
+      return { status: 403, code: error.code, error: error.message }
     }
     throw error
   }

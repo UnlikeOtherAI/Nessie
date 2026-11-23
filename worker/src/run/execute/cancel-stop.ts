@@ -1,3 +1,4 @@
+import { hasInvestigation } from './investigation-receipts.js'
 import { PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
 import type { AgentRunNotice } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -105,6 +106,7 @@ export const finalizeCancelledRun = async (
 
   // Partial text is drawn from the same context the completed reply would have
   // used, so cancellation stamps exactly like completion.
+  await context.assertInvestigationCurrent?.()
   const message = await createAgentMessage(deps.prisma, context, {
     agentId: context.agent.id,
     content: terminalContent,
@@ -122,7 +124,7 @@ export const finalizeCancelledRun = async (
   // used, so cancellation publishes exactly like completion: a restricted
   // partial answer closes the stream without its content, and the WS event
   // carries no preview. Neither wire can be filtered per viewer.
-  const restricted = message.basis.length > 0
+  const restricted = hasInvestigation(context) || message.basis.length > 0
 
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
     agentId: parseAgentId(context.agent.id),

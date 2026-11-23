@@ -12,6 +12,7 @@ import { iterationKeys } from '../iterations/keys'
 import { taskKeys } from './keys'
 import { observeProductOperation } from '../../lib/product-usage'
 import { followTicketWorkAfterMove } from '../ticket-work/hooks'
+import type { ApiClient } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { patchOptimisticTaskStatus, rollbackOptimisticTaskStatus, type TaskStatusReceipt } from './optimistic-task-status'
 
@@ -254,20 +255,43 @@ export const useTransitionTask = () => {
   })
 }
 
-/**
- * Exactly these tickets, as this viewer may read them — one page of a ticket
- * list shown in a conversation. The server leaves out a ticket the viewer may
- * not read rather than refusing the page, so the answer can be shorter than the
- * ids asked for; it comes back in the server's order, never the list's.
- */
+// The ids endpoint accepts 50 at a time. Compare may span a whole 200-ticket
+// pointer; never issue an empty request or substitute a broader board query.
+export const readListedTasks = async (client: ApiClient, ids: readonly string[]) => {
+  const tasks: TaskRecord[] = []
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50).map(encodeURIComponent).join(',')
+    tasks.push(...await client.get<TaskRecord[]>(`/api/tasks?ids=${batch}`))
+  }
+  return tasks
+}
+
 export const useListedTasks = (taskIds: readonly string[]) => {
   const apiClient = useApiClient()
   return useQuery<TaskRecord[]>({
-    placeholderData: keepPreviousData,
     queryKey: taskKeys.listed(taskIds.join(',')),
-    queryFn: () => apiClient.get(`/api/tasks?ids=${taskIds.map(encodeURIComponent).join(',')}`),
+    queryFn: () => readListedTasks(apiClient, taskIds),
     enabled: taskIds.length > 0,
     staleTime: 30_000,
+    refetchOnReconnect: 'always',
+    refetchOnMount: 'always',
+  })
+}
+
+export const useSetTicketPriority = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...change }: { id: string; priority: TaskPriority;
+      expectedRevision: string; expectedPriority: TaskPriority }) =>
+      apiClient.post<{ id: string; priority: TaskPriority; updatedAt: string }>(`/api/tasks/${id}/priority`, change),
+    onSettled: async (_result, _error, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: taskKeys.all }),
+        queryClient.invalidateQueries({ queryKey: taskKeys.presented(id) }),
+        queryClient.invalidateQueries({ queryKey: iterationKeys.all }),
+      ])
+    },
   })
 }
 

@@ -12,7 +12,6 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
-  readOutboxPage,
   outboxRequestView,
   outboxSummary,
   restoreOutboxItem,
@@ -31,7 +30,7 @@ import { registerOutboxHistory } from './outbox-history.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
-import { outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
+import { readOutboxItem, readOutboxItems, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
 import { emailMediaPersonForRequest } from '../../services/email-media.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
 import { outboxRouteAccess } from './outbox-access.js'
@@ -64,7 +63,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
   }
   registerSalesLifecycleRoutes(app, deps, access)
 
-  registerOutboxHistory(app, deps, actorFor, scopeFor)
+  registerOutboxHistory(app, deps, actorFor, scopeFor, fail)
 
   app.get(`${ROOT}/tracking`, async (request, reply) => {
     const actor = actorFor(request, reply)
@@ -97,15 +96,9 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const query = actor && parseInput(OutboxListQuerySchema, request.query ?? {}, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply)
     if (!actor || !query || !scope) return reply
-    if (query.lifecycle && !await deps.prisma.team.count({
-      where: { id: scope.teamId, project: { organizationId: scope.organizationId },
-        salesLifecycleReadyAt: { not: null } },
-    })) return sendApiError(reply, 503, 'LIFECYCLE_UNAVAILABLE', 'Lifecycle grouping is unavailable')
-    const page = await readOutboxPage(deps.prisma, scope, query)
-    if (!page) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid Outbox cursor')
-    const { rows, truncated, nextCursor } = page
-    return createApiResponse(OutboxItemListSchema.parse({ items: await outboxItemViews(deps, actor, scope, rows),
-      truncated, nextCursor }))
+    const page = await readOutboxItems(deps, actor, scope, query)
+    if (page.error !== undefined) return sendApiError(reply, page.status, page.code, page.error)
+    return createApiResponse(OutboxItemListSchema.parse(page))
   })
 
   app.get(`${ROOT}/items/:id`, async (request, reply) => {

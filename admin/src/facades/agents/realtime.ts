@@ -15,6 +15,7 @@ import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
+import { iterationKeys } from '../iterations/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
@@ -98,8 +99,15 @@ export const useAgentRealtime = (input: {
   const handleServerMessage = useCallback((message: WsServerMessage) => {
     invalidateApprovalRealtime(queryClient, message)
     if (message.type === 'subscribed') {
+      // Task updates carry invalidations and are not replayed after a disconnect.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.presentedAll })
+      void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
       // Reconnect re-reads OAuth results that arrived while this socket was away.
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
+      if (threadIdRef.current) {
+        void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(threadIdRef.current) })
+      }
       setRecords(snapshotToRecords(message.snapshot))
       queryClient.setQueryData<AgentRecord[] | undefined>(
         agentKeys.all,
@@ -205,6 +213,7 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'task.updated') {
+      void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
       // The socket names no checklist content. Refetching the task and its
       // checklist preserves the REST entitlement check and lets an open
       // Checklist tab stay open while another writer changes a step.
@@ -261,6 +270,11 @@ export const useAgentRealtime = (input: {
       return
     }
 
+    if (message.event === 'message.new' || message.event === 'message.reply' || message.event === 'card.updated'
+      || message.event === 'message.updated' || message.event === 'message.disclosure.changed') {
+      void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(message.data.threadId) })
+    }
+
     if (message.event === 'message.new') {
       if (message.data.agentId) {
         invalidateAgentCaches(message.data.agentId)
@@ -315,9 +329,6 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    // A card reached a terminal state. Only the card's own query is invalidated:
-    // the press also wrote a reply, which refreshes the thread through
-    // `message.reply` like any other message.
     if (message.event === 'app.connection.updated') {
       void queryClient.invalidateQueries({
         queryKey: appConnectionRequestKeys.card(message.data.requestId),

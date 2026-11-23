@@ -29,7 +29,7 @@ export const readableKnowledgePageFromVersions = <T extends KnowledgePageRecord>
 
 /** Unversioned metadata and mutation require every retained source. */
 export const allKnowledgePageVersionsReadable = async (
-  provider: KnowledgeProvider, page: KnowledgePageRecord, viewer: DisclosureViewer | null,
+  provider: Pick<KnowledgeProvider, 'listVersions'>, page: KnowledgePageRecord, viewer: DisclosureViewer | null,
 ): Promise<boolean> => {
   if (viewer?.kind === 'denied') return false
   const versions = await provider.listVersions(page.organizationId, page.id)

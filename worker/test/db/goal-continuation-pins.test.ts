@@ -6,6 +6,7 @@ import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-jobs/goal-dispatch.js'
 import { runDatabaseTest } from './support.js'
+import { checkpointSearchEvidence } from '../checkpoint-search-evidence.fixture.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-goal-pins-fixture'
@@ -45,8 +46,23 @@ for (const lane of ['cloud', 'local'] as const) {
       await prisma.run.update({ where: { id: source.runId }, data: { status: 'completed' } })
       const before = await prisma.run.findUniqueOrThrow({ where: { id: source.runId },
         select: runContinuationContextSelect })
-      const successorId = await dispatchGoalContinuation(prisma, { owner: goal.owner, revision: 1,
-        cursor: 0, sourceRunId: source.runId, actorContext: source.payload.actorContext })
+      const dispatch = { owner: goal.owner, revision: 1,
+        cursor: 0, sourceRunId: source.runId, actorContext: source.payload.actorContext }
+      if (lane === 'local') {
+        await prisma.runCheckpoint.create({ data: { organizationId: scope.organizationId, runId: source.runId,
+          agentId: scope.agentId, threadId: source.threadId, reason: 'wound_down', note: 'Continue the search.' } })
+        const change = await checkpointSearchEvidence(prisma, { actor: source.payload.actorContext,
+          userId: scope.userId, questionId: source.messageId, runId: source.runId, threadId: source.threadId,
+          channelId: scope.channelId })
+        await change('Changed after goal settlement')
+        await assert.rejects(dispatchGoalContinuation(prisma, dispatch, pipeline.deps.humanAuthorityAdmission),
+          { reason: 'invalid_resume_state' })
+        assert.equal(await prisma.run.count({ where: { continuationOfRunId: source.runId } }), 0)
+        assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: source.runId } })).consumedByRunId,
+          null)
+        await change('Open until 18:00')
+      }
+      const successorId = await dispatchGoalContinuation(prisma, dispatch, pipeline.deps.humanAuthorityAdmission)
       assert(successorId)
       runIds.push(successorId)
       const successor = await prisma.run.findUniqueOrThrow({ where: { id: successorId }, select: {
@@ -105,7 +121,9 @@ for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
       await settleRootToolCall(prisma, { rootRunId: source.runId, runId: child.id, toolCallId,
         status: 'confirmed', activeMs: 1 })
       await prisma.run.update({ where: { id: source.runId }, data: { status: 'completed' } })
-      await prisma.runCheckpoint.create({ data: { organizationId: scope.organizationId, runId: source.runId,
+      await prisma.runCheckpoint.create({ data: {
+        sources: { version: 1, links: [], investigationReceipts: [] },
+        organizationId: scope.organizationId, runId: source.runId,
         agentId: source.payload.agentId, threadId: source.payload.threadId, reason: 'wound_down',
         note: 'Durable delegated work awaiting the canonical fan-in.' } })
       await settleGoalTurn(prisma, source.payload, { toolCalls: 1 })
@@ -119,6 +137,17 @@ for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
         status: terminal, resultText: terminal === 'completed' ? 'Verified eclipse evidence.' : null,
         error: terminal === 'failed' ? 'Evidence unavailable.' : null,
       } })
+      if (terminal === 'completed') {
+        const change = await checkpointSearchEvidence(prisma, { actor: source.payload.actorContext,
+          userId: scope.userId, questionId: source.messageId, runId: source.runId, threadId: source.threadId,
+          channelId: scope.channelId })
+        await change('Changed before the specialist returned')
+        const deps = { humanAuthority: pipeline.deps.humanAuthorityAdmission }
+        await assert.rejects(returnDelegationResults(prisma, settled, deps), { reason: 'invalid_resume_state' })
+        assert.equal((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: helper.id } })).deliveredAt, null)
+        assert.equal(await prisma.run.count({ where: { continuationOfRunId: source.runId } }), 0)
+        await change('Open until 18:00')
+      }
       const [staleGoalResult] = await Promise.all([dispatchGoalContinuation(prisma, dispatch),
         returnDelegationResults(prisma, settled), returnDelegationResults(prisma, settled)])
       assert.equal(staleGoalResult, null, 'a racing stale Goal wake cannot claim the helper successor')

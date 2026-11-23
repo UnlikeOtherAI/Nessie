@@ -28,6 +28,8 @@ import { BriefAnalysisSummary } from './BriefAnalysisSummary'
 import { BriefConversation } from './BriefConversation'
 import { BriefIdentityNotice } from './BriefIdentityNotice'
 import { BriefPillarsEditor } from './BriefPillarsEditor'
+import { BriefPlanComparison } from './BriefPlanComparison'
+import { briefPlans } from './brief-plans'
 import { BriefSettingsEditor, type SettingChange } from './BriefSettingsEditor'
 import { answerShowsInFlight } from './brief-sent-action'
 import { BriefStartBar } from './BriefStartBar'
@@ -73,12 +75,14 @@ export const BriefWorkspace = ({
     markSent,
     replyIds: replyId,
     sendAgain,
+    selectPlan,
     setEdits,
     setMessage,
     setOutputTier,
+    setPublish,
     startIds: startId,
   } = useBriefDraft(brief)
-  const [publish, setPublish] = useState(false)
+  const { publish } = draft
   const [replyError, setReplyError] = useState<string | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
 
@@ -109,6 +113,8 @@ export const BriefWorkspace = ({
   const effective = effectiveBrief(brief, layerEdits(inFlightEdits, edits))
   const unsent = effectiveBrief(brief, edits)
   const replying = brief.plannerTurn.status === 'replying'
+  const plans = canEditLocally && brief.viewer.canEdit && !reply.isPending && !replying && !draft.sent
+    ? briefPlans(brief, edits, draft.plans) : null
 
   const refetchBrief = () => {
     if (scope) void queryClient.invalidateQueries({ queryKey: deepWaterKeys.brief(brief.id, scope) })
@@ -217,6 +223,8 @@ export const BriefWorkspace = ({
       {!drafting ? (
         <ResearchRunOutcome meUserId={meUserId} onStartAgain={onStartAgain} run={brief} shownIn={shownIn} />
       ) : null}
+
+      {plans ? <BriefPlanComparison brief={brief} onSelect={selectPlan} plans={plans} /> : null}
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <BriefConversation

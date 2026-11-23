@@ -46,8 +46,9 @@
     "items": [
       "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
       "<strong>Dokumentai:</strong> skaityti jūsų žinių erdves, rengti ir redaguoti dokumentus bei spreadsheets, prašyti jūsų paskelbti vieną iš jų.",
-      "<strong>Klientai:</strong> skaityti ir tvarkyti klientų gautuosius el. paštu, SMS, Facebook, Instagram ir svetainės pokalbiuose; saugoti kontaktus ir kontaktų sąrašus; rengti naujienlaiškių kampanijas, kurias visada išsiunčia žmogus; ir skaityti kontaktų formų pateikimus."
+      "<strong>Klientai:</strong> viskas, ką galite daryti Klientuose: gautieji el. paštu, SMS, Facebook, Instagram ir svetainės pokalbiuose, Outbox, kontaktai ir klientų įrašai, outreach, naujienlaiškiai, formos, kanalai, telefono numeriai ir įmonės el. laiško parašas. Kai kurie veiksmai visada lieka jums: prisijungimas paslaugos teikėjo puslapyje, slaptažodžio įvedimas, mokėjimas, dokumento viešas bendrinimas ir atsakymas į patvirtinimo kortelę."
     ],
+    "phoneVerification": "Norėdami patvirtinti telefono numerį, atidarykite programos pateiktą nuorodą ir įveskite SMS kodą „Nessie“.",
     "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
   },
   "manage": {

@@ -11,10 +11,6 @@ import {
  * config the preview mounts the real widget with. No React, no network.
  */
 
-/** The one line of code a website carries. */
-export const buildWebsiteChatSnippet = (scriptUrl: string, key: string): string =>
-  `<script src="${scriptUrl}" data-key="${key}" async></script>`
-
 /** The API origin the widget talks to, read off the script's own address. */
 export const websiteChatApiOrigin = (scriptUrl: string): string => new URL(scriptUrl).origin
 

@@ -1,3 +1,4 @@
+import { hasInvestigation, revalidateInvestigation } from './investigation-receipts.js'
 import { createIsolatedWorkerContextController } from './isolated-worker-context.js'
 import { runRootBudgetedTool } from './root-tool-admission.js'
 import type { RunExecutionAgentLoopInput } from './agent-loop-contract.js'
@@ -125,7 +126,8 @@ export const runExecutionAgentLoop = async (
     // The wait's own update line is its sign of life for the idle limit.
     onProgress: (toolName, line) => {
       noteWorkActivity()
-      return input.thinkingRecorder.replaceToolLine(toolName, line)
+      if (!hasInvestigation(context)) return input.thinkingRecorder.replaceToolLine(toolName, line)
+      return Promise.resolve()
     },
     runWindDownAt: undefined,
     ...(input.drainSignal ? { signal: input.drainSignal } : {}),
@@ -145,7 +147,7 @@ export const runExecutionAgentLoop = async (
     toolSchemaTokens: catalog.snapshot().schemaTokens,
   })
 
-  const authorizeMainTool = (
+  const authorizeMainTool = async (
     toolName: string,
     args: Record<string, unknown>,
     toolCallId: string,
@@ -154,8 +156,9 @@ export const runExecutionAgentLoop = async (
       maySuspendForApproval?: boolean
       skipAutoReview?: boolean
     } = {},
-  ) =>
-    authorizeToolExecution(
+  ) => {
+    await revalidateInvestigation(deps, payload, context)
+    return authorizeToolExecution(
       deps.prisma,
       payload.actorContext,
       context,
@@ -235,6 +238,7 @@ export const runExecutionAgentLoop = async (
         },
       },
     )
+  }
 
   const authorizeSubAgentTool = createSubAgentToolAuthorizer(
     deps.prisma, payload.actorContext, context, input, builtinMetaNames,
@@ -263,7 +267,8 @@ export const runExecutionAgentLoop = async (
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
       context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
-    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined,
+    onToolStep: (name, args) => hasInvestigation(context)
+      ? input.thinkingRecorder.appendToolLine('tool') : input.thinkingRecorder.appendToolLine(name, undefined,
       name === 'system_tool_feedback' ? 'Report system procedure feedback' : describeTool(name, args)),
     wrapToolCall: (name, _args, work, activeMs) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool', activeMs,
@@ -285,6 +290,7 @@ export const runExecutionAgentLoop = async (
       orchestration: isInlineWorkerTool(toolName),
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
+      await revalidateInvestigation(deps, payload, context)
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
       ...await workingContext.execute(args, toolCallId, boundedSignal) }
     if (toolName === TOOL_CATALOG_NAME) {

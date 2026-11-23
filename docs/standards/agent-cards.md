@@ -259,6 +259,14 @@ this standard, not an exception to it.
   through the one `isAgentCardResponseMessage` predicate — a "Deny" edited into
   an "Allow" would lie beside the card that is the authority. Deleting stays
   allowed; a tombstone changes nothing on the card.
+- **Settled cards in model history.** When a person's run can use `message_history` in its conversation,
+  the worker can replace a settled card's generated assistant text with its service, subtitle and message reference.
+  The adjacent state note names the card, decision, submitted fields and recorded outcome. Chat replies keep the
+  person's words. The stored text still serves search and clients. Reopening the reference checks current access
+  to the thread, agent and source message. Long cards return a `nextCardRef` after secret redaction.
+  The [ten-card regression](../../worker/test-harness/settled-card-history.mjs) measures cumulative history text
+  with the pinned `cl100k_base` encoder and checks the facts available for recall. It reports the extra input for
+  one follow-up that needs the original details, including the second pass over the transcript.
 - **A committed press is a success.** The claim, any secret placement, the
   response message and the resume commit in one transaction; everything after
   it only announces the press — the audit events, a scrubbed message's
@@ -430,11 +438,13 @@ this standard, not an exception to it.
 - **A typed reply answers a waiting card.** In a conversation whose only
   person is the one talking and whose one agent is the card's
   (`isOneOnOneAgentRoom`, `@nessie/runtime` — the orchestrator's own
-  definition), a top-level message from one of the card's respondents, sent
-  while that agent's run is parked `waiting_input` on a `wait: true` card
-  (`AgentCard.waitRunId`), resumes the run with that message as the answer
-  (`answerWaitingCardInChat`, `api/src/services/agent-card-chat-answer.ts`,
-  inside the send's own transaction in `createThreadMessage`). It is
+  definition), a respondent can type a top-level answer as soon as the
+  agent posts a `wait: true` card. The send pins that card and commits the
+  person's message and its claim together (`answerWaitingCardInChat`).
+  If the agent is still writing the checkpoint, the answer stays on the
+  card until the run parks. Both the send and the park then check whether
+  that answer can resume the run. If the run was already parked when the
+  send found the card, the send resumes it in its own transaction. It is
   structural: nothing reads the message to decide whether it is an answer — in
   that room the waiting agent is the only one it can be for. The card is
   claimed by the press's own conditional UPDATE and the run brought back by

@@ -31,10 +31,24 @@ export const walkSavedReplyWebmcp = async ({ adminUrl, errors, fixture, page, sh
   await shot(page, 'saved-reply-new-dialog-desktop')
   await siteAgentClick(page, 'Cancel')
   await siteAgentClick(page, 'Import')
-  await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
+  const importDialog = page.getByRole('dialog', { name: 'Import source export' })
+  await importDialog.waitFor()
   await assertSiteAgentCoverage(page, 'saved-reply-import-dialog')
   await shot(page, 'saved-reply-import-dialog-desktop')
-  await page.keyboard.press('Escape')
+  const imports = []
+  await page.route(`**/api/knowledge-base/spaces/${fixture.ids.space}/saved-reply-import`, async (route) => {
+    imports.push(route.request().postDataJSON().exportJson)
+    await route.fulfill({ json: { data: { created: 1, updated: 0, unchanged: 0 } } })
+  })
+  const picker = importDialog.locator('input[type=file]')
+  const file = (contents) => ({ name: 'replies.json', mimeType: 'application/json', buffer: Buffer.from(contents) })
+  await picker.setInputFiles(file('invalid JSON'))
+  await importDialog.getByText(/The export could not be imported/).waitFor()
+  assert(imports.length === 0, 'Invalid JSON reached the import API')
+  const exportJson = JSON.stringify([{ sourceId: 'test', title: 'Test reply', body: 'Test body.', topic: 'Test' }])
+  await picker.setInputFiles(file(exportJson))
+  await page.getByText('Import complete: 1 created, 0 updated, 0 unchanged.').waitFor()
+  assert(imports[0] === exportJson, 'The import API did not receive the selected export')
   // The page follows the shell's active team and offers no team select of
   // its own, so another team's replies are never on it.
   assert(await page.getByRole('combobox', { name: 'Team' }).count() === 0,

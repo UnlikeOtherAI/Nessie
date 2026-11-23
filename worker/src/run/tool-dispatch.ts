@@ -43,6 +43,7 @@ export type McpDispatchSpec = {
   /** Resolved MCP transport config (stdio/http/sse). */
   connection: McpTransportConfig
   toolName: string
+  meta?: Record<string, unknown>
 }
 
 export type HttpDispatchSpec = {
@@ -118,6 +119,7 @@ export const dispatchTool = async (
           input.secret,
         ),
         toolName: input.spec.toolName,
+        meta: input.spec.meta,
         args: input.args,
         timeoutMs: input.timeoutMs,
         abort: input.abort,

@@ -5,7 +5,9 @@ import {
   resolveAgentMailReadiness,
 } from '@nessie/agent-mail'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
-import { projectOwningTeamId, publishTaskActivity, teamScope } from '@nessie/team-admin'
+import {
+  deliverTicketPriorityNotification, projectOwningTeamId, publishTaskActivity, teamScope, TICKET_PRIORITY_NOTIFY_TOPIC,
+} from '@nessie/team-admin'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import {
   BOARD_SOURCE_HEALTH_ALERT_TOPIC,
@@ -194,6 +196,11 @@ subscribe(
   },
   { signal: abortSignal },
 )
+
+// The priority and its notification job commit together. A transport failure retries
+// through the ordinary queue without reporting a failed edit or writing another event.
+subscribe(TICKET_PRIORITY_NOTIFY_TOPIC, job => deliverTicketPriorityNotification(realtimeTransport, job.payload),
+  { signal: abortSignal })
 
 // Ticket triggers: one TaskEvent, decided for every ticket_changed trigger
 // that can see it. Board sources are its busiest producer, beside every

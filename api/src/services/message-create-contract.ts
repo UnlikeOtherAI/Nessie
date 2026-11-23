@@ -42,7 +42,7 @@ export type CreateThreadMessageResult =
       // every other send.
       conversationTitle?: string
       // Set only when this top-level message answered the room agent's
-      // waiting card and resumed its run (`agent-card-chat-answer.ts`): the
+      // waiting card and reserved its continuation (`agent-card-chat-answer.ts`): the
       // run is already its answer, so nothing else may wake an agent for it.
       answeredCard?: ChatAnsweredCard
     }
@@ -60,10 +60,16 @@ export type CreateThreadMessageResult =
     }
 
 export type CreateThreadMessageInput = {
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   identityDirectory?: import('./uoa-identity-directory.js').UoaIdentityDirectory
   /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */
   clientsEmailRequest?: import('@nessie/schemas').ClientsEmailRequest
 
+  admitTicketReference?: () => Promise<{
+    intent: import('@nessie/schemas').TicketReferenceIntent
+    target: AgentMention
+  }>
+  admitInvestigation?: () => Promise<import('@nessie/schemas').InvestigationRecord>
   content: string
   attachmentIds?: string[]
   threadId: string
@@ -76,6 +82,8 @@ export type CreateThreadMessageInput = {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
   nativeBrowserClientId?: string
+  directTextRecipientId?: string
+  channelMentionUserIds?: string[]
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send

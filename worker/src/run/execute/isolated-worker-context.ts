@@ -1,3 +1,8 @@
+import { createHash } from 'node:crypto'
+import { assertSnapshotIncludesView, blockInvestigationMap, inheritedInvestigationsForRun,
+  investigationsForBlocks, mergeStoredInvestigations, recheckContextInvestigations } from './context-investigations.js'
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
+import { investigationReceipts } from './investigation-receipts.js'
 import { hashJsonValue } from '@deep/agent'
 import { Prisma } from '@prisma/client'
 import type { InvocationRecord } from '@nessie/runtime'
@@ -33,12 +38,18 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     && ['request','assignment','amendment'].includes(block.kind))
   const protectedReceipts = receiptsForContextBlocks(inherited, protectedBlocks)
   await authorizeContextSources(deps, payload, parent, protectedReceipts)
-  const context: RunContext = { ...parent, run: { ...parent.run } }
+  await recheckContextInvestigations(deps, payload, parent, investigationsForBlocks(inherited, protectedBlocks))
+  const context: RunContext = { ...parent, run: { ...parent.run },
+    get investigationCitations() { return parent.investigationCitations },
+    set investigationCitations(value) { parent.investigationCitations = value },
+    get inheritedInvestigationReceipts() { return parent.inheritedInvestigationReceipts },
+    set inheritedInvestigationReceipts(value) { parent.inheritedInvestigationReceipts = value },
+  }
   const scope = { ...inherited.manifest.scope, work: `${parent.run.id}:${contextKey}` }
   const controller = await createRunContextController(deps, payload, context, { contextKey,
     inherited: { blocks: protectedBlocks.map(block => ({
       ...structuredClone(block), scope, evidenceRef: undefined,
-    })), sourceReceipts: protectedReceipts } })
+    })), sourceReceipts: protectedReceipts, investigations: blockInvestigationMap(inherited, protectedBlocks) } })
   const row = await deps.prisma.runWorkerContext.findUnique({
     where: { runId_workerKey: { runId: parent.run.id, workerKey: contextKey } } })
   const purpose = checkpointPurpose(parent.run.id, contextKey)
@@ -47,11 +58,26 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   if (resume && (!Array.isArray(resume.messages) || !Array.isArray(resume.invocations))) {
     throw new ContextDurabilityError('Worker checkpoint is unreadable')
   }
+  if (resume) {
+    const attestation = row?.crashState
+    const preselection = row?.crashArchive && attestation && typeof attestation === 'object'
+      && !Array.isArray(attestation)
+      && attestation.preselectionArchiveSha256 === createHash('sha256').update(row.crashArchive).digest('hex')
+    const receipts = mergeStoredInvestigations([preselection && resume.investigationReceipts === undefined
+      ? [] : resume.investigationReceipts])
+    const stored = await readContextView(deps.prisma, parent.run.id, contextKey)
+    if (stored) {
+      assertSnapshotIncludesView(stored, receipts)
+      await admitNarrativeInvestigations(deps, payload, context, inheritedInvestigationsForRun(stored))
+    }
+    await recheckContextInvestigations(deps, payload, context, receipts)
+  }
   const invocationSink: InvocationRecord[] = []
   const onCheckpoint = async (state: LoopResumeState): Promise<void> => {
-    const bytes = Buffer.byteLength(JSON.stringify(state), 'utf8')
+    const snapshot = { ...state, investigationReceipts: investigationReceipts(context.investigationCitations) }
+    const bytes = Buffer.byteLength(JSON.stringify(snapshot), 'utf8')
     if (bytes > INLINE_CRASH_BYTES) throw new ContextDurabilityError('Worker checkpoint exceeds its durable allowance')
-    const encoded = await encodeCrashState(state, purpose, deps.atRestEncryptionKeyRing)
+    const encoded = await encodeCrashState(snapshot, purpose, deps.atRestEncryptionKeyRing)
     await deps.prisma.$transaction(async tx => {
       await holdContextExecutor(tx, parent.run.id)
       const others = await tx.runWorkerContext.aggregate({ where: { runId: parent.run.id,
@@ -82,6 +108,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
     const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: parent.run.id, contextKey,
+      investigations: investigationReceipts(context.investigationCitations),
       payload: { toolCallId, output: redactToolOriginalOutput(result.output),
         originalOutputs: result.originalOutputs ?? [],
         ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
@@ -98,6 +125,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     ])
     for (const row of rows) await readContextEvidence({ prisma: deps.prisma, runId: parent.run.id,
       contextKey, evidenceId: row.id,
+      authorizeInvestigations: receipts => recheckContextInvestigations(deps, payload, context, receipts),
       authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
     return { runId: parent.run.id, contextKey, refs: rows.map(row => row.id), count }
   }

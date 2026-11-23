@@ -99,27 +99,127 @@ the same Programs page. The protected-resource document at
 
 ## What a connected program can do
 
-Start a conversation with something like "list my Nessie projects". The tools
-are named `nessie_<surface>_<verb>`:
+Start a conversation with something like “List my Nessie projects.” A
+connected app sees six tools. It can use `nessie_tool_section_list` to find
+Projects and tickets, then `nessie_tool_section_get` for the
+`nessie_project_list` inputs. It passes that name and its arguments to
+`nessie_tool_run_read`. Changes and deletions use `nessie_tool_run_write`
+and `nessie_tool_run_delete` respectively. Scripts can also call a tool by
+its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
 
-- **Teams:** on a connection to more than one team, `nessie_team_list` names
-  them and every other tool takes the `teamId` it works in. Nothing moves
-  between teams in one call.
+- **Teams:** `nessie_team_list` names the teams this connection can reach. For
+  a connection to several teams, pass the selected `teamId` on the runner call
+  or as a direct tool argument.
 
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types and checklists. Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
 - **Documents:** `nessie_space_list` → `nessie_doc_list`, then
   `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
-  `nessie_doc_publish`, which asks you to approve publishing. A document
+  `nessie_doc_publish`, which asks you to approve publishing. Use
+  `nessie_doc_file_create` to upload a file to a Documents space. A document
   created without naming a space goes to your own My Docs.
+- **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
+  state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
+  you have permission. Organisation owners and admins can use
+  `nessie_doc_public_link_list` for the selected team and
+  `nessie_doc_public_links_policy_get` / `nessie_doc_public_links_policy_set`
+  for the organisation or team policy. Create a link from the document's
+  **Share** dialog or by sending a prepared email in **Clients › Outbox**.
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
 - **Clients:** `nessie_clients_conversation_list` → `nessie_clients_conversation_get`,
   then notes, claiming, assigning and closing conversations; contacts and
-  contact lists; newsletter campaigns (prepared here, sent by a person in
-  Nessie) and contact form submissions. **Message customers** — replying, or a
+  contact lists and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Message CRM suggestions and Add contacts.** Start with
+  `nessie_clients_crm_suggestion_list` on a conversation to act on a card. Use
+  `nessie_clients_import_create` to stage contacts, including from an uploaded
+  CSV or XLSX. Then map the columns, choose people and a contact list, confirm
+  and run the import. For Mailchimp or
+  LinkedIn, open the address from `nessie_clients_import_source_connect` and
+  sign in before the agent stages the contacts. See the tools for
+  [CRM suggestions](standards/clients-crm-message-suggestions.md#mcp) and
+  [contact imports](standards/comms-contact-lists.md#mcp).
+- **Signup and contact forms:** Start with `nessie_newsletter_signup_form_list`
+  or `nessie_contactform_list`. A connected program can create and edit forms,
+  get the embed code or hosted link, and manage signup or submission rows.
+  Resending a signup confirmation needs **Message customers** permission.
+  Enter challenge keys yourself in Clients › Newsletter › Settings.
+  [Signup form tools](standards/newsletter.md#signup-forms-over-mcp) ·
+  [Contact form tools](standards/contact-forms.md#mcp).
+- **Outbox:** `nessie_clients_outbox_list` finds drafts, and
+  `nessie_clients_outbox_item_get` opens one with its revision.
+  `nessie_clients_outbox_update` saves the subject and body for review.
+  `nessie_clients_outbox_followup_prepare` prepares an email or SMS reply to
+  the latest customer message for review.
+  Sending or scheduling needs **Message customers** permission. If a
+  document needs to be shared, open the draft in **Clients › Outbox** and
+  choose **Send**, or share the document first in **Documents**.
+  [Outbox tool list](standards/clients-outbox.md#mcp)
+- **Files and pictures:** Use `nessie_clients_file_upload` for an attachment
+  ID to pass when starting an email or replying. Email-ready picture uploads
+  and `nessie_clients_email_link_preview` return Markdown to paste into a draft.
+  `nessie_clients_email_media_check` checks the pictures and document links
+  before review. [Pictures, videos and documents in email](standards/email-media.md)
+- **People:** `nessie_clients_contact_list` filters by lifecycle stage or channel,
+  and `nessie_clients_contact_get` reads a contact's identities and revision.
+  With Clients write permission and channel-manager access, a paired program
+  can assign addresses or numbers, link or unlink records, merge or split contacts,
+  and dismiss or reopen suggestions. See the [contact tools](standards/comms-contacts.md#mcp).
+- **Sales stages, dashboard and saved replies:** Read the dashboard and Inbox
+  menu with `nessie_clients_overview_get`. Update the team’s stage list with
+  `nessie_clients_sales_stages_update` or correct one conversation’s stage with
+  `nessie_clients_conversation_sales_stage_update` using the version or
+  generation from its read tool. Use `nessie_clients_saved_reply_list`,
+  `nessie_clients_saved_reply_create`, `nessie_clients_saved_reply_update` and
+  `nessie_clients_saved_reply_import` to work on reusable replies in a team space.
+  Use `nessie_space_create` if you
+  need a team space. A person publishes a reply before it appears in the
+  [composer picker](standards/clients-saved-replies.md#mcp).
+- **Website chat** — create a chat with `nessie_clients_website_chat_create` or
+  find an existing one with `nessie_clients_channel_list`. Use
+  `nessie_clients_website_chat_get` for its HTML embed snippet and current
+  revision. A channel manager can change the design, intake, allowed websites,
+  answer folders and reply settings. Open Clients → Channels in Nessie to see
+  the chat and its install status. [Website chat tools](plans/2026-10-16-website-chat/api.md#mcp)
+- **Newsletter:** Use `nessie_newsletter_campaign_list` to find a campaign or
+  `nessie_newsletter_campaign_create` to start a draft or
+  `nessie_newsletter_campaign_duplicate` to copy a campaign. You can write the email,
+  choose a follow-up agent, manage templates and read reports. Grant **Message
+  customers** to allow test sends, Send, Schedule, Resend and Resume under
+  your access. The [newsletter tool list](standards/newsletter.md#paired-mcp-programs)
+  explains audience review and the browser step for entering a form challenge secret.
+- **Clients Inbox:** Filter by channel, assignee or CRM stage. Use
+  `nessie_clients_sender_get` for a sender’s history and
+  `nessie_clients_conversation_tickets_list` for a conversation’s linked tickets.
+  Read received files, images and drafts awaiting you. Change whether a message
+  needs a reply or ask the channel agent to prepare one. Open the tool’s review path in
+  Nessie to decide a proposal or approve an email. Resuming automatic replies
+  requires **Message customers**. [Clients conversation tools](standards/clients-conversations.md#mcp)
+- **Clients channels:** Start with `nessie_clients_channel_list` or
+  `nessie_clients_channel_get` to check sync, reply status and permissions.
+  A connected program can add a connected mailbox, sync or disconnect channels
+  you manage, and configure access, monitors and agents. It can read agent
+  activity on channels you can see. For Meta and personal mailbox
+  sign-in, open the consent address the program gives you. Enter an IMAP or
+  SMTP password in the secure email form.
+  [Channel management](standards/clients-mailbox-enrollment.md#mcp), [Meta and channel agents](standards/clients-meta-channels.md#mcp), [mailbox sign-in](standards/connected-mailboxes.md#mcp).
+- **SMS numbers and calls.** Use the SMS directory to find the number and its
+  current revision. Programs can manage numbers, responders, destinations,
+  Inbox access and prepaid credit with the same permissions as in Clients.
+  Setting aside or settling prepaid credits and placing or transferring a call
+  need **Message customers**.
+  [SMS number tools](plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
+  and [call tools](standards/voice-calling.md#phone-calls-over-mcp).
+- **Telephone profile:** A program can read your profile, change who can see
+  your number or remove it. To verify a number, open the link it returns and
+  enter the SMS code in **Your settings › Profile**.
+  [Telephone profile tools](standards/voice-calling.md#telephone-profile-over-mcp)
+- **Agent telephone voice:** Use `nessie_agent_telephone_models_list` to see
+  available telephone models and voices. A program with **Create and change
+  agents** can save a choice for an agent you can edit.
+  [Telephone voice tools](standards/voice-calling.md#agent-telephone-voice-over-mcp)
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
@@ -137,19 +237,43 @@ are named `nessie_<surface>_<verb>`:
   reads an agent you may change, with its sub-agents, as a package: its
   instructions, settings, tools, documents and checklists, and nothing it
   gathered while working.
+- **Clients translation:** Read team settings with
+  `nessie_clients_translation_settings_get`, then use the
+  [Clients translation tools](standards/clients-translation.md#mcp) to manage
+  languages and translate messages or reply drafts. Sending a translated
+  reply uses `nessie_clients_reply_send` with the translated body and
+  `translationSource` for the original text and its language tags.
+- **Email signatures:** Start with `nessie_clients_signature_get` to read the
+  company design and custom fields. An owner or admin can save the design with
+  `nessie_clients_signature_template_set`, upload its logo or banner with
+  `nessie_clients_signature_picture_upload`, and manage fields with
+  `nessie_clients_signature_field_create`, `nessie_clients_signature_field_update`
+  and `nessie_clients_signature_field_delete`.
+  Use `nessie_clients_signature_values_get` and `nessie_clients_signature_values_set`
+  for your details. Use `nessie_clients_signature_address_get` to preview an
+  address and `nessie_clients_signature_address_set` to change its switch if
+  you manage that address. See [email signatures](standards/email-signatures.md#paired-mcp-tools).
 - **Outreach and templates:** `nessie_clients_outreach_list` and
   `nessie_clients_template_list` lead to drafts, batch field values, Review,
   delivery reports, reusable wording, translations and WhatsApp approval
   submission. Sending or resuming a batch needs Message customers permission
   and its exact reviewed revision.
+- **SMS numbers** use `nessie_clients_sms_directory` to find applications and
+  `nessie_clients_sms_inventory` to read available numbers and prices. An
+  organization admin can prepare and submit an application, then use
+  `nessie_clients_sms_number_purchase` to open checkout with `clients_send`.
+  The person completes checkout and any carrier identity verification.
+  [SMS acquisition tools](plans/clients-sms-implementation.md#sms-acquisition-over-mcp)
 - **Customer services:** `nessie_clients_service_channels_list` discovers
-  channels whose services you may manage; list, save, pause/resume and remove
-  use the same rules as the Services section. Existing app/browser/calendar
-  access must already be available.
+  channels whose services you can manage. Use the channel’s Services rules to
+  list, save, pause, resume or remove definitions.
+  [Customer service tools](standards/clients-services.md#mcp)
 - **CRM and photos:** `nessie_clients_crm_catalog_get` discovers the selected
   team's native objects; schema and record list/get/create/update tools expose
   typed fields, including opening hours. Fields, relationships and notes use the
-  same services as Clients. `nessie_clients_crm_record_confirm` answers an exact
+  same services as Clients. The paired program can also list and read deleted
+  records, soft-delete a record or restore it with the current revisions and
+  explicit confirmation. `nessie_clients_crm_record_confirm` answers an exact
   sealed record confirmation; `nessie_clients_crm_decision_list/get/answer`
   reaches native CRM decisions under the current person's role and requester
   checks. These tools cannot answer publication or customer-send approvals.

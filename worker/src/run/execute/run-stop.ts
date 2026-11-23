@@ -117,6 +117,7 @@ export const prepareRunStop = async (
         },
       )
     checkpointId = await persistRunCheckpoint(deps.prisma, {
+      investigation: context,
       agentId: context.agent.id,
       // The note is built from the run's raw transcript including verbatim tool
       // output, so it inherits what the run consumed.
@@ -212,6 +213,7 @@ export const prepareWindDownHandover = async (
         goal: input.goal, lastAssistantText: input.loopResult.finalText, messages: input.loopResult.messages,
       })
     const checkpointId = await persistRunCheckpoint(deps.prisma, {
+      investigation: context,
       agentId: context.agent.id,
       basis: runReplyBasis(context),
       disclosureSources: context.consumedSources.privateConversationSources(),
@@ -315,7 +317,7 @@ export const applyRunStopContinuation = async (
     })
     console.log(runId
       ? `[worker] run ${context.run.id} auto-continued as ${runId}`
-      : `[worker] run ${context.run.id} auto-continuation is waiting for its thread`)
+      : `[worker] run ${context.run.id} did not start an auto-continuation`)
   } catch (error) {
     console.error('[worker] failed to enqueue auto-continuation for run', context.run.id, error)
   }

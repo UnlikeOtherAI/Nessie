@@ -37,6 +37,16 @@
       "Meta aġent isemmik b’<strong>@</strong>, jew jippubblika kartuna li ssemmi lilek biex twieġeb, tirċievi dħul fil-kampnella tiegħek u l-istess notifika fuq l-apparati tiegħek bħal meta ssemmik persuna. <strong>Impostazzjonijiet › Notifiki › Menzjonijiet</strong> jixgħel jew jitfi n-notifika fuq l-apparati. Jekk issikket il-kanal, din tieqaf ukoll; id-dħul fil-kampnella jibqa’."
     ]
   },
+  "mentionTeammate": {
+    "title": "Semmi lil xi ħadd mit-tim li għadu ma ngħaqadx mal-kanal",
+    "intro": "F’post fil-kanal jew fi tweġiba f’ħajta, ittajpja @, agħżel il-persuna u agħfas Ibgħat. Jekk mhix membru tal-kanal, Nessie jurik karta li tara biss int, anke f’kanal pubbliku. Kull għażla tippubblika l-messaġġ oriġinali fejn ktibtu.",
+    "choices": [
+      "<strong>Ippubblika u ibgħat messaġġ dirett</strong> tibgħat ukoll kopja waħda tat-test li ttajpjajt lill-persuna f’konversazzjoni privata. Il-persuna tibqa’ barra mill-kanal u ma jintbagħtux fajls jew l-istorja tal-kanal.",
+      "<strong>Żid mal-kanal u ppubblika</strong> żżid lill-persuna bħala membru jekk għandek permess. Imbagħad tkun tista’ taqra l-kanal u tara fejn semmejtha.",
+      "<strong>Ippubblika fil-kanal biss</strong> tħalli lill-persuna barra mill-kanal. Din l-għażla ma tibgħatx messaġġ dirett jew avviż ieħor minħabba li semmejt lill-persuna b’@. L-avviżi obbligatorji tat-tim u l-konfermi meħtieġa għandhom ir-regoli tagħhom għan-notifiki."
+    ],
+    "cancel": "Biex tkompli tikteb, agħlaq il-karta, agħfas Escape jew mur lura qabel tagħżel. L-abbozz u l-annessi jibqgħu f’posthom."
+  },
   "webhooks": {
     "title": "Ibgħat twissijiet minn għodod oħra",
     "intro": "Agħti lil għodda, bħas-sistema ta’ monitoraġġ tiegħek, server tal-build jew script, l-indirizz tagħha stess f’kanal. Kull ma tibgħat hemm jidher fil-kanal bħala messaġġ taħt l-isem li għażilt.",
@@ -133,11 +143,28 @@
     "title": "Ibdel id-dehra ta’ aġent",
     "text": "Itlob lill-aġent f’konverżazzjoni biex ibiddel l-avatar tiegħu. Agħżel stil biex tiġġenera ritratt jew żomm l-ikona awtomatika. Int biss tista’ tara r-ritratt tal-assistent personali tiegħek."
   },
+  "results": {
+    "title": "Uża r-riżultati fil-konversazzjoni",
+    "items": [
+      "Fil-lista tal-biljetti agħżel <strong>Qabbel il-biljetti</strong>. Iffiltra jew ordna l-lista u mmarka l-biljetti li trid. Aqsam l-għażla jew itlob lill-aġent iqabbel il-prijoritajiet fl-istess ħajta fejn ġiet ippubblikata l-lista tal-biljetti. Jekk għandek permess, agħżel prijorità ġdida u ssejvjaha.",
+      "Fil-qosor tar-riċerka ta’ Deep Water iftaħ <strong>Qabbel il-pjanijiet tar-riċerka</strong>. Aqleb bejn il-pjanijiet u biddel it-taqsimiet jew il-medda tad-dati. Kull pjan iżomm il-bidliet tiegħu. Ibda l-pjan li trid jew itlob approċċ ieħor.",
+      "Itlob lista ta’ dokumenti, emails jew rekords tas-CRM. Agħżel ringiela biex taqraha fuq il-konversazzjoni. Agħlaq il-previżjoni biex terġa’ lura fl-istess paġna jew iftaħ ir-rekord sħiħ. Tara biss dak li għandek aċċess għalih.",
+      "Iftaħ il-kaxxa tal-mistoqsija f’riżultat ta’ tfittxija jew agħżel perjodu fuq graff li joffri din l-għażla. Biex tistaqsi dwar medda, agħżel l-aħħar perjodu. Tista’ tinkludi sa seba’ perjodi wara xulxin. Ikteb il-mistoqsija u ibgħatha mal-għażla tiegħek fil-konversazzjoni tat-tweġibiet.",
+      "Meta tiftaħ paġna ġdida ta’ riżultati fuq il-web, titħallas tfittxija waħda. Jekk tistaqsi dwar riżultat f’dik il-paġna, Nessie jerġa’ jiċċekkja l-aċċess tiegħek u l-aġent juża r-riżultat magħżul biex iwieġeb. Ma titħallasx tfittxija oħra għal dik il-mistoqsija.",
+      "Wara 15-il minuta minn meta ftaħt il-paġna tar-riżultati, trid taġġorna r-riżultat. Il-mistoqsija tiegħek tibqa’ fil-kaxxa. Agħżel <strong>Aġġorna t-tfittxija</strong> biex tawtorizza tfittxija oħra bi ħlas. Iċċekkja r-riżultat u kull bidla li jkun fih, imbagħad agħżel <strong>Ikkonferma u staqsi</strong> biex tibgħat il-mistoqsija. Jekk ir-riżultat ikun għeb, tista’ tuża l-abbozz ma’ riżultat ieħor."
+    ]
+  },
   "cards": {
     "title": "Kartuni u dħul sikur",
     "items": [
       "L-aġenti jużaw kartuni għal kull ħaġa li għandek tiddeċiedi jew timla: abbozz ta’ email biex tibgħat, għażla bejn opzjonijiet, pjan biex tapprova.",
-      "Meta tagħfas buttuna f’kartuna, tikteb messaġġ normali minn tiegħek fil-konversazzjoni, sabiex kulħadd jara x’ġie deċiż u minn min.",
+      "Agħżel għażla mill-karta bajda fil-konversazzjoni. Xi karti jħalluk tagħżel aktar minn waħda. Meta tibgħat it-tweġiba, fil-konversazzjoni jidher min wieġeb.",
+      "Skont l-għażla tiegħek jista’ jidher qasam ieħor, pereżempju għall-kamra jekk il-laqgħa tkun wiċċ imb wiċċ. Jekk tibdel l-għażla u l-qasam jisparixxi, dak li ktibt fih ma jitqiesx.",
+      "Iftaħ id-dettalji biex tara d-data fuq il-karta mingħajr ma titlob messaġġ ieħor mingħand l-aġent.",
+      "Xorta tista’ tfittex fit-test ta’ messaġġi qodma, anke meta l-buttuni tal-karti tagħhom ma jibqgħux jidhru.",
+      "Tista’ tistaqsi dwar deċiżjoni preċedenti fl-istess konversazzjoni. L-aġent jista’ jerġa’ jiftaħ id-dettalji tal-karta li għandu permess jaqra.",
+      "Fuq il-kaxxa tal-messaġġ, <strong>Qed jistenna t-tweġiba tiegħek</strong> jurik karta li tista’ twieġeb. Wieġeb hemmhekk jew mur fil-messaġġ oriġinali.",
+      "Waqt li l-aġent iħejji karta, tista’ tara t-titlu u silta minnha. Uża l-buttuni wara li tiġi ppubblikata. Jekk l-istatus iwassal għall-ħidma li ppubblikat il-karta, agħżlu biex tara l-ħsieb tal-aġent fil-konversazzjoni.",
       "Meta sit web jew servizz jitlob password jew kodiċi, l-aġent jippubblika kartuna ta’ dħul sikur. Dak li tiktbu jmur direttament fejn hu meħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni.",
       "Meta aġent ma jistax jiftaħ xi ħaġa għax teħtieġ kont, bħal link għal fajl f’repożitorju privat, joffrilek il-konnessjoni f’kartuna. Agħżel l-app u idħol direttament fil-kartuna; int biss tista’ tużaha. Jekk it-talba tiegħek teħtieġ dik il-konnessjoni, l-aġent ikompli hekk kif taħdem.",
       "Il-kartuna tissuġġerixxi apps magħmula jew riveduti minn Nessie, l-apps tal-organizzazzjoni tiegħek stess u apps li diġà qabbadt. App li Nessie ma rrevedietx tiġi ssuġġerita biss meta jippubblikaha l-produttur tas-servizz innifsu, u l-aġent jgħidlek li Nessie ma rrevedietx.",

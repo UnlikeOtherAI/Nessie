@@ -1,4 +1,5 @@
 import {
+  CommsConversationListQuerySchema,
   SalesStageSchema, CommsConversationSortSchema,
   CommsConversationStateFilterSchema,
   CommsConversationStateSchema,
@@ -12,9 +13,10 @@ import {
   claimCommsConversation,
   updateCommsConversation,
 } from '../../services/comms/conversation-changes.js'
+import { loadCommsConversationDetail } from '../../services/comms/conversation-detail.js'
 import { loadCommsConversationList } from '../../services/comms/conversation-list.js'
 import { routeCommsRespondersByLanguage } from '../../services/comms/language-routing.js'
-import { loadCommsMessagePage, parseCommsMessageCursor } from '../../services/comms/message-page.js'
+import { parseCommsMessageCursor } from '../../services/comms/message-page.js'
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -34,18 +36,22 @@ import type { McpToolDefinition } from '../tool-context.js'
 
 const CONVERSATION_NOT_FOUND = { code: 'NOT_FOUND', error: 'Conversation not found, or not one this account can reach.' }
 
-const ConversationIdSchema = z.string().uuid().describe('A conversation id from nessie_clients_conversation_list.')
-const RevisionSchema = z.number().int().positive()
+export const ConversationIdSchema = z.string().uuid().describe('A conversation id from nessie_clients_conversation_list.')
+export const RevisionSchema = z.number().int().positive()
   .describe('The conversation `revision` from nessie_clients_conversation_get; a change is refused if it moved on.')
 
 export const clientsConversationTools = (): McpToolDefinition[] => [
   {
     description:
       'List customer conversations in the team’s Clients inbox — email, SMS, Facebook, Instagram and website '
-      + 'chat — newest waiting first. `view` narrows to `mine`, `unassigned` or `all`; `state` and `search` '
-      + 'narrow further. Use a conversation id with nessie_clients_conversation_get.',
+      + 'chat. Filter by channel, assignee, CRM stage, state or search. Use a conversation id with '
+      + 'nessie_clients_conversation_get.',
     effect: 'read',
     inputSchema: {
+      assignee: CommsConversationListQuerySchema.shape.assignee.describe('Only conversations assigned to this person.'),
+      endpointId: CommsConversationListQuerySchema.shape.endpointId.describe('Only conversations on this channel.'),
+      stage: CommsConversationListQuerySchema.shape.stage.describe('Only contacts at this CRM stage.'),
+      teamId: CommsConversationListQuerySchema.shape.teamId.describe('A team id connected to this credential.'),
       contactId: z.string().uuid().optional().describe('Only conversations with this contact.'),
       cursor: z.string().min(1).max(500).optional().describe('`nextCursor` from the previous page.'),
       lifecycle: SalesStageSchema.shape.key.optional().describe('Open conversations at this operational sales stage.'),
@@ -64,17 +70,21 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
         actor: context.actorContext,
         contacts: context.clients.contacts,
         prisma: context.prisma,
-        query: {
-          sort: (input.sort as z.infer<typeof CommsConversationSortSchema> | undefined) ?? 'waiting',
-          view: (input.view as z.infer<typeof CommsConversationViewSchema> | undefined) ?? 'all',
-          ...(typeof input.lifecycle === 'string' ? { lifecycle: input.lifecycle } : {}),
-          ...(typeof input.contactId === 'string' ? { contact: input.contactId } : {}),
-          ...(typeof input.cursor === 'string' ? { cursor: input.cursor } : {}),
-          ...(input.onlyUnreplied === true ? { onlyUnreplied: 'true' as const } : {}),
-          ...(typeof input.search === 'string' ? { search: input.search } : {}),
-          ...(typeof input.state === 'string'
-            ? { state: input.state as z.infer<typeof CommsConversationStateFilterSchema> } : {}),
-        },
+        query: CommsConversationListQuerySchema.parse({
+          sort: input.sort,
+          view: input.view,
+          lifecycle: input.lifecycle,
+          contact: input.contactId,
+          cursor: input.cursor,
+          onlyUnreplied: input.onlyUnreplied === true ? 'true' : undefined,
+          search: input.search,
+          state: input.state,
+          endpointId: input.endpointId,
+          // MCP has already resolved the optional teamId before dispatch.
+          teamId: context.actorContext.tenant.teamId ?? undefined,
+          assignee: input.assignee,
+          stage: input.stage,
+        }),
         requestId: context.actorContext.actionContext.requestId,
         stages: context.clients.stages,
       })
@@ -89,7 +99,9 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
           contactId: conversation.contactId,
           customer: conversation.customerLabel,
           id: conversation.id,
-          ...(input.lifecycle ? { lifecycle: conversation.lifecycle } : {}),
+          lifecycle: conversation.lifecycle,
+          automation: conversation.automation,
+          latestDelivery: conversation.latestDelivery,
           latestMessage: conversation.latestMessage,
           latestMessageAt: conversation.latestMessageAt,
           provider: conversation.provider,
@@ -116,53 +128,48 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_conversation_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
+      if (!context.clients) return CLIENTS_UNAVAILABLE
       const conversationId = input.conversationId as string
       const access = await loadCommsConversationAccess(context.prisma, context.actorContext, conversationId)
       if (!access) return CONVERSATION_NOT_FOUND
       const before = typeof input.cursor === 'string'
         ? parseCommsMessageCursor(input.cursor, conversationId) : undefined
       if (before === null) return { code: 'INVALID_CURSOR', error: 'That cursor is not valid.' }
-      const { conversation, permissions } = access
-      const [page, latestInbound] = await Promise.all([
-        loadCommsMessagePage(context.prisma, conversation, before),
-        Promise.all(conversation.streams.map(({ stream }) => context.prisma.commsMessage.findFirst({
+      const [detail, latestInbound] = await Promise.all([
+        loadCommsConversationDetail({
+          prisma: context.prisma, actor: context.actorContext, access, contacts: context.clients.contacts,
+          stages: context.clients.stages, requestId: context.actorContext.actionContext.requestId,
+          before, humanAgentTag: false,
+        }),
+        Promise.all(access.conversation.streams.map(({ stream }) => context.prisma.commsMessage.findFirst({
           orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
           select: { id: true },
           where: { conversationId, kind: 'inbound', streamId: stream.id },
         }))),
       ])
+      const { conversation, messages, nextMessagesCursor, translation, clientLanguagePolicy } = detail
       return {
         conversation: {
-          assignedUserId: conversation.assignedUserId,
-          id: conversation.id,
-          permissions,
-          revision: conversation.revision,
-          sendFenceRevision: conversation.sendFenceRevision,
-          state: conversation.state,
-          streams: conversation.streams.map(({ stream }, index) => ({
+          ...conversation,
+          streams: conversation.streams.map((stream, index) => ({
+            ...stream,
             customer: stream.customerDisplayName ?? stream.customerAddress,
-            customerAddress: stream.customerAddress,
-            endpointId: stream.endpointId,
-            id: stream.id,
             latestCustomerMessageId: latestInbound[index]?.id ?? null,
-            provider: stream.endpoint.provider,
-            subject: stream.subject,
           })),
-          topic: conversation.topic,
-          waitingSince: conversation.oldestNeedsReplyAt?.toISOString() ?? null,
+          waitingSince: conversation.oldestNeedsReplyAt,
         },
-        messages: page.messages.map((message) => ({
+        messages: messages.map((message) => ({
+          ...message,
           attachments: message.attachments.map((attachment) => attachment.name ?? attachment.kind),
+          attachmentIds: message.attachments.flatMap((attachment) => attachment.id ? [attachment.id] : []),
+          attachmentDetails: message.attachments.map(({ id, name, kind, contentType, sizeBytes, fetch }) => ({
+            id, name, kind, contentType, sizeBytes, fetch,
+          })),
           author: message.authorLabel,
-          authorKind: message.authorKind,
-          body: message.body,
-          deliveryState: message.deliveryState,
-          id: message.id,
-          kind: message.kind,
-          occurredAt: message.occurredAt,
-          streamId: message.streamId,
         })),
-        ...(page.nextCursor ? { olderMessagesCursor: page.nextCursor } : {}),
+        translation,
+        clientLanguagePolicy,
+        ...(nextMessagesCursor ? { olderMessagesCursor: nextMessagesCursor } : {}),
       }
     },
   },

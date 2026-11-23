@@ -20,10 +20,13 @@ const nodeBin = process.execPath
 const nodeModuleBin = (packageName, binPath) =>
   resolve(REPO_ROOT, 'node_modules', packageName, binPath)
 
-export const waitForUrl = async (url, { label, timeoutMs = 120_000 }) => {
+export const waitForUrl = async (url, { label, timeoutMs = 120_000, child }) => {
   const deadline = Date.now() + timeoutMs
   let lastError = 'no attempt made'
   while (Date.now() < deadline) {
+    if (child && (child.exitCode !== null || child.signalCode !== null)) {
+      throw new Error(`${label} exited before becoming ready (${child.signalCode ?? child.exitCode})`)
+    }
     try {
       const response = await fetch(url, { redirect: 'manual',
         signal: AbortSignal.timeout(Math.max(1, Math.min(5_000, deadline - Date.now()))),
@@ -176,15 +179,15 @@ export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000,
     label: 'api',
   })
   try {
-    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: readyTimeoutMs })
+    await waitForUrl(`${API_URL}/api/health`, { label: 'API', timeoutMs: readyTimeoutMs, child: server.child })
   } catch (error) {
     await stopProcess(server)
-    throw new Error(`${error.message}\n--- api output ---\n${server.output().slice(-4000)}`)
+    throw new Error(`${error.message}\n--- api output ---\n${server.output().replace(/(bootstrap\?token=)[\da-f-]+/gi, '$1[redacted]').slice(-4000)}`)
   }
   return server
 }
 
-export const startAdmin = async ({ reuseExisting = true, env = {}, configFile } = {}) => {
+export const startAdmin = async ({ reuseExisting = true, env = {}, configFile, readyTimeoutMs = 180_000 } = {}) => {
   if (await alreadyRunning(ADMIN_URL)) {
     if (!reuseExisting) {
       throw new Error(
@@ -215,7 +218,7 @@ export const startAdmin = async ({ reuseExisting = true, env = {}, configFile } 
     label: 'admin',
   })
   try {
-    await waitForUrl(ADMIN_URL, { label: 'Admin', timeoutMs: 180_000 })
+    await waitForUrl(ADMIN_URL, { label: 'Admin', timeoutMs: readyTimeoutMs, child: server.child })
   } catch (error) {
     await stopProcess(server)
     throw new Error(`${error.message}\n--- admin output ---\n${server.output().slice(-4000)}`)

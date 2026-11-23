@@ -46,8 +46,9 @@
     "items": [
       "<strong>Ärenden:</strong> hitta projekt och tavlor, skapa, redigera och flytta ärenden, kommentera, bifoga filer, och hantera etiketter, ärendetyper och checklistor.",
       "<strong>Dokument:</strong> läsa dina kunskapsutrymmen, skriva och redigera dokument och spreadsheets, och be dig publicera ett.",
-      "<strong>Clients:</strong> läsa och arbeta i kundinkorgen för e-post, sms, Facebook, Instagram och webbplatschatt; hålla kontakter och kontaktlistor; förbereda nyhetsbrevskampanjer, som alltid skickas av en person; och läsa inskickade kontaktformulär."
+      "<strong>Clients:</strong> allt du kan göra i Clients: kundinkorgen för e-post, sms, Facebook, Instagram och webbplatschatt, Outbox, kontakter och kundposter, outreach, nyhetsbrev, formulär, kanaler, telefonnummer och företagets e-postsignatur. Vissa steg blir alltid kvar hos dig: logga in på en leverantörs egen sida, skriva lösenord, betala, dela ett dokument offentligt och svara på ett godkännandekort."
     ],
+    "phoneVerification": "Bekräfta ditt telefonnummer genom att öppna länken från appen och ange sms-koden i Nessie.",
     "start": "Starta en konversation med något i stil med ”lista mina Nessie-projekt”."
   },
   "manage": {

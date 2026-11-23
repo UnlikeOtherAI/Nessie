@@ -46,8 +46,9 @@
     "items": [
       "<strong>Verkmiðar:</strong> finna verkefni og borð, búa til, breyta og færa verkmiða, skrifa athugasemdir, hengja við skrár, og stjórna merkimiðum, gerðum verkmiða og gátlistum.",
       "<strong>Skjöl:</strong> lesa þekkingarsvæðin þín, semja og breyta skjölum og spreadsheet, og biðja þig um að birta skjal.",
-      "<strong>Viðskiptavinir:</strong> lesa og vinna úr pósthólfi viðskiptavina yfir tölvupóst, SMS, Facebook, Instagram og spjall á vefsíðu; halda utan um tengiliði og tengiliðalista; útbúa fréttabréfsherferðir, sem manneskja sendir alltaf; og lesa innsend eyðublöð af tengiliðasíðum."
+      "<strong>Viðskiptavinir:</strong> allt sem þú getur gert í Clients: pósthólf viðskiptavina yfir tölvupóst, SMS, Facebook, Instagram og spjall á vefsíðu; Outbox; tengiliðir og skrár viðskiptavina; samskipti við viðskiptavini; fréttabréf; eyðublöð; rásir; símanúmer og tölvupóstundirskrift fyrirtækisins. Nokkur skref eru alltaf í þínum höndum: innskráning á síðu þjónustuveitanda, innslátt lykilorðs, greiðsla, opinber deiling skjals og svar við samþykktarkorti."
     ],
+    "phoneVerification": "Til að staðfesta símanúmerið þitt skaltu opna hlekkinn sem forritið gefur þér og slá inn SMS-kóðann í Nessie.",
     "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
   },
   "manage": {

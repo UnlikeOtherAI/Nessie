@@ -80,7 +80,8 @@ export const exerciseProjectDirectory = async ({
       await page.waitForURL(`${adminUrl}/projects/directory`)
       await page.getByRole('heading', { name: 'All projects' }).first().waitFor()
 
-      const row = page.getByRole('listitem').filter({ hasText: project.name })
+      const row = page.getByRole('table', { name: 'Projects in this organisation' })
+        .getByRole('row').filter({ has: page.getByText(project.name, { exact: true }) })
       await row.waitFor()
       await row.getByText(description, { exact: true }).waitFor()
       await row.getByText('You are not a member', { exact: true }).waitFor()

@@ -1,8 +1,9 @@
-import { CommsContactListInputSchema, CommsContactListMembersInputSchema } from '@nessie/schemas'
+import { CommsContactCountsSchema, CommsContactListInputSchema, CommsContactListMembersInputSchema,
+  CommsContactListQuerySchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { loadContactDetail } from '../../services/comms/contacts/detail.js'
-import { listContacts, searchContacts } from '../../services/comms/contacts/list.js'
+import { countContacts, listContacts, searchContacts, validateContactListFilters } from '../../services/comms/contacts/list.js'
 import {
   addContactListRecords,
   createContactList,
@@ -14,6 +15,9 @@ import {
 import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, clientsScope } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
+import { clientsContactIdentityTools } from './clients-contact-identities.js'
+import { clientsContactMergeTools } from './clients-contact-merges.js'
+import { clientsContactSuggestionTools } from './clients-contact-suggestions.js'
 
 /**
  * Clients › People and contact lists. People are read as the person reads
@@ -21,9 +25,6 @@ import type { McpToolDefinition } from '../tool-context.js'
  * reached, through `listContacts` / `loadContactDetail` under their own CRM
  * access. A contact list is the team's named set of CRM records; changing one
  * is the list service's, audited as every change is.
- *
- * Linking, merging and splitting contacts stay with a person in the browser
- * (docs/standards/comms-contacts.md).
  */
 
 const ListIdSchema = z.string().uuid().describe('A contact list id from nessie_clients_contactlists_list.')
@@ -31,17 +32,23 @@ const RecordIdsSchema = CommsContactListMembersInputSchema.shape.recordIds
   .describe('CRM record ids: the `recordId` of each person’s record key in nessie_clients_contact_list.')
 
 export const clientsContactTools = (): McpToolDefinition[] => [
+  ...clientsContactIdentityTools(),
+  ...clientsContactMergeTools(),
+  ...clientsContactSuggestionTools(),
   {
     description:
       'List the team’s customers: the CRM’s people joined to the contacts its channels reached, most recently '
       + 'seen first. `q` searches by name, email or phone (up to 10 matches); `listId` reads one contact list’s '
-      + 'members; `view: "unlinked"` lists contacts not in the CRM yet.',
+      + 'members on its own. Filter by channel `endpointId` or selected-team lifecycle `stage`. '
+      + '`view: "unlinked"` lists contacts without a CRM record.',
     effect: 'read',
     inputSchema: {
       cursor: z.string().min(1).max(500).optional(),
+      endpointId: CommsContactListQuerySchema.shape.endpointId,
       listId: z.string().uuid().optional(),
       q: z.string().trim().min(1).max(200).optional(),
       sort: z.enum(['lastSeen', 'name']).optional(),
+      stage: CommsContactListQuerySchema.shape.stage,
       view: z.enum(['people', 'unlinked']).optional(),
     },
     title: 'List customers',
@@ -53,23 +60,45 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       const scope = await clientsScope(context.prisma, context.actorContext)
       const teamId = scope?.teamIds[0]
       if (!scope || !teamId) return NOT_IN_CLIENTS
-      if (typeof input.q === 'string' && !input.listId && !input.cursor) {
+      const filters = {
+        teamId,
+        view: input.view === 'unlinked' ? 'unlinked' as const : 'people' as const,
+        stage: CommsContactListQuerySchema.shape.stage.parse(input.stage),
+        endpointId: CommsContactListQuerySchema.shape.endpointId.parse(input.endpointId),
+        listId: ListIdSchema.optional().parse(input.listId),
+        q: typeof input.q === 'string' ? input.q : undefined,
+      }
+      const invalid = validateContactListFilters(filters)
+      if (invalid) return { code: invalid.code, error: invalid.message }
+      if (filters.endpointId && !scope.endpoints.some(endpoint => endpoint.id === filters.endpointId)) {
+        return { code: 'NOT_FOUND', error: 'Endpoint not found' }
+      }
+      const { q } = filters
+      if (q && !filters.listId && !filters.stage && !filters.endpointId && !input.cursor) {
         return clientsCall(async () => ({
           contacts: await searchContacts(clients.contacts, context.actorContext, scope,
-            { q: input.q as string, teamId }),
+            { q, teamId }),
         }))
       }
-      if (input.listId && (input.q || input.view === 'unlinked')) {
-        return { code: 'VALIDATION_ERROR', error: 'A contact list is read without another filter.' }
-      }
       return clientsCall(() => listContacts(clients.contacts, context.actorContext, scope, {
+        ...filters,
         sort: (input.sort as 'lastSeen' | 'name' | undefined) ?? 'lastSeen',
-        teamId,
-        view: input.view === 'unlinked' ? 'unlinked' : 'people',
         ...(typeof input.cursor === 'string' ? { cursor: input.cursor } : {}),
-        ...(typeof input.listId === 'string' ? { listId: input.listId } : {}),
-        ...(typeof input.q === 'string' ? { q: input.q } : {}),
       }))
+    },
+  },
+  {
+    name: 'nessie_clients_contact_counts', title: 'Count contacts and open suggestions', effect: 'read',
+    inputSchema: {},
+    description: 'Read the total contacts, unlinked contacts and open suggestions in the selected team.',
+    run: async context => {
+      requireScope(context.scopes, 'clients_read')
+      const clients = context.clients
+      if (!clients) return CLIENTS_UNAVAILABLE
+      const scope = await clientsScope(context.prisma, context.actorContext)
+      if (!scope?.teamIds.length) return NOT_IN_CLIENTS
+      return clientsCall(async () => CommsContactCountsSchema.parse(
+        await countContacts(clients.contacts, context.actorContext, scope.teamIds)))
     },
   },
   {

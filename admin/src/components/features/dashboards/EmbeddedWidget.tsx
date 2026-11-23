@@ -21,6 +21,9 @@ import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { DashboardWidgetCard, type WidgetSurface } from './DashboardWidgetCard'
 
+import type { InvestigationPlace } from '../channels/EvidenceQuestion'
+import { ChartPeriodQuestion } from './ChartPeriodQuestion'
+
 type EmbedResponse =
   | { visible: false }
   | { visible: true; mode: 'live' | 'static'; projection: DashboardWidgetProjection }
@@ -40,14 +43,16 @@ const UnavailableCard = ({ surface }: { surface: WidgetSurface }) => {
 
 export const EmbeddedWidget = ({
   embedId,
+  place,
   surface,
 }: {
   embedId: string
+  place?: InvestigationPlace
   surface: WidgetSurface
 }) => {
   const { t } = useTranslation('dashboards')
   const client = useApiClient()
-  const { data, isLoading } = useQuery({
+  const { data, isError, isPlaceholderData, isLoading } = useQuery({
     queryKey: dashboardKeys.embed(embedId),
     queryFn: () => client.get<EmbedResponse>(`/api/dashboard-embeds/${embedId}`),
     // A live embed follows its source's cache; a static one never changes, but
@@ -62,7 +67,7 @@ export const EmbeddedWidget = ({
       </div>
     )
   }
-  if (!data?.visible) return <UnavailableCard surface={surface} />
+  if (isError || isPlaceholderData || !data?.visible) return <UnavailableCard surface={surface} />
 
   return (
     <div
@@ -74,6 +79,10 @@ export const EmbeddedWidget = ({
       <div style={{ height: surface === 'message' ? 200 : 240 }}>
         <DashboardWidgetCard projection={data.projection} surface={surface} />
       </div>
+      {place && data.mode === 'live' && data.projection.kind === 'timeseries' && (
+        <ChartPeriodQuestion key={data.projection.dataset?.fetchedAt} embedId={embedId}
+          place={place} projection={data.projection} />
+      )}
       <div className="flex items-center gap-2 px-0.5 text-[11px] text-[color:var(--tx3)]">
         {/* The card's own header already states frozen-vs-live, so this row
             carries only the way back to the dashboard. */}
@@ -88,22 +97,4 @@ export const EmbeddedWidget = ({
   )
 }
 
-/**
- * Reads embed ids off a message's server-populated metadata.
- *
- * Only the server writes this key. A client cannot submit embed metadata, so a
- * message cannot claim to carry a widget it was never given.
- */
-export const readMessageEmbedIds = (
-  metadata: Record<string, unknown> | undefined,
-): string[] => {
-  const raw = metadata?.dashboardEmbeds
-  if (!Array.isArray(raw)) return []
-  return raw
-    .map((entry) =>
-      entry && typeof entry === 'object' && typeof (entry as { embedId?: unknown }).embedId === 'string'
-        ? (entry as { embedId: string }).embedId
-        : null,
-    )
-    .filter((value): value is string => value !== null)
-}
+export { readMessageEmbedIds } from '@nessie/schemas'

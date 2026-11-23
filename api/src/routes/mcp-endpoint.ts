@@ -8,14 +8,17 @@ import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
+import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { commsAdminBaseUrl } from './comms/oauth-config.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
+import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { getTask } from '../services/tasks.js'
 import type { KnowledgeAccess, McpToolContext } from '../mcp/tool-context.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
@@ -85,6 +88,7 @@ export const registerMcpEndpointRoutes = (
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
+  const telephoneVoice = createAgentTelephoneVoice(deps)
 
   // Built once: it constructs the knowledge provider, which registers the
   // indexing and publication hooks. One per request would rebuild those.
@@ -142,23 +146,30 @@ export const registerMcpEndpointRoutes = (
         return reply
       }
 
+      const publicOrigin = resolvePublicOrigin(request, deps.config)
       // Implementation inventory only. The gateway never captures this request's
       // actor; each call passes the freshly admitted selected-team context below.
       const codingSessionServices = { prisma,
         humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
-        publicOrigin: resolvePublicOrigin(request, deps.config) }
+        publicOrigin }
       const codingSessions = createT3CodingSessionToolGateway(codingSessionServices)
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
+        auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
+        requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,
+        publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
         agents,
+        telephoneVoice,
         sitePages,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
@@ -180,6 +191,7 @@ export const registerMcpEndpointRoutes = (
         isProjectAccessibleToActor,
         knowledge,
         prisma,
+        publicOrigin: codingSessionServices.publicOrigin,
         realtime: deps.realtimeHub,
         scopes: credential.scopes,
         spreadsheet: spreadsheetContext?.service ?? null,

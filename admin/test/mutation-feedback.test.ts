@@ -64,6 +64,10 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/channels/TicketPriorityControl.tsx':
+    'Save renders save.isError beside the priority field. A revision conflict keeps the draft for review and retry.',
+  'components/features/channels/WebSearchResultsCard.tsx':
+    'EvidenceQuestion renders refresh.isError as an inline alert beside the preserved question and Refresh search button.',
   'components/features/knowledge/PageAutosaveEditor.tsx':
     'Saving moved to usePageAutosave, which catches a refused save and shows it on the editor. What remains here is '
     + 'Publish, which has always relied on the app-wide MutationCache.onError toast, as the reader\'s Publish does.',
