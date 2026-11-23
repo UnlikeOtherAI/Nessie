@@ -1,5 +1,5 @@
 import type { AgentConversationChannel, AgentConversationRecord } from '@nessie/schemas'
-import i18n from '../../../../i18n/i18n'
+import i18n from '../../../i18n/i18n'
 
 const conversationText = (key: string, fallback: string): string =>
   i18n.isInitialized ? i18n.t(key, { ns: 'agentConversations' }) : fallback

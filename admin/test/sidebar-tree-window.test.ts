@@ -9,7 +9,7 @@ import {
   SIDEBAR_TREE_MIN_ROWS,
   SIDEBAR_TREE_PAGE_SIZE,
   SIDEBAR_TREE_RECENT_MS,
-} from '../src/components/features/agents/conversations/sidebar-tree-window'
+} from '../src/facades/agents/conversations/sidebar-tree-window'
 
 /**
  * The Channels menu's list of an agent DM's conversations, for a reader who

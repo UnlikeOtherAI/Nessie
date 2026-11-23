@@ -11,7 +11,7 @@ import { projectKeys } from '../src/facades/projects/keys.js'
 import { threadKeys } from '../src/facades/threads/keys.js'
 import { taskKeys } from '../src/facades/tasks/keys.js'
 import { agentKeys } from '../src/facades/agents/keys.js'
-import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window.js'
+import { SIDEBAR_TREE_PAGE_SIZE } from '../src/facades/agents/conversations/sidebar-tree-window.js'
 import { favoriteKeys } from '../src/facades/favorites/keys.js'
 
 const createStore = () => {

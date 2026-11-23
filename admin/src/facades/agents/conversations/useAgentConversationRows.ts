@@ -1,10 +1,10 @@
 import { AgentConversationSummarySchema, type AgentConversationRecord, type AgentConversationSummary } from '@nessie/schemas'
 
-import { useAgentConversations } from '../../../../facades/agents/hooks'
-import { useConversation } from '../../../../facades/threads/conversation'
+import { useAgentConversations } from '../hooks'
+import { useConversation } from '../../threads/conversation'
 import { unlistedStandingConversation } from './standing-conversation'
 import { conversationRowWindow } from './conversation-row-window'
-import { useSidebarConversations } from '../../../../facades/agents/sidebar-conversations'
+import { useSidebarConversations } from '../sidebar-conversations'
 
 type AgentConversationRowsInput = {
   /** The conversation on screen, listed first while nothing has been said in it. */

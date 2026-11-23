@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAgentAvailability } from '../../../facades/agents/hooks'
-import { PresenceBadge } from '../../primitives/PresenceBadge'
+import { useAgentAvailability } from '../../facades/agents/hooks'
+import { PresenceBadge } from '../primitives/PresenceBadge'
 
 type AgentAvailabilityProps = {
   agentId: string

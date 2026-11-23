@@ -20,7 +20,7 @@ import { useTicketTriggerFacts } from './ticket-trigger-facts'
 import { emailStateFromTrigger } from './email-trigger-form'
 import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
 import { PersonalAutomationPermission } from './PersonalAutomationPermission'
-import { agentDisplayName } from '../agents/agent-display-name'
+import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list

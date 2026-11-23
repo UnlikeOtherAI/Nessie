@@ -6,7 +6,7 @@ import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
 
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
 import type { AgentRecord } from '../../../../lib/api-client'
-import { agentDisplayName } from '../agent-display-name'
+import { agentDisplayName } from '../../../../facades/agents/agent-display-name'
 import { AgentConversationList, openListCadence } from './AgentConversationList'
 import { AgentConversationStartButton, useAgentConversationStart } from './AgentConversationStart'
 

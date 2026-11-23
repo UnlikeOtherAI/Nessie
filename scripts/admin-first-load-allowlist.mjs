@@ -24,15 +24,6 @@ const SHELL = [
   // ---- Clients sidebar ----
   // ---- Projects sidebar ----
   // ---- Channels sidebar and search ----
-  'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/HighlightedText.tsx',
-  'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/SearchModeToggle.tsx',
-  'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/SearchResultMarker.tsx',
-  'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/search-result-items.ts',
-  'admin/src/layouts/admin-shell/channels-menu/rows.tsx -> admin/src/components/features/agents/AgentAvailability.tsx',
-  'admin/src/layouts/admin-shell/channels-menu/rows.tsx -> admin/src/components/features/agents/agent-display-name.ts',
-  'admin/src/layouts/admin-shell/channels-menu/rows.tsx -> admin/src/components/features/agents/conversations/SidebarConversationsBranch.tsx',
-  'admin/src/layouts/admin-shell/useAgentDmEntry.ts -> admin/src/components/features/agents/conversations/AgentConversationList.tsx',
-  'admin/src/layouts/admin-shell/useSidebarDms.ts -> admin/src/components/features/agents/agent-display-name.ts',
 ]
 
 const DOORWAY = [

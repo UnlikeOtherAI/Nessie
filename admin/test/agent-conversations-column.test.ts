@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { AGENT_CONVERSATIONS_COLUMN_WIDTH } from '../src/components/features/agents/conversations/AgentConversationBrowser'
 import { dmConversationsPageSize } from '../src/components/features/agents/conversations/dm-conversations-page'
-import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window'
+import { SIDEBAR_TREE_PAGE_SIZE } from '../src/facades/agents/conversations/sidebar-tree-window'
 import {
   CHANNEL_TABS,
   conversationListStyle,

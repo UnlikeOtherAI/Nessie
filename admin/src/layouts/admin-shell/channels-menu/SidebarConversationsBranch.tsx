@@ -3,24 +3,24 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentConversationSummary } from '@nessie/schemas'
 
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useStartAgentConversation } from '../../../../facades/agents/hooks'
-import { parseThreadIdFromPath } from '../../../../lib/channel-route'
-import { menuReturnState } from '../../../../navigation/menu-return'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useStartAgentConversation } from '../../../facades/agents/hooks'
+import { parseThreadIdFromPath } from '../../../lib/channel-route'
+import { menuReturnState } from '../../../navigation/menu-return'
 import type {
   SidebarBranchAdapter,
   SidebarMenuItem,
   SidebarMenuRow,
-} from '../../../shared/sidebar-menu'
-import { conversationPath } from './AgentConversationList'
-import { focusComposerState } from './conversation-intent'
-import { conversationDisplayTitle, conversationRoomLabel } from './conversation-presentation'
+} from '../../../components/shared/sidebar-menu'
+import { conversationPath } from '../../../lib/conversation-path'
+import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
+import { conversationDisplayTitle, conversationRoomLabel } from '../../../facades/agents/conversations/conversation-presentation'
 import {
   initialTreeReveal,
   loadMoreStep,
   SIDEBAR_TREE_PAGE_SIZE,
-} from './sidebar-tree-window'
-import { useSidebarConversationRows } from './useAgentConversationRows'
+} from '../../../facades/agents/conversations/sidebar-tree-window'
+import { useSidebarConversationRows } from '../../../facades/agents/conversations/useAgentConversationRows'
 
 export type SidebarConversationsParams = {
   agentId: string
