@@ -102,11 +102,25 @@ agent's call. That route:
   costs money is still a cost — and answers `402 BUDGET_EXCEEDED` when blocked;
 - answers `503 WEB_SEARCH_UNCONFIGURED` on a deployment with no Ledger, because
   a pager that silently 500s is worse than one that says why;
-- returns exactly the same `WebSearchCard` the tool posts, so a page fetched by
-  a click and a page fetched by an agent are the same object.
+- returns the same result fields as the posted card. When the request includes
+  a source thread and message, it verifies access and issues 15-minute receipts
+  for each result and each available pager or related-search destination.
 
-Each page is cached in the browser under its own key (`webSearchKeys.page`), so
-paging back to a page already read is free rather than a second metered search.
+The endpoint returns the card directly by default. The admin requests
+`?response=envelope` to read the card and its receipts under `data` using the shared API client.
+
+Opening a new results page calls the search provider once. The browser caches
+pages by source card, query, page and count. Choosing **Ask about this result**
+sends the selected row and its receipt. Nessie checks current source access,
+the posted card, viewer, organisation, team, query, page and signed row before
+recording the evidence. The model answers in the reply thread. Asking incurs
+no additional provider search charge.
+
+After 15 minutes, the reader can choose **Refresh search** to pay for another
+search of the same page. Nessie checks current access and the signed prior
+result before fetching. It keeps the draft question while the reader reviews
+the refreshed result and chooses **Confirm and ask**. If the URL has gone, the
+reader can select another result for the draft. Expiry alone starts no search.
 
 ## Files
 

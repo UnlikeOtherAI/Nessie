@@ -316,6 +316,7 @@
     "tldts": "^7.4.11",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.76",
+    "zod-to-json-schema": "3.25.2",
     "ws": "8.22.0",
     "@sentry/node": "11.11.0"
   },

@@ -81,6 +81,8 @@ export const TaskRecordSchema = z.object({
    * client never guesses from a role.
    */
   viewerCanEdit: z.boolean(),
+  /** Present on viewer-scoped lists that support revision-checked priority edits. */
+  viewerCanSetPriority: z.boolean().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 })

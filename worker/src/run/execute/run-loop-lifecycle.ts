@@ -1,3 +1,4 @@
+import { hasInvestigation, investigationReceipts } from './investigation-receipts.js'
 import { goalWorkSettled } from './goal-loop-disposition.js'
 import type { InvocationRecord } from '@nessie/runtime'
 import { ContextDurabilityError } from './context-state-store.js'
@@ -154,15 +155,16 @@ export const createRunLoopLifecycle = (
         // is keyed by the provider's call id, the one its ToolCall links by.
         // It says what the call does; the arguments stay on the ToolCall.
         const offeredName = normalizeToolName(toolName)
+        const selectedEvidence = hasInvestigation(context)
         await input.thinkingRecorder.appendToolLine(
-          offeredName,
+          selectedEvidence ? 'tool' : offeredName,
           providerCallId,
-          offeredName === 'system_tool_feedback' ? 'Report system procedure feedback' : input.describeTool(offeredName, _args),
+          selectedEvidence ? undefined : offeredName === 'system_tool_feedback' ? 'Report system procedure feedback' : input.describeTool(offeredName, _args),
         )
         await setAgentStatus(deps.prisma, context.agent.id, 'executing')
         await publishAgentStatus(deps.realtimeTransport, context, {
           currentRunId: context.run.id,
-          currentToolName: toolName,
+          ...(selectedEvidence ? {} : { currentToolName: toolName }),
           currentToolStartedAt: startedAt.toISOString(),
           status: 'executing',
         })
@@ -170,7 +172,7 @@ export const createRunLoopLifecycle = (
         // private reply bytes into a later `send_message` or other tool call,
         // so channel-wide WebSocket subscribers receive the same content-free
         // marker as they do for a restricted message rather than its summary.
-        const restricted = runReplyIsRestricted(context)
+        const restricted = selectedEvidence || runReplyIsRestricted(context)
         await deps.realtimeTransport.publishWs(buildScopes(context), {
           data: restricted
             ? {
@@ -180,7 +182,8 @@ export const createRunLoopLifecycle = (
               }
             : {
                 agentId: parseAgentId(context.agent.id),
-                inputSummary: offeredName === 'system_tool_feedback' ? 'System procedure feedback' : summarizeToolInput(_args),
+                inputSummary: offeredName === 'card_post' ? 'Preparing a card'
+                  : offeredName === 'system_tool_feedback' ? 'System procedure feedback' : summarizeToolInput(_args),
                 runId: parseRunId(context.run.id),
                 toolName,
               },
@@ -200,6 +203,7 @@ export const createRunLoopLifecycle = (
         providerCallId,
         outcome,
       ) => {
+        if (normalizeToolName(toolName) === 'card_post') await context.cardPreviews?.discard(providerCallId)
         if (context.mailAutomation && !success && !outcome?.correctable) {
           context.mailAutomationNeedsAttention = true
           context.mailAutomationToolFailed = true
@@ -236,7 +240,7 @@ export const createRunLoopLifecycle = (
         }
         // Same gate as the streaming path in `run-inference.ts`: the live lane
         // is a thread-wide broadcast and cannot withhold per viewer.
-        if (runReplyIsRestricted(context)) {
+        if (hasInvestigation(context) || runReplyIsRestricted(context)) {
           return
         }
         await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
@@ -251,7 +255,8 @@ export const createRunLoopLifecycle = (
       // Refuse progression when the lease or storage write cannot prove that.
       onCheckpoint: async (state) => {
         await persistCurrentRunBasis(deps.prisma, context)
-        if (!await input.crashCheckpoint.write(state)) {
+        const investigation = investigationReceipts(context.investigationCitations)
+        if (!await input.crashCheckpoint.write({ ...state, investigationReceipts: investigation })) {
           throw new ContextDurabilityError('The working transcript could not be checkpointed')
         }
       },

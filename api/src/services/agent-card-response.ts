@@ -1,3 +1,5 @@
+import { reconcileParkedCardBestEffort } from '@nessie/worker/parked-card'
+import { prepareNarrativeReader } from '@nessie/worker/checkpoint-admission'
 import { mailComposeSendFailure, sendMailComposeCard } from './mail-compose-card-send.js'
 import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-cancel.js'
 import { browserSignInProof } from './browser-sign-in-progress.js'
@@ -29,6 +31,7 @@ import {
 import type { AgentCardValue } from '@nessie/team-admin'
 import { toInputJson } from '../db/prisma-json.js'
 import {
+  AgentCardResumeStateSchema,
   AgentCardValueError,
   buildCardOrchestrationPayload,
   buildResponseContent,
@@ -334,6 +337,7 @@ export const respondToAgentCard = async (
     throw error;
   }
   let outcome: {
+    waitingForPark: boolean;
     responseMessageId: string;
     responseRestricted: boolean;
     rootMessageId: string;
@@ -357,6 +361,11 @@ export const respondToAgentCard = async (
     throw new AgentCardResponseError(422, 'CARD_INVALID_VALUES', 'Share an answer for this customer.');
   }
   if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
+  const saved = AgentCardResumeStateSchema.safeParse(prepared.card.resumeState);
+  const reader = prepared.card.waitRunId && saved.success
+    ? await prepareNarrativeReader(deps.prisma, { id: prepared.card.waitRunId },
+      { actor: saved.data.actorContext, admission: deps.humanAuthority })
+    : undefined;
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
       const claimed = await claimOpenAgentCard(tx, prepared.card, {
@@ -407,7 +416,8 @@ export const respondToAgentCard = async (
         responseMessageId: message.id,
         sourceBasis: prepared.card.message.basisScopes,
       });
-      await tx.agentCard.update({
+      const stored = await tx.agentCard.update({
+        select: { waitRunId: true },
         data: {
           responseMessageId: message.id,
           ...(Object.keys(secretOutcomes).length
@@ -416,11 +426,14 @@ export const respondToAgentCard = async (
         },
         where: { id: prepared.card.id },
       });
-      // A parked run carries on with the answer; otherwise the answer wakes
-      // the card's agent through the one structural orchestrator path.
+      // If the press began before parking, it has no prepared reader for
+      // this checkpoint. Keep the answer and admit the continuation after commit.
+      const waitingForPark = stored.waitRunId !== null
+        && (!prepared.card.waitRunId || prepared.card.resumeState === null);
       if (shareQuestion) {
         await shareQuestion(tx, String(prepared.values.answer));
-      } else if (!applyPortrait && !(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
+      } else if (!waitingForPark && !applyPortrait
+        && !(await resumeRunWaitingOnCard(tx, prepared.card, userId, reader))) {
         await enqueueOrchestrateDecide(
           tx,
           buildCardOrchestrationPayload({
@@ -435,6 +448,7 @@ export const respondToAgentCard = async (
         );
       }
       return {
+        waitingForPark,
         replyMetadata,
         responseMessageId: message.id,
         responseRestricted: prepared.card.message.basisScopes.length > 0,
@@ -469,8 +483,10 @@ export const respondToAgentCard = async (
       throw new AgentCardResponseError(409, 'PORTRAIT_CARD_UNAVAILABLE', 'This portrait choice is no longer available. Ask for the current options.');
     throw error;
   }
-  // Committed: the card is resolved, its reply written, its run resumed. What
-  // follows only announces that, so it can fail without failing the press.
+  if (outcome.waitingForPark) {
+    await reconcileParkedCardBestEffort(deps.prisma, prepared.card.id, deps.humanAuthority);
+  }
+  // A committed answer is announced even if its run is still writing the checkpoint.
   await announceAgentCardResponse(deps, {
     actionKey: prepared.actionKey,
     actorContext: input.actorContext,

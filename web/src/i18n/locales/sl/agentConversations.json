@@ -37,6 +37,16 @@
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
     ]
   },
+  "mentionTeammate": {
+    "title": "Omenite sodelavca, ki ni član kanala",
+    "intro": "V objavo na kanalu ali odgovor v niti vpišite @, izberite osebo in pritisnite Pošlji. Če ni član kanala, Nessie prikaže kartico samo vam, tudi v javnem kanalu. Pri vsaki izbiri se prvotno sporočilo objavi tam, kjer ste ga napisali.",
+    "choices": [
+      "<strong>Objavi in pošlji neposredno sporočilo</strong> pošlje osebi tudi eno kopijo vnesenega besedila v zasebnem pogovoru. Oseba ne postane član kanala, datoteke in zgodovina kanala pa se ne pošljejo.",
+      "<strong>Dodaj v kanal in objavi</strong> doda osebo med člane, če imate dovoljenje. Nato lahko bere kanal in vidi vašo omembo.",
+      "<strong>Objavi samo v kanalu</strong> pusti osebo zunaj kanala. Ta izbira ne pošlje neposrednega sporočila ali dodatnega obvestila zaradi omembe z znakom @. Za obvezne objave ekipe in zahtevane potrditve veljajo ločena pravila obveščanja."
+    ],
+    "cancel": "Če želite nadaljevati pisanje, pred izbiro zaprite kartico, pritisnite Escape ali se vrnite nazaj. Osnutek in priponke se ohranijo."
+  },
   "webhooks": {
     "title": "Pošiljanje opozoril iz drugih orodij",
     "intro": "Orodju, na primer vašemu nadzornemu sistemu, strežniku za gradnjo ali skripti, dodelite lasten naslov v kanalu. Vse, kar pošlje tja, se v kanalu prikaže kot sporočilo pod imenom, ki ste ga izbrali.",
@@ -133,11 +143,28 @@
     "title": "Spreminjanje videza agenta",
     "text": "V pogovoru prosite agenta, naj spremeni svoj avatar. Izberite slog za ustvarjanje portreta ali obdržite privzeto ikono. Portret osebnega pomočnika vidite samo vi."
   },
+  "results": {
+    "title": "Uporaba rezultatov v pogovoru",
+    "items": [
+      "Na seznamu zahtevkov izberite <strong>Primerjaj zahtevke</strong>. Seznam filtrirajte ali razvrstite in označite zahtevke za ožji izbor. Delite izbor ali prosite agenta za primerjavo prioritet v niti, kjer je bil objavljen seznam zahtevkov. Če imate dovoljenje, izberite novo prioriteto in jo shranite.",
+      "V osnutku raziskave Deep Water odprite <strong>Primerjaj raziskovalne načrte</strong>. Preklapljajte med načrti in urejajte poglavja ali datumski razpon. Vsak načrt ohrani svoje spremembe. Zaženite izbrani načrt ali prosite za drugačen pristop.",
+      "Prosite za seznam dokumentov, e-pošte ali zapisov CRM. Izberite vrstico za predogled nad pogovorom. Zaprite predogled za vrnitev na isto stran ali odprite celoten zapis. Vidite le elemente, do katerih imate dostop.",
+      "Odprite polje za vprašanje ob rezultatu spletnega iskanja ali izberite obdobje na grafikonu, ki to omogoča. Za vprašanje o razponu izberite končno obdobje. Vključite lahko do sedem zaporednih obdobij. Vnesite vprašanje in ga skupaj z izborom pošljite v nit odgovorov.",
+      "Odpiranje nove strani spletnih rezultatov se obračuna kot eno iskanje. Če vprašate o rezultatu s te strani, Nessie znova preveri vaš dostop in agent za odgovor uporabi izbrani rezultat. Za vprašanje se drugo iskanje ne zaračuna.",
+      "Po 15 minutah od odprtja strani z rezultati je treba rezultat osvežiti. Vprašanje ostane v vnosnem polju. Izberite <strong>Osveži iskanje</strong>, da odobrite še eno plačljivo iskanje. Preglejte vrnjeni rezultat in morebitne spremembe, nato izberite <strong>Potrdi in vprašaj</strong>, da pošljete vprašanje. Če rezultata ni več, lahko osnutek uporabite pri drugem rezultatu."
+    ]
+  },
   "cards": {
     "title": "Kartice in varen vnos",
     "items": [
       "Agenti uporabljajo kartice za vse, kar morate odločiti ali izpolniti: osnutek e-pošte za pošiljanje, izbiro med možnostmi, načrt za odobritev.",
-      "Pritisk gumba na kartici v pogovor zapiše običajno sporočilo od vas, zato vsi vidijo, kaj je bilo odločeno in kdo je odločil.",
+      "Na beli kartici v pogovoru izberite možnost. Nekatere kartice omogočajo več izbir. Ko odgovor pošljete, je v pogovoru vidno, kdo je odgovoril.",
+      "Glede na izbiro se lahko prikaže dodatno polje, na primer za prostor pri srečanju v živo. Če izbiro spremenite in polje izgine, se vnos v tem polju ne upošteva.",
+      "Razširite podrobnosti in si oglejte podatke na kartici, ne da bi od agenta zahtevali novo sporočilo.",
+      "Po besedilu starejših sporočil lahko še vedno iščete, tudi če gumbi na njihovih karticah niso več na voljo.",
+      "O prejšnji odločitvi lahko vprašate v istem pogovoru. Agent lahko znova odpre podrobnosti kartice, za katere ima dovoljenje za branje.",
+      "Nad poljem za sporočilo <strong>Čaka na vaš odgovor</strong> prikaže kartico, na katero lahko odgovorite. Odgovorite tam ali odprite prvotno sporočilo.",
+      "Med pripravo kartice se lahko prikažeta naslov in odlomek. Gumbe lahko uporabite po objavi. Če stanje vodi do opravila, ki je objavilo kartico, ga izberite za ogled razmišljanja agenta v pogovoru.",
       "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru.",
       "Kadar agent nečesa ne more odpreti, ker je za to potreben račun, na primer povezave do datoteke v zasebnem repozitoriju, ponudi povezavo v kartici. Izberite aplikacijo in se prijavite kar v kartici; uporabljate jo lahko samo vi. Če vaša zahteva potrebuje to povezavo, agent nadaljuje, takoj ko ta deluje.",
       "Kartica predlaga aplikacije, ki jih izdeluje ali pregleduje Nessie, lastne aplikacije vaše organizacije in aplikacije, ki ste jih že povezali. Aplikacija, ki je Nessie ne pregleduje, je predlagana le, kadar jo objavi sam izdelovalec storitve, agent pa vam pove, da je Nessie ni pregledal.",

@@ -293,6 +293,7 @@ dbTest('a resumed wait:true card run recovers the delegated identity', async () 
     })
     await prisma.runCheckpoint.create({
       data: {
+        sources: { version: 1, links: [], investigationReceipts: [] },
         agentId: context.designerAgentId,
         note: 'waiting on the card',
         organizationId: context.organizationId,
@@ -363,6 +364,7 @@ dbTest('a delegated checkpoint resumes inside its original cancellable job witho
     } })
     await prisma.run.update({ where: { id: parked.id }, data: { delegationInvocationId: invocation.id } })
     await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
       agentId: specialist.id, organizationId: context.organizationId, reason: 'card_wait', note: 'Waiting',
       runId: parked.id, threadId: context.ordinaryThreadId,
     } })

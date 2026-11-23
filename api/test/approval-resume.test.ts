@@ -108,6 +108,7 @@ const seedSuspendedApproval = async (prisma: PrismaClient, seed: Seed) => {
       agentId: seed.agentId,
       generation: 1,
       note: 'Untrusted working notes.',
+      sources: { version: 1, links: [], investigationReceipts: [] },
       organizationId: seed.organizationId,
       reason: 'approval_required',
       runId: run.id,

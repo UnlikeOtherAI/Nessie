@@ -9,7 +9,7 @@ import { loadAgentMailboxForRun, resolveOutboundRecipients } from './pa-tools/ag
 import { buildEmailSendApprovalHook } from './execute/email-send-gate.js'
 import { persistRunCheckpoint } from './execute/checkpoint.js'
 import { runReplyBasis } from './execute/agent-message.js'
-import { parkRunApprovalInTransaction, releaseExecutorFence } from './execute/lifecycle.js'
+import { parkRunInTransaction, releaseExecutorFence } from './execute/lifecycle.js'
 import { publishRunUpdated, publishTaskUpdated, publishAgentStatus } from './execute/realtime.js'
 import { buildScopes } from './execute/scopes.js'
 import { recordEmailSourceReceipt } from './execute/email-source-receipt.js'
@@ -85,13 +85,13 @@ export const parkExternalEmailDraft = async (
     toolName: 'email_send', contextExtra: { ...gate.contextExtra, emailConversationId: context.emailConversationId },
     prepare: async (tx) => {
       await lockExternalEmailSources(tx, args, prepared)
-      checkpointId = await persistRunCheckpoint(tx, { agentId: context.agent.id, generation: 1,
+      checkpointId = await persistRunCheckpoint(tx, { investigation: context, agentId: context.agent.id, generation: 1,
         note: 'External email draft awaits approval.',
         organizationId: context.channel.organizationId, reason: 'approval_required',
         rootMessageId: context.replyRootMessageId ?? null, runId: context.run.id, sources: [], taskId: context.task.id,
         threadId: context.run.threadId, basis: runReplyBasis(context),
         disclosureSources: context.consumedSources.privateConversationSources() })
-      finishParking = await parkRunApprovalInTransaction(tx, deps.prisma, context.run.id)
+      finishParking = await parkRunInTransaction(tx, deps.prisma, context.run.id, 'waiting_approval')
       await tx.task.update({ where: { id: context.task.id }, data: { status: 'awaiting_approval' } })
       await tx.agent.update({ where: { id: context.agent.id }, data: { status: 'waiting_approval' } })
     },

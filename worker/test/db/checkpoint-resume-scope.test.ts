@@ -54,6 +54,7 @@ const seedStoppedRun = async (
   assert.ok(run.goalBudgetState, 'the source has observed finite root usage')
   assert.ok(JSON.stringify(run.contextView).includes(WORK), 'closed meaningful work is durable')
   return persistRunCheckpoint(prisma, {
+    investigation: {},
     agentId,
     basis: input.restricted ? [{ scopeId: s.planningId, scopeType: 'channel' }] : [],
     disclosureSources: input.restricted ? [{ sourceAuthorUserId: s.aliceId, sourceChannelId: s.planningId }] : [],
@@ -340,6 +341,7 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       })
       const source = RunExecuteJobPayloadSchema.parse(stoppedJob.payload)
       const checkpointId = await persistRunCheckpoint(prisma, {
+        investigation: {},
         agentId: s.agentId,
         basis: [],
         disclosureSources: [],

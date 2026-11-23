@@ -3,6 +3,8 @@
 // are documented in src/lib/query-keys.ts and enforced by
 // test/query-key-invariants.test.ts.
 
+import type { ReferenceListMarker } from '@nessie/schemas'
+
 export const channelKeys = {
   all: ['channels'] as const,
   agentNavigation: ['channels', 'agent-navigation'] as const,
@@ -12,4 +14,13 @@ export const channelKeys = {
   webhooks: (channelId?: string) => ['channels', channelId, 'webhooks'] as const,
   messageSearch: (channelId: string | undefined, query: string) =>
     ['channels', channelId, 'messages', 'search', query] as const,
+}
+
+export const referenceListKeys = {
+  all: ['chat-reference-list'] as const,
+  viewer: (generation: string) => [...referenceListKeys.all, generation] as const,
+  list: (generation: string, kind: ReferenceListMarker['kind'], messageId: string) =>
+    [...referenceListKeys.viewer(generation), kind, messageId] as const,
+  detail: (generation: string, kind: ReferenceListMarker['kind'], messageId: string, itemId: string | null) =>
+    [...referenceListKeys.list(generation, kind, messageId), itemId] as const,
 }

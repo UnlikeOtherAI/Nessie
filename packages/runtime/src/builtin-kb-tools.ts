@@ -23,6 +23,7 @@ export const KB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
     type: 'object',
     properties: {
       query: { type: 'string', description: 'The search query' },
+      present: { type: 'boolean', description: 'Show these documents as a list the person can open in chat.' },
       publishedOnly: { type: 'boolean', description: 'Search published versions without consuming pending draft metadata.' },
       spaceId: {
         type: 'string',

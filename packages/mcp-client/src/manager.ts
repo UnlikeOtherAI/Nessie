@@ -144,7 +144,7 @@ export class McpClientManager {
     id: McpConnectionId,
     name: string,
     args: unknown,
-    opts?: CallOptions & { continuation?: McpToolCallContinuation },
+    opts?: CallOptions & { continuation?: McpToolCallContinuation; meta?: Record<string, unknown> },
   ): Promise<McpToolResult> {
     return this.requireConnection(id).callTool(name, args, opts)
   }

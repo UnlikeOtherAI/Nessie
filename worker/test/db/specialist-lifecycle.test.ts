@@ -49,7 +49,9 @@ runDatabaseTest('specialists preserve models, private source lineage, dependency
     researcher.consumedSources!.addPrivateConversationSource(brief.disclosureSources[0]!)
     await f.complete(researcher, 'Evidence from the private source.')
     await f.complete(f.context, 'Waiting for evidence and plan.')
-    await prisma.runCheckpoint.create({ data: { organizationId: f.team.organizationId,
+    await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
+      organizationId: f.team.organizationId,
       runId: f.team.runId, agentId: f.team.agentId, threadId: f.team.threadId,
       reason: 'wound_down', note: 'The canonical fan-in owns this checkpoint.' } })
     await sweepAgentDelegations(prisma)
@@ -122,7 +124,9 @@ runDatabaseTest('a private named specialist can branch temporary work and cancel
       summary: 'Need permitted document discovery.', evidence: [], missingCapabilityIds: ['knowledge'] })
     await prisma.run.update({ where: { id: generic.run.id }, data: { status: 'waiting_input' } })
     await prisma.agentDelegation.update({ where: { id: temporary.id }, data: { status: 'awaiting_input' } })
-    await prisma.runCheckpoint.create({ data: { organizationId: f.team.organizationId,
+    await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
+      organizationId: f.team.organizationId,
       runId: generic.run.id, agentId: generic.agentId, threadId: generic.run.threadId,
       reason: 'needs_capability', note: 'Same named specialist assignment.' } })
     await assert.rejects(extendGenericWorkerAssignment(generic, {
