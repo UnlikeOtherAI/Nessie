@@ -833,12 +833,17 @@ The campaign builder's `NewsletterEditor` owns Puck's document, schema-checked
 `onChange`, and the shared Site agent registration. Config-owned block renderers
 publish their own element refs. Inspection clips those elements against their
 frame viewport, visible parent preview and scroll ancestors. It never walks a
-frame document or exposes unrendered blocks, held child arrays, stored block IDs
-or picture IDs. Each result has bounded text and transient block references;
-capability names and schemas contain no campaign or team data.
-Only fully visible blocks receive references: a partially clipped long block
-cannot expose its offscreen text through backing props. The page root needs
-only an intersection so unrelated fully visible blocks remain available.
+frame document or exposes held child arrays, stored block IDs or picture IDs.
+Each result has bounded text and transient block references; capability names
+and schemas contain no campaign or team data.
+Settings are read only for blocks the preview shows in full: a partially
+clipped block cannot expose its offscreen text through backing props, and a
+block taller than the preview counts as shown while it fills it. Every block is
+also listed in an `outline` (kind, place and a short reference, no settings),
+and `newsletter_select` brings any outlined block into view, centred or
+top-aligned when it is taller than the preview, before it is read or edited
+(`newsletter_select_to_read_first`). The page root needs only an intersection
+so unrelated fully visible blocks remain available.
 Protected descendants exclude their whole block without hiding unrelated
 blocks. Inspection returns only properties represented by the canvas; stored
 link targets and picture alt drafts remain with their fields and picker.
@@ -848,8 +853,8 @@ state and settings write their controls use
 (`designs/design-store-site-agent.ts`, `designs/brand-site-agent.ts`).
 `newsletter_designs_inspect` reports the store's step, kind, search and whose
 pictures, and either the designs shown (24 at most, one-use refs with id, name,
-summary and colour scheme ids) or the open design's colour schemes, font pairs
-and widths; `newsletter_designs_filter` sets the kind and search through the
+summary and colour scheme ids) or the open design's colour schemes, font pairs,
+picture places and widths; `newsletter_designs_filter` sets the kind and search through the
 search box's state (`newsletterDesignMatches`), `newsletter_designs_pictures`
 chooses whose pictures (naming a trade keeps it as the team's, as the store's
 picker does), and `newsletter_designs_open`, `_choose`, `_width`, `_back` and
@@ -865,11 +870,20 @@ observation. `test:site-agents` covers both; the local headless
 [parity table](newsletter-agent-parity.md).
 
 `newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
-`newsletter_insert`, `newsletter_remove` and `newsletter_style` use Puck's public
-selection and `setData` API plus the shared document operations. Rich text is
-authored as the designer's safe markup, never raw HTML. Picture selection stays
-in the authorized picture picker. Carried children must all be visible before
-moving or deleting a container, or changing its column layout. The fixed footer
+`newsletter_insert`, `newsletter_remove`, `newsletter_duplicate` and
+`newsletter_style` use Puck's public selection, `setData` and action API plus
+the shared document operations; `newsletter_duplicate` dispatches the action
+the block's own Duplicate button dispatches. Rich text is authored as the
+designer's safe markup, never raw HTML, and a Text block keeps its alignment
+unless `align` names another. A list's items are identified by the `item`
+handle inspection gives each one: an edit that echoes a handle keeps that
+item's picture, link and the other settings the agent cannot read wherever the
+item is placed, an entry without a handle is a new item, and an unknown or
+repeated handle is refused (`newsletter_unknown_list_item`). `newsletter_style`
+takes `null` for the heading font, the email colour and the button corners,
+which go back to their defaults. Picture selection stays in the authorized
+picture picker. A container is moved, removed or given another column layout
+once its children are outlined; they need not all be visible. The fixed footer
 is outside the editable block inventory.
 
 Writes require a fresh observation and the selected block where applicable.

@@ -60,7 +60,7 @@ dbTest('paired tools start a draft again, edit it a block at a time, and keep th
   const sourceContent = (await f.get(`${ROOT}/campaigns/${source.id}`)).json().data.content
   assert.deepEqual(template.content, sourceContent)
   const taken = await call('template_save', { campaignId: source.id, name: '  HOUSE style' })
-  assert.equal(taken.code, 'VALIDATION_ERROR', JSON.stringify(taken))
+  assert.equal(taken.code, 'NEWSLETTER_TEMPLATE_NAME_TAKEN', JSON.stringify(taken))
   assert.match(taken.error, /already has a template called "HOUSE style"/)
   assert.equal((await call('template_save', { name: 'Neither' })).code, 'VALIDATION_ERROR')
   assert.equal((await f.send('POST', `${ROOT}/templates`, { content: sourceContent, name: 'house style' })).statusCode,

@@ -57,8 +57,8 @@ export const saveNewsletterTemplate = async (
       select: { id: true },
     })
     if (taken) {
-      throw new NewsletterError('VALIDATION_ERROR', `The team already has a template called ${JSON.stringify(name)}`,
-        { reason: 'NEWSLETTER_TEMPLATE_NAME_TAKEN', templateId: taken.id })
+      throw new NewsletterError('NEWSLETTER_TEMPLATE_NAME_TAKEN',
+        `The team already has a template called ${JSON.stringify(name)}`, { templateId: taken.id })
     }
     return view(await tx.newsletterTemplate.create({
       data: {

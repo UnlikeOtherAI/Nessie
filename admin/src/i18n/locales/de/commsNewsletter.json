@@ -1247,6 +1247,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Dieser Zeitpunkt ist vorbei. Wählen Sie einen Zeitpunkt in der Zukunft.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "Das Postfach, von dem gesendet wird, kann gerade nicht verwendet werden. Prüfen Sie es unter Admin › E-Mail-Adressen, oder wählen Sie eine andere Adresse.",
     "NEWSLETTER_TEMPLATE_LIMIT": "Das Team hat bereits so viele Vorlagen, wie möglich sind. Löschen Sie zuerst eine unter Neue Kampagne.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "Das Team hat bereits eine Vorlage mit diesem Namen. Wählen Sie einen anderen Namen.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Diese Vorlage wurde gelöscht. Wählen Sie einen anderen Ausgangspunkt.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Ihr Konto hat keine E-Mail-Adresse, also gibt es kein Ziel für einen Test.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Dieser Link ist nicht gültig.",

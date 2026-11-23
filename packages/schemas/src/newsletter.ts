@@ -376,7 +376,6 @@ export const NEWSLETTER_ERROR_CODES = [
   'NEWSLETTER_NOT_SENT',
   'NEWSLETTER_PICTURE_UNAVAILABLE',
   'NEWSLETTER_PICTURES_FOLDER_NOT_FOUND',
-  'NEWSLETTER_PICTURE_UNAVAILABLE',
   'NEWSLETTER_SCHEDULE_IN_PAST',
   'NEWSLETTER_SENDER_UNAVAILABLE',
   /** The confirmation link names nobody, or a signup that expired. */
@@ -387,6 +386,8 @@ export const NEWSLETTER_ERROR_CODES = [
   /** Too many submits from one place, or for one address, for now. */
   'NEWSLETTER_SIGNUP_TOO_MANY',
   'NEWSLETTER_TEMPLATE_LIMIT',
+  /** The team already keeps a template of that name, whatever its capitals or spacing. */
+  'NEWSLETTER_TEMPLATE_NAME_TAKEN',
   'NEWSLETTER_TEMPLATE_NOT_FOUND',
   'NEWSLETTER_TEST_NO_ADDRESS',
   'NEWSLETTER_UNSUBSCRIBE_LINK_INVALID',

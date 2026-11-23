@@ -1247,6 +1247,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Ese momento ya pasó. Elige uno en el futuro.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "El buzón desde el que se envía no se puede usar ahora. Revísalo en Admin › Direcciones de correo, o elige otra dirección.",
     "NEWSLETTER_TEMPLATE_LIMIT": "El equipo ya tiene todas las plantillas que puede guardar. Primero elimina una en Nueva campaña.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "El equipo ya tiene una plantilla con ese nombre. Elige otro nombre.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Esa plantilla se eliminó. Elige otro punto de partida.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Tu cuenta no tiene dirección de correo, así que no hay adónde enviar una prueba.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Este enlace no es válido.",

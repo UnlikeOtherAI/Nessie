@@ -1247,6 +1247,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Ce moment est passé. Choisissez un moment dans le futur.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "La boîte mail d’envoi ne peut pas être utilisée pour le moment. Vérifiez-la dans Admin › Adresses e-mail, ou choisissez une autre adresse.",
     "NEWSLETTER_TEMPLATE_LIMIT": "L’équipe a déjà autant de modèles que possible. Supprimez-en d’abord un dans Nouvelle campagne.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "L’équipe a déjà un modèle portant ce nom. Choisissez un autre nom.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Ce modèle a été supprimé. Choisissez un autre point de départ.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Votre compte n’a pas d’adresse e-mail, il n’y a donc nulle part où envoyer un test.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Ce lien n’est pas valide.",
