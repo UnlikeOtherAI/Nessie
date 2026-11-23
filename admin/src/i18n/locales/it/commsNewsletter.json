@@ -1247,6 +1247,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Quel momento è passato. Scegline uno nel futuro.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "La casella da cui si invia non si può usare in questo momento. Controllala in Admin › Indirizzi email, oppure scegli un altro indirizzo.",
     "NEWSLETTER_TEMPLATE_LIMIT": "Il team ha già tutti i modelli che può tenere. Prima eliminane uno in Nuova campagna.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "Il team ha già un modello con questo nome. Scegli un altro nome.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Quel modello è stato eliminato. Scegli un altro punto di partenza.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Il tuo account non ha un indirizzo email, quindi non c’è dove inviare un test.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Questo link non è valido.",

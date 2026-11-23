@@ -18,6 +18,11 @@ ordinary controls registers capabilities of its own, named in the column. A
 native file input is never operated by a page tool: that is the human-picker
 boundary of [capability verification](../testing/site-agent-capabilities.md).
 
+In the iOS and Android apps a screen header's actions (on a campaign: Preview,
+Duplicate, Delete, Resend and View email) are drawn in native chrome
+(`ScreenHeader` → `useScreenBar`), outside the page a page tool reads, so
+"generic" reaches them in a browser only. That is a gap.
+
 A dash (—) is a door that is absent. Every absence has its reason in the last
 column; "gap" marks one that is not deliberate.
 
@@ -45,7 +50,8 @@ column; "gap" marks one that is not deliberate.
 
 | Action (where) | Route / function | Paired MCP | Builtin | Page tool | Why absent |
 | --- | --- | --- | --- | --- | --- |
-| Add, edit, move, remove blocks of all 31 kinds; style (canvas, Blocks and Style panels) | Puck `setData`, saved by `useBuilderSave` → `PUT …/content` | `nessie_newsletter_content_set` (whole email, blocks described by `NEWSLETTER_DESIGNER_BLOCK_REFERENCE`); `nessie_newsletter_content_edit` (the designer's calls in order, `editNewsletterContent`) | `newsletter_content_set` (the same reference, `email_set`'s form); `newsletter_content_edit` | `newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`, `newsletter_insert`, `newsletter_remove`, `newsletter_style` | |
+| Add, edit, move, remove blocks of all 31 kinds; style (canvas, Blocks and Style panels) | Puck `setData`, saved by `useBuilderSave` → `PUT …/content` | `nessie_newsletter_content_set` (whole email, blocks described by `NEWSLETTER_DESIGNER_BLOCK_REFERENCE`); `nessie_newsletter_content_edit` (the designer's calls in order, `editNewsletterContent`) | `newsletter_content_set` (the same reference, `email_set`'s form); `newsletter_content_edit` | `newsletter_inspect` (settings of the blocks the preview shows, and an outline of every block), `newsletter_select` (any outlined block, scrolled into view), `newsletter_edit` (list items by their `item` handle; a Text block's `markup` and `align`), `newsletter_order`, `newsletter_insert`, `newsletter_remove`, `newsletter_duplicate`, `newsletter_style` (`null` puts the heading font, email colour and button corners back) |  |
+| Duplicate a block (its action bar, `BuilderActionBar`) | Puck `duplicate` action, saved by `useBuilderSave` | `nessie_newsletter_content_edit` (insert the same settings) or `nessie_newsletter_content_set` | `newsletter_content_edit` or `newsletter_content_set` | `newsletter_duplicate` | |
 | Undo, redo | Puck history | — | — | generic | A write tool replaces the email; the person undoes on the canvas |
 | Choose a picture from the folder (`PicturePicker`) | Documents listing of the pictures folder for the person, newest first (`listNewsletterPictures` over `listPageSummaries`) | `nessie_newsletter_pictures_list` | pictures in `newsletter_campaign_read` and `newsletter_brand_read` | generic (in the picker) | |
 | Upload a picture into the folder (`PicturePicker`) | Documents upload (`POST /api/uploads`) | `nessie_doc_file_create` (`documents_write`) into the folder `settings_get` names | — | — (native file input) | Gap for builtins: no picture upload, and their reads say a person adds one; page tools stop at the native file picker |
@@ -58,10 +64,10 @@ column; "gap" marks one that is not deliberate.
 
 | Action (where) | Route / function | Paired MCP | Builtin | Page tool | Why absent |
 | --- | --- | --- | --- | --- | --- |
-| Browse, filter by kind, search designs (`DesignStorePane`) | `loadNewsletterDesigns`, `newsletterDesignMatches` | `nessie_newsletter_design_list` | `newsletter_design_list` | `newsletter_designs_inspect` (24 designs at most, `truncated`), `newsletter_designs_filter` | |
+| Browse, filter by kind, search designs (`DesignStorePane`) | `loadNewsletterDesigns`, `newsletterDesignMatches` | `nessie_newsletter_design_list` | `newsletter_design_list` | `newsletter_designs_inspect` (24 designs at most, each with its kind and summary, `truncated`), `newsletter_designs_filter` |  |
 | Try again after the designs failed to load | `useNewsletterDesigns().retry` | — | — | generic (inspect reports `failed`) | The catalogue is in the server's own bundle; an MCP or builtin call loads it or fails |
 | Whose pictures: each design's own, the team's, a trade (`IndustryStrip`) | `designChoiceFor`; a trade picked here is saved as the brand's (`PUT /settings`) | `pictures` on `nessie_newsletter_design_get` / `_use`; trade via `nessie_newsletter_settings_update` | `pictures` on `newsletter_design_read` / `_use`; trade via `newsletter_brand_update` | `newsletter_designs_pictures` | |
-| Open a design; choose its colour scheme and font pair; desktop or phone width (`DesignPreview`) | `designEmail` | `nessie_newsletter_design_get` (`palette`, `fonts`, `language`) | `newsletter_design_read` | `newsletter_designs_open`, `newsletter_designs_choose`, `newsletter_designs_width`, `newsletter_designs_back` | Width is how the preview is drawn; MCP and builtins read the email itself |
+| Open a design; choose its colour scheme and font pair; desktop or phone width (`DesignPreview`) | `designEmail` | `nessie_newsletter_design_get` (`palette`, `fonts`, `language`) | `newsletter_design_read` | `newsletter_designs_open` (inspect then names its colour schemes, font pairs and picture places), `newsletter_designs_choose`, `newsletter_designs_width`, `newsletter_designs_back` | Width is how the preview is drawn; MCP and builtins read the email itself |
 | Use this design | see "New campaign … from a design" | `nessie_newsletter_design_use` | `newsletter_design_use` | `newsletter_designs_use` | |
 | Trade (Settings › Brand) | `PUT /settings` `brand.industry`, `updateNewsletterSettings` | `nessie_newsletter_settings_update` (`patch.brand.industry`) | `newsletter_brand_update` | `newsletter_brand_trade` | |
 | Social pages | `PUT /settings` `brand.socialLinks` | `nessie_newsletter_settings_update` (`patch.brand.socialLinks`) | `newsletter_brand_update` | `newsletter_brand_pages` (the whole list of finished rows) | |
@@ -83,7 +89,7 @@ column; "gap" marks one that is not deliberate.
 
 | Action (where) | Route / function | Paired MCP | Builtin | Page tool | Why absent |
 | --- | --- | --- | --- | --- | --- |
-| Performance tab: averages across campaigns over a range (`PerformanceTab`) | computed in the browser from `GET /campaigns`: the mean, over campaigns sent in the range (12 months by default, 3 months or all), of each one's opened, clicked and unsubscribed over delivered (sent − bounced) | the counts on `nessie_newsletter_campaign_list`, its description stating the formula | the counts on `newsletter_campaign_list`, its description stating the formula | generic | No tool computes the average; a model computes it from the counts as the tab does |
+| Performance tab: averages across campaigns over a range (`PerformanceTab`) | computed in the browser from `GET /campaigns`: the mean, over campaigns sent in the range (12 months by default, 3 months or all), of each one's opened, clicked and unsubscribed over delivered (sent − bounced) | the counts on `nessie_newsletter_campaign_list`, its description stating the formula | the counts on `newsletter_campaign_list`, its description stating the formula | generic (the first-day and trend charts carry their numbers as tables that `page_inspect` reads) | No tool computes the average; a model computes it from the counts as the tab does |
 | One campaign's report: delivered, opened, clicked, links, first day, why people left, the follow-up conversation (`ReportOverview`) | `GET …/report`, `readNewsletterReport` with the CRM authority linked as `listVisibleCustomerAuthorities` links it | `nessie_newsletter_report_read` | `newsletter_report_read` (its follow-up conversation as a link) | generic | |
 | Recipients: filter by fact, search, load more (`RecipientsTab`) | `GET …/recipients`, `listNewsletterRecipients` | `nessie_newsletter_recipients_list` (`meta.nextCursor` back as `cursor`) | `newsletter_recipients_read` (`cursor`) | generic | |
 

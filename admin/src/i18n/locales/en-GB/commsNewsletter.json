@@ -1247,6 +1247,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "That time has passed. Choose a time in the future.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "The mailbox this is sent from cannot be used right now. Check it under Admin › Email addresses, or choose another address.",
     "NEWSLETTER_TEMPLATE_LIMIT": "The team already keeps as many templates as it can. Delete one under New campaign first.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "The team already has a template with that name. Choose another name.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "That template was deleted. Choose another starting point.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Your account has no email address, so there is nowhere to send a test.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "This link is not valid.",

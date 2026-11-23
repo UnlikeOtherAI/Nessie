@@ -1281,6 +1281,7 @@
     "NEWSLETTER_SCHEDULE_IN_PAST": "Ten čas už minul. Vyberte čas v budoucnosti.",
     "NEWSLETTER_SENDER_UNAVAILABLE": "Schránku, ze které se odesílá, teď nejde použít. Zkontrolujte ji v části Správa › E-mailové adresy, nebo vyberte jinou adresu.",
     "NEWSLETTER_TEMPLATE_LIMIT": "Tým už má tolik šablon, kolik může. Nejdřív nějakou smažte v Nové kampani.",
+    "NEWSLETTER_TEMPLATE_NAME_TAKEN": "Tým už má šablonu s tímto názvem. Zvolte jiný název.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "Ta šablona byla smazána. Vyberte, čím začít, jinak.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Váš účet nemá e-mailovou adresu, takže není kam test poslat.",
     "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Tento odkaz není platný.",

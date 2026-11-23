@@ -97,7 +97,7 @@ runDatabaseTest('a draft\'s email starts again from a template or a campaign, an
   const templateId = /templateId=([0-9a-f-]{36})/.exec(saved)?.[1] ?? assert.fail(saved)
   // A name the team already uses, whatever its case or spacing, is refused by the shared save.
   await assert.rejects(call(context, 'newsletter_template_save', { campaignId: source, name: '  house STYLE ' }),
-    refusedWith(/^Not written: The team already has a template called "house STYLE"/))
+    refusedWith(/^Not saved: the team already has a template of that name/))
   assert.equal(await prisma.newsletterTemplate.count({ where: { teamId: s.teamId } }), 1)
 
   const draft = idOf(await call(context, 'newsletter_campaign_create', { name: 'Draft' }))
