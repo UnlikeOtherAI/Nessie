@@ -55,8 +55,12 @@ node scripts/lint-admin-first-load.mjs --why admin/src/<file> # which import cha
 
 ## How to load something on demand
 
-Use `lazyDoorway` from `admin/src/hooks/lazy-doorway.ts`. It is `React.lazy`
-with a `preload()` that starts the download early and only once.
+Use `lazyDoorway` from `admin/src/hooks/lazy-doorway.ts`, not `React.lazy`
+directly. It adds a `preload()` that starts the download early and only once,
+and it renders at once when the code is already there. Plain `React.lazy`
+suspends even over a settled promise, so a preloaded dialog would still show
+its fallback, which React holds for about 300 ms: a press would open nothing
+for a third of a second.
 
 ```tsx
 const AddContactsDialog = lazyDoorway(() =>
