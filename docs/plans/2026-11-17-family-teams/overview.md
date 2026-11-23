@@ -349,6 +349,7 @@ its portrait through that path.
 | Basil | Meals and shopping | Parents | New |
 | Tick | Calendar keeper | Parents | New |
 | Clip | Paperwork and renewals | Parents | New |
+| Atlas | Holidays: finds and costs trips, emails the best to whoever asks | Parents | New, after Ondrej's weekly holiday report |
 
 Tutors keep GPTeen's method: ask for the child's own step before helping, one
 question per turn, never hand over a final answer, suggest a photo of the

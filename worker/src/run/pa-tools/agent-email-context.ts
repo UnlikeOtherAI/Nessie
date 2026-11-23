@@ -37,7 +37,8 @@ export type RunMailbox = {
 let cachedConfig: AgentMailConfig | null = null
 let cachedTransport: AgentMailTransport | null = null
 
-const mailDeployment = (): { config: AgentMailConfig; transport: AgentMailTransport } => {
+/** This deployment's mail settings and SES transport; throws when email is not configured here. */
+export const agentMailDeployment = (): { config: AgentMailConfig; transport: AgentMailTransport } => {
   if (!cachedConfig || !cachedTransport) {
     const readiness = resolveAgentMailReadiness(loadConfig().email)
     if (!readiness.ready) {
@@ -82,7 +83,7 @@ export const loadAgentMailboxForRun = async (
     mailboxId: mailbox.id, organizationId: input.organizationId, teamId: input.teamId,
     userId: input.userId, uoaIdentity: input.uoaIdentity,
   }, { actorContext: input.actorContext })) return null
-  const deployment = mailDeployment()
+  const deployment = agentMailDeployment()
   return {
     ...mailbox,
     displayName: await resolveMailboxDisplayName(prisma, { ...mailbox,

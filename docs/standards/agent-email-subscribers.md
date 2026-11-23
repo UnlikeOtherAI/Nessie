@@ -1,0 +1,119 @@
+# An agent's emails to the people who asked for them
+
+An agent can email a designed email to the people of its team who switched its
+emails on for themselves. It is how a family's Atlas sends its holiday
+bargains, and any agent a team lets send them can do the same. This file is the
+standard; [agent email](agent-email.md) is the mailbox it sends from, and
+[newsletters](newsletter.md) the designs and renderer it reuses.
+
+It is the one exception to "every agent email needs a person's Send": these
+emails go to members of the agent's own team who asked for them, and only
+while everything the run read is something each of them may read in the team.
+
+## Who may send, and who receives
+
+- **The agent needs a grant.** `email_subscribers_send` is an explicit-grant,
+  shared-agent-only builtin in the `agent-mailbox` category. A team owner or
+  admin grants it like any explicit-grant tool; a recruit that declares the
+  `email_subscribers` access ([Nessie recruits](nessie-recruits.md#access))
+  gets it with that access. Granting the access through
+  `PUT /api/recruits/agents/:agentId/access/email_subscribers` (or the hire)
+  first turns the agent's own mailbox on to receive and send, as the person
+  granting it (`turnAgentMailboxSendingOn`, `api/src/services/agent-mailbox-consent.ts`),
+  with the same consent origin the Access tab's switches write. Without email
+  on the server the access is refused with `409 RECRUIT_ACCESS_UNAVAILABLE`
+  and nothing changes.
+- **Each person switches it for themselves.** `agent_email_subscriptions` holds
+  one row per agent and person: who, in which team, since when. Nothing else,
+  and never an address. `GET|PUT /api/agents/:agentId/email-subscription`
+  (`api/src/routes/agent-email-subscription.ts`) reads and sets the reader's own
+  row, for an agent of the selected team they can open
+  (`isAgentAccessibleToActor`). Turning it on needs an agent that may send
+  (`unavailable` is null): the server has email and the agent holds the grant;
+  otherwise `409 AGENT_EMAIL_UNAVAILABLE`. Turning it off always works. Each
+  change is an `agent.email_subscription.updated` audit entry.
+- **Recipients are read live at each send.** `resolveSubscriberRecipients`
+  walks the team's roster through `walkMailboxTeamRoster`
+  (`worker/src/control/agent-email/team-roster.ts`), the same live UOA roster
+  read, as the person who turned the mailbox on, that screens inbound senders.
+  A subscriber who has left the team, or has no address there, gets nothing.
+  The agent never names a recipient and cannot add one.
+
+## When a person reviews it
+
+`subscriberEmailRestrictions` (`worker/src/run/execute/subscriber-email-gate.ts`)
+measures what the run read against the recipients themselves. Implied, for
+every recipient: the agent (its own documents enter every run), its team and
+organisation (every recipient is a member), and the room the run works in when
+every recipient can read it (a team-public room, or one each is a member of).
+The room counts as read whether or not the sink recorded it, because its
+history is in the run's context. Anything else the run read (a person's own
+material, another room, mail, a closed project) is a restriction.
+
+- **No restriction**: the structural gate (`buildSubscriberEmailApprovalHook`,
+  beside `email_send`'s in the loop's `composeStructuralGates`) lets the call
+  through, and the email goes without a Send.
+- **A restriction**: the gate escalates, with the scopes on the card, to the
+  agent's steward (`resolveEmailApprover`), as `email_send` does. The approved
+  continuation re-runs the call; the handler accepts it only with that
+  consumed approval (`approvedCall`) and records its id on every copy.
+
+So Atlas's weekly report scheduled in the family chat goes straight out; the
+same report started in one parent's private chat with Atlas waits for that
+parent's Send before it reaches the other.
+
+## The email
+
+The model writes the newsletter builder's blocks, as `email_set` takes them
+(it may start from a design's blocks, `newsletter_design_read`). The handler
+(`worker/src/run/pa-tools/subscriber-email.ts`, `subscriber-email-content.ts`):
+
+1. Builds the builder's document with `runNewsletterDesignerCall('email_set')`
+   on an empty email and reduces it with `prepareNewsletterContent`, as a
+   stored campaign is. A refusal begins "Not sent:" and says why.
+2. Publishes its pictures through the email-media pipeline every agent email
+   uses: a block's `pictureId` is a file the run may read (for example one
+   `web_picture_save` stored), published as a rendition and embedded by
+   `img-…@nessie` content id within the inline budget, else by its public
+   address. A picture the run cannot read stops the send before anything is
+   queued.
+3. Renders each recipient's copy with `renderNewsletterHtml` and
+   `renderNewsletterText`: nothing counted (no pixel, links as written), and
+   the `subscriberFooter` in the recipient's own app language
+   (`NEWSLETTER_SUBSCRIBER_FOOTER_WORDS`): why they get it and one link to
+   where they switch it off, the family's Helpers page or the agent's page.
+
+## Sending
+
+Each recipient gets their own copy through `queueOutboundEmail`, from the
+agent's address, with the mailbox's ordinary checks (on, allowed to send,
+its enabling person's authority, suppression, 30 an hour). The copy's
+`sendContext.subscriberEmail` binding names the send, the subscription, the
+person and any approval. At the provider boundary `assertExternalReplyDelivery`
+hands such a copy to `assertSubscriberEmailDelivery`
+(`worker/src/control/agent-email/subscriber-delivery.ts`): the person still
+has the switch on, the copy goes to them alone, a run of this agent wrote it,
+and an approved send still has its consumed approval. Anything else cancels
+the copy. A send's id is derived from its tool call, so a replay queues
+nothing new; at most `AGENT_SUBSCRIBER_EMAILS_PER_DAY` (3) sends per agent in
+24 hours.
+
+## Where a person meets it
+
+- **Family**: each helper's card on Helpers shows "Email me {name}'s finds"
+  for the reader (`HelperEmails.tsx`), when the helper may send or the reader
+  still has it on. Atlas's "Add Atlas?" question lists the access in family
+  words, and its card's "What Atlas may do" has the switch for a parent.
+- **Work**: the agent's Access tab, Email section, "Email me what it sends"
+  (`AgentEmailSubscriptionRow.tsx`), for anyone who can open the agent.
+- **The email itself** links back to that switch.
+
+## Verification
+
+- `pnpm --filter @nessie/worker exec node --test --import tsx test/subscriber-email.test.ts test/atlas-travel-tools.test.ts`:
+  the gate's implied scopes and the room rule, the email builder and its
+  footer, and the delivery check.
+- `pnpm --filter @nessie/schemas test`: the subscriber footer in every language.
+- The family helpers gates ([family helpers](../testing/focused-gates/family-helpers.md)).
+- Live delivery needs SES production access; while the account is sandboxed
+  only verified identities receive ([agent mail on AWS](../deployment/agent-mail-aws.md)).

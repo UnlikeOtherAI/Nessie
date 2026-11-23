@@ -98,7 +98,7 @@ export const prepareSubscriberEmailPictures = async (
     const source = parseEmailPictureSource(key)
     if (source) sources.set(source.attachmentId, picture.src)
   }
-  return { inlineImages: [...shown.inlineImages], sources }
+  return { inlineImages: [...(shown.inlineImages ?? [])], sources }
 }
 
 export type RenderedSubscriberEmail = { html: string; text: string }

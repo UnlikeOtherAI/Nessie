@@ -1,6 +1,6 @@
 # Family helpers
 
-The recruit audience, the eight family helpers, store listings by interface,
+The recruit audience, the nine family helpers, store listings by interface,
 the household Personal Assistant and the family Helpers page
 ([Nessie recruits](../../standards/nessie-recruits.md#audience),
 [Agent Store](../../standards/agent-store.md#interfaces),
@@ -36,7 +36,7 @@ pnpm lint:translations
 - `@nessie/admin test:family-helpers` (unit): every recruit but the work one is
   a family helper with a portrait, each has its job and description in English
   and Czech, the age or audience chip, and the chat address.
-- `generate-platform-skills.mjs --check`: the eight helper skills are in the
+- `generate-platform-skills.mjs --check`: the nine helper skills are in the
   seed data and fit the content check.
 
 The headless browser journey runs locally, never in CI, against a real local
@@ -50,7 +50,7 @@ pnpm --filter @nessie/admin test:e2e:family-helpers
 ```
 
 It makes the signed-in local team a family, removes helpers an earlier run
-added, checks the shelf lists the eight helpers, shows a helper as not ready
+added, checks the shelf lists the nine helpers, shows a helper as not ready
 while its skill is unpublished, then publishes the helpers' seeded skills in
 that local database (`e2e/family-helpers/publish-helper-skills.mjs`, which
 refuses any database not on `127.0.0.1` or `localhost`). At 1280 and 390 px a

@@ -154,6 +154,11 @@ Attachment selection is frozen in the same server-only draft as recipients and b
 
 ## Every agent email is reviewed
 
+The one exception is an agent's email to the members of its own team who
+switched its emails on, when everything the run read is something each of them
+may read in the team: [agent email subscribers](agent-email-subscribers.md).
+Everything below is about every other email.
+
 `email_send` always parks the exact server-frozen draft for human Send/Cancel,
 including older mailboxes whose persisted policy is `auto_reply` or `auto`.
 Jev admission and sending capability authorize preparing a useful reply, not

@@ -6,8 +6,8 @@ A person presses **Hire** and it becomes an ordinary shared agent of their
 selected team, which the team then owns and edits like any agent it made itself. The first recruit is the
 Sales Director. The plan is
 [the sales agent in the app](../plans/2026-11-16-sales-agent-in-app.md), part 6.
-A family's helpers (Digit, Lingo, Atom, Sage, Coach, Basil, Tick and Clip) are
-recruits too, offered only in a family ([Audience](#audience)).
+A family's helpers (Digit, Lingo, Atom, Sage, Coach, Basil, Tick, Clip and
+Atlas) are recruits too, offered only in a family ([Audience](#audience)).
 
 ## Not a global agent, not a listing
 
@@ -61,7 +61,7 @@ before. Each summary carries `offeredTo` and `minimumAge` for the store to
 show; nothing enforces either yet (who a supervised member may talk to is the
 member-rules tranche's).
 
-The eight family helpers are defined by their files in
+The nine family helpers are defined by their files in
 `recruits/family/<name>-instructions.ts`, used as written: their `_FOR`
 values `children` and `grownUps` are `supervised` and `adults` here. Each
 reads one always-read skill with no page skills, has no setup rows besides the
@@ -132,8 +132,9 @@ any agent is renamed; the key still identifies it.
   `conversation` and `files` (reading a photo of homework); Basil adds
   `knowledge`, `projects`, `web` and `browser`; Tick `knowledge`,
   `email-calendar`, `scheduling` and `team`; Clip `knowledge`, `browser` and
-  `scheduling`. `knowledge` is the note each keeps (Meals, Family week,
-  Paperwork).
+  `scheduling`; Atlas `knowledge`, `web`, `browser`, `scheduling`, `newsletter`
+  (it reads the designs; its skill keeps it off campaigns) and `agent-mailbox`.
+  `knowledge` is the note each keeps (Meals, Family week, Paperwork, Holidays).
 - **Once per team, by its key.** `Agent.recruitKey` is the stored marker; the
   partial unique index `agents_team_recruit_key_live` holds one live agent per
   team and key. The team's hired recruit is the live agent with that key
@@ -166,9 +167,11 @@ takes part of another.
 | `calendar_write` | `calendar_event_create`, `calendar_event_update`, `calendar_event_cancel` | an organisation owner or admin | Change a calendar entry when its owner says so |
 | `browser` | `browser_open`, which every browser verb follows | an organisation owner or admin | Use websites for you in a browser |
 | `email_read` | `gmail_search`, `gmail_thread_read`, `gmail_message_read`, `gmail_attachment_read` | an organisation owner or admin | Read your email when you ask it to |
+| `email_subscribers` | `email_subscribers_send`; granting it first turns the agent's own mailbox on to send, as the granter ([agent email subscribers](agent-email-subscribers.md)) | an organisation owner or admin | Email its finds to family members who switch them on |
 
 Basil declares `lists`, `calendar_read` and `browser`; Tick `calendar_read`,
-`calendar_write` and `lists`; Clip `browser` and `email_read`. The tutors and
+`calendar_write` and `lists`; Clip `browser` and `email_read`; Atlas `browser`
+and `email_subscribers`. The tutors and
 the Sales Director declare none: the Sales Director keeps its own rows,
 unchanged.
 

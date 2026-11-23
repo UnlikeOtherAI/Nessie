@@ -62,8 +62,8 @@ export const subscriberEmailRestrictions = async (
 export const loadSubscriberMailbox = (prisma: PrismaClient, input: {
   agentId: string; organizationId: string; teamId: string
 }) => prisma.agentMailbox.findFirst({
-  select: { agentId: true, createdByUserId: true, id: true, inferenceOrigin: true, organizationId: true,
-    principalUserId: true, teamId: true },
+  select: { address: true, agentId: true, createdByUserId: true, id: true, inferenceOrigin: true,
+    organizationId: true, principalUserId: true, teamId: true },
   where: { agentId: input.agentId, canSend: true, deletedAt: null, enabled: true, organizationId: input.organizationId,
     principalUserId: null, retiredAt: null, status: 'active', teamId: input.teamId },
 })

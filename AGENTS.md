@@ -662,7 +662,7 @@ when one changes, the same turn updates it, not this section.
   `TOOL_CATEGORIES`; no surface infers a category from an id prefix.
   Read [`docs/standards/tool-categories.md`](docs/standards/tool-categories.md)
   before writing code here.
-- **An agent's mailbox is its own store.** Read [agent email](docs/standards/agent-email.md)
+- **An agent's mailbox is its own store.** Emails to the team members who switched an agent's emails on follow [agent email subscribers](docs/standards/agent-email-subscribers.md); flight search and web pictures follow [travel search](docs/standards/travel-search.md). Read [agent email](docs/standards/agent-email.md)
   before writing code here; its scope and verification section links the product contract and inbox journey.
 - **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
