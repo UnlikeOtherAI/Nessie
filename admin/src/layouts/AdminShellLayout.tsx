@@ -21,6 +21,7 @@ import { useTeamInterface } from '../facades/team/interface';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
 import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/ShellKnowledgeProvider';
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
+import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
 import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
@@ -200,8 +201,12 @@ const AuthenticatedAdminShellLayout = () => {
     return () => document.body.classList.remove('overlays-focus-mode');
   }, [focusModeEnabled]);
   const shell = useAdminShell();
-  // Both are one press from every screen: an agent's name, and Documents.
-  useEffect(() => { preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway); }, []);
+  // One press from every screen: an agent's name, Documents, and a conversation.
+  // A phone on a section's list renders no lazy screen, so the router's own
+  // idle preload of the conversation screen never runs there.
+  useEffect(() => {
+    preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway, { preload: preloadConversationScreenCode });
+  }, []);
   useRecordRecentChannelVisits();
   useAppViewport();
   const attention = useAttentionSummary();
