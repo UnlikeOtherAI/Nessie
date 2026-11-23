@@ -13,19 +13,20 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { processInboundReceipt } from '../../src/control/agent-email/inbound.js'
 import { sweepEmailProcessing } from '../../src/control/agent-email/processing.js'
 import { sweepSpamRetention } from '../../src/control/agent-email/spam-retention.js'
-import { moveMailboxMessage } from '../../../api/src/services/agent-mail-folders.js'
+import { applyMailboxMessageAction } from '../../../api/src/services/agent-mail-folders.js'
 import { runDatabaseTest, assertGlobalQueuesQuiet } from './support.js'
-import { barrier, cleanupProcessingSeed, processingDeps, receipt, seedProcessingMailbox } from './agent-email-processing-fixture.js'
+import { answer, barrier, cleanupProcessingSeed, jev, processingDeps, receipt,
+  seedProcessingMailbox } from './agent-email-processing-fixture.js'
 
-runDatabaseTest('Spam skips provider costs; restore indexes and trusts this sender', async () => {
+runDatabaseTest('Spam skips provider costs; restore allows this sender and screens before indexing', async () => {
   const prisma = new PrismaClient()
   await assertGlobalQueuesQuiet(prisma)
   const seed = await seedProcessingMailbox(prisma)
   try {
-    let embeds = 0, decisions = 0
+    let embeds = 0, decisions = 0, screens = 0
     const deps = processingDeps(prisma, seed)
     deps.modelClient.embedMany = async () => { embeds++; return [Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[]] }
-    deps.decisionClient = { evaluate: async () => { decisions++; throw new Error('Restoration never judges reply') } }
+    deps.decisionClient = jev(() => { decisions++; return answer('ignore') }, 'safe', () => { screens++ })
     const spam = receipt(seed)
     spam.verdicts.spam = 'FAIL'
     await processInboundReceipt(deps, spam)
@@ -35,19 +36,23 @@ runDatabaseTest('Spam skips provider costs; restore indexes and trusts this send
     assert.equal(await prisma.emailMessageProcessing.count({ where: { messageId: message.id } }), 0)
     await sweepEmailProcessing(deps)
     assert.equal(embeds, 0)
-    assert.equal(decisions, 0)
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: message.id, folder: 'inbox' })
+    assert.equal(decisions + screens, 0)
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: message.id, action: 'restore' })
+    assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: message.id } })).folder, 'screening',
+      'nothing screened restored Spam on the way in')
     await sweepEmailProcessing(deps)
+    assert.equal(screens, 1)
     assert.equal(embeds, 1)
-    assert.equal(decisions, 0)
+    assert.equal(decisions, 1, 'restored mail is offered to the agent under its instructions; sending still needs Send')
     assert.equal(await prisma.emailTrustedSender.count({
-      where: { mailboxId: seed.mailbox.id, address: 'sender@example.com' } }), 1)
+      where: { mailboxId: seed.mailbox.id, address: seed.sender } }), 1)
     const stored = await prisma.emailMessage.findUniqueOrThrow({ where: { id: message.id } })
     assert.equal(stored.textBody, message.textBody)
     assert.equal(stored.spamExpiresAt, null)
     const future = receipt(seed)
     future.verdicts.spam = 'FAIL'
     await processInboundReceipt(deps, future)
+    await sweepEmailProcessing(deps)
     const admitted = await prisma.emailMessage.findFirstOrThrow({
       where: { receiptId: `${future.sesMessageId}:${seed.mailbox.id}` } })
     assert.equal(admitted.folder, 'inbox')
@@ -57,7 +62,7 @@ runDatabaseTest('Spam skips provider costs; restore indexes and trusts this send
     const rejected = await prisma.emailMessage.findFirstOrThrow({
       where: { receiptId: `${forged.sesMessageId}:${seed.mailbox.id}` } })
     assert.equal(rejected.folder, 'spam')
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: admitted.id, folder: 'spam' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: admitted.id, action: 'spam' })
     assert.equal(await prisma.emailTrustedSender.count({ where: { mailboxId: seed.mailbox.id } }), 0)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
@@ -75,7 +80,7 @@ runDatabaseTest('a vector already in flight cannot resurrect a message moved to 
     const message = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
     const indexing = sweepEmailProcessing(deps, 1)
     await held.arrived
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: message.id, folder: 'spam' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: message.id, action: 'spam' })
     held.release()
     await indexing
     assert.equal(await prisma.emailMessageProcessing.count({ where: { messageId: message.id } }), 0)
@@ -90,13 +95,17 @@ runDatabaseTest('Jev receives instructions and multilingual mail; no-reply index
   try {
     const deps = processingDeps(prisma, seed)
     let judged = 0
-    deps.decisionClient = { evaluate: async (input) => {
+    let screened = 0
+    deps.decisionClient = jev((input) => {
       judged++
       assert.equal(input.state.authorizedInstructions, seed.agent.systemPrompt)
       assert.match(JSON.stringify(input.state.incomingUntrustedEmail), /Prosím|m8/)
-      assert.deepEqual(input.state.mailbox, { enabled: true, canSend: true })
-      return { response: { type: 'choice', choice: 'no_reply', probabilities: { reply: 0.01, no_reply: 0.99 } } }
-    } }
+      assert.deepEqual(input.state.mailbox, { receiving: true, canWriteEmailsForReview: true })
+      return answer('ignore')
+    }, 'safe', (input) => {
+      screened++
+      assert.match(JSON.stringify(input.state.incomingUntrustedEmail), /Prosím|m8/)
+    })
     await processInboundReceipt(deps, receipt(seed))
     await sweepEmailProcessing(deps)
     const source = await prisma.emailMessage.findFirstOrThrow({
@@ -105,23 +114,25 @@ runDatabaseTest('Jev receives instructions and multilingual mail; no-reply index
     assert.equal(source.processing?.indexState, 'indexed')
     assert.equal(source.processing?.admissionState, 'declined')
     assert.equal(judged, 1)
+    assert.equal(screened, 1)
+    assert.equal(source.folder, 'inbox')
+    assert.equal(source.processing?.screenState, 'safe')
     assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 0)
     await sweepEmailProcessing(deps)
     assert.equal(judged, 1, 'completed decisions are durable')
+    assert.equal(screened, 1)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 
 for (const executionMode of ['inference', 'external_mcp'] as const) {
-  runDatabaseTest(`a positive ${executionMode} receipt wakes once; disabled sending spends no Jev calls`, async () => {
+  runDatabaseTest(`a positive ${executionMode} receipt wakes once; a mailbox not receiving spends no Jev calls`, async () => {
     const prisma = new PrismaClient()
     await assertGlobalQueuesQuiet(prisma)
     const seed = await seedProcessingMailbox(prisma, executionMode === 'external_mcp')
     try {
       const deps = processingDeps(prisma, seed)
       let judged = 0
-      deps.decisionClient = { evaluate: async () => { judged++; return { response: {
-        type: 'choice', choice: 'reply', probabilities: { reply: 0.99, no_reply: 0.01 },
-      } } } }
+      deps.decisionClient = jev(() => { judged++; return answer('act') })
       const incoming = receipt(seed)
       await processInboundReceipt(deps, incoming)
       if (executionMode === 'external_mcp') {
@@ -130,6 +141,8 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
       }
       await sweepEmailProcessing(deps)
       if (executionMode === 'external_mcp') {
+        // The first sweep screens it into the Inbox; recovery re-offers the bridge-unavailable admission next.
+        await sweepEmailProcessing(deps)
         const run = await prisma.run.findFirstOrThrow({ where: { agentId: seed.agent.id } })
         const actorContext = buildInboundEmailActorContext({ agentId: seed.agent.id, channelId: seed.channel.id,
           organizationId: seed.org.id, teamId: seed.team.id, principalUserId: seed.user.id,
@@ -146,8 +159,8 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
       await sweepEmailProcessing(deps)
       assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
       assert.equal(judged, 1)
-      await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { canSend: false } })
-      await processInboundReceipt(deps, receipt(seed))
+      await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { enabled: false, canSend: false } })
+      assert.deepEqual(await processInboundReceipt(deps, receipt(seed)), [{ status: 'no_mailbox' }])
       await sweepEmailProcessing(deps)
       assert.equal(judged, 1)
     } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
@@ -182,9 +195,9 @@ runDatabaseTest('Spam cleanup preserves young mail and shared staging; a committ
       where: { receiptId: `${restoredReceipt.sesMessageId}:${seed.mailbox.id}` } })
     await prisma.emailMessage.update({ where: { id: restored.id },
       data: { spamExpiresAt: new Date(Date.now() - 1_000) } })
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: restored.id, folder: 'inbox' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: restored.id, action: 'restore' })
     await sweepSpamRetention(deps)
-    assert.equal(await prisma.emailMessage.count({ where: { id: restored.id, folder: 'inbox', deletedAt: null } }), 1)
+    assert.equal(await prisma.emailMessage.count({ where: { id: restored.id, folder: 'screening', deletedAt: null } }), 1)
     assert.equal(purgedFiles, 1)
     const recentReceipt = receipt(seed); recentReceipt.verdicts.spam = 'FAIL'; recentReceipt.verdicts.dmarc = 'FAIL'
     await processInboundReceipt(deps, recentReceipt)
@@ -200,7 +213,7 @@ runDatabaseTest('worker death and exhausted retries retain failed state until ma
   const seed = await seedProcessingMailbox(prisma)
   try {
     const deps = processingDeps(prisma, seed)
-    deps.decisionClient = undefined
+    deps.decisionClient = jev(() => { throw new Error('Jev outage') })
     deps.modelClient.embedMany = async () => { throw new Error('provider outage') }
     await processInboundReceipt(deps, receipt(seed))
     const message = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
@@ -231,7 +244,7 @@ runDatabaseTest('worker death and exhausted retries retain failed state until ma
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 
-runDatabaseTest('revoking sending or renewing consent while Jev is in flight cannot publish a wake', async () => {
+runDatabaseTest('turning receiving off or renewing consent while Jev is in flight cannot publish a wake', async () => {
   for (const transition of ['revoke', 'renew'] as const) {
     const prisma = new PrismaClient()
     await assertGlobalQueuesQuiet(prisma)
@@ -239,14 +252,12 @@ runDatabaseTest('revoking sending or renewing consent while Jev is in flight can
     const held = barrier()
     try {
       const deps = processingDeps(prisma, seed)
-      deps.decisionClient = { evaluate: async () => { held.enter(); await held.released
-        return { response: { type: 'choice', choice: 'reply', probabilities: { reply: 1, no_reply: 0 } } }
-      } }
+      deps.decisionClient = jev(async () => { held.enter(); await held.released; return answer('act') })
       await processInboundReceipt(deps, receipt(seed))
       const deciding = sweepEmailProcessing(deps, 1)
       await held.arrived
       await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: transition === 'revoke'
-        ? { canSend: false } : { inferenceOrigin: { userId: seed.user.id, consentId: 'renewed-during-request' } } })
+        ? { enabled: false, canSend: false } : { inferenceOrigin: { userId: seed.user.id, consentId: 'renewed-during-request' } } })
       held.release()
       await deciding
       assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 0)
@@ -342,6 +353,7 @@ runDatabaseTest('Spam and revocation close retained mail at the provider boundar
   try {
     const deps = processingDeps(prisma, seed)
     await processInboundReceipt(deps, receipt(seed))
+    await sweepEmailProcessing(deps)
     const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
     const retained = { kind: 'email_message' as const, id: source.id, version: String(source.processingVersion),
       hash: agentMailSourceHash(source.subject, source.textBody) }
@@ -352,9 +364,9 @@ runDatabaseTest('Spam and revocation close retained mail at the provider boundar
       owningTeamId: seed.team.id, teamId: seed.team.id } } as RunContext
     const payload = { actorContext } as RunExecuteJobPayload
     await authorizeEmailSourceReceipt(prisma, payload, context, retained)
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'spam' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, action: 'spam' })
     await assert.rejects(authorizeEmailSourceReceipt(prisma, payload, context, retained), /email source was revoked/)
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, action: 'restore' })
     await assert.rejects(authorizeEmailSourceReceipt(prisma, payload, context, retained), /email source was revoked/)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
@@ -368,7 +380,7 @@ runDatabaseTest('manual restoration trusts an address while future spoofing and 
     const uncertain = receipt(seed); uncertain.verdicts.dmarc = 'FAIL'
     await processInboundReceipt(deps, uncertain)
     const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, action: 'restore' })
     assert.equal(await prisma.emailTrustedSender.count({
       where: { mailboxId: seed.mailbox.id, address: source.fromAddress } }), 1)
     for (const type of ['authenticated', 'spoofed', 'malware'] as const) {
@@ -376,6 +388,7 @@ runDatabaseTest('manual restoration trusts an address while future spoofing and 
       if (type === 'spoofed') next.verdicts.dmarc = 'FAIL'
       if (type === 'malware') next.verdicts.virus = 'FAIL'
       await processInboundReceipt(deps, next)
+      await sweepEmailProcessing(deps)
       const stored = await prisma.emailMessage.findFirstOrThrow({
         where: { receiptId: `${next.sesMessageId}:${seed.mailbox.id}` } })
       assert.equal(stored.folder, type === 'authenticated' ? 'inbox' : 'spam')
@@ -417,7 +430,11 @@ runDatabaseTest('mail attachment reads stamp exact sources and refuse Spam or re
   const prisma = new PrismaClient()
   const seed = await seedProcessingMailbox(prisma)
   try {
-    await processInboundReceipt(processingDeps(prisma, seed), receipt(seed))
+    const deps = processingDeps(prisma, seed)
+    await processInboundReceipt(deps, receipt(seed))
+    const unscreened = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
+    assert.equal(unscreened.folder, 'screening')
+    await sweepEmailProcessing(deps)
     const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
     const sink = createConsumedSourceSink()
     const context = { prisma, consumedSources: sink,
@@ -433,7 +450,7 @@ runDatabaseTest('mail attachment reads stamp exact sources and refuse Spam or re
       teamId: seed.team.id, userId: seed.user.id }
     await admitAttachmentRead(context, attachment)
     assert.ok(sink.admittedVersions?.().some((row) => row.kind === 'email_message' && row.id === source.id))
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'spam' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, action: 'spam' })
     assert.equal(await canAccessEmailAttachment(prisma, viewer), true, 'the entitled human may inspect Spam')
     await assert.rejects(admitAttachmentRead(context, attachment), /Attachment not found/)
     await prisma.emailMessage.update({ where: { id: source.id }, data: { deletedAt: new Date() } })
@@ -442,7 +459,7 @@ runDatabaseTest('mail attachment reads stamp exact sources and refuse Spam or re
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 
-runDatabaseTest('restoring an oversized Spam placeholder makes no model calls', async () => {
+runDatabaseTest('restoring an oversized Spam placeholder screens its sender and makes no model calls', async () => {
   const prisma = new PrismaClient()
   const seed = await seedProcessingMailbox(prisma)
   try {
@@ -453,10 +470,13 @@ runDatabaseTest('restoring an oversized Spam placeholder makes no model calls', 
     const incoming = receipt(seed); incoming.verdicts.spam = 'FAIL'
     await processInboundReceipt(deps, incoming)
     const source = await prisma.emailMessage.findFirstOrThrow({ where: { mailboxId: seed.mailbox.id } })
-    await moveMailboxMessage(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, folder: 'inbox' })
+    await applyMailboxMessageAction(prisma, { mailboxId: seed.mailbox.id, messageId: source.id, action: 'restore' })
+    assert.equal(await sweepEmailProcessing(deps), 1, 'one screen of its sender')
     assert.equal(await sweepEmailProcessing(deps), 0)
     const state = await prisma.emailMessageProcessing.findUniqueOrThrow({ where: { messageId: source.id } })
+    assert.equal(state.screenState, 'safe')
     assert.equal(state.indexState, 'skipped')
     assert.equal(state.admissionState, 'skipped')
+    assert.equal((await prisma.emailMessage.findUniqueOrThrow({ where: { id: source.id } })).folder, 'inbox')
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
 import { UoaOrgRequestUnavailableError } from '@nessie/runtime'
-import { resolveUoaMailboxTeamAddress } from '../src/services/uoa-mailbox-address.js'
+import { readUoaTeamNames } from '../src/uoa-team-names.js'
 
 const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
 const settings = { authBaseUrl: 'https://uoa.example.test', sourceDomain: 'nessie.example.test',
@@ -33,45 +33,41 @@ const transport = (payload: unknown, status = 200) => ({ settings,
   }) as never,
 })
 
-test('signed cross-product team directory provides authoritative address labels', async () => {
-  const result = await resolveUoaMailboxTeamAddress(input, transport({ org: {
+test('signed cross-product team directory provides the current team and organisation names', async () => {
+  const result = await readUoaTeamNames(input, transport({ org: {
     ...org, tenant_slug: 'do-not-use-this-label', originDomain: 'another-product.example',
     team_directory: [{ ...row, teamId: 'sibling-team', slug: 'sibling' }, row],
   } }))
-  assert.deepEqual(result, { teamSlug: row.slug, orgSlug: row.orgSlug, teamName: row.name, orgName: row.orgName })
-  assert.equal(`${result?.teamSlug}.${result?.orgSlug}.nessie.works`,
-    'authoritative-team.global-org-label.nessie.works')
+  assert.deepEqual(result, { teamName: row.name, orgName: row.orgName })
 })
 
-test('absent ACTIVE team membership, wrong org and missing authoritative labels refuse', async () => {
+test('absent ACTIVE team membership or a wrong organisation refuses', async () => {
   for (const refused of [
     { ...org, teams: [] },
     { ...org, org_id: 'another-org' },
     { ...org, team_directory: [{ ...row, orgId: 'another-org' }] },
     { ...org, team_directory: [{ ...row, teamId: 'sibling-team' }] },
-    { ...org, team_directory: [{ ...row, slug: '' }] },
-    { ...org, team_directory: [{ ...row, orgSlug: '' }] },
-  ]) assert.equal(await resolveUoaMailboxTeamAddress(input, transport({ org: refused })), null)
+  ]) assert.equal(await readUoaTeamNames(input, transport({ org: refused })), null)
 })
 
 test('no subject or mismatched organisation never issues a directory request', async () => {
   const deps = { settings, fetchImpl: (async () => { throw new Error('must not request') }) as never }
-  assert.equal(await resolveUoaMailboxTeamAddress({ ...input, identity: undefined }, deps), null)
-  assert.equal(await resolveUoaMailboxTeamAddress({
+  assert.equal(await readUoaTeamNames({ ...input, identity: undefined }, deps), null)
+  assert.equal(await readUoaTeamNames({
     ...input, identity: { ...identity, tokenVersion: null },
   }, deps), null)
-  assert.equal(await resolveUoaMailboxTeamAddress({ ...input, organizationId: 'another-org' }, deps), null)
-  assert.equal(await resolveUoaMailboxTeamAddress({ ...input,
+  assert.equal(await readUoaTeamNames({ ...input, organizationId: 'another-org' }, deps), null)
+  assert.equal(await readUoaTeamNames({ ...input,
     identity: { ...identity, assuranceCredentialId: undefined },
   }, deps), null)
-  assert.equal(await resolveUoaMailboxTeamAddress(input, { settings: null }), null)
-  assert.equal(await resolveUoaMailboxTeamAddress({ ...input, teamId: 'sibling-team' }, deps), null)
+  assert.equal(await readUoaTeamNames(input, { settings: null }), null)
+  assert.equal(await readUoaTeamNames({ ...input, teamId: 'sibling-team' }, deps), null)
 })
 
 test('upstream credential or membership refusals never fall back; outages remain retryable', async () => {
   for (const status of [401, 403, 404]) {
-    assert.equal(await resolveUoaMailboxTeamAddress(input, transport({ error: 'refused' }, status)), null)
+    assert.equal(await readUoaTeamNames(input, transport({ error: 'refused' }, status)), null)
   }
-  await assert.rejects(resolveUoaMailboxTeamAddress(input, transport({ error: 'outage' }, 503)),
+  await assert.rejects(readUoaTeamNames(input, transport({ error: 'outage' }, 503)),
     UoaOrgRequestUnavailableError)
 })

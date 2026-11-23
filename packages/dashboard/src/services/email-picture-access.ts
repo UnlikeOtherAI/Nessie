@@ -41,7 +41,7 @@ export const readAgentAttachmentOrigin = async (prisma: PrismaClient, attachment
   if (attachment.organizationId !== organizationId) return null
   if (attachment.emailMessageId) {
     const email = await prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId,
-      folder: { not: 'spam' }, deletedAt: null, organizationId,
+      folder: { in: ['inbox', 'sent'] }, deletedAt: null, organizationId,
       mailbox: { retiredAt: null, principalUserId: null, enabled: true, deletedAt: null, agentId,
         channel: teamId ? { teamId } : { id: channelId } } },
       select: { id: true, subject: true, textBody: true, processingVersion: true, conversationId: true } })

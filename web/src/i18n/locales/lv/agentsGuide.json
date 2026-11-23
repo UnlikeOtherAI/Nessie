@@ -170,12 +170,14 @@
     "figureCaption": "Piekļuve: katrs slēdzis saglabājas, tiklīdz to nospiežat."
   },
   "email": {
-    "title": "Dodiet tam e-pasta adresi",
+    "title": "Tā e-pasta adrese",
     "steps": [
-      "Atveriet aģenta cilni <strong>Papildu</strong>, izvēlieties <strong>Piekļuve</strong> un dodieties uz <strong>E-pasts</strong>.",
-      "Ierakstiet <strong>Vārdu pirms @</strong>. Nessie pasaka, vai tas ir <strong>Pieejams</strong> vai <strong>Aizņemts</strong>.",
-      "Ieslēdziet <strong>Var rakstīt e-pastus, ko jūs nosūtāt</strong>, ja tam jāsagatavo atbilžu melnraksti. Katru no tiem nosūtāt jūs nospiežat <strong>Sūtīt</strong>.",
-      "Tā pastu lasiet no e-pasta adreses, kas atrodas zem <strong>Kur tas strādā</strong> cilnē <strong>Par</strong>, vai nospiediet <strong>Atvērt iesūtni</strong>. Vēstules, kas pārvietotas uz <strong>Surogātpastu</strong>, tiek dzēstas pēc septiņām dienām; <strong>Atjaunot iesūtnē</strong> atgriež vienu no tām."
+      "Katram aģentam ir sava adrese. Atveriet aģenta cilni <strong>Papildu</strong>, izvēlieties <strong>Piekļuve</strong> un dodieties uz <strong>E-pasts</strong>, lai redzētu adresi un vārdu, ar kuru tas sūta vēstules: aģenta vārdu un jūsu komandas vārdu.",
+      "Ieslēdziet <strong>Saņemt e-pastus</strong>. Tad jūsu komandas biedri varēs tam rakstīt. Jev pārbauda katru vēstuli, un visas, kas mēģina pārņemt aģentu, tiek turētas <strong>Karantīnā</strong>.",
+      "Sadaļā <strong>Kad ienāk e-pasts</strong> uzrakstiet, ko aģentam darīt ar saņemtajām vēstulēm, piemēram, katram Sentry brīdinājumam atvērt uzdevumu, un nospiediet <strong>Saglabāt norādījumus</strong>. Bez norādījumiem tas vēstules patur iesūtnē un ar tām neko nedara.",
+      "Lai persona ārpus komandas varētu rakstīt aģentam, pievienojiet to sarakstam <strong>Atļautie sūtītāji</strong>: adresi vai @ un domēnu, ja visiem no šī domēna ir atļauts. Cilvēki, kuriem aģents raksta pēc tam, kad nospiežat <strong>Sūtīt</strong>, tiek pievienoti jūsu vietā. Vēstules no <strong>Bloķētajiem sūtītājiem</strong> nekavējoties nonāk <strong>Surogātpastā</strong>.",
+      "Ja aģentam jāraksta e-pasti, ieslēdziet <strong>Var rakstīt e-pastus, ko jūs nosūtāt</strong>. Katru no tiem nosūtāt, nospiežot <strong>Sūtīt</strong>.",
+      "<strong>Atvērt iesūtni</strong> — lai lasītu aģenta vēstules un visas sarunas. No turienes rakstīt nevar; lūdziet to aģentam. Vēstules <strong>Surogātpastā</strong> vai <strong>Karantīnā</strong> tiek dzēstas pēc septiņām dienām. <strong>Atjaunot iesūtnē</strong> vai <strong>Izlaist iesūtnē</strong> atgriež vēstuli, un <strong>Bloķēt sūtītāju</strong> uz visiem laikiem aptur šīs personas vēstules."
     ],
     "note": "E-pasts ir atkarīgs no tā, kā iestatīts jūsu Nessie. Ja tas šeit nav pieejams, Piekļuvē tiek rādīts <strong>E-pasts šeit vēl nav pieejams.</strong>"
   },

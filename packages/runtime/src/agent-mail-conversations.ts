@@ -15,10 +15,12 @@ export type AgentMailConversationSummary = {
  */
 export const queryAgentMailConversations = async (
   prisma: PrismaClient,
-  input: { mailboxId: string; limit: number; cursor?: string; filter: 'all' | 'inbox' | 'sent' | 'spam' },
+  input: { mailboxId: string; limit: number; cursor?: string; filter: 'all' | 'inbox' | 'sent' | 'quarantine' | 'spam' },
 ): Promise<AgentMailConversationSummary[]> => {
   const cursor = decodeKeysetCursor(input.cursor)
-  const folder = input.filter === 'spam' ? Prisma.sql`m.folder = 'spam'` : Prisma.sql`m.folder <> 'spam'`
+  // Spam and Quarantine are held apart; every other view reads the correspondence itself.
+  const folder = input.filter === 'spam' || input.filter === 'quarantine' ? Prisma.sql`m.folder = ${input.filter}`
+    : Prisma.sql`m.folder IN ('inbox', 'sent')`
   const direction = input.filter === 'inbox' ? Prisma.sql`AND m.direction = 'inbound'`
     : input.filter === 'sent' ? Prisma.sql`AND m.direction = 'outbound'` : Prisma.empty
   const boundary = cursor ? Prisma.sql`AND (latest.occurred_at < ${cursor.createdAt}

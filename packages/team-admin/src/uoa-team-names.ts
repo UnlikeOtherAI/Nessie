@@ -8,19 +8,23 @@ import { z } from 'zod'
 const CurrentDirectory = z.object({ org: z.object({
   org_id: z.string(), teams: z.array(z.string()),
   team_directory: z.array(z.object({ teamId: z.string(), orgId: z.string(),
-    slug: z.string().trim().min(1), orgSlug: z.string().trim().min(1),
     name: z.string(), orgName: z.string() })),
 }) })
 
-type AddressDeps = Omit<UoaOrgRequestDeps, 'subjectAssertion'> & {
+export type TeamNameDeps = Omit<UoaOrgRequestDeps, 'subjectAssertion'> & {
   settings?: UoaDelegatedIdentitySettings | null
 }
 
-/** The subject's current team directory is authorized across product origins. */
-export const resolveUoaMailboxTeamAddress = async (
+/**
+ * The selected team's and organisation's current names, read live from the
+ * subject's own UOA team directory (authorized across product origins) and
+ * never stored: UnlikeOtherAI owns both. Null when the subject is not a
+ * current member of exactly that team; an outage throws so callers retry.
+ */
+export const readUoaTeamNames = async (
   input: { organizationId: string | null; teamId: string; identity?: UoaSessionIdentity },
-  deps: AddressDeps = {},
-): Promise<{ teamSlug: string; orgSlug: string; teamName: string; orgName: string } | null> => {
+  deps: TeamNameDeps = {},
+): Promise<{ teamName: string; orgName: string } | null> => {
   if (!input.organizationId || !input.identity || input.identity.organizationId !== input.organizationId
     || input.identity.teamId !== input.teamId) return null
   const tokenVersion = input.identity.tokenVersion
@@ -40,5 +44,5 @@ export const resolveUoaMailboxTeamAddress = async (
     || !parsed.data.org.teams.includes(input.teamId)) return null
   const team = parsed.data.org.team_directory.find((row) => row.teamId === input.teamId
     && row.orgId === input.organizationId)
-  return team ? { teamSlug: team.slug, orgSlug: team.orgSlug, teamName: team.name, orgName: team.orgName } : null
+  return team ? { teamName: team.name.trim(), orgName: team.orgName.trim() } : null
 }

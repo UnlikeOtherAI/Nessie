@@ -64,7 +64,7 @@ export const readReferenceRows = async (deps: RouteDeps, actor: AuthorizedAction
     if (!await allowed()) return []
     const ids = sources.messageIds.filter(id => item === undefined || id === item)
     const records = await deps.prisma.emailMessage.findMany({
-      where: { id: { in: ids }, mailboxId: sources.mailboxId, deletedAt: null, folder: { not: 'spam' } },
+      where: { id: { in: ids }, mailboxId: sources.mailboxId, deletedAt: null, folder: { in: ['inbox', 'sent'] } },
       select: { id: true, subject: true, conversationId: true, textBody: Boolean(item), snippet: Boolean(item) },
     })
     if (!await allowed()) return []

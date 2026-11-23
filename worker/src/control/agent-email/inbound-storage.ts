@@ -117,7 +117,7 @@ export const storeOversizeStub = async (
           classification: 'bulk',
           conversationId: conversation.id,
           direction: 'inbound',
-          folder: spamReason ? 'spam' : 'inbox', spamReason, spamPlacedAt: spamAt,
+          folder: spamReason ? 'spam' : 'screening', spamReason, spamPlacedAt: spamAt,
           spamExpiresAt: spamAt ? new Date(spamAt.getTime() + 7 * 24 * 60 * 60 * 1000) : null,
           envelopeRecipients: receipt.envelopeRecipients,
           fromAddress: receipt.envelopeFrom ?? 'unknown@invalid',
@@ -135,6 +135,7 @@ export const storeOversizeStub = async (
           toAddresses: [mailbox.address],
         },
       })
+      // The sender is still screened; there is no body for Jev to read or to index.
       if (!spamReason) await tx.emailMessageProcessing.create({ data: {
         messageId: message.id, indexState: 'skipped', admissionState: 'skipped',
         admissionDecision: { wake: false, reason: 'oversized_message_has_no_admitted_body' },
