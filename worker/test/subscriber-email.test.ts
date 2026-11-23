@@ -76,15 +76,16 @@ test('the blocks become the builder\'s email; a broken one is refused with the d
   assert.throws(() => buildSubscriberEmailDocument({ blocks: 'not blocks', subject: 'x' }), /^Error: Not sent:/)
 })
 
-test('a copy shows its pictures inline, counts nothing and ends with why and how to stop', () => {
+test('a copy shows its pictures from their public address, counts nothing and ends with why and how to stop', () => {
   const document = buildSubscriberEmailDocument({ blocks: BLOCKS, subject: 'Family holiday bargains' })
   const copy = renderSubscriberEmail({
     agentName: 'Atlas', assetOrigin: 'https://app.example.com', document, language: 'cs',
-    pictures: { inlineImages: [], sources: new Map([['00000000-0000-4000-8000-0000000000aa', 'cid:img-x@nessie']]) },
+    pictures: { sources: new Map([['00000000-0000-4000-8000-0000000000aa', 'https://api.example.com/api/email-media/images/x']]) },
     previewText: 'Alicante first', stopUrl: 'https://family.example.com/app/family/helpers',
     subject: 'Family holiday bargains',
   })
-  assert.match(copy.html, /src="cid:img-x@nessie"/)
+  assert.match(copy.html, /src="https://api.example.com/api/email-media/images/x"/)
+  assert.doesNotMatch(copy.html, /cid:/)
   assert.match(copy.html, /zapnuli e-maily od Atlas/)
   assert.match(copy.html, /href="https:\/\/family\.example\.com\/app\/family\/helpers"/)
   assert.doesNotMatch(copy.html, /mailing list|Unsubscribe|seznamu odběratelů/)

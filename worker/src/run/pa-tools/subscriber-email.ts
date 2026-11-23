@@ -140,8 +140,7 @@ export const runEmailSubscribersSendTool = async (
       approvalId, conversationId: null, html: copy.html, mailboxId: plan.mailbox.id, organizationId,
       runId: context.run.id, sendKey: `${sendKey}:${recipient.userId}`, subject: args.subject, text: copy.text,
       to: [recipient.email], uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      sendContext: { subscriberEmail: binding,
-        ...(pictures.inlineImages.length ? { signatureInlineImages: pictures.inlineImages } : {}) },
+      sendContext: { subscriberEmail: binding },
     })
     queued += 1
   }

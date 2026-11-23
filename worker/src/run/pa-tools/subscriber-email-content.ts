@@ -7,12 +7,11 @@ import {
   renderNewsletterHtml,
   renderNewsletterText,
   runNewsletterDesignerCall,
-  type EmailInlineImage,
   type NewsletterEmailDocument,
   type UiLanguage,
 } from '@nessie/schemas'
 import { NewsletterError, prepareNewsletterContent } from '@nessie/team-admin'
-import { resolveEmailBodyMedia, withBodyInlineBudget } from '@nessie/team-admin/email-media'
+import { resolveEmailBodyMedia } from '@nessie/team-admin/email-media'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -25,8 +24,9 @@ import { resolveRunTeamId } from './access.js'
  * document by the designer's `email_set`, reduced as a stored campaign is, and
  * drawn by the newsletter's renderer with nothing counted and a footer that
  * says why the reader gets it and how to stop it. Pictures are files the run
- * may read, published and embedded by the email-media pipeline every other
- * agent email uses.
+ * may read, published by the email-media pipeline every other agent email
+ * uses and shown from the rendition's public address: a design may draw a
+ * picture as a background, which no mail app takes as an inline part.
  */
 
 export const SubscriberEmailArgsSchema = z.object({
@@ -69,9 +69,8 @@ export const subscriberEmailPictureIds = (document: NewsletterEmailDocument): st
 }
 
 export type SubscriberEmailPictures = {
-  /** Where each picture is drawn from: its `cid:` when it rides inside the email, else its public address. */
+  /** Each picture's public rendition address, by its attachment id. */
   sources: ReadonlyMap<string, string>
-  inlineImages: EmailInlineImage[]
 }
 
 /**
@@ -82,7 +81,7 @@ export type SubscriberEmailPictures = {
 export const prepareSubscriberEmailPictures = async (
   context: BuiltinToolRuntimeContext, pictureIds: readonly string[],
 ): Promise<SubscriberEmailPictures> => {
-  if (!pictureIds.length) return { inlineImages: [], sources: new Map() }
+  if (!pictureIds.length) return { sources: new Map() }
   const body = pictureIds.map((attachmentId) =>
     `![picture](${formatEmailPictureSource({ attachmentId, variant: 'plain' })})`).join('\n\n')
   const media = agentEmailMedia(context, 'send')
@@ -91,14 +90,12 @@ export const prepareSubscriberEmailPictures = async (
     authority: media.mediaAuthority, body, documentLinks: media.documentLinks,
     organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
   })
-  if (!resolved) return { inlineImages: [], sources: new Map() }
-  const shown = withBodyInlineBudget(resolved, [])
   const sources = new Map<string, string>()
-  for (const [key, picture] of shown.pictures) {
+  for (const [key, picture] of resolved?.pictures ?? []) {
     const source = parseEmailPictureSource(key)
     if (source) sources.set(source.attachmentId, picture.src)
   }
-  return { inlineImages: [...(shown.inlineImages ?? [])], sources }
+  return { sources }
 }
 
 export type RenderedSubscriberEmail = { html: string; text: string }

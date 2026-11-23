@@ -105,8 +105,9 @@ charge.
 
 ## The email
 
-Write it as a newsletter email: look at a design (`newsletter_design_list`
-with category travel, then `newsletter_design_read`) and build from its
+Write it as a newsletter email: look at the designs (`newsletter_design_list`;
+a digest or a story suits a report, and `query` finds one by its words), read
+one with its travel pictures (`newsletter_design_read`) and build from its
 blocks, or write your own. The newsletter tools that make campaigns are not
 for this; send with `email_subscribers_send`. Write in the family's language.
 

@@ -75,10 +75,11 @@ The model writes the newsletter builder's blocks, as `email_set` takes them
    stored campaign is. A refusal begins "Not sent:" and says why.
 2. Publishes its pictures through the email-media pipeline every agent email
    uses: a block's `pictureId` is a file the run may read (for example one
-   `web_picture_save` stored), published as a rendition and embedded by
-   `img-…@nessie` content id within the inline budget, else by its public
-   address. A picture the run cannot read stops the send before anything is
-   queued.
+   `web_picture_save` stored), published as a rendition and shown from its
+   public address (the public asset URL or the API mirror). Never inline: a
+   design may draw a picture as a background, which mail apps do not take as
+   an inline part. A picture the run cannot read stops the send before
+   anything is queued.
 3. Renders each recipient's copy with `renderNewsletterHtml` and
    `renderNewsletterText`: nothing counted (no pixel, links as written), and
    the `subscriberFooter` in the recipient's own app language
