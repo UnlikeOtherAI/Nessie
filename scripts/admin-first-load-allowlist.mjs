@@ -28,7 +28,6 @@ const SHELL = [
 
 const DOORWAY = [
   // ---- Conversation tabs ----
-  'admin/src/components/features/agents/AgentTriggerPanel.tsx -> admin/src/components/features/triggers/TriggerEditorDialog.tsx',
   // ---- Overlays, calls and tool rail ----
   // ---- Message cards ----
   'admin/src/components/features/billing/BillingRecoveryNotice.tsx -> admin/src/components/features/billing/UoaBillingBuyCreditsDialog.tsx',

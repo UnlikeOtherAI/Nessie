@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
@@ -12,10 +12,10 @@ import {
 } from '../../../facades/triggers/hooks'
 import type { AgentRecord, AgentTriggerRecord } from '../../../lib/api-client'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { EmptyState } from '../../shared/EmptyState'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
-import { TriggerEditorDialog } from '../triggers/TriggerEditorDialog'
 import { findTriggerActivity, groupTriggers } from '../triggers/trigger-groups'
 import { useChannels } from '../../../facades/channels/hooks'
 import { useTriggerRegistry } from '../triggers/useTriggersPageState'
@@ -34,6 +34,13 @@ import {
 } from './AgentDoneSchedules'
 import { AgentTriggerRow, type AgentTriggerRowActions } from './AgentTriggerRow'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
+
+// The editor opens on a press, so its code loads then and not with the list
+// (docs/standards/admin/first-load.md). Its two ways in start the load early:
+// the add link, and a row's Edit, reached through the list it sits in.
+const TriggerEditorDialog = lazyDoorway(() =>
+  import('../triggers/TriggerEditorDialog').then((module) => module.TriggerEditorDialog))
+const editorIntent = { onFocus: TriggerEditorDialog.preload, onPointerEnter: TriggerEditorDialog.preload }
 
 type AgentTriggerPanelProps = {
   dashboardId?: string
@@ -135,6 +142,11 @@ export const AgentTriggerPanel = ({
   const conversationDoorway = useAgentDmDoorway()
   const navigate = useOpenRoute()
   const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord; email?: boolean } | null>(null)
+  // Opened as a transition: an editor whose code is already there is then drawn
+  // at once, where an urgent update would show its empty placeholder first and
+  // React holds a placeholder for 300 ms.
+  const openEditor = (next: { trigger?: AgentTriggerRecord; email?: boolean }) =>
+    startTransition(() => setEditor(next))
   const [actionError, setActionError] = useState<string | null>(null)
 
   if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant') {
@@ -165,7 +177,7 @@ export const AgentTriggerPanel = ({
   }
   const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
   const actions: AgentTriggerRowActions = {
-    onEdit: (trigger) => setEditor({ trigger }),
+    onEdit: (trigger) => openEditor({ trigger }),
     onFire: (trigger) => {
       setActionError(null)
       fire.mutate({
@@ -258,8 +270,9 @@ export const AgentTriggerPanel = ({
                 className={`${quietLinkClass} disabled:cursor-not-allowed disabled:opacity-50`}
                 data-testid="agent-trigger-create"
                 disabled={agent.agentKind === 'personal_assistant' && Boolean(channelId) && !threadId}
-                onClick={() => setEditor(!isOrganizationAdmin ? { email: true } : {})}
+                onClick={() => openEditor(!isOrganizationAdmin ? { email: true } : {})}
                 type="button"
+                {...editorIntent}
               >
                 {!isOrganizationAdmin
                   ? t('triggers.addOfType', { type: emailText('emailReceived.label') })
@@ -289,7 +302,7 @@ export const AgentTriggerPanel = ({
             <SectionLabel>{t(`triggers.groups.${group.key}.title`)}</SectionLabel>
             <p className="text-xs text-[color:var(--tx3)]">{t(`triggers.groups.${group.key}.description`)}</p>
             {group.triggers.length > 0 || (group.key === 'event' && emailSources.length > 0) ? (
-              <ul className="grid divide-y divide-[color:var(--sep)]">
+              <ul className="grid divide-y divide-[color:var(--sep)]" {...(readOnly ? {} : editorIntent)}>
                 {group.key === 'event' ? emailSources.map(source => <ClientsEmailTriggerSourceRow
                   key={source.endpointId} source={source} />) : null}
                 {group.triggers.map((trigger) => (
@@ -343,7 +356,7 @@ const AgentScheduleEditor = ({ agent, channelId, threadId, trigger, email, onClo
   // target reconciliation would erase this conversation before its read finishes.
   if (channels.isLoading || channels.isError) return <QueryState query={channels}
     errorLabel={triggerText('emailReceived.loadError')} loadingLabel={commonText('loading')}>{() => null}</QueryState>
-  return <TriggerEditorDialog
+  return <Suspense fallback={null}><TriggerEditorDialog
         agents={[agent, ...registry.agents.filter(candidate => candidate.id !== agent.id)]}
         channels={registry.channels}
         defaultTarget={{ agentId: agent.id, targetChannelId: channelId, targetThreadId: threadId, targetKind: 'agent',
@@ -357,5 +370,5 @@ const AgentScheduleEditor = ({ agent, channelId, threadId, trigger, email, onClo
         {...(trigger ? { trigger } : {})}
         workflowInstallations={registry.workflowInstallations}
         workflowTemplates={registry.workflowTemplates}
-      />
+      /></Suspense>
 }
