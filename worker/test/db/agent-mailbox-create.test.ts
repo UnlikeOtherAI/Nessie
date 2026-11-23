@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { ensureAgentMailbox, retireAgentMailbox } from '@nessie/team-admin'
+import { ensureAgentMailbox } from '@nessie/team-admin'
 
 import { runDatabaseTest } from './support.js'
 
@@ -104,25 +104,6 @@ runDatabaseTest('concurrent reads of the same agent allocate one mailbox', async
     assert.equal(await prisma.agentMailbox.count({ where: { organizationId: seed.organizationId } }), 1)
     assert.equal(await prisma.channel.count({ where: { organizationId: seed.organizationId,
       systemChannelType: 'agent_email' } }), 1, 'and one operations room')
-  } finally {
-    await cleanup(prisma, seed.organizationId)
-    await prisma.$disconnect()
-  }
-})
-
-runDatabaseTest('a retired address is never handed out again', async () => {
-  const prisma = new PrismaClient()
-  const seed = await seedOrg(prisma)
-  try {
-    const input = { agentId: seed.agentId, baseDomain: 'nessie.works', createdByUserId: seed.userId,
-      organizationId: seed.organizationId, teamId: seed.teamId }
-    const mailbox = await ensureAgentMailbox(prisma, input)
-    assert.equal(await retireAgentMailbox(prisma, { mailboxId: mailbox.id,
-      organizationId: seed.organizationId, teamId: seed.teamId }), true)
-    // A recycled address would inherit the previous holder's correspondents.
-    const next = await ensureAgentMailbox(prisma, input)
-    assert.notEqual(next.address, mailbox.address)
-    assert.equal(await prisma.agentMailbox.count({ where: { address: mailbox.address } }), 1)
   } finally {
     await cleanup(prisma, seed.organizationId)
     await prisma.$disconnect()

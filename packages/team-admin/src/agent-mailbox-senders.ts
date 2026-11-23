@@ -16,10 +16,11 @@ type Db = PrismaClient | Prisma.TransactionClient
 
 export const listMailboxSenders = async (prisma: Db, mailboxId: string): Promise<MailboxSenders> => {
   const [allowed, blocked] = await Promise.all([
-    prisma.emailTrustedSender.findMany({ where: { mailboxId }, orderBy: { address: 'asc' }, select: { address: true } }),
-    prisma.emailBlockedSender.findMany({ where: { mailboxId }, orderBy: { address: 'asc' }, select: { address: true } }),
+    prisma.emailTrustedSender.findMany({ where: { mailboxId }, select: { address: true } }),
+    prisma.emailBlockedSender.findMany({ where: { mailboxId }, select: { address: true } }),
   ])
-  return { allowed: allowed.map((row) => row.address), blocked: blocked.map((row) => row.address) }
+  // Code-point order, so the lists read the same whatever the database collation does with `@`.
+  return { allowed: allowed.map((row) => row.address).sort(), blocked: blocked.map((row) => row.address).sort() }
 }
 
 const requireRule = (raw: string): string => {

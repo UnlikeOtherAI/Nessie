@@ -81,8 +81,8 @@ file is the rule**.
   caller can forget, and counting outside the transaction let two concurrent
   runs both pass the last slot. An email attachment asks the same
   agent-visibility question the mailbox reads ask, so the byte surface and the
-  conversation surface close together. Deleting a mailbox retires its address
-  permanently. Details: `AGENTS.md` → "Agent email"; plan:
+  conversation surface close together. An address is the mailbox's id and is
+  never reused; there is no route that removes an agent's address. Details: `AGENTS.md` → "Agent email"; plan:
   `docs/plans/2026-09-02-agent-email.md`; AWS setup: `docs/deployment/configuration.md`.
 
 ## Detail

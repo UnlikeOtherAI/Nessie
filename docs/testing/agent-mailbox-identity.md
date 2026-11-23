@@ -9,7 +9,7 @@ lock per agent, team and principal, with receiving and sending off.
 `resolveAgentMailboxAuthority` is the live read/edit gate, and
 `canReadAgentMailbox` applies it to a specific mailbox, including attachments
 and operations-room reads. A paused mailbox remains readable but cannot receive
-or send; retirement reserves its address permanently.
+or send, and keeps its address.
 
 Addresses carry no team, organisation or person label, so nothing is read from
 UOA to allocate one. The sender name reads the team's and organisation's
@@ -39,7 +39,7 @@ and address identity; resuming does not automatically restore sending.
 
 Focused coverage is `packages/team-admin/test/agent-mailbox-identity-db.test.ts`:
 concurrent first reads, one mailbox per person and team, principal separation,
-retirement never reusing an address, pause/resume, sender lists and concurrent
+pause/resume keeping the address, sender lists and concurrent
 Unicode agent names; `agent-mailbox-display.test.ts` and `uoa-team-names.test.ts`
 cover sender names.
 Run `test:agent-email-identity --filter=@nessie/team-admin` through Turbo with an exclusive migrated `DATABASE_URL`, bounded
