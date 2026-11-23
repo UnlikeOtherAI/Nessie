@@ -376,10 +376,7 @@ Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 Newsletter campaigns, sending, tracking and the email builder follow
 [newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
 through Turbo with `DATABASE_URL` exported, and the local headless
-`test:e2e:newsletter` screens and journeys. The designs package's own gate is
-`pnpm exec turbo run test --filter=@nessie/newsletter-designs` (no database);
-designs, brand and all 31 block kinds over `/mcp` are in `test:newsletter-mcp`
-on `@nessie/api`.
+`test:e2e:newsletter` screens and journeys. The design store's and brand panel's page tools run in the admin's `test:site-agents` and the local headless `test:e2e:site-agent-newsletter-designs` journey at 1280 and 390 ([capabilities](site-agent-capabilities.md)); `@nessie/newsletter-designs` has its own `test` (no database), and designs, brand and all 31 block kinds over `/mcp` are in `test:newsletter-mcp` on `@nessie/api`.
 The signup forms' embed script and its route also run alone, with no database:
 `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
 Signup forms in the admin, their hosted pages, marketing consent on a record,
