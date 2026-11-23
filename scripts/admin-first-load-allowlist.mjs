@@ -19,11 +19,8 @@ const DOORWAY = [
   // ---- Overlays, calls and tool rail ----
   // ---- Message cards ----
   // ---- Message feed ----
-  'admin/src/components/features/channels/ChannelMessageFeed.tsx -> admin/src/components/features/channels/DocumentStreamDialog.tsx',
-  'admin/src/components/features/channels/useThoughtProcessDialog.tsx -> admin/src/components/features/channels/ThoughtProcessDialog.tsx',
   // ---- Workspace root ----
   // ---- Composer ----
-  'admin/src/components/features/channels/ChannelComposer.tsx -> admin/src/components/features/channels/SecretCaptureDialog.tsx',
 ]
 
 const withReason = (edges) => new Map(edges.map((edge) => [edge, EXISTING]))

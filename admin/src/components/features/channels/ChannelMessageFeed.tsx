@@ -27,7 +27,7 @@ import { ChannelLiveStreamTail } from './ChannelLiveStreamTail'
 import { AgentLivenessHint } from './AgentLivenessHint'
 import { ThinkingBubble } from './ThinkingBubble'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
-import { useDocumentStreamDialog } from './DocumentStreamDialog'
+import { useDocumentStreamDialog } from './useDocumentStreamDialog'
 import { useThoughtProcessDialog } from './useThoughtProcessDialog'
 import type { FeedSteering } from './feed-steering'
 import { type FeedItem, type OptimisticMessage } from './channel-feed'
@@ -289,6 +289,8 @@ export const ChannelMessageFeed = ({
     documentSessions ?? EMPTY_DOCUMENT_SESSIONS,
     documentStore ?? emptyDocumentStore,
     threadId,
+    // Only a feed with a live document surface can be handed a popup to open.
+    documentStore !== undefined && pendingMessages.length > 0,
   )
   const { openPostedRun, openThoughtProcess, thoughtProcessDialog } = useThoughtProcessDialog(
     pendingMessages,
