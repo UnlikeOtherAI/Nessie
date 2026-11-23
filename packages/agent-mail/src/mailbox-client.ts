@@ -31,6 +31,12 @@ export type MailboxSearchQuery = {
   text?: string
   since?: Date
   unseenOnly?: boolean
+  /**
+   * Match only messages an external reader may see: never a draft and never a
+   * message already marked for deletion (`UNDRAFT UNDELETED`), so a hit cannot
+   * be produced by text that only exists in either.
+   */
+  admittedOnly?: boolean
   limit: number
 }
 
@@ -132,6 +138,7 @@ export const buildCriteria = (query: MailboxSearchQuery): ImapPart[] => {
     parts.push(`${keyword} `, { literal: value })
   }
   if (query.unseenOnly) parts.push('UNSEEN')
+  if (query.admittedOnly) parts.push(...(parts.length > 0 ? [' '] : []), 'UNDRAFT UNDELETED')
   push('FROM', query.from)
   push('SUBJECT', query.subject)
   push('TEXT', query.text)
@@ -157,6 +164,12 @@ export type MailboxClientOptions = DialOptions & {
   maxBufferBytes?: number
   /** Server secret used to authenticate opaque list-issued thread tokens. */
   threadTokenSecret?: string
+  /**
+   * A read on behalf of a program outside Nessie: folders open with EXAMINE,
+   * so no flag changes, and the thread surface admits only delivered mail
+   * (never `\Draft` or `\Deleted`). Human and sync reads leave this unset.
+   */
+  externalReader?: boolean
 }
 
 export type MailboxSearchResult = {
@@ -176,6 +189,7 @@ export const withImap = async <T>(
     { password: endpoints.password, username: endpoints.username },
     {
       ...options,
+      readOnlyFolders: options.externalReader === true,
       maxBufferBytes: Math.min(
         options.maxBufferBytes ?? MAX_CONNECTED_IMAP_LITERAL_BYTES,
         MAX_CONNECTED_IMAP_LITERAL_BYTES,

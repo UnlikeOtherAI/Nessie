@@ -25,6 +25,8 @@ export type FetchLike = (
     method?: string
     headers?: Record<string, string>
     body?: string
+    /** Cancels the request and any unread response body. */
+    signal?: AbortSignal
   },
 ) => Promise<FetchResponse>
 
@@ -217,12 +219,14 @@ export const requestJson = async (
     /** Bound a provider response before parsing it into our process. */
     maxResponseBytes?: number
     notFoundOk?: boolean
+    signal?: AbortSignal
   } = {},
 ): Promise<{ status: number; body: unknown; responseBytes?: number }> => {
   const response = await fetchImpl(input, {
     method: init.method,
     headers: init.headers,
     body: init.body,
+    ...(init.signal ? { signal: init.signal } : {}),
   })
   if (response.ok) {
     if (init.maxResponseBytes === undefined) {
