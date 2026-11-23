@@ -76,6 +76,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'dialog.',
   'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
     'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
+  'components/features/comms/newsletter/designs/BrandSettings.tsx':
+    'Each write reads its rejection with .then(saved, refused): useBrandWrite shows the refusal in that row\'s own '
+    + 'FormError, and the trade choice hands its promise to SavedSelect, which catches it and shows it under the select.',
   'pages/comms/CommsTrackingSettingsPage.tsx':
     'A refused tracking change renders update.isError as an inline alert beneath the switch (problem.generic).',
   'components/features/person-settings/FormOfAddressField.tsx':
