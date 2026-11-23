@@ -4,7 +4,7 @@ import { Input, Select } from '../../../components/shared/FormControls'
 import { FormField } from '../../../components/shared/FormField'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useCanModifyProject } from '../../../facades/projects/administration'
-import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
+import { projectBoardName } from '../../../facades/boards/board-name-presentation'
 import type { LinearDestinationDraft } from './linear-board-draft'
 
 /**

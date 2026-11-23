@@ -23,7 +23,7 @@ import type { FinderRootRow } from './FinderRootColumn'
 import { documentsTreeIcon, found, namedWith, openOnTreePress } from './documents-tree-rows'
 import { NewFolderRow } from './NewFolderRow'
 import { TablesIcon } from '../../tables/TablesIcon'
-import { pageExpansionId } from './useDocumentsTreeExpansion'
+import { pageExpansionId } from '../../../shared/useDocumentsTreeExpansion'
 import { SharedByLinkMark } from '../SharedByLinkMark'
 
 type ReadState = 'loading' | 'failed' | 'ready'

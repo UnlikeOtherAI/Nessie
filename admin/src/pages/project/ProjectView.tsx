@@ -5,7 +5,7 @@ import { useLocation, useParams } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
-import { projectBoardName } from '../../components/features/projects/board-name-presentation'
+import { projectBoardName } from '../../facades/boards/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
 import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
 import type {

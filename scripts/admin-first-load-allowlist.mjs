@@ -41,12 +41,7 @@ const SHELL = [
   'admin/src/layouts/admin-shell/comms-menu.ts -> admin/src/components/features/comms/outreach/outreach-model.ts',
   // ---- Projects sidebar ----
   'admin/src/layouts/admin-shell/ProjectsNavDialogs.tsx -> admin/src/components/features/projects/kanban/BoardCreateDialog.tsx',
-  'admin/src/layouts/admin-shell/ProjectsSidebarNav.tsx -> admin/src/components/features/knowledge/finder/project-documents-menu.ts',
   'admin/src/layouts/admin-shell/SidebarDialogs.tsx -> admin/src/components/features/projects/kanban/CreateTicketDialog.tsx',
-  'admin/src/layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx -> admin/src/components/features/knowledge/finder/project-documents-menu.ts',
-  'admin/src/layouts/admin-shell/projects-menu/project-section-items.tsx -> admin/src/components/features/projects/board-name-presentation.ts',
-  'admin/src/layouts/admin-shell/projects-menu/project-section-items.tsx -> admin/src/components/features/projects/kanban/BoardIcon.tsx',
-  'admin/src/layouts/admin-shell/projects-menu/useProjectsMenuExpansion.ts -> admin/src/components/features/knowledge/finder/useDocumentsTreeExpansion.ts',
   // ---- Channels sidebar and search ----
   'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/HighlightedText.tsx',
   'admin/src/layouts/admin-shell/TopBarSearch.tsx -> admin/src/components/features/search/SearchModeToggle.tsx',

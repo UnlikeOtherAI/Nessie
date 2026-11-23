@@ -7,7 +7,7 @@ import { FormError } from '../../../shared/FormActions'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { BoardIconField } from './BoardIconField'
-import { projectBoardName } from '../board-name-presentation'
+import { projectBoardName } from '../../../../facades/boards/board-name-presentation'
 
 type BoardCreateDialogProps = {
   boards: BoardRecord[]

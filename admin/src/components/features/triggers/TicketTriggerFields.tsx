@@ -8,7 +8,7 @@ import { PROVIDER_LABEL, useProjectSources } from '../../../facades/board-source
 import { Checkbox } from '../../primitives/Checkbox'
 import { Switch } from '../../primitives/Switch'
 import { SwitchRow } from '../../shared/SwitchRow'
-import { projectBoardColumnName, projectBoardName } from '../projects/board-name-presentation'
+import { projectBoardColumnName, projectBoardName } from '../../../facades/boards/board-name-presentation'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 import { TriggerFieldError, TriggerFieldSection, triggerFieldErrorAria } from './TriggerFieldParts'
 import { BoardResearchFields } from './BoardResearchFields'
