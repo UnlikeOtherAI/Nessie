@@ -585,15 +585,15 @@ equivalent:
 
 ### Agent email (Amazon SES)
 
-Hosted agent mailboxes give each agent its own address (`support@nessie.works`).
+Hosted agent mailboxes give each agent its own address (`{mailboxId}@agent.nessie.works`,
+under the `agent.` subdomain of `NESSIE_EMAIL_DOMAIN`).
 Amazon SES is integrated **directly** — the deployment's own account sends and
 receives, so an address is unique per deployment and there is no intermediary
 service.
 
 The feature is **off unless configured**, and partial configuration is named
-rather than degraded: the claim flow refuses with `AGENT_MAIL_UNCONFIGURED`
-listing the missing variables, the agent's Email address section (its page's
-Access tab) shows an owner that same list, the inbound route answers `503`, and the worker logs
+rather than degraded: the mailbox read answers that email is unavailable, the
+agent's Email section (its page's Access tab) says so, the inbound route answers `503`, and the worker logs
 `[worker.agent-email] disabled` at boot and registers no handlers. Required:
 `NESSIE_EMAIL_SES_REGION`, `NESSIE_EMAIL_DOMAIN`,
 `NESSIE_EMAIL_INBOUND_S3_BUCKET`, `NESSIE_EMAIL_SNS_TOPIC_ARN`. Credentials are

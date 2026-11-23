@@ -1,18 +1,24 @@
 # Agent email browser journey
 
 The agent Access tab uses `AgentEmailSection` for ordinary, private, built-in
-and Personal Assistant mailboxes. Its sending help explains that a person reviews each email and chooses Send or
-Cancel. The two independent checkboxes read the live
-mailbox/options management permission. The About tab links the allocated address
-to the mailbox. Turning email off keeps that address and the history doorway.
+and Personal Assistant mailboxes. Every agent shows its `{mailboxId}@agent.…`
+address, the name it sends as and Open inbox; the server allocates the address
+on the first read. Managers see **Receive email**, **Can write emails for you to
+send** (its help explains that a person presses Send on each one), **When an
+email arrives**, **Allowed senders**, **Blocked senders** and the company
+signature; readers see the address and the two switches disabled, and never
+request the sender lists. The About tab links the address to the mailbox.
+Turning receiving off keeps that address and the history doorway.
 
 `AgentMailboxPage` reuses `MailboxWorkspace`, `MailboxThreadList` and
-`MailConversation`. Inbox/Sent/Spam, pagination, search and the original message
-selection are URL state. Spam shows its rolling seven-day expiry. Managers can
-mark incoming mail as Spam or restore it; readers have the same content without
-those actions. The reader shows the exact sender address so that trust is a
-reviewable choice. Restoration explains the sender trust change and absence of a reply.
-Body search excludes Spam and opens the original conversation and message.
+`MailConversation`, the same mail components as Clients mail, and has no
+composer. Inbox/Sent/Quarantine/Spam, pagination, search and the original
+message selection are URL state. Held messages show why they are held and their
+rolling seven-day expiry. Managers can Mark as Spam, Block sender, Restore to
+Inbox (from Spam) and Release to Inbox (from Quarantine); readers have the same
+content without those actions. The reader shows the exact sender address so
+that allowing it is a reviewable choice. Body search excludes Spam and
+Quarantine and opens the original conversation and message.
 
 The conversation list remembers its 10/25/50/100 display size independently
 under `agent-mailbox-conversations`, within the current server/account/team.
@@ -34,22 +40,24 @@ URLs so real navigation and reloads exercise the same URL state. Ordinary
 production builds omit the entry. Under the flag, the fixture reads its workspace
 client/schema/screen-bar/billing contract sources and needs no production bundle.
 
-The journey checks generation and enablement with both permissions initially off,
-independent sending changes, reload persistence, preserved disabled history,
-Inbox/Sent/Spam, rolling expiry, restoration and sender trust, body search and
-original-message links, read-only inboxes, PA-owner management, unusable address
-labels, unavailable email, loading, failed reads with Retry, failed
-saves/restoration without a lost state, empty and refused inboxes, invalid
-address previews, pagination and reloads. At both widths it proves mailbox
+The journey checks an allocated address with both switches initially off,
+receiving and sending changes, saved instructions, invalid, added and removed
+sender rules, reload persistence, preserved history with receiving off,
+Inbox/Sent/Quarantine/Spam, hold reasons and rolling expiry, release,
+restoration and the allowed sender it adds, Block sender, body search and
+original-message links, read-only inboxes without composer or sender lists,
+PA-owner management, unavailable email, loading, failed reads with Retry,
+failed saves/restoration without a lost state, empty and refused inboxes,
+pagination and reloads. At both widths it proves mailbox
 size 100 is sent to the bounded API, survives a fresh visit and reload, and
 stays independent of the real Agents list's saved size 50.
-It also captures the PA controls and Spam view in all seven locales at phone width.
+It also captures the PA controls, Quarantine and Spam in all seven locales at phone width.
 It rejects unexpected API requests, browser errors and horizontal page overflow.
 Both 1280 px desktop and 390 px phone screenshots go to
 `e2e/screenshots/agent-email`, or `AGENT_EMAIL_SCREENSHOT_DIR` when set.
 
-The API suites own authorization, real sender trust, receipt processing and
-embedding safety. This deterministic browser suite proves rendering and request
+The API and worker suites own authorization, real sender screening, Jev
+screening, receipt processing and embedding safety. This deterministic browser suite proves rendering and request
 wiring; it makes no provider calls and does not claim real SES delivery.
 
 Hosted `email_send` approval uses the existing canonical `MailApprovalForm`,

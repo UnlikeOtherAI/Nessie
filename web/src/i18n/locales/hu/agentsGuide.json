@@ -170,12 +170,14 @@
     "figureCaption": "Hozzáférés: minden kapcsoló a megnyomáskor mentődik."
   },
   "email": {
-    "title": "Adjon neki e-mail-címet",
+    "title": "Az e-mail-címe",
     "steps": [
-      "Nyissa meg az ügynök <strong>Speciális</strong> lapját, válassza a <strong>Hozzáférés</strong> lehetőséget, és lépjen az <strong>E-mail</strong> részre.",
-      "Írja be a <strong>@ előtti nevet</strong>. A Nessie megmondja, hogy a cím <strong>Szabad</strong>-e vagy <strong>Foglalt</strong>.",
-      "Kapcsolja be az <strong>Írhat e-maileket, hogy Ön elküldje</strong> lehetőséget, ha a válaszokat piszkozatként kell megírnia. Mindegyiket Ön küldi el a <strong>Küldés</strong> gombbal.",
-      "A leveleit az ügynök e-mail-címéből olvassa, a <strong>Névjegy</strong> lapon a <strong>Hol dolgozik</strong> alatt, vagy a <strong>Beérkezett üzenetek megnyitása</strong> gombbal. A <strong>Spam</strong> mappába került levelek hét nap után törlődnek; a <strong>Visszaállítás a Beérkezettekbe</strong> gomb visszahozza azokat."
+      "Minden ügynöknek saját címe van. Nyissa meg az ügynök <strong>Speciális</strong> lapját, válassza a <strong>Hozzáférés</strong> lehetőséget, majd lépjen az <strong>E-mail</strong> részre: itt látja a címet és azt a nevet, amellyel küld: az ügynök nevét és a csapatáét.",
+      "Kapcsolja be az <strong>E-mail fogadása</strong> lehetőséget. Ekkor a csapat tagjai e-mailt küldhetnek neki. A Jev minden üzenetet előzetesen ellenőriz, és a <strong>Karantén</strong>ban tartja azt, ami át akarja venni az ügynök irányítását.",
+      "A <strong>Ha e-mail érkezik</strong> mezőben írja le, mit tegyen a postájával, például nyisson hibajegyet minden Sentry-riasztáshoz, majd nyomja meg az <strong>Utasítások mentése</strong> gombot. Utasítás nélkül a levelek a Beérkezettekben maradnak, és nem történik velük semmi.",
+      "Ha valaki a csapaton kívül is írhat neki, vegye fel az <strong>Engedélyezett feladók</strong> közé: egy címet, vagy @ és egy domainnevet, ami az adott domain minden címére vonatkozik. Azokat, akiknek Ön a <strong>Küldés</strong> gombbal írt, a rendszer automatikusan felveszi a listára. A <strong>Letiltott feladók</strong> leveleit a rendszer közvetlenül a <strong>Spam</strong> mappába teszi.",
+      "Ha az ügynöknek e-maileket kell írnia, kapcsolja be az <strong>E-mailek írása, amelyeket Ön küld el</strong> lehetőséget. Minden levelet Ön küld el a <strong>Küldés</strong> gombbal.",
+      "A <strong>Beérkezett üzenetek megnyitása</strong> gombbal olvashatja a leveleit és a teljes szálakat. Innen nem tud írni; kérje helyette az ügynököt. A <strong>Spam</strong> vagy a <strong>Karantén</strong> mappában lévő levelek hét nap után törlődnek. A <strong>Visszaállítás a Beérkezettekbe</strong> vagy a <strong>Kiengedés a Beérkezettekbe</strong> visszahozza az üzenetet, a <strong>Feladó letiltása</strong> pedig véglegesen megállít valakit."
     ],
     "note": "Az e-mail attól függ, hogyan van beállítva az Ön Nessie-je. Ahol nincs beállítva, a Hozzáférés lap ezt írja: <strong>Az e-mail itt még nem érhető el.</strong>"
   },
