@@ -23,7 +23,7 @@ import { NEWSLETTER_STOCK_INDUSTRIES, NEWSLETTER_STOCK_SLOT_IDS } from './newsle
  */
 
 const MARKUP = 'Markup: a blank line between paragraphs; "- " starts a list item, "1. " a numbered one, "> " a '
-  + 'quotation; **bold**, *italic*, [the words](https://address).'
+  + 'quotation; **bold**, *italic*, __underlined__, ~~struck~~, [the words](https://address).'
 
 const bare = (field: z.ZodTypeAny): z.ZodTypeAny => {
   if (field instanceof z.ZodOptional || field instanceof z.ZodNullable) return bare(field.unwrap())
@@ -54,7 +54,10 @@ function settingWords(name: string, field: z.ZodTypeAny, mark = false): string {
   const key = mark && needed(field) ? `${name}*` : name
   const inner = bare(field)
   if (inner instanceof z.ZodEnum) return `${key} (${(inner.options as string[]).join('|')})`
-  if (inner instanceof z.ZodNumber) return `${key} (number)`
+  if (inner instanceof z.ZodNumber) {
+    return inner.minValue !== null && inner.maxValue !== null ? `${key} (${inner.minValue}–${inner.maxValue})`
+      : `${key} (number)`
+  }
   if (inner instanceof z.ZodBoolean) return `${key} (true|false)`
   if (inner instanceof z.ZodArray) return `${key} [${shapeWords(inner.element as z.ZodTypeAny)}]`
   if (inner instanceof z.ZodObject) return `${key} ${shapeWords(inner)}`
@@ -82,8 +85,10 @@ const NOTES: Record<string, string> = {
   level: 'Heading: giant and display are oversized titles, h1 the email\'s title, h2 a section, h3 a small heading.',
   link: `Where a press leads. ${LINK_RULE}`,
   padding: 'Section, Card: the space around what it holds; with none a full-width Picture meets the edges.',
-  phone: 'Columns, Products: on a phone stack one under another (the default), keep side by side, or pair two across.',
-  pictureId: 'An id from the pictures listed. Left out with no stockId, the picture is a placeholder the person fills.',
+  phone: 'On a phone. Columns: stack one under another (the default), keep side by side, or pair two across. '
+    + 'Products: stack or pair.',
+  pictureId: 'An id from the pictures listed. Left out with no stockId, the picture is a placeholder the person '
+    + 'fills. In a change, null takes the team\'s picture away, which is also how a block changes to a stockId.',
   position: 'Hero: where the words sit over the picture: top, middle (the default) or bottom.',
   quiet: 'Text: a quieter tone for a date, a caption or small print; it stays readable wherever it sits.',
   shade: 'Hero: the veil over the picture: dark under white words, light under dark words, auto whichever suits the '
@@ -147,13 +152,19 @@ const PLACE = {
 const STYLE = {
   fontFamily: { type: 'string', description: 'A Google Fonts family, by its name.' },
   headingFontFamily: {
-    type: 'string', description: 'The headings\' own Google Fonts family; left out, they use fontFamily.',
+    type: ['string', 'null'],
+    description: 'The headings\' own Google Fonts family; left out, they use fontFamily. null goes back to that.',
   },
   accentColor: { type: 'string', description: 'Buttons and links, as #rrggbb.' },
   backgroundColor: { type: 'string', description: 'The page behind the email, as #rrggbb.' },
-  cardColor: { type: 'string', description: 'The card the email is written on, as #rrggbb; left out, white.' },
+  cardColor: {
+    type: ['string', 'null'], description: 'The card the email is written on, as #rrggbb; left out or null, white.',
+  },
   textColor: { type: 'string', description: 'As #rrggbb.' },
-  buttonShape: { type: 'string', enum: [...NEWSLETTER_BUTTON_SHAPES], description: 'Every button\'s corners.' },
+  buttonShape: {
+    type: ['string', 'null'], enum: [...NEWSLETTER_BUTTON_SHAPES, null],
+    description: 'Every button\'s corners; null goes back to the default.',
+  },
 }
 
 const tool = (name: NewsletterDesignerToolName, description: string, properties: object, required: string[]) =>

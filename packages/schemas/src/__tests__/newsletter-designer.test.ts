@@ -399,3 +399,43 @@ test('a block is accepted with only the settings the reference marks as needed, 
     'Heading', 'Text', 'Button', 'Social', 'Menu', 'Steps', 'Table', 'Gallery', 'Progress', 'Faq', 'Pricing', 'Products',
   ])
 })
+
+test('a picture of the team\'s is taken away or changed for a stock one by naming pictureId null', () => {
+  const toStock = made('email_update_block', { id: 'pic', pictureId: null, stockId: 'food/hero-1' })
+  const picture = findNewsletterBlock(toStock.state.document, 'pic')
+  assert.deepEqual(picture?.type === 'Picture' && [picture.props.pictureId, picture.props.stockId], [null, 'food/hero-1'])
+  // An optional setting named null is left out again; the picture stays a place to fill.
+  const emptied = made('email_update_block', { id: 'pic', stockId: null }, toStock.state)
+  const left = findNewsletterBlock(emptied.state.document, 'pic')
+  assert.ok(left?.type === 'Picture' && left.props.pictureId === null && !('stockId' in left.props))
+})
+
+test('what the designer reads it can write back: an emptied Social block, and every way words are set', () => {
+  // A person may take every page off a Social block; the email is still writable.
+  const withSocial = made('email_insert_block', { block: { type: 'Social', links: [] } })
+  const view = newsletterDesignerView(withSocial.state)
+  made('email_set', { blocks: view.blocks.map(({ id: _id, ...block }) => block) }, withSocial.state)
+  // Underline and struck words have marks of their own, so an agent's rewrite keeps them.
+  const set = made('email_update_block', { id: 'intro', text: '**Bold**, *slanted*, __underlined__ and ~~struck~~.' })
+  const intro = findNewsletterBlock(set.state.document, 'intro')
+  assert.ok(intro?.type === 'Text')
+  assert.match(intro.props.html, /<strong>Bold<\/strong>, <em>slanted<\/em>, <u>underlined<\/u> and <s>struck<\/s>\./)
+  const read = newsletterDesignerView(set.state).blocks.find((block) => block.id === 'intro') as { text?: string }
+  assert.equal(read.text, '**Bold**, *slanted*, __underlined__ and ~~struck~~.')
+  // An identifier with underscores is words, not markup.
+  const plain = made('email_update_block', { id: 'intro', text: 'Set snake_case__name__x first.' })
+  const kept = findNewsletterBlock(plain.state.document, 'intro')
+  assert.ok(kept?.type === 'Text' && !kept.props.html.includes('<u>'))
+})
+
+test('the style takes null for what goes back to its default, and the reference states ranges and phone choices', () => {
+  made('email_set_style', { headingFontFamily: null, cardColor: null, buttonShape: null })
+  const style = NEWSLETTER_DESIGNER_TOOLS.find((tool) => tool.function.name === 'email_set_style')
+    ?.function.parameters.properties as Record<string, { type?: unknown }>
+  for (const key of ['headingFontFamily', 'cardColor', 'buttonShape']) assert.deepEqual(style[key]?.type, ['string', 'null'])
+  assert.match(NEWSLETTER_DESIGNER_BLOCK_REFERENCE, /perRow \(2–4\)/)
+  assert.match(NEWSLETTER_DESIGNER_BLOCK_REFERENCE, /stars \(1–5\)/)
+  assert.match(NEWSLETTER_DESIGNER_BLOCK_REFERENCE, /value\* \(0–100\)/)
+  assert.match(NEWSLETTER_DESIGNER_BLOCK_REFERENCE, /Products: stack or pair\./)
+  assert.equal(refused('email_insert_block', { block: { type: 'Products', items: [], phone: 'keep' } }).includes('phone'), true)
+})

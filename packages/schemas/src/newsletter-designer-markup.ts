@@ -25,6 +25,8 @@ const QUOTE = /^\s*>\s?(.*)$/
 const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g
 const BOLD = /\*\*(?=\S)([^\n]*?\S)\*\*/g
 const ITALIC = /(^|[^*\w])\*(?=[^\s*])([^*\n]*?[^\s*])\*(?![*\w])/g
+const UNDERLINE = /(^|[^_\w])__(?=[^\s_])([^\n]*?[^\s_])__(?![_\w])/g
+const STRUCK = /~~(?=\S)([^\n]*?\S)~~/g
 /** Stands for a link while bold and italic are read, so an address is never taken for markup. */
 const HELD = '\u0000'
 const HELD_LINK = new RegExp(`${HELD}(\\d+)${HELD}`, 'g')
@@ -67,8 +69,8 @@ const proseNotLists = (lines: ReadonlyArray<Line | null>): Array<Line | null> =>
   return read
 }
 
-const marks = (text: string): string =>
-  text.replace(BOLD, '<strong>$1</strong>').replace(ITALIC, '$1<em>$2</em>')
+const marks = (text: string): string => text.replace(BOLD, '<strong>$1</strong>').replace(ITALIC, '$1<em>$2</em>')
+  .replace(UNDERLINE, '$1<u>$2</u>').replace(STRUCK, '<s>$1</s>')
 
 /** One line's words: escaped first, then links, then bold and italic. */
 const inline = (text: string): string => {
@@ -134,8 +136,10 @@ const tidy = (text: string): string =>
   text.split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).join('\n').trim()
 
 /**
- * Rich text to markup: what the designer is shown. Underline, strike-through
- * and a paragraph's alignment have no mark of their own; the words stay.
+ * Rich text to markup: what the designer is shown, with a mark for every way
+ * a person can set words (bold, italic, underline, struck, a link), so an
+ * email that is read and written back keeps them. A paragraph's own alignment
+ * has no mark: the block's `align` says where its paragraphs sit.
  */
 export const newsletterHtmlToMarkup = (html: string): string => {
   const blocks: string[] = []
@@ -166,6 +170,8 @@ export const newsletterHtmlToMarkup = (html: string): string => {
     if (tag === 'br') buffer += '\n'
     else if (tag === 'strong' || tag === 'b') buffer += '**'
     else if (tag === 'em' || tag === 'i') buffer += '*'
+    else if (tag === 'u') buffer += '__'
+    else if (tag === 's') buffer += '~~'
     else if (tag === 'a' && !closes) {
       href = decode(HREF.exec(attributes ?? '')?.[1] ?? '')
       if (href) buffer += '['
