@@ -9,7 +9,7 @@ import {
   type MicrosoftCapabilityId,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import { GoogleCapabilityIcon } from '../google/GoogleProductIcon'
+import { GoogleCapabilityIcon } from '../../shared/GoogleProductIcon'
 import { MicrosoftCapabilityIcon } from '../microsoft/MicrosoftCapabilityIcon'
 
 /**

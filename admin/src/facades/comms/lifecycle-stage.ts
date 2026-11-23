@@ -1,4 +1,4 @@
-import { seedHash } from './seed-hash'
+import { seedHash } from '../../lib/seed-hash'
 
 /**
  * A lifecycle stage's colour (docs/plans/2026-09-28-comms/inbox.md §2): one

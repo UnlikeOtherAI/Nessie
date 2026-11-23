@@ -4,7 +4,7 @@ import { lifecycleMenu, OUTBOX_LIFECYCLE_EXPANSION_ID, type ClientsMenuStageStat
 
 import {
   OUTBOX_PATH, OUTBOX_VIEWS, outboxCriteria, outboxPath, type OutboxCriteria, type OutboxView,
-} from '../../../components/features/comms/outbox/outbox-model'
+} from '../../../facades/comms/outbox-model'
 import type { IconName } from '../../../components/primitives/icons'
 import type { SidebarMenuGroup, SidebarMenuItem, SidebarMenuRow } from '../../../components/shared/sidebar-menu'
 

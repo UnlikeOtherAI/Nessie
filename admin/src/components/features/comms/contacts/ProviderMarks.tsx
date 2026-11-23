@@ -1,7 +1,7 @@
 import type { CommsContactChannel } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { providerChannels } from './contact-presentation'
 
 const MAX_MARKS = 4

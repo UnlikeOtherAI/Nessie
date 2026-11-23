@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { usePrepareOutbox } from '../../../facades/comms/prepare-outbox'
 import type { UseDraftResult } from '../../../navigation/useDraft'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { outboxItemPath } from './outbox/outbox-model'
+import { outboxItemPath } from '../../../facades/comms/outbox-model'
 import { unresolvedTemplateFields } from './outreach-templates/template-model'
 import { emptyReplyDraft, type ReplyDraft } from './reply-draft-state'
 

@@ -1,6 +1,6 @@
 import type { CommsLifecycleStage } from '@nessie/schemas'
 import { createElement } from 'react'
-import { LifecycleStageMark } from '../../../components/features/comms/LifecycleStageMark'
+import { LifecycleStageMark } from '../../../components/shared/LifecycleStageMark'
 import type { SidebarMenuChildren, SidebarMenuItem, SidebarMenuRow } from '../../../components/shared/sidebar-menu'
 
 export const INBOX_LIFECYCLE_EXPANSION_ID = 'inbox-lifecycle'

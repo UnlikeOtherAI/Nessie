@@ -2,7 +2,7 @@ import type { ConnectedMailSource } from '@nessie/schemas'
 import type { CSSProperties, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { GoogleProductMark } from '../google/GoogleProductIcon'
+import { GoogleProductMark } from './GoogleProductIcon'
 
 export type MailProvider = 'gmail' | 'icloud' | 'other' | 'outlook' | 'yahoo'
 

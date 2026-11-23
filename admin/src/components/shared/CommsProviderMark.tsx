@@ -3,8 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { providerName } from './provider-names'
-import { Icon } from '../../primitives/icons'
+import { providerName } from '../../facades/comms/provider-names'
+import { Icon } from '../primitives/icons'
 
 /**
  * The networks' own marks in their own colours — the way every inbox a

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useOutboxItems } from '../../../../facades/comms/outbox'
 import { commsReadAccessDenied } from '../../../../facades/comms/refresh'
 import { Icon } from '../../../primitives/icons'
-import { outboxItemPath } from './outbox-model'
+import { outboxItemPath } from '../../../../facades/comms/outbox-model'
 
 /**
  * "Sent from the Outbox — why" under a conversation's header, when a message

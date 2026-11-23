@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon, type IconName } from '../../../primitives/icons'
 import { Dialog } from '../../../shared/Dialog'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 
 /** The networks a channel can be on, as the marks the Inbox draws for them. */
 const PROVIDERS = ['email', 'facebook', 'instagram', 'sms', 'whatsapp'] as const

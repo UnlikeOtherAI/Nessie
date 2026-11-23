@@ -13,7 +13,7 @@ import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
 import {
   outboxItemsIn, type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
-} from './outbox-model'
+} from '../../../../facades/comms/outbox-model'
 
 /**
  * Clients › Outbox: the list beside the open message where both fit, as the
