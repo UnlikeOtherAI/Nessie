@@ -67,6 +67,9 @@ export const walkInContext = async (browser, width, shoot) => {
     if (path === '/api/comms/newsletter/campaigns') return json(route, { campaigns: [] })
     if (path === '/api/comms/newsletter/templates') return json(route, { templates: [] })
     if (path === '/api/comms/newsletter/settings') return json(route, SETTINGS)
+    // The record page also asks whether anyone is watching the record: nobody is.
+    if (path.endsWith('/watch/targets')) return json(route, { agentIds: [] })
+    if (path.endsWith('/watch')) return json(route, { watch: null })
     return fixture.respond(route, request)
   })
   const tab = await context.newPage()
