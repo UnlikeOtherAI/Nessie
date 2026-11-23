@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AgentConversationBrowser } from '../components/features/agents/conversations/AgentConversationBrowser'
-import { agentDisplayName } from '../components/features/agents/agent-display-name'
+import { agentDisplayName } from '../facades/agents/agent-display-name'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgents } from '../facades/agents/hooks'
