@@ -15,7 +15,9 @@ import {
   NewsletterCampaignUpdateSchema,
   NewsletterRecipientQuerySchema,
   NewsletterTemplateCreateSchema,
+  newsletterCampaignMatches,
   runNewsletterDesignerCall,
+  sortNewsletterCampaigns,
   type NewsletterCampaignStart,
 } from '@nessie/schemas'
 import {
@@ -49,14 +51,12 @@ import {
 } from './newsletter-access.js'
 import {
   newsletterCampaignLine,
-  newsletterCampaignMatches,
   newsletterCampaignText,
   newsletterChoicesText,
   newsletterNeedsLine,
   newsletterRecipientsText,
   newsletterReportText,
   newsletterTemplatesText,
-  sortNewsletterCampaignsAsHome,
 } from './newsletter-lines.js'
 import { NEWSLETTER_DESIGN_TOOL_RUNNERS } from './newsletter-design-tools.js'
 import { NEWSLETTER_DRAFT_TOOL_RUNNERS } from './newsletter-draft-tools.js'
@@ -149,7 +149,7 @@ export const runNewsletterCampaignListTool = async (
   ])
   const listNames = new Map(choices.lists.map((list) => [list.id, list.name]))
   // The Home's own order and search: by when it went, is due or was last changed; a name or subject containing q.
-  const shown = sortNewsletterCampaignsAsHome(campaigns.filter((campaign) => (!args.status
+  const shown = sortNewsletterCampaigns(campaigns.filter((campaign) => (!args.status
     || campaign.status === args.status) && newsletterCampaignMatches(campaign, args.q ?? '')))
   const start = Number(args.cursor ?? 0)
   const page = shown.slice(start, start + (args.limit ?? 25))

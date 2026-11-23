@@ -117,6 +117,24 @@ export const NewsletterCampaignSummarySchema = z.object({
 }).strict()
 export type NewsletterCampaignSummary = z.infer<typeof NewsletterCampaignSummarySchema>
 
+/** When a campaign is placed on the Newsletter home: when it was sent, is due, or was last changed. */
+export const newsletterCampaignMoment = (
+  campaign: Pick<NewsletterCampaignSummary, 'scheduledFor' | 'sentAt' | 'updatedAt'>,
+): string => campaign.sentAt ?? campaign.scheduledFor ?? campaign.updatedAt
+
+/** The Newsletter home's order, which an agent's list follows too: newest first by that moment, then by id. */
+export const sortNewsletterCampaigns = <Campaign extends Pick<NewsletterCampaignSummary,
+  'id' | 'scheduledFor' | 'sentAt' | 'updatedAt'>>(campaigns: readonly Campaign[]): Campaign[] => [...campaigns]
+  .sort((a, b) => newsletterCampaignMoment(b).localeCompare(newsletterCampaignMoment(a)) || a.id.localeCompare(b.id))
+
+/** The home's search: a plain contains match over the name and the subject, whatever the language. */
+export const newsletterCampaignMatches = (
+  campaign: Pick<NewsletterCampaignSummary, 'name' | 'subject'>, query: string,
+): boolean => {
+  const needle = query.trim().toLocaleLowerCase()
+  return !needle || [campaign.name, campaign.subject].some((value) => value.toLocaleLowerCase().includes(needle))
+}
+
 /** What every recipient's copy of a campaign shares, fixed when the send was admitted. */
 export const NewsletterSendContextSchema = z.object({
   language: UiLanguageSchema,
