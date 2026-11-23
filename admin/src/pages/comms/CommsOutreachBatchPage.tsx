@@ -2,7 +2,7 @@ import { useParams } from 'react-router-dom'
 
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { BatchScreen } from '../../components/features/comms/outreach/BatchScreen'
-import { OUTREACH_HOME_PATH } from '../../components/features/comms/outreach/outreach-model'
+import { OUTREACH_HOME_PATH } from '../../facades/comms/outreach-paths'
 
 /** One outreach batch: its setup until it is sent, its delivery after. */
 export const CommsOutreachBatchPage = () => {

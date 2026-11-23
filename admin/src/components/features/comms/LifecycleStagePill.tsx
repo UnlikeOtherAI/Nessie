@@ -1,8 +1,8 @@
 import type { CommsLifecycleStage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import { LifecycleStageMark } from './LifecycleStageMark'
-import { lifecycleStageTone } from './lifecycle-stage'
-import { salesStageText } from './sales-stage-text'
+import { LifecycleStageMark } from '../../shared/LifecycleStageMark'
+import { lifecycleStageTone } from '../../../facades/comms/lifecycle-stage'
+import { salesStageText } from '../../../facades/comms/sales-stage-text'
 
 export const LifecycleStagePill = ({ stage }: { stage: CommsLifecycleStage }) => {
   const { t } = useTranslation('comms')

@@ -2,7 +2,7 @@ import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { useTranslation } from 'react-i18next'
 
 import { CapabilityPicker } from '../comms/CapabilityPicker'
-import { GoogleCapabilityIcon } from './GoogleProductIcon'
+import { GoogleCapabilityIcon } from '../../shared/GoogleProductIcon'
 
 /** Google's first-connection picker, driven by the server's capability catalog. */
 export const GoogleConnect = () => {

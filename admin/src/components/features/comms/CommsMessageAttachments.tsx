@@ -10,7 +10,7 @@ import { AttachmentFileButton } from '../../shared/AttachmentFileButton'
 import { useAuthedObjectUrlFromPath, useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCommsAttachmentActions } from './comms-attachment-actions'
-import { isMetaProvider, providerName } from './provider-names'
+import { isMetaProvider, providerName } from '../../../facades/comms/provider-names'
 
 type StoredFile = CommsMessageAttachment & { id: string; downloadUrl: string; contentType: string; name: string }
 

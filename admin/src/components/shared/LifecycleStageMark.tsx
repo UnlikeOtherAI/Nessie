@@ -5,8 +5,8 @@ import {
   faFaceSmile, faFaceMeh, faFaceGrinWink, faFaceGrinBeam, faFaceFrown, faFaceSadTear, faFaceMehBlank,
 } from '@fortawesome/free-solid-svg-icons'
 import type { CrmField, SalesStage } from '@nessie/schemas'
-import { Icon } from '../../primitives/icons'
-import { lifecycleStageTone } from './lifecycle-stage'
+import { Icon } from '../primitives/icons'
+import { lifecycleStageTone } from '../../facades/comms/lifecycle-stage'
 
 const MARKS = {
   flag: faFlag, star: faStar, user: faUser, users: faUsers, handshake: faHandshake,

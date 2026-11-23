@@ -4,7 +4,7 @@ import type { OutreachBatchSummary } from '@nessie/schemas'
 
 import { formatDay } from '../newsletter/newsletter-format'
 import { BatchStatusPill } from './BatchesTable'
-import { outreachBatchPath } from './outreach-model'
+import { outreachBatchPath } from '../../../../facades/comms/outreach-paths'
 
 /** How many of a person's recent batches their record lists; the rest are on each batch's page. */
 export const RECORD_BATCHES_SHOWN = 5

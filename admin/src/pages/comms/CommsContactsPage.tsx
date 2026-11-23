@@ -19,7 +19,7 @@ import { SuggestionsView } from '../../components/features/comms/contacts/Sugges
 import { LinkSuggestionNote, UnlinkedContactsSection } from '../../components/features/comms/contacts/UnlinkedContacts'
 import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
-import { outreachNewBatchForListPath } from '../../components/features/comms/outreach/outreach-model'
+import { outreachNewBatchForListPath } from '../../facades/comms/outreach-paths'
 import { QueryState } from '../../components/shared/QueryState'
 import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'

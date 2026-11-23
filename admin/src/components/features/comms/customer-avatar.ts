@@ -1,4 +1,4 @@
-import { seedHash } from './seed-hash'
+import { seedHash } from '../../../lib/seed-hash'
 
 /**
  * The generated customer avatar (docs/plans/2026-09-28-comms/dashboard.md §6).

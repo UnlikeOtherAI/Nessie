@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import type { CommsTeam } from '../../../../facades/comms/teams'
-import { commsInboxPath } from '../inbox-criteria'
+import { commsInboxPath } from '../../../../facades/comms/inbox-criteria'
 import { fullDateLabel, queueDateLabel } from '../inbox-format'
 import type { PresenceState } from '../../../../lib/api-client'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'

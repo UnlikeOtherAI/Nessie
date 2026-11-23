@@ -11,7 +11,7 @@ import { ContextMenu } from '../../../overlays/ContextMenu'
 import { useContextMenu } from '../../../overlays/useContextMenu'
 import { Icon } from '../../../primitives/icons'
 import { Row } from '../../../shared/RowList'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { channelKey } from './contact-presentation'
 import { crmRecordPath } from '../../../../facades/comms-crm/records'
 

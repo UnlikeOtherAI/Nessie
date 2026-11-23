@@ -1,11 +1,11 @@
-import { LifecycleStageMark } from '../../../components/features/comms/LifecycleStageMark'
+import { LifecycleStageMark } from '../../../components/shared/LifecycleStageMark'
 import type { CommsLifecycleStage } from '@nessie/schemas'
 import type { CommsContactCounts, CommsEndpoint, ConnectedMailAccountRecord } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
-import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
-import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
-import { MailProviderMark } from '../../../components/features/mailbox/MailProviderMark'
+import { CommsProviderMark } from '../../../components/shared/CommsProviderMark'
+import { commsInboxPath, type CommsInboxCriteria } from '../../../facades/comms/inbox-criteria'
+import { MailProviderMark } from '../../../components/shared/MailProviderMark'
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
