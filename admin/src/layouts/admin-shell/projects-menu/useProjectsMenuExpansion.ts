@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import type { ProjectDocumentsMenu } from '../../../components/features/knowledge/finder/project-documents-menu'
-import { pageExpansionId } from '../../../components/features/knowledge/finder/useDocumentsTreeExpansion'
+import type { ProjectDocumentsMenu } from '../../../components/shared/project-documents-menu'
+import { pageExpansionId } from '../../../components/shared/useDocumentsTreeExpansion'
 import { groupExpansionId, type SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { getCookie, setCookie } from '../../../lib/storage'

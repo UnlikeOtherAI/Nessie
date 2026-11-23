@@ -12,7 +12,7 @@ import {
   type SidebarMenuModel,
   type SidebarMenuRow,
 } from '../src/components/shared/sidebar-menu/model'
-import { BoardIcon } from '../src/components/features/projects/kanban/BoardIcon'
+import { BoardIcon } from '../src/components/shared/BoardIcon'
 import type { BoardRecord } from '../src/facades/boards/hooks'
 import {
   buildProjectsMenuModel,

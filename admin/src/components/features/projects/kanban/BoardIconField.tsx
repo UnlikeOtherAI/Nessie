@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { EmojiField } from '../../../shared/EmojiField'
-import { BoardIcon } from './BoardIcon'
+import { BoardIcon } from '../../../shared/BoardIcon'
 
 type BoardIconFieldProps = {
   boardName?: string

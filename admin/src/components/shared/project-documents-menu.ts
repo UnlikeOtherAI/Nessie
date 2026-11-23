@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
-import type { SidebarMenuChildren } from '../../../shared/sidebar-menu'
+import type { SidebarMenuChildren } from './sidebar-menu'
 
 export type ProjectDocumentsMenu = {
   /** The project's documents, as the rows under its Docs row. */
