@@ -78,6 +78,7 @@ const AddContactsDialog = lazyDoorway(() =>
 | A tab panel or a pane shown on selection | `lazyDoorway`; a `Skeleton` fallback the size of the pane; preload the panel when its tab is focused or hovered |
 | A message card for one kind of message | `lazyDoorway`, as `TableCard` and `AppSetupCard` already are in `ChatMessageSurface.tsx`; the fallback reserves the card's height |
 | A bridge or listener that renders nothing | `lazyDoorway` mounted in `<Suspense fallback={null}>` |
+| A screen with a route | `lazy` in `router-lazy-pages.ts`, like every other screen. The conversation screen is also started ahead of its route with `earlyLoad` (`hooks/early-load.ts`), because most sessions land on it |
 | A provider whose context the shell reads | Keep the context and its thin provider in the shell zone; load the heavy part inside it |
 | A small pure helper, label, icon or model in a feature folder | Move it down to `components/shared`, `facades/<domain>` or `lib`, where both sides import it |
 | A library only one feature uses | Import it inside that feature, never from a shared module the shell loads |

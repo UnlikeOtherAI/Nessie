@@ -4120,7 +4120,7 @@ form.fb-address {
 }
 
 /* A lifecycle stage's colour: one tone per CRM stage key, never per translated
-   label (components/features/comms/lifecycle-stage.ts), shared by the Clients
+   label (facades/comms/lifecycle-stage.ts), shared by the Clients
    menu's stage icons and the Inbox rows' stage pills. */
 [data-stage-tone='info'] { --stage-text: var(--info-text); --stage-soft: var(--info-soft); }
 [data-stage-tone='success'] { --stage-text: var(--success-text); --stage-soft: var(--success-soft); }
