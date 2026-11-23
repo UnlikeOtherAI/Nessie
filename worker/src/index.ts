@@ -304,6 +304,7 @@ export const startWorker = async (
   })
   await registerWorkerIntegrationSubscriptions({
     humanAuthorityAdmission,
+    personDisplays,
     abortSignal: abortController.signal,
     config,
     encryptionKeyRing,
