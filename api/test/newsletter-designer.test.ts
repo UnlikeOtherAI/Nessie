@@ -7,6 +7,7 @@ import {
   NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_DEFAULT_STYLE,
   NEWSLETTER_DESIGNER_TOOL_NAMES,
+  NEWSLETTER_EMPTY_BRAND,
   NewsletterDesignerChatRequestSchema,
   NewsletterDesignerOperationSchema,
   applyNewsletterDesignerOperation,
@@ -134,7 +135,7 @@ const chat = async (
     modelProvider: 'openai',
     prisma: {} as PrismaClient,
     systemComponent: 'newsletter-designer',
-  }, {})
+  }, {}, NEWSLETTER_EMPTY_BRAND)
   const streamed = events(chunks)
   const operations = streamed.filter((frame) => frame.event === 'tool_call.done')
     .map((frame) => NewsletterDesignerOperationSchema.parse(frame.data['args']))
@@ -187,7 +188,7 @@ test('a request in any language or spelling reaches the model as written, and it
     assert.equal(sent[0]?.messages[1]?.role, 'user')
     assert.match(sent[0]?.messages[1]?.content ?? '', /New beans/)
     assert.deepEqual((sent[0]?.tools as Array<{ function: { name: string } }>).map((tool) => tool.function.name),
-      NEWSLETTER_DESIGNER_TOOL_NAMES)
+      [...NEWSLETTER_DESIGNER_TOOL_NAMES, 'email_list_designs', 'email_use_design'])
     assert.equal(sent[0]?.model, 'test-chat-model')
     assert.deepEqual(operations.map((operation) => operation.op), ['update', 'insert'])
     assert.deepEqual(streamed.map((frame) => frame.event), ['tool_call.done', 'tool_call.done', 'text.delta', 'done'])
@@ -308,7 +309,7 @@ test('later calls build on earlier ones: the server keeps the email as the turn 
   }), modelClient, {
     actorContext: actor(randomUUID(), randomUUID()), ledgerIdentity: null, model: 'test-chat-model', modelProvider: 'openai',
     prisma: {} as PrismaClient, systemComponent: 'newsletter-designer',
-  }, {})
+  }, {}, NEWSLETTER_EMPTY_BRAND)
   const operations = events(chunks).filter((frame) => frame.event === 'tool_call.done')
     .map((frame) => NewsletterDesignerOperationSchema.parse(frame.data['args']))
   assert.deepEqual(operations.map((operation) => operation.op), ['insert', 'insert', 'insert', 'meta', 'style'])
