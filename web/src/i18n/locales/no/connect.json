@@ -46,8 +46,9 @@
     "items": [
       "<strong>Saker:</strong> finne prosjekter og tavler, opprette, redigere og flytte saker, kommentere, legge ved filer, og administrere etiketter, sakstyper og sjekklister.",
       "<strong>Dokumenter:</strong> lese kunnskapsområdene dine, utarbeide og redigere dokumenter og spreadsheets, og be deg publisere ett.",
-      "<strong>Clients:</strong> lese og jobbe i kundeinnboksen på tvers av e-post, SMS, Facebook, Instagram og chat på nettsiden; holde kontakter og kontaktlister; forberede nyhetsbrevkampanjer, som en person alltid sender; og lese innsendte skjemaer fra kontaktskjemaer."
+      "<strong>Clients:</strong> alt du kan gjøre i Clients: innboksen for e-post, SMS, Facebook, Instagram og chat på nettsiden, Outbox, kontakter og kundeposter, outreach, nyhetsbrev, skjemaer, kanaler, telefonnumre og firmasignaturen for e-post. Noen trinn blir alltid hos deg: logge inn på en leverandørs egen side, skrive inn passord, betale, dele et dokument offentlig og svare på et godkjenningskort."
     ],
+    "phoneVerification": "Bekreft telefonnummeret ditt ved å åpne lenken fra appen og skrive inn SMS-koden i Nessie.",
     "start": "Start en samtale med noe som «list mine Nessie-prosjekter»."
   },
   "manage": {

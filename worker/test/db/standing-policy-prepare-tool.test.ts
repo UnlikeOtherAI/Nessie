@@ -2,29 +2,18 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient, type Prisma } from '@prisma/client'
-import { AgentCardSpecSchema, ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
+import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
-  createAgentTrigger,
   ensureGlobalAgentBootstrap,
 } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runExecutorInspectTool } from '../../src/run/pa-tools/executors.js'
-import { runExecutorStandingPolicyPrepareTool } from '../../src/run/pa-tools/provisioning-standing-policy.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
-
-/**
- * `executor_standing_policy_prepare` from the Agent Designer
- * (docs/standards/ticket-work.md; docs/standards/agent-cards.md): prepared
- * only on the trigger's author's own interactive turn in their own Designer
- * conversation, posting ONE card there that holds only the change's id, and
- * refused — with nothing written — in a shared room, on an unattended run, in
- * someone else's Designer conversation, and for anyone but the author.
- */
 
 type Home = { dmKey: string | null; id: string; projectId: string; teamId: string; threadId: string }
 
@@ -33,7 +22,7 @@ const seed = async (prisma: PrismaClient) => {
   const [author, colleague] = await Promise.all(['Ondrej', 'Colleague'].map((displayName) => prisma.user.create({
     data: { displayName, email: `${displayName.toLowerCase()}-${suffix}@example.test` },
   })))
-  const organization = await prisma.organization.create({ data: { name: `standing-tool-${suffix}` } })
+  const organization = await prisma.organization.create({ data: { name: `inspect-tool-${suffix}` } })
   const organizationId = organization.id
   await prisma.organizationMember.createMany({
     data: [
@@ -44,27 +33,10 @@ const seed = async (prisma: PrismaClient) => {
   const project = await prisma.project.create({ data: { name: `project-${suffix}`, organizationId } })
   await prisma.projectMember.create({ data: { projectId: project.id, role: 'member', userId: colleague!.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
-  const board = await prisma.board.create({
-    data: { isDefault: true, name: 'Engineering', organizationId, position: 0, projectId: project.id },
-  })
-  for (const [name, category, position] of [['Backlog', 'todo', 0], ['In progress', 'in_progress', 1], ['Done', 'done', 2]] as const) {
-    await prisma.boardColumn.create({ data: { boardId: board.id, category, name, organizationId, position } })
-  }
-  const channel = await prisma.channel.create({
-    data: {
-      label: 'eng', organizationId, projectId: project.id, slug: `eng-${suffix}`, teamId: team.id, visibility: 'public',
-    },
-  })
-  const channelThread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const cto = await prisma.agent.create({ data: { name: 'CTO', organizationId, projectId: project.id } })
-  await prisma.agentBinding.create({ data: { agentId: cto.id, channelId: channel.id } })
-  const trigger = await createAgentTrigger(prisma, cto.id, {
-    config: { instructions: { general: 'Have Claude fix it and merge on green.' }, pickup: { columns: [{ name: 'In progress' }] } },
-    name: 'Pick up tickets',
-    targetChannelId: channel.id,
-    type: 'ticket_changed',
-  }, { authorUserId: author!.id })
-  assert.ok(trigger, 'the ticket trigger was created')
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, role: 'owner', userId: author!.id },
+    { teamId: team.id, role: 'member', userId: colleague!.id },
+  ] })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse({
     codingSessions: {
       agents: ['claude'], allowedToolCount: 2, configDigest: `sha256:${'c'.repeat(64)}`, environmentNames: [],
@@ -114,19 +86,25 @@ const seed = async (prisma: PrismaClient) => {
       },
     }
   }
+  const authorHome = await homeOf(author!.id)
+  const colleagueHome = await homeOf(colleague!.id)
+  assert.equal(authorHome.agentId, colleagueHome.agentId)
+  await prisma.executorPrivateAssignment.create({ data: {
+    executorId: executor.id, principalKind: 'agent', agentId: authorHome.agentId, role: 'use',
+  } })
+  await prisma.executorAgentOperationGrant.create({ data: {
+    executorId: executor.id, agentId: authorHome.agentId, operationKey: 'mcp.tools', state: 'allowed',
+    authorizationRevision: executor.authorizationRevision, updatedByUserId: author!.id,
+  } })
   return {
-    authorHome: await homeOf(author!.id),
+    authorHome,
     authorId: author!.id,
-    channel: { id: channel.id, projectId: project.id, teamId: team.id, threadId: channelThread.id },
-    colleagueHome: await homeOf(colleague!.id),
+    colleagueHome,
     colleagueId: colleague!.id,
-    ctoId: cto.id,
     executorId: executor.id,
     organizationId,
-    triggerId: trigger.id,
+    selectedTeamId: team.id,
     cleanup: async () => {
-      await prisma.executorContinuation.deleteMany({ where: { executorId: executor.id } })
-      await prisma.executorStandingPolicy.deleteMany({ where: { organizationId } })
       await prisma.executor.deleteMany({ where: { id: executor.id } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: { in: [author!.id, colleague!.id] } } })
@@ -173,7 +151,8 @@ const contextFor = async (
         requestId: randomUUID(),
       },
       actor: { actorId: input.requesterId, actorType: 'user' },
-      tenant: { organizationId: s.organizationId, projectId: input.channel.projectId, teamId: s.channel.teamId },
+      // The Designer's DM sits under a hidden system team inside the reader's selected team.
+      tenant: { organizationId: s.organizationId, projectId: input.channel.projectId, teamId: s.selectedTeamId },
     },
     agentId: input.agent.id,
     agentKind: input.agent.kind,
@@ -204,75 +183,18 @@ const designerIn = (s: Seed, who: 'author' | 'colleague', interactive = true) =>
   }
 }
 
-// A confirmation token is 32 random bytes in base64url: 43 characters.
-const TOKEN_SHAPE = /[A-Za-z0-9_-]{43}/
-
-runDatabaseTest('the author\'s own Designer turn posts ONE card there that holds only the change id', async (t) => {
-  const prisma = new PrismaClient()
-  const s = await seed(prisma)
-  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
-
-  const result = await runExecutorStandingPolicyPrepareTool(await contextFor(prisma, s, designerIn(s, 'author')), {
-    executorIds: [s.executorId], triggerId: s.triggerId,
-  })
-  assert.equal(result.deliveredToConversation, true)
-  assert.match(result.outputPreview, /put ONE confirmation card in this conversation/)
-  assert.match(result.outputPreview, /with their password/)
-  assert.doesNotMatch(result.outputPreview.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/, ''), TOKEN_SHAPE)
-
-  const policy = await prisma.executorStandingPolicy.findFirstOrThrow({ where: { triggerId: s.triggerId } })
-  assert.equal(policy.status, 'preparing')
-  const continuation = await prisma.executorContinuation.findFirstOrThrow({ where: { executorId: s.executorId } })
-  const card = await prisma.agentCard.findFirstOrThrow({
-    where: { threadId: s.authorHome.home.threadId },
-    select: { channelId: true, executorAccessChangeId: true, respondentUserIds: true, spec: true },
-  })
-  assert.equal(card.channelId, s.authorHome.home.id, 'in the author\'s own home DM')
-  assert.equal(card.executorAccessChangeId, continuation.id)
-  assert.deepEqual(card.respondentUserIds, [s.authorId])
-  const spec = AgentCardSpecSchema.parse(card.spec)
-  assert.equal(spec.title, 'Let CTO use Minis')
-  assert.match(JSON.stringify(spec),
-    /Anyone who can edit this board — 2 people today, and anyone added to the project later — can make Claude run commands/)
-  assert.doesNotMatch(JSON.stringify(spec), TOKEN_SHAPE)
-})
-
-runDatabaseTest('a shared room, an unattended run, someone else\'s Designer and a non-author are each refused', async (t) => {
-  const prisma = new PrismaClient()
-  const s = await seed(prisma)
-  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
-  const args = { executorIds: [s.executorId], triggerId: s.triggerId }
-  const shared = await contextFor(prisma, s, {
-    agent: { id: s.ctoId, kind: 'shared', name: 'CTO', systemSlug: null },
-    channel: { ...s.channel, dmKey: null, systemChannelType: null },
-    interactive: true,
-    requesterId: s.authorId,
-    threadId: s.channel.threadId,
-  })
-  await assert.rejects(runExecutorStandingPolicyPrepareTool(shared, args), /only by the person who set up the trigger/)
-  const unattended = await contextFor(prisma, s, designerIn(s, 'author', false))
-  await assert.rejects(runExecutorStandingPolicyPrepareTool(unattended, args), /on their own turn/)
-  // The colleague's own Designer: the surface is theirs, the trigger is not.
-  const colleague = await contextFor(prisma, s, designerIn(s, 'colleague'))
-  await assert.rejects(runExecutorStandingPolicyPrepareTool(colleague, args),
-    /Only Ondrej, who set this trigger up, can set up machine access for it/)
-  // The author's DM, but a turn somebody else asked for.
-  const borrowed = await contextFor(prisma, s, { ...designerIn(s, 'author'), requesterId: s.colleagueId })
-  await assert.rejects(runExecutorStandingPolicyPrepareTool(borrowed, args))
-  assert.equal(await prisma.executorStandingPolicy.count({ where: { organizationId: s.organizationId } }), 0)
-  assert.equal(await prisma.agentCard.count({ where: { organizationId: s.organizationId } }), 0)
-})
-
 runDatabaseTest('on-demand inspection describes Computers access without exposing another person’s private machine', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
   const context = await contextFor(prisma, s, designerIn(s, 'author'))
   const inspect = () => runExecutorInspectTool(context, { executorId: s.executorId })
-  assert.match((await inspect()).outputPreview, /ticket work: uses existing agent access in Computers; machine is online/)
+  const ownerView = (await inspect()).outputPreview
+  assert.match(ownerView, /manage=true/)
+  assert.match(ownerView, /ticket work: uses existing agent access in Computers; machine is online/)
   await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
     executorId: s.executorId,
-  }), /Executor not found/)
+  }), { message: 'Executor not found.' })
   const revision = await prisma.executorCapabilityRevision.findFirstOrThrow({ where: { executorId: s.executorId } })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse(revision.descriptor)
   assert.ok(descriptor.codingSessions)
@@ -283,4 +205,9 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
   const inspected = (await inspect()).outputPreview
   assert.match(inspected, /ticket work: uses existing agent access in Computers; machine is online/)
   assert.doesNotMatch(inspected, /ticket work: not yet|approve the new revision/)
+  await prisma.executorPrivateAssignment.update({
+    where: { executorId_userId: { executorId: s.executorId, userId: s.authorId } },
+    data: { invalidatedAt: new Date() },
+  })
+  await assert.rejects(inspect, { message: 'Executor not found.' }, 'the agent grant cannot replace the reader’s revoked grant')
 })

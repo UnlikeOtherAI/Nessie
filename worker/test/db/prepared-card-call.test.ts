@@ -3,12 +3,16 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { AgentCardSpecSchema, type AgentCardSpec } from '@nessie/schemas'
-import { createAgentRecord } from '@nessie/team-admin'
+import { createAgentRecord, renderAgentCardPlainText } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { withMessageNotes } from '../../src/run/execute/message-notes.js'
+import { loadConversation, readSettledCard } from '../../src/run/execute/prompt-conversation.js'
+import { runMessageHistoryTool } from '../../src/run/pa-tools/message-history.js'
 import { claimPreparedCardCall, recordPreparedCardOutcome } from '../../src/run/execute/prepared-card-call.js'
 import type { RunContext } from '../../src/run/execute/types.js'
-import { loadMessageCardNotes } from '../../src/run/message-cards.js'
+import { loadMessageCards } from '../../src/run/message-cards.js'
 import { claimCardWithTypedAnswer, loadAnswerableCard } from '../../src/run/orchestrate-card-answer.js'
 import { postAgentCard } from '../../src/run/pa-tools/agent-card-post.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -165,14 +169,14 @@ runDatabaseTest('a pressed prepared button’s call is claimed once and its outc
   assert.equal(await claimFor(otherRun.id), null, 'Postgres keeps the claim to one run')
   assert.ok(await claimFor(answerRun.id), 'the claiming run may pick it up again after a crash')
 
-  const [before] = [...(await loadMessageCardNotes(prisma, s.organizationId, [posted.messageId])).values()]
-  assert.match(before!, /Fri 14:00 \(runs room_book\)/)
-  assert.match(before!, /room_book started as prepared/)
+  const [before] = [...(await loadMessageCards(prisma, s.organizationId, [posted.messageId])).values()]
+  assert.match(before!.note, /resolved: Fri 14:00/)
+  assert.match(before!.note, /room_book started as prepared/)
 
   await recordPreparedCardOutcome(prisma, claimed!, { preparedCompleted: true, runId: answerRun.id })
   assert.equal(await claimFor(answerRun.id), null, 'a finished call never runs again')
-  const [after] = [...(await loadMessageCardNotes(prisma, s.organizationId, [posted.messageId])).values()]
-  assert.match(after!, /room_book ran as prepared and succeeded/)
+  const [after] = [...(await loadMessageCards(prisma, s.organizationId, [posted.messageId])).values()]
+  assert.match(after!.note, /room_book ran as prepared and succeeded/)
 })
 
 runDatabaseTest('a typed answer right under the card claims it as a press would', async (t) => {
@@ -248,4 +252,66 @@ runDatabaseTest('an approved continuation takes over the suspended run\u2019s cl
   assert.deepEqual(approved?.call, claimed.call, 'the exact prepared call, so the approval proof matches')
   const row = await prisma.agentCard.findUniqueOrThrow({ where: { id: posted.cardId } })
   assert.deepEqual(row.preparedExecution, { runId: continuation.id })
+})
+
+
+runDatabaseTest('a card reference reopens only the admitted text twin in its original thread', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+
+  const tool = context(prisma, s)
+  await prisma.teamMember.createMany({ data: [{ teamId: s.teamId, userId: s.ownerId }], skipDuplicates: true })
+  tool.actorContext = await prepareLocalFixtureActor(prisma, tool.actorContext)
+  const runContext = tool.runContext!
+  const card = AgentCardSpecSchema.parse({
+    ...spec, blocks: [
+      { type: 'text', markdown: 'Aquarium has level access and a hearing loop. '.repeat(40) },
+      { type: 'text', markdown: 'Atlas is upstairs. '.repeat(80) },
+      { type: 'text', markdown: 'The design team needs the hearing loop. '.repeat(35) },
+    ],
+  })
+  const original = renderAgentCardPlainText(card)
+  const posted = await postAgentCard(tool, runContext, { card, expiresAt: null, respondentUserIds: [s.ownerId] })
+  const answer = 'Friday.\nI need the hearing loop.'
+  await personSays(prisma, s, answer, posted.messageId)
+  const reader = {
+    compactSettledCards: true, consumedSources: createConsumedSourceSink(), organizationId: s.organizationId,
+    threadId: s.threadId, viewer: { kind: 'user' as const, userId: s.ownerId,
+      scopes: await prisma.messageBasisScope.findMany({ where: { messageId: posted.messageId },
+        select: { scopeType: true, scopeId: true } }) },
+    // Read as the room. A subsequently added private source is inaccessible.
+    addedRestriction: () => [],
+  }
+  const window = async () => (await loadConversation(prisma, reader)).turns
+  assert.equal((await window()).find(turn => turn.id === posted.messageId)?.content, original)
+  await prisma.agentCard.update({ where: { id: posted.cardId }, data: { status: 'resolved', resolvedActionKey: 'friday' } })
+  const turns = await window()
+  const projected = turns.find(turn => turn.id === posted.messageId)
+  assert.ok(projected)
+  assert.equal(projected.content, original)
+  assert.ok(withMessageNotes(projected).includes(posted.messageId))
+  assert.ok(!withMessageNotes(projected).includes('Atlas'))
+  assert.match(projected.cardNote!, /resolved: Fri 14:00/)
+  assert.ok(turns.some(turn => turn.role === 'user' && turn.content === answer))
+
+  runContext.readSettledCard = async ({ messageId, threadId, viewerUserId, consumedSources }) => {
+    assert.equal(threadId, reader.threadId)
+    assert.equal(viewerUserId, reader.viewer.userId)
+    return readSettledCard(prisma, { ...reader, consumedSources }, messageId)
+  }
+  const readPage = (cardRef = posted.messageId) => runMessageHistoryTool(tool, { cardRef })
+  const first = (await readPage()).outputPreview
+  const next = /\nnextCardRef=(\S+)$/.exec(first)
+  assert.ok(next)
+  assert.equal(first.slice(0, next.index) + (await readPage(next[1]!)).outputPreview, original)
+  assert.equal(await readSettledCard(prisma, { ...reader, threadId: randomUUID() }, posted.messageId), null)
+  assert.equal(await readSettledCard(prisma, { ...reader, withholdConversation: true }, posted.messageId), null)
+  await prisma.messageBasisScope.create({ data: {
+    messageId: posted.messageId, organizationId: s.organizationId, scopeId: randomUUID(), scopeType: 'project',
+  } })
+  assert.ok(!(await window()).some(turn => withMessageNotes(turn).includes(posted.messageId)))
+  await assert.rejects(readPage(), /unavailable/)
+  await prisma.message.update({ where: { id: posted.messageId }, data: { deletedAt: new Date() } })
+  assert.equal(await readSettledCard(prisma, reader, posted.messageId), null)
 })

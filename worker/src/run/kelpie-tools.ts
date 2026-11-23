@@ -9,7 +9,7 @@ import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
   reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
   trustedKelpieImageReference, kelpieSendingClientId } from '@nessie/runtime/kelpie'
-import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
+import { createKelpieResumeHook } from '../checkpoint-admission.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
 import { presentKelpieOnSendingDevice } from './kelpie-presentation.js'

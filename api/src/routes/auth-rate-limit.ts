@@ -162,6 +162,21 @@ export const guardAuthRequest = async (
   return false
 }
 
+/** Shared IP and account counters for telephone verification in Profile and MCP. */
+export const guardTelephoneVerification = (
+  rateLimiter: RateLimiter, config: NessieConfig, actor: AuthorizedActionContext,
+  request: { ip: string; userAgent?: string | null },
+) => rateLimiter.guard({
+  rules: {
+    ip: rateLimitFor(config, 'telephoneVerificationIp'),
+    account: rateLimitFor(config, 'telephoneVerificationAccount'),
+  },
+  ip: request.ip,
+  accountIdentity: actor.actor.actorId,
+  auditContext: actor,
+  userAgent: request.userAgent ?? null,
+})
+
 /** Per-owner guard for MCP secret writes: IP + actor account counters. */
 export const guardMcpSecretWrite = async (
   rateLimiter: RateLimiter,

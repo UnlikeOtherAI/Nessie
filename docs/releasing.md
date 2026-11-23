@@ -91,6 +91,7 @@ and [mobile model publication](testing/local-dictation.md).
 | `/desktop/<version>/<asset>.sha256` | The file's SHA-256, beside it. | A year, immutable |
 | `/desktop/latest/<asset>` | The newest published copy of each asset, for a link that must not change, such as one in a README. A browser may keep it for up to four hours. | Minutes at the edge |
 | `/releases.json` | The manifest. | One minute |
+| `/` and `/index.html` | No object: a Cloudflare redirect rule on the `nessie.works` zone (phase `http_request_dynamic_redirect`) answers 301 to [nessie.works/download](https://nessie.works/download), the one download page. | Browser default for 301 |
 
 Asset names are the stable names the release workflows stage
 (`Nessie-Windows-Setup.exe`, `Nessie-macOS-Apple-Silicon.dmg`, and so on).

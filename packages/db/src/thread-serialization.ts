@@ -142,10 +142,12 @@ export const purposeDrainsAlone = (purpose: string | undefined): boolean =>
 // when there is nothing to drain (no pendings, or a run is already in flight
 // again). A drain-alone row is deliberately the one-row exception above.
 export const drainPendingThreadMessages = async (
-  prisma: PrismaClient,
-  input: { agentId: string; principalUserId?: string; threadId: string },
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { agentId: string; principalUserId?: string; threadId: string; onlyMessageId?: string },
 ): Promise<string | null> => {
-  return prisma.$transaction(async (tx) => {
+  // A card recovery drains just its committed answer in the transaction that releases the old run.
+  return '$transaction' in prisma ? prisma.$transaction(drain) : drain(prisma)
+  async function drain(tx: Prisma.TransactionClient) {
     await acquireThreadRunLock(tx, input.agentId, input.principalUserId, input.threadId)
     const active = await findActiveThreadRun(
       tx,
@@ -164,6 +166,7 @@ export const drainPendingThreadMessages = async (
       where: {
         agentId: input.agentId,
         threadId: input.threadId,
+        ...(input.onlyMessageId ? { messageId: input.onlyMessageId } : {}),
         ...runPrincipalWhere(input.principalUserId),
       },
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
@@ -352,7 +355,7 @@ export const drainPendingThreadMessages = async (
       }),
     )
     return run.id
-  })
+  }
 }
 
 // Terminal-path drain: a failure here must never turn an already-terminal run

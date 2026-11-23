@@ -125,7 +125,8 @@ test('peer continuations retain channel placement and the original requester', a
         outcomeModelProvider: 'openai', outcomeModel: 'pinned-model', modelContextWindowTokens: 128000 }),
     },
     runCheckpoint: {
-      findUnique: async () => ({ consumedByRunId: null }),
+      findUnique: async ({ where }: { where: { id: string } }) => ({ id: where.id, reason: 'token_limit',
+        sources: { version: 1, links: [], investigationReceipts: [] }, consumedByRunId: null }),
       updateMany: async () => ({ count: 1 }),
     },
     task: { create: async () => ({ id: '00000000-0000-4000-8000-000000000099' }) },
@@ -223,7 +224,7 @@ test('peer continuations retain channel placement and the original requester', a
           note: 'Verified working notes.',
           reason: 'token_limit',
           runId: ids.run,
-          sources: [{ title: 'Source', url: 'https://example.test/source' }],
+          sources: { version: 1, links: [{ title: 'Source', url: 'https://example.test/source' }], investigationReceipts: [] },
         }
       },
       // The writing run consumed no checkpoint of its own.
@@ -240,6 +241,7 @@ test('peer continuations retain channel placement and the original requester', a
     principalUserId: null,
     // An auto-continuation is unattended: it resumes only what was claimed for it.
     resumer: null,
+    authorizeInvestigations: async () => {},
     rootMessageId: resolveReplyRootMessageId(
       { id: ids.trigger, rootMessageId: null },
       null,
@@ -324,7 +326,8 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOw
         goalOwnerId: input.goalOwned ? 'goal-owner' : null, goalOwnerKind: input.goalOwned ? 'outcome_job' : null }),
     },
     runCheckpoint: {
-      findUnique: async () => ({ consumedByRunId: input.consumedByRunId }),
+      findUnique: async () => ({ id: source.checkpointId, reason: 'token_limit',
+        sources: { version: 1, links: [], investigationReceipts: [] }, consumedByRunId: input.consumedByRunId }),
       updateMany: async () => ({ count: 1 }),
     },
     task: { create: async () => ({ id: '00000000-0000-4000-8000-0000000000b4' }) },

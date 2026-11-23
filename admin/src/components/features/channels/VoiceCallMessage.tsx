@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
+import { useMessageAttachmentSource } from '../../shared/message-attachment-source'
+import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { HoverHint } from '../../primitives/HoverHint'
@@ -97,31 +98,6 @@ const SpokenTurns = ({ body }: { body: string[] }) => {
   )
 }
 
-export type VoiceCallRecord = {
-  compacted: boolean
-  transcriptAttachmentId: string | null
-}
-
-/**
- * Reads the server-written `metadata.voiceCall`, or null when the message is
- * not a call record.
- *
- * Structural, never a reading of the text: the API writes this key itself when
- * it records a hang-up. Records written before compaction shipped carry no
- * `compacted` flag and read as the fallback shape, which is exactly what they
- * are.
- */
-export const readVoiceCallRecord = (metadata: unknown): VoiceCallRecord | null => {
-  const voiceCall = (metadata as { voiceCall?: unknown } | undefined)?.voiceCall
-  if (!voiceCall || typeof voiceCall !== 'object') return null
-  const record = voiceCall as { compacted?: unknown; transcriptAttachmentId?: unknown }
-  return {
-    compacted: record.compacted === true,
-    transcriptAttachmentId:
-      typeof record.transcriptAttachmentId === 'string' ? record.transcriptAttachmentId : null,
-  }
-}
-
 export type VoiceCallMessageProps = {
   /** True when the body is a generated compaction rather than raw turns. */
   compacted: boolean
@@ -136,12 +112,13 @@ export type VoiceCallMessageProps = {
 const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) => {
   const { t } = useTranslation('channels')
   const { token } = useAuthSession()
+  const source = useMessageAttachmentSource()
   const [downloading, setDownloading] = useState(false)
   const size = formatBytes(Number(attachment.sizeBytes))
 
   const download = () => {
     setDownloading(true)
-    downloadAuthedPath(`/api/attachments/${attachment.id}`, attachment.filename, token)
+    downloadAuthedPath(source?.filePath(attachment.id) ?? attachmentPath(attachment.id), attachment.filename, token)
       .catch(() => undefined)
       .finally(() => setDownloading(false))
   }

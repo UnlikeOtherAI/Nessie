@@ -133,10 +133,27 @@ const RunCompletionDeliverySchema = z.discriminatedUnion('kind', [
   }),
 ])
 
+/** Pointers and the digest of the exact selected evidence admitted into the model transcript. */
+export const InvestigationReceiptsSchema = z.array(z.object({
+  questionId: z.string().uuid(),
+  sourceMessageId: z.string().uuid(),
+  evidenceHash: z.string().regex(/^[0-9a-f]{64}$/),
+}).strict()).max(64)
+export type InvestigationReceipt = z.infer<typeof InvestigationReceiptsSchema>[number]
+
+// The server writes the evidence receipts in the same update as the narrative note.
+export const NarrativeCheckpointSourcesSchema = z.object({
+  version: z.literal(1),
+  links: z.array(z.object({ title: z.string().optional(), url: z.string() })),
+  investigationReceipts: InvestigationReceiptsSchema,
+}).strict().refine(({ investigationReceipts }) =>
+  new Set(investigationReceipts.map(r => r.questionId)).size === investigationReceipts.length)
+
 /** Required work queued atomically with a successful run's terminal commit. */
 export const RunCompletionFollowupJobPayloadSchema = z.object({
   completedAt: TimestampSchema,
   delivery: RunCompletionDeliverySchema,
+  investigationReceipts: InvestigationReceiptsSchema.optional(),
   iterations: z.number().int().nonnegative(),
   planId: z.string().uuid(),
   responseText: z.string(),

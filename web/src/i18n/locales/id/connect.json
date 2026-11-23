@@ -46,8 +46,9 @@
     "items": [
       "<strong>Tiket:</strong> mencari proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, serta mengelola label, jenis tiket, dan daftar periksa.",
       "<strong>Dokumen:</strong> membaca ruang pengetahuan Anda, membuat draf dan mengedit dokumen serta spreadsheet, dan meminta Anda menerbitkan salah satunya.",
-      "<strong>Klien:</strong> membaca dan mengerjakan kotak masuk pelanggan melalui email, SMS, Facebook, Instagram, dan obrolan situs web; menyimpan kontak dan daftar kontak; menyiapkan kampanye buletin, yang selalu dikirim oleh seseorang; serta membaca kiriman formulir kontak."
+      "<strong>Klien:</strong> semua yang dapat Anda lakukan di Clients: kotak masuk pelanggan melalui email, SMS, Facebook, Instagram, dan obrolan situs web; Outbox; kontak dan catatan pelanggan; komunikasi dengan pelanggan; buletin; formulir; saluran; nomor telepon; dan tanda tangan email perusahaan. Beberapa langkah selalu dilakukan sendiri: masuk di halaman penyedia, mengetik kata sandi, membayar, membagikan dokumen secara publik, dan menjawab kartu persetujuan."
     ],
+    "phoneVerification": "Untuk memverifikasi nomor telepon Anda, buka tautan dari aplikasi dan masukkan kode SMS di Nessie.",
     "start": "Mulailah percakapan dengan sesuatu seperti “daftar proyek Nessie saya”."
   },
   "manage": {

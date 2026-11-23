@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { ApprovalResumeStateSchema, type ApprovalResumeState, type RunExecuteJobPayload } from '@nessie/schemas'
-import { ResumeRollback, resumeSuspendedRun, updateApprovalCardsStatus,
+import { prepareNarrativeReader, resumeRunWithNarrativeAdmission } from '@nessie/worker/checkpoint-admission'
+import { ResumeRollback, updateApprovalCardsStatus,
   type RunResumeFailure } from '@nessie/team-admin'
 import { prepareRunOwnerGrant } from './run-owner-authority.js'
 
@@ -41,11 +42,15 @@ export const resumeParkedApprovalRun = async (
 ): Promise<ResumeApprovalResult> => {
   try {
     const source = await prisma.approvalRequest.findUnique({ where: { id: approvalId },
-      select: { runId: true, organizationId: true } })
+      select: { runId: true, organizationId: true, resumeState: true } })
     if (!source?.runId) throw new ResumeRollback('invalid_resume_state')
     const ownerGrant = await prepareRunOwnerGrant(prisma, {
       runId: source.runId, organizationId: source.organizationId,
     }, humanAuthority)
+    const saved = ApprovalResumeStateSchema.safeParse(source.resumeState)
+    const reader = await prepareNarrativeReader(prisma, { id: source.runId }, {
+      actor: saved.data?.actorContext, admission: humanAuthority,
+    })
     return await prisma.$transaction(async (tx) => {
       const approval = await tx.approvalRequest.findFirst({
         where: { action: select.action, id: approvalId, status: { in: select.statuses } },
@@ -80,7 +85,7 @@ export const resumeParkedApprovalRun = async (
       if (!scoped) throw new ResumeRollback('invalid_resume_state')
 
       const continuation = continuationFor(approval, resumeState.data)
-      const resumed = await resumeSuspendedRun(tx, {
+      const resumed = await resumeRunWithNarrativeAdmission(tx, {
         actorContextExtra: continuation.actorContextExtra,
         ownerGrant,
         ...(continuation.deepCrmContinuation ? { deepCrmContinuation: continuation.deepCrmContinuation } : {}),
@@ -95,7 +100,7 @@ export const resumeParkedApprovalRun = async (
         runId: approval.runId,
         suspendedStatus: 'waiting_approval',
         triggerMessageId: resumeState.data.messageId,
-      })
+      }, reader)
 
       await updateApprovalCardsStatus(tx, {
         approvalId: approval.id,

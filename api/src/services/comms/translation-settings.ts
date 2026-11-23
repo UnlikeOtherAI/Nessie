@@ -65,18 +65,23 @@ export const writeTranslationSettings = async (
     throw new CommsTranslationError(400, AGENT_MODEL_TIER_ERROR_CODES.TIER_UNAVAILABLE,
       'That level is not offered to this team.')
   }
-  if ((current?.revision ?? 1) !== body.expectedRevision) {
-    throw new CommsTranslationError(409, 'TRANSLATION_SETTINGS_CHANGED', 'Translation settings changed; reload them.')
-  }
+  const revisionChanged = () => new CommsTranslationError(
+    409, 'TRANSLATION_SETTINGS_CHANGED', 'Translation settings changed; reload them.',
+  )
+  if ((current?.revision ?? 1) !== body.expectedRevision) throw revisionChanged()
   const fields = {
     enabled: body.enabled, model: null, modelTier: body.modelTier, provider: null, updatedByActorId: input.actorId,
   }
-  const policy = current
-    ? await prisma.commsTranslationPolicy.update({
+  const [policy] = current
+    ? await prisma.commsTranslationPolicy.updateManyAndReturn({
       data: { ...fields, revision: { increment: 1 } },
-      where: { teamId: input.teamId },
+      where: { teamId: input.teamId, revision: body.expectedRevision },
     })
-    : await prisma.commsTranslationPolicy.create({ data: { ...fields, revision: 2, teamId: input.teamId } })
+    : await prisma.commsTranslationPolicy.createManyAndReturn({
+      data: [{ ...fields, revision: 2, teamId: input.teamId }],
+      skipDuplicates: true,
+    })
+  if (!policy) throw revisionChanged()
   return {
     availableTiers,
     canManage: true,

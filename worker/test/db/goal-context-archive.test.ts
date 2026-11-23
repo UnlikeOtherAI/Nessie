@@ -105,8 +105,8 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
       assert.deepEqual(await readContextView(prisma, original.runId), originalView,
         'a new physical projection never rewrites the original protected manifest')
       const rows = await prisma.runContextEvidence.findMany({ where: { runId: next.runId, contextKey: 'root' } })
-      const row = rows.find(item => (item.sources as Array<{ goalRevision?: { revision: number } }>)
-        .some(receipt => receipt.goalRevision?.revision === 2))
+      const row = rows.find(item => (item.sources as { receipts: Array<{ goalRevision?: { revision: number } }> })
+        .receipts.some(receipt => receipt.goalRevision?.revision === 2))
       assert(row)
       const recovered = JSON.parse((await controller.execute({ action: 'evidence', evidenceId: row.id }, 'archive')).output)
       assert.equal(JSON.parse(recovered.text).bytes, assignment.archivedBlocks[0]!.bytes)

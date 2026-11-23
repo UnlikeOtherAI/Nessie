@@ -34,6 +34,9 @@ const createLabelThroughField = async (page, dialog, name) => {
   await combobox.fill(name)
   await page.getByRole('option', { name: `Create label “${name}”` }).click()
   await dialog.locator('.admin-token-input-token').filter({ hasText: name }).waitFor()
+  // The multiselect stays open for another label after a successful creation.
+  await combobox.press('Escape')
+  await page.getByRole('listbox', { name: 'Labels' }).waitFor({ state: 'hidden' })
 }
 
 // The token field's footer is the doorway to the ticket's board's Labels tab.
@@ -93,14 +96,18 @@ export const exerciseTicketActivity = async ({
   assert.match(task.detail ?? '', /^## Acceptance criteria/mu, 'the description is stored as Markdown with its heading')
   assert.match(task.detail ?? '', /^[-*] First criterion/mu, 'the description is stored as Markdown with its list')
 
-  // Reopened, the read view renders the Markdown rather than echoing it.
+  // An existing description starts as an excerpt. Expanding it restores the
+  // Markdown heading and list in the shared editor.
   let dialog = await openTaskDetails(page, title)
-  const readView = dialog.getByTestId('task-description-read')
-  await readView.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
-  assert.equal(await readView.getByRole('listitem').count(), 2, 'the description list renders as two list items')
-  await readView.getByRole('listitem').filter({ hasText: 'Second criterion' }).waitFor()
-  assert.equal(await readView.getByText('## Acceptance criteria').count(), 0, 'no raw Markdown in the read view')
-  await dialog.getByRole('button', { name: 'Edit description' }).waitFor()
+  const excerpt = dialog.getByRole('button', { name: 'Description — select to edit' })
+  assert.equal(await excerpt.innerText(), 'Acceptance criteria First criterion Second criterion')
+  await excerpt.click()
+  const editor = dialog.getByRole('textbox', { name: 'Description' })
+  await editor.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
+  assert.equal(await editor.getByRole('listitem').count(), 2, 'the description retains both list items')
+  await editor.getByRole('listitem').filter({ hasText: 'Second criterion' }).waitFor()
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+  await excerpt.waitFor()
 
   await createLabelThroughField(page, dialog, labelName)
   // The label saves as it is added; the dialog only closes.

@@ -79,6 +79,7 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       // return: its notice, on the tab the provider belongs to.
       intent: {
         consume: ['authorize', 'code', 'connected', 'error', 'provider'],
+        hash: ['telephoneChallenge'],
         state: ['tab', 'filter', 'status', 'team'],
       },
       parent: admin ? undefined : 'origin',

@@ -57,7 +57,7 @@ export const readDocumentPublicLink = async (
 ): Promise<DocumentPublicLinkRead | PublicLinkError> => {
   const page = await readPublicLinkPage(db, person, pageId)
   if (!page) return missing
-  const reader = await publicLinkPersonViewer(db, person)
+  const reader = await publicLinkPersonViewer(db, person, 'read-or-revoke')
   if (!reader || !await readPersonDocument(db, page, reader)) return forbidden
   const policy = await documentPublicLinksAllowed(db, person)
   const blockedBy = publicLinkPageBlock(page) ?? (!policy ? 'policy'
@@ -73,12 +73,19 @@ type LinkAuditRequest = { ipAddress?: string | undefined; userAgent?: string | u
 const auditLink = (
   tx: Prisma.TransactionClient, person: PublicLinkPerson, page: { id: string; projectId: string; spaceId: string },
   action: 'kb.page.public_link_created' | 'kb.page.public_link_revoked', request?: LinkAuditRequest,
-): Promise<void> => writeAuditEntryInTransaction(tx, {
-  organizationId: person.organizationId, teamId: person.teamId, projectId: page.projectId,
-  actorType: 'user', actorId: person.userId, action, resourceType: 'knowledge_page',
-  resourceId: page.id, outcome: 'success', requestId: person.actorContext.actionContext.requestId,
-  ipAddress: request?.ipAddress ?? null, userAgent: request?.userAgent ?? null, metadata: { spaceId: page.spaceId },
-})
+): Promise<void> => {
+  const { agentCredentialId, requestId } = person.actorContext.actionContext
+  return writeAuditEntryInTransaction(tx, {
+    organizationId: person.organizationId, teamId: person.teamId, projectId: page.projectId,
+    actorType: 'user', actorId: person.userId, action, resourceType: 'knowledge_page',
+    resourceId: page.id, outcome: 'success', requestId,
+    ipAddress: request?.ipAddress ?? null, userAgent: request?.userAgent ?? null,
+    metadata: {
+      spaceId: page.spaceId,
+      ...(agentCredentialId ? { agentCredentialId, via: 'mcp_agent_credential' } : {}),
+    },
+  })
+}
 
 export const createDocumentPublicLink = async (
   db: PrismaClient, person: PublicLinkPerson, pageId: string, request?: LinkAuditRequest,
@@ -117,7 +124,7 @@ export const revokeDocumentPublicLink = async (
   db: PrismaClient, person: PublicLinkPerson, pageId: string, organizationAdmin: boolean, request?: LinkAuditRequest,
 ): Promise<PublicLinkError | null> => {
   if (!await readPublicLinkPage(db, person, pageId)) return missing
-  const reader = organizationAdmin ? null : await publicLinkPersonViewer(db, person)
+  const reader = organizationAdmin ? null : await publicLinkPersonViewer(db, person, 'read-or-revoke')
   return db.$transaction(async (tx) => {
     const page = await readPublicLinkPage(tx, person, pageId)
     if (!page) return missing
@@ -218,7 +225,7 @@ export const emailDocumentLinks: EmailDocumentLinks = {
     )
     if (!teamId || !pageIds.length) return descriptions
     const scope = { ...person, teamId }
-    const reader = await publicLinkPersonViewer(db, scope)
+    const reader = await publicLinkPersonViewer(db, scope, 'read-or-revoke')
     if (!reader) return descriptions
     const allowed = await documentPublicLinksAllowed(db, scope)
     const origin = allowed ? await readOrigin(db, person.organizationId) : null

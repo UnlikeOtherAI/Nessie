@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { BASIC_CATALOG_ID, BASIC_CHAT_CAPABILITIES } from '@nessie/schemas'
 import type { SecretResolver } from '@nessie/mcp-manage'
 import { buildExternalProductContext, NESSIE_CONCEPTS, type LedgerAttribution } from '@nessie/runtime'
 import type {
@@ -296,8 +297,11 @@ const cardAt = (captured: Captured, index: number): Record<string, unknown> => {
 
 test('happy path: persists reply with mapped uiCards, external ids, and saved conversationId', async () => {
   const { deps, payload, context, captured } = makeHarness()
+  const surface = { version: '1.0', createSurface: { catalogId: BASIC_CATALOG_ID, surfaceId: 'signal',
+    components: [{ id: 'root', component: 'Text', text: 'Signal details' }] } }
   let seenArgs: Record<string, unknown> | null = null
-  const callChat: ExternalChatCaller = async ({ args, transport }) => {
+  const callChat: ExternalChatCaller = async ({ args, transport, meta }) => {
+    assert.deepEqual(meta, { 'nessie.works/a2ui': BASIC_CHAT_CAPABILITIES })
     seenArgs = args
     assertDeepSignalTransport(transport)
     return {
@@ -309,7 +313,7 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
         turnId: 'turn-3',
         reply: 'Here are your signals.',
         activities: [{ label: 'Scan markets', status: 'complete' }],
-        cards: [{ title: 'AAPL risk', status: 'warning', summary: 'Volatility rising.' }],
+        cards: [{ title: 'AAPL risk', status: 'warning', summary: 'Volatility rising.' }, surface],
       }),
     }
   }
@@ -327,7 +331,8 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
   assert.equal(message.content, 'Here are your signals.')
   assert.equal(message.role, 'assistant')
 
-  assert.equal(allCards(captured).length, 2)
+  assert.equal(allCards(captured).length, 3)
+  assert.deepEqual(cardAt(captured, 2), surface)
   assert.equal(cardAt(captured, 0).kind, 'integration')
   assert.equal(cardAt(captured, 0).productSlug, 'deepsignal')
   assert.equal(cardAt(captured, 0).status, 'completed') // activity `complete` -> `completed`
@@ -349,7 +354,8 @@ test('happy path: persists reply with mapped uiCards, external ids, and saved co
   assert.ok(captured.runStatus.includes('completed'))
   assert.deepEqual(captured.connectorUsage, [{ success: true }])
   assert.ok(captured.sse.some((e) => e.event === 'stream.start'))
-  assert.ok(captured.sse.some((e) => e.event === 'stream.done'))
+  const done = captured.sse.find((e) => e.event === 'stream.done')?.data as { metadata: unknown }
+  assert.deepEqual(done.metadata, message.metadata)
 
   assert.equal(captured.inboundUpdates.length, 1)
   const inbound = captured.inboundUpdates[0]

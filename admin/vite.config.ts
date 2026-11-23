@@ -110,6 +110,7 @@ export default defineConfig(({ command, mode }) => {
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
   const executorApiPublicUrl = resolveExecutorApiPublicUrl(env, apiPort, command === 'serve')
   const uploadSourceMaps = command === 'build' && Boolean(env.SENTRY_AUTH_TOKEN)
+  const chatSurfaceFixture = env.NESSIE_CHAT_SURFACE_E2E_FIXTURE === '1'
   const includeMemberManagementFixture = env.NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE === '1'
   const includeAppConnectScopeFixture = env.NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE === '1'
   const includeAgentProposalCardFixture = env.NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE === '1'
@@ -215,6 +216,10 @@ export default defineConfig(({ command, mode }) => {
   } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
+  ...(chatSurfaceFixture ? { optimizeDeps: { entries: ['index.html'] } } : {}),
+  ...(includeResearchBriefFixture ? { optimizeDeps: { entries: ['e2e/research-brief/index.html'] } } : {}),
+  ...(env.NESSIE_THOUGHT_STEERING_E2E_FIXTURE === '1'
+    ? { optimizeDeps: { entries: ['e2e/thought-steering/index.html'] } } : {}),
   ...(includeLocalOllamaAgentsFixture ? { optimizeDeps: { entries: ['e2e/local-ollama-agents/index.html'] } } : {}),
   ...(includeReplyBroadcastFixture ? { optimizeDeps: { entries: ['e2e/reply-broadcast/index.html'] } } : {}),
   ...(includeAgentSetupFixture || includeAgentStoreFixture ? { optimizeDeps: { entries: [
@@ -397,7 +402,7 @@ export default defineConfig(({ command, mode }) => {
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeEmailMediaFixture || includeOutboxFixture || includeAgentEmailFixture || includeAttachmentViewerFixture
-      || includeSharedDocumentFixture || includeEmailSignaturesFixture
+      || includeSharedDocumentFixture || includeEmailSignaturesFixture || chatSurfaceFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture
       || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
@@ -429,6 +434,7 @@ export default defineConfig(({ command, mode }) => {
     // firmlink path) where fsevents does not deliver change events, so Vite's
     // native watcher never fires and HMR appears dead. Poll instead so every
     // source edit reliably triggers an HMR update.
+    ...(chatSurfaceFixture ? { hmr: false as const } : {}),
     watch: { usePolling: true, interval: 150 },
   },
   preview: {

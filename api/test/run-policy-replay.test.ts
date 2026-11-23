@@ -57,6 +57,7 @@ const fixture = async (prisma: PrismaClient) => {
     data: {
       runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id,
       generation: 1, note: 'The decision was confirmed.', reason: 'token_limit',
+      sources: { version: 1, links: [], investigationReceipts: [] },
     },
   })
   const cleanup = async () => {

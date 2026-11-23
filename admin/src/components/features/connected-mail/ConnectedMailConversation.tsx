@@ -13,7 +13,7 @@ type ConnectedMailConversationProps = {
   /** Stable source/account/folder/thread owner; message slices do not define identity. */
   scopeKey: string
   conversation: ConnectedMailConversation
-  onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
+  onReply?: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
   ownAddress?: string
 }
 
@@ -56,7 +56,7 @@ export const ConnectedMailConversationView = ({
                 ...file, id: `${message.id}:${index}`, mime: file.contentType,
               }))} />
           ) : null}
-          <div className="mt-3 flex flex-wrap gap-2">
+          {onReply && <div className="mt-3 flex flex-wrap gap-2">
           <button
             className="admin-button admin-button-secondary"
             onClick={() => onReply(message)}
@@ -69,7 +69,7 @@ export const ConnectedMailConversationView = ({
             onClick={() => onReply(message, 'all')} type="button">
             <Icon name="reply" size="sm" />{t('compose.replyAll')}
           </button> : null}
-          </div>
+          </div>}
         </article>
         )
       }} />

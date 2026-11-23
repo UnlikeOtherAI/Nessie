@@ -60,7 +60,9 @@ export const createContinuationSourceFixture = async (t: TestContext, options: {
   if (!options.legacy) await captureRunAuthorityOrigin(prisma, run.id, actor)
   const task = await prisma.task.create({ data: { organizationId, agentId: agent.id, runId: run.id,
     status: 'inbox', purpose: 'Original continuation fixture' } })
-  const checkpoint = await prisma.runCheckpoint.create({ data: { organizationId, runId: run.id,
+  const checkpoint = await prisma.runCheckpoint.create({ data: {
+    sources: { version: 1, links: [], investigationReceipts: [] },
+    organizationId, runId: run.id,
     agentId: agent.id, threadId: thread.id, reason: 'token_limit', note: 'Continue exact original source' } })
   if (options.busy) await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
     principalUserId, status: 'running', authorityCapturePending: false } })
@@ -84,10 +86,10 @@ export const createContinuationSourceFixture = async (t: TestContext, options: {
       return typeof value === 'function' ? value.bind(target) : value
     },
   })
-  const unchanged = async (extraRuns = 0) => {
+  const unchanged = async (extraRuns = 0, deferredJobs = 0) => {
     assert.equal(await prisma.run.count({ where: { agentId: agent.id } }), baselineRuns + extraRuns)
     assert.equal(await prisma.task.count({ where: { organizationId } }), 1)
-    assert.equal(await prisma.queueJob.count({ where: queuedWhere }), 0)
+    assert.equal(await prisma.queueJob.count({ where: queuedWhere }), deferredJobs)
     assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } })).consumedByRunId, null)
   }
   assert.equal(await prisma.organizationMember.count({ where: { organizationId } }), 0)

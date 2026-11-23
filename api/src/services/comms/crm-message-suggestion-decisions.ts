@@ -4,7 +4,7 @@ import { ClientProfileMappingSchema, CommsCrmSuggestionDecisionInputSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 import type { z } from 'zod'
 
-import { createSuggestionRecord, confirmSuggestionRecord, preflightSuggestionRecord,
+import { createSuggestionRecord, confirmSuggestionRecord, preflightSuggestionRecord, reconcileSuggestionRecord,
   restoreDefinitiveRefusal } from './crm-message-suggestion-actions.js'
 import { competingPersonEmail, personSuggestionEmail, suggestionActionReason,
   suggestionAuthorityMatches, suggestionConversation,
@@ -180,4 +180,13 @@ export const confirmCrmMessageSuggestion = async (deps: Deps, actor: AuthorizedA
     await deps.publish(claimed)
     throw error
   }
+}
+
+export const reconcileCrmMessageSuggestion = async (deps: Deps, actor: AuthorizedActionContext,
+  id: string, recordId: string): Promise<Result> => {
+  const row = await rowFor(deps, actor, id)
+  const updated = await reconcileSuggestionRecord(deps.prisma, deps.crm, actor, row, recordId)
+  await deps.publish(updated)
+  return CommsCrmSuggestionDecisionResponseSchema.parse({ state: 'done',
+    suggestion: await viewFor(deps, actor, updated) })
 }

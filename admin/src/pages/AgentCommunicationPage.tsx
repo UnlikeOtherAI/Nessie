@@ -47,7 +47,7 @@ export const AgentCommunicationPage = () => {
           query={query}
         >
           {() => <ChannelMessageFeed follow={false} scopeKey={communicationId}
-            readOnly authorIdentities={identities}
+            projectedReceipt readOnly authorIdentities={identities}
             channelId={detail?.channel.id ?? null}
             agentById={noAgents} agentMap={noAgents}
             editingContent="" editingMessageId={null}

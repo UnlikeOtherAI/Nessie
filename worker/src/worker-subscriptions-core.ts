@@ -170,7 +170,7 @@ subscribe(
   { concurrency: runConcurrency, signal: abortSignal },
 )
 subscribe(GOAL_DISPATCH_TOPIC, async (job) => {
-  await dispatchGoalContinuation(prisma, job.payload)
+  await dispatchGoalContinuation(prisma, job.payload, deps.humanAuthorityAdmission)
 }, { signal: abortSignal })
 subscribe(
   RUN_COMPLETION_FOLLOWUP_TOPIC,

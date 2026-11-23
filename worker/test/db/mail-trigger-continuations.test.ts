@@ -48,7 +48,9 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     const source = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
       principalUserId: scope === 'private' ? user.id : null, triggerMessageId: message.id,
       triggerId: trigger.id, triggerDeliveryId: receipt.id, status: resume === 'approval' ? 'waiting_approval' : 'completed' } })
-    const checkpoint = await prisma.runCheckpoint.create({ data: { organizationId: organization.id,
+    const checkpoint = await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
+      organizationId: organization.id,
       runId: source.id, agentId: agent.id, threadId: thread.id, reason: 'approval', note: 'Continue exact mail work' } })
     const actorContext = await admitLocalActor(prisma, { actor: { actorId: user.id, actorType: 'user' as const },
       tenant: { organizationId: organization.id, teamId: team.id },
