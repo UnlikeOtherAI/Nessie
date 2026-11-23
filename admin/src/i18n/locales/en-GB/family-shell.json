@@ -25,7 +25,8 @@
     "coach": "Coach",
     "basil": "Basil",
     "tick": "Tick",
-    "clip": "Clip"
+    "clip": "Clip",
+    "atlas": "Atlas"
   },
   "supervision": {
     "notice_one": "{{names}} can read this chat",

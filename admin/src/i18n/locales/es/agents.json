@@ -529,6 +529,11 @@
       "remove": "Quitar",
       "removeRule": "Quitar {{rule}}",
       "invalid": "Escribe una dirección de correo, o @ y un dominio."
+    },
+    "subscription": {
+      "label": "Enviarme sus correos",
+      "help": "Los envía desde su propia dirección a todos los que activan esto. Cada persona lo activa y desactiva solo para sí misma.",
+      "failed": "No se pudo cambiar. Inténtalo de nuevo."
     }
   },
   "settings": {

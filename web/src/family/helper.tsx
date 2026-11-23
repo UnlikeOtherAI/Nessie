@@ -1,8 +1,10 @@
 import { useCopy } from '../i18n/catalog'
 
 export type HelperKey = 'nessie' | 'digit' | 'lingo' | 'atom' | 'sage' | 'coach' | 'basil' | 'tick' | 'clip'
+  | 'atlas'
 
 const looks: Record<HelperKey, { background: string; text: string }> = {
+  atlas: { background: '#e3f6c5', text: '#4c7a0f' },
   atom: { background: '#c5f1f7', text: '#0a7483' },
   basil: { background: '#fff0b0', text: '#8a6500' },
   clip: { background: '#e3e7ee', text: '#586172' },

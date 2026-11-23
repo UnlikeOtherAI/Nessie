@@ -45,6 +45,33 @@ export const WEB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: true,
 }
 
+export const WEB_PICTURE_SAVE_TOOL_ID = 'web_picture_save'
+
+/**
+ * A picture from a public address, kept as a file of the run's person so it
+ * can go in an email or a message (docs/standards/travel-search.md → "Pictures").
+ */
+export const WEB_PICTURE_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: WEB_PICTURE_SAVE_TOOL_ID,
+  category: 'web',
+  summary: 'Save a picture from a public web address as a file.',
+  label: 'Save Web Picture',
+  description:
+    'Save a picture (PNG, JPEG, GIF or WebP, up to 10 MiB) from a public https address as a file, and get its '
+    + 'attachment id: for a picture in an email (a block\'s pictureId) or with send_message attachmentIds. Use '
+    + 'the address of the picture itself, such as a hotel\'s photo or a flight result\'s destination picture, '
+    + 'and say where it came from wherever you show it.',
+  parameters: {
+    type: 'object',
+    properties: {
+      url: { type: 'string', description: 'The picture\'s own https address.' },
+      name: { type: 'string', description: 'A short file name, e.g. "alicante-hotel".' },
+    },
+    required: ['url'],
+  },
+  safe: false,
+}
+
 export const WEB_FETCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'web_fetch',
   category: 'web',

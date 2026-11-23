@@ -1,10 +1,9 @@
 import type { FastifyInstance } from 'fastify'
-import { randomUUID } from 'node:crypto'
-import { Prisma } from '@prisma/client'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
 import { AgentMailboxFilterSchema, UpdateAgentMailboxBodySchema } from '@nessie/schemas'
 import { AgentMailboxError, MailboxSignatureSettingsError, updateAgentMailbox } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { mailboxConsentOrigin } from '../services/agent-mailbox-consent.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { agentMailboxViewer, ensureReadableMailboxForAgent, listMailboxConversations, listConversationMessages,
   presentMailboxWithSignature, readableMailboxForAgent, manageableMailboxForAgent,
@@ -17,11 +16,6 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
   const viewer = agentMailboxViewer
   const authorityDeps = (actorContext: NonNullable<ReturnType<typeof requireActorContext>>) =>
     ({ actorContext, assuranceResolver: deps.uoaAssuranceResolver })
-  const inferenceOrigin = (actor: NonNullable<ReturnType<typeof requireActorContext>>): Prisma.InputJsonValue => ({
-    consentId: randomUUID(),
-    userId: actor.actor.actorId,
-    ...(actor.actionContext.uoaIdentity ? { uoaIdentity: { ...actor.actionContext.uoaIdentity } } : {}),
-  })
   // Every agent a person can use has an address; this read allocates it the
   // first time (receiving and sending off), and is the only read that does.
   // There is no route that takes an address away: turning receiving off keeps
@@ -66,7 +60,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     try {
       const updated = Object.keys(fields).length === 0 ? existing : await updateAgentMailbox(prisma, { ...fields,
         mailboxId: existing.id, actorUserId: actor.actor.actorId,
-        inferenceOrigin: body.enabled === true || body.canSend === true ? inferenceOrigin(actor) : undefined,
+        inferenceOrigin: body.enabled === true || body.canSend === true ? mailboxConsentOrigin(actor) : undefined,
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null }, authorityDeps(actor))
       if (!updated) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       if (updated !== existing) await emitAuditEvent(prisma, { action: 'email.mailbox.updated', actorContext: actor,

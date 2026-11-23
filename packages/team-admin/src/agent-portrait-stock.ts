@@ -61,6 +61,7 @@ const RECRUIT_PORTRAITS: Record<NessieRecruitKey, RecruitPortraits> = {
     },
     kind: 'per-style',
   },
+  atlas: FAMILY_HELPER_PORTRAIT,
   atom: FAMILY_HELPER_PORTRAIT,
   basil: FAMILY_HELPER_PORTRAIT,
   clip: FAMILY_HELPER_PORTRAIT,

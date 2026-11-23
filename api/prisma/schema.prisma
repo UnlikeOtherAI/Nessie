@@ -1411,6 +1411,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  agentEmailSubscriptions AgentEmailSubscription[]
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
   nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
@@ -4617,6 +4618,7 @@ model Agent {
 
   agentCards AgentCard[]
   mailboxes  AgentMailbox[]
+  emailSubscriptions AgentEmailSubscription[]
 
   cloudBrowserSessions        CloudBrowserSession[]
   agentBrowserTabs            AgentBrowserTab[]            @relation("AgentBrowserTabOwner")
@@ -12479,6 +12481,26 @@ model AgentMailbox {
   @@index([organizationId, status])
   @@index([agentId, teamId, principalUserId])
   @@map("agent_mailboxes")
+}
+
+/// A person who asked an agent to email them (docs/standards/agent-email-subscribers.md).
+/// Only the person themselves switches it on or off. Their address is never
+/// stored: each send reads it live from the team's directory, so a person who
+/// left the team or changed address is mailed nowhere old.
+model AgentEmailSubscription {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  agentId        String   @map("agent_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([agentId, userId])
+  @@index([teamId, agentId])
+  @@map("agent_email_subscriptions")
 }
 
 /// Exact record of the user-approved historical agent-name remediation.

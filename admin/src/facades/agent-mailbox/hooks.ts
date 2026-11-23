@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { ApiClientError } from '@nessie/client-core'
 import type {
+  AgentEmailSubscriptionState,
   AgentMailboxFilter,
   AgentMailboxRecord,
   AgentMailboxSenderBody,
@@ -97,6 +98,31 @@ export const useUpdateMailbox = (agentId: string | undefined) => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
       if (body.signature) void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })
     },
+  })
+}
+
+/**
+ * The reader's own switch for an agent's emails to the people who asked for
+ * them (docs/standards/agent-email-subscribers.md): whether it is on, and why
+ * it cannot be when the agent may not send them.
+ */
+export const useAgentEmailSubscription = (agentId: string | undefined) => {
+  const apiClient = useApiClient()
+  return useQuery<AgentEmailSubscriptionState>({
+    enabled: Boolean(agentId),
+    queryFn: () => apiClient.get(`/api/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`),
+    queryKey: agentMailboxKeys.subscription(agentId),
+  })
+}
+
+/** Switch the agent's emails on or off for the reader alone; saved on press. */
+export const useSetAgentEmailSubscription = (agentId: string | undefined) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (subscribed: boolean) => apiClient.put<AgentEmailSubscriptionState>(
+      `/api/agents/${encodeURIComponent(agentId ?? '')}/email-subscription`, { subscribed }),
+    onSuccess: (state) => { queryClient.setQueryData(agentMailboxKeys.subscription(agentId), state) },
   })
 }
 

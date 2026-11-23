@@ -57,6 +57,7 @@ test('each recruit declares what its job needs, and a hire grants none of it', (
   assert.deepEqual(findNessieRecruit('basil')?.access, ['lists', 'calendar_read', 'browser'])
   assert.deepEqual(findNessieRecruit('tick')?.access, ['calendar_read', 'calendar_write', 'lists'])
   assert.deepEqual(findNessieRecruit('clip')?.access, ['browser', 'email_read'])
+  assert.deepEqual(findNessieRecruit('atlas')?.access, ['browser', 'email_subscribers'])
   for (const key of ['digit', 'lingo', 'atom', 'sage', 'coach'] as const) {
     assert.deepEqual(findNessieRecruit(key)?.access, [], `${key} talks and reads photos only`)
   }
@@ -66,8 +67,8 @@ test('each recruit declares what its job needs, and a hire grants none of it', (
     assert.equal(Object.keys(policy).some((toolId) => accessTools.has(toolId)), false,
       `${recruit.key}'s hire writes no access tool, on or off`)
   }
-  // Basil keeps the Meals note and Tick the Family week note: their skills read and write them.
-  for (const key of ['basil', 'tick', 'clip'] as const) {
+  // Basil keeps the Meals note, Tick the Family week note and Atlas the Holidays note.
+  for (const key of ['basil', 'tick', 'clip', 'atlas'] as const) {
     const policy = recruitToolPolicy(findNessieRecruit(key)!) ?? {}
     for (const toolId of ['kb_search', 'kb_list', 'kb_draft_write']) {
       assert.notEqual(policy[toolId], false, `${key} keeps ${toolId}`)

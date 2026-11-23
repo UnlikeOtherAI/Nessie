@@ -25,6 +25,7 @@ import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
 import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
 import { buildEmailSendApprovalHook } from './email-send-gate.js'
+import { buildSubscriberEmailApprovalHook } from './subscriber-email-gate.js'
 import { buildMailboxSendApprovalHook } from './mailbox-send-gate.js'
 import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
 import { buildClientsTextApprovalHook } from './clients-text-gate.js'
@@ -190,6 +191,8 @@ export const runExecutionAgentLoop = async (
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
           }),
           buildEmailSendApprovalHook(deps.prisma, context, payload.interactive === true,
+            { actorContext: payload.actorContext, uoaAssuranceResolver: deps.uoaAssuranceResolver }),
+          buildSubscriberEmailApprovalHook(deps.prisma, context, deps.humanAuthorityAdmission,
             { actorContext: payload.actorContext, uoaAssuranceResolver: deps.uoaAssuranceResolver }),
           buildBrowserActApprovalHook(deps.prisma, context),
           buildMailboxSendApprovalHook(

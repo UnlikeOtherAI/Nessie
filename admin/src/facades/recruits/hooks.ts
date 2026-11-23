@@ -8,6 +8,7 @@ import type {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { agentMailboxKeys } from '../agent-mailbox/keys'
 import { agentKeys } from '../agents/keys'
 import { recruitKeys } from './keys'
 
@@ -66,8 +67,11 @@ export const useSetNessieRecruitAccess = (agentId: string) => {
       ),
     onSuccess: async (setup) => {
       queryClient.setQueryData(recruitKeys.setup(agentId), setup)
-      // The agent's Access tab reads the same policy.
-      await queryClient.invalidateQueries({ queryKey: agentKeys.all })
+      // The agent's Access tab reads the same policy; allowing its emails turns its mailbox on.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: agentKeys.all }),
+        queryClient.invalidateQueries({ queryKey: agentMailboxKeys.all }),
+      ])
     },
   })
 }
