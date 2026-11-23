@@ -68,21 +68,26 @@ A list member is a CRM record by reference
 ## The email
 
 - **One document, the builder's own.** `NewsletterEmailDocumentSchema` is the
-  `@puckeditor/core` `Data` shape: a `root` whose props are the style (font,
-  three colours) and a `content` list of `{ type, props }` blocks — Logo,
-  Heading, Text, Picture, Button, Columns, Section, Divider, Spacer. The
-  canvas edits it, the API stores it, the sender renders it; nothing is
-  translated between them.
-- **Three deep at most, and where a block may go is one rule.** A Section is
-  a band of colour from one edge of the card to the other (the builder calls
-  it a Band); it sits in the email itself and holds blocks and Columns. A
-  Columns block holds single blocks in two columns, or three (`thirds`, the
-  only layout with a `middle`). `newsletterSlotHolds` is that rule for the
+  `@puckeditor/core` `Data` shape: a `root` whose props are the style (fonts,
+  colours, button corners) and a `content` list of `{ type, props }` blocks of
+  the 31 kinds in `NEWSLETTER_BLOCK_TYPES`: eight parts (Logo, Heading, Text,
+  Picture, Button, Social, Divider, Spacer), three that hold others and twenty
+  finished elements (`newsletter-email-elements.ts`, Hero to Products). Every
+  setting added since the first nine kinds is optional, so a stored email
+  stays valid. The canvas edits it, the API stores it, the sender renders it.
+- **Where a block may go is one rule.** A Section is a band of colour across
+  the card, or a box inside its margins (the builder calls it a Band); it sits
+  in the email itself and holds blocks, Cards and Columns. Columns hold single
+  blocks and Cards in up to four places; a Card holds single blocks on a
+  colour or outline of its own. `newsletterSlotHolds` is that rule for the
   stored email, the designer's tools and the canvas's drop zones alike, and
-  the tree edits are `newsletter-email-edit.ts`. Three columns falling to two
-  keep the middle's blocks, after the left's. Text on a band is the email's
-  own colour while it reads there, else white or near-black
-  (`newsletterBandTextColor`), so a dark band needs no second setting.
+  the tree edits are `newsletter-email-edit.ts`. Columns falling to fewer keep
+  the dropped place's blocks, after the place before it.
+- **What reads where is decided once.** Text, links, a button's label and the
+  footer take the colour with the better contrast on the surface they sit on
+  (`newsletter-email-look.ts`), so a dark band needs no second setting, and
+  `auditNewsletterContrast` names any pair that still falls short: a design
+  must pass it, and the designer is told what a change made hard to read.
 - **Every write is parsed and its rich text reduced.** A Text block's `html`
   is cut down to `NEWSLETTER_RICH_TEXT` (paragraphs, lists, bold, italic,
   underline, strike, links, quotes; a paragraph's alignment) by
@@ -129,8 +134,10 @@ listed after the ones it serves.
 ### Pictures
 
 Pictures are files in one Documents folder the team names
-(`NewsletterSettings.picturesSpaceId` / `picturesFolderPageId`); a Picture
-block holds the file's page id. The builder lists and uploads through the
+(`NewsletterSettings.picturesSpaceId` / `picturesFolderPageId`); a block holds
+the file's page id (`pictureId`), or names one of Nessie's stock pictures
+(`stockId`, a public file of the admin addressed from `assetOrigin`, never
+copied). The builder lists and uploads through the
 Documents routes it already has. When a send is admitted, each picture's
 current bytes and the team's logo are copied to a `NewsletterAsset`
 (`fileService.copy`), and the email names that copy's public address — so a
