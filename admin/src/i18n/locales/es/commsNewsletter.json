@@ -1827,7 +1827,10 @@
         "item": "Artículo de producto {{number}}",
         "tall": "Imagen vertical",
         "person": "Persona {{number}}"
-      }
-    }
+      },
+      "emailPlaceholder": "mailto:hello@example.com",
+      "pagePlaceholder": "https://"
+    },
+    "fontSample": "Aa"
   }
 }
