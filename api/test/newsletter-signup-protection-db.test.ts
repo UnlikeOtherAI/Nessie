@@ -146,20 +146,25 @@ dbTest('the team’s managed challenge keys: the secret is sealed and never answ
   assert.equal(JSON.stringify(row).includes(secret), false)
   assert.equal((await f.get(`${ROOT}/settings`)).body.includes(secret), false)
 
-  // A new site key alone keeps the secret; another provider does not.
+  // A new site key alone keeps the secret; another provider without its own secret is refused and keeps it.
   const kept = NewsletterSettingsSchema.parse((await f.send('PUT', `${ROOT}/settings`, {
     challenge: { provider: 'turnstile', siteKey: '0x4AAAAAAAother' },
   })).json().data)
   assert.equal(kept.challenge?.secretSet, true)
-  const moved = NewsletterSettingsSchema.parse((await f.send('PUT', `${ROOT}/settings`, {
+  const moved = await f.send('PUT', `${ROOT}/settings`, {
     challenge: { provider: 'hcaptcha', siteKey: '10000000-ffff-ffff-ffff-000000000001' },
-  })).json().data)
-  assert.equal(moved.challenge?.secretSet, false)
-  assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: String(row.challengeSecretRef) } }), 0)
+  })
+  assert.equal(moved.statusCode, 409, moved.body)
+  assert.equal(moved.json().error.code, 'NEWSLETTER_CHALLENGE_NOT_CONFIGURED')
+  assert.deepEqual(NewsletterSettingsSchema.parse((await f.get(`${ROOT}/settings`)).json().data).challenge,
+    { provider: 'turnstile', secretSet: true, siteKey: '0x4AAAAAAAother' })
+  assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: String(row.challengeSecretRef) } }), 1)
 
+  // With its own secret, another provider replaces the held one, which is erased.
   await f.send('PUT', `${ROOT}/settings`, {
     challenge: { provider: 'hcaptcha', secret: 'hcaptcha-secret', siteKey: '10000000-ffff-ffff-ffff-000000000001' },
   })
+  assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref: String(row.challengeSecretRef) } }), 0)
   const on = await f.send('PATCH', `${ROOT}/forms/${form.id}`, { challenge: true })
   assert.equal(on.statusCode, 200)
   const seen = NewsletterSignupFormPublicSchema.parse(

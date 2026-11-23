@@ -21,9 +21,9 @@ import {
 import {
   NewsletterError,
   createNewsletterCampaign,
+  ensureDeepCrmTeamLink,
   findNewsletterPictures,
   listNewsletterCampaigns,
-  listNewsletterPictures,
   listNewsletterRecipients,
   listNewsletterTemplates,
   readNewsletterCampaign,
@@ -56,6 +56,7 @@ import {
   newsletterTemplatesText,
 } from './newsletter-lines.js'
 import { NEWSLETTER_DESIGN_TOOL_RUNNERS } from './newsletter-design-tools.js'
+import { newsletterPicturesText, readNewsletterPicturesForRun } from './newsletter-pictures.js'
 import { refuseNewsletter } from './newsletter-refusals.js'
 import { result } from './ticket-context.js'
 
@@ -176,11 +177,11 @@ export const runNewsletterCampaignReadTool = async (
   try {
     const [campaign, pictures, listNames] = await Promise.all([
       readNewsletterCampaign(context.prisma, scope, campaignId),
-      listNewsletterPictures(context.prisma, scope),
+      readNewsletterPicturesForRun(context, scope),
       listNamesOf(context, scope),
     ])
     return result(NEWSLETTER_CAMPAIGN_READ_TOOL_ID, `campaignId=${campaignId}`,
-      newsletterCampaignText(campaign, { listNames, pictures }))
+      newsletterCampaignText(campaign, { listNames, pictures: newsletterPicturesText(pictures) }))
   } catch (error) { return refuseNewsletter(error) }
 }
 
@@ -272,11 +273,8 @@ export const runNewsletterReportReadTool = async (
   const args = ReadInput.parse(input)
   const { campaignId, scope } = await resolveNewsletterRead(context, args.campaignId)
   try {
-    // Who joined since is counted under the CRM the team's lists are read with now, as the route counts it.
-    const authority = await context.prisma.commsCrmAuthority.findUnique({
-      where: { organizationId_teamId: { organizationId: scope.organizationId, teamId: scope.teamId } },
-      select: { id: true },
-    })
+    // Who joined since is counted under the CRM the team's lists are read with now, linked as the route links it.
+    const authority = await ensureDeepCrmTeamLink(context.prisma, context.actorContext, scope.teamId)
     const [campaign, report] = await Promise.all([
       readNewsletterCampaign(context.prisma, scope, campaignId),
       readNewsletterReport(context.prisma, scope, campaignId, authority?.id ?? null),

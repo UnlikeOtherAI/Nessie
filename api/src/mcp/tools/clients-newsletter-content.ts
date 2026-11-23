@@ -11,7 +11,6 @@ import {
   readNewsletterPicturesFolder,
   writeNewsletterContent,
 } from '@nessie/team-admin'
-import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 
 import { requireReadableNewsletterFolder } from '../../services/comms/newsletter/pictures-access.js'
@@ -46,12 +45,12 @@ const pictureIdsIn = (value: unknown): string[] => {
 export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_pictures_list', title: 'List newsletter pictures', effect: 'read',
-    description: 'List the pictures in the newsletter’s Documents folder by name and picture id.',
+    description: 'List the pictures in the newsletter’s Documents folder you may read, newest first, by name and '
+      + 'picture id. To add one, upload it with nessie_doc_file_create into the folder nessie_newsletter_settings_get '
+      + 'names (picturesFolder: its spaceId, and its pageId as parentPageId).',
     inputSchema: {},
     run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
-      const [folder, pictures] = await context.prisma.$transaction(async (tx) => [
-        await readNewsletterPicturesFolder(tx, scope), await listNewsletterPictures(tx, scope),
-      ] as const, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+      const folder = await readNewsletterPicturesFolder(context.prisma, scope)
       if (!folder) return { pictures: [] }
       const { actorContext, knowledge, prisma } = context
       const policy = await context.checkPolicy(prisma, actorContext, 'knowledge_page', 'view')
@@ -60,16 +59,14 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
       }
       if (!knowledge) throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
       const viewer = await requireReadableNewsletterFolder(knowledge, actorContext, folder.spaceId)
-      // Use the picker’s page summaries so a restricted version cannot leak its name.
-      const pages = await knowledge.provider.listPageSummaries({
+      // The picker's own page summaries for this person, so a restricted version cannot leak its name.
+      const listed = await knowledge.provider.listPageSummaries({
         disclosureViewer: knowledge.buildDisclosureViewer(viewer) ?? undefined,
         organizationId: scope.organizationId,
         spaceId: folder.spaceId,
       })
-      const pictureIds = new Set(pictures.map(({ id }) => id))
-      return { pictures: pages.filter(page => page.parentPageId === folder.pageId
-        && page.kind === 'file' && page.latestVersion && pictureIds.has(page.id))
-        .map(({ id, title }) => ({ id, name: title })) }
+      return { pictures: (await listNewsletterPictures(prisma, scope, folder, listed))
+        .map(({ id, name }) => ({ id, name })) }
     }),
   },
   {
