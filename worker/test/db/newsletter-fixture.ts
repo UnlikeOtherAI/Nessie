@@ -29,7 +29,7 @@ export const NEWSLETTER_ENCRYPTION: EncryptionKeyRing = {
 export const NEWSLETTER_SECRET = 'newsletter-worker-test-secret'
 export const NEWSLETTER_ORIGINS = { admin: 'https://app.nessie.test', api: 'https://api.nessie.test' }
 
-const CONTENT: NewsletterEmailDocument = {
+export const NEWSLETTER_CONTENT: NewsletterEmailDocument = {
   content: [
     { props: { align: 'left', id: 'h', level: 'h1', text: 'October news' }, type: 'Heading' },
     { props: { html: '<p>See <a href="https://acme.test/menu">the menu</a>.</p>', id: 't' }, type: 'Text' },
@@ -37,7 +37,7 @@ const CONTENT: NewsletterEmailDocument = {
   root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
 }
 
-const SEND_CONTEXT: NewsletterSendContext = {
+export const NEWSLETTER_SEND_CONTEXT: NewsletterSendContext = {
   language: 'en-GB',
   links: [{ label: 'the menu', url: 'https://acme.test/menu' }],
   logoUrl: null,
@@ -186,11 +186,11 @@ export const withNewsletter = async (run: (fixture: NewsletterFixture) => Promis
       teamId: team.id,
       campaign: async (emails, overrides = {}) => {
         const campaign = await prisma.newsletterCampaign.create({ data: {
-          audienceProgress: { skipped: NOTHING_SKIPPED }, audienceState: 'ready', content: CONTENT,
+          audienceProgress: { skipped: NOTHING_SKIPPED }, audienceState: 'ready', content: NEWSLETTER_CONTENT,
           createdByUserId: member.id, fromName: 'Acme Coffee', listId: list.id, name: 'October news',
           organizationId: organization.id, previewText: 'This month', recipientCount: emails.length,
-          sendContext: SEND_CONTEXT, senderConnectionId: mailbox.id, sentAt: new Date(), sentByUserId: member.id,
-          status: 'sending', subject: 'October news', teamId: team.id, ...overrides,
+          sendContext: NEWSLETTER_SEND_CONTEXT, senderConnectionId: mailbox.id, sentAt: new Date(),
+          sentByUserId: member.id, status: 'sending', subject: 'October news', teamId: team.id, ...overrides,
         } })
         const original = captureActorAuthorityReference(AuthorizedActionContextSchema.parse({
           actor: { actorType: 'user', actorId: member.id }, tenant: { organizationId: organization.id, teamId: team.id },
