@@ -270,7 +270,8 @@ try {
     for (const mode of ['reader', 'pa', 'disabled', 'unavailable', 'failure', 'loading', 'empty', 'privacy', 'pages']) {
       const run = await open(browser, width, mode)
       await run.page.goto(['empty', 'privacy', 'pages'].includes(mode) ? mailUrl : accessUrl)
-      if (mode === 'loading') await run.page.getByText('Loading email…').first().waitFor()
+      // The loading skeleton names itself to assistive tech; it draws no placeholder text.
+      if (mode === 'loading') await run.page.getByRole('status', { name: 'Loading email…' }).first().waitFor()
       else if (mode === 'failure') {
         await run.page.getByText('Could not load email settings.').waitFor()
         await screenshot(run.page, `access-${mode}-${width}`)

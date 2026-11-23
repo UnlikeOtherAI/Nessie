@@ -26,7 +26,8 @@ export const revalidateEmailRunAdmission = async (
     processing: { admissionState: 'admitted' },
   }, select: { mailboxId: true,
     processing: { select: { admissionDecision: true, authorizationOrigin: true } },
-    mailbox: { select: { inferenceOrigin: true, incomingInstructions: true, agent: { select: { systemPrompt: true } } } },
+    mailbox: { select: { inferenceOrigin: true, incomingInstructions: true,
+      agent: { select: { systemPrompt: true } } } },
   } })
   const decision = source?.processing?.admissionDecision
   if (!source || !decision || typeof decision !== 'object' || Array.isArray(decision)
