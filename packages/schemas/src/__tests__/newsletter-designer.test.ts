@@ -116,7 +116,7 @@ test('the designer reads the email with its ids, a Text block\'s words as markup
     style: NEWSLETTER_DEFAULT_STYLE,
     blocks: [
       { id: 'title', type: 'Heading', align: 'left', level: 'h1', text: 'October news' },
-      { id: 'intro', type: 'Text', text: 'New beans are in.', align: 'center' },
+      { id: 'intro', type: 'Text', text: 'New __beans__ are in.', align: 'center' },
       {
         id: 'cols', type: 'Columns', layout: 'equal',
         left: [{ id: 'pic', type: 'Picture', align: 'center', alt: 'Beans', link: '', pictureId: IN_EMAIL, width: 'full' }],
@@ -413,8 +413,12 @@ test('a picture of the team\'s is taken away or changed for a stock one by namin
 test('what the designer reads it can write back: an emptied Social block, and every way words are set', () => {
   // A person may take every page off a Social block; the email is still writable.
   const withSocial = made('email_insert_block', { block: { type: 'Social', links: [] } })
-  const view = newsletterDesignerView(withSocial.state)
-  made('email_set', { blocks: view.blocks.map(({ id: _id, ...block }) => block) }, withSocial.state)
+  // What is read carries ids at every depth; what is written carries none.
+  const unnamed = (value: unknown): unknown => (Array.isArray(value) ? value.map(unnamed)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'id').map(([key, inner]) => [key, unnamed(inner)]))
+      : value)
+  made('email_set', { blocks: unnamed(newsletterDesignerView(withSocial.state).blocks) }, withSocial.state)
   // Underline and struck words have marks of their own, so an agent's rewrite keeps them.
   const set = made('email_update_block', { id: 'intro', text: '**Bold**, *slanted*, __underlined__ and ~~struck~~.' })
   const intro = findNewsletterBlock(set.state.document, 'intro')
