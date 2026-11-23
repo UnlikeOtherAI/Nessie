@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Every agent has its own email address, and Jev screens what it receives",
+  "changes": [
+    "Every agent now has an address of its own, shown on its Access tab with the name it sends as: the agent’s name and your team’s.",
+    "Receiving is off until you switch on Receive email. Then people in your team can email the agent, plus anyone on its Allowed senders list. Mail from anyone else waits in Spam.",
+    "Jev checks every received message for text that tries to take over the agent and holds it in the new Quarantine folder, where you can release it or block the sender.",
+    "Write what the agent should do with its mail under When an email arrives, for example open a ticket for each Sentry alert.",
+    "Blocked senders, and senders who send too much in an hour, go straight to Spam. People the agent emails after you press Send can answer it.",
+    "The inbox is for reading: open whole threads, and ask the agent when something needs a reply. Each email it writes still waits for your Send."
+  ]
+}

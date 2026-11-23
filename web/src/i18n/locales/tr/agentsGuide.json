@@ -170,12 +170,14 @@
     "figureCaption": "Erişim: her anahtar, basıldığı anda kaydedilir."
   },
   "email": {
-    "title": "Ona bir e-posta adresi verin",
+    "title": "Ajanın e-posta adresi",
     "steps": [
-      "Ajanın <strong>Gelişmiş</strong> sekmesini açın, <strong>Erişim</strong>’i seçin ve <strong>E-posta</strong>’ya gidin.",
-      "<strong>@ öncesi ad</strong>’ı yazın. Nessie, adın <strong>Uygun</strong> mu yoksa <strong>Alınmış</strong> mı olduğunu söyler.",
-      "Yanıt taslağı hazırlaması gerekiyorsa <strong>Sizin göndermeniz için e-posta yazabilir</strong> seçeneğini açın. Her birini siz <strong>Gönder</strong>’e basarak gönderirsiniz.",
-      "Postalarını <strong>Hakkında</strong> sekmesindeki <strong>Çalıştığı yer</strong> altındaki e-posta adresinden ya da <strong>Gelen kutusunu aç</strong> üzerinden okuyun. <strong>Spam</strong>’e taşınan postalar yedi gün sonra silinir; <strong>Gelen kutusuna geri yükle</strong> birini geri getirir."
+      "Her ajanın kendi adresi vardır. Adresini ve gönderen adını görmek için ajanın <strong>Gelişmiş</strong> sekmesini açın, <strong>Erişim</strong>’i seçin ve <strong>E-posta</strong>’ya gidin. Gönderen adı, ajanın adıyla ekibinizin adından oluşur.",
+      "<strong>E-posta al</strong> seçeneğini açın. Ekibinizdeki kişiler böylece ajana e-posta gönderebilir. Jev her iletiyi önce kontrol eder ve ajanı ele geçirmeye çalışan her şeyi <strong>Karantina</strong>’da tutar.",
+      "<strong>E-posta geldiğinde</strong> altına, postalarıyla ne yapması gerektiğini yazın; örneğin her Sentry uyarısı için bir görev açması gibi. Ardından <strong>Talimatları kaydet</strong>’e basın. Talimat olmadan ajan postayı gelen kutusunda tutar ve onunla bir şey yapmaz.",
+      "Ekip dışındaki birinin ajana e-posta göndermesine izin vermek için kişiyi <strong>İzin verilen gönderenler</strong>’e ekleyin: bir adres ya da herkes için @ ve bir alan adı. Siz <strong>Gönder</strong>’e bastıktan sonra ajanın e-posta gönderdiği kişiler sizin için eklenir. <strong>Engellenen gönderenler</strong>’den gelen postalar doğrudan <strong>Spam</strong>’e gider.",
+      "Ajanın e-posta yazmasını istiyorsanız <strong>Sizin göndermeniz için e-posta yazabilir</strong> seçeneğini açın. Her e-postayı siz <strong>Gönder</strong>’e basarak gönderirsiniz.",
+      "<strong>Gelen kutusunu aç</strong> ile ajanın postalarını ve tüm konu zincirlerini okuyun. Oradan yazamazsınız; bunun yerine ajana söyleyin. <strong>Spam</strong> veya <strong>Karantina</strong>’daki postalar yedi gün sonra silinir. <strong>Gelen kutusuna geri yükle</strong> ya da <strong>Gelen kutusuna çıkar</strong> bir iletiyi geri getirir, <strong>Göndereni engelle</strong> ise birini kalıcı olarak durdurur."
     ],
     "note": "E-posta, Nessie’nizin nasıl kurulduğuna bağlıdır. Kurulu değilse Erişim <strong>E-posta henüz burada kullanılamıyor.</strong> der."
   },
