@@ -1,4 +1,5 @@
 {
+  "area": "Notarðu vafra fyrir samfélagsmiðla og rannsóknir? <marketing>Sjáðu hvað markaðsumboðsmaður gerir með hann</marketing>.",
   "intro": "Flestur hugbúnaður sem fyrirtæki nota var aldrei hannaður fyrir umboðsmenn. Bókunarkerfið, pöntunargátt birgjans, vörubirgðakerfið, útboðsgátt sveitarfélagsins, fasteignagáttin og Facebook og Instagram fyrirtækisins: ekkert þeirra er með tengi og flest munu aldrei fá slíkt. Umboðsmenn Nessie þurfa það ekki. Þeir nota vafra eins og aðrir í teyminu.",
   "bookingsDemo": { "session": "Innskráning teymis", "steps": ["Opnaði laugardaginn", "Bókaði Faraósal kl. 14:00", "Staðfesting send"], "chip": "Bókað · Tanaka-fjölskyldunni tilkynnt" },
   "where": { "title": "Raunverulegur vafri, í skýinu eða á tölvunni þinni", "text": "Hvert teymi hefur sameiginlegan vafra í skýinu og hver umboðsmaður heldur sínum eigin flipum þar. Þegar verk krefst einhvers sem virkar aðeins á skrifstofunni þinni — kerfis á þínu eigin neti eða vefsvæðis sem treystir aðeins á netfangið þitt — notar umboðsmaðurinn vafra á einni af þínum tölvum með Nessie-forritinu sem er sett upp þar." },

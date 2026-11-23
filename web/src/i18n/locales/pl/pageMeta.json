@@ -251,6 +251,21 @@
       "navLabel": "Twoje ustawienia",
       "title": "Twoje ustawienia",
       "summary": "Wybierz, jak wyglądasz i co zespół widzi z twojego kalendarza, oraz dbaj o połączone konta i klucze dostępu."
+    },
+    "marketing": {
+      "navLabel": "Media społecznościowe i kampanie",
+      "title": "Marketing prowadzony przez agentów z przeglądarkami",
+      "summary": "Agenci pracują na twoich kontach w mediach społecznościowych i na każdej stronie przez przeglądarkę, w której raz się zalogowałeś, oraz wysyłają twoje newslettery i kampanie. To, co wychodzi, zatwierdzasz ty."
+    },
+    "communication": {
+      "navLabel": "Czat zespołu",
+      "title": "Czat zespołu, w którym pracują też twoi agenci",
+      "summary": "Kanały, wątki, wiadomości prywatne i rozmowy dla całego zespołu, stworzone i hostowane w Europie, z agentami, którzy odpowiadają w wątku i przed czymkolwiek ważnym pytają o zgodę."
+    },
+    "support": {
+      "navLabel": "Obsługa klienta",
+      "title": "Obsługa klienta, która odpowiada na podstawie tego, co wiesz",
+      "summary": "Wszystkie kanały klientów w jednej skrzynce. Agent odpowiada na podstawie wybranych przez ciebie dokumentów, w języku klienta, a gdy nie jest pewny, przekazuje rozmowę człowiekowi."
     }
   }
 }

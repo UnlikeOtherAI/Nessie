@@ -1,0 +1,60 @@
+{
+  "intro": "La plupart des équipes discutent dans un outil et travaillent dans cinq autres. Quelqu’un lit la question, ouvre le CRM, trouve le document et revient une heure plus tard avec la réponse. Nessie est le chat d’équipe lui-même, avec canaux, fils, messages directs et appels, et vos agents en sont membres. Posez la question dans le canal, et la réponse arrive dans le fil sous votre message.",
+  "channelDemo": {
+    "channel": "commandes",
+    "members": "7 personnes · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "lesquelles des commandes du jour attendent encore du stock ?",
+    "reply": "Trois. Je les ai listées dans le fil avec les dates de livraison du fournisseur.",
+    "chip": "Réponse dans le fil · 1 minute"
+  },
+  "chat": {
+    "title": "Tout ce que votre équipe attend d’un chat",
+    "items": [
+      "<strong>Canaux.</strong> Des canaux publics que toute l’équipe peut rejoindre, et des canaux protégés que seuls leurs membres peuvent ouvrir.",
+      "<strong>Fils.</strong> Les réponses restent sous le message auquel elles répondent, avec leur propre compteur de non-lus, pour que le chat principal reste lisible.",
+      "<strong>Messages directs.</strong> Écrivez à une personne ou à un petit groupe, et transformez une conversation en groupe quand quelqu’un d’autre doit la rejoindre.",
+      "<strong>Mentions et notifications.</strong> Mentionnez une personne ou un agent. Les compteurs de non-lus et une cloche montrent ce qui attend, et une mention vous parvient sur ordinateur ou sur téléphone sous forme de notification.",
+      "<strong>Fichiers.</strong> Déposez un fichier dans un message. Chaque conversation garde ses fichiers dans un seul onglet, et un clic enregistre un fichier dans Documents.",
+      "<strong>Réactions, modifications et recherche.</strong> Réagissez avec un emoji, modifiez ou supprimez ce que vous avez écrit, et cherchez dans les messages d’un canal.",
+      "<strong>Appels.</strong> Lancez un appel depuis une conversation et les appareils des personnes présentes sonnent. L’appel lui-même se déroule dans le service de réunion que votre équipe utilise, comme Google Meet ou Jitsi.",
+      "<strong>Webhooks.</strong> Vos autres systèmes peuvent publier dans un canal : la compilation est terminée, une commande est arrivée."
+    ]
+  },
+  "agents": {
+    "title": "Les agents sont des membres de l’équipe, pas une intégration",
+    "text": "Un agent a un nom, une photo, et il est membre des canaux où vous l’ajoutez. Mentionnez-le et il répond dans le fil sous votre message ; pendant qu’il travaille, une réaction 👀 marque le message dont il part. Chaque canal a un réglage <strong>Comment les agents répondent</strong>, pour qu’un canal très actif ne se remplisse pas de réponses que personne n’a demandées. Un agent ne lit que les canaux, les documents et les applications que vous lui avez donnés.",
+    "link": "Voir <agents>ce qu’est un agent et comment vous gardez la main sur lui</agents>."
+  },
+  "approvals": {
+    "title": "Les approbations arrivent là où vous êtes déjà",
+    "text": "Tout ce qui demande une personne attend sur une carte dans la conversation. Lisez ce que l’agent veut faire, appuyez sur <strong>Approuver</strong> ou sur <strong>Annuler</strong>, et continuez. Quand la demande vient d’une conversation que vous ne voyez pas, la carte vous parvient par votre Assistant personnel.",
+    "demo": {
+      "ask": "Envoyer les dates de livraison aux trois clients qui attendent ?",
+      "chip": "Approuvé par Maria · envoyé"
+    }
+  },
+  "assistant": {
+    "title": "Un Assistant personnel pour chaque personne",
+    "text": "Chacun a son propre assistant, dans une conversation privée. Demandez-lui d’envoyer un message demain à huit heures ou chaque lundi matin, ou de rédiger une réponse dans votre style. Vous pouvez aussi l’appeler et lui dire ce dont vous avez besoin."
+  },
+  "screens": {
+    "title": "Sur votre ordinateur et sur votre téléphone",
+    "text": "Nessie fonctionne dans le navigateur et comme application pour Mac et Windows. Sur un téléphone, elle fonctionne dans le navigateur et y envoie des notifications. Les applications pour iPhone, iPad et Android ne sont pas encore disponibles."
+  },
+  "control": {
+    "title": "Vos conversations restent celles de votre équipe",
+    "items": [
+      "<strong>Les équipes sont séparées.</strong> Rien des canaux, des documents ou des agents d’une équipe n’apparaît dans une autre, même pour le propriétaire de l’organisation.",
+      "<strong>Conçu et hébergé en Europe.</strong> Nessie est conçu par une entreprise européenne et hébergé chez des prestataires européens. Les entreprises clientes peuvent l’exploiter sur leur propre infrastructure, installée et assistée par notre équipe.",
+      "<strong>Votre connexion, vos personnes.</strong> Votre organisation, vos équipes et vos collaborateurs viennent de votre fournisseur d’identité, jamais d’une seconde copie."
+    ],
+    "link": "Lire <eu>où vivent vos données</eu>."
+  },
+  "start": {
+    "title": "Commencez avec un seul canal",
+    "text": "Nessie n’importe pas un espace de travail Slack ; commencez donc là où cela coûte le moins : un canal, les personnes qui s’en servent et un agent avec une mission dedans. On paie par utilisateur, et les agents n’en comptent pas ; <pricing>voir les tarifs</pricing>. Le guide pour <conversations>travailler avec un agent dans une conversation</conversations> présente chaque bouton.",
+    "cta": "Demander une invitation"
+  }
+}

@@ -1,25 +1,22 @@
 import {
-  faAddressBook,
-  faEnvelope,
+  faBullhorn,
   faClock,
+  faCode,
   faCoins,
   faComments,
   faHandshake,
+  faHeadset,
   faEnvelopeOpenText,
   faGlobe,
   faHashtag,
-  faMagnifyingGlass,
-  faPaperPlane,
   faPenToSquare,
-  faPhone,
   faPlug,
-  faPuzzlePiece,
   faReply,
   faVideo,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import type { DemoSpec } from '../demos'
-import { useCopy } from '../i18n/catalog'
+import { useCopy, type Catalogs } from '../i18n/catalog'
 
 // Everything the homepage links to lives here; its words live in the catalogs.
 // The whole site makes one argument: Nessie's agents are real employees —
@@ -38,6 +35,61 @@ export const contactEmail = 'hello@nessie.works'
 
 /** Every "get in touch" on the site opens the Contact us page, where the contact form is. */
 export const contactUrl = '/contact'
+
+/**
+ * The five areas the site sells, in the order a buyer meets them, and the
+ * pages each one leads with (first entry) and follows with. The header's
+ * Solutions menu, the homepage's areas band and the footer all read this one
+ * list, so a page is placed once.
+ */
+export type SolutionAreaKey = 'sales' | 'development' | 'marketing' | 'communication' | 'support'
+/** A page in the Solutions menu, named by its label in `common.nav.solutions.items`. */
+export type SolutionPage = { href: string; key: keyof Catalogs['common']['nav']['solutions']['items'] }
+type SolutionArea = { key: SolutionAreaKey; items: readonly [SolutionPage, ...SolutionPage[]] }
+
+export const solutionAreas: readonly SolutionArea[] = [
+  {
+    key: 'sales',
+    items: [
+      { href: '/new-business', key: 'newBusiness' },
+      { href: '/sales', key: 'sales' },
+      { href: '/crm', key: 'crm' },
+    ],
+  },
+  {
+    key: 'development',
+    items: [
+      { href: '/development', key: 'development' },
+      { href: '/project-management', key: 'projectManagement' },
+      { href: '/local-ai', key: 'localAi' },
+    ],
+  },
+  {
+    key: 'marketing',
+    items: [
+      { href: '/marketing', key: 'marketing' },
+      { href: '/browsers', key: 'browsers' },
+    ],
+  },
+  {
+    key: 'communication',
+    items: [
+      { href: '/communication', key: 'communication' },
+      { href: '/agents', key: 'agents' },
+    ],
+  },
+  {
+    key: 'support',
+    items: [
+      { href: '/support', key: 'support' },
+      { href: '/shared-documents', key: 'sharedDocuments' },
+      { href: '/employees', key: 'employees' },
+    ],
+  },
+]
+
+/** Under the five areas in the Solutions menu: the same product, told trade by trade. */
+export const solutionsMore: SolutionPage = { href: '#industries', key: 'industries' }
 
 /**
  * The top navigation.
@@ -64,21 +116,8 @@ export const navItems = [
   },
   {
     href: '/sales',
-    // The business suite: what we do for a company's sales, the product
-    // pages and the industry grid.
-    items: [
-      { href: '/new-business', key: 'newBusiness' },
-      { href: '/sales', key: 'sales' },
-      { href: '/crm', key: 'crm' },
-      { href: '/employees', key: 'employees' },
-      { href: '/browsers', key: 'browsers' },
-      { href: '/agents', key: 'agents' },
-      { href: '/project-management', key: 'projectManagement' },
-      { href: '/shared-documents', key: 'sharedDocuments' },
-      { href: '/development', key: 'development' },
-      { href: '/local-ai', key: 'localAi' },
-      { href: '#industries', key: 'industries' },
-    ],
+    // The five areas, each with its pages; the industry grid closes the panel.
+    items: [...solutionAreas.flatMap((area) => area.items), solutionsMore],
     key: 'solutions',
     menu: 'solutions',
   },
@@ -148,25 +187,42 @@ export function useAiBandCopy() {
   }
 }
 
-// "One place for the whole business": each card opens the page that explains
-// that part of the suite. The industry pages point at the same pages.
+// The areas band, straight under the hero: the five areas, each a card that
+// opens the page the area leads with and names the pages behind it. The
+// card's words live in `home.suite`; a page's label is its Solutions menu one.
+const areaIcons: Record<SolutionAreaKey, IconDefinition> = {
+  communication: faComments,
+  development: faCode,
+  marketing: faBullhorn,
+  sales: faHandshake,
+  support: faHeadset,
+}
+
 export const suiteBand = {
-  cards: [
-    { href: '/sales', icon: faHandshake, key: 'sales' },
-    { href: '/crm', icon: faAddressBook, key: 'crm' },
-    { href: '/crm#phone', icon: faPhone, key: 'phone' },
-    { href: '/crm#newsletter', icon: faPaperPlane, key: 'newsletter' },
-    { href: '/crm#mailboxes', icon: faEnvelope, key: 'mailboxes' },
-    { href: '/crm#support', icon: faComments, key: 'support' },
-    { href: '/browsers', icon: faGlobe, key: 'browsers' },
-    { href: '/sales#research', icon: faMagnifyingGlass, key: 'research' },
-    { href: '/employees', icon: faPuzzlePiece, key: 'employees' },
-  ],
-} as const
+  cards: solutionAreas.map(({ items, key }) => ({
+    href: items[0].href,
+    icon: areaIcons[key],
+    key,
+    lead: items[0].key,
+    links: items.slice(1),
+  })),
+}
 
 export function useSuiteCopy() {
   const { cards, ...rest } = useCopy('home').suite
-  return { ...rest, cards: suiteBand.cards.map(({ href, icon, key }) => ({ href, icon, key, ...cards[key] })) }
+  const { areas, items } = useCopy('common').nav.solutions
+  return {
+    ...rest,
+    cards: suiteBand.cards.map(({ href, icon, key, lead, links }) => ({
+      href,
+      icon,
+      key,
+      label: areas[key].label,
+      lead: items[lead].label,
+      links: links.map((link) => ({ href: link.href, key: link.key, label: items[link.key].label })),
+      ...cards[key],
+    })),
+  }
 }
 
 const whatsNewItems = [
@@ -276,8 +332,8 @@ export const footerFeature = { href: '/new-business', key: 'newBusiness' } as co
 /**
  * Footer columns; each key names its title and labels in `common.footer`.
  * Every entry is a destination that exists — a link to a page nobody has
- * written is worse than no link. No column runs longer than six rows: a
- * `split` column flows into two, and the documentation is its categories.
+ * written is worse than no link. A `split` column flows into two, seven rows
+ * each at most, and the documentation is its categories.
  */
 export const footerColumns = [
   {
@@ -293,18 +349,11 @@ export const footerColumns = [
   },
   {
     key: 'solutions',
-    // Winning new business is not repeated here: it is the footer's feature.
+    // The five areas' pages in menu order. Winning new business is not
+    // repeated here: it is the footer's feature.
     links: [
-      { href: '/sales', key: 'sales' },
-      { href: '/crm', key: 'crm' },
-      { href: '/employees', key: 'employees' },
-      { href: '/browsers', key: 'browsers' },
-      { href: '/agents', key: 'agents' },
-      { href: '/project-management', key: 'projectManagement' },
-      { href: '/shared-documents', key: 'sharedDocuments' },
-      { href: '/development', key: 'development' },
-      { href: '/local-ai', key: 'localAi' },
-      { href: '#industries', key: 'industries' },
+      ...solutionAreas.flatMap((area) => area.items).filter((item) => item.href !== footerFeature.href),
+      solutionsMore,
     ],
     split: true,
   },

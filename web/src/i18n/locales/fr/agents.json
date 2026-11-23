@@ -1,4 +1,5 @@
 {
+  "area": "Vous cherchez le chat que partagent vos collaborateurs et vos agents ? <communication>Voir le chat d’équipe</communication>.",
   "intro": "Chaque équipe a des tâches simples et répétitives que personne n’aime faire : la vérification du matin, la première réponse, le résumé, la relance. Dans Nessie, confiez-les à un agent — un collègue IA avec un nom, une description de poste et uniquement les accès que vous lui accordez. Il travaille là où votre équipe échange déjà.",
   "channelDemo": {
     "channel": "opérations",

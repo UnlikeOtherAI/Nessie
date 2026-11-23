@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Stækkaðu teymið með gervigreindarstarfsfólki",
-    "homeDescription": "Nessie fær teyminu þínu gervigreindarstarfsfólk með eigin netföngum og símanúmerum: söludeild sem sinnir undirbúningsvinnunni, CRM með öllum samskiptarásum viðskiptavina, herferðir, þjónustu á öllum tungumálum og stafrænt starfsfólk inni í hugbúnaðinum sem þú notar nú þegar. Evrópskur valkostur við Slack; fyrirtækjaviðskiptavinir geta einnig rekið Nessie-vettvanginn á eigin innviðum, með stuðningi frá okkur. Settu upp Nessie Computer til að tengja þína eigin vél.",
+    "homeDescription": "Nessie gefur teyminu þínu gervigreindarstarfsfólk sem vinnur í sama spjalli og fólkið þitt. Það finnur ný verkefni, smíðar hugbúnað á þínum eigin tölvum, sér um markaðsmálin í eigin vöfrum og svarar viðskiptavinum úr skjölunum þínum. Evrópskur valkostur við Slack; fyrirtækjaviðskiptavinir geta einnig rekið Nessie-vettvanginn á eigin innviðum, með stuðningi frá okkur. Settu upp Nessie Computer til að tengja þína eigin vél.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Lausnir",
+      "areas": {
+        "sales": {
+          "label": "Sala",
+          "summary": "Við finnum verkefnin. Sölufólkið þitt lokar samningnum."
+        },
+        "development": {
+          "label": "Hugbúnaðarþróun",
+          "summary": "Verkbeiðnir skrifaðar og smíðaðar á þínum eigin tölvum."
+        },
+        "marketing": {
+          "label": "Markaðsmál",
+          "summary": "Umboðsmenn með vafra vinna í þínum eigin reikningum."
+        },
+        "communication": {
+          "label": "Samskipti",
+          "summary": "Teymisspjallið sem umboðsmennirnir vinna líka í."
+        },
+        "support": {
+          "label": "Þjónustuver",
+          "summary": "Svör úr þínum eigin skjölum, á öllum rásum."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Að landa nýjum verkefnum",
           "summary": "Við fylgjumst með öllum útboðum og kaupendum á þínum markaði; sölufólkið þitt fær bókaða fundi."
         },
         "sales": {
-          "label": "Söludeild",
-          "summary": "Listar yfir mögulega viðskiptavini, fyrsta samband og eftirfylgni með fulltrúum; þeir heitustu fara til starfsfólksins þíns."
+          "label": "Söludeild"
         },
         "crm": {
-          "label": "CRM og samskiptarásir viðskiptavina",
-          "summary": "Vefspjall, textaskilaboð, sameiginleg pósthólf, fréttabréf, samfélagsmiðlar."
-        },
-        "employees": {
-          "label": "Stafrænt starfsfólk",
-          "summary": "Eitt kóðabrot setur fulltrúa inn í hugbúnaðinn sem þú notar nú þegar."
-        },
-        "browsers": {
-          "label": "Fulltrúar með vafra",
-          "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
-        },
-        "sharedDocuments": {
-          "label": "Sameiginleg skjöl",
-          "summary": "Skjöl, spreadsheet og skrár sem fólk og fulltrúar vinna í saman."
+          "label": "CRM og samskiptarásir viðskiptavina"
         },
         "development": {
-          "label": "Hugbúnaðarþróun",
-          "summary": "CTO-umboðsmaður skrifar verkefnin og smíðar þau á ykkar eigin tölvum."
-        },
-        "localAi": {
-          "label": "Eigin gervigreindarlíkön",
-          "summary": "Keyrðu umboðsmenn á eigin gervigreindaráskrift eða á líkönum sem þú hýsir sjálf."
-        },
-        "agents": {
-          "label": "Gervigreindarfulltrúar",
-          "summary": "Lýstu fulltrúa í samtali; ráddu áfram meðan hann vinnur."
+          "label": "Hugbúnaðarþróun"
         },
         "projectManagement": {
-          "label": "Verkefnastjórnun",
-          "summary": "Töflur og miðar þar sem fólk og fulltrúar vinna hlið við hlið."
+          "label": "Verkefnastjórnun"
+        },
+        "localAi": {
+          "label": "Eigin gervigreindarlíkön"
+        },
+        "marketing": {
+          "label": "Samfélagsmiðlar og herferðir"
+        },
+        "browsers": {
+          "label": "Fulltrúar með vafra"
+        },
+        "communication": {
+          "label": "Teymisspjall"
+        },
+        "agents": {
+          "label": "Gervigreindarfulltrúar"
+        },
+        "support": {
+          "label": "Þjónusta við viðskiptavini"
+        },
+        "sharedDocuments": {
+          "label": "Sameiginleg skjöl"
+        },
+        "employees": {
+          "label": "Stafrænt starfsfólk"
         },
         "industries": {
           "label": "Atvinnugreinar",
@@ -118,13 +140,16 @@
       "title": "Lausnir",
       "sales": "Söludeild",
       "crm": "CRM og samskiptarásir viðskiptavina",
-      "employees": "Stafrænt starfsfólk",
-      "browsers": "Fulltrúar með vafra",
-      "sharedDocuments": "Sameiginleg skjöl",
       "development": "Hugbúnaðarþróun",
-      "localAi": "Eigin gervigreindarlíkön",
-      "agents": "Gervigreindarfulltrúar",
       "projectManagement": "Verkefnastjórnun",
+      "localAi": "Eigin gervigreindarlíkön",
+      "marketing": "Samfélagsmiðlar og herferðir",
+      "browsers": "Fulltrúar með vafra",
+      "communication": "Teymisspjall",
+      "agents": "Gervigreindarfulltrúar",
+      "support": "Þjónusta við viðskiptavini",
+      "sharedDocuments": "Sameiginleg skjöl",
+      "employees": "Stafrænt starfsfólk",
       "industries": "Atvinnugreinar"
     },
     "documentation": {

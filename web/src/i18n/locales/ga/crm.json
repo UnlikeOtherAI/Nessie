@@ -1,4 +1,5 @@
 {
+  "area": "Ag freagairt custaiméirí? <support>Féach tacaíocht custaiméirí</support>. Ag seoladh postálacha, nuachlitreacha agus feachtas? <marketing>Féach margaíocht</marketing>.",
   "intro": "Scríobhann custaiméirí chugat i ngach áit: comhrá do shuímh ghréasáin, Facebook, Instagram, an bosca isteach roinnte, teacs. Caithfidh duine éigin é seo go léir a léamh, na ceisteanna éasca a fhreagairt, na ceisteanna deacra a leanúint agus cuimhneamh cé a dúirt cad. In Nessie is bosca isteach amháin é sin a roinneann d’fhoireann agus do ghníomhairí, agus taifead amháin ag gach custaiméir taobh thiar de.",
   "video": {
     "label": "Bosca Amach Clients: osclaíonn duine teachtaireacht a d’ullmhaigh gníomhaire, léann sé cén fáth ar roghnaigh an gníomhaire an tábhairne sin, seolann sé é, agus cuireann sé an chéad cheann eile ar ais chuig an ngníomhaire le nóta.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Comhrá suímh ghréasáin, Facebook, Instagram agus teacs",
-    "text": "Cuir cnap comhrá ar do shuíomh gréasáin i gceann cúpla nóiméad: roghnaigh a dhath agus a theachtaireacht fáilte, roghnaigh na fillteáin as a bhfuil an gníomhaire ar a chumas freagairt, agus greamaigh líne cóid amháin. Nasc do Leathanach Facebook agus do chuntas Instagram, agus tagann a dteachtaireachtaí príobháideacha isteach sa bhosca isteach céanna. Tugann uimhir ghutháin phearsanta duit teachtaireachtaí téacs isteach freisin. Tá WhatsApp ag teacht.",
+    "text": "Cuir cnap comhrá ar do shuíomh gréasáin i gceann cúpla nóiméad: roghnaigh a dhath agus a theachtaireacht fáilte, roghnaigh na fillteáin as a bhfuil an gníomhaire ar a chumas freagairt, agus greamaigh líne cóid amháin. Nasc do Leathanach Facebook agus do chuntas Instagram, agus tagann a dteachtaireachtaí príobháideacha isteach sa bhosca isteach céanna. Tugann uimhir ghutháin phearsanta duit teachtaireachtaí téacs isteach freisin, agus nascann uimhir WhatsApp Business trí Meta.",
     "figure": {
       "alt": "Leathanach dearaidh comhrá an tsuímh ghréasáin, leis na céimeanna ar thaobh na láimhe clé agus réamhamharc beo den chnap comhrá agus den phainéal ar thaobh na láimhe deise.",
       "caption": "Dear comhrá an tsuímh ghréasáin agus féach air mar a fheicfidh cuairteoirí é, ansin cóipeáil líne cóid amháin."

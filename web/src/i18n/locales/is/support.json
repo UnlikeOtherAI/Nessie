@@ -1,0 +1,52 @@
+{
+  "intro": "Flestum þjónustuspurningum hefur verið svarað áður. Opnunartíminn, skilareglurnar, hvar pöntunin er: svarið er skrifað niður einhvers staðar og manneskja þarf samt að finna það og slá það inn aftur, á hvaða tíma sólarhrings sem viðskiptavinurinn skrifar. Í Nessie svarar umboðsmaður þessum spurningum úr þínum eigin skjölum og fólkið þitt tekur samtölin sem þurfa manneskju.",
+  "inbox": {
+    "title": "Allar samskiptaleiðir viðskiptavina í einu pósthólfi",
+    "text": "Spjallið á vefsíðunni þinni, tölvupóstur, textaskilaboð, WhatsApp og skilaboð af Facebook og Instagram berast öll í <strong>Viðskiptavini</strong>. Teymið sér hvað enginn hefur tekið, hvað er þeirra og hvað bíður eftir viðskiptavininum. Hver sem er getur úthlutað samtali, skilið eftir athugasemd fyrir samstarfsfólk, breytt því í verkbeiðni eða merkt það leyst.",
+    "guide": "Hvernig pósthólfið virkar: <guide>leiðbeiningar um pósthólf Viðskiptavina</guide>. Hvernig hver rás er tengd: <channels>Tengdu rásir viðskiptavina</channels>."
+  },
+  "answers": {
+    "title": "Svör úr skjölunum þínum, og aðeins úr þeim",
+    "text": "Settu það sem þú veist í Skjöl: verðlistann, skilareglurnar, handbókina, svörin við tuttugu spurningunum sem þú færð á hverjum degi. Fyrir spjallið á vefsíðunni nefnirðu möppurnar sem umboðsmaðurinn má svara úr. Hann leitar í þeim bæði eftir merkingu og nákvæmum orðum og svarar úr því sem hann finnur þar. Hann getur ekki lesið neitt utan þessara mappa og gestum er alltaf sagt að gervigreind sé að svara.",
+    "after": "Þegar þú breytir skjali notar næsta svar nýja textann. Ekkert þarf að þjálfa upp á nýtt. <documents>Hvernig skjöl virka í Nessie</documents>."
+  },
+  "roles": {
+    "title": "Þú ákveður hversu mikið umboðsmaðurinn gerir",
+    "text": "Hver umboðsmaður á rás hefur eitt hlutverk og þú getur breytt því hvenær sem er.",
+    "items": [
+      "<strong>Hjálpar þegar beðið er.</strong> Umboðsmaðurinn heldur sig frá samtalinu þar til einhver úr þínu fólki biður hann um drög eða upplýsingar.",
+      "<strong>Drög til samþykkis.</strong> Umboðsmaðurinn skrifar hvert svar og manneskja les það og sendir.",
+      "<strong>Svarar sjálfkrafa.</strong> Umboðsmaðurinn svarar sjálfur og stoppar þegar hann er óviss."
+    ],
+    "after": "Á tölvupósti undirbýr umboðsmaðurinn svarið alltaf og manneskja ýtir á Senda, svo ekkert fer frá netfangi fyrirtækisins ólesið."
+  },
+  "handover": {
+    "title": "Manneskja er alltaf í seilingarfjarlægð",
+    "items": [
+      "<strong>Hann spyr í stað þess að giska.</strong> Þegar umboðsmaðurinn getur ekki svarað segir hann það, lætur teymið þitt taka við samtalinu og merkir það í pósthólfinu.",
+      "<strong>Taka yfir.</strong> Hver sem er í teyminu getur ýtt á <strong>Taka yfir</strong>, svarað viðskiptavininum og skilað samtalinu aftur til umboðsmannsins með <strong>Halda áfram sjálfvirkum svörum</strong>.",
+      "<strong>Viðvaranir um það sem skiptir máli.</strong> Umboðsmaðurinn lætur þann sem samtalið er úthlutað til vita af kvörtun eða viðskiptavini sem er tilbúinn að kaupa.",
+      "<strong>Takmörk sem þú setur.</strong> Þú setur þak á sjálfvirk svör sem rás má senda á dag. Skilaboð sem reyna að gefa umboðsmanninum fyrirmæli eru merkt og svarið bíður sem drög."
+    ]
+  },
+  "language": {
+    "title": "Á tungumáli viðskiptavinarins",
+    "text": "Viðskiptavinur skrifar á japönsku. Þú lest skilaboðin á þínu eigin tungumáli með <strong>Þýða skilaboð</strong>, skrifar svarið á þínu eigin tungumáli og viðskiptavinurinn fær það á sínu. Umboðsmaðurinn svarar á því tungumáli sem viðskiptavinurinn skrifaði á."
+  },
+  "services": {
+    "title": "Meira en svör",
+    "text": "Sumar spurningar enda í vinnu: bóka borð, athuga pöntun. Þú lýsir hverri þjónustu sem umboðsmaðurinn má bjóða á rás. Umboðsmaðurinn fyllir út beiðni um þá þjónustu og ekkert annað, og þú ákveður hvort manneskja samþykki hverja þeirra. Hann getur líka lagt til að viðskiptavinur færist á næsta stig í CRM og manneskja samþykkir það líka.",
+    "link": "Inni í þínum eigin hugbúnaði hjálpar <employees>stafrænt starfsfólk</employees> þeim sem notar hann, á síðunni sem hann er á."
+  },
+  "start": {
+    "title": "Byrjaðu á vefspjallinu",
+    "steps": [
+      "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>.",
+      "Settu svörin þín í eina möppu í <strong>Skjölum</strong>.",
+      "Bættu við <channels>vefspjalli</channels>, veldu umboðsmanninn og möppuna og límdu eina línu af kóða inn á vefsíðuna þína.",
+      "Byrjaðu á <strong>Drög til samþykkis</strong> og lestu það sem umboðsmaðurinn skrifar. Skiptu yfir í <strong>Svarar sjálfkrafa</strong> þegar þú treystir honum."
+    ],
+    "see": "Sjáðu það að verki á <restaurant>veitingastað</restaurant>, í <shop>verslun</shop> eða á <hotel>hóteli</hotel>, eða lestu um <crm>CRM og samskiptaleiðir viðskiptavina</crm> sem þjónustan byggir á.",
+    "cta": "Biðja um boð"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "intro": "Il-biċċa l-kbira tal-mistoqsijiet tal-appoġġ diġà kienu mwieġba. Is-sigħat tal-ftuħ, il-politika tar-ritorni, fejn hi l-ordni: it-tweġiba hija miktuba x’imkien, u xorta persuna trid issibha u terġa’ tiktebha, f’kull siegħa li jikteb il-klijent. F’Nessie aġent iwieġeb dawk il-mistoqsijiet mid-dokumenti tiegħek stess, u n-nies tiegħek jieħdu l-konversazzjonijiet li jeħtieġu persuna.",
+  "inbox": {
+    "title": "Kull kanal tal-klijenti f’inbox wieħed",
+    "text": "Iċ-chat fuq il-websajt tiegħek, l-email, il-messaġġi tat-test, WhatsApp, u l-messaġġi ta’ Facebook u Instagram jaslu kollha f’<strong>Clients</strong>. It-tim tiegħek jara dak li ħadd ma ħa, dak li huwa tiegħu u dak li jistenna lill-klijent. Kulħadd jista’ jassenja konversazzjoni, iħalli nota għall-kollegi, jagħmel ticket minnha jew isolviha.",
+    "guide": "Kif jaħdem l-inbox: <guide>Inbox tal-Klijenti</guide>. Kif tikkonnettja kull kanal: <channels>Qabbad il-kanali tal-klijenti</channels>."
+  },
+  "answers": {
+    "title": "Tweġibiet mid-dokumenti tiegħek, u minnhom biss",
+    "text": "Poġġi dak li taf fid-Dokumenti: il-lista tal-prezzijiet, il-politika tar-ritorni, il-manwal, it-tweġibiet għall-għoxrin mistoqsija li tirċievi kuljum. Għaċ-chat tal-websajt tiegħek tagħti isem lill-folders li l-aġent jista’ jwieġeb minnhom. Ifittex fihom skont it-tifsira kif ukoll skont il-kliem eżatt, u jwieġeb minn dak li jsib hemm. Ma jistax jaqra xejn barra minn dawk il-folders, u l-viżitaturi dejjem jiġu infurmati li AI qed iwieġeb.",
+    "after": "Meta tibdel dokument, it-tweġiba li jmiss tuża t-test il-ġdid. Xejn ma jeħtieġ taħriġ mill-ġdid. <documents>Kif jaħdmu d-dokumenti f’Nessie</documents>."
+  },
+  "roles": {
+    "title": "Int tagħżel kemm jagħmel l-aġent",
+    "text": "Kull aġent fuq kanal għandu rwol wieħed, u tista’ tibdlu fi kwalunkwe ħin.",
+    "items": [
+      "<strong>Jgħin meta jintalab.</strong> L-aġent jibqa’ barra mill-konversazzjoni sakemm waħda min-nies tiegħek titolbu abbozz jew fatt.",
+      "<strong>Abbozzi għall-approvazzjoni.</strong> L-aġent jikteb kull tweġiba, u persuna taqraha u tibgħatha.",
+      "<strong>Iwieġeb awtomatikament.</strong> L-aġent iwieġeb waħdu u jieqaf meta ma jkunx ċert."
+    ],
+    "after": "Fuq l-email l-aġent dejjem iħejji t-tweġiba u persuna tagħfas Ibgħat, għalhekk xejn ma jħalli l-indirizz tal-kumpanija tiegħek mingħajr ma jinqara."
+  },
+  "handover": {
+    "title": "Persuna tista’ dejjem tidħol b’daqqa waħda",
+    "items": [
+      "<strong>Jistaqsi minflok jaħmen.</strong> Meta l-aġent ma jistax iwieġeb, jgħid hekk, jgħaddi l-konversazzjoni lit-tim tiegħek u jimmarkaha fl-inbox.",
+      "<strong>Ħu l-kontroll.</strong> Kull min hu fit-tim jista’ jagħfas <strong>Ħu l-kontroll</strong>, iwieġeb lill-klijent u jagħti l-konversazzjoni lura b’<strong>Erġa’ tibda t-tweġibiet awtomatiċi</strong>.",
+      "<strong>Twissijiet għal dak li jgħodd.</strong> L-aġent iġib ilment jew klijent lest biex jixtri għand il-persuna li lilha hija assenjata l-konversazzjoni.",
+      "<strong>Limiti li tistabbilixxi int.</strong> Int tpoġġi limitu fuq it-tweġibiet awtomatiċi li kanal jista’ jibgħat kuljum. Messaġġ li jipprova jagħti struzzjonijiet lill-aġent jiġi mmarkat, u t-tweġiba tiegħu tistenna bħala abbozz."
+    ]
+  },
+  "language": {
+    "title": "Bil-lingwa tal-klijent",
+    "text": "Klijent jikteb bil-Ġappuniż. Int taqra l-messaġġ bil-lingwa tiegħek b’<strong>Ittraduċi l-messaġġ</strong>, tikteb it-tweġiba tiegħek bil-lingwa tiegħek, u l-klijent jirċevieha bil-lingwa tiegħu. L-aġent iwieġeb bil-lingwa li fiha kiteb il-klijent."
+  },
+  "services": {
+    "title": "Iktar minn tweġibiet",
+    "text": "Xi mistoqsijiet jispiċċaw f’xogħol: tibbukkja mejda, tiċċekkja ordni. Int tiddeskrivi kull servizz li l-aġent jista’ joffri fuq kanal. L-aġent jimla talba għal dak is-servizz u xejn aktar, u int tiddeċiedi jekk persuna tapprovax kull waħda. Jista’ wkoll jissuġġerixxi li klijent jitmexxa għall-pass li jmiss fis-CRM, u persuna tapprova wkoll dan.",
+    "link": "Ġewwa s-softwer tiegħek stess, <employees>impjegat diġitali</employees> jgħin lill-persuna li tużah, fil-paġna fejn tkun."
+  },
+  "start": {
+    "title": "Ibda biċ-chat tal-websajt",
+    "steps": [
+      "Iftaħ <strong>Clients</strong> u agħfas <strong>Ipprova Clients b’xejn għal xahar</strong>.",
+      "Poġġi t-tweġibiet tiegħek f’folder wieħed fid-<strong>Dokumenti</strong>.",
+      "Żid <channels>chat tal-websajt</channels>, agħżel l-aġent u dak il-folder, u waħħal linja kodiċi waħda fis-sit tiegħek.",
+      "Ibda b’<strong>Abbozzi għall-approvazzjoni</strong> u aqra dak li jikteb l-aġent. Aqleb għal <strong>Iwieġeb awtomatikament</strong> meta tafdah."
+    ],
+    "see": "Ara kif jaħdem f’<restaurant>ristorant</restaurant>, f’<shop>ħanut</shop> jew f’<hotel>lukanda</hotel>, jew aqra dwar is-<crm>CRM u l-kanali tal-klijenti</crm> li fuqhom jinbena l-appoġġ.",
+    "cta": "Itlob stedina"
+  }
+}

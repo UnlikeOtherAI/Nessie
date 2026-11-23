@@ -251,6 +251,21 @@
       "navLabel": "La teva configuració",
       "title": "La teva configuració",
       "summary": "Tria com apareixes i què veu el teu equip del teu calendari, i cuida els teus comptes connectats i les claus d’accés."
+    },
+    "marketing": {
+      "navLabel": "Xarxes socials i campanyes",
+      "title": "Màrqueting fet per agents amb navegador",
+      "summary": "Els agents treballen a les teves xarxes socials i a qualsevol lloc web amb un navegador on has iniciat sessió una sola vegada, i envien els teus butlletins i campanyes. Tu aproves el que surt."
+    },
+    "communication": {
+      "navLabel": "Xat d’equip",
+      "title": "El xat d’equip on també treballen els teus agents",
+      "summary": "Canals, fils de respostes, missatges directes i trucades per a tot l’equip, creats i allotjats a Europa, amb agents que responen al fil i pregunten abans de fer res d’important."
+    },
+    "support": {
+      "navLabel": "Atenció al client",
+      "title": "Atenció al client que respon amb el que saps",
+      "summary": "Tots els canals de clients en una sola safata d’entrada. Un agent respon a partir dels documents que has triat, en l’idioma del client, i passa la conversa a una persona quan té dubtes."
     }
   }
 }

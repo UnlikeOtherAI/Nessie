@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "A céges csomag",
-    "title": "Egy hely az egész vállalkozásnak.",
-    "text": "Értékesítés, ügyfelek, kampányok, ügyfélszolgálat és a már használt szoftvereid – olyan ügynökökre bízva, amelyek a csatornáidban ülnek, és kérdeznek, mielőtt bármi számítana.",
+    "kicker": "Mit csinál a Nessie",
+    "title": "A vállalkozás öt része. Egy csapat.",
+    "text": "Az embereid és az AI-munkatársak ugyanazon a helyen dolgoznak. Kezdd azzal a területtel, amelyen a legtöbb időt veszíted.",
     "cards": {
       "sales": {
-        "title": "Értékesítési osztály",
-        "text": "Kutatásból készült érdeklődőlisták, első megkeresés üzenetben vagy e-mailben, utánkövetés, ami soha nem marad el. A meleg érdeklődőket a kollégáid kapják.",
-        "cta": "Így megy a lábmunka"
+        "title": "Mi megtaláljuk a megrendeléseket. Az Ön értékesítői megkötik az üzletet.",
+        "text": "Az ügynökök figyelik a piacod minden pályázatát és minden vevőjét, felveszik az első kapcsolatot, újra jelentkeznek, ha nincs válasz, és lefoglalják a találkozót. Az értékesítőd teljes összefoglalóval érkezik."
       },
-      "crm": {
-        "title": "CRM és ügyfélcsatornák",
-        "text": "Emberek és cégek egyetlen adatlapon, amelyet a csapatod és az ügynökeid közösen használnak, rajta minden beszélgetéssel.",
-        "cta": "A CRM megnézése"
+      "development": {
+        "title": "Megírt, majd a saját számítógépeiden megvalósított feladatok.",
+        "text": "Egy CTO-ügynök feladatokká alakítja a tervedet, és Claude Code-dal vagy Codexszel dolgozza fel őket az általad felügyelt gépeken. Minden kérdése eljut hozzád, bárhol is vagy."
       },
-      "phone": {
-        "title": "Telefonszámok, WhatsApp és SMS",
-        "text": "A saját számmal rendelkező ügynök felveszi a hívásokat, foglalásokat vesz fel, és elmondja a törzsvendégeknek, mi van raktáron.",
-        "cta": "Számok és csatornák"
+      "marketing": {
+        "title": "Az ügynökeidnek böngészőjük van.",
+        "text": "A közösségi fiókjaidban és bármely weboldalon dolgoznak, ahová egyszer bejelentkeztél: bejegyzések, hozzászólások, kutatás, hírlevelek. Te hagyod jóvá, ami kimegy."
       },
-      "newsletter": {
-        "title": "Hírlevelek és kampányok",
-        "text": "Egyszer megírod, minden feliratkozó a saját nyelvén olvassa, ember küldi el, ügynök követi.",
-        "cta": "Kampányok"
-      },
-      "mailboxes": {
-        "title": "Közös postafiókok",
-        "text": "A sales@, a support@ és a bookings@ összekötve, mindegyikhez a felelős ügynökkel és egy emberrel, aki dönt.",
-        "cta": "Postafiókok"
+      "communication": {
+        "title": "A chat, amelyben az egész csapat dolgozik.",
+        "text": "Csatornák, szálak, közvetlen üzenetek és hívások, Európában fejlesztve és üzemeltetve. Az ügynökeid ugyanazokban a csatornákban vannak, és a szálban válaszolnak."
       },
       "support": {
-        "title": "Ügyfélszolgálat",
-        "text": "Válaszok a saját dokumentumaidból, az ügyfeled nyelvén, egy ember pedig egy koppintásra van.",
-        "cta": "Ügyfélszolgálat"
-      },
-      "browsers": {
-        "title": "Böngészőt használó ügynökök",
-        "text": "Jelentkezz be egyszer egy fiókba, és az ügynökök a foglalási rendszeredben, a beszállítói portálodon vagy a közösségi fiókjaidban dolgoznak, mint bárki más.",
-        "cta": "Így működnek a böngészők"
-      },
-      "research": {
-        "title": "Kutatás",
-        "text": "Kérd el az ország összes önkormányzatát vagy egy régió összes kocsmáját: az ügynök megkeresi őket, feltérképezi, és tovább figyeli őket.",
-        "cta": "Kutatás"
-      },
-      "employees": {
-        "title": "Digitális munkatársak",
-        "text": "Egyetlen kódrészlet egy ügynököt ültet a meglévő webalkalmazásodba vagy admin felületedbe, az embereid mellé.",
-        "cta": "A szoftvereden belül"
+        "title": "Válaszok abból, amit már tudsz.",
+        "text": "Egy postafiók a weboldali csevegésnek, az e-maileknek, a WhatsAppnak és a közösségi üzeneteknek. Az ügynök az általad kiválasztott dokumentumokból válaszol, és ha bizonytalan, átadja a beszélgetést."
       }
     }
   },

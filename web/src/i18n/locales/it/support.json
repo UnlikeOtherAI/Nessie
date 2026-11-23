@@ -1,0 +1,52 @@
+{
+  "intro": "A gran parte delle domande di assistenza è già stata data una risposta. Gli orari, la politica sui resi, dov’è l’ordine: la risposta è scritta da qualche parte, eppure una persona deve ancora trovarla e riscriverla, all’ora in cui scrive il cliente. In Nessie un agente risponde a queste domande dai tuoi documenti, e le tue persone seguono le conversazioni che richiedono una persona.",
+  "inbox": {
+    "title": "Ogni canale dei clienti in un’unica casella",
+    "text": "La chat del tuo sito, le email, i messaggi di testo, WhatsApp e i messaggi di Facebook e Instagram arrivano tutti in <strong>Clienti</strong>. Il tuo team vede cosa nessuno ha preso in carico, cosa è suo e cosa attende il cliente. Chiunque può assegnare una conversazione, lasciare una nota ai colleghi, trasformarla in un ticket o risolverla.",
+    "guide": "Come funziona la casella: <guide>la guida alla casella Clienti</guide>. Come collegare ogni canale: <channels>Collegare i canali con i clienti</channels>."
+  },
+  "answers": {
+    "title": "Risposte dai tuoi documenti, e solo da quelli",
+    "text": "Metti ciò che sai in Documenti: il listino prezzi, la politica sui resi, il manuale, le risposte alle venti domande che ricevi ogni giorno. Per la chat del tuo sito indichi le cartelle da cui l’agente può rispondere. Cerca al loro interno per significato oltre che per parole esatte e risponde con ciò che trova. Non può leggere nulla al di fuori di quelle cartelle, e ai visitatori viene sempre detto che risponde un’IA.",
+    "after": "Quando modifichi un documento, la risposta successiva usa il testo nuovo. Non serve riaddestrare nulla. <documents>Come funzionano i documenti in Nessie</documents>."
+  },
+  "roles": {
+    "title": "Scegli tu quanto fa l’agente",
+    "text": "Ogni agente su un canale ha un solo ruolo, che puoi cambiare in qualsiasi momento.",
+    "items": [
+      "<strong>Aiuta su richiesta.</strong> L’agente resta fuori dalla conversazione finché una delle tue persone non gli chiede una bozza o un dato.",
+      "<strong>Bozze da approvare.</strong> L’agente scrive ogni risposta e una persona la legge e la invia.",
+      "<strong>Risponde automaticamente.</strong> L’agente risponde da solo e si ferma quando non è sicuro."
+    ],
+    "after": "Sulle email l’agente prepara sempre la risposta e una persona preme Invia, così nulla esce dall’indirizzo della tua azienda senza essere stato letto."
+  },
+  "handover": {
+    "title": "Una persona è sempre a un clic",
+    "items": [
+      "<strong>Chiede invece di tirare a indovinare.</strong> Quando l’agente non sa rispondere, lo dice, passa la conversazione al tuo team e la segnala nella casella.",
+      "<strong>Prendi in carico.</strong> Chiunque nel team può premere <strong>Prendi in carico</strong>, rispondere al cliente e restituire la conversazione all’agente con <strong>Riprendi risposte automatiche</strong>.",
+      "<strong>Avvisi per ciò che conta.</strong> L’agente segnala un reclamo o un potenziale cliente pronto ad acquistare alla persona a cui è assegnata la conversazione.",
+      "<strong>Limiti che imposti tu.</strong> Fissi un tetto alle risposte automatiche che un canale può inviare in un giorno. Un messaggio che cerca di dare istruzioni all’agente viene segnalato, e la sua risposta resta in attesa come bozza."
+    ]
+  },
+  "language": {
+    "title": "Nella lingua del cliente",
+    "text": "Un cliente scrive in giapponese. Leggi il messaggio nella tua lingua con <strong>Traduci messaggio</strong>, scrivi la risposta nella tua lingua e il cliente la riceve nella sua. L’agente risponde nella lingua in cui ha scritto il cliente."
+  },
+  "services": {
+    "title": "Più che risposte",
+    "text": "Alcune domande finiscono in un lavoro: prenotare un tavolo, controllare un ordine. Descrivi ogni servizio che l’agente può offrire su un canale. L’agente compila una richiesta per quel servizio e nient’altro, e decidi tu se una persona approva ciascuna richiesta. Può anche proporre di spostare un cliente alla fase successiva nel CRM, e anche questo lo approva una persona.",
+    "link": "Dentro il tuo software, un <employees>dipendente digitale</employees> aiuta la persona che lo usa, nella pagina in cui si trova."
+  },
+  "start": {
+    "title": "Parti dalla chat del sito",
+    "steps": [
+      "Apri <strong>Clienti</strong> e premi <strong>Prova Clienti gratis per un mese</strong>.",
+      "Metti le tue risposte in una cartella di <strong>Documenti</strong>.",
+      "Aggiungi una <channels>chat del sito</channels>, scegli l’agente e quella cartella, e incolla una riga di codice nel tuo sito.",
+      "Inizia con <strong>Bozze da approvare</strong> e leggi cosa scrive l’agente. Passa a <strong>Risponde automaticamente</strong> quando ti fidi."
+    ],
+    "see": "Guardalo al lavoro in un <restaurant>ristorante</restaurant>, in un <shop>negozio</shop> o in un <hotel>hotel</hotel>, oppure leggi del <crm>CRM e dei canali con i clienti</crm> su cui si basa l’assistenza.",
+    "cta": "Richiedi un invito"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "intro": "Most support questions have been answered before. The opening hours, the returns policy, where the order is: the answer is written down somewhere, and a person still has to find it and type it out again, at whatever hour the customer writes. In Nessie an agent answers those questions from your own documents, and your people take the conversations that need a person.",
+  "inbox": {
+    "title": "Every customer channel in one inbox",
+    "text": "The chat on your website, email, text messages, WhatsApp, Facebook and Instagram messages all arrive in <strong>Clients</strong>. Your team sees what nobody has picked up, what is theirs and what is waiting on the customer. Anyone can assign a conversation, leave a note for colleagues, turn it into a ticket or resolve it.",
+    "guide": "How the inbox works: <guide>the Clients inbox guide</guide>. How to connect each channel: <channels>Connect customer channels</channels>."
+  },
+  "answers": {
+    "title": "Answers from your documents, and only from those",
+    "text": "Put what you know into Documents: the price list, the returns policy, the manual, the answers to the twenty questions you get every day. For the chat on your website you name the folders the agent may answer from. It searches them by meaning as well as by exact words, and answers from what it finds there. It cannot read anything outside those folders, and visitors are always told that an AI is answering.",
+    "after": "When you change a document, the next answer uses the new text. Nothing has to be retrained. <documents>How documents work in Nessie</documents>."
+  },
+  "roles": {
+    "title": "You choose how much the agent does",
+    "text": "Each agent on a channel has one role, and you can change it at any time.",
+    "items": [
+      "<strong>Helps when asked.</strong> The agent stays out of the conversation until one of your people asks it for a draft or a fact.",
+      "<strong>Drafts for approval.</strong> The agent writes every reply, and a person reads it and sends it.",
+      "<strong>Replies automatically.</strong> The agent answers on its own and stops when it is unsure."
+    ],
+    "after": "On email the agent always prepares the reply and a person presses Send, so nothing leaves your company address unread."
+  },
+  "handover": {
+    "title": "A person is always one press away",
+    "items": [
+      "<strong>It asks instead of guessing.</strong> When the agent cannot answer, it says so, hands the conversation to your team and marks it in the inbox.",
+      "<strong>Take over.</strong> Anyone on the team can press <strong>Take over</strong>, answer the customer and hand the conversation back with <strong>Resume auto replies</strong>.",
+      "<strong>Alerts for what matters.</strong> The agent raises a complaint or a customer ready to buy with the person the conversation is assigned to.",
+      "<strong>Limits you set.</strong> You cap the automatic replies a channel may send in a day. A message that tries to give the agent instructions is flagged, and its reply waits as a draft."
+    ]
+  },
+  "language": {
+    "title": "In the customer’s language",
+    "text": "A customer writes in Japanese. You read the message in your own language with <strong>Translate message</strong>, write your answer in your own language, and the customer receives it in theirs. The agent answers in the language the customer wrote in."
+  },
+  "services": {
+    "title": "More than answers",
+    "text": "Some questions end in work: book a table, check an order. You describe each service the agent may offer on a channel. The agent fills in a request for that service and nothing else, and you decide whether a person approves each one. It can also suggest moving a customer to the next stage in the CRM, and a person approves that too.",
+    "link": "Inside your own software, a <employees>digital employee</employees> helps the person using it, on the page they are on."
+  },
+  "start": {
+    "title": "Start with the website chat",
+    "steps": [
+      "Open <strong>Clients</strong> and press <strong>Try Clients free for a month</strong>.",
+      "Put your answers in one folder in <strong>Documents</strong>.",
+      "Add a <channels>website chat</channels>, choose the agent and that folder, and paste one line of code into your site.",
+      "Start with <strong>Drafts for approval</strong> and read what the agent writes. Switch to <strong>Replies automatically</strong> when you trust it."
+    ],
+    "see": "See it at work in a <restaurant>restaurant</restaurant>, a <shop>shop</shop> or a <hotel>hotel</hotel>, or read about the <crm>CRM and customer channels</crm> behind it.",
+    "cta": "Request an invitation"
+  }
+}

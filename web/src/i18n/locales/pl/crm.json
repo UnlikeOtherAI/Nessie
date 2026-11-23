@@ -1,4 +1,5 @@
 {
+  "area": "Odpowiadasz klientom? <support>Zobacz obsługę klienta</support>. Wysyłasz posty, newslettery i kampanie? <marketing>Zobacz marketing</marketing>.",
   "intro": "Klienci piszą do ciebie wszędzie: przez czat na twojej stronie, na Facebooku, Instagramie, we wspólnej skrzynce, SMS-em. Ktoś musi to wszystko przeczytać, odpowiedzieć na łatwe pytania, dopytać w trudnych i pamiętać, kto co powiedział. W Nessie to jedna skrzynka, którą współdzielą twój zespół i agenci, z jednym rekordem dla każdego klienta w tle.",
   "video": {
     "label": "Skrzynka wychodząca w Clients: osoba otwiera wiadomość przygotowaną przez agenta, czyta, dlaczego agent wybrał tę knajpę, wysyła ją, a następną odsyła agentowi z notatką.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Czat na stronie, Facebook, Instagram i SMS",
-    "text": "Dodaj dymek czatu na swojej stronie w kilka minut: wybierz kolor i wiadomość powitalną, wskaż foldery, z których agent może odpowiadać, i wklej jedną linijkę kodu. Połącz swoją stronę na Facebooku i konto na Instagramie, a ich prywatne wiadomości trafią do tej samej skrzynki. Własny numer komórkowy też przyniesie SMS-y. WhatsApp jest w drodze.",
+    "text": "Dodaj dymek czatu na swojej stronie w kilka minut: wybierz kolor i wiadomość powitalną, wskaż foldery, z których agent może odpowiadać, i wklej jedną linijkę kodu. Połącz swoją stronę na Facebooku i konto na Instagramie, a ich prywatne wiadomości trafią do tej samej skrzynki. Własny numer komórkowy też przyniesie SMS-y, a numer WhatsApp Business łączy się przez Meta.",
     "figure": {
       "alt": "Strona projektowania czatu na stronie, z krokami po lewej i żywym podglądem dymka i panelu czatu po prawej.",
       "caption": "Zaprojektuj czat na stronie i zobacz go tak, jak zobaczą odwiedzający, a potem skopiuj jedną linijkę kodu."

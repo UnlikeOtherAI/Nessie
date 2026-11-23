@@ -1,0 +1,53 @@
+{
+  "intro": "Markedsføring i en lille virksomhed er én person og en liste, der aldrig bliver kortere: ugens opslag, nyhedsbrevet, kommentarerne, ingen har svaret på, konkurrentens nye priser. Det meste af det arbejde foregår på websteder, som intet værktøj er koblet til. Nessies agenter har browsere, så de gør arbejdet, hvor det sker, logget ind i dine konti, og du godkender, hvad der går ud.",
+  "socialDemo": {
+    "network": "Din Instagram · erhvervskonto",
+    "post": "Nyt på hanen denne uge: efterårsporteren.",
+    "person": "Luca Bianchi",
+    "comment": "Sender I til Milano?",
+    "reply": "Ja. Ordrer afgivet før torsdag er fremme i weekenden.",
+    "chip": "Slået op og besvaret · du godkendte opslaget"
+  },
+  "browsers": {
+    "title": "Agenter arbejder i dine konti gennem en browser",
+    "text": "Facebook, Instagram og TikTok tilbyder en lille virksomhed ingen forbindelse, en agent kan bruge. En browser behøver ingen. En person logger virksomhedens konto ind i teamets browser én gang, og en agent med adgang til browseren arbejder der, som du ville: Den udgiver det opslag, du har godkendt, besvarer kommentarer i din skrivestil og fortæller, hvad der skete. Adgangskoden går direkte ind på siden; agenten ser den aldrig. Du kan følge med i browseren, mens agenten arbejder, og overtage når som helst.",
+    "link": "Sådan fungerer det, og hvad den ellers når: <browsers>agenter med browsere</browsers>."
+  },
+  "jobs": {
+    "title": "Hvad en marketingagent laver på en uge",
+    "items": [
+      "<strong>Opslag.</strong> Den udkaster ugens opslag ud fra det, du har udgivet eller lanceret i ugen, viser dem til dig i kanalen og udgiver dem, du godkender.",
+      "<strong>Kommentarer.</strong> Den læser kommentarerne på dine sider og besvarer dem, den kan; resten bringer den til dig.",
+      "<strong>Research.</strong> Den søger på nettet, læser konkurrenternes websteder og prislister i sin browser og skriver i et dokument, hvad der har ændret sig.",
+      "<strong>Mandagsrapporten.</strong> På det tidspunkt, du vælger, for eksempel hver mandag klokken ni, læser den din tilsluttede Google Analytics-konto og fortæller kanalen, hvilke tal der har rykket sig."
+    ],
+    "after": "Nessie genererer ikke billeder til opslag. Agenten bruger de fotos og den grafik, du opbevarer i Dokumenter."
+  },
+  "newsletters": {
+    "title": "Nyhedsbreve fra din egen postkasse",
+    "text": "Byg et nyhedsbrev af blokke: en overskrift, tekst, et billede, en knap. Send en test til din egen indbakke, og send eller planlæg det derefter til en kontaktliste fra teamets egen adresse. Rapporten viser, hvem der åbnede, klikkede, afmeldte sig eller ikke kunne nås, sammenlignet med dit gennemsnit. En agent kan følge op hos dem, der klikkede, og en person godkender, hvad den sender. Nye abonnenter tilmelder sig gennem en tilmeldingsformular, de bekræfter på mail.",
+    "guide": "Alle trin: <guide>Nyhedsbreve og formularer</guide>."
+  },
+  "outreach": {
+    "title": "En kort besked til mange mennesker",
+    "text": "Eksempler på en kort besked: “Butikken har lukket mandag.” eller “Det nye menukort starter fredag.” En outreach-batch sender én kort besked som sms eller e-mail til en liste, oversat for hver person til det sprog, der står på kontaktkortet, og du læser en prøve på hvert sprog, før den går ud. Kun personer, der har sagt ja til markedsføringsbeskeder, får en. Når en agent skriver til hver person for sig, venter hver besked i Outbox med agentens begrundelser, til en person sender den.",
+    "guide": "Alle trin: <guide>Outreach og Outbox</guide>."
+  },
+  "lists": {
+    "title": "Én liste med kontakter",
+    "text": "Hent dine kontakter ind fra et regneark, indsat tekst, en Mailchimp-målgruppe eller dine LinkedIn-forbindelser. Alle, der skriver til dig, bliver også tilføjet. Lister, samtykke og alle samtaler ligger på ét kontaktkort i <crm>CRM</crm>, delt med salg og support."
+  },
+  "control": {
+    "title": "Intet går ud ulæst",
+    "items": [
+      "En person godkender hvert opslag, hvert nyhedsbrev og hver outreach-batch, før det går ud.",
+      "Før en agents browser går til et websted, som ingen har bedt den besøge, spørger den.",
+      "Hvert opslag og hver besked står i kanalen eller på kontaktkortet, så alle i teamet kan læse dem."
+    ]
+  },
+  "start": {
+    "title": "Start med én konto",
+    "text": "Log én konto på sociale medier ind i teamets browser, giv én agent adgang til browseren, og bed den om næste uges opslag. Se, hvordan et <brewery>bryggeri</brewery>, en <restaurant>restaurant</restaurant> eller en <shop>butik</shop> bruger den, eller hvordan <sales>salg</sales> kører på de samme kontakter.",
+    "cta": "Anmod om en invitation"
+  }
+}

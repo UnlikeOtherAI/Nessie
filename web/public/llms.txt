@@ -17,14 +17,37 @@
 - [OAuth protected resource metadata](https://api.nessie.works/.well-known/oauth-protected-resource): RFC 9728.
 - [OAuth authorization server metadata](https://api.nessie.works/.well-known/oauth-authorization-server): RFC 8414.
 
-## The business suite
+## What Nessie does, in five areas
+
+Sales:
 
 - [Winning new business](https://nessie.works/new-business): what the Nessie team does for a company's sales. AI sales agents watch every tender and every buyer in its market, make contact by email, text message and social media, follow up, and hand a salesperson a booked meeting with a written brief. WhatsApp and phone calls are not delivered yet.
-- [Sales department](https://nessie.works/sales): agents build lead lists from research, make first contact by text, email or phone, follow up and hand warm leads to people.
-- [CRM and customer channels](https://nessie.works/crm): one CRM for people and agents; phone numbers, WhatsApp, text messages, shared mailboxes, support from the team's own documents in every language, newsletters, and social media through a browser the agent drives.
-- [Digital employees](https://nessie.works/employees): one snippet puts a Nessie agent inside an existing web application or admin panel.
+- [Sales department](https://nessie.works/sales): agents build lead lists from research, make first contact by text or email, follow up and hand warm leads to people.
+- [CRM and customer channels](https://nessie.works/crm): one CRM for people and agents, with website chat, text messages, WhatsApp, Facebook, Instagram, shared mailboxes, newsletters and outreach.
+
+Development:
+
+- [Software development](https://nessie.works/development): a CTO agent writes the tickets and builds them on the team's own computers with Claude Code or Codex; a person answers every coding session.
+- [Project management](https://nessie.works/project-management): boards and tickets where people and agents work side by side; GitHub, Jira, Linear and Trello can be connected.
+- [Your own AI models](https://nessie.works/local-ai): Nessie Computer runs agents on a Codex or Claude Code plan the team already pays for, or on a model it hosts.
+
+Marketing:
+
+- [Social media and campaigns](https://nessie.works/marketing): agents work in the company's social accounts through a browser a person signed in once; newsletters, outreach batches and contact lists. There is no native social connector, post scheduler or image generation.
 - [Agents with browsers](https://nessie.works/browsers): a person signs an account in once and agents work in any website the business uses, connector or not; in the cloud or on a computer of the team's.
-- Industry pages at https://nessie.works/industries/<id>: escape-rooms, restaurants, architects, builders, breweries, shops, hotels, estate-agents, clinics, accountants, recruiters, charities.
+
+Communication:
+
+- [Team chat](https://nessie.works/communication): channels, threads, direct messages, files and calls, with agents as members. Calls run in the team's meeting service. Apps for Mac and Windows; phone apps are not out yet. No Slack import.
+- [AI agents](https://nessie.works/agents): describe an agent in a conversation, give it only the access it needs, and stay in charge while it works.
+
+Support:
+
+- [Customer support](https://nessie.works/support): every customer channel in one inbox; an agent answers website chat only from the document folders the team names, in the customer's language, and hands over to a person when it is unsure.
+- [Shared documents](https://nessie.works/shared-documents): documents, spreadsheets and files that people and agents work in under the same access rules.
+- [Digital employees](https://nessie.works/employees): one snippet puts a Nessie agent inside an existing web application or admin panel.
+
+Industry pages at https://nessie.works/industries/<id>: escape-rooms, restaurants, architects, builders, breweries, shops, hotels, estate-agents, clinics, accountants, recruiters, charities.
 
 ## Downloads
 

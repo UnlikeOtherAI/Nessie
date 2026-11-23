@@ -1,0 +1,52 @@
+{
+  "intro": "A legtöbb ügyfélszolgálati kérdésre már válaszoltak. A nyitvatartás, a visszaküldési szabályzat, hol a rendelés: a válasz valahol le van írva, és egy embernek mégis meg kell keresnie és újra be kell gépelnie, bármikor ír is az ügyfél. A Nessie-ben egy ügynök ezekre a kérdésekre az Ön saját dokumentumaiból válaszol, az emberei pedig azokat a beszélgetéseket viszik, amelyekhez személy kell.",
+  "inbox": {
+    "title": "Minden ügyfélcsatorna egy postafiókban",
+    "text": "A weboldalán lévő chat, az e-mail, az SMS-ek, a WhatsApp, a Facebook- és az Instagram-üzenetek mind a <strong>Clients</strong>-be érkeznek. A csapat látja, mit nem vett fel még senki, mi az övé, és mi vár az ügyfélre. Bárki hozzárendelhet egy beszélgetést, megjegyzést hagyhat a kollégáknak, jegyet csinálhat belőle, vagy lezárhatja.",
+    "guide": "Hogyan működik a postafiók: <guide>a Clients postafiók útmutatója</guide>. Hogyan csatlakoztassa az egyes csatornákat: <channels>Ügyfélcsatornák csatlakoztatása</channels>."
+  },
+  "answers": {
+    "title": "Válaszok az Ön dokumentumaiból, és csak azokból",
+    "text": "Tegye a Dokumentumokba, amit tud: az árlistát, a visszaküldési szabályzatot, a kézikönyvet, a napi húsz kérdésre adott válaszokat. A weboldalán lévő chathez Ön nevezi meg a mappákat, amelyekből az ügynök válaszolhat. A mappákban jelentés szerint is keres, nem csak pontos szavak alapján, és abból válaszol, amit ott talál. A mappákon kívül semmit sem olvashat, és a látogatók mindig megtudják, hogy egy AI válaszol.",
+    "after": "Ha módosít egy dokumentumot, a következő válasz az új szöveget használja. Semmit nem kell újratanítani. <documents>Hogyan működnek a dokumentumok a Nessie-ben</documents>."
+  },
+  "roles": {
+    "title": "Ön dönti el, mennyit csinál az ügynök",
+    "text": "A csatorna minden ügynökének egy szerepe van, amelyet bármikor megváltoztathat.",
+    "items": [
+      "<strong>Kérésre segít.</strong> Az ügynök kimarad a beszélgetésből, amíg valamelyik embere nem kér tőle piszkozatot vagy adatot.",
+      "<strong>Piszkozatok jóváhagyásra.</strong> Az ügynök megírja minden válaszát, egy személy pedig elolvassa és elküldi.",
+      "<strong>Automatikusan válaszol.</strong> Az ügynök maga válaszol, és megáll, ha bizonytalan."
+    ],
+    "after": "E-mailen az ügynök mindig előkészíti a választ, és egy személy nyomja meg a Küldés gombot, így semmi sem megy ki elolvasatlanul a cége címéről."
+  },
+  "handover": {
+    "title": "Egy ember mindig egy kattintásnyira van",
+    "items": [
+      "<strong>Rákérdez, nem tippel.</strong> Ha az ügynök nem tud válaszolni, megmondja, átadja a beszélgetést a csapatának, és megjelöli a postafiókban.",
+      "<strong>Átvétel.</strong> A csapat bármely tagja megnyomhatja az <strong>Átvétel</strong> gombot, válaszolhat az ügyfélnek, és az <strong>Automatikus válaszok folytatása</strong> gombbal visszaadhatja a beszélgetést.",
+      "<strong>Riasztások a fontos dolgokról.</strong> Az ügynök a panaszt vagy a vásárlásra kész ügyfelet jelzi annak a személynek, akihez a beszélgetés hozzá van rendelve.",
+      "<strong>Az Ön által megadott korlátok.</strong> Korlátozza, hány automatikus választ küldhet egy csatorna egy nap alatt. Az az üzenet, amely utasításokat próbál adni az ügynöknek, meg van jelölve, és a válasza piszkozatként vár."
+    ]
+  },
+  "language": {
+    "title": "Az ügyfél nyelvén",
+    "text": "Egy ügyfél japánul ír. Az üzenetet a saját nyelvén olvassa el az <strong>Üzenet fordítása</strong> gombbal, a válaszát a saját nyelvén írja meg, az ügyfél pedig az övén kapja meg. Az ügynök azon a nyelven válaszol, amelyen az ügyfél írt."
+  },
+  "services": {
+    "title": "Többet is tud, mint válaszolni",
+    "text": "Néhány kérdés munkával végződik: asztalfoglalás, rendelés ellenőrzése. Ön írja le minden szolgáltatást, amelyet az ügynök egy csatornán kínálhat. Az ügynök kitölt egy kérést arra a szolgáltatásra, és semmi másra, Ön pedig eldönti, hogy mindegyiket jóváhagyja-e egy személy. Azt is javasolhatja, hogy egy ügyfél kerüljön a CRM következő szakaszába, és ezt is egy személy hagyja jóvá.",
+    "link": "A saját szoftverében egy <employees>digitális munkatárs</employees> segít a használójának azon az oldalon, ahol éppen van."
+  },
+  "start": {
+    "title": "Kezdje a weboldali csevegéssel",
+    "steps": [
+      "Nyissa meg a <strong>Clients</strong>-et, és nyomja meg a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot.",
+      "Tegye a válaszait egyetlen mappába a <strong>Dokumentumok</strong> alatt.",
+      "Adjon hozzá egy <channels>weboldali csevegést</channels>, válassza ki az ügynököt és azt a mappát, és illesszen be egy kódsort a weboldalába.",
+      "Kezdje a <strong>Piszkozatok jóváhagyásra</strong> beállítással, és olvassa el, mit ír az ügynök. Ha megbízik benne, váltson az <strong>Automatikusan válaszol</strong> beállításra."
+    ],
+    "see": "Nézze meg működés közben egy <restaurant>étteremben</restaurant>, egy <shop>üzletben</shop> vagy egy <hotel>szállodában</hotel>, vagy olvasson a <crm>CRM-ről és ügyfélcsatornákról</crm>, amelyekre az ügyfélszolgálat épül.",
+    "cta": "Meghívó kérése"
+  }
+}

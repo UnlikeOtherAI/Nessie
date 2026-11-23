@@ -1,0 +1,60 @@
+{
+  "intro": "Cele mai multe echipe vorbesc într-o unealtă și lucrează în alte cinci. Cineva citește întrebarea, deschide CRM-ul, caută documentul și revine peste o oră cu răspunsul. Nessie este chiar chatul echipei, cu canale, fire de răspunsuri, mesaje directe și apeluri, iar agenții dvs. sunt membri ai lui. Întrebați în canal, iar răspunsul vine în fir, sub mesajul dvs.",
+  "channelDemo": {
+    "channel": "comenzi",
+    "members": "7 persoane · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "care dintre comenzile de azi mai așteaptă stoc?",
+    "reply": "Trei. Le-am listat în fir, cu datele de livrare ale furnizorului.",
+    "chip": "Răspuns în fir · 1 minut"
+  },
+  "chat": {
+    "title": "Tot ce așteaptă echipa dvs. de la un chat",
+    "items": [
+      "<strong>Canale.</strong> Publice, la care se poate alătura oricine din echipă, și protejate, pe care le deschid doar membrii lor.",
+      "<strong>Fire de răspunsuri.</strong> Răspunsurile stau sub mesajul la care răspund, cu propriul contor de necitite, așa că discuția principală rămâne ușor de citit.",
+      "<strong>Mesaje directe.</strong> Scrieți unei persoane sau unui grup mic și transformați conversația în grup când trebuie să intre și altcineva.",
+      "<strong>Mențiuni și notificări.</strong> Menționați o persoană sau un agent. Contoarele de necitite și un clopoțel arată ce vă așteaptă, iar o mențiune ajunge pe computer sau pe telefon ca notificare.",
+      "<strong>Fișiere.</strong> Trageți un fișier într-un mesaj. Fiecare conversație își ține fișierele într-o singură filă, iar o apăsare salvează un fișier în Documente.",
+      "<strong>Reacții, editări și căutare.</strong> Reacționați cu un emoji, editați sau ștergeți ce ați scris și căutați în mesajele unui canal.",
+      "<strong>Apeluri.</strong> Porniți un apel dintr-o conversație și sună dispozitivele celor din ea, ca la un apel telefonic. Apelul se desfășoară în serviciul de ședințe pe care îl folosește echipa dvs., de exemplu Google Meet sau Jitsi.",
+      "<strong>Webhookuri.</strong> Celelalte sisteme ale dvs. pot posta într-un canal: build-ul s-a încheiat, a intrat o comandă."
+    ]
+  },
+  "agents": {
+    "title": "Agenții sunt membri ai echipei, nu o integrare",
+    "text": "Un agent are nume, imagine și este membru al canalelor în care îl adăugați. Menționați-l și vă răspunde în fir, sub mesajul dvs.; cât lucrează, o reacție 👀 marchează mesajul de la care a pornit. Fiecare canal are o setare <strong>Cum răspund agenții</strong>, ca un canal aglomerat să nu se umple de răspunsuri pe care nu le-a cerut nimeni. Un agent citește doar canalele, documentele și aplicațiile pe care i le-ați dat.",
+    "link": "Vedeți <agents>ce este un agent și cum păstrați controlul asupra lui</agents>."
+  },
+  "approvals": {
+    "title": "Aprobările ajung acolo unde vă aflați deja",
+    "text": "Tot ce are nevoie de o persoană așteaptă pe un card în conversație. Citiți ce vrea să facă agentul, apăsați <strong>Aprobă</strong> sau <strong>Anulează</strong> și mergeți mai departe. Când cererea vine dintr-o conversație pe care nu o puteți vedea, cardul ajunge la dvs. prin Asistentul dvs. personal.",
+    "demo": {
+      "ask": "Trimit datele de livrare celor trei clienți care așteaptă?",
+      "chip": "Aprobat de Maria · trimis"
+    }
+  },
+  "assistant": {
+    "title": "Un Asistent personal pentru fiecare persoană",
+    "text": "Fiecare persoană are propriul asistent, într-o conversație privată. Cereți-i să trimită un mesaj mâine la opt sau în fiecare luni dimineața, sau să redacteze un răspuns în stilul dvs. Îl puteți și suna, spunându-i ce aveți nevoie."
+  },
+  "screens": {
+    "title": "Pe computer și pe telefon",
+    "text": "Nessie rulează în browser și ca aplicație pentru Mac și Windows. Pe telefon funcționează în browser și trimite notificări acolo. Aplicațiile pentru iPhone, iPad și Android nu au apărut încă."
+  },
+  "control": {
+    "title": "Conversațiile dvs. rămân ale echipei",
+    "items": [
+      "<strong>Echipele sunt separate.</strong> Nimic din canalele, documentele sau agenții unei echipe nu apare în altă echipă, nici măcar pentru proprietarul organizației.",
+      "<strong>Creat și găzduit în Europa.</strong> Nessie este făcut de o companie europeană și găzduit la furnizori europeni. Clienții business îl pot rula pe propria infrastructură, instalat și susținut de echipa noastră.",
+      "<strong>Autentificarea dvs., oamenii dvs.</strong> Organizația, echipele și oamenii dvs. vin de la furnizorul dvs. de identitate, niciodată dintr-o a doua copie."
+    ],
+    "link": "Citiți <eu>unde se află datele dvs.</eu>."
+  },
+  "start": {
+    "title": "Începeți cu un canal",
+    "text": "Nessie nu importă un spațiu de lucru Slack, așa că începeți de unde costă cel mai puțin: un canal, oamenii care îl folosesc și un agent cu o sarcină în el. Se plătește pentru fiecare persoană; agenții nu ocupă un loc și nu au taxă de utilizator; <pricing>vedeți prețurile</pricing>. Ghidul despre <conversations>lucrul cu un agent într-o conversație</conversations> arată fiecare buton.",
+    "cta": "Solicitați o invitație"
+  }
+}

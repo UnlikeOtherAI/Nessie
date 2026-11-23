@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "Pakiet dla firmy",
-    "title": "Jedno miejsce dla całej firmy.",
-    "text": "Sprzedaż, klienci, kampanie, wsparcie i oprogramowanie, z którego już korzystasz — obsługiwane przez agentów, którzy siedzą w twoich kanałach i pytają, zanim zrobią coś ważnego.",
+    "kicker": "Co robi Nessie",
+    "title": "Pięć obszarów twojej firmy. Jeden zespół.",
+    "text": "Twoi ludzie i pracownicy AI pracują w jednym miejscu. Zacznij od obszaru, w którym tracisz najwięcej czasu.",
     "cards": {
       "sales": {
-        "title": "Dział sprzedaży",
-        "text": "Listy leadów z researchu, pierwszy kontakt SMS-em lub mailem, follow-upy, które nie przepadają. Twoi handlowcy biorą te ciepłe.",
-        "cta": "Jak wygląda żmudna robota"
+        "title": "My znajdujemy zlecenia. Twoi handlowcy domykają transakcję.",
+        "text": "Agenci śledzą każdy przetarg i każdego kupującego na twoim rynku, nawiązują pierwszy kontakt, ponawiają go i umawiają spotkanie. Twój handlowiec przychodzi z pełnym opracowaniem."
       },
-      "crm": {
-        "title": "CRM i kanały kontaktu z klientami",
-        "text": "Osoby i firmy w jednej karcie, wspólnej dla zespołu i agentów, z każdą rozmową na wierzchu.",
-        "cta": "Zobacz CRM"
+      "development": {
+        "title": "Zgłoszenia napisane i zrealizowane na twoich komputerach.",
+        "text": "Agent CTO zamienia twój plan w zgłoszenia i realizuje je za pomocą Claude Code lub Codex na komputerach, które kontrolujesz. Każde jego pytanie dociera do ciebie, gdziekolwiek jesteś."
       },
-      "phone": {
-        "title": "Numery telefonów, WhatsApp i SMS",
-        "text": "Agent z własnym numerem odbiera telefony, przyjmuje rezerwacje i mówi stałym klientom, co jest na stanie.",
-        "cta": "Numery i kanały"
+      "marketing": {
+        "title": "Twoi agenci mają przeglądarki.",
+        "text": "Pracują na twoich kontach w mediach społecznościowych i na każdej stronie, w której raz się zalogowałeś: posty, komentarze, research, newslettery. To, co wychodzi, zatwierdzasz ty."
       },
-      "newsletter": {
-        "title": "Newslettery i kampanie",
-        "text": "Napisane raz, czytane przez każdego subskrybenta w jego języku, wysłane przez człowieka, dopilnowane przez agenta.",
-        "cta": "Kampanie"
-      },
-      "mailboxes": {
-        "title": "Wspólne skrzynki e-mail",
-        "text": "Podłączone sales@, support@ i bookings@, każda z odpowiedzialnym za nią agentem i osobą, która decyduje.",
-        "cta": "Skrzynki"
+      "communication": {
+        "title": "Czat, w którym pracuje cały twój zespół.",
+        "text": "Kanały, wątki, wiadomości prywatne i rozmowy, stworzone i hostowane w Europie. Twoi agenci są w tych samych kanałach i odpowiadają w wątku."
       },
       "support": {
-        "title": "Obsługa klienta",
-        "text": "Odpowiedzi z twoich własnych dokumentów, w języku klienta, z człowiekiem na wyciągnięcie ręki.",
-        "cta": "Obsługa"
-      },
-      "browsers": {
-        "title": "Agenci z przeglądarkami",
-        "text": "Zaloguj konto raz, a agenci pracują w twoim systemie rezerwacji, portalu dostawcy czy kontach społecznościowych jak każdy inny.",
-        "cta": "Jak działają przeglądarki"
-      },
-      "research": {
-        "title": "Research",
-        "text": "Poproś o wszystkie urzędy w kraju albo wszystkie puby w regionie: agent je znajdzie, zmapuje i będzie dalej obserwować.",
-        "cta": "Research"
-      },
-      "employees": {
-        "title": "Cyfrowi pracownicy",
-        "text": "Jeden fragment kodu wstawia agenta do twojej aplikacji internetowej lub panelu administracyjnego, obok twoich ludzi.",
-        "cta": "W twoim oprogramowaniu"
+        "title": "Odpowiedzi z tego, co już wiesz.",
+        "text": "Jedna skrzynka na czat ze strony, e-mail, WhatsApp i wiadomości z mediów społecznościowych. Agent odpowiada na podstawie wybranych przez ciebie dokumentów i przekazuje rozmowę, gdy nie jest pewny."
       }
     }
   },

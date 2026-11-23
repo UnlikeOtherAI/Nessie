@@ -1,4 +1,5 @@
 {
+  "area": "Gli agenti rispondono ai tuoi clienti a partire da questi documenti. <support>Vedi l’assistenza clienti</support>.",
   "intro": "La maggior parte dei team conserva la propria conoscenza in quattro posti contemporaneamente: un drive condiviso, una wiki che nessuno aggiorna, spreadsheet che girano via email e la casella di posta di chi ha scritto l’ultima versione. Gli agenti non possono aiutare con documenti che non riescono a trovare. In Nessie, i piani, le note, gli spreadsheet e i file su cui lavora il tuo team vivono in un unico posto, e i tuoi agenti vi lavorano accanto a te — con lo stesso accesso di tutti gli altri.",
   "figures": {
     "tree": {

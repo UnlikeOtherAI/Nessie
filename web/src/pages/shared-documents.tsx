@@ -24,6 +24,7 @@ export const SharedDocumentsPage = () => {
   )
   return (
     <>
+      <p className="n-prose-fork"><Rich tags={linkTags({ support: '/support' })} text={copy.area} /></p>
       <p>{copy.intro}</p>
       {figure('tree', 'tree', 1280, 800)}
 

@@ -251,6 +251,21 @@
       "navLabel": "Az Ön beállításai",
       "title": "Az Ön beállításai",
       "summary": "Válassza ki, hogyan jelenik meg, és mit lát a csapata a naptárából, és gondoskodjon a csatlakoztatott fiókjairól és hozzáférési kulcsairól."
+    },
+    "marketing": {
+      "navLabel": "Közösségi média és kampányok",
+      "title": "Marketing böngészőt használó ügynökökkel",
+      "summary": "Az ügynökök a közösségi fiókjaiban és bármely weboldalon dolgoznak egy böngészőn keresztül, amelybe egyszer bejelentkezett, és elküldik a hírleveleit és a kampányait. Ön hagyja jóvá, ami kimegy."
+    },
+    "communication": {
+      "navLabel": "Csapatchat",
+      "title": "Csapatchat, amelyben az ügynökei is dolgoznak",
+      "summary": "Csatornák, szálak, közvetlen üzenetek és hívások az egész csapatnak, Európában fejlesztve és üzemeltetve, olyan ügynökökkel, amelyek a szálban válaszolnak, és rákérdeznek, mielőtt bármi számítana."
+    },
+    "support": {
+      "navLabel": "Ügyfélszolgálat",
+      "title": "Ügyfélszolgálat, amely abból válaszol, amit Ön tud",
+      "summary": "Minden ügyfélcsatorna egy postafiókban. Egy ügynök az Ön által kiválasztott dokumentumokból válaszol az ügyfél nyelvén, és ha bizonytalan, átadja a beszélgetést egy személynek."
     }
   }
 }

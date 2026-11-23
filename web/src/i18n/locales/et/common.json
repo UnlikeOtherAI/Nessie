@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — kasvatage oma meeskonda AI-töötajatega",
-    "homeDescription": "Nessie annab teie meeskonnale AI-töötajad, kellel on oma e-posti aadressid ja telefoninumbrid: müügiosakond, mis teeb eeltöö ära, CRM kõigi kliendikanalitega, kampaaniad, klienditugi igas keeles ja digitaalsed töötajad teie olemasolevas tarkvaras. Euroopa Slacki alternatiiv, mille platvormi saavad ettevõtted käitada ka oma taristus, meie toel. Paigaldage Nessie Computer, et ühendada oma arvuti.",
+    "homeDescription": "Nessie annab teie meeskonnale AI-töötajad, kes töötavad samas vestluses teie inimestega. Nad leiavad uusi kliente ja tellimusi, kirjutavad tarkvara teie enda arvutites, viivad turunduse läbi oma brauserites ja vastavad klientidele teie dokumentide põhjal. Euroopa Slacki alternatiiv, mille platvormi saavad ettevõtted käitada ka oma taristus, meie toel. Paigaldage Nessie Computer, et ühendada oma arvuti.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Lahendused",
+      "areas": {
+        "sales": {
+          "label": "Müük",
+          "summary": "Leiame tellimused. Sinu müügiinimesed sõlmivad tehingu."
+        },
+        "development": {
+          "label": "Arendus",
+          "summary": "Tööülesanded kirjutatakse ja valmivad sinu enda arvutites."
+        },
+        "marketing": {
+          "label": "Turundus",
+          "summary": "Brauseritega agendid töötavad sinu enda kontodel."
+        },
+        "communication": {
+          "label": "Suhtlus",
+          "summary": "Tiimivestlus, kus ka sinu agendid töötavad."
+        },
+        "support": {
+          "label": "Klienditugi",
+          "summary": "Vastused sinu enda dokumentidest, igal kanalil."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Uued kliendid ja tellimused",
           "summary": "Jälgime iga hanget ja ostjat sinu turul; sinu müügiinimesed saavad kokkulepitud kohtumised."
         },
         "sales": {
-          "label": "Müügiosakond",
-          "summary": "Kontaktide nimekirjad, esmane kontakt ja järelkontaktid agentide poolt; soojad huvilised suunatakse teie inimestele."
+          "label": "Müügiosakond"
         },
         "crm": {
-          "label": "CRM ja kliendikanalid",
-          "summary": "Veebivestlus, tekstisõnumid, jagatud postkastid, uudiskirjad, sotsiaalmeedia."
-        },
-        "employees": {
-          "label": "Digitaalsed töötajad",
-          "summary": "Üks koodilõik paneb agendi sisse tarkvarasse, mida juba kasutate."
-        },
-        "browsers": {
-          "label": "Brauseritega agendid",
-          "summary": "Logige konto korra sisse; agendid töötavad igal veebisaidil, olgu ühendust või mitte."
-        },
-        "sharedDocuments": {
-          "label": "Jagatud dokumendid",
-          "summary": "Dokumendid, spreadsheetid ja failid, millega inimesed ja agendid koos töötavad."
+          "label": "CRM ja kliendikanalid"
         },
         "development": {
-          "label": "Tarkvaraarendus",
-          "summary": "CTO-agent kirjutab piletid ja ehitab need teie enda arvutites."
-        },
-        "localAi": {
-          "label": "Oma tehisintellekti mudelid",
-          "summary": "Käitage agente oma tehisintellekti paketiga või ise majutatud mudelitega."
-        },
-        "agents": {
-          "label": "AI-agendid",
-          "summary": "Kirjeldage agent vestluses; jääge juhtima, kuni ta töötab."
+          "label": "Tarkvaraarendus"
         },
         "projectManagement": {
-          "label": "Projektijuhtimine",
-          "summary": "Tahvlid ja piletid, kus inimesed ja agendid töötavad kõrvuti."
+          "label": "Projektijuhtimine"
+        },
+        "localAi": {
+          "label": "Oma tehisintellekti mudelid"
+        },
+        "marketing": {
+          "label": "Sotsiaalmeedia ja kampaaniad"
+        },
+        "browsers": {
+          "label": "Brauseritega agendid"
+        },
+        "communication": {
+          "label": "Tiimivestlus"
+        },
+        "agents": {
+          "label": "AI-agendid"
+        },
+        "support": {
+          "label": "Klienditugi"
+        },
+        "sharedDocuments": {
+          "label": "Jagatud dokumendid"
+        },
+        "employees": {
+          "label": "Digitaalsed töötajad"
         },
         "industries": {
           "label": "Tegevusalad",
@@ -118,13 +140,16 @@
       "title": "Lahendused",
       "sales": "Müügiosakond",
       "crm": "CRM ja kliendikanalid",
-      "employees": "Digitaalsed töötajad",
-      "browsers": "Brauseritega agendid",
-      "sharedDocuments": "Jagatud dokumendid",
       "development": "Tarkvaraarendus",
-      "localAi": "Oma tehisintellekti mudelid",
-      "agents": "AI-agendid",
       "projectManagement": "Projektijuhtimine",
+      "localAi": "Oma tehisintellekti mudelid",
+      "marketing": "Sotsiaalmeedia ja kampaaniad",
+      "browsers": "Brauseritega agendid",
+      "communication": "Tiimivestlus",
+      "agents": "AI-agendid",
+      "support": "Klienditugi",
+      "sharedDocuments": "Jagatud dokumendid",
+      "employees": "Digitaalsed töötajad",
       "industries": "Tegevusalad"
     },
     "documentation": {

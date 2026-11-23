@@ -1,4 +1,5 @@
 {
+  "area": "¿Atiendes a clientes? <support>Mira la atención al cliente</support>. ¿Envías publicaciones, boletines y campañas? <marketing>Mira el marketing</marketing>.",
   "intro": "Tus clientes te escriben por todas partes: el chat de tu web, Facebook, Instagram, la bandeja compartida, un SMS. Alguien tiene que leerlo todo, responder las preguntas fáciles, seguir las difíciles y recordar quién dijo qué. En Nessie eso es una sola bandeja que comparten tu equipo y tus agentes, con un registro para cada cliente detrás.",
   "video": {
     "label": "La bandeja de salida de Clientes: una persona abre un mensaje que preparó un agente, lee por qué el agente eligió ese bar, lo envía y devuelve el siguiente al agente con una nota.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat de la web, Facebook, Instagram y SMS",
-    "text": "Coloca un globo de chat en tu web en pocos minutos: elige su color y su mensaje de bienvenida, escoge las carpetas de las que puede responder el agente y pega una línea de código. Conecta tu página de Facebook y tu cuenta de Instagram, y sus mensajes privados llegarán a la misma bandeja. Un número de móvil propio también trae los SMS. WhatsApp está en camino.",
+    "text": "Coloca un globo de chat en tu web en pocos minutos: elige su color y su mensaje de bienvenida, escoge las carpetas de las que puede responder el agente y pega una línea de código. Conecta tu página de Facebook y tu cuenta de Instagram, y sus mensajes privados llegarán a la misma bandeja. Un número de móvil propio también trae los SMS, y un número de WhatsApp Business se conecta a través de Meta.",
     "figure": {
       "alt": "La página de diseño del chat de la web, con los pasos a la izquierda y una vista previa en directo del globo y el panel del chat a la derecha.",
       "caption": "Diseña el chat de la web y míralo como lo verán los visitantes; después copia una línea de código."

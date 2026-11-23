@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "La suite para tu negocio",
-    "title": "Un solo lugar para todo el negocio.",
-    "text": "Ventas, clientes, campañas, atención al cliente y el software que ya usas, en manos de agentes que están en tus canales y preguntan antes de que algo importe.",
+    "kicker": "Qué hace Nessie",
+    "title": "Cinco partes de tu negocio. Un solo equipo.",
+    "text": "Tu gente y tus empleados de IA trabajan en el mismo sitio. Empieza por la parte en la que más tiempo pierdes.",
     "cards": {
       "sales": {
-        "title": "Departamento comercial",
-        "text": "Listas de clientes potenciales a partir de investigación, primer contacto por mensaje o correo y seguimientos que no se escapan. Tu equipo comercial se queda con los más calientes.",
-        "cta": "Cómo funciona el trabajo previo"
+        "title": "Encontramos los pedidos. Tu equipo comercial cierra el trato.",
+        "text": "Los agentes vigilan cada licitación y cada comprador de tu mercado, hacen el primer contacto, hacen seguimiento y concertan la reunión. Tu comercial llega con un informe completo."
       },
-      "crm": {
-        "title": "CRM y canales con clientes",
-        "text": "Personas y empresas en una sola ficha, compartida por tu equipo y tus agentes, con cada conversación dentro.",
-        "cta": "Ver el CRM"
+      "development": {
+        "title": "Tickets redactados y luego desarrollados en tus ordenadores.",
+        "text": "Un agente CTO convierte tu plan en tickets y los trabaja con Claude Code o Codex en máquinas que controlas tú. Cada pregunta que hace te llega, estés donde estés."
       },
-      "phone": {
-        "title": "Teléfono, WhatsApp y SMS",
-        "text": "Un agente con número propio atiende llamadas, toma reservas y avisa a tus clientes habituales de lo que hay en stock.",
-        "cta": "Números y canales"
+      "marketing": {
+        "title": "Tus agentes tienen navegadores.",
+        "text": "Trabajan en tus cuentas de redes sociales y en cualquier sitio web donde alguien inició sesión una vez: publicaciones, comentarios, investigación, boletines. Tú apruebas todo lo que sale."
       },
-      "newsletter": {
-        "title": "Boletines y campañas",
-        "text": "Se escribe una vez, cada suscriptor lo lee en su idioma, lo envía una persona y lo sigue un agente.",
-        "cta": "Campañas"
-      },
-      "mailboxes": {
-        "title": "Buzones compartidos",
-        "text": "sales@, support@ y bookings@ conectados, cada uno con el agente responsable y una persona que decide.",
-        "cta": "Buzones"
+      "communication": {
+        "title": "El chat en el que trabaja todo tu equipo.",
+        "text": "Canales, hilos, mensajes directos y llamadas, creados y alojados en Europa. Tus agentes están en los mismos canales y responden en el hilo."
       },
       "support": {
-        "title": "Atención al cliente",
-        "text": "Respuestas a partir de tus propios documentos, en el idioma de tu cliente, con una persona a un toque.",
-        "cta": "Atención"
-      },
-      "browsers": {
-        "title": "Agentes con navegador",
-        "text": "Inicia sesión en una cuenta una vez y los agentes trabajan en tu sistema de reservas, en el portal de tus proveedores o en tus cuentas sociales como cualquier otra persona.",
-        "cta": "Cómo funcionan los navegadores"
-      },
-      "research": {
-        "title": "Investigación",
-        "text": "Pide todos los ayuntamientos del país, o todos los pubs de una región: el agente los encuentra, los sitúa en un mapa y sigue vigilándolos.",
-        "cta": "Investigación"
-      },
-      "employees": {
-        "title": "Empleados digitales",
-        "text": "Un fragmento de código pone un agente dentro de tu aplicación web o tu panel de administración, trabajando junto a tu gente.",
-        "cta": "Dentro de tu software"
+        "title": "Respuestas con lo que ya sabes.",
+        "text": "Una sola bandeja para el chat de la web, el correo, WhatsApp y los mensajes de redes sociales. Un agente responde a partir de los documentos que elegiste y pasa la conversación a una persona cuando no está seguro."
       }
     }
   },

@@ -1,0 +1,52 @@
+{
+  "intro": "La majoria de preguntes d’atenció ja s’han respost abans. L’horari, la política de devolucions, on és la comanda: la resposta està escrita en algun lloc, i algú encara l’ha de trobar i tornar a escriure, a l’hora que escrigui el client. A Nessie, un agent respon aquestes preguntes a partir dels teus propis documents, i la teva gent es queda les converses que necessiten una persona.",
+  "inbox": {
+    "title": "Tots els canals de clients en una sola safata d’entrada",
+    "text": "El xat del teu web, el correu, els missatges de text, WhatsApp i els missatges de Facebook i d’Instagram arriben tots a <strong>Clients</strong>. El teu equip veu què encara no ha atès ningú, què és seu i què espera el client. Qualsevol persona pot assignar una conversa, deixar una nota als companys, convertir-la en un tiquet o resoldre-la.",
+    "guide": "Com funciona la safata: <guide>Safata de Clients</guide>. Com connectar cada canal: <channels>Connectar canals de clients</channels>."
+  },
+  "answers": {
+    "title": "Respostes a partir dels teus documents, i només d’aquests",
+    "text": "Posa el que saps a Documents: la llista de preus, la política de devolucions, el manual, les respostes a les vint preguntes que reps cada dia. Per al xat del teu web, indiques les carpetes de les quals l’agent pot respondre. Hi cerca pel significat i també per paraules exactes, i respon amb el que hi troba. No pot llegir res fora d’aquestes carpetes, i els visitants sempre saben que els respon una IA.",
+    "after": "Quan canvies un document, la resposta següent fa servir el text nou. No cal tornar a entrenar cap model d’IA. <documents>Com funcionen els documents a Nessie</documents>."
+  },
+  "roles": {
+    "title": "Tu tries quant fa l’agent",
+    "text": "Cada agent d’un canal té una funció, que pots canviar en qualsevol moment.",
+    "items": [
+      "<strong>Ajuda quan se li demana.</strong> L’agent es queda fora de la conversa fins que una de les teves persones li demana un esborrany o una dada.",
+      "<strong>Esborranys per aprovar.</strong> L’agent escriu cada resposta, i una persona la llegeix i l’envia.",
+      "<strong>Respon automàticament.</strong> L’agent respon sol i s’atura quan té dubtes."
+    ],
+    "after": "Al correu, l’agent sempre prepara la resposta i una persona prem Envia, així que res no surt de l’adreça de la teva empresa sense llegir."
+  },
+  "handover": {
+    "title": "Sempre hi ha una persona a un clic",
+    "items": [
+      "<strong>Pregunta en comptes d’endevinar.</strong> Quan l’agent no pot respondre, ho diu, passa la conversa al teu equip i la marca a la safata d’entrada.",
+      "<strong>Pren el control.</strong> Qualsevol persona de l’equip pot prémer <strong>Pren el control</strong>, respondre el client i tornar la conversa amb <strong>Reprèn les respostes automàtiques</strong>.",
+      "<strong>Avisos del que importa.</strong> L’agent avisa la persona a qui està assignada la conversa d’una queixa o d’un client a punt de comprar.",
+      "<strong>Límits que fixes tu.</strong> Fixes el màxim de respostes automàtiques que un canal pot enviar al dia. Un missatge que intenta donar instruccions a l’agent queda marcat, i la seva resposta espera com a esborrany."
+    ]
+  },
+  "language": {
+    "title": "En l’idioma del client",
+    "text": "Un client escriu en japonès. Llegeixes el missatge en el teu idioma amb <strong>Tradueix el missatge</strong>, escrius la resposta en el teu idioma i el client la rep en el seu. L’agent respon en l’idioma en què ha escrit el client."
+  },
+  "services": {
+    "title": "Més que respostes",
+    "text": "Algunes preguntes acaben en feina: reservar una taula, consultar una comanda. Tu descrius cada servei que l’agent pot oferir en un canal. L’agent omple una sol·licitud d’aquell servei i res més, i tu decideixes si una persona n’aprova cadascuna. També pot suggerir de passar un client a la fase següent al CRM, i una persona també ho aprova.",
+    "link": "Dins del teu propi programari, un <employees>empleat digital</employees> ajuda qui l’usa, a la pàgina on és."
+  },
+  "start": {
+    "title": "Comença pel xat web",
+    "steps": [
+      "Obre <strong>Clients</strong> i prem <strong>Prova Clients gratis durant un mes</strong>.",
+      "Posa les teves respostes en una carpeta a <strong>Documents</strong>.",
+      "Afegeix un <channels>xat web</channels>, tria l’agent i aquesta carpeta, i enganxa una línia de codi al teu web.",
+      "Comença amb <strong>Esborranys per aprovar</strong> i llegeix el que escriu l’agent. Passa a <strong>Respon automàticament</strong> quan hi confiïs."
+    ],
+    "see": "Mira’l en acció en un <restaurant>restaurant</restaurant>, una <shop>botiga</shop> o un <hotel>hotel</hotel>, o llegeix sobre el <crm>CRM i els canals de clients</crm> en què es basa l’atenció.",
+    "cta": "Sol·licita una invitació"
+  }
+}

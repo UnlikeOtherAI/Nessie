@@ -1,0 +1,52 @@
+{
+  "intro": "De meeste vragen aan klantenservice zijn al eens beantwoord. De openingstijden, het retourbeleid, waar de bestelling is: het antwoord staat ergens opgeschreven, en toch moet een persoon het zoeken en opnieuw intypen, op welk uur de klant ook schrijft. In Nessie beantwoordt een agent die vragen vanuit je eigen documenten, en je mensen nemen de gesprekken waarvoor een persoon nodig is.",
+  "inbox": {
+    "title": "Elk klantkanaal in één inbox",
+    "text": "De chat op je website, e-mail, sms-berichten, WhatsApp-, Facebook- en Instagram-berichten komen allemaal binnen in <strong>Clients</strong>. Je team ziet wat niemand heeft opgepakt, wat van hen is en wat op de klant wacht. Iedereen kan een gesprek toewijzen, een notitie voor collega’s achterlaten, er een ticket van maken of het afronden.",
+    "guide": "Hoe de inbox werkt: <guide>de gids voor de Clients-inbox</guide>. Hoe je elk kanaal koppelt: <channels>Klantkanalen koppelen</channels>."
+  },
+  "answers": {
+    "title": "Antwoorden uit je documenten, en alleen daaruit",
+    "text": "Zet wat je weet in Documenten: de prijslijst, het retourbeleid, de handleiding, de antwoorden op de twintig vragen die je elke dag krijgt. Voor de chat op je website kies je de mappen waaruit de agent mag antwoorden. Hij doorzoekt ze op betekenis en op exacte woorden, en antwoordt vanuit wat hij daar vindt. Buiten die mappen kan hij niets lezen, en bezoekers horen altijd dat een AI antwoordt.",
+    "after": "Wijzig je een document, dan gebruikt het volgende antwoord de nieuwe tekst. Er hoeft niets opnieuw getraind te worden. <documents>Hoe documenten werken in Nessie</documents>."
+  },
+  "roles": {
+    "title": "Jij bepaalt hoeveel de agent doet",
+    "text": "Elke agent op een kanaal heeft één rol, en je kunt die op elk moment wijzigen.",
+    "items": [
+      "<strong>Helpt wanneer erom wordt gevraagd.</strong> De agent blijft buiten het gesprek tot een van je mensen hem om een concept of een feit vraagt.",
+      "<strong>Concepten ter goedkeuring.</strong> De agent schrijft elk antwoord, en een persoon leest het en verstuurt het.",
+      "<strong>Antwoordt automatisch.</strong> De agent antwoordt zelfstandig en stopt als hij het niet zeker weet."
+    ],
+    "after": "Bij e-mail bereidt de agent het antwoord altijd voor en drukt een persoon op Verzenden, zodat er niets ongelezen van je bedrijfsadres vertrekt."
+  },
+  "handover": {
+    "title": "Een persoon is altijd één druk op de knop weg",
+    "items": [
+      "<strong>Hij vraagt het in plaats van te gokken.</strong> Kan de agent niet antwoorden, dan zegt hij dat, draagt het gesprek over aan je team en markeert het in de inbox.",
+      "<strong>Overnemen.</strong> Iedereen in het team kan op <strong>Overnemen</strong> drukken, de klant antwoorden en het gesprek met <strong>Automatisch antwoorden hervatten</strong> teruggeven aan de agent.",
+      "<strong>Meldingen voor wat telt.</strong> De agent geeft een klacht of een klant die wil kopen door aan de persoon aan wie het gesprek is toegewezen.",
+      "<strong>Grenzen die jij stelt.</strong> Je bepaalt hoeveel automatische antwoorden een kanaal per dag mag versturen. Een bericht dat de agent opdrachten probeert te geven, wordt gemarkeerd en zijn antwoord blijft wachten als concept."
+    ]
+  },
+  "language": {
+    "title": "In de taal van de klant",
+    "text": "Een klant schrijft in het Japans. Je leest het bericht in je eigen taal met <strong>Bericht vertalen</strong>, schrijft je antwoord in je eigen taal en de klant ontvangt het in de zijne. De agent antwoordt in de taal waarin de klant schreef."
+  },
+  "services": {
+    "title": "Meer dan antwoorden",
+    "text": "Sommige vragen eindigen in werk: een tafel reserveren, een bestelling controleren. Je beschrijft elke dienst die de agent op een kanaal mag aanbieden. De agent vult voor die dienst een verzoek in en niets anders, en jij bepaalt of een persoon elk verzoek goedkeurt. Hij kan ook voorstellen een klant in het CRM naar de volgende fase te verplaatsen, en ook dat keurt een persoon goed.",
+    "link": "In je eigen software helpt een <employees>digitale medewerker</employees> de persoon die ermee werkt, op de pagina waar die zich bevindt."
+  },
+  "start": {
+    "title": "Begin met de websitechat",
+    "steps": [
+      "Open <strong>Clients</strong> en druk op <strong>Probeer Clients een maand gratis</strong>.",
+      "Zet je antwoorden in één map in <strong>Documenten</strong>.",
+      "Voeg een <channels>websitechat</channels> toe, kies de agent en die map, en plak één regel code in je site.",
+      "Begin met <strong>Concepten ter goedkeuring</strong> en lees wat de agent schrijft. Schakel over naar <strong>Antwoordt automatisch</strong> als je hem vertrouwt."
+    ],
+    "see": "Zie hem aan het werk in een <restaurant>restaurant</restaurant>, een <shop>winkel</shop> of een <hotel>hotel</hotel>, of lees over het <crm>CRM en de klantkanalen</crm> waarop klantenservice is gebouwd.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}

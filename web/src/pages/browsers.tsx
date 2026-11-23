@@ -18,6 +18,7 @@ export const BrowsersPage = () => {
   const guide = useCopy('browsersGuide')
   return (
     <>
+      <p className="n-prose-fork"><Rich tags={linkTags({ marketing: '/marketing' })} text={copy.area} /></p>
       <p>{copy.intro}</p>
 
       <div className="n-prose-demo">

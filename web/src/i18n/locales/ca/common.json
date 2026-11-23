@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fes créixer el teu equip amb empleats d’IA",
-    "homeDescription": "Nessie dona al teu equip empleats d’IA amb les seves pròpies adreces de correu electrònic i números de telèfon: un departament de vendes que fa la feina de base, un CRM amb tots els canals de clients, campanyes, atenció en qualsevol idioma i empleats digitals dins del programari que ja fas servir. Una alternativa europea a Slack; les empreses també poden executar-la a la seva pròpia infraestructura, amb el nostre suport. Instal·la Nessie Computer per connectar el teu ordinador.",
+    "homeDescription": "Nessie dona al teu equip empleats d’IA que treballen al mateix xat que la teva gent. Et troben nous clients, desenvolupen programari als teus propis ordinadors, porten el teu màrqueting amb navegadors propis i responen els clients a partir dels teus documents. Una alternativa europea a Slack; les empreses també poden executar-la a la seva pròpia infraestructura, amb el nostre suport. Instal·la Nessie Computer per connectar el teu ordinador.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Solucions",
+      "areas": {
+        "sales": {
+          "label": "Vendes",
+          "summary": "Nosaltres trobem la feina. Els teus venedors tanquen la venda."
+        },
+        "development": {
+          "label": "Desenvolupament",
+          "summary": "Tiquets escrits i desenvolupats als teus propis ordinadors."
+        },
+        "marketing": {
+          "label": "Màrqueting",
+          "summary": "Agents amb navegador treballen als teus propis comptes."
+        },
+        "communication": {
+          "label": "Comunicació",
+          "summary": "El xat d’equip on també treballen els teus agents."
+        },
+        "support": {
+          "label": "Atenció",
+          "summary": "Respostes a partir dels teus documents, a tots els canals."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Captar nous clients",
           "summary": "Vigilem cada licitació i cada comprador del teu mercat; els teus venedors reben reunions concertades."
         },
         "sales": {
-          "label": "Departament de vendes",
-          "summary": "Llistes de clients potencials, primer contacte i seguiments fets pels agents; els contactes més interessants, per a la teva gent."
+          "label": "Departament de vendes"
         },
         "crm": {
-          "label": "CRM i canals de clients",
-          "summary": "Xat del web, text, bústies compartides, newsletters, xarxes socials."
-        },
-        "employees": {
-          "label": "Empleats digitals",
-          "summary": "Un fragment de codi posa un agent dins del programari que ja fas servir."
-        },
-        "browsers": {
-          "label": "Agents amb navegadors",
-          "summary": "Inicia la sessió d’un compte una vegada; els agents treballen en qualsevol web, tingui connector o no."
-        },
-        "sharedDocuments": {
-          "label": "Documents compartits",
-          "summary": "Documents, spreadsheets i fitxers on treballen junts les persones i els agents."
+          "label": "CRM i canals de clients"
         },
         "development": {
-          "label": "Desenvolupament de programari",
-          "summary": "Un agent CTO escriu els tiquets i els desenvolupa als vostres propis ordinadors."
-        },
-        "localAi": {
-          "label": "Models d’IA propis",
-          "summary": "Feu funcionar els agents amb el vostre pla d’IA o amb models que allotgeu vosaltres."
-        },
-        "agents": {
-          "label": "Agents d’IA",
-          "summary": "Descriu un agent en una conversa; segueix al capdavant mentre treballa."
+          "label": "Desenvolupament de programari"
         },
         "projectManagement": {
-          "label": "Gestió de projectes",
-          "summary": "Taulers i tiquets on persones i agents treballen colze a colze."
+          "label": "Gestió de projectes"
+        },
+        "localAi": {
+          "label": "Models d’IA propis"
+        },
+        "marketing": {
+          "label": "Xarxes socials i campanyes"
+        },
+        "browsers": {
+          "label": "Agents amb navegadors"
+        },
+        "communication": {
+          "label": "Xat d’equip"
+        },
+        "agents": {
+          "label": "Agents d’IA"
+        },
+        "support": {
+          "label": "Atenció al client"
+        },
+        "sharedDocuments": {
+          "label": "Documents compartits"
+        },
+        "employees": {
+          "label": "Empleats digitals"
         },
         "industries": {
           "label": "Sectors",
@@ -118,13 +140,16 @@
       "title": "Solucions",
       "sales": "Departament de vendes",
       "crm": "CRM i canals de clients",
-      "employees": "Empleats digitals",
-      "browsers": "Agents amb navegadors",
-      "sharedDocuments": "Documents compartits",
       "development": "Desenvolupament de programari",
-      "localAi": "Models d’IA propis",
-      "agents": "Agents d’IA",
       "projectManagement": "Gestió de projectes",
+      "localAi": "Models d’IA propis",
+      "marketing": "Xarxes socials i campanyes",
+      "browsers": "Agents amb navegadors",
+      "communication": "Xat d’equip",
+      "agents": "Agents d’IA",
+      "support": "Atenció al client",
+      "sharedDocuments": "Documents compartits",
+      "employees": "Empleats digitals",
       "industries": "Sectors"
     },
     "documentation": {

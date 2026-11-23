@@ -251,6 +251,21 @@
       "navLabel": "Vaša podešavanja",
       "title": "Vaša podešavanja",
       "summary": "Izaberite kako izgledate i šta vaš tim vidi iz vašeg kalendara te se brinite o povezanim nalozima i pristupnim ključevima."
+    },
+    "marketing": {
+      "navLabel": "Društvene mreže i kampanje",
+      "title": "Marketing agenata koji imaju pregledače",
+      "summary": "Agenti rade na vašim nalozima na društvenim mrežama i na bilo kom sajtu preko pregledača u koji ste se jednom prijavili, a šalju i vaše biltene i kampanje. Vi odobravate šta izlazi."
+    },
+    "communication": {
+      "navLabel": "Timski čet",
+      "title": "Timski čet u kojem rade i vaši agenti",
+      "summary": "Kanali, niti, direktne poruke i pozivi za ceo tim, napravljeni i hostovani u Evropi, s agentima koji odgovaraju u niti i pitaju pre nego što urade bilo šta važno."
+    },
+    "support": {
+      "navLabel": "Podrška kupcima",
+      "title": "Podrška kupcima koja odgovara iz onoga što znate",
+      "summary": "Svi kanali za kupce u jednom inboxu. Agent odgovara iz dokumenata koje ste izabrali, na jeziku kupca, a kada nije siguran, predaje razgovor osobi."
     }
   }
 }

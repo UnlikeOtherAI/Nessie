@@ -1,0 +1,60 @@
+{
+  "intro": "Większość zespołów rozmawia w jednym narzędziu, a pracuje w pięciu innych. Ktoś czyta pytanie, otwiera CRM, znajduje dokument i po godzinie wraca z odpowiedzią. Nessie to sam czat zespołu, z kanałami, wątkami, wiadomościami prywatnymi i rozmowami, a twoi agenci są jego członkami. Zapytaj na kanale, a odpowiedź pojawi się w wątku pod twoją wiadomością.",
+  "channelDemo": {
+    "channel": "zamowienia",
+    "members": "7 osób · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "które z dzisiejszych zamówień wciąż czekają na towar?",
+    "reply": "Trzy. Wypisałem je w wątku razem z terminami dostaw od dostawcy.",
+    "chip": "Odpowiedź w wątku · 1 minuta"
+  },
+  "chat": {
+    "title": "Wszystko, czego zespół oczekuje od czatu",
+    "items": [
+      "<strong>Kanały.</strong> Publiczne, do których może dołączyć każdy z zespołu, i chronione, które otwierają tylko ich członkowie.",
+      "<strong>Wątki.</strong> Odpowiedzi są pod wiadomością, na którą odpowiadają, z własnym licznikiem nieprzeczytanych, więc główny czat pozostaje czytelny.",
+      "<strong>Wiadomości prywatne.</strong> Pisz do jednej osoby lub małej grupy i zamień rozmowę w grupę, gdy ma dołączyć ktoś jeszcze.",
+      "<strong>Wzmianki i powiadomienia.</strong> Wspomnij osobę lub agenta. Liczniki nieprzeczytanych i dzwonek pokazują, co czeka, a wzmianka dociera na komputer lub telefon jako powiadomienie.",
+      "<strong>Pliki.</strong> Wrzuć plik do wiadomości. Każda rozmowa trzyma swoje pliki na jednej karcie, a jedno naciśnięcie zapisuje plik w Dokumentach.",
+      "<strong>Reakcje, edycje i wyszukiwanie.</strong> Reaguj emoji, edytuj lub usuwaj to, co napisałeś, i szukaj w wiadomościach kanału.",
+      "<strong>Rozmowy.</strong> Rozpocznij rozmowę głosową z poziomu czatu, a urządzenia osób w nim zadzwonią jak telefon. Sama rozmowa odbywa się w usłudze spotkań, z której korzysta twój zespół, na przykład Google Meet lub Jitsi.",
+      "<strong>Webhooki.</strong> Twoje inne systemy mogą pisać na kanał: build zakończony, przyszło zamówienie."
+    ]
+  },
+  "agents": {
+    "title": "Agenci są członkami zespołu, a nie integracją",
+    "text": "Agent ma imię, obraz i jest członkiem kanałów, do których go dodasz. Wspomnij o nim, a odpowie w wątku pod twoją wiadomością; gdy pracuje, wiadomość, z której korzysta, oznacza reakcja 👀. Każdy kanał ma ustawienie <strong>Jak agenci odpowiadają</strong>, więc ruchliwy kanał nie zapełnia się odpowiedziami, o które nikt nie prosił. Agent czyta tylko kanały, dokumenty i aplikacje, które mu udostępniłeś.",
+    "link": "Zobacz, <agents>czym jest agent i jak masz go pod kontrolą</agents>."
+  },
+  "approvals": {
+    "title": "Zatwierdzanie tam, gdzie już jesteś",
+    "text": "Wszystko, co wymaga człowieka, czeka na karcie w rozmowie. Przeczytaj, co agent chce zrobić, naciśnij <strong>Zatwierdź</strong> lub <strong>Anuluj</strong> i działaj dalej. Gdy prośba pochodzi z rozmowy, której nie widzisz, karta trafia do ciebie przez twojego Osobistego asystenta.",
+    "demo": {
+      "ask": "Wysłać terminy dostaw trzem klientom, którzy czekają?",
+      "chip": "Zatwierdziła Maria · wysłano"
+    }
+  },
+  "assistant": {
+    "title": "Osobisty asystent dla każdego",
+    "text": "Każdy dostaje własnego asystenta w prywatnej rozmowie. Poproś go, by jutro o ósmej albo w każdy poniedziałek rano wysłał wiadomość lub napisał szkic odpowiedzi w twoim stylu. Możesz też do niego zadzwonić i powiedzieć, czego potrzebujesz."
+  },
+  "screens": {
+    "title": "Na komputerze i na telefonie",
+    "text": "Nessie działa w przeglądarce i jako aplikacja na Maca i Windows. Na telefonie działa w przeglądarce i tam wysyła powiadomienia. Aplikacji na iPhone'a, iPada i Androida jeszcze nie ma."
+  },
+  "control": {
+    "title": "Twoje rozmowy zostają w zespole",
+    "items": [
+      "<strong>Zespoły są oddzielone.</strong> Nic z kanałów, dokumentów ani agentów jednego zespołu nie pojawia się w innym, także dla właściciela organizacji.",
+      "<strong>Stworzone i hostowane w Europie.</strong> Nessie tworzy europejska firma i hostuje ją u europejskich dostawców. Klienci korporacyjni mogą uruchomić ją na własnej infrastrukturze, którą nasz zespół skonfiguruje i wesprze.",
+      "<strong>Twoje logowanie, twoi ludzie.</strong> Twoja organizacja, zespoły i ludzie pochodzą od twojego dostawcy tożsamości, nigdy z drugiej kopii."
+    ],
+    "link": "Przeczytaj, <eu>gdzie są twoje dane</eu>."
+  },
+  "start": {
+    "title": "Zacznij od jednego kanału",
+    "text": "Nessie nie importuje przestrzeni roboczej Slacka, więc zacznij tam, gdzie kosztuje to najmniej: jeden kanał, ludzie, którzy z niego korzystają, i jeden agent z zadaniem w nim. Płacisz za użytkowników, czyli za ludzi; za agentów nie ma opłaty za użytkownika. <pricing>Zobacz cennik</pricing>. Przewodnik po <conversations>pracy z agentem w rozmowie</conversations> pokazuje każdy przycisk.",
+    "cta": "Poproś o zaproszenie"
+  }
+}

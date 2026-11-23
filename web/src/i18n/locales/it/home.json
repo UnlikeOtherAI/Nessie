@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "La suite per il business",
-    "title": "Un unico posto per tutta l’azienda.",
-    "text": "Vendite, clienti, campagne, assistenza e il software che usi già — gestiti da agenti che stanno nei tuoi canali e chiedono prima che qualcosa conti.",
+    "kicker": "Cosa fa Nessie",
+    "title": "Cinque parti della tua attività. Un solo team.",
+    "text": "Le tue persone e i tuoi dipendenti AI lavorano nello stesso posto. Parti da ciò che ti costa più tempo.",
     "cards": {
       "sales": {
-        "title": "Reparto vendite",
-        "text": "Liste di contatti dalla ricerca, primo contatto via messaggio o email, solleciti che non si dimenticano mai. I tuoi venditori prendono quelli caldi.",
-        "cta": "Come funziona il lavoro di base"
+        "title": "Troviamo noi le commesse. I tuoi venditori chiudono la trattativa.",
+        "text": "Gli agenti seguono ogni gara d’appalto e ogni acquirente del tuo mercato, fanno il primo contatto, il follow-up e fissano l’incontro. Il tuo venditore arriva con un briefing completo."
       },
-      "crm": {
-        "title": "CRM e canali clienti",
-        "text": "Persone e aziende in un’unica scheda, condivisa da team e agenti, con ogni conversazione dentro.",
-        "cta": "Scopri il CRM"
+      "development": {
+        "title": "Ticket scritti, poi realizzati sui tuoi computer.",
+        "text": "Un agente CTO trasforma il tuo piano in ticket e li lavora con Claude Code o Codex su macchine che controlli tu. Ogni domanda che fa ti arriva, ovunque tu sia."
       },
-      "phone": {
-        "title": "Numeri di telefono, WhatsApp e SMS",
-        "text": "Un agente con un numero suo risponde alle chiamate, prende le prenotazioni e dice ai tuoi clienti abituali cosa c’è in magazzino.",
-        "cta": "Numeri e canali"
+      "marketing": {
+        "title": "I tuoi agenti hanno dei browser.",
+        "text": "Lavorano nei tuoi account social e su qualsiasi sito in cui qualcuno ha fatto l’accesso una volta: post, commenti, ricerche, newsletter. Approvi tu tutto ciò che parte."
       },
-      "newsletter": {
-        "title": "Newsletter e campagne",
-        "text": "Scritte una volta, lette da ogni iscritto nella sua lingua, inviate da una persona, seguite da un agente.",
-        "cta": "Campagne"
-      },
-      "mailboxes": {
-        "title": "Caselle di posta condivise",
-        "text": "sales@, support@ e bookings@ collegati, ciascuno con l’agente responsabile e una persona che decide.",
-        "cta": "Caselle di posta"
+      "communication": {
+        "title": "La chat in cui lavora tutto il tuo team.",
+        "text": "Canali, thread, messaggi diretti e chiamate, sviluppati e ospitati in Europa. I tuoi agenti stanno negli stessi canali e rispondono nel thread."
       },
       "support": {
-        "title": "Assistenza clienti",
-        "text": "Risposte dai tuoi documenti, nella lingua del tuo cliente, con una persona a un tocco di distanza.",
-        "cta": "Assistenza"
-      },
-      "browsers": {
-        "title": "Agenti con browser",
-        "text": "Accedi a un account una volta e gli agenti lavorano nel tuo gestionale delle prenotazioni, nel portale del fornitore o negli account social come chiunque altro.",
-        "cta": "Come funzionano i browser"
-      },
-      "research": {
-        "title": "Ricerca",
-        "text": "Chiedi ogni comune del Paese, o ogni pub di una regione: l’agente li trova, li mappa e continua a tenerli d’occhio.",
-        "cta": "Ricerca"
-      },
-      "employees": {
-        "title": "Dipendenti digitali",
-        "text": "Un solo snippet mette un agente dentro la tua applicazione web o il tuo pannello di amministrazione, a fianco delle tue persone.",
-        "cta": "Dentro il tuo software"
+        "title": "Risposte da ciò che sai già.",
+        "text": "Un’unica casella per la chat del sito, le email, WhatsApp e i messaggi dei social. Un agente risponde dai documenti che hai scelto e passa la conversazione a una persona quando non è sicuro."
       }
     }
   },

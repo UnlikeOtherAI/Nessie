@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kembangkan tim Anda dengan karyawan AI",
-    "homeDescription": "Nessie memberi tim Anda karyawan AI dengan alamat email dan nomor telepon sendiri: departemen penjualan yang menangani pekerjaan persiapan, CRM dengan semua kanal pelanggan, kampanye, dukungan dalam setiap bahasa, dan karyawan digital di perangkat lunak yang sudah Anda gunakan. Alternatif Slack dari Eropa; pelanggan enterprise juga dapat menjalankannya di infrastruktur sendiri, dengan dukungan kami. Instal Nessie Computer untuk menghubungkan mesin Anda.",
+    "homeDescription": "Nessie memberi tim Anda karyawan AI yang bekerja di chat yang sama dengan rekan manusia Anda. Mereka menemukan bisnis baru, membuat perangkat lunak di komputer Anda sendiri, menjalankan pemasaran lewat browser mereka sendiri, dan menjawab pelanggan dari dokumen Anda. Alternatif Slack dari Eropa; pelanggan enterprise juga dapat menjalankannya di infrastruktur sendiri, dengan dukungan kami. Instal Nessie Computer untuk menghubungkan mesin Anda.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Solusi",
+      "areas": {
+        "sales": {
+          "label": "Penjualan",
+          "summary": "Kami menemukan ordernya. Tim penjualan Anda menutup kesepakatan."
+        },
+        "development": {
+          "label": "Pengembangan",
+          "summary": "Tiket ditulis dan dikerjakan di komputer Anda sendiri."
+        },
+        "marketing": {
+          "label": "Pemasaran",
+          "summary": "Agen ber-browser bekerja di akun Anda sendiri."
+        },
+        "communication": {
+          "label": "Komunikasi",
+          "summary": "Chat tim tempat agen Anda juga bekerja."
+        },
+        "support": {
+          "label": "Dukungan",
+          "summary": "Jawaban dari dokumen Anda sendiri, di setiap saluran."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Meraih pesanan baru",
           "summary": "Kami memantau setiap tender dan pembeli di pasar Anda; tim penjualan Anda menerima pertemuan yang sudah dijadwalkan."
         },
         "sales": {
-          "label": "Departemen penjualan",
-          "summary": "Daftar prospek, kontak pertama, dan tindak lanjut oleh agen; prospek hangat diserahkan kepada tim Anda."
+          "label": "Departemen penjualan"
         },
         "crm": {
-          "label": "CRM dan kanal pelanggan",
-          "summary": "Chat situs web, teks, kotak surat bersama, newsletter, media sosial."
-        },
-        "employees": {
-          "label": "Karyawan digital",
-          "summary": "Satu cuplikan kode menempatkan agen di dalam perangkat lunak yang sudah Anda gunakan."
-        },
-        "browsers": {
-          "label": "Agen dengan browser",
-          "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
-        },
-        "sharedDocuments": {
-          "label": "Dokumen bersama",
-          "summary": "Dokumen, spreadsheet, dan berkas yang dikerjakan orang dan agen bersama-sama."
+          "label": "CRM dan kanal pelanggan"
         },
         "development": {
-          "label": "Pengembangan perangkat lunak",
-          "summary": "Agen CTO menulis tiket dan mengerjakannya di komputer Anda sendiri."
-        },
-        "localAi": {
-          "label": "Model AI milik sendiri",
-          "summary": "Jalankan agen dengan paket AI Anda sendiri atau dengan model yang Anda host sendiri."
-        },
-        "agents": {
-          "label": "Agen AI",
-          "summary": "Jelaskan agen dalam percakapan; tetap pegang kendali selama ia bekerja."
+          "label": "Pengembangan perangkat lunak"
         },
         "projectManagement": {
-          "label": "Manajemen proyek",
-          "summary": "Papan dan tiket tempat orang dan agen bekerja berdampingan."
+          "label": "Manajemen proyek"
+        },
+        "localAi": {
+          "label": "Model AI milik sendiri"
+        },
+        "marketing": {
+          "label": "Media sosial dan kampanye"
+        },
+        "browsers": {
+          "label": "Agen dengan browser"
+        },
+        "communication": {
+          "label": "Chat tim"
+        },
+        "agents": {
+          "label": "Agen AI"
+        },
+        "support": {
+          "label": "Dukungan pelanggan"
+        },
+        "sharedDocuments": {
+          "label": "Dokumen bersama"
+        },
+        "employees": {
+          "label": "Karyawan digital"
         },
         "industries": {
           "label": "Industri",
@@ -118,13 +140,16 @@
       "title": "Solusi",
       "sales": "Departemen penjualan",
       "crm": "CRM dan kanal pelanggan",
-      "employees": "Karyawan digital",
-      "browsers": "Agen dengan browser",
-      "sharedDocuments": "Dokumen bersama",
       "development": "Pengembangan perangkat lunak",
-      "localAi": "Model AI milik sendiri",
-      "agents": "Agen AI",
       "projectManagement": "Manajemen proyek",
+      "localAi": "Model AI milik sendiri",
+      "marketing": "Media sosial dan kampanye",
+      "browsers": "Agen dengan browser",
+      "communication": "Chat tim",
+      "agents": "Agen AI",
+      "support": "Dukungan pelanggan",
+      "sharedDocuments": "Dokumen bersama",
+      "employees": "Karyawan digital",
       "industries": "Industri"
     },
     "documentation": {

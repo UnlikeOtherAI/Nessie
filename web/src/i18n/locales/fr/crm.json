@@ -1,4 +1,5 @@
 {
+  "area": "Vous répondez à des clients ? <support>Voir l’assistance client</support>. Vous envoyez des publications, newsletters et campagnes ? <marketing>Voir le marketing</marketing>.",
   "intro": "Vos clients vous écrivent partout : le chat de votre site web, Facebook, Instagram, la boîte partagée, un SMS. Quelqu’un doit tout lire, répondre aux questions simples, relancer les plus difficiles et se souvenir de qui a dit quoi. Dans Nessie, cela se passe dans une seule boîte de réception que votre équipe et vos agents partagent, avec une fiche unique pour chaque client.",
   "video": {
     "label": "La Boîte d’envoi de Clients : une personne ouvre un message préparé par un agent, lit pourquoi l’agent a choisi ce bar, l’envoie, puis renvoie le message suivant à l’agent avec une note.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat du site, Facebook, Instagram et SMS",
-    "text": "Installez une bulle de chat sur votre site web en quelques minutes : choisissez sa couleur et son message d’accueil, sélectionnez les dossiers dans lesquels l’agent peut puiser ses réponses, puis collez une seule ligne de code. Reliez votre page Facebook et votre compte Instagram, et leurs messages privés arrivent dans la même boîte de réception. Un numéro de mobile qui vous appartient fait arriver aussi les SMS. WhatsApp est en préparation.",
+    "text": "Installez une bulle de chat sur votre site web en quelques minutes : choisissez sa couleur et son message d’accueil, sélectionnez les dossiers dans lesquels l’agent peut puiser ses réponses, puis collez une seule ligne de code. Reliez votre page Facebook et votre compte Instagram, et leurs messages privés arrivent dans la même boîte de réception. Un numéro de mobile qui vous appartient fait arriver aussi les SMS, et un numéro WhatsApp Business se connecte via Meta.",
     "figure": {
       "alt": "La page de conception du chat du site web, avec les étapes à gauche et un aperçu en direct de la bulle et du panneau de chat à droite.",
       "caption": "Concevez le chat du site web et voyez-le comme les visiteurs, puis copiez une seule ligne de code."

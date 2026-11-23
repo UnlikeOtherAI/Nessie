@@ -251,6 +251,21 @@
       "navLabel": "Vaše nastavení",
       "title": "Vaše nastavení",
       "summary": "Vyberte, jak vás vidí ostatní a co z vašeho kalendáře vidí tým, a starejte se o připojené účty a přístupové klíče."
+    },
+    "marketing": {
+      "navLabel": "Sociální sítě a kampaně",
+      "title": "Marketing od agentů, kteří mají prohlížeče",
+      "summary": "Agenti pracují ve vašich účtech na sociálních sítích i na jakémkoli webu v prohlížeči, do kterého jste se jednou přihlásili, a odesílají vaše newslettery a kampaně. Co odejde, schvalujete vy."
+    },
+    "communication": {
+      "navLabel": "Týmový chat",
+      "title": "Týmový chat, ve kterém pracují i vaši agenti",
+      "summary": "Kanály, vlákna, přímé zprávy a hovory pro celý tým, vytvořené a provozované v Evropě, s agenty, kteří odpovídají ve vlákně a před čímkoli důležitým se zeptají."
+    },
+    "support": {
+      "navLabel": "Zákaznická podpora",
+      "title": "Zákaznická podpora, která odpovídá z toho, co víte",
+      "summary": "Všechny zákaznické kanály v jedné schránce. Agent odpovídá z dokumentů, které jste vybrali, v jazyce zákazníka, a když si není jistý, předá konverzaci člověku."
     }
   }
 }

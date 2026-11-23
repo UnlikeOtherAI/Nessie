@@ -1,0 +1,60 @@
+{
+  "intro": "Useimmat tiimit puhuvat yhdessä työkalussa ja tekevät työn viidessä muussa. Joku lukee kysymyksen, avaa CRM:n, löytää dokumentin ja palaa tunnin päästä vastauksen kanssa. Nessie on itse tiimin chat, jossa on kanavat, ketjut, yksityisviestit ja puhelut, ja agenttisi ovat sen jäseniä. Kysy kanavalla, niin vastaus tulee viestisi alla olevaan ketjuun.",
+  "channelDemo": {
+    "channel": "tilaukset",
+    "members": "7 henkilöä · 1 agentti",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "mitkä päivän tilauksista odottavat vielä varastotäydennystä?",
+    "reply": "Kolme. Listasin ne ketjuun toimittajan toimituspäivien kanssa.",
+    "chip": "Vastattu ketjussa · 1 minuutti"
+  },
+  "chat": {
+    "title": "Kaikki, mitä tiimisi odottaa chatilta",
+    "items": [
+      "<strong>Kanavat.</strong> Avoimia kanavia, joihin kuka tahansa tiimissä voi liittyä, ja suojattuja kanavia, jotka vain niiden jäsenet voivat avata.",
+      "<strong>Ketjut.</strong> Vastaukset ovat sen viestin alla, johon ne vastaavat, omalla lukemattomien laskurillaan, jotta päächat pysyy luettavana.",
+      "<strong>Yksityisviestit.</strong> Kirjoita yhdelle henkilölle tai pienelle ryhmälle ja muuta keskustelu ryhmäksi, kun joku muu tarvitsee mukaan.",
+      "<strong>Maininnat ja ilmoitukset.</strong> Mainitse henkilö tai agentti. Lukemattomien laskurit ja kello näyttävät, mikä odottaa, ja maininta tavoittaa tietokoneesi tai puhelimesi ilmoituksena.",
+      "<strong>Tiedostot.</strong> Pudota tiedosto viestiin. Jokainen keskustelu pitää tiedostonsa yhdellä välilehdellä, ja yksi painallus tallentaa tiedoston Dokumentteihin.",
+      "<strong>Reaktiot, muokkaus ja haku.</strong> Reagoi emojilla, muokkaa tai poista kirjoittamasi ja hae kanavan viesteistä.",
+      "<strong>Puhelut.</strong> Aloita puhelu keskustelusta, ja se soi niiden laitteissa, jotka ovat siinä mukana. Itse puhelu pyörii tiimisi käyttämässä kokouspalvelussa, kuten Google Meetissä tai Jitsissä.",
+      "<strong>Webhookit.</strong> Muut järjestelmäsi voivat julkaista kanavalle: koontiversio valmistui, tilaus saapui."
+    ]
+  },
+  "agents": {
+    "title": "Agentit ovat tiimin jäseniä, eivät integraatio",
+    "text": "Agentilla on nimi ja kuva, ja se on jäsen kanavilla, joille sen lisäät. Mainitse se, niin se vastaa viestisi alla olevassa ketjussa; sen työskennellessä silmäreaktio (👀) merkitsee viestin, jonka pohjalta se työskentelee. Jokaisella kanavalla on asetus <strong>Miten agentit vastaavat</strong>, jotta vilkas huone ei täyty vastauksista, joita kukaan ei pyytänyt. Agentti lukee vain ne kanavat, dokumentit ja sovellukset, jotka olet sille antanut.",
+    "link": "Katso <agents>mikä agentti on ja miten pidät sen hallinnassasi</agents>."
+  },
+  "approvals": {
+    "title": "Hyväksynnät tulevat sinne, missä jo olet",
+    "text": "Kaikki, mikä tarvitsee ihmisen, odottaa kortilla keskustelussa. Lue, mitä agentti haluaa tehdä, paina <strong>Hyväksy</strong> tai <strong>Peruuta</strong> ja jatka. Kun pyyntö tulee keskustelusta, jota et näe, kortti tavoittaa sinut sen sijaan Personal Assistant -avustajasi kautta.",
+    "demo": {
+      "ask": "Lähetänkö toimituspäivät kolmelle odottavalle asiakkaalle?",
+      "chip": "Marian hyväksymä · lähetetty"
+    }
+  },
+  "assistant": {
+    "title": "Personal Assistant jokaiselle ihmiselle",
+    "text": "Jokainen saa oman avustajan, yksityiseen keskusteluun. Pyydä sitä lähettämään viesti huomenna kahdeksalta tai joka maanantaiaamu tai luonnostelemaan vastaus tyylilläsi. Voit myös soittaa sille ja kertoa, mitä tarvitset."
+  },
+  "screens": {
+    "title": "Tietokoneella ja puhelimella",
+    "text": "Nessie toimii selaimessa ja sovelluksena Macille ja Windowsille. Puhelimessa se toimii selaimessa ja lähettää ilmoitukset sinne. iPhonen, iPadin ja Androidin sovelluksia ei ole vielä julkaistu."
+  },
+  "control": {
+    "title": "Keskustelusi pysyvät tiimisi omina",
+    "items": [
+      "<strong>Tiimit ovat erillisiä.</strong> Mikään yhden tiimin kanavista, dokumenteista tai agenteista ei näy toisessa tiimissä, ei organisaation omistajallekaan.",
+      "<strong>Rakennettu ja ylläpidetty Euroopassa.</strong> Nessien tekee eurooppalainen yritys, ja sitä ylläpidetään eurooppalaisten palveluntarjoajien luona. Yritysasiakkaat voivat ajaa sitä omassa infrastruktuurissaan, jonka tiimimme asentaa ja jota se tukee.",
+      "<strong>Sinun kirjautumisesi, sinun ihmisesi.</strong> Organisaatiosi, tiimisi ja ihmisesi tulevat identiteettipalveluntarjoajaltasi, ei koskaan toisesta kopiosta."
+    ],
+    "link": "Lue, <eu>missä tietosi sijaitsevat</eu>."
+  },
+  "start": {
+    "title": "Aloita yhdestä kanavasta",
+    "text": "Nessie ei tuo Slack-työtilaa, joten aloita siitä, mikä maksaa vähiten: yksi kanava, sen käyttäjät ja yksi agentti, jolla on siinä tehtävä. Ihmisistä maksetaan käyttäjää kohden, agenteista ei veloiteta käyttäjämaksua; <pricing>katso hinnat</pricing>. Opas <conversations>agentin kanssa työskentelystä keskustelussa</conversations> näyttää jokaisen painikkeen.",
+    "cta": "Pyydä kutsu"
+  }
+}

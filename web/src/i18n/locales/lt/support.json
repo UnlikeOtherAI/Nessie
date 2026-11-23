@@ -1,0 +1,52 @@
+{
+  "intro": "Į daugumą pagalbos klausimų jau yra atsakyta. Darbo laikas, grąžinimo tvarka, kur yra užsakymas: atsakymas kažkur užrašytas, o žmogus vis tiek turi jį susirasti ir vėl surinkti, kad ir kurią valandą klientas parašytų. Nessie agentas į tokius klausimus atsako iš jūsų dokumentų, o jūsų žmonės imasi pokalbių, kuriems reikia žmogaus.",
+  "inbox": {
+    "title": "Visi klientų kanalai vienuose gautuosiuose",
+    "text": "Svetainės pokalbis, el. paštas, SMS, WhatsApp, Facebook ir Instagram žinutės — viskas ateina į <strong>Klientus</strong>. Komanda mato, ko niekas dar neėmė, kas jos pačios ir kas laukia kliento. Bet kas gali priskirti pokalbį, palikti kolegoms pastabą, paversti jį užduotimi ar pažymėti išspręstu.",
+    "guide": "Kaip veikia gautieji: <guide>Klientų gautųjų vadovas</guide>. Kaip prijungti kiekvieną kanalą: <channels>Prijunkite klientų kanalus</channels>."
+  },
+  "answers": {
+    "title": "Atsakymai iš jūsų dokumentų ir tik iš jų",
+    "text": "Sudėkite tai, ką žinote, į Dokumentus: kainoraštį, grąžinimo tvarką, instrukciją, atsakymus į dvidešimt klausimų, kuriuos gaunate kasdien. Svetainės pokalbiui nurodote aplankus, iš kurių agentas gali atsakyti. Jis ieško juose pagal prasmę, o ne vien pagal tikslius žodžius, ir atsako iš to, ką ten randa. Už tų aplankų jis nieko neskaito, o lankytojams visada pasakoma, kad atsako DI.",
+    "after": "Pakeitus dokumentą, kitas atsakymas naudoja naują tekstą. Nieko nereikia mokyti iš naujo. <documents>Kaip dokumentai veikia Nessie</documents>."
+  },
+  "roles": {
+    "title": "Jūs pasirenkate, kiek daro agentas",
+    "text": "Kiekvienas kanalo agentas turi vieną vaidmenį, kurį galite pakeisti bet kada.",
+    "items": [
+      "<strong>Padeda, kai paprašoma.</strong> Agentas nesikiša į pokalbį, kol vienas iš jūsų žmonių neparašo prašydamas juodraščio ar fakto.",
+      "<strong>Juodraščiai patvirtinimui.</strong> Agentas parašo kiekvieną atsakymą, o žmogus jį perskaito ir išsiunčia.",
+      "<strong>Atsako automatiškai.</strong> Agentas atsako pats ir sustoja, kai abejoja."
+    ],
+    "after": "El. paštu agentas visada parengia atsakymą, o žmogus paspaudžia Siųsti, todėl iš jūsų įmonės adreso nieko neišeina neperskaityta."
+  },
+  "handover": {
+    "title": "Žmogus visada už vieno paspaudimo",
+    "items": [
+      "<strong>Jis klausia, o ne spėlioja.</strong> Kai agentas negali atsakyti, jis tai pasako, perduoda pokalbį jūsų komandai ir pažymi jį gautuosiuose.",
+      "<strong>Perimti.</strong> Bet kas iš komandos gali paspausti <strong>Perimti</strong>, atsakyti klientui ir grąžinti pokalbį agentui su <strong>Tęsti automatinius atsakymus</strong>.",
+      "<strong>Įspėjimai apie svarbiausia.</strong> Apie skundą ar pirkti pasiruošusį klientą agentas praneša žmogui, kuriam pokalbis priskirtas.",
+      "<strong>Jūsų nustatyti apribojimai.</strong> Jūs nustatote, kiek automatinių atsakymų kanalas gali išsiųsti per dieną. Žinutė, bandanti duoti agentui nurodymų, pažymima, o jos atsakymas lieka juodraščiu."
+    ]
+  },
+  "language": {
+    "title": "Kliento kalba",
+    "text": "Klientas rašo japoniškai. Žinutę perskaitote sava kalba paspaudę <strong>Versti žinutę</strong>, atsakymą rašote sava kalba, o klientas jį gauna savo kalba. Agentas atsako ta kalba, kuria klientas parašė."
+  },
+  "services": {
+    "title": "Daugiau nei atsakymai",
+    "text": "Kai kurie klausimai baigiasi darbu: rezervuoti staliuką, patikrinti užsakymą. Jūs aprašote kiekvieną paslaugą, kurią agentas gali siūlyti kanale. Agentas užpildo tos paslaugos prašymą ir nieko kito, o jūs nusprendžiate, ar kiekvieną patvirtina žmogus. Jis taip pat gali pasiūlyti perkelti klientą į kitą CRM etapą, ir tai taip pat patvirtina žmogus.",
+    "link": "Jūsų pačių programinėje įrangoje <employees>skaitmeninis darbuotojas</employees> padeda ja besinaudojančiam žmogui puslapyje, kuriame jis yra."
+  },
+  "start": {
+    "title": "Pradėkite nuo svetainės pokalbio",
+    "steps": [
+      "Atidarykite <strong>Klientus</strong> ir paspauskite <strong>Išbandyti Klientus nemokamai mėnesį</strong>.",
+      "Sudėkite savo atsakymus į vieną aplanką skiltyje <strong>Dokumentai</strong>.",
+      "Pridėkite <channels>svetainės pokalbį</channels>, pasirinkite agentą ir tą aplanką ir įklijuokite vieną kodo eilutę į savo svetainę.",
+      "Pradėkite nuo <strong>Juodraščiai patvirtinimui</strong> ir skaitykite, ką agentas rašo. Kai juo pasitikėsite, perjunkite į <strong>Atsako automatiškai</strong>."
+    ],
+    "see": "Pažiūrėkite, kaip tai veikia <restaurant>restorane</restaurant>, <shop>parduotuvėje</shop> ar <hotel>viešbutyje</hotel>, arba skaitykite apie <crm>CRM ir klientų kanalus</crm>, kuriais remiasi pagalba.",
+    "cta": "Prašyti kvietimo"
+  }
+}

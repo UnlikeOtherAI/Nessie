@@ -1,4 +1,5 @@
 {
+  "area": "Odgovarjate strankam? <support>Oglejte si podporo strankam</support>. Pošiljate objave, e-novice in kampanje? <marketing>Oglejte si trženje</marketing>.",
   "intro": "Stranke vam pišejo povsod: klepet na vašem spletnem mestu, Facebook, Instagram, skupni nabiralnik, sporočilo SMS. Nekdo mora vse to prebrati, odgovoriti na lahka vprašanja, zasledovati težka in si zapomniti, kdo je kaj rekel. V Nessie je to en nabiralnik, ki ga delita vaša ekipa in vaši agenti, za njim pa en zapis za vsako stranko.",
   "video": {
     "label": "Odhodni nabiralnik Clients: oseba odpre sporočilo, ki ga je pripravil agent, prebere, zakaj je agent izbral to gostilno, ga pošlje, naslednje pa vrne agentu z opombo.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Klepet na spletnem mestu, Facebook, Instagram in SMS",
-    "text": "Klepetalni mehurček na svoje spletno mesto postavite v nekaj minutah: izberite barvo in pozdravno sporočilo, izberite mape, iz katerih sme agent odgovarjati, in prilepite eno vrstico kode. Povežite svojo stran na Facebooku in račun na Instagramu, njuna zasebna sporočila pa prispejo v isti nabiralnik. Lastna mobilna številka prinese tudi sporočila SMS. WhatsApp je na poti.",
+    "text": "Klepetalni mehurček na svoje spletno mesto postavite v nekaj minutah: izberite barvo in pozdravno sporočilo, izberite mape, iz katerih sme agent odgovarjati, in prilepite eno vrstico kode. Povežite svojo stran na Facebooku in račun na Instagramu, njuna zasebna sporočila pa prispejo v isti nabiralnik. Lastna mobilna številka prinese tudi sporočila SMS, številka WhatsApp Business pa se poveže prek Mete.",
     "figure": {
       "alt": "Stran za oblikovanje klepeta na spletnem mestu s koraki na levi in živim predogledom klepetalnega mehurčka ter okna na desni.",
       "caption": "Oblikujte klepet na spletnem mestu in si ga oglejte, kot ga bodo videli obiskovalci, nato kopirajte eno vrstico kode."

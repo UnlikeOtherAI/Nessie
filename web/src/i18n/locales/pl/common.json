@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozwijaj zespół dzięki pracownikom AI",
-    "homeDescription": "Nessie daje twojemu zespołowi pracowników AI z własnymi adresami e-mail i numerami telefonów: dział sprzedaży, który wykonuje żmudną robotę, CRM ze wszystkimi kanałami kontaktu z klientami, kampanie, obsługę klienta w każdym języku oraz cyfrowych pracowników wewnątrz oprogramowania, którego już używasz. Europejska alternatywa dla Slacka; klienci korporacyjni mogą też uruchomić ją na własnej infrastrukturze, z naszym wsparciem. Zainstaluj Nessie Computer, aby połączyć własny komputer.",
+    "homeDescription": "Nessie daje twojemu zespołowi pracowników AI, którzy pracują w tym samym czacie co twoi ludzie. Szukają nowych zleceń, piszą oprogramowanie na twoich własnych komputerach, prowadzą twój marketing we własnych przeglądarkach i odpowiadają klientom na podstawie twoich dokumentów. Europejska alternatywa dla Slacka; klienci korporacyjni mogą też uruchomić ją na własnej infrastrukturze, z naszym wsparciem. Zainstaluj Nessie Computer, aby połączyć własny komputer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Rozwiązania",
+      "areas": {
+        "sales": {
+          "label": "Sprzedaż",
+          "summary": "My znajdujemy zlecenia. Twoi handlowcy domykają transakcję."
+        },
+        "development": {
+          "label": "Rozwój",
+          "summary": "Zgłoszenia napisane i zrealizowane na twoich własnych komputerach."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenci z przeglądarkami pracują na twoich własnych kontach."
+        },
+        "communication": {
+          "label": "Komunikacja",
+          "summary": "Czat zespołu, w którym pracują też twoi agenci."
+        },
+        "support": {
+          "label": "Obsługa",
+          "summary": "Odpowiedzi z twoich własnych dokumentów, na każdym kanale."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Pozyskiwanie nowych zleceń",
           "summary": "Obserwujemy każdy przetarg i kupca na twoim rynku; twoi handlowcy dostają umówione spotkania."
         },
         "sales": {
-          "label": "Dział sprzedaży",
-          "summary": "Listy leadów, pierwszy kontakt i kolejne wiadomości prowadzą agenci; ciepłe leady trafiają do twoich ludzi."
+          "label": "Dział sprzedaży"
         },
         "crm": {
-          "label": "CRM i kanały kontaktu z klientami",
-          "summary": "Czat na stronie, SMS, wspólne skrzynki, newslettery, media społecznościowe."
-        },
-        "employees": {
-          "label": "Cyfrowi pracownicy",
-          "summary": "Jeden fragment kodu umieszcza agenta w oprogramowaniu, którego już używasz."
-        },
-        "browsers": {
-          "label": "Agenci z przeglądarkami",
-          "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
-        },
-        "sharedDocuments": {
-          "label": "Wspólne dokumenty",
-          "summary": "Dokumenty, spreadsheety i pliki, nad którymi ludzie i agenci pracują razem."
+          "label": "CRM i kanały kontaktu z klientami"
         },
         "development": {
-          "label": "Tworzenie oprogramowania",
-          "summary": "Agent CTO pisze zgłoszenia i realizuje je na Twoich własnych komputerach."
-        },
-        "localAi": {
-          "label": "Własne modele AI",
-          "summary": "Uruchamiaj agentów na własnym planie AI lub na modelach, które sam hostujesz."
-        },
-        "agents": {
-          "label": "Agenci AI",
-          "summary": "Opisz agenta w rozmowie; zachowaj kontrolę, gdy pracuje."
+          "label": "Tworzenie oprogramowania"
         },
         "projectManagement": {
-          "label": "Zarządzanie projektami",
-          "summary": "Tablice i zgłoszenia, na których ludzie i agenci pracują ramię w ramię."
+          "label": "Zarządzanie projektami"
+        },
+        "localAi": {
+          "label": "Własne modele AI"
+        },
+        "marketing": {
+          "label": "Media społecznościowe i kampanie"
+        },
+        "browsers": {
+          "label": "Agenci z przeglądarkami"
+        },
+        "communication": {
+          "label": "Czat zespołu"
+        },
+        "agents": {
+          "label": "Agenci AI"
+        },
+        "support": {
+          "label": "Obsługa klienta"
+        },
+        "sharedDocuments": {
+          "label": "Wspólne dokumenty"
+        },
+        "employees": {
+          "label": "Cyfrowi pracownicy"
         },
         "industries": {
           "label": "Branże",
@@ -118,13 +140,16 @@
       "title": "Rozwiązania",
       "sales": "Dział sprzedaży",
       "crm": "CRM i kanały kontaktu z klientami",
-      "employees": "Cyfrowi pracownicy",
-      "browsers": "Agenci z przeglądarkami",
-      "sharedDocuments": "Wspólne dokumenty",
       "development": "Tworzenie oprogramowania",
-      "localAi": "Własne modele AI",
-      "agents": "Agenci AI",
       "projectManagement": "Zarządzanie projektami",
+      "localAi": "Własne modele AI",
+      "marketing": "Media społecznościowe i kampanie",
+      "browsers": "Agenci z przeglądarkami",
+      "communication": "Czat zespołu",
+      "agents": "Agenci AI",
+      "support": "Obsługa klienta",
+      "sharedDocuments": "Wspólne dokumenty",
+      "employees": "Cyfrowi pracownicy",
       "industries": "Branże"
     },
     "documentation": {

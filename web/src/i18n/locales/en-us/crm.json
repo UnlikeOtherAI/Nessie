@@ -1,4 +1,5 @@
 {
+  "area": "Answering customers? <support>See customer support</support>. Sending posts, newsletters and campaigns? <marketing>See marketing</marketing>.",
   "intro": "Customers write to you everywhere: the chat on your website, Facebook, Instagram, the shared inbox, a text. Somebody has to read all of it, answer the easy questions, chase the hard ones and remember who said what. In Nessie that is one inbox your team and your agents share, with one record for every customer behind it.",
   "video": {
     "label": "The Clients Outbox: a person opens a message an agent prepared, reads why the agent chose that pub, sends it, and sends the next one back to the agent with a note.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Website chat, Facebook, Instagram and text",
-    "text": "Put a chat bubble on your website in a few minutes: pick its color and welcome message, choose the folders the agent may answer from, and paste one line of code. Connect your Facebook Page and Instagram account, and their private messages arrive in the same inbox. A mobile number of your own brings text messages in too. WhatsApp is on its way.",
+    "text": "Put a chat bubble on your website in a few minutes: pick its color and welcome message, choose the folders the agent may answer from, and paste one line of code. Connect your Facebook Page and Instagram account, and their private messages arrive in the same inbox. A mobile number of your own brings text messages in too, and a WhatsApp Business number connects through Meta.",
     "figure": {
       "alt": "The website chat design page, with the steps on the left and a live preview of the chat bubble and panel on the right.",
       "caption": "Design the website chat and see it as visitors will, then copy one line of code."

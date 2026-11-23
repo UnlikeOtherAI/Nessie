@@ -1,4 +1,5 @@
 {
+  "area": "Tražite čet koji dele vaši ljudi i agenti? <communication>Pogledajte timski čet</communication>.",
   "intro": "Svaki tim ima posao koji je jasan, ponavlja se i koji niko ne voli: jutarnja provera, prvi odgovor, rezime, praćenje. U Nessie-ju ga predajete agentu — AI kolegi sa imenom, opisom posla i samo onim pristupom koji mu date — a on obavlja posao tamo gde vaš tim već razgovara.",
   "channelDemo": {
     "channel": "operacije",

@@ -251,6 +251,21 @@
       "navLabel": "Asetuksesi",
       "title": "Asetuksesi",
       "summary": "Valitse, miltä näytät ja mitä tiimisi näkee kalenteristasi, ja huolehdi yhdistetyistä tileistäsi ja käyttöavaimistasi."
+    },
+    "marketing": {
+      "navLabel": "Some ja kampanjat",
+      "title": "Markkinointia agenteilla, joilla on selain",
+      "summary": "Agentit työskentelevät some-tileilläsi ja millä tahansa verkkosivustolla selaimessa, johon kirjauduit kerran, ja lähettävät uutiskirjeesi ja kampanjasi. Sinä hyväksyt sen, mikä lähtee ulos."
+    },
+    "communication": {
+      "navLabel": "Tiimin chat",
+      "title": "Tiimin chat, jossa agenttisi työskentelevät myös",
+      "summary": "Kanavat, ketjut, yksityisviestit ja puhelut koko tiimillesi, rakennettu ja ylläpidetty Euroopassa, ja agentit, jotka vastaavat ketjussa ja kysyvät ennen kuin tekevät mitään, millä on seurauksia."
+    },
+    "support": {
+      "navLabel": "Asiakastuki",
+      "title": "Asiakastuki, joka vastaa sen perusteella, mitä tiedät",
+      "summary": "Kaikki asiakaskanavat yhdessä postilaatikossa. Agentti vastaa valitsemiesi dokumenttien pohjalta asiakkaan kielellä ja siirtää keskustelun ihmiselle, kun se on epävarma."
     }
   }
 }

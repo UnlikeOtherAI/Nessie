@@ -251,6 +251,21 @@
       "navLabel": "Jūsų nustatymai",
       "title": "Jūsų nustatymai",
       "summary": "Pasirinkite, kaip atrodote ir ką jūsų komanda mato iš jūsų kalendoriaus, ir rūpinkitės prijungtomis paskyromis bei prieigos raktais."
+    },
+    "marketing": {
+      "navLabel": "Socialiniai tinklai ir kampanijos",
+      "title": "Rinkodara su agentais, turinčiais naršykles",
+      "summary": "Agentai dirba jūsų socialinėse paskyrose ir bet kurioje svetainėje per naršyklę, į kurią prisijungėte vieną kartą, ir siunčia jūsų naujienlaiškius bei kampanijas. Jūs patvirtinate, kas išeina."
+    },
+    "communication": {
+      "navLabel": "Komandos pokalbis",
+      "title": "Komandos pokalbis, kuriame dirba ir jūsų agentai",
+      "summary": "Kanalai, gijos, tiesioginės žinutės ir skambučiai visai komandai, sukurti ir talpinami Europoje; agentai atsako gijoje ir paklausia, prieš darydami tai, kas svarbu."
+    },
+    "support": {
+      "navLabel": "Klientų pagalba",
+      "title": "Klientų pagalba, atsakanti iš to, ką žinote",
+      "summary": "Visi klientų kanalai vienuose gautuosiuose. Agentas atsako iš jūsų pasirinktų dokumentų kliento kalba, o abejodamas perduoda pokalbį žmogui."
     }
   }
 }
