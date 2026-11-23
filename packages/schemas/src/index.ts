@@ -319,6 +319,7 @@ export * from './personal-inference-input-authority.js'
 export * from './personal-inference-automation.js'
 
 export * from './agent-email-send.js'
+export * from './agent-email-subscribers.js'
 export * from './email-attachments.js'
 export * from './email-trigger-setup.js'
 export * from './email-trigger-replies.js'

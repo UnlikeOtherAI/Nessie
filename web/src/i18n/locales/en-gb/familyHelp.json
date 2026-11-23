@@ -55,7 +55,7 @@
     "helpers": {
       "title": "Helpers",
       "text": [
-        "Helpers are friendly AI helpers, each good at one job. Everyone has their own Nessie, a helper for everything. Tutors help with maths, languages, science, history and revision. Basil plans the meals and the shopping, Tick keeps the calendar and Clip the paperwork."
+        "Helpers are friendly AI helpers, each good at one job. Everyone has their own Nessie, a helper for everything. Tutors help with maths, languages, science, history and revision. Basil plans the meals and the shopping, Tick keeps the calendar, Clip the paperwork, and Atlas finds and costs holidays."
       ],
       "steps": [
         "Open <strong>Helpers</strong> → <strong>Add a helper</strong>.",

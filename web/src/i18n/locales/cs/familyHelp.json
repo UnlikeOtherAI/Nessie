@@ -55,7 +55,7 @@
     "helpers": {
       "title": "Pomocníci",
       "text": [
-        "Pomocníci jsou přátelští AI pomocníci a každý z nich se vyzná v jedné věci. Každý má svou vlastní Nessie, pomocníka na všechno. Doučovatelé pomáhají s matematikou, jazyky, přírodními vědami, dějepisem a opakováním. Basil plánuje jídla a nákupy, Tick hlídá kalendář a Clip papírování."
+        "Pomocníci jsou přátelští AI pomocníci a každý z nich se vyzná v jedné věci. Každý má svou vlastní Nessie, pomocníka na všechno. Doučovatelé pomáhají s matematikou, jazyky, přírodními vědami, dějepisem a opakováním. Basil plánuje jídla a nákupy, Tick hlídá kalendář, Clip papírování a Atlas hledá dovolené a počítá jejich cenu."
       ],
       "steps": [
         "Otevřete <strong>Pomocníci</strong> → <strong>Přidat pomocníka</strong>.",

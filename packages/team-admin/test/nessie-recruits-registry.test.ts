@@ -16,6 +16,7 @@ import {
 } from '../src/index.js'
 import { recruitPortraitPath, recruitStockPortrait } from '../src/agent-portrait-stock.js'
 import { FAMILY_ASSISTANT_HOUSEHOLD_ADDENDUM } from '../src/recruits/family/assistant-instructions.js'
+import * as atlas from '../src/recruits/family/atlas-instructions.js'
 import * as atom from '../src/recruits/family/atom-instructions.js'
 import * as basil from '../src/recruits/family/basil-instructions.js'
 import * as clip from '../src/recruits/family/clip-instructions.js'
@@ -65,12 +66,13 @@ test('a recruit reads its own skill at the start of every task and keeps every o
 test('the work recruit is offered in work teams and every family helper in families only', () => {
   assert.deepEqual(nessieRecruitsOfferedIn('work').map((recruit) => recruit.key), ['sales-director'])
   assert.deepEqual(nessieRecruitsOfferedIn('family').map((recruit) => recruit.key),
-    ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip'])
+    ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas'])
 })
 
 const FAMILY_TEXTS = [
   ['digit', digit, 'DIGIT'], ['lingo', lingo, 'LINGO'], ['atom', atom, 'ATOM'], ['sage', sage, 'SAGE'],
   ['coach', coach, 'COACH'], ['basil', basil, 'BASIL'], ['tick', tick, 'TICK'], ['clip', clip, 'CLIP'],
+  ['atlas', atlas, 'ATLAS'],
 ] as const
 
 test('each family helper is its instruction file as written, offered to whom the file says', () => {

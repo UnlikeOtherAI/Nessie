@@ -92,6 +92,11 @@
         "name": "Clip",
         "role": "Papírování",
         "text": "Školní formuláře, přihlášení na úřady, prodloužení smluv a účty: v pořádku a včas připomenuté."
+      },
+      "atlas": {
+        "name": "Atlas",
+        "role": "Dovolené",
+        "text": "Najde výlety, které si můžete dovolit, s cenou od dveří až zpátky domů, a ty nejlepší pošle e-mailem tomu, kdo o ně stojí."
       }
     }
   },

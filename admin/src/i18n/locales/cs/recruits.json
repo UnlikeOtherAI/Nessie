@@ -111,6 +111,12 @@
       "todo": "Dovolit mu číst e-maily toho, kdo o to požádá",
       "done": "Čte e-maily toho, kdo o to požádá",
       "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil číst e-maily"
+    },
+    "emailSubscribers": {
+      "offer": "Posílat e-mailem lidem z týmu, kteří si to zapnou",
+      "todo": "Dovolit mu posílat e-maily lidem, kteří si je zapnou",
+      "done": "Posílá e-maily lidem, kteří si je zapnou",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil posílat e-maily"
     }
   }
 }
