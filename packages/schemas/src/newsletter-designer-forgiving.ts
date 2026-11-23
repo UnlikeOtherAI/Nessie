@@ -27,20 +27,28 @@ export const newsletterIssuesOf = (error: z.ZodError): string =>
 
 const STRUCTURES = ['blocks', 'block', 'style', 'into'] as const
 
-/** A call's lists and objects read where a model sent them as JSON text. */
-const readJsonText = (args: unknown): unknown => {
-  if (typeof args !== 'object' || args === null || Array.isArray(args)) return args
+/** Where JSON text stops being JSON, as the few characters either side of it. */
+const brokenNear = (text: string, error: unknown): string => {
+  const at = /position (\d+)/.exec(error instanceof Error ? error.message : '')?.[1]
+  if (at === undefined) return ''
+  const position = Number(at)
+  return ` It breaks after ${JSON.stringify(text.slice(Math.max(0, position - 40), position))}.`
+}
+
+/** A call's lists and objects read where a model sent them as JSON text, or why that text cannot be read. */
+const readJsonText = (args: unknown): { value: unknown } | { broken: string } => {
+  if (typeof args !== 'object' || args === null || Array.isArray(args)) return { value: args }
   const read: Record<string, unknown> = { ...args }
   for (const key of STRUCTURES) {
     const value = read[key]
     if (typeof value !== 'string' || !/^\s*[[{]/.test(value)) continue
     try {
       read[key] = JSON.parse(value)
-    } catch {
-      // Left as it came, for the check to refuse.
+    } catch (error) {
+      return { broken: `${key}: sent as text that is not valid JSON; send the list or object itself.${brokenNear(value, error)}` }
     }
   }
-  return read
+  return { value: read }
 }
 
 type Unknown = z.ZodIssue & { code: 'unrecognized_keys' }
@@ -68,7 +76,9 @@ export const checkWrittenBlocks = <Schema extends z.ZodTypeAny>(
   args: unknown,
   leftOut: string[],
 ): { ok: true; data: z.infer<Schema> } | { ok: false; reason: string } => {
-  let current = readJsonText(args)
+  const read = readJsonText(args)
+  if ('broken' in read) return { ok: false, reason: read.broken }
+  let current = read.value
   const dropped: string[] = []
   for (let pass = 0; pass < PASSES; pass += 1) {
     const parsed = schema.safeParse(current)
