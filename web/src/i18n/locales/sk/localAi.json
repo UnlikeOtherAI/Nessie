@@ -50,5 +50,22 @@
     "title": "Nastavte to",
     "text": "Krok za krokom sprievodca s presnými adresami, ktoré fungujú, a významom každého stavu, je <guide>Modely AI na vašich vlastných počítačoch</guide>. Inštalácia aplikácie je v <setup>Nastavenie Nessie Computer</setup>.",
     "cta": "Požiadať o pozvánku"
+  },
+  "routes": {
+    "label": "Kam žiadosť putuje",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Váš počítač alebo kancelárska sieť",
+    "plan": {
+      "title": "Váš vlastný AI plán",
+      "program": "Codex alebo Claude Code",
+      "provider": "OpenAI alebo Anthropic",
+      "note": "Model beží v cloude poskytovateľa."
+    },
+    "hosted": {
+      "title": "Model, ktorý hostujete",
+      "server": "Váš server modelu",
+      "note": "Žiadosť neopustí vašu sieť."
+    }
   }
 }

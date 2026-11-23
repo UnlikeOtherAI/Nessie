@@ -3,6 +3,7 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { TicketHolders } from './area-visuals/ticket-holders'
 import { GuideFigure } from './guide-section'
 
 // Projects as a Solutions article: people and agents on one board, handing a
@@ -24,6 +25,7 @@ export const ProjectManagementPage = () => {
 
       <h2 id="one-board">{copy.board.title}</h2>
       <p>{copy.board.text}</p>
+      <TicketHolders />
 
       <h2 id="hand-off">{copy.handOff.title}</h2>
       <p>{copy.handOff.text}</p>

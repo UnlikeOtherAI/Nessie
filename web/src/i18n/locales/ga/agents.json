@@ -1,4 +1,5 @@
 {
+  "area": "Ag lorg an chomhrá a roinneann do chuid daoine agus do ghníomhairí? <communication>Féach comhrá foirne</communication>.",
   "intro": "Bíonn obair ag gach foireann atá soiléir agus athfhillteach, ach nach rogha duine ar bith í: an seiceáil ar maidin, an chéad fhreagra, an achoimre, an obair leantach. In Nessie, tugann tú an obair d’ghníomhaire — comhghleacaí AI a bhfuil ainm, cur síos poist agus an rochtain a thugann tú dó amháin aige — agus déanann sé í san áit a mbíonn d’fhoireann ag caint cheana.",
   "channelDemo": {
     "channel": "oibríochtaí",
@@ -54,5 +55,30 @@
     "title": "Tosaigh le hobair amháin",
     "text": "Roghnaigh tasc amháin a dhéanann d’fhoireann arís gach seachtain agus tabhair do ghníomhaire é. Míníonn an <agents>treoir ghníomhairí</agents>, an <conversations>treoir maidir le hoibriú le gníomhaire</conversations> agus <automations>truicear agus uathoibrithe</automations> gach céim.",
     "cta": "Iarr cuireadh"
+  },
+  "reach": {
+    "label": "Cad is féidir le gníomhaire a shroicheadh",
+    "default": {
+      "title": "De réir réamhshocraithe",
+      "text": "Uirlisí Nessie féin, mar chuardach gréasáin, doiciméid agus ticéid."
+    },
+    "switches": "Tar éis gach lasc",
+    "apps": {
+      "title": "Aipeanna",
+      "text": "Na haipeanna a nasc d’fhoireann."
+    },
+    "browser": {
+      "title": "Brabhsálaí sa scamall",
+      "text": "Láithreáin i mbrabhsálaí na foirne, sínithe isteach ag duine."
+    },
+    "computers": {
+      "title": "Ríomhairí",
+      "text": "Na ríomhairí ar féidir leis oibriú orthu."
+    },
+    "email": {
+      "title": "Ríomhphost",
+      "text": "Seoladh ríomhphoist dá chuid féin."
+    },
+    "note": "Sábháiltear gach lasc de réir mar a bhrúnn tú é. Casann úinéir nó riarthóir na heagraíochta an brabhsálaí scamall air."
   }
 }

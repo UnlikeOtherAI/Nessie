@@ -50,5 +50,22 @@
     "title": "Nastavení",
     "text": "Podrobný průvodce s přesnými funkčními adresami a vysvětlením všech stavů najdete v části <guide>Modely AI na vlastních počítačích</guide>. Instalaci aplikace popisuje část <setup>Nastavení Nessie Computer</setup>.",
     "cta": "Požádat o pozvánku"
+  },
+  "routes": {
+    "label": "Kam míří požadavek",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Váš počítač nebo kancelářská síť",
+    "plan": {
+      "title": "Váš vlastní tarif AI",
+      "program": "Codex nebo Claude Code",
+      "provider": "OpenAI nebo Anthropic",
+      "note": "Model běží v cloudu poskytovatele."
+    },
+    "hosted": {
+      "title": "Model, který sami provozujete",
+      "server": "Váš modelový server",
+      "note": "Požadavek nepřekročí vaši síť."
+    }
   }
 }

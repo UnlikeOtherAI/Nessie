@@ -1,4 +1,5 @@
 {
+  "area": "Menjawab pelanggan? <support>Lihat dukungan pelanggan</support>. Mengirim posting, buletin, dan kampanye? <marketing>Lihat pemasaran</marketing>.",
   "intro": "Pelanggan menulis kepada Anda di mana saja: obrolan di situs web Anda, Facebook, Instagram, kotak masuk bersama, atau pesan teks. Seseorang harus membaca semuanya, menjawab pertanyaan mudah, menindaklanjuti yang sulit, dan mengingat siapa mengatakan apa. Di Nessie, itu adalah satu kotak masuk yang dibagikan tim dan agen Anda, dengan satu catatan untuk setiap pelanggan di baliknya.",
   "video": {
     "label": "Kotak Keluar Klien: seseorang membuka pesan yang disiapkan agen, membaca alasan agen memilih kedai itu, mengirimnya, lalu mengembalikan pesan berikutnya kepada agen dengan catatan.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Obrolan situs web, Facebook, Instagram, dan pesan teks",
-    "text": "Pasang gelembung obrolan di situs web Anda dalam beberapa menit: pilih warna dan pesan sambutannya, pilih folder yang boleh dijawab agen, lalu tempelkan satu baris kode. Hubungkan Halaman Facebook dan akun Instagram Anda, dan pesan pribadinya masuk ke kotak masuk yang sama. Nomor seluler milik Anda juga membawa pesan teks masuk. WhatsApp sedang dalam perjalanan.",
+    "text": "Pasang gelembung obrolan di situs web Anda dalam beberapa menit: pilih warna dan pesan sambutannya, pilih folder yang boleh dijawab agen, lalu tempelkan satu baris kode. Hubungkan Halaman Facebook dan akun Instagram Anda, dan pesan pribadinya masuk ke kotak masuk yang sama. Nomor seluler milik Anda juga membawa pesan teks masuk, dan nomor WhatsApp Business terhubung lewat Meta.",
     "figure": {
       "alt": "Halaman desain obrolan situs web, dengan langkah-langkah di sisi kiri dan pratinjau langsung gelembung serta panel obrolan di sisi kanan.",
       "caption": "Rancang obrolan situs web dan lihat seperti yang akan dilihat pengunjung, lalu salin satu baris kode."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Lihat bagaimana ini berjalan untuk <restaurant>restoran</restaurant>, <shop>toko</shop>, <hotel>hotel</hotel>, atau <escapeRoom>ruang escape</escapeRoom>, atau baca bagaimana <sales>departemen penjualan</sales> berjalan di saluran yang sama.",
     "cta": "Minta undangan"
+  },
+  "channels": {
+    "web": "Chat situs web",
+    "email": "Email",
+    "text": "Pesan teks",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Satu catatan pelanggan yang diisi semua kanal",
+    "stage": "Pelanggan",
+    "history": "Semua percakapan, di satu tempat",
+    "items": {
+      "web": "Menanyakan waktu pengiriman",
+      "email": "Menerima penawaran",
+      "instagram": "Membalas sebuah story",
+      "text": "Mengonfirmasi pertemuan"
+    }
   }
 }

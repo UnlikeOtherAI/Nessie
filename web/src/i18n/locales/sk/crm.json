@@ -1,4 +1,5 @@
 {
+  "area": "Odpovedáte zákazníkom? <support>Pozrite si zákaznícku podporu</support>. Posielate príspevky, newslettre a kampane? <marketing>Pozrite si marketing</marketing>.",
   "intro": "Zákazníci vám píšu všade: chat na vašej webovej stránke, Facebook, Instagram, zdieľaná schránka, textová správa. Niekto to všetko musí čítať, odpovedať na jednoduché otázky, riešiť tie zložité a pamätať si, kto čo povedal. V Nessie je to jedna schránka, ktorú zdieľa váš tím a vaši agenti, s jedným záznamom pre každého zákazníka v pozadí.",
   "video": {
     "label": "Odchádzajúce správy Clients: osoba otvorí správu, ktorú pripravil agent, prečíta, prečo agent vybral tú reštauráciu, odošle ju a ďalšiu pošle späť agentovi s poznámkou.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat na webe, Facebook, Instagram a text",
-    "text": "Pridajte bublinu chatu na svoju webovú stránku za pár minút: vyberte jej farbu a uvítaciu správu, zvoľte priečinky, z ktorých môže agent odpovedať, a vložte jeden riadok kódu. Pripojte svoju Facebook stránku a účet Instagram a ich súkromné správy sa dostanú do tej istej schránky. Vlastné mobilné číslo priníma aj textové správy. WhatsApp je na ceste.",
+    "text": "Pridajte bublinu chatu na svoju webovú stránku za pár minút: vyberte jej farbu a uvítaciu správu, zvoľte priečinky, z ktorých môže agent odpovedať, a vložte jeden riadok kódu. Pripojte svoju Facebook stránku a účet Instagram a ich súkromné správy sa dostanú do tej istej schránky. Vlastné mobilné číslo prináša aj textové správy a číslo WhatsApp Business sa pripája cez Meta.",
     "figure": {
       "alt": "Stránka návrhu chatu na webe, s krokmi vľavo a živým náhľadom bubliny a panela chatu vpravo.",
       "caption": "Navrhnite chat na webe a pozrite ho tak, ako ho uvidia návštevníci, potom skopírujte jeden riadok kódu."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Pozrite si, ako to funguje pre <restaurant>reštauráciu</restaurant>, <shop>obchod</shop>, <hotel>hotel</hotel> alebo <escapeRoom>únikovú miestnosť</escapeRoom>, alebo si prečítajte, ako <sales>obchodné oddelenie</sales> funguje na tých istých kanáloch.",
     "cta": "Požiadať o pozvánku"
+  },
+  "channels": {
+    "web": "Chat na webe",
+    "email": "E-mail",
+    "text": "Textové správy",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jeden záznam zákazníka, do ktorého píše každý kanál",
+    "stage": "Zákazník",
+    "history": "Každý rozhovor na jednom mieste",
+    "items": {
+      "web": "Otázka na dodacie lehoty",
+      "email": "Prijatá ponuka",
+      "instagram": "Odpoveď na príbeh",
+      "text": "Potvrdené stretnutie"
+    }
   }
 }

@@ -24,6 +24,7 @@ export const SharedDocumentsPage = () => {
   )
   return (
     <>
+      <p className="n-prose-fork"><Rich tags={linkTags({ support: '/support' })} text={copy.area} /></p>
       <p>{copy.intro}</p>
       {figure('tree', 'tree', 1280, 800)}
 
@@ -31,6 +32,16 @@ export const SharedDocumentsPage = () => {
       {one.text.map((text) => <p key={text}><Rich text={text} /></p>)}
 
       <h2 id="agents">{agents.title}</h2>
+      {/* Drawn for the site, no words: an agent answers a customer from a highlighted line in the team's documents. */}
+      <img
+        alt=""
+        className="n-doc-art"
+        decoding="async"
+        height={540}
+        loading="lazy"
+        src="/media/documents/team-library.webp"
+        width={960}
+      />
       <ul>{agents.items.map((item) => <li key={item}><Rich text={item} /></li>)}</ul>
       {figure('spreadsheet', 'spreadsheet', 1280, 800)}
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — didinkite komandą su DI darbuotojais",
-    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus su savo el. pašto adresais ir telefono numeriais: pardavimų skyrių, atliekantį parengiamuosius darbus, CRM su visais klientų kanalais, kampanijas, pagalbą visomis kalbomis ir skaitmeninius darbuotojus jau naudojamoje programinėje įrangoje. Europietiška Slack alternatyva; įmonių klientai ją taip pat gali paleisti savo infrastruktūroje, mums padedant. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį.",
+    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus, kurie dirba tame pačiame pokalbyje kaip ir jūsų žmonės. Jie suranda naujų užsakymų, kuria programinę įrangą jūsų kompiuteriuose, vykdo rinkodarą savo naršyklėse ir atsako klientams remdamiesi jūsų dokumentais. Europietiška Slack alternatyva; įmonių klientai ją taip pat gali paleisti savo infrastruktūroje, mums padedant. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Sprendimai",
+      "areas": {
+        "sales": {
+          "label": "Pardavimai",
+          "summary": "Mes randame užsakymus. Jūsų pardavėjai sudaro sandorį."
+        },
+        "development": {
+          "label": "Programavimas",
+          "summary": "Užduotys parašomos ir įgyvendinamos jūsų kompiuteriuose."
+        },
+        "marketing": {
+          "label": "Rinkodara",
+          "summary": "Agentai su naršyklėmis dirba jūsų paskyrose."
+        },
+        "communication": {
+          "label": "Bendravimas",
+          "summary": "Komandos pokalbis, kuriame dirba ir agentai."
+        },
+        "support": {
+          "label": "Pagalba",
+          "summary": "Atsakymai iš jūsų dokumentų, visuose kanaluose."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Nauji užsakymai",
           "summary": "Stebime kiekvieną konkursą ir pirkėją jūsų rinkoje; jūsų pardavėjai gauna suderintus susitikimus."
         },
         "sales": {
-          "label": "Pardavimų skyrius",
-          "summary": "Potencialių klientų sąrašai, pirmasis kontaktas ir tolesni žingsniai — agentų rankose; šiltus kontaktus perduoda jūsų žmonėms."
+          "label": "Pardavimų skyrius"
         },
         "crm": {
-          "label": "CRM ir klientų kanalai",
-          "summary": "Pokalbių langas svetainėje, SMS, bendros pašto dėžutės, naujienlaiškiai, socialiniai tinklai."
-        },
-        "employees": {
-          "label": "Skaitmeniniai darbuotojai",
-          "summary": "Viena kodo ištrauka įdeda agentą į programinę įrangą, kurią jau naudojate."
-        },
-        "browsers": {
-          "label": "Agentai su naršyklėmis",
-          "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
-        },
-        "sharedDocuments": {
-          "label": "Bendri dokumentai",
-          "summary": "Dokumentai, spreadsheets ir failai, su kuriais žmonės ir agentai dirba kartu."
+          "label": "CRM ir klientų kanalai"
         },
         "development": {
-          "label": "Programinės įrangos kūrimas",
-          "summary": "CTO agentas parašo užduotis ir jas įgyvendina jūsų pačių kompiuteriuose."
-        },
-        "localAi": {
-          "label": "Nuosavi DI modeliai",
-          "summary": "Paleiskite agentus su savo DI planu arba su modeliais, kuriuos talpinate patys."
-        },
-        "agents": {
-          "label": "DI agentai",
-          "summary": "Aprašykite agentą pokalbyje; jam dirbant likite vadovu."
+          "label": "Programinės įrangos kūrimas"
         },
         "projectManagement": {
-          "label": "Projektų valdymas",
-          "summary": "Lentos ir užduotys, kuriose žmonės ir agentai dirba greta."
+          "label": "Projektų valdymas"
+        },
+        "localAi": {
+          "label": "Nuosavi DI modeliai"
+        },
+        "marketing": {
+          "label": "Socialiniai tinklai ir kampanijos"
+        },
+        "browsers": {
+          "label": "Agentai su naršyklėmis"
+        },
+        "communication": {
+          "label": "Komandos pokalbis"
+        },
+        "agents": {
+          "label": "DI agentai"
+        },
+        "support": {
+          "label": "Klientų pagalba"
+        },
+        "sharedDocuments": {
+          "label": "Bendri dokumentai"
+        },
+        "employees": {
+          "label": "Skaitmeniniai darbuotojai"
         },
         "industries": {
           "label": "Sektoriai",
@@ -118,13 +140,16 @@
       "title": "Sprendimai",
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
-      "employees": "Skaitmeniniai darbuotojai",
-      "browsers": "Agentai su naršyklėmis",
-      "sharedDocuments": "Bendri dokumentai",
       "development": "Programinės įrangos kūrimas",
-      "localAi": "Nuosavi DI modeliai",
-      "agents": "DI agentai",
       "projectManagement": "Projektų valdymas",
+      "localAi": "Nuosavi DI modeliai",
+      "marketing": "Socialiniai tinklai ir kampanijos",
+      "browsers": "Agentai su naršyklėmis",
+      "communication": "Komandos pokalbis",
+      "agents": "DI agentai",
+      "support": "Klientų pagalba",
+      "sharedDocuments": "Bendri dokumentai",
+      "employees": "Skaitmeniniai darbuotojai",
       "industries": "Sektoriai"
     },
     "documentation": {

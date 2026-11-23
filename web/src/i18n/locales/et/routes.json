@@ -50,5 +50,8 @@
   "privacy": "privaatsus",
   "development": "development",
   "local-ai": "oma-tehisintellekt",
-  "your-settings": "sinu-seaded"
+  "your-settings": "sinu-seaded",
+  "marketing": "turundus",
+  "communication": "suhtlus",
+  "support": "klienditugi"
 }

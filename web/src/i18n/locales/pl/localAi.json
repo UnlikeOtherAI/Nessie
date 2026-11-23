@@ -50,5 +50,22 @@
     "title": "Skonfiguruj",
     "text": "Przewodnik krok po kroku, z dokładnymi adresami, które działają, i znaczeniem każdego statusu, znajduje się w <guide>Modele AI na twoich własnych komputerach</guide>. Instalacja aplikacji jest opisana w <setup>Konfiguracja Nessie Computer</setup>.",
     "cta": "Poproś o zaproszenie"
+  },
+  "routes": {
+    "label": "Dokąd trafia zapytanie",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Twój komputer lub sieć biurowa",
+    "plan": {
+      "title": "Twój własny plan AI",
+      "program": "Codex lub Claude Code",
+      "provider": "OpenAI lub Anthropic",
+      "note": "Model działa w chmurze dostawcy."
+    },
+    "hosted": {
+      "title": "Model, który sam hostujesz",
+      "server": "Twój serwer modelu",
+      "note": "Zapytanie nie wychodzi poza twoją sieć."
+    }
   }
 }

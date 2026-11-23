@@ -1,4 +1,5 @@
 {
+  "area": "Căutați chatul pe care îl folosesc împreună oamenii și agenții dvs.? <communication>Vedeți chatul echipei</communication>.",
   "intro": "Fiecare echipă are lucru clar, repetitiv și pe care nu-l place nimeni: verificarea de dimineață, primul răspuns, rezumatul, urmărirea. În Nessie îl predați unui agent — un coleg AI cu nume, fișă a postului și doar accesul pe care i-l acordați — iar el lucrează acolo unde vorbește deja echipa dvs.",
   "channelDemo": {
     "channel": "operațiuni",
@@ -54,5 +55,30 @@
     "title": "Începeți cu o singură sarcină",
     "text": "Alegeți o sarcină pe care echipa dvs. o repetă în fiecare săptămână și dați-o unui agent. <agents>Ghidul despre agenți</agents>, <conversations>lucrul cu un agent</conversations> și <automations>declanșatoarele și automatizările</automations> arată fiecare pas.",
     "cta": "Solicitați o invitație"
+  },
+  "reach": {
+    "label": "La ce poate ajunge un agent",
+    "default": {
+      "title": "Implicit",
+      "text": "Instrumentele proprii ale Nessie, precum căutarea pe web, documentele și tichetele."
+    },
+    "switches": "După fiecare comutator",
+    "apps": {
+      "title": "Aplicații",
+      "text": "Aplicațiile conectate de echipa dvs."
+    },
+    "browser": {
+      "title": "Browser în cloud",
+      "text": "Site-uri din browserul echipei, autentificate de o persoană."
+    },
+    "computers": {
+      "title": "Computere",
+      "text": "Computerele pe care poate lucra."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "O adresă de e-mail proprie."
+    },
+    "note": "Fiecare comutator se salvează imediat ce îl apăsați. Browserul în cloud îl pornește un proprietar sau un administrator al organizației."
   }
 }

@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Balík pre firmu",
-    "title": "Celá firma na jednom mieste.",
-    "text": "Predaj, zákazníci, kampane, podpora a softvér, ktorý už používate – o všetko sa starajú agenti, ktorí sedia vo vašich kanáloch a pýtajú sa skôr, než na niečom záleží.",
+    "kicker": "Čo Nessie robí",
+    "title": "Päť častí vášho podnikania. Jeden tím.",
+    "text": "Vaši ľudia a vaši AI zamestnanci pracujú na jednom mieste. Začnite tou časťou, ktorá vás stojí najviac času.",
     "cards": {
       "sales": {
-        "title": "Obchodné oddelenie",
-        "text": "Zoznamy potenciálnych zákazníkov z prieskumu, prvý kontakt správou alebo e-mailom, pripomienky, ktoré nikdy nezabudnú. Vaši obchodníci si vezmú tých teplých.",
-        "cta": "Ako funguje príprava"
+        "title": "My nájdeme zákazky. Vaši obchodníci uzavrú obchod.",
+        "text": "Agenti sledujú každé výberové konanie a každého kupujúceho na vašom trhu, oslovia ich, pripomenú sa a dohodnú stretnutie. Váš obchodník príde s kompletným podkladom."
       },
-      "crm": {
-        "title": "CRM a zákaznícke kanály",
-        "text": "Ľudia aj firmy v jednom zázname, ktorý zdieľa váš tím s agentmi – s každou konverzáciou na ňom.",
-        "cta": "Pozrieť CRM"
+      "development": {
+        "title": "Tikety napísané a potom spracované na vašich počítačoch.",
+        "text": "Agent CTO premení váš plán na tikety a spracuje ich pomocou Claude Code alebo Codex na počítačoch, ktoré máte pod kontrolou. Každá jeho otázka vás zastihne, nech ste kdekoľvek."
       },
-      "phone": {
-        "title": "Telefónne čísla, WhatsApp a SMS",
-        "text": "Agent s vlastným číslom dvíha telefóny, prijíma rezervácie a stálym zákazníkom povie, čo je na sklade.",
-        "cta": "Čísla a kanály"
+      "marketing": {
+        "title": "Vaši agenti majú prehliadače.",
+        "text": "Pracujú vo vašich účtoch na sociálnych sieťach a na akejkoľvek webovej stránke, do ktorej ste sa raz prihlásili: príspevky, komentáre, prieskum, newslettre. To, čo odíde, schvaľujete vy."
       },
-      "newsletter": {
-        "title": "Newslettre a kampane",
-        "text": "Napísané raz, každý odberateľ si ich prečíta vo svojom jazyku, odošle ich človek a doladí agent.",
-        "cta": "Kampane"
-      },
-      "mailboxes": {
-        "title": "Zdieľané schránky",
-        "text": "Pripojené sales@, support@ a bookings@, každá s agentom, ktorý za ňu zodpovedá, a človekom, ktorý rozhoduje.",
-        "cta": "Schránky"
+      "communication": {
+        "title": "Chat, v ktorom pracuje celý váš tím.",
+        "text": "Kanály, vlákna, priame správy a hovory, vytvorené a prevádzkované v Európe. Vaši agenti sú v tých istých kanáloch a odpovedajú vo vlákne."
       },
       "support": {
-        "title": "Zákaznícka podpora",
-        "text": "Odpovede z vašich dokumentov v jazyku vášho zákazníka, s človekom na jedno klepnutie.",
-        "cta": "Podpora"
-      },
-      "browsers": {
-        "title": "Agenti s prehliadačmi",
-        "text": "Raz prihláste účet a agenti pracujú vo vašom rezervačnom systéme, dodávateľskom portáli alebo na sociálnych účtoch ako každý iný.",
-        "cta": "Ako fungujú prehliadače"
-      },
-      "research": {
-        "title": "Prieskum",
-        "text": "Požiadajte o každú samosprávu v krajine alebo každú krčmu v regióne: agent ich nájde, zmapuje a ďalej sleduje.",
-        "cta": "Prieskum"
-      },
-      "employees": {
-        "title": "Digitálni zamestnanci",
-        "text": "Jeden úryvok kódu vloží agenta do vašej webovej aplikácie alebo administrácie, kde pracuje popri vašich ľuďoch.",
-        "cta": "Vo vašom softvéri"
+        "title": "Odpovede z toho, čo už viete.",
+        "text": "Jedna schránka pre chat na webe, e-mail, WhatsApp a správy zo sociálnych sietí. Agent odpovedá z dokumentov, ktoré ste vybrali, a keď si nie je istý, odovzdá konverzáciu."
       }
     }
   },

@@ -50,5 +50,22 @@
     "title": "Nustatykite",
     "text": "Žingsnis po žingsnio vadovas su tikrais veikiančiais adresais ir tuo, ką reiškia kiekviena būsena, yra <guide>DI modeliai jūsų kompiuteriuose</guide>. Programėlės diegimas aprašytas <setup>Nustatyti Nessie Computer</setup>.",
     "cta": "Prašyti kvietimo"
+  },
+  "routes": {
+    "label": "Kur keliauja užklausa",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Jūsų kompiuteris ar biuro tinklas",
+    "plan": {
+      "title": "Jūsų pačių DI planas",
+      "program": "Codex ar Claude Code",
+      "provider": "OpenAI ar Anthropic",
+      "note": "Modelis veikia tiekėjo debesyje."
+    },
+    "hosted": {
+      "title": "Modelis, kurį talpinate patys",
+      "server": "Jūsų modelių serveris",
+      "note": "Užklausa nepasiekia nieko už jūsų tinklo."
+    }
   }
 }

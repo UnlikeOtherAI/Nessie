@@ -1,4 +1,5 @@
 {
+  "area": "Naudojate naršyklę socialiniams tinklams ir tyrimams? <marketing>Žr., ką su ja daro rinkodaros agentas</marketing>.",
   "intro": "Didžioji dalis programų, kuriomis veikia jūsų verslas, nebuvo sukurta agentams. Rezervacijų sistema, tiekėjo užsakymų portalas, sandėlio sistema, savivaldybės konkursų portalas, nekilnojamojo turto portalas, jūsų įmonės Facebook ir Instagram — nė vienas iš jų neturi jungties, o dauguma jos niekada neturės. Nessie agentams jungties nereikia. Jie naudoja naršyklę, kaip ir bet kuris kitas jūsų komandos narys.",
   "bookingsDemo": {
     "session": "Komandos prisijungimas",
@@ -51,5 +52,23 @@
     "text": "Naršyklė lėtesnė nei jungtis, o svetainė gali pasikeisti po ja. Kur sistema siūlo tinkamą ryšį — Google Workspace, Xero, HubSpot ar bet kurią programą Programėlių parduotuvėje —, agentai naudoja jį, o naršyklę palieka visam kitam. Jūsų pačių programinėje įrangoje <employees>skaitmeninis darbuotojas</employees> dirba puslapyje šalia žmogaus, kuris jį naudoja.",
     "see": "Pamatykite jį darbe <restaurant>restorane</restaurant>, <escapeRoom>pabėgimo kambaryje</escapeRoom>, <architects>architektų biure</architects> ar <shop>parduotuvėje</shop>.",
     "cta": "Prašyti kvietimo"
+  },
+  "reach": {
+    "label": "Kurias svetaines pasiekia kiekviena naršyklė",
+    "cloud": {
+      "title": "Komandos debesies naršyklė",
+      "text": "Ją bendrai naudoja komandos agentai, kiekvienas su savo skirtukais."
+    },
+    "computer": {
+      "title": "Naršyklė jūsų kompiuteryje",
+      "text": "Per ten įdiegtą Nessie programą."
+    },
+    "sites": {
+      "public": "Viešos svetainės",
+      "network": "Jūsų tinklo sistemos",
+      "address": "Svetainės, kurios pasitiki tik jūsų biuro adresu"
+    },
+    "yes": "Pasiekia",
+    "no": "Nepasiekia"
   }
 }

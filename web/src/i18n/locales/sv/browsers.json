@@ -1,4 +1,5 @@
 {
+  "area": "Använder du en webbläsare för sociala medier och research? <marketing>Se vad en marknadsföringsagent gör med en</marketing>.",
   "intro": "Det mesta av programvaran som företaget använder byggdes aldrig för agenter. Bokningssystemet, leverantörens beställningsportal, lagersystemet, kommunens upphandlingsportal, bostadsportalen och företagets Facebook och Instagram: inget av dem har en integration, och de flesta kommer aldrig att få någon. Nessies agenter behöver ingen. De använder en webbläsare precis som andra i teamet.",
   "bookingsDemo": { "session": "Teamets inloggning", "steps": ["Öppnade lördagen", "Bokade Faraorummet kl. 14.00", "Bekräftelse skickad"], "chip": "Bokat · Tanaka-familjen informerad" },
   "where": { "title": "En riktig webbläsare, i molnet eller på din dator", "text": "Varje team har en webbläsare i molnet som agenterna delar på, och varje agent har sina egna flikar där. När ett jobb kräver något som bara fungerar från kontoret — ett system i ditt eget nätverk eller en webbplats som bara litar på din adress — använder agenten en webbläsare på en av dina datorer via Nessie-appen som är installerad där." },
@@ -17,5 +18,23 @@
     "<strong>Allt som kräver inloggning men saknar API.</strong> Bostadsportaler, myndighetstjänster, bokföringssajter och den gamla adminpanelen som ingen vill röra."
   ] },
   "supplierDemo": { "session": "Teamets inloggning", "steps": ["Öppnade onsdagens beställning", "La till biffar, skaldjur och grönsaker", "Sparade för Toms godkännande"], "chip": "Beställningsutkast klart · väntar på Tom" },
-  "connectors": { "title": "När en integration finns", "text": "En webbläsare är långsammare än en integration, och en webbplats kan ändras under tiden. När ett system erbjuder en riktig anslutning — Google Workspace, Xero, HubSpot eller en app i App Store — använder agenterna den och sparar webbläsaren till allt annat. I din egen programvara arbetar en <employees>digital medarbetare</employees> på sidan bredvid personen som använder den.", "see": "Se den arbeta på en <restaurant>restaurang</restaurant>, ett <escapeRoom>escape room</escapeRoom>, en <architects>arkitektstudio</architects> eller i en <shop>butik</shop>.", "cta": "Be om en inbjudan" }
+  "connectors": { "title": "När en integration finns", "text": "En webbläsare är långsammare än en integration, och en webbplats kan ändras under tiden. När ett system erbjuder en riktig anslutning — Google Workspace, Xero, HubSpot eller en app i App Store — använder agenterna den och sparar webbläsaren till allt annat. I din egen programvara arbetar en <employees>digital medarbetare</employees> på sidan bredvid personen som använder den.", "see": "Se den arbeta på en <restaurant>restaurang</restaurant>, ett <escapeRoom>escape room</escapeRoom>, en <architects>arkitektstudio</architects> eller i en <shop>butik</shop>.", "cta": "Be om en inbjudan" },
+  "reach": {
+    "label": "Vilka webbplatser varje webbläsare når",
+    "cloud": {
+      "title": "Teamets molnwebbläsare",
+      "text": "Delas av teamets agenter, var och en med egna flikar."
+    },
+    "computer": {
+      "title": "En webbläsare på din dator",
+      "text": "Via Nessie-appen som är installerad där."
+    },
+    "sites": {
+      "public": "Offentliga webbplatser",
+      "network": "System på ditt eget nätverk",
+      "address": "Webbplatser som bara litar på kontorets adress"
+    },
+    "yes": "Når",
+    "no": "Når inte"
+  }
 }

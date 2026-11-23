@@ -42,5 +42,32 @@
   "figure": {
     "alt": "O sesiune de programare în secțiunea Dezvoltare a Nessie: Claude Code de pe un Mac de build cere să ruleze testele proiectului, cu butoane pentru aprobare sau refuz.",
     "caption": "Claude Code întreabă înainte să ruleze o comandă. Proprietarul răspunde din Dezvoltare."
+  },
+  "flow": {
+    "label": "De la un plan la cod revizuit",
+    "you": "Dvs.",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Descrieți lucrarea."
+      },
+      {
+        "title": "Tichete",
+        "text": "CTO le scrie pe panou."
+      },
+      {
+        "title": "Sesiune",
+        "text": "Claude Code sau Codex lucrează pe computerul dvs."
+      },
+      {
+        "title": "Aprobare",
+        "text": "Răspundeți la întrebările lui din Dev."
+      },
+      {
+        "title": "Revizuire",
+        "text": "Verificați rezultatul."
+      }
+    ]
   }
 }

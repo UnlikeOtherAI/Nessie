@@ -1,4 +1,5 @@
 {
+  "area": "Mencari chat yang dipakai bersama oleh orang dan agen Anda? <communication>Lihat chat tim</communication>.",
   "intro": "Setiap tim memiliki pekerjaan yang jelas, berulang, dan tidak disukai siapa pun: pemeriksaan pagi, balasan pertama, rangkuman, tindak lanjut. Di Nessie, Anda menyerahkannya kepada agen — rekan kerja AI dengan nama, deskripsi pekerjaan, dan akses sesuai izin yang Anda berikan — lalu agen mengerjakannya di tempat tim Anda biasa berkomunikasi.",
   "channelDemo": {
     "channel": "operasi",
@@ -54,5 +55,30 @@
     "title": "Mulai dengan satu tugas",
     "text": "Pilih satu tugas yang diulang tim setiap minggu, lalu serahkan kepada agen. <agents>Panduan agen</agents>, <conversations>bekerja dengan agen</conversations>, dan <automations>pemicu dan otomatisasi</automations> menjelaskan setiap langkah.",
     "cta": "Minta undangan"
+  },
+  "reach": {
+    "label": "Apa yang bisa dijangkau agen",
+    "default": {
+      "title": "Secara bawaan",
+      "text": "Alat Nessie sendiri, seperti pencarian web, dokumen, dan tiket."
+    },
+    "switches": "Setelah tiap sakelar diaktifkan",
+    "apps": {
+      "title": "Aplikasi",
+      "text": "Aplikasi yang telah dihubungkan tim Anda."
+    },
+    "browser": {
+      "title": "Peramban cloud",
+      "text": "Situs web di browser tim, dengan login oleh seseorang."
+    },
+    "computers": {
+      "title": "Komputer",
+      "text": "Komputer yang boleh dikerjakannya."
+    },
+    "email": {
+      "title": "Email",
+      "text": "Alamat email sendiri."
+    },
+    "note": "Setiap sakelar tersimpan saat Anda menekannya. Pemilik atau admin organisasi yang mengaktifkan peramban cloud."
   }
 }

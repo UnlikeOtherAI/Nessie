@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Laat je team groeien met AI-medewerkers",
-    "homeDescription": "Nessie geeft je team AI-medewerkers met hun eigen e-mailadressen en telefoonnummers: een verkoopafdeling die het voorwerk doet, een CRM met elk klantkanaal, campagnes, klantenservice in elke taal en digitale medewerkers in de software die je al gebruikt. Een Europees alternatief voor Slack. Zakelijke klanten kunnen het Nessie-platform ook op hun eigen infrastructuur draaien, met onze ondersteuning. Installeer Nessie Computer om je eigen computer aan te sluiten.",
+    "homeDescription": "Nessie geeft je team AI-medewerkers die in dezelfde chat werken als je mensen. Ze vinden nieuwe opdrachten, bouwen software op je eigen computers, voeren je marketing uit via eigen browsers en beantwoorden klanten vanuit je documenten. Een Europees alternatief voor Slack. Zakelijke klanten kunnen het Nessie-platform ook op hun eigen infrastructuur draaien, met onze ondersteuning. Installeer Nessie Computer om je eigen computer aan te sluiten.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Oplossingen",
+      "areas": {
+        "sales": {
+          "label": "Verkoop",
+          "summary": "Wij vinden de opdrachten. Jouw verkopers sluiten de deal."
+        },
+        "development": {
+          "label": "Ontwikkeling",
+          "summary": "Tickets geschreven en gebouwd op je eigen computers."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agents met browsers werken in je eigen accounts."
+        },
+        "communication": {
+          "label": "Communicatie",
+          "summary": "De teamchat waarin ook je agents werken."
+        },
+        "support": {
+          "label": "Klantenservice",
+          "summary": "Antwoorden uit je eigen documenten, op elk kanaal."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Nieuwe opdrachten winnen",
           "summary": "Wij volgen elke aanbesteding en koper in jouw markt; jouw verkopers krijgen geplande gesprekken."
         },
         "sales": {
-          "label": "Verkoopafdeling",
-          "summary": "Leadlijsten, eerste contact en opvolging door agents; warme leads naar je mensen."
+          "label": "Verkoopafdeling"
         },
         "crm": {
-          "label": "CRM en klantkanalen",
-          "summary": "Websitechat, sms, gedeelde postbussen, nieuwsbrieven, sociale media."
-        },
-        "employees": {
-          "label": "Digitale medewerkers",
-          "summary": "Eén snippet zet een agent in de software die je al gebruikt."
-        },
-        "browsers": {
-          "label": "Agents met browsers",
-          "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
-        },
-        "sharedDocuments": {
-          "label": "Gedeelde documenten",
-          "summary": "Documenten, spreadsheets en bestanden waarin mensen en agents samen werken."
+          "label": "CRM en klantkanalen"
         },
         "development": {
-          "label": "Softwareontwikkeling",
-          "summary": "Een CTO-agent schrijft de tickets en bouwt ze op je eigen computers."
-        },
-        "localAi": {
-          "label": "Eigen AI-modellen",
-          "summary": "Laat agenten draaien op je eigen AI-abonnement of op modellen die je zelf host."
-        },
-        "agents": {
-          "label": "AI-agents",
-          "summary": "Beschrijf een agent in een gesprek; houd de leiding terwijl hij werkt."
+          "label": "Softwareontwikkeling"
         },
         "projectManagement": {
-          "label": "Projectmanagement",
-          "summary": "Borden en tickets waarop mensen en agents naast elkaar werken."
+          "label": "Projectmanagement"
+        },
+        "localAi": {
+          "label": "Eigen AI-modellen"
+        },
+        "marketing": {
+          "label": "Social media en campagnes"
+        },
+        "browsers": {
+          "label": "Agents met browsers"
+        },
+        "communication": {
+          "label": "Teamchat"
+        },
+        "agents": {
+          "label": "AI-agents"
+        },
+        "support": {
+          "label": "Klantenservice"
+        },
+        "sharedDocuments": {
+          "label": "Gedeelde documenten"
+        },
+        "employees": {
+          "label": "Digitale medewerkers"
         },
         "industries": {
           "label": "Sectoren",
@@ -118,13 +140,16 @@
       "title": "Oplossingen",
       "sales": "Verkoopafdeling",
       "crm": "CRM en klantkanalen",
-      "employees": "Digitale medewerkers",
-      "browsers": "Agents met browsers",
-      "sharedDocuments": "Gedeelde documenten",
       "development": "Softwareontwikkeling",
-      "localAi": "Eigen AI-modellen",
-      "agents": "AI-agents",
       "projectManagement": "Projectmanagement",
+      "localAi": "Eigen AI-modellen",
+      "marketing": "Social media en campagnes",
+      "browsers": "Agents met browsers",
+      "communication": "Teamchat",
+      "agents": "AI-agents",
+      "support": "Klantenservice",
+      "sharedDocuments": "Gedeelde documenten",
+      "employees": "Digitale medewerkers",
       "industries": "Sectoren"
     },
     "documentation": {

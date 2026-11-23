@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Ekibinizi yapay zekâ çalışanlarıyla büyütün",
-    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zekâ çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Avrupa yapımı bir Slack alternatifi; kurumsal müşteriler platformu desteğimizle kendi altyapılarında da çalıştırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
+    "homeDescription": "Nessie, ekibinize insanlarınızla aynı sohbette çalışan yapay zekâ çalışanları verir. Yeni iş bulurlar, yazılımı kendi bilgisayarlarınızda geliştirirler, pazarlamanızı kendi tarayıcılarıyla yürütürler ve müşterilere belgelerinizden yanıt verirler. Avrupa yapımı bir Slack alternatifi; kurumsal müşteriler platformu desteğimizle kendi altyapılarında da çalıştırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Çözümler",
+      "areas": {
+        "sales": {
+          "label": "Satış",
+          "summary": "İşi biz buluruz. Anlaşmayı satış ekibiniz bağlar."
+        },
+        "development": {
+          "label": "Geliştirme",
+          "summary": "Kendi bilgisayarlarınızda yazılan ve geliştirilen işler."
+        },
+        "marketing": {
+          "label": "Pazarlama",
+          "summary": "Tarayıcı kullanan ajanlar kendi hesaplarınızda çalışır."
+        },
+        "communication": {
+          "label": "İletişim",
+          "summary": "Ajanlarınızın da içinde çalıştığı ekip sohbeti."
+        },
+        "support": {
+          "label": "Destek",
+          "summary": "Her kanalda kendi belgelerinizden yanıtlar."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Yeni iş kazanımı",
           "summary": "Pazarınızdaki her ihaleyi ve alıcıyı izleriz; satış ekibiniz hazır toplantılar alır."
         },
         "sales": {
-          "label": "Satış departmanı",
-          "summary": "Potansiyel müşteri listeleri, ilk temas ve takipler ajanlar tarafından yapılır; sıcak adaylar ekibinize aktarılır."
+          "label": "Satış departmanı"
         },
         "crm": {
-          "label": "CRM ve müşteri kanalları",
-          "summary": "Web sitesi sohbeti, metin, paylaşılan posta kutuları, bültenler, sosyal medya."
-        },
-        "employees": {
-          "label": "Dijital çalışanlar",
-          "summary": "Tek bir kod parçasıyla bir ajan, zaten kullandığınız yazılımın içine yerleşir."
-        },
-        "browsers": {
-          "label": "Tarayıcılı ajanlar",
-          "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
-        },
-        "sharedDocuments": {
-          "label": "Paylaşılan belgeler",
-          "summary": "İnsanların ve ajanların birlikte çalıştığı belgeler, spreadsheet’ler ve dosyalar."
+          "label": "CRM ve müşteri kanalları"
         },
         "development": {
-          "label": "Yazılım geliştirme",
-          "summary": "Bir CTO ajanı biletleri yazar ve kendi bilgisayarlarınızda geliştirir."
-        },
-        "localAi": {
-          "label": "Kendi yapay zekâ modelleriniz",
-          "summary": "Ajanları kendi yapay zekâ planınızla ya da kendi barındırdığınız modellerle çalıştırın."
-        },
-        "agents": {
-          "label": "Yapay zekâ ajanları",
-          "summary": "Bir ajanı konuşarak tarif edin; o çalışırken kontrol sizde kalsın."
+          "label": "Yazılım geliştirme"
         },
         "projectManagement": {
-          "label": "Proje yönetimi",
-          "summary": "İnsanların ve ajanların yan yana çalıştığı panolar ve ticket’lar."
+          "label": "Proje yönetimi"
+        },
+        "localAi": {
+          "label": "Kendi yapay zekâ modelleriniz"
+        },
+        "marketing": {
+          "label": "Sosyal medya ve kampanyalar"
+        },
+        "browsers": {
+          "label": "Tarayıcılı ajanlar"
+        },
+        "communication": {
+          "label": "Ekip sohbeti"
+        },
+        "agents": {
+          "label": "Yapay zekâ ajanları"
+        },
+        "support": {
+          "label": "Müşteri desteği"
+        },
+        "sharedDocuments": {
+          "label": "Paylaşılan belgeler"
+        },
+        "employees": {
+          "label": "Dijital çalışanlar"
         },
         "industries": {
           "label": "Sektörler",
@@ -118,13 +140,16 @@
       "title": "Çözümler",
       "sales": "Satış departmanı",
       "crm": "CRM ve müşteri kanalları",
-      "employees": "Dijital çalışanlar",
-      "browsers": "Tarayıcılı ajanlar",
-      "sharedDocuments": "Paylaşılan belgeler",
       "development": "Yazılım geliştirme",
-      "localAi": "Kendi yapay zekâ modelleriniz",
-      "agents": "Yapay zekâ ajanları",
       "projectManagement": "Proje yönetimi",
+      "localAi": "Kendi yapay zekâ modelleriniz",
+      "marketing": "Sosyal medya ve kampanyalar",
+      "browsers": "Tarayıcılı ajanlar",
+      "communication": "Ekip sohbeti",
+      "agents": "Yapay zekâ ajanları",
+      "support": "Müşteri desteği",
+      "sharedDocuments": "Paylaşılan belgeler",
+      "employees": "Dijital çalışanlar",
       "industries": "Sektörler"
     },
     "documentation": {

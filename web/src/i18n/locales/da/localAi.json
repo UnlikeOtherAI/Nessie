@@ -50,5 +50,22 @@
     "title": "Kom i gang",
     "text": "Trin for trin-vejledningen med de præcise adresser, der virker, og en forklaring af alle statusser findes her: <guide>AI-modeller på dine egne computere</guide>. Du kan læse om installation af appen under <setup>Konfigurer Nessie Computer</setup>.",
     "cta": "Bed om en invitation"
+  },
+  "routes": {
+    "label": "Hvor forespørgslen går hen",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Din computer eller dit kontornetværk",
+    "plan": {
+      "title": "Dit eget AI-abonnement",
+      "program": "Codex eller Claude Code",
+      "provider": "OpenAI eller Anthropic",
+      "note": "Modellen kører i udbyderens sky."
+    },
+    "hosted": {
+      "title": "En model, du selv hoster",
+      "server": "Din modelserver",
+      "note": "Forespørgslen forlader ikke dit netværk."
+    }
   }
 }

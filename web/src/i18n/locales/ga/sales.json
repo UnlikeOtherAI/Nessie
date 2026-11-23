@@ -53,5 +53,15 @@
     "title": "Féach air i do thrádsa",
     "text": "Leanann leathanach an <brewery>bhiorra</brewery> straitéis atá bunaithe ar théacs ar gach tábhairne sa tír; leanann leathanaigh an <architects>stiúideo ailtireachta</architects> agus an <builders>tógálaí</builders> comhairlí agus tairiscintí; scanann leathanach an <recruiters>earcaíochta</recruiters> thar oíche. Ritheann na meicníochtaí céanna ar an <crm>CRM, uimhreacha gutháin agus boscaí poist comhroinnte</crm>.",
     "cta": "Iarr cuireadh"
+  },
+  "day": {
+    "title": "Lá díoltóra",
+    "before": "Gan gníomhairí",
+    "after": "Le gníomhairí",
+    "legwork": "Obair choise: liostaí, céad teachtaireachtaí, leanúint suas, taighde",
+    "approve": "Ceadú a sheolann na gníomhairí",
+    "talk": "Comhráite le ceannaitheoirí leasmhara",
+    "hours": "{{count}} u",
+    "note": "Léaráid de lá ocht n-uaire, ní tomhas."
   }
 }

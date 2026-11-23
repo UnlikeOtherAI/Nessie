@@ -50,5 +50,22 @@
     "title": "Kurun",
     "text": "Çalışan tam adresleri ve her durumun ne anlama geldiğini içeren adım adım rehber, <guide>kendi bilgisayarlarınızdaki yapay zekâ modelleri</guide> bölümündedir. Uygulamanın kurulumu <setup>Nessie Computer’ı kurun</setup> bölümündedir.",
     "cta": "Davet isteyin"
+  },
+  "routes": {
+    "label": "İsteğin gittiği yer",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Bilgisayarınız veya ofis ağınız",
+    "plan": {
+      "title": "Kendi yapay zekâ planınız",
+      "program": "Codex veya Claude Code",
+      "provider": "OpenAI veya Anthropic",
+      "note": "Model, sağlayıcının bulutunda çalışır."
+    },
+    "hosted": {
+      "title": "Kendi barındırdığınız model",
+      "server": "Model sunucunuz",
+      "note": "İstek ağınızın dışına çıkmaz."
+    }
   }
 }

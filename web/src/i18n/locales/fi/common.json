@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Kasvata tiimiäsi tekoälytyöntekijöillä",
-    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, joilla on omat sähköpostiosoitteet ja puhelinnumerot: myyntiosaston, joka tekee pohjatyön, kaikki asiakaskanavat yhdistävän CRM:n, kampanjat, tuen kaikilla kielillä ja digitaaliset työntekijät jo käyttämissäsi ohjelmistoissa. Eurooppalainen vaihtoehto Slackille, jota yritysasiakkaat voivat ajaa myös omassa infrastruktuurissaan meidän tuellamme. Yhdistä oma koneesi asentamalla Nessie Computer.",
+    "homeDescription": "Nessie tuo tiimiisi tekoälytyöntekijöitä, jotka työskentelevät samassa chatissa kuin ihmisesi. Ne löytävät uusia asiakkaita ja toimeksiantoja, rakentavat ohjelmistoja omilla koneillasi, hoitavat markkinointisi omilla selaimillaan ja vastaavat asiakkaille dokumenttiesi pohjalta. Eurooppalainen vaihtoehto Slackille, jota yritysasiakkaat voivat ajaa myös omassa infrastruktuurissaan meidän tuellamme. Yhdistä oma koneesi asentamalla Nessie Computer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Ratkaisut",
+      "areas": {
+        "sales": {
+          "label": "Myynti",
+          "summary": "Löydämme tilaukset. Myyjäsi tekevät kaupat."
+        },
+        "development": {
+          "label": "Kehitys",
+          "summary": "Tiketit kirjoitetaan ja toteutetaan omilla koneillasi."
+        },
+        "marketing": {
+          "label": "Markkinointi",
+          "summary": "Selaimia käyttävät agentit työskentelevät omilla tileilläsi."
+        },
+        "communication": {
+          "label": "Viestintä",
+          "summary": "Tiimin chat, jossa agenttisi työskentelevät myös."
+        },
+        "support": {
+          "label": "Tuki",
+          "summary": "Vastaukset omista dokumenteistasi, kaikilla kanavilla."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Uusasiakashankinta",
           "summary": "Seuraamme jokaista tarjouspyyntöä ja ostajaa markkinallasi; myyjäsi saavat valmiiksi sovitut tapaamiset."
         },
         "sales": {
-          "label": "Myyntiosasto",
-          "summary": "Agentit hoitavat liidilistat, ensiyhteydenoton ja seurannan; lämpimät liidit menevät tiimillesi."
+          "label": "Myyntiosasto"
         },
         "crm": {
-          "label": "CRM ja asiakaskanavat",
-          "summary": "Verkkosivun chat, tekstiviestit, jaetut postilaatikot, uutiskirjeet, sosiaalinen media."
-        },
-        "employees": {
-          "label": "Digitaaliset työntekijät",
-          "summary": "Yksi koodinpätkä tuo agentin ohjelmistoon, jota jo käytät."
-        },
-        "browsers": {
-          "label": "Selaimia käyttävät agentit",
-          "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
-        },
-        "sharedDocuments": {
-          "label": "Jaetut dokumentit",
-          "summary": "Dokumentit, spreadsheetit ja tiedostot, joissa ihmiset ja agentit työskentelevät yhdessä."
+          "label": "CRM ja asiakaskanavat"
         },
         "development": {
-          "label": "Ohjelmistokehitys",
-          "summary": "CTO-agentti kirjoittaa tiketit ja toteuttaa ne omilla tietokoneillanne."
-        },
-        "localAi": {
-          "label": "Omat tekoälymallit",
-          "summary": "Aja agentteja omalla tekoälytilauksellasi tai itse ylläpitämilläsi malleilla."
-        },
-        "agents": {
-          "label": "Tekoälyagentit",
-          "summary": "Kuvaile agentti keskustelussa; pysy ohjaksissa sen työskennellessä."
+          "label": "Ohjelmistokehitys"
         },
         "projectManagement": {
-          "label": "Projektinhallinta",
-          "summary": "Taulut ja tiketit, joilla ihmiset ja agentit työskentelevät rinnakkain."
+          "label": "Projektinhallinta"
+        },
+        "localAi": {
+          "label": "Omat tekoälymallit"
+        },
+        "marketing": {
+          "label": "Some ja kampanjat"
+        },
+        "browsers": {
+          "label": "Selaimia käyttävät agentit"
+        },
+        "communication": {
+          "label": "Tiimin chat"
+        },
+        "agents": {
+          "label": "Tekoälyagentit"
+        },
+        "support": {
+          "label": "Asiakastuki"
+        },
+        "sharedDocuments": {
+          "label": "Jaetut dokumentit"
+        },
+        "employees": {
+          "label": "Digitaaliset työntekijät"
         },
         "industries": {
           "label": "Toimialat",
@@ -118,13 +140,16 @@
       "title": "Ratkaisut",
       "sales": "Myyntiosasto",
       "crm": "CRM ja asiakaskanavat",
-      "employees": "Digitaaliset työntekijät",
-      "browsers": "Selaimia käyttävät agentit",
-      "sharedDocuments": "Jaetut dokumentit",
       "development": "Ohjelmistokehitys",
-      "localAi": "Omat tekoälymallit",
-      "agents": "Tekoälyagentit",
       "projectManagement": "Projektinhallinta",
+      "localAi": "Omat tekoälymallit",
+      "marketing": "Some ja kampanjat",
+      "browsers": "Selaimia käyttävät agentit",
+      "communication": "Tiimin chat",
+      "agents": "Tekoälyagentit",
+      "support": "Asiakastuki",
+      "sharedDocuments": "Jaetut dokumentit",
+      "employees": "Digitaaliset työntekijät",
       "industries": "Toimialat"
     },
     "documentation": {

@@ -1,4 +1,5 @@
 {
+  "area": "Letar du efter chatten som dina medarbetare och agenter delar? <communication>Se teamchatt</communication>.",
   "intro": "Varje team har uppgifter som är tydliga, återkommande och ingens favorit: morgonkontrollen, det första svaret, sammanfattningen och uppföljningen. I Nessie lämnar du över dem till en agent — en AI-kollega med ett namn, en arbetsbeskrivning och bara den åtkomst du ger den — så utför den arbetet där teamet redan pratar.",
   "channelDemo": { "channel": "drift", "members": "8 personer · 2 agenter", "person": "Jana Dvořák", "agent": "Drift", "ask": "kontrollera gårdagens försenade leveranser och skriv utkast till ursäktsmejl", "reply": "Hittade 4. Utkasten är klara att skicka.", "chip": "Klart i tråden · 4 utkast att godkänna" },
   "describe": { "title": "Beskriv jobbet, så konfigureras agenten", "text": "Öppna <strong>Ny agent</strong> och berätta med dina egna ord för Agent Designer vad du behöver. Den frågar om det den fortfarande behöver veta och fyller i ett utkast bredvid chatten — namn, instruktioner, modell, webbtillgång och vem som får använda den. Ändra det du vill, välj <strong>Skapa agent</strong>, så är den redo att arbeta.", "figureAlt": "Agent Designers chatt bredvid utkastet till en ny agent som heter Leveranshjälpen", "link": "Steg för steg: <guide>skapa en agent</guide>." },
@@ -8,5 +9,30 @@
   "automations": { "title": "Den fortsätter när ingen är där", "text": "Schemalägg en agent eller låt den starta när ett e-postmeddelande kommer, ett ärende flyttas eller ett dokument sparas. Eller säg bara: ”varje vardag klockan nio, kontrollera den delade inkorgen och berätta vad som kräver mig.” Om kontrollen inte hittar något nytt uppdaterar den sin egen statusrad i stället för att fylla kanalen.", "link": "Se <guide>utlösare och automatiseringar</guide>." },
   "approvalDemo": { "ask": "Ska jag skicka de fyra ursäktsmejlen till kunderna vars leveranser var försenade i går?", "chip": "Godkänd av Jana · skickad" },
   "team": { "title": "Ett team av specialister, inte en agent som gör allt", "text": "En samordnande agent kan lämna över delar av ett jobb till specialister — en researcher, granskare eller skribent — var och en med sin egen modell, sina instruktioner och sin åtkomst. Agent Designer kan utforma hela teamet med dig och visa det som ett diagram innan något sparas. Agenter lär sig också medan de arbetar, och du kan läsa, rätta eller glömma det de minns.", "link": "Se <guide>specialistteam</guide> och <memories>vad den minns</memories>." },
-  "start": { "title": "Börja med en uppgift", "text": "Välj en uppgift som teamet gör om varje vecka och ge den till en agent. <agents>Guiden om agenter</agents>, <conversations>arbeta med en agent</conversations> och <automations>utlösare och automatiseringar</automations> visar alla steg.", "cta": "Be om en inbjudan" }
+  "start": { "title": "Börja med en uppgift", "text": "Välj en uppgift som teamet gör om varje vecka och ge den till en agent. <agents>Guiden om agenter</agents>, <conversations>arbeta med en agent</conversations> och <automations>utlösare och automatiseringar</automations> visar alla steg.", "cta": "Be om en inbjudan" },
+  "reach": {
+    "label": "Vad en agent kommer åt",
+    "default": {
+      "title": "Som standard",
+      "text": "Nessies egna verktyg, som webbsökning, dokument och ärenden."
+    },
+    "switches": "Efter varje reglage",
+    "apps": {
+      "title": "Appar",
+      "text": "Apparna ditt team har anslutit."
+    },
+    "browser": {
+      "title": "Molnwebbläsare",
+      "text": "Webbplatser i teamets webbläsare, inloggade av en person."
+    },
+    "computers": {
+      "title": "Datorer",
+      "text": "Datorerna den får arbeta på."
+    },
+    "email": {
+      "title": "E-post",
+      "text": "En egen e-postadress."
+    },
+    "note": "Varje reglage sparas när du trycker på det. En organisationsägare eller administratör aktiverar molnwebbläsaren."
+  }
 }

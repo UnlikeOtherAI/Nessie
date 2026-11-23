@@ -36,12 +36,13 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
         {/* Before the pitch, for anyone who already has somewhere to be. */}
         <SignedInTeams />
         <Hero apiOrigin={apiOrigin} />
+        {/* What the product does for a business, before how it does it. */}
+        <Suite />
         <Assistant />
         <Departments />
         <Industries />
         <AiBand />
         <Wave bottom={light} top="var(--n-ink)" />
-        <Suite />
         <Control />
         <Pricing />
         <Stories />

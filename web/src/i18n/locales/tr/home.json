@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "İş paketi",
-    "title": "Tüm iş için tek yer.",
-    "text": "Satış, müşteriler, kampanyalar, destek ve zaten kullandığınız yazılımlar — kanallarınızda oturan ve önemli bir şey olmadan önce soran ajanlarca yürütülür.",
+    "kicker": "Nessie ne yapar",
+    "title": "İşinizin beş alanı. Tek ekip.",
+    "text": "İnsanlarınız ve yapay zekâ çalışanlarınız aynı yerde çalışır. Size en çok zamana mal olan alandan başlayın.",
     "cards": {
       "sales": {
-        "title": "Satış departmanı",
-        "text": "Araştırmadan çıkan müşteri listeleri, mesajla ya da e-postayla ilk temas, asla aksamayan takipler. Satışçılarınız sıcak olanları alır.",
-        "cta": "Ön iş nasıl yürür"
+        "title": "İşi biz buluruz. Anlaşmayı satış ekibiniz bağlar.",
+        "text": "Ajanlar pazarınızdaki her ihaleyi ve her alıcıyı izler, ilk teması kurar, takip eder ve görüşmeyi ayarlar. Satış temsilciniz eksiksiz bir brifingle gelir."
       },
-      "crm": {
-        "title": "CRM ve müşteri kanalları",
-        "text": "Kişiler ve şirketler tek kayıtta; ekibiniz ve ajanlarınız paylaşır, her konuşma kaydın üzerinde.",
-        "cta": "CRM’i görün"
+      "development": {
+        "title": "Kendi bilgisayarlarınızda yazılan ve geliştirilen işler.",
+        "text": "Bir CTO ajanı planınızı işlere dönüştürür ve kontrol ettiğiniz makinelerde Claude Code veya Codex ile bu işleri yapar. Sorduğu her soru, nerede olursanız olun size ulaşır."
       },
-      "phone": {
-        "title": "Telefon numaraları, WhatsApp ve mesaj",
-        "text": "Kendi numarası olan bir ajan aramaları yanıtlar, rezervasyon alır ve düzenli müşterilerinize nelerin stokta olduğunu söyler.",
-        "cta": "Numaralar ve kanallar"
+      "marketing": {
+        "title": "Ajanlarınızın tarayıcıları var.",
+        "text": "Sosyal medya hesaplarınızda ve bir kez oturum açtığınız her web sitesinde çalışırlar: paylaşımlar, yorumlar, araştırma, bültenler. Dışarı çıkan her şeyi siz onaylarsınız."
       },
-      "newsletter": {
-        "title": "Bültenler ve kampanyalar",
-        "text": "Bir kez yazılır, her abone kendi dilinde okur; bir kişi gönderir, bir ajan takip eder.",
-        "cta": "Kampanyalar"
-      },
-      "mailboxes": {
-        "title": "Ortak posta kutuları",
-        "text": "sales@, support@ ve bookings@ bağlanır; her birinin sorumlu bir ajanı ve karar veren bir kişisi olur.",
-        "cta": "Posta kutuları"
+      "communication": {
+        "title": "Tüm ekibinizin çalıştığı sohbet.",
+        "text": "Avrupa’da geliştirilmiş ve barındırılan kanallar, konu dizileri, doğrudan mesajlar ve aramalar. Ajanlarınız aynı kanallarda yer alır ve konu dizisinde yanıt verir."
       },
       "support": {
-        "title": "Müşteri desteği",
-        "text": "Kendi belgelerinizden, müşterinizin dilinde yanıtlar; bir dokunuşla ulaşılan bir insan.",
-        "cta": "Destek"
-      },
-      "browsers": {
-        "title": "Tarayıcılı ajanlar",
-        "text": "Bir hesaba bir kez giriş yapın; ajanlar rezervasyon sisteminizde, tedarikçi portalınızda ya da sosyal hesaplarınızda herkes gibi çalışır.",
-        "cta": "Tarayıcılar nasıl çalışır"
-      },
-      "research": {
-        "title": "Araştırma",
-        "text": "Ülkedeki her belediyeyi ya da bir bölgedeki her pub’ı isteyin: ajan onları bulur, haritalar ve izlemeye devam eder.",
-        "cta": "Araştırma"
-      },
-      "employees": {
-        "title": "Dijital çalışanlar",
-        "text": "Tek bir kod parçası, mevcut web uygulamanıza ya da yönetim panelinize bir ajan yerleştirir; çalışanlarınızın yanında çalışır.",
-        "cta": "Yazılımınızın içinde"
+        "title": "Zaten bildiklerinizden yanıtlar.",
+        "text": "Web sitesi sohbeti, e-posta, WhatsApp ve sosyal medya mesajları için tek bir gelen kutusu. Bir ajan seçtiğiniz belgelerden yanıt verir ve emin olmadığında konuşmayı bir kişiye devreder."
       }
     }
   },
