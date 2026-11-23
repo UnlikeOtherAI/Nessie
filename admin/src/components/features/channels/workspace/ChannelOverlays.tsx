@@ -1,7 +1,10 @@
 import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import type { ComponentProps, ReactNode } from 'react'
-import { ChatToolDock } from '../tool-rail/ChatToolDock'
+import { Suspense, useEffect, type ReactNode } from 'react'
+import { lazyDoorway, preloadWhenIdle } from '../../../../hooks/lazy-doorway'
+import { useOpenedOnce } from '../../../../hooks/useOpenedOnce'
+import type { ChatToolDockProps } from '../tool-rail/ChatToolDock'
+import { LazyChatToolDock } from '../tool-rail/LazyChatToolDock'
 
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
@@ -15,33 +18,24 @@ import type {
 import type { MentionEntity } from '../../../shared/MentionInput'
 import { dashboardCloseTarget } from './dashboard-close-target'
 import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
-import {
-  CallerCallDialog,
-  StartCallFailureDialog,
-} from '../CallerCallDialog'
-import VoiceCallDialog from '../VoiceCallDialog'
-import type { VoiceCallState } from '../../../../facades/voice/voice-call-client'
 import { DashboardWorkspacePanel } from '../../dashboards/DashboardWorkspacePanel'
-
-/** What the page hands the overlay layer to render a live voice call. */
-type VoiceCallOverlay = {
-  onClose: () => void
-  onEnd: () => void
-  onRetry: () => void
-  onToggleMute: () => void
-  open: boolean
-  state: VoiceCallState
-}
-import { ThreadReplyPanel } from '../thread-panel/ThreadReplyPanel'
+import type { VoiceCallOverlay } from './ChannelCallDialogs'
+import { LazyThreadReplyPanel, preloadThreadReplyPanel } from '../thread-panel/LazyThreadReplyPanel'
 import type { ChannelAgentParticipant, MessageUserIdentity } from '../channel-participants'
 import type { PendingStreamMessage } from '../../../../facades/threads/thinking'
 import type { MessageHistoryStatus } from '../ChannelMessageFeed'
 import type { OlderContentLoader } from '../../../../hooks/useStickToBottom'
-import { ChannelInfoDrawers } from './ChannelInfoDrawers'
 import type { useReplyThread } from '../useReplyThread'
 
+// What opens over a conversation stays out of its first download
+// (docs/standards/admin/first-load.md).
+const ChannelCallDialogs = lazyDoorway(() =>
+  import('./ChannelCallDialogs').then((module) => module.ChannelCallDialogs))
+const ChannelInfoDrawers = lazyDoorway(() =>
+  import('./ChannelInfoDrawers').then((module) => module.ChannelInfoDrawers))
+
 interface ChannelOverlaysProps {
-  chatToolDock?: ComponentProps<typeof ChatToolDock> | null
+  chatToolDock?: ChatToolDockProps | null
   composerDialogs?: ReactNode
   detailsSheet?: ReactNode
   dashboardId?: string
@@ -97,7 +91,8 @@ interface ChannelOverlaysProps {
  * Extracted from `ChannelsPage` alongside `ChannelInfoDrawers` for the same
  * reason — the page composes ~15 hooks and was past the 500-line cap. This is
  * the cohesive half: none of it reads the message feed, so it takes values and
- * callbacks and renders, with no state of its own.
+ * callbacks and renders. The only state it keeps is which of its surfaces
+ * have been opened, because their code loads when one first is.
  */
 export const ChannelOverlays = ({
   chatToolDock,
@@ -143,6 +138,28 @@ export const ChannelOverlays = ({
   onSendAsFile,
 }: ChannelOverlaysProps) => {
   const navigate = useOpenRoute()
+  // These surfaces are opened by controls this layer does not draw — the
+  // header's call button, a name or a picture in the feed, a message's reply
+  // control — so there is no trigger here to preload them from. Their code is
+  // fetched once the conversation is up and the browser is idle instead. A
+  // press that beats that loads it then, and the surface opens when it lands:
+  // what is open is state above this layer, so nothing is dropped.
+  useEffect(() => {
+    preloadWhenIdle(ChannelCallDialogs, ChannelInfoDrawers, { preload: preloadThreadReplyPanel })
+  }, [])
+  // A call already under way is one press from its dialog, with no request in
+  // between to wait behind: its code does not wait for idle.
+  const callUnderWay = Boolean(activeCall) || voiceCall.state.phase !== 'idle'
+  useEffect(() => {
+    if (callUnderWay) ChannelCallDialogs.preload()
+  }, [callUnderWay])
+  // In the tree from their first opening onwards, where they used to be from
+  // the start: the dialogs play their close motion, and a drawer keeps its
+  // composer's uploads and its unsent state between two openings.
+  const callDialogsOpened = useOpenedOnce(
+    Boolean(callerDialogCall) || voiceCall.open || Boolean(startCallFailureCode),
+  )
+  const infoDrawersOpened = useOpenedOnce(Boolean(selectedMessageAgent ?? selectedMessageUser))
   const closeDashboard = () => {
     if (activeChannel) {
       // Only a conversation is named in the destination: closing a dashboard
@@ -160,7 +177,7 @@ export const ChannelOverlays = ({
   return (
   <>
     {replyThread.openRootMessageId && activeChannel ? (
-      <ThreadReplyPanel
+      <LazyThreadReplyPanel
         key={`${replyThread.activeThreadId}:${replyThread.openRootMessageId}`}
         activeChannel={activeChannel}
         agentMap={agentMap}
@@ -196,59 +213,52 @@ export const ChannelOverlays = ({
       pastedText={oversizePaste ?? ''}
     />
 
-    {callerDialogCall && activeChannel ? (
-      <CallerCallDialog
-        actionError={callerCallActionError}
-        actionPending={callerCallActionPending}
-        canManageCallSettings={
-          me.user.roleIds.includes('owner') || me.user.roleIds.includes('admin')
-        }
-        call={callerDialogCall}
-        channelLabel={activeChannel.label}
-        onCancel={onFinishCall}
-        onClose={onCloseCallerDialog}
-        onEnd={onFinishCall}
-      />
+    {callDialogsOpened ? (
+      <Suspense fallback={null}>
+        <ChannelCallDialogs
+          activeCall={activeCall}
+          activeChannel={activeChannel}
+          callerCallActionError={callerCallActionError}
+          callerCallActionPending={callerCallActionPending}
+          callerDialogCall={callerDialogCall}
+          canManageCallSettings={
+            me.user.roleIds.includes('owner') || me.user.roleIds.includes('admin')
+          }
+          startCallFailureCode={startCallFailureCode}
+          voiceCall={voiceCall}
+          onCloseCallerDialog={onCloseCallerDialog}
+          onCloseStartCallFailure={onCloseStartCallFailure}
+          onFinishCall={onFinishCall}
+        />
+      </Suspense>
     ) : null}
 
-    <VoiceCallDialog
-      onClose={voiceCall.onClose}
-      onEnd={voiceCall.onEnd}
-      onRetry={voiceCall.onRetry}
-      onToggleMute={voiceCall.onToggleMute}
-      open={voiceCall.open}
-      state={voiceCall.state}
-    />
-
-    <StartCallFailureDialog
-      code={startCallFailureCode}
-      existingCall={activeCall}
-      onClose={onCloseStartCallFailure}
-      open={Boolean(startCallFailureCode)}
-    />
-
-    {chatToolDock ? <ChatToolDock {...chatToolDock} /> : null}
+    {chatToolDock ? <LazyChatToolDock {...chatToolDock} /> : null}
     {detailsSheet}
     {composerDialogs}
-    <ChannelInfoDrawers
-      activeChannel={activeChannel}
-      activeThreadId={activeThreadId}
-      agents={agents}
-      allUsers={allUsers}
-      me={me}
-      mentionEntities={mentionEntities}
-      pendingMessages={pendingMessages}
-      renderContent={renderContent}
-      selectedMessageAgent={selectedMessageAgent}
-      selectedMessageUser={selectedMessageUser}
-      threadMessages={threadMessages}
-      threadMessageHistory={threadMessageHistory}
-      threadMessageLoader={threadMessageLoader}
-      token={token}
-      onCloseAgent={onCloseSelectedAgent}
-      onCloseUser={onCloseSelectedUser}
-      onOpenActivity={onOpenAgentActivity}
-    />
+    {infoDrawersOpened ? (
+      <Suspense fallback={null}>
+        <ChannelInfoDrawers
+          activeChannel={activeChannel}
+          activeThreadId={activeThreadId}
+          agents={agents}
+          allUsers={allUsers}
+          me={me}
+          mentionEntities={mentionEntities}
+          pendingMessages={pendingMessages}
+          renderContent={renderContent}
+          selectedMessageAgent={selectedMessageAgent}
+          selectedMessageUser={selectedMessageUser}
+          threadMessages={threadMessages}
+          threadMessageHistory={threadMessageHistory}
+          threadMessageLoader={threadMessageLoader}
+          token={token}
+          onCloseAgent={onCloseSelectedAgent}
+          onCloseUser={onCloseSelectedUser}
+          onOpenActivity={onOpenAgentActivity}
+        />
+      </Suspense>
+    ) : null}
   </>
   )
 }
