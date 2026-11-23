@@ -1,22 +1,44 @@
-// Fail the admin build when the JavaScript a browser must download before the
-// first render outgrows its budget, or when a locale chunk imports the entry
-// (which awaits the starting language, so the page would never render). Runs
-// as the last step of
-// `pnpm --filter @nessie/admin build`, so CI's Build check and the admin
-// Production Image enforce it wherever the admin bundle is built.
+// Measure the JavaScript a browser must download before the admin shows
+// anything, write the measurement down, and decide whether this build may
+// carry it. The last step of `pnpm --filter @nessie/admin build`, and a step
+// of its own in CI's Build check.
 //
-// "Entry" is the module script index.html loads; "initial" adds every chunk
-// index.html preloads beside it (the vendor chunk and any shared chunk the
-// entry imports statically). Lazy pages and the per-language catalog chunks
-// are not counted: they load on demand.
+// Three sizes, each the files as they are served (raw, gzip, Brotli):
+//   entry    the module script index.html loads;
+//   initial  the entry and every chunk index.html preloads beside it (the
+//            vendor chunk and any shared chunk the entry imports statically);
+//   landing  everything a conversation needs to appear: `initial`, and the
+//            chunk that holds src/pages/ChannelsPage.tsx with everything that
+//            chunk imports statically, read from Vite's manifest. While that
+//            screen is part of the entry, landing equals initial.
+// Lazy pages and the per-language catalog chunks load on demand and are not
+// counted.
+//
+// Two checks:
+//   1. A locale chunk that imports the entry fails every build, everywhere:
+//      main.tsx awaits the starting language before it renders, so that import
+//      is a deadlock and a blank page, not a slow one.
+//   2. Size. A build fails for weight it adds, never for weight it found:
+//        - under budget: passes;
+//        - over budget, with a measurement of main to compare with
+//          (--baseline): fails only when it is also larger than main by more
+//          than BASELINE_TOLERANCE. Over budget but no larger than main
+//          passes, and says main is over;
+//        - over budget, with nothing to compare with: fails. This is what a
+//          local build gets.
+//      --report measures and prints and never fails on size: the production
+//      image and CI's runs on main use it, so a size can never stop a deploy.
+//      Under CI the build's own run reports too, because the workflow decides
+//      in a step of its own, with main's measurement in hand (--enforce).
 //
 // Raise a budget deliberately, in the change that needs the room and with the
 // reason in its description, never to make a build pass unseen. The admin
 // entry once reached 10.5 MB because every language's catalog rode in it.
 //
-//   node scripts/check-bundle-budget.mjs [distDir]
-import { readdir, readFile, stat } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+//   node scripts/check-bundle-budget.mjs [distDir] [--report | --enforce]
+//     [--baseline <file>] [--out <file>] [--manifest <file>]
+import { appendFile, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ASSETS_DIR, precompressedPath } from './precompress-dist.mjs'
 
@@ -40,7 +62,32 @@ export const BUDGETS = {
   // 4,935,129 raw / 1,504,349 gzip, 0.1 per cent over, so every budget moves by about 1.2 per cent.
   entry: { raw: 4_310_000, gzip: 1_312_000 },
   initial: { raw: 4_995_000, gzip: 1_522_000 },
+  // Measured and reported. It has no budget until the conversation screen is a chunk of its own and its
+  // size is known; a size without a budget never fails.
+  landing: null,
 }
+
+/**
+ * How much larger than main an over-budget build may be before it counts as
+ * adding weight. Raw sizes of the same source are identical; gzip moves by a
+ * few bytes when chunk names change, and a new lazy page adds its route and
+ * its chunk's name (about 200 bytes) to the entry.
+ */
+export const BASELINE_TOLERANCE = { raw: 1_024, gzip: 512 }
+
+/** The screen a person lands on. Its chunk and that chunk's static imports are the `landing` size. */
+export const LANDING_SCREEN = 'src/pages/ChannelsPage.tsx'
+
+const SIZES = ['entry', 'initial', 'landing']
+const BUDGETED_KINDS = ['raw', 'gzip']
+const number = (value) => value.toLocaleString('en-US')
+
+/**
+ * Where a build's records live: beside the output directory, never in it.
+ * Everything in `dist` is served and enters the native release inventory.
+ * vite.config.ts moves Vite's manifest here by the same rule.
+ */
+export const recordDirectory = (distDir) => join(dirname(resolve(distDir)), 'build', basename(resolve(distDir)))
 
 const assetPaths = (html, pattern) => [...html.matchAll(pattern)].map((match) => match[1])
 
@@ -49,6 +96,29 @@ export const initialScripts = (html) => {
   const [entry, ...extra] = assetPaths(html, /<script\b[^>]*type="module"[^>]*\ssrc="\/([^"]+)"/g)
   if (!entry || extra.length) throw new Error('index.html must load exactly one module entry script')
   return { entry, preloads: assetPaths(html, /<link\b[^>]*rel="modulepreload"[^>]*\shref="\/([^"]+)"/g) }
+}
+
+/**
+ * The chunk that holds the landing screen, and that chunk with everything it
+ * imports statically. `chunk` is null while the screen is part of the entry:
+ * Vite's manifest lists a module only when it is a chunk's own entry point.
+ */
+export const landingScripts = (manifest, entry) => {
+  if (!Object.values(manifest).some((chunk) => chunk.isEntry && chunk.file === entry)) {
+    throw new Error(`Vite's manifest does not describe ${entry}: it was written by another build`)
+  }
+  const screen = manifest[LANDING_SCREEN]
+  if (!screen) return { chunk: null, files: [] }
+  const files = new Set()
+  const visit = (key) => {
+    const chunk = manifest[key]
+    if (!chunk) throw new Error(`Vite's manifest names ${key} as an import and does not describe it`)
+    if (files.has(chunk.file)) return
+    files.add(chunk.file)
+    for (const imported of chunk.imports ?? []) visit(imported)
+  }
+  visit(LANDING_SCREEN)
+  return { chunk: screen.file, files: [...files] }
 }
 
 const sizeOf = async (distDir, path) => {
@@ -86,34 +156,186 @@ const localeChunksImportingEntry = async (distDir, entry) => {
   return failures
 }
 
-export const checkBundleBudget = async (distDir, budgets = BUDGETS) => {
-  const { entry, preloads } = initialScripts(await readFile(join(distDir, 'index.html'), 'utf8'))
-  const entrySize = await sizeOf(distDir, entry)
-  const measured = {
-    entry: entrySize,
-    initial: sum([entrySize, ...await Promise.all(preloads.map((path) => sizeOf(distDir, path)))]),
-  }
-  const failures = await localeChunksImportingEntry(distDir, entry)
-  for (const [name, size] of Object.entries(measured)) {
-    for (const kind of ['raw', 'gzip']) {
-      if (size[kind] > budgets[name][kind]) {
-        failures.push(`${name} ${kind} ${size[kind]} bytes exceeds its budget of ${budgets[name][kind]}`)
-      }
+const readManifest = async (distDir, manifestPath) => {
+  const candidates = manifestPath ? [manifestPath]
+    : [join(recordDirectory(distDir), 'vite-manifest.json'), join(distDir, '.vite', 'manifest.json')]
+  for (const candidate of candidates) {
+    try {
+      return JSON.parse(await readFile(candidate, 'utf8'))
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw new Error(`${candidate} is not a readable Vite manifest: ${error.message}`)
     }
   }
-  return { entry, preloads, measured, failures }
+  throw new Error(`Vite's manifest is missing (looked for ${candidates.join(', ')}); build with admin/vite.config.ts`)
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const distDir = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
-  const { entry, preloads, measured, failures } = await checkBundleBudget(distDir)
-  console.log(`admin entry ${entry}; preloaded ${preloads.join(', ') || 'nothing'}`)
-  for (const [name, size] of Object.entries(measured)) {
-    console.log(`  ${name}: ${size.raw} raw, ${size.gzip} gzip, ${size.brotli} br`
-      + ` (budget ${BUDGETS[name].raw} raw, ${BUDGETS[name].gzip} gzip)`)
+/** What a build weighs, and whether a locale chunk would deadlock its first render. */
+export const measureBundle = async (distDir, { manifestPath } = {}) => {
+  const { entry, preloads } = initialScripts(await readFile(join(distDir, 'index.html'), 'utf8'))
+  const landing = landingScripts(await readManifest(distDir, manifestPath), entry)
+  const initialFiles = [entry, ...preloads]
+  const landingFiles = [...new Set([...initialFiles, ...landing.files])]
+  const measured = new Map(await Promise.all(landingFiles.map(async (path) => [path, await sizeOf(distDir, path)])))
+  const total = (files) => sum(files.map((path) => measured.get(path)))
+  return {
+    entry,
+    preloads,
+    landing: { screen: LANDING_SCREEN, chunk: landing.chunk, files: landingFiles },
+    sizes: { entry: measured.get(entry), initial: total(initialFiles), landing: total(landingFiles) },
+    deadlocks: await localeChunksImportingEntry(distDir, entry),
   }
+}
+
+/**
+ * Every size over its budget. With a measurement of main, each says how much
+ * of it this build added and whether that is within the tolerance.
+ */
+export const overBudget = ({ sizes, budgets = BUDGETS, baseline = null, tolerance = BASELINE_TOLERANCE }) => {
+  const over = []
+  for (const name of SIZES) {
+    const budget = budgets[name]
+    if (!budget || !sizes[name]) continue
+    for (const kind of BUDGETED_KINDS) {
+      const measured = sizes[name][kind]
+      if (measured <= budget[kind]) continue
+      const main = baseline?.sizes?.[name]?.[kind]
+      over.push({
+        name, kind, measured, budget: budget[kind], over: measured - budget[kind],
+        ...(Number.isSafeInteger(main)
+          ? { main, added: measured - main, tolerated: measured - main <= tolerance[kind] }
+          : {}),
+      })
+    }
+  }
+  return over
+}
+
+const describeOverage = (size, { baseline, tolerance, enforce }) => {
+  const what = `${size.name} ${size.kind} ${number(size.measured)} bytes is ${number(size.over)} over its budget of`
+    + ` ${number(size.budget)}`
+  if (size.main === undefined) {
+    return enforce ? `${what}. There is no measurement of main to compare with, so the budget applies as it stands.`
+      : `${what}.`
+  }
+  const main = `main's ${number(size.main)}${baseline?.commit ? ` at ${baseline.commit.slice(0, 10)}` : ''}`
+  if (size.added <= 0) return `${what}. main is over: this build is no larger than ${main}.`
+  const allowed = `${number(tolerance[size.kind])} bytes allowed`
+  return size.tolerated
+    ? `${what}. main is over: this build is ${number(size.added)} bytes larger than ${main}, within the ${allowed}.`
+    : `${what}, and ${number(size.added)} bytes larger than ${main}: more than the ${allowed}.`
+}
+
+/**
+ * The size decision, in words. A build that decides (`enforce`) fails on every
+ * size that is over its budget and not excused by main's measurement; a build
+ * that reports fails on none. `notes` are the overages that do not fail.
+ */
+export const judgeSizes = ({ sizes, budgets = BUDGETS, baseline = null, tolerance = BASELINE_TOLERANCE, enforce }) => {
+  const over = overBudget({ sizes, budgets, baseline, tolerance })
+  const failures = []
+  const notes = []
+  for (const size of over) {
+    (enforce && !size.tolerated ? failures : notes).push(describeOverage(size, { baseline, tolerance, enforce }))
+  }
+  return { over, failures, notes }
+}
+
+/** A measurement another build wrote, or the reason there is none. */
+export const readBaseline = async (path) => {
+  let text
+  try {
+    text = await readFile(path, 'utf8')
+  } catch (error) {
+    if (error.code === 'ENOENT') return { baseline: null, reason: `${path} does not exist` }
+    throw error
+  }
+  let baseline
+  try {
+    baseline = JSON.parse(text)
+  } catch {
+    return { baseline: null, reason: `${path} is not JSON` }
+  }
+  const complete = baseline?.schema === 1 && SIZES.some((name) => BUDGETED_KINDS
+    .every((kind) => Number.isSafeInteger(baseline.sizes?.[name]?.[kind])))
+  return complete ? { baseline, reason: null } : { baseline: null, reason: `${path} is not a bundle measurement` }
+}
+
+/** The measurement as it is written to disk and saved by CI for later runs to compare with. */
+export const measurementRecord = ({ measured, over, commit = null, budgets = BUDGETS, tolerance = BASELINE_TOLERANCE }) => ({
+  schema: 1,
+  commit,
+  entry: measured.entry,
+  preloads: measured.preloads,
+  landing: measured.landing,
+  sizes: measured.sizes,
+  budgets,
+  tolerance,
+  over,
+})
+
+const parseArguments = (argv) => {
+  const options = { distDir: null, report: false, enforce: false, baseline: null, out: null, manifest: null }
+  const valued = { '--baseline': 'baseline', '--out': 'out', '--manifest': 'manifest' }
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index]
+    if (argument === '--report' || argument === '--enforce') options[argument.slice(2)] = true
+    else if (valued[argument]) {
+      const value = argv[index + 1]
+      if (!value || value.startsWith('--')) throw new Error(`${argument} needs a file`)
+      options[valued[argument]] = value
+      index += 1
+    } else if (argument.startsWith('--')) throw new Error(`Unknown option ${argument}`)
+    else if (options.distDir) throw new Error(`Unexpected argument ${argument}`)
+    else options.distDir = argument
+  }
+  if (options.report && options.enforce) throw new Error('--report and --enforce exclude each other')
+  return options
+}
+
+const run = async () => {
+  const options = parseArguments(process.argv.slice(2))
+  const distDir = options.distDir ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+  // Under CI the workflow decides in its own step, where main's measurement is known.
+  const enforce = options.enforce || (!options.report && !process.env.CI)
+  const measured = await measureBundle(distDir, { manifestPath: options.manifest })
+  const { baseline, reason } = options.baseline ? await readBaseline(options.baseline) : { baseline: null, reason: null }
+  const { over, failures: tooLarge, notes } = judgeSizes({ sizes: measured.sizes, baseline, enforce })
+  const record = measurementRecord({ measured, over, commit: process.env.GITHUB_SHA || null })
+  const out = options.out ?? join(recordDirectory(distDir), 'bundle-size.json')
+  await mkdir(dirname(out), { recursive: true })
+  await writeFile(out, `${JSON.stringify(record, null, 2)}\n`)
+
+  console.log(`admin entry ${measured.entry}; preloaded ${measured.preloads.join(', ') || 'nothing'}`)
+  console.log(measured.landing.chunk
+    ? `  the conversation screen is ${measured.landing.chunk}; landing counts ${measured.landing.files.length} files`
+    : '  the conversation screen is part of the entry, so landing equals initial')
+  for (const name of SIZES) {
+    const size = measured.sizes[name]
+    const budget = BUDGETS[name]
+    const main = baseline?.sizes?.[name]
+    console.log(`  ${name}: ${number(size.raw)} raw, ${number(size.gzip)} gzip, ${number(size.brotli)} br (`
+      + (budget ? `budget ${number(budget.raw)} raw, ${number(budget.gzip)} gzip` : 'no budget set')
+      + (main ? `; main ${number(main.raw)} raw, ${number(main.gzip)} gzip` : '') + ')')
+  }
+  if (options.baseline && !baseline) console.log(`  no measurement of main: ${reason}`)
+  console.log(`  measurement written to ${out}`)
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `state=${over.length ? 'over' : 'under'}\n`)
+
+  for (const note of notes) console.log(`  ${note}`)
+  if (over.length && !enforce) {
+    console.log(options.report ? '  Over budget. This run reports and does not fail on size.'
+      : '  Over budget. Under CI the workflow decides in a step of its own.')
+  }
+  const failures = [...measured.deadlocks, ...tooLarge]
   if (failures.length) {
     console.error(`Admin bundle check failed:\n  ${failures.join('\n  ')}`)
     process.exit(1)
   }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await run().catch((error) => {
+    console.error(`Admin bundle check failed: ${error.message}`)
+    process.exit(1)
+  })
 }
