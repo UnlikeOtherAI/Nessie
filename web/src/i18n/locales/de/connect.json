@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Fragen zu deinen E-Mails",
-    "intro": "Eine App kann die Postfächer durchsuchen und lesen, die du mit Nessie verbunden hast, und so Fragen beantworten wie „Welches meiner Postfächer hat das überarbeitete Angebot bekommen?“. Öffne <strong>Klienten › Postfächer</strong> und wähle <strong>KI-App verbinden</strong>. Die App liest keine E-Mails, bis du es erlaubst:",
+    "intro": "Eine App kann die Postfächer durchsuchen und lesen, die du mit Nessie verbunden hast, und so Fragen beantworten wie „Welches meiner Postfächer hat das überarbeitete Angebot bekommen?“. Öffne <strong>Klienten › Postfächer</strong> und wähle <strong>In Deine Einstellungen › Sicherheit › Nessie MCP einrichten</strong>. Die App liest keine E-Mails, bis du es erlaubst:",
     "items": [
       "<strong>Du kreuzt jedes Postfach an.</strong> Kreuze auf dem Freigabebildschirm <strong>Ausgewählte Postfächer lesen</strong> an und dann jedes Postfach, das die App lesen darf. Du siehst jede Adresse und ob das Postfach deins oder mit dem Team geteilt ist. Anfangs ist nichts angekreuzt, und jedes weitere Team bekommt seine eigene Auswahl.",
       "<strong>Später kommt nichts dazu.</strong> Ein Postfach, das du danach verbindest, ist nie dabei. Um die Liste zu ändern, widerrufe die App unter <strong>Einstellungen › Sicherheit › Nessie MCP</strong> und verbinde sie erneut.",

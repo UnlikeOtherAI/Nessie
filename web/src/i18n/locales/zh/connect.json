@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "询问你的邮件",
-    "intro": "应用可以搜索和读取你已连接到 Nessie 的邮箱，回答诸如“修改后的报价发到了我的哪个收件箱？”之类的问题。打开<strong>客户 › 邮箱</strong>，选择<strong>连接 AI 应用</strong>。在你允许之前，应用不会读取任何邮件：",
+    "intro": "应用可以搜索和读取你已连接到 Nessie 的邮箱，回答诸如“修改后的报价发到了我的哪个收件箱？”之类的问题。打开<strong>客户 › 邮箱</strong>，选择<strong>Set up in Your settings › Security › Nessie MCP</strong>。在你允许之前，应用不会读取任何邮件：",
     "items": [
       "<strong>每个邮箱都由你勾选。</strong>在批准页面勾选<strong>读取所选邮箱</strong>，再勾选应用可以读取的每个邮箱。你会看到每个邮箱的地址，以及它是你自己的还是与团队共享的。一开始什么都没有勾选，每个额外的团队都要单独选择。",
       "<strong>之后不会自动添加。</strong>之后连接的邮箱永远不会被包含。要更改列表，请在<strong>设置 › 安全 › Nessie MCP</strong>中撤销该应用，然后重新连接。",

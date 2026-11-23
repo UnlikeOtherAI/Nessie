@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Perguntar sobre o seu correio",
-    "intro": "Uma aplicação pode pesquisar e ler as caixas de correio que ligou ao Nessie, para responder a perguntas como «Qual das minhas caixas recebeu o orçamento revisto?». Abra <strong>Clientes › Caixas de correio</strong> e escolha <strong>Ligar uma aplicação de IA</strong>. A aplicação não lê nenhum correio até que o permita:",
+    "intro": "Uma aplicação pode pesquisar e ler as caixas de correio que ligou ao Nessie, para responder a perguntas como «Qual das minhas caixas recebeu o orçamento revisto?». Abra <strong>Clientes › Caixas de correio</strong> e escolha <strong>Set up in Your settings › Security › Nessie MCP</strong>. A aplicação não lê nenhum correio até que o permita:",
     "items": [
       "<strong>É o utilizador que assinala cada caixa.</strong> No ecrã de aprovação, assinale <strong>Ler as caixas escolhidas</strong> e depois cada caixa que a aplicação pode ler. Vê o endereço de cada uma e se é sua ou partilhada com a equipa. De início nada está assinalado, e cada equipa adicional tem a sua própria escolha.",
       "<strong>Nada é acrescentado mais tarde.</strong> Uma caixa que ligue depois nunca é incluída. Para mudar a lista, revogue a aplicação em <strong>Definições › Segurança › Nessie MCP</strong> e volte a ligá-la.",

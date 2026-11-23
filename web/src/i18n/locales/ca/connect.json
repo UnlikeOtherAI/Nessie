@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Preguntar pel teu correu",
-    "intro": "Una aplicació pot cercar i llegir les bústies que has connectat a Nessie, per respondre preguntes com «Quina de les meves bústies va rebre el pressupost revisat?». Obre <strong>Clients › Bústies</strong> i tria <strong>Connecta una aplicació d’IA</strong>. L’aplicació no llegeix cap correu fins que ho permets:",
+    "intro": "Una aplicació pot cercar i llegir les bústies que has connectat a Nessie, per respondre preguntes com «Quina de les meves bústies va rebre el pressupost revisat?». Obre <strong>Clients › Bústies</strong> i tria <strong>Set up in Your settings › Security › Nessie MCP</strong>. L’aplicació no llegeix cap correu fins que ho permets:",
     "items": [
       "<strong>Tu marques cada bústia.</strong> A la pantalla d’aprovació, marca <strong>Llegir les bústies escollides</strong> i després cada bústia que l’aplicació pot llegir. Veus l’adreça de cadascuna i si és teva o compartida amb l’equip. Al principi no n’hi ha cap de marcada, i cada equip addicional té la seva pròpia elecció.",
       "<strong>No s’hi afegeix res més tard.</strong> Una bústia que connectis després no s’hi inclou mai. Per canviar la llista, revoca l’aplicació a <strong>Configuració › Seguretat › Nessie MCP</strong> i torna-la a connectar.",

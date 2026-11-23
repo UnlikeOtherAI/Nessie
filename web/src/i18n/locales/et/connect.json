@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Küsimused oma posti kohta",
-    "intro": "Rakendus saab otsida ja lugeda postkaste, mille oled Nessiega ühendanud, et vastata küsimustele nagu „Milline mu postkastidest sai muudetud hinnapakkumise?“. Ava <strong>Kliendid › Postkastid</strong> ja vali <strong>Ühenda tehisaru rakendus</strong>. Rakendus ei loe ühtegi kirja enne, kui sa lubad:",
+    "intro": "Rakendus saab otsida ja lugeda postkaste, mille oled Nessiega ühendanud, et vastata küsimustele nagu „Milline mu postkastidest sai muudetud hinnapakkumise?“. Ava <strong>Kliendid › Postkastid</strong> ja vali <strong>Set up in Your settings › Security › Nessie MCP</strong>. Rakendus ei loe ühtegi kirja enne, kui sa lubad:",
     "items": [
       "<strong>Sina märgid iga postkasti.</strong> Märgi kinnitusekraanil <strong>Loe valitud postkaste</strong> ja seejärel iga postkast, mida rakendus tohib lugeda. Näed iga aadressi ja seda, kas postkast on sinu või meeskonnaga jagatud. Alguses pole midagi märgitud ja iga järgmine meeskond saab oma valiku.",
       "<strong>Hiljem ei lisandu midagi.</strong> Postkast, mille ühendad hiljem, ei ole kunagi kaasas. Loendi muutmiseks tühista rakendus jaotises <strong>Seaded › Turvalisus › Nessie MCP</strong> ja ühenda see uuesti.",

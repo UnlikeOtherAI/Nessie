@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Klausimai apie jūsų paštą",
-    "intro": "Programa gali ieškoti ir skaityti pašto dėžutėse, kurias prijungėte prie Nessie, kad atsakytų į klausimus, pavyzdžiui: „Į kurią mano dėžutę atėjo pataisytas pasiūlymas?“. Atidarykite <strong>Klientai › Pašto dėžutės</strong> ir pasirinkite <strong>Prijungti DI programą</strong>. Programa neskaito jokių laiškų, kol neleisite:",
+    "intro": "Programa gali ieškoti ir skaityti pašto dėžutėse, kurias prijungėte prie Nessie, kad atsakytų į klausimus, pavyzdžiui: „Į kurią mano dėžutę atėjo pataisytas pasiūlymas?“. Atidarykite <strong>Klientai › Pašto dėžutės</strong> ir pasirinkite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Programa neskaito jokių laiškų, kol neleisite:",
     "items": [
       "<strong>Kiekvieną dėžutę pažymite patys.</strong> Patvirtinimo ekrane pažymėkite <strong>Skaityti pasirinktas pašto dėžutes</strong>, tada kiekvieną dėžutę, kurią programa gali skaityti. Matote kiekvienos adresą ir ar ji jūsų, ar bendrinama su komanda. Iš pradžių nieko nepažymėta, o kiekviena papildoma komanda turi savo pasirinkimą.",
       "<strong>Vėliau nieko nepridedama.</strong> Vėliau prijungta dėžutė niekada neįtraukiama. Norėdami pakeisti sąrašą, atšaukite programą skiltyje <strong>Nustatymai › Saugumas › Nessie MCP</strong> ir prijunkite ją iš naujo.",

@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Kysy sähköpostistasi",
-    "intro": "Sovellus voi hakea ja lukea postilaatikoita, jotka olet yhdistänyt Nessieen, ja vastata kysymyksiin kuten ”Mihin postilaatikkooni muutettu tarjous tuli?”. Avaa <strong>Clients › Postilaatikot</strong> ja valitse <strong>Yhdistä tekoälysovellus</strong>. Sovellus ei lue sähköpostia ennen kuin sallit sen:",
+    "intro": "Sovellus voi hakea ja lukea postilaatikoita, jotka olet yhdistänyt Nessieen, ja vastata kysymyksiin kuten ”Mihin postilaatikkooni muutettu tarjous tuli?”. Avaa <strong>Clients › Postilaatikot</strong> ja valitse <strong>Set up in Your settings › Security › Nessie MCP</strong>. Sovellus ei lue sähköpostia ennen kuin sallit sen:",
     "items": [
       "<strong>Valitset itse jokaisen postilaatikon.</strong> Valitse hyväksymisnäkymässä <strong>Lue valitut postilaatikot</strong> ja sitten jokainen postilaatikko, jota sovellus saa lukea. Näet jokaisen osoitteen ja sen, onko laatikko omasi vai jaettu tiimin kanssa. Aluksi mitään ei ole valittu, ja jokainen lisätiimi saa oman valintansa.",
       "<strong>Myöhemmin ei lisätä mitään.</strong> Myöhemmin yhdistämäsi postilaatikko ei koskaan tule mukaan. Muuttaaksesi luetteloa peru sovellus kohdassa <strong>Asetukset › Turvallisuus › Nessie MCP</strong> ja yhdistä se uudelleen.",

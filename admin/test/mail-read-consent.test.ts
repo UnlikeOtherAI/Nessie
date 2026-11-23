@@ -46,6 +46,9 @@ test('every doorway opens Programs and none starts a sign-in itself', () => {
   const doorway = source('components/features/paired-agents/MailAiAppsDoorway.tsx')
   assert.match(doorway, /PROGRAMS_PATH = '\/settings\/security\?tab=programs'/u)
   assert.equal(/window\.location|startCommsOAuth|connect_start/u.test(doorway), false)
+  // The shared doorway names Programs by the menus' labels and links the AI-app guide (docs/standards/setup-flows.md).
+  assert.match(doorway, /<SetupDoorway\b/u)
+  assert.match(doorway, /guide=\{\{ href: AI_APPS_GUIDE_URL \}\}/u)
   assert.match(source('components/features/connected-mail/ConnectedMailAccounts.tsx'), /<MailAiAppsDoorway kind="mailbox" \/>/u)
   assert.match(source('pages/settings/AccountPage.tsx'), /<MailAiAppsDoorway kind="mailbox" \/>/u)
   assert.match(source('pages/comms/ChannelDetail.tsx'), /<MailAiAppsDoorway kind="channel" \/>/u)
@@ -63,7 +66,7 @@ for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
       'clientsHistory', 'addTeamWithMail', 'addTeamWithoutMail', 'credentialTitle', 'credentialNone',
       'credentialEnded', 'credentialChange',
     ]) assert.ok(paired.mail[key], key)
-    for (const key of ['title', 'mailbox', 'channel', 'open']) assert.ok(paired.mailDoorway[key], key)
+    for (const key of ['title', 'mailbox', 'channel']) assert.ok(paired.mailDoorway[key], key)
     assert.ok(mail.mail.aiApps)
     for (const key of ['chooseTitle', 'noneToChoose', 'credentialTitle', 'credentialNone']) {
       assert.match(paired.mail[key], /\{\{team\}\}/u, key)

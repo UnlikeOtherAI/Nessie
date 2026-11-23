@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Kérdések a leveleidről",
-    "intro": "Egy alkalmazás kereshet és olvashat a Nessie-hez csatlakoztatott postafiókjaidban, hogy megválaszolja például: „Melyik postafiókomba érkezett meg a módosított árajánlat?”. Nyisd meg a <strong>Clients › Postafiókok</strong> oldalt, és válaszd a <strong>MI-alkalmazás csatlakoztatása</strong> lehetőséget. Az alkalmazás nem olvas leveleket, amíg nem engedélyezed:",
+    "intro": "Egy alkalmazás kereshet és olvashat a Nessie-hez csatlakoztatott postafiókjaidban, hogy megválaszolja például: „Melyik postafiókomba érkezett meg a módosított árajánlat?”. Nyisd meg a <strong>Clients › Postafiókok</strong> oldalt, és válaszd a <strong>Set up in Your settings › Security › Nessie MCP</strong> lehetőséget. Az alkalmazás nem olvas leveleket, amíg nem engedélyezed:",
     "items": [
       "<strong>Minden postafiókot te jelölsz be.</strong> A jóváhagyó képernyőn jelöld be a <strong>Kiválasztott postafiókok olvasása</strong> lehetőséget, majd minden postafiókot, amelyet az alkalmazás olvashat. Látod mindegyik címét, és azt, hogy a tiéd vagy a csapattal megosztott. Kezdetben semmi sincs bejelölve, és minden további csapat külön választást kap.",
       "<strong>Később semmi nem kerül hozzá.</strong> Az utóbb csatlakoztatott postafiók soha nem kerül bele. A lista módosításához vond vissza az alkalmazást itt: <strong>Beállítások › Biztonság › Nessie MCP</strong>, majd csatlakoztasd újra.",

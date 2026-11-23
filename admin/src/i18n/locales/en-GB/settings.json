@@ -1001,8 +1001,7 @@
     "mailDoorway": {
       "title": "Ask an AI app about your mail",
       "mailbox": "Claude, ChatGPT or Codex can search the mailboxes you choose when you connect one of them to Nessie. Adding a mailbox here gives no app access.",
-      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself.",
-      "open": "Connect an AI app"
+      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself."
     }
   },
   "settingsGate": {

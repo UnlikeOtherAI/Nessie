@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Mistoqsijiet dwar il-posta tiegħek",
-    "intro": "App tista’ tfittex u taqra l-kaxxi tal-posta li qabbadt ma’ Nessie, biex twieġeb mistoqsijiet bħal “Liema waħda mill-inbox tiegħi rċeviet il-kwotazzjoni riveduta?”. Iftaħ <strong>Clients › Kaxxi tal-posta</strong> u agħżel <strong>Qabbad app tal-AI</strong>. L-app ma taqra l-ebda posta sakemm ma tippermettilhiex:",
+    "intro": "App tista’ tfittex u taqra l-kaxxi tal-posta li qabbadt ma’ Nessie, biex twieġeb mistoqsijiet bħal “Liema waħda mill-inbox tiegħi rċeviet il-kwotazzjoni riveduta?”. Iftaħ <strong>Clients › Kaxxi tal-posta</strong> u agħżel <strong>Set up in Your settings › Security › Nessie MCP</strong>. L-app ma taqra l-ebda posta sakemm ma tippermettilhiex:",
     "items": [
       "<strong>Inti timmarka kull kaxxa.</strong> Fuq l-iskrin tal-approvazzjoni, immarka <strong>Aqra l-kaxxi tal-posta magħżula</strong>, imbagħad kull kaxxa li l-app tista’ taqra. Tara l-indirizz ta’ kull waħda u jekk hijiex tiegħek jew maqsuma mat-tim. Fil-bidu xejn mhu mmarkat, u kull tim addizzjonali jieħu l-għażla tiegħu.",
       "<strong>Xejn ma jiżdied wara.</strong> Kaxxa li tqabbad wara qatt ma tkun inkluża. Biex tbiddel il-lista, irtira l-app taħt <strong>Impostazzjonijiet › Sigurtà › Nessie MCP</strong> u erġa’ qabbadha.",

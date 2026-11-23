@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Pitanja o vašoj pošti",
-    "intro": "Aplikacija može pretraživati i čitati poštanske sandučiće koje ste povezali s Nessiejem, kako bi odgovorila na pitanja poput „Koji je od mojih sandučića primio izmijenjenu ponudu?”. Otvorite <strong>Klijenti › Poštanski sandučići</strong> i odaberite <strong>Poveži AI aplikaciju</strong>. Aplikacija ne čita poštu dok joj to ne dozvolite:",
+    "intro": "Aplikacija može pretraživati i čitati poštanske sandučiće koje ste povezali s Nessiejem, kako bi odgovorila na pitanja poput „Koji je od mojih sandučića primio izmijenjenu ponudu?”. Otvorite <strong>Klijenti › Poštanski sandučići</strong> i odaberite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacija ne čita poštu dok joj to ne dozvolite:",
     "items": [
       "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje odabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija smije čitati. Vidite adresu svakog i da li je vaš ili dijeljen s timom. Na početku ništa nije označeno, a svaki dodatni tim dobija vlastiti izbor.",
       "<strong>Ništa se ne dodaje kasnije.</strong> Sandučić koji povežete poslije nikada nije uključen. Da promijenite popis, opozovite aplikaciju u <strong>Postavke › Sigurnost › Nessie MCP</strong> i ponovo je povežite.",

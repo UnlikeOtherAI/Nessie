@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Vragen over je mail",
-    "intro": "Een app kan de mailboxen doorzoeken en lezen die je met Nessie hebt verbonden, om vragen te beantwoorden zoals „In welke van mijn inboxen kwam de herziene offerte binnen?”. Open <strong>Clients › Mailboxen</strong> en kies <strong>AI-app verbinden</strong>. De app leest geen mail tot je dat toestaat:",
+    "intro": "Een app kan de mailboxen doorzoeken en lezen die je met Nessie hebt verbonden, om vragen te beantwoorden zoals „In welke van mijn inboxen kwam de herziene offerte binnen?”. Open <strong>Clients › Mailboxen</strong> en kies <strong>Set up in Your settings › Security › Nessie MCP</strong>. De app leest geen mail tot je dat toestaat:",
     "items": [
       "<strong>Je vinkt elke mailbox zelf aan.</strong> Vink op het goedkeuringsscherm <strong>Gekozen mailboxen lezen</strong> aan en daarna elke mailbox die de app mag lezen. Je ziet het adres van elke mailbox en of die van jou is of met het team gedeeld. Er is in het begin niets aangevinkt, en elk extra team krijgt een eigen keuze.",
       "<strong>Later komt er niets bij.</strong> Een mailbox die je daarna verbindt, valt er nooit onder. Om de lijst te wijzigen, trek je de app in onder <strong>Instellingen › Beveiliging › Nessie MCP</strong> en verbind je hem opnieuw.",

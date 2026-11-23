@@ -1001,8 +1001,7 @@
     "mailDoorway": {
       "title": "Chiedi a un’app di IA della tua posta",
       "mailbox": "Claude, ChatGPT o Codex possono cercare nelle caselle che scegli quando li colleghi a Nessie. Aggiungere qui una casella non dà accesso a nessuna app.",
-      "channel": "Un’app di IA collegata a Nessie legge le conversazioni di questo canale con il permesso Leggere Clienti, e solo ciò che Clienti ha ricevuto. Non può leggere la casella stessa.",
-      "open": "Collega un’app di IA"
+      "channel": "Un’app di IA collegata a Nessie legge le conversazioni di questo canale con il permesso Leggere Clienti, e solo ciò che Clienti ha ricevuto. Non può leggere la casella stessa."
     }
   },
   "settingsGate": {

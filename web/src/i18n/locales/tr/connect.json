@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "E-postanız hakkında sormak",
-    "intro": "Bir uygulama, Nessie’ye bağladığınız posta kutularında arama yapıp bunları okuyarak “Düzeltilmiş teklif hangi gelen kutuma geldi?” gibi soruları yanıtlayabilir. <strong>Clients › Posta kutuları</strong> sayfasını açın ve <strong>Yapay zekâ uygulaması bağla</strong>’yı seçin. Siz izin verene kadar uygulama hiçbir e-postayı okumaz:",
+    "intro": "Bir uygulama, Nessie’ye bağladığınız posta kutularında arama yapıp bunları okuyarak “Düzeltilmiş teklif hangi gelen kutuma geldi?” gibi soruları yanıtlayabilir. <strong>Clients › Posta kutuları</strong> sayfasını açın ve <strong>Set up in Your settings › Security › Nessie MCP</strong>’yı seçin. Siz izin verene kadar uygulama hiçbir e-postayı okumaz:",
     "items": [
       "<strong>Her posta kutusunu siz işaretlersiniz.</strong> Onay ekranında <strong>Seçilen posta kutularını oku</strong> seçeneğini, ardından uygulamanın okuyabileceği her posta kutusunu işaretleyin. Her birinin adresini ve sizin mi yoksa ekiple paylaşılan mı olduğunu görürsünüz. Başlangıçta hiçbiri işaretli değildir ve her ek ekip için ayrı seçim yapılır.",
       "<strong>Sonradan hiçbir şey eklenmez.</strong> Sonradan bağladığınız bir posta kutusu asla dahil edilmez. Listeyi değiştirmek için uygulamayı <strong>Ayarlar › Güvenlik › Nessie MCP</strong> altında iptal edin ve yeniden bağlayın.",

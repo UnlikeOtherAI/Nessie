@@ -1001,8 +1001,7 @@
     "mailDoorway": {
       "title": "Pregunta a una app de IA por tu correo",
       "mailbox": "Claude, ChatGPT o Codex pueden buscar en los buzones que elijas al conectarlos a Nessie. Añadir aquí un buzón no da acceso a ninguna app.",
-      "channel": "Una app de IA conectada a Nessie lee las conversaciones de este canal con el permiso Leer Clientes, y solo lo que Clientes ha recibido. No puede leer el buzón en sí.",
-      "open": "Conectar una app de IA"
+      "channel": "Una app de IA conectada a Nessie lee las conversaciones de este canal con el permiso Leer Clientes, y solo lo que Clientes ha recibido. No puede leer el buzón en sí."
     }
   },
   "settingsGate": {

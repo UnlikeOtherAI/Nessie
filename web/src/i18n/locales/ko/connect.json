@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "메일에 대해 묻기",
-    "intro": "앱은 Nessie에 연결한 메일함을 검색하고 읽어 “수정된 견적서를 받은 받은편지함은 어디야?” 같은 질문에 답할 수 있습니다. <strong>Clients › 메일함</strong>을 열고 <strong>AI 앱 연결</strong>을 선택하세요. 허용하기 전에는 앱이 메일을 읽지 않습니다:",
+    "intro": "앱은 Nessie에 연결한 메일함을 검색하고 읽어 “수정된 견적서를 받은 받은편지함은 어디야?” 같은 질문에 답할 수 있습니다. <strong>Clients › 메일함</strong>을 열고 <strong>Set up in Your settings › Security › Nessie MCP</strong>을 선택하세요. 허용하기 전에는 앱이 메일을 읽지 않습니다:",
     "items": [
       "<strong>메일함은 직접 하나씩 선택합니다.</strong> 승인 화면에서 <strong>선택한 메일함 읽기</strong>를 체크한 다음, 앱이 읽을 수 있는 메일함을 각각 체크하세요. 각 주소와 함께 내 메일함인지 팀과 공유된 메일함인지 표시됩니다. 처음에는 아무것도 체크되어 있지 않으며, 추가하는 팀마다 따로 선택합니다.",
       "<strong>나중에 추가되는 것은 없습니다.</strong> 나중에 연결한 메일함은 절대 포함되지 않습니다. 목록을 바꾸려면 <strong>설정 › 보안 › Nessie MCP</strong>에서 앱을 취소하고 다시 연결하세요.",

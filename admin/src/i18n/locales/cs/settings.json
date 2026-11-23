@@ -1001,8 +1001,7 @@
     "mailDoorway": {
       "title": "Zeptejte se AI aplikace na svou poštu",
       "mailbox": "Claude, ChatGPT nebo Codex mohou prohledávat schránky, které vyberete při jejich připojení k Nessie. Přidáním schránky sem žádná aplikace přístup nezíská.",
-      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže.",
-      "open": "Připojit AI aplikaci"
+      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže."
     }
   },
   "settingsGate": {

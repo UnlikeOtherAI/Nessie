@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Vprašanja o vaši pošti",
-    "intro": "Aplikacija lahko išče in bere poštne predale, ki ste jih povezali z Nessiejem, da odgovori na vprašanja, kot je »V kateri od mojih predalov je prišla popravljena ponudba?«. Odprite <strong>Clients › Poštni predali</strong> in izberite <strong>Poveži aplikacijo UI</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
+    "intro": "Aplikacija lahko išče in bere poštne predale, ki ste jih povezali z Nessiejem, da odgovori na vprašanja, kot je »V kateri od mojih predalov je prišla popravljena ponudba?«. Odprite <strong>Clients › Poštni predali</strong> in izberite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
     "items": [
       "<strong>Vsak predal označite sami.</strong> Na zaslonu za odobritev označite <strong>Branje izbranih predalov</strong>, nato pa vsak predal, ki ga aplikacija sme brati. Vidite naslov vsakega in ali je vaš ali deljen z ekipo. Na začetku ni označeno nič, vsaka dodatna ekipa pa ima svojo izbiro.",
       "<strong>Kasneje se nič ne doda.</strong> Predal, ki ga povežete pozneje, ni nikoli vključen. Če želite spremeniti seznam, prekličite aplikacijo v <strong>Nastavitve › Varnost › Nessie MCP</strong> in jo znova povežite.",

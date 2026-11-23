@@ -53,7 +53,7 @@
   },
   "mail": {
     "heading": "Ceisteanna faoi do ríomhphost",
-    "intro": "Is féidir le haip na boscaí poist a cheangail tú le Nessie a chuardach agus a léamh, chun ceisteanna mar “Cé acu de mo bhoscaí a fuair an meastachán athbhreithnithe?” a fhreagairt. Oscail <strong>Clients › Boscaí poist</strong> agus roghnaigh <strong>Ceangail aip AI</strong>. Ní léann an aip aon ríomhphost go dtí go gceadaíonn tú é:",
+    "intro": "Is féidir le haip na boscaí poist a cheangail tú le Nessie a chuardach agus a léamh, chun ceisteanna mar “Cé acu de mo bhoscaí a fuair an meastachán athbhreithnithe?” a fhreagairt. Oscail <strong>Clients › Boscaí poist</strong> agus roghnaigh <strong>Set up in Your settings › Security › Nessie MCP</strong>. Ní léann an aip aon ríomhphost go dtí go gceadaíonn tú é:",
     "items": [
       "<strong>Is tusa a roghnaíonn gach bosca.</strong> Ar an scáileán ceadaithe, cuir tic le <strong>Léigh na boscaí poist roghnaithe</strong>, agus ansin le gach bosca a bhfuil cead ag an aip é a léamh. Feiceann tú seoladh gach bosca agus cé acu an leatsa é nó an bhfuil sé roinnte leis an bhfoireann. Níl tic le haon cheann ar dtús, agus faigheann gach foireann bhreise a rogha féin.",
       "<strong>Ní chuirtear aon rud leis níos déanaí.</strong> Ní áirítear riamh bosca a cheanglaíonn tú ina dhiaidh sin. Chun an liosta a athrú, cúlghair an aip faoi <strong>Socruithe › Slándáil › Nessie MCP</strong> agus ceangail arís í.",
