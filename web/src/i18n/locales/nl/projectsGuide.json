@@ -115,7 +115,7 @@
       "Kies onder <strong>Project verwijderen</strong> de optie <strong>Project verwijderen</strong>, en daarna <strong>Verwijderen</strong>."
     ],
     "after": [
-      "Verwijderen kan niet ongedaan worden gemaakt. Nessie weigert zolang het project nog documenten bevat of computers heeft die ermee zijn gedeeld, en linkt je naar elk ervan, zodat er niets per ongeluk verloren gaat. Een project dat een team spiegelt, kan niet worden verwijderd. Wil je het alleen uit het zicht hebben, archiveer het dan."
+      "Verwijderen kan niet ongedaan worden gemaakt. Nessie weigert zolang het project nog documenten bevat of computers heeft die ermee zijn gedeeld, en linkt je naar elk ervan, zodat er niets per ongeluk verloren gaat. Een project dat een team spiegelt, kan niet worden verwijderd. Wil je het alleen uit het zicht hebben, archiveer het dan. Verplaats of verwijder de resterende documenten en probeer het project daarna opnieuw te verwijderen."
     ]
   },
   "words": {
