@@ -42,6 +42,8 @@ file inputs remain an explicit human-picker boundary.
 | Uploaded document | Original source chunks and browser-local staging followed by a version-fenced ordinary file upload, regardless of format |
 | Wireframe preview | Package file inspection and atomic revision-fenced edits through the existing package owner |
 | Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
+| Newsletter design store | Bounded design inventory, kind/search filter through the search box's state, whose pictures, open, colour scheme, font pair, preview width, back and Use this design through the store's own state and `onUse` |
+| Newsletter brand panel | Trade, pages-elsewhere list, clearing one place's own picture and opening the existing picture picker, through the settings write the controls make; choosing a picture stays with the picker |
 | Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
 | Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |
 | Native coding-session page | Authored current-page recent reads, request fields, native actions and receipt recovery; qualification and T3/source/resource gaps remain open in [session WebMCP](session-webmcp.md) |
@@ -115,6 +117,13 @@ The newsletter semantic-capability journey inspects and dispatches a fresh
 capability in one browser evaluation, avoiding an artificial Playwright/CDP gap
 between its ref and execution; its callback still checks the supplied
 newsletter observation against current selected block and document state.
+`test:e2e:site-agent-newsletter-designs` renders the actual `DesignStore` in a
+dialog and `BrandSettings` over a schema-checked settings endpoint at 1280 and
+390 px: it filters, searches in Czech, names a trade (asserting the settings
+write), opens a design, picks a colour scheme and font pair, switches width
+(refused on a phone, where none is offered), uses the design, then sets the
+trade and pages, clears a picture and opens the picker, behind which the
+panel's tools are withdrawn. Screenshots go to `SITE_AGENT_PILOT_EVIDENCE_DIR`.
 Live model navigation and real reviewed publication require normal sign-in and
 separate finite receipts. Customer billing proof still requires UOA customer
 credit readback; Ledger attribution is a different observation.
