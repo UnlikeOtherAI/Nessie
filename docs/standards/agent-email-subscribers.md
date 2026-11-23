@@ -50,7 +50,11 @@ organisation (every recipient is a member), and the room the run works in when
 every recipient can read it (a team-public room, or one each is a member of).
 The room counts as read whether or not the sink recorded it, because its
 history is in the run's context. Anything else the run read (a person's own
-material, another room, mail, a closed project) is a restriction.
+material, another room, mail, a closed project) is a restriction. The email's
+pictures are read before the gate decides (`admitSendBodyMedia`, as
+`email_send`'s are), so a person's own picture in a block is a restriction
+too; a picture saved from a public address (`web_picture_save`) is not
+([travel search](travel-search.md)).
 
 - **No restriction**: the structural gate (`buildSubscriberEmailApprovalHook`,
   beside `email_send`'s in the loop's `composeStructuralGates`) lets the call
@@ -103,9 +107,11 @@ its enabling person's authority, suppression, 30 an hour). The copy's
 person and any approval. At the provider boundary `assertExternalReplyDelivery`
 hands such a copy to `assertSubscriberEmailDelivery`
 (`worker/src/control/agent-email/subscriber-delivery.ts`): the person still
-has the switch on, the copy goes to them alone, a run of this agent wrote it,
-and an approved send still has its consumed approval. Anything else cancels
-the copy. A send's id is derived from its tool call, so a replay queues
+has the switch on, is still an active member of the team at that same address
+in the live roster (`resolveSubscriberRecipients`, read again), the copy goes
+to them alone, a run of this agent wrote it, and an approved send still has its
+consumed approval. Anything else cancels the copy; a roster that cannot be read
+right now defers it. A send's id is derived from its tool call, so a replay queues
 nothing new; at most `AGENT_SUBSCRIBER_EMAILS_PER_DAY` (3) sends per agent in
 24 hours.
 
@@ -126,6 +132,8 @@ nothing new; at most `AGENT_SUBSCRIBER_EMAILS_PER_DAY` (3) sends per agent in
   footer, and the delivery check.
 - `api/test/agent-email-subscription-db.test.ts` (with `DATABASE_URL`): the
   switch, the grant, and the review preview for the reviewer alone.
+- `worker/test/db/web-picture-read.test.ts` (with `DATABASE_URL`): a picture
+  saved from the web records no source; a person's own upload records theirs.
 - `pnpm --filter @nessie/schemas test`: the subscriber footer in every language.
 - The family helpers gates ([family helpers](../testing/focused-gates/family-helpers.md)).
 - Live delivery needs SES production access; while the account is sandboxed

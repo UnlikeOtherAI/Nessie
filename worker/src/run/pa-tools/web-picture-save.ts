@@ -80,6 +80,10 @@ export const runWebPictureSaveTool = async (
     organizationId: context.channel.organizationId,
     uploaderId: ownerId,
   })
+  // Where the bytes came from: a run that reads this file records no disclosure source
+  // (attachment-read-access.ts). Without the row it is read as the person's own file, which only restricts more.
+  await context.prisma.webPicture.create({ data: { attachmentId: attachment.id,
+    organizationId: context.channel.organizationId, sourceUrl: url.toString() } })
   return {
     inputSummary: url.host,
     outputPreview: ownerId

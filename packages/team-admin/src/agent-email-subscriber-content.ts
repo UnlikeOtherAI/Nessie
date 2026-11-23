@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   emptyNewsletterDocument,
+  formatEmailPictureSource,
   newsletterSubscriberFooterWordsFor,
   renderNewsletterHtml,
   renderNewsletterText,
@@ -62,6 +63,11 @@ export const subscriberEmailPictureIds = (document: NewsletterEmailDocument): st
   walk(document.content)
   return [...ids]
 }
+
+/** The email's pictures as the media pipeline reads a body, one picture each, to admit and to publish them. */
+export const subscriberEmailPictureBody = (pictureIds: readonly string[]): string =>
+  pictureIds.map((attachmentId) => `![picture](${formatEmailPictureSource({ attachmentId, variant: 'plain' })})`)
+    .join('\n\n')
 
 /** Where a reader switches the emails off: the family's Helpers page, or the agent's page at work. */
 export const subscriberEmailStopUrl = async (

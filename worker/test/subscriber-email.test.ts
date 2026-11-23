@@ -97,14 +97,24 @@ const queued = { approvalId: null, bccAddresses: [], ccAddresses: [], mailboxId:
   sentByRunId: 'run', toAddresses: ['parent@example.com'] }
 const binding = { agentId: AGENT, approvalId: null, sendId: '00000000-0000-4000-8000-00000000b001',
   subscriptionId: '00000000-0000-4000-8000-00000000b002', userId: OTHER_PARENT, version: 1 as const }
-const deliveryDb = (subscription: object | null) => ({
-  agentEmailSubscription: { findUnique: async () => subscription },
-  agentMailbox: { findUnique: async () => ({ agentId: AGENT, principalUserId: null, teamId: TEAM }) },
+// An unbound install: the team's roster is its own membership, read live at each check.
+const deliveryDb = (subscription: object | null, members: readonly { id: string; email: string }[] = [
+  { email: 'parent@example.com', id: OTHER_PARENT },
+]) => ({
+  agentEmailSubscription: {
+    findMany: async () => (subscription ? [{ id: binding.subscriptionId, user: { email: null, uoaSub: null },
+      userId: OTHER_PARENT }] : []),
+    findUnique: async () => subscription,
+  },
+  agentMailbox: { findUnique: async () => ({ agentId: AGENT, createdByUserId: PARENT, id: 'mailbox',
+    inferenceOrigin: null, organizationId: ORG, principalUserId: null, teamId: TEAM }) },
   approvalRequest: { count: async () => 0 },
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   run: { findUnique: async () => ({ agentId: AGENT }) },
+  teamMember: { findMany: async () => members.map((member) => ({ user: { ...member, uoaSub: null } })) },
 }) as unknown as PrismaClient
 
-test('a queued copy is sent only while its person has the switch on, to them alone', async () => {
+test('a queued copy is sent only while its person has the switch on, is in the team, and gets it alone', async () => {
   const on = { agentId: AGENT, teamId: TEAM, userId: OTHER_PARENT }
   await assertSubscriberEmailDelivery(deliveryDb(on), queued, binding)
   await assert.rejects(assertSubscriberEmailDelivery(deliveryDb(null), queued, binding), /switched these emails off/)
@@ -112,4 +122,8 @@ test('a queued copy is sent only while its person has the switch on, to them alo
     { ...queued, ccAddresses: ['someone@example.com'] }, binding), /changed after it was queued/)
   await assert.rejects(assertSubscriberEmailDelivery(deliveryDb(on), queued,
     { ...binding, approvalId: '00000000-0000-4000-8000-00000000b003' }), /changed after it was queued/)
+  await assert.rejects(assertSubscriberEmailDelivery(deliveryDb(on, []), queued, binding),
+    /no longer in the team/, 'somebody who left the team after the copy was queued')
+  await assert.rejects(assertSubscriberEmailDelivery(deliveryDb(on, [{ email: 'new@example.com', id: OTHER_PARENT }]),
+    queued, binding), /no longer in the team at this address/, 'an address that changed since')
 })
