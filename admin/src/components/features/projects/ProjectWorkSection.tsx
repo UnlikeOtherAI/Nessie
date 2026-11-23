@@ -9,7 +9,7 @@ import { SectionOverflowHint } from '../../shared/SectionOverflowHint'
 import { statusLabel } from './kanban/kanban-config'
 import { taskStatusTone } from './kanban/task-status-presentation'
 import { formatTaskDate } from './kanban/task-meta'
-import { projectBoardName } from './board-name-presentation'
+import { projectBoardName } from '../../../facades/boards/board-name-presentation'
 import {
   DashboardSectionCard,
   SectionNotice,

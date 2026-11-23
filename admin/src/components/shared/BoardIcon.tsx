@@ -1,4 +1,4 @@
-import { BOARD_ICON } from '../../../../navigation/project-sections'
+import { BOARD_ICON } from '../../navigation/project-sections'
 
 type BoardIconProps = {
   className?: string

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { projectBoardColumnName, projectBoardName } from '../src/components/features/projects/board-name-presentation.js'
+import { projectBoardColumnName, projectBoardName } from '../src/facades/boards/board-name-presentation.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 await initializeLocalization()

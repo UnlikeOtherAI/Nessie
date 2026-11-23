@@ -175,7 +175,7 @@ test('every project section row carries a glyph, and Board is plural', () => {
   // can be given an emoji; `BOARD_ICON` is what it falls back to.
   assert.match(sectionItems, /<BoardIcon/)
   assert.match(
-    source('components/features/projects/kanban/BoardIcon.tsx'),
+    source('components/shared/BoardIcon.tsx'),
     /<BOARD_ICON[^>]*strokeWidth=\{1\.8\}/,
   )
 })
