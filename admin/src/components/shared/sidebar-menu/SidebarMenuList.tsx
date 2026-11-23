@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { Suspense, useMemo, useState, type ReactNode } from 'react'
 
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -13,7 +14,11 @@ import {
 } from './model'
 import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { SidebarMenuRowShell } from './SidebarMenuRow'
-import { SidebarMenuReorder, SidebarMenuSortableRow } from './SidebarMenuReorder'
+
+// Dragging rows into another order needs the drag library, and only a movable
+// list does (docs/standards/admin/first-load.md).
+const SidebarMenuReorderList = lazyDoorway(() =>
+  import('./SidebarMenuReorder').then((module) => module.SidebarMenuReorderList))
 
 const domId = (menuId: string, id: string): string =>
   `sidebar-menu-${menuId}-${id.replace(/[^a-zA-Z0-9_-]/gu, '-')}`
@@ -91,11 +96,7 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
   const shape = listShape(state.items, { level, sectioned })
   const more = state.more
   const reorder = state.reorder
-  const rows = state.items.map((item) => item.kind === 'row' && reorder?.ids.includes(item.id) ? (
-    <SidebarMenuSortableRow key={item.id} reorder={reorder} row={item}>
-      {(dragHandle) => <Row dragHandle={dragHandle} row={item} shape={shape} />}
-    </SidebarMenuSortableRow>
-  ) : <Item item={item} key={item.id} shape={shape} />)
+  const renderItem = (item: SidebarMenuItem) => <Item item={item} key={item.id} shape={shape} />
   return (
     <div
       aria-label={reorder ? menuLabel : undefined}
@@ -107,13 +108,20 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
       ref={setElement}
     >
       {reorder ? (
-        <SidebarMenuReorder
-          labels={new Map(state.items.filter((item) => item.kind === 'row').map((row) => [row.id, row.label]))}
-          reorder={reorder}
-          root={root}
-          disabledIds={state.items.filter((item) => item.kind === 'row' && item.disabled).map((row) => row.id)}
-        >{rows}</SidebarMenuReorder>
-      ) : rows}
+        <Suspense
+          fallback={state.items.map((item) => item.kind === 'row' && reorder.ids.includes(item.id)
+            ? <PendingSortableRow key={item.id} row={item} shape={shape} />
+            : renderItem(item))}
+        >
+          <SidebarMenuReorderList
+            items={state.items}
+            renderItem={renderItem}
+            renderRow={(row, dragHandle) => <Row dragHandle={dragHandle} row={row} shape={shape} />}
+            reorder={reorder}
+            root={root}
+          />
+        </Suspense>
+      ) : state.items.map(renderItem)}
       {more ? (
         <div
           className="sidebar-menu-row"
@@ -204,6 +212,29 @@ const Row = ({ dragHandle, row, shape }: {
     </div>
   )
 }
+
+/**
+ * A movable row while the drag library is on its way: the row as it will be
+ * drawn, its handle in place and not yet answering, so nothing moves when the
+ * list becomes movable.
+ */
+const PendingSortableRow = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape }) => (
+  <div
+    className="sidebar-menu-sortable"
+    data-sidebar-reorder-disabled={row.disabled ? 'true' : undefined}
+    data-sidebar-reorder-id={row.id}
+  >
+    <Row
+      dragHandle={(
+        <span aria-hidden="true" className="sidebar-menu-control sidebar-menu-drag-handle">
+          <Icon name="grip" size="sm" />
+        </span>
+      )}
+      row={row}
+      shape={shape}
+    />
+  </div>
+)
 
 const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListShape }) => {
   const { expansion, menuId } = useSidebarMenu()
