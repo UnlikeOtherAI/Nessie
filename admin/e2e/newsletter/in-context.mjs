@@ -70,6 +70,10 @@ export const walkInContext = async (browser, width, shoot) => {
     // The record page also asks whether anyone is watching the record: nobody is.
     if (path.endsWith('/watch/targets')) return json(route, { agentIds: [] })
     if (path.endsWith('/watch')) return json(route, { watch: null })
+    // And for the record's next steps: there are none.
+    if (path === '/api/comms/tasks' && method === 'GET') {
+      return json(route, { items: [], meta: { page: 1, pageCount: 1, total: 0, pageSize: 3 } })
+    }
     return fixture.respond(route, request)
   })
   const tab = await context.newPage()
