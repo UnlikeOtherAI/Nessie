@@ -42,7 +42,7 @@ const wordsOf = (text: string): string[] => text.normalize('NFD').replace(/\p{M}
   .split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 
 /** How many letters a word may be off by and still be the word meant: none when short, two when long. */
-const slack = (word: string): number => (word.length >= 8 ? 2 : word.length >= 4 ? 1 : 0)
+const slack = (word: string): number => (word.length >= 9 ? 2 : word.length >= 5 ? 1 : 0)
 
 /** Edit distance between two words (a swap of neighbours counts once), given up past `limit`. */
 const distance = (one: string, other: string, limit: number): number => {
