@@ -162,7 +162,7 @@ test('opening a space makes it the New menu target and Tree creates folders in p
   assert.match(tree, /createFolderColumnKey/)
   // Selecting a space opens it and pressing it again does not close it: only
   // the chevron closes a space, and selecting anything opens it again.
-  const expansion = readSource('../src/components/features/knowledge/finder/useDocumentsTreeExpansion.ts')
+  const expansion = readSource('../src/components/shared/useDocumentsTreeExpansion.ts')
   assert.match(expansion, /useEffect\(\(\) => \{ setClosedSpaceId\(null\) \}, \[selectedSpaceId\]\)/)
   assert.match(tree, /onSelect: openOnTreePress\(open\)/)
   assert.match(tree, /onToggle: \(\) => \(expanded \? input\.onCloseSpace\(spaceId\) : open\(\)\)/)

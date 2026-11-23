@@ -1,7 +1,7 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
-import type { BoardColumnRecord, BoardRecord } from '../../../facades/boards/hooks'
+import type { BoardColumnRecord, BoardRecord } from './hooks'
 
 export const projectBoardName = (board: Pick<BoardRecord, 'name' | 'systemNameKey'>, t: TFunction<'projects'>): string =>
   board.systemNameKey ? t(`boardNames.board.${board.systemNameKey}`) : board.name

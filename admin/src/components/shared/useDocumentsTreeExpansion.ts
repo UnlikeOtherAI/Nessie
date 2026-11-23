@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { groupExpansionId, type SidebarMenuExpansionController } from '../../../shared/sidebar-menu'
+import { groupExpansionId, type SidebarMenuExpansionController } from './sidebar-menu'
 
 const PAGE = 'page:'
 const FOLDER = 'folder:'
 
+/**
+ * A folder's id among what is open. The Projects menu reads it too: the
+ * documents a Docs tab publishes into it open and close by the same id.
+ */
 export const pageExpansionId = (pageId: string): string => `${PAGE}${pageId}`
 
 const opened = (current: ReadonlySet<string>, ids: readonly string[]): ReadonlySet<string> =>

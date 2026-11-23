@@ -7,7 +7,7 @@ import {
   resetProjectDocumentsMenus,
   retireProjectDocumentsMenu,
   type ProjectDocumentsMenu,
-} from '../src/components/features/knowledge/finder/project-documents-menu'
+} from '../src/components/shared/project-documents-menu'
 
 // A project's Docs tab publishes its documents for the Projects menu while it
 // is in Tree view; the menu reads them by project.

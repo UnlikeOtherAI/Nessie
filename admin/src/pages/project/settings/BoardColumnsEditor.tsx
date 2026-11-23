@@ -9,7 +9,7 @@ import { EmojiField } from '../../../components/shared/EmojiField'
 import { Icon } from '../../../components/primitives/icons'
 import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { projectBoardColumnName } from '../../../components/features/projects/board-name-presentation'
+import { projectBoardColumnName } from '../../../facades/boards/board-name-presentation'
 import { usePatchQueue } from '../../../hooks/usePatchQueue'
 import { SortableSettingsItem, SortableSettingsList } from '../../../components/shared/SortableSettingsList'
 
