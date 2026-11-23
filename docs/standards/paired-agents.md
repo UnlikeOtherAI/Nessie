@@ -267,9 +267,43 @@ authorization server the profile describes, at the API origin:
 
 An OAuth credential is one `AgentAccessCredential` row like any other —
 listed, revocable, audited the same way — whose access token lives an hour
-(`accessExpiresAt`) beside a rotating `nagr1_` refresh token, while
-`expiresAt` stays the date the person agreed to. Neither token works after it.
-A `nagr1_` token is never a bearer: the global hook only recognises `nag1_`.
+(`accessExpiresAt`) beside a rotating `nagr1_` refresh token. Neither token works
+after `expiresAt`. A `nagr1_` token is never a bearer: the global hook only
+recognises `nag1_`.
+
+### Lasting connections
+
+A refreshing connection (every OAuth client, and a device-grant client that
+asked for `refresh: true`) lasts until it is revoked or goes 90 days unused,
+following [the plan](../plans/2026-11-22-lasting-mcp-connections.md):
+
+- **Grant, not sign-in.** Issuance asks UOA for an agent connection grant per
+  team, from the approver's live proof (`issueAgentConnectionGrant`, request id
+  derived from the approval and team so a retried redemption recovers the same
+  grant). Its handle is sealed as a `uoa_assurance_credentials` row of kind
+  `agent_grant`; the credential's `uoaIdentity` names that row, so everything
+  the program starts signs through the one custody resolver as
+  `agent_grant` instead of `assurance_ref`. UOA admits that only for token
+  exchange and organisation reads, never where a person must be present.
+- **Only its own use keeps it alive.** Each MCP call and refresh renews the
+  grant with `touch: true` (`readDelegatedCredentialAuthority` with `grant`),
+  reads the person's current role from the answer, and slides `expiresAt`
+  forward to UOA's deadline, never back. A call in one of the connection's
+  further teams renews that team's own grant the same way (`admitAgentTeam`),
+  so each team's idle clock follows its own use. The grant handle exists only
+  sealed; the row's `assuranceId` names the UOA request.
+- **Replay ends it.** Every rotated refresh token is kept in
+  `agent_refresh_token_retirements`. Within 120 seconds a retired token gets
+  the same successor back (sealed under `agent.refresh.successor`); later it
+  revokes the connection and its grants (`refresh-replay.ts`). Refresh is
+  serialised per credential with a row lock.
+- **Revoke ends the grants.** The person's Revoke, RFC 7009 revocation and a
+  replayed authorization code also revoke every UOA grant the credential held
+  (`endAgentCredentialGrants`).
+- **No grant, old rules.** Where UOA refuses a grant, or a deployment has no
+  UOA settings or `NESSIE_API_PUBLIC_URL`, the credential stays bound to the
+  approver's sign-in deadline as before; so does a device-grant client that
+  did not ask for refresh. The consent panel says which (`lastsWhileUsed`).
 
 A signed-out person who follows a consent link signs in and lands back on it
 (`admin/src/navigation/sign-in-continuation.ts`). Only these program links
@@ -329,8 +363,12 @@ authorization-code redirect is unavailable to it.
 2. The human opens the URI while signed in, sees **which agent, as whom, until
    when, and what it will be able to do**, and allows or refuses.
 3. `POST /mcp/auth/token`, polled, honouring `authorization_pending` /
-   `slow_down` / `expired_token` / `access_denied` → the `nag1_` credential,
-   which lives until its expiry and has no refresh token.
+   `slow_down` / `expired_token` / `access_denied` → the `nag1_` credential.
+   Without `refresh` it lives until the approver's sign-in ends and has no
+   refresh token. A client that started with `"refresh": true` also gets a
+   `refresh_token` and `expires_in` (one hour), and refreshes at the same route
+   with `{ "grantType": "refresh_token", "refreshToken": "…" }`; its connection
+   lasts while used (see Lasting connections).
 
 The device endpoints take JSON (the agent names itself), which RFC 8628's form
 does not, so they are advertised under `x-nessie-device-authorization` in the

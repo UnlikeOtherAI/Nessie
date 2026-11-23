@@ -21,6 +21,9 @@ import {
 import { isAdminActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
+import { agentGrantDeps, endAgentCredentialGrants } from '../services/mcp-agent/agent-connection-grant.js'
+import { refreshAgentAccessCredential } from '../services/mcp-agent/oauth-tokens.js'
+import type { MintedAgentCredential } from '../services/mcp-agent/agent-credential.js'
 
 /**
  * Pairing an agent with a person's account (RFC 8628), and managing what that
@@ -39,17 +42,35 @@ const StartDeviceBodySchema = z.object({
   /** Whatever the client calls itself. Untrusted display text. */
   clientName: z.string().min(1).max(120),
   scopes: z.array(ScopeSchema).min(1),
+  /** Ask for an hour-long access token plus a rotating refresh token; only these connections last while used. */
+  refresh: z.boolean().optional(),
 })
 
-const DeviceTokenBodySchema = z.object({
-  deviceCode: z.string().min(1),
-  label: z.string().min(1).max(120).optional(),
-})
+const DeviceTokenBodySchema = z.union([
+  z.object({
+    deviceCode: z.string().min(1),
+    label: z.string().min(1).max(120).optional(),
+  }),
+  /** A refreshing device client trades its refresh token for a new pair; the old pair stops working. */
+  z.object({ grantType: z.literal('refresh_token'), refreshToken: z.string().min(1) }),
+])
 
 const ApproveBodySchema = z.object({
   approve: z.boolean(),
   scopes: z.array(ScopeSchema).default([]),
   userCode: z.string().min(1),
+})
+
+/** RFC 8628 §3.5 token response; a refreshing client also gets its rotating refresh token. */
+const deviceTokenBody = (minted: MintedAgentCredential) => ({
+  access_token: minted.token,
+  expires_at: minted.credential.expiresAt.toISOString(),
+  scope: minted.credential.scopes.join(' '),
+  token_type: 'Bearer',
+  ...(minted.refreshToken && minted.credential.accessExpiresAt ? {
+    refresh_token: minted.refreshToken,
+    expires_in: Math.max(0, Math.floor((minted.credential.accessExpiresAt.getTime() - Date.now()) / 1000)),
+  } : {}),
 })
 
 export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -65,6 +86,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       const started = await startDeviceAuthorization(prisma, {
         clientName: body.clientName,
         scopes: body.scopes,
+        ...(body.refresh === undefined ? {} : { refresh: body.refresh }),
       })
 
       // The ADMIN origin, not this one. The person approving opens a page in
@@ -104,20 +126,22 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       const body = parseInput(DeviceTokenBodySchema, request.body, reply)
       if (!body) return reply
 
+      const authorizeWithCustody = (organizationId: string, identity: Parameters<typeof authorizeUoaRequest>[1]) =>
+        authorizeUoaRequest(organizationId, identity, { assuranceResolver: deps.uoaAssuranceResolver })
+      if ('grantType' in body) {
+        const refreshed = await refreshAgentAccessCredential(prisma, { refreshToken: body.refreshToken,
+          scope: undefined }, authorizeWithCustody, agentGrantDeps(deps))
+        if (refreshed.kind !== 'issued') {
+          return reply.code(refreshed.kind === 'temporarily_unavailable' ? 503 : 400).send({ error: refreshed.kind })
+        }
+        return reply.code(200).send(deviceTokenBody(refreshed.credential))
+      }
       const result = await redeemDeviceAuthorization(prisma, {
         deviceCode: body.deviceCode,
         ...(body.label === undefined ? {} : { label: body.label }),
-      }, (organizationId, identity) => authorizeUoaRequest(organizationId, identity,
-        { assuranceResolver: deps.uoaAssuranceResolver }))
+      }, authorizeWithCustody, agentGrantDeps(deps))
 
-      if (result.kind === 'issued') {
-        return reply.code(201).send({
-          access_token: result.credential.token,
-          expires_at: result.credential.credential.expiresAt.toISOString(),
-          scope: result.credential.credential.scopes.join(' '),
-          token_type: 'Bearer',
-        })
-      }
+      if (result.kind === 'issued') return reply.code(201).send(deviceTokenBody(result.credential))
 
       // RFC 8628 §3.5 keeps every polling outcome at 400 with a
       // machine-readable `error` — including the ones that are not failures at
@@ -170,6 +194,8 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       // hardcode ninety days and drift the day that changes.
       credentialExpiresAt: new Date(Math.min(Date.now() + AGENT_CREDENTIAL_TTL_MS,
         proof?.expiresAt.getTime() ?? Number.POSITIVE_INFINITY)).toISOString(),
+      // A refreshing connection lives on a UOA grant its own use keeps alive: no fixed date.
+      lastsWhileUsed: pending.refreshTokens && Boolean(proofId && config.api.publicUrl),
       requestedScopes: pending.requestedScopes,
     })
   })
@@ -289,6 +315,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       credentialId,
       organizationId: actorContext.tenant.organizationId,
     })
+    if (revoked) await endAgentCredentialGrants(prisma, agentGrantDeps(deps), [credentialId])
     return createApiResponse({ revoked })
   })
 

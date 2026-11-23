@@ -6,6 +6,7 @@ import { createUoaAssuranceResolver, resolveUoaAssuranceReference } from '../src
 import { encryptWithKeyRing, toEncryptionKeyRing } from '../src/secret-crypto.js'
 import { UOA_DECISION_MAX_AGE_MS, validateUoaAssurance } from '../src/uoa-assurance-validation.js'
 import { createUoaSubjectAssertion } from '../src/uoa-delegated-identity.js'
+import { agentGrantReference, uoaProofClaims } from '../src/uoa-proof-claims.js'
 
 const key = 'isolated-test-encryption-key-with-sufficient-length'
 const identity = { subject: 'person', organizationId: 'org-a', teamId: 'team-a', tokenVersion: 7,
@@ -59,6 +60,24 @@ test('product assertion resolves confidential proof at signing and excludes loca
   assert.ok(!JSON.stringify(identity).includes('confidential-upstream-reference'))
 })
 
+
+test('a grant custody row signs as agent_grant, never as a session proof', async () => {
+  const handle = randomUUID()
+  const grant = { ...record, kind: 'agent_grant', agentGrantRequestId: randomUUID(),
+    ...encryptWithKeyRing(toEncryptionKeyRing(key), 'uoa.assurance', handle) }
+  const assuranceResolver = resolverFor(grant)
+  assert.equal(await resolveUoaAssuranceReference(identity, assuranceResolver), agentGrantReference(handle))
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const assertion = await createUoaSubjectAssertion({ authBaseUrl: 'https://auth.example',
+    clientSecret: 'secret', configUrl: 'https://nessie.example/config', kid: 'test',
+    privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
+    sourceDomain: 'nessie.example', assuranceResolver }, identity, 'https://auth.example/org')
+  const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+  assert.equal(payload.agent_grant, handle)
+  assert.equal(payload.assurance_ref, undefined)
+  assert.deepEqual(uoaProofClaims('session-reference'), { assurance_ref: 'session-reference' })
+  assert.deepEqual(uoaProofClaims(undefined), {})
+})
 
 test('use-time admission preserves authoritative deadlines and rejects missing, stale or failed proof', async () => {
   const assuranceResolver = resolverFor(record)

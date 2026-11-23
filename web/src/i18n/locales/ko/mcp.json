@@ -75,16 +75,16 @@
       "intro": "이 부분을 제대로 이해해야 합니다. 권한이 붙은 API 키라는 가장 자연스러운 머릿속 모델이 잘못되었기 때문입니다.",
       "notIdentity": "<strong>페어링된 자격 증명은 결코 신원이 아닙니다.</strong> 그것은 한 사람을 가리키며, 모든 도구 호출은 그 사람으로서, HTTP 경로가 호출하는 것과 같은 서비스 함수를 대상으로 실행됩니다. 따라서 에이전트는 자격을 빌려준 사람이 클릭으로 닿을 수 없는 것에는 닿을 수 없습니다. 범위는 그 도달 범위를 좁히기만 할 뿐이며, 넓히는 범위는 없습니다.",
       "liveness": "활성 상태는 매 호출마다 다시 읽으며, 토큰에서 신뢰하지 않습니다. 취소, 만료, 사용자의 토큰 버전, 조직 멤버십, 현재 역할이 모두 해당합니다. 강등, 비활성화, 또는 “모든 곳에서 나를 로그아웃”은 자격 증명의 만료 시점이 아니라 에이전트의 다음 호출에서 적용됩니다.",
-      "token": "토큰은 불투명하며 <code>nag1_</code> 접두사가 붙고, SHA-256 해시로만 보관되며, 90일 동안 유효합니다. MCP 엔드포인트가 아닌 다른 경로에서는 특정 <code>403</code>으로 거부됩니다. 다른 곳에 제시하는 것은 재시도할 수 있는 부분 성공이 아닙니다. 이것이 “에이전트에게 보드를 빌려줬다”가 “계정을 빌려줬다”를 뜻하지 않게 막아 줍니다."
+      "token": "토큰은 불투명하며 <code>nag1_</code> 접두사가 붙고, SHA-256 해시로만 보관됩니다. 갱신하는 연결은 취소되거나 90일 동안 사용되지 않을 때까지 유지되며, 갱신하지 않는 연결은 승인한 사람의 로그인이 끝날 때까지 유지됩니다. MCP 엔드포인트가 아닌 다른 경로에서는 특정 <code>403</code>으로 거부됩니다. 다른 곳에 제시하는 것은 재시도할 수 있는 부분 성공이 아닙니다. 이것이 “에이전트에게 보드를 빌려줬다”가 “계정을 빌려줬다”를 뜻하지 않게 막아 줍니다."
     },
     "connect": {
       "heading": "연결하는 두 가지 방법",
-      "browser": "브라우저를 열 수 있는 앱, 즉 ChatGPT, Claude, Claude Code, Codex는 MCP 인가 프로필을 사용합니다. PKCE(S256)를 쓰는 OAuth 2.1, <code>POST /mcp/oauth/register</code>의 동적 클라이언트 등록, 갱신 토큰, 리소스 지시자를 사용합니다. 앱은 사람을 <code>/settings/security</code>로 보내고, 그 사람은 앱이 할 수 있는 일과 자신의 팀 중 어디에 닿게 할지 고릅니다. 그러면 브라우저가 코드와 함께 앱으로 돌아갑니다. 액세스 토큰은 1시간 동안 유효하며 갱신됩니다. 연결은 90일 동안 유지됩니다.",
+      "browser": "브라우저를 열 수 있는 앱, 즉 ChatGPT, Claude, Claude Code, Codex는 MCP 인가 프로필을 사용합니다. PKCE(S256)를 쓰는 OAuth 2.1, <code>POST /mcp/oauth/register</code>의 동적 클라이언트 등록, 갱신 토큰, 리소스 지시자를 사용합니다. 앱은 사람을 <code>/settings/security</code>로 보내고, 그 사람은 앱이 할 수 있는 일과 자신의 팀 중 어디에 닿게 할지 고릅니다. 그러면 브라우저가 코드와 함께 앱으로 돌아갑니다. 액세스 토큰은 1시간 동안 유효하며, 각 갱신 토큰은 한 번만 쓸 수 있습니다. 연결은 취소되거나 90일 동안 사용되지 않을 때까지 유지됩니다.",
       "device": "명령줄 에이전트는 브라우저를 제어하지 않으며 콜백 URL을 호스팅할 수도 없으므로, 대신 기기 인가 부여(RFC 8628)로 페어링합니다.",
       "steps": [
         "에이전트는 <code>clientName</code>과 원하는 <code>scopes</code>를 담아 <code>POST /mcp/auth/device</code>를 호출합니다. 그러면 <code>device_code</code>, 짧은 <code>user_code</code>, <code>verification_uri</code>, 쿼리에 코드가 이미 들어 있는 <code>verification_uri_complete</code>, 그리고 폴링 <code>interval</code>과 <code>expires_in</code>을 돌려받습니다. 에이전트는 그 URI를 출력합니다.",
         "사람이 로그인한 상태에서 <code>/settings/security</code>에서 그 URI를 엽니다. 어떤 에이전트가 요청하는지, 어느 계정으로 작동할지, 언제까지인지, 정확히 무엇을 할 수 있을지를 보고 <strong>허용</strong> 또는 <strong>허용 안 함</strong>을 고릅니다.",
-        "에이전트는 <code>deviceCode</code>와 함께 <code>POST /mcp/auth/token</code>을 폴링하며, <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, <code>access_denied</code>를 따릅니다. 성공하면 <code>{ access_token, token_type, scope, expires_at }</code>을 받습니다."
+        "에이전트는 <code>deviceCode</code>와 함께 <code>POST /mcp/auth/token</code>을 폴링하며, <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, <code>access_denied</code>를 따릅니다. 성공하면 <code>{ access_token, token_type, scope, expires_at }</code>을 받습니다. <code>\"refresh\": true</code>로 시작한 에이전트는 <code>refresh_token</code>과 <code>expires_in</code>도 받고, 같은 경로에서 갱신하며, 사용되는 동안 연결을 유지합니다."
       ],
       "humanStep": "어느 방법이든 사람이 참여하는 단계가 있습니다. 자격 증명은 사람의 권한을 물려받으므로, 사람이 그것을 빌려주기로 선택해야 합니다. 여기에는 아무것도 없는 데서 접근을 만들어 내는 기능이 없습니다. 연결 기능은 <code>/admin/security?tab=programs</code>에서 조직 전체에 대해 끌 수도 있으며, 그 답은 에이전트가 시작할 때가 아니라 누군가 연결을 허용할 때 확인됩니다."
     },

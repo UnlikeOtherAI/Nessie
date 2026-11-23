@@ -39,7 +39,7 @@
       "<strong>Cad is féidir léi a dhéanamh.</strong> Clár a léamh agus a athrú, doiciméid a léamh agus iad a scríobh mar dhréachtaí, Clients a léamh, obair i Clients, custaiméirí a theachtaireacht, suíomh gréasáin do fhoirne a oibriú, gníomhairí a léamh, agus gníomhairí a chruthú agus a athrú. Tá teachtaireacht chuig custaiméirí, suíomh gréasáin a oibriú, agus gníomhairí a chruthú agus a athrú as mura gcasann tú ar iad. Níl foilsiú doiciméid ina cheadúnas riamh: ní féidir leis an aip ach iarraidh, agus ceadaíonn tusa gach ceann acu.",
       "<strong>Cé na foirne.</strong> An fhoireann ina bhfuil tú, agus aon fhoireann eile d’eagraíochta a chliceálann tú. Oibríonn an aip i bhfoireann amháin ag an am agus ní bhogann sí rud ar bith idir iad."
     ],
-    "lifetime": "Maireann nasc 90 lá. Ina dhiaidh sin, nasc an aip arís."
+    "lifetime": "Maireann nasc go dtí go gcúlghairfidh tú é, nó go dtí go mbeidh an aip 90 lá gan an nasc a úsáid. Gach uair a úsáideann an aip é, tosaíonn na 90 lá arís."
   },
   "can": {
     "heading": "Cad is féidir léi a dhéanamh",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Má théann rud éigin mícheart",
     "items": [
-      "<strong>“Nasc Nessie arís.”</strong> Tá na 90 lá istigh, cúlghairmeadh an nasc, nó logáil tú amach i ngach áit. Bain Nessie ón aip agus cuir leis arís é.",
+      "<strong>“Nasc Nessie arís.”</strong> Tá an aip 90 lá gan an nasc a úsáid, cúlghairmeadh an nasc, nó logáil tú amach i ngach áit. Bain Nessie ón aip agus cuir leis arís é.",
       "<strong>“Tá an t-iarratas nasctha seo imithe in éag nó freagraíodh cheana é.”</strong> Fanann an scáileán ceadaithe deich nóiméad. Tosaigh ag nascadh arís ón aip.",
       "<strong>Deir uirlis go bhfuil cead ar iarraidh.</strong> Níor chas tú air nuair a cheadaigh tú an aip. Cúlghairmigh an nasc agus nasc arís é, agus cas air.",
       "<strong>“Ní féidir leis an nasc seo an fhoireann a shroicheadh a thuilleadh…”</strong> D’fhág tú an fhoireann sin. Leanann foirne eile an nasc ag obair; nasc arís chun í a chur ar ais.",

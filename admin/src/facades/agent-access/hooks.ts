@@ -31,6 +31,8 @@ export type PendingAgentAuthorization = {
   clientName: string
   /** When the credential this would mint stops working, ISO. */
   credentialExpiresAt: string
+  /** It has no fixed date: it lasts until revoked or 90 days unused. */
+  lastsWhileUsed?: boolean
   requestedScopes: AgentAccessScope[]
 }
 

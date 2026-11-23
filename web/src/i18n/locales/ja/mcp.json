@@ -75,16 +75,16 @@
       "intro": "これは正しく理解しておく必要がある部分です。権限を付与したAPIキーという、一般的に思い浮かぶモデルは誤りです。",
       "notIdentity": "<strong>ペアリングされた認証情報は、決して身元ではありません。</strong>それは人を指定するもので、すべてのツール呼び出しは、その人として、HTTPルートが呼び出すのと同じサービス関数に対して実行されます。そのため、エージェントは、貸し出した本人がクリック操作で到達できないものに到達することはできません。スコープは、その範囲を狭めることしかできません。範囲を広げるスコープは存在しません。",
       "liveness": "有効性は、トークンから信頼するのではなく、呼び出しのたびに読み直されます。失効、有効期限、ユーザーのトークンバージョン、組織のメンバーシップ、現在のロールが対象です。降格、無効化、「すべての場所からサインアウト」は、認証情報の有効期限ではなく、エージェントの次の呼び出しで反映されます。",
-      "token": "トークンは不透明で、接頭辞は<code>nag1_</code>です。SHA-256ハッシュとしてのみ保存され、有効期間は90日です。MCPエンドポイント以外のルートでは、特定の<code>403</code>で拒否されます。別の場所で提示しても、再試行すべき部分的な成功ではありません。これにより、「ボードをエージェントに貸した」が「アカウントを貸した」を意味することを防ぎます。"
+      "token": "トークンは不透明で、接頭辞は<code>nag1_</code>です。SHA-256ハッシュとしてのみ保存されます。更新される接続は、取り消されるか90日間使用されなくなるまで有効です。更新されない接続は、承認者のサインインが終わるまで有効です。MCPエンドポイント以外のルートでは、特定の<code>403</code>で拒否されます。別の場所で提示しても、再試行すべき部分的な成功ではありません。これにより、「ボードをエージェントに貸した」が「アカウントを貸した」を意味することを防ぎます。"
     },
     "connect": {
       "heading": "接続する2つの方法",
-      "browser": "ブラウザを開けるアプリ（ChatGPT、Claude、Claude Code、Codex）は、MCPの認可プロファイルを使います。PKCE（S256）付きのOAuth 2.1、<code>POST /mcp/oauth/register</code>での動的クライアント登録、リフレッシュトークン、リソースインジケーターです。アプリは本人を<code>/settings/security</code>に案内します。本人は、アプリが実行できる内容と、接続先のチームを選びます。その後、ブラウザがコードを持ってアプリに戻ります。アクセストークンの有効期間は1時間で、更新されます。接続の有効期間は90日です。",
+      "browser": "ブラウザを開けるアプリ（ChatGPT、Claude、Claude Code、Codex）は、MCPの認可プロファイルを使います。PKCE（S256）付きのOAuth 2.1、<code>POST /mcp/oauth/register</code>での動的クライアント登録、リフレッシュトークン、リソースインジケーターです。アプリは本人を<code>/settings/security</code>に案内します。本人は、アプリが実行できる内容と、接続先のチームを選びます。その後、ブラウザがコードを持ってアプリに戻ります。アクセストークンの有効期間は1時間で、各リフレッシュトークンは1回だけ使えます。接続は、取り消されるか90日間使用されなくなるまで有効です。",
       "device": "コマンドラインのエージェントは、ブラウザを操作せず、コールバックURLもホストできません。そのため、代わりにデバイス認可グラント（RFC 8628）でペアリングします。",
       "steps": [
         "エージェントは、<code>clientName</code>と必要な<code>scopes</code>を付けて<code>POST /mcp/auth/device</code>を呼び出します。<code>device_code</code>、短い<code>user_code</code>、<code>verification_uri</code>、クエリにコードが既に含まれた<code>verification_uri_complete</code>、さらにポーリングの<code>interval</code>と<code>expires_in</code>が返されます。エージェントはそのURIを表示します。",
         "本人がサインインした状態で、<code>/settings/security</code>でそのURIを開きます。どのエージェントが要求しているか、どのアカウントとして動作するか、いつまで有効か、正確に何ができるかが表示されます。そして<strong>許可</strong>または<strong>許可しない</strong>を選びます。",
-        "エージェントは、<code>deviceCode</code>を付けて<code>POST /mcp/auth/token</code>をポーリングします。<code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code>、<code>access_denied</code>に従います。成功すると、<code>{ access_token, token_type, scope, expires_at }</code>を受け取ります。"
+        "エージェントは、<code>deviceCode</code>を付けて<code>POST /mcp/auth/token</code>をポーリングします。<code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code>、<code>access_denied</code>に従います。成功すると、<code>{ access_token, token_type, scope, expires_at }</code>を受け取ります。<code>\"refresh\": true</code>を指定して開始したエージェントは、<code>refresh_token</code>と<code>expires_in</code>も受け取り、同じルートで更新します。使用されている間は接続が維持されます。"
       ],
       "humanStep": "いずれの場合も、人の操作が必要です。認証情報は本人の権限を引き継ぐため、本人が貸すことを選ばなければなりません。ここでは、何もないところから権限が生まれることはありません。接続は、組織全体では<code>/admin/security?tab=programs</code>で無効にすることもできます。その設定は、エージェントが開始するときではなく、誰かが接続を許可するときに確認されます。"
     },

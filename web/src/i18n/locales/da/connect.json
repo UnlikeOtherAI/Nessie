@@ -39,7 +39,7 @@
       "<strong>Hvad den må.</strong> Læse og ændre tavler, læse dokumenter og skrive dem som udkast, læse Clients, arbejde i Clients, skrive til kunder, drive dit teams hjemmeside, læse dine agenter, og oprette og ændre agenter. At skrive til kunder, drive hjemmesiden og oprette og ændre agenter er slået fra, medmindre du slår det til. At udgive et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hvert enkelt.",
       "<strong>Hvilke teams.</strong> Det team, du er i, og alle andre teams i din organisation, du sætter flueben ved. Appen arbejder i ét team ad gangen og flytter aldrig noget mellem dem."
     ],
-    "lifetime": "En forbindelse varer 90 dage. Derefter forbinder du appen igen."
+    "lifetime": "En forbindelse varer, indtil du tilbagekalder den, eller indtil appen har været 90 dage uden at bruge den. Hver gang appen bruger den, starter de 90 dage forfra."
   },
   "can": {
     "heading": "Hvad den kan",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Hvis noget går galt",
     "items": [
-      "<strong>„Forbind Nessie igen.“</strong> De 90 dage er gået, forbindelsen blev tilbagekaldt, eller du logget ud overalt. Fjern Nessie fra appen, og tilføj den igen.",
+      "<strong>„Forbind Nessie igen.“</strong> Appen har ikke brugt forbindelsen i 90 dage, forbindelsen blev tilbagekaldt, eller du logget ud overalt. Fjern Nessie fra appen, og tilføj den igen.",
       "<strong>„Denne forbindelsesanmodning er udløbet eller allerede besvaret.“</strong> Godkendelsesskærmen venter ti minutter. Start forbindelsen igen fra appen.",
       "<strong>Et værktøj siger, at en tilladelse mangler.</strong> Du satte ikke flueben ved den, da du tillod appen. Tilbagekald forbindelsen, og forbind igen med flueben.",
       "<strong>„Denne forbindelse kan ikke længere nå teamet…“</strong> Du forlod det team. Forbindelsens andre teams fortsætter med at virke; forbind igen for at tilføje det tilbage.",

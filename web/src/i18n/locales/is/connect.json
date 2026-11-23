@@ -39,7 +39,7 @@
       "<strong>Hvað það má gera.</strong> Lesa og breyta borðum, lesa skjöl og skrifa þau sem drög, lesa viðskiptavini, vinna í viðskiptavinum, senda viðskiptavinum skilaboð, reka vefsíðu teymisins, lesa umboðsmenn þína og búa til og breyta umboðsmönnum. Að senda viðskiptavinum skilaboð, reka vefsíðuna og búa til og breyta umboðsmönnum er slökkt nema þú kveikir á því. Birting skjals er aldrei heimild: forritið getur aðeins beðið um það, og þú samþykkir hvert og eitt.",
       "<strong>Hvaða teymi.</strong> Teymið sem þú ert í, og öll önnur teymi fyrirtækisins þíns sem þú hakar við. Forritið vinnur í einu teymi í einu og flytur aldrei neitt á milli þeirra."
     ],
-    "lifetime": "Tenging gildir í 90 daga. Eftir það tengirðu forritið aftur."
+    "lifetime": "Tengingin gildir þar til þú afturkallar hana, eða þar til forritið hefur ekki notað hana í 90 daga. Í hvert sinn sem forritið notar hana byrjar 90 daga tímabilið upp á nýtt."
   },
   "can": {
     "heading": "Það sem það getur gert",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Ef eitthvað fer úrskeiðis",
     "items": [
-      "<strong>„Tengdu Nessie aftur.“</strong> Þessir 90 dagar eru liðnir, tengingunni var afturkallað, eða þú skráðir þig út alls staðar. Fjarlægðu Nessie úr forritinu og bættu því við aftur.",
+      "<strong>„Tengdu Nessie aftur.“</strong> Forritið hefur ekki notað tenginguna í 90 daga, tengingin var afturkölluð, eða þú skráðir þig út alls staðar. Fjarlægðu Nessie úr forritinu og bættu því við aftur.",
       "<strong>„Þessi tengibeiðni er útrunnin eða var þegar svarað.“</strong> Samþykkjaskjárinn bíður í tíu mínútur. Byrjaðu að tengja aftur úr forritinu.",
       "<strong>Verkfæri segir að heimild vanti.</strong> Þú hakaðir ekki við hana þegar þú leyfðir forritinu. Afturkallaðu tengingunni og tengdu aftur, og hakaðu við hana.",
       "<strong>„Þessi tenging nær ekki lengur til teymisins…“</strong> Þú yfirgafst það teymi. Hin teymi tengingarinnar halda áfram að virka; tengdu aftur til að bæta því við.",

@@ -8,7 +8,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { registerMcpAgentConsentRoutes } from '../src/routes/mcp-agent-consent.js'
 import { registerMcpAgentOAuthRoutes } from '../src/routes/mcp-agent-oauth.js'
-import { verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { hashAgentCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { sweepAgentAuthorizations } from '../src/services/mcp-agent/authorization-sweep.js'
 
 // The authorization-code grant end to end, through the real routes and a real
@@ -58,6 +58,7 @@ const buildApp = async (prisma: PrismaClient, actor: AuthorizedActionContext) =>
   const app = Fastify()
   const deps = {
     config: { api: { mcpAliasOrigins: [], publicUrl: ISSUER }, mode: 'selfHosted' },
+    encryptionKeyRing: 'isolated-test-encryption-key-with-sufficient-length',
     prisma,
     requireActorContext: () => actor,
   } as never
@@ -194,16 +195,30 @@ const testTokenLifecycle = (scope: string) => dbTest(`a person allows ${scope}, 
       'the replaced access token stops working')
     assert.equal((await verifyAgentAccessCredential(prisma, second.access_token)).ok, true)
 
-    const reused = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+    const lost = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: registered.body.client_id, grant_type: 'refresh_token', refresh_token: first.refresh_token,
     }) })
-    assert.equal(reused.json().error, 'invalid_grant', 'a refresh token works once')
+    assert.equal(lost.statusCode, 200)
+    assert.equal(lost.json().refresh_token, second.refresh_token,
+      'inside the leeway a lost response gets the same successor back, never a second one')
 
     const widened = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: registered.body.client_id, grant_type: 'refresh_token', refresh_token: second.refresh_token,
       scope: requestedScopes.join(' '),
     }) })
     assert.equal(widened.json().error, 'invalid_scope', 'a refresh cannot add what the person did not grant')
+
+    // A retired token presented after the leeway can only be a copy: the connection ends.
+    await prisma.agentRefreshTokenRetirement.updateMany({
+      data: { retiredAt: new Date(Date.now() - 3 * 60_000) },
+      where: { hash: hashAgentCredential(first.refresh_token) },
+    })
+    const replayed = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: registered.body.client_id, grant_type: 'refresh_token', refresh_token: first.refresh_token,
+    }) })
+    assert.equal(replayed.json().error, 'invalid_grant')
+    const afterReplay = await verifyAgentAccessCredential(prisma, second.access_token)
+    assert.equal(afterReplay.ok, false, 'a replayed refresh token revokes the whole connection')
 
     const revoked = await app.inject({ method: 'POST', url: '/mcp/oauth/revoke', ...form({
       client_id: registered.body.client_id, token: second.refresh_token,

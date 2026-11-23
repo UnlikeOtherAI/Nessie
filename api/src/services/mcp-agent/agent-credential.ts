@@ -13,6 +13,7 @@ import {
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { DelegatedCredentialAuthorityError, readDelegatedCredentialAuthority,
   type DelegatedCredentialAuthorityDb } from '../uoa-delegated-credential-authority.js'
+import { issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 
 /**
  * The credential an agent presents to the MCP endpoint.
@@ -96,6 +97,10 @@ export const mintAgentAccessCredential = async (
      * until the grant expires.
      */
     oauthClientId?: string
+    /** A device-grant client that asked for refresh tokens; OAuth clients always refresh. */
+    refreshable?: boolean
+    /** Issues the UOA agent connection grant a refreshing credential lives on. */
+    grant?: { deps: AgentGrantDeps; approvalId: string }
     organizationId: string
     projectId: string
     scopes: AgentAccessScope[]
@@ -114,11 +119,21 @@ export const mintAgentAccessCredential = async (
     ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_DELEGATION_REQUIRED')
 
   const token = generateAgentCredentialToken()
-  const refreshToken = input.oauthClientId ? generateAgentRefreshToken() : undefined
-  const expiresAt = new Date(Math.min(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS),
+  const refreshes = Boolean(input.oauthClientId || input.refreshable)
+  const refreshToken = refreshes ? generateAgentRefreshToken() : undefined
+  const credentialId = randomUUID()
+  // A refreshing connection lives on a UOA grant that only its own use keeps alive; anything else
+  // stays bound to the approver's sign-in deadline.
+  const granted = refreshes && input.grant && authority.identity
+    ? await issueAgentConnectionGrant(prisma, input.grant.deps, { identity: authority.identity,
+      approvalId: input.grant.approvalId, connectionId: credentialId })
+    : null
+  const uoaIdentity = granted?.identity ?? authority.identity
+  const expiresAt = granted?.expiresAt ?? new Date(Math.min(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS),
     authority.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY))
   const credential = await prisma.agentAccessCredential.create({
     data: {
+      id: credentialId,
       expiresAt,
       label: input.label,
       organizationId: input.organizationId,
@@ -130,11 +145,11 @@ export const mintAgentAccessCredential = async (
       // secret; never enough to reconstruct one.
       tokenPrefix: agentCredentialTokenPrefix(token),
       tokenVersion: authority.tokenVersion,
-      ...(input.oauthClientId && refreshToken
-        ? { accessExpiresAt: agentAccessExpiry(expiresAt), oauthClientId: input.oauthClientId,
-          refreshTokenHash: hashAgentCredential(refreshToken) }
+      ...(refreshToken
+        ? { accessExpiresAt: agentAccessExpiry(expiresAt), refreshTokenHash: hashAgentCredential(refreshToken),
+          ...(input.oauthClientId ? { oauthClientId: input.oauthClientId } : {}) }
         : {}),
-      ...(authority.identity ? { uoaIdentity: authority.identity } : {}),
+      ...(uoaIdentity ? { uoaIdentity } : {}),
       userId: input.userId,
     },
   })
@@ -183,6 +198,7 @@ export const verifyAgentAccessCredential = async (
   prisma: PrismaClient,
   token: string,
   authorize = authorizeUoaRequest,
+  grantDeps?: AgentGrantDeps,
 ): Promise<AgentCredentialVerification> => {
   const presented = hashAgentCredential(token)
   const credential = await prisma.agentAccessCredential.findUnique({
@@ -234,6 +250,7 @@ export const verifyAgentAccessCredential = async (
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
+    ...(grantDeps ? { grant: { deps: grantDeps, touch: true } } : {}),
   }, authorize)
   if (authority.status !== 'allowed') {
     return { code: authority.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_CREDENTIAL_REVOKED',
@@ -241,6 +258,10 @@ export const verifyAgentAccessCredential = async (
         ? 'UnlikeOtherAI could not verify your access. Please retry.' : 'Agent credential revoked', ok: false }
   }
   const { identity: uoaIdentity, role, teamRoles } = authority
+  // A grant-backed connection's deadline follows UOA's idle clock, forward only.
+  if (authority.expiresAt && authority.expiresAt.getTime() > credential.expiresAt.getTime()) {
+    await slideAgentCredentialExpiry(prisma, credential.id, authority.expiresAt)
+  }
 
   return {
     // Parsed, never cast. This context reaches the same authorization and
@@ -286,6 +307,16 @@ export const verifyAgentAccessCredential = async (
     ok: true,
     scopes: credential.scopes,
   }
+}
+
+/** Moves a grant-backed credential's deadline to UOA's answer; never backwards. */
+export const slideAgentCredentialExpiry = async (
+  prisma: Pick<PrismaClient, 'agentAccessCredential'>, credentialId: string, expiresAt: Date,
+): Promise<void> => {
+  await prisma.agentAccessCredential.updateMany({
+    where: { id: credentialId, revokedAt: null, expiresAt: { lt: expiresAt } },
+    data: { expiresAt },
+  })
 }
 
 /** Records use, so an operator can see which agents are actually live. */

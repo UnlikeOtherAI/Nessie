@@ -1,4 +1,5 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
@@ -201,7 +202,8 @@ export const registerMcpEndpointRoutes = (
         contextIn: async (team) => {
           // A connection approved with no team runs as it always has.
           if (!team) return { context: contextFor(actorContext) }
-          const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa)
+          const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
+            agentGrantDeps(deps))
           return admitted.ok
             ? { context: contextFor(admitted.actorContext) }
             : { code: admitted.code, error: admitted.message }
