@@ -1,6 +1,5 @@
-import { invoke } from '@tauri-apps/api/core'
-
 import { isDesktopApp } from './desktop'
+import { invokeDesktop } from './desktop-invoke'
 import type { NativeChromeThemeMessage } from './native-chrome-theme'
 
 /**
@@ -25,7 +24,7 @@ import type { NativeChromeThemeMessage } from './native-chrome-theme'
  */
 export const publishDesktopChrome = (chrome: NativeChromeThemeMessage): void => {
   if (!isDesktopApp() || !chrome.headerSurface) return
-  void invoke('desktop_set_chrome', {
+  void invokeDesktop('desktop_set_chrome', {
     background: chrome.headerSurface,
     scheme: chrome.scheme,
   }).catch(() => undefined)
