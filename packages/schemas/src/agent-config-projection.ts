@@ -4,9 +4,9 @@ import { AgentContextStrategySchema } from './agent-context.js'
 import { AgentEffortSchema } from './lifecycle.js'
 import { AgentModelTierSchema } from './model-tier-plan.js'
 import { StoredAgentThinkingSchema } from './agent-thinking.js'
-import { RunCreditLimitSchema } from './run-credit-limit.js'
+import { RunCreditLimitSchema } from './jobs.js'
 import { AgentOwnerSchema, AgentVisibilitySchema } from './team-records.js'
-import { VoiceNameSchema } from './voice-names.js'
+import { VoiceNameSchema } from './voice.js'
 
 /**
  * What a Nessie-managed agent *is*, for a reader who may look but not touch.
