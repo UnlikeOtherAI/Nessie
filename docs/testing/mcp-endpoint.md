@@ -10,3 +10,12 @@ exclusive migrated `DATABASE_URL`; see
 transport checks exact-team proof, retry after an outage and revocation without
 a database or live provider. The consent screen is verified
 headless against the local admin at `/settings/security?authorize=<request>`.
+
+Tool discovery and effect runners use `test:mcp-sections` on `@nessie/api`
+through Turbo with the same migrated database. The checks cover the six-tool
+list over HTTP, schemas for a selected section and named tools, direct calls,
+read/write/delete dispatch, and per-call team and scope refusals. To exercise
+the real API as a connected program, use the
+[device grant](../standards/paired-agents.md#rfc-8628-device-authorization-grant--cli-agents-with-no-browser)
+from a local team, check its consent decision, and call `POST /mcp` with the
+credential as a bearer token.

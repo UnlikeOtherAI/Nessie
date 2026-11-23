@@ -2,37 +2,31 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   CommsImportSourceChoicesSchema,
   CommsImportSourceProviderSchema,
-  CommsImportSourceSessionSchema,
-  CommsImportSourceStartSchema,
   CommsImportSourcesSchema,
-  type AuthorizedActionContext,
-  type CommsImportSourceProvider,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { PublicOriginConfigError, resolvePublicOrigin } from '../../lib/public-origin.js'
+import { resolvePublicOrigin } from '../../lib/public-origin.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { CustomerImportError } from '../../services/comms/customer-import/errors.js'
 import { listHubSpotContactLists } from '../../services/comms/import-sources/hubspot.js'
 import type { ImportSourceFetch } from '../../services/comms/import-sources/http.js'
-import { exchangeLinkedinCode, linkedinAuthorizeUrl } from '../../services/comms/import-sources/linkedin.js'
-import { exchangeMailchimpCode, listMailchimpAudiences, mailchimpAuthorizeUrl } from '../../services/comms/import-sources/mailchimp.js'
+import { exchangeLinkedinCode } from '../../services/comms/import-sources/linkedin.js'
+import { exchangeMailchimpCode } from '../../services/comms/import-sources/mailchimp.js'
 import { hubSpotImportState, hubSpotImportToken } from '../../services/comms/import-sources/remote-sources.js'
 import {
   authorizeImportSourceSession,
   claimImportSourceSession,
   failImportSourceSession,
-  importSourceAccount,
-  importSourceSessionView,
-  loadOwnImportSourceSession,
-  openImportSourceSession,
-  startImportSourceSession,
 } from '../../services/comms/import-sources/sessions.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
-import { generateOAuthStateToken } from './oauth-config.js'
+import { connectImportSource, readImportSourceAudiences, readImportSourceSession,
+  type ImportSourceApps } from '../../services/comms/import-sources/connect.js'
+
+export { readImportSourceApps } from '../../services/comms/import-sources/connect.js'
 
 /**
  * Where an import can read people from besides a file
@@ -40,18 +34,6 @@ import { generateOAuthStateToken } from './oauth-config.js'
  * LinkedIn are a sign-in that lasts one import; HubSpot is the team's own
  * connection. Every route is a person's, for the team they are in.
  */
-
-/** The app this instance registered with each service; absent, the source is not offered. */
-export type ImportSourceApps = Record<CommsImportSourceProvider, { clientId: string; clientSecret: string } | null>
-
-export const readImportSourceApps = (env: NodeJS.ProcessEnv): ImportSourceApps => {
-  const app = (id: string | undefined, secret: string | undefined) =>
-    id?.trim() && secret?.trim() ? { clientId: id.trim(), clientSecret: secret.trim() } : null
-  return {
-    mailchimp: app(env.NESSIE_MAILCHIMP_CLIENT_ID, env.NESSIE_MAILCHIMP_CLIENT_SECRET),
-    linkedin: app(env.NESSIE_LINKEDIN_CLIENT_ID, env.NESSIE_LINKEDIN_CLIENT_SECRET),
-  }
-}
 
 const ProviderParams = z.object({ provider: CommsImportSourceProviderSchema }).strict()
 const IdParams = z.object({ id: z.string().uuid() }).strict()
@@ -114,27 +96,9 @@ export const registerCommsImportSourceRoutes = (
     const person = await personFor(request, reply, true)
     const params = person && parseInput(ProviderParams, request.params, reply, 'params')
     if (!person || !params || !parseInput(Empty, request.body ?? {}, reply)) return reply
-    const registered = apps[params.provider]
-    if (!registered) {
-      return sendApiError(reply, 503, 'IMPORT_SOURCE_NOT_CONFIGURED', 'This source is not set up on this server')
-    }
-    let redirectUri: string
-    try {
-      redirectUri = `${resolvePublicOrigin(request, config)}/api/comms/import-sources/${params.provider}/callback`
-    } catch (error) {
-      if (!(error instanceof PublicOriginConfigError)) throw error
-      return sendApiError(reply, 500, 'PUBLIC_ORIGIN_NOT_CONFIGURED',
-        'The server cannot determine its public origin; set NESSIE_API_PUBLIC_URL')
-    }
-    const stateToken = generateOAuthStateToken()
-    const session = await startImportSourceSession(prisma, {
-      actor: person.actor, teamId: person.teamId, provider: params.provider, stateToken, redirectUri,
-    })
-    const authorize = params.provider === 'mailchimp' ? mailchimpAuthorizeUrl : linkedinAuthorizeUrl
-    return createApiResponse(CommsImportSourceStartSchema.parse({
-      authorizeUrl: authorize({ clientId: registered.clientId, redirectUri, state: stateToken }),
-      sessionId: session.id,
-    }))
+    return answer(reply, async () => createApiResponse(await connectImportSource(
+      prisma, apps, person.actor, person.teamId, params.provider, () => resolvePublicOrigin(request, config),
+    )))
   })
 
   // Public, and authenticated by the single-use state alone: the person's
@@ -181,34 +145,20 @@ export const registerCommsImportSourceRoutes = (
     return page()
   })
 
-  /** The caller's own session, or null with a 404 sent: an id never confirms somebody else's. */
-  const ownSession = async (actor: AuthorizedActionContext, reply: FastifyReply, id: string) => {
-    const session = await loadOwnImportSourceSession(prisma, actor, id)
-    if (!session) sendApiError(reply, 404, 'NOT_FOUND', 'Sign-in not found')
-    return session
-  }
-
   app.get('/api/comms/import-sources/sessions/:id', async (request, reply) => {
     const person = await personFor(request, reply)
     const params = person && parseInput(IdParams, request.params, reply, 'params')
-    const session = person && params && await ownSession(person.actor, reply, params.id)
-    if (!person || !params || !session) return reply
-    return createApiResponse(CommsImportSourceSessionSchema.parse(importSourceSessionView(session)))
+    if (!person || !params) return reply
+    return answer(reply, async () => createApiResponse(await readImportSourceSession(prisma, person.actor, params.id)))
   })
 
   app.get('/api/comms/import-sources/sessions/:id/audiences', async (request, reply) => {
     const person = await personFor(request, reply)
     const params = person && parseInput(IdParams, request.params, reply, 'params')
     if (!person || !params) return reply
-    return answer(reply, async () => {
-      const { session, accessToken } = await openImportSourceSession({ prisma, secretResolver }, person.actor,
-        { sessionId: params.id, provider: 'mailchimp', teamId: person.teamId })
-      const { dataCenter } = importSourceAccount(session)
-      if (!dataCenter) throw new CustomerImportError(403, 'IMPORT_REMOTE_UNAUTHORIZED', 'The sign-in has ended. Connect again.')
-      return createApiResponse(CommsImportSourceChoicesSchema.parse({
-        choices: await listMailchimpAudiences({ accessToken, dataCenter, fetchImpl }),
-      }))
-    })
+    return answer(reply, async () => createApiResponse(await readImportSourceAudiences(
+      { prisma, secretResolver, fetchImpl }, person.actor, person.teamId, params.id,
+    )))
   })
 
   app.get('/api/comms/import-sources/hubspot/lists', async (request, reply) => {

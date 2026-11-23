@@ -113,6 +113,41 @@ What each service's API offers, and what is still to be checked against a live
 account, is recorded in
 [the source research](../plans/2026-10-13-add-contacts-source-apis.md).
 
+## MCP
+
+Paired credentials can stage a CSV or XLSX upload, pasted text, a saved Documents
+spreadsheet, a Mailchimp audience or LinkedIn connections in the selected team. The person
+opens the provider sign-in address and approves access there. The import
+tracks its owner, the pinned source version, the live CRM authority and the
+chosen mapping when it writes rows.
+
+HubSpot transfers use the HubSpot agent connector. Add contacts reports HubSpot
+as unconnected and directs people to settings. [HubSpot connector](../hubspot-sync.md)
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_import_documents_list` | `clients_read` | Find readable spreadsheets and current saved version ids. |
+| `nessie_clients_import_source_connect` | `clients_write` | Start Mailchimp or LinkedIn sign-in and return the provider address. |
+| `nessie_clients_import_source_get` | `clients_read` | Read the outcome of that sign-in. |
+| `nessie_clients_import_source_audiences_list` | `clients_read` | List audiences the completed Mailchimp sign-in can read. |
+| `nessie_clients_import_create` | `clients_write` | Stage people from a source after confirming the selected destination. For an upload, pass `filename` and `contentBase64` up to 8 MiB decoded. |
+| `nessie_clients_import_get` | `clients_read` | Read the batch, progress and paged receipts. |
+| `nessie_clients_import_read_next` | `clients_write` | Continue staging a remote source while the batch is reading. |
+| `nessie_clients_import_prepare` | `clients_write` | Detect the worksheet and header row and save a complete suggested mapping. |
+| `nessie_clients_import_preview` | `clients_write` | Preview a worksheet and header row or refresh mapping suggestions. |
+| `nessie_clients_import_map` | `clients_write` | Save the column mapping. |
+| `nessie_clients_import_people_list` | `clients_read` | Review staged people and their source row numbers. |
+| `nessie_clients_import_choose` | `clients_write` | Choose the rows to include and a destination list. |
+| `nessie_clients_import_confirm` | `clients_write` | Confirm the reviewed import and get its mapping hash. |
+| `nessie_clients_import_execute_next_page` | `clients_write` | Run the next page with the confirmed mapping hash. |
+| `nessie_clients_import_retry_row` | `clients_write` | Retry an eligible row using its ordinal and the confirmed mapping hash. |
+| `nessie_clients_import_cancel` | `clients_write` | Cancel a batch. Completed writes stay in the CRM. |
+| `nessie_clients_import_issues_read` | `clients_read` | Read the issues CSV. |
+
+Use `nessie_clients_contactlists_list` to find a list or
+`nessie_clients_contactlist_create` to make one before choosing the destination.
+
+
 ## Verification
 
 `pnpm exec turbo run test:customer-imports --filter=@nessie/api` with a

@@ -187,7 +187,7 @@ export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000,
   return server
 }
 
-export const startAdmin = async ({ reuseExisting = true, env = {}, configFile } = {}) => {
+export const startAdmin = async ({ reuseExisting = true, env = {}, configFile, readyTimeoutMs = 180_000 } = {}) => {
   if (await alreadyRunning(ADMIN_URL)) {
     if (!reuseExisting) {
       throw new Error(
@@ -218,7 +218,7 @@ export const startAdmin = async ({ reuseExisting = true, env = {}, configFile } 
     label: 'admin',
   })
   try {
-    await waitForUrl(ADMIN_URL, { label: 'Admin', timeoutMs: 180_000, child: server.child })
+    await waitForUrl(ADMIN_URL, { label: 'Admin', timeoutMs: readyTimeoutMs, child: server.child })
   } catch (error) {
     await stopProcess(server)
     throw new Error(`${error.message}\n--- admin output ---\n${server.output().slice(-4000)}`)

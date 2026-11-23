@@ -1,15 +1,22 @@
 // What the salesperson receives: the agent's message offering the meeting,
-// and the brief it wrote. Drawn, not photographed, so the words are the
-// reader's language; the names and the times are an example and stay as typed.
-import { faCalendarCheck, faFileLines, faPaperclip } from '@fortawesome/free-solid-svg-icons'
+// and the brief it wrote, with the buyer's contact details and the files it
+// prepared, so the meeting is ready rather than described. Drawn, not
+// photographed, so the words are the reader's language; the names, the
+// contact details and the times are an example and stay as typed.
+import {
+  faCalendarCheck,
+  faDownload,
+  faEnvelope,
+  faFileLines,
+  faPaperclip,
+  faPhone,
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import { useCopy } from '../../i18n/catalog'
-
-const agent = 'Scout'
-const person = { initials: 'PS', name: 'Priya Shah' }
-const company = 'Northway Group'
+import { agent, briefFiles, buyer, company, person } from './example'
+import { Timeline } from './timeline'
 
 const Message = ({ children, from, role, time }: {
   children: ReactNode
@@ -69,15 +76,42 @@ export const Handover = () => {
           </span>
         </figcaption>
         <dl className="n-nb-brief">
-          {brief.rows.map((row) => (
-            <div className="n-nb-brief-row" key={row.label}>
-              <dt>{row.label}</dt>
-              <dd>{row.text}</dd>
-            </div>
+          {brief.rows.map((row, i) => (
+            <Fragment key={row.label}>
+              <div className="n-nb-brief-row">
+                <dt>{row.label}</dt>
+                <dd>{row.text}</dd>
+              </div>
+              {/* Straight after who she is: how to reach her. */}
+              {i === 0 ? (
+                <div className="n-nb-brief-row">
+                  <dt>{brief.contact}</dt>
+                  <dd className="n-nb-contact">
+                    <span dir="ltr"><FontAwesomeIcon aria-hidden="true" icon={faEnvelope} />{buyer.email}</span>
+                    <span dir="ltr"><FontAwesomeIcon aria-hidden="true" icon={faPhone} />{buyer.phone}</span>
+                  </dd>
+                </div>
+              ) : null}
+            </Fragment>
           ))}
         </dl>
+        {/* What the agent prepared, attached: drawn as files, not links, because the brief is an example. */}
+        <div className="n-nb-files">
+          <p className="n-nb-files-title">{brief.files.title}</p>
+          <ul>
+            {briefFiles.map(({ key, type }) => (
+              <li className="n-nb-file" key={key}>
+                <span className={`n-nb-file-type n-nb-file-${type.toLowerCase()}`}>{type}</span>
+                <span className="n-nb-file-name">{brief.files[key]}</span>
+                <FontAwesomeIcon aria-hidden="true" className="n-nb-file-get" icon={faDownload} />
+              </li>
+            ))}
+          </ul>
+        </div>
         <p className="n-nb-brief-source">{brief.source}</p>
       </figure>
+
+      <Timeline />
     </div>
   )
 }

@@ -41,6 +41,33 @@ address. The signature previews apply the same empty-name rule as the sender.
 
 The address settings are a second doorway into the template. In a composer with no configured template, an owner or admin sees **Add a company signature**. For an address whose effective setting is off, a manager can use **Turn on signature** beside **The signature is off for this address.** Mail compose also supports a one-email override.
 
+## Paired MCP tools
+
+Use **Admin › Email addresses › Company signature** to see the design and the
+company default. The signature section of each address shows its own switch.
+A paired program uses the same permissions as the person who connected it.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_signature_get` | `clients_read` | Read the design, Markdown, company default, field IDs and published pictures. |
+| `nessie_clients_signature_template_set` | `clients_write` | Save Markdown with `{FIELD_KEY}` placeholders and set the design or **Use on every email address**. |
+| `nessie_clients_signature_field_create`, `nessie_clients_signature_field_update`, `nessie_clients_signature_field_delete` | `clients_write` | Add, rename, reorder or remove a custom field. Deleting the field removes its values. |
+| `nessie_clients_signature_values_get`, `nessie_clients_signature_values_set` | `clients_read`, `clients_write` | Read or replace plain-text field values. The caller is the default person. Include all the values to keep when saving. |
+| `nessie_clients_signature_picture_upload` | `clients_write` | Upload a PNG, JPEG, GIF or WebP up to 5 MiB. Put the returned `attachmentId` in the logo or banner when saving the design. |
+| `nessie_clients_signature_address_get` | `clients_read` | Read the effective switch, its source and the rendered HTML. Disabled or empty signatures have no HTML. |
+| `nessie_clients_signature_address_set` | `clients_write` | Set the switch to on (`true`), off (`false`) or follow the company (`null`). |
+
+The template, field and picture tools that change company settings require
+an organisation owner or admin. An owner or admin can also name another
+organisation member in the values tools.
+
+For an address, give its `kind` and ID. Use `mailbox` for an IMAP/SMTP mailbox,
+`comms` for a Google or Microsoft connection, `channel` for a Clients email
+channel, or `agent` with the agent's ID for a hosted mailbox. A Clients email
+channel uses the settings of its linked mailbox, as the Outbox composer does.
+The preview uses the caller's field values for connected mail and the configured
+sender identity for hosted mail. Published pictures use URLs in the preview.
+
 ## Rendering
 
 The pure layout and merge-field renderer is `packages/schemas/src/email-signature-render.ts`. It renders a table with inline styles and caps designed pictures at 600 px, with dimensions when available. `SignaturePreview` uses the same renderer in the browser, with `EmailHtmlFrame`, sender preview values and preview image URLs. `packages/team-admin/src/email-signature.ts` supplies the send-time identity, image URLs and inline parts, then sanitizes the resulting HTML.
@@ -210,3 +237,7 @@ beside the frozen body, because that tool signs when it runs.
 
 See [rich email focused gates](../testing/focused-gates/rich-email.md) for
 template saves, rendering, inline delivery and the signature browser journey.
+Run `pnpm exec turbo run test:email-signatures --filter=@nessie/api` with a migrated
+`DATABASE_URL` for the paired-credential HTTP test. It compares tool results
+with the signature routes and checks the scope, company role and address
+boundaries.

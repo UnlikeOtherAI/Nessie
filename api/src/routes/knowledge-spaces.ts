@@ -1,11 +1,11 @@
 import type { FastifyInstance } from 'fastify';
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { type KnowledgeSpaceRecord } from '@nessie/knowledge';
 import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { emitAuditEvent } from '../services/audit.js';
-import { attachSpaceEnvelope, canViewerReachProject, canManageKnowledgeSpaceAccess, createKnowledgeAccess, requireKnowledgePolicy, requireProjectId, requestIds, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
+import { attachSpaceEnvelope, canManageKnowledgeSpaceAccess, createKnowledgeAccess, requireKnowledgePolicy, requireProjectId, requestIds, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
+import { createKnowledgeSpace, KnowledgeSpaceProjectError } from '../services/knowledge-space-creation.js'
 
 export const registerKnowledgeSpaceRoutes = (
   app: FastifyInstance, deps: KnowledgeRouteDeps,
@@ -66,54 +66,17 @@ export const registerKnowledgeSpaceRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'create')
     if (!decision) return reply
     const viewer = await buildViewer(actorContext)
-    // The org-wide knowledge_space:create grant is evaluated against the caller's
-    // own session project, so without this check a user (or agent) could pass any
-    // sibling project's id in the body and plant a writable space there. Human
-    // actors may only create in a project they belong to; agents may only create
-    // in a project reached via one of their channel bindings; services keep bypass.
-    const selectedTeamId = selectedTeamIdOf(actorContext.tenant)
-    const project = await prisma.project.findFirst({
-      where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null,
-        ...projectInTeamWhere(selectedTeamId) },
-      select: { id: true },
-    })
-    if (!project || !canViewerReachProject(viewer, projectId)) {
-      sendApiError(
-        reply,
-        403,
-        'POLICY_DENIED',
-        'Cannot create a knowledge space in a project you do not belong to',
-      )
-      return reply
-    }
     let space: KnowledgeSpaceRecord
     try {
-      space = await provider.createSpace({
-        ...body,
-        organizationId: actorContext.tenant.organizationId,
-        projectId,
-        // The selected team's project is the authority for this scope. A client
-        // may omit or forge body.teamId; a team-visible space must never be
-        // stored with a missing or unrelated team audience.
-        teamId: selectedTeamId,
-        createdBy: actorContext.actor.actorId,
-      })
+      space = await createKnowledgeSpace(prisma, provider, actorContext, viewer, projectId, body, requestIds(request))
     } catch (error) {
+      if (error instanceof KnowledgeSpaceProjectError) return sendApiError(reply, 403, error.code, error.message)
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_SPACE_INVALID',
         message: 'Knowledge space could not be created',
         statusCode: 400,
       })
     }
-    await emitAuditEvent(prisma, {
-      actorContext,
-      action: 'kb.space.created',
-      resourceType: 'knowledge_space',
-      resourceId: space.id,
-      outcome: 'success',
-      metadata: { name: space.name },
-      ...requestIds(request),
-    })
     return reply.code(201).send(
       createApiResponse(attachSpaceEnvelope(space, decision, viewer, actorContext)),
     )

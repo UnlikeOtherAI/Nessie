@@ -10,10 +10,15 @@ import { commsConversationSummary } from './conversation-summary.js'
 
 const CursorSchema = z.object({ identityId: z.string().uuid(), endpointId: z.string().uuid().optional(),
   at: z.string().datetime(), id: z.string().uuid() }).strict()
+export const CommsSenderQuerySchema = z.object({
+  identityId: z.string().uuid(), endpointId: z.string().uuid().optional(), before: z.string().max(500).optional(),
+}).strict()
+
 export class CommsSenderReadError extends Error {}
 export const readCommsSender = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
-  input: { anchorId: string; identityId: string; endpointId?: string | undefined; before?: string | undefined },
+  input: z.infer<typeof CommsSenderQuerySchema> & { anchorId: string },
+  options: { markRead?: boolean } = {},
 ) => {
   const scope = await loadCommsSenderScope(prisma, actor, input.anchorId, input.identityId, input.endpointId, 'history')
   if (!scope) return null
@@ -52,7 +57,7 @@ export const readCommsSender = async (
   }] : [])
   const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor.tenant.teamId)
   // Only conversations actually represented on this page are opened. A later intake is never marked.
-  if (page.length) await prisma.$executeRaw(Prisma.sql`
+  if (options.markRead !== false && page.length) await prisma.$executeRaw(Prisma.sql`
     INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)
     SELECT conversation_id, ${actor.actor.actorId}::uuid, max(created_at) FROM comms_messages
     WHERE id = ANY(${page.map((row) => row.id)}::uuid[]) GROUP BY conversation_id

@@ -111,6 +111,7 @@ export const renderEmailSignature = (input: {
   publishedImages: ReadonlyMap<string, PublishedSignatureImage>
   publicApiOrigin: string
   publicAssetUrl?: string | null
+  inlinePictures?: boolean
 }): RenderedEmailSignature | null => {
   const origin = input.publicApiOrigin.replace(/\/+$/, '')
   const assetBase = input.publicAssetUrl?.trim().replace(/\/+$/, '') || null
@@ -120,6 +121,7 @@ export const renderEmailSignature = (input: {
   const inlineImages: SignatureInlineImage[] = []
   let inlineBytes = 0
   const inlineSource = (attachmentId: string, image: PublishedSignatureImage): string | null => {
+    if (input.inlinePictures === false) return null
     const cid = signatureInlineContentId(attachmentId)
     if (inlineImages.some((entry) => entry.cid === cid)) return `cid:${cid}`
     if (!isSignatureImageMime(image.mime) || image.sizeBytes <= 0
@@ -257,6 +259,7 @@ export const resolveEmailSignature = async (
     sender: EmailSignatureSender | (() => Promise<EmailSignatureSender | null>)
     publicApiOrigin?: string
     publicAssetUrl?: string | null
+    inlinePictures?: boolean
   },
 ): Promise<RenderedEmailSignature | null> => {
   const template = await db.emailSignatureTemplate.findUnique({
@@ -277,6 +280,7 @@ export const resolveEmailSignature = async (
   return renderEmailSignature({
     bodyMarkdown: template.bodyMarkdown,
     design,
+    inlinePictures: input.inlinePictures,
     publicApiOrigin: input.publicApiOrigin ?? signaturePublicApiOrigin(),
     publicAssetUrl: input.publicAssetUrl === undefined ? signaturePublicAssetUrl() : input.publicAssetUrl,
     publishedImages: new Map(images.map((image) => [image.attachmentId.toLowerCase(), {

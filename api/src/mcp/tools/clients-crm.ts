@@ -1,6 +1,7 @@
 import {
   ClientProfileRoleSchema, CrmFieldArchiveSchema, CrmFieldWriteSchema, CrmJournalQuerySchema,
-  CrmJournalWriteSchema, CrmObjectDefineWriteSchema, CrmRecordKindSchema, CrmRecordWriteSchema,
+  CrmJournalWriteSchema, CrmObjectDefineWriteSchema, CrmRecordKindSchema, CrmRecordLifecycleSchema,
+  CrmRecordStateSchema, CrmRecordWriteSchema,
   CrmRelationWriteSchema, CrmContinuationSchema,
   decodeCrmRevisionFields, presentCrmCatalog, presentCrmObject, presentCrmDirectory, presentCrmRecordDetail,
 } from '@nessie/schemas'
@@ -13,10 +14,12 @@ const objectId = z.string().min(1).max(200).describe('An object id from nessie_c
 const recordId = z.string().min(1).max(200).describe('A native CRM record id from the record list or create result.')
 const Scope = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional() }).strict()
 const Record = Scope.extend({ recordId })
+const RecordRead = Record.extend({ includeDeleted: z.boolean().optional() })
 const Create = CrmRecordWriteSchema.required({ idempotencyKey: true })
 const Anchor = z.object({ objectId, recordId }).strict()
 const List = z.object({ kind: CrmRecordKindSchema, objectId: objectId.optional(),
   role: ClientProfileRoleSchema.optional(), query: z.string().trim().min(1).max(200).optional(),
+  recordState: CrmRecordStateSchema.default('active'),
   cursor: z.string().max(2048).optional(), limit: z.number().int().min(1).max(100).default(25) }).strict()
 const Relations = z.object({ relationId: z.string().min(1).max(200), direction: z.enum(['from', 'to']),
   history: z.boolean().optional(), cursor: z.string().max(2048).optional(),
@@ -42,21 +45,42 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_crm_record_list', title: 'Find CRM records', effect: 'read', inputSchema: List.shape,
     description: 'Search or page through records in this selected team’s CRM, including businesses and custom objects. '
-      + 'Read scopes for unavailable/forbidden results; a failed provider read is not an empty customer list.',
+      + 'Set recordState to deleted to list deleted records.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) => {
       const { kind, ...query } = List.parse(input)
       return crm.records.list(context.actorContext, kind, { ...query, teamId: scope.teamId }).then(presentCrmDirectory)
     }),
   },
   {
-    name: 'nessie_clients_crm_record_get', title: 'Read a CRM record', effect: 'read', inputSchema: Record.shape,
+    name: 'nessie_clients_crm_record_get', title: 'Read a CRM record', effect: 'read', inputSchema: RecordRead.shape,
     description: 'Read a permitted CRM record and its live field schema, with version and redacted keys. '
-      + 'Read this again after a write to verify what was saved.',
+      + 'Set includeDeleted to true to read a deleted record or check the outcome of a delete or restore.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) => {
-      const { recordId: id, ...object } = Record.parse(input)
-      return crm.records.get(context.actorContext, { ...scope, ...object }, id).then(presentCrmRecordDetail)
+      const { recordId: id, includeDeleted, ...object } = RecordRead.parse(input)
+      return crm.records.get(context.actorContext, { ...scope, ...object }, id, { includeDeleted })
+        .then(presentCrmRecordDetail)
     }),
   },
+  ...(['delete', 'restore'] as const).map((operation): McpToolDefinition => ({
+    name: `nessie_clients_crm_record_${operation}`,
+    title: operation === 'delete' ? 'Soft-delete a CRM record' : 'Restore a deleted CRM record',
+    effect: operation === 'delete' ? 'delete' : 'write', openWorld: true,
+    inputSchema: { ...Record.shape, record: CrmRecordLifecycleSchema },
+    description: (operation === 'delete'
+      ? 'Soft-delete an active CRM record. Read it with nessie_clients_crm_record_get.'
+      : 'Restore a deleted CRM record. Read it with nessie_clients_crm_record_get and includeDeleted:true.')
+      + ' Pass its current revisions and explicit confirmed:true. '
+      + 'A person answers a sealed confirmation with nessie_clients_crm_record_confirm or an available native '
+      + 'approval with nessie_clients_crm_decision_answer.',
+    run: (context, input) => withCrm(context, 'clients_write', (crm, scope) => {
+      const { recordId: id, ...object } = Record.parse({
+        kind: input.kind, objectId: input.objectId, recordId: input.recordId,
+      })
+      return crm.records.write(context.actorContext, { ...scope, ...object }, {
+        ...decodeCrmRevisionFields(CrmRecordLifecycleSchema.parse(input.record)), operation, recordId: id,
+      })
+    }),
+  })),
   {
     name: 'nessie_clients_crm_record_create', title: 'Create a CRM record', effect: 'write',
     inputSchema: { ...Scope.shape, record: Create },

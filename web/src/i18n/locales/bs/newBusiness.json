@@ -6,13 +6,25 @@
       "Vaši prodavci zaključuju ugovor."
     ],
     "cta": "Javite nam se",
-    "how": "Pogledajte kako radi",
-    "proof": "Već vodimo B2B prodaju na ovaj način za jednu od najvećih evropskih automobilskih grupacija."
+    "how": "Pogledajte kako radi"
   },
   "why": {
     "kicker": "Zašto radi",
     "title": "Ono za šta nijedan prodajni tim nema vremena.",
     "text": "Dobar prodavac može valjano pratiti nekoliko desetina kupaca. Naši agenti prate sve njih, svaki dan, i nikad ne zaborave odgovoriti.",
+    "chart": {
+      "person": {
+        "title": "Jedan prodavac",
+        "text": "Nekoliko desetina kupaca, valjano praćenih"
+      },
+      "agents": {
+        "title": "Naši agenti",
+        "text": "Svaki kupac, svaki dan"
+      },
+      "followed": "Obrađeni",
+      "missed": "Neobrađeni",
+      "note": "Svaka tačka je jedan kupac na vašem tržištu."
+    },
     "points": {
       "tenders": {
         "title": "Svaki tender, na dan objave",
@@ -34,22 +46,27 @@
     "text": "Agent je AI prodavac s vlastitom e-mail adresom i telefonskim brojem. Mi postavljamo agente i vodimo ih zajedno s vašim prodajnim timom.",
     "steps": [
       {
+        "stage": "Cijelo vaše tržište",
         "title": "Vi imenujete tržište",
         "text": "Recite nam šta prodajete i ko to kupuje. Zajedno biramo zemlje, kupce i portale s tenderima koje ćemo pratiti."
       },
       {
+        "stage": "Sve novo, svaki dan",
         "title": "Agenti ga prate",
         "text": "Svaki dan čitaju nove tendere, upite i vijesti o svakom kupcu s vašeg spiska."
       },
       {
+        "stage": "Prilike koje odgovaraju",
         "title": "Nalaze put do kupca",
         "text": "Za svaku priliku utvrde ko odlučuje, šta je ranije kupljeno i pristup koji će najvjerovatnije dobiti odgovor."
       },
       {
+        "stage": "Kupci u razgovoru",
         "title": "Stupaju u kontakt",
         "text": "E-mailom, SMS-om i društvenim mrežama, počevši porukom koju ste odobrili. Na svaki odgovor se odgovara, a kad niko ne odgovori, javljaju se ponovo."
       },
       {
+        "stage": "Sastanak u vašem kalendaru",
         "title": "Vi dobijate sastanak",
         "text": "Kad je kupac spreman za razgovor, agent zakazuje sastanak s vašim prodavcem i piše sažetak."
       }
@@ -103,7 +120,30 @@
           "text": "Evidenciju vaših isporuka i dva kupca koja ona može nazvati."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Spremno za vas",
+        "spec": "Njihova specifikacija za narudžbu za iduću godinu",
+        "quote": "Nacrt ponude za vašu provjeru",
+        "thread": "Cijela dosadašnja prepiska",
+        "invite": "Poziv za kalendar"
+      },
       "source": "Napisao agent na osnovu cijelog razgovora i vlastitog istraživanja."
+    },
+    "timeline": {
+      "title": "Kako je lead postao topao",
+      "span": "Tri sedmice",
+      "weeks": [
+        "Sedmica 1",
+        "Sedmica 2",
+        "Sedmica 3"
+      ],
+      "legend": {
+        "email": "E-mail od agenta",
+        "text": "SMS od agenta",
+        "reply": "Odgovor kupca",
+        "meeting": "Zakazan sastanak"
+      }
     },
     "after": "Vaš prodavac radi ono što može samo čovjek: sastanak."
   },

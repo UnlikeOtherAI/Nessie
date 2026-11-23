@@ -6,13 +6,25 @@
       "Jouw verkopers sluiten de deal."
     ],
     "cta": "Neem contact op",
-    "how": "Zo werkt het",
-    "proof": "Wij draaien de B2B-verkoop op deze manier al voor een van de grootste autoconcerns van Europa."
+    "how": "Zo werkt het"
   },
   "why": {
     "kicker": "Waarom het werkt",
     "title": "Waar geen verkoopteam de tijd voor heeft.",
     "text": "Een goede verkoper kan een paar dozijn kopers echt goed volgen. Onze agents volgen ze allemaal, elke dag, en vergeten nooit terug te schrijven.",
+    "chart": {
+      "person": {
+        "title": "Eén verkoper",
+        "text": "Een paar dozijn kopers, echt goed gevolgd"
+      },
+      "agents": {
+        "title": "Onze agents",
+        "text": "Elke koper, elke dag"
+      },
+      "followed": "Opgevolgd",
+      "missed": "Niet opgevolgd",
+      "note": "Elke stip is één koper in je markt."
+    },
     "points": {
       "tenders": {
         "title": "Elke aanbesteding, op de dag van publicatie",
@@ -34,22 +46,27 @@
     "text": "Een agent is een AI-verkoper met een eigen e-mailadres en telefoonnummer. Wij richten de agents in en laten ze samen met je verkoopteam werken.",
     "steps": [
       {
+        "stage": "Je hele markt",
         "title": "Jij noemt de markt",
         "text": "Vertel ons wat je verkoopt en wie het koopt. Samen kiezen we de landen, de kopers en de aanbestedingsportalen die we volgen."
       },
       {
+        "stage": "Alles wat nieuw is, elke dag",
         "title": "De agents volgen de markt",
         "text": "Elke dag lezen ze de nieuwe aanbestedingen, de aanvragen en het nieuws van elke koper op je lijst."
       },
       {
+        "stage": "De kansen die passen",
         "title": "Ze vinden de weg naar binnen",
         "text": "Bij elke kans zoeken ze uit wie beslist, wat eerder is ingekocht en welke aanpak de meeste kans op antwoord geeft."
       },
       {
+        "stage": "Kopers in gesprek",
         "title": "Ze nemen contact op",
         "text": "Per e-mail, sms en sociale media, met een openingsbericht dat jij hebt goedgekeurd. Op elk antwoord volgt een reactie en wie niet reageert, krijgt een vervolgbericht."
       },
       {
+        "stage": "Een gesprek in je agenda",
         "title": "Jij krijgt het gesprek",
         "text": "Zodra een koper wil praten, plant de agent het gesprek met jouw verkoper in en schrijft de briefing."
       }
@@ -103,7 +120,30 @@
           "text": "Je leverprestaties en twee klanten die zij kan bellen."
         }
       ],
+      "contact": "Contact",
+      "files": {
+        "title": "Klaar voor je",
+        "spec": "Hun specificatie voor de bestelling van volgend jaar",
+        "quote": "Conceptofferte om te controleren",
+        "thread": "Het hele gesprek tot nu toe",
+        "invite": "Agenda-uitnodiging"
+      },
       "source": "Geschreven door de agent op basis van het hele gesprek en eigen onderzoek."
+    },
+    "timeline": {
+      "title": "Hoe de lead warm werd",
+      "span": "Drie weken",
+      "weeks": [
+        "Week 1",
+        "Week 2",
+        "Week 3"
+      ],
+      "legend": {
+        "email": "E-mail van de agent",
+        "text": "Sms van de agent",
+        "reply": "Antwoord van de koper",
+        "meeting": "Gesprek ingepland"
+      }
     },
     "after": "Jouw verkoper doet het deel dat alleen een mens kan: het gesprek."
   },

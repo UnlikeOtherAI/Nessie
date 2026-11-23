@@ -6,13 +6,25 @@
       "I tuoi venditori chiudono la trattativa."
     ],
     "cta": "Parliamone",
-    "how": "Scopri come funziona",
-    "proof": "Gestiamo già così le vendite B2B di uno dei più grandi gruppi automobilistici d’Europa."
+    "how": "Scopri come funziona"
   },
   "why": {
     "kicker": "Perché funziona",
     "title": "Quello per cui nessun team commerciale ha il tempo.",
     "text": "Un buon venditore riesce a seguire bene qualche decina di acquirenti. I nostri agenti li seguono tutti, ogni giorno, e non dimenticano mai di rispondere.",
+    "chart": {
+      "person": {
+        "title": "Un venditore",
+        "text": "Qualche decina di acquirenti, seguiti bene"
+      },
+      "agents": {
+        "title": "I nostri agenti",
+        "text": "Ogni acquirente, ogni giorno"
+      },
+      "followed": "Seguiti",
+      "missed": "Non seguiti",
+      "note": "Ogni punto è un acquirente del tuo mercato."
+    },
     "points": {
       "tenders": {
         "title": "Ogni gara, il giorno della pubblicazione",
@@ -34,22 +46,27 @@
     "text": "Un agente è un venditore IA con un proprio indirizzo email e un proprio numero di telefono. Configuriamo gli agenti e li gestiamo insieme al tuo team commerciale.",
     "steps": [
       {
+        "stage": "Tutto il tuo mercato",
         "title": "Indichi tu il mercato",
         "text": "Dicci cosa vendi e chi lo compra. Insieme scegliamo i paesi, gli acquirenti e i portali di gara da seguire."
       },
       {
+        "stage": "Tutte le novità, ogni giorno",
         "title": "Gli agenti lo seguono",
         "text": "Ogni giorno leggono le nuove gare, le richieste e le notizie di ogni acquirente nella tua lista."
       },
       {
+        "stage": "Le opportunità giuste",
         "title": "Trovano la via d’accesso",
         "text": "Per ogni opportunità capiscono chi decide, cosa è stato acquistato prima e l’approccio con più probabilità di ottenere risposta."
       },
       {
+        "stage": "Acquirenti in conversazione",
         "title": "Prendono contatto",
         "text": "Via email, SMS e social, partendo da un messaggio che hai approvato. Ogni risposta riceve una replica e, se nessuno risponde, l’agente scrive di nuovo."
       },
       {
+        "stage": "Un incontro in agenda",
         "title": "Tu ottieni l’incontro",
         "text": "Quando l’acquirente è pronto a parlare, l’agente fissa l’incontro con il tuo venditore e scrive il briefing."
       }
@@ -103,7 +120,30 @@
           "text": "Il tuo storico delle consegne e due clienti che lei può chiamare."
         }
       ],
+      "contact": "Contatto",
+      "files": {
+        "title": "Pronto per te",
+        "spec": "Il loro capitolato per l’ordine del prossimo anno",
+        "quote": "Bozza di preventivo, pronta per il tuo controllo",
+        "thread": "Tutta la conversazione finora",
+        "invite": "Invito sul calendario"
+      },
       "source": "Scritto dall’agente sulla base dell’intera conversazione e delle proprie ricerche."
+    },
+    "timeline": {
+      "title": "Come si è scaldato il contatto",
+      "span": "Tre settimane",
+      "weeks": [
+        "Settimana 1",
+        "Settimana 2",
+        "Settimana 3"
+      ],
+      "legend": {
+        "email": "Email dell’agente",
+        "text": "SMS dell’agente",
+        "reply": "Risposta dell’acquirente",
+        "meeting": "Incontro fissato"
+      }
     },
     "after": "Il tuo venditore fa la parte che solo una persona può fare: l’incontro."
   },

@@ -1,4 +1,5 @@
-import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type KnowledgePageRecord } from '@nessie/knowledge'
+import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type KnowledgePageRecord,
+  type KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { McpToolContext } from '../tool-context.js'
 import { requireScope } from '../scopes.js'
 
@@ -7,6 +8,14 @@ export const openMcpDocument = async (
   context: McpToolContext, pageId: string, mode: 'read' | 'write',
 ): Promise<{ page: KnowledgePageRecord } | { error: string }> => {
   requireScope(context.scopes, mode === 'read' ? 'documents_read' : 'documents_write')
+  const admitted = await admitMcpDocument(context, pageId, mode)
+  return 'error' in admitted ? admitted : { page: admitted.page }
+}
+
+/** The document authorization after the calling tool checks its scope. */
+export const admitMcpDocument = async (
+  context: McpToolContext, pageId: string, mode: 'read' | 'write',
+): Promise<{ page: KnowledgePageRecord; space: KnowledgeSpaceRecord } | { error: string }> => {
   const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page',
     mode === 'read' ? 'read' : 'edit')
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
@@ -26,5 +35,5 @@ export const openMcpDocument = async (
   })) return unavailable
   const readable = (await access.filterReadablePages(viewer, [page]))[0]
   if (!readable || mode === 'write' && readable.publishedReadOnly) return unavailable
-  return { page: readable }
+  return { page: readable, space }
 }
