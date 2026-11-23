@@ -69,7 +69,7 @@ const created = (
 /** The person, the team, and a run that may write into the team's newsletter. */
 const writer = async (context: BuiltinToolRuntimeContext) => {
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   return { member, scope }
 }

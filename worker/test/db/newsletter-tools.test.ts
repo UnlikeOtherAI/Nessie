@@ -246,6 +246,24 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
   assert.match(await call(teamOnly, 'newsletter_content_set', { campaignId: mine, baseRevision: 0, blocks: [] }),
     /^Written: contentRevision=1\./)
 
+  // What a person said to their Personal Assistant in their own conversation is theirs to put in the team's
+  // newsletter. A shared agent that read a private conversation writes none of it, and a private room the run
+  // read that holds nobody's own words stops the assistant too.
+  const ownWords = { sourceAuthorUserId: s.ownerId, sourceChannelId: randomUUID() }
+  const assistant = toolContext(prisma, s, { userId: s.ownerId })
+  assistant.consumedSources?.addPrivateConversationSource(ownWords)
+  assert.deepEqual(assistant.consumedSources?.list(), [{ scopeId: ownWords.sourceChannelId, scopeType: 'channel' }])
+  assert.match(await call(assistant, 'newsletter_campaign_update', { campaignId: mine, subject: 'From my own words' }),
+    /^Changed\./)
+  const shared: BuiltinToolRuntimeContext = { ...toolContext(prisma, s, { userId: s.ownerId }), agentKind: 'shared' }
+  shared.consumedSources?.addPrivateConversationSource(ownWords)
+  const overheard = toolContext(prisma, s, { userId: s.ownerId })
+  overheard.consumedSources?.add({ scopeType: 'channel', scopeId: randomUUID() })
+  for (const refused of [shared, overheard]) {
+    await assert.rejects(call(refused, 'newsletter_campaign_update', { campaignId: mine, subject: 'Overheard' }),
+      refusedWith(NEWSLETTER_RESTRICTED_SOURCES))
+  }
+
   // In a team they are not a member of, the person has no newsletters at all; nor does a run with nobody behind it.
   const elsewhere = toolContext(prisma, s, { userId: s.ownerId }, otherTeamId)
   for (const tool of NEWSLETTER_TOOL_IDS) {

@@ -189,7 +189,7 @@ export const runNewsletterCampaignCreateTool = async (
     listId: args.listId ?? null, name: args.name, start: startOf(args),
   })
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await createNewsletterCampaign(context.prisma, scope, body)
@@ -210,7 +210,7 @@ export const runNewsletterCampaignUpdateTool = async (
   const { campaignId, ...fields } = UpdateInput.parse(input)
   const patch = NewsletterCampaignUpdateSchema.parse(fields)
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await updateNewsletterCampaign(context.prisma, scope, campaignId, patch)
@@ -236,7 +236,7 @@ export const runNewsletterContentSetTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = ContentInput.parse(input)
   const { scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, args.campaignId)
@@ -311,7 +311,7 @@ export const runNewsletterTemplateSaveTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = TemplateSaveInput.parse(input)
   const { member, scope } = await resolveNewsletterPerson(context)
-  assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope)
   stampNewsletterRead(context, scope)
   try {
     const campaign = await readNewsletterCampaign(context.prisma, scope, args.campaignId)
