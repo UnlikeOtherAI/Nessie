@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import type { PrismaClient } from '@prisma/client'
+import { decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
+import { issueAgentConnectionGrant } from '../src/services/mcp-agent/agent-connection-grant.js'
+import { admitAgentTeam } from '../src/services/mcp-agent/agent-teams.js'
+
+// A connection's further team holds its own UOA grant. Calls in that team must renew it as the
+// program's own use (touch), or its idle clock would run out while the team is in use.
+const KEY = 'isolated-test-encryption-key-with-sufficient-length'
+const ORG = randomUUID()
+const TEAM = randomUUID()
+const USER = randomUUID()
+const custodyId = randomUUID()
+const requestId = randomUUID()
+const identity = { subject: 'person', organizationId: 'uoa-org', teamId: 'uoa-team-b', tokenVersion: 3,
+  assuranceCredentialId: custodyId }
+const sealed = encryptWithKeyRing(toEncryptionKeyRing(KEY), 'uoa.assurance', 'grant-handle-b')
+const custody = { id: custodyId, kind: 'agent_grant', agentGrantRequestId: requestId,
+  assuranceId: `agent_grant:${requestId}`, clientDomain: 'nessie.example', subject: 'person',
+  organizationId: 'uoa-org', teamId: 'uoa-team-b', tokenVersion: 3, revokedAt: null,
+  expiresAt: new Date(Date.now() + 60_000), ...sealed }
+
+const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+const settings = { authBaseUrl: 'https://auth.example', clientSecret: 'secret',
+  configUrl: 'https://nessie.example/config', kid: 'test', sourceDomain: 'nessie.example',
+  privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() }
+
+const base: AuthorizedActionContext = {
+  actor: { actorId: USER, actorType: 'user', roles: ['member'] },
+  tenant: { organizationId: ORG, projectId: randomUUID(), teamId: randomUUID() },
+  actionContext: { requestId: randomUUID() },
+} as AuthorizedActionContext
+
+test('a call in a further team renews that team\'s grant and slides its deadline', async () => {
+  const renewed = new Date(Date.now() + 90 * 24 * 60 * 60_000)
+  const slid: unknown[] = []
+  const bodies: Record<string, unknown>[] = []
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    team: {
+      findUnique: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'uoa-team-b',
+        project: { deletedAt: null, organizationId: ORG } }),
+      findFirst: async () => ({ externalTeamId: 'uoa-team-b' }),
+    },
+    teamMember: { findUnique: async () => null },
+    projectMember: { findUnique: async () => null },
+    user: { findUnique: async () => ({ tokenVersion: 3, uoaSub: 'person' }) },
+    uoaAssuranceCredential: {
+      findUnique: async () => custody,
+      updateMany: async (args: unknown) => { slid.push(args); return { count: 1 } },
+    },
+  } as unknown as PrismaClient
+  const admitted = await admitAgentTeam(prisma, {
+    base, team: { home: false, name: 'B', projectId: randomUUID(), teamId: TEAM, uoaIdentity: identity },
+  }, async () => { throw new Error('a grant-backed team never reads the session roster') }, {
+    encryptionKeyRing: KEY, assuranceResolver: async () => 'unused', apiPublicUrl: 'https://api.nessie.example',
+    settings, request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (_url: URL, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)))
+      return new Response(JSON.stringify({ idle_expires_at: renewed.toISOString(), expires_at: renewed.toISOString(),
+        org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-b'], team_roles: { 'uoa-team-b': 'member' } } }),
+      { status: 200 })
+    } },
+  })
+  assert.equal(admitted.ok, true, JSON.stringify(admitted))
+  assert.deepEqual(bodies, [{ request_id: requestId, touch: true }], 'the team\'s own call touches its grant')
+  assert.equal(slid.length, 1, 'the custody deadline follows UOA\'s answer')
+})
+
+test('without grant settings a grant-backed team is refused, not admitted on the session roster', async () => {
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    team: { findUnique: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'uoa-team-b',
+      project: { deletedAt: null, organizationId: ORG } }) },
+    teamMember: { findUnique: async () => null },
+    projectMember: { findUnique: async () => null },
+    uoaAssuranceCredential: { findUnique: async () => custody },
+  } as unknown as PrismaClient
+  const admitted = await admitAgentTeam(prisma, {
+    base, team: { home: false, name: 'B', projectId: randomUUID(), teamId: TEAM, uoaIdentity: identity },
+  }, async () => { throw new Error('a grant-backed team never reads the session roster') })
+  assert.equal(admitted.ok, false)
+})
+
+test('an issued grant keeps its handle only sealed, never in a plain column', async () => {
+  let created: Record<string, unknown> | undefined
+  const tx = { uoaAssuranceCredential: { create: async ({ data }: { data: Record<string, unknown> }) => {
+    created = data
+    return data
+  } } } as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
+  const issued = await issueAgentConnectionGrant(tx, {
+    encryptionKeyRing: KEY, assuranceResolver: async () => 'live-session-reference-from-sign-in',
+    apiPublicUrl: 'https://api.nessie.example', settings,
+    request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(JSON.stringify({
+      grant_handle: 'secret-grant-handle', idle_expires_at: '2027-02-20T00:00:00.000Z',
+      expires_at: '2027-02-20T00:00:00.000Z' }), { status: 201 }) },
+  }, { identity, approvalId: randomUUID(), connectionId: randomUUID() })
+  assert.ok(issued)
+  assert.ok(created)
+  const plain = Object.entries(created!).filter(([key]) => !['ciphertext', 'iv', 'authTag'].includes(key))
+  assert.ok(plain.every(([, value]) => !String(value).includes('secret-grant-handle')),
+    'the handle appears in no column but the sealed ciphertext')
+  assert.equal(decryptWithKeyRing(toEncryptionKeyRing(KEY), 'uoa.assurance', {
+    ciphertext: String(created!.ciphertext), iv: String(created!.iv), authTag: String(created!.authTag),
+  }).plaintext, 'secret-grant-handle')
+})

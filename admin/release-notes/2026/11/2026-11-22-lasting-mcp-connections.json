@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Connected AI apps stay connected while you use them",
+  "changes": [
+    "ChatGPT, Claude, Claude Code and other apps you connect to Nessie no longer stop after 30 days. A connection now lasts until you revoke it, or until the app goes 90 days without using it; each use starts the 90 days again.",
+    "The approval screen says so instead of showing a fixed date.",
+    "Each refresh token works once. If a copied refresh token is used after the app has already refreshed, the connection ends.",
+    "Revoking a connection in Settings › Security also ends it at UnlikeOtherAI.",
+    "Command-line agents that pair with a code can ask for refresh tokens with \"refresh\": true to get the same lasting connection; agents that do not ask keep working as before."
+  ]
+}

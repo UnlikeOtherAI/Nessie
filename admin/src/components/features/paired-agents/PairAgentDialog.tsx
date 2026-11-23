@@ -142,6 +142,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
+            lastsWhileUsed={pending.data.lastsWhileUsed === true}
             granted={granted}
             // The old copy said "Untrusted — this name is whatever the agent
             // calls itself", which is exactly right and reads as jargon. The

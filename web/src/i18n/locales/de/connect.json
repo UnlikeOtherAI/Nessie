@@ -39,7 +39,7 @@
       "<strong>Was sie tun darf.</strong> Boards lesen und ändern, Dokumente lesen und als Entwürfe schreiben, Clients lesen, in Clients arbeiten, Kunden Nachrichten senden, die Website Ihres Teams betreiben, Ihre Agenten lesen sowie Agenten anlegen und ändern. Kundennachrichten, der Betrieb der Website sowie das Anlegen und Ändern von Agenten sind aus, bis Sie sie einschalten. Ein Dokument zu veröffentlichen ist nie eine Berechtigung: Die App kann nur fragen, und Sie genehmigen jedes Mal.",
       "<strong>Welche Teams.</strong> Das Team, in dem Sie sich befinden, und jedes weitere Team Ihrer Organisation, das Sie ankreuzen. Die App arbeitet jeweils in einem Team und verschiebt nie etwas zwischen ihnen."
     ],
-    "lifetime": "Eine Verbindung besteht 90 Tage. Danach verbinden Sie die App erneut."
+    "lifetime": "Eine Verbindung besteht, bis Sie sie widerrufen oder die App 90 Tage lang nicht genutzt wird. Jede Nutzung durch die App beginnt die 90 Tage von vorn."
   },
   "can": {
     "heading": "Was sie tun kann",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Wenn etwas schiefgeht",
     "items": [
-      "<strong>„Verbinden Sie Nessie erneut.“</strong> Die 90 Tage sind abgelaufen, die Verbindung wurde widerrufen, oder Sie haben sich überall abgemeldet. Entfernen Sie Nessie in der App und fügen Sie es erneut hinzu.",
+      "<strong>„Verbinden Sie Nessie erneut.“</strong> Die App hat die Verbindung 90 Tage lang nicht genutzt, die Verbindung wurde widerrufen, oder Sie haben sich überall abgemeldet. Entfernen Sie Nessie in der App und fügen Sie es erneut hinzu.",
       "<strong>„Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet.“</strong> Der Zustimmungsbildschirm wartet zehn Minuten. Starten Sie das Verbinden in der App erneut.",
       "<strong>Ein Werkzeug meldet, dass eine Berechtigung fehlt.</strong> Sie haben sie beim Zulassen der App nicht angekreuzt. Widerrufen Sie die Verbindung und verbinden Sie erneut, diesmal mit dem Häkchen.",
       "<strong>„Diese Verbindung kann das Team nicht mehr erreichen …“</strong> Sie haben dieses Team verlassen. Die übrigen Teams der Verbindung funktionieren weiter; verbinden Sie erneut, um es wieder aufzunehmen.",

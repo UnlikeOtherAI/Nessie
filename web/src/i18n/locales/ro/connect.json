@@ -39,7 +39,7 @@
       "<strong>Ce poate face.</strong> Citi și modifica panouri, citi documente și scrie în ele ca ciorne, citi Clienți, lucra cu Clienți, scrie clienților, opera site-ul web al echipei, citi agenții dumneavoastră și crea și modifica agenți. Mesajele către clienți, operarea site-ului și crearea și modificarea agenților sunt dezactivate dacă nu le activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
       "<strong>Ce echipe.</strong> Echipa în care sunteți și orice altă echipă a organizației dvs. pe care o bifați. Aplicația lucrează într-o singură echipă pe rând și nu mută nimic între ele."
     ],
-    "lifetime": "O conexiune durează 90 de zile. După aceea, conectați din nou aplicația."
+    "lifetime": "O conexiune durează până o revocați sau până când aplicația nu o folosește timp de 90 de zile. De fiecare dată când aplicația o folosește, cele 90 de zile încep din nou."
   },
   "can": {
     "heading": "Ce poate face",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Dacă ceva nu merge",
     "items": [
-      "<strong>„Conectați Nessie din nou.”</strong> Cele 90 de zile au expirat, conexiunea a fost revocată sau v-ați deconectat peste tot. Eliminați Nessie din aplicație și adăugați-l din nou.",
+      "<strong>„Conectați Nessie din nou.”</strong> Aplicația nu a folosit conexiunea timp de 90 de zile, conexiunea a fost revocată sau v-ați deconectat peste tot. Eliminați Nessie din aplicație și adăugați-l din nou.",
       "<strong>„Această cerere de conexiune a expirat sau a fost deja răspunsă.”</strong> Ecranul de aprobare așteaptă zece minute. Începeți din nou conectarea din aplicație.",
       "<strong>Un instrument spune că lipsește o permisiune.</strong> Nu ați bifat-o când ați permis aplicației. Revocați conexiunea și conectați-vă din nou, bifând-o.",
       "<strong>„This connection can no longer reach the team…”</strong> Ați părăsit acea echipă. Celelalte echipe ale conexiunii continuă să funcționeze; conectați din nou ca să o adăugați înapoi.",

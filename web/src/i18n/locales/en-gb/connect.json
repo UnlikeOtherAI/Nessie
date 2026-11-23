@@ -39,7 +39,7 @@
       "<strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read Clients, work in Clients, message customers, operate your team’s website, read your agents, and create and change agents. Messaging customers, operating the website, and creating and changing agents are off unless you turn them on. Publishing a document is never a permission: the app can only ask, and you approve each one.",
       "<strong>Which teams.</strong> The team you are in, and any other team of your organisation you tick. The app works in one team at a time and never moves anything between them."
     ],
-    "lifetime": "A connection lasts 90 days. After that, connect the app again."
+    "lifetime": "A connection lasts until you revoke it, or until the app goes 90 days without using it. Each time the app uses it, the 90 days start again."
   },
   "can": {
     "heading": "What it can do",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "If something goes wrong",
     "items": [
-      "<strong>“Connect Nessie again.”</strong> The 90 days are up, the connection was revoked, or you signed out everywhere. Remove Nessie from the app and add it again.",
+      "<strong>“Connect Nessie again.”</strong> The app went 90 days without using the connection, the connection was revoked, or you signed out everywhere. Remove Nessie from the app and add it again.",
       "<strong>“This connection request has expired or was already answered.”</strong> The approval screen waits ten minutes. Start connecting again from the app.",
       "<strong>A tool says a permission is missing.</strong> You did not tick it when you allowed the app. Revoke the connection and connect again, ticking it.",
       "<strong>“This connection can no longer reach the team…”</strong> You left that team. The connection’s other teams keep working; connect again to add it back.",

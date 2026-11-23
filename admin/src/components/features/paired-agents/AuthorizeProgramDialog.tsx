@@ -148,6 +148,7 @@ export const AuthorizeProgramDialog = ({
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
+            lastsWhileUsed={pending.data.lastsWhileUsed === true}
             granted={granted}
             note={t('pairedAgents.verifyRedirect', { host: pending.data.redirectHost })}
             onGrantedChange={setGranted}

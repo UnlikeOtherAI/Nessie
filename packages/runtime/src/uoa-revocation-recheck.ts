@@ -16,7 +16,7 @@ export const recheckUoaRevocationReceipt = async (
   const event = UoaRevocationEventSchema.parse(receipt.event)
   if (event.client_domain !== settings.sourceDomain) throw new Error('UOA_REVOCATION_AUDIENCE_INVALID')
   const proofs = await prisma.uoaAssuranceCredential.findMany({
-    where: { ...uoaRevocationProofScope(event), revokedAt: null,
+    where: { ...uoaRevocationProofScope(event), revokedAt: null, kind: 'session',
       ...(receipt.cursor ? { id: { gt: receipt.cursor } } : {}) },
     orderBy: { id: 'asc' }, take: 20,
   })

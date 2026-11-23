@@ -39,7 +39,7 @@
       "<strong>Què pot fer.</strong> Llegir i canviar taulers, llegir documents i escriure'ls com a esborranys, llegir Clients, treballar a Clients, enviar missatges als clients, gestionar el lloc web del teu equip, llegir els teus agents, i crear i canviar agents. Enviar missatges als clients, gestionar el lloc web, i crear i canviar agents estan desactivats tret que els activis. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
       "<strong>Quins equips.</strong> L'equip en què ets, i qualsevol altre equip de la teva organització que marquis. L'aplicació treballa en un equip alhora i mai no mou res entre ells."
     ],
-    "lifetime": "Una connexió dura 90 dies. Després, torna a connectar l'aplicació."
+    "lifetime": "Una connexió dura fins que la revoquis, o fins que l'aplicació passi 90 dies sense usar-la. Cada vegada que l'aplicació l'usa, els 90 dies tornen a començar."
   },
   "can": {
     "heading": "Què pot fer",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Si alguna cosa va malament",
     "items": [
-      "<strong>«Torna a connectar Nessie.»</strong> S'han acabat els 90 dies, s'ha revocat la connexió, o has tancat la sessió a tot arreu. Treu Nessie de l'aplicació i afegeix-lo de nou.",
+      "<strong>«Torna a connectar Nessie.»</strong> L'aplicació ha passat 90 dies sense usar la connexió, s'ha revocat la connexió, o has tancat la sessió a tot arreu. Treu Nessie de l'aplicació i afegeix-lo de nou.",
       "<strong>«Aquesta sol·licitud de connexió ha caducat o ja s'ha respost.»</strong> La pantalla d'aprovació espera deu minuts. Torna a començar la connexió des de l'aplicació.",
       "<strong>Una eina diu que falta un permís.</strong> No el vas marcar quan vas permetre l'aplicació. Revoca la connexió i torna a connectar, marcant-lo.",
       "<strong>«Aquesta connexió ja no pot arribar a l'equip…»</strong> Vas deixar aquest equip. Les altres connexions de l'equip continuen funcionant; torna a connectar per afegir-lo de nou.",

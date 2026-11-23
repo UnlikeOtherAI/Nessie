@@ -873,6 +873,7 @@
     "refused": "Abgelehnt. Der Agent wurde angewiesen, nicht erneut zu fragen.",
     "invalidCode": "Der Code ist ungültig. Er ist möglicherweise abgelaufen oder wurde bereits verwendet. Bitten Sie den Agenten um einen neuen.",
     "wantsToWorkUntil": " möchte bis {{date}} für Sie arbeiten.",
+    "wantsToWorkWhileUsed": " möchte für Sie arbeiten, bis Sie den Zugriff widerrufen oder bis es 90 Tage lang nicht genutzt wird.",
     "ableTo": "Folgendes kann er",
     "verifyClient": "Erlauben Sie dies nur, wenn Sie gerade ein Tool ausgeführt haben, das diesen Code ausgegeben hat. Der Name oben stammt vom Tool und wird nicht überprüft.",
     "authorizeTitle": "Programm verbinden",

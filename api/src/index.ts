@@ -61,6 +61,7 @@ import { registerMcpRoutes } from './routes/mcp.js'
 import { registerPlatformPushRoutes } from './routes/platform-push.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 import { createTeamDataConnections } from '@nessie/team-data'
+import { agentGrantDeps } from './services/mcp-agent/agent-connection-grant.js'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
 
@@ -282,6 +283,7 @@ export const buildApp = async (
     await disconnectPrismaClient()
   })
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
+    agentGrantDeps: agentGrantDeps({ encryptionKeyRing, uoaAssuranceResolver, config }),
     authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
       { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerBillingAccessHook(app, prisma, { assuranceResolver: uoaAssuranceResolver })
