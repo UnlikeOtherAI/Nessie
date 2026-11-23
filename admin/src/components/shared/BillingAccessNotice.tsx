@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import type { BillingAccessQuery } from '../../../facades/billing/access'
-import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { AlertMessage } from '../../shared/AlertMessage'
-import { isAppStoreApp } from '../../../lib/app-store-app'
+import type { BillingAccessQuery } from '../../facades/billing/access'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { AlertMessage } from './AlertMessage'
+import { isAppStoreApp } from '../../lib/app-store-app'
 import {
   billingAccessDismissalKey, billingAccessView, billingAttentionCoveredBy, type BillingAccessReminder,
   type BillingAccessView,
-} from '../../../facades/billing/access-view'
+} from '../../facades/billing/access-view'
 
 const DISMISSED_KEY = 'nessie.billing.access.dismissed'
 const readDismissed = (): string | null => {

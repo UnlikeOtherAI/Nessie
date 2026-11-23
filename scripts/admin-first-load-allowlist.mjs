@@ -10,17 +10,6 @@ const SHELL = [
   // ---- Router: the landing route ----
   'admin/src/router.tsx -> admin/src/pages/ChannelsPage.tsx',
   // ---- Shell frame: layout, alerts bell, user menu ----
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/agents/AgentDetailDrawer.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/announcements/AnnouncementStrip.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/announcements/NewsNotificationBridge.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/billing/BillingAccessNotice.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/billing/BillingAttentionRefresh.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/browser-cloud/pip/BrowserFloatProvider.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/dashboards/DashboardRealtimeProvider.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/dev/DevSessionNotificationBridge.tsx',
-  'admin/src/layouts/AdminShellLayout.tsx -> admin/src/components/features/knowledge/KnowledgeProvider.tsx',
-  'admin/src/layouts/admin-shell/AlertsBell.tsx -> admin/src/components/features/billing/BillingAccessNotice.tsx',
-  'admin/src/layouts/admin-shell/UserMenuTrigger.tsx -> admin/src/components/features/announcements/NewsContent.tsx',
   // ---- Clients sidebar ----
   'admin/src/layouts/admin-shell/ClientsIntroGate.tsx -> admin/src/components/features/comms/setup/ClientsIntroDialog.tsx',
   'admin/src/layouts/admin-shell/ClientsIntroGate.tsx -> admin/src/components/features/comms/setup/clients-setup-state.ts',

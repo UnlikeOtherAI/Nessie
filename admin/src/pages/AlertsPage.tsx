@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AlertRow } from '../components/shared/AlertRow'
-import { BillingAccessAlert } from '../components/features/billing/BillingAccessNotice'
+import { BillingAccessAlert } from '../components/shared/BillingAccessNotice'
 import { billingReminderCovers } from '../facades/billing/access-view'
 import { useShellState } from '../providers/ShellStateContext'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
