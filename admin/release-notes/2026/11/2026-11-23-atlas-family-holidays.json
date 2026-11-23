@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Atlas finds family holidays and emails the best ones",
+  "changes": [
+    "Families can add Atlas, a helper that finds holidays the family can afford, costs each trip from the front door and back for everyone travelling, counts the school days it would miss, and never books anything.",
+    "Atlas designs its report from the newsletter designs and emails it from its own address to the family members who switched its emails on for themselves, on the day and time the family chose or when a watched trip gets cheaper.",
+    "Each person has their own switch for a helper's or an agent's emails: on a family helper's card, and on an agent's Access tab at work.",
+    "An agent's email to the people who switched its emails on goes without a Send only when everything it read is something each of them may read in the team; otherwise the agent's owner reviews it first. At most three such sends a day.",
+    "Agents can search live flight prices on Kiwi.com, with the travellers, dates and bags, and save a picture from a public web address to use in an email."
+  ]
+}

@@ -15,8 +15,8 @@ import { planSubscriberEmail, type SubscriberEmailScope } from '../execute/subsc
 import { fileServiceFor } from '../file-service.js'
 import { personUiLanguage } from '../person-ui-language.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
-import { loadAgentMailboxForRun } from './agent-email-context.js'
+import { resolveRunTeamId } from './access.js'
+import { agentMailDeployment } from './agent-email-context.js'
 import {
   buildSubscriberEmailDocument,
   prepareSubscriberEmailPictures,
@@ -93,11 +93,10 @@ export const runEmailSubscribersSendTool = async (
   if (!context.consumedSources) throw new Error('A subscriber email requires the run disclosure source sink.')
   const scope: SubscriberEmailScope = { agentId: context.agentId, channelId: context.channel.id, organizationId,
     sink: context.consumedSources, teamId }
-  const runMailbox = await loadAgentMailboxForRun(prisma, { actorContext: context.actorContext,
-    agentId: context.agentId, assuranceResolver: context.uoaAssuranceResolver, organizationId, teamId,
-    uoaIdentity: context.actorContext.actionContext.uoaIdentity, userId: resolveEffectiveUserId(context) })
-  const plan = runMailbox?.canSend ? await planSubscriberEmail(prisma, scope, context.humanAuthorityAdmission) : null
-  if (!runMailbox || !plan || plan.mailbox.id !== runMailbox.id) {
+  // The address sends with the consent of the person who turned it on, checked again when each copy is
+  // queued and sent; whoever asked in this run need not manage the mailbox.
+  const plan = await planSubscriberEmail(prisma, scope, context.humanAuthorityAdmission)
+  if (!plan) {
     throw new Error('Not sent: your own email address is not switched on to send. A team owner or admin '
       + '(in a family, a parent) allows your emails on your card, which turns it on.')
   }
@@ -125,6 +124,7 @@ export const runEmailSubscribersSendTool = async (
   const origins = newsletterOrigins(loadConfig())
   const stopUrl = await stopUrlFor(prisma, { admin: origins.admin, agentId: context.agentId, teamId })
   const files = fileServiceFor(prisma)
+  const deployment = agentMailDeployment()
   const rendered = new Map<string, ReturnType<typeof renderSubscriberEmail>>()
   let queued = 0
   for (const recipient of plan.recipients) {
@@ -135,8 +135,8 @@ export const runEmailSubscribersSendTool = async (
     rendered.set(language, copy)
     const binding: SubscriberEmailBinding = { agentId: context.agentId, approvalId, sendId,
       subscriptionId: recipient.subscriptionId, userId: recipient.userId, version: 1 }
-    await queueOutboundEmail({ config: runMailbox.config, files, humanAuthorityAdmission: context.humanAuthorityAdmission,
-      prisma, transport: runMailbox.transport }, {
+    await queueOutboundEmail({ config: deployment.config, files, humanAuthorityAdmission: context.humanAuthorityAdmission,
+      prisma, transport: deployment.transport }, {
       approvalId, conversationId: null, html: copy.html, mailboxId: plan.mailbox.id, organizationId,
       runId: context.run.id, sendKey: `${sendKey}:${recipient.userId}`, subject: args.subject, text: copy.text,
       to: [recipient.email], uoaIdentity: context.actorContext.actionContext.uoaIdentity,
@@ -147,7 +147,7 @@ export const runEmailSubscribersSendTool = async (
   }
   return {
     inputSummary: args.subject,
-    outputPreview: `Queued "${args.subject}" from ${runMailbox.address}: one copy to each of the ${queued} `
+    outputPreview: `Queued "${args.subject}" from ${plan.mailbox.address}: one copy to each of the ${queued} `
       + `${queued === 1 ? 'person' : 'people'} who switched your emails on`
       + `${approvalId ? ', as the person who reviewed it approved' : ''}. Delivery shows in your mailbox's Sent.`,
     toolName: EMAIL_SUBSCRIBERS_SEND_TOOL_ID,
