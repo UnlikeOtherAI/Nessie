@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useState } from 'react'
+import { Suspense, startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import type { TFunction } from 'i18next'
@@ -9,6 +9,7 @@ import { hasPersonalAgentTodoScope } from '@nessie/schemas'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useAgentTodoItems, useCreateAgentTodo, useCreateAgentTodoTemplate } from '../../../../facades/agent-todos/hooks'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { Card } from '../../../shared/Card'
@@ -18,8 +19,14 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { Pill } from '../../../primitives/Pill'
-import { TodoItemEditor } from './TodoItemEditor'
 import { formatTodoTimestamp, templateStatusTone, todoStatusTone } from './todo-presentation'
+
+// The editor opens on a press, so its code loads then and not with the list
+// (docs/standards/admin/first-load.md); its button starts the load early, and
+// opens it as a transition so that an editor already loaded is drawn at once
+// (an urgent update shows the empty placeholder first, and React holds one for 300 ms).
+const TodoItemEditor = lazyDoorway(() =>
+  import('./TodoItemEditor').then((module) => module.TodoItemEditor))
 
 const rowName = (item: AgentTodoListItem) => item.kind === 'todo' ? item.todo.title : item.template.name
 const rowUpdatedAt = (item: AgentTodoListItem) => item.kind === 'todo' ? item.todo.updatedAt : item.template.updatedAt
@@ -131,7 +138,9 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
         <button
           className="admin-button admin-button-secondary"
           data-testid="agent-todo-create"
-          onClick={() => setIsCreating(true)}
+          onClick={() => startTransition(() => setIsCreating(true))}
+          onFocus={TodoItemEditor.preload}
+          onPointerEnter={TodoItemEditor.preload}
           type="button"
         >
           {t('todos.table.newItem')}
@@ -172,19 +181,21 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
       />
       </PageFooter>
       {isCreating ? (
-        <TodoItemEditor
-          onCancel={() => setIsCreating(false)}
-          onSaveTodo={saveTodo}
-          onSaveTemplate={saveTemplate}
-          open={isCreating}
-          saving={createTodo.isPending || createTemplate.isPending}
-          templateMode={false}
-          allowTemplateCreation={canManageTemplates}
-          allowPrivate={privateHome || hasPersonalAgentTodoScope(agent)}
-          allowTeamTodo={!hasPersonalAgentTodoScope(agent)}
-          allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
-          initialVisibility={privateHome || hasPersonalAgentTodoScope(agent) ? 'private' : 'team'}
-        />
+        <Suspense fallback={null}>
+          <TodoItemEditor
+            onCancel={() => setIsCreating(false)}
+            onSaveTodo={saveTodo}
+            onSaveTemplate={saveTemplate}
+            open={isCreating}
+            saving={createTodo.isPending || createTemplate.isPending}
+            templateMode={false}
+            allowTemplateCreation={canManageTemplates}
+            allowPrivate={privateHome || hasPersonalAgentTodoScope(agent)}
+            allowTeamTodo={!hasPersonalAgentTodoScope(agent)}
+            allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
+            initialVisibility={privateHome || hasPersonalAgentTodoScope(agent) ? 'private' : 'team'}
+          />
+        </Suspense>
       ) : null}
     </section>
   )

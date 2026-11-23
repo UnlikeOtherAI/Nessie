@@ -10,7 +10,7 @@ import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
 import { ClientsHelpRail } from '../../components/features/comms/setup/ClientsHelpRail'
 import { ClientsSetupGuide } from '../../components/features/comms/setup/ClientsSetupGuide'
-import { isFirstTime } from '../../components/features/comms/setup/clients-setup-state'
+import { isFirstTime } from '../../facades/comms/clients-setup-state'
 import { Icon } from '../../components/primitives/icons'
 import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'

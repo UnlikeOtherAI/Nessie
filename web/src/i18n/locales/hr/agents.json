@@ -1,4 +1,5 @@
 {
+  "area": "Tražite chat koji dijele vaši ljudi i agenti? <communication>Pogledajte timski chat</communication>.",
   "intro": "Svaki tim ima posao koji je jasan i ponavlja se, a nikome nije omiljen: jutarnja provjera, prvi odgovor, sažetak, naknadna poruka. U Nessieju taj posao povjerite agentu — AI kolegi s imenom, opisom posla i samo onim pristupom koji mu date — i on ga obavlja ondje gdje vaš tim već razgovara.",
   "channelDemo": {
     "channel": "operacije",
@@ -54,5 +55,30 @@
     "title": "Počnize s jednim zadatkom",
     "text": "Odaberite jedan zadatak koji vaš tim ponavlja svakog tjedna i povjerite ga agentu. Vodiči <agents>za agente</agents>, <conversations>rad s agentom</conversations> i <automations>okidači i automatizacije</automations> prikazuju svaki korak.",
     "cta": "Zatražite pozivnicu"
+  },
+  "reach": {
+    "label": "Do čega agent može doći",
+    "default": {
+      "title": "Zadano",
+      "text": "Nessieovi alati, poput pretrage weba, dokumenata i zadataka."
+    },
+    "switches": "Nakon svakog prekidača",
+    "apps": {
+      "title": "Aplikacije",
+      "text": "Aplikacije koje je vaš tim povezao."
+    },
+    "browser": {
+      "title": "Preglednik u oblaku",
+      "text": "Web-stranice u pregledniku tima, na koje je osoba prijavljena."
+    },
+    "computers": {
+      "title": "Računala",
+      "text": "Računala na kojima smije raditi."
+    },
+    "email": {
+      "title": "E-pošta",
+      "text": "Vlastita adresa e-pošte."
+    },
+    "note": "Svaki se prekidač sprema čim ga pritisnete. Preglednik u oblaku uključuje vlasnik ili administrator organizacije."
   }
 }

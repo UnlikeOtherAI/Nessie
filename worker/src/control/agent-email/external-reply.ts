@@ -6,7 +6,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentMailSourceHash, canReadAgentMailbox } from '@nessie/runtime'
 
 import { FrozenHostedEmailArgsSchema, HostedEmailSourceBindingSchema, SignatureInlineImagesSchema,
-  type FrozenHostedEmailArgs, type SignatureInlineImage } from '@nessie/schemas'
+  subscriberEmailBindingOf, type FrozenHostedEmailArgs, type SignatureInlineImage } from '@nessie/schemas'
+import { assertSubscriberEmailDelivery } from './subscriber-delivery.js'
 export { FrozenHostedEmailArgsSchema, FrozenHostedEmailBindingSchema, HostedEmailSourceBindingSchema,
   RequestedHostedEmailArgsSchema, type FrozenHostedEmailArgs } from '@nessie/schemas'
 
@@ -88,6 +89,9 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
   toAddresses: unknown; ccAddresses: unknown; bccAddresses: unknown; subject: string; textBody: string;
     sendContext?: unknown; outboundAttachments?: unknown;
 }, deps: MailboxAuthorityDeps = {}): Promise<void> => {
+  // An agent's email to the people who switched its emails on carries its own proof.
+  const subscriber = subscriberEmailBindingOf(message.sendContext)
+  if (subscriber) return assertSubscriberEmailDelivery(prisma, message, subscriber, deps)
   const durable = message.sendContext && typeof message.sendContext === 'object' && !Array.isArray(message.sendContext)
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
   if (message.sentByRunId && !durable) throw new Error('An agent email requires a frozen reviewed draft.')

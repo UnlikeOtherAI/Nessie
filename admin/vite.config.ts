@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
+import { adminBuildPlugins, sentryDocumentDefines } from './vite.build-plugins'
 
 // Both ports come from the one resolver the `predev` guard and the browser
 // harnesses read, so a worktree that takes its own pair moves the server, the
@@ -79,13 +79,21 @@ const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | 
   return vendorChunk(id)
 }
 
-// The entry imports the whole `@nessie/schemas` barrel, and a schema module
-// is kept wherever it is imported unless Rollup knows it has no side effects.
-// Tables' wire schemas are plain definitions, so say that: they then ride in
-// the chunks that use them (the Tables section, the conversation card) and
-// the entry keeps only `team-data/pointers`, which it reads itself.
-const TEAM_DATA_SCHEMAS = /[\\/]packages[\\/]schemas[\\/](?:dist|src)[\\/]team-data(?:\.|[\\/])/
-const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !TEAM_DATA_SCHEMAS.test(id) }
+// The entry imports the `@nessie/schemas`, `@nessie/executor-protocol` and
+// `@nessie/client-core` barrels, and Rollup keeps every module a barrel
+// re-exports, in the entry, unless it knows the module has no side effects.
+// These three packages are definitions only: no module of theirs registers,
+// patches or configures anything when it is imported, nor is one imported for
+// that. Saying so lets a module ride in the chunks that use it, so the entry
+// keeps only what the shell reads itself.
+//
+// A module that gains an import-time effect another module relies on (a
+// registry filled at import, a global zod setting, a polyfill) must be
+// excluded here by path, with the reason beside it. Without that the build
+// drops it wherever nothing reads one of its exports.
+const DEFINITION_ONLY_PACKAGES =
+  /[\\/](?:packages[\\/](?:schemas|client-core)|executor[\\/]packages[\\/]protocol)[\\/](?:dist|src)[\\/]/
+const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !DEFINITION_ONLY_PACKAGES.test(id) }
 
 const bundleOutput = {
   manualChunks: bundleChunk,
@@ -168,7 +176,7 @@ export default defineConfig(({ command, mode }) => {
     json: { namedExports: false, stringify: true },
     define: {
       // SDK diagnostics are optional production code; error capture stays enabled.
-      ...(command === 'build' ? { __SENTRY_DEBUG__: false } : {}),
+      ...(command === 'build' ? { __SENTRY_DEBUG__: false, ...sentryDocumentDefines } : {}),
       ...(executorApiPublicUrl ? {
         'import.meta.env.VITE_API_PUBLIC_URL': JSON.stringify(executorApiPublicUrl),
         'import.meta.env.VITE_ADMIN_PUBLIC_URL': JSON.stringify(
@@ -176,13 +184,8 @@ export default defineConfig(({ command, mode }) => {
         ),
       } : {}),
     },
-  plugins: [react(), tailwindcss(), ...(uploadSourceMaps ? [sentryVitePlugin({
-    org: env.SENTRY_ORG ?? 'unlikeotherai',
-    project: env.SENTRY_PROJECT ?? 'nessie-admin',
-    authToken: env.SENTRY_AUTH_TOKEN,
-    release: { name: env.VITE_SENTRY_RELEASE },
-    sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
-  })] : []), ...(includeAttachmentViewerFixture ? [{
+  plugins: [react(), tailwindcss(), ...(command === 'build' ? adminBuildPlugins(env, uploadSourceMaps) : []),
+    ...(includeAttachmentViewerFixture ? [{
     name: 'attachment-workbook-download-fixture',
     configureServer(server: import('vite').ViteDevServer) {
       server.middlewares.use((request, response, next) => {
@@ -206,6 +209,7 @@ export default defineConfig(({ command, mode }) => {
   }] : [])],
   build: {
     sourcemap: uploadSourceMaps ? 'hidden' : false,
+    manifest: true,
     assetsDir: 'admin-assets',
     rollupOptions: { output: bundleOutput, treeshake: bundleTreeshake },
   },
@@ -268,6 +272,7 @@ export default defineConfig(({ command, mode }) => {
     || includeNewsletterFixture
     || includeLocalOllamaAgentsFixture ? {
     build: {
+      manifest: true,
       assetsDir: 'admin-assets',
       rollupOptions: {
         output: bundleOutput,
@@ -423,6 +428,10 @@ export default defineConfig(({ command, mode }) => {
     // port is configurable now, so strictness costs nothing.
     strictPort: true,
     proxy: apiProxy,
+    // The conversation screen is lazy, so a cold dev server would compile it only
+    // once the browser asked, after the shell. Most sessions land on it, so it is
+    // compiled with the shell when the server starts (docs/standards/admin/first-load.md).
+    warmup: { clientFiles: ['./src/main.tsx', './src/pages/ChannelsPage.tsx'] },
     // Team hostnames in dev. Vite refuses a Host header it does not recognise,
     // and team hosts are created by people rather than listed in config, so the
     // whole `.localhost` tree is allowed rather than enumerated: opening

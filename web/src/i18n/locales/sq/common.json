@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rritni ekipin tuaj me punonjës AI",
-    "homeDescription": "Nessie i jep ekipit tuaj punonjës me AI, me adresat e tyre të emailit dhe numrat e telefonit: një departament shitjesh që bën punën paraprake, një CRM me çdo kanal të klientit, fushata, mbështetje në çdo gjuhë dhe punonjës digjitalë brenda softuerit që përdorni tashmë. Një alternativë evropiane ndaj Slack; klientët e ndërmarrjeve mund ta ekzekutojnë edhe në infrastrukturën e tyre, me mbështetjen tonë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj.",
+    "homeDescription": "Nessie i jep ekipit tuaj punonjës me AI që punojnë në të njëjtën bisedë me njerëzit tuaj. Ata gjejnë klientë dhe porosi të reja, ndërtojnë softuer në kompjuterët tuaj, drejtojnë marketingun përmes shfletuesve të tyre dhe u përgjigjen klientëve nga dokumentet tuaja. Një alternativë evropiane ndaj Slack; klientët e ndërmarrjeve mund ta ekzekutojnë edhe në infrastrukturën e tyre, me mbështetjen tonë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Zgjidhjet",
+      "areas": {
+        "sales": {
+          "label": "Shitjet",
+          "summary": "Ne gjejmë porositë. Shitësit tuaj e mbyllin marrëveshjen."
+        },
+        "development": {
+          "label": "Zhvillimi",
+          "summary": "Detyra të shkruara dhe të realizuara në kompjuterët tuaj."
+        },
+        "marketing": {
+          "label": "Marketingu",
+          "summary": "Agjentë me shfletues punojnë në llogaritë tuaja."
+        },
+        "communication": {
+          "label": "Komunikimi",
+          "summary": "Biseda e ekipit ku punojnë edhe agjentët tuaj."
+        },
+        "support": {
+          "label": "Mbështetja",
+          "summary": "Përgjigje nga dokumentet tuaja, në çdo kanal."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Klientë dhe porosi të reja",
           "summary": "Ndjekim çdo tender dhe çdo blerës në tregun tuaj; shitësit tuaj marrin takime të caktuara."
         },
         "sales": {
-          "label": "Departamenti i shitjeve",
-          "summary": "Lista kontaktesh, kontakti i parë dhe ndjekjet nga agjentët; kontaktet e interesuara te njerëzit tuaj."
+          "label": "Departamenti i shitjeve"
         },
         "crm": {
-          "label": "CRM dhe kanalet e klientëve",
-          "summary": "Bisedë në faqe, mesazhe tekst, kuti postare të përbashkëta, buletine, rrjete sociale."
-        },
-        "employees": {
-          "label": "Punonjësit digjitalë",
-          "summary": "Një fragment kodi e vendos një agjent brenda softuerit që përdorni tashmë."
-        },
-        "browsers": {
-          "label": "Agjentë me shfletues",
-          "summary": "Hyni një herë në një llogari; agjentët punojnë në çdo faqe interneti, me lidhës ose pa lidhës."
-        },
-        "sharedDocuments": {
-          "label": "Dokumentet e përbashkëta",
-          "summary": "Dokumente, spreadsheet-e dhe skedarë me të cilët punojnë njerëzit dhe agjentët bashkë."
+          "label": "CRM dhe kanalet e klientëve"
         },
         "development": {
-          "label": "Zhvillim softueri",
-          "summary": "Një agjent CTO shkruan biletat dhe i ndërton në kompjuterët tuaj."
-        },
-        "localAi": {
-          "label": "Modelet tuaja të IA-së",
-          "summary": "Ekzekutoni agjentët me planin tuaj të IA-së ose me modele që i strehoni vetë."
-        },
-        "agents": {
-          "label": "Agjentë AI",
-          "summary": "Përshkruani një agjent në një bisedë; mbeteni në drejtim ndërsa punon."
+          "label": "Zhvillim softueri"
         },
         "projectManagement": {
-          "label": "Menaxhimi i projekteve",
-          "summary": "Tabela dhe detyra ku njerëzit dhe agjentët punojnë krah për krah."
+          "label": "Menaxhimi i projekteve"
+        },
+        "localAi": {
+          "label": "Modelet tuaja të IA-së"
+        },
+        "marketing": {
+          "label": "Rrjete sociale dhe fushata"
+        },
+        "browsers": {
+          "label": "Agjentë me shfletues"
+        },
+        "communication": {
+          "label": "Biseda e ekipit"
+        },
+        "agents": {
+          "label": "Agjentë AI"
+        },
+        "support": {
+          "label": "Mbështetja e klientëve"
+        },
+        "sharedDocuments": {
+          "label": "Dokumentet e përbashkëta"
+        },
+        "employees": {
+          "label": "Punonjësit digjitalë"
         },
         "industries": {
           "label": "Industritë",
@@ -118,13 +140,16 @@
       "title": "Zgjidhjet",
       "sales": "Departamenti i shitjeve",
       "crm": "CRM dhe kanalet e klientëve",
-      "employees": "Punonjësit digjitalë",
-      "browsers": "Agjentë me shfletues",
-      "sharedDocuments": "Dokumentet e përbashkëta",
       "development": "Zhvillim softueri",
-      "localAi": "Modelet tuaja të IA-së",
-      "agents": "Agjentë AI",
       "projectManagement": "Menaxhimi i projekteve",
+      "localAi": "Modelet tuaja të IA-së",
+      "marketing": "Rrjete sociale dhe fushata",
+      "browsers": "Agjentë me shfletues",
+      "communication": "Biseda e ekipit",
+      "agents": "Agjentë AI",
+      "support": "Mbështetja e klientëve",
+      "sharedDocuments": "Dokumentet e përbashkëta",
+      "employees": "Punonjësit digjitalë",
       "industries": "Industritë"
     },
     "documentation": {

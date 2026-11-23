@@ -9,7 +9,7 @@ import {
   type AgentCardPresenter,
 } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
-import { useRef, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -19,10 +19,10 @@ import {
   useRespondToAgentCard,
 } from '../../../facades/agent-cards/hooks'
 import { useOpenDm } from '../../../facades/channels/hooks'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
 import { AppIcon } from '../apps/AppIcon'
-import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../executors/ExecutorReviewDialogs'
 import type { PillTone } from '../../primitives/Pill'
 import {
   AgentCardBlocks,
@@ -37,6 +37,13 @@ import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-fie
 import { clientsQuestionCardLabels } from './clients-question-card'
 import { visibleAgentCardMailFields } from './agent-card-mail-fields'
 import { portraitCardActiveValues } from './AgentCardPortrait'
+
+// The Computers review dialogs load for the few cards whose press opens one.
+// Both come from one module, so loading either brings the other.
+const ExecutorAccessChangeDialog = lazyDoorway(() => import('../executors/ExecutorReviewDialogs')
+  .then((module) => module.ExecutorAccessChangeDialog))
+const ExecutorPromotionDialog = lazyDoorway(() => import('../executors/ExecutorReviewDialogs')
+  .then((module) => module.ExecutorPromotionDialog))
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
   cancelled: 'child.agentCard.cancelled',
@@ -224,6 +231,10 @@ function AgentCardForm({ card, projectedReceipt }: { card: AgentCardPresenter; p
         .filter(([, text]) => text.length > 0),
     )
     pressing.current = true
+    // A submitting press may be answered with a review to open, and a card does
+    // not say beforehand that it is one: the review loads beside the request,
+    // so the answer finds it ready.
+    if (submits) ExecutorAccessChangeDialog.preload()
     respond.mutate(
       {
         actionKey,
@@ -371,27 +382,29 @@ function AgentCardForm({ card, projectedReceipt }: { card: AgentCardPresenter; p
         // thread. Closing it re-reads the card: a confirm or a reject closed
         // it on the server, which no press told this query about.
         <div onClick={(event) => event.stopPropagation()}>
-          {'accessChangeId' in executorReview ? (
-            <ExecutorAccessChangeDialog
-              accessChangeId={executorReview.accessChangeId}
-              confirmationToken={executorReview.confirmationToken}
-              onClose={() => {
-                setExecutorReview(null)
-                refreshCard(card.cardId)
-              }}
-              open
-            />
-          ) : (
-            <ExecutorPromotionDialog
-              confirmationToken={executorReview.confirmationToken}
-              onClose={() => {
-                setExecutorReview(null)
-                refreshCard(card.cardId)
-              }}
-              open
-              promotionId={executorReview.promotionId}
-            />
-          )}
+          <Suspense fallback={null}>
+            {'accessChangeId' in executorReview ? (
+              <ExecutorAccessChangeDialog
+                accessChangeId={executorReview.accessChangeId}
+                confirmationToken={executorReview.confirmationToken}
+                onClose={() => {
+                  setExecutorReview(null)
+                  refreshCard(card.cardId)
+                }}
+                open
+              />
+            ) : (
+              <ExecutorPromotionDialog
+                confirmationToken={executorReview.confirmationToken}
+                onClose={() => {
+                  setExecutorReview(null)
+                  refreshCard(card.cardId)
+                }}
+                open
+                promotionId={executorReview.promotionId}
+              />
+            )}
+          </Suspense>
         </div>
       ) : null,
       onOpenComputer: openComputer,

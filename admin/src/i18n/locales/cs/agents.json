@@ -530,6 +530,11 @@
       "remove": "Odebrat",
       "removeRule": "Odebrat {{rule}}",
       "invalid": "Zadejte e-mailovou adresu, nebo @ a doménu."
+    },
+    "subscription": {
+      "label": "Posílat mi jeho e-maily",
+      "help": "Posílá je ze své adresy každému, kdo si je zapne. Zapnout a vypnout si je může každý jen sám pro sebe.",
+      "failed": "To se nepodařilo změnit. Zkuste to znovu."
     }
   },
   "settings": {

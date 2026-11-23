@@ -54,5 +54,17 @@
       "alt": "Zobrazenie Zoznam: každý tiket na jednom riadku, tikety epikov Alergény a Fotografovanie jedálneho lístka odsadené pod nimi, každý so svojím stĺpcom, zodpovedným a termínom.",
       "caption": "Epiky držia väčšie časti práce pohromade."
     }
+  },
+  "holders": {
+    "title": "Kto drží tikety na jednej nástenke",
+    "people": "Ľudia",
+    "agents": "Agenti",
+    "columns": [
+      "Treba urobiť",
+      "Prebieha",
+      "Kontrola",
+      "Hotovo"
+    ],
+    "note": "Ukážková nástenka, nie meranie. Tiket agenta čaká v Kontrole, kým ho nekontroluje človek."
   }
 }

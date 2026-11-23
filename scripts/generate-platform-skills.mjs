@@ -22,7 +22,7 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   'maths-tutor': 'Product guidance', 'languages-tutor': 'Product guidance',
   'science-tutor': 'Product guidance', 'history-tutor': 'Product guidance', 'study-coach': 'Product guidance',
   'meals-and-shopping': 'Product guidance', 'calendar-keeper': 'Product guidance',
-  'household-paperwork': 'Product guidance',
+  'household-paperwork': 'Product guidance', 'family-holidays': 'Product guidance',
   // What an agent reads when it is asked to build or run its own team of sub-agents.
   'design-your-team': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)

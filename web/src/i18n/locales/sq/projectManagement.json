@@ -54,5 +54,17 @@
       "alt": "Pamja Listë: çdo biletë në një rresht, biletat e epikave Etiketat e alergenëve dhe Fotografimi i menusë të zhvendosura brenda tyre, secila me kolonën, personin e caktuar dhe afatin.",
       "caption": "Epikat mbajnë bashkë pjesë më të mëdha pune."
     }
+  },
+  "holders": {
+    "title": "Kush i mban biletat në një tabelë",
+    "people": "Njerëzit",
+    "agents": "Agjentët",
+    "columns": [
+      "Për t’u bërë",
+      "Në punë",
+      "Shqyrtim",
+      "E kryer"
+    ],
+    "note": "Një tabelë shembull, jo një matje. Bileta e një agjenti pret te Shqyrtim derisa ta kontrollojë një person."
   }
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ConnectedMailAccountRecord } from '@nessie/schemas'
 
 import { mailPath, useConnectedMailAccounts } from '../../../facades/mail/hooks'
-import { MailProviderMark } from '../mailbox/MailProviderMark'
+import { MailProviderMark } from '../../shared/MailProviderMark'
 import { Icon } from '../../primitives/icons'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
@@ -11,8 +11,8 @@ import { Row, RowList } from '../../shared/RowList'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { MailAiAppsDoorway } from '../paired-agents/MailAiAppsDoorway'
 import { ConnectMailboxDialog } from './ConnectMailboxDialog'
-import { mailboxProblem, mailboxProblemAction, mailboxProblemStatus } from './mailbox-problem'
-import { useOpenMailSettings } from './useOpenMailSettings'
+import { mailboxProblem, mailboxProblemAction, mailboxProblemStatus } from '../../../facades/mail/mailbox-problem'
+import { useOpenMailSettings } from '../../shared/useOpenMailSettings'
 
 /**
  * `/mail`: every mailbox the person may read, each opening onto its mail, and

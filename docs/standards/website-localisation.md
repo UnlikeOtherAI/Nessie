@@ -33,6 +33,24 @@ entry. Missing catalogs are errors, never a reason to fall back to English.
 CI) checks that the supervision, hiring-access and Your settings sections keep
 their stable ids in English and Czech and fit a phone.
 
+The Solutions pages are grouped into five areas: Sales, Development,
+Marketing, Communication and Support. `solutionAreas` in
+`web/src/home/content.ts` places each page in one area, leading page first,
+and the header's Solutions menu, the homepage band under the hero and the
+footer all draw that list. An area's name and one-line promise are
+`common.json` → `nav.solutions.areas`; a page's menu label is
+`nav.solutions.items`. A new Solutions page joins an area there, or it is not
+in the menu; `web/test/industries.test.ts` pins the five and their leading
+pages.
+
+Each area has its own colour (`web/src/home/areas.css`, one `data-area` block)
+and its own scene, `web/public/media/areas/<area>.webp`: the band's card opens
+with it, and so does the area's leading page (`/new-business` keeps its own
+drawing). Drawings carry no words,
+so one file serves every language. A chart or diagram with words is drawn in
+code under `web/src/pages/area-visuals/`, and its words live in the page's
+own catalog like any other copy.
+
 ## Docs search
 
 The build writes `docs-search/<locale>.json` from each language's prerendered

@@ -50,5 +50,8 @@
   "privacy": "tietosuoja",
   "development": "development",
   "local-ai": "oma-tekoaly",
-  "your-settings": "asetuksesi"
+  "your-settings": "asetuksesi",
+  "marketing": "markkinointi",
+  "communication": "viestinta",
+  "support": "asiakastuki"
 }

@@ -2,7 +2,7 @@ import type { SupervisedConversation } from '@nessie/schemas'
 
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import type { FamilyChat } from '../chat/chat-list'
-import { plainLine } from '../chat/last-line'
+import { messageLine } from '../chat/last-line'
 import type { FamilyRecruitKey } from '../helpers/helper-copy'
 import type { ListItem } from '../lists/list-model'
 
@@ -85,7 +85,7 @@ export const newestHelperReply = (input: {
     if (Date.parse(message.createdAt) < since) return null
     if (message.role === 'system' || message.rootMessageId || !message.agentId) continue
     if (!input.helperIds.has(message.agentId) || message.deletedAt || message.restricted) continue
-    const text = plainLine(message.content)
+    const text = messageLine(message)
     if (!text) continue
     return { agentId: message.agentId, at: message.createdAt, channelId: input.channelId, messageId: message.id, text }
   }

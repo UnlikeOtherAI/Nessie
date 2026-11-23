@@ -1,0 +1,63 @@
+{
+  "intro": "Tá freagra tugtha cheana ar an gcuid is mó de cheisteanna tacaíochta. Uaireanta oscailte, an polasaí aischurtha, cá bhfuil an t-ordú: tá an freagra scríofa síos áit éigin, agus fós caithfidh duine é a aimsiú agus é a chlóscríobh arís, cibé uair a scríobhann an custaiméir. In Nessie freagraíonn gníomhaire na ceisteanna sin as do dhoiciméid féin, agus glacann do chuid daoine na comhráite a theastaíonn duine uathu.",
+  "inbox": {
+    "title": "Gach cainéal custaiméara in aon bhosca isteach amháin",
+    "text": "Tagann an comhrá ar do shuíomh gréasáin, ríomhphost, teachtaireachtaí téacs, WhatsApp, agus teachtaireachtaí Facebook agus Instagram go léir isteach i <strong>Clients</strong>. Feiceann d’fhoireann cad nár ghlac aon duine leis, cad atá leo féin agus cad atá ag fanacht leis an gcustaiméir. Is féidir le haon duine comhrá a shannadh, nóta a fhágáil do chomhghleacaithe, ticéad a dhéanamh de nó é a réiteach.",
+    "guide": "Conas a oibríonn an bosca isteach: <guide>Bosca isteach na gCliant</guide>. Conas gach cainéal a nascadh: <channels>Ceangail cainéil chustaiméirí</channels>."
+  },
+  "answers": {
+    "title": "Freagraí as do dhoiciméid, agus uathu sin amháin",
+    "text": "Cuir an méid atá ar eolas agat isteach sna Doiciméid: an liosta praghsanna, an polasaí aischurtha, an lámhleabhar, freagraí ar na fiche ceist a fhaigheann tú gach lá. Don chomhrá ar do shuíomh gréasáin ainmníonn tú na fillteáin as a bhféadfaidh an gníomhaire freagairt. Cuardaíonn sé iad de réir brí chomh maith le focail chruinne, agus freagraíonn sé as an méid a aimsíonn sé ansin. Ní féidir leis aon rud lasmuigh de na fillteáin sin a léamh, agus insítear do chuairteoirí i gcónaí gur AI atá ag freagairt.",
+    "after": "Nuair a athraíonn tú doiciméad, úsáideann an chéad fhreagra eile an téacs nua. Ní gá aon rud a athoiliúint. <documents>Conas a oibríonn doiciméid in Nessie</documents>."
+  },
+  "roles": {
+    "title": "Roghnaíonn tusa cé mhéad a dhéanann an gníomhaire",
+    "text": "Tá ról amháin ag gach gníomhaire ar chainéal, agus is féidir leat é a athrú am ar bith.",
+    "items": [
+      "<strong>Cabhraíonn nuair a iarrtar.</strong> Fanann an gníomhaire amach as an gcomhrá go n-iarrann duine de do chuid daoine dréacht nó fíoras air.",
+      "<strong>Dréachtaí le ceadú.</strong> Scríobhann an gníomhaire gach freagra, agus léann duine é agus seolann sé é.",
+      "<strong>Freagraíonn go huathoibríoch.</strong> Freagraíonn an gníomhaire as a stuaim féin agus stopann sé nuair nach bhfuil sé cinnte."
+    ],
+    "after": "Ar ríomhphost ullmhaíonn an gníomhaire an freagra i gcónaí agus brúnn duine Seol, mar sin ní fhágann aon rud seoladh do chuideachta gan léamh."
+  },
+  "handover": {
+    "title": "Tá duine i gcónaí brú amháin ar shiúl",
+    "items": [
+      "<strong>Fiafraíonn sé in ionad tomhas a dhéanamh.</strong> Nuair nach féidir leis an ngníomhaire freagra a thabhairt, deir sé amhlaidh, tugann sé an comhrá do d’fhoireann agus marcálann sé sa bhosca isteach é.",
+      "<strong>Tóg seilbh.</strong> Is féidir le haon duine san fhoireann brú ar <strong>Tóg seilbh</strong>, an custaiméir a fhreagairt agus an comhrá a thabhairt ar ais le <strong>Atosaigh freagraí uathoibríocha</strong>.",
+      "<strong>Fógraí faoin méid atá tábhachtach.</strong> Cuireann an gníomhaire gearán nó custaiméir atá réidh le ceannach faoi bhráid an duine a bhfuil an comhrá sannta dó.",
+      "<strong>Teorainneacha a shocraíonn tú.</strong> Cuireann tú uasteorainn ar na freagraí uathoibríocha a fhéadfaidh cainéal a sheoladh in aghaidh an lae. Cuirtear bratach ar theachtaireacht a dhéanann iarracht treoracha a thabhairt don ghníomhaire, agus fanann a freagra mar dhréacht."
+    ]
+  },
+  "language": {
+    "title": "I dteanga an chustaiméara",
+    "text": "Scríobhann custaiméir i Seapáinis. Léann tú an teachtaireacht i do theanga féin le <strong>Aistrigh teachtaireacht</strong>, scríobhann tú do fhreagra i do theanga féin, agus faigheann an custaiméir é ina theanga siúd. Freagraíonn an gníomhaire sa teanga ar scríobh an custaiméir inti."
+  },
+  "services": {
+    "title": "Níos mó ná freagraí",
+    "text": "Críochnaíonn roinnt ceisteanna le hobair: bord a chur in áirithe, ordú a sheiceáil. Déanann tú cur síos ar gach seirbhís a fhéadfaidh an gníomhaire a thairiscint ar chainéal. Líonann an gníomhaire iarraidh don tseirbhís sin agus ní líonann sé aon cheann eile, agus cinneann tusa an gceadaíonn duine gach ceann. Is féidir leis moladh freisin custaiméir a bhogadh go dtí an chéad chéim eile sa CRM, agus ceadaíonn duine é sin freisin.",
+    "link": "Taobh istigh de do bhogearraí féin, cabhraíonn <employees>fostaí digiteach</employees> leis an duine a úsáideann iad, ar an leathanach a bhfuil sé air."
+  },
+  "start": {
+    "title": "Tosaigh le comhrá an tsuímh gréasáin",
+    "steps": [
+      "Oscail <strong>Clients</strong> agus brúigh <strong>Bain triail as Clients saor in aisce ar feadh míosa</strong>.",
+      "Cuir do chuid freagraí i bhfillteán amháin sna <strong>Doiciméid</strong>.",
+      "Cuir <channels>comhrá suímh ghréasáin</channels> leis, roghnaigh an gníomhaire agus an fillteán sin, agus greamaigh líne cóid amháin isteach i do shuíomh.",
+      "Tosaigh le <strong>Dréachtaí le ceadú</strong> agus léigh an méid a scríobhann an gníomhaire. Athraigh go <strong>Freagraíonn go huathoibríoch</strong> nuair a bhíonn muinín agat as."
+    ],
+    "see": "Féach air ag obair i <restaurant>mbialann</restaurant>, i <shop>siopa</shop> nó in <hotel>óstán</hotel>, nó léigh faoin <crm>CRM agus na cainéil custaiméirí</crm> a bhfuil an tacaíocht tógtha orthu.",
+    "cta": "Iarr cuireadh"
+  },
+  "flow": {
+    "label": "Conas a fhreagraítear ceist custaiméara",
+    "channels": "An áit a scríobhann custaiméirí",
+    "inbox": "Bosca isteach amháin",
+    "inboxText": "Tagann gach comhrá isteach i Clients.",
+    "agent": "An gníomhaire",
+    "agentText": "Cuardaíonn sé na fillteáin a roghnaigh tú.",
+    "answer": "Freagraíonn sé as do dhoiciméid",
+    "handover": "Nó tugann sé do dhuine é",
+    "handoverText": "Nuair nach bhfuil an freagra sna doiciméid."
+  }
+}

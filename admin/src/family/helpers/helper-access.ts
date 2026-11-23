@@ -23,5 +23,6 @@ export const helperAccessLabel = (access: NessieRecruitAccess, t: TFunction<'fam
     case 'calendar_write': return t('access.calendarWrite')
     case 'browser': return t('access.browser')
     case 'email_read': return t('access.emailRead')
+    case 'email_subscribers': return t('access.emailSubscribers')
   }
 }

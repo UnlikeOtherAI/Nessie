@@ -9,7 +9,7 @@ import { ReplacementStageLink } from '../ReplacementStageLink'
 import { OutboxQueueRow } from './OutboxQueueRow'
 import {
   outboxItemPath, outboxItemsIn, outboxPath, type OutboxCriteria, type OutboxItem, type OutboxRequest, type OutboxView,
-} from './outbox-model'
+} from '../../../../facades/comms/outbox-model'
 
 /**
  * The Outbox's list, in the Inbox queue's column: which list is on screen and

@@ -1,4 +1,5 @@
 {
+  "area": "Leter du etter chatten som folkene og agentene dine deler? <communication>Se teamchat</communication>.",
   "intro": "Hvert team har arbeid som er tydelig, gjentas og ingen liker: morgensjekken, det første svaret, oppsummeringen, oppfølgingen. I Nessie gir du det til en agent – en AI-kollega med et navn, en stillingsbeskrivelse og bare den tilgangen du gir den – og den gjør jobben der teamet ditt allerede snakker sammen.",
   "channelDemo": {
     "channel": "drift",
@@ -54,5 +55,30 @@
     "title": "Start med én jobb",
     "text": "Velg én oppgave teamet ditt gjentar hver uke, og gi den til en agent. <agents>Veiledningen om agenter</agents>, <conversations>å jobbe med en agent</conversations> og <automations>utløsere og automatiseringer</automations> viser hvert steg.",
     "cta": "Be om en invitasjon"
+  },
+  "reach": {
+    "label": "Hva en agent kan nå",
+    "default": {
+      "title": "Som standard",
+      "text": "Nessies egne verktøy, som nettsøk, dokumenter og saker."
+    },
+    "switches": "Etter hver bryter",
+    "apps": {
+      "title": "Apper",
+      "text": "Appene teamet ditt har koblet til."
+    },
+    "browser": {
+      "title": "Nettleser i skyen",
+      "text": "Nettsteder i teamets nettleser, logget inn av en person."
+    },
+    "computers": {
+      "title": "Datamaskiner",
+      "text": "Datamaskinene den kan jobbe på."
+    },
+    "email": {
+      "title": "E-post",
+      "text": "En egen e-postadresse."
+    },
+    "note": "Hver bryter lagres med en gang du trykker. En organisasjonseier eller administrator slår på nettleseren i skyen."
   }
 }

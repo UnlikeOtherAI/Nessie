@@ -1,4 +1,4 @@
-import { loadSiteAgentHost, publishSiteAgentHost } from '@nessie/site-agent-browser'
+import type { SiteAgentHostHandle } from '@nessie/site-agent-browser'
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApiClient } from './ApiClientProvider'
@@ -7,7 +7,6 @@ import { issueSiteAgentSessionHandoff } from '../facades/site-agents/embed'
 import { useSiteAgentPilot } from '../facades/site-agents/chat'
 import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
-import { siteAgentPageRoots } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
 import { useHelpRailMode, useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
@@ -17,6 +16,7 @@ import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from '
 import { createSiteAgentRailStore } from './site-agent-rail-store'
 import { useTeamContentContext } from './useTeamContentContext'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
+import { useSiteAgentHostSdk } from './useSiteAgentHostSdk'
 
 const MODES = ['help', 'chat', 'page'] as const
 
@@ -37,6 +37,9 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const offered = siteAgentOffersRoute(location.pathname)
   const enabled = content.key !== null && offered
   const admitted = content.key !== null && config?.enabled === true && Boolean(config.installationPublicId)
+  // The SDK is wanted by an admitted team only, and arrives after admission.
+  const host = useSiteAgentHostSdk(admitted)
+  const sdk = host.sdk
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const [routeMode, selectMode] = useTabParam('assistant', MODES, 'page')
@@ -58,7 +61,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     element.setAttribute('data-nessie-site-agent-ignore', '')
     return element
   })
-  const handle = useRef<ReturnType<typeof loadSiteAgentHost> | null>(null)
+  const handle = useRef<SiteAgentHostHandle | null>(null)
   const [store] = useState(createSiteAgentRailStore)
   const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen })
   latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen }
@@ -80,9 +83,9 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   }, [])
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])
   useLayoutEffect(() => {
-    if (!admitted || !config?.installationPublicId) return
+    if (!sdk || !admitted || !config?.installationPublicId) return
     mount.setAttribute('data-nessie-expected-team-scope', content.key!)
-    const current = loadSiteAgentHost({ installationId: config.installationPublicId,
+    const current = sdk.loadSiteAgentHost({ installationId: config.installationPublicId,
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
       sessionHandoff: async () => {
         if (!isCurrentTeamContent(content)) throw new Error('context_retired')
@@ -97,7 +100,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => isCurrentTeamContent(content) && siteAgentOffersRoute(latest.current.location.pathname)
-        ? siteAgentPageRoots(document) : [],
+        ? sdk.siteAgentHostRoots(document) : [],
       showHelp: show,
       back: () => latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
       onState: (state) => {
@@ -114,13 +117,13 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         hideChat: () => setActionHidden(true) }),
     })
     handle.current = current
-    const unpublish = publishSiteAgentHost(document, current)
+    const unpublish = sdk.publishSiteAgentHost(document, current)
     const dispose = () => { unpublish(); current.dispose(); if (handle.current === current) handle.current = null }
     // Entitlement retirement precedes React's new-team commit and every delayed host action.
     content.signal.addEventListener('abort', dispose, { once: true })
     if (content.signal.aborted) dispose()
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
-  }, [admitted, config?.apiOrigin, config?.installationPublicId, content, currentRail, mount, show])
+  }, [admitted, config?.apiOrigin, config?.installationPublicId, content, currentRail, mount, sdk, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
   const suspend = () => {
     // Dismissal belongs to the host even when admission has not created an SDK handle.
@@ -131,7 +134,9 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
     registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, globalRail: true,
     railStore: store,
-    connection: admitted ? undefined : { loading: pilot.isFetching, retry: () => { void pilot.refetch() } } }
+    // Admission, then the SDK: Chat shows one wait until both have arrived, and Retry asks for whichever failed.
+    connection: !admitted ? { loading: pilot.isFetching, retry: () => { void pilot.refetch() } }
+      : sdk ? undefined : { loading: !host.failed, retry: host.retry } }
   return <SiteAgentDrawerContext.Provider value={value}>
     {children}
   </SiteAgentDrawerContext.Provider>

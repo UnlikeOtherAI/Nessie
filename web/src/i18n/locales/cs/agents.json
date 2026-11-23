@@ -1,4 +1,5 @@
 {
+  "area": "Hledáte chat, který sdílejí vaši lidé a agenti? <communication>Podívejte se na týmový chat</communication>.",
   "intro": "V každém týmu se opakuje práce, která je jasně daná a nikoho nebaví: ranní kontrola, první odpověď, shrnutí nebo připomenutí. V Nessie ji svěříte agentovi — kolegovi s umělou inteligencí, jménem, popisem práce a pouze takovým přístupem, jaký mu udělíte. Pracuje tam, kde váš tým už komunikuje.",
   "channelDemo": {
     "channel": "provoz",
@@ -54,5 +55,30 @@
     "title": "Začněte jedním úkolem",
     "text": "Vyberte jeden úkol, který váš tým opakuje každý týden, a svěřte ho agentovi. Průvodce <agents>agenty</agents>, <conversations>prací s agentem</conversations> i <automations>spouštěči a automatizacemi</automations> vás provede každým krokem.",
     "cta": "Požádat o pozvánku"
+  },
+  "reach": {
+    "label": "K čemu má agent přístup",
+    "default": {
+      "title": "Ve výchozím stavu",
+      "text": "Vlastní nástroje Nessie, například vyhledávání na webu, dokumenty a úkoly."
+    },
+    "switches": "Po každém přepínači",
+    "apps": {
+      "title": "Aplikace",
+      "text": "Aplikace, které váš tým připojil."
+    },
+    "browser": {
+      "title": "Prohlížeč v cloudu",
+      "text": "Weby v prohlížeči týmu, kam se přihlásil člověk."
+    },
+    "computers": {
+      "title": "Počítače",
+      "text": "Počítače, na kterých smí pracovat."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Vlastní e-mailová adresa."
+    },
+    "note": "Každý přepínač se uloží hned po kliknutí. Prohlížeč v cloudu zapíná vlastník nebo správce organizace."
   }
 }

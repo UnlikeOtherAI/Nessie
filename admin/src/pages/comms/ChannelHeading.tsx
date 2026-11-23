@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { CommsEndpoint } from '@nessie/schemas'
-import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
+import { CommsProviderMark } from '../../components/shared/CommsProviderMark'
 
 /** A channel page's first row: its network, its name and address, and the state it is in. */
 export const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status: ReactNode }) => (

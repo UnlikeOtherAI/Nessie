@@ -1,4 +1,5 @@
 {
+  "area": "Notarðu vafra fyrir samfélagsmiðla og rannsóknir? <marketing>Sjáðu hvað markaðsumboðsmaður gerir með hann</marketing>.",
   "intro": "Flestur hugbúnaður sem fyrirtæki nota var aldrei hannaður fyrir umboðsmenn. Bókunarkerfið, pöntunargátt birgjans, vörubirgðakerfið, útboðsgátt sveitarfélagsins, fasteignagáttin og Facebook og Instagram fyrirtækisins: ekkert þeirra er með tengi og flest munu aldrei fá slíkt. Umboðsmenn Nessie þurfa það ekki. Þeir nota vafra eins og aðrir í teyminu.",
   "bookingsDemo": { "session": "Innskráning teymis", "steps": ["Opnaði laugardaginn", "Bókaði Faraósal kl. 14:00", "Staðfesting send"], "chip": "Bókað · Tanaka-fjölskyldunni tilkynnt" },
   "where": { "title": "Raunverulegur vafri, í skýinu eða á tölvunni þinni", "text": "Hvert teymi hefur sameiginlegan vafra í skýinu og hver umboðsmaður heldur sínum eigin flipum þar. Þegar verk krefst einhvers sem virkar aðeins á skrifstofunni þinni — kerfis á þínu eigin neti eða vefsvæðis sem treystir aðeins á netfangið þitt — notar umboðsmaðurinn vafra á einni af þínum tölvum með Nessie-forritinu sem er sett upp þar." },
@@ -17,5 +18,23 @@
     "<strong>Allt sem krefst innskráningar en hefur ekkert API.</strong> Fasteignagáttir, opinber þjónusta, bókhaldssíður og gamla stjórnborðið sem enginn vill snerta."
   ] },
   "supplierDemo": { "session": "Innskráning teymis", "steps": ["Opnaði pöntun miðvikudagsins", "Bætti við buffum, skelfiski og grænmeti", "Vistaði til samþykktar hjá Tom"], "chip": "Drög að pöntun tilbúin · bíður Toms" },
-  "connectors": { "title": "Þegar tenging er til staðar", "text": "Vafri er hægari en tenging og vefsvæði geta breyst undir honum. Þar sem kerfi býður upp á fullbúna tengingu — Google Workspace, Xero, HubSpot eða forrit í App Store — nota umboðsmenn hana og halda vafranum fyrir allt annað. Inni í þínum eigin hugbúnaði vinnur <employees>stafrænn starfsmaður</employees> á síðunni við hlið þess sem notar hana.", "see": "Sjáðu hann að störfum á <restaurant>veitingastað</restaurant>, í <escapeRoom>flóttaherbergi</escapeRoom>, á <architects>arkitektastofu</architects> eða í <shop>verslun</shop>.", "cta": "Biðja um boð" }
+  "connectors": { "title": "Þegar tenging er til staðar", "text": "Vafri er hægari en tenging og vefsvæði geta breyst undir honum. Þar sem kerfi býður upp á fullbúna tengingu — Google Workspace, Xero, HubSpot eða forrit í App Store — nota umboðsmenn hana og halda vafranum fyrir allt annað. Inni í þínum eigin hugbúnaði vinnur <employees>stafrænn starfsmaður</employees> á síðunni við hlið þess sem notar hana.", "see": "Sjáðu hann að störfum á <restaurant>veitingastað</restaurant>, í <escapeRoom>flóttaherbergi</escapeRoom>, á <architects>arkitektastofu</architects> eða í <shop>verslun</shop>.", "cta": "Biðja um boð" },
+  "reach": {
+    "label": "Hvaða vefsíðum hvor vafri nær til",
+    "cloud": {
+      "title": "Skýjavafri teymisins",
+      "text": "Umboðsmenn teymisins deila honum og hver hefur sína flipa."
+    },
+    "computer": {
+      "title": "Vafri á tölvunni þinni",
+      "text": "Í gegnum Nessie-forritið sem er sett upp þar."
+    },
+    "sites": {
+      "public": "Opinberar vefsíður",
+      "network": "Kerfi á þínu eigin neti",
+      "address": "Vefsíður sem treysta aðeins netfangi skrifstofunnar"
+    },
+    "yes": "Nær til",
+    "no": "Nær ekki til"
+  }
 }

@@ -1,4 +1,5 @@
 {
+  "area": "Els agents responen els teus clients a partir d’aquests documents. <support>Mira l’atenció al client</support>.",
   "intro": "La majoria d'equips guarden el seu coneixement en quatre llocs alhora: una unitat compartida, una wiki que ningú no actualitza, spreadsheets que circulen per correu i la safata d'entrada de qui va escriure l'última versió. Els agents no poden ajudar amb documents que no troben. A Nessie, els plans, les notes, els spreadsheets i els fitxers amb què treballa el teu equip viuen en un sol lloc, i els teus agents hi treballen al teu costat, amb el mateix accés que la resta.",
   "figures": {
     "tree": {

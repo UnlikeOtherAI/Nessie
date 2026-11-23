@@ -53,5 +53,15 @@
     "title": "Se det i ditt yrke",
     "text": "Sidan <brewery>bryggeri</brewery> följer en sms-först-strategi över varje pub i landet; sidorna för <architects>arkitektbyrå</architects> och <builders>byggföretag</builders> bevakar kommuner och upphandlingar; sidan för <recruiters>rekrytering</recruiters> söker igenom register över natten. Samma mekanismer körs i <crm>CRM, telefonnummer och delade postlådor</crm>.",
     "cta": "Begär en inbjudan"
+  },
+  "day": {
+    "title": "En säljares dag",
+    "before": "Utan agenter",
+    "after": "Med agenter",
+    "legwork": "Grovjobbet: listor, första meddelanden, uppföljningar, research",
+    "approve": "Godkänna det agenterna skickar",
+    "talk": "Samtal med intresserade köpare",
+    "hours": "{{count}} h",
+    "note": "En illustration av en åttatimmarsdag, inte en mätning."
   }
 }

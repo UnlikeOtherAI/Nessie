@@ -1,4 +1,5 @@
 {
+  "area": "Leder du efter den chat, dine folk og agenter deler? <communication>Se teamchat</communication>.",
   "intro": "Alle teams har opgaver, der er enkle, gentager sig og ikke er nogens favorit: morgenkontrollen, det første svar, opsummeringen, opfølgningen. I Nessie giver du dem til en agent — en AI-kollega med et navn, en jobbeskrivelse og kun den adgang, du giver den — som udfører arbejdet dér, hvor teamet allerede taler sammen.",
   "channelDemo": {
     "channel": "drift",
@@ -54,5 +55,30 @@
     "title": "Begynd med én opgave",
     "text": "Vælg en opgave, dit team gentager hver uge, og giv den til en agent. <agents>Vejledningen om agenter</agents>, <conversations>arbejdet med en agent</conversations> og <automations>udløsere og automatiseringer</automations> gennemgår alle trinene.",
     "cta": "Bed om en invitation"
+  },
+  "reach": {
+    "label": "Hvad en agent kan nå",
+    "default": {
+      "title": "Som standard",
+      "text": "Nessies egne værktøjer, fx websøgning, dokumenter og tickets."
+    },
+    "switches": "Efter hver kontakt",
+    "apps": {
+      "title": "Apps",
+      "text": "De apps, dit team har forbundet."
+    },
+    "browser": {
+      "title": "Cloudbrowser",
+      "text": "Websites i teamets browser, hvor en person har logget ind."
+    },
+    "computers": {
+      "title": "Computere",
+      "text": "De computere, den må arbejde på."
+    },
+    "email": {
+      "title": "Mail",
+      "text": "En egen mailadresse."
+    },
+    "note": "Hver kontakt gemmes, når du trykker på den. En organisationsejer eller administrator slår cloudbrowseren til."
   }
 }

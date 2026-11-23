@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Une session de code dans la section Dev de Nessie : Claude Code, sur un Mac de build, demande à lancer les tests du projet, avec des boutons pour approuver ou refuser.",
     "caption": "Claude Code demande avant d’exécuter une commande. Le propriétaire répond depuis Dev."
+  },
+  "flow": {
+    "label": "Du plan au code relu",
+    "you": "Vous",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vous décrivez le travail."
+      },
+      {
+        "title": "Tickets",
+        "text": "Le CTO les écrit sur le tableau."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code ou Codex travaille sur votre ordinateur."
+      },
+      {
+        "title": "Approbation",
+        "text": "Vous répondez à ses questions depuis Dev."
+      },
+      {
+        "title": "Revue",
+        "text": "Vous vérifiez le résultat."
+      }
+    ]
   }
 }

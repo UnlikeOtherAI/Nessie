@@ -24,7 +24,7 @@ import { OutboxConversationChip } from './outbox/OutboxConversationChip'
 import { OutreachConversationChip } from './outreach/OutreachConversationChip'
 import { ConversationTicketDialog } from './tickets/ConversationTicketDialog'
 import { ConversationTicketsChip } from './tickets/ConversationTicketsChip'
-import { customerName, providerName } from './provider-names'
+import { customerName, providerName } from '../../../facades/comms/provider-names'
 import { useUpdateConversationTranslation } from '../../../facades/comms/translation'
 
 /**

@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Povećajte svoj tim uz AI zaposlene",
-    "homeDescription": "Nessie vašem timu pruža AI zaposlene sa sopstvenim imejl adresama i brojevima telefona: prodajno odeljenje koje obavlja pripremni posao, CRM sa svim kanalima za komunikaciju sa kupcima, kampanje, podršku na svim jezicima i digitalne zaposlene u softveru koji već koristite. Evropska alternativa za Slack; poslovni korisnici platformu mogu da pokreću i na sopstvenoj infrastrukturi, uz našu podršku. Instalirajte Nessie Computer da biste povezali svoj računar.",
+    "homeDescription": "Nessie vašem timu pruža AI zaposlene koji rade u istom četu kao vaši ljudi. Nalaze nove kupce i ugovore, prave softver na vašim računarima, vode marketing preko sopstvenih pregledača i odgovaraju kupcima iz vaših dokumenata. Evropska alternativa za Slack; poslovni korisnici platformu mogu da pokreću i na sopstvenoj infrastrukturi, uz našu podršku. Instalirajte Nessie Computer da biste povezali svoj računar.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Rešenja",
+      "areas": {
+        "sales": {
+          "label": "Prodaja",
+          "summary": "Mi nalazimo poslove. Vaši prodavci zaključuju ugovor."
+        },
+        "development": {
+          "label": "Razvoj",
+          "summary": "Zadaci napisani i izrađeni na vašim računarima."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenti s pregledačima rade na vašim nalozima."
+        },
+        "communication": {
+          "label": "Komunikacija",
+          "summary": "Timski čet u kojem rade i vaši agenti."
+        },
+        "support": {
+          "label": "Podrška",
+          "summary": "Odgovori iz vaših dokumenata, na svakom kanalu."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Novi poslovi i kupci",
           "summary": "Pratimo svaki tender i svakog kupca na vašem tržištu; vaši prodavci dobijaju zakazane sastanke."
         },
         "sales": {
-          "label": "Prodajno odeljenje",
-          "summary": "Liste kontakata, prvi kontakt i praćenje od strane agenata; tople potencijalne kupce predajte svojim ljudima."
+          "label": "Prodajno odeljenje"
         },
         "crm": {
-          "label": "CRM i kanali sa kupcima",
-          "summary": "Razgovori na sajtu, tekstualne poruke, deljena poštanska sandučad, bilteni, društvene mreže."
-        },
-        "employees": {
-          "label": "Digitalni zaposleni",
-          "summary": "Jedan isečak koda stavlja agenta u softver koji već koristite."
-        },
-        "browsers": {
-          "label": "Agenti sa pregledačima",
-          "summary": "Jednom prijavite nalog; agenti rade na svakom sajtu, bilo da ima konektor ili ne."
-        },
-        "sharedDocuments": {
-          "label": "Zajednički dokumenti",
-          "summary": "Dokumenti, spreadsheeti i fajlovi u kojima zajedno rade ljudi i agenti."
+          "label": "CRM i kanali sa kupcima"
         },
         "development": {
-          "label": "Razvoj softvera",
-          "summary": "CTO agent piše zadatke i izrađuje ih na vašim sopstvenim računarima."
-        },
-        "localAi": {
-          "label": "Sopstveni AI modeli",
-          "summary": "Pokrećite agente na sopstvenoj AI pretplati ili na modelima koje sami hostujete."
-        },
-        "agents": {
-          "label": "AI agenti",
-          "summary": "Opišite agenta u razgovoru; ostanite glavni dok radi."
+          "label": "Razvoj softvera"
         },
         "projectManagement": {
-          "label": "Upravljanje projektima",
-          "summary": "Table i zadaci na kojima ljudi i agenti rade jedni pored drugih."
+          "label": "Upravljanje projektima"
+        },
+        "localAi": {
+          "label": "Sopstveni AI modeli"
+        },
+        "marketing": {
+          "label": "Društvene mreže i kampanje"
+        },
+        "browsers": {
+          "label": "Agenti sa pregledačima"
+        },
+        "communication": {
+          "label": "Timski čet"
+        },
+        "agents": {
+          "label": "AI agenti"
+        },
+        "support": {
+          "label": "Podrška kupcima"
+        },
+        "sharedDocuments": {
+          "label": "Zajednički dokumenti"
+        },
+        "employees": {
+          "label": "Digitalni zaposleni"
         },
         "industries": {
           "label": "Delatnosti",
@@ -118,13 +140,16 @@
       "title": "Rešenja",
       "sales": "Prodajno odeljenje",
       "crm": "CRM i kanali sa kupcima",
-      "employees": "Digitalni zaposleni",
-      "browsers": "Agenti sa pregledačima",
-      "sharedDocuments": "Zajednički dokumenti",
       "development": "Razvoj softvera",
-      "localAi": "Sopstveni AI modeli",
-      "agents": "AI agenti",
       "projectManagement": "Upravljanje projektima",
+      "localAi": "Sopstveni AI modeli",
+      "marketing": "Društvene mreže i kampanje",
+      "browsers": "Agenti sa pregledačima",
+      "communication": "Timski čet",
+      "agents": "AI agenti",
+      "support": "Podrška kupcima",
+      "sharedDocuments": "Zajednički dokumenti",
+      "employees": "Digitalni zaposleni",
       "industries": "Delatnosti"
     },
     "documentation": {

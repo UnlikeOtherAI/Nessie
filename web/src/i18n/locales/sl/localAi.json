@@ -50,5 +50,22 @@
     "title": "Nastavite",
     "text": "Vodnik korak za korakom s točnimi naslovi, ki delujejo, in pomenom vsakega stanja, je <guide>modeli UI na lastnih računalnikih</guide>. Namestitev aplikacije je v <setup>Nastavitev Nessie Computer</setup>.",
     "cta": "Zahtevajte povabilo"
+  },
+  "routes": {
+    "label": "Kam gre zahteva",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Vaš računalnik ali pisarniško omrežje",
+    "plan": {
+      "title": "Vaš lastni načrt UI",
+      "program": "Codex ali Claude Code",
+      "provider": "OpenAI ali Anthropic",
+      "note": "Model teče v oblaku ponudnika."
+    },
+    "hosted": {
+      "title": "Model, ki ga gostite",
+      "server": "Vaš strežnik modela",
+      "note": "Zahteva ne zapusti vašega omrežja."
+    }
   }
 }

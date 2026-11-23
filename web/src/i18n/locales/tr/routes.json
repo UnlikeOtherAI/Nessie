@@ -50,5 +50,8 @@
   "privacy": "gizlilik",
   "development": "development",
   "local-ai": "kendi-yapay-zekaniz",
-  "your-settings": "ayarlariniz"
+  "your-settings": "ayarlariniz",
+  "marketing": "pazarlama",
+  "communication": "ekip-sohbeti",
+  "support": "musteri-destegi"
 }

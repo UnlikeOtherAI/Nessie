@@ -73,3 +73,19 @@ test('without session storage there is no loop guard, so it never reloads on its
   assert.equal(reload(1_000_000), false)
   assert.equal(reloads.length, 0)
 })
+
+test('a failed background load reloads only when the server has a newer build', async () => {
+  instance += 1
+  const { reloadIfBuildChanged } = await import(`../src/lib/build-freshness.ts?page=${instance}`) as FreshnessModule
+  const reloads: string[] = []
+  const reload = (label: string) => () => { reloads.push(label); return true }
+
+  // The same build: the connection dropped, and a reload would lose the page for nothing.
+  assert.equal(await reloadIfBuildChanged('a.js|b.css', async () => 'a.js|b.css', reload('same')), false)
+  // No answer, or the page itself could not be fetched: still a connection problem.
+  assert.equal(await reloadIfBuildChanged('a.js|b.css', async () => null, reload('none')), false)
+  assert.equal(await reloadIfBuildChanged('a.js|b.css', async () => { throw new Error('offline') }, reload('offline')), false)
+  // A deploy replaced the files this page was built from.
+  assert.equal(await reloadIfBuildChanged('a.js|b.css', async () => 'c.js|b.css', reload('new')), true)
+  assert.deepEqual(reloads, ['new'])
+})

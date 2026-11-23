@@ -50,5 +50,22 @@
     "title": "Configurer cette option",
     "text": "Le guide détaillé, qui indique les adresses exactes compatibles et la signification de chaque statut, se trouve dans <guide>Modèles d’IA sur vos propres ordinateurs</guide>. L’installation de l’application est expliquée dans <setup>Configurer Nessie Computer</setup>.",
     "cta": "Demander une invitation"
+  },
+  "routes": {
+    "label": "Où va la demande",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Votre ordinateur ou le réseau de votre bureau",
+    "plan": {
+      "title": "Votre propre forfait d’IA",
+      "program": "Codex ou Claude Code",
+      "provider": "OpenAI ou Anthropic",
+      "note": "Le modèle tourne dans le cloud du fournisseur."
+    },
+    "hosted": {
+      "title": "Un modèle que vous hébergez",
+      "server": "Votre serveur de modèle",
+      "note": "La demande ne quitte pas votre réseau."
+    }
   }
 }

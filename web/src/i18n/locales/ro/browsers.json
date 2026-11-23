@@ -1,4 +1,5 @@
 {
+  "area": "Folosiți un browser pentru rețele sociale și cercetare? <marketing>Vedeți ce face cu el un agent de marketing</marketing>.",
   "intro": "Cea mai mare parte din programele pe care le folosește afacerea dvs. nu au fost construite niciodată pentru agenți. Sistemul de rezervări, portalul de comenzi al furnizorului, sistemul de stocuri, portalul de licitații al primăriei, portalul imobiliar, pagina de Facebook și contul de Instagram ale companiei: niciunul nu are un conector, iar majoritatea nu vor avea niciodată. Agenții Nessie nu au nevoie de unul. Folosesc un browser, ca orice alt membru al echipei dvs.",
   "bookingsDemo": {
     "session": "Autentificare de echipă",
@@ -51,5 +52,23 @@
     "text": "Un browser este mai lent decât un conector, iar un site se poate schimba sub el. Acolo unde un sistem oferă o conexiune adecvată — Google Workspace, Xero, HubSpot sau orice aplicație din App Store —, agenții folosesc aceasta și păstrează browserul pentru tot restul. În propriul dvs. software, un <employees>angajat digital</employees> lucrează pe pagină alături de persoana care îl folosește.",
     "see": "Vedeți-l în lucru într-un <restaurant>restaurant</restaurant>, o <escapeRoom>cameră de evadare</escapeRoom>, un <architects>birou de arhitectură</architects> sau un <shop>magazin</shop>.",
     "cta": "Solicitați o invitație"
+  },
+  "reach": {
+    "label": "Ce site-uri atinge fiecare browser",
+    "cloud": {
+      "title": "Browserul în cloud al echipei",
+      "text": "Folosit în comun de agenții echipei, fiecare cu filele lui."
+    },
+    "computer": {
+      "title": "Un browser pe computerul dvs.",
+      "text": "Prin aplicația Nessie instalată acolo."
+    },
+    "sites": {
+      "public": "Site-uri publice",
+      "network": "Sisteme din propria rețea",
+      "address": "Site-uri care au încredere doar în adresa biroului dvs."
+    },
+    "yes": "Ajunge la",
+    "no": "Nu ajunge la"
   }
 }

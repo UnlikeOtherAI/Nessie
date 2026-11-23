@@ -4,7 +4,7 @@ import type {
 } from '@nessie/schemas'
 
 import { Link } from 'react-router-dom'
-import { outboxItemPath } from './outbox/outbox-model'
+import { outboxItemPath } from '../../../facades/comms/outbox-model'
 import { Pill } from '../../primitives/Pill'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -14,7 +14,7 @@ import { CommsServiceRequestLines } from './CommsServiceRequestLines'
 import { CommsRecordLines } from './CommsRecordLines'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { timeLabel } from './inbox-format'
-import { customerName, isMetaProvider, providerName } from './provider-names'
+import { customerName, isMetaProvider, providerName } from '../../../facades/comms/provider-names'
 
 type Conversation = CommsConversationDetail['conversation']
 

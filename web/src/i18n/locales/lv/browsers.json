@@ -1,4 +1,5 @@
 {
+  "area": "Izmantojat pārlūkprogrammu sociālajiem tīkliem un izpētei? <marketing>Skatiet, ko ar to dara mārketinga aģents</marketing>.",
   "intro": "Lielākā daļa programmatūras, uz kuras darbojas jūsu uzņēmums, nekad nav veidota aģentiem. Rezervāciju sistēma, piegādātāja pasūtījumu portāls, noliktavas sistēma, pašvaldības iepirkumu portāls, nekustamā īpašuma portāls, jūsu uzņēmuma Facebook un Instagram: nevienai nav savienotāja, un lielākajai daļai tāda nekad nebūs. Nessie aģentiem tas nav vajadzīgs. Tie izmanto pārlūkprogrammu, tāpat kā ikviens jūsu komandā.",
   "bookingsDemo": {
     "session": "Komandas pieteikšanās",
@@ -51,5 +52,23 @@
     "text": "Pārlūkprogramma ir lēnāka nekā savienotājs, un tīmekļa vietne zem tās var mainīties. Kur sistēma piedāvā pienācīgu savienojumu — Google Workspace, Xero, HubSpot vai jebkura lietotne Lietotņu veikalā —, aģenti izmanto to un pārlūkprogrammu atstāj visam pārējam. Jūsu pašu programmatūrā <employees>digitālais darbinieks</employees> strādā lapā blakus personai, kas to lieto.",
     "see": "Redziet to darbībā <restaurant>restorānā</restaurant>, <escapeRoom>izbēgšanas istabā</escapeRoom>, <architects>arhitektu birojā</architects> vai <shop>veikalā</shop>.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "reach": {
+    "label": "Kādas vietnes sasniedz katra pārlūkprogramma",
+    "cloud": {
+      "title": "Komandas mākoņa pārlūkprogramma",
+      "text": "To koplieto komandas aģenti, katram savas cilnes."
+    },
+    "computer": {
+      "title": "Pārlūkprogramma jūsu datorā",
+      "text": "Ar tur instalēto Nessie lietotni."
+    },
+    "sites": {
+      "public": "Publiskas vietnes",
+      "network": "Sistēmas jūsu pašu tīklā",
+      "address": "Vietnes, kas uzticas tikai jūsu biroja adresei"
+    },
+    "yes": "Sasniedz",
+    "no": "Nesasniedz"
   }
 }

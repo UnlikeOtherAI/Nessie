@@ -529,6 +529,11 @@
       "remove": "Retirer",
       "removeRule": "Retirer {{rule}}",
       "invalid": "Saisissez une adresse e-mail, ou @ suivi d’un domaine."
+    },
+    "subscription": {
+      "label": "M’envoyer ses e-mails",
+      "help": "Il les envoie depuis sa propre adresse à tous ceux qui activent ceci. Chacun l’active et le désactive uniquement pour soi.",
+      "failed": "Impossible de modifier ce réglage. Réessayez."
     }
   },
   "settings": {

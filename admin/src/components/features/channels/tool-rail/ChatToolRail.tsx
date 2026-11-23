@@ -19,6 +19,8 @@ type ChatToolRailProps = {
    * a door onto an empty room.
    */
   tools: readonly ChatTool[]
+  /** The pointer or the focus reached a tool: its column's code can start loading. */
+  onPreload?: (tool: ChatToolId) => void
   onToggle: (tool: ChatToolId) => void
 }
 
@@ -38,6 +40,7 @@ type ChatToolRailProps = {
 export const ChatToolRail = ({
   blockedReason,
   liveTools,
+  onPreload,
   onToggle,
   openTool,
   tools,
@@ -76,6 +79,8 @@ export const ChatToolRail = ({
             blockedReason === null ? '' : 'cursor-not-allowed opacity-50'}`}
           key={tool.id}
           onClick={() => { if (blockedReason === null) onToggle(tool.id) }}
+          onFocus={() => onPreload?.(tool.id)}
+          onPointerEnter={() => onPreload?.(tool.id)}
           title={blockedReason ?? undefined}
           type="button"
         >

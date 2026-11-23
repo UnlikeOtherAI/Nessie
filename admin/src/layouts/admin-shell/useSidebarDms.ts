@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { agentDisplayName } from '../../components/features/agents/agent-display-name';
+import { agentDisplayName } from '../../facades/agents/agent-display-name';
 import { isExternalAgentChannel } from '../../facades/personal-assistant/channel-kinds';
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
 import { useAgentMenu } from '../../facades/agents/menu-navigation';

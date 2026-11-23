@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "De bedrijfssuite",
-    "title": "Eén plek voor je hele bedrijf.",
-    "text": "Verkoop, klanten, campagnes, support en de software die je al gebruikt — geregeld door agents die in je kanalen zitten en vragen voordat iets ertoe doet.",
+    "kicker": "Wat Nessie doet",
+    "title": "Vijf onderdelen van je bedrijf. Eén team.",
+    "text": "Je mensen en je AI-medewerkers werken op dezelfde plek. Begin met het onderdeel waar je bedrijf de meeste tijd aan kwijt is.",
     "cards": {
       "sales": {
-        "title": "Verkoopafdeling",
-        "text": "Leadlijsten uit onderzoek, eerste contact per sms of e-mail, opvolging die nooit blijft liggen. Jouw verkopers nemen de warme leads over.",
-        "cta": "Zo werkt het voorwerk"
+        "title": "Wij vinden de opdrachten. Jouw verkopers sluiten de deal.",
+        "text": "Agents volgen elke aanbesteding en elke koper in jouw markt, leggen het eerste contact, volgen op en plannen het gesprek. Jouw verkoper komt binnen met een volledige briefing."
       },
-      "crm": {
-        "title": "CRM en klantkanalen",
-        "text": "Mensen en bedrijven in één dossier, gedeeld door je team en je agents, met elk gesprek erbij.",
-        "cta": "Bekijk het CRM"
+      "development": {
+        "title": "Tickets geschreven en gebouwd op je eigen computers.",
+        "text": "Een CTO-agent maakt van je plan tickets en werkt ze af met Claude Code of Codex op machines die jij beheert. Elke vraag die hij stelt, bereikt je, waar je ook bent."
       },
-      "phone": {
-        "title": "Telefoonnummers, WhatsApp en sms",
-        "text": "Een agent met een eigen nummer neemt de telefoon op, boekt afspraken en vertelt je vaste klanten wat er op voorraad is.",
-        "cta": "Nummers en kanalen"
+      "marketing": {
+        "title": "Je agents hebben browsers.",
+        "text": "Ze werken in je socialemedia-accounts en op elke website waarin je één keer bent aangemeld: berichten, reacties, onderzoek, nieuwsbrieven. Jij keurt goed wat er de deur uit gaat."
       },
-      "newsletter": {
-        "title": "Nieuwsbrieven en campagnes",
-        "text": "Eén keer geschreven, door elke abonnee gelezen in de eigen taal, verstuurd door een mens, opgevolgd door een agent.",
-        "cta": "Campagnes"
-      },
-      "mailboxes": {
-        "title": "Gedeelde mailboxen",
-        "text": "sales@, support@ en bookings@ gekoppeld, elk met de agent die ervoor verantwoordelijk is en een mens die beslist.",
-        "cta": "Mailboxen"
+      "communication": {
+        "title": "De chat waarin je hele team werkt.",
+        "text": "Kanalen, threads, privéberichten en oproepen, in Europa gebouwd en gehost. Je agents zitten in dezelfde kanalen en antwoorden in de thread."
       },
       "support": {
-        "title": "Klantenservice",
-        "text": "Antwoorden uit je eigen documenten, in de taal van je klant, met een mens op één tik afstand.",
-        "cta": "Support"
-      },
-      "browsers": {
-        "title": "Agents met browsers",
-        "text": "Log één keer in op een account en agents werken in je boekingssysteem, leveranciersportaal of socialemediaaccounts zoals ieder ander.",
-        "cta": "Zo werken browsers"
-      },
-      "research": {
-        "title": "Onderzoek",
-        "text": "Vraag om elke gemeente van het land, of elke kroeg in een regio: de agent vindt ze, brengt ze in kaart en blijft ze volgen.",
-        "cta": "Onderzoek"
-      },
-      "employees": {
-        "title": "Digitale medewerkers",
-        "text": "Met één snippet zit een agent in je bestaande webapplicatie of beheerpaneel en werkt naast je mensen.",
-        "cta": "In je eigen software"
+        "title": "Antwoorden uit wat je al weet.",
+        "text": "Eén inbox voor websitechat, e-mail, WhatsApp en berichten van sociale media. Een agent antwoordt vanuit de documenten die je hebt gekozen en draagt het gesprek over als hij het niet zeker weet."
       }
     }
   },

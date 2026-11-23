@@ -50,5 +50,22 @@
     "title": "Set it up",
     "text": "The step-by-step guide, with the exact addresses that work and what every status means, is <guide>AI models on your own computers</guide>. Installing the app is in <setup>Set up Nessie Computer</setup>.",
     "cta": "Request an invitation"
+  },
+  "routes": {
+    "label": "Where the request goes",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Your computer or office network",
+    "plan": {
+      "title": "Your own AI plan",
+      "program": "Codex or Claude Code",
+      "provider": "OpenAI or Anthropic",
+      "note": "The model runs in the provider’s cloud."
+    },
+    "hosted": {
+      "title": "A model you host",
+      "server": "Your model server",
+      "note": "The request goes no further than your network."
+    }
   }
 }

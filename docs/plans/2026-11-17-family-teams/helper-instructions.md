@@ -10,9 +10,9 @@ where they go.
 
 | Text | Where it is | What it is for |
 | --- | --- | --- |
-| Eight helpers: Digit, Lingo, Atom, Sage, Coach, Basil, Tick, Clip | `packages/team-admin/src/recruits/family/<name>-instructions.ts` | One file per helper, in the Sales Director's shape: key, name, role line, `AGENTS.md`, `personality.md`, skill slug, and who it is offered to (`_AUDIENCE`, `_FOR`, `_MINIMUM_AGE`). `registry.ts` is untouched. |
+| Nine helpers: Digit, Lingo, Atom, Sage, Coach, Basil, Tick, Clip, Atlas | `packages/team-admin/src/recruits/family/<name>-instructions.ts` | One file per helper, in the Sales Director's shape: key, name, role line, `AGENTS.md`, `personality.md`, skill slug, and who it is offered to (`_AUDIENCE`, `_FOR`, `_MINIMUM_AGE`). `registry.ts` is untouched. |
 | What the five tutors share | `recruits/family/tutor-shared.ts` | Who a tutor talks to, the teaching rules, how it talks, where its method is. Each tutor's file puts its opening and subject lines around these blocks. |
-| Eight skills | `docs/platform-skills/<slug>/SKILL.md`: `maths-tutor`, `languages-tutor`, `science-tutor`, `history-tutor`, `study-coach`, `meals-and-shopping`, `calendar-keeper`, `household-paperwork` | The method each helper reads at the start of every task. One file each, so the whole method loads; each bundle is under 9 KB against the 24 KB content check. They seed as drafts and a platform superuser publishes them. |
+| Nine skills | `docs/platform-skills/<slug>/SKILL.md`: `maths-tutor`, `languages-tutor`, `science-tutor`, `history-tutor`, `study-coach`, `meals-and-shopping`, `calendar-keeper`, `household-paperwork`, `family-holidays` | The method each helper reads at the start of every task. One file each, so the whole method loads; each bundle is under 9 KB against the 24 KB content check. They seed as drafts and a platform superuser publishes them. |
 | Household addendum | `FAMILY_ASSISTANT_HOUSEHOLD_ADDENDUM` in `recruits/family/assistant-instructions.ts` | Added after the Personal Assistant's own instructions for an adult in a team whose interface is `family`. |
 | Child addendum | `FAMILY_ASSISTANT_CHILD_ADDENDUM`, same file | Used in place of the household addendum when the assistant's owner is a supervised member. |
 | Supervision layer | `SUPERVISION_*` and `SUPERVISOR_OUTCOME_NAME`, same file | Put above any agent's own instructions when it works for a supervised member, in any team. The file's comment gives the order of the parts. |
@@ -37,7 +37,7 @@ job. Neither repeats the other.
   says otherwise wins. Warmth and remembering the child are allowed; house
   rules decide.
 - **Money and signatures.** Basil orders only after a parent has seen that
-  exact basket, price and delivery time. Clip never signs, pays, submits or
+  exact basket, price and delivery time. Atlas never books, holds or pays. Clip never signs, pays, submits or
   ticks consent. Tick changes an entry only with its owner's agreement.
 - **Whose things are whose.** One adult's email, notes and private calendar
   are never read for, or reported to, another. A calendar shown as busy is

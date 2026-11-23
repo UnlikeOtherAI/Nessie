@@ -1,0 +1,63 @@
+{
+  "intro": "Na większość pytań klientów już kiedyś odpowiedziano. Godziny otwarcia, zasady zwrotów, gdzie jest zamówienie: odpowiedź jest gdzieś zapisana, a człowiek i tak musi ją znaleźć i przepisać, o każdej porze, o której klient napisze. W Nessie na te pytania odpowiada agent na podstawie twoich własnych dokumentów, a twoi ludzie biorą rozmowy, które wymagają człowieka.",
+  "inbox": {
+    "title": "Wszystkie kanały klientów w jednej skrzynce",
+    "text": "Czat na twojej stronie, e-mail, SMS-y, WhatsApp, wiadomości z Facebooka i Instagramu: wszystko trafia do <strong>Clients</strong>. Twój zespół widzi, czego nikt jeszcze nie przejął, co jest jego i co czeka na klienta. Każdy może przypisać rozmowę, zostawić kolegom notatkę, zamienić ją w zgłoszenie albo ją rozwiązać.",
+    "guide": "Jak działa skrzynka: <guide>Skrzynka Klientów</guide>. Jak połączyć każdy kanał: <channels>Połącz kanały obsługi klienta</channels>."
+  },
+  "answers": {
+    "title": "Odpowiedzi z twoich dokumentów, i tylko z nich",
+    "text": "Wpisz to, co wiesz, do Dokumentów: cennik, zasady zwrotów, instrukcję, odpowiedzi na dwadzieścia pytań, które dostajesz codziennie. W przypadku czatu na stronie wskazujesz foldery, z których agent może odpowiadać. Przeszukuje je według znaczenia i według dokładnych słów, a odpowiada na podstawie tego, co tam znajdzie. Nie może czytać niczego poza tymi folderami, a odwiedzający zawsze są informowani, że odpowiada im AI.",
+    "after": "Gdy zmienisz dokument, następna odpowiedź korzysta z nowego tekstu. Żaden model nie wymaga ponownego trenowania. <documents>Jak działają dokumenty w Nessie</documents>."
+  },
+  "roles": {
+    "title": "Ty wybierasz, ile robi agent",
+    "text": "Każdy agent na kanale ma jedną rolę, którą możesz zmienić w dowolnej chwili.",
+    "items": [
+      "<strong>Pomaga na prośbę.</strong> Agent trzyma się z dala od rozmowy, dopóki ktoś z twoich ludzi nie poprosi go o szkic lub informację.",
+      "<strong>Szkice do zatwierdzenia.</strong> Agent pisze każdą odpowiedź, a człowiek ją czyta i wysyła.",
+      "<strong>Odpowiada automatycznie.</strong> Agent odpowiada sam i zatrzymuje się, gdy nie jest pewny."
+    ],
+    "after": "W e-mailu agent zawsze tylko przygotowuje odpowiedź, a człowiek naciska Wyślij, więc nic nie wychodzi z adresu twojej firmy nieprzeczytane."
+  },
+  "handover": {
+    "title": "Człowiek jest zawsze o jedno naciśnięcie dalej",
+    "items": [
+      "<strong>Pyta zamiast zgadywać.</strong> Gdy agent nie umie odpowiedzieć, mówi o tym, przekazuje rozmowę twojemu zespołowi i oznacza ją w skrzynce.",
+      "<strong>Przejmij.</strong> Każdy z zespołu może nacisnąć <strong>Przejmij</strong>, odpowiedzieć klientowi i oddać rozmowę przyciskiem <strong>Wznów automatyczne odpowiedzi</strong>.",
+      "<strong>Alerty o tym, co ważne.</strong> Skargę albo klienta gotowego do zakupu agent zgłasza osobie, do której przypisana jest rozmowa.",
+      "<strong>Limity, które ustawiasz.</strong> Ograniczasz liczbę automatycznych odpowiedzi, które kanał może wysłać w ciągu dnia. Wiadomość, która próbuje dawać agentowi polecenia, jest oznaczana, a jej odpowiedź czeka jako szkic."
+    ]
+  },
+  "language": {
+    "title": "W języku klienta",
+    "text": "Klient pisze po japońsku. Czytasz wiadomość w swoim języku, naciskając <strong>Przetłumacz wiadomość</strong>, piszesz odpowiedź w swoim języku, a klient dostaje ją w swoim. Agent odpowiada w języku, w którym napisał klient."
+  },
+  "services": {
+    "title": "Nie tylko odpowiedzi",
+    "text": "Niektóre pytania kończą się pracą: zarezerwować stolik, sprawdzić zamówienie. Opisujesz każdą usługę, którą agent może oferować na kanale. Agent wypełnia zgłoszenie tej usługi i nic więcej, a ty decydujesz, czy każde zatwierdza człowiek. Może też zaproponować przesunięcie klienta do następnego etapu w CRM i to także zatwierdza człowiek.",
+    "link": "W twoim własnym oprogramowaniu <employees>cyfrowy pracownik</employees> pomaga użytkownikowi na stronie, na której właśnie jest."
+  },
+  "start": {
+    "title": "Zacznij od czatu na stronie",
+    "steps": [
+      "Otwórz <strong>Clients</strong> i naciśnij <strong>Wypróbuj Clients za darmo przez miesiąc</strong>.",
+      "Umieść swoje odpowiedzi w jednym folderze w <strong>Dokumentach</strong>.",
+      "Dodaj <channels>czat na stronie</channels>, wybierz agenta i ten folder i wklej jedną linijkę kodu do swojej strony.",
+      "Zacznij od opcji <strong>Szkice do zatwierdzenia</strong> i czytaj, co pisze agent. Gdy mu zaufasz, przełącz na <strong>Odpowiada automatycznie</strong>."
+    ],
+    "see": "Zobacz, jak to działa w <restaurant>restauracji</restaurant>, <shop>sklepie</shop> lub <hotel>hotelu</hotel>, albo przeczytaj o <crm>CRM i kanałach klientów</crm>, na których opiera się obsługa.",
+    "cta": "Poproś o zaproszenie"
+  },
+  "flow": {
+    "label": "Jak odpowiadamy na pytanie klienta",
+    "channels": "Gdzie piszą klienci",
+    "inbox": "Jedna skrzynka",
+    "inboxText": "Każda rozmowa trafia do Clients.",
+    "agent": "Agent",
+    "agentText": "Przeszukuje foldery, które wybierzesz.",
+    "answer": "Odpowiada z twoich dokumentów",
+    "handover": "Albo przekazuje człowiekowi",
+    "handoverText": "Gdy w dokumentach nie ma odpowiedzi."
+  }
+}

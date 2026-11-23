@@ -7,7 +7,7 @@ import { SidebarMenu } from '../../../shared/sidebar-menu'
 import { buildDocumentsTreeModel } from './buildDocumentsTreeModel'
 import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
-import { useDocumentsTreeExpansion } from './useDocumentsTreeExpansion'
+import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'
 import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 type FinderTreeSidebarProps = {

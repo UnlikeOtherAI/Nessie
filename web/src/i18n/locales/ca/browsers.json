@@ -1,4 +1,5 @@
 {
+  "area": "Fas servir un navegador per a xarxes socials i recerca? <marketing>Mira què en fa un agent de màrqueting</marketing>.",
   "intro": "La majoria del programari que fa servir la teva empresa no es va crear mai pensant en agents. El sistema de reserves, el portal de comandes dels proveïdors, el sistema d'estoc, el portal de licitacions del consell comarcal, el portal immobiliari, el Facebook i l'Instagram de l'empresa: cap no té un connector, i la majoria no en tindran mai. Els agents de Nessie no en necessiten cap. Fan servir un navegador, com qualsevol altra persona de l'equip.",
   "bookingsDemo": {
     "session": "Sessió de l'equip",
@@ -51,5 +52,23 @@
     "text": "Un navegador és més lent que un connector, i el lloc web pot canviar. Quan un sistema ofereix una connexió adequada —Google Workspace, Xero, HubSpot o qualsevol aplicació de l'App Store—, els agents fan servir aquesta connexió i reserven el navegador per a la resta. Dins del teu propi programari, un <employees>empleat digital</employees> treballa a la pàgina al costat de la persona que la fa servir.",
     "see": "Mira'l en acció en un <restaurant>restaurant</restaurant>, una <escapeRoom>sala d'escapament</escapeRoom>, un <architects>estudi d'arquitectura</architects> o una <shop>botiga</shop>.",
     "cta": "Demana una invitació"
+  },
+  "reach": {
+    "label": "A quins llocs web arriba cada navegador",
+    "cloud": {
+      "title": "El navegador de l’equip al núvol",
+      "text": "Els agents de l’equip el comparteixen, cadascun amb les seves pestanyes."
+    },
+    "computer": {
+      "title": "Un navegador al teu ordinador",
+      "text": "Amb l’aplicació de Nessie instal·lada allà."
+    },
+    "sites": {
+      "public": "Llocs web públics",
+      "network": "Sistemes de la teva xarxa",
+      "address": "Llocs que només confien en l’adreça de l’oficina"
+    },
+    "yes": "Hi arriba",
+    "no": "No hi arriba"
   }
 }

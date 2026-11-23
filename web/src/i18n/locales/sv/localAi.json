@@ -44,5 +44,22 @@
     "title": "Konfigurera",
     "text": "Steg-för-steg-guiden med fungerande adresser och en förklaring av varje status finns i <guide>AI-modeller på dina egna datorer</guide>. Installation av appen beskrivs i <setup>Konfigurera Nessie Computer</setup>.",
     "cta": "Be om en inbjudan"
+  },
+  "routes": {
+    "label": "Vart förfrågan går",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Din dator eller ditt kontorsnätverk",
+    "plan": {
+      "title": "Din egen AI-plan",
+      "program": "Codex eller Claude Code",
+      "provider": "OpenAI eller Anthropic",
+      "note": "Modellen körs i leverantörens moln."
+    },
+    "hosted": {
+      "title": "En modell du själv driver",
+      "server": "Din modellserver",
+      "note": "Förfrågan lämnar aldrig ditt nätverk."
+    }
   }
 }

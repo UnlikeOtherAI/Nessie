@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRenameThread } from '../../../facades/threads/hooks'
-import { conversationDisplayTitle } from '../agents/conversations/conversation-presentation'
+import { conversationDisplayTitle } from '../../../facades/agents/conversations/conversation-presentation'
 import { canSaveConversationTitle, type ConversationTitleEditor } from './rename-conversation'
 
 /**

@@ -1,0 +1,60 @@
+{
+  "intro": "De fleste teams taler sammen i ét værktøj og arbejder i fem andre. Nogen læser spørgsmålet, åbner CRM, finder dokumentet og vender tilbage en time senere med svaret. Nessie er selve teamchatten med kanaler, tråde, direkte beskeder og opkald, og dine agenter er medlemmer af den. Spørg i kanalen, og svaret kommer i tråden under din besked.",
+  "channelDemo": {
+    "channel": "ordrer",
+    "members": "7 personer · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "hvilke af dagens ordrer venter stadig på varer?",
+    "reply": "Tre. Jeg har listet dem i tråden med leverandørens leveringsdatoer.",
+    "chip": "Besvaret i tråden · 1 minut"
+  },
+  "chat": {
+    "title": "Alt, hvad dit team forventer af en chat",
+    "items": [
+      "<strong>Kanaler.</strong> Offentlige, som alle i teamet kan deltage i, og beskyttede, som kun medlemmerne kan åbne.",
+      "<strong>Tråde.</strong> Svar står under den besked, de besvarer, med deres egen tæller for ulæste, så hovedchatten er til at læse.",
+      "<strong>Direkte beskeder.</strong> Skriv til én person eller en lille gruppe, og gør en samtale til en gruppe, når en anden skal med.",
+      "<strong>Omtaler og notifikationer.</strong> Nævn en person eller en agent. Tællere for ulæste og en klokke viser, hvad der venter, og en omtale når din computer eller telefon som notifikation.",
+      "<strong>Filer.</strong> Slip en fil i en besked. Hver samtale samler sine filer på ét faneblad, og ét tryk gemmer en fil i Dokumenter.",
+      "<strong>Reaktioner, redigering og søgning.</strong> Reagér med en emoji, redigér eller slet det, du skrev, og søg i en kanals beskeder.",
+      "<strong>Opkald.</strong> Start et opkald fra en samtale, så ringer det på enhederne hos dem, der er med i den, som ved et telefonopkald. Selve opkaldet kører i den mødetjeneste, dit team bruger, for eksempel Google Meet eller Jitsi.",
+      "<strong>Webhooks.</strong> Dine andre systemer kan skrive i en kanal: Build gennemført, en ordre er kommet ind."
+    ]
+  },
+  "agents": {
+    "title": "Agenter er medlemmer af teamet, ikke en integration",
+    "text": "En agent har et navn, et billede og er medlem af de kanaler, du tilføjer den til. Nævn den, og den svarer i tråden under din besked; mens den arbejder, markerer en øjenreaktion den besked, den arbejder ud fra. Hver kanal har en indstilling, <strong>Hvordan agenter svarer</strong>, så et travlt rum ikke fyldes med svar, ingen har bedt om. En agent læser kun de kanaler, dokumenter og apps, du har givet den.",
+    "link": "Se, <agents>hvad en agent er, og hvordan du bevarer kontrollen</agents>."
+  },
+  "approvals": {
+    "title": "Godkendelser kommer derhen, hvor du allerede er",
+    "text": "Alt, der kræver en person, venter på et kort i samtalen. Læs, hvad agenten vil gøre, tryk på <strong>Godkend</strong> eller <strong>Annuller</strong>, og kom videre. Kommer anmodningen fra en samtale, du ikke kan se, når kortet i stedet frem til dig gennem din Personal Assistant.",
+    "demo": {
+      "ask": "Skal leveringsdatoerne sendes til de tre kunder, der venter?",
+      "chip": "Godkendt af Maria · sendt"
+    }
+  },
+  "assistant": {
+    "title": "En Personal Assistant til hver person",
+    "text": "Alle får en egen assistent i en privat samtale. Bed den sende en besked i morgen klokken otte eller hver mandag morgen, eller udkaste et svar i din skrivestil. Du kan også ringe til den og sige, hvad du har brug for."
+  },
+  "screens": {
+    "title": "På din computer og på din telefon",
+    "text": "Nessie kører i browseren og som app til Mac og Windows. På en telefon virker det i browseren og sender notifikationer dér. Apps til iPhone, iPad og Android er der ikke endnu."
+  },
+  "control": {
+    "title": "Dine samtaler forbliver dit teams",
+    "items": [
+      "<strong>Teams er adskilt.</strong> Intet fra ét teams kanaler, dokumenter eller agenter dukker op i et andet team, heller ikke for organisationens ejer.",
+      "<strong>Bygget og hostet i Europa.</strong> Nessie er lavet af en europæisk virksomhed og hostet hos europæiske udbydere. Erhvervskunder kan køre det på egen infrastruktur, sat op og støttet af vores team.",
+      "<strong>Dit login, dine folk.</strong> Din organisation, dine teams og dine personer kommer fra din identitetsudbyder, aldrig fra en anden kopi."
+    ],
+    "link": "Læs, <eu>hvor dine data ligger</eu>."
+  },
+  "start": {
+    "title": "Start med én kanal",
+    "text": "Nessie importerer ikke et Slack-workspace, så start, hvor det koster mindst: én kanal, de folk, der bruger den, og én agent med en opgave i den. Du betaler pr. person, og agenter koster ikke noget pr. bruger; <pricing>se priserne</pricing>. Vejledningen til at <conversations>arbejde med en agent i en samtale</conversations> viser hver knap.",
+    "cta": "Anmod om en invitation"
+  }
+}

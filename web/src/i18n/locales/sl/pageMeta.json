@@ -251,6 +251,21 @@
       "navLabel": "Vaše nastavitve",
       "title": "Vaše nastavitve",
       "summary": "Izberite, kako ste prikazani in kaj vaša ekipa vidi iz vašega koledarja, ter skrbite za povezane račune in dostopne ključe."
+    },
+    "marketing": {
+      "navLabel": "Družbena omrežja in kampanje",
+      "title": "Trženje z agenti, ki imajo brskalnike",
+      "summary": "Agenti delajo v vaših računih na družbenih omrežjih in na katerem koli spletnem mestu prek brskalnika, v katerega ste se prijavili enkrat, ter pošiljajo vaše e-novice in kampanje. Vi odobrite, kar gre ven."
+    },
+    "communication": {
+      "navLabel": "Ekipni klepet",
+      "title": "Ekipni klepet, v katerem delajo tudi vaši agenti",
+      "summary": "Kanali, niti, neposredna sporočila in klici za vso ekipo, razviti in gostovani v Evropi, z agenti, ki odgovarjajo v niti in vprašajo, preden storijo karkoli pomembnega."
+    },
+    "support": {
+      "navLabel": "Podpora strankam",
+      "title": "Podpora strankam, ki odgovarja iz tistega, kar veste",
+      "summary": "Vsi kanali za stranke v enem nabiralniku. Agent odgovarja iz dokumentov, ki ste jih izbrali, v jeziku stranke, in pogovor preda osebi, če ni prepričan."
     }
   }
 }

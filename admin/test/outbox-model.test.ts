@@ -13,7 +13,7 @@ import {
   outboxPath,
   outboxSuggestedTime,
   type OutboxItem,
-} from '../src/components/features/comms/outbox/outbox-model'
+} from '../src/facades/comms/outbox-model'
 import type { SidebarMenuItem, SidebarMenuRow } from '../src/components/shared/sidebar-menu'
 import { outboxMenuGroup } from '../src/layouts/admin-shell/clients-menu/outbox-menu-group'
 

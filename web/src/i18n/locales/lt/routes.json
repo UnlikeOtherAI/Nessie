@@ -50,5 +50,8 @@
   "privacy": "privatumas",
   "development": "development",
   "local-ai": "nuosavas-di",
-  "your-settings": "jusu-nustatymai"
+  "your-settings": "jusu-nustatymai",
+  "marketing": "rinkodara",
+  "communication": "komandos-pokalbiai",
+  "support": "klientu-pagalba"
 }

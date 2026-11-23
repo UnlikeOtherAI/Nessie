@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Nessie의 Dev 섹션에 있는 코딩 세션. 빌드용 Mac의 Claude Code가 프로젝트 테스트 실행을 요청하고, 승인 또는 거절 버튼이 있음.",
     "caption": "Claude Code는 명령을 실행하기 전에 묻습니다. 소유자는 Dev에서 응답합니다."
+  },
+  "flow": {
+    "label": "계획에서 검토된 코드까지",
+    "you": "여러분",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "계획",
+        "text": "여러분이 작업을 설명합니다."
+      },
+      {
+        "title": "티켓",
+        "text": "CTO가 보드에 티켓을 씁니다."
+      },
+      {
+        "title": "세션",
+        "text": "Claude Code나 Codex가 여러분의 컴퓨터에서 작업합니다."
+      },
+      {
+        "title": "승인",
+        "text": "Dev에서 여러분이 질문에 답합니다."
+      },
+      {
+        "title": "검토",
+        "text": "여러분이 결과를 확인합니다."
+      }
+    ]
   }
 }

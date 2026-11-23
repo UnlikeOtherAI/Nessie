@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { AgentAvailability } from '../agents/AgentAvailability'
+import { AgentAvailability } from '../../shared/AgentAvailability'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { isGlobalAgentChannel } from '../../../facades/personal-assistant/channel-kinds'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'

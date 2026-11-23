@@ -922,3 +922,36 @@ organisation's system team, so the supervisors' read (scoped to the selected
 team) never lists a child's chats with their own Nessie, and Children counts
 only their chats with hired helpers. Locally the assistant bootstrap answers
 503 for its portrait after making the assistant (no image model).
+
+## Wave 4: Atlas, the holiday helper
+
+Branch `t3/family-holiday-helper`, on top of the newsletter designs and agent
+email (#1871). Rules in [agent email subscribers](../../standards/agent-email-subscribers.md),
+[travel search](../../standards/travel-search.md) and
+[Nessie recruits](../../standards/nessie-recruits.md#access); method in
+[`family-holidays`](../../platform-skills/family-holidays/SKILL.md).
+
+**The helper.** Key `atlas` in `NESSIE_RECRUIT_KEYS`; `recruits/family/atlas-instructions.ts`;
+for grown-ups; access `browser` and the new `email_subscribers`; categories
+conversation, files, knowledge, web, browser, scheduling, newsletter (the design
+reads) and agent-mailbox. Portrait: a lime Little Nessie in a straw sun hat,
+`assets/family/helpers/atlas*.webp` and its copies (Codex image generation on
+the Mac, Basil and Sage as references), colour `#e3f6c5` / `#4c7a0f` on the site.
+
+**Sending.** `email_subscribers_send` mails a designed email from the agent's
+own address to each team member who switched its emails on
+(`agent_email_subscriptions`, migration `20261123120000_agent_email_subscriptions`),
+without a Send while nothing the run read restricts it. Granting
+`email_subscribers` turns the agent's mailbox on to send as the granting parent.
+
+**Doorways.** Helpers › a helper's card: "Email me {name}'s finds" for the
+reader (`HelperEmails.tsx`); "Add Atlas?" lists the access in family words.
+Work: an agent's Access tab, "Email me what it sends". The family site lists
+Atlas (`helperOrder`, `family.json`, `familyHelp.json`).
+
+**Travel data.** `flight_search` calls Kiwi.com's public MCP search; stays and
+airline checks use the cloud browser; `web_picture_save` brings in a photo.
+
+**Not done.** Atlas's texts were not run in the Sonnet-class helper evaluation
+the other helpers had. Live delivery to people outside the SES sandbox's
+verified identities waits for AWS production access.

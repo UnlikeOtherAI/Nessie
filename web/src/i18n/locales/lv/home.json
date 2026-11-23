@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Biznesa komplekts",
-    "title": "Viena vieta visam uzņēmumam.",
-    "text": "Pārdošana, klienti, kampaņas, atbalsts un programmatūra, ko jau lietojat — to veic aģenti, kas darbojas jūsu kanālos un jautā, pirms kaut kas kļūst svarīgs.",
+    "kicker": "Ko dara Nessie",
+    "title": "Pieci jūsu uzņēmuma darbības virzieni. Viena komanda.",
+    "text": "Jūsu cilvēki un MI darbinieki strādā vienā vietā. Sāciet ar to virzienu, kas jums atņem visvairāk laika.",
     "cards": {
       "sales": {
-        "title": "Pārdošanas nodaļa",
-        "text": "Klientu saraksti no izpētes, pirmais kontakts īsziņā vai e-pastā, turpmākās darbības, kas nekad netiek aizmirstas. Jūsu pārdevēji ņem siltos.",
-        "cta": "Kā darbojas sagatavošanas darbi"
+        "title": "Mēs atrodam pasūtījumus. Jūsu pārdevēji noslēdz darījumu.",
+        "text": "Aģenti vēro katru konkursu un katru pircēju jūsu tirgū, sazinās pirmie, atgādina par sevi un vienojas par tikšanos. Jūsu pārdevējs ierodas ar pilnu kopsavilkumu."
       },
-      "crm": {
-        "title": "CRM un klientu kanāli",
-        "text": "Cilvēki un uzņēmumi vienā ierakstā, kopīgi jūsu komandai un aģentiem, ar katru sarunu tajā.",
-        "cta": "Skatīt CRM"
+      "development": {
+        "title": "Uzdevumi tiek uzrakstīti un izstrādāti jūsu pašu datoros.",
+        "text": "CTO aģents pārvērš jūsu plānu uzdevumos un strādā pie tiem ar Claude Code vai Codex jūsu kontrolētos datoros. Katrs tā jautājums nonāk pie jums, lai kur jūs atrastos."
       },
-      "phone": {
-        "title": "Tālruņa numuri, WhatsApp un īsziņas",
-        "text": "Aģents ar savu numuru atbild uz zvaniem, pieņem rezervācijas un pastāsta pastāvīgajiem klientiem, kas ir noliktavā.",
-        "cta": "Numuri un kanāli"
+      "marketing": {
+        "title": "Jūsu aģentiem ir pārlūkprogrammas.",
+        "text": "Tie strādā jūsu sociālo tīklu kontos un jebkurā tīmekļa vietnē, kurā reizi pieteicāties: ieraksti, komentāri, izpēte, jaunumu vēstules. Jūs apstiprināt visu, kas aiziet."
       },
-      "newsletter": {
-        "title": "Jaunumu vēstules un kampaņas",
-        "text": "Uzrakstītas vienreiz, katrs abonents tās lasa savā valodā, nosūta cilvēks, turpina aģents.",
-        "cta": "Kampaņas"
-      },
-      "mailboxes": {
-        "title": "Kopīgas pastkastes",
-        "text": "Pievienotas sales@, support@ un bookings@, katrai ar atbildīgo aģentu un cilvēku, kas izlemj.",
-        "cta": "Pastkastes"
+      "communication": {
+        "title": "Tērzēšana, kurā strādā visa komanda.",
+        "text": "Kanāli, pavedieni, tiešās ziņas un zvani, izveidoti un mitināti Eiropā. Jūsu aģenti darbojas tajos pašos kanālos un atbild pavedienā."
       },
       "support": {
-        "title": "Klientu atbalsts",
-        "text": "Atbildes no jūsu pašu dokumentiem, jūsu klienta valodā, ar cilvēku, kas pieejams ar vienu pieskārienu.",
-        "cta": "Atbalsts"
-      },
-      "browsers": {
-        "title": "Aģenti ar pārlūkprogrammu",
-        "text": "Vienreiz pieteiciet kontu, un aģenti strādā jūsu rezervāciju sistēmā, piegādātāja portālā vai sociālajos kontos kā ikviens cits.",
-        "cta": "Kā darbojas pārlūkprogrammas"
-      },
-      "research": {
-        "title": "Izpēte",
-        "text": "Palūdziet katru valsts pašvaldību vai katru krogu reģionā: aģents tos atrod, sakārto un turpina uzraudzīt.",
-        "cta": "Izpēte"
-      },
-      "employees": {
-        "title": "Digitālie darbinieki",
-        "text": "Viens koda fragments ievieto aģentu jūsu esošajā tīmekļa lietotnē vai administrēšanas panelī, kur tas strādā līdzās jūsu cilvēkiem.",
-        "cta": "Jūsu programmatūrā"
+        "title": "Atbildes no tā, ko jūs jau zināt.",
+        "text": "Viena iesūtne tīmekļa vietnes tērzēšanai, e-pastam, WhatsApp un sociālo tīklu ziņām. Aģents atbild no jūsu izvēlētajiem dokumentiem un nodod sarunu cilvēkam, kad nav pārliecināts."
       }
     }
   },

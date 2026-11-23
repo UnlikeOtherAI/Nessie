@@ -53,5 +53,15 @@
     "title": "Lássa a saját szakmájában",
     "text": "A <brewery>sörfőzde</brewery> oldala szöveg-elsőbbségű stratégiát követ az ország minden kocsmájában; az <architects>építészeti iroda</architects> és az <builders>építőipari vállalkozó</builders> oldalai önkormányzatokat és közbeszerzéseket figyelnek; a <recruiters>toborzás</recruiters> oldal éjszaka keres. Ugyanezek a mechanizmusok futnak a <crm>CRM-en, telefonszámokon és megosztott postafiókokon</crm>.",
     "cta": "Meghívó kérése"
+  },
+  "day": {
+    "title": "Egy értékesítő napja",
+    "before": "Ügynökök nélkül",
+    "after": "Ügynökökkel",
+    "legwork": "Kézimunka: listák, első üzenetek, utánkövetés, kutatás",
+    "approve": "Az ügynökök által küldöttek jóváhagyása",
+    "talk": "Beszélgetések az érdeklődő vevőkkel",
+    "hours": "{{count}} ó",
+    "note": "Egy nyolcórás nap szemléltetése, nem mérés."
   }
 }

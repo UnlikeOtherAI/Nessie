@@ -109,6 +109,12 @@
       "todo": "Permitirle leer el correo de la persona que lo pide",
       "done": "Lee el correo de la persona que lo pide",
       "ask": "Pide a un propietario o administrador del equipo que le permita leer el correo"
+    },
+    "emailSubscribers": {
+      "offer": "Enviar correos a las personas del equipo que los activen",
+      "todo": "Permitirle enviar correos a quienes los activen",
+      "done": "Envía correos a quienes los activaron",
+      "ask": "Pide a un propietario o administrador del equipo que le permita enviar correos"
     }
   }
 }

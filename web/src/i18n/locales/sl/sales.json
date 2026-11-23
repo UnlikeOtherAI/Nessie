@@ -53,5 +53,15 @@
     "title": "Oglejte si to v svoji panogi",
     "text": "Stran <brewery>pivovarne</brewery> sledi strategiji, ki najprej uporablja besedilo, v vsaki gostilni v državi; strani <architects>arhitekturnega studia</architects> in <builders>gradbenika</builders> spremljata svete in razpise; stran <recruiters>kadrovske agencije</recruiters> išče čez noč. Isti mehanizmi delujejo na <crm>CRM-ju, telefonskih številkah in skupnih poštnih predalih</crm>.",
     "cta": "Zahtevajte povabilo"
+  },
+  "day": {
+    "title": "Dan prodajalca",
+    "before": "Brez agentov",
+    "after": "Z agenti",
+    "legwork": "Garaško delo: seznami, prva sporočila, nadaljnji stiki, raziskave",
+    "approve": "Odobravanje tega, kar agenti pošljejo",
+    "talk": "Pogovori z zainteresiranimi kupci",
+    "hours": "{{count}} h",
+    "note": "Prikaz osemurnega dne, ne meritev."
   }
 }

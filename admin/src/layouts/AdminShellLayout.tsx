@@ -1,7 +1,7 @@
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
-} from '../components/features/billing/BillingAccessNotice'
+} from '../components/shared/BillingAccessNotice'
 import { alertsBadgeCount } from '../facades/billing/access-view'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
@@ -12,15 +12,16 @@ import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
-import { BrowserFloatProvider } from '../components/features/browser-cloud/pip/BrowserFloatProvider'
+import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
 import { useTeamInterface } from '../facades/team/interface';
-import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
-import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
-import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
+import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
+import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/ShellKnowledgeProvider';
+import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
+import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
 import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
@@ -83,10 +84,7 @@ import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
 import { useFocusMode } from '../providers/FocusModeProvider';
-import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
-import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
-import { DevSessionNotificationBridge } from '../components/features/dev/DevSessionNotificationBridge';
-import { BillingAttentionRefresh } from '../components/features/billing/BillingAttentionRefresh';
+import { AnnouncementStrip } from '../components/shared/AnnouncementStrip';
 
 import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
@@ -96,6 +94,18 @@ import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider';
 import { SiteAgentFallbackRail } from '../components/shared/SiteAgentFallbackRail';
 import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail';
 export type { ShellActions } from './admin-shell/types';
+
+// Feature code the shell mounts but does not need for its first frame
+// (docs/standards/admin/first-load.md): the agent quick look opens on a press,
+// and the three bridges render nothing.
+const AgentDetailDrawer = lazyDoorway(() =>
+  import('../components/features/agents/AgentDetailDrawer').then((module) => module.AgentDetailDrawer));
+const NewsNotificationBridge = lazyDoorway(() =>
+  import('../components/features/announcements/NewsNotificationBridge').then((module) => module.NewsNotificationBridge));
+const DevSessionNotificationBridge = lazyDoorway(() =>
+  import('../components/features/dev/DevSessionNotificationBridge').then((module) => module.DevSessionNotificationBridge));
+const BillingAttentionRefresh = lazyDoorway(() =>
+  import('../components/features/billing/BillingAttentionRefresh').then((module) => module.BillingAttentionRefresh));
 
 // A phone has room for one primary decision at a time. Its tab root therefore
 // renders the tab's existing contextual navigation as the page, while tablet
@@ -109,6 +119,12 @@ export const AdminShellLayout = () => {
   const location = useLocation();
   const departing = useEntryDeparting();
   const family = useTeamInterface() === 'family';
+  // A document opened on a Documents address needs that section's provider for
+  // its first frame, so it loads beside the session rather than after it.
+  const opensDocuments = location.pathname.startsWith('/knowledge-base');
+  useEffect(() => {
+    if (opensDocuments) KnowledgeProviderDoorway.preload();
+  }, [opensDocuments]);
 
   // The document is leaving for a team's own address (providers/EntryStageProvider.tsx).
   // The session it leaves with is already the destination's, so mounting the
@@ -185,6 +201,12 @@ const AuthenticatedAdminShellLayout = () => {
     return () => document.body.classList.remove('overlays-focus-mode');
   }, [focusModeEnabled]);
   const shell = useAdminShell();
+  // One press from every screen: an agent's name, Documents, and a conversation.
+  // A phone on a section's list renders no lazy screen, so the router's own
+  // idle preload of the conversation screen never runs there.
+  useEffect(() => {
+    preloadWhenIdle(AgentDetailDrawer, KnowledgeProviderDoorway, { preload: preloadConversationScreenCode });
+  }, []);
   useRecordRecentChannelVisits();
   useAppViewport();
   const attention = useAttentionSummary();
@@ -406,11 +428,11 @@ const AuthenticatedAdminShellLayout = () => {
     <AgentIdentityProvider>
     <PresenceProvider>
       <AttentionDisplayManager />
-      <BillingAttentionRefresh />
+      <Suspense fallback={null}><BillingAttentionRefresh /></Suspense>
       <PushSurfacePresenceHeartbeat />
       <ToastProvider>
-        <NewsNotificationBridge />
-        {sectionFeatures.enabled('dev') ? <DevSessionNotificationBridge /> : null}
+        <Suspense fallback={null}><NewsNotificationBridge /></Suspense>
+        {sectionFeatures.enabled('dev') ? <Suspense fallback={null}><DevSessionNotificationBridge /></Suspense> : null}
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
@@ -451,7 +473,7 @@ const AuthenticatedAdminShellLayout = () => {
                     <SiteAgentGlobalRail>{billingAccess.held && !shell.pathname.startsWith('/admin/billing') ? (
                       <BillingAccessHold query={billingAccess} onLogout={shell.logoutAndRedirect} />
                     ) : shell.isKnowledgeRoute ? (
-                      <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
+                      <ShellKnowledgeProvider>{contentRegion}</ShellKnowledgeProvider>
                     ) : (
                       contentRegion
                     )}</SiteAgentGlobalRail>
@@ -493,10 +515,11 @@ const AuthenticatedAdminShellLayout = () => {
                   onCreatedChannel={shell.revealCreatedChannel}
                 />
 
-                <AgentDetailDrawer
-                  agent={shell.selectedAgent}
-                  onClose={shell.closeAgentDrawer}
-                />
+                {shell.selectedAgent ? (
+                  <Suspense fallback={null}>
+                    <AgentDetailDrawer agent={shell.selectedAgent} onClose={shell.closeAgentDrawer} />
+                  </Suspense>
+                ) : null}
             </ShellStateProvider>
           </TransientMenuProvider>
         </MessageNotificationBridge>

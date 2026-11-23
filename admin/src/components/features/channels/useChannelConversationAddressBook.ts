@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
-import { agentDisplayName, agentDisplayRole } from '../agents/agent-display-name'
+import { agentDisplayName, agentDisplayRole } from '../../../facades/agents/agent-display-name'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useUsers } from '../../../facades/users/hooks'
 import type { AgentRecord, UserRecord } from '../../../lib/api-client'

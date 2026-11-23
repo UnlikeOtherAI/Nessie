@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useSalesLifecycleSettings } from '../../../facades/comms/outbox'
-import { salesStageText } from './sales-stage-text'
+import { salesStageText } from '../../../facades/comms/sales-stage-text'
 
 /** A saved queue link can outlive a stage that its team administrator retired. */
 export const ReplacementStageLink = ({ stageKey, open }: { stageKey: string; open: (key: string) => void }) => {

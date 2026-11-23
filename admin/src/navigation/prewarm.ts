@@ -46,7 +46,8 @@ import {
 import { threadMessagesInfiniteQueryOptions } from '../facades/threads/queries'
 import { readTeamContentContext } from '../lib/team-content-context'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
-import { normalizeNavigationPathname } from './surfaces'
+import { preloadConversationScreenCode } from './screen-code'
+import { matchSurface, normalizeNavigationPathname } from './surfaces'
 
 /**
  * How long a prewarmed destination stays "recently prewarmed". Long enough to
@@ -224,6 +225,17 @@ export const matchPrewarm = (
 }
 
 /**
+ * The destination's code, started with the same intent as its first query.
+ * The conversation screen loads on demand (docs/standards/admin/first-load.md)
+ * and every screen of the Channels section is one or opens one, so a
+ * navigation into that section asks for its code before the push. It has no
+ * TTL to honour: a download that has started, or finished, is not started again.
+ */
+export const prewarmScreenCode = (to: string): void => {
+  if (matchSurface(to)?.surface.section === 'channels') preloadConversationScreenCode()
+}
+
+/**
  * `prewarm(to)` — call it from a navigating row's `pointerdown`, `touchstart`
  * or `focus`, with the same path the row's click will push.
  */
@@ -236,6 +248,7 @@ export const usePrewarm = (): ((to: string) => void) => {
   const recent = useRef(new Map<string, number>())
 
   return useCallback((to: string) => {
+    prewarmScreenCode(to)
     const matched = matchPrewarm(to)
     if (!matched) return
 

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useStartAgentConversation } from '../../../facades/agents/hooks'
 import { useStartChannelConversation } from '../../../facades/channels/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { conversationPath } from '../agents/conversations/AgentConversationList'
+import { conversationPath } from '../../../lib/conversation-path'
 
 /**
  * The first conversation with an agent that came with notes to go through

@@ -529,6 +529,11 @@
       "remove": "Rimuovi",
       "removeRule": "Rimuovi {{rule}}",
       "invalid": "Inserisci un indirizzo email, oppure @ e un dominio."
+    },
+    "subscription": {
+      "label": "Inviami le sue email",
+      "help": "Le invia dal proprio indirizzo a chiunque attivi questa opzione. Ognuno la attiva e la disattiva solo per sé.",
+      "failed": "Non è stato possibile modificarlo. Riprova."
     }
   },
   "settings": {

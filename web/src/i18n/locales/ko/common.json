@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — AI 직원과 함께 팀을 키우세요",
-    "homeDescription": "Nessie는 팀에 각자의 이메일 주소와 전화번호를 가진 AI 직원을 제공합니다. 궂은일을 맡는 영업 부서, 모든 고객 채널을 담은 CRM, 캠페인, 여러 언어로 응대하는 고객 지원, 이미 사용 중인 소프트웨어 안에서 일하는 디지털 직원까지 갖출 수 있습니다. 기업 고객은 자체 인프라에서 Nessie 플랫폼을 운영할 수도 있으며, 저희가 지원합니다. 내 컴퓨터를 연결하려면 Nessie Computer를 설치하세요.",
+    "homeDescription": "Nessie는 팀의 사람들과 같은 채팅에서 일하는 AI 직원을 제공합니다. 새로운 사업 기회를 찾고, 귀사의 컴퓨터에서 소프트웨어를 만들고, 전용 브라우저로 마케팅을 운영하고, 귀사의 문서를 바탕으로 고객에게 답합니다. 유럽산 Slack 대안이며, 기업 고객은 저희의 지원을 받아 자체 인프라에서 운영할 수도 있습니다. 내 컴퓨터를 연결하려면 Nessie Computer를 설치하세요.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "솔루션",
+      "areas": {
+        "sales": {
+          "label": "영업",
+          "summary": "저희가 일감을 찾습니다. 계약 성사는 영업팀이 합니다."
+        },
+        "development": {
+          "label": "개발",
+          "summary": "티켓 작성부터 구현까지, 귀사의 컴퓨터에서."
+        },
+        "marketing": {
+          "label": "마케팅",
+          "summary": "브라우저를 쓰는 에이전트가 귀사의 계정에서 일합니다."
+        },
+        "communication": {
+          "label": "커뮤니케이션",
+          "summary": "에이전트도 함께 일하는 팀 채팅."
+        },
+        "support": {
+          "label": "고객 지원",
+          "summary": "귀사의 문서를 바탕으로, 모든 채널에서 답합니다."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "신규 수주 확보",
           "summary": "귀사 시장의 모든 입찰과 구매자를 지켜보고, 영업 담당자에게 잡힌 미팅을 넘깁니다."
         },
         "sales": {
-          "label": "영업 부서",
-          "summary": "에이전트가 잠재 고객 목록, 첫 연락, 모든 후속 연락을 맡고, 관심이 높은 고객은 팀원에게 넘깁니다."
+          "label": "영업 부서"
         },
         "crm": {
-          "label": "CRM과 고객 채널",
-          "summary": "웹사이트 채팅, 문자, 공유 메일함, 뉴스레터, 소셜."
-        },
-        "employees": {
-          "label": "디지털 직원",
-          "summary": "스니펫 하나로 이미 사용 중인 소프트웨어 안에 에이전트를 넣을 수 있습니다."
-        },
-        "browsers": {
-          "label": "브라우저를 쓰는 에이전트",
-          "summary": "계정에 한 번만 로그인해 두면, 커넥터가 있든 없든 에이전트가 어떤 웹사이트에서든 일합니다."
-        },
-        "sharedDocuments": {
-          "label": "공유 문서",
-          "summary": "사람과 에이전트가 함께 작업하는 문서, spreadsheet, 파일입니다."
+          "label": "CRM과 고객 채널"
         },
         "development": {
-          "label": "소프트웨어 개발",
-          "summary": "CTO 에이전트가 티켓을 작성하고 여러분의 컴퓨터에서 구현합니다."
-        },
-        "localAi": {
-          "label": "나만의 AI 모델",
-          "summary": "내 AI 요금제나 직접 호스팅하는 모델로 에이전트를 실행하세요."
-        },
-        "agents": {
-          "label": "AI 에이전트",
-          "summary": "대화로 에이전트를 설명하고, 일하는 동안에도 주도권을 유지하세요."
+          "label": "소프트웨어 개발"
         },
         "projectManagement": {
-          "label": "프로젝트 관리",
-          "summary": "사람과 에이전트가 나란히 일하는 보드와 티켓."
+          "label": "프로젝트 관리"
+        },
+        "localAi": {
+          "label": "나만의 AI 모델"
+        },
+        "marketing": {
+          "label": "소셜 미디어와 캠페인"
+        },
+        "browsers": {
+          "label": "브라우저를 쓰는 에이전트"
+        },
+        "communication": {
+          "label": "팀 채팅"
+        },
+        "agents": {
+          "label": "AI 에이전트"
+        },
+        "support": {
+          "label": "고객 지원"
+        },
+        "sharedDocuments": {
+          "label": "공유 문서"
+        },
+        "employees": {
+          "label": "디지털 직원"
         },
         "industries": {
           "label": "업종",
@@ -118,13 +140,16 @@
       "title": "솔루션",
       "sales": "영업 부서",
       "crm": "CRM과 고객 채널",
-      "employees": "디지털 직원",
-      "browsers": "브라우저를 쓰는 에이전트",
-      "sharedDocuments": "공유 문서",
       "development": "소프트웨어 개발",
-      "localAi": "나만의 AI 모델",
-      "agents": "AI 에이전트",
       "projectManagement": "프로젝트 관리",
+      "localAi": "나만의 AI 모델",
+      "marketing": "소셜 미디어와 캠페인",
+      "browsers": "브라우저를 쓰는 에이전트",
+      "communication": "팀 채팅",
+      "agents": "AI 에이전트",
+      "support": "고객 지원",
+      "sharedDocuments": "공유 문서",
+      "employees": "디지털 직원",
       "industries": "업종"
     },
     "documentation": {

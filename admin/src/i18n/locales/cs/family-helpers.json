@@ -88,6 +88,10 @@
     "clip": {
       "job": "Papírování",
       "about": "Hlídá školní formuláře, prodloužení a účty a včas je připomene."
+    },
+    "atlas": {
+      "job": "Dovolené",
+      "about": "Najde dovolenou, kterou si rodina může dovolit, spočítá cenu od dveří ke dveřím a nejlepší nabídky pošle e-mailem tomu, kdo o ně stojí."
     }
   },
   "access": {
@@ -108,6 +112,13 @@
     "calendarRead": "Vidět týden rodiny tak, jak ho kdo sdílí",
     "calendarWrite": "Změnit událost v kalendáři, když o to požádá její majitel",
     "browser": "Používat za vás webové stránky v prohlížeči",
-    "emailRead": "Číst váš e-mail, když ho o to požádáte"
+    "emailRead": "Číst váš e-mail, když ho o to požádáte",
+    "emailSubscribers": "Posílat své tipy e-mailem členům rodiny, kteří si je zapnou"
+  },
+  "emails": {
+    "label": "Posílat mi tipy od {{name}} e-mailem",
+    "on": "Zapnuto. Vypnout to můžete jen vy.",
+    "off": "{{name}} vám e-maily neposílá.",
+    "failed": "To se nepodařilo změnit. Zkuste to znovu."
   }
 }

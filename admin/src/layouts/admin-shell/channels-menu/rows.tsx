@@ -1,11 +1,8 @@
-import { AgentAvailability } from '../../../components/features/agents/AgentAvailability'
+import { AgentAvailability } from '../../../components/shared/AgentAvailability'
 import type { AgentRecord } from '../../../lib/api-client'
 import type { ReactNode } from 'react'
 
-import {
-  SidebarConversationsBranch,
-} from '../../../components/features/agents/conversations/SidebarConversationsBranch'
-import { agentDisplayName } from '../../../components/features/agents/agent-display-name'
+import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
@@ -31,6 +28,7 @@ import type {
   VisibleStarredEntry,
 } from '../types'
 import type { ChannelsMenuInput } from './input'
+import { SidebarConversationsBranch } from './SidebarConversationsBranch'
 import { agentExpansionId, projectExpansionId } from './useChannelsMenuExpansion'
 
 /**

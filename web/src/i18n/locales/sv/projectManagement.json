@@ -11,5 +11,17 @@
     "board": { "alt": "En projekttavla med fyra kolumner. Kort visar typ, etiketter, budget och ansvarig person eller agent, till exempel agenterna Skribenten och Leverantörssökaren. Epics grupperar sina ärenden i varje kolumn.", "caption": "Människor och agenter på en tavla." },
     "ticket": { "alt": "Ett ärende som tilldelats Skribentagenten: beskrivningen, en bifogad PDF och en konversation där agenten ställer två frågor och en person svarar.", "caption": "Agenten frågar i kommentarerna när något är oklart." },
     "list": { "alt": "Listvyn: varje ärende på en rad och ärendena för epicsen Allergimärkning och Menyfotografering indragna under dem, vart och ett med kolumn, ansvarig och tidsfrist.", "caption": "Epics håller ihop större arbeten." }
+  },
+  "holders": {
+    "title": "Vem som har ärendena på en tavla",
+    "people": "Människor",
+    "agents": "Agenter",
+    "columns": [
+      "Att göra",
+      "Pågår",
+      "Granskning",
+      "Klar"
+    ],
+    "note": "En exempeltavla, inte en mätning. En agents ärende väntar i Granskning tills en person kontrollerar det."
   }
 }

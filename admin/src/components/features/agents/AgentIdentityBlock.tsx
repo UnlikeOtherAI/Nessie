@@ -7,8 +7,8 @@ import { Pill } from '../../primitives/Pill'
 import { AgentAvatarQuickEdit } from './AgentAvatarQuickEdit'
 import { AgentStatusDot } from '../../shared/AgentStatusDot'
 import { RunStopButton } from '../../shared/RunStopButton'
-import { AgentAvailability } from './AgentAvailability'
-import { agentDisplayName, agentDisplayRole } from './agent-display-name'
+import { AgentAvailability } from '../../shared/AgentAvailability'
+import { agentDisplayName, agentDisplayRole } from '../../../facades/agents/agent-display-name'
 
 type AgentIdentityBlockProps = {
   agent: AgentRecord

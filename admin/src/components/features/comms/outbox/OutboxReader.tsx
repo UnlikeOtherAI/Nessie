@@ -9,7 +9,7 @@ import { useEmailMediaCheck } from '../../../shared/email-composer/use-email-med
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { LifecycleStagePill } from '../LifecycleStagePill'
 import { formatMoment } from '../newsletter/newsletter-format'
-import { providerName } from '../provider-names'
+import { providerName } from '../../../../facades/comms/provider-names'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
 import { OutboxReasoning } from './OutboxReasoning'
 import { OutboxRevisionHistory, SavedWords } from './OutboxRevisionHistory'
@@ -18,7 +18,7 @@ import { OutboxSendBackDialog } from './OutboxSendBackDialog'
 import {
   outboxAddressFields, outboxConversationPath, outboxDeliveryName, outboxSelectedSender, outboxSuggestedTime,
   type OutboxEmailSender, type OutboxItem, type OutboxMessage,
-} from './outbox-model'
+} from '../../../../facades/comms/outbox-model'
 
 /** Send names its channel, so nobody presses it thinking a text is an email. */
 const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms' } as const

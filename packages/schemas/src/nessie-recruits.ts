@@ -17,7 +17,7 @@ import { AgentPackageKeySchema } from './agent-package-key.js'
  */
 export const NESSIE_RECRUIT_KEYS = [
   'sales-director',
-  'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip',
+  'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas',
 ] as const
 export const NessieRecruitKeySchema = z.enum(NESSIE_RECRUIT_KEYS)
 export type NessieRecruitKey = z.infer<typeof NessieRecruitKeySchema>
@@ -38,7 +38,9 @@ export type NessieRecruitOfferedTo = z.infer<typeof NessieRecruitOfferedToSchema
  * writer that grants those tools by hand, and only by a person who could
  * grant them by hand.
  */
-export const NESSIE_RECRUIT_ACCESS = ['lists', 'calendar_read', 'calendar_write', 'browser', 'email_read'] as const
+export const NESSIE_RECRUIT_ACCESS = [
+  'lists', 'calendar_read', 'calendar_write', 'browser', 'email_read', 'email_subscribers',
+] as const
 export const NessieRecruitAccessSchema = z.enum(NESSIE_RECRUIT_ACCESS)
 export type NessieRecruitAccess = z.infer<typeof NessieRecruitAccessSchema>
 
@@ -55,6 +57,9 @@ export const NESSIE_RECRUIT_ACCESS_TOOLS: Readonly<Record<NessieRecruitAccess, r
   calendar_write: ['calendar_event_create', 'calendar_event_update', 'calendar_event_cancel'],
   browser: ['browser_open'],
   email_read: ['gmail_search', 'gmail_thread_read', 'gmail_message_read', 'gmail_attachment_read'],
+  // Granting it also turns the agent's own mailbox on to send, as the person
+  // who grants it (docs/standards/agent-email-subscribers.md).
+  email_subscribers: ['email_subscribers_send'],
 }
 
 /**
@@ -68,6 +73,7 @@ export const NESSIE_RECRUIT_ACCESS_GRANTER: Readonly<Record<NessieRecruitAccess,
   calendar_write: 'admin',
   browser: 'admin',
   email_read: 'admin',
+  email_subscribers: 'admin',
 }
 
 /** One access a recruit declares, on the shelf: whether this reader's hire would grant it. */

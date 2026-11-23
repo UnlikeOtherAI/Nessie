@@ -1,3 +1,5 @@
+import { invokeDesktop } from './desktop-invoke'
+
 export type DirectDesktopUpdate = {
   body: string | null
   currentVersion: string
@@ -11,15 +13,10 @@ type DesktopWindow = Window & {
 const directDesktopUpdaterEnabled = (): boolean =>
   typeof window !== 'undefined' && (window as DesktopWindow).__nessieDirectUpdater === true
 
-const invokeDesktopUpdater = async <T>(command: string, args?: Record<string, string>): Promise<T> => {
-  const { invoke } = await import('@tauri-apps/api/core')
-  return invoke<T>(command, args)
-}
-
 export const checkForDirectDesktopUpdate = async (): Promise<DirectDesktopUpdate | null> => {
   if (!directDesktopUpdaterEnabled()) return null
   try {
-    const update = await invokeDesktopUpdater<DirectDesktopUpdate | null>('desktop_direct_update_check')
+    const update = await invokeDesktop<DirectDesktopUpdate | null>('desktop_direct_update_check')
     return update
   } catch {
     // Starts offline and a temporarily unavailable release feed are non-events.
@@ -29,13 +26,13 @@ export const checkForDirectDesktopUpdate = async (): Promise<DirectDesktopUpdate
 
 export const installDirectDesktopUpdate = async (): Promise<void> => {
   if (!directDesktopUpdaterEnabled()) return
-  await invokeDesktopUpdater<void>('desktop_direct_update_install')
+  await invokeDesktop<void>('desktop_direct_update_install')
 }
 
 export const skipDirectDesktopUpdate = async (version: string): Promise<void> => {
-  await invokeDesktopUpdater<void>('desktop_direct_update_skip', { version })
+  await invokeDesktop<void>('desktop_direct_update_skip', { version })
 }
 
 export const remindAboutDirectDesktopUpdateLater = async (version: string): Promise<void> => {
-  await invokeDesktopUpdater<void>('desktop_direct_update_remind', { version })
+  await invokeDesktop<void>('desktop_direct_update_remind', { version })
 }

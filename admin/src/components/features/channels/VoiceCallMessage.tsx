@@ -1,15 +1,19 @@
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useMessageAttachmentSource } from '../../shared/message-attachment-source'
 import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { HoverHint } from '../../primitives/HoverHint'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
-import { VoiceTranscriptDialog } from './VoiceTranscriptDialog'
+
+// The transcript reader loads when a transcript is first opened.
+const VoiceTranscriptDialog = lazyDoorway(() => import('./VoiceTranscriptDialog')
+  .then((module) => module.VoiceTranscriptDialog))
 
 /**
  * A finished voice call, in the feed.
@@ -143,6 +147,9 @@ export const VoiceCallMessage = ({
 }: VoiceCallMessageProps) => {
   const { t } = useTranslation('channels')
   const [transcriptOpen, setTranscriptOpen] = useState(false)
+  // Mounted by the first open and kept from then on, as it always was once
+  // drawn: closing has to leave the dialog in place to play its close motion.
+  const [transcriptMounted, setTranscriptMounted] = useState(false)
 
   const lines = content.split('\n')
   // The first non-empty line is the summary the server wrote
@@ -172,7 +179,12 @@ export const VoiceCallMessage = ({
           <div className="flex w-fit items-center gap-1">
             <button
               className="text-sm"
-              onClick={() => setTranscriptOpen(true)}
+              onClick={() => {
+                setTranscriptMounted(true)
+                setTranscriptOpen(true)
+              }}
+              onFocus={VoiceTranscriptDialog.preload}
+              onPointerEnter={VoiceTranscriptDialog.preload}
               style={{ color: 'var(--accent)' }}
               type="button"
             >
@@ -180,11 +192,15 @@ export const VoiceCallMessage = ({
             </button>
             {transcriptAttachment ? <TranscriptDownload attachment={transcriptAttachment} /> : null}
           </div>
-          <VoiceTranscriptDialog
-            attachmentId={transcriptAttachmentId}
-            onClose={() => setTranscriptOpen(false)}
-            open={transcriptOpen}
-          />
+          {transcriptMounted ? (
+            <Suspense fallback={null}>
+              <VoiceTranscriptDialog
+                attachmentId={transcriptAttachmentId}
+                onClose={() => setTranscriptOpen(false)}
+                open={transcriptOpen}
+              />
+            </Suspense>
+          ) : null}
         </>
       ) : null}
     </div>

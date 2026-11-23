@@ -74,7 +74,7 @@ const source = (path: string): string => readFileSync(fileURLToPath(new URL(`../
 test('each of those screens mounts the one brief host', () => {
   // The conversation, its threads and reply threads are all ChannelsPage; the inbox is ThreadsPage.
   const router = source('router.tsx')
-  assert.match(router, /path: '\/channels',\s*element: <ChannelsPage \/>/)
+  assert.match(router, /path: '\/channels',\s*element: lazyElement\(ChannelsPage, 'feed'\)/)
   assert.match(router, /path: '\/threads', element: lazyElement\(ThreadsPage/)
   assert.match(source('components/features/channels/workspace/ChannelWorkspace.tsx'), /<ResearchBriefHost origin=\{researchOrigin\}>/)
   assert.match(source('pages/ThreadsPage.tsx'), /<ResearchBriefHost origin=\{null\}>/)

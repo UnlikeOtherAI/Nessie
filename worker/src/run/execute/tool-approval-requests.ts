@@ -157,6 +157,13 @@ export const createToolApprovalRequest = async (
           externalDisclosureSources: stringList(input.contextExtra?.externalDisclosureSources),
           ...(typeof input.contextExtra?.emailConversationId === 'string'
             ? { emailConversationId: input.contextExtra.emailConversationId } : {}) }
+    : input.toolName === 'email_subscribers_send'
+      ? { headline: 'Review an email to the people who asked for this agent’s emails',
+          audience: typeof input.contextExtra?.recipientCount === 'number'
+            ? `${input.contextExtra.recipientCount} people in the team who switched its emails on will receive it`
+            : 'The people in the team who switched its emails on will receive it',
+          externalDisclosureSources: stringList(input.contextExtra?.externalDisclosureSources),
+          boundaryReason: input.boundaryReason ?? null, toolName: input.toolName }
     : input.toolName === 'mailbox_send'
     ? {
         audience: mailboxSendAudience(input.args),

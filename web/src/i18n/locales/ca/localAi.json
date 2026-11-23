@@ -50,5 +50,22 @@
     "title": "Configura-ho",
     "text": "La guia pas a pas, amb les adreces exactes que funcionen i el significat de cada estat, és <guide>Models d'IA als teus ordinadors</guide>. Trobaràs com instal·lar l'aplicació a <setup>Configura Nessie Computer</setup>.",
     "cta": "Demana una invitació"
+  },
+  "routes": {
+    "label": "On va la sol·licitud",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "El teu ordinador o la xarxa de l’oficina",
+    "plan": {
+      "title": "El teu propi pla d’IA",
+      "program": "Codex o Claude Code",
+      "provider": "OpenAI o Anthropic",
+      "note": "El model funciona al núvol del proveïdor."
+    },
+    "hosted": {
+      "title": "Un model que allotges tu",
+      "server": "El teu servidor de models",
+      "note": "La sol·licitud no surt de la teva xarxa."
+    }
   }
 }

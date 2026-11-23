@@ -1,0 +1,63 @@
+{
+  "intro": "Na většinu dotazů zákazníků už se odpovídalo. Otevírací doba, zásady vracení, kde je objednávka: odpověď je někde napsaná a člověk ji přesto musí najít a znovu přepsat, a to v kteroukoli hodinu, kdy zákazník napíše. V Nessie na tyto dotazy odpovídá agent z vašich vlastních dokumentů a vaši lidé si berou konverzace, které člověka potřebují.",
+  "inbox": {
+    "title": "Všechny zákaznické kanály v jedné schránce",
+    "text": "Chat na vašem webu, e-mail, textové zprávy, WhatsApp, zprávy z Facebooku a Instagramu: všechno dorazí do <strong>Klientů</strong>. Váš tým vidí, co zatím nikdo nepřevzal, co je jeho a na co se čeká od zákazníka. Kdokoli může konverzaci přiřadit, nechat kolegům poznámku, udělat z ní tiket nebo ji vyřešit.",
+    "guide": "Jak schránka funguje: <guide>Doručená pošta Klienti</guide>. Jak připojit každý kanál: <channels>Připojení zákaznických kanálů</channels>."
+  },
+  "answers": {
+    "title": "Odpovědi z vašich dokumentů, a jen z nich",
+    "text": "Vložte, co víte, do Dokumentů: ceník, zásady vracení, návod, odpovědi na dvacet otázek, které dostáváte každý den. U chatu na webu určíte složky, ze kterých smí agent odpovídat. Hledá v nich podle významu i podle přesných slov a odpovídá z toho, co tam najde. Mimo tyto složky nic přečíst nemůže a návštěvníci se vždy dozvědí, že jim odpovídá AI.",
+    "after": "Když dokument změníte, další odpověď použije nový text. Žádný model se nemusí znovu trénovat. <documents>Jak fungují dokumenty v Nessie</documents>."
+  },
+  "roles": {
+    "title": "Vy volíte, kolik toho agent udělá",
+    "text": "Každý agent na kanálu má jednu roli a můžete ji kdykoli změnit.",
+    "items": [
+      "<strong>Pomáhá na vyžádání.</strong> Agent zůstává mimo konverzaci, dokud ho někdo z vašich lidí nepožádá o koncept nebo informaci.",
+      "<strong>Koncepty ke schválení.</strong> Agent napíše každou odpověď a člověk si ji přečte a odešle.",
+      "<strong>Odpovídá automaticky.</strong> Agent odpovídá sám a když si není jistý, zastaví se."
+    ],
+    "after": "U e-mailu agent odpověď vždy jen připraví a člověk stiskne Odeslat, takže nic neodejde z adresy vaší firmy nepřečtené."
+  },
+  "handover": {
+    "title": "Člověk je vždy na dosah",
+    "items": [
+      "<strong>Zeptá se, místo aby hádal.</strong> Když agent neumí odpovědět, řekne to, předá konverzaci vašemu týmu a ve schránce ji označí.",
+      "<strong>Převzít.</strong> Kdokoli z týmu může stisknout <strong>Převzít</strong>, odpovědět zákazníkovi a konverzaci vrátit pomocí <strong>Obnovit automatické odpovědi</strong>.",
+      "<strong>Upozornění na to, co je důležité.</strong> Stížnost nebo zákazníka, který je připravený koupit, agent oznámí osobě, které je konverzace přiřazena.",
+      "<strong>Limity, které nastavíte.</strong> Omezíte počet automatických odpovědí, které kanál smí za den poslat. Zpráva, která se agentovi snaží dávat pokyny, se označí a její odpověď počká jako koncept."
+    ]
+  },
+  "language": {
+    "title": "V jazyce zákazníka",
+    "text": "Zákazník napíše japonsky. Zprávu si přečtete ve svém jazyce pomocí <strong>Přeložit zprávu</strong>, odpověď napíšete ve svém jazyce a zákazník ji dostane ve svém. Agent odpovídá v jazyce, ve kterém zákazník psal."
+  },
+  "services": {
+    "title": "Víc než odpovědi",
+    "text": "Některé dotazy končí prací: rezervovat stůl, zkontrolovat objednávku. Popíšete každou službu, kterou smí agent na kanálu nabízet. Agent vyplní žádost o tuto službu a nic jiného a vy rozhodnete, zda každou schvaluje člověk. Může také navrhnout přesun zákazníka do další fáze v CRM a i to schvaluje člověk.",
+    "link": "Uvnitř vašeho vlastního softwaru pomáhá uživateli <employees>digitální zaměstnanec</employees> přímo na stránce, na které je."
+  },
+  "start": {
+    "title": "Začněte chatem na webu",
+    "steps": [
+      "Otevřete <strong>Klienty</strong> a stiskněte <strong>Vyzkoušet Klienty zdarma na měsíc</strong>.",
+      "Své odpovědi dejte do jedné složky v <strong>Dokumentech</strong>.",
+      "Přidejte <channels>chat na webu</channels>, vyberte agenta a tuto složku a vložte jeden řádek kódu do svého webu.",
+      "Začněte volbou <strong>Koncepty ke schválení</strong> a čtěte, co agent píše. Až mu budete důvěřovat, přepněte na <strong>Odpovídá automaticky</strong>."
+    ],
+    "see": "Podívejte se, jak to funguje v <restaurant>restauraci</restaurant>, <shop>obchodě</shop> nebo <hotel>hotelu</hotel>, nebo si přečtěte o <crm>CRM a zákaznických kanálech</crm>, na kterých podpora stojí.",
+    "cta": "Požádat o pozvánku"
+  },
+  "flow": {
+    "label": "Jak se odpovídá na dotaz zákazníka",
+    "channels": "Kde zákazníci píšou",
+    "inbox": "Jedna schránka",
+    "inboxText": "Každá konverzace dorazí do Klientů.",
+    "agent": "Agent",
+    "agentText": "Hledá ve složkách, které jste vybrali.",
+    "answer": "Odpoví z vašich dokumentů",
+    "handover": "Nebo ji předá člověku",
+    "handoverText": "Když dokumenty odpověď neobsahují."
+  }
+}

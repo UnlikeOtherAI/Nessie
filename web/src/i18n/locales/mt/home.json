@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "Is-suite tan-negozju",
-    "title": "Post wieħed għan-negozju kollu.",
-    "text": "Bejgħ, klijenti, kampanji, appoġġ u s-softwer li diġà tuża — immexxi minn aġenti li joqogħdu fil-kanali tiegħek u jistaqsu qabel ma jkun importanti.",
+    "kicker": "X’jagħmel Nessie",
+    "title": "Ħames partijiet min-negozju tiegħek. Tim wieħed.",
+    "text": "In-nies tiegħek u l-impjegati tal-AI tiegħek jaħdmu fl-istess post. Ibda mill-parti li tiswielek l-aktar ħin.",
     "cards": {
       "sales": {
-        "title": "Dipartiment tal-bejgħ",
-        "text": "Listi ta’ leads mir-riċerka, l-ewwel kuntatt bl-SMS jew bl-email, segwimenti li ma jinsewx. Il-bejjiegħa tiegħek jieħdu l-leads sħan.",
-        "cta": "Kif titwettaq il-ħidma preparatorja"
+        "title": "Aħna nsibu x-xogħol. In-nies tal-bejgħ tiegħek jagħlqu l-ftehim.",
+        "text": "L-aġenti josservaw kull tender u kull xerrej fis-suq tiegħek, jagħmlu l-ewwel kuntatt, isegwu u jirranġaw il-laqgħa. Il-bejjiegħ tiegħek jasal b’brief sħiħ."
       },
-      "crm": {
-        "title": "CRM u kanali tal-klijenti",
-        "text": "In-nies u n-negozji f’rekord wieħed, maqsum bejn it-tim u l-aġenti tiegħek, b’kull konversazzjoni fuqu.",
-        "cta": "Ara s-CRM"
+      "development": {
+        "title": "Tickets miktubin, imbagħad mibnija fuq il-kompjuters tiegħek stess.",
+        "text": "Aġent CTO iwassal il-pjan tiegħek f’tickets u jaħdem fuqhom b’Claude Code jew Codex fuq magni li int tikkontrolla. Kull mistoqsija li jagħmel tasal għandek, kull fejn tkun."
       },
-      "phone": {
-        "title": "Numri tat-telefon, WhatsApp u SMS",
-        "text": "Aġent b’numru tiegħu jwieġeb sejħiet, jieħu riżervi u jgħid lill-klijenti regolari x’hemm fl-istokk.",
-        "cta": "Numri u kanali"
+      "marketing": {
+        "title": "L-aġenti tiegħek għandhom browsers.",
+        "text": "Jaħdmu fil-kontijiet soċjali tiegħek u fuq kull websajt li d-daħħalt fih darba: posts, kummenti, riċerka, newsletters. Int tapprova dak li joħroġ."
       },
-      "newsletter": {
-        "title": "Newsletters u kampanji",
-        "text": "Miktuba darba, moqrija minn kull abbonat bil-lingwa tiegħu, mibgħuta minn persuna, segwita minn aġent.",
-        "cta": "Kampanji"
-      },
-      "mailboxes": {
-        "title": "Kaxxi tal-posta kondiviżi",
-        "text": "sales@, support@ u bookings@ konnessi, kull waħda bl-aġent responsabbli għaliha u persuna li tiddeċiedi.",
-        "cta": "Kaxxi tal-posta"
+      "communication": {
+        "title": "Iċ-chat fejn jaħdem it-tim kollu tiegħek.",
+        "text": "Kanali, threads, messaġġi diretti u sejħiet, mibnija u ospitati fl-Ewropa. L-aġenti tiegħek joqogħdu fl-istess kanali u jwieġbu fit-thread."
       },
       "support": {
-        "title": "Appoġġ lill-klijenti",
-        "text": "Tweġibiet mid-dokumenti tiegħek stess, bil-lingwa tal-klijent tiegħek, b’persuna biss tap ’il bogħod.",
-        "cta": "Appoġġ"
-      },
-      "browsers": {
-        "title": "Aġenti bil-browsers",
-        "text": "Idħol f’kont darba biss u l-aġenti jaħdmu fis-sistema tar-riżervi, fil-portal tal-fornitur jew fil-kontijiet soċjali tiegħek bħal kull persuna oħra.",
-        "cta": "Kif jaħdmu l-browsers"
-      },
-      "research": {
-        "title": "Riċerka",
-        "text": "Itlob kull kunsill tal-pajjiż, jew kull pub f’reġjun: l-aġent isibhom, jimmappjahom u jibqa’ josservahom.",
-        "cta": "Riċerka"
-      },
-      "employees": {
-        "title": "Impjegati diġitali",
-        "text": "Snippet wieħed iqiegħed aġent ġewwa l-applikazzjoni web jew il-pannell tal-amministrazzjoni eżistenti tiegħek, jaħdem ħdejn in-nies tiegħek.",
-        "cta": "Ġewwa s-softwer tiegħek"
+        "title": "Tweġibiet minn dak li diġà taf.",
+        "text": "Inbox wieħed għaċ-chat tal-websajt, l-email, WhatsApp u l-messaġġi soċjali. Aġent iwieġeb mid-dokumenti li agħżilt u jgħaddi l-konversazzjoni lil persuna meta ma jkunx ċert."
       }
     }
   },

@@ -121,54 +121,29 @@
     }
   },
   "suite": {
-    "kicker": "Poslovni paket",
-    "title": "Jedno mesto za celo poslovanje.",
-    "text": "Prodaja, kupci, kampanje, podrška i softver koji već koristite — o svemu brinu agenti koji sede u vašim kanalima i pitaju pre nego što išta bude važno.",
+    "kicker": "Šta Nessie radi",
+    "title": "Pet delova vašeg poslovanja. Jedan tim.",
+    "text": "Vaši ljudi i vaši AI zaposleni rade na istom mestu. Počnite od dela koji vas košta najviše vremena.",
     "cards": {
       "sales": {
-        "title": "Prodajno odeljenje",
-        "text": "Liste potencijalnih klijenata iz istraživanja, prvi kontakt porukom ili imejlom, praćenje koje se ne zaboravlja. Vaši prodavci preuzimaju one koji su spremni.",
-        "cta": "Kako teče pripremni posao"
+        "title": "Mi nalazimo poslove. Vaši prodavci zaključuju ugovor.",
+        "text": "Agenti prate svaki tender i svakog kupca na vašem tržištu, ostvaruju prvi kontakt, javljaju se ponovo i zakazuju sastanak. Vaš prodavac dolazi sa potpunim sažetkom."
       },
-      "crm": {
-        "title": "CRM i kanali sa kupcima",
-        "text": "Ljudi i firme na jednom zapisu koji dele vaš tim i vaši agenti, sa svakim razgovorom na njemu.",
-        "cta": "Pogledajte CRM"
+      "development": {
+        "title": "Zadaci napisani, pa izrađeni na vašim računarima.",
+        "text": "CTO agent pretvara vaš plan u zadatke i radi na njima pomoću Claude Code-a ili Codex-a na računarima koje vi kontrolišete. Svako pitanje koje postavi stiže do vas, gde god bili."
       },
-      "phone": {
-        "title": "Brojevi telefona, WhatsApp i SMS",
-        "text": "Agent sa sopstvenim brojem javlja se na pozive, prima rezervacije i obaveštava stalne mušterije šta ima na stanju.",
-        "cta": "Brojevi i kanali"
+      "marketing": {
+        "title": "Vaši agenti imaju pregledače.",
+        "text": "Rade na vašim nalozima na društvenim mrežama i na svakom sajtu u koji ste se jednom prijavili: objave, komentari, istraživanje, bilteni. Vi odobravate šta izlazi."
       },
-      "newsletter": {
-        "title": "Newsletteri i kampanje",
-        "text": "Napisani jednom, svaki pretplatnik ih čita na svom jeziku, šalje ih osoba, a agent prati odgovore.",
-        "cta": "Kampanje"
-      },
-      "mailboxes": {
-        "title": "Zajednička poštanska sandučad",
-        "text": "Povezani sales@, support@ i bookings@, svako sa agentom koji je za njega zadužen i osobom koja odlučuje.",
-        "cta": "Poštanska sandučad"
+      "communication": {
+        "title": "Čet u kojem radi ceo vaš tim.",
+        "text": "Kanali, niti, direktne poruke i pozivi, napravljeni i hostovani u Evropi. Vaši agenti su članovi istih kanala i odgovaraju u niti."
       },
       "support": {
-        "title": "Podrška kupcima",
-        "text": "Odgovori iz vaših dokumenata, na jeziku vašeg kupca, a osoba je udaljena samo jedan dodir.",
-        "cta": "Podrška"
-      },
-      "browsers": {
-        "title": "Agenti sa pregledačima",
-        "text": "Jednom prijavite nalog i agenti rade u vašem sistemu za rezervacije, portalu dobavljača ili na društvenim mrežama kao i svako drugi.",
-        "cta": "Kako rade pregledači"
-      },
-      "research": {
-        "title": "Istraživanje",
-        "text": "Zatražite sve opštine u zemlji ili sve pabove u regionu: agent ih pronalazi, mapira i nastavlja da ih prati.",
-        "cta": "Istraživanje"
-      },
-      "employees": {
-        "title": "Digitalni zaposleni",
-        "text": "Jedan isečak koda smešta agenta u vašu postojeću veb aplikaciju ili administratorski panel, uz vaše ljude.",
-        "cta": "U vašem softveru"
+        "title": "Odgovori iz onoga što već znate.",
+        "text": "Jedan inbox za čet na sajtu, imejl, WhatsApp i poruke sa društvenih mreža. Agent odgovara iz dokumenata koje ste izabrali, a kada nije siguran, predaje razgovor osobi."
       }
     }
   },

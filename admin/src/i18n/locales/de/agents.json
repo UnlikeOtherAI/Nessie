@@ -529,6 +529,11 @@
       "remove": "Entfernen",
       "removeRule": "{{rule}} entfernen",
       "invalid": "Geben Sie eine E-Mail-Adresse ein oder @ und eine Domain."
+    },
+    "subscription": {
+      "label": "Mir seine E-Mails senden",
+      "help": "Es sendet sie von seiner eigenen Adresse an alle, die sie einschalten. Jede Person schaltet sie nur für sich selbst ein und aus.",
+      "failed": "Das konnte nicht geändert werden. Versuchen Sie es erneut."
     }
   },
   "settings": {

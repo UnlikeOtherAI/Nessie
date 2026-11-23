@@ -50,5 +50,22 @@
     "title": "Siapkan",
     "text": "Panduan langkah demi langkah, termasuk alamat yang tepat dan arti setiap status, ada di <guide>Model AI di komputer Anda</guide>. Petunjuk pemasangan aplikasi ada di <setup>Siapkan Nessie Computer</setup>.",
     "cta": "Minta undangan"
+  },
+  "routes": {
+    "label": "Ke mana permintaan pergi",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Komputer atau jaringan kantor Anda",
+    "plan": {
+      "title": "Paket AI milik Anda",
+      "program": "Codex atau Claude Code",
+      "provider": "OpenAI atau Anthropic",
+      "note": "Model berjalan di cloud penyedia."
+    },
+    "hosted": {
+      "title": "Model yang Anda host",
+      "server": "Server model Anda",
+      "note": "Permintaan tidak keluar dari jaringan Anda."
+    }
   }
 }

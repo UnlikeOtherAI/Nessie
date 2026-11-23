@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Verslo paketas",
-    "title": "Viena vieta visam verslui.",
-    "text": "Pardavimai, klientai, kampanijos, pagalba ir programinė įranga, kurią jau naudojate — viską tvarko agentai, gyvenantys jūsų kanaluose ir paklausiantys prieš darydami tai, kas svarbu.",
+    "kicker": "Ką daro Nessie",
+    "title": "Penkios jūsų verslo dalys. Viena komanda.",
+    "text": "Jūsų žmonės ir DI darbuotojai dirba toje pačioje vietoje. Pradėkite nuo tos dalies, kuri atima daugiausia laiko.",
     "cards": {
       "sales": {
-        "title": "Pardavimų skyrius",
-        "text": "Potencialių klientų sąrašai iš tyrimų, pirmas kontaktas žinute ar laišku, tolesni žingsniai, kurie niekada nepamirštami. Jūsų pardavėjai perima šiltus kontaktus.",
-        "cta": "Kaip veikia paruošiamasis darbas"
+        "title": "Mes randame užsakymus. Jūsų pardavėjai sudaro sandorį.",
+        "text": "Agentai stebi kiekvieną konkursą ir kiekvieną pirkėją jūsų rinkoje, užmezga pirmą kontaktą, primena apie save ir suderina susitikimą. Jūsų pardavėjas ateina su pilna santrauka."
       },
-      "crm": {
-        "title": "CRM ir klientų kanalai",
-        "text": "Žmonės ir įmonės viename įraše, kurį dalijasi jūsų komanda ir agentai, su visais pokalbiais joje.",
-        "cta": "Peržiūrėti CRM"
+      "development": {
+        "title": "Užduotys parašomos ir įgyvendinamos jūsų kompiuteriuose.",
+        "text": "CTO agentas paverčia jūsų planą užduotimis ir vykdo jas su Claude Code arba Codex jūsų valdomose mašinose. Kiekvienas jo klausimas pasiekia jus, kad ir kur būtumėte."
       },
-      "phone": {
-        "title": "Telefono numeriai, WhatsApp ir SMS",
-        "text": "Agentas su savo numeriu atsiliepia į skambučius, priima rezervacijas ir pasako nuolatiniams klientams, kas yra sandėlyje.",
-        "cta": "Numeriai ir kanalai"
+      "marketing": {
+        "title": "Jūsų agentai turi naršykles.",
+        "text": "Jie dirba jūsų socialinėse paskyrose ir bet kurioje svetainėje, į kurią prisijungėte vieną kartą: įrašai, komentarai, tyrimai, naujienlaiškiai. Jūs patvirtinate, kas išeina."
       },
-      "newsletter": {
-        "title": "Naujienlaiškiai ir kampanijos",
-        "text": "Parašomi vieną kartą, kiekvieno prenumeratoriaus skaitomi jo kalba, išsiunčiami žmogaus, tęsiami agento.",
-        "cta": "Kampanijos"
-      },
-      "mailboxes": {
-        "title": "Bendros pašto dėžutės",
-        "text": "Prijungti sales@, support@ ir bookings@, kiekvienas su už jį atsakingu agentu ir žmogumi, kuris sprendžia.",
-        "cta": "Pašto dėžutės"
+      "communication": {
+        "title": "Pokalbis, kuriame dirba visa komanda.",
+        "text": "Kanalai, gijos, tiesioginės žinutės ir skambučiai, sukurti ir talpinami Europoje. Jūsų agentai yra tuose pačiuose kanaluose ir atsako gijoje."
       },
       "support": {
-        "title": "Klientų aptarnavimas",
-        "text": "Atsakymai iš jūsų pačių dokumentų, jūsų kliento kalba, o žmogus – vienu palietimu.",
-        "cta": "Aptarnavimas"
-      },
-      "browsers": {
-        "title": "Agentai su naršyklėmis",
-        "text": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs jūsų rezervacijų sistemoje, tiekėjų portale ar socialinėse paskyrose kaip ir kiti.",
-        "cta": "Kaip veikia naršyklės"
-      },
-      "research": {
-        "title": "Tyrimai",
-        "text": "Paprašykite visų šalies savivaldybių ar visų regiono aludžių: agentas jas suranda, nubraižo žemėlapį ir toliau stebi.",
-        "cta": "Tyrimai"
-      },
-      "employees": {
-        "title": "Skaitmeniniai darbuotojai",
-        "text": "Viena kodo ištrauka įdeda agentą į jūsų esamą žiniatinklio programą ar administravimo skydelį — jis dirba šalia jūsų žmonių.",
-        "cta": "Jūsų programinėje įrangoje"
+        "title": "Atsakymai iš to, ką jau žinote.",
+        "text": "Vieni gautieji svetainės pokalbiui, el. laiškams, WhatsApp ir socialinių tinklų žinutėms. Agentas atsako iš jūsų pasirinktų dokumentų, o abejodamas perduoda pokalbį žmogui."
       }
     }
   },

@@ -7,7 +7,7 @@ import type {
   CommsCapabilityState,
   CommsConnectionSummary,
 } from '../../../lib/api-client'
-import { GoogleCapabilityIcon } from '../../../components/features/google/GoogleProductIcon'
+import { GoogleCapabilityIcon } from '../../../components/shared/GoogleProductIcon'
 import { MicrosoftCapabilityIcon } from '../../../components/features/microsoft/MicrosoftCapabilityIcon'
 import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'

@@ -65,3 +65,12 @@ export const docsDoorway = (category: DocsCategory): Page | null =>
 /** The docs home's section for a category, so a category is a place a link can land. */
 export const docsCategoryHref = (category: DocsCategory) => `/docs#docs-${category}`
 
+/**
+ * A category's scene, from `web/public/media/docs/`: `large` (1536×698) and
+ * `medium` (768×349) across the top of its section on the docs home, and
+ * `detail` (128×128), a close-up cut from the same scene, beside its row in
+ * the header's Docs menu.
+ */
+export const docsCategoryArt = (category: DocsCategory, size: 'large' | 'medium' | 'detail') =>
+  `/media/docs/${category}${size === 'large' ? '' : `-${size}`}.webp`
+
