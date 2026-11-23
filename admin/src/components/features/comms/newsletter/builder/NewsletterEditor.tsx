@@ -44,8 +44,13 @@ const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
         flushSync(() => getPuck().dispatch({ type: 'setUi', ui: { itemSelector } }))
         await painted()
         // As choosing it in the Outline does: the chosen block is brought into the preview, at once rather than
-        // smoothly, so the inspection after it reads where it settled.
-        if (id) surfaces.blocks.get(id)?.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' })
+        // smoothly, so the inspection after it reads where it settled. Centred, as the frame's foot can sit below
+        // the screen's; one taller than the preview starts at its top, filling it.
+        const element = id ? surfaces.blocks.get(id) : null
+        if (element) {
+          const tall = element.getBoundingClientRect().height > element.ownerDocument.documentElement.clientHeight
+          element.scrollIntoView({ behavior: 'instant', block: tall ? 'start' : 'center', inline: 'nearest' })
+        }
         await painted()
         return true
       },
