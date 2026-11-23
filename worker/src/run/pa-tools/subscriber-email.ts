@@ -135,8 +135,8 @@ export const runEmailSubscribersSendTool = async (
     rendered.set(language, copy)
     const binding: SubscriberEmailBinding = { agentId: context.agentId, approvalId, sendId,
       subscriptionId: recipient.subscriptionId, userId: recipient.userId, version: 1 }
-    await queueOutboundEmail({ config: deployment.config, files, humanAuthorityAdmission: context.humanAuthorityAdmission,
-      prisma, transport: deployment.transport }, {
+    await queueOutboundEmail({ config: deployment.config, files,
+      humanAuthorityAdmission: context.humanAuthorityAdmission, prisma, transport: deployment.transport }, {
       approvalId, conversationId: null, html: copy.html, mailboxId: plan.mailbox.id, organizationId,
       runId: context.run.id, sendKey: `${sendKey}:${recipient.userId}`, subject: args.subject, text: copy.text,
       to: [recipient.email], uoaIdentity: context.actorContext.actionContext.uoaIdentity,
