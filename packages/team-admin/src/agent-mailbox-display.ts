@@ -40,7 +40,8 @@ export const resolveMailboxTeamLabel = async (
   deps: MailboxDisplayDeps = {},
 ): Promise<string | null> => {
   const [organization, team] = await Promise.all([
-    prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true, name: true } }),
+    prisma.organization.findUnique({ where: { id: input.organizationId },
+      select: { externalOrgId: true, name: true } }),
     prisma.team.findFirst({ where: { id: input.teamId, project: { organizationId: input.organizationId } },
       select: { externalTeamId: true, name: true } }),
   ])
