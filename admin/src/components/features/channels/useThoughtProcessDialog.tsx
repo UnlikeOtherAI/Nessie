@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import type { ThoughtDialogSteering } from './feed-steering'
 import type { PostedRun } from './posted-run'
-import { ThoughtProcessDialog } from './ThoughtProcessDialog'
+
+// The record's code (the timeline, the run's timing, its screenshots) loads
+// when a feed first has a way into it (docs/standards/admin/first-load.md).
+const ThoughtProcessDialog = lazyDoorway(() =>
+  import('./ThoughtProcessDialog').then((module) => module.ThoughtProcessDialog))
+
+/** Starts loading the dialog, for a surface that is about to show one of its doorways. */
+export const preloadThoughtProcessDialog = (): void => ThoughtProcessDialog.preload()
 
 // What the feed resolved for a run's agent: its identity (which the agent
 // identity directory answers for system-managed agents too) plus the label
@@ -45,6 +53,13 @@ export const useThoughtProcessDialog = (
     ? pendingMessages.find((message) => message.runId === runId) ?? null
     : null
 
+  // A working run draws a bubble whose press opens the dialog, so the code
+  // starts loading with the first one rather than with the press.
+  const hasLiveRun = pendingMessages.length > 0
+  useEffect(() => {
+    if (hasLiveRun) ThoughtProcessDialog.preload()
+  }, [hasLiveRun])
+
   useEffect(() => {
     if (!runId) {
       setRetained(null)
@@ -70,20 +85,22 @@ export const useThoughtProcessDialog = (
     openThoughtProcess,
     thoughtProcessDialog:
       entry && identity ? (
-        <ThoughtProcessDialog
-          agent={identity.agent}
-          agentName={identity.name}
-          composer={steering?.renderComposer
-            ? (steers) => steering.renderComposer?.(entry, identity.name, steers) : undefined}
-          entry={entry}
-          // One record per run: another run's log is never shown under this one.
-          key={entry.runId}
-          onJumpToMessage={steering?.onJumpToMessage}
-          streaming={Boolean(live)}
-          threadId={posted?.threadId ?? threadId}
-          token={token}
-          onClose={() => setOpened(null)}
-        />
+        <Suspense fallback={null}>
+          <ThoughtProcessDialog
+            agent={identity.agent}
+            agentName={identity.name}
+            composer={steering?.renderComposer
+              ? (steers) => steering.renderComposer?.(entry, identity.name, steers) : undefined}
+            entry={entry}
+            // One record per run: another run's log is never shown under this one.
+            key={entry.runId}
+            onJumpToMessage={steering?.onJumpToMessage}
+            streaming={Boolean(live)}
+            threadId={posted?.threadId ?? threadId}
+            token={token}
+            onClose={() => setOpened(null)}
+          />
+        </Suspense>
       ) : null,
   }
 }
