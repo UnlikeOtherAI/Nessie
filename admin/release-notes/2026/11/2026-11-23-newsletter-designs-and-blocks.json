@@ -2,14 +2,16 @@
   "schema": 1,
   "title": "Newsletter: 51 ready designs, your trade's pictures, and three times the blocks",
   "changes": [
-    "Clients › Newsletter › New campaign › Designs now opens a store of 51 finished emails. Each comes in at least six colour schemes and three to eight font pairs: open a design, press a colour dot beside it or a font pair above it, and the email redraws before you use it.",
+    "Clients › Newsletter › New campaign › Designs now opens a store of 51 finished emails. Each comes in at least six colour schemes and several font pairs: open a design, press a colour dot beside it or a font pair above it, and the email redraws before you use it.",
     "Pick the trade nearest yours (travel, food, fashion, beauty, fitness, technology, building, property, health, education, business services or events) and every design is shown with that trade's pictures, on a desktop and on a phone.",
     "Newsletter › Settings › Your brand keeps your trade, your social pages and your own picture for each place a design has; every design then uses them.",
-    "The email builder has 31 blocks instead of 9. New: Hero (words over a picture), Card, four-column layouts, Social icons, Quote, Person, Stat, Badge, Menu, Steps, Table, Coupon, Rating, Event, Gallery (including masonry), Video, Feature, Progress, Questions and answers, Price, Pricing plans, Product and Products.",
-    "Blocks have more settings: oversized headings, a heading font of its own, quieter text, picture corners and widths, outlined and full-width buttons, boxed sections, how columns behave on a phone, and where a Hero's words sit.",
+    "The email builder has 31 blocks instead of 9, in six groups. New: Cover picture (words over a picture), Card, four-column layouts, Social icons, Quotation, Person, Number, Label, Links, Steps, Table, Voucher, Rating, Date, Gallery (including masonry), Video, Feature, Progress, Questions, Price, Plans, Product and Products.",
+    "Blocks have more settings: oversized headings, a heading font of its own, quieter text, picture corners and widths, outlined and full-width buttons, boxed bands, how columns behave on a phone, and where a cover picture's words sit.",
     "Pictures can be chosen from Nessie's stock pictures by trade as well as from your own folder.",
     "Buttons, links, the footer and text on coloured bands now take the more readable colour automatically.",
     "The assistant beside the builder knows every new block, tells itself when a change makes text hard to read and corrects it, and answers faster because its instructions are far shorter.",
-    "Emails you already wrote stay valid and look the same, except that columns keep equal widths and gaps in more mail apps."
+    "Emails you already wrote stay valid and look the same, except that columns keep equal widths and gaps in more mail apps.",
+    "Connected AI apps, Nessie's own agents and the page assistant can list designs, start a campaign's email from one, set your brand and change single blocks of an email.",
+    "The newsletter guide on nessie.works/docs covers designs, your brand and the builder's blocks in every website language."
   ]
 }
