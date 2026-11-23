@@ -34,11 +34,14 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     const state = readiness()
     if (!state.ready) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     try {
-      const mailbox = await ensureReadableMailboxForAgent(prisma, { ...viewer(actor, agentId),
+      const read = await ensureReadableMailboxForAgent(prisma, { ...viewer(actor, agentId),
         baseDomain: state.config.domain }, authorityDeps(actor))
-      return mailbox ? reply.send(createApiResponse(await presentMailboxWithSignature(
-        prisma, mailbox, viewer(actor, agentId), authorityDeps(actor))))
-        : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
+      if (!read) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
+      if (read.allocated) await emitAuditEvent(prisma, { action: 'email.mailbox.created', actorContext: actor,
+        metadata: { address: read.mailbox.address, agentId }, outcome: 'success', resourceId: read.mailbox.id,
+        resourceType: 'agent_mailbox' })
+      return reply.send(createApiResponse(await presentMailboxWithSignature(
+        prisma, read.mailbox, viewer(actor, agentId), authorityDeps(actor))))
     } catch (error) {
       if (!(error instanceof AgentMailboxError)) throw error
       return error.refusal === 'agent_ineligible_external'

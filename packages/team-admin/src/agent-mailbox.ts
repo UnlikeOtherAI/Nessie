@@ -110,18 +110,18 @@ const ensureMailboxRoom = async (
  */
 export const ensureAgentMailbox = async (
   prisma: PrismaClient, input: EnsureMailboxInput, authority: MailboxWriteAuthority = {},
-): Promise<MailboxRecord> => {
+): Promise<MailboxRecord & { allocated: boolean }> => {
   if (!input.teamId) throw new AgentMailboxError('agent_not_found', 'Select a team first.')
   const teamId = input.teamId
   const principalUserId = input.principalUserId ?? null
   const key = { agentId: input.agentId, organizationId: input.organizationId, teamId, principalUserId }
   const existing = await prisma.agentMailbox.findFirst({ where: activeMailboxWhere(key), select: MAILBOX_SELECT })
-  if (existing) return mailboxRecord(existing)
+  if (existing) return { ...mailboxRecord(existing), allocated: false }
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${
       `agent-mail:${input.agentId}:${teamId}:${principalUserId ?? ''}`}, 0))`
     const raced = await tx.agentMailbox.findFirst({ where: activeMailboxWhere(key), select: MAILBOX_SELECT })
-    if (raced) return mailboxRecord(raced)
+    if (raced) return { ...mailboxRecord(raced), allocated: false }
     if (!await assertMailboxWriteAuthority(tx, { organizationId: input.organizationId, teamId,
       agentId: input.agentId, principalUserId, createdByUserId: input.createdByUserId }, authority, 'read')) {
       throw new AgentMailboxError('not_owner', 'Agent not found.')
@@ -134,10 +134,10 @@ export const ensureAgentMailbox = async (
     const address = agentMailAddress(id, input.baseDomain)
     const channelId = await ensureMailboxRoom(tx, agent, { organizationId: input.organizationId, teamId,
       principalUserId, address })
-    return mailboxRecord(await tx.agentMailbox.create({ data: {
+    return { ...mailboxRecord(await tx.agentMailbox.create({ data: {
       id, address, agentId: agent.id, teamId, principalUserId, channelId, enabled: false, canSend: false,
       sendPolicy: 'approval', createdByUserId: input.createdByUserId, organizationId: input.organizationId,
-    }, select: MAILBOX_SELECT }))
+    }, select: MAILBOX_SELECT })), allocated: true }
   })
 }
 
