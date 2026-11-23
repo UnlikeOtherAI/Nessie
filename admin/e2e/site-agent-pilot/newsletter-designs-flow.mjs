@@ -28,7 +28,8 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     if (inventory.status !== 'observed') return { status: 'failed', error: inventory.error ?? 'page_unavailable' }
     const tool = inventory.value.capabilities.find((item) => item.name === name)
     if (!tool) return { status: 'failed', error: `capability_unavailable:${name}` }
-    return fixture.execute({ ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint, arguments: args })
+    return fixture.execute({ ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint,
+      arguments: args })
   }, { name, args })
   const run = async (name, args = {}) => {
     const result = await action(name, args)

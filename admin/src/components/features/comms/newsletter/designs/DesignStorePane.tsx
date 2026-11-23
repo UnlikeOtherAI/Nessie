@@ -223,7 +223,9 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
                     onClick={() => openDesign(design)}
                     type="button"
                   >
-                    {email ? <DesignThumbnail document={email.document} pictureUrl={pictureUrl} width={cardWidth} /> : null}
+                    {email ? (
+                      <DesignThumbnail document={email.document} pictureUrl={pictureUrl} width={cardWidth} />
+                    ) : null}
                     <span className="truncate text-sm font-medium text-[color:var(--tx)]">{copy.name}</span>
                     <span className="flex items-center gap-1" aria-hidden="true">
                       {design.palettes.slice(0, 8).map((palette) => (
