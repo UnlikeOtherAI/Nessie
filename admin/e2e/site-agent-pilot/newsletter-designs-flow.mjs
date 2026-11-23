@@ -15,7 +15,7 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': CSP } })
   })
   // The practice team's logo: the fixture has no API to relay it from.
-  await context.route('**/api/teams/*/avatar*', (route) => route.fulfill({ status: 200, contentType: 'image/png',
+  await context.route('**/api/team/avatar*', (route) => route.fulfill({ status: 200, contentType: 'image/png',
     body: Buffer.from(LOGO, 'base64') }))
   const page = await context.newPage()
   const errors = []
