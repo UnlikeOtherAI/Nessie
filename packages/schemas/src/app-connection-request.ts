@@ -6,8 +6,7 @@ import { IntegrationPathSchema } from './integration-pages.js'
 import { ConnectionFieldInputSchema, ConnectionFieldsSchema } from './connection-fields.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
-/** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
-export const AppConnectionUpdatedEventSchema = z.object({ requestId: z.string().uuid() }).strict()
+export { AppConnectionUpdatedEventSchema } from './app-connection-events.js'
 
 /**
  * The state machine for a connection a person approves from an agent-authored

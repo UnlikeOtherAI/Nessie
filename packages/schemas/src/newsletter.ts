@@ -2,8 +2,10 @@ import { z } from 'zod'
 
 import { UiLanguageSchema } from './identity.js'
 import { NewsletterEmailDocumentSchema } from './newsletter-email.js'
+import { NEWSLETTER_LIMITS } from './newsletter-limits.js'
 import { NewsletterUnsubscribeReasonSchema, type NewsletterUnsubscribeScope } from './newsletter-recipient.js'
 
+export * from './newsletter-limits.js'
 export * from './newsletter-recipient.js'
 
 /**
@@ -18,18 +20,6 @@ export * from './newsletter-recipient.js'
 export const NEWSLETTER_CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent'] as const
 export const NewsletterCampaignStatusSchema = z.enum(NEWSLETTER_CAMPAIGN_STATUSES)
 export type NewsletterCampaignStatus = z.infer<typeof NewsletterCampaignStatusSchema>
-
-export const NEWSLETTER_LIMITS = {
-  fromNameCharacters: 100,
-  nameCharacters: 120,
-  postalAddressCharacters: 500,
-  previewTextCharacters: 200,
-  subjectCharacters: 200,
-  templateNameCharacters: 120,
-  templatesPerTeam: 100,
-  /** The stored email, as JSON. */
-  contentBytes: 512_000,
-} as const
 
 /** Why the list's people who are not getting a campaign are not. */
 export const NewsletterSkippedSchema = z.object({
@@ -427,9 +417,6 @@ export type NewsletterSendJob = z.infer<typeof NewsletterSendJobSchema>
 export const NEWSLETTER_FOLLOW_UP_TOPIC = 'newsletter.follow-up'
 export const NewsletterFollowUpJobSchema = z.object({ campaignId: z.string().uuid() }).strict()
 export type NewsletterFollowUpJob = z.infer<typeof NewsletterFollowUpJobSchema>
-
-/** The internal event a follow-up agent is woken by (`internal-events/newsletter-activity.ts`). */
-export const NEWSLETTER_ACTIVITY_EVENT = 'newsletter.activity'
 
 /** What the list routes answer with; a single campaign, template or settings answers as itself. */
 export const NewsletterCampaignsResponseSchema = z.object({
