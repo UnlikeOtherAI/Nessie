@@ -76,7 +76,7 @@ runDatabaseTest('the pictures are the picker\'s for the person: all of them, new
     blocks: [{ type: 'Picture', pictureId: newest, alt: 'Autumn' }] }), /^Written: contentRevision=1\./)
 
   // A folder in a space the person cannot open lists nothing, not even its names.
-  await prisma.knowledgeSpace.update({ where: { id: at.spaceId }, data: { visibility: 'private', userId: someoneElse.id } })
+  await prisma.knowledgeSpace.update({ where: { id: at.spaceId }, data: { createdBy: someoneElse.id, visibility: 'private' } })
   const closed = await call(toolContext(prisma, s, { userId: s.ownerId }), 'newsletter_brand_read')
   assert.match(closed, /None you may read/)
   assert.equal(closed.includes('Beans.png') || closed.includes('Autumn.png'), false, closed)
