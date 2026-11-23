@@ -9,6 +9,7 @@ import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { ScreenHeader } from '../../shared/ScreenHeader'
+import { MailAiAppsDoorway } from '../paired-agents/MailAiAppsDoorway'
 import { ConnectMailboxDialog } from './ConnectMailboxDialog'
 import { mailboxProblem, mailboxProblemAction, mailboxProblemStatus } from './mailbox-problem'
 import { useOpenMailSettings } from './useOpenMailSettings'
@@ -36,11 +37,14 @@ export const ConnectedMailAccounts = () => {
       <div className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         <QueryState errorLabel={t('mail.loadAccountsError')} loadingLabel={t('mail.loadingAccounts')} query={accounts}>
           {() => hasAccounts ? (
-            <RowList label={t('mail.mailboxes')}>
-              {accounts.data?.map((account) => (
-                <ConnectedMailAccountRow account={account} key={`${account.source}:${account.id}`} />
-              ))}
-            </RowList>
+            <div className="grid gap-8">
+              <RowList label={t('mail.mailboxes')}>
+                {accounts.data?.map((account) => (
+                  <ConnectedMailAccountRow account={account} key={`${account.source}:${account.id}`} />
+                ))}
+              </RowList>
+              <MailAiAppsDoorway kind="mailbox" />
+            </div>
           ) : (
             <EmptyState
               action={(

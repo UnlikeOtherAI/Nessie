@@ -51,6 +51,17 @@
     "phoneVerification": "Öffne den Link aus der App und gib den SMS-Code in Nessie ein, um deine Telefonnummer zu bestätigen.",
     "start": "Beginnen Sie eine Unterhaltung mit etwas wie „Liste meine Nessie-Projekte auf“."
   },
+  "mail": {
+    "heading": "Fragen zu deinen E-Mails",
+    "intro": "Eine App kann die Postfächer durchsuchen und lesen, die du mit Nessie verbunden hast, und so Fragen beantworten wie „Welches meiner Postfächer hat das überarbeitete Angebot bekommen?“. Öffne <strong>Klienten › Postfächer</strong> und wähle <strong>KI-App verbinden</strong>. Die App liest keine E-Mails, bis du es erlaubst:",
+    "items": [
+      "<strong>Du kreuzt jedes Postfach an.</strong> Kreuze auf dem Freigabebildschirm <strong>Ausgewählte Postfächer lesen</strong> an und dann jedes Postfach, das die App lesen darf. Du siehst jede Adresse und ob das Postfach deins oder mit dem Team geteilt ist. Anfangs ist nichts angekreuzt, und jedes weitere Team bekommt seine eigene Auswahl.",
+      "<strong>Später kommt nichts dazu.</strong> Ein Postfach, das du danach verbindest, ist nie dabei. Um die Liste zu ändern, widerrufe die App unter <strong>Einstellungen › Sicherheit › Nessie MCP</strong> und verbinde sie erneut.",
+      "<strong>Sie liest nur.</strong> Die App kann die ausgewählten Postfächer durchsuchen, ohne dich jedes Mal zu fragen. Sie kann keine E-Mails senden, löschen oder als gelesen markieren.",
+      "<strong>E-Mail-Kanäle in Klienten sind getrennt.</strong> Die App liest die Gespräche eines Kanals mit der Berechtigung <strong>Klienten lesen</strong>, und nur das, was Klienten empfangen hat."
+    ],
+    "retention": "Bereits gelesene E-Mails bleiben bei der App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat."
+  },
   "manage": {
     "heading": "Einsehen und Trennen, was Sie verbunden haben",
     "body": "Jede verbundene App steht in Nessie unter <strong>Einstellungen › Sicherheit › Nessie MCP</strong>, mit der Angabe, was sie tun darf, welche Teams sie erreicht und wann sie zuletzt genutzt wurde. Widerrufen beendet sie sofort. Ein Organisationsinhaber sieht jede Verbindung der Organisation und kann das Verbinden insgesamt ausschalten, unter <strong>Admin › Sicherheit › Nessie MCP</strong>. Zugriffsschlüssel finden Sie im ersten Tab unter Sicherheit."

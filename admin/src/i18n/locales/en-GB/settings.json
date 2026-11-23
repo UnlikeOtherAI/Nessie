@@ -837,6 +837,7 @@
       "clientsRead": "Read Clients",
       "clientsWrite": "Work in Clients",
       "clientsSend": "Message customers",
+      "mailRead": "Read selected mailboxes",
       "separator": ", ",
       "websiteTools": "website tools",
       "codingSessionsRead": "Read coding conversations",
@@ -925,6 +926,10 @@
         "label": "Message customers",
         "detail": "Reply or start email/SMS conversations, and send or resume reviewed outreach batches as you. Customers receive these. Off unless you turn it on."
       },
+      "mail_read": {
+        "label": "Read selected mailboxes",
+        "detail": "Search and read the mailboxes you tick below, live from Gmail or your mail server, without asking you each time. It cannot send, delete or mark mail as read. Off unless you turn it on."
+      },
       "website_tools": {
         "label": "Use website tools",
         "detail": "Read and operate registered websites through hosted browsers you may control. Page actions can change or delete website data. This does not grant a browser or a login."
@@ -974,7 +979,31 @@
     "teamBlocked": "{{team}} could not be opened without signing in to it again.",
     "continueWithout": "Continue without {{team}}",
     "cancelConnecting": "Cancel",
-    "superUserTemplates": "As a platform super user, you also let it save working copies of Nessie's agent templates. Publishing one stays with you, in the admin."
+    "superUserTemplates": "As a platform super user, you also let it save working copies of Nessie's agent templates. Publishing one stays with you, in the admin.",
+    "mail": {
+      "chooseTitle": "Mailboxes it can read in {{team}}",
+      "automatic": "It can search and read these mailboxes whenever it decides to, without asking you each time.",
+      "retention": "Mail it has already read stays with that app under its own privacy and retention rules. Revoking stops further reads but doesn’t delete what it kept.",
+      "noneToChoose": "You have no mailbox in {{team}} that an app can read.",
+      "loadFailed": "Your mailboxes could not be loaded.",
+      "loading": "Loading mailboxes…",
+      "personal": "Yours",
+      "shared": "Shared with the team",
+      "later": "Leave a mailbox unticked to keep it private. Mailboxes you connect later are never added.",
+      "clientsHistory": "Clients email channels aren’t listed here. The app reads their conversations with Read Clients, and only what Clients has received.",
+      "addTeamWithMail": "Add team with these mailboxes",
+      "addTeamWithoutMail": "Add team without mail",
+      "credentialTitle": "Mailboxes it can read in {{team}}",
+      "credentialNone": "It can’t read any mailbox in {{team}}.",
+      "credentialEnded": "This connection has ended, so it can’t read any mailbox.",
+      "credentialChange": "To change these mailboxes, revoke this connection below and connect the app again. Mailboxes you connect later are never added."
+    },
+    "mailDoorway": {
+      "title": "Ask an AI app about your mail",
+      "mailbox": "Claude, ChatGPT or Codex can search the mailboxes you choose when you connect one of them to Nessie. Adding a mailbox here gives no app access.",
+      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself.",
+      "open": "Connect an AI app"
+    }
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",

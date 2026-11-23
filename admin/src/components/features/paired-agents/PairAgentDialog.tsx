@@ -7,6 +7,7 @@ import {
 import { CodeInput } from '../../primitives/CodeInput'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
+import { useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
 
 type PairAgentDialogProps = {
@@ -44,6 +45,8 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     [pending.data?.requestedScopes],
   )
   const [granted, setGranted] = useGrantedScopes(requested)
+  // A device pairing covers the one team it is approved in.
+  const [mailboxes, setMailboxes] = useMailboxSelection(`device:${code}`)
 
   // The agent prints a `verification_uri_complete` carrying the code, so
   // arriving from it should land on the decision, not on a form to retype it.
@@ -67,7 +70,12 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     if (!canReview || decide.isPending || (approve && (!tenantReady || granted.length === 0))) return
     setActionError(null)
     decide.mutate(
-      { approve, scopes: approve ? granted : [], userCode: code },
+      {
+        approve,
+        mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
+        scopes: approve ? granted : [],
+        userCode: code,
+      },
       {
         onError: () => setActionError(t('pairedAgents.decisionFailed')),
         onSuccess: () => setDecided(approve ? 'allowed' : 'refused'),
@@ -144,6 +152,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             credentialExpiresAt={pending.data.credentialExpiresAt}
             lastsWhileUsed={pending.data.lastsWhileUsed === true}
             granted={granted}
+            mail={{ onSelectedChange: setMailboxes, requestKey: `device:${code}`, selected: mailboxes }}
             // The old copy said "Untrusted — this name is whatever the agent
             // calls itself", which is exactly right and reads as jargon. The
             // fact survives; the word does not.

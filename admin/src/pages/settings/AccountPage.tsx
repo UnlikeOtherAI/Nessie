@@ -18,6 +18,7 @@ import { ownerLine } from '../../components/features/accounts/account-presentati
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
 import { EMAIL_ADDRESSES_PATH } from '../../components/features/email-addresses/email-address-paths'
 import { MailboxAccountControls } from '../../components/features/mailbox-connections/MailboxAccountControls'
+import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
 import { Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -152,6 +153,10 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
       )}
       {account.service === 'google' && account.actions.includes('open_mail') && (
         <GmailTransferRequests source={{ id: rawId(account), address: account.label }} />
+      )}
+      {/* Only a mailbox with a live reader can be offered to an AI app. */}
+      {account.actions.includes('open_mail') && (account.kind === 'mailbox' || account.service === 'google') && (
+        <MailAiAppsDoorway kind="mailbox" />
       )}
       {account.purpose === 'mail' && (account.kind === 'comms' || account.kind === 'mailbox')
         ? (
