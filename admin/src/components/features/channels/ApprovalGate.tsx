@@ -95,8 +95,8 @@ export const ApprovalGate = ({
   // An email to an agent's subscribers is shown whole, like any send, on the ordinary card
   // (docs/standards/agent-email-subscribers.md).
   const mailSendTool = gate?.toolName === 'email_send' || gate?.toolName === 'mailbox_send'
-    || gate?.toolName === 'email_subscribers_send'
-    || gate?.toolName === 'gmail_draft_send' || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
+    || gate?.toolName === 'gmail_draft_send' || gate?.toolName === 'email_subscribers_send'
+    || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
     ? gate.toolName : undefined
   const isMailSend = Boolean(mailSendTool)
   const isGmailSend = mailSendTool === 'gmail_draft_send'
