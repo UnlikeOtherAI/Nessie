@@ -4,10 +4,13 @@ import {
   listGmailMailThreads,
   readGmailMailThread,
   GmailApiError,
+  GmailSearchFilterError,
+  GoogleResponseTooLargeError,
 } from '@nessie/comms-google'
 import {
   ImapError,
   listMailboxMailThreads,
+  MailReadAbortedError,
   readMailboxMailConversation,
 } from '@nessie/agent-mail'
 import type { sendFromMailbox } from '@nessie/agent-mail'
@@ -45,6 +48,12 @@ export type ConnectedMailErrorCode =
   | 'DELIVERY_UNKNOWN'
   | 'STALE_CURSOR'
   | 'PROVIDER_FAILED'
+  /** An external read's signal fired: its deadline passed or its caller stopped. */
+  | 'ABORTED'
+  /** A search filter the provider cannot express without changing its meaning. */
+  | 'UNSUPPORTED_FILTER'
+  /** An external read's provider response exceeded its byte bound before parsing. */
+  | 'RESPONSE_TOO_LARGE'
 
 /** Foreign, stale and absent resources intentionally collapse to NOT_FOUND. */
 export class ConnectedMailError extends Error {
@@ -78,6 +87,15 @@ export type ConnectedMailDeps = {
   authorizeSharedMailboxRead?: () => Promise<boolean>
   /** Trusted server permission boundary; never supplied by a model or HTTP send body. */
   authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
+  /**
+   * Server-only: this list or read answers a program outside Nessie. The signal
+   * cancels provider I/O (Gmail requests and bodies, IMAP dials and sockets).
+   * IMAP folders open read-only, Gmail responses are byte-bounded before
+   * parsing, and drafts, spam, trash and IMAP `\Deleted` mail are filtered
+   * before any summary, snippet or body is formed. It never combines with the
+   * shared-channel policies above.
+   */
+  externalMailRead?: { signal: AbortSignal }
 }
 
 /**
@@ -169,17 +187,25 @@ export const gmailCredential = async (
   }
 }
 
+const accountIdFilter = (ids: string[] | undefined) => {
+  if (!ids) return {}
+  return { id: ids.length === 1 ? ids[0]! : { in: ids } }
+}
+
 /** Every account this person can read now; stale team membership drops out live. */
 export const listConnectedMailAccounts = async (
   prisma: PrismaClient,
   actor: Actor,
-  changed?: { id: string; source: ConnectedMailSource },
+  selection?: { id: string; source: ConnectedMailSource } | { id: string; source: ConnectedMailSource }[],
 ): Promise<ConnectedMailAccountRecord[]> => {
-  const canReadTeam = changed?.source !== 'gmail' && await isLiveCommsTeamMember(prisma, actor)
+  const selected = Array.isArray(selection) ? selection : selection && [selection]
+  const gmailIds = selected?.filter(account => account.source === 'gmail').map(account => account.id)
+  const mailboxIds = selected?.filter(account => account.source === 'mailbox').map(account => account.id)
+  const canReadTeam = mailboxIds?.length !== 0 && await isLiveCommsTeamMember(prisma, actor)
   const [gmail, mailboxes] = await Promise.all([
-    changed?.source === 'mailbox' ? Promise.resolve([]) : prisma.commsConnection.findMany({
+    gmailIds?.length === 0 ? [] : prisma.commsConnection.findMany({
       where: {
-        ...(changed ? { id: changed.id } : {}),
+        ...accountIdFilter(gmailIds),
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
         teamId: actor.teamId,
@@ -197,9 +223,9 @@ export const listConnectedMailAccounts = async (
         status: true,
       },
     }),
-    changed?.source === 'gmail' ? Promise.resolve([]) : prisma.mailboxConnection.findMany({
+    mailboxIds?.length === 0 ? [] : prisma.mailboxConnection.findMany({
       where: {
-        ...(changed ? { id: changed.id } : {}),
+        ...accountIdFilter(mailboxIds),
         organizationId: actor.organizationId,
         OR: [
           { ownerUserId: actor.userId, teamId: null },
@@ -240,6 +266,35 @@ export const listConnectedMailAccounts = async (
   ]
 }
 
+/** The external read in force, refusing any combination with a server-selected shared policy. */
+const externalReadFor = (deps: ConnectedMailDeps): ConnectedMailDeps['externalMailRead'] => {
+  const external = deps.externalMailRead
+  if (!external) return undefined
+  if (deps.sharedGmailHistory || deps.authorizeSharedMailboxRead) throw new ConnectedMailError('NOT_FOUND')
+  if (external.signal.aborted) throw new ConnectedMailError('ABORTED')
+  return external
+}
+
+/** Failures that mean the same thing for every provider. A cancelled read is never a credential failure. */
+const commonFailure = (error: unknown, deps: ConnectedMailDeps): ConnectedMailError | null => {
+  if (error instanceof ConnectedMailError) return error
+  if (deps.externalMailRead?.signal.aborted || error instanceof MailReadAbortedError) {
+    return new ConnectedMailError('ABORTED')
+  }
+  if (error instanceof GmailSearchFilterError) return new ConnectedMailError('UNSUPPORTED_FILTER')
+  if (error instanceof GoogleResponseTooLargeError) return new ConnectedMailError('RESPONSE_TOO_LARGE')
+  return null
+}
+
+/** `YYYY-MM-DD`, a real calendar day, as that day's UTC midnight. */
+export const parseMailSearchDay = (value: string | undefined): Date | undefined => {
+  if (value === undefined) return undefined
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  const day = match ? new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) : null
+  if (!day || day.toISOString().slice(0, 10) !== value) throw new ConnectedMailError('UNSUPPORTED_FILTER')
+  return day
+}
+
 const mapThreads = (items: Array<{
   id: string; from: string | null; subject: string; snippet: string; receivedAt: string | null
   unread: boolean; hasAttachments: boolean; messageCount: number
@@ -278,18 +333,31 @@ export const listConnectedMailThreads = async (
     pageSize: number
     query?: string
     unreadOnly?: boolean
+    /** A sender filter: IMAP FROM substring, Gmail `from:` token match. */
+    from?: string
+    /** A subject filter: IMAP SUBJECT substring, Gmail `subject:` phrase match. */
+    subject?: string
+    /** `YYYY-MM-DD`: IMAP SINCE on the server's calendar day, Gmail `after:` that day's UTC midnight. */
+    since?: string
   },
   deps: ConnectedMailDeps,
 ) => {
+  const external = externalReadFor(deps)
+  const since = parseMailSearchDay(input.since)
   if (input.source === 'gmail') {
+    // Gmail has labels, not folders; an external read never guesses a mapping.
+    if (external && input.folder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
       const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, { ...input,
-        sharedHistory: deps.sharedGmailHistory === true })
+        since,
+        sharedHistory: deps.sharedGmailHistory === true,
+        ...(external ? { externalReader: { signal: external.signal } } : {}) })
       await gmailCredential(prisma, actor, input.accountId, deps)
       return validatedPage({ ...page, items: mapThreads(page.items) })
     } catch (error) {
-      if (error instanceof ConnectedMailError) throw error
+      const common = commonFailure(error, deps)
+      if (common) throw common
       if (error instanceof GmailApiError && error.status === 401) {
         await markCommsConnectionNeedsReauthorization(prisma, credential.id)
         throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -306,13 +374,14 @@ export const listConnectedMailThreads = async (
   try {
     const page = await listMailboxMailThreads(
       await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret),
-      input,
-      mailboxDialOptions(deps.threadTokenSecret),
+      { ...input, since },
+      mailboxReadOptions(deps, external),
     )
     if (!await isPrivateMailboxOwnershipCurrent(prisma, connection)) throw new ConnectedMailError('NOT_FOUND')
     return validatedPage({ ...page, items: mapThreads(page.items) })
   } catch (error) {
-    if (error instanceof ConnectedMailError) throw error
+    const common = commonFailure(error, deps)
+    if (common) throw common
     if (error instanceof MailboxCredentialMissingError || (error instanceof ImapError && error.kind === 'auth')) {
       await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -331,16 +400,20 @@ export const readConnectedMailConversation = async (
     uidRange?: import('@nessie/agent-mail').MailboxUidRange },
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailConversation> => {
+  const external = externalReadFor(deps)
   if (input.source === 'gmail') {
+    if (external && input.folder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
       const conversation = await readGmailMailThread(
         gmailFetch(deps), credential.credential.accessToken, input.threadId, deps.sharedGmailHistory === true,
+        external ? { signal: external.signal } : undefined,
       )
       await gmailCredential(prisma, actor, input.accountId, deps)
       return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
     } catch (error) {
-      if (error instanceof ConnectedMailError) throw error
+      const common = commonFailure(error, deps)
+      if (common) throw common
       if (error instanceof GmailApiError && error.status === 401) {
         await markCommsConnectionNeedsReauthorization(prisma, credential.id)
         throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -360,13 +433,14 @@ export const readConnectedMailConversation = async (
   try {
     const conversation = await readMailboxMailConversation(
       await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret), input,
-      mailboxDialOptions(deps.threadTokenSecret))
+      mailboxReadOptions(deps, external))
     if (!conversation || !await isPrivateMailboxOwnershipCurrent(prisma, connection)) {
       throw new ConnectedMailError('NOT_FOUND')
     }
     return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
   } catch (error) {
-    if (error instanceof ConnectedMailError) throw error
+    const common = commonFailure(error, deps)
+    if (common) throw common
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
       await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -374,6 +448,14 @@ export const readConnectedMailConversation = async (
     throw new ConnectedMailError('PROVIDER_FAILED')
   }
 }
+
+const mailboxReadOptions = (
+  deps: ConnectedMailDeps,
+  external: ConnectedMailDeps['externalMailRead'],
+) => ({
+  ...mailboxDialOptions(deps.threadTokenSecret),
+  ...(external ? { externalReader: true, signal: external.signal } : {}),
+})
 
 const withAttachmentPaths = (
   input: { source: ConnectedMailSource; accountId: string; threadId: string; folder?: string },

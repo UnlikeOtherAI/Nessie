@@ -18,6 +18,7 @@ import { ChannelServicesSection } from '../../components/features/comms/services
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
 import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-templates/WhatsAppTemplatesLine'
 import { SharedMailReconnectNotice } from './SharedMailReconnectNotice'
+import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
 import { WhatsAppChannel } from './WhatsAppChannel'
 
 const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
@@ -36,6 +37,8 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       {endpoint.canManageAgents || endpoint.roomChannelId
         ? <ChannelAgentsSection endpoint={endpoint} /> : null}
       <ChannelServicesSection endpoint={endpoint} />
+      {endpoint.provider === 'email' && endpoint.status !== 'disconnected'
+        ? <div className="mt-6"><MailAiAppsDoorway kind="channel" /></div> : null}
       {endpoint.status === 'read_only' && endpoint.canManage ? <ChannelActivationForm endpointId={endpoint.id} /> : null}
       {endpoint.status !== 'disconnected' && endpoint.canDisconnect ? <ChannelDisconnectSection endpoint={endpoint} /> : null}
     </>

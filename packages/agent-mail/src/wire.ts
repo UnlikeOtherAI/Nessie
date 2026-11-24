@@ -22,6 +22,17 @@ export class MailWireError extends Error {
   }
 }
 
+/**
+ * The caller cancelled the operation. Distinct from every provider failure so
+ * a cancelled login or read is never mistaken for a rejected credential.
+ */
+export class MailReadAbortedError extends Error {
+  constructor() {
+    super('The mail operation was cancelled.')
+    this.name = 'MailReadAbortedError'
+  }
+}
+
 export type MailWireOptions = {
   /** Per-read deadline. A stalled server fails here, not on the run's budget. */
   timeoutMs: number
@@ -132,6 +143,12 @@ export class MailWire {
   write(data: string | Buffer): void {
     if (this.failure) throw this.failure
     this.socket.write(data)
+  }
+
+  /** Fail every pending and later read, and release the socket now. */
+  abort(): void {
+    this.fail(new MailReadAbortedError())
+    this.socket.destroy()
   }
 
   close(): void {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { createMailFixtures } from './fixtures.mjs'
+import { createMailFixtures, startMailReaderSession } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
 import { replyAllJourneys } from './reply-all.mjs'
@@ -100,11 +100,7 @@ try {
   if (!process.argv.includes('--reply-all-only')) for (const source of ['gmail', 'mailbox']) for (const width of [1280, 390]) {
     const fixture = fixtureFor(source)
     const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
-    await context.addInitScript(() => {
-      localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
-      class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; send() {} close() {} }
-      window.WebSocket = QuietWebSocket
-    })
+    await context.addInitScript(startMailReaderSession)
     await context.route('**/api/**', fixture.respond)
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)

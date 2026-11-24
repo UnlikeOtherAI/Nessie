@@ -2,6 +2,14 @@
 // are HTTP responses, not a component fixture: the production router, shell,
 // React Query facade and email components all run unchanged in Chromium.
 
+export const startMailReaderSession = language => {
+  localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
+  localStorage.setItem('nessie.product-counts.v1', JSON.stringify({ version: 1, enabled: false, day: '' }))
+  if (language) localStorage.setItem('nessie.language', language)
+  class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; send() {} close() {} }
+  window.WebSocket = QuietWebSocket
+}
+
 const now = '2026-09-04T09:30:00.000Z'
 const gmailDraftId = '99999999-9999-4999-8999-999999999999'
 const gmailApprovalId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -268,6 +276,12 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/voice/capability') return json({ available: false })
     if (pathname === '/api/auth/accounts') return json({ accounts: [] })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
+    if (pathname === '/api/comms/sms/numbers' && method === 'GET') return json([])
+    if (pathname === '/api/calendars' && method === 'GET') return json({ accounts: [], calendars: [] })
+    if (pathname === `/api/channels/${ids.channel}/supervision` && method === 'GET') {
+      return json({ readableBySupervisors: false, guidanceForYou: false })
+    }
+    if (pathname === `/api/threads/${ids.thread}/waiting-card` && method === 'GET') return json({ card: null })
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
     if (pathname === '/api/comms/contact-lists') return json({ lists: [] })

@@ -51,6 +51,17 @@
     "phoneVerification": "Pour vérifier votre numéro de téléphone, ouvrez le lien fourni par l’application et saisissez le code reçu par SMS dans Nessie.",
     "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
   },
+  "mail": {
+    "heading": "Interroger votre messagerie",
+    "intro": "Une application peut rechercher et lire les boîtes mail que vous avez connectées à Nessie, pour répondre à des questions comme « Laquelle de mes boîtes a reçu le devis révisé ? ». Ouvrez <strong>Clients › Boîtes mail</strong> et choisissez <strong>Configurer dans Vos paramètres › Sécurité › Nessie MCP</strong>. L’application ne lit aucun e-mail tant que vous ne l’autorisez pas :",
+    "items": [
+      "<strong>Vous cochez chaque boîte mail.</strong> Sur l’écran d’approbation, cochez <strong>Lire les boîtes mail choisies</strong>, puis chaque boîte que l’application peut lire. Vous voyez l’adresse de chacune et si elle est à vous ou partagée avec l’équipe. Rien n’est coché au départ, et chaque équipe supplémentaire a son propre choix.",
+      "<strong>Rien n’est ajouté plus tard.</strong> Une boîte mail connectée ensuite n’est jamais incluse. Pour changer la liste, révoquez l’application dans <strong>Réglages › Sécurité › Nessie MCP</strong> et connectez-la de nouveau.",
+      "<strong>Elle ne fait que lire.</strong> L’application peut rechercher dans les boîtes choisies sans vous le demander à chaque fois. Elle ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu.",
+      "<strong>Les canaux e-mail de Clients sont à part.</strong> L’application lit les conversations d’un canal avec l’autorisation <strong>Lire Clients</strong>, et seulement ce que Clients a reçu."
+    ],
+    "retention": "Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé."
+  },
   "manage": {
     "heading": "Voir et déconnecter ce que vous avez connecté",
     "body": "Chaque application connectée est listée dans Nessie sous <strong>Réglages › Sécurité › Nessie MCP</strong>, avec ce qu’elle peut faire, les équipes qu’elle atteint et sa dernière utilisation. Révoquer y met fin immédiatement. Un propriétaire de l’organisation voit toutes les connexions de l’organisation et peut désactiver entièrement les connexions, sous <strong>Admin › Sécurité › Nessie MCP</strong>. Les clés d’accès se trouvent dans le premier onglet de Sécurité."

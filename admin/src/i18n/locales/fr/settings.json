@@ -837,6 +837,7 @@
       "clientsRead": "Lire Clients",
       "clientsWrite": "Travailler dans Clients",
       "clientsSend": "Écrire aux clients",
+      "mailRead": "Lire les boîtes mail choisies",
       "separator": ", ",
       "websiteTools": "outils des sites web",
       "codingSessionsRead": "Lire les conversations de programmation",
@@ -925,6 +926,10 @@
         "label": "Écrire aux clients",
         "detail": "Répondre ou commencer des conversations par e-mail/SMS, et envoyer ou reprendre des envois groupés vérifiés en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
       },
+      "mail_read": {
+        "label": "Lire les boîtes mail choisies",
+        "detail": "Rechercher et lire les boîtes mail que vous cochez ci-dessous, en direct depuis Gmail ou votre serveur de messagerie, sans vous le demander à chaque fois. Il ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu. Désactivé tant que vous ne l’activez pas."
+      },
       "website_tools": {
         "label": "Utiliser les outils des sites web",
         "detail": "Lire et utiliser les sites enregistrés via les navigateurs hébergés que vous pouvez contrôler. Les actions peuvent modifier ou supprimer les données du site. Cela ne donne accès ni à un navigateur ni à une connexion."
@@ -974,7 +979,30 @@
     "teamBlocked": "Impossible d’ouvrir {{team}} sans vous y reconnecter.",
     "continueWithout": "Continuer sans {{team}}",
     "cancelConnecting": "Annuler",
-    "superUserTemplates": "En tant que superutilisateur de la plateforme, vous lui permettez aussi d’enregistrer des copies de travail des modèles d’agents de Nessie. La publication reste de votre ressort, dans l’administration."
+    "superUserTemplates": "En tant que superutilisateur de la plateforme, vous lui permettez aussi d’enregistrer des copies de travail des modèles d’agents de Nessie. La publication reste de votre ressort, dans l’administration.",
+    "mail": {
+      "chooseTitle": "Boîtes mail qu’il peut lire dans {{team}}",
+      "automatic": "Il peut rechercher et lire ces boîtes mail quand il le décide, sans vous le demander à chaque fois.",
+      "retention": "Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé.",
+      "noneToChoose": "Vous n’avez dans {{team}} aucune boîte mail qu’une application peut lire.",
+      "loadFailed": "Impossible de charger vos boîtes mail.",
+      "loading": "Chargement des boîtes mail…",
+      "personal": "La vôtre",
+      "shared": "Partagée avec l’équipe",
+      "later": "Laissez une boîte mail décochée pour qu’elle reste privée. Les boîtes mail connectées plus tard ne sont jamais ajoutées.",
+      "clientsHistory": "Les canaux e-mail de Clients n’apparaissent pas ici. L’application lit leurs conversations avec Lire Clients, et seulement ce que Clients a reçu.",
+      "addTeamWithMail": "Ajouter l’équipe avec ces boîtes mail",
+      "addTeamWithoutMail": "Ajouter l’équipe sans e-mail",
+      "credentialTitle": "Boîtes mail qu’il peut lire dans {{team}}",
+      "credentialNone": "Il ne peut lire aucune boîte mail dans {{team}}.",
+      "credentialEnded": "Cette connexion a pris fin, il ne peut donc lire aucune boîte mail.",
+      "credentialChange": "Pour changer ces boîtes mail, révoquez cette connexion ci-dessous et connectez de nouveau l’application. Les boîtes mail connectées plus tard ne sont jamais ajoutées."
+    },
+    "mailDoorway": {
+      "title": "Interrogez une application d’IA sur vos e-mails",
+      "mailbox": "Claude, ChatGPT ou Codex peuvent rechercher dans les boîtes mail que vous choisissez en les connectant à Nessie. Ajouter une boîte mail ici ne donne accès à aucune application.",
+      "channel": "Une application d’IA connectée à Nessie lit les conversations de ce canal avec l’autorisation Lire Clients, et seulement ce que Clients a reçu. Elle ne peut pas lire la boîte mail elle-même."
+    }
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",

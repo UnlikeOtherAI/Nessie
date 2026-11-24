@@ -10,3 +10,44 @@
   connected accounts for the requested OAuth provider in the selected team.
   For a Clients-only mailbox, finish the wizard or find it with
   `nessie_clients_channel_mailboxes_list` and add it as a channel.
+
+## Reading mail from an external program
+
+Programs grants `mail_read` to an individual credential. The person selects
+each live mailbox for the team where the program will use it. A second program
+needs its own approval. A subsequent mailbox connection starts outside those
+selections. Clients channel history remains under `clients_read` and the
+existing Clients conversation permissions.
+
+| Mail tool | Result |
+| --- | --- |
+| `nessie_mail_accounts_list` | The selected team's current mailbox references, addresses, providers and audiences. |
+| `nessie_mail_search` | Up to five independent result groups. Each successful group identifies its mailbox, matches and whether the search completed. Pass its cursor with the same query to continue. |
+| `nessie_mail_thread_get` | Attributed, dated correspondence in plain text, attachment names and sizes, and a link to the thread when the admin origin is configured. |
+
+The IMAP reader searches Inbox by default and can take an explicit folder.
+An empty page with a cursor means older messages remain to be checked. Gmail
+uses its provider search and excludes drafts, spam and trash from the external
+reader. For team history from a Clients-only channel, use the Clients · Inbox
+section with the channel's endpoint id. A colleague's shared Gmail channel
+never supplies that colleague's live Google credential to a program.
+
+A search returns at most ten summaries per mailbox per page. Two sources may
+run concurrently within a call. An empty IMAP search advances at most four
+provider pages before returning a continuation. Continuations expire after
+15 minutes and are bound to the person, credential, team, grant and filters.
+Thread references expire after 15 minutes and can only be opened with their
+original program, team, mailbox and folder. Search again to get a fresh one.
+A thread read takes the newest 20 messages at most, with up to 6,000 characters
+per body and a combined message budget of 72,000 bytes. The response identifies
+omitted earlier mail, shortened bodies and shortened attachment or recipient lists.
+
+Each program has a shared database-backed budget of 60 calls per minute.
+Each API process runs at most 16 provider operations, including one at a time
+per account. A provider gets 18 seconds, within a 36-second request deadline.
+Cancellation closes active provider reads. An outstanding credential refresh
+continues to occupy its account's slot until it settles.
+
+Read-only clients may run searches automatically. The person can revoke the
+program in Settings › Security › Programs. An external app may retain messages
+it has already received.

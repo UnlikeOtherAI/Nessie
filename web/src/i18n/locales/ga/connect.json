@@ -51,6 +51,17 @@
     "phoneVerification": "Chun d’uimhir theileafóin a fhíorú, oscail an nasc a thugann an aip duit agus cuir isteach an cód SMS in Nessie.",
     "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
   },
+  "mail": {
+    "heading": "Ceisteanna faoi do ríomhphost",
+    "intro": "Is féidir le haip na boscaí poist a cheangail tú le Nessie a chuardach agus a léamh, chun ceisteanna mar “Cé acu de mo bhoscaí a fuair an meastachán athbhreithnithe?” a fhreagairt. Oscail <strong>Clients › Boscaí poist</strong> agus roghnaigh <strong>Set up in Your settings › Security › Nessie MCP</strong>. Ní léann an aip aon ríomhphost go dtí go gceadaíonn tú é:",
+    "items": [
+      "<strong>Is tusa a roghnaíonn gach bosca.</strong> Ar an scáileán ceadaithe, cuir tic le <strong>Léigh na boscaí poist roghnaithe</strong>, agus ansin le gach bosca a bhfuil cead ag an aip é a léamh. Feiceann tú seoladh gach bosca agus cé acu an leatsa é nó an bhfuil sé roinnte leis an bhfoireann. Níl tic le haon cheann ar dtús, agus faigheann gach foireann bhreise a rogha féin.",
+      "<strong>Ní chuirtear aon rud leis níos déanaí.</strong> Ní áirítear riamh bosca a cheanglaíonn tú ina dhiaidh sin. Chun an liosta a athrú, cúlghair an aip faoi <strong>Socruithe › Slándáil › Nessie MCP</strong> agus ceangail arís í.",
+      "<strong>Ní dhéanann sí ach léamh.</strong> Is féidir leis an aip na boscaí roghnaithe a chuardach gan fiafraí díot gach uair. Ní féidir léi ríomhphost a sheoladh, a scriosadh ná a mharcáil mar léite.",
+      "<strong>Tá cainéil ríomhphoist Clients ar leith.</strong> Léann an aip comhráite cainéil leis an gcead <strong>Léigh Clients</strong>, agus an méid atá faighte ag Clients amháin."
+    ],
+    "retention": "Fanann ríomhphost atá léite ag an aip cheana léi faoina rialacha príobháideachta agus coinneála féin. Cuireann cúlghairm stop le tuilleadh léite, ach ní scriosann sé an méid a choinnigh an aip."
+  },
   "manage": {
     "heading": "Na nasca a chuir tú a fheiceáil agus a dhínascadh",
     "body": "Liostáiltear gach aip nasctha in Nessie faoi <strong>Socruithe › Slándáil › Nessie MCP</strong>, leis an méid is féidir léi a dhéanamh, na foirne a shroicheann sí agus an uair a úsáideadh den chéad uair í. Cúlghairmeann Cealaigh ar an toirt é. Feiceann úinéir na heagraíochta gach nasc san eagraíocht, agus is féidir leis nascadh a chasadh as go hiomlán faoi <strong>Admin › Slándáil › Nessie MCP</strong>. Tá na heochracha rochtana sa chéad chluaisín faoi Shlándáil."

@@ -6,6 +6,7 @@ import { isPreparedPrivateMailboxRecipient,type PreparedPrivateMailboxRecipients
 import { MailAutomationStoredSettingsSchema } from '@nessie/schemas'
 
 import { MailboxConnectionError } from './mailbox-connections.js'
+import { deleteProgramMailboxGrants } from './program-mailbox-grants.js'
 
 /** Ownership is personal: administration standing cannot substitute for it. */
 export const requirePrivateMailboxOwner = async (
@@ -103,6 +104,8 @@ export const transferPrivateMailbox = async (
       ],
     }, data: { enabled: false } })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: connection.id } })
+    // Connected programs' selections belonged to the previous owner's consent.
+    await deleteProgramMailboxGrants(tx, { mailboxConnectionId: connection.id })
     await writeAuditEntryInTransaction(tx, {
       action: 'mailbox.connection.transferred', actorId: input.ownerUserId, actorType: 'user',
       organizationId: input.organizationId, teamId: input.teamId, outcome: 'success',

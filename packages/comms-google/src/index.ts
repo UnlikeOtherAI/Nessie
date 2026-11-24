@@ -66,11 +66,22 @@ export {
   type GmailMessageDetail,
 } from './gmail/read.js'
 export {
+  GMAIL_EXTERNAL_LIST_MAX_BYTES,
+  GMAIL_EXTERNAL_METADATA_MAX_BYTES,
+  GMAIL_EXTERNAL_THREAD_MAX_BYTES,
+  isExternalReadableMessage,
   listGmailMailThreads,
   readGmailMailThread,
+  type GmailExternalRead,
   type GmailMailConversation,
   type GmailMailThreadPage,
 } from './gmail/mail-surface.js'
+export {
+  GmailSearchFilterError,
+  gmailMailSearchQuery,
+  type GmailMailSearchFilters,
+  type GmailSearchCorpus,
+} from './gmail/mail-search-query.js'
 
 export {
   listCalendars,

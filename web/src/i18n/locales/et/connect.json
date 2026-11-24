@@ -51,6 +51,17 @@
     "phoneVerification": "Telefoninumbri kinnitamiseks ava rakenduse saadetud link ja sisesta SMS-kood Nessies.",
     "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
   },
+  "mail": {
+    "heading": "Küsimused oma posti kohta",
+    "intro": "Rakendus saab otsida ja lugeda postkaste, mille oled Nessiega ühendanud, et vastata küsimustele nagu „Milline mu postkastidest sai muudetud hinnapakkumise?“. Ava <strong>Kliendid › Postkastid</strong> ja vali <strong>Set up in Your settings › Security › Nessie MCP</strong>. Rakendus ei loe ühtegi kirja enne, kui sa lubad:",
+    "items": [
+      "<strong>Sina märgid iga postkasti.</strong> Märgi kinnitusekraanil <strong>Loe valitud postkaste</strong> ja seejärel iga postkast, mida rakendus tohib lugeda. Näed iga aadressi ja seda, kas postkast on sinu või meeskonnaga jagatud. Alguses pole midagi märgitud ja iga järgmine meeskond saab oma valiku.",
+      "<strong>Hiljem ei lisandu midagi.</strong> Postkast, mille ühendad hiljem, ei ole kunagi kaasas. Loendi muutmiseks tühista rakendus jaotises <strong>Seaded › Turvalisus › Nessie MCP</strong> ja ühenda see uuesti.",
+      "<strong>See ainult loeb.</strong> Rakendus saab valitud postkastidest otsida, ilma et sinult iga kord küsiks. See ei saa kirju saata, kustutada ega loetuks märkida.",
+      "<strong>Klientide e-posti kanalid on eraldi.</strong> Rakendus loeb kanali vestlusi loaga <strong>Loe kliente</strong> ja ainult seda, mida Kliendid on vastu võtnud."
+    ],
+    "retention": "Kirjad, mille rakendus on juba lugenud, jäävad sellele rakendusele selle enda privaatsus- ja säilitusreeglite järgi. Tühistamine peatab edasise lugemise, kuid ei kustuta seda, mida rakendus alles hoidis."
+  },
   "manage": {
     "heading": "Nägemine ja ühenduste katkestamine, mille ühendasid",
     "body": "Iga ühendatud rakendus on Nessies loetletud jaotises <strong>Seaded › Turvalisus › Nessie MCP</strong>, koos sellega, mida see tohib teha, milliste meeskondadeni see ulatub ja millal seda viimati kasutati. Tühista lõpetab selle kohe. Organisatsiooni omanik näeb kõiki organisatsiooni ühendusi ja saab ühendamise täielikult välja lülitada jaotises <strong>Admin › Turvalisus › Nessie MCP</strong>. Pääsuvõtmed asuvad Turvalisuse esimesel vahekaardil."

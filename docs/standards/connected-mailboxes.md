@@ -561,7 +561,9 @@ were already written.
 
 ## MCP
 
-See [mailbox sign-in over MCP](connected-mailboxes/mcp.md).
+See [mailbox sign-in over MCP](connected-mailboxes/mcp.md). Provider reads for
+an external program (read-only IMAP, filtered Gmail corpus, cancellation and
+filters) follow [external reads](connected-mailboxes/external-reads.md).
 
 ## Structured email results in chat
 

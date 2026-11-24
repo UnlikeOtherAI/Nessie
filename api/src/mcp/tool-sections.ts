@@ -45,6 +45,7 @@ import { documentSharingTools } from './tools/document-sharing.js'
 import { documentTools } from './tools/documents.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
 import { labelTools } from './tools/labels.js'
+import { mailTools } from './tools/mail.js'
 import { phoneCallTools } from './tools/phone-calls.js'
 import { projectTools } from './tools/projects.js'
 import { retainedImportTools } from './tools/retained-import.js'
@@ -146,6 +147,12 @@ export const nessieMcpToolSections = (
     tools: [
       ...sitePageTools(),
     ],
+  },
+  {
+    id: 'mail',
+    title: 'Mail',
+    summary: 'Search and read live IMAP and Gmail mailboxes selected for this program.',
+    tools: mailTools(),
   },
   {
     id: 'clients-inbox',

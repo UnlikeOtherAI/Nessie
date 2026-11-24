@@ -25,6 +25,8 @@ const attemptedSwitches = new Set<string>()
 
 export type AuthorizationTeamsState =
   | { kind: 'working'; team: string | null }
+  /** In a further team, choosing which of its mailboxes the program may read. */
+  | { kind: 'choosing-mail'; team: string }
   | { kind: 'blocked'; message: string | null; pending: AuthorizationPendingTeam }
   | { kind: 'failed'; message: string }
   | { kind: 'leaving' }
@@ -61,6 +63,12 @@ export const useAuthorizationTeamSteps = ({ progress, requestId }: {
 
   const advance = useCallback(async (remaining: AuthorizationPendingTeam[]): Promise<void> => {
     const step = nextAuthorizationTeamStep({ attempted: attemptedSwitches, me, remaining, requestId })
+    if (step.kind === 'add' && progress?.mailRead) {
+      // Mail access in this team is its own choice, made here, in this team's
+      // session: nothing chosen elsewhere carries into it.
+      setState({ kind: 'choosing-mail', team: activeTeam(me)?.label ?? '' })
+      return
+    }
     if (step.kind === 'add') {
       setState({ kind: 'working', team: activeTeam(me)?.label ?? null })
       const next = await addTeam.mutateAsync({ requestId })
@@ -119,6 +127,12 @@ export const useAuthorizationTeamSteps = ({ progress, requestId }: {
   }, [advance, progress, run])
 
   return {
+    /** Add the team this session is in, with the mailboxes chosen for it (none skips mail). */
+    addTeam: (mailboxSelections: string[]) => run(async () => {
+      setState({ kind: 'working', team: activeTeam(me)?.label ?? null })
+      const next = await addTeam.mutateAsync({ mailboxSelections, requestId })
+      await advance(next.remaining)
+    }),
     cancel: () => run(async () => {
       setState({ kind: 'working', team: null })
       leave((await cancel.mutateAsync(requestId)).redirectTo)

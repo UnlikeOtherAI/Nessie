@@ -22,6 +22,7 @@
     "test:e2e:session-detail": "node e2e/t3-session-surface/run.mjs",
     "test:coding-session-mcp": "node scripts/run-tests.mjs unit test/coding-session-consent.test.ts test/t3-finite-read-transport.test.ts",
     "test:e2e:coding-session-consent": "node --max-old-space-size=512 e2e/your-guy/coding-consent.mjs",
+    "test:e2e:mail-programs": "node --max-old-space-size=1024 e2e/mail-programs/run.mjs",
     "test:document-agents": "node scripts/run-tests.mjs unit test/document-site-agent.test.ts test/workbook-site-agent.test.ts test/knowledge-page-editor.test.ts",
     "test:e2e:document-agents": "node --max-old-space-size=5120 e2e/document-agents/run.mjs",
     "test:e2e:team-danger": "node e2e/team-danger/run.mjs",

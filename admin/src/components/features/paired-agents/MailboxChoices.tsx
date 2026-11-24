@@ -1,0 +1,91 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useAgentAccessMailboxChoices } from '../../../facades/agent-access/hooks'
+import { activeTeam } from '../../../lib/teams'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Checkbox } from '../../primitives/Checkbox'
+import { Notice } from '../../primitives/Notice'
+import { QueryState } from '../../shared/QueryState'
+
+/**
+ * The mailboxes ticked for one decision in the team this session is in. A
+ * token names one choice for one request in one team, so a different request
+ * or a team switch starts again from nothing ticked rather than carrying a
+ * token somewhere it means nothing.
+ */
+export const useMailboxSelection = (requestKey: string) => {
+  const { me } = useAuthSession()
+  const identity = `${requestKey}:${me?.context.teamId ?? ''}`
+  const [state, setState] = useState<{ identity: string; tokens: string[] }>({ identity, tokens: [] })
+  const tokens = state.identity === identity ? state.tokens : []
+  const setTokens = useCallback((next: string[]) => setState({ identity, tokens: next }), [identity])
+  return [tokens, setTokens] as const
+}
+
+/**
+ * Which mailboxes a program may read in this team: every one the person may
+ * read here, none ticked, each with its address and whether it is theirs or
+ * the team's. Above the list, the two facts a person must know before
+ * ticking any: the program reads without asking each time, and what it has
+ * read stays with it.
+ */
+export const MailboxChoices = ({ onSelectedChange, requestKey, selected }: {
+  onSelectedChange: (next: string[]) => void
+  requestKey: string
+  selected: string[]
+}) => {
+  const { t } = useTranslation('settings')
+  const { me } = useAuthSession()
+  const team = activeTeam(me)?.label ?? ''
+  const choices = useAgentAccessMailboxChoices({
+    enabled: true, requestKey, teamId: me?.context.teamId ?? null,
+  })
+
+  // A mailbox that is no longer offered cannot stay ticked.
+  useEffect(() => {
+    if (!choices.data) return
+    const offered = new Set(choices.data.map((choice) => choice.selectionToken))
+    const kept = selected.filter((token) => offered.has(token))
+    if (kept.length !== selected.length) onSelectedChange(kept)
+  }, [choices.data, onSelectedChange, selected])
+
+  return (
+    <fieldset className="grid gap-2 rounded-md border border-[var(--bd)] p-3" data-testid="mailbox-choices">
+      <legend className="px-1 text-sm font-medium text-[color:var(--tx)]">
+        {t('pairedAgents.mail.chooseTitle', { team })}
+      </legend>
+      <Notice data-testid="mailbox-choices-warning" size="sm" tone="warning">
+        {t('pairedAgents.mail.automatic')} {t('pairedAgents.mail.retention')}
+      </Notice>
+      <QueryState
+        className="py-3"
+        emptyLabel={t('pairedAgents.mail.noneToChoose', { team })}
+        errorLabel={t('pairedAgents.mail.loadFailed')}
+        isEmpty={(choices.data?.length ?? 0) === 0}
+        loadingLabel={t('pairedAgents.mail.loading')}
+        query={choices}
+      >
+        {() => (
+          <div className="grid gap-2">
+            {choices.data?.map((choice) => (
+              <Checkbox
+                checked={selected.includes(choice.selectionToken)}
+                description={[
+                  choice.address !== choice.label ? choice.address : null,
+                  t(choice.scope === 'personal' ? 'pairedAgents.mail.personal' : 'pairedAgents.mail.shared'),
+                ].filter(Boolean).join(' · ')}
+                key={choice.selectionToken}
+                label={choice.label}
+                onChange={(checked) => onSelectedChange(checked
+                  ? [...selected, choice.selectionToken]
+                  : selected.filter((token) => token !== choice.selectionToken))}
+              />
+            ))}
+          </div>
+        )}
+      </QueryState>
+      <p className="text-xs text-[color:var(--tx3)]">{t('pairedAgents.mail.later')}</p>
+      <p className="text-xs text-[color:var(--tx3)]">{t('pairedAgents.mail.clientsHistory')}</p>
+    </fieldset>
+  )
+}

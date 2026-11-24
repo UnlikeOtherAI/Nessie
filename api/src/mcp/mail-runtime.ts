@@ -1,0 +1,80 @@
+import { listConnectedMailThreads, readConnectedMailConversation } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { RouteDeps } from '../routes/types.js'
+import { listGrantedMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
+import { createRateLimiter } from '../services/rate-limit.js'
+import { resolveTeamAppUrl } from '../services/team-app-address.js'
+import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
+import { MailReadBusy } from './mail-results.js'
+import { withinMailDeadline } from './mail-deadline.js'
+
+export type { GrantedMailbox }
+type MailReadMetric = {
+  operation: 'list' | 'search' | 'read'
+  outcome: 'returned' | 'refused' | 'limited'
+  durationMs: number
+}
+
+/** Shared across HTTP requests on this API replica. Release capacity only after the operation settles. */
+export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMetric) => void) => {
+  const limiter = deps.rateLimiter ?? createRateLimiter(deps.prisma)
+  const active = new Set<string>()
+  const occupy = <T>(mailbox: GrantedMailbox, signal: AbortSignal, work: (signal: AbortSignal) => Promise<T>) => {
+    const key = mailbox.source + '/' + mailbox.accountId
+    return withinMailDeadline(signal, async () => {
+      if (active.size >= 16 || active.has(key)) throw new MailReadBusy()
+      active.add(key)
+      try {
+        return await work(signal)
+      } finally {
+        // An uncancellable operation still occupies its slot until it actually settles.
+        active.delete(key)
+      }
+    })
+  }
+  return (context: AuthorizedActionContext, renew: () => Promise<AuthorizedActionContext | null>,
+    disconnected: AbortSignal) => {
+    const { organizationId, teamId } = context.tenant
+    const credentialId = context.actionContext.agentCredentialId
+    if (!credentialId || !teamId || context.actor.actorType !== 'user') return undefined
+    const actor = { organizationId, teamId, userId: context.actor.actorId,
+      uoaTeamRoles: context.actionContext.uoaTeamRoles }
+    const readDeps = (signal: AbortSignal) => ({
+      encryptionSecret: deps.encryptionKeyRing, threadTokenSecret: deps.authSecret, externalMailRead: { signal },
+    })
+    const deadline = AbortSignal.any([disconnected, AbortSignal.timeout(36_000)])
+    // Leave time to recheck admission and release successful groups after a slow search.
+    const providerDeadline = AbortSignal.any([deadline, AbortSignal.timeout(30_000)])
+    return {
+      secret: deps.authSecret, credentialId, teamId, userId: actor.userId, signal: deadline,
+      observe,
+      async allowed() {
+        const hit = await limiter.check('mcp.mail.read', { max: 60, windowMs: 60_000 }, credentialId)
+        return !hit.limited && hit.count > 0
+      },
+      grants: () => listGrantedMailboxes(deps.prisma, context),
+      async threadUrl(path: string) {
+        const externalTeam = context.actionContext.uoaIdentity?.teamId
+        const base = externalTeam && deps.teamHostBaseDomain
+          ? await resolveTeamAppUrl(deps, externalTeam).catch(() => null)
+          : resolveAdminOrigin(deps.config)
+        return base ? base.replace(/\/$/, '') + path : undefined
+      },
+      async releaseGrants() {
+        deadline.throwIfAborted()
+        const current = await renew()
+        return current ? listGrantedMailboxes(deps.prisma, current) : null
+      },
+      run: <T>(mailbox: GrantedMailbox, work: (signal: AbortSignal) => Promise<T>) =>
+        occupy(mailbox, AbortSignal.any([providerDeadline, AbortSignal.timeout(18_000)]), work),
+      page: (account: GrantedMailbox, input: Omit<Parameters<typeof listConnectedMailThreads>[2], 'accountId' | 'source'>,
+        signal: AbortSignal) => listConnectedMailThreads(deps.prisma, actor,
+          { ...input, source: account.source, accountId: account.accountId }, readDeps(signal)),
+      thread: (account: GrantedMailbox, input: { folder?: string; threadId: string }, signal: AbortSignal) =>
+        readConnectedMailConversation(deps.prisma, actor,
+          { ...input, source: account.source, accountId: account.accountId }, readDeps(signal)),
+    }
+  }
+}
+
+export type McpMailRuntime = NonNullable<ReturnType<ReturnType<typeof createMailRuntime>>>

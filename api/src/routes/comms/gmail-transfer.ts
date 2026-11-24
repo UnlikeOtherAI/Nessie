@@ -2,7 +2,7 @@ import type { ConnectResult } from '@nessie/comms-connect'
 import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import { COMMS_SUBSCRIPTIONS_RENEW_TOPIC, COMMS_SYNC_INCREMENTAL_TOPIC, type GoogleCapabilityId } from '@nessie/schemas'
 import { scopesForCapabilities, usableCapabilities } from '@nessie/schemas/google-capabilities'
-import { prepareCommsSourceAuthority } from '@nessie/team-admin'
+import { deleteProgramMailboxGrants, prepareCommsSourceAuthority } from '@nessie/team-admin'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import type { RouteDeps } from '../types.js'
@@ -91,6 +91,7 @@ export const prepareGmailCutover = async (
     await tx.gmailDraftAction.updateMany({ where: { connectionId: source.id, state: { in: ['draft', 'sending'] } },
       data: { state: 'discarded', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null } })
     await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: source.id } })
+    await deleteProgramMailboxGrants(tx, { commsConnectionId: source.id })
     await tx.sendAuthorizationGrant.deleteMany({ where: { connectionId: source.id } })
     await tx.commsSubscription.updateMany({ where: { connectionId: source.id }, data: { status: 'expired' } })
     await tx.commsConnectionCredential.deleteMany({ where: { connectionId: source.id } })

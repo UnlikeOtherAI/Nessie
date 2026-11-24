@@ -99,6 +99,31 @@ the same Programs page. The protected-resource document at
 
 ## What a connected program can do
 
+### Ask about email
+
+From **Clients › Mailboxes**, open the AI app setup in **Your settings ›
+Security › Programs**. Connect Nessie's MCP address from your app. On the
+Nessie approval screen, choose mail access and tick each address you want the
+app to read in this team. A program can search those mailboxes automatically
+until you revoke it. It can keep answers it already received.
+
+For a mail-only connection, clear the other permissions on the approval
+screen. In Codex you can request just the mail permission at sign-in with
+`codex mcp login nessie --scopes mail_read`. You still choose the addresses
+in Nessie.
+
+Try “Which of Work and Support received the revised quote? Tell me who sent
+it, when it arrived, and which mailboxes you checked.” The program can search
+the selected Gmail and IMAP accounts together and open matching conversations.
+It can tell you when a mailbox needs attention or older pages remain.
+
+If Support is available to you only through **Clients › Channels**, grant
+the separate Clients read permission to ask about its customer conversations.
+That permission covers the Clients data you can read in the team. To stop
+a program, open it in **Programs** and revoke its credential.
+
+### Workspace tools
+
 Start a conversation with something like “List my Nessie projects.” A
 connected app sees six tools. It can use `nessie_tool_section_list` to find
 Projects and tickets, then `nessie_tool_section_get` for the

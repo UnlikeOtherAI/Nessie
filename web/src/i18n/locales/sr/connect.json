@@ -51,6 +51,17 @@
     "phoneVerification": "Da biste potvrdili broj telefona, otvorite link iz aplikacije i unesite SMS kod u Nessie.",
     "start": "Počnite razgovor nečim poput „izlistaj moje Nessie projekte“."
   },
+  "mail": {
+    "heading": "Pitanja o vašoj pošti",
+    "intro": "Aplikacija može da pretražuje i čita poštanske sandučiće koje ste povezali sa Nessie, kako bi odgovorila na pitanja poput „Koji je od mojih sandučića primio izmenjenu ponudu?”. Otvorite <strong>Klijenti › Poštanski sandučići</strong> i izaberite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacija ne čita poštu dok joj to ne dozvolite:",
+    "items": [
+      "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje izabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija sme da čita. Vidite adresu svakog i da li je vaš ili deljen sa timom. Na početku ništa nije označeno, a svaki dodatni tim dobija sopstveni izbor.",
+      "<strong>Ništa se ne dodaje kasnije.</strong> Sandučić koji povežete posle nikada nije uključen. Da biste promenili spisak, opozovite aplikaciju u <strong>Podešavanja › Bezbednost › Nessie MCP</strong> i ponovo je povežite.",
+      "<strong>Samo čita.</strong> Aplikacija može da pretražuje izabrane sandučiće bez da vas svaki put pita. Ne može da šalje, briše niti označava poštu kao pročitanu.",
+      "<strong>Imejl kanali u Klijentima su odvojeni.</strong> Aplikacija čita razgovore kanala uz dozvolu <strong>Čitanje Klijenata</strong>, i samo ono što su Klijenti primili."
+    ],
+    "retention": "Pošta koju je aplikacija već pročitala ostaje kod nje prema njenim sopstvenim pravilima o privatnosti i čuvanju. Opoziv zaustavlja dalje čitanje, ali ne briše ono što je aplikacija zadržala."
+  },
   "manage": {
     "heading": "Pregled i prekidanje onoga što ste povezali",
     "body": "Svaka povezana aplikacija navedena je u Nessie-ju pod <strong>Podešavanja › Bezbednost › Nessie MCP</strong>, sa tim šta sme da radi, kojim timovima pristupa i kada je poslednji put korišćena. Opozovite je i ona se odmah prekida. Vlasnik organizacije vidi svaku vezu u organizaciji i može da isključi povezivanje u potpunosti, pod <strong>Admin › Bezbednost › Nessie MCP</strong>. Приступни кључеви су на првој картици одељка Безбедност."

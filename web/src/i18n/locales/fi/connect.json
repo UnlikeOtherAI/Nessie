@@ -51,6 +51,17 @@
     "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
     "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
   },
+  "mail": {
+    "heading": "Kysy sähköpostistasi",
+    "intro": "Sovellus voi hakea ja lukea postilaatikoita, jotka olet yhdistänyt Nessieen, ja vastata kysymyksiin kuten ”Mihin postilaatikkooni muutettu tarjous tuli?”. Avaa <strong>Clients › Postilaatikot</strong> ja valitse <strong>Set up in Your settings › Security › Nessie MCP</strong>. Sovellus ei lue sähköpostia ennen kuin sallit sen:",
+    "items": [
+      "<strong>Valitset itse jokaisen postilaatikon.</strong> Valitse hyväksymisnäkymässä <strong>Lue valitut postilaatikot</strong> ja sitten jokainen postilaatikko, jota sovellus saa lukea. Näet jokaisen osoitteen ja sen, onko laatikko omasi vai jaettu tiimin kanssa. Aluksi mitään ei ole valittu, ja jokainen lisätiimi saa oman valintansa.",
+      "<strong>Myöhemmin ei lisätä mitään.</strong> Myöhemmin yhdistämäsi postilaatikko ei koskaan tule mukaan. Muuttaaksesi luetteloa peru sovellus kohdassa <strong>Asetukset › Turvallisuus › Nessie MCP</strong> ja yhdistä se uudelleen.",
+      "<strong>Se vain lukee.</strong> Sovellus voi hakea valituista postilaatikoista kysymättä sinulta joka kerta. Se ei voi lähettää, poistaa tai merkitä viestejä luetuiksi.",
+      "<strong>Clientsin sähköpostikanavat ovat erillään.</strong> Sovellus lukee kanavan keskusteluja luvalla <strong>Lue Clients</strong>, ja vain sen, mitä Clients on vastaanottanut."
+    ],
+    "retention": "Sähköposti, jonka sovellus on jo lukenut, jää sille sen omien tietosuoja- ja säilytyssääntöjen mukaan. Peruminen lopettaa lukemisen jatkossa, mutta ei poista sitä, mitä sovellus säilytti."
+  },
   "manage": {
     "heading": "Yhdistettyjen sovellusten näkeminen ja irrottaminen",
     "body": "Jokainen yhdistetty sovellus on listattu Nessiessä kohdassa <strong>Asetukset › Turvallisuus › Nessie MCP</strong>, ja siinä näkyy, mitä se saa tehdä, mihin tiimeihin se yltää ja milloin sitä käytettiin viimeksi. Peruuta lopettaa yhteyden heti. Organisaation omistaja näkee kaikki organisaation yhteydet ja voi kytkeä yhdistämisen kokonaan pois kohdassa <strong>Ylläpito › Turvallisuus › Nessie MCP</strong>. Käyttöavaimet ovat Turvallisuus-osion ensimmäisellä välilehdellä."
