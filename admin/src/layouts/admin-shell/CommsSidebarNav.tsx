@@ -19,6 +19,8 @@ import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useClientsSmsNumbers } from '../../facades/comms/clients-sms'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { useOutboxSummary } from '../../facades/comms/outbox'
+import { useCalendarDirectory } from '../../facades/team-calendar/nessie-calendars'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { salesStageText } from '../../facades/comms/sales-stage-text'
 import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
@@ -60,6 +62,10 @@ export const CommsSidebarNav = () => {
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
   const { t: finance } = useTranslation('finance')
+  const { t: shell } = useTranslation('shell')
+  // The reader's Calendars: their own accounts and the calendars kept in Nessie they may read.
+  const { me } = useAuthSession()
+  const calendarDirectory = useCalendarDirectory(me?.context.teamId ?? null)
   const channelOptions = useCommsEndpoints(addingChannel)
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
@@ -144,6 +150,13 @@ export const CommsSidebarNav = () => {
         model={withNativeFinanceDoorway(buildClientsMenuModel({
           accounts,
           accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
+          calendars: {
+            accounts: calendarDirectory.data?.accounts ?? [],
+            calendars: calendarDirectory.data?.calendars ?? [],
+            labels: { overview: shell('sidebar.calendarOverview'), title: shell('sidebar.calendars'),
+              unnamed: shell('sidebar.calendarOwn') },
+            readerId: me?.user.id ?? null,
+          },
           contactCounts: contactCounts.data,
           counts: counts.data,
           hasCrm,

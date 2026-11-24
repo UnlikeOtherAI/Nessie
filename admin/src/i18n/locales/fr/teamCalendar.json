@@ -157,7 +157,7 @@
     },
     "steps": {
       "title": "Voir qui est libre et planifier une réunion",
-      "step1": "Ouvrez <strong>Canaux</strong> et appuyez sur <strong>Vue d’ensemble</strong>, sous <strong>Calendriers</strong>. Sous <strong>Votre calendrier</strong>, appuyez sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong> pour que votre temps apparaisse aussi. Votre compte figure ensuite sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
+      "step1": "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Vue d’ensemble</strong>, sous <strong>Calendriers</strong>. Sous <strong>Votre calendrier</strong>, appuyez sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong> pour que votre temps apparaisse aussi. Votre compte figure ensuite sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
       "step2": "Choisissez <strong>Jour</strong> ou <strong>Semaine</strong>. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
       "step3": "Vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour où vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>.",
       "step4": "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",

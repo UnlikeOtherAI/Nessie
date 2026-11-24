@@ -24,10 +24,6 @@ const readAgentsExpanded = (): Record<string, boolean> => {
   return Object.fromEntries(Object.entries(stored).filter(([, open]) => typeof open === 'boolean'))
 }
 
-/** Whether the reader left Calendars open: a per-device convenience, open until they fold it. */
-const CALENDARS_EXPANDED_KEY = 'nessie.sidebar.calendars-expanded'
-const CALENDARS_GROUP = groupExpansionId('calendars')
-
 export const CHANNELS_GROUPS = ['starred', 'projects', 'channels', 'dms'] as const
 export type ChannelsGroupId = (typeof CHANNELS_GROUPS)[number]
 
@@ -62,7 +58,6 @@ export const useChannelsMenuExpansion = ({
   const [collapsedProjectIds, setCollapsedProjectIds] = useState(() =>
     parseCollapsedProjectIds(getCookie(COLLAPSED_PROJECT_IDS_COOKIE)))
   const [agentsExpanded, setAgentsExpanded] = useState(readAgentsExpanded)
-  const [calendarsExpanded, setCalendarsExpanded] = useState(() => getStoredJson(CALENDARS_EXPANDED_KEY) !== false)
   const [folds, setFolds] = useState<Record<string, boolean>>({})
 
   const persistCollapsedProjectIds = useCallback((projectIds: ReadonlySet<string>) => {
@@ -113,7 +108,6 @@ export const useChannelsMenuExpansion = ({
       isExpanded: (id, fallback) => {
         const section = group(id)
         if (section) return !groups[section].collapsed
-        if (id === CALENDARS_GROUP) return calendarsExpanded
         if (id.startsWith('project:')) return !collapsedProjectIds.has(id.slice('project:'.length))
         if (id.startsWith('agent:')) return agentsExpanded[id.slice('agent:'.length)] ?? fallback
         return folds[id] ?? fallback
@@ -122,11 +116,6 @@ export const useChannelsMenuExpansion = ({
         const section = group(id)
         if (section) {
           groups[section].toggle()
-          return
-        }
-        if (id === CALENDARS_GROUP) {
-          setStoredJson(CALENDARS_EXPANDED_KEY, !expanded)
-          setCalendarsExpanded(!expanded)
           return
         }
         if (id.startsWith('project:')) {
@@ -149,7 +138,7 @@ export const useChannelsMenuExpansion = ({
         setFolds((current) => ({ ...current, [id]: !expanded }))
       },
     }
-  }, [agentsExpanded, calendarsExpanded, collapsedProjectIds, folds, groups, persistCollapsedProjectIds])
+  }, [agentsExpanded, collapsedProjectIds, folds, groups, persistCollapsedProjectIds])
 
   return { collapsedProjectIds, controller }
 }

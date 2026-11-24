@@ -301,14 +301,15 @@ export const SURFACES: Surface[] = [
     // view; `calendar` narrows it to one calendar kept in Nessie and `account`
     // names the reader's own account the menu opened; `schedule` and `guest`
     // are a doorway's request for a meeting, consumed once
-    // (docs/standards/team-calendar.md).
+    // (docs/standards/team-calendar.md). It belongs to Clients but lives
+    // outside `/comms`, so the Clients introduction never covers it.
     depth: 1,
     fillsViewport: true,
     intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length', 'calendar', 'account'] },
-    parentOf: toChannels,
+    parentOf: () => ({ label: 'Back to Clients', pathname: COMMS_ROOT }),
     pattern: /^\/calendar$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
+    root: COMMS_ROOT,
+    section: 'comms',
     type: 'detail',
   },
 

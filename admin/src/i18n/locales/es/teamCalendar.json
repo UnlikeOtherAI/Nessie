@@ -157,7 +157,7 @@
     },
     "steps": {
       "title": "Ver quién está libre y programar una reunión",
-      "step1": "Abre <strong>Canales</strong> y pulsa <strong>Resumen</strong>, en <strong>Calendarios</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo. Tu cuenta aparece después en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
+      "step1": "Abre <strong>Clientes</strong> y pulsa <strong>Resumen</strong>, en <strong>Calendarios</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo. Tu cuenta aparece después en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
       "step2": "Elige <strong>Día</strong> o <strong>Semana</strong>. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
       "step3": "Revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas, o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>.",
       "step4": "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",

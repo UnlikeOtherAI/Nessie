@@ -622,22 +622,23 @@ try {
   // ── Doorways ────────────────────────────────────────────────────────────
   {
     const doorway = await open({ width: 1280 })
-    await goto(doorway.page, '/threads')
+    // Mail is a Clients page the Clients introduction never covers, like the calendar itself.
+    await goto(doorway.page, '/mail')
     const calendarsMenu = doorway.page.locator('#sidebar-nav-calendars')
-    await calendarsMenu.getByRole('button', { name: sidebar.calendarOverview, exact: true }).click()
+    await calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true }).click()
     await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
     await doorway.page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    assert.equal(await calendarsMenu.getByRole('button', { name: sidebar.calendarOverview, exact: true })
+    assert.equal(await calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true })
       .getAttribute('aria-current'), 'page')
     // The reader's own account is listed below it, and opens their own week.
-    const ownAccount = calendarsMenu.getByRole('button', { name: `owner@${SUFFIX}`, exact: true })
+    const ownAccount = calendarsMenu.getByRole('link', { name: `owner@${SUFFIX}`, exact: true })
     await ownAccount.click()
     await doorway.page.locator('.tcal-grid[data-view="week"]').waitFor()
     await doorway.page.locator('.tcal-focus').getByText(`owner@${SUFFIX}`).waitFor()
     assert.equal(await doorway.page.locator('.tcal-row[data-self]').count(), 1)
     assert.equal(await doorway.page.locator('.tcal-row[data-state]').count(), 1, 'their own row alone')
     assert.equal(await ownAccount.getAttribute('aria-current'), 'page')
-    assert.equal(await calendarsMenu.getByRole('button', { name: sidebar.calendarOverview, exact: true })
+    assert.equal(await calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true })
       .getAttribute('aria-current'), null, 'one row is current at a time')
     await doorway.page.mouse.move(700, 600)
     await doorway.page.waitForTimeout(400)
@@ -645,7 +646,7 @@ try {
     await doorway.page.locator('.tcal-focus').getByRole('button', { name: en.nessie.showAll }).click()
     await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
     await doorway.page.locator('.tcal-grid[data-view="day"]').waitFor()
-    check('the Channels sidebar has Calendars: Overview opens the page, and an own account opens the reader\'s week')
+    check('the Clients sidebar has Calendars: Overview opens the page, and an own account opens the reader\'s week')
 
     await goto(doorway.page, '/settings/accounts?tab=mail')
     const panel = doorway.page.locator('section[aria-labelledby="calendar-sharing-title"]')
@@ -731,7 +732,7 @@ try {
 
     // The menu lists the new calendar under Calendars; its row narrows the page to it, a week at a time.
     const journeyCalendar = await prisma.nessieCalendar.findFirst({ where: { teamId, name: 'Journey holidays' } })
-    const menuRow = page.locator('#sidebar-nav-calendars').getByRole('button', { name: 'Journey holidays', exact: true })
+    const menuRow = page.locator('#sidebar-nav-calendars').getByRole('link', { name: 'Journey holidays', exact: true })
     await menuRow.click()
     await page.waitForURL(`${ADMIN_URL}/calendar?calendar=${journeyCalendar.id}&view=week`)
     await page.locator('.tcal-focus').getByText('Journey holidays').waitFor()
