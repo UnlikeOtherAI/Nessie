@@ -1,3 +1,6 @@
+import { CalendarExample } from './CalendarExample'
+import { ComponentDirectory } from './ComponentDirectory'
+import { LineDiffView } from '../../src/components/shared/LineDiffView'
 import { useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
@@ -27,9 +30,13 @@ import { ContextMenu } from '../../src/components/overlays/ContextMenu'
 import { useContextMenu } from '../../src/components/overlays/useContextMenu'
 import '../../src/styles.css'
 
-const families = ['controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']
-const sourceRoot = 'https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/components/'
+const families = ['directory', 'calendar', 'pagination', 'diff', 'controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']
+const sourcePath = (source: string) => source.startsWith('../') ? source.slice(3) : 'components/' + source
+const sourceRoot = 'https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/'
 const consumers: Record<string, string> = {
+  calendar: 'family/calendar/FamilyCalendarPage.tsx',
+  pagination: 'pages/TaskSetsPage.tsx',
+  diff: 'components/features/agent-store/publish/PublishDiff.tsx',
   controls: 'pages/project/BoardSettingsPage.tsx',
   selection: 'pages/comms/ConnectMetaForm.tsx',
   status: 'components/shared/IdentitySelect.tsx',
@@ -49,23 +56,23 @@ const Section = ({ name, sources, children }: {
   <section className="space-y-4" data-family={name}>
     <h2 className="text-xl font-semibold">{name}</h2>
     <div className="flex flex-wrap gap-3">{sources.map((source) => (
-      <a className="underline break-all" href={`${sourceRoot}${source}.tsx`} key={source}>{source}</a>
+      <a className="underline break-all" href={`${sourceRoot}${sourcePath(source)}.tsx`} key={source}>{sourcePath(source)}</a>
     ))}</div>
-    <pre className="overflow-x-auto text-xs">{`import { ${sources[0] === 'shared/FormControls' ? 'Input, Select, Textarea' : sources[0].split('/').at(-1)} } from './components/${sources[0]}'`}</pre>
-    <p className="text-sm text-[color:var(--tx3)]">Import the named export from the linked production source.
-      Colours and geometry come from admin/src/styles.css.</p>
+    <pre className="overflow-x-auto text-xs">{`import { ${sources[0] === 'shared/FormControls' ? 'Input, Select, Textarea' : sources[0].split('/').at(-1)} } from './${sourcePath(sources[0])}'`}</pre>
     <p><a className="underline" href={`https://github.com/UnlikeOtherAI/Nessie/blob/main/admin/src/${consumers[name]}`}>
       Existing consumer: {consumers[name]}</a></p>
     {children}
   </section>
 )
 const Fixture = () => {
-  const family = new URLSearchParams(location.search).get('family') ?? 'controls'
+  const family = new URLSearchParams(location.search).get('family') ?? 'directory'
   const menu = useContextMenu()
   const menuButton = useRef<HTMLButtonElement>(null)
   const [checked, setChecked] = useState(false)
   const [tab, setTab] = useState('first')
   const [page, setPage] = useState(0)
+  const [size, setSize] = useState(25)
+  const count = Math.ceil(64 / size)
   const [open, setOpen] = useState(new URLSearchParams(location.search).get('state') === 'open')
   const items = [{ value: 'first', label: 'First' }, { value: 'second', label: 'Second' },
     { value: 'disabled', label: 'Unavailable', disabled: true }]
@@ -74,10 +81,21 @@ const Fixture = () => {
     rowKey: (row: { name: string }) => row.name, expandable: false, label: 'Example records' }
   return <LocalBackProvider><main className="min-h-screen space-y-6 bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
     <h1 className="text-2xl font-semibold">UI source catalog</h1>
-    <p>Developer fixture. New preview surface; no previous customer screen.</p>
     <nav aria-label="Component families" className="flex flex-wrap gap-3">{families.map((name) => (
       <a className="underline" href={`?family=${name}`} key={name} aria-current={family === name ? 'page' : undefined}>{name}</a>
     ))}</nav>
+    {family === 'directory' && <ComponentDirectory />}
+    {family === 'calendar' && <Section name="calendar" sources={['../family/calendar/CalendarDay', '../family/calendar/WeekGrid', '../family/calendar/DayView']}>
+      <CalendarExample />
+    </Section>}
+    {family === 'diff' && <Section name="diff" sources={['shared/LineDiffView']}>
+      <LineDiffView lines={[{ kind: 'same', text: 'Agenda' }, { kind: 'removed', text: 'Friday' }, { kind: 'added', text: 'Thursday' }]} />
+    </Section>}
+    {family === 'pagination' && <Section name="pagination" sources={['shared/PaginationFooter', 'shared/PageNavigation', 'shared/LoadMoreButton']}>
+      <PaginationFooter page={page} pageCount={count} pageSize={size} label={`${page * size + 1}–${Math.min((page + 1) * size, 64)} of 64`}
+        canPrevious={page > 0} canNext={page + 1 < count} onPageChange={setPage}
+        onPageSizeChange={(next) => { setPage(0); setSize(next) }} />
+    </Section>}
     {family === 'controls' && <Section name="controls" sources={['shared/FormControls', 'shared/FormField']}>
       <div className="flex flex-wrap gap-3">{['primary', 'secondary', 'danger'].map((variant) => (
         <button className={`admin-button admin-button-${variant}`} key={variant} type="button">{variant}</button>
@@ -120,7 +138,7 @@ const Fixture = () => {
       <Card><KeyValueList items={facts} /></Card><KeyValueList items={facts} />
       <KeyValueList items={facts} layout="grid" />
     </Section>}
-    {family === 'lists' && <Section name="lists" sources={['shared/DataTable', 'shared/RowList', 'shared/PaginationFooter']}>
+    {family === 'lists' && <Section name="lists" sources={['shared/DataTable', 'shared/RowList']}>
       <DataTable {...table} rows={[{ name: 'Alpha' }, { name: 'Beta' }]} />
       <DataTable {...table} rows={[]} empty="No records yet." />
       <DataTable {...table} rows={[]} loading />
@@ -128,8 +146,7 @@ const Fixture = () => {
       <DataTable {...table} presentation="embedded" rows={[{ name: 'Alpha' }, { name: 'Beta' }]} />
       <DataTable {...table} presentation="embedded" rows={[]} empty="No dashboard records." />
       <RowList label="Example list"><Row title="Alpha" /><Row title="Beta" /></RowList>
-      <PaginationFooter page={page} pageCount={3} pageSize={25} label={`Page ${page + 1} of 3`}
-        canPrevious={page > 0} canNext={page < 2} onPageChange={setPage} onPageSizeChange={noop} />
+
     </Section>}
     {family === 'feedback' && <Section name="feedback" sources={['shared/EmptyState', 'shared/QueryState', 'shared/SaveStatus', 'primitives/Skeleton']}>
       <EmptyState title="No records">Create the first record to begin.</EmptyState>
@@ -159,6 +176,7 @@ const Fixture = () => {
     </Section>}
   </main></LocalBackProvider>
 }
+if (new URLSearchParams(location.search).get('family') === 'calendar') document.documentElement.dataset.shell = 'family'
 await initializeLocalization()
 const root = document.getElementById('root')
 if (!root) throw new Error('Catalog root missing')

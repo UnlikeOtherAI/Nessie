@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { componentIndex } from './vite.component-index'
 import { adminBuildPlugins, sentryDocumentDefines } from './vite.build-plugins'
 
 // Both ports come from the one resolver the `predev` guard and the browser
@@ -184,7 +185,7 @@ export default defineConfig(({ command, mode }) => {
         ),
       } : {}),
     },
-  plugins: [react(), tailwindcss(), ...(command === 'build' ? adminBuildPlugins(env, uploadSourceMaps) : []),
+  plugins: [react(), tailwindcss(), ...(includeUiCatalogFixture ? [componentIndex(resolve(__dirname, 'src'))] : []), ...(command === 'build' ? adminBuildPlugins(env, uploadSourceMaps) : []),
     ...(includeAttachmentViewerFixture ? [{
     name: 'attachment-workbook-download-fixture',
     configureServer(server: import('vite').ViteDevServer) {

@@ -1,3 +1,4 @@
+import { PageNavigation } from '../../shared/PageNavigation'
 import { useTranslation } from 'react-i18next'
 import { useRef, useState, type ReactNode } from 'react'
 import { EvidenceQuestion, type InvestigationPlace } from './EvidenceQuestion'
@@ -245,23 +246,11 @@ export const WebSearchResultsCard = ({
       )}
 
       {!projectedReceipt && <div className="mt-3 flex items-center gap-2 border-t border-[color:var(--sep)] pt-2.5">
-        <button
-          className={pagerButtonClass}
-          disabled={!canGoBack || fetched.isFetching || refresh.isPending}
-          onClick={() => changePage({ page: page - 1, query })}
-          type="button"
-        >
-          {t('child.webSearch.previous')}
-        </button>
-        <span className="text-[11px] text-[color:var(--tx3)]">{t('child.webSearch.pageNumber', { page })}</span>
-        <button
-          className={pagerButtonClass}
-          disabled={!canGoOn || fetched.isFetching || refresh.isPending}
-          onClick={() => changePage({ page: page + 1, query })}
-          type="button"
-        >
-          {t('child.webSearch.next')}
-        </button>
+        <PageNavigation page={page - 1} pageCount={WEB_SEARCH_CARD_MAX_PAGE}
+          canPrevious={canGoBack && !fetched.isFetching && !refresh.isPending}
+          canNext={canGoOn && !fetched.isFetching && !refresh.isPending}
+          positionLabel={t('child.webSearch.pageNumber', { page })}
+          onPageChange={(next) => changePage({ page: next + 1, query })} />
       </div>}
     </div>
   )

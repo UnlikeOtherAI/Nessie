@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery } from '@tanstack/react-query'
@@ -119,7 +120,8 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
       </li>)}
     </ul>}
     {!threads.length ? <p>{t('catalog.t3.empty')}</p> : null}
-    {query.hasNextPage ? <button type="button" className="admin-button admin-button-secondary"
-      disabled={query.isFetching} onClick={() => void query.fetchNextPage()}>{t('catalog.t3.older')}</button> : null}
+    <LoadMoreButton query={query} disabled={query.isFetching}>
+      {t('catalog.t3.older')}
+    </LoadMoreButton>
   </div>
 }

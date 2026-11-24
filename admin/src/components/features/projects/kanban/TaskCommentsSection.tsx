@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TaskExternalLinkRecord } from '@nessie/schemas'
@@ -101,16 +102,9 @@ export const TaskCommentsSection = ({
         </ul>
       )}
 
-      {commentsQuery.hasNextPage ? (
-        <button
-          className="justify-self-start text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
-          disabled={commentsQuery.isFetchingNextPage}
-          onClick={() => void commentsQuery.fetchNextPage()}
-          type="button"
-        >
-          {commentsQuery.isFetchingNextPage ? t('comments.loading') : t('comments.showMore')}
-        </button>
-      ) : null}
+      <LoadMoreButton className="justify-self-start text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]" query={commentsQuery}>
+        {commentsQuery.isFetchingNextPage ? t('comments.loading') : t('comments.showMore')}
+      </LoadMoreButton>
 
       {canComment ? (
         <div className="grid gap-2 pt-2">

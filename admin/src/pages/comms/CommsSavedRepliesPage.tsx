@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../components/shared/LoadMoreButton'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -105,10 +106,9 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
   }
 
   return <SettingsPanel title={t('title')} footer={replies.hasNextPage ? (
-    <button className="admin-button admin-button-secondary"
-      disabled={replies.isFetchingNextPage} onClick={() => void replies.fetchNextPage()} type="button">
+    <LoadMoreButton query={replies}>
       {t('more')}
-    </button>
+    </LoadMoreButton>
   ) : undefined}>
       <div className="grid w-full gap-4">
         <p className="text-sm text-[var(--tx2)]">{t('intro')}</p>

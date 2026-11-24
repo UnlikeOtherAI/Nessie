@@ -1,8 +1,7 @@
 import type { CommsContactEvidence } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { Pill } from '../../../primitives/Pill'
-import { useAgentIdentityLookup } from '../../../../providers/AgentIdentityProvider'
+import { EvidenceChips } from './EvidenceChips'
 import { evidenceChips } from './contact-presentation'
 
 /**
@@ -13,26 +12,12 @@ import { evidenceChips } from './contact-presentation'
  */
 export const EvidenceSummary = ({ evidence }: { evidence: CommsContactEvidence[] }) => {
   const { t } = useTranslation('commsCrm')
-  const lookupAgent = useAgentIdentityLookup()
   const chips = evidenceChips(evidence)
   const judged = chips.find((chip) => chip.kind === 'model_judgement')
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap gap-1">
-        {chips.map((chip) => (
-          <Pill
-            height="control"
-            key={chip.kind}
-            size="sm"
-            title={chip.reason}
-            tone={chip.kind === 'model_judgement' || chip.kind === 'agent' ? 'info' : 'muted'}
-            uppercase={false}
-          >
-            {t(`suggestions.evidence.${chip.kind}`, {
-              agent: chip.agentId ? lookupAgent(chip.agentId)?.name ?? t('suggestions.anAgent') : '',
-            })}
-          </Pill>
-        ))}
+        <EvidenceChips chips={chips} />
       </div>
       {judged?.reason ? (
         <p className="text-sm text-[color:var(--tx2)]">

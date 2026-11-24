@@ -1,3 +1,4 @@
+import { LineDiffView } from '../../shared/LineDiffView'
 import type { AgentTemplateDetail } from '@nessie/schemas/agent-packages'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Notice } from '../../primitives/Notice'
 import { CatalogContentCheckDetails } from '../../shared/CatalogContentCheckDetails'
 import { Section } from '../../shared/PageBody'
-import { diffChanged, lineDiff, type DiffLine } from '../agent-store/publish/line-diff'
+import { diffChanged, lineDiff } from '../../shared/line-diff'
 import {
   agentTemplateAgentPath,
   agentTemplatePath,
@@ -97,30 +98,12 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
   )
 }
 
-const LINE_CLASS: Record<DiffLine['kind'], string> = {
-  added: 'bg-[color:var(--success-soft)] text-[color:var(--tx)]',
-  removed: 'bg-[color:var(--danger-soft)] text-[color:var(--tx2)] line-through',
-  same: 'text-[color:var(--tx2)]',
-}
-const LINE_SIGN: Record<DiffLine['kind'], string> = { added: '+', removed: '−', same: ' ' }
-
 /** One text as teams have it against the working copy, line by line. */
 const TextChange = ({ after, before }: { after: string; before: string }) => {
   const lines = useMemo(() => lineDiff(before, after), [before, after])
   if (!diffChanged(lines)) return null
   return (
-    <pre className={[
-      'max-h-[24rem] overflow-auto rounded-[var(--radius-md)] border border-[color:var(--sep)]',
-      'bg-[color:var(--overlay-weak)] py-2 font-mono text-[12px] leading-5',
-    ].join(' ')} tabIndex={0}>
-      {lines.map((line, index) => (
-        <span className={`block whitespace-pre-wrap break-words px-3 ${LINE_CLASS[line.kind]}`}
-          data-diff={line.kind} key={`${index}-${line.kind}`}>
-          <span aria-hidden="true" className="mr-2 select-none text-[color:var(--tx3)]">{LINE_SIGN[line.kind]}</span>
-          {line.text}
-        </span>
-      ))}
-    </pre>
+    <LineDiffView lines={lines} />
   )
 }
 

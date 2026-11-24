@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCancelConversationReminder, useConversationReminders } from '../../../../facades/threads/reminders'
@@ -43,10 +44,9 @@ export const ConversationReminders = ({ threadId }: { threadId: string }) => {
           ))}
         </ul>
       )}
-      {query.hasNextPage ? <button className="min-h-11 text-sm text-[color:var(--accent)]"
-        disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} type="button">
+      <LoadMoreButton className="min-h-11 text-sm text-[color:var(--accent)]" query={query}>
         {t('reminders.more')}
-      </button> : null}
+      </LoadMoreButton>
     </section>
   )
 }

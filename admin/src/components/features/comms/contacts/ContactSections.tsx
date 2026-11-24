@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useTranslation } from 'react-i18next'
 
 import { useCommsConversations } from '../../../../facades/comms/hooks'
@@ -39,16 +40,9 @@ export const ContactConversations = ({ contactId }: { contactId: string }) => {
               />
             ))}
           </div>
-          {conversations.hasNextPage ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact justify-self-start"
-              disabled={conversations.isFetchingNextPage}
-              onClick={() => void conversations.fetchNextPage()}
-              type="button"
-            >
-              {t('contact.moreConversations')}
-            </button>
-          ) : null}
+          <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={conversations}>
+            {t('contact.moreConversations')}
+          </LoadMoreButton>
         </div>
       )}
     </QueryState>
