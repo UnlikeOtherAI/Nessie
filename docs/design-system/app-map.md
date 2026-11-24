@@ -8,265 +8,295 @@ Counts below are declarations and files, **not independent screens**. Relative c
 
 ### admin/src/router.tsx
 
-163 literal route declarations.
+181 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/` | `RootRouteRedirect` | [175](../../admin/src/router.tsx#L175) |
-| `/bootstrap` | `BootstrapPage` | [179](../../admin/src/router.tsx#L179) |
-| `/login` | `LoginRoute` | [183](../../admin/src/router.tsx#L183) |
-| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | [188](../../admin/src/router.tsx#L188) |
-| `/threads` | `ThreadsPage` | [192](../../admin/src/router.tsx#L192) |
-| `/unread-messages` | `UnreadMessagesPage` | [193](../../admin/src/router.tsx#L193) |
-| `/channels` | `ChannelsPage` | [197](../../admin/src/router.tsx#L197) |
-| `new` | `ChannelConversationComposePage` | [202](../../admin/src/router.tsx#L202) |
-| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned pane or registry entry` | [207](../../admin/src/router.tsx#L207) |
-| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned pane or registry entry` | [211](../../admin/src/router.tsx#L211) |
-| `:channelId/threads/:threadId` | `Parent-owned pane or registry entry` | [218](../../admin/src/router.tsx#L218) |
-| `:channelId/tools/:toolId` | `Parent-owned pane or registry entry` | [225](../../admin/src/router.tsx#L225) |
-| `:channelId/threads/:threadId/info` | `Parent-owned pane or registry entry` | [231](../../admin/src/router.tsx#L231) |
-| `:channelId/threads/:threadId/info/members` | `Parent-owned pane or registry entry` | [232](../../admin/src/router.tsx#L232) |
-| `:channelId/threads/:threadId/info/members/add` | `Parent-owned pane or registry entry` | [233](../../admin/src/router.tsx#L233) |
-| `:channelId/info` | `Parent-owned pane or registry entry` | [234](../../admin/src/router.tsx#L234) |
-| `:channelId/info/members` | `Parent-owned pane or registry entry` | [235](../../admin/src/router.tsx#L235) |
-| `:channelId/info/members/add` | `Parent-owned pane or registry entry` | [236](../../admin/src/router.tsx#L236) |
-| `:channelId` | `Parent-owned pane or registry entry` | [237](../../admin/src/router.tsx#L237) |
-| `/projects` | `ProjectsIndexPage` | [241](../../admin/src/router.tsx#L241) |
-| `/finance` | `FinancePage` | [246](../../admin/src/router.tsx#L246) |
-| `/finance/:screen` | `FinancePage` | [247](../../admin/src/router.tsx#L247) |
-| `/dev/computers/:executorId` | `DevComputerPage` | [248](../../admin/src/router.tsx#L248) |
-| `/dev/failing-ci` | `DevCiPage` | [249](../../admin/src/router.tsx#L249) |
-| `/dev/dashboard` | `DevDashboardPage` | [250](../../admin/src/router.tsx#L250) |
-| `/dev` | `DevHomePage` | [251](../../admin/src/router.tsx#L251) |
-| `/dev/:executorId/:sessionId` | `DevSessionPage` | [252](../../admin/src/router.tsx#L252) |
-| `/projects/directory` | `ProjectDirectoryPage` | [254](../../admin/src/router.tsx#L254) |
-| `/projects/:projectId` | `ProjectView` | [258](../../admin/src/router.tsx#L258) |
-| `/projects/:projectId/board` | `ProjectView` | [262](../../admin/src/router.tsx#L262) |
-| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | [266](../../admin/src/router.tsx#L266) |
-| `/projects/:projectId/backlog` | `ProjectView` | [270](../../admin/src/router.tsx#L270) |
-| `/projects/:projectId/insights` | `ProjectView` | [274](../../admin/src/router.tsx#L274) |
-| `/projects/:projectId/docs` | `ProjectView` | [278](../../admin/src/router.tsx#L278) |
-| `/projects/:projectId/settings` | `ProjectView` | [282](../../admin/src/router.tsx#L282) |
-| `/projects/:projectId/dashboards` | `ProjectView` | [286](../../admin/src/router.tsx#L286) |
-| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | [293](../../admin/src/router.tsx#L293) |
-| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | [297](../../admin/src/router.tsx#L297) |
-| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | [301](../../admin/src/router.tsx#L301) |
-| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | [305](../../admin/src/router.tsx#L305) |
-| `/knowledge-base` | `KnowledgeBasePage` | [308](../../admin/src/router.tsx#L308) |
-| `/knowledge-base/latest` | `KnowledgeBasePage` | [309](../../admin/src/router.tsx#L309) |
-| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | [310](../../admin/src/router.tsx#L310) |
-| `/knowledge-base/agents` | `KnowledgeBasePage` | [311](../../admin/src/router.tsx#L311) |
-| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | [312](../../admin/src/router.tsx#L312) |
-| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | [313](../../admin/src/router.tsx#L313) |
-| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | [314](../../admin/src/router.tsx#L314) |
-| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | [315](../../admin/src/router.tsx#L315) |
-| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | [316](../../admin/src/router.tsx#L316) |
-| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | [317](../../admin/src/router.tsx#L317) |
-| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | [318](../../admin/src/router.tsx#L318) |
-| `/comms` | `ContextualListRoute` | [320](../../admin/src/router.tsx#L320) |
-| `/mail` | `ConnectedMailPage` | [322](../../admin/src/router.tsx#L322) |
-| `/mail/:source/:accountId` | `ConnectedMailPage` | [323](../../admin/src/router.tsx#L323) |
-| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [325](../../admin/src/router.tsx#L325) |
-| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | [328](../../admin/src/router.tsx#L328) |
-| `/admin` | `ContextualListRoute` | [331](../../admin/src/router.tsx#L331) |
-| `/admin/agents` | `AgentsPage` | [333](../../admin/src/router.tsx#L333) |
-| `/admin/site-agents` | `SiteAgentsPage` | [334](../../admin/src/router.tsx#L334) |
-| `/admin/site-agents/new` | `NewSiteAgentPage` | [335](../../admin/src/router.tsx#L335) |
-| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | [336](../../admin/src/router.tsx#L336) |
-| `/admin/agents/new` | `NewAgentPage` | [337](../../admin/src/router.tsx#L337) |
-| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | [338](../../admin/src/router.tsx#L338) |
-| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | [339](../../admin/src/router.tsx#L339) |
-| `/admin/agents/:agentId/publish` | `AgentPublishPage` | [340](../../admin/src/router.tsx#L340) |
-| `/admin/agents/:agentId` | `AgentDetailPage` | [341](../../admin/src/router.tsx#L341) |
-| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | [342](../../admin/src/router.tsx#L342) |
-| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | [343](../../admin/src/router.tsx#L343) |
-| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | [344](../../admin/src/router.tsx#L344) |
-| `/admin/agent-store` | `AgentStorePage` | [345](../../admin/src/router.tsx#L345) |
-| `/admin/agent-store/:slug` | `AgentListingPage` | [346](../../admin/src/router.tsx#L346) |
-| `/admin/apps` | `AppsPage` | [347](../../admin/src/router.tsx#L347) |
-| `/admin/apps/:slug` | `AppDetailPage` | [348](../../admin/src/router.tsx#L348) |
-| `/admin/apps/integrations/:slug` | `IntegrationPage` | [349](../../admin/src/router.tsx#L349) |
-| `/admin/computers` | `ComputersPage` | [350](../../admin/src/router.tsx#L350) |
-| `/admin/computers/sessions` | `ExecutorSessionsPage` | [351](../../admin/src/router.tsx#L351) |
-| `/admin/computers/:executorId` | `ComputerDetailPage` | [352](../../admin/src/router.tsx#L352) |
-| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | [354](../../admin/src/router.tsx#L354) |
-| `/admin/automations` | `AutomationsPage` | [357](../../admin/src/router.tsx#L357) |
-| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | [359](../../admin/src/router.tsx#L359) |
-| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | [363](../../admin/src/router.tsx#L363) |
-| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | [367](../../admin/src/router.tsx#L367) |
-| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | [371](../../admin/src/router.tsx#L371) |
-| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | [375](../../admin/src/router.tsx#L375) |
-| `/admin/overview` | `OverviewPage` | [379](../../admin/src/router.tsx#L379) |
-| `/admin/people` | `PeoplePage` | [380](../../admin/src/router.tsx#L380) |
-| `/admin/teams` | `TeamsPage` | [381](../../admin/src/router.tsx#L381) |
-| `/admin/teams/:teamId` | `TeamPage` | [382](../../admin/src/router.tsx#L382) |
-| `/admin/phone-numbers` | `SmsNumbersPage` | [383](../../admin/src/router.tsx#L383) |
-| `/admin/phone-numbers/new` | `SmsAddNumberPage` | [384](../../admin/src/router.tsx#L384) |
-| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | [385](../../admin/src/router.tsx#L385) |
-| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | [386](../../admin/src/router.tsx#L386) |
-| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | [387](../../admin/src/router.tsx#L387) |
-| `/admin/email-addresses` | `EmailAddressesPage` | [388](../../admin/src/router.tsx#L388) |
-| `/admin/email-addresses/new` | `AddEmailAddressPage` | [389](../../admin/src/router.tsx#L389) |
-| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | [390](../../admin/src/router.tsx#L390) |
-| `/admin/organisation` | `OrganizationPage` | [391](../../admin/src/router.tsx#L391) |
-| `/admin/models` | `ModelsPage` | [392](../../admin/src/router.tsx#L392) |
-| `/admin/connections` | `CompanyConnectionsPage` | [393](../../admin/src/router.tsx#L393) |
-| `/admin/connections/:accountId` | `CompanyAccountPage` | [394](../../admin/src/router.tsx#L394) |
-| `/admin/keys` | `KeysPage` | [395](../../admin/src/router.tsx#L395) |
-| `/admin/usage` | `UsagePage` | [396](../../admin/src/router.tsx#L396) |
-| `/admin/billing` | `BillingPage` | [397](../../admin/src/router.tsx#L397) |
-| `/admin/billing/cycles` | `BillingCyclesPage` | [398](../../admin/src/router.tsx#L398) |
-| `/admin/billing/invoices` | `BillingInvoicesPage` | [399](../../admin/src/router.tsx#L399) |
-| `/admin/security` | `AdminSecurityPage` | [400](../../admin/src/router.tsx#L400) |
-| `/admin/security/audit/:entryId` | `AuditEntryPage` | [401](../../admin/src/router.tsx#L401) |
-| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | [403](../../admin/src/router.tsx#L403) |
-| `/admin/advanced/tools` | `ToolsPage` | [407](../../admin/src/router.tsx#L407) |
-| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | [408](../../admin/src/router.tsx#L408) |
-| `/admin/advanced/super-users` | `SuperUsersPage` | [409](../../admin/src/router.tsx#L409) |
-| `/admin/advanced/access-rules` | `PolicyPage` | [410](../../admin/src/router.tsx#L410) |
-| `/admin/advanced/announcements` | `AnnouncementsPage` | [411](../../admin/src/router.tsx#L411) |
-| `/admin/advanced/pricing` | `ModelPricingPage` | [412](../../admin/src/router.tsx#L412) |
-| `/admin/advanced/models` | `SuperModelsPage` | [413](../../admin/src/router.tsx#L413) |
-| `/admin/advanced/model-profiles` | `ModelProfilesPage` | [414](../../admin/src/router.tsx#L414) |
-| `/admin/advanced/telemetry` | `TelemetryPage` | [415](../../admin/src/router.tsx#L415) |
-| `/admin/advanced/skills` | `PlatformSkillsPage` | [416](../../admin/src/router.tsx#L416) |
-| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | [417](../../admin/src/router.tsx#L417) |
-| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | [418](../../admin/src/router.tsx#L418) |
-| `/admin/advanced/health` | `OpsHealthPage` | [419](../../admin/src/router.tsx#L419) |
-| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | [420](../../admin/src/router.tsx#L420) |
-| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | [421](../../admin/src/router.tsx#L421) |
-| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | [422](../../admin/src/router.tsx#L422) |
-| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | [424](../../admin/src/router.tsx#L424) |
-| `/admin/advanced/push` | `PushCredentialsPage` | [427](../../admin/src/router.tsx#L427) |
-| `/admin/advanced/debug` | `SessionDebugPage` | [428](../../admin/src/router.tsx#L428) |
-| `/admin/personal/profile` | `SettingsProfilePage` | [431](../../admin/src/router.tsx#L431) |
-| `/admin/personal/notifications` | `NotificationsPage` | [432](../../admin/src/router.tsx#L432) |
-| `/admin/personal/appearance` | `AppearancePage` | [433](../../admin/src/router.tsx#L433) |
-| `/admin/personal/status` | `StatusesPage` | [434](../../admin/src/router.tsx#L434) |
-| `/admin/personal/status/:statusId` | `StatusDetailPage` | [435](../../admin/src/router.tsx#L435) |
-| `/admin/personal/google` | `GooglePage` | [436](../../admin/src/router.tsx#L436) |
-| `/admin/personal/google/:accountId` | `GoogleAccountPage` | [437](../../admin/src/router.tsx#L437) |
-| `/admin/personal/hubspot` | `RedirectRoute` | [438](../../admin/src/router.tsx#L438) |
-| `/admin/personal/accounts` | `ConnectionsPage` | [439](../../admin/src/router.tsx#L439) |
-| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | [440](../../admin/src/router.tsx#L440) |
-| `/admin/personal/computers` | `YourComputersPage` | [441](../../admin/src/router.tsx#L441) |
-| `/admin/personal/keys` | `SecretsPage` | [442](../../admin/src/router.tsx#L442) |
-| `/admin/personal/usage` | `PersonalUsagePage` | [443](../../admin/src/router.tsx#L443) |
-| `/admin/personal/security` | `PersonalSecurityRedirect` | [444](../../admin/src/router.tsx#L444) |
-| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | [446](../../admin/src/router.tsx#L446) |
-| `/settings` | `ContextualListRoute` | [450](../../admin/src/router.tsx#L450) |
-| `/settings/profile` | `SettingsProfilePage` | [451](../../admin/src/router.tsx#L451) |
-| `/settings/notifications` | `NotificationsPage` | [452](../../admin/src/router.tsx#L452) |
-| `/settings/appearance` | `AppearancePage` | [453](../../admin/src/router.tsx#L453) |
-| `/settings/status` | `StatusesPage` | [454](../../admin/src/router.tsx#L454) |
-| `/settings/status/:statusId` | `StatusDetailPage` | [455](../../admin/src/router.tsx#L455) |
-| `/settings/google` | `GooglePage` | [456](../../admin/src/router.tsx#L456) |
-| `/settings/google/:accountId` | `GoogleAccountPage` | [457](../../admin/src/router.tsx#L457) |
-| `/settings/hubspot` | `RedirectRoute` | [458](../../admin/src/router.tsx#L458) |
-| `/settings/accounts` | `ConnectionsPage` | [459](../../admin/src/router.tsx#L459) |
-| `/settings/accounts/:accountId` | `PersonalAccountPage` | [460](../../admin/src/router.tsx#L460) |
-| `/settings/computers` | `YourComputersPage` | [461](../../admin/src/router.tsx#L461) |
-| `/settings/keys` | `SecretsPage` | [462](../../admin/src/router.tsx#L462) |
-| `/settings/usage` | `PersonalUsagePage` | [463](../../admin/src/router.tsx#L463) |
-| `/settings/security` | `SecurityPage` | [464](../../admin/src/router.tsx#L464) |
-| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | [466](../../admin/src/router.tsx#L466) |
-| `/alerts` | `AlertsPage` | [471](../../admin/src/router.tsx#L471) |
-| `/news` | `NewsPage` | [474](../../admin/src/router.tsx#L474) |
-| `/search` | `SearchPage` | [476](../../admin/src/router.tsx#L476) |
-| `/feedback` | `FeedbackPage` | [480](../../admin/src/router.tsx#L480) |
-| `*` | `NotFoundPage` | [486](../../admin/src/router.tsx#L486) |
+| `/` | `RootRouteRedirect` | [222](../../admin/src/router.tsx#L222) |
+| `/bootstrap` | `BootstrapPage` | [226](../../admin/src/router.tsx#L226) |
+| `/login` | `LoginRoute` | [230](../../admin/src/router.tsx#L230) |
+| `/knowledge-base/pages/:pageId` | `KnowledgePageRedirect` | [235](../../admin/src/router.tsx#L235) |
+| `/threads` | `ThreadsPage` | [239](../../admin/src/router.tsx#L239) |
+| `/unread-messages` | `UnreadMessagesPage` | [240](../../admin/src/router.tsx#L240) |
+| `/calendar` | `TeamCalendarPage` | [241](../../admin/src/router.tsx#L241) |
+| `/channels` | `ChannelsPage` | [245](../../admin/src/router.tsx#L245) |
+| `new` | `ChannelConversationComposePage` | [250](../../admin/src/router.tsx#L250) |
+| `:channelId/threads/:threadId/replies/:rootMessageId` | `Parent-owned pane or registry entry` | [255](../../admin/src/router.tsx#L255) |
+| `:channelId/threads/:threadId/dashboards/:dashboardId` | `Parent-owned pane or registry entry` | [259](../../admin/src/router.tsx#L259) |
+| `:channelId/threads/:threadId` | `Parent-owned pane or registry entry` | [266](../../admin/src/router.tsx#L266) |
+| `:channelId/tools/:toolId` | `Parent-owned pane or registry entry` | [273](../../admin/src/router.tsx#L273) |
+| `:channelId/threads/:threadId/info` | `Parent-owned pane or registry entry` | [279](../../admin/src/router.tsx#L279) |
+| `:channelId/threads/:threadId/info/members` | `Parent-owned pane or registry entry` | [280](../../admin/src/router.tsx#L280) |
+| `:channelId/threads/:threadId/info/members/add` | `Parent-owned pane or registry entry` | [281](../../admin/src/router.tsx#L281) |
+| `:channelId/info` | `Parent-owned pane or registry entry` | [282](../../admin/src/router.tsx#L282) |
+| `:channelId/info/members` | `Parent-owned pane or registry entry` | [283](../../admin/src/router.tsx#L283) |
+| `:channelId/info/members/add` | `Parent-owned pane or registry entry` | [284](../../admin/src/router.tsx#L284) |
+| `:channelId` | `Parent-owned pane or registry entry` | [285](../../admin/src/router.tsx#L285) |
+| `/projects` | `ProjectsIndexPage` | [289](../../admin/src/router.tsx#L289) |
+| `/finance` | `FinancePage` | [294](../../admin/src/router.tsx#L294) |
+| `/finance/:screen` | `FinancePage` | [295](../../admin/src/router.tsx#L295) |
+| `/dev/computers/:executorId` | `DevComputerPage` | [296](../../admin/src/router.tsx#L296) |
+| `/dev/failing-ci` | `DevCiPage` | [297](../../admin/src/router.tsx#L297) |
+| `/dev/dashboard` | `DevDashboardPage` | [298](../../admin/src/router.tsx#L298) |
+| `/dev` | `DevHomePage` | [299](../../admin/src/router.tsx#L299) |
+| `/dev/:executorId/:sessionId` | `DevSessionPage` | [300](../../admin/src/router.tsx#L300) |
+| `/knowledge-base/tables` | `TablesPage` | [303](../../admin/src/router.tsx#L303) |
+| `/knowledge-base/tables/import` | `TablesImportPage` | [304](../../admin/src/router.tsx#L304) |
+| `/knowledge-base/tables/deleted` | `TablesDeletedPage` | [305](../../admin/src/router.tsx#L305) |
+| `/knowledge-base/tables/:tableId` | `TablePage` | [306](../../admin/src/router.tsx#L306) |
+| `/knowledge-base/tables/:tableId/rows/:rowId` | `TableRowPage` | [307](../../admin/src/router.tsx#L307) |
+| `/projects/:projectId/docs/tables` | `TablesPage` | [308](../../admin/src/router.tsx#L308) |
+| `/projects/:projectId/docs/tables/import` | `TablesImportPage` | [309](../../admin/src/router.tsx#L309) |
+| `/projects/:projectId/docs/tables/:tableId` | `TablePage` | [310](../../admin/src/router.tsx#L310) |
+| `/projects/:projectId/docs/tables/:tableId/rows/:rowId` | `TableRowPage` | [311](../../admin/src/router.tsx#L311) |
+| `/projects/directory` | `ProjectDirectoryPage` | [313](../../admin/src/router.tsx#L313) |
+| `/projects/:projectId` | `ProjectView` | [317](../../admin/src/router.tsx#L317) |
+| `/projects/:projectId/board` | `ProjectView` | [321](../../admin/src/router.tsx#L321) |
+| `/projects/:projectId/boards/:boardId/settings` | `BoardSettingsPage` | [325](../../admin/src/router.tsx#L325) |
+| `/projects/:projectId/backlog` | `ProjectView` | [329](../../admin/src/router.tsx#L329) |
+| `/projects/:projectId/insights` | `ProjectView` | [333](../../admin/src/router.tsx#L333) |
+| `/projects/:projectId/docs` | `ProjectView` | [337](../../admin/src/router.tsx#L337) |
+| `/projects/:projectId/settings` | `ProjectView` | [341](../../admin/src/router.tsx#L341) |
+| `/projects/:projectId/dashboards` | `ProjectView` | [345](../../admin/src/router.tsx#L345) |
+| `/projects/:projectId/dashboards/:dashboardId` | `ProjectDashboardPage` | [352](../../admin/src/router.tsx#L352) |
+| `/projects/:projectId/dashboards/:dashboardId/designer` | `ProjectDashboardPage` | [356](../../admin/src/router.tsx#L356) |
+| `/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId` | `ProjectDashboardPage` | [360](../../admin/src/router.tsx#L360) |
+| `/projects/:projectId/dashboards/:dashboardId/designer/tools/:toolId` | `ProjectDashboardPage` | [364](../../admin/src/router.tsx#L364) |
+| `/knowledge-base` | `KnowledgeBasePage` | [367](../../admin/src/router.tsx#L367) |
+| `/knowledge-base/latest` | `KnowledgeBasePage` | [368](../../admin/src/router.tsx#L368) |
+| `/knowledge-base/shared-with-me` | `KnowledgeBasePage` | [369](../../admin/src/router.tsx#L369) |
+| `/knowledge-base/agents` | `KnowledgeBasePage` | [370](../../admin/src/router.tsx#L370) |
+| `/knowledge-base/agents/:agentId` | `KnowledgeBasePage` | [371](../../admin/src/router.tsx#L371) |
+| `/knowledge-base/spaces/:spaceId` | `KnowledgeBasePage` | [372](../../admin/src/router.tsx#L372) |
+| `/knowledge-base/spaces/:spaceId/items/*` | `KnowledgeBasePage` | [373](../../admin/src/router.tsx#L373) |
+| `/knowledge-base/agents/:agentId/items/*` | `KnowledgeBasePage` | [374](../../admin/src/router.tsx#L374) |
+| `/projects/:projectId/docs/spaces/:spaceId` | `ProjectView` | [375](../../admin/src/router.tsx#L375) |
+| `/projects/:projectId/docs/spaces/:spaceId/items/*` | `ProjectView` | [376](../../admin/src/router.tsx#L376) |
+| `/knowledge-base/views/:productView` | `KnowledgeBasePage` | [377](../../admin/src/router.tsx#L377) |
+| `/comms` | `ContextualListRoute` | [379](../../admin/src/router.tsx#L379) |
+| `/mail` | `ConnectedMailPage` | [381](../../admin/src/router.tsx#L381) |
+| `/mail/:source/:accountId` | `ConnectedMailPage` | [382](../../admin/src/router.tsx#L382) |
+| `/mail/:source/:accountId/threads/:threadId` | `ConnectedMailPage` | [384](../../admin/src/router.tsx#L384) |
+| `/mail/:source/:accountId/compose` | `ConnectedMailPage` | [387](../../admin/src/router.tsx#L387) |
+| `/admin` | `ContextualListRoute` | [390](../../admin/src/router.tsx#L390) |
+| `/admin/agents` | `AgentsPage` | [392](../../admin/src/router.tsx#L392) |
+| `/admin/site-agents` | `SiteAgentsPage` | [393](../../admin/src/router.tsx#L393) |
+| `/admin/site-agents/new` | `NewSiteAgentPage` | [394](../../admin/src/router.tsx#L394) |
+| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | [395](../../admin/src/router.tsx#L395) |
+| `/admin/agents/new` | `NewAgentPage` | [396](../../admin/src/router.tsx#L396) |
+| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | [397](../../admin/src/router.tsx#L397) |
+| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | [398](../../admin/src/router.tsx#L398) |
+| `/admin/agents/:agentId/publish` | `AgentPublishPage` | [399](../../admin/src/router.tsx#L399) |
+| `/admin/agents/:agentId` | `AgentDetailPage` | [400](../../admin/src/router.tsx#L400) |
+| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | [401](../../admin/src/router.tsx#L401) |
+| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | [402](../../admin/src/router.tsx#L402) |
+| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | [403](../../admin/src/router.tsx#L403) |
+| `/admin/agent-store` | `AgentStorePage` | [404](../../admin/src/router.tsx#L404) |
+| `/admin/agent-store/:slug` | `AgentListingPage` | [405](../../admin/src/router.tsx#L405) |
+| `/admin/apps` | `AppsPage` | [406](../../admin/src/router.tsx#L406) |
+| `/admin/apps/:slug` | `AppDetailPage` | [407](../../admin/src/router.tsx#L407) |
+| `/admin/apps/integrations/:slug` | `IntegrationPage` | [408](../../admin/src/router.tsx#L408) |
+| `/admin/computers` | `ComputersPage` | [409](../../admin/src/router.tsx#L409) |
+| `/admin/computers/sessions` | `ExecutorSessionsPage` | [410](../../admin/src/router.tsx#L410) |
+| `/admin/computers/:executorId` | `ComputerDetailPage` | [411](../../admin/src/router.tsx#L411) |
+| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | [413](../../admin/src/router.tsx#L413) |
+| `/admin/automations` | `AutomationsPage` | [416](../../admin/src/router.tsx#L416) |
+| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | [418](../../admin/src/router.tsx#L418) |
+| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | [422](../../admin/src/router.tsx#L422) |
+| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | [426](../../admin/src/router.tsx#L426) |
+| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | [430](../../admin/src/router.tsx#L430) |
+| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | [434](../../admin/src/router.tsx#L434) |
+| `/admin/overview` | `OverviewPage` | [438](../../admin/src/router.tsx#L438) |
+| `/admin/people` | `PeoplePage` | [439](../../admin/src/router.tsx#L439) |
+| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | [441](../../admin/src/router.tsx#L441) |
+| `/admin/teams` | `TeamsPage` | [442](../../admin/src/router.tsx#L442) |
+| `/admin/teams/:teamId` | `TeamPage` | [443](../../admin/src/router.tsx#L443) |
+| `/admin/phone-numbers` | `SmsNumbersPage` | [444](../../admin/src/router.tsx#L444) |
+| `/admin/phone-numbers/new` | `SmsAddNumberPage` | [445](../../admin/src/router.tsx#L445) |
+| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | [446](../../admin/src/router.tsx#L446) |
+| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | [447](../../admin/src/router.tsx#L447) |
+| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | [448](../../admin/src/router.tsx#L448) |
+| `/admin/email-addresses` | `EmailAddressesPage` | [449](../../admin/src/router.tsx#L449) |
+| `/admin/email-addresses/new` | `AddEmailAddressPage` | [450](../../admin/src/router.tsx#L450) |
+| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | [451](../../admin/src/router.tsx#L451) |
+| `/admin/organisation` | `OrganizationPage` | [452](../../admin/src/router.tsx#L452) |
+| `/admin/models` | `ModelsPage` | [453](../../admin/src/router.tsx#L453) |
+| `/admin/connections` | `CompanyConnectionsPage` | [454](../../admin/src/router.tsx#L454) |
+| `/admin/connections/:accountId` | `CompanyAccountPage` | [455](../../admin/src/router.tsx#L455) |
+| `/admin/keys` | `KeysPage` | [456](../../admin/src/router.tsx#L456) |
+| `/admin/usage` | `UsagePage` | [457](../../admin/src/router.tsx#L457) |
+| `/admin/billing` | `BillingPage` | [458](../../admin/src/router.tsx#L458) |
+| `/admin/billing/cycles` | `BillingCyclesPage` | [459](../../admin/src/router.tsx#L459) |
+| `/admin/billing/invoices` | `BillingInvoicesPage` | [460](../../admin/src/router.tsx#L460) |
+| `/admin/security` | `AdminSecurityPage` | [461](../../admin/src/router.tsx#L461) |
+| `/admin/security/audit/:entryId` | `AuditEntryPage` | [462](../../admin/src/router.tsx#L462) |
+| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | [464](../../admin/src/router.tsx#L464) |
+| `/admin/advanced/tools` | `ToolsPage` | [468](../../admin/src/router.tsx#L468) |
+| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | [469](../../admin/src/router.tsx#L469) |
+| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | [470](../../admin/src/router.tsx#L470) |
+| `/admin/advanced/super-users` | `SuperUsersPage` | [471](../../admin/src/router.tsx#L471) |
+| `/admin/advanced/access-rules` | `PolicyPage` | [472](../../admin/src/router.tsx#L472) |
+| `/admin/advanced/announcements` | `AnnouncementsPage` | [473](../../admin/src/router.tsx#L473) |
+| `/admin/advanced/pricing` | `ModelPricingPage` | [474](../../admin/src/router.tsx#L474) |
+| `/admin/advanced/models` | `SuperModelsPage` | [475](../../admin/src/router.tsx#L475) |
+| `/admin/advanced/model-profiles` | `ModelProfilesPage` | [476](../../admin/src/router.tsx#L476) |
+| `/admin/advanced/telemetry` | `TelemetryPage` | [477](../../admin/src/router.tsx#L477) |
+| `/admin/advanced/skills` | `PlatformSkillsPage` | [478](../../admin/src/router.tsx#L478) |
+| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | [479](../../admin/src/router.tsx#L479) |
+| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | [480](../../admin/src/router.tsx#L480) |
+| `/admin/advanced/health` | `OpsHealthPage` | [481](../../admin/src/router.tsx#L481) |
+| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | [482](../../admin/src/router.tsx#L482) |
+| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | [483](../../admin/src/router.tsx#L483) |
+| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | [484](../../admin/src/router.tsx#L484) |
+| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | [486](../../admin/src/router.tsx#L486) |
+| `/admin/advanced/safeguarding` | `SafeguardingPage` | [490](../../admin/src/router.tsx#L490) |
+| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | [491](../../admin/src/router.tsx#L491) |
+| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | [492](../../admin/src/router.tsx#L492) |
+| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | [493](../../admin/src/router.tsx#L493) |
+| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | [495](../../admin/src/router.tsx#L495) |
+| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | [499](../../admin/src/router.tsx#L499) |
+| `/admin/advanced/push` | `PushCredentialsPage` | [502](../../admin/src/router.tsx#L502) |
+| `/admin/advanced/debug` | `SessionDebugPage` | [503](../../admin/src/router.tsx#L503) |
+| `/admin/personal/profile` | `SettingsProfilePage` | [506](../../admin/src/router.tsx#L506) |
+| `/admin/personal/notifications` | `NotificationsPage` | [507](../../admin/src/router.tsx#L507) |
+| `/admin/personal/appearance` | `AppearancePage` | [508](../../admin/src/router.tsx#L508) |
+| `/admin/personal/status` | `StatusesPage` | [509](../../admin/src/router.tsx#L509) |
+| `/admin/personal/status/:statusId` | `StatusDetailPage` | [510](../../admin/src/router.tsx#L510) |
+| `/admin/personal/google` | `GooglePage` | [511](../../admin/src/router.tsx#L511) |
+| `/admin/personal/google/:accountId` | `GoogleAccountPage` | [512](../../admin/src/router.tsx#L512) |
+| `/admin/personal/hubspot` | `RedirectRoute` | [513](../../admin/src/router.tsx#L513) |
+| `/admin/personal/accounts` | `ConnectionsPage` | [514](../../admin/src/router.tsx#L514) |
+| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | [515](../../admin/src/router.tsx#L515) |
+| `/admin/personal/computers` | `YourComputersPage` | [516](../../admin/src/router.tsx#L516) |
+| `/admin/personal/keys` | `SecretsPage` | [517](../../admin/src/router.tsx#L517) |
+| `/admin/personal/usage` | `PersonalUsagePage` | [518](../../admin/src/router.tsx#L518) |
+| `/admin/personal/security` | `PersonalSecurityRedirect` | [519](../../admin/src/router.tsx#L519) |
+| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | [521](../../admin/src/router.tsx#L521) |
+| `/settings` | `ContextualListRoute` | [525](../../admin/src/router.tsx#L525) |
+| `/settings/profile` | `SettingsProfilePage` | [526](../../admin/src/router.tsx#L526) |
+| `/settings/notifications` | `NotificationsPage` | [527](../../admin/src/router.tsx#L527) |
+| `/settings/appearance` | `AppearancePage` | [528](../../admin/src/router.tsx#L528) |
+| `/settings/status` | `StatusesPage` | [529](../../admin/src/router.tsx#L529) |
+| `/settings/status/:statusId` | `StatusDetailPage` | [530](../../admin/src/router.tsx#L530) |
+| `/settings/google` | `GooglePage` | [531](../../admin/src/router.tsx#L531) |
+| `/settings/google/:accountId` | `GoogleAccountPage` | [532](../../admin/src/router.tsx#L532) |
+| `/settings/hubspot` | `RedirectRoute` | [533](../../admin/src/router.tsx#L533) |
+| `/settings/accounts` | `ConnectionsPage` | [534](../../admin/src/router.tsx#L534) |
+| `/settings/accounts/:accountId` | `PersonalAccountPage` | [535](../../admin/src/router.tsx#L535) |
+| `/settings/computers` | `YourComputersPage` | [536](../../admin/src/router.tsx#L536) |
+| `/settings/keys` | `SecretsPage` | [537](../../admin/src/router.tsx#L537) |
+| `/settings/usage` | `PersonalUsagePage` | [538](../../admin/src/router.tsx#L538) |
+| `/settings/security` | `SecurityPage` | [539](../../admin/src/router.tsx#L539) |
+| `/settings/security/programs/:credentialId` | `PairedAgentDetailPage` | [541](../../admin/src/router.tsx#L541) |
+| `/alerts` | `AlertsPage` | [546](../../admin/src/router.tsx#L546) |
+| `/news` | `NewsPage` | [549](../../admin/src/router.tsx#L549) |
+| `/search` | `SearchPage` | [551](../../admin/src/router.tsx#L551) |
+| `/feedback` | `FeedbackPage` | [555](../../admin/src/router.tsx#L555) |
+| `*` | `NotFoundPage` | [563](../../admin/src/router.tsx#L563) |
 
 ### admin/src/router-clients-routes.tsx
 
-37 literal route declarations.
+39 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/comms/tasks` | `CommsTasksPage` | [41](../../admin/src/router-clients-routes.tsx#L41) |
-| `/comms/tasks/:taskId` | `CommsTaskDetailPage` | [42](../../admin/src/router-clients-routes.tsx#L42) |
-| `/comms/dashboard` | `CommsDashboardPage` | [43](../../admin/src/router-clients-routes.tsx#L43) |
-| `/comms/inbox` | `CommsPage` | [45](../../admin/src/router-clients-routes.tsx#L45) |
-| `/comms/conversations/:id` | `CommsPage` | [46](../../admin/src/router-clients-routes.tsx#L46) |
-| `/comms/conversations/:id/client` | `CommsPage` | [47](../../admin/src/router-clients-routes.tsx#L47) |
-| `/comms/accounts` | `CommsAccountsPage` | [48](../../admin/src/router-clients-routes.tsx#L48) |
-| `/comms/accounts/connect` | `CommsConnectMetaPage` | [49](../../admin/src/router-clients-routes.tsx#L49) |
-| `/comms/accounts/:id/activity/threads/:threadId/replies/:rootMessageId` | `CommsActivityPage` | [50](../../admin/src/router-clients-routes.tsx#L50) |
-| `/comms/accounts/:id/activity/threads/:threadId` | `CommsActivityPage` | [52](../../admin/src/router-clients-routes.tsx#L52) |
-| `/comms/accounts/:id/activity` | `CommsActivityPage` | [53](../../admin/src/router-clients-routes.tsx#L53) |
-| `/comms/accounts/:id` | `CommsAccountsPage` | [54](../../admin/src/router-clients-routes.tsx#L54) |
-| `/comms/customers` | `CommsContactsPage` | [55](../../admin/src/router-clients-routes.tsx#L55) |
-| `/comms/customers/:contactId` | `CommsContactDetailPage` | [56](../../admin/src/router-clients-routes.tsx#L56) |
-| `/comms/customers/:provider/:teamId/:recordId` | `CommsCustomerDetailPage` | [57](../../admin/src/router-clients-routes.tsx#L57) |
-| `/comms/locations` | `CommsLocationsPage` | [58](../../admin/src/router-clients-routes.tsx#L58) |
-| `/comms/objects/:provider/:teamId` | `CommsObjectsPage` | [59](../../admin/src/router-clients-routes.tsx#L59) |
-| `/comms/objects/:provider/:teamId/:objectId` | `CommsObjectsPage` | [60](../../admin/src/router-clients-routes.tsx#L60) |
-| `/comms/records/:provider/:teamId/:objectId/:recordId` | `CommsRecordDetailPage` | [61](../../admin/src/router-clients-routes.tsx#L61) |
-| `/comms/profile-model/:provider/:teamId` | `CommsProfileModelPage` | [62](../../admin/src/router-clients-routes.tsx#L62) |
-| `/comms/businesses` | `CommsBusinessesPage` | [63](../../admin/src/router-clients-routes.tsx#L63) |
-| `/comms/businesses/:provider/:teamId/:recordId` | `CommsBusinessDetailPage` | [64](../../admin/src/router-clients-routes.tsx#L64) |
-| `/comms/fields/:kind` | `CommsCrmFieldsPage` | [65](../../admin/src/router-clients-routes.tsx#L65) |
-| `/comms/crm-settings` | `CommsCrmSettingsPage` | [66](../../admin/src/router-clients-routes.tsx#L66) |
-| `/comms/saved-replies` | `CommsSavedRepliesPage` | [67](../../admin/src/router-clients-routes.tsx#L67) |
-| `/comms/translation-settings` | `CommsTranslationSettingsPage` | [68](../../admin/src/router-clients-routes.tsx#L68) |
-| `/comms/newsletter` | `CommsNewsletterPage` | [69](../../admin/src/router-clients-routes.tsx#L69) |
-| `/comms/newsletter/campaigns/:campaignId` | `CommsNewsletterCampaignPage` | [70](../../admin/src/router-clients-routes.tsx#L70) |
-| `/comms/newsletter/campaigns/:campaignId/content` | `CommsNewsletterContentPage` | [71](../../admin/src/router-clients-routes.tsx#L71) |
-| `/comms/newsletter/forms/:formId` | `CommsNewsletterFormPage` | [72](../../admin/src/router-clients-routes.tsx#L72) |
-| `/comms/outbox` | `CommsOutboxPage` | [73](../../admin/src/router-clients-routes.tsx#L73) |
-| `/comms/outbox/:itemId` | `CommsOutboxPage` | [74](../../admin/src/router-clients-routes.tsx#L74) |
-| `/comms/outreach` | `CommsOutreachHomePage` | [75](../../admin/src/router-clients-routes.tsx#L75) |
-| `/comms/outreach/batches/:batchId` | `CommsOutreachBatchPage` | [76](../../admin/src/router-clients-routes.tsx#L76) |
-| `/comms/outreach/templates/:templateId` | `CommsOutreachTemplatePage` | [77](../../admin/src/router-clients-routes.tsx#L77) |
-| `/comms/contact-forms` | `CommsContactFormsPage` | [78](../../admin/src/router-clients-routes.tsx#L78) |
-| `/comms/contact-forms/:formId` | `CommsContactFormPage` | [79](../../admin/src/router-clients-routes.tsx#L79) |
+| `/comms/tasks` | `CommsTasksPage` | [43](../../admin/src/router-clients-routes.tsx#L43) |
+| `/comms/tasks/:taskId` | `CommsTaskDetailPage` | [44](../../admin/src/router-clients-routes.tsx#L44) |
+| `/comms/dashboard` | `CommsDashboardPage` | [45](../../admin/src/router-clients-routes.tsx#L45) |
+| `/comms/inbox` | `CommsPage` | [47](../../admin/src/router-clients-routes.tsx#L47) |
+| `/comms/conversations/:id` | `CommsPage` | [48](../../admin/src/router-clients-routes.tsx#L48) |
+| `/comms/conversations/:id/client` | `CommsPage` | [49](../../admin/src/router-clients-routes.tsx#L49) |
+| `/comms/accounts` | `CommsAccountsPage` | [50](../../admin/src/router-clients-routes.tsx#L50) |
+| `/comms/accounts/connect` | `CommsConnectMetaPage` | [51](../../admin/src/router-clients-routes.tsx#L51) |
+| `/comms/accounts/:id/activity/threads/:threadId/replies/:rootMessageId` | `CommsActivityPage` | [52](../../admin/src/router-clients-routes.tsx#L52) |
+| `/comms/accounts/:id/activity/threads/:threadId` | `CommsActivityPage` | [54](../../admin/src/router-clients-routes.tsx#L54) |
+| `/comms/accounts/:id/activity` | `CommsActivityPage` | [55](../../admin/src/router-clients-routes.tsx#L55) |
+| `/comms/accounts/:id` | `CommsAccountsPage` | [56](../../admin/src/router-clients-routes.tsx#L56) |
+| `/comms/customers` | `CommsContactsPage` | [57](../../admin/src/router-clients-routes.tsx#L57) |
+| `/comms/customers/:contactId` | `CommsContactDetailPage` | [58](../../admin/src/router-clients-routes.tsx#L58) |
+| `/comms/customers/:provider/:teamId/:recordId` | `CommsCustomerDetailPage` | [59](../../admin/src/router-clients-routes.tsx#L59) |
+| `/comms/locations` | `CommsLocationsPage` | [60](../../admin/src/router-clients-routes.tsx#L60) |
+| `/comms/objects/:provider/:teamId` | `CommsObjectsPage` | [61](../../admin/src/router-clients-routes.tsx#L61) |
+| `/comms/objects/:provider/:teamId/:objectId` | `CommsObjectsPage` | [62](../../admin/src/router-clients-routes.tsx#L62) |
+| `/comms/records/:provider/:teamId/:objectId/:recordId` | `CommsRecordDetailPage` | [63](../../admin/src/router-clients-routes.tsx#L63) |
+| `/comms/profile-model/:provider/:teamId` | `CommsProfileModelPage` | [64](../../admin/src/router-clients-routes.tsx#L64) |
+| `/comms/businesses` | `CommsBusinessesPage` | [65](../../admin/src/router-clients-routes.tsx#L65) |
+| `/comms/businesses/:provider/:teamId/:recordId` | `CommsBusinessDetailPage` | [66](../../admin/src/router-clients-routes.tsx#L66) |
+| `/comms/fields/:kind` | `CommsCrmFieldsPage` | [67](../../admin/src/router-clients-routes.tsx#L67) |
+| `/comms/crm-settings` | `CommsCrmSettingsPage` | [68](../../admin/src/router-clients-routes.tsx#L68) |
+| `/comms/saved-replies` | `CommsSavedRepliesPage` | [69](../../admin/src/router-clients-routes.tsx#L69) |
+| `/comms/email-tracking` | `CommsTrackingSettingsPage` | [70](../../admin/src/router-clients-routes.tsx#L70) |
+| `/comms/sales-lifecycle` | `CommsSalesLifecyclePage` | [71](../../admin/src/router-clients-routes.tsx#L71) |
+| `/comms/translation-settings` | `CommsTranslationSettingsPage` | [72](../../admin/src/router-clients-routes.tsx#L72) |
+| `/comms/newsletter` | `CommsNewsletterPage` | [73](../../admin/src/router-clients-routes.tsx#L73) |
+| `/comms/newsletter/campaigns/:campaignId` | `CommsNewsletterCampaignPage` | [74](../../admin/src/router-clients-routes.tsx#L74) |
+| `/comms/newsletter/campaigns/:campaignId/content` | `CommsNewsletterContentPage` | [75](../../admin/src/router-clients-routes.tsx#L75) |
+| `/comms/newsletter/forms/:formId` | `CommsNewsletterFormPage` | [76](../../admin/src/router-clients-routes.tsx#L76) |
+| `/comms/outbox` | `CommsOutboxPage` | [77](../../admin/src/router-clients-routes.tsx#L77) |
+| `/comms/outbox/:itemId` | `CommsOutboxPage` | [78](../../admin/src/router-clients-routes.tsx#L78) |
+| `/comms/outreach` | `CommsOutreachHomePage` | [79](../../admin/src/router-clients-routes.tsx#L79) |
+| `/comms/outreach/batches/:batchId` | `CommsOutreachBatchPage` | [80](../../admin/src/router-clients-routes.tsx#L80) |
+| `/comms/outreach/templates/:templateId` | `CommsOutreachTemplatePage` | [81](../../admin/src/router-clients-routes.tsx#L81) |
+| `/comms/contact-forms` | `CommsContactFormsPage` | [82](../../admin/src/router-clients-routes.tsx#L82) |
+| `/comms/contact-forms/:formId` | `CommsContactFormPage` | [83](../../admin/src/router-clients-routes.tsx#L83) |
 
 ### web/src/pages/registry.ts
 
-41 literal route declarations.
+51 literal route declarations.
 
 | Route declaration | Owner hint | Source line |
 | --- | --- | --- |
-| `/sales` | `Parent-owned pane or registry entry` | [129](../../web/src/pages/registry.ts#L129) |
-| `/crm` | `Parent-owned pane or registry entry` | [136](../../web/src/pages/registry.ts#L136) |
-| `/employees` | `Parent-owned pane or registry entry` | [143](../../web/src/pages/registry.ts#L143) |
-| `/browsers` | `Parent-owned pane or registry entry` | [150](../../web/src/pages/registry.ts#L150) |
-| `/agents` | `Parent-owned pane or registry entry` | [157](../../web/src/pages/registry.ts#L157) |
-| `/project-management` | `Parent-owned pane or registry entry` | [164](../../web/src/pages/registry.ts#L164) |
-| `/shared-documents` | `Parent-owned pane or registry entry` | [171](../../web/src/pages/registry.ts#L171) |
-| `/development` | `Parent-owned pane or registry entry` | [178](../../web/src/pages/registry.ts#L178) |
-| `/local-ai` | `Parent-owned pane or registry entry` | [185](../../web/src/pages/registry.ts#L185) |
-| `/site-agents` | `Parent-owned pane or registry entry` | [203](../../web/src/pages/registry.ts#L203) |
-| `/docs` | `Parent-owned pane or registry entry` | [211](../../web/src/pages/registry.ts#L211) |
-| `/docs/agents` | `Parent-owned pane or registry entry` | [219](../../web/src/pages/registry.ts#L219) |
-| `/docs/agent-conversations` | `Parent-owned pane or registry entry` | [227](../../web/src/pages/registry.ts#L227) |
-| `/docs/agent-automations` | `Parent-owned pane or registry entry` | [235](../../web/src/pages/registry.ts#L235) |
-| `/docs/projects` | `Parent-owned pane or registry entry` | [243](../../web/src/pages/registry.ts#L243) |
-| `/docs/boards` | `Parent-owned pane or registry entry` | [251](../../web/src/pages/registry.ts#L251) |
-| `/docs/board-sources` | `Parent-owned pane or registry entry` | [260](../../web/src/pages/registry.ts#L260) |
-| `/docs/dashboards` | `Parent-owned pane or registry entry` | [268](../../web/src/pages/registry.ts#L268) |
-| `/docs/documents` | `Parent-owned pane or registry entry` | [276](../../web/src/pages/registry.ts#L276) |
-| `/docs/spreadsheets` | `Parent-owned pane or registry entry` | [284](../../web/src/pages/registry.ts#L284) |
-| `/docs/folder-sync` | `Parent-owned pane or registry entry` | [293](../../web/src/pages/registry.ts#L293) |
-| `/docs/clients` | `Parent-owned pane or registry entry` | [301](../../web/src/pages/registry.ts#L301) |
-| `/docs/crm` | `Parent-owned pane or registry entry` | [309](../../web/src/pages/registry.ts#L309) |
-| `/docs/customer-channels` | `Parent-owned pane or registry entry` | [318](../../web/src/pages/registry.ts#L318) |
-| `/docs/newsletters` | `Parent-owned pane or registry entry` | [326](../../web/src/pages/registry.ts#L326) |
-| `/docs/outreach` | `Parent-owned pane or registry entry` | [334](../../web/src/pages/registry.ts#L334) |
-| `/docs/sales-agent` | `Parent-owned pane or registry entry` | [342](../../web/src/pages/registry.ts#L342) |
-| `/docs/browsers` | `Parent-owned pane or registry entry` | [350](../../web/src/pages/registry.ts#L350) |
-| `/docs/development` | `Parent-owned pane or registry entry` | [358](../../web/src/pages/registry.ts#L358) |
-| `/docs/installation` | `Parent-owned pane or registry entry` | [366](../../web/src/pages/registry.ts#L366) |
-| `/docs/api` | `Parent-owned pane or registry entry` | [374](../../web/src/pages/registry.ts#L374) |
-| `/docs/connect` | `Parent-owned pane or registry entry` | [382](../../web/src/pages/registry.ts#L382) |
-| `/docs/mcp` | `Parent-owned pane or registry entry` | [390](../../web/src/pages/registry.ts#L390) |
-| `/docs/executors` | `Parent-owned pane or registry entry` | [398](../../web/src/pages/registry.ts#L398) |
-| `/docs/executor-setup` | `Parent-owned pane or registry entry` | [407](../../web/src/pages/registry.ts#L407) |
-| `/docs/local-models` | `Parent-owned pane or registry entry` | [416](../../web/src/pages/registry.ts#L416) |
-| `/eu` | `Parent-owned pane or registry entry` | [423](../../web/src/pages/registry.ts#L423) |
-| `/download` | `Parent-owned pane or registry entry` | [432](../../web/src/pages/registry.ts#L432) |
-| `/contact` | `Parent-owned pane or registry entry` | [440](../../web/src/pages/registry.ts#L440) |
-| `/terms` | `Parent-owned pane or registry entry` | [448](../../web/src/pages/registry.ts#L448) |
-| `/privacy` | `Parent-owned pane or registry entry` | [456](../../web/src/pages/registry.ts#L456) |
+| `/new-business` | `Parent-owned pane or registry entry` | [141](../../web/src/pages/registry.ts#L141) |
+| `/sales` | `Parent-owned pane or registry entry` | [149](../../web/src/pages/registry.ts#L149) |
+| `/crm` | `Parent-owned pane or registry entry` | [156](../../web/src/pages/registry.ts#L156) |
+| `/marketing` | `Parent-owned pane or registry entry` | [165](../../web/src/pages/registry.ts#L165) |
+| `/communication` | `Parent-owned pane or registry entry` | [173](../../web/src/pages/registry.ts#L173) |
+| `/support` | `Parent-owned pane or registry entry` | [181](../../web/src/pages/registry.ts#L181) |
+| `/employees` | `Parent-owned pane or registry entry` | [188](../../web/src/pages/registry.ts#L188) |
+| `/browsers` | `Parent-owned pane or registry entry` | [195](../../web/src/pages/registry.ts#L195) |
+| `/agents` | `Parent-owned pane or registry entry` | [202](../../web/src/pages/registry.ts#L202) |
+| `/project-management` | `Parent-owned pane or registry entry` | [209](../../web/src/pages/registry.ts#L209) |
+| `/shared-documents` | `Parent-owned pane or registry entry` | [216](../../web/src/pages/registry.ts#L216) |
+| `/development` | `Parent-owned pane or registry entry` | [223](../../web/src/pages/registry.ts#L223) |
+| `/local-ai` | `Parent-owned pane or registry entry` | [230](../../web/src/pages/registry.ts#L230) |
+| `/dictation` | `Parent-owned pane or registry entry` | [237](../../web/src/pages/registry.ts#L237) |
+| `/site-agents` | `Parent-owned pane or registry entry` | [255](../../web/src/pages/registry.ts#L255) |
+| `/docs` | `Parent-owned pane or registry entry` | [263](../../web/src/pages/registry.ts#L263) |
+| `/docs/agents` | `Parent-owned pane or registry entry` | [271](../../web/src/pages/registry.ts#L271) |
+| `/docs/agent-conversations` | `Parent-owned pane or registry entry` | [279](../../web/src/pages/registry.ts#L279) |
+| `/docs/agent-automations` | `Parent-owned pane or registry entry` | [287](../../web/src/pages/registry.ts#L287) |
+| `/docs/projects` | `Parent-owned pane or registry entry` | [295](../../web/src/pages/registry.ts#L295) |
+| `/docs/boards` | `Parent-owned pane or registry entry` | [303](../../web/src/pages/registry.ts#L303) |
+| `/docs/board-sources` | `Parent-owned pane or registry entry` | [312](../../web/src/pages/registry.ts#L312) |
+| `/docs/dashboards` | `Parent-owned pane or registry entry` | [320](../../web/src/pages/registry.ts#L320) |
+| `/docs/documents` | `Parent-owned pane or registry entry` | [328](../../web/src/pages/registry.ts#L328) |
+| `/docs/spreadsheets` | `Parent-owned pane or registry entry` | [336](../../web/src/pages/registry.ts#L336) |
+| `/docs/tables` | `Parent-owned pane or registry entry` | [344](../../web/src/pages/registry.ts#L344) |
+| `/docs/folder-sync` | `Parent-owned pane or registry entry` | [353](../../web/src/pages/registry.ts#L353) |
+| `/docs/clients` | `Parent-owned pane or registry entry` | [361](../../web/src/pages/registry.ts#L361) |
+| `/docs/crm` | `Parent-owned pane or registry entry` | [369](../../web/src/pages/registry.ts#L369) |
+| `/docs/customer-channels` | `Parent-owned pane or registry entry` | [378](../../web/src/pages/registry.ts#L378) |
+| `/docs/newsletters` | `Parent-owned pane or registry entry` | [386](../../web/src/pages/registry.ts#L386) |
+| `/docs/outreach` | `Parent-owned pane or registry entry` | [394](../../web/src/pages/registry.ts#L394) |
+| `/docs/sales-agent` | `Parent-owned pane or registry entry` | [402](../../web/src/pages/registry.ts#L402) |
+| `/docs/browsers` | `Parent-owned pane or registry entry` | [410](../../web/src/pages/registry.ts#L410) |
+| `/docs/development` | `Parent-owned pane or registry entry` | [418](../../web/src/pages/registry.ts#L418) |
+| `/docs/installation` | `Parent-owned pane or registry entry` | [426](../../web/src/pages/registry.ts#L426) |
+| `/docs/people` | `Parent-owned pane or registry entry` | [434](../../web/src/pages/registry.ts#L434) |
+| `/docs/your-settings` | `Parent-owned pane or registry entry` | [442](../../web/src/pages/registry.ts#L442) |
+| `/docs/billing` | `Parent-owned pane or registry entry` | [450](../../web/src/pages/registry.ts#L450) |
+| `/docs/api` | `Parent-owned pane or registry entry` | [458](../../web/src/pages/registry.ts#L458) |
+| `/docs/connect` | `Parent-owned pane or registry entry` | [466](../../web/src/pages/registry.ts#L466) |
+| `/docs/mcp` | `Parent-owned pane or registry entry` | [474](../../web/src/pages/registry.ts#L474) |
+| `/docs/microsoft-365` | `Parent-owned pane or registry entry` | [482](../../web/src/pages/registry.ts#L482) |
+| `/docs/executors` | `Parent-owned pane or registry entry` | [490](../../web/src/pages/registry.ts#L490) |
+| `/docs/executor-setup` | `Parent-owned pane or registry entry` | [499](../../web/src/pages/registry.ts#L499) |
+| `/docs/local-models` | `Parent-owned pane or registry entry` | [508](../../web/src/pages/registry.ts#L508) |
+| `/eu` | `Parent-owned pane or registry entry` | [515](../../web/src/pages/registry.ts#L515) |
+| `/download` | `Parent-owned pane or registry entry` | [524](../../web/src/pages/registry.ts#L524) |
+| `/contact` | `Parent-owned pane or registry entry` | [532](../../web/src/pages/registry.ts#L532) |
+| `/terms` | `Parent-owned pane or registry entry` | [540](../../web/src/pages/registry.ts#L540) |
+| `/privacy` | `Parent-owned pane or registry entry` | [548](../../web/src/pages/registry.ts#L548) |
 
 Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
@@ -274,577 +304,25 @@ Public web additionally mounts `/` and `*` in `web/src/routes.tsx`.
 
 Every TSX source under the UI roots is listed below by directory. Hooks and fixture files can also use TSX; this is a completeness index, not a screen count. Native Swift/Rust surfaces are separate renderer implementations; see the catalog boundary section.
 
-### admin/src: 1592 TSX files
+[Admin source map](admin-source-map.md) (1954 TSX files)
 
-**admin/src/bridges**
-
-[AttentionDisplayManager](../../admin/src/bridges/AttentionDisplayManager.tsx), [DirectDesktopUpdatePrompt](../../admin/src/bridges/DirectDesktopUpdatePrompt.tsx), [DirectoryRealtimeBridge](../../admin/src/bridges/DirectoryRealtimeBridge.tsx), [ExternalAuthRouterBridge](../../admin/src/bridges/ExternalAuthRouterBridge.tsx), [MessageNotificationBridge](../../admin/src/bridges/MessageNotificationBridge.tsx), [NativeChromeThemeBridge](../../admin/src/bridges/NativeChromeThemeBridge.tsx), [NativeKelpieBridge](../../admin/src/bridges/NativeKelpieBridge.tsx), [NativeNavigationTabsBridge](../../admin/src/bridges/NativeNavigationTabsBridge.tsx), [NativeProjectShortcuts](../../admin/src/bridges/NativeProjectShortcuts.tsx), [NativeShellBridge](../../admin/src/bridges/NativeShellBridge.tsx), [PushSurfacePresenceHeartbeat](../../admin/src/bridges/PushSurfacePresenceHeartbeat.tsx)
-
-**admin/src/components/features/accounts**
-
-[AccountStatusPill](../../admin/src/components/features/accounts/AccountStatusPill.tsx), [AccountUsedIn](../../admin/src/components/features/accounts/AccountUsedIn.tsx), [AccountsList](../../admin/src/components/features/accounts/AccountsList.tsx), [AllowAgents](../../admin/src/components/features/accounts/AllowAgents.tsx), [CheckAccess](../../admin/src/components/features/accounts/CheckAccess.tsx), [CheckAccessDialog](../../admin/src/components/features/accounts/CheckAccessDialog.tsx), [MailActionChoice](../../admin/src/components/features/accounts/MailActionChoice.tsx), [MailAutomationSettings](../../admin/src/components/features/accounts/MailAutomationSettings.tsx), [MailSyncSettings](../../admin/src/components/features/accounts/MailSyncSettings.tsx)
-
-**admin/src/components/features/agent-store**
-
-[AgentListingCard](../../admin/src/components/features/agent-store/AgentListingCard.tsx), [AgentListingHero](../../admin/src/components/features/agent-store/AgentListingHero.tsx), [AgentStoreBuiltIn](../../admin/src/components/features/agent-store/AgentStoreBuiltIn.tsx), [AgentStoreCatalogue](../../admin/src/components/features/agent-store/AgentStoreCatalogue.tsx), [AgentStoreMine](../../admin/src/components/features/agent-store/AgentStoreMine.tsx), [AgentStoreSection](../../admin/src/components/features/agent-store/AgentStoreSection.tsx), [AgentStoreShelf](../../admin/src/components/features/agent-store/AgentStoreShelf.tsx), [AgentStoreToolbar](../../admin/src/components/features/agent-store/AgentStoreToolbar.tsx), [InstallListingDialog](../../admin/src/components/features/agent-store/InstallListingDialog.tsx), [ListingAboutTab](../../admin/src/components/features/agent-store/ListingAboutTab.tsx), [ListingAvatar](../../admin/src/components/features/agent-store/ListingAvatar.tsx), [ListingChecksTab](../../admin/src/components/features/agent-store/ListingChecksTab.tsx), [ListingInsideTab](../../admin/src/components/features/agent-store/ListingInsideTab.tsx), [ListingItemList](../../admin/src/components/features/agent-store/ListingItemList.tsx), [ListingItemReader](../../admin/src/components/features/agent-store/ListingItemReader.tsx), [ListingManageTab](../../admin/src/components/features/agent-store/ListingManageTab.tsx), [ListingTrustMark](../../admin/src/components/features/agent-store/ListingTrustMark.tsx), [ListingVersionsTab](../../admin/src/components/features/agent-store/ListingVersionsTab.tsx), [PublishAgentPicker](../../admin/src/components/features/agent-store/PublishAgentPicker.tsx)
-
-**admin/src/components/features/agent-store/publish**
-
-[PublishChooseStep](../../admin/src/components/features/agent-store/publish/PublishChooseStep.tsx), [PublishDiff](../../admin/src/components/features/agent-store/publish/PublishDiff.tsx), [PublishFindingRow](../../admin/src/components/features/agent-store/publish/PublishFindingRow.tsx), [PublishItemPanel](../../admin/src/components/features/agent-store/publish/PublishItemPanel.tsx), [PublishItemRows](../../admin/src/components/features/agent-store/publish/PublishItemRows.tsx), [PublishListingFields](../../admin/src/components/features/agent-store/publish/PublishListingFields.tsx), [PublishReviewStep](../../admin/src/components/features/agent-store/publish/PublishReviewStep.tsx), [PublishStrip](../../admin/src/components/features/agent-store/publish/PublishStrip.tsx), [PublishTravelGroup](../../admin/src/components/features/agent-store/publish/PublishTravelGroup.tsx), [PublishWaiting](../../admin/src/components/features/agent-store/publish/PublishWaiting.tsx)
-
-**admin/src/components/features/agent-store/review**
-
-[ReviewDecisionBar](../../admin/src/components/features/agent-store/review/ReviewDecisionBar.tsx), [ReviewQueue](../../admin/src/components/features/agent-store/review/ReviewQueue.tsx)
-
-**admin/src/components/features/agents**
-
-[AgentAvailability](../../admin/src/components/features/agents/AgentAvailability.tsx), [AgentAvailableTools](../../admin/src/components/features/agents/AgentAvailableTools.tsx), [AgentAvatarDraftPanel](../../admin/src/components/features/agents/AgentAvatarDraftPanel.tsx), [AgentAvatarGenerationIndicator](../../admin/src/components/features/agents/AgentAvatarGenerationIndicator.tsx), [AgentAvatarQuickEdit](../../admin/src/components/features/agents/AgentAvatarQuickEdit.tsx), [AgentDeleteDialog](../../admin/src/components/features/agents/AgentDeleteDialog.tsx), [AgentDetailDrawer](../../admin/src/components/features/agents/AgentDetailDrawer.tsx), [AgentDocumentsTab](../../admin/src/components/features/agents/AgentDocumentsTab.tsx), [AgentDoneSchedules](../../admin/src/components/features/agents/AgentDoneSchedules.tsx), [AgentEmailSection](../../admin/src/components/features/agents/AgentEmailSection.tsx), [AgentIdentityBlock](../../admin/src/components/features/agents/AgentIdentityBlock.tsx), [AgentLearningPane](../../admin/src/components/features/agents/AgentLearningPane.tsx), [AgentMemoryDetail](../../admin/src/components/features/agents/AgentMemoryDetail.tsx), [AgentMessagePreview](../../admin/src/components/features/agents/AgentMessagePreview.tsx), [AgentOwnerCell](../../admin/src/components/features/agents/AgentOwnerCell.tsx), [AgentOwnershipState](../../admin/src/components/features/agents/AgentOwnershipState.tsx), [AgentRunFailuresPanel](../../admin/src/components/features/agents/AgentRunFailuresPanel.tsx), [AgentScheduleTab](../../admin/src/components/features/agents/AgentScheduleTab.tsx), [AgentTriggerPanel](../../admin/src/components/features/agents/AgentTriggerPanel.tsx), [AgentTriggerRow](../../admin/src/components/features/agents/AgentTriggerRow.tsx), [AgentVisibilityPicker](../../admin/src/components/features/agents/AgentVisibilityPicker.tsx), [AgentsHomeTabs](../../admin/src/components/features/agents/AgentsHomeTabs.tsx), [AgentsList](../../admin/src/components/features/agents/AgentsList.tsx), [AgentsTable](../../admin/src/components/features/agents/AgentsTable.tsx), [LearningRevisionEditor](../../admin/src/components/features/agents/LearningRevisionEditor.tsx), [PrivateAgentHomeLink](../../admin/src/components/features/agents/PrivateAgentHomeLink.tsx), [SubAgentTree](../../admin/src/components/features/agents/SubAgentTree.tsx), [ToolExecutionLog](../../admin/src/components/features/agents/ToolExecutionLog.tsx)
-
-**admin/src/components/features/agents/conversations**
-
-[AgentConversationBrowser](../../admin/src/components/features/agents/conversations/AgentConversationBrowser.tsx), [AgentConversationList](../../admin/src/components/features/agents/conversations/AgentConversationList.tsx), [AgentConversationStart](../../admin/src/components/features/agents/conversations/AgentConversationStart.tsx), [AgentConversationsPanel](../../admin/src/components/features/agents/conversations/AgentConversationsPanel.tsx), [AgentSessionHome](../../admin/src/components/features/agents/conversations/AgentSessionHome.tsx), [SidebarConversationsBranch](../../admin/src/components/features/agents/conversations/SidebarConversationsBranch.tsx)
-
-**admin/src/components/features/agents/designer**
-
-[AgentCreationModeTabs](../../admin/src/components/features/agents/designer/AgentCreationModeTabs.tsx), [AgentModelField](../../admin/src/components/features/agents/designer/AgentModelField.tsx), [AgentSpeechFieldset](../../admin/src/components/features/agents/designer/AgentSpeechFieldset.tsx), [DesignerAssistantPanelContext](../../admin/src/components/features/agents/designer/DesignerAssistantPanelContext.tsx), [DesignerChat](../../admin/src/components/features/agents/designer/DesignerChat.tsx), [ModelCombobox](../../admin/src/components/features/agents/designer/ModelCombobox.tsx), [ModelUnavailableNotice](../../admin/src/components/features/agents/designer/ModelUnavailableNotice.tsx), [ToolGroupSwitch](../../admin/src/components/features/agents/designer/ToolGroupSwitch.tsx), [ToolPicker](../../admin/src/components/features/agents/designer/ToolPicker.tsx)
-
-**admin/src/components/features/agents/page**
-
-[AgentAboutTab](../../admin/src/components/features/agents/page/AgentAboutTab.tsx), [AgentAccessTab](../../admin/src/components/features/agents/page/AgentAccessTab.tsx), [AgentActivityTab](../../admin/src/components/features/agents/page/AgentActivityTab.tsx), [AgentAdvancedTab](../../admin/src/components/features/agents/page/AgentAdvancedTab.tsx), [AgentConfigFields](../../admin/src/components/features/agents/page/AgentConfigFields.tsx), [AgentCoreRestore](../../admin/src/components/features/agents/page/AgentCoreRestore.tsx), [AgentLeaveGuard](../../admin/src/components/features/agents/page/AgentLeaveGuard.tsx), [AgentPage](../../admin/src/components/features/agents/page/AgentPage.tsx), [AgentPageHeader](../../admin/src/components/features/agents/page/AgentPageHeader.tsx), [AgentPageIntro](../../admin/src/components/features/agents/page/AgentPageIntro.tsx), [AgentSaveLine](../../admin/src/components/features/agents/page/AgentSaveLine.tsx), [AgentSkillsTab](../../admin/src/components/features/agents/page/AgentSkillsTab.tsx), [AgentSubAgentsTab](../../admin/src/components/features/agents/page/AgentSubAgentsTab.tsx), [AgentTelephoneVoiceSettings](../../admin/src/components/features/agents/page/AgentTelephoneVoiceSettings.tsx), [BuiltInAgentNote](../../admin/src/components/features/agents/page/BuiltInAgentNote.tsx), [NewAgentFlow](../../admin/src/components/features/agents/page/NewAgentFlow.tsx), [SpecialistJobRuns](../../admin/src/components/features/agents/page/SpecialistJobRuns.tsx), [SpecialistRelationshipEditor](../../admin/src/components/features/agents/page/SpecialistRelationshipEditor.tsx)
-
-**admin/src/components/features/agents/setup**
-
-[AgentDraftSummary](../../admin/src/components/features/agents/setup/AgentDraftSummary.tsx), [CapabilityChoice](../../admin/src/components/features/agents/setup/CapabilityChoice.tsx), [CapabilitySection](../../admin/src/components/features/agents/setup/CapabilitySection.tsx), [WebAccessSwitch](../../admin/src/components/features/agents/setup/WebAccessSwitch.tsx)
-
-**admin/src/components/features/agents/todos**
-
-[AgentTodosTab](../../admin/src/components/features/agents/todos/AgentTodosTab.tsx), [ScheduledTodoTemplate](../../admin/src/components/features/agents/todos/ScheduledTodoTemplate.tsx), [TodoInstanceCard](../../admin/src/components/features/agents/todos/TodoInstanceCard.tsx), [TodoItemEditor](../../admin/src/components/features/agents/todos/TodoItemEditor.tsx), [TodoStepMark](../../admin/src/components/features/agents/todos/TodoStepMark.tsx), [TodoTemplateCard](../../admin/src/components/features/agents/todos/TodoTemplateCard.tsx), [TodoThreadLink](../../admin/src/components/features/agents/todos/TodoThreadLink.tsx)
-
-**admin/src/components/features/announcements**
-
-[AnnouncementStrip](../../admin/src/components/features/announcements/AnnouncementStrip.tsx), [BannerEditor](../../admin/src/components/features/announcements/BannerEditor.tsx), [NewsContent](../../admin/src/components/features/announcements/NewsContent.tsx), [NewsEditorDialog](../../admin/src/components/features/announcements/NewsEditorDialog.tsx), [NewsNotificationBridge](../../admin/src/components/features/announcements/NewsNotificationBridge.tsx)
-
-**admin/src/components/features/apps**
-
-[AppAgentAccessList](../../admin/src/components/features/apps/AppAgentAccessList.tsx), [AppAgentsWithAccess](../../admin/src/components/features/apps/AppAgentsWithAccess.tsx), [AppBoardSourceAction](../../admin/src/components/features/apps/AppBoardSourceAction.tsx), [AppCapabilityList](../../admin/src/components/features/apps/AppCapabilityList.tsx), [AppCard](../../admin/src/components/features/apps/AppCard.tsx), [AppCategorySection](../../admin/src/components/features/apps/AppCategorySection.tsx), [AppConnectDialog](../../admin/src/components/features/apps/AppConnectDialog.tsx), [AppConnectTab](../../admin/src/components/features/apps/AppConnectTab.tsx), [AppConnectionsList](../../admin/src/components/features/apps/AppConnectionsList.tsx), [AppDetailHero](../../admin/src/components/features/apps/AppDetailHero.tsx), [AppDetailTabs](../../admin/src/components/features/apps/AppDetailTabs.tsx), [AppEditDialog](../../admin/src/components/features/apps/AppEditDialog.tsx), [AppEditFields](../../admin/src/components/features/apps/AppEditFields.tsx), [AppFeaturedStrip](../../admin/src/components/features/apps/AppFeaturedStrip.tsx), [AppIcon](../../admin/src/components/features/apps/AppIcon.tsx), [AppIconBadge](../../admin/src/components/features/apps/AppIconBadge.tsx), [AppLockControl](../../admin/src/components/features/apps/AppLockControl.tsx), [AppManageTab](../../admin/src/components/features/apps/AppManageTab.tsx), [AppOverviewTab](../../admin/src/components/features/apps/AppOverviewTab.tsx), [AppSecretDialog](../../admin/src/components/features/apps/AppSecretDialog.tsx), [AppTransportControl](../../admin/src/components/features/apps/AppTransportControl.tsx), [AppTrustBadge](../../admin/src/components/features/apps/AppTrustBadge.tsx), [AppsCatalogue](../../admin/src/components/features/apps/AppsCatalogue.tsx), [AppsToolbar](../../admin/src/components/features/apps/AppsToolbar.tsx), [ConnectProgress](../../admin/src/components/features/apps/ConnectProgress.tsx), [CustomAppDialog](../../admin/src/components/features/apps/CustomAppDialog.tsx), [IntegrationsShelf](../../admin/src/components/features/apps/IntegrationsShelf.tsx), [LockedAppsList](../../admin/src/components/features/apps/LockedAppsList.tsx)
-
-**admin/src/components/features/audit**
-
-[AuditEntryDetails](../../admin/src/components/features/audit/AuditEntryDetails.tsx), [AuditEventList](../../admin/src/components/features/audit/AuditEventList.tsx), [AuditFilters](../../admin/src/components/features/audit/AuditFilters.tsx), [AuditVerificationResult](../../admin/src/components/features/audit/AuditVerificationResult.tsx)
-
-**admin/src/components/features/billing**
-
-[BillingAttentionRefresh](../../admin/src/components/features/billing/BillingAttentionRefresh.tsx), [BillingFundingRequest](../../admin/src/components/features/billing/BillingFundingRequest.tsx), [BillingReadSection](../../admin/src/components/features/billing/BillingReadSection.tsx), [BillingRecoveryNotice](../../admin/src/components/features/billing/BillingRecoveryNotice.tsx), [BillingRegionChoice](../../admin/src/components/features/billing/BillingRegionChoice.tsx), [BillingSupportLink](../../admin/src/components/features/billing/BillingSupportLink.tsx), [UoaBillingAutoTopUpDialog](../../admin/src/components/features/billing/UoaBillingAutoTopUpDialog.tsx), [UoaBillingBuyCreditsDialog](../../admin/src/components/features/billing/UoaBillingBuyCreditsDialog.tsx), [UoaBillingCancellationDialog](../../admin/src/components/features/billing/UoaBillingCancellationDialog.tsx), [UoaBillingCreditsPanel](../../admin/src/components/features/billing/UoaBillingCreditsPanel.tsx), [UoaBillingRecurringAddonsPanel](../../admin/src/components/features/billing/UoaBillingRecurringAddonsPanel.tsx), [UoaBillingStatementDetails](../../admin/src/components/features/billing/UoaBillingStatementDetails.tsx), [UoaBillingStatementPanel](../../admin/src/components/features/billing/UoaBillingStatementPanel.tsx), [UoaBillingStatementParts](../../admin/src/components/features/billing/UoaBillingStatementParts.tsx), [UoaBillingSubscriptionControls](../../admin/src/components/features/billing/UoaBillingSubscriptionControls.tsx), [UoaOrganisationBillingOverview](../../admin/src/components/features/billing/UoaOrganisationBillingOverview.tsx), [UoaTeamUsageOverview](../../admin/src/components/features/billing/UoaTeamUsageOverview.tsx)
-
-**admin/src/components/features/browser-cloud**
-
-[AgentBrowserGrantSwitch](../../admin/src/components/features/browser-cloud/AgentBrowserGrantSwitch.tsx), [AgentBrowserPanel](../../admin/src/components/features/browser-cloud/AgentBrowserPanel.tsx), [AgentScreenPanel](../../admin/src/components/features/browser-cloud/AgentScreenPanel.tsx), [AgentScreenViewer](../../admin/src/components/features/browser-cloud/AgentScreenViewer.tsx), [BrowserCanvasSurface](../../admin/src/components/features/browser-cloud/BrowserCanvasSurface.tsx), [BrowserControlBar](../../admin/src/components/features/browser-cloud/BrowserControlBar.tsx), [BrowserHandoffBar](../../admin/src/components/features/browser-cloud/BrowserHandoffBar.tsx), [BrowserHomepageField](../../admin/src/components/features/browser-cloud/BrowserHomepageField.tsx), [BrowserLastState](../../admin/src/components/features/browser-cloud/BrowserLastState.tsx), [BrowserNavigationControls](../../admin/src/components/features/browser-cloud/BrowserNavigationControls.tsx), [ChromeCookieImportDialog](../../admin/src/components/features/browser-cloud/ChromeCookieImportDialog.tsx), [CloudBrowserConnectionForm](../../admin/src/components/features/browser-cloud/CloudBrowserConnectionForm.tsx), [CloudBrowserPanel](../../admin/src/components/features/browser-cloud/CloudBrowserPanel.tsx), [DirectBrowserSession](../../admin/src/components/features/browser-cloud/DirectBrowserSession.tsx), [MyBrowserLoginsPanel](../../admin/src/components/features/browser-cloud/MyBrowserLoginsPanel.tsx), [browser-preview-status](../../admin/src/components/features/browser-cloud/browser-preview-status.tsx)
-
-**admin/src/components/features/browser-cloud/pip**
-
-[BrowserFloatProvider](../../admin/src/components/features/browser-cloud/pip/BrowserFloatProvider.tsx), [BrowserPip](../../admin/src/components/features/browser-cloud/pip/BrowserPip.tsx), [BrowserWindowLights](../../admin/src/components/features/browser-cloud/pip/BrowserWindowLights.tsx), [FloatingBrowser](../../admin/src/components/features/browser-cloud/pip/FloatingBrowser.tsx), [FloatingBrowserTabs](../../admin/src/components/features/browser-cloud/pip/FloatingBrowserTabs.tsx), [FloatingBrowserToolbar](../../admin/src/components/features/browser-cloud/pip/FloatingBrowserToolbar.tsx)
-
-**admin/src/components/features/channels**
-
-[AgentActivityTimeline](../../admin/src/components/features/channels/AgentActivityTimeline.tsx), [AgentCardBlocks](../../admin/src/components/features/channels/AgentCardBlocks.tsx), [AgentCardChoice](../../admin/src/components/features/channels/AgentCardChoice.tsx), [AgentCardDiagram](../../admin/src/components/features/channels/AgentCardDiagram.tsx), [AgentCardMessage](../../admin/src/components/features/channels/AgentCardMessage.tsx), [AgentCardSecret](../../admin/src/components/features/channels/AgentCardSecret.tsx), [AgentCardSignIn](../../admin/src/components/features/channels/AgentCardSignIn.tsx), [AgentHandoffDoorway](../../admin/src/components/features/channels/AgentHandoffDoorway.tsx), [AgentLivenessHint](../../admin/src/components/features/channels/AgentLivenessHint.tsx), [AllowedByRuleCard](../../admin/src/components/features/channels/AllowedByRuleCard.tsx), [AlsoSendToChannel](../../admin/src/components/features/channels/AlsoSendToChannel.tsx), [AnnouncementConfirmationControl](../../admin/src/components/features/channels/AnnouncementConfirmationControl.tsx), [AppSetupCard](../../admin/src/components/features/channels/AppSetupCard.tsx), [AppSetupOwnApp](../../admin/src/components/features/channels/AppSetupOwnApp.tsx), [ApprovalGate](../../admin/src/components/features/channels/ApprovalGate.tsx), [CallerCallDialog](../../admin/src/components/features/channels/CallerCallDialog.tsx), [ChannelAgentGlyph](../../admin/src/components/features/channels/ChannelAgentGlyph.tsx), [ChannelAgentInfoDrawer](../../admin/src/components/features/channels/ChannelAgentInfoDrawer.tsx), [ChannelAutomationsPanel](../../admin/src/components/features/channels/ChannelAutomationsPanel.tsx), [ChannelComposer](../../admin/src/components/features/channels/ChannelComposer.tsx), [ChannelFavoriteButton](../../admin/src/components/features/channels/ChannelFavoriteButton.tsx), [ChannelHeader](../../admin/src/components/features/channels/ChannelHeader.tsx), [ChannelLiveStreamTail](../../admin/src/components/features/channels/ChannelLiveStreamTail.tsx), [ChannelMessageActions](../../admin/src/components/features/channels/ChannelMessageActions.tsx), [ChannelMessageBody](../../admin/src/components/features/channels/ChannelMessageBody.tsx), [ChannelMessageFeed](../../admin/src/components/features/channels/ChannelMessageFeed.tsx), [ChannelMessageRow](../../admin/src/components/features/channels/ChannelMessageRow.tsx), [ChannelPostRefusal](../../admin/src/components/features/channels/ChannelPostRefusal.tsx), [ChannelSearchPanel](../../admin/src/components/features/channels/ChannelSearchPanel.tsx), [ChannelTabBar](../../admin/src/components/features/channels/ChannelTabBar.tsx), [ChannelTabPanels](../../admin/src/components/features/channels/ChannelTabPanels.tsx), [ChannelTransientMessageRows](../../admin/src/components/features/channels/ChannelTransientMessageRows.tsx), [ChannelUserInfoDrawer](../../admin/src/components/features/channels/ChannelUserInfoDrawer.tsx), [CollapsibleMessageText](../../admin/src/components/features/channels/CollapsibleMessageText.tsx), [CommsConnectCard](../../admin/src/components/features/channels/CommsConnectCard.tsx), [ComposerAttachments](../../admin/src/components/features/channels/ComposerAttachments.tsx), [ComposerEmojiButton](../../admin/src/components/features/channels/ComposerEmojiButton.tsx), [ConversationCard](../../admin/src/components/features/channels/ConversationCard.tsx), [DocumentRefChip](../../admin/src/components/features/channels/DocumentRefChip.tsx), [DocumentStreamChip](../../admin/src/components/features/channels/DocumentStreamChip.tsx), [DocumentStreamDialog](../../admin/src/components/features/channels/DocumentStreamDialog.tsx), [DocumentStreamLeaveConfirm](../../admin/src/components/features/channels/DocumentStreamLeaveConfirm.tsx), [DocumentTargetBar](../../admin/src/components/features/channels/DocumentTargetBar.tsx), [DraftComposerAttachments](../../admin/src/components/features/channels/DraftComposerAttachments.tsx), [EmailAccountConnectCard](../../admin/src/components/features/channels/EmailAccountConnectCard.tsx), [EmailChatCard](../../admin/src/components/features/channels/EmailChatCard.tsx), [ExternalAgentIntro](../../admin/src/components/features/channels/ExternalAgentIntro.tsx), [FeedDateDivider](../../admin/src/components/features/channels/FeedDateDivider.tsx), [GmailDraftCard](../../admin/src/components/features/channels/GmailDraftCard.tsx), [GoalControls](../../admin/src/components/features/channels/GoalControls.tsx), [GoogleScopeRequestCard](../../admin/src/components/features/channels/GoogleScopeRequestCard.tsx), [MailApprovalForm](../../admin/src/components/features/channels/MailApprovalForm.tsx), [MailDraftForm](../../admin/src/components/features/channels/MailDraftForm.tsx), [MailSurfaceDoorway](../../admin/src/components/features/channels/MailSurfaceDoorway.tsx), [MailboxSendApprovalPreview](../../admin/src/components/features/channels/MailboxSendApprovalPreview.tsx), [MarkdownEditInput](../../admin/src/components/features/channels/MarkdownEditInput.tsx), [MentionInviteDialog](../../admin/src/components/features/channels/MentionInviteDialog.tsx), [MessageAuthorAvatar](../../admin/src/components/features/channels/MessageAuthorAvatar.tsx), [MessageRefChip](../../admin/src/components/features/channels/MessageRefChip.tsx), [MessageUiCards](../../admin/src/components/features/channels/MessageUiCards.tsx), [OutcomeJobMessage](../../admin/src/components/features/channels/OutcomeJobMessage.tsx), [ProjectedThreadMessage](../../admin/src/components/features/channels/ProjectedThreadMessage.tsx), [ReactionPills](../../admin/src/components/features/channels/ReactionPills.tsx), [RestrictedMessageCard](../../admin/src/components/features/channels/RestrictedMessageCard.tsx), [RunRestart](../../admin/src/components/features/channels/RunRestart.tsx), [RunStopContinue](../../admin/src/components/features/channels/RunStopContinue.tsx), [SecretCaptureDialog](../../admin/src/components/features/channels/SecretCaptureDialog.tsx), [SpecialistTeamMessage](../../admin/src/components/features/channels/SpecialistTeamMessage.tsx), [StreamingMarkdown](../../admin/src/components/features/channels/StreamingMarkdown.tsx), [TaskListPresentation](../../admin/src/components/features/channels/TaskListPresentation.tsx), [TaskPresentation](../../admin/src/components/features/channels/TaskPresentation.tsx), [ThinkingBubble](../../admin/src/components/features/channels/ThinkingBubble.tsx), [ThoughtPersonRow](../../admin/src/components/features/channels/ThoughtPersonRow.tsx), [ThoughtProcessComposer](../../admin/src/components/features/channels/ThoughtProcessComposer.tsx), [ThoughtProcessDialog](../../admin/src/components/features/channels/ThoughtProcessDialog.tsx), [ThoughtProcessTimeline](../../admin/src/components/features/channels/ThoughtProcessTimeline.tsx), [TicketDialogOverChat](../../admin/src/components/features/channels/TicketDialogOverChat.tsx), [TicketPublicationApprovalPreview](../../admin/src/components/features/channels/TicketPublicationApprovalPreview.tsx), [TodoProgressCard](../../admin/src/components/features/channels/TodoProgressCard.tsx), [VoiceCallDialog](../../admin/src/components/features/channels/VoiceCallDialog.tsx), [VoiceCallMessage](../../admin/src/components/features/channels/VoiceCallMessage.tsx), [VoiceDictationControl](../../admin/src/components/features/channels/VoiceDictationControl.tsx), [VoiceTranscriptDialog](../../admin/src/components/features/channels/VoiceTranscriptDialog.tsx), [WebSearchResultsCard](../../admin/src/components/features/channels/WebSearchResultsCard.tsx), [WorkflowPreviewCard](../../admin/src/components/features/channels/WorkflowPreviewCard.tsx), [WorkflowRunCard](../../admin/src/components/features/channels/WorkflowRunCard.tsx), [useChannelMessageActions](../../admin/src/components/features/channels/useChannelMessageActions.tsx), [useFeedSteering](../../admin/src/components/features/channels/useFeedSteering.tsx), [useThoughtProcessDialog](../../admin/src/components/features/channels/useThoughtProcessDialog.tsx)
-
-**admin/src/components/features/channels/details**
-
-[ConversationDetails](../../admin/src/components/features/channels/details/ConversationDetails.tsx), [ConversationReminders](../../admin/src/components/features/channels/details/ConversationReminders.tsx), [DetailsAgents](../../admin/src/components/features/channels/details/DetailsAgents.tsx), [DetailsDoorways](../../admin/src/components/features/channels/details/DetailsDoorways.tsx), [DetailsGeneral](../../admin/src/components/features/channels/details/DetailsGeneral.tsx), [DetailsNotifications](../../admin/src/components/features/channels/details/DetailsNotifications.tsx), [DetailsPeople](../../admin/src/components/features/channels/details/DetailsPeople.tsx), [DetailsResponses](../../admin/src/components/features/channels/details/DetailsResponses.tsx), [DetailsRoomForm](../../admin/src/components/features/channels/details/DetailsRoomForm.tsx), [DetailsRoomLifecycle](../../admin/src/components/features/channels/details/DetailsRoomLifecycle.tsx)
-
-**admin/src/components/features/channels/panels**
-
-[ChannelAgentsPanel](../../admin/src/components/features/channels/panels/ChannelAgentsPanel.tsx), [ChannelFileTile](../../admin/src/components/features/channels/panels/ChannelFileTile.tsx), [ChannelFilesPanel](../../admin/src/components/features/channels/panels/ChannelFilesPanel.tsx), [ChannelPersonalAssistantPresences](../../admin/src/components/features/channels/panels/ChannelPersonalAssistantPresences.tsx)
-
-**admin/src/components/features/channels/thread-panel**
-
-[ReplySummaryBar](../../admin/src/components/features/channels/thread-panel/ReplySummaryBar.tsx), [ThreadReplyPanel](../../admin/src/components/features/channels/thread-panel/ThreadReplyPanel.tsx)
-
-**admin/src/components/features/channels/tool-rail**
-
-[ChatBrowserPip](../../admin/src/components/features/channels/tool-rail/ChatBrowserPip.tsx), [ChatToolDock](../../admin/src/components/features/channels/tool-rail/ChatToolDock.tsx), [ChatToolRail](../../admin/src/components/features/channels/tool-rail/ChatToolRail.tsx)
-
-**admin/src/components/features/channels/workspace**
-
-[ChannelConversationSurface](../../admin/src/components/features/channels/workspace/ChannelConversationSurface.tsx), [ChannelInfoDrawers](../../admin/src/components/features/channels/workspace/ChannelInfoDrawers.tsx), [ChannelOverlays](../../admin/src/components/features/channels/workspace/ChannelOverlays.tsx), [ChannelWorkspace](../../admin/src/components/features/channels/workspace/ChannelWorkspace.tsx), [ConversationSurfaceComposer](../../admin/src/components/features/channels/workspace/ConversationSurfaceComposer.tsx), [ConversationSurfaceHeader](../../admin/src/components/features/channels/workspace/ConversationSurfaceHeader.tsx), [useChannelMentions](../../admin/src/components/features/channels/workspace/useChannelMentions.tsx), [useConversationDetails](../../admin/src/components/features/channels/workspace/useConversationDetails.tsx), [useExecutorRunLauncher](../../admin/src/components/features/channels/workspace/useExecutorRunLauncher.tsx)
-
-**admin/src/components/features/comms**
-
-[AddChannelDialog](../../admin/src/components/features/comms/AddChannelDialog.tsx), [CommsAgentLine](../../admin/src/components/features/comms/CommsAgentLine.tsx), [CommsAssigneePicker](../../admin/src/components/features/comms/CommsAssigneePicker.tsx), [CommsComposerFiles](../../admin/src/components/features/comms/CommsComposerFiles.tsx), [CommsComposerSender](../../admin/src/components/features/comms/CommsComposerSender.tsx), [CommsConversationComposer](../../admin/src/components/features/comms/CommsConversationComposer.tsx), [CommsCrmSuggestionCard](../../admin/src/components/features/comms/CommsCrmSuggestionCard.tsx), [CommsCrmSuggestionTargetPicker](../../admin/src/components/features/comms/CommsCrmSuggestionTargetPicker.tsx), [CommsDeliveryTicks](../../admin/src/components/features/comms/CommsDeliveryTicks.tsx), [CommsEmailDraftDialog](../../admin/src/components/features/comms/CommsEmailDraftDialog.tsx), [CommsEndpointSignature](../../admin/src/components/features/comms/CommsEndpointSignature.tsx), [CommsInboxChips](../../admin/src/components/features/comms/CommsInboxChips.tsx), [CommsMailDraftReview](../../admin/src/components/features/comms/CommsMailDraftReview.tsx), [CommsMessageAttachments](../../admin/src/components/features/comms/CommsMessageAttachments.tsx), [CommsMessageBubble](../../admin/src/components/features/comms/CommsMessageBubble.tsx), [CommsMessageGroup](../../admin/src/components/features/comms/CommsMessageGroup.tsx), [CommsProviderMark](../../admin/src/components/features/comms/CommsProviderMark.tsx), [CommsQueue](../../admin/src/components/features/comms/CommsQueue.tsx), [CommsQueueHeader](../../admin/src/components/features/comms/CommsQueueHeader.tsx), [CommsQueueRow](../../admin/src/components/features/comms/CommsQueueRow.tsx), [CommsReader](../../admin/src/components/features/comms/CommsReader.tsx), [CommsReplyContext](../../admin/src/components/features/comms/CommsReplyContext.tsx), [CommsReplyStatus](../../admin/src/components/features/comms/CommsReplyStatus.tsx), [CommsSenderActivity](../../admin/src/components/features/comms/CommsSenderActivity.tsx), [CommsSenderComposer](../../admin/src/components/features/comms/CommsSenderComposer.tsx), [CommsSenderReader](../../admin/src/components/features/comms/CommsSenderReader.tsx), [CommsServiceRequestLines](../../admin/src/components/features/comms/CommsServiceRequestLines.tsx), [CommsStateControl](../../admin/src/components/features/comms/CommsStateControl.tsx), [CommsTeamTranslationGroup](../../admin/src/components/features/comms/CommsTeamTranslationGroup.tsx), [CommsTimeline](../../admin/src/components/features/comms/CommsTimeline.tsx), [CustomerAvatarFace](../../admin/src/components/features/comms/CustomerAvatarFace.tsx), [CustomerContextPanel](../../admin/src/components/features/comms/CustomerContextPanel.tsx), [CustomerIdentityTile](../../admin/src/components/features/comms/CustomerIdentityTile.tsx), [FilterChipList](../../admin/src/components/features/comms/FilterChipList.tsx), [LanguagePicker](../../admin/src/components/features/comms/LanguagePicker.tsx), [LifecycleStageMark](../../admin/src/components/features/comms/LifecycleStageMark.tsx), [NewCommsConversation](../../admin/src/components/features/comms/NewCommsConversation.tsx), [SaveAsReply](../../admin/src/components/features/comms/SaveAsReply.tsx), [SavedReplyPicker](../../admin/src/components/features/comms/SavedReplyPicker.tsx), [SmsSegmentEstimate](../../admin/src/components/features/comms/SmsSegmentEstimate.tsx)
-
-**admin/src/components/features/comms/add-contacts**
-
-[AddContactsDialog](../../admin/src/components/features/comms/add-contacts/AddContactsDialog.tsx), [AddingSteps](../../admin/src/components/features/comms/add-contacts/AddingSteps.tsx), [FileDropField](../../admin/src/components/features/comms/add-contacts/FileDropField.tsx), [ImportSourcePanel](../../admin/src/components/features/comms/add-contacts/ImportSourcePanel.tsx), [ImportWorkSteps](../../admin/src/components/features/comms/add-contacts/ImportWorkSteps.tsx), [ListChooser](../../admin/src/components/features/comms/add-contacts/ListChooser.tsx), [PasteTextPanel](../../admin/src/components/features/comms/add-contacts/PasteTextPanel.tsx), [ReviewPeopleStep](../../admin/src/components/features/comms/add-contacts/ReviewPeopleStep.tsx), [SavedSpreadsheetPicker](../../admin/src/components/features/comms/add-contacts/SavedSpreadsheetPicker.tsx)
-
-**admin/src/components/features/comms/contact-forms**
-
-[ContactFieldsEditor](../../admin/src/components/features/comms/contact-forms/ContactFieldsEditor.tsx), [ContactFormDialogs](../../admin/src/components/features/comms/contact-forms/ContactFormDialogs.tsx), [ContactFormEmbedTab](../../admin/src/components/features/comms/contact-forms/ContactFormEmbedTab.tsx), [ContactFormScreen](../../admin/src/components/features/comms/contact-forms/ContactFormScreen.tsx), [ContactFormSetup](../../admin/src/components/features/comms/contact-forms/ContactFormSetup.tsx), [ContactFormsHome](../../admin/src/components/features/comms/contact-forms/ContactFormsHome.tsx), [ContactSubmissionsTab](../../admin/src/components/features/comms/contact-forms/ContactSubmissionsTab.tsx), [SubmissionDialog](../../admin/src/components/features/comms/contact-forms/SubmissionDialog.tsx)
-
-**admin/src/components/features/comms/contact-forms/public**
-
-[ContactPage](../../admin/src/components/features/comms/contact-forms/public/ContactPage.tsx)
-
-**admin/src/components/features/comms/contacts**
-
-[AssignmentDialog](../../admin/src/components/features/comms/contacts/AssignmentDialog.tsx), [ContactDialogs](../../admin/src/components/features/comms/contacts/ContactDialogs.tsx), [ContactLanguagePolicySection](../../admin/src/components/features/comms/contacts/ContactLanguagePolicySection.tsx), [ContactListDialogs](../../admin/src/components/features/comms/contacts/ContactListDialogs.tsx), [ContactNotices](../../admin/src/components/features/comms/contacts/ContactNotices.tsx), [ContactPickerDialog](../../admin/src/components/features/comms/contacts/ContactPickerDialog.tsx), [ContactSections](../../admin/src/components/features/comms/contacts/ContactSections.tsx), [ContactsTable](../../admin/src/components/features/comms/contacts/ContactsTable.tsx), [CreatePersonDialog](../../admin/src/components/features/comms/contacts/CreatePersonDialog.tsx), [EvidenceSummary](../../admin/src/components/features/comms/contacts/EvidenceSummary.tsx), [IdentityRow](../../admin/src/components/features/comms/contacts/IdentityRow.tsx), [MergeReviewDialog](../../admin/src/components/features/comms/contacts/MergeReviewDialog.tsx), [MergeReviewParts](../../admin/src/components/features/comms/contacts/MergeReviewParts.tsx), [NotInCrmNotice](../../admin/src/components/features/comms/contacts/NotInCrmNotice.tsx), [PeopleEmpty](../../admin/src/components/features/comms/contacts/PeopleEmpty.tsx), [ProviderMarks](../../admin/src/components/features/comms/contacts/ProviderMarks.tsx), [SuggestionRow](../../admin/src/components/features/comms/contacts/SuggestionRow.tsx), [SuggestionsView](../../admin/src/components/features/comms/contacts/SuggestionsView.tsx), [UnlinkedContacts](../../admin/src/components/features/comms/contacts/UnlinkedContacts.tsx)
-
-**admin/src/components/features/comms/crm-records**
-
-[CreateBusinessDialog](../../admin/src/components/features/comms/crm-records/CreateBusinessDialog.tsx), [CreateCrmRecordBody](../../admin/src/components/features/comms/crm-records/CreateCrmRecordBody.tsx), [CreateCrmRecordDialog](../../admin/src/components/features/comms/crm-records/CreateCrmRecordDialog.tsx), [CreateCrmRecordForm](../../admin/src/components/features/comms/crm-records/CreateCrmRecordForm.tsx), [CrmAffiliationEnd](../../admin/src/components/features/comms/crm-records/CrmAffiliationEnd.tsx), [CrmArchiveFieldDialog](../../admin/src/components/features/comms/crm-records/CrmArchiveFieldDialog.tsx), [CrmAssignedChannels](../../admin/src/components/features/comms/crm-records/CrmAssignedChannels.tsx), [CrmCompositeInputs](../../admin/src/components/features/comms/crm-records/CrmCompositeInputs.tsx), [CrmDirectoryPage](../../admin/src/components/features/comms/crm-records/CrmDirectoryPage.tsx), [CrmFieldControl](../../admin/src/components/features/comms/crm-records/CrmFieldControl.tsx), [CrmFieldDefinitionDialog](../../admin/src/components/features/comms/crm-records/CrmFieldDefinitionDialog.tsx), [CrmJsonInputs](../../admin/src/components/features/comms/crm-records/CrmJsonInputs.tsx), [CrmJsonSchemaBuilder](../../admin/src/components/features/comms/crm-records/CrmJsonSchemaBuilder.tsx), [CrmMultiValueInput](../../admin/src/components/features/comms/crm-records/CrmMultiValueInput.tsx), [CrmMutationFeedback](../../admin/src/components/features/comms/crm-records/CrmMutationFeedback.tsx), [CrmObjectDefinitionDialog](../../admin/src/components/features/comms/crm-records/CrmObjectDefinitionDialog.tsx), [CrmOpeningHoursInput](../../admin/src/components/features/comms/crm-records/CrmOpeningHoursInput.tsx), [CrmPersonAffiliations](../../admin/src/components/features/comms/crm-records/CrmPersonAffiliations.tsx), [CrmReadOnlyValue](../../admin/src/components/features/comms/crm-records/CrmReadOnlyValue.tsx), [CrmRecordDetail](../../admin/src/components/features/comms/crm-records/CrmRecordDetail.tsx), [CrmRecordFields](../../admin/src/components/features/comms/crm-records/CrmRecordFields.tsx), [CrmRecordForm](../../admin/src/components/features/comms/crm-records/CrmRecordForm.tsx), [CrmRecordLifecycle](../../admin/src/components/features/comms/crm-records/CrmRecordLifecycle.tsx), [CrmRecordWatchDialog](../../admin/src/components/features/comms/crm-records/CrmRecordWatchDialog.tsx), [CrmReferenceInput](../../admin/src/components/features/comms/crm-records/CrmReferenceInput.tsx), [CrmRelatedRecords](../../admin/src/components/features/comms/crm-records/CrmRelatedRecords.tsx), [CrmRelationshipSelect](../../admin/src/components/features/comms/crm-records/CrmRelationshipSelect.tsx), [CrmTeamSelect](../../admin/src/components/features/comms/crm-records/CrmTeamSelect.tsx), [LifecycleStageEditor](../../admin/src/components/features/comms/crm-records/LifecycleStageEditor.tsx), [LifecycleStageSelect](../../admin/src/components/features/comms/crm-records/LifecycleStageSelect.tsx), [directory-columns](../../admin/src/components/features/comms/crm-records/directory-columns.tsx)
-
-**admin/src/components/features/comms/dashboard**
-
-[ConversationsCard](../../admin/src/components/features/comms/dashboard/ConversationsCard.tsx), [DashboardCard](../../admin/src/components/features/comms/dashboard/DashboardCard.tsx), [InboxCard](../../admin/src/components/features/comms/dashboard/InboxCard.tsx), [LifecycleSection](../../admin/src/components/features/comms/dashboard/LifecycleSection.tsx), [MergeSuggestionsCard](../../admin/src/components/features/comms/dashboard/MergeSuggestionsCard.tsx), [TeamMembersCard](../../admin/src/components/features/comms/dashboard/TeamMembersCard.tsx)
-
-**admin/src/components/features/comms/delivery**
-
-[DeliveryProgress](../../admin/src/components/features/comms/delivery/DeliveryProgress.tsx), [RecipientsTable](../../admin/src/components/features/comms/delivery/RecipientsTable.tsx)
-
-**admin/src/components/features/comms/import**
-
-[ImportCounts](../../admin/src/components/features/comms/import/ImportCounts.tsx), [ImportMappingStep](../../admin/src/components/features/comms/import/ImportMappingStep.tsx), [ImportReceipts](../../admin/src/components/features/comms/import/ImportReceipts.tsx), [ImportSheetStep](../../admin/src/components/features/comms/import/ImportSheetStep.tsx)
-
-**admin/src/components/features/comms/newsletter**
-
-[AudiencePanel](../../admin/src/components/features/comms/newsletter/AudiencePanel.tsx), [CampaignDialogs](../../admin/src/components/features/comms/newsletter/CampaignDialogs.tsx), [CampaignReport](../../admin/src/components/features/comms/newsletter/CampaignReport.tsx), [CampaignScreen](../../admin/src/components/features/comms/newsletter/CampaignScreen.tsx), [CampaignSetup](../../admin/src/components/features/comms/newsletter/CampaignSetup.tsx), [CampaignsTable](../../admin/src/components/features/comms/newsletter/CampaignsTable.tsx), [DraftPictures](../../admin/src/components/features/comms/newsletter/DraftPictures.tsx), [FirstDayChart](../../admin/src/components/features/comms/newsletter/FirstDayChart.tsx), [NewCampaignDialog](../../admin/src/components/features/comms/newsletter/NewCampaignDialog.tsx), [NewsletterHelpRail](../../admin/src/components/features/comms/newsletter/NewsletterHelpRail.tsx), [NewsletterHome](../../admin/src/components/features/comms/newsletter/NewsletterHome.tsx), [NewsletterRecordBlock](../../admin/src/components/features/comms/newsletter/NewsletterRecordBlock.tsx), [NewsletterSettingsTab](../../admin/src/components/features/comms/newsletter/NewsletterSettingsTab.tsx), [PerformanceTab](../../admin/src/components/features/comms/newsletter/PerformanceTab.tsx), [RecipientsTab](../../admin/src/components/features/comms/newsletter/RecipientsTab.tsx), [RecipientsTable](../../admin/src/components/features/comms/newsletter/RecipientsTable.tsx), [ReportOverview](../../admin/src/components/features/comms/newsletter/ReportOverview.tsx), [ResendDialog](../../admin/src/components/features/comms/newsletter/ResendDialog.tsx), [ResumeDialog](../../admin/src/components/features/comms/newsletter/ResumeDialog.tsx), [SavedFields](../../admin/src/components/features/comms/newsletter/SavedFields.tsx), [SendDialogs](../../admin/src/components/features/comms/newsletter/SendDialogs.tsx), [SendingProgress](../../admin/src/components/features/comms/newsletter/SendingProgress.tsx), [SetupRows](../../admin/src/components/features/comms/newsletter/SetupRows.tsx), [StartEmailDialog](../../admin/src/components/features/comms/newsletter/StartEmailDialog.tsx), [StartingPoints](../../admin/src/components/features/comms/newsletter/StartingPoints.tsx), [SubscriberAlertSettings](../../admin/src/components/features/comms/newsletter/SubscriberAlertSettings.tsx)
-
-**admin/src/components/features/comms/newsletter/builder**
-
-[BlockList](../../admin/src/components/features/comms/newsletter/builder/BlockList.tsx), [BuilderActionBar](../../admin/src/components/features/comms/newsletter/builder/BuilderActionBar.tsx), [BuilderDesigner](../../admin/src/components/features/comms/newsletter/builder/BuilderDesigner.tsx), [BuilderLayout](../../admin/src/components/features/comms/newsletter/builder/BuilderLayout.tsx), [NewsletterBuilder](../../admin/src/components/features/comms/newsletter/builder/NewsletterBuilder.tsx), [NewsletterEditor](../../admin/src/components/features/comms/newsletter/builder/NewsletterEditor.tsx), [PicturePicker](../../admin/src/components/features/comms/newsletter/builder/PicturePicker.tsx), [builder-config](../../admin/src/components/features/comms/newsletter/builder/builder-config.tsx), [canvas-blocks](../../admin/src/components/features/comms/newsletter/builder/canvas-blocks.tsx), [newsletter-surfaces](../../admin/src/components/features/comms/newsletter/builder/newsletter-surfaces.tsx), [pictures](../../admin/src/components/features/comms/newsletter/builder/pictures.tsx), [rich-text-menu](../../admin/src/components/features/comms/newsletter/builder/rich-text-menu.tsx)
-
-**admin/src/components/features/comms/newsletter/builder/fields**
-
-[ColorField](../../admin/src/components/features/comms/newsletter/builder/fields/ColorField.tsx), [FontField](../../admin/src/components/features/comms/newsletter/builder/fields/FontField.tsx), [PictureField](../../admin/src/components/features/comms/newsletter/builder/fields/PictureField.tsx)
-
-**admin/src/components/features/comms/newsletter/email-builder**
-
-[MockNewsletterDesignerChat](../../admin/src/components/features/comms/newsletter/email-builder/MockNewsletterDesignerChat.tsx), [NewsletterDesignerChat](../../admin/src/components/features/comms/newsletter/email-builder/NewsletterDesignerChat.tsx)
-
-**admin/src/components/features/comms/newsletter/email**
-
-[EmailHtmlFrame](../../admin/src/components/features/comms/newsletter/email/EmailHtmlFrame.tsx), [EmailPreviewDialog](../../admin/src/components/features/comms/newsletter/email/EmailPreviewDialog.tsx), [EmailThumbnail](../../admin/src/components/features/comms/newsletter/email/EmailThumbnail.tsx), [EmailWireframe](../../admin/src/components/features/comms/newsletter/email/EmailWireframe.tsx)
-
-**admin/src/components/features/comms/newsletter/public**
-
-[SubscribePage](../../admin/src/components/features/comms/newsletter/public/SubscribePage.tsx), [UnsubscribePage](../../admin/src/components/features/comms/newsletter/public/UnsubscribePage.tsx)
-
-**admin/src/components/features/comms/newsletter/signup**
-
-[ChallengeSettings](../../admin/src/components/features/comms/newsletter/signup/ChallengeSettings.tsx), [ConsentBlock](../../admin/src/components/features/comms/newsletter/signup/ConsentBlock.tsx), [NewSignupFormDialog](../../admin/src/components/features/comms/newsletter/signup/NewSignupFormDialog.tsx), [SignupEmbedTab](../../admin/src/components/features/comms/newsletter/signup/SignupEmbedTab.tsx), [SignupFieldsEditor](../../admin/src/components/features/comms/newsletter/signup/SignupFieldsEditor.tsx), [SignupFormDialogs](../../admin/src/components/features/comms/newsletter/signup/SignupFormDialogs.tsx), [SignupFormPreview](../../admin/src/components/features/comms/newsletter/signup/SignupFormPreview.tsx), [SignupFormScreen](../../admin/src/components/features/comms/newsletter/signup/SignupFormScreen.tsx), [SignupFormSetup](../../admin/src/components/features/comms/newsletter/signup/SignupFormSetup.tsx), [SignupFormsTab](../../admin/src/components/features/comms/newsletter/signup/SignupFormsTab.tsx), [SignupFormsTable](../../admin/src/components/features/comms/newsletter/signup/SignupFormsTable.tsx), [SignupsTab](../../admin/src/components/features/comms/newsletter/signup/SignupsTab.tsx), [SignupsTable](../../admin/src/components/features/comms/newsletter/signup/SignupsTable.tsx), [WebsiteChannels](../../admin/src/components/features/comms/newsletter/signup/WebsiteChannels.tsx)
-
-**admin/src/components/features/comms/outbox**
-
-[OutboxConversationChip](../../admin/src/components/features/comms/outbox/OutboxConversationChip.tsx), [OutboxEvidenceList](../../admin/src/components/features/comms/outbox/OutboxEvidenceList.tsx), [OutboxMessageEditor](../../admin/src/components/features/comms/outbox/OutboxMessageEditor.tsx), [OutboxQueue](../../admin/src/components/features/comms/outbox/OutboxQueue.tsx), [OutboxQueueRow](../../admin/src/components/features/comms/outbox/OutboxQueueRow.tsx), [OutboxReader](../../admin/src/components/features/comms/outbox/OutboxReader.tsx), [OutboxReasoning](../../admin/src/components/features/comms/outbox/OutboxReasoning.tsx), [OutboxRequestCard](../../admin/src/components/features/comms/outbox/OutboxRequestCard.tsx), [OutboxScheduleDialog](../../admin/src/components/features/comms/outbox/OutboxScheduleDialog.tsx), [OutboxScreen](../../admin/src/components/features/comms/outbox/OutboxScreen.tsx), [OutboxSendBackDialog](../../admin/src/components/features/comms/outbox/OutboxSendBackDialog.tsx)
-
-**admin/src/components/features/comms/outreach-templates**
-
-[ApprovalChip](../../admin/src/components/features/comms/outreach-templates/ApprovalChip.tsx), [FieldsSection](../../admin/src/components/features/comms/outreach-templates/FieldsSection.tsx), [InsertTemplate](../../admin/src/components/features/comms/outreach-templates/InsertTemplate.tsx), [NewTemplateDialog](../../admin/src/components/features/comms/outreach-templates/NewTemplateDialog.tsx), [OutreachTemplatesTab](../../admin/src/components/features/comms/outreach-templates/OutreachTemplatesTab.tsx), [SubmitForApprovalDialog](../../admin/src/components/features/comms/outreach-templates/SubmitForApprovalDialog.tsx), [TemplateScreen](../../admin/src/components/features/comms/outreach-templates/TemplateScreen.tsx), [TranslateVariantDialog](../../admin/src/components/features/comms/outreach-templates/TranslateVariantDialog.tsx), [VariantDialog](../../admin/src/components/features/comms/outreach-templates/VariantDialog.tsx), [VariantTable](../../admin/src/components/features/comms/outreach-templates/VariantTable.tsx), [WhatsAppTemplatesLine](../../admin/src/components/features/comms/outreach-templates/WhatsAppTemplatesLine.tsx)
-
-**admin/src/components/features/comms/outreach**
-
-[BatchDelivery](../../admin/src/components/features/comms/outreach/BatchDelivery.tsx), [BatchMergeFields](../../admin/src/components/features/comms/outreach/BatchMergeFields.tsx), [BatchReviewDialog](../../admin/src/components/features/comms/outreach/BatchReviewDialog.tsx), [BatchScreen](../../admin/src/components/features/comms/outreach/BatchScreen.tsx), [BatchSetup](../../admin/src/components/features/comms/outreach/BatchSetup.tsx), [BatchSetupRows](../../admin/src/components/features/comms/outreach/BatchSetupRows.tsx), [BatchesTable](../../admin/src/components/features/comms/outreach/BatchesTable.tsx), [CancelBatchDialog](../../admin/src/components/features/comms/outreach/CancelBatchDialog.tsx), [MessageFields](../../admin/src/components/features/comms/outreach/MessageFields.tsx), [NewBatchDialog](../../admin/src/components/features/comms/outreach/NewBatchDialog.tsx), [OutreachApprovalCard](../../admin/src/components/features/comms/outreach/OutreachApprovalCard.tsx), [OutreachConversationChip](../../admin/src/components/features/comms/outreach/OutreachConversationChip.tsx), [OutreachHelpRail](../../admin/src/components/features/comms/outreach/OutreachHelpRail.tsx), [OutreachHome](../../admin/src/components/features/comms/outreach/OutreachHome.tsx), [OutreachPreviewBlocks](../../admin/src/components/features/comms/outreach/OutreachPreviewBlocks.tsx), [OutreachRecipientsTab](../../admin/src/components/features/comms/outreach/OutreachRecipientsTab.tsx), [OutreachRecordBatches](../../admin/src/components/features/comms/outreach/OutreachRecordBatches.tsx)
-
-**admin/src/components/features/comms/person**
-
-[PersonOverview](../../admin/src/components/features/comms/person/PersonOverview.tsx), [PersonSections](../../admin/src/components/features/comms/person/PersonSections.tsx), [PersonTimeline](../../admin/src/components/features/comms/person/PersonTimeline.tsx), [usePersonRecord](../../admin/src/components/features/comms/person/usePersonRecord.tsx)
-
-**admin/src/components/features/comms/public-forms**
-
-[HostedFormMount](../../admin/src/components/features/comms/public-forms/HostedFormMount.tsx), [PublicFormEmbed](../../admin/src/components/features/comms/public-forms/PublicFormEmbed.tsx), [PublicFormGroups](../../admin/src/components/features/comms/public-forms/PublicFormGroups.tsx), [PublicFormPreview](../../admin/src/components/features/comms/public-forms/PublicFormPreview.tsx)
-
-**admin/src/components/features/comms/services**
-
-[ChannelServicesSection](../../admin/src/components/features/comms/services/ChannelServicesSection.tsx), [ServiceCapabilityEditor](../../admin/src/components/features/comms/services/ServiceCapabilityEditor.tsx), [ServiceDialog](../../admin/src/components/features/comms/services/ServiceDialog.tsx), [ServiceFieldsEditor](../../admin/src/components/features/comms/services/ServiceFieldsEditor.tsx), [ServiceRow](../../admin/src/components/features/comms/services/ServiceRow.tsx)
-
-**admin/src/components/features/comms/setup**
-
-[ClientsHelpRail](../../admin/src/components/features/comms/setup/ClientsHelpRail.tsx), [ClientsIntroDialog](../../admin/src/components/features/comms/setup/ClientsIntroDialog.tsx), [ClientsSetupGuide](../../admin/src/components/features/comms/setup/ClientsSetupGuide.tsx)
-
-**admin/src/components/features/comms/tasks**
-
-[ClientTaskList](../../admin/src/components/features/comms/tasks/ClientTaskList.tsx)
-
-**admin/src/components/features/comms/website-chat**
-
-[TextSetting](../../admin/src/components/features/comms/website-chat/TextSetting.tsx), [WebsiteChatCreateForm](../../admin/src/components/features/comms/website-chat/WebsiteChatCreateForm.tsx), [WebsiteChatHelpRail](../../admin/src/components/features/comms/website-chat/WebsiteChatHelpRail.tsx), [WebsiteChatInstallSection](../../admin/src/components/features/comms/website-chat/WebsiteChatInstallSection.tsx), [WebsiteChatIntakeSection](../../admin/src/components/features/comms/website-chat/WebsiteChatIntakeSection.tsx), [WebsiteChatLimitsSection](../../admin/src/components/features/comms/website-chat/WebsiteChatLimitsSection.tsx), [WebsiteChatLookSection](../../admin/src/components/features/comms/website-chat/WebsiteChatLookSection.tsx), [WebsiteChatMarkPicker](../../admin/src/components/features/comms/website-chat/WebsiteChatMarkPicker.tsx), [WebsiteChatPreview](../../admin/src/components/features/comms/website-chat/WebsiteChatPreview.tsx)
-
-**admin/src/components/features/connected-mail**
-
-[ConnectMailboxDialog](../../admin/src/components/features/connected-mail/ConnectMailboxDialog.tsx), [ConnectedMailAccounts](../../admin/src/components/features/connected-mail/ConnectedMailAccounts.tsx), [ConnectedMailCompose](../../admin/src/components/features/connected-mail/ConnectedMailCompose.tsx), [ConnectedMailComposeDialog](../../admin/src/components/features/connected-mail/ConnectedMailComposeDialog.tsx), [ConnectedMailConversation](../../admin/src/components/features/connected-mail/ConnectedMailConversation.tsx), [GmailDraftReadState](../../admin/src/components/features/connected-mail/GmailDraftReadState.tsx), [GmailSendOutcomePanel](../../admin/src/components/features/connected-mail/GmailSendOutcomePanel.tsx), [GmailUnsupportedDraftPanel](../../admin/src/components/features/connected-mail/GmailUnsupportedDraftPanel.tsx), [MailboxListHeader](../../admin/src/components/features/connected-mail/MailboxListHeader.tsx), [MailboxProblemPanel](../../admin/src/components/features/connected-mail/MailboxProblemPanel.tsx)
-
-**admin/src/components/features/dashboards**
-
-[AddWidgetPanel](../../admin/src/components/features/dashboards/AddWidgetPanel.tsx), [DashboardCanvas](../../admin/src/components/features/dashboards/DashboardCanvas.tsx), [DashboardConversation](../../admin/src/components/features/dashboards/DashboardConversation.tsx), [DashboardGrid](../../admin/src/components/features/dashboards/DashboardGrid.tsx), [DashboardMetricIcon](../../admin/src/components/features/dashboards/DashboardMetricIcon.tsx), [DashboardPresentation](../../admin/src/components/features/dashboards/DashboardPresentation.tsx), [DashboardRealtimeProvider](../../admin/src/components/features/dashboards/DashboardRealtimeProvider.tsx), [DashboardVersionsPanel](../../admin/src/components/features/dashboards/DashboardVersionsPanel.tsx), [DashboardWidgetCard](../../admin/src/components/features/dashboards/DashboardWidgetCard.tsx), [DashboardWorkspacePanel](../../admin/src/components/features/dashboards/DashboardWorkspacePanel.tsx), [EmbeddedWidget](../../admin/src/components/features/dashboards/EmbeddedWidget.tsx), [ScaledDashboard](../../admin/src/components/features/dashboards/ScaledDashboard.tsx), [WidgetAdditionalCharts](../../admin/src/components/features/dashboards/WidgetAdditionalCharts.tsx), [WidgetCharts](../../admin/src/components/features/dashboards/WidgetCharts.tsx), [WidgetFrame](../../admin/src/components/features/dashboards/WidgetFrame.tsx), [WidgetPanels](../../admin/src/components/features/dashboards/WidgetPanels.tsx), [WidgetRankedBars](../../admin/src/components/features/dashboards/WidgetRankedBars.tsx), [WidgetSparkline](../../admin/src/components/features/dashboards/WidgetSparkline.tsx), [widget-chart-chrome](../../admin/src/components/features/dashboards/widget-chart-chrome.tsx)
-
-**admin/src/components/features/deep-crm**
-
-[DeepCrmApprovalCard](../../admin/src/components/features/deep-crm/DeepCrmApprovalCard.tsx), [DeepCrmCapabilityGroups](../../admin/src/components/features/deep-crm/DeepCrmCapabilityGroups.tsx), [DeepCrmTeamControls](../../admin/src/components/features/deep-crm/DeepCrmTeamControls.tsx)
-
-**admin/src/components/features/deep-water**
-
-[BriefAnalysisSummary](../../admin/src/components/features/deep-water/BriefAnalysisSummary.tsx), [BriefConversation](../../admin/src/components/features/deep-water/BriefConversation.tsx), [BriefIdentityNotice](../../admin/src/components/features/deep-water/BriefIdentityNotice.tsx), [BriefOpenQuestions](../../admin/src/components/features/deep-water/BriefOpenQuestions.tsx), [BriefPillarsEditor](../../admin/src/components/features/deep-water/BriefPillarsEditor.tsx), [BriefSettingsEditor](../../admin/src/components/features/deep-water/BriefSettingsEditor.tsx), [BriefStartBar](../../admin/src/components/features/deep-water/BriefStartBar.tsx), [BriefWorkspace](../../admin/src/components/features/deep-water/BriefWorkspace.tsx), [DeepWaterTeamControls](../../admin/src/components/features/deep-water/DeepWaterTeamControls.tsx), [ResearchArtifactActions](../../admin/src/components/features/deep-water/ResearchArtifactActions.tsx), [ResearchBriefDialog](../../admin/src/components/features/deep-water/ResearchBriefDialog.tsx), [ResearchBriefHost](../../admin/src/components/features/deep-water/ResearchBriefHost.tsx), [ResearchBriefNewForm](../../admin/src/components/features/deep-water/ResearchBriefNewForm.tsx), [ResearchProgress](../../admin/src/components/features/deep-water/ResearchProgress.tsx), [ResearchReadinessScreen](../../admin/src/components/features/deep-water/ResearchReadinessScreen.tsx), [ResearchReportReader](../../admin/src/components/features/deep-water/ResearchReportReader.tsx), [ResearchRunBody](../../admin/src/components/features/deep-water/ResearchRunBody.tsx), [ResearchRunCard](../../admin/src/components/features/deep-water/ResearchRunCard.tsx), [ResearchRunOutcome](../../admin/src/components/features/deep-water/ResearchRunOutcome.tsx), [ResearchStages](../../admin/src/components/features/deep-water/ResearchStages.tsx)
-
-**admin/src/components/features/dev**
-
-[ComputerProcesses](../../admin/src/components/features/dev/ComputerProcesses.tsx), [ComputerStatusIcon](../../admin/src/components/features/dev/ComputerStatusIcon.tsx), [DevComputerDoorway](../../admin/src/components/features/dev/DevComputerDoorway.tsx), [DevSessionNotificationBridge](../../admin/src/components/features/dev/DevSessionNotificationBridge.tsx), [NewSessionDialog](../../admin/src/components/features/dev/NewSessionDialog.tsx), [buildDevMenuModel](../../admin/src/components/features/dev/buildDevMenuModel.tsx)
-
-**admin/src/components/features/dev/ci**
-
-[CiConnectedPanel](../../admin/src/components/features/dev/ci/CiConnectedPanel.tsx), [CiRepositoryPicker](../../admin/src/components/features/dev/ci/CiRepositoryPicker.tsx)
-
-**admin/src/components/features/dev/dashboard**
-
-[ComputerDashboardSkeleton](../../admin/src/components/features/dev/dashboard/ComputerDashboardSkeleton.tsx), [ComputerReadingStatus](../../admin/src/components/features/dev/dashboard/ComputerReadingStatus.tsx), [ComputersDashboard](../../admin/src/components/features/dev/dashboard/ComputersDashboard.tsx), [MachinePanel](../../admin/src/components/features/dev/dashboard/MachinePanel.tsx), [MonitorVisuals](../../admin/src/components/features/dev/dashboard/MonitorVisuals.tsx), [QuotaPanel](../../admin/src/components/features/dev/dashboard/QuotaPanel.tsx)
-
-**admin/src/components/features/email-addresses**
-
-[EmailAddressWizard](../../admin/src/components/features/email-addresses/EmailAddressWizard.tsx)
-
-**admin/src/components/features/email-signatures**
-
-[AccountSignatureSettings](../../admin/src/components/features/email-signatures/AccountSignatureSettings.tsx), [CompanySignaturePanel](../../admin/src/components/features/email-signatures/CompanySignaturePanel.tsx), [ComposerSignature](../../admin/src/components/features/email-signatures/ComposerSignature.tsx), [MailboxSignatureSection](../../admin/src/components/features/email-signatures/MailboxSignatureSection.tsx), [MySignatureDetails](../../admin/src/components/features/email-signatures/MySignatureDetails.tsx), [SignatureDetailsForm](../../admin/src/components/features/email-signatures/SignatureDetailsForm.tsx), [SignatureFieldsManager](../../admin/src/components/features/email-signatures/SignatureFieldsManager.tsx), [SignaturePreview](../../admin/src/components/features/email-signatures/SignaturePreview.tsx), [SignatureTemplateEditor](../../admin/src/components/features/email-signatures/SignatureTemplateEditor.tsx)
-
-**admin/src/components/features/executors**
-
-[ExecutorCodingAgents](../../admin/src/components/features/executors/ExecutorCodingAgents.tsx), [ExecutorConversation](../../admin/src/components/features/executors/ExecutorConversation.tsx), [ExecutorDesktopCompanionPanel](../../admin/src/components/features/executors/ExecutorDesktopCompanionPanel.tsx), [ExecutorDraftsDialog](../../admin/src/components/features/executors/ExecutorDraftsDialog.tsx), [ExecutorGrantedSuite](../../admin/src/components/features/executors/ExecutorGrantedSuite.tsx), [ExecutorHostSessionList](../../admin/src/components/features/executors/ExecutorHostSessionList.tsx), [ExecutorLeaseIndicator](../../admin/src/components/features/executors/ExecutorLeaseIndicator.tsx), [ExecutorLocalMcpPanel](../../admin/src/components/features/executors/ExecutorLocalMcpPanel.tsx), [ExecutorMcpServers](../../admin/src/components/features/executors/ExecutorMcpServers.tsx), [ExecutorPermittedPrograms](../../admin/src/components/features/executors/ExecutorPermittedPrograms.tsx), [ExecutorReachableFolders](../../admin/src/components/features/executors/ExecutorReachableFolders.tsx), [ExecutorReviewDialogs](../../admin/src/components/features/executors/ExecutorReviewDialogs.tsx), [ExecutorReviewedPolicy](../../admin/src/components/features/executors/ExecutorReviewedPolicy.tsx), [ExecutorRunLauncherDialog](../../admin/src/components/features/executors/ExecutorRunLauncherDialog.tsx), [ExecutorSessionApprovalCard](../../admin/src/components/features/executors/ExecutorSessionApprovalCard.tsx), [ExecutorSessionDelivery](../../admin/src/components/features/executors/ExecutorSessionDelivery.tsx), [ExecutorSessionQuestionCard](../../admin/src/components/features/executors/ExecutorSessionQuestionCard.tsx), [ExecutorSessionRequestFrame](../../admin/src/components/features/executors/ExecutorSessionRequestFrame.tsx), [ExecutorSessionRequests](../../admin/src/components/features/executors/ExecutorSessionRequests.tsx), [ExecutorSessionSecretCard](../../admin/src/components/features/executors/ExecutorSessionSecretCard.tsx), [ExecutorSessionSharing](../../admin/src/components/features/executors/ExecutorSessionSharing.tsx), [ExecutorSessionWatch](../../admin/src/components/features/executors/ExecutorSessionWatch.tsx), [ExecutorStandingAccessPanel](../../admin/src/components/features/executors/ExecutorStandingAccessPanel.tsx), [ExecutorTerminalScreen](../../admin/src/components/features/executors/ExecutorTerminalScreen.tsx)
-
-**admin/src/components/features/executors/home**
-
-[AddComputer](../../admin/src/components/features/executors/home/AddComputer.tsx), [AddComputerConnectSteps](../../admin/src/components/features/executors/home/AddComputerConnectSteps.tsx), [AddComputerDialog](../../admin/src/components/features/executors/home/AddComputerDialog.tsx), [ComputerAccessControl](../../admin/src/components/features/executors/home/ComputerAccessControl.tsx), [ComputerActivityTab](../../admin/src/components/features/executors/home/ComputerActivityTab.tsx), [ComputerAgentsTab](../../admin/src/components/features/executors/home/ComputerAgentsTab.tsx), [ComputerOverviewTab](../../admin/src/components/features/executors/home/ComputerOverviewTab.tsx), [ComputerOwnerConfirmation](../../admin/src/components/features/executors/home/ComputerOwnerConfirmation.tsx), [ComputerPage](../../admin/src/components/features/executors/home/ComputerPage.tsx), [ComputerSessionsTab](../../admin/src/components/features/executors/home/ComputerSessionsTab.tsx), [ComputerSetupGuide](../../admin/src/components/features/executors/home/ComputerSetupGuide.tsx), [ComputerSharingTab](../../admin/src/components/features/executors/home/ComputerSharingTab.tsx), [ComputerSyncConflicts](../../admin/src/components/features/executors/home/ComputerSyncConflicts.tsx), [ComputerSyncTab](../../admin/src/components/features/executors/home/ComputerSyncTab.tsx), [ComputersHelpRail](../../admin/src/components/features/executors/home/ComputersHelpRail.tsx), [ComputersHome](../../admin/src/components/features/executors/home/ComputersHome.tsx), [ComputersTable](../../admin/src/components/features/executors/home/ComputersTable.tsx), [CopyAddress](../../admin/src/components/features/executors/home/CopyAddress.tsx), [DownloadTiles](../../admin/src/components/features/executors/home/DownloadTiles.tsx), [ExampleScreen](../../admin/src/components/features/executors/home/ExampleScreen.tsx), [InstallTerminal](../../admin/src/components/features/executors/home/InstallTerminal.tsx), [OpenNessieComputer](../../admin/src/components/features/executors/home/OpenNessieComputer.tsx), [computer-glyphs](../../admin/src/components/features/executors/home/computer-glyphs.tsx)
-
-**admin/src/components/features/finance**
-
-[FinanceHelpLayout](../../admin/src/components/features/finance/FinanceHelpLayout.tsx), [FinanceLanguageSettings](../../admin/src/components/features/finance/FinanceLanguageSettings.tsx), [FinanceMenu](../../admin/src/components/features/finance/FinanceMenu.tsx), [FinanceMockScreen](../../admin/src/components/features/finance/FinanceMockScreen.tsx), [FinanceRecordActions](../../admin/src/components/features/finance/FinanceRecordActions.tsx), [FinanceRecordRows](../../admin/src/components/features/finance/FinanceRecordRows.tsx), [FinanceReportChart](../../admin/src/components/features/finance/FinanceReportChart.tsx), [FinanceTable](../../admin/src/components/features/finance/FinanceTable.tsx), [FinanceTags](../../admin/src/components/features/finance/FinanceTags.tsx), [FinanceTaskDialog](../../admin/src/components/features/finance/FinanceTaskDialog.tsx), [FinanceTaskPresentation](../../admin/src/components/features/finance/FinanceTaskPresentation.tsx), [MockFields](../../admin/src/components/features/finance/MockFields.tsx), [MockNodes](../../admin/src/components/features/finance/MockNodes.tsx), [ReceiptRecordActions](../../admin/src/components/features/finance/ReceiptRecordActions.tsx)
-
-**admin/src/components/features/google**
-
-[GoogleConnect](../../admin/src/components/features/google/GoogleConnect.tsx), [GoogleProductIcon](../../admin/src/components/features/google/GoogleProductIcon.tsx)
-
-**admin/src/components/features/hubspot-sync**
-
-[SyncConnection](../../admin/src/components/features/hubspot-sync/SyncConnection.tsx), [SyncFieldMapping](../../admin/src/components/features/hubspot-sync/SyncFieldMapping.tsx), [SyncReview](../../admin/src/components/features/hubspot-sync/SyncReview.tsx), [SyncRun](../../admin/src/components/features/hubspot-sync/SyncRun.tsx), [SyncTeamSettings](../../admin/src/components/features/hubspot-sync/SyncTeamSettings.tsx)
-
-**admin/src/components/features/inference-models/home**
-
-[ModelProfilesScreen](../../admin/src/components/features/inference-models/home/ModelProfilesScreen.tsx), [ModelsHelpRail](../../admin/src/components/features/inference-models/home/ModelsHelpRail.tsx), [ModelsHome](../../admin/src/components/features/inference-models/home/ModelsHome.tsx), [ModelsHomeScreen](../../admin/src/components/features/inference-models/home/ModelsHomeScreen.tsx), [ProfileEditorDialog](../../admin/src/components/features/inference-models/home/ProfileEditorDialog.tsx)
-
-**admin/src/components/features/kelpie**
-
-[KelpieActivity](../../admin/src/components/features/kelpie/KelpieActivity.tsx), [KelpieDeviceList](../../admin/src/components/features/kelpie/KelpieDeviceList.tsx), [KelpieHome](../../admin/src/components/features/kelpie/KelpieHome.tsx), [KelpiePanel](../../admin/src/components/features/kelpie/KelpiePanel.tsx), [KelpiePicker](../../admin/src/components/features/kelpie/KelpiePicker.tsx), [OpenNativeKelpie](../../admin/src/components/features/kelpie/OpenNativeKelpie.tsx), [useKelpieComposer](../../admin/src/components/features/kelpie/useKelpieComposer.tsx)
-
-**admin/src/components/features/knowledge**
-
-[AgentDraftBadge](../../admin/src/components/features/knowledge/AgentDraftBadge.tsx), [ArchiveContents](../../admin/src/components/features/knowledge/ArchiveContents.tsx), [ArchiveContentsDialog](../../admin/src/components/features/knowledge/ArchiveContentsDialog.tsx), [AttachmentsDrawer](../../admin/src/components/features/knowledge/AttachmentsDrawer.tsx), [CreateSpaceDialog](../../admin/src/components/features/knowledge/CreateSpaceDialog.tsx), [DeepWaterResearchView](../../admin/src/components/features/knowledge/DeepWaterResearchView.tsx), [DocumentBody](../../admin/src/components/features/knowledge/DocumentBody.tsx), [FileNodeViewer](../../admin/src/components/features/knowledge/FileNodeViewer.tsx), [FileVersionUploadDialog](../../admin/src/components/features/knowledge/FileVersionUploadDialog.tsx), [FolderSettingsDialog](../../admin/src/components/features/knowledge/FolderSettingsDialog.tsx), [HtmlFileViewer](../../admin/src/components/features/knowledge/HtmlFileViewer.tsx), [KnowledgeDocumentPane](../../admin/src/components/features/knowledge/KnowledgeDocumentPane.tsx), [KnowledgeDocumentPicker](../../admin/src/components/features/knowledge/KnowledgeDocumentPicker.tsx), [KnowledgeEditorPane](../../admin/src/components/features/knowledge/KnowledgeEditorPane.tsx), [KnowledgeHistoryDialog](../../admin/src/components/features/knowledge/KnowledgeHistoryDialog.tsx), [KnowledgePane](../../admin/src/components/features/knowledge/KnowledgePane.tsx), [KnowledgeProvider](../../admin/src/components/features/knowledge/KnowledgeProvider.tsx), [KnowledgeWorkspace](../../admin/src/components/features/knowledge/KnowledgeWorkspace.tsx), [MarkdownFileEditorDialog](../../admin/src/components/features/knowledge/MarkdownFileEditorDialog.tsx), [MemberChecklist](../../admin/src/components/features/knowledge/MemberChecklist.tsx), [PageAutosaveEditor](../../admin/src/components/features/knowledge/PageAutosaveEditor.tsx), [PageEditor](../../admin/src/components/features/knowledge/PageEditor.tsx), [PageEditorForm](../../admin/src/components/features/knowledge/PageEditorForm.tsx), [PagePreview](../../admin/src/components/features/knowledge/PagePreview.tsx), [ProductDocumentsView](../../admin/src/components/features/knowledge/ProductDocumentsView.tsx), [PublishedBodySharing](../../admin/src/components/features/knowledge/PublishedBodySharing.tsx), [ReadableFilePreview](../../admin/src/components/features/knowledge/ReadableFilePreview.tsx), [ReviewPanel](../../admin/src/components/features/knowledge/ReviewPanel.tsx), [RichTextContent](../../admin/src/components/features/knowledge/RichTextContent.tsx), [RichTextEditor](../../admin/src/components/features/knowledge/RichTextEditor.tsx), [SpaceSettingsDialog](../../admin/src/components/features/knowledge/SpaceSettingsDialog.tsx), [StorageUsageMeter](../../admin/src/components/features/knowledge/StorageUsageMeter.tsx), [VersionHistory](../../admin/src/components/features/knowledge/VersionHistory.tsx), [VersionNameDialog](../../admin/src/components/features/knowledge/VersionNameDialog.tsx), [WorkbookFilePreview](../../admin/src/components/features/knowledge/WorkbookFilePreview.tsx), [WorkbookProgressDialog](../../admin/src/components/features/knowledge/WorkbookProgressDialog.tsx), [knowledge-icons](../../admin/src/components/features/knowledge/knowledge-icons.tsx)
-
-**admin/src/components/features/knowledge/backlinks**
-
-[BacklinksPanel](../../admin/src/components/features/knowledge/backlinks/BacklinksPanel.tsx)
-
-**admin/src/components/features/knowledge/comments**
-
-[CommentActions](../../admin/src/components/features/knowledge/comments/CommentActions.tsx), [CommentComposer](../../admin/src/components/features/knowledge/comments/CommentComposer.tsx), [CommentThread](../../admin/src/components/features/knowledge/comments/CommentThread.tsx), [CommentsSection](../../admin/src/components/features/knowledge/comments/CommentsSection.tsx)
-
-**admin/src/components/features/knowledge/finder**
-
-[AccessReadoutDialog](../../admin/src/components/features/knowledge/finder/AccessReadoutDialog.tsx), [DocumentReviewBadge](../../admin/src/components/features/knowledge/finder/DocumentReviewBadge.tsx), [DocumentsFinder](../../admin/src/components/features/knowledge/finder/DocumentsFinder.tsx), [FinderAgentsBrowserColumn](../../admin/src/components/features/knowledge/finder/FinderAgentsBrowserColumn.tsx), [FinderAgentsColumn](../../admin/src/components/features/knowledge/finder/FinderAgentsColumn.tsx), [FinderBulkSelection](../../admin/src/components/features/knowledge/finder/FinderBulkSelection.tsx), [FinderContextMenus](../../admin/src/components/features/knowledge/finder/FinderContextMenus.tsx), [FinderDocumentTrigger](../../admin/src/components/features/knowledge/finder/FinderDocumentTrigger.tsx), [FinderFolderBrowserColumns](../../admin/src/components/features/knowledge/finder/FinderFolderBrowserColumns.tsx), [FinderFolderColumn](../../admin/src/components/features/knowledge/finder/FinderFolderColumn.tsx), [FinderFolderLanding](../../admin/src/components/features/knowledge/finder/FinderFolderLanding.tsx), [FinderFolderWelcome](../../admin/src/components/features/knowledge/finder/FinderFolderWelcome.tsx), [FinderListView](../../admin/src/components/features/knowledge/finder/FinderListView.tsx), [FinderRootBrowserColumn](../../admin/src/components/features/knowledge/finder/FinderRootBrowserColumn.tsx), [FinderRootColumn](../../admin/src/components/features/knowledge/finder/FinderRootColumn.tsx), [FinderRow](../../admin/src/components/features/knowledge/finder/FinderRow.tsx), [FinderScopeReadState](../../admin/src/components/features/knowledge/finder/FinderScopeReadState.tsx), [FinderStatusBar](../../admin/src/components/features/knowledge/finder/FinderStatusBar.tsx), [FinderTreeDetail](../../admin/src/components/features/knowledge/finder/FinderTreeDetail.tsx), [FinderTreePane](../../admin/src/components/features/knowledge/finder/FinderTreePane.tsx), [FinderTreeSidebar](../../admin/src/components/features/knowledge/finder/FinderTreeSidebar.tsx), [FinderTreeVirtualDetail](../../admin/src/components/features/knowledge/finder/FinderTreeVirtualDetail.tsx), [FinderVirtualColumn](../../admin/src/components/features/knowledge/finder/FinderVirtualColumn.tsx), [FinderVirtualPane](../../admin/src/components/features/knowledge/finder/FinderVirtualPane.tsx), [FolderSyncChip](../../admin/src/components/features/knowledge/finder/FolderSyncChip.tsx), [GetInfoDialog](../../admin/src/components/features/knowledge/finder/GetInfoDialog.tsx), [MoveToDialog](../../admin/src/components/features/knowledge/finder/MoveToDialog.tsx), [NewFolderRow](../../admin/src/components/features/knowledge/finder/NewFolderRow.tsx), [ProjectDocumentsMenuPublisher](../../admin/src/components/features/knowledge/finder/ProjectDocumentsMenuPublisher.tsx), [RenameRow](../../admin/src/components/features/knowledge/finder/RenameRow.tsx), [ShareDialog](../../admin/src/components/features/knowledge/finder/ShareDialog.tsx), [TransferProgressRow](../../admin/src/components/features/knowledge/finder/TransferProgressRow.tsx), [TransferPrompt](../../admin/src/components/features/knowledge/finder/TransferPrompt.tsx), [UploadQueue](../../admin/src/components/features/knowledge/finder/UploadQueue.tsx), [buildDocumentsTreeModel](../../admin/src/components/features/knowledge/finder/buildDocumentsTreeModel.tsx), [useFinderPageActions](../../admin/src/components/features/knowledge/finder/useFinderPageActions.tsx), [useFinderPageOpening](../../admin/src/components/features/knowledge/finder/useFinderPageOpening.tsx), [useFinderSpreadsheets](../../admin/src/components/features/knowledge/finder/useFinderSpreadsheets.tsx), [useFinderTransfers](../../admin/src/components/features/knowledge/finder/useFinderTransfers.tsx), [useFinderUploadImports](../../admin/src/components/features/knowledge/finder/useFinderUploadImports.tsx), [useFinderWireframes](../../admin/src/components/features/knowledge/finder/useFinderWireframes.tsx)
-
-**admin/src/components/features/knowledge/notes**
-
-[PageNotesLayer](../../admin/src/components/features/knowledge/notes/PageNotesLayer.tsx)
-
-**admin/src/components/features/knowledge/presence**
-
-[DocumentPresenceMarks](../../admin/src/components/features/knowledge/presence/DocumentPresenceMarks.tsx)
-
-**admin/src/components/features/knowledge/spreadsheet**
-
-[FilterChipsBar](../../admin/src/components/features/knowledge/spreadsheet/FilterChipsBar.tsx), [FilterHeaderButtons](../../admin/src/components/features/knowledge/spreadsheet/FilterHeaderButtons.tsx), [FilterPopover](../../admin/src/components/features/knowledge/spreadsheet/FilterPopover.tsx), [FindReplacePopover](../../admin/src/components/features/knowledge/spreadsheet/FindReplacePopover.tsx), [SpreadsheetActionBar](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetActionBar.tsx), [SpreadsheetCreateDialog](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetCreateDialog.tsx), [SpreadsheetExportDialog](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetExportDialog.tsx), [SpreadsheetHistoryPanel](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetHistoryPanel.tsx), [SpreadsheetImportDialog](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetImportDialog.tsx), [SpreadsheetPane](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetPane.tsx), [SpreadsheetSortDialog](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetSortDialog.tsx), [SpreadsheetVersionSavedNotice](../../admin/src/components/features/knowledge/spreadsheet/SpreadsheetVersionSavedNotice.tsx), [WorkbookHost](../../admin/src/components/features/knowledge/spreadsheet/WorkbookHost.tsx)
-
-**admin/src/components/features/knowledge/spreadsheet/live**
-
-[LiveSpreadsheetPane](../../admin/src/components/features/knowledge/spreadsheet/live/LiveSpreadsheetPane.tsx), [PresenceOverlay](../../admin/src/components/features/knowledge/spreadsheet/live/PresenceOverlay.tsx), [SpreadsheetConflictNotice](../../admin/src/components/features/knowledge/spreadsheet/live/SpreadsheetConflictNotice.tsx)
-
-**admin/src/components/features/knowledge/widget-embed**
-
-[WidgetEmbedView](../../admin/src/components/features/knowledge/widget-embed/WidgetEmbedView.tsx)
-
-**admin/src/components/features/knowledge/wikilink**
-
-[WikilinkCreateConfirm](../../admin/src/components/features/knowledge/wikilink/WikilinkCreateConfirm.tsx), [WikilinkSuggestionMenu](../../admin/src/components/features/knowledge/wikilink/WikilinkSuggestionMenu.tsx)
-
-**admin/src/components/features/knowledge/wireframe**
-
-[WireframeConversation](../../admin/src/components/features/knowledge/wireframe/WireframeConversation.tsx), [WireframeFileBranch](../../admin/src/components/features/knowledge/wireframe/WireframeFileBranch.tsx), [WireframeFiles](../../admin/src/components/features/knowledge/wireframe/WireframeFiles.tsx), [WireframePane](../../admin/src/components/features/knowledge/wireframe/WireframePane.tsx)
-
-**admin/src/components/features/local-inference**
-
-[AgentPersonalPlanUsage](../../admin/src/components/features/local-inference/AgentPersonalPlanUsage.tsx), [LocalInferenceEnablement](../../admin/src/components/features/local-inference/LocalInferenceEnablement.tsx), [LocalInferenceHostStatus](../../admin/src/components/features/local-inference/LocalInferenceHostStatus.tsx), [LocalModelContextField](../../admin/src/components/features/local-inference/LocalModelContextField.tsx), [LocalModelNotice](../../admin/src/components/features/local-inference/LocalModelNotice.tsx), [LocalOllamaSection](../../admin/src/components/features/local-inference/LocalOllamaSection.tsx), [PersonalChatgptSection](../../admin/src/components/features/local-inference/PersonalChatgptSection.tsx), [PersonalConnectionModel](../../admin/src/components/features/local-inference/PersonalConnectionModel.tsx), [PersonalPlanUsage](../../admin/src/components/features/local-inference/PersonalPlanUsage.tsx)
-
-**admin/src/components/features/mailbox-connections**
-
-[MailboxAccountControls](../../admin/src/components/features/mailbox-connections/MailboxAccountControls.tsx), [MailboxAddressStart](../../admin/src/components/features/mailbox-connections/MailboxAddressStart.tsx), [MailboxConnectionForm](../../admin/src/components/features/mailbox-connections/MailboxConnectionForm.tsx), [MailboxConnectionIdentityFields](../../admin/src/components/features/mailbox-connections/MailboxConnectionIdentityFields.tsx), [MailboxDiscoveryResolution](../../admin/src/components/features/mailbox-connections/MailboxDiscoveryResolution.tsx), [MailboxLegStep](../../admin/src/components/features/mailbox-connections/MailboxLegStep.tsx), [MailboxManualSettings](../../admin/src/components/features/mailbox-connections/MailboxManualSettings.tsx), [MailboxServerStep](../../admin/src/components/features/mailbox-connections/MailboxServerStep.tsx), [MailboxTechnicalDetails](../../admin/src/components/features/mailbox-connections/MailboxTechnicalDetails.tsx), [PrivateMailboxTransfer](../../admin/src/components/features/mailbox-connections/PrivateMailboxTransfer.tsx)
-
-**admin/src/components/features/mailbox**
-
-[EmailHtmlFrame](../../admin/src/components/features/mailbox/EmailHtmlFrame.tsx), [EmailMessageAttachments](../../admin/src/components/features/mailbox/EmailMessageAttachments.tsx), [EmailMessageBody](../../admin/src/components/features/mailbox/EmailMessageBody.tsx), [MailConversation](../../admin/src/components/features/mailbox/MailConversation.tsx), [MailProviderMark](../../admin/src/components/features/mailbox/MailProviderMark.tsx), [MailboxWorkspace](../../admin/src/components/features/mailbox/MailboxWorkspace.tsx)
-
-**admin/src/components/features/members**
-
-[PersonAgents](../../admin/src/components/features/members/PersonAgents.tsx)
-
-**admin/src/components/features/memory**
-
-[MemoryConnectionPanel](../../admin/src/components/features/memory/MemoryConnectionPanel.tsx)
-
-**admin/src/components/features/model-tiers**
-
-[AgentModelChip](../../admin/src/components/features/model-tiers/AgentModelChip.tsx), [CostMeter](../../admin/src/components/features/model-tiers/CostMeter.tsx), [ModelPriceDetails](../../admin/src/components/features/model-tiers/ModelPriceDetails.tsx), [ModelTierLabel](../../admin/src/components/features/model-tiers/ModelTierLabel.tsx), [TierPlanCatalogue](../../admin/src/components/features/model-tiers/TierPlanCatalogue.tsx), [TierPlanLadder](../../admin/src/components/features/model-tiers/TierPlanLadder.tsx), [TierPlanScreen](../../admin/src/components/features/model-tiers/TierPlanScreen.tsx)
-
-**admin/src/components/features/overview**
-
-[OverviewList](../../admin/src/components/features/overview/OverviewList.tsx)
-
-**admin/src/components/features/paired-agents**
-
-[AuthorizationTeamsProgress](../../admin/src/components/features/paired-agents/AuthorizationTeamsProgress.tsx), [AuthorizeProgramDialog](../../admin/src/components/features/paired-agents/AuthorizeProgramDialog.tsx), [AuthorizeProgramTeams](../../admin/src/components/features/paired-agents/AuthorizeProgramTeams.tsx), [ConnectAiApps](../../admin/src/components/features/paired-agents/ConnectAiApps.tsx), [PairAgentDialog](../../admin/src/components/features/paired-agents/PairAgentDialog.tsx), [PairedAgentDetail](../../admin/src/components/features/paired-agents/PairedAgentDetail.tsx), [PairedAgentsTable](../../admin/src/components/features/paired-agents/PairedAgentsTable.tsx), [PairingDecision](../../admin/src/components/features/paired-agents/PairingDecision.tsx), [ProgramsSignedInAsYou](../../admin/src/components/features/paired-agents/ProgramsSignedInAsYou.tsx)
-
-**admin/src/components/features/people**
-
-[LocalAddMemberDialog](../../admin/src/components/features/people/LocalAddMemberDialog.tsx), [LocalAddToTeamDialog](../../admin/src/components/features/people/LocalAddToTeamDialog.tsx), [LocalPersonRow](../../admin/src/components/features/people/LocalPersonRow.tsx), [OwnershipTransferDialog](../../admin/src/components/features/people/OwnershipTransferDialog.tsx)
-
-**admin/src/components/features/platform-skills**
-
-[PublishedSkillReader](../../admin/src/components/features/platform-skills/PublishedSkillReader.tsx), [SkillCatalogue](../../admin/src/components/features/platform-skills/SkillCatalogue.tsx), [SkillCategoriesDialog](../../admin/src/components/features/platform-skills/SkillCategoriesDialog.tsx), [SkillClassification](../../admin/src/components/features/platform-skills/SkillClassification.tsx), [SkillDetailsDialog](../../admin/src/components/features/platform-skills/SkillDetailsDialog.tsx), [SkillHistoryDialog](../../admin/src/components/features/platform-skills/SkillHistoryDialog.tsx), [SkillImportDialog](../../admin/src/components/features/platform-skills/SkillImportDialog.tsx)
-
-**admin/src/components/features/projects**
-
-[DashboardPreviewTile](../../admin/src/components/features/projects/DashboardPreviewTile.tsx), [DashboardSectionCard](../../admin/src/components/features/projects/DashboardSectionCard.tsx), [ProjectDashboard](../../admin/src/components/features/projects/ProjectDashboard.tsx), [ProjectDocumentsSection](../../admin/src/components/features/projects/ProjectDocumentsSection.tsx), [ProjectNavigationTiles](../../admin/src/components/features/projects/ProjectNavigationTiles.tsx), [ProjectPageHeader](../../admin/src/components/features/projects/ProjectPageHeader.tsx), [ProjectWorkSection](../../admin/src/components/features/projects/ProjectWorkSection.tsx)
-
-**admin/src/components/features/projects/kanban**
-
-[BoardAssigneeFilter](../../admin/src/components/features/projects/kanban/BoardAssigneeFilter.tsx), [BoardCreateDialog](../../admin/src/components/features/projects/kanban/BoardCreateDialog.tsx), [BoardIcon](../../admin/src/components/features/projects/kanban/BoardIcon.tsx), [BoardIconField](../../admin/src/components/features/projects/kanban/BoardIconField.tsx), [BoardListView](../../admin/src/components/features/projects/kanban/BoardListView.tsx), [BoardSwitcher](../../admin/src/components/features/projects/kanban/BoardSwitcher.tsx), [CreateTicketDialog](../../admin/src/components/features/projects/kanban/CreateTicketDialog.tsx), [ExternalKeyPill](../../admin/src/components/features/projects/kanban/ExternalKeyPill.tsx), [KanbanBoard](../../admin/src/components/features/projects/kanban/KanbanBoard.tsx), [KanbanCard](../../admin/src/components/features/projects/kanban/KanbanCard.tsx), [KanbanColumn](../../admin/src/components/features/projects/kanban/KanbanColumn.tsx), [KanbanDragHandle](../../admin/src/components/features/projects/kanban/KanbanDragHandle.tsx), [KanbanDragPreview](../../admin/src/components/features/projects/kanban/KanbanDragPreview.tsx), [KanbanEpicGroup](../../admin/src/components/features/projects/kanban/KanbanEpicGroup.tsx), [KanbanRootDropIndicator](../../admin/src/components/features/projects/kanban/KanbanRootDropIndicator.tsx), [NewTaskButton](../../admin/src/components/features/projects/kanban/NewTaskButton.tsx), [RemotePersonPill](../../admin/src/components/features/projects/kanban/RemotePersonPill.tsx), [RemoveAttachmentDialog](../../admin/src/components/features/projects/kanban/RemoveAttachmentDialog.tsx), [TaskAttachmentsSection](../../admin/src/components/features/projects/kanban/TaskAttachmentsSection.tsx), [TaskChecklistStep](../../admin/src/components/features/projects/kanban/TaskChecklistStep.tsx), [TaskChecklistTab](../../admin/src/components/features/projects/kanban/TaskChecklistTab.tsx), [TaskCommentComposer](../../admin/src/components/features/projects/kanban/TaskCommentComposer.tsx), [TaskCommentInput](../../admin/src/components/features/projects/kanban/TaskCommentInput.tsx), [TaskCommentRow](../../admin/src/components/features/projects/kanban/TaskCommentRow.tsx), [TaskCommentsSection](../../admin/src/components/features/projects/kanban/TaskCommentsSection.tsx), [TaskDescriptionField](../../admin/src/components/features/projects/kanban/TaskDescriptionField.tsx), [TaskDestinationFields](../../admin/src/components/features/projects/kanban/TaskDestinationFields.tsx), [TaskDialog](../../admin/src/components/features/projects/kanban/TaskDialog.tsx), [TaskDialogActions](../../admin/src/components/features/projects/kanban/TaskDialogActions.tsx), [TaskDialogMeta](../../admin/src/components/features/projects/kanban/TaskDialogMeta.tsx), [TaskDocumentLinkPicker](../../admin/src/components/features/projects/kanban/TaskDocumentLinkPicker.tsx), [TaskDocumentLinks](../../admin/src/components/features/projects/kanban/TaskDocumentLinks.tsx), [TaskDocuments](../../admin/src/components/features/projects/kanban/TaskDocuments.tsx), [TaskEpicChildrenSection](../../admin/src/components/features/projects/kanban/TaskEpicChildrenSection.tsx), [TaskEpicField](../../admin/src/components/features/projects/kanban/TaskEpicField.tsx), [TaskFieldChips](../../admin/src/components/features/projects/kanban/TaskFieldChips.tsx), [TaskFieldControl](../../admin/src/components/features/projects/kanban/TaskFieldControl.tsx), [TaskFieldsSection](../../admin/src/components/features/projects/kanban/TaskFieldsSection.tsx), [TaskLabelsField](../../admin/src/components/features/projects/kanban/TaskLabelsField.tsx), [TaskPlacementField](../../admin/src/components/features/projects/kanban/TaskPlacementField.tsx), [TaskPriorityField](../../admin/src/components/features/projects/kanban/TaskPriorityField.tsx), [TaskTypeField](../../admin/src/components/features/projects/kanban/TaskTypeField.tsx), [TaskTypeMenu](../../admin/src/components/features/projects/kanban/TaskTypeMenu.tsx), [TicketSearchPicker](../../admin/src/components/features/projects/kanban/TicketSearchPicker.tsx), [board-epics](../../admin/src/components/features/projects/kanban/board-epics.tsx), [ticket-meta](../../admin/src/components/features/projects/kanban/ticket-meta.tsx)
-
-**admin/src/components/features/search**
-
-[HighlightedText](../../admin/src/components/features/search/HighlightedText.tsx), [SearchModeToggle](../../admin/src/components/features/search/SearchModeToggle.tsx), [SearchResultMarker](../../admin/src/components/features/search/SearchResultMarker.tsx)
-
-**admin/src/components/features/settings**
-
-[ActiveSessionsTable](../../admin/src/components/features/settings/ActiveSessionsTable.tsx), [AutomaticMembershipDnsPanel](../../admin/src/components/features/settings/AutomaticMembershipDnsPanel.tsx), [AutomaticMembershipDomainRow](../../admin/src/components/features/settings/AutomaticMembershipDomainRow.tsx), [AutomaticMembershipReconcileStatus](../../admin/src/components/features/settings/AutomaticMembershipReconcileStatus.tsx), [AutomaticMembershipRulesPanel](../../admin/src/components/features/settings/AutomaticMembershipRulesPanel.tsx), [AutomaticMembershipTeamPicker](../../admin/src/components/features/settings/AutomaticMembershipTeamPicker.tsx), [AvatarPanel](../../admin/src/components/features/settings/AvatarPanel.tsx), [CreateSecretDialog](../../admin/src/components/features/settings/CreateSecretDialog.tsx), [MemberDetailsDialog](../../admin/src/components/features/settings/MemberDetailsDialog.tsx), [MemberInvitationDetailsDialog](../../admin/src/components/features/settings/MemberInvitationDetailsDialog.tsx), [MemberInvitationDialog](../../admin/src/components/features/settings/MemberInvitationDialog.tsx), [MembersRosterPanel](../../admin/src/components/features/settings/MembersRosterPanel.tsx), [ProductUsagePanel](../../admin/src/components/features/settings/ProductUsagePanel.tsx), [ScopedSettingGate](../../admin/src/components/features/settings/ScopedSettingGate.tsx), [SecretMetadataTable](../../admin/src/components/features/settings/SecretMetadataTable.tsx), [TeamArchivedNotice](../../admin/src/components/features/settings/TeamArchivedNotice.tsx), [TeamDangerContent](../../admin/src/components/features/settings/TeamDangerContent.tsx), [TeamDangerSection](../../admin/src/components/features/settings/TeamDangerSection.tsx), [UploadThemeDialog](../../admin/src/components/features/settings/UploadThemeDialog.tsx), [useAdminScope](../../admin/src/components/features/settings/useAdminScope.tsx)
-
-**admin/src/components/features/site-agents**
-
-[SiteAgentHostIdentityForm](../../admin/src/components/features/site-agents/SiteAgentHostIdentityForm.tsx)
-
-**admin/src/components/features/sms**
-
-[ApplicationCancellation](../../admin/src/components/features/sms/ApplicationCancellation.tsx), [ApplicationDocument](../../admin/src/components/features/sms/ApplicationDocument.tsx), [ApplicationRequirements](../../admin/src/components/features/sms/ApplicationRequirements.tsx), [ApplicationStep](../../admin/src/components/features/sms/ApplicationStep.tsx), [ApplicationSummary](../../admin/src/components/features/sms/ApplicationSummary.tsx), [BusinessAddress](../../admin/src/components/features/sms/BusinessAddress.tsx), [IdentityVerification](../../admin/src/components/features/sms/IdentityVerification.tsx), [NumberBusinessChoice](../../admin/src/components/features/sms/NumberBusinessChoice.tsx), [NumberCalls](../../admin/src/components/features/sms/NumberCalls.tsx), [NumberChoice](../../admin/src/components/features/sms/NumberChoice.tsx), [NumberDestination](../../admin/src/components/features/sms/NumberDestination.tsx), [NumberOwner](../../admin/src/components/features/sms/NumberOwner.tsx), [NumberPayment](../../admin/src/components/features/sms/NumberPayment.tsx), [NumberPayments](../../admin/src/components/features/sms/NumberPayments.tsx), [NumberPrices](../../admin/src/components/features/sms/NumberPrices.tsx), [NumberPurchase](../../admin/src/components/features/sms/NumberPurchase.tsx), [NumberScopePill](../../admin/src/components/features/sms/NumberScopePill.tsx), [NumberSettings](../../admin/src/components/features/sms/NumberSettings.tsx), [NumberSetup](../../admin/src/components/features/sms/NumberSetup.tsx), [NumberWizard](../../admin/src/components/features/sms/NumberWizard.tsx), [RequirementField](../../admin/src/components/features/sms/RequirementField.tsx), [SmsAvailability](../../admin/src/components/features/sms/SmsAvailability.tsx), [SmsOperation](../../admin/src/components/features/sms/SmsOperation.tsx), [SmsPage](../../admin/src/components/features/sms/SmsPage.tsx), [TeamNumberPrepaid](../../admin/src/components/features/sms/TeamNumberPrepaid.tsx), [TeamNumbers](../../admin/src/components/features/sms/TeamNumbers.tsx), [WizardActions](../../admin/src/components/features/sms/WizardActions.tsx)
-
-**admin/src/components/features/task-sets**
-
-[TaskSetForm](../../admin/src/components/features/task-sets/TaskSetForm.tsx), [TaskSetItemDetail](../../admin/src/components/features/task-sets/TaskSetItemDetail.tsx), [TaskSetItemEditor](../../admin/src/components/features/task-sets/TaskSetItemEditor.tsx), [TaskSetOutputFields](../../admin/src/components/features/task-sets/TaskSetOutputFields.tsx), [TaskSetSourceFields](../../admin/src/components/features/task-sets/TaskSetSourceFields.tsx), [presentation](../../admin/src/components/features/task-sets/presentation.tsx)
-
-**admin/src/components/features/ticket-work**
-
-[ColumnStartsWork](../../admin/src/components/features/ticket-work/ColumnStartsWork.tsx), [TicketGoalControls](../../admin/src/components/features/ticket-work/TicketGoalControls.tsx), [TicketWorkCardDot](../../admin/src/components/features/ticket-work/TicketWorkCardDot.tsx), [TicketWorkChip](../../admin/src/components/features/ticket-work/TicketWorkChip.tsx), [TicketWorkEventRow](../../admin/src/components/features/ticket-work/TicketWorkEventRow.tsx), [WorkThreadReadOnlyNotice](../../admin/src/components/features/ticket-work/WorkThreadReadOnlyNotice.tsx)
-
-**admin/src/components/features/tool-feedback**
-
-[ToolFeedbackView](../../admin/src/components/features/tool-feedback/ToolFeedbackView.tsx)
-
-**admin/src/components/features/triggers**
-
-[BoardIssueSourceFact](../../admin/src/components/features/triggers/BoardIssueSourceFact.tsx), [BoardResearchFields](../../admin/src/components/features/triggers/BoardResearchFields.tsx), [ClientsEmailTriggerSourceRow](../../admin/src/components/features/triggers/ClientsEmailTriggerSourceRow.tsx), [DocumentTriggerFields](../../admin/src/components/features/triggers/DocumentTriggerFields.tsx), [EmailInboxAnswerLine](../../admin/src/components/features/triggers/EmailInboxAnswerLine.tsx), [EmailReplyDurationSelect](../../admin/src/components/features/triggers/EmailReplyDurationSelect.tsx), [EmailTriggerFields](../../admin/src/components/features/triggers/EmailTriggerFields.tsx), [EmailTriggerPresentation](../../admin/src/components/features/triggers/EmailTriggerPresentation.tsx), [EmailTriggerReplyConsentSection](../../admin/src/components/features/triggers/EmailTriggerReplyConsentSection.tsx), [EventTriggerFields](../../admin/src/components/features/triggers/EventTriggerFields.tsx), [IntervalTriggerFields](../../admin/src/components/features/triggers/IntervalTriggerFields.tsx), [PersonalAutomationPermission](../../admin/src/components/features/triggers/PersonalAutomationPermission.tsx), [ScheduledTriggerFields](../../admin/src/components/features/triggers/ScheduledTriggerFields.tsx), [SentryWebhookFields](../../admin/src/components/features/triggers/SentryWebhookFields.tsx), [TicketTriggerFields](../../admin/src/components/features/triggers/TicketTriggerFields.tsx), [TriggerDeliveryTable](../../admin/src/components/features/triggers/TriggerDeliveryTable.tsx), [TriggerDetail](../../admin/src/components/features/triggers/TriggerDetail.tsx), [TriggerEditorDialog](../../admin/src/components/features/triggers/TriggerEditorDialog.tsx), [TriggerEditorFooter](../../admin/src/components/features/triggers/TriggerEditorFooter.tsx), [TriggerFieldParts](../../admin/src/components/features/triggers/TriggerFieldParts.tsx), [TriggerMetaFields](../../admin/src/components/features/triggers/TriggerMetaFields.tsx), [TriggerRunState](../../admin/src/components/features/triggers/TriggerRunState.tsx), [TriggerTypePicker](../../admin/src/components/features/triggers/TriggerTypePicker.tsx), [TriggersTable](../../admin/src/components/features/triggers/TriggersTable.tsx), [WebhookTriggerFields](../../admin/src/components/features/triggers/WebhookTriggerFields.tsx)
-
-**admin/src/components/features/triggers/internal-event-forms**
-
-[BoardIssueArrivedForm](../../admin/src/components/features/triggers/internal-event-forms/BoardIssueArrivedForm.tsx), [InternalEventInstructionsField](../../admin/src/components/features/triggers/internal-event-forms/InternalEventInstructionsField.tsx), [NewsletterActivityForm](../../admin/src/components/features/triggers/internal-event-forms/NewsletterActivityForm.tsx), [SocialPageCommentForm](../../admin/src/components/features/triggers/internal-event-forms/SocialPageCommentForm.tsx)
-
-**admin/src/components/features/usage**
-
-[BudgetsSection](../../admin/src/components/features/usage/BudgetsSection.tsx), [CreditBudgetsSection](../../admin/src/components/features/usage/CreditBudgetsSection.tsx), [LocalUsageSection](../../admin/src/components/features/usage/LocalUsageSection.tsx), [PricingDialog](../../admin/src/components/features/usage/PricingDialog.tsx), [RunTimingSection](../../admin/src/components/features/usage/RunTimingSection.tsx), [StorageQuotasSection](../../admin/src/components/features/usage/StorageQuotasSection.tsx), [TelemetrySections](../../admin/src/components/features/usage/TelemetrySections.tsx)
-
-**admin/src/components/features/voice**
-
-[TeamCallUsage](../../admin/src/components/features/voice/TeamCallUsage.tsx), [TelephoneCallHistory](../../admin/src/components/features/voice/TelephoneCallHistory.tsx)
-
-**admin/src/components/features/workflow-designer**
-
-[WorkflowCanvas](../../admin/src/components/features/workflow-designer/WorkflowCanvas.tsx), [WorkflowCanvasControls](../../admin/src/components/features/workflow-designer/WorkflowCanvasControls.tsx), [WorkflowCanvasEmptyState](../../admin/src/components/features/workflow-designer/WorkflowCanvasEmptyState.tsx), [WorkflowCanvasNode](../../admin/src/components/features/workflow-designer/WorkflowCanvasNode.tsx), [WorkflowClassifierFields](../../admin/src/components/features/workflow-designer/WorkflowClassifierFields.tsx), [WorkflowClassifierPorts](../../admin/src/components/features/workflow-designer/WorkflowClassifierPorts.tsx), [WorkflowDesignerHeader](../../admin/src/components/features/workflow-designer/WorkflowDesignerHeader.tsx), [WorkflowNodeConfigFields](../../admin/src/components/features/workflow-designer/WorkflowNodeConfigFields.tsx), [WorkflowNodeInspector](../../admin/src/components/features/workflow-designer/WorkflowNodeInspector.tsx), [WorkflowSamplePicker](../../admin/src/components/features/workflow-designer/WorkflowSamplePicker.tsx), [WorkflowStepPalette](../../admin/src/components/features/workflow-designer/WorkflowStepPalette.tsx)
-
-**admin/src/components/features/workflow-tools**
-
-[ExplicitToolAgentAccessPanel](../../admin/src/components/features/workflow-tools/ExplicitToolAgentAccessPanel.tsx), [ToolDetailSection](../../admin/src/components/features/workflow-tools/ToolDetailSection.tsx), [ToolFilterBar](../../admin/src/components/features/workflow-tools/ToolFilterBar.tsx), [ToolListRow](../../admin/src/components/features/workflow-tools/ToolListRow.tsx), [ToolReviewActions](../../admin/src/components/features/workflow-tools/ToolReviewActions.tsx), [ToolReviewBar](../../admin/src/components/features/workflow-tools/ToolReviewBar.tsx), [ToolsTable](../../admin/src/components/features/workflow-tools/ToolsTable.tsx)
-
-**admin/src/components/features/workflows**
-
-[WorkflowFailedRunsColumn](../../admin/src/components/features/workflows/WorkflowFailedRunsColumn.tsx), [WorkflowImportButton](../../admin/src/components/features/workflows/WorkflowImportButton.tsx), [WorkflowInstallationDetail](../../admin/src/components/features/workflows/WorkflowInstallationDetail.tsx), [WorkflowRunDetail](../../admin/src/components/features/workflows/WorkflowRunDetail.tsx), [WorkflowTemplateDetail](../../admin/src/components/features/workflows/WorkflowTemplateDetail.tsx), [WorkflowTemplatePreviewCanvas](../../admin/src/components/features/workflows/WorkflowTemplatePreviewCanvas.tsx), [WorkflowsListColumn](../../admin/src/components/features/workflows/WorkflowsListColumn.tsx), [presentation](../../admin/src/components/features/workflows/presentation.tsx)
-
-**admin/src/components/overlays**
-
-[CardViewport](../../admin/src/components/overlays/CardViewport.tsx), [ContextMenu](../../admin/src/components/overlays/ContextMenu.tsx), [EntryStageSurface](../../admin/src/components/overlays/EntryStageSurface.tsx), [ExternalAuthNotice](../../admin/src/components/overlays/ExternalAuthNotice.tsx), [OverlayCard](../../admin/src/components/overlays/OverlayCard.tsx), [OverlayPortal](../../admin/src/components/overlays/OverlayPortal.tsx), [Popover](../../admin/src/components/overlays/Popover.tsx), [Sheet](../../admin/src/components/overlays/Sheet.tsx)
-
-**admin/src/components/primitives**
-
-[Avatar](../../admin/src/components/primitives/Avatar.tsx), [Checkbox](../../admin/src/components/primitives/Checkbox.tsx), [CodeInput](../../admin/src/components/primitives/CodeInput.tsx), [ColumnResizeHandle](../../admin/src/components/primitives/ColumnResizeHandle.tsx), [EntryCard](../../admin/src/components/primitives/EntryCard.tsx), [FieldLabel](../../admin/src/components/primitives/FieldLabel.tsx), [HoverHint](../../admin/src/components/primitives/HoverHint.tsx), [IdentityTile](../../admin/src/components/primitives/IdentityTile.tsx), [LabelPill](../../admin/src/components/primitives/LabelPill.tsx), [Notice](../../admin/src/components/primitives/Notice.tsx), [Pill](../../admin/src/components/primitives/Pill.tsx), [PresenceBadge](../../admin/src/components/primitives/PresenceBadge.tsx), [SectionLabel](../../admin/src/components/primitives/SectionLabel.tsx), [Skeleton](../../admin/src/components/primitives/Skeleton.tsx), [Switch](../../admin/src/components/primitives/Switch.tsx), [TabBar](../../admin/src/components/primitives/TabBar.tsx), [TeamEntryFailure](../../admin/src/components/primitives/TeamEntryFailure.tsx), [TeamOpeningCard](../../admin/src/components/primitives/TeamOpeningCard.tsx), [ThemeLogo](../../admin/src/components/primitives/ThemeLogo.tsx), [UnreadBadge](../../admin/src/components/primitives/UnreadBadge.tsx), [UserStatusEmoji](../../admin/src/components/primitives/UserStatusEmoji.tsx), [VirtualTranscript](../../admin/src/components/primitives/VirtualTranscript.tsx)
-
-**admin/src/components/primitives/icons**
-
-[Icon](../../admin/src/components/primitives/icons/Icon.tsx)
-
-**admin/src/components/shared**
-
-[ActionToolbar](../../admin/src/components/shared/ActionToolbar.tsx), [ActorName](../../admin/src/components/shared/ActorName.tsx), [AdminContentFrame](../../admin/src/components/shared/AdminContentFrame.tsx), [AdminReleaseNotes](../../admin/src/components/shared/AdminReleaseNotes.tsx), [AgentAvatar](../../admin/src/components/shared/AgentAvatar.tsx), [AgentCardSummaryBlock](../../admin/src/components/shared/AgentCardSummaryBlock.tsx), [AgentRow](../../admin/src/components/shared/AgentRow.tsx), [AgentStatusDot](../../admin/src/components/shared/AgentStatusDot.tsx), [AgentVisibilityPill](../../admin/src/components/shared/AgentVisibilityPill.tsx), [AlertRow](../../admin/src/components/shared/AlertRow.tsx), [AssigneePicker](../../admin/src/components/shared/AssigneePicker.tsx), [AttachmentFileButton](../../admin/src/components/shared/AttachmentFileButton.tsx), [AttachmentSaveToDocs](../../admin/src/components/shared/AttachmentSaveToDocs.tsx), [AttachmentViewer](../../admin/src/components/shared/AttachmentViewer.tsx), [AuthedAttachmentImage](../../admin/src/components/shared/AuthedAttachmentImage.tsx), [AvatarBadges](../../admin/src/components/shared/AvatarBadges.tsx), [AvatarUploadPanel](../../admin/src/components/shared/AvatarUploadPanel.tsx), [CallBanner](../../admin/src/components/shared/CallBanner.tsx), [Card](../../admin/src/components/shared/Card.tsx), [CatalogContentCheckDetails](../../admin/src/components/shared/CatalogContentCheckDetails.tsx), [ChannelDecisionPolicyEditor](../../admin/src/components/shared/ChannelDecisionPolicyEditor.tsx), [ChannelDecisionQuestionEditor](../../admin/src/components/shared/ChannelDecisionQuestionEditor.tsx), [ChatCardShell](../../admin/src/components/shared/ChatCardShell.tsx), [ChoiceGroup](../../admin/src/components/shared/ChoiceGroup.tsx), [CircleImageCropper](../../admin/src/components/shared/CircleImageCropper.tsx), [ColorSwatchPicker](../../admin/src/components/shared/ColorSwatchPicker.tsx), [ColourField](../../admin/src/components/shared/ColourField.tsx), [ColumnEdgeResizer](../../admin/src/components/shared/ColumnEdgeResizer.tsx), [ComposerShell](../../admin/src/components/shared/ComposerShell.tsx), [ConfirmDialog](../../admin/src/components/shared/ConfirmDialog.tsx), [CopyField](../../admin/src/components/shared/CopyField.tsx), [CreateChannelDialog](../../admin/src/components/shared/CreateChannelDialog.tsx), [CreateProjectDialog](../../admin/src/components/shared/CreateProjectDialog.tsx), [DataTable](../../admin/src/components/shared/DataTable.tsx), [DelegatedTicketIdentity](../../admin/src/components/shared/DelegatedTicketIdentity.tsx), [Dialog](../../admin/src/components/shared/Dialog.tsx), [Disclosure](../../admin/src/components/shared/Disclosure.tsx), [DropZoneOverlay](../../admin/src/components/shared/DropZoneOverlay.tsx), [EmojiField](../../admin/src/components/shared/EmojiField.tsx), [EmojiPickerPanel](../../admin/src/components/shared/EmojiPickerPanel.tsx), [EmojiReactionButton](../../admin/src/components/shared/EmojiReactionButton.tsx), [EmptyState](../../admin/src/components/shared/EmptyState.tsx), [ExpandableTable](../../admin/src/components/shared/ExpandableTable.tsx), [FilenameLabel](../../admin/src/components/shared/FilenameLabel.tsx), [FocusModeButton](../../admin/src/components/shared/FocusModeButton.tsx), [FormActions](../../admin/src/components/shared/FormActions.tsx), [FormControls](../../admin/src/components/shared/FormControls.tsx), [FormField](../../admin/src/components/shared/FormField.tsx), [FormFieldError](../../admin/src/components/shared/FormFieldError.tsx), [GuideLink](../../admin/src/components/shared/GuideLink.tsx), [HelpRail](../../admin/src/components/shared/HelpRail.tsx), [IdentitySelect](../../admin/src/components/shared/IdentitySelect.tsx), [IncomingCallDialog](../../admin/src/components/shared/IncomingCallDialog.tsx), [KeyValueList](../../admin/src/components/shared/KeyValueList.tsx), [KnowledgeFolderPicker](../../admin/src/components/shared/KnowledgeFolderPicker.tsx), [LanguageSelect](../../admin/src/components/shared/LanguageSelect.tsx), [ListToolbar](../../admin/src/components/shared/ListToolbar.tsx), [LocalAttachmentPreview](../../admin/src/components/shared/LocalAttachmentPreview.tsx), [LoginSessionImportButton](../../admin/src/components/shared/LoginSessionImportButton.tsx), [MentionEntityAvatar](../../admin/src/components/shared/MentionEntityAvatar.tsx), [MentionInput](../../admin/src/components/shared/MentionInput.tsx), [MentionSuggestionList](../../admin/src/components/shared/MentionSuggestionList.tsx), [MessageAttachments](../../admin/src/components/shared/MessageAttachments.tsx), [MessageLink](../../admin/src/components/shared/MessageLink.tsx), [MessageMarkdown](../../admin/src/components/shared/MessageMarkdown.tsx), [NativeAdminUpdatePrompt](../../admin/src/components/shared/NativeAdminUpdatePrompt.tsx), [NavigationItemIcon](../../admin/src/components/shared/NavigationItemIcon.tsx), [OrganizationAdminGate](../../admin/src/components/shared/OrganizationAdminGate.tsx), [OrganizationWideMarker](../../admin/src/components/shared/OrganizationWideMarker.tsx), [OversizePasteDialog](../../admin/src/components/shared/OversizePasteDialog.tsx), [PageArrival](../../admin/src/components/shared/PageArrival.tsx), [PageAssistantSurface](../../admin/src/components/shared/PageAssistantSurface.tsx), [PageBody](../../admin/src/components/shared/PageBody.tsx), [PageHeaderActionMenu](../../admin/src/components/shared/PageHeaderActionMenu.tsx), [PageHeaderMenu](../../admin/src/components/shared/PageHeaderMenu.tsx), [PaginationFooter](../../admin/src/components/shared/PaginationFooter.tsx), [PdfPreview](../../admin/src/components/shared/PdfPreview.tsx), [PersonPicker](../../admin/src/components/shared/PersonPicker.tsx), [ProjectAvatar](../../admin/src/components/shared/ProjectAvatar.tsx), [QueryState](../../admin/src/components/shared/QueryState.tsx), [RecipientBar](../../admin/src/components/shared/RecipientBar.tsx), [RenameableTitle](../../admin/src/components/shared/RenameableTitle.tsx), [ResponsivePageHeader](../../admin/src/components/shared/ResponsivePageHeader.tsx), [RoomVisibilityGlyph](../../admin/src/components/shared/RoomVisibilityGlyph.tsx), [RouteLoading](../../admin/src/components/shared/RouteLoading.tsx), [RowList](../../admin/src/components/shared/RowList.tsx), [RunStopButton](../../admin/src/components/shared/RunStopButton.tsx), [SaveStatus](../../admin/src/components/shared/SaveStatus.tsx), [ScreenHeader](../../admin/src/components/shared/ScreenHeader.tsx), [SectionOverflowHint](../../admin/src/components/shared/SectionOverflowHint.tsx), [SessionDebugButton](../../admin/src/components/shared/SessionDebugButton.tsx), [SessionDebugCode](../../admin/src/components/shared/SessionDebugCode.tsx), [SessionDebugDialog](../../admin/src/components/shared/SessionDebugDialog.tsx), [SettingsPanel](../../admin/src/components/shared/SettingsPanel.tsx), [SettingsRows](../../admin/src/components/shared/SettingsRows.tsx), [SetupDoorway](../../admin/src/components/shared/SetupDoorway.tsx), [SetupStep](../../admin/src/components/shared/SetupStep.tsx), [SidePanel](../../admin/src/components/shared/SidePanel.tsx), [SidePanelShell](../../admin/src/components/shared/SidePanelShell.tsx), [SiteAgentChat](../../admin/src/components/shared/SiteAgentChat.tsx), [SiteAgentChatSurface](../../admin/src/components/shared/SiteAgentChatSurface.tsx), [SiteAgentFallbackRail](../../admin/src/components/shared/SiteAgentFallbackRail.tsx), [SiteAgentGlobalRail](../../admin/src/components/shared/SiteAgentGlobalRail.tsx), [SiteAgentHostResourceCard](../../admin/src/components/shared/SiteAgentHostResourceCard.tsx), [SiteAgentLoading](../../admin/src/components/shared/SiteAgentLoading.tsx), [SortableSettingsList](../../admin/src/components/shared/SortableSettingsList.tsx), [SpecialistTeamDiagram](../../admin/src/components/shared/SpecialistTeamDiagram.tsx), [StatTile](../../admin/src/components/shared/StatTile.tsx), [StepHeading](../../admin/src/components/shared/StepHeading.tsx), [StepStrip](../../admin/src/components/shared/StepStrip.tsx), [StreamingMediaPreview](../../admin/src/components/shared/StreamingMediaPreview.tsx), [SuperAdminGate](../../admin/src/components/shared/SuperAdminGate.tsx), [SuperAdminRoute](../../admin/src/components/shared/SuperAdminRoute.tsx), [SwitchRow](../../admin/src/components/shared/SwitchRow.tsx), [TaskTypeMark](../../admin/src/components/shared/TaskTypeMark.tsx), [TeamAvatar](../../admin/src/components/shared/TeamAvatar.tsx), [TeamDiagram](../../admin/src/components/shared/TeamDiagram.tsx), [TeamDiagramList](../../admin/src/components/shared/TeamDiagramList.tsx), [TextFilePreview](../../admin/src/components/shared/TextFilePreview.tsx), [TokenInput](../../admin/src/components/shared/TokenInput.tsx), [ToolBadge](../../admin/src/components/shared/ToolBadge.tsx), [ToolCategoryIcon](../../admin/src/components/shared/ToolCategoryIcon.tsx), [ToolPermissionPill](../../admin/src/components/shared/ToolPermissionPill.tsx), [ToolScreenshots](../../admin/src/components/shared/ToolScreenshots.tsx), [ToolTransportPill](../../admin/src/components/shared/ToolTransportPill.tsx), [UserAvatar](../../admin/src/components/shared/UserAvatar.tsx), [WorkspaceDrawer](../../admin/src/components/shared/WorkspaceDrawer.tsx)
-
-**admin/src/components/shared/catalogue**
-
-[CatalogueCategorySelect](../../admin/src/components/shared/catalogue/CatalogueCategorySelect.tsx), [CatalogueHighlight](../../admin/src/components/shared/catalogue/CatalogueHighlight.tsx), [CatalogueSearchInput](../../admin/src/components/shared/catalogue/CatalogueSearchInput.tsx), [CatalogueShelf](../../admin/src/components/shared/catalogue/CatalogueShelf.tsx), [CatalogueToolbar](../../admin/src/components/shared/catalogue/CatalogueToolbar.tsx)
-
-**admin/src/components/shared/channel-members**
-
-[MemberAgentRow](../../admin/src/components/shared/channel-members/MemberAgentRow.tsx), [MemberUserRow](../../admin/src/components/shared/channel-members/MemberUserRow.tsx), [icons](../../admin/src/components/shared/channel-members/icons.tsx)
-
-**admin/src/components/shared/column-browser**
-
-[ColumnBrowserColumn](../../admin/src/components/shared/column-browser/ColumnBrowserColumn.tsx), [ColumnBrowserItem](../../admin/src/components/shared/column-browser/ColumnBrowserItem.tsx), [ColumnBrowserViewport](../../admin/src/components/shared/column-browser/ColumnBrowserViewport.tsx)
-
-**admin/src/components/shared/email-composer**
-
-[EmailComposer](../../admin/src/components/shared/email-composer/EmailComposer.tsx)
-
-**admin/src/components/shared/markdown-editor**
-
-[AttachmentImageNode](../../admin/src/components/shared/markdown-editor/AttachmentImageNode.tsx), [MarkdownEditor](../../admin/src/components/shared/markdown-editor/MarkdownEditor.tsx), [RichTextToolbar](../../admin/src/components/shared/markdown-editor/RichTextToolbar.tsx)
-
-**admin/src/components/shared/presence**
-
-[ParticipantAvatar](../../admin/src/components/shared/presence/ParticipantAvatar.tsx), [PresenceParticipantPopover](../../admin/src/components/shared/presence/PresenceParticipantPopover.tsx), [PresenceStrip](../../admin/src/components/shared/presence/PresenceStrip.tsx)
-
-**admin/src/components/shared/sidebar-menu**
-
-[SidebarMenu](../../admin/src/components/shared/sidebar-menu/SidebarMenu.tsx), [SidebarMenuCollapse](../../admin/src/components/shared/sidebar-menu/SidebarMenuCollapse.tsx), [SidebarMenuList](../../admin/src/components/shared/sidebar-menu/SidebarMenuList.tsx), [SidebarMenuReorder](../../admin/src/components/shared/sidebar-menu/SidebarMenuReorder.tsx), [SidebarMenuRow](../../admin/src/components/shared/sidebar-menu/SidebarMenuRow.tsx), [SidebarRowMenu](../../admin/src/components/shared/sidebar-menu/SidebarRowMenu.tsx)
-
-**admin/src/layouts**
-
-[AdminShellLayout](../../admin/src/layouts/AdminShellLayout.tsx), [AppearancePending](../../admin/src/layouts/AppearancePending.tsx), [DesktopWindowFrame](../../admin/src/layouts/DesktopWindowFrame.tsx), [RootLayout](../../admin/src/layouts/RootLayout.tsx)
-
-**admin/src/layouts/admin-shell**
-
-[AdminSectionLinks](../../admin/src/layouts/admin-shell/AdminSectionLinks.tsx), [AdminShellNavigation](../../admin/src/layouts/admin-shell/AdminShellNavigation.tsx), [AdminSidebarNav](../../admin/src/layouts/admin-shell/AdminSidebarNav.tsx), [AlertsBell](../../admin/src/layouts/admin-shell/AlertsBell.tsx), [ClientsIntroGate](../../admin/src/layouts/admin-shell/ClientsIntroGate.tsx), [CommsSidebarNav](../../admin/src/layouts/admin-shell/CommsSidebarNav.tsx), [CreateMenuTrigger](../../admin/src/layouts/admin-shell/CreateMenuTrigger.tsx), [CreateTeamDialog](../../admin/src/layouts/admin-shell/CreateTeamDialog.tsx), [DesktopWindowControls](../../admin/src/layouts/admin-shell/DesktopWindowControls.tsx), [DevSidebarNav](../../admin/src/layouts/admin-shell/DevSidebarNav.tsx), [FinanceSidebarContent](../../admin/src/layouts/admin-shell/FinanceSidebarContent.tsx), [FinanceSidebarNav](../../admin/src/layouts/admin-shell/FinanceSidebarNav.tsx), [GroupDmSidebarLabel](../../admin/src/layouts/admin-shell/GroupDmSidebarLabel.tsx), [MobileNavDrawer](../../admin/src/layouts/admin-shell/MobileNavDrawer.tsx), [MobileTabBar](../../admin/src/layouts/admin-shell/MobileTabBar.tsx), [NativeCreationBridge](../../admin/src/layouts/admin-shell/NativeCreationBridge.tsx), [NativePhoneNavigationBridge](../../admin/src/layouts/admin-shell/NativePhoneNavigationBridge.tsx), [NativeScreenBarMenu](../../admin/src/layouts/admin-shell/NativeScreenBarMenu.tsx), [NativeSearchOverlay](../../admin/src/layouts/admin-shell/NativeSearchOverlay.tsx), [NativeTabMenu](../../admin/src/layouts/admin-shell/NativeTabMenu.tsx), [PhoneContextualRoot](../../admin/src/layouts/admin-shell/PhoneContextualRoot.tsx), [PhoneNavigationLayer](../../admin/src/layouts/admin-shell/PhoneNavigationLayer.tsx), [PhoneNavigationProvider](../../admin/src/layouts/admin-shell/PhoneNavigationProvider.tsx), [PhoneNavigationViewport](../../admin/src/layouts/admin-shell/PhoneNavigationViewport.tsx), [ProjectsNavDialogs](../../admin/src/layouts/admin-shell/ProjectsNavDialogs.tsx), [ProjectsSidebarNav](../../admin/src/layouts/admin-shell/ProjectsSidebarNav.tsx), [RailTooltip](../../admin/src/layouts/admin-shell/RailTooltip.tsx), [ResizableSidebar](../../admin/src/layouts/admin-shell/ResizableSidebar.tsx), [SettingsSidebarNav](../../admin/src/layouts/admin-shell/SettingsSidebarNav.tsx), [SidebarDialogs](../../admin/src/layouts/admin-shell/SidebarDialogs.tsx), [SidebarNav](../../admin/src/layouts/admin-shell/SidebarNav.tsx), [SidebarRail](../../admin/src/layouts/admin-shell/SidebarRail.tsx), [TabNavigationMenu](../../admin/src/layouts/admin-shell/TabNavigationMenu.tsx), [TeamAddressField](../../admin/src/layouts/admin-shell/TeamAddressField.tsx), [TeamMenu](../../admin/src/layouts/admin-shell/TeamMenu.tsx), [TeamOpeningOverlay](../../admin/src/layouts/admin-shell/TeamOpeningOverlay.tsx), [TeamOpeningProvider](../../admin/src/layouts/admin-shell/TeamOpeningProvider.tsx), [TeamSwitcher](../../admin/src/layouts/admin-shell/TeamSwitcher.tsx), [TopBar](../../admin/src/layouts/admin-shell/TopBar.tsx), [TopBarSearch](../../admin/src/layouts/admin-shell/TopBarSearch.tsx), [TransientMenuContext](../../admin/src/layouts/admin-shell/TransientMenuContext.tsx), [UserMenuPopover](../../admin/src/layouts/admin-shell/UserMenuPopover.tsx), [UserMenuTrigger](../../admin/src/layouts/admin-shell/UserMenuTrigger.tsx), [WindowLayoutPopover](../../admin/src/layouts/admin-shell/WindowLayoutPopover.tsx), [admin-nav-items](../../admin/src/layouts/admin-shell/admin-nav-items.tsx), [settings-nav-items](../../admin/src/layouts/admin-shell/settings-nav-items.tsx), [topbar-navigation](../../admin/src/layouts/admin-shell/topbar-navigation.tsx), [useMainNavigation](../../admin/src/layouts/admin-shell/useMainNavigation.tsx)
-
-**admin/src/layouts/admin-shell/channels-menu**
-
-[buildChannelsMenuModel](../../admin/src/layouts/admin-shell/channels-menu/buildChannelsMenuModel.tsx), [rows](../../admin/src/layouts/admin-shell/channels-menu/rows.tsx)
-
-**admin/src/layouts/admin-shell/clients-menu**
-
-[buildClientsMenuModel](../../admin/src/layouts/admin-shell/clients-menu/buildClientsMenuModel.tsx)
-
-**admin/src/layouts/admin-shell/projects-menu**
-
-[ProjectDashboardsBranch](../../admin/src/layouts/admin-shell/projects-menu/ProjectDashboardsBranch.tsx), [ProjectSectionsBranch](../../admin/src/layouts/admin-shell/projects-menu/ProjectSectionsBranch.tsx), [buildProjectsMenuModel](../../admin/src/layouts/admin-shell/projects-menu/buildProjectsMenuModel.tsx), [project-section-items](../../admin/src/layouts/admin-shell/projects-menu/project-section-items.tsx)
-
-**admin/src/layouts/admin-shell/user-menu**
-
-[AccountsSection](../../admin/src/layouts/admin-shell/user-menu/AccountsSection.tsx), [PresenceControl](../../admin/src/layouts/admin-shell/user-menu/PresenceControl.tsx), [StatusSection](../../admin/src/layouts/admin-shell/user-menu/StatusSection.tsx)
-
-**admin/src/layouts/tenant**
-
-[HostedBrowserEntry](../../admin/src/layouts/tenant/HostedBrowserEntry.tsx), [OrgPortal](../../admin/src/layouts/tenant/OrgPortal.tsx), [TeamHostSignIn](../../admin/src/layouts/tenant/TeamHostSignIn.tsx), [TenantHostGate](../../admin/src/layouts/tenant/TenantHostGate.tsx), [TenantReturnHandoff](../../admin/src/layouts/tenant/TenantReturnHandoff.tsx), [TenantRoutingUnavailable](../../admin/src/layouts/tenant/TenantRoutingUnavailable.tsx), [tenant-brand](../../admin/src/layouts/tenant/tenant-brand.tsx)
-
-**admin/src**
-
-[main](../../admin/src/main.tsx), [router-clients-routes](../../admin/src/router-clients-routes.tsx), [router-public-routes](../../admin/src/router-public-routes.tsx), [router](../../admin/src/router.tsx)
-
-**admin/src/navigation**
-
-[KnowledgePageRedirect](../../admin/src/navigation/KnowledgePageRedirect.tsx), [LocalBackContext](../../admin/src/navigation/LocalBackContext.tsx), [NestedStage](../../admin/src/navigation/NestedStage.tsx), [PhoneBackButton](../../admin/src/navigation/PhoneBackButton.tsx), [PhoneNavigationButton](../../admin/src/navigation/PhoneNavigationButton.tsx), [RedirectRoute](../../admin/src/navigation/RedirectRoute.tsx), [ScreenBarLayer](../../admin/src/navigation/ScreenBarLayer.tsx), [SectionFeatureGate](../../admin/src/navigation/SectionFeatureGate.tsx), [SeededRoute](../../admin/src/navigation/SeededRoute.tsx), [SkipToContentLink](../../admin/src/navigation/SkipToContentLink.tsx), [nav-items](../../admin/src/navigation/nav-items.tsx), [overlay-layer](../../admin/src/navigation/overlay-layer.tsx)
-
-**admin/src/pages**
-
-[AgentCommunicationHistoryPage](../../admin/src/pages/AgentCommunicationHistoryPage.tsx), [AgentCommunicationPage](../../admin/src/pages/AgentCommunicationPage.tsx), [AgentDetailPage](../../admin/src/pages/AgentDetailPage.tsx), [AgentListingPage](../../admin/src/pages/AgentListingPage.tsx), [AgentMailboxPage](../../admin/src/pages/AgentMailboxPage.tsx), [AgentPublishPage](../../admin/src/pages/AgentPublishPage.tsx), [AgentStorePage](../../admin/src/pages/AgentStorePage.tsx), [AgentTodoDetailPage](../../admin/src/pages/AgentTodoDetailPage.tsx), [AgentsPage](../../admin/src/pages/AgentsPage.tsx), [AlertsPage](../../admin/src/pages/AlertsPage.tsx), [AnnouncementsPage](../../admin/src/pages/AnnouncementsPage.tsx), [AppDetailPage](../../admin/src/pages/AppDetailPage.tsx), [AppsPage](../../admin/src/pages/AppsPage.tsx), [AuditLogPage](../../admin/src/pages/AuditLogPage.tsx), [BillingCyclesPage](../../admin/src/pages/BillingCyclesPage.tsx), [BillingInvoicesPage](../../admin/src/pages/BillingInvoicesPage.tsx), [BootstrapPage](../../admin/src/pages/BootstrapPage.tsx), [BrowserWindowPage](../../admin/src/pages/BrowserWindowPage.tsx), [ChannelConversationComposePage](../../admin/src/pages/ChannelConversationComposePage.tsx), [ChannelsPage](../../admin/src/pages/ChannelsPage.tsx), [CommsAccountsPage](../../admin/src/pages/CommsAccountsPage.tsx), [CommsPage](../../admin/src/pages/CommsPage.tsx), [ComputerDetailPage](../../admin/src/pages/ComputerDetailPage.tsx), [ComputersPage](../../admin/src/pages/ComputersPage.tsx), [ConnectedMailPage](../../admin/src/pages/ConnectedMailPage.tsx), [ContactFormPublicPage](../../admin/src/pages/ContactFormPublicPage.tsx), [DevCiPage](../../admin/src/pages/DevCiPage.tsx), [DevComputerPage](../../admin/src/pages/DevComputerPage.tsx), [DevHomePage](../../admin/src/pages/DevHomePage.tsx), [DevSessionPage](../../admin/src/pages/DevSessionPage.tsx), [DocumentWindowPage](../../admin/src/pages/DocumentWindowPage.tsx), [ExecutorSessionPage](../../admin/src/pages/ExecutorSessionPage.tsx), [ExecutorSessionsPage](../../admin/src/pages/ExecutorSessionsPage.tsx), [FeedbackPage](../../admin/src/pages/FeedbackPage.tsx), [FinancePage](../../admin/src/pages/FinancePage.tsx), [KnowledgeBasePage](../../admin/src/pages/KnowledgeBasePage.tsx), [LoginPage](../../admin/src/pages/LoginPage.tsx), [LoginRoute](../../admin/src/pages/LoginRoute.tsx), [NewsPage](../../admin/src/pages/NewsPage.tsx), [NewsletterSubscribePage](../../admin/src/pages/NewsletterSubscribePage.tsx), [NewsletterUnsubscribePage](../../admin/src/pages/NewsletterUnsubscribePage.tsx), [NotFoundPage](../../admin/src/pages/NotFoundPage.tsx), [OpsHealthPage](../../admin/src/pages/OpsHealthPage.tsx), [PolicyPage](../../admin/src/pages/PolicyPage.tsx), [ProjectsIndexPage](../../admin/src/pages/ProjectsIndexPage.tsx), [RouteErrorPage](../../admin/src/pages/RouteErrorPage.tsx), [SearchPage](../../admin/src/pages/SearchPage.tsx), [SiteAgentEmbedPage](../../admin/src/pages/SiteAgentEmbedPage.tsx), [SiteAgentHostEmbedPage](../../admin/src/pages/SiteAgentHostEmbedPage.tsx), [SiteAgentSignInPage](../../admin/src/pages/SiteAgentSignInPage.tsx), [TaskSetCreatePage](../../admin/src/pages/TaskSetCreatePage.tsx), [TaskSetDetailPage](../../admin/src/pages/TaskSetDetailPage.tsx), [TaskSetsPage](../../admin/src/pages/TaskSetsPage.tsx), [TeamArchiveReceiptPage](../../admin/src/pages/TeamArchiveReceiptPage.tsx), [ThreadsPage](../../admin/src/pages/ThreadsPage.tsx), [TokenUsagePage](../../admin/src/pages/TokenUsagePage.tsx), [ToolDetailPage](../../admin/src/pages/ToolDetailPage.tsx), [ToolsPage](../../admin/src/pages/ToolsPage.tsx), [TriggerDetailPage](../../admin/src/pages/TriggerDetailPage.tsx), [TriggersPage](../../admin/src/pages/TriggersPage.tsx), [UnreadMessagesPage](../../admin/src/pages/UnreadMessagesPage.tsx), [WorkflowDesignerPage](../../admin/src/pages/WorkflowDesignerPage.tsx), [WorkflowsPage](../../admin/src/pages/WorkflowsPage.tsx)
-
-**admin/src/pages/admin**
-
-[AddEmailAddressPage](../../admin/src/pages/admin/AddEmailAddressPage.tsx), [AgentStoreReviewPage](../../admin/src/pages/admin/AgentStoreReviewPage.tsx), [AgentStoreSubmissionPage](../../admin/src/pages/admin/AgentStoreSubmissionPage.tsx), [AuditEntryPage](../../admin/src/pages/admin/AuditEntryPage.tsx), [AutomationsPage](../../admin/src/pages/admin/AutomationsPage.tsx), [CompanyConnectionsPage](../../admin/src/pages/admin/CompanyConnectionsPage.tsx), [EmailAddressesPage](../../admin/src/pages/admin/EmailAddressesPage.tsx), [KeysPage](../../admin/src/pages/admin/KeysPage.tsx), [LocalPeopleRoster](../../admin/src/pages/admin/LocalPeopleRoster.tsx), [ModelPricingPage](../../admin/src/pages/admin/ModelPricingPage.tsx), [ModelProfilesPage](../../admin/src/pages/admin/ModelProfilesPage.tsx), [ModelsPage](../../admin/src/pages/admin/ModelsPage.tsx), [OrganizationPage](../../admin/src/pages/admin/OrganizationPage.tsx), [OrganizationSsoPage](../../admin/src/pages/admin/OrganizationSsoPage.tsx), [OverviewPage](../../admin/src/pages/admin/OverviewPage.tsx), [PeoplePage](../../admin/src/pages/admin/PeoplePage.tsx), [PlatformSkillsPage](../../admin/src/pages/admin/PlatformSkillsPage.tsx), [SessionDebugPage](../../admin/src/pages/admin/SessionDebugPage.tsx), [SiteAgentsPage](../../admin/src/pages/admin/SiteAgentsPage.tsx), [SmsAddNumberPage](../../admin/src/pages/admin/SmsAddNumberPage.tsx), [SmsApplicationPage](../../admin/src/pages/admin/SmsApplicationPage.tsx), [SmsNumberPage](../../admin/src/pages/admin/SmsNumberPage.tsx), [SmsNumbersPage](../../admin/src/pages/admin/SmsNumbersPage.tsx), [SmsTeamNumberPage](../../admin/src/pages/admin/SmsTeamNumberPage.tsx), [SuperModelsPage](../../admin/src/pages/admin/SuperModelsPage.tsx), [SuperUsersPage](../../admin/src/pages/admin/SuperUsersPage.tsx), [TeamPage](../../admin/src/pages/admin/TeamPage.tsx), [TeamsPage](../../admin/src/pages/admin/TeamsPage.tsx), [TelemetryPage](../../admin/src/pages/admin/TelemetryPage.tsx), [ToolFeedbackPage](../../admin/src/pages/admin/ToolFeedbackPage.tsx), [UsagePage](../../admin/src/pages/admin/UsagePage.tsx)
-
-**admin/src/pages/admin/integrations**
-
-[GoogleWorkspaceIntegration](../../admin/src/pages/admin/integrations/GoogleWorkspaceIntegration.tsx), [IntegrationConnect](../../admin/src/pages/admin/integrations/IntegrationConnect.tsx), [IntegrationPage](../../admin/src/pages/admin/integrations/IntegrationPage.tsx)
-
-**admin/src/pages/channels**
-
-[ThreadInboxCard](../../admin/src/pages/channels/ThreadInboxCard.tsx)
-
-**admin/src/pages/comms**
-
-[ChannelActivationForm](../../admin/src/pages/comms/ChannelActivationForm.tsx), [ChannelAgentsSection](../../admin/src/pages/comms/ChannelAgentsSection.tsx), [ChannelDetail](../../admin/src/pages/comms/ChannelDetail.tsx), [ChannelDisconnectSection](../../admin/src/pages/comms/ChannelDisconnectSection.tsx), [ChannelIncomingSection](../../admin/src/pages/comms/ChannelIncomingSection.tsx), [ChannelList](../../admin/src/pages/comms/ChannelList.tsx), [ChannelPeopleSection](../../admin/src/pages/comms/ChannelPeopleSection.tsx), [ChannelRepliesSection](../../admin/src/pages/comms/ChannelRepliesSection.tsx), [CommsActivityHistory](../../admin/src/pages/comms/CommsActivityHistory.tsx), [CommsActivityPage](../../admin/src/pages/comms/CommsActivityPage.tsx), [CommsBusinessDetailPage](../../admin/src/pages/comms/CommsBusinessDetailPage.tsx), [CommsBusinessesPage](../../admin/src/pages/comms/CommsBusinessesPage.tsx), [CommsContactDetailPage](../../admin/src/pages/comms/CommsContactDetailPage.tsx), [CommsContactFormsPage](../../admin/src/pages/comms/CommsContactFormsPage.tsx), [CommsContactsPage](../../admin/src/pages/comms/CommsContactsPage.tsx), [CommsCrmFieldsPage](../../admin/src/pages/comms/CommsCrmFieldsPage.tsx), [CommsCrmSettingsPage](../../admin/src/pages/comms/CommsCrmSettingsPage.tsx), [CommsCustomerDetailPage](../../admin/src/pages/comms/CommsCustomerDetailPage.tsx), [CommsDashboardPage](../../admin/src/pages/comms/CommsDashboardPage.tsx), [CommsLocationsPage](../../admin/src/pages/comms/CommsLocationsPage.tsx), [CommsNewsletterCampaignPage](../../admin/src/pages/comms/CommsNewsletterCampaignPage.tsx), [CommsNewsletterContentPage](../../admin/src/pages/comms/CommsNewsletterContentPage.tsx), [CommsNewsletterFormPage](../../admin/src/pages/comms/CommsNewsletterFormPage.tsx), [CommsNewsletterPage](../../admin/src/pages/comms/CommsNewsletterPage.tsx), [CommsObjectsPage](../../admin/src/pages/comms/CommsObjectsPage.tsx), [CommsOutboxPage](../../admin/src/pages/comms/CommsOutboxPage.tsx), [CommsOutreachBatchPage](../../admin/src/pages/comms/CommsOutreachBatchPage.tsx), [CommsOutreachHomePage](../../admin/src/pages/comms/CommsOutreachHomePage.tsx), [CommsOutreachTemplatePage](../../admin/src/pages/comms/CommsOutreachTemplatePage.tsx), [CommsProfileModelPage](../../admin/src/pages/comms/CommsProfileModelPage.tsx), [CommsRecordDetailPage](../../admin/src/pages/comms/CommsRecordDetailPage.tsx), [CommsSavedRepliesPage](../../admin/src/pages/comms/CommsSavedRepliesPage.tsx), [CommsTaskDetailPage](../../admin/src/pages/comms/CommsTaskDetailPage.tsx), [CommsTasksPage](../../admin/src/pages/comms/CommsTasksPage.tsx), [CommsTranslationSettingsPage](../../admin/src/pages/comms/CommsTranslationSettingsPage.tsx), [ConnectMetaForm](../../admin/src/pages/comms/ConnectMetaForm.tsx), [ConnectMetaPage](../../admin/src/pages/comms/ConnectMetaPage.tsx), [WebsiteChatAnswersSection](../../admin/src/pages/comms/WebsiteChatAnswersSection.tsx), [WebsiteChatPage](../../admin/src/pages/comms/WebsiteChatPage.tsx)
-
-**admin/src/pages/feedback**
-
-[FeedbackComposer](../../admin/src/pages/feedback/FeedbackComposer.tsx), [FeedbackList](../../admin/src/pages/feedback/FeedbackList.tsx)
-
-**admin/src/pages/login**
-
-[InvitationTeamEntry](../../admin/src/pages/login/InvitationTeamEntry.tsx), [LoginFooter](../../admin/src/pages/login/LoginFooter.tsx), [SignedInAccountsChooser](../../admin/src/pages/login/SignedInAccountsChooser.tsx), [SignedInAside](../../admin/src/pages/login/SignedInAside.tsx)
-
-**admin/src/pages/project**
-
-[BoardSettingsPage](../../admin/src/pages/project/BoardSettingsPage.tsx), [ProjectBacklogTab](../../admin/src/pages/project/ProjectBacklogTab.tsx), [ProjectBoardTab](../../admin/src/pages/project/ProjectBoardTab.tsx), [ProjectDashboardPage](../../admin/src/pages/project/ProjectDashboardPage.tsx), [ProjectDashboardsTab](../../admin/src/pages/project/ProjectDashboardsTab.tsx), [ProjectDirectoryPage](../../admin/src/pages/project/ProjectDirectoryPage.tsx), [ProjectDocsTab](../../admin/src/pages/project/ProjectDocsTab.tsx), [ProjectInsightsTab](../../admin/src/pages/project/ProjectInsightsTab.tsx), [ProjectSettingsPage](../../admin/src/pages/project/ProjectSettingsPage.tsx), [ProjectView](../../admin/src/pages/project/ProjectView.tsx)
-
-**admin/src/pages/project/settings**
-
-[ArchivedBoardSection](../../admin/src/pages/project/settings/ArchivedBoardSection.tsx), [BoardColumnsEditor](../../admin/src/pages/project/settings/BoardColumnsEditor.tsx), [BoardProjectManager](../../admin/src/pages/project/settings/BoardProjectManager.tsx), [BoardRemovalSection](../../admin/src/pages/project/settings/BoardRemovalSection.tsx), [BoardWatchersEditor](../../admin/src/pages/project/settings/BoardWatchersEditor.tsx), [ConnectSourceDialog](../../admin/src/pages/project/settings/ConnectSourceDialog.tsx), [CredentialFormFields](../../admin/src/pages/project/settings/CredentialFormFields.tsx), [DeleteTaskTypeDialog](../../admin/src/pages/project/settings/DeleteTaskTypeDialog.tsx), [FieldsSettingsSection](../../admin/src/pages/project/settings/FieldsSettingsSection.tsx), [LabelsSettingsSection](../../admin/src/pages/project/settings/LabelsSettingsSection.tsx), [LegacySourceSettings](../../admin/src/pages/project/settings/LegacySourceSettings.tsx), [LinearBoardDestinationFields](../../admin/src/pages/project/settings/LinearBoardDestinationFields.tsx), [LinearBoardSetupSection](../../admin/src/pages/project/settings/LinearBoardSetupSection.tsx), [ProjectBoardsSection](../../admin/src/pages/project/settings/ProjectBoardsSection.tsx), [ProjectComputersSection](../../admin/src/pages/project/settings/ProjectComputersSection.tsx), [ProjectDeleteSection](../../admin/src/pages/project/settings/ProjectDeleteSection.tsx), [ProjectGeneralSection](../../admin/src/pages/project/settings/ProjectGeneralSection.tsx), [ProjectPeopleSection](../../admin/src/pages/project/settings/ProjectPeopleSection.tsx), [ProjectPictureField](../../admin/src/pages/project/settings/ProjectPictureField.tsx), [ProjectShortcutSetting](../../admin/src/pages/project/settings/ProjectShortcutSetting.tsx), [SourceMappingPanel](../../admin/src/pages/project/settings/SourceMappingPanel.tsx), [SourcesSettingsSection](../../admin/src/pages/project/settings/SourcesSettingsSection.tsx), [TaskTypeIconPicker](../../admin/src/pages/project/settings/TaskTypeIconPicker.tsx), [TaskTypeRow](../../admin/src/pages/project/settings/TaskTypeRow.tsx), [TypesSettingsSection](../../admin/src/pages/project/settings/TypesSettingsSection.tsx)
-
-**admin/src/pages/settings**
-
-[AccountPage](../../admin/src/pages/settings/AccountPage.tsx), [AppearancePage](../../admin/src/pages/settings/AppearancePage.tsx), [ConnectionsPage](../../admin/src/pages/settings/ConnectionsPage.tsx), [FeedbackBanner](../../admin/src/pages/settings/FeedbackBanner.tsx), [GooglePage](../../admin/src/pages/settings/GooglePage.tsx), [HubSpotSyncPage](../../admin/src/pages/settings/HubSpotSyncPage.tsx), [NotificationsPage](../../admin/src/pages/settings/NotificationsPage.tsx), [OrganizationAdministrationGate](../../admin/src/pages/settings/OrganizationAdministrationGate.tsx), [PairedAgentDetailPage](../../admin/src/pages/settings/PairedAgentDetailPage.tsx), [PushCredentialsPage](../../admin/src/pages/settings/PushCredentialsPage.tsx), [SecretsPage](../../admin/src/pages/settings/SecretsPage.tsx), [SecretsPanel](../../admin/src/pages/settings/SecretsPanel.tsx), [SecurityKeysRedirect](../../admin/src/pages/settings/SecurityKeysRedirect.tsx), [SecurityPage](../../admin/src/pages/settings/SecurityPage.tsx), [SettingsProfilePage](../../admin/src/pages/settings/SettingsProfilePage.tsx), [StatusDetailPage](../../admin/src/pages/settings/StatusDetailPage.tsx), [StatusesPage](../../admin/src/pages/settings/StatusesPage.tsx), [TelephoneProfileCalls](../../admin/src/pages/settings/TelephoneProfileCalls.tsx), [TelephoneProfileSection](../../admin/src/pages/settings/TelephoneProfileSection.tsx)
-
-**admin/src/pages/settings/appearance**
-
-[AppIconPanel](../../admin/src/pages/settings/appearance/AppIconPanel.tsx), [ColoursPanel](../../admin/src/pages/settings/appearance/ColoursPanel.tsx), [NavigationStylePanel](../../admin/src/pages/settings/appearance/NavigationStylePanel.tsx), [ProjectShortcutDialog](../../admin/src/pages/settings/appearance/ProjectShortcutDialog.tsx), [SectionsPanel](../../admin/src/pages/settings/appearance/SectionsPanel.tsx), [SortableSectionRow](../../admin/src/pages/settings/appearance/SortableSectionRow.tsx), [TypePanel](../../admin/src/pages/settings/appearance/TypePanel.tsx)
-
-**admin/src/pages/settings/connections**
-
-[AddSendAuthorization](../../admin/src/pages/settings/connections/AddSendAuthorization.tsx), [AiPlanAccountControls](../../admin/src/pages/settings/connections/AiPlanAccountControls.tsx), [CommsAccountSections](../../admin/src/pages/settings/connections/CommsAccountSections.tsx), [ConnectionPermissions](../../admin/src/pages/settings/connections/ConnectionPermissions.tsx), [DeviceLinkDialog](../../admin/src/pages/settings/connections/DeviceLinkDialog.tsx), [ModelSubscriptionSection](../../admin/src/pages/settings/connections/ModelSubscriptionSection.tsx), [ProjectToolConnections](../../admin/src/pages/settings/connections/ProjectToolConnections.tsx), [SendAuthorizationSection](../../admin/src/pages/settings/connections/SendAuthorizationSection.tsx), [SendBoundaryEditor](../../admin/src/pages/settings/connections/SendBoundaryEditor.tsx), [TicketsAccountControls](../../admin/src/pages/settings/connections/TicketsAccountControls.tsx)
-
-**admin/src/pages/settings/notifications**
-
-[BrowserNotificationsSection](../../admin/src/pages/settings/notifications/BrowserNotificationsSection.tsx), [MutedConversationsSection](../../admin/src/pages/settings/notifications/MutedConversationsSection.tsx), [NotificationPreferencesForm](../../admin/src/pages/settings/notifications/NotificationPreferencesForm.tsx), [notification-preference-controls](../../admin/src/pages/settings/notifications/notification-preference-controls.tsx)
-
-**admin/src/pages/settings/organization**
-
-[LogoPanel](../../admin/src/pages/settings/organization/LogoPanel.tsx), [OrganizationAppearancePage](../../admin/src/pages/settings/organization/OrganizationAppearancePage.tsx), [OrganizationProfilePage](../../admin/src/pages/settings/organization/OrganizationProfilePage.tsx), [ThemeChecks](../../admin/src/pages/settings/organization/ThemeChecks.tsx)
-
-**admin/src/pages/settings/push**
-
-[ApnsCard](../../admin/src/pages/settings/push/ApnsCard.tsx), [FcmCard](../../admin/src/pages/settings/push/FcmCard.tsx), [push-status](../../admin/src/pages/settings/push/push-status.tsx)
-
-**admin/src/pages/settings/statuses**
-
-[CreateStatusDialog](../../admin/src/pages/settings/statuses/CreateStatusDialog.tsx), [StatusEmojiPicker](../../admin/src/pages/settings/statuses/StatusEmojiPicker.tsx), [StatusScheduleForm](../../admin/src/pages/settings/statuses/StatusScheduleForm.tsx), [StatusesTable](../../admin/src/pages/settings/statuses/StatusesTable.tsx)
-
-**admin/src/pages/settings/team**
-
-[TeamAvatarPanel](../../admin/src/pages/settings/team/TeamAvatarPanel.tsx), [TeamCallProvider](../../admin/src/pages/settings/team/TeamCallProvider.tsx), [TeamOverridesPage](../../admin/src/pages/settings/team/TeamOverridesPage.tsx), [TeamProfilePage](../../admin/src/pages/settings/team/TeamProfilePage.tsx)
-
-**admin/src/providers**
-
-[AgentIdentityProvider](../../admin/src/providers/AgentIdentityProvider.tsx), [ApiClientProvider](../../admin/src/providers/ApiClientProvider.tsx), [AppProvider](../../admin/src/providers/AppProvider.tsx), [AuthSessionProvider](../../admin/src/providers/AuthSessionProvider.tsx), [EntryStageProvider](../../admin/src/providers/EntryStageProvider.tsx), [ExternalAuthProvider](../../admin/src/providers/ExternalAuthProvider.tsx), [FocusModeProvider](../../admin/src/providers/FocusModeProvider.tsx), [FontScaleProvider](../../admin/src/providers/FontScaleProvider.tsx), [IncomingCallProvider](../../admin/src/providers/IncomingCallProvider.tsx), [LocalizationProvider](../../admin/src/providers/LocalizationProvider.tsx), [PresenceProvider](../../admin/src/providers/PresenceProvider.tsx), [ProductUsageProvider](../../admin/src/providers/ProductUsageProvider.tsx), [QueryProvider](../../admin/src/providers/QueryProvider.tsx), [ShakeFeedbackContext](../../admin/src/providers/ShakeFeedbackContext.tsx), [ShellEnvironmentProvider](../../admin/src/providers/ShellEnvironmentProvider.tsx), [ShellStateContext](../../admin/src/providers/ShellStateContext.tsx), [SiteAgentFrameLocalization](../../admin/src/providers/SiteAgentFrameLocalization.tsx), [SiteAgentHostChatController](../../admin/src/providers/SiteAgentHostChatController.tsx), [SiteAgentHostProvider](../../admin/src/providers/SiteAgentHostProvider.tsx), [SiteAgentProvider](../../admin/src/providers/SiteAgentProvider.tsx), [TeamQueryProvider](../../admin/src/providers/TeamQueryProvider.tsx), [ThemeProvider](../../admin/src/providers/ThemeProvider.tsx), [ToastProvider](../../admin/src/providers/ToastProvider.tsx)
-
-### web/src: 94 TSX files
+### web/src: 130 TSX files
 
 **web/src**
 
-[App](../../web/src/App.tsx), [entry-server](../../web/src/entry-server.tsx), [main](../../web/src/main.tsx), [routes](../../web/src/routes.tsx)
+[App](../../web/src/App.tsx), [entry-server](../../web/src/entry-server.tsx), [main](../../web/src/main.tsx), [routes](../../web/src/routes.tsx), [site-context](../../web/src/site-context.tsx)
 
 **web/src/demos**
 
 [browser](../../web/src/demos/browser.tsx), [core](../../web/src/demos/core.tsx), [index](../../web/src/demos/index.tsx), [operations](../../web/src/demos/operations.tsx), [teammates](../../web/src/demos/teammates.tsx)
 
+**web/src/family**
+
+[chrome](../../web/src/family/chrome.tsx), [closing](../../web/src/family/closing.tsx), [features](../../web/src/family/features.tsx), [help](../../web/src/family/help.tsx), [helper](../../web/src/family/helper.tsx), [hero](../../web/src/family/hero.tsx), [pages](../../web/src/family/pages.tsx), [start](../../web/src/family/start.tsx)
+
 **web/src/home**
 
-[assistant](../../web/src/home/assistant.tsx), [blocks](../../web/src/home/blocks.tsx), [closing](../../web/src/home/closing.tsx), [control](../../web/src/home/control.tsx), [docs-menu](../../web/src/home/docs-menu.tsx), [header](../../web/src/home/header.tsx), [hero-headline](../../web/src/home/hero-headline.tsx), [hero](../../web/src/home/hero.tsx), [newsletter-signup](../../web/src/home/newsletter-signup.tsx), [people-back](../../web/src/home/people-back.tsx), [pricing](../../web/src/home/pricing.tsx), [sales](../../web/src/home/sales.tsx), [streaks](../../web/src/home/streaks.tsx), [suite](../../web/src/home/suite.tsx), [support-chat](../../web/src/home/support-chat.tsx), [ui](../../web/src/home/ui.tsx), [under-the-hood](../../web/src/home/under-the-hood.tsx), [wave](../../web/src/home/wave.tsx), [work-line](../../web/src/home/work-line.tsx)
+[assistant](../../web/src/home/assistant.tsx), [blocks](../../web/src/home/blocks.tsx), [closing](../../web/src/home/closing.tsx), [control](../../web/src/home/control.tsx), [docs-menu](../../web/src/home/docs-menu.tsx), [header](../../web/src/home/header.tsx), [hero-headline](../../web/src/home/hero-headline.tsx), [hero](../../web/src/home/hero.tsx), [newsletter-signup](../../web/src/home/newsletter-signup.tsx), [people-back](../../web/src/home/people-back.tsx), [pricing](../../web/src/home/pricing.tsx), [region-badge](../../web/src/home/region-badge.tsx), [region-flags](../../web/src/home/region-flags.tsx), [sales](../../web/src/home/sales.tsx), [streaks](../../web/src/home/streaks.tsx), [suite](../../web/src/home/suite.tsx), [support-chat](../../web/src/home/support-chat.tsx), [ui](../../web/src/home/ui.tsx), [under-the-hood](../../web/src/home/under-the-hood.tsx), [wave](../../web/src/home/wave.tsx), [work-line](../../web/src/home/work-line.tsx)
 
 **web/src/i18n**
 
@@ -856,7 +334,11 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 **web/src/pages**
 
-[agent-automations](../../web/src/pages/agent-automations.tsx), [agent-conversations](../../web/src/pages/agent-conversations.tsx), [agent-docs](../../web/src/pages/agent-docs.tsx), [agents-guide](../../web/src/pages/agents-guide.tsx), [agents](../../web/src/pages/agents.tsx), [api](../../web/src/pages/api.tsx), [board-sources-guide](../../web/src/pages/board-sources-guide.tsx), [boards-guide](../../web/src/pages/boards-guide.tsx), [browsers-guide](../../web/src/pages/browsers-guide.tsx), [browsers](../../web/src/pages/browsers.tsx), [connect](../../web/src/pages/connect.tsx), [contact](../../web/src/pages/contact.tsx), [crm-guides](../../web/src/pages/crm-guides.tsx), [crm](../../web/src/pages/crm.tsx), [dashboards-guide](../../web/src/pages/dashboards-guide.tsx), [development-guide](../../web/src/pages/development-guide.tsx), [development](../../web/src/pages/development.tsx), [doc-media](../../web/src/pages/doc-media.tsx), [docs-card](../../web/src/pages/docs-card.tsx), [docs-home](../../web/src/pages/docs-home.tsx), [docs-search](../../web/src/pages/docs-search.tsx), [docs-sidebar](../../web/src/pages/docs-sidebar.tsx), [documents](../../web/src/pages/documents.tsx), [download](../../web/src/pages/download.tsx), [employees](../../web/src/pages/employees.tsx), [eu](../../web/src/pages/eu.tsx), [executor-setup](../../web/src/pages/executor-setup.tsx), [executors](../../web/src/pages/executors.tsx), [folder-sync](../../web/src/pages/folder-sync.tsx), [guide-section](../../web/src/pages/guide-section.tsx), [guide](../../web/src/pages/guide.tsx), [installation](../../web/src/pages/installation.tsx), [legal-text](../../web/src/pages/legal-text.tsx), [local-ai](../../web/src/pages/local-ai.tsx), [local-models-guide](../../web/src/pages/local-models-guide.tsx), [mcp](../../web/src/pages/mcp.tsx), [not-found](../../web/src/pages/not-found.tsx), [privacy](../../web/src/pages/privacy.tsx), [project-management](../../web/src/pages/project-management.tsx), [projects-guide](../../web/src/pages/projects-guide.tsx), [sales-agent-guide](../../web/src/pages/sales-agent-guide.tsx), [sales](../../web/src/pages/sales.tsx), [shared-documents](../../web/src/pages/shared-documents.tsx), [shell](../../web/src/pages/shell.tsx), [site-agents](../../web/src/pages/site-agents.tsx), [spreadsheets](../../web/src/pages/spreadsheets.tsx), [terms](../../web/src/pages/terms.tsx)
+[agent-automations](../../web/src/pages/agent-automations.tsx), [agent-conversations](../../web/src/pages/agent-conversations.tsx), [agent-docs](../../web/src/pages/agent-docs.tsx), [agents-guide](../../web/src/pages/agents-guide.tsx), [agents](../../web/src/pages/agents.tsx), [api](../../web/src/pages/api.tsx), [billing-guide](../../web/src/pages/billing-guide.tsx), [board-sources-guide](../../web/src/pages/board-sources-guide.tsx), [boards-guide](../../web/src/pages/boards-guide.tsx), [browsers-guide](../../web/src/pages/browsers-guide.tsx), [browsers](../../web/src/pages/browsers.tsx), [communication](../../web/src/pages/communication.tsx), [connect](../../web/src/pages/connect.tsx), [contact](../../web/src/pages/contact.tsx), [crm-guides](../../web/src/pages/crm-guides.tsx), [crm](../../web/src/pages/crm.tsx), [dashboards-guide](../../web/src/pages/dashboards-guide.tsx), [development-guide](../../web/src/pages/development-guide.tsx), [development](../../web/src/pages/development.tsx), [dictation](../../web/src/pages/dictation.tsx), [doc-media](../../web/src/pages/doc-media.tsx), [docs-card](../../web/src/pages/docs-card.tsx), [docs-home](../../web/src/pages/docs-home.tsx), [docs-search](../../web/src/pages/docs-search.tsx), [docs-sidebar](../../web/src/pages/docs-sidebar.tsx), [documents](../../web/src/pages/documents.tsx), [download](../../web/src/pages/download.tsx), [employees](../../web/src/pages/employees.tsx), [eu](../../web/src/pages/eu.tsx), [executor-setup](../../web/src/pages/executor-setup.tsx), [executors](../../web/src/pages/executors.tsx), [folder-sync](../../web/src/pages/folder-sync.tsx), [guide-section](../../web/src/pages/guide-section.tsx), [guide](../../web/src/pages/guide.tsx), [installation](../../web/src/pages/installation.tsx), [legal-text](../../web/src/pages/legal-text.tsx), [local-ai](../../web/src/pages/local-ai.tsx), [local-models-guide](../../web/src/pages/local-models-guide.tsx), [marketing](../../web/src/pages/marketing.tsx), [mcp](../../web/src/pages/mcp.tsx), [microsoft-365-guide](../../web/src/pages/microsoft-365-guide.tsx), [new-business](../../web/src/pages/new-business.tsx), [not-found](../../web/src/pages/not-found.tsx), [people-guide](../../web/src/pages/people-guide.tsx), [privacy](../../web/src/pages/privacy.tsx), [project-management](../../web/src/pages/project-management.tsx), [projects-guide](../../web/src/pages/projects-guide.tsx), [sales-agent-guide](../../web/src/pages/sales-agent-guide.tsx), [sales](../../web/src/pages/sales.tsx), [shared-documents](../../web/src/pages/shared-documents.tsx), [shell](../../web/src/pages/shell.tsx), [site-agents](../../web/src/pages/site-agents.tsx), [spreadsheets](../../web/src/pages/spreadsheets.tsx), [support](../../web/src/pages/support.tsx), [tables-guide](../../web/src/pages/tables-guide.tsx), [terms](../../web/src/pages/terms.tsx), [your-settings](../../web/src/pages/your-settings.tsx)
+
+**web/src/pages/area-visuals**
+
+[agent-reach](../../web/src/pages/area-visuals/agent-reach.tsx), [area-hero](../../web/src/pages/area-visuals/area-hero.tsx), [browser-reach](../../web/src/pages/area-visuals/browser-reach.tsx), [crm-record](../../web/src/pages/area-visuals/crm-record.tsx), [development-flow](../../web/src/pages/area-visuals/development-flow.tsx), [local-ai-routes](../../web/src/pages/area-visuals/local-ai-routes.tsx), [marketing-week](../../web/src/pages/area-visuals/marketing-week.tsx), [parts](../../web/src/pages/area-visuals/parts.tsx), [sales-day](../../web/src/pages/area-visuals/sales-day.tsx), [support-flow](../../web/src/pages/area-visuals/support-flow.tsx), [ticket-holders](../../web/src/pages/area-visuals/ticket-holders.tsx)
 
 **web/src/pages/download**
 
@@ -866,15 +348,19 @@ Every TSX source under the UI roots is listed below by directory. Hooks and fixt
 
 [mechanism](../../web/src/pages/executor-sections/mechanism.tsx), [operating](../../web/src/pages/executor-sections/operating.tsx), [overview](../../web/src/pages/executor-sections/overview.tsx), [parts](../../web/src/pages/executor-sections/parts.tsx), [security](../../web/src/pages/executor-sections/security.tsx)
 
+**web/src/pages/new-business**
+
+[coverage](../../web/src/pages/new-business/coverage.tsx), [funnel](../../web/src/pages/new-business/funnel.tsx), [handover](../../web/src/pages/new-business/handover.tsx), [timeline](../../web/src/pages/new-business/timeline.tsx)
+
 **web/src/signed-in-teams**
 
 [SignedInTeams](../../web/src/signed-in-teams/SignedInTeams.tsx), [use-landing-teams](../../web/src/signed-in-teams/use-landing-teams.tsx)
 
-### mobile/src: 16 TSX files
+### mobile/src: 25 TSX files
 
 **mobile/src/components**
 
-[AndroidTabletTabBar](../../mobile/src/components/AndroidTabletTabBar.tsx), [IpadNativeAccountMenu](../../mobile/src/components/IpadNativeAccountMenu.tsx), [IpadNativeChrome](../../mobile/src/components/IpadNativeChrome.tsx), [IpadNativeChromeSurface](../../mobile/src/components/IpadNativeChromeSurface.tsx), [IpadNativeTabBar](../../mobile/src/components/IpadNativeTabBar.tsx), [IpadNativeTeamSwitcher](../../mobile/src/components/IpadNativeTeamSwitcher.tsx), [IphoneNativeTabBar](../../mobile/src/components/IphoneNativeTabBar.tsx), [MobileAdminWebView](../../mobile/src/components/MobileAdminWebView.tsx), [NativeConnectionRecovery](../../mobile/src/components/NativeConnectionRecovery.tsx), [NativeCreationMenu](../../mobile/src/components/NativeCreationMenu.tsx), [NativeFocusModeButton](../../mobile/src/components/NativeFocusModeButton.tsx), [NativeScreenBar](../../mobile/src/components/NativeScreenBar.tsx), [NativeScreenBarRow](../../mobile/src/components/NativeScreenBarRow.tsx), [NativeShellFrame](../../mobile/src/components/NativeShellFrame.tsx), [NativeTeamAvatar](../../mobile/src/components/NativeTeamAvatar.tsx)
+[AndroidTabletTabBar](../../mobile/src/components/AndroidTabletTabBar.tsx), [ComputerPairing](../../mobile/src/components/ComputerPairing.tsx), [DictationSurface](../../mobile/src/components/DictationSurface.tsx), [DuoNativeTabRail](../../mobile/src/components/DuoNativeTabRail.tsx), [IpadNativeAccountMenu](../../mobile/src/components/IpadNativeAccountMenu.tsx), [IpadNativeChrome](../../mobile/src/components/IpadNativeChrome.tsx), [IpadNativeChromeSurface](../../mobile/src/components/IpadNativeChromeSurface.tsx), [IpadNativeTabBar](../../mobile/src/components/IpadNativeTabBar.tsx), [IpadNativeTeamSwitcher](../../mobile/src/components/IpadNativeTeamSwitcher.tsx), [IphoneNativeTabBar](../../mobile/src/components/IphoneNativeTabBar.tsx), [KeyboardSessionControl](../../mobile/src/components/KeyboardSessionControl.tsx), [MobileAdminWebView](../../mobile/src/components/MobileAdminWebView.tsx), [NativeConnectionRecovery](../../mobile/src/components/NativeConnectionRecovery.tsx), [NativeCreationMenu](../../mobile/src/components/NativeCreationMenu.tsx), [NativeDictation](../../mobile/src/components/NativeDictation.tsx), [NativeFocusModeButton](../../mobile/src/components/NativeFocusModeButton.tsx), [NativeLaunchArtwork](../../mobile/src/components/NativeLaunchArtwork.tsx), [NativeScreenBar](../../mobile/src/components/NativeScreenBar.tsx), [NativeScreenBarRow](../../mobile/src/components/NativeScreenBarRow.tsx), [NativeShellFrame](../../mobile/src/components/NativeShellFrame.tsx), [NativeTeamAvatar](../../mobile/src/components/NativeTeamAvatar.tsx), [PhoneKeyboard](../../mobile/src/components/PhoneKeyboard.tsx), [PhoneKeyboardBluetooth](../../mobile/src/components/PhoneKeyboardBluetooth.tsx), [PhoneKeyboardLan](../../mobile/src/components/PhoneKeyboardLan.tsx)
 
 **mobile/src/i18n**
 
@@ -914,9 +400,11 @@ Native source files are indexed separately. This is not a count of native screen
 - [macos/Nessie/VoiceManager.swift](../../macos/Nessie/VoiceManager.swift)
 - [macos/Nessie/VoiceModeView.swift](../../macos/Nessie/VoiceModeView.swift)
 
-### desktop/src-tauri/src: 28 native source files
+### desktop/src-tauri/src: 30 native source files
 
+- [desktop/src-tauri/src/app_menu.rs](../../desktop/src-tauri/src/app_menu.rs)
 - [desktop/src-tauri/src/browser_window.rs](../../desktop/src-tauri/src/browser_window.rs)
+- [desktop/src-tauri/src/dictation.rs](../../desktop/src-tauri/src/dictation.rs)
 - [desktop/src-tauri/src/direct_updater.rs](../../desktop/src-tauri/src/direct_updater.rs)
 - [desktop/src-tauri/src/document_window.rs](../../desktop/src-tauri/src/document_window.rs)
 - [desktop/src-tauri/src/executor_companion.rs](../../desktop/src-tauri/src/executor_companion.rs)
@@ -945,11 +433,38 @@ Native source files are indexed separately. This is not a count of native screen
 - [desktop/src-tauri/src/shell.rs](../../desktop/src-tauri/src/shell.rs)
 - [desktop/src-tauri/src/window_icons.rs](../../desktop/src-tauri/src/window_icons.rs)
 
-### mobile: 31 native source files
+### mobile: 71 native source files
 
 - [mobile/modules/nessie-admin-cache/ios/NessieAdminCacheModule.swift](../../mobile/modules/nessie-admin-cache/ios/NessieAdminCacheModule.swift)
 - [mobile/modules/nessie-app-icon/ios/NessieAppIconModule.swift](../../mobile/modules/nessie-app-icon/ios/NessieAppIconModule.swift)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationCore.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationCore.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationEngine.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationEngine.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationKeyboard.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationKeyboard.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationMicrophone.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationMicrophone.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationModel.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/DictationModel.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardDictation.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardDictation.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardRecorder.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/KeyboardRecorder.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/NessieDictationModule.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/NessieDictationModule.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/PcmSegmenter.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/PcmSegmenter.kt)
+- [mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/SharedEngine.kt](../../mobile/modules/nessie-dictation/android/src/main/java/expo/modules/nessiedictation/SharedEngine.kt)
+- [mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/KeyboardDictationTest.kt](../../mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/KeyboardDictationTest.kt)
+- [mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/PcmSegmenterTest.kt](../../mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/PcmSegmenterTest.kt)
+- [mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/SharedEngineTest.kt](../../mobile/modules/nessie-dictation/android/src/test/java/expo/modules/nessiedictation/SharedEngineTest.kt)
+- [mobile/modules/nessie-dictation/ios/DictationSegmenter.swift](../../mobile/modules/nessie-dictation/ios/DictationSegmenter.swift)
+- [mobile/modules/nessie-dictation/ios/HistorySync.mm](../../mobile/modules/nessie-dictation/ios/HistorySync.mm)
+- [mobile/modules/nessie-dictation/ios/KeyboardAudioOwner.swift](../../mobile/modules/nessie-dictation/ios/KeyboardAudioOwner.swift)
+- [mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift](../../mobile/modules/nessie-dictation/ios/KeyboardHandoff.swift)
+- [mobile/modules/nessie-dictation/ios/NDStorage.mm](../../mobile/modules/nessie-dictation/ios/NDStorage.mm)
+- [mobile/modules/nessie-dictation/ios/NessieDictationModule.swift](../../mobile/modules/nessie-dictation/ios/NessieDictationModule.swift)
+- [mobile/modules/nessie-dictation/keyboard-ios/DictationKeyboard.swift](../../mobile/modules/nessie-dictation/keyboard-ios/DictationKeyboard.swift)
+- [mobile/modules/nessie-dictation/keyboard-ios/KeyboardKeys.swift](../../mobile/modules/nessie-dictation/keyboard-ios/KeyboardKeys.swift)
+- [mobile/modules/nessie-dictation/tests/DictationSegmenterTests.swift](../../mobile/modules/nessie-dictation/tests/DictationSegmenterTests.swift)
+- [mobile/modules/nessie-dictation/tests/KeyboardAudioOwnerTests.swift](../../mobile/modules/nessie-dictation/tests/KeyboardAudioOwnerTests.swift)
+- [mobile/modules/nessie-dictation/tests/KeyboardHandoffTests.swift](../../mobile/modules/nessie-dictation/tests/KeyboardHandoffTests.swift)
+- [mobile/modules/nessie-dictation/tests/SeedSimulatorDelivery.swift](../../mobile/modules/nessie-dictation/tests/SeedSimulatorDelivery.swift)
+- [mobile/modules/nessie-dictation/tests/host/KeyboardTestHost.swift](../../mobile/modules/nessie-dictation/tests/host/KeyboardTestHost.swift)
 - [mobile/modules/nessie-immersive/android/src/main/java/expo/modules/nessieimmersive/NessieImmersiveModule.kt](../../mobile/modules/nessie-immersive/android/src/main/java/expo/modules/nessieimmersive/NessieImmersiveModule.kt)
+- [mobile/modules/nessie-immersive/ios/NessieImmersiveModule.swift](../../mobile/modules/nessie-immersive/ios/NessieImmersiveModule.swift)
 - [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserActivity.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserActivity.kt)
 - [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserService.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieBrowserService.kt)
 - [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieGrant.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieGrant.kt)
@@ -957,6 +472,19 @@ Native source files are indexed separately. This is not a count of native screen
 - [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieWebViewProvider.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/KelpieWebViewProvider.kt)
 - [mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/NessieKelpieModule.kt](../../mobile/modules/nessie-kelpie/android/src/main/java/expo/modules/nessiekelpie/NessieKelpieModule.kt)
 - [mobile/modules/nessie-kelpie/ios/NessieKelpieModule.swift](../../mobile/modules/nessie-kelpie/ios/NessieKelpieModule.swift)
+- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/KeyboardReports.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/KeyboardReports.kt)
+- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PairingTransition.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PairingTransition.kt)
+- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboard.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboard.kt)
+- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboardModule.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/PhoneKeyboardModule.kt)
+- [mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/ReportPump.kt](../../mobile/modules/nessie-phone-keyboard/android/src/main/java/expo/modules/nessiephonekeyboard/ReportPump.kt)
+- [mobile/modules/nessie-phone-keyboard/ios/ComputerBrowser.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerBrowser.swift)
+- [mobile/modules/nessie-phone-keyboard/ios/ComputerLink.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerLink.swift)
+- [mobile/modules/nessie-phone-keyboard/ios/ComputerLinkModule.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerLinkModule.swift)
+- [mobile/modules/nessie-phone-keyboard/ios/ComputerLinkStore.swift](../../mobile/modules/nessie-phone-keyboard/ios/ComputerLinkStore.swift)
+- [mobile/modules/nessie-phone-keyboard/ios/PinnedClient.swift](../../mobile/modules/nessie-phone-keyboard/ios/PinnedClient.swift)
+- [mobile/modules/nessie-phone-keyboard/test/device/src/main/java/works/nessie/keyboardprobe/ProbeActivity.kt](../../mobile/modules/nessie-phone-keyboard/test/device/src/main/java/works/nessie/keyboardprobe/ProbeActivity.kt)
+- [mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/KeyboardTest.kt](../../mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/KeyboardTest.kt)
+- [mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/PairingTransitionTest.kt](../../mobile/modules/nessie-phone-keyboard/test/device/src/test/java/expo/modules/nessiephonekeyboard/PairingTransitionTest.kt)
 - [mobile/modules/nessie-voice-call/ios/AgentCallCoordinator.swift](../../mobile/modules/nessie-voice-call/ios/AgentCallCoordinator.swift)
 - [mobile/modules/nessie-voice-call/ios/AgentCallSession.swift](../../mobile/modules/nessie-voice-call/ios/AgentCallSession.swift)
 - [mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Audio.swift](../../mobile/modules/nessie-voice-call/ios/GeminiLiveClient+Audio.swift)

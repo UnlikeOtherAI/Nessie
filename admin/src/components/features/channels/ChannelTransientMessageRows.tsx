@@ -6,7 +6,7 @@ import type { PresenceView } from '../../../providers/PresenceProvider'
 import { Pill } from '../../primitives/Pill'
 import { UserAvatar, type AvatarSources } from '../../shared/UserAvatar'
 import type { OptimisticMessage } from './channel-feed'
-import { ChannelAgentGlyph } from './ChannelAgentGlyph'
+import { AgentAvatar } from '../../shared/AgentAvatar'
 import { StatusBadge } from './ChannelMessageRow'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 
@@ -86,7 +86,7 @@ export const StreamingMessageRow = ({
   const { t } = useTranslation('channels')
   return (
     <article className="admin-msg-row relative py-1" data-testid="streaming-message">
-      <ChannelAgentGlyph agent={agent} token={token} />
+      <AgentAvatar agent={agent} token={token} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-2">
           <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>

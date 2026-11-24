@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
@@ -141,10 +142,9 @@ export const ContactSubmissionsTab = ({ form, onOpenRecord }: {
               {table(rows)}
               {submissions.hasNextPage ? (
                 <div className="flex justify-center">
-                  <button className="admin-button admin-button-secondary" disabled={submissions.isFetchingNextPage}
-                    onClick={() => void submissions.fetchNextPage()} type="button">
+                  <LoadMoreButton query={submissions}>
                     {t(submissions.isFetchingNextPage ? 'submissions.loadingMore' : 'submissions.more')}
-                  </button>
+                  </LoadMoreButton>
                 </div>
               ) : null}
             </>

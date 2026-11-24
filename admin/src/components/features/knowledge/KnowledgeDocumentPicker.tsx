@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useKnowledgePages, type KnowledgePageRecord, type KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
@@ -79,8 +80,9 @@ export const KnowledgeDocumentPicker = ({
             </Select>
           </FormField>
           <PaginationFooter {...spaces} />
-          {mode === 'any' && shared.hasNextPage ? <button className="text-sm underline" disabled={disabled || shared.isFetchingNextPage}
-            onClick={() => void shared.fetchNextPage()} type="button">{finder('loadMore')}</button> : null}
+          {mode === 'any' ? <LoadMoreButton className="text-sm underline" disabled={disabled} query={shared}>
+            {finder('loadMore')}
+          </LoadMoreButton> : null}
         </>}
       </QueryState>
       {mode === 'any' ? <QueryState errorLabel={t('documentPicker.loadError')}

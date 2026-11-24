@@ -62,7 +62,7 @@ test('both navigation buttons retain independent disabled states', () => {
 })
 
 test('the controls use zero-based caller pages but speak one-based position', () => {
-  const source = readFileSync(fileURLToPath(new URL('../src/components/shared/PaginationFooter.tsx', import.meta.url)), 'utf8')
+  const source = readFileSync(fileURLToPath(new URL('../src/components/shared/PageNavigation.tsx', import.meta.url)), 'utf8')
   assert.match(source, /onClick=\{\(\) => onPageChange\(page - 1\)\}/)
   assert.match(source, /onClick=\{\(\) => onPageChange\(page \+ 1\)\}/)
   assert.match(source, /t\('pagination\.pageOf', \{ page: page \+ 1, total: pageCount \}\)/)

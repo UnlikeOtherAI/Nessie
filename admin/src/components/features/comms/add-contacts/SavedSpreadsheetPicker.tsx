@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -56,16 +57,9 @@ export const SavedSpreadsheetPicker = ({ disabled = false, onChange, scope, valu
           ))}
         </Select>
       </FormField>
-      {sources.hasNextPage ? (
-        <button
-          className="admin-button admin-button-secondary justify-self-start"
-          disabled={sources.isFetchingNextPage}
-          onClick={() => void sources.fetchNextPage()}
-          type="button"
-        >
-          {t('import.moreSources')}
-        </button>
-      ) : null}
+      <LoadMoreButton className="admin-button admin-button-secondary justify-self-start" query={sources}>
+        {t('import.moreSources')}
+      </LoadMoreButton>
       {sources.isLoading ? <Skeleton label={t('import.loadingSources')} variant="list" /> : null}
       {sources.isError ? (
         <>

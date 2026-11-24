@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -197,16 +198,9 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
                   && params.get('sender') === conversation.senderIdentityId)}
               />
             ))}
-            {conversations.hasNextPage ? (
-              <button
-                className="admin-button admin-button-secondary admin-button-compact mx-3 my-3"
-                disabled={conversations.isFetchingNextPage}
-                onClick={() => void conversations.fetchNextPage()}
-                type="button"
-              >
-                {conversations.isFetchingNextPage ? t('queue.loading') : t('queue.more')}
-              </button>
-            ) : null}
+            <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact mx-3 my-3" query={conversations}>
+              {conversations.isFetchingNextPage ? t('queue.loading') : t('queue.more')}
+            </LoadMoreButton>
           </>}
         </QueryState>
       </div>

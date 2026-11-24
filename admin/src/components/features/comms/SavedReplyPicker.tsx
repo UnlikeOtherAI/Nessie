@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useEffect, useImperativeHandle, useState, type Ref, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -166,10 +167,9 @@ export const SavedReplyPicker = ({
               {selectionError ? <p role="alert" className="px-3 py-2 text-sm text-[color:var(--danger-text)]">
                 {t('picker.unavailable')}
               </p> : null}
-              {replies.hasNextPage ? <button className="admin-button admin-button-secondary admin-button-compact mx-2 my-1"
-                disabled={replies.isFetchingNextPage} onClick={() => void replies.fetchNextPage()} type="button">
+              <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact mx-2 my-1" query={replies}>
                 {t('more')}
-              </button> : null}
+              </LoadMoreButton>
             </div>}
           </QueryState>
           {query === undefined ? (

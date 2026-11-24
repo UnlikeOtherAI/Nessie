@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -84,10 +85,9 @@ const ConversationFeed = ({ member, conversation }: {
         <>
           {query.hasNextPage ? (
             <div className="flex justify-center py-2">
-              <button className="admin-button admin-button-secondary" disabled={query.isFetchingNextPage}
-                onClick={() => void query.fetchNextPage()} type="button">
+              <LoadMoreButton query={query}>
                 {copy('reader.earlier')}
-              </button>
+              </LoadMoreButton>
             </div>
           ) : null}
           <ChannelMessageFeed follow={false} scopeKey={conversation.threadId}
