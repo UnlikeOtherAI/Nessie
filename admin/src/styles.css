@@ -7670,10 +7670,10 @@ select.admin-input.admin-input-compact {
   }
 
   .admin-msg-row[data-actions-open="true"] .admin-msg-actions {
-    position: absolute;
-    right: 12px;
-    bottom: 2px;
-    margin-top: 0;
+    position: static;
+    max-width: 100%;
+    flex-wrap: wrap;
+    margin-top: 6px;
   }
 }
 

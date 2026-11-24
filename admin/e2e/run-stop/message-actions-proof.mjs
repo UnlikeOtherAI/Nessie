@@ -11,7 +11,8 @@ const message = {
 }
 const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: message.id, projectId: null, teamId: null },
+  context: { bootstrapMode: false, channelId: null, organizationId: message.id,
+    projectId: message.id, teamId: message.threadId },
   session: { issuedAt: message.createdAt, sessionId: message.threadId },
   user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
 }
@@ -34,6 +35,12 @@ const open = async (browser, options) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
     if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
+    if (path === '/api/threads/message-actions-fixture/read' && route.request().method() === 'POST') {
+      assert.deepEqual(route.request().postDataJSON(), {
+        rootMessageId: 'first', lastReadMessageId: 'first', unread: true,
+      })
+      return route.fulfill({ json: { data: { ok: true } } })
+    }
     if (path.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
     if (path.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })
     if (path.endsWith(`/messages/${message.id}`)) return route.fulfill({ json: { data: { message } } })
@@ -74,7 +81,21 @@ export const verifyMessageActions = async (browser) => {
       const actions = first.getByTestId('message-actions')
       await first.getByText('A message for first actions.').tap({ position: { x: 2, y: 2 } })
       await isOpen(first, true)
+      const textBounds = await first.getByText('A message for first actions.').boundingBox()
+      const controls = await actions.boundingBox()
+      assert.ok(textBounds && controls && controls.y >= textBounds.y + textBounds.height,
+        'the open toolbar leaves the selected message visible')
       await page.screenshot({ path: resolve(screenshots, `${width}-open.png`), fullPage: true })
+      await first.getByRole('button', { name: 'Copy link to message' }).tap()
+      const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()))
+      assert.equal(copied.origin, new URL(ADMIN_URL).origin)
+      assert.equal(copied.searchParams.get('team'), me.context.teamId)
+      assert.equal(copied.searchParams.get('org'), me.context.organizationId)
+      assert.equal(copied.searchParams.get('chat'),
+        '/channels/message-menu-room/threads/message-actions-fixture?message=first')
+      const marked = page.waitForResponse((response) => response.url().endsWith('/message-actions-fixture/read'))
+      await first.getByRole('button', { name: 'Mark as unread' }).tap()
+      assert.equal((await marked).status(), 200)
       await page.clock.runFor(4999)
       await isOpen(first, true)
       await page.clock.runFor(1)

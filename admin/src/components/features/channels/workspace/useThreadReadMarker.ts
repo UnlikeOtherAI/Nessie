@@ -12,7 +12,7 @@ export const useThreadReadMarker = (
   enabled: boolean,
   rootMessageId?: string,
 ) => {
-  const markThreadRead = useMarkThreadRead()
+  const markThreadRead = useMarkThreadRead(threadId)
   const lastReadMarkerRef = useRef<string | null>(null)
   const pendingReadMarkerRef = useRef<string | null>(null)
   const conversationKey = threadId
@@ -35,8 +35,11 @@ export const useThreadReadMarker = (
     })
     if (!marker || !threadId) return
 
+    const continuing = Boolean(lastReadMarkerRef.current || pendingReadMarkerRef.current)
     pendingReadMarkerRef.current = marker
-    markThreadRead.mutate({ rootMessageId, lastReadMessageId: latestMessageId, threadId }, {
+    markThreadRead.mutate({ rootMessageId, lastReadMessageId: latestMessageId, threadId,
+      ...(continuing && { preserveUnreadMarks: true }),
+    }, {
       onError: () => {
         pendingReadMarkerRef.current = null
       },

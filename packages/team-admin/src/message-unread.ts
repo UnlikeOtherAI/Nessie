@@ -6,23 +6,27 @@ type ThreadUnreadRow = { thread_id: string; unread_count: bigint | number }
 // Internal kickoffs and tombstones cannot be read in a chat. Ticket work
 // events are the system-role exception: these rows are rendered in the feed.
 export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
-  m.created_at > cm.created_at
-  AND m.deleted_at IS NULL
+  m.deleted_at IS NULL
   AND (m.role <> 'system' OR m.metadata->'ticketWorkEvent'->>'kind' IN (
     ${Prisma.join(TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value))}
   ))
-  AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
-  AND (
-    COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
-    OR m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at)
-    OR (m.created_at = mcrs.last_read_at AND m.root_message_id IS NOT NULL AND (
-      mcrs.last_read_message_id = m.root_message_id
-      OR m.id > mcrs.last_read_message_id
-    ))
-  )
+  AND (manual_unread.message_id IS NOT NULL OR (
+    m.created_at > cm.created_at
+    AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
+    AND (
+      COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
+      OR m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at)
+      OR (m.created_at = mcrs.last_read_at AND m.root_message_id IS NOT NULL AND (
+        mcrs.last_read_message_id = m.root_message_id
+        OR m.id > mcrs.last_read_message_id
+      ))
+    )
+  ))
 `
 
 export const messageReadStateJoins = (userId: string): Prisma.Sql => Prisma.sql`
+  LEFT JOIN "message_unread_marks" manual_unread
+    ON manual_unread.member_id = cm.id AND manual_unread.message_id = m.id
   LEFT JOIN "thread_read_states" trs
     ON trs.thread_id = m.thread_id AND trs.user_id = ${userId}::uuid
   LEFT JOIN "message_conversation_read_states" mcrs

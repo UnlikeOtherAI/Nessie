@@ -27,6 +27,7 @@ export const familyChatSurfaces: Surface[] = [
   },
   {
     // A reply thread is a full phone screen over its chat.
+    intent: { state: ['message'] },
     depth: 2,
     fillsViewport: true,
     identityOf: (match) => `chat:${match[1]}`,
@@ -43,7 +44,7 @@ export const familyChatSurfaces: Surface[] = [
     depth: 1,
     fillsViewport: true,
     identityOf: (match) => `chat:${match[1]}`,
-    intent: { consume: ['messageId'] },
+    intent: { consume: ['messageId'], state: ['message'] },
     keyScope: () => 'family-chat',
     parentOf: toChat,
     // `new` is New chat, the row above, never a chat id.

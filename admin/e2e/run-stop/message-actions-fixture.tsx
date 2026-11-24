@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { FeedConversationContext } from '../../src/components/features/channels/feed-conversation'
+import { useFeedMessageMenu } from '../../src/components/features/channels/useFeedMessageMenu'
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -17,9 +19,12 @@ const messages: ThreadMessageRecord[] = ['first', 'second'].map((id) => ({
 // as ChannelMessageFeed uses in both a channel and a reply thread.
 export const MessageActionsFixture = () => {
   const [activeActionMessageId, setActiveActionMessageId] = useState<string | null>(null)
+  const channelId = 'message-menu-room'
+  const menu = useFeedMessageMenu(channelId)
   const [lastAction, setLastAction] = useState('none')
   return (
-    <ToastProvider><section aria-label="Message actions" className="admin-chat-surface">
+    <ToastProvider><FeedConversationContext.Provider value={{ channelId, menu }}>
+      <section aria-label="Message actions" className="admin-chat-surface">
       {messages.map((message) => (
         <ChannelMessageRow
           key={message.id}
@@ -51,6 +56,6 @@ export const MessageActionsFixture = () => {
         />
       ))}
       <output data-testid="message-action-result">{lastAction}</output>
-    </section></ToastProvider>
+    </section></FeedConversationContext.Provider></ToastProvider>
   )
 }

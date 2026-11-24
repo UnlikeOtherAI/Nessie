@@ -117,7 +117,7 @@ const seed = async (prisma: PrismaClient) => {
   await say(dm.generalId, 11, { rootMessageId: oldRoot.id })
   await say(dm.generalId, 12, { userId: viewer.id })
   await say(dm.generalId, 13, { deletedAt: at(14), content: '' })
-  await say(conversation.id, 15, { role: 'assistant', userId: null, agentId: agent.id })
+  const latestConversationMessage = await say(conversation.id, 15, { role: 'assistant', userId: null, agentId: agent.id })
   // Negatives: unread for somebody else, or in another team.
   await say(otherDm.generalId, 16, { userId: admin.id })
   await say(teamBDm.generalId, 17)
@@ -140,7 +140,7 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.run.create({ data: { agentId: pa.id, threadId: otherPaDm.generalId, status: 'running',
     createdAt: at(42) } })
 
-  return { admin, agent, conversation, dm, organization, other, pa, privateRoom, publicRoom, teamA, teamB, viewer,
+  return { admin, agent, conversation, latestConversationMessage, dm, organization, other, pa, privateRoom, publicRoom, teamA, teamB, viewer,
     viewerPaDm: viewerPaDm.id, threads: [
     publicRoom.generalId, privateRoom.generalId, dm.generalId, conversation.id, otherDm.generalId,
     teamBDm.generalId, viewerPaDm.generalId, otherPaDm.generalId,
@@ -259,7 +259,7 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     const items = await listUnreadChannelMessages(prisma, input)
     assert.deepEqual(items.map((row) => [row.channelId, row.unreadCount]).sort(), await roomTotal())
     assert.equal(items.find((row) => row.channelId === fixture.dm.id)?.href,
-      `/channels/${fixture.dm.id}/threads/${fixture.conversation.id}`)
+      `/channels/${fixture.dm.id}/threads/${fixture.conversation.id}?message=${fixture.latestConversationMessage.id}`)
     assert.ok(!items.some((row) => row.channelId === fixture.publicRoom.id))
     assert.ok(!items.some((row) => row.channelId === fixture.privateRoom.id))
 
@@ -298,13 +298,15 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
       where: { channelId_userId: { channelId: room.id, userId: input.userId } },
     })
     const afterJoin = (offset: number) => new Date(join.createdAt.getTime() + offset)
+    const newMessages = new Map<string, string>()
     for (const [index, thread] of conversations.entries()) {
-      await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', agentId: fixture.agent.id,
+      const message = await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', agentId: fixture.agent.id,
         content: `New update ${index + 1}`, createdAt: afterJoin(index + 1) } })
+      newMessages.set(thread.id, message.id)
     }
     assert.deepEqual((await listThreadMessages(prisma, main.id)).data, [])
 
-    const itemHref = (threadId: string) => `/channels/${room.id}/threads/${threadId}`
+    const itemHref = (threadId: string) => `/channels/${room.id}/threads/${threadId}?message=${newMessages.get(threadId)}`
     const items = await listUnreadChannelMessages(prisma, input, room.id)
     assert.deepEqual(items.map(({ href, unreadCount, latestMessage }) => [href, unreadCount, latestMessage.content]), [
       [itemHref(conversations[1]!.id), 1, 'New update 2'],

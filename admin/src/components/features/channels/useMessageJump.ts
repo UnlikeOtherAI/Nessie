@@ -39,12 +39,14 @@ export const useMessageJump = ({
 
   useEffect(() => {
     if (!enabled) return
-    const id = typeof stateId === 'string' ? stateId : intent.value
-    const arrival = typeof stateId === 'string' ? `state:${location.key}` : `intent:${intent.serial}`
+    const permalink = new URLSearchParams(location.search).get('message')
+    const id = permalink ?? (typeof stateId === 'string' ? stateId : intent.value)
+    const arrival = permalink ? `link:${location.key}:${scopeKey}`
+      : typeof stateId === 'string' ? `state:${location.key}` : `intent:${intent.serial}`
     if (!id || arrival === consumed.current) return
     consumed.current = arrival
     jumpToMessage(id)
-  }, [enabled, intent.serial, intent.value, jumpToMessage, location.key, stateId])
+  }, [enabled, intent.serial, intent.value, jumpToMessage, location.key, location.search, scopeKey, stateId])
 
   const active = enabled && request?.scope === scopeKey ? request : null
   const revealMessageId = active?.id ?? null
