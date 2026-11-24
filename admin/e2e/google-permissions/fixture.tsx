@@ -68,11 +68,14 @@ const client = {
     }
     if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
-    if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/gmail/send-grants') return { grants: [] }
     if (path === '/api/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
     throw Error(`Unexpected GET ${path}`)
+  },
+  getPage: async (path: string) => {
+    if (path === '/api/workflow-runs?status=failed&countOnly=true') return { data: [], meta: { total: 0 } }
+    throw Error(`Unexpected paged GET ${path}`)
   },
   post: async (path: string, body: unknown) => {
     if (path.endsWith('/google/start')) {

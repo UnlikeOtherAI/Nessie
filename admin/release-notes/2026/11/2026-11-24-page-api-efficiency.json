@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Fewer requests on Clients and Automations pages",
+  "changes": [
+    "Clients setup skips dashboard card requests until there is a channel to show. The Inbox calculates its open counts together, and People reuses records already returned by the CRM.",
+    "The Admin sidebar and Automations show the total number of failed runs you can read. Run rows load when you open the failure list."
+  ]
+}

@@ -140,12 +140,15 @@ export const useWorkflowInstallation = (id: string | undefined, enabled: boolean
 }
 
 // W29: cross-installation "what failed" feed for the triage surface.
-export const useFailedWorkflowRuns = (enabled = true) => {
+export const useFailedWorkflowRunCount = (enabled = true) => {
   const apiClient = useApiClient()
 
-  return useQuery<WorkflowRunRecord[]>({
-    queryKey: workflowKeys.failedRuns,
-    queryFn: () => apiClient.get('/api/workflow-runs?status=failed'),
+  return useQuery({
+    queryKey: workflowKeys.failedRunCount,
+    queryFn: async () => {
+      const page = await apiClient.getPage<WorkflowRunRecord[]>('/api/workflow-runs?status=failed&countOnly=true')
+      return page.meta?.total ?? page.data.length
+    },
     enabled,
   })
 }

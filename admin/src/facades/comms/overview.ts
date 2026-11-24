@@ -105,10 +105,11 @@ export const useCommsStageCounts = (teamId: string, enabled: boolean) => {
   })
 }
 
-export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, teamId: string) => {
+export const useCommsOverviewQueue = (tab: CommsOverviewQueueTab, page: number, teamId: string, enabled: boolean) => {
   const api = useApiClient()
   return useQuery<CommsOverviewQueue>({
     queryKey: customerCommsKeys.overviewQueue(tab, page, teamId),
+    enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewQueueSchema.parse(await api.get(
       `/api/comms/overview/queue?${withTeam({ tab, page: String(page) }, teamId)}`,
@@ -128,10 +129,13 @@ export const useCommsOverviewTeam = (teamId: string, enabled = true) => {
   })
 }
 
-export const useCommsOverviewTrend = (days: CommsOverviewTrendDays, timeZone: string, teamId: string) => {
+export const useCommsOverviewTrend = (
+  days: CommsOverviewTrendDays, timeZone: string, teamId: string, enabled: boolean,
+) => {
   const api = useApiClient()
   return useQuery<CommsOverviewTrend>({
     queryKey: customerCommsKeys.overviewTrend(days, timeZone, teamId),
+    enabled,
     placeholderData: keepPreviousData,
     queryFn: async () => CommsOverviewTrendSchema.parse(await api.get(
       `/api/comms/overview/trend?${withTeam({ days: String(days), tz: timeZone }, teamId)}`,

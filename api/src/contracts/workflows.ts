@@ -196,6 +196,10 @@ export const WorkflowListQuerySchema = z.object({
   workflowTemplateId: z.string().uuid().optional(),
 })
 
+export const WorkflowRunListQuerySchema = WorkflowListQuerySchema.extend({
+  countOnly: z.enum(['true', 'false']).optional(),
+})
+
 export const WorkflowRunRecordSchema = z.object({
   id: z.string().uuid(),
   installationId: z.string().uuid(),
