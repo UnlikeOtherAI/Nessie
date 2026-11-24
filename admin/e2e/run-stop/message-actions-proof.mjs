@@ -71,6 +71,19 @@ const isOpen = async (row, expected) => {
   assert.equal(await row.getAttribute('data-actions-open'), String(expected))
 }
 
+const verifyIconActions = async (row) => {
+  const copy = await row.getByRole('button', { name: 'Copy message', exact: true }).boundingBox()
+  assert.ok(copy)
+  for (const name of ['Copy link to message', 'Mark as unread']) {
+    const button = row.getByRole('button', { name, exact: true })
+    assert.equal(await button.innerText(), '', name)
+    assert.equal(await button.locator('svg').count(), 1, name)
+    const bounds = await button.boundingBox()
+    assert.ok(bounds)
+    assert.deepEqual([bounds.y, bounds.width, bounds.height], [copy.y, copy.width, copy.height], name)
+  }
+}
+
 export const verifyMessageActions = async (browser) => {
   await mkdir(screenshots, { recursive: true })
   for (const width of [390, 768]) {
@@ -81,6 +94,7 @@ export const verifyMessageActions = async (browser) => {
       const actions = first.getByTestId('message-actions')
       await first.getByText('A message for first actions.').tap({ position: { x: 2, y: 2 } })
       await isOpen(first, true)
+      await verifyIconActions(first)
       const textBounds = await first.getByText('A message for first actions.').boundingBox()
       const controls = await actions.boundingBox()
       assert.ok(textBounds && controls && controls.y >= textBounds.y + textBounds.height,
@@ -175,6 +189,7 @@ export const verifyMessageActions = async (browser) => {
   try {
     await desktop.first.hover()
     await desktop.page.clock.runFor(6000)
+    await verifyIconActions(desktop.first)
     assert.equal(await desktop.first.getByTestId('message-actions').isVisible(), true, 'mouse hover remains visible')
     await desktop.page.mouse.move(0, 0)
     assert.equal(await desktop.first.getByTestId('message-actions').isVisible(), false)

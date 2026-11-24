@@ -7502,14 +7502,6 @@ select.admin-input.admin-input-compact {
   transition: background 120ms;
 }
 
-.admin-msg-personal-actions {
-  display: contents;
-}
-
-.admin-msg-personal-actions span {
-  display: none;
-}
-
 /* Keep the touch toolbar laid out until its inactivity fade finishes. */
 .admin-msg-row[data-actions-open] .admin-msg-actions {
   transition: opacity var(--duration-base) var(--easing-standard);
@@ -7675,32 +7667,6 @@ select.admin-input.admin-input-compact {
 
   .admin-msg-row:not([data-actions-open="true"]):focus-within .admin-msg-actions {
     display: none;
-  }
-
-  .admin-msg-personal-actions {
-    display: flex;
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
-  .admin-msg-personal-actions .admin-msg-action-button {
-    width: auto;
-    max-width: 100%;
-    gap: 5px;
-    padding-inline: 7px;
-    font-size: 13px;
-    line-height: 1.2;
-  }
-
-  .admin-msg-personal-actions svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-  }
-
-  .admin-msg-personal-actions span {
-    display: inline;
   }
 
   .admin-msg-row[data-actions-open="true"] .admin-msg-actions {

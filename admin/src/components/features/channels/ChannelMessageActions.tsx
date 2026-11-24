@@ -114,21 +114,6 @@ export const ChannelMessageActions = ({
         onClick={stopRowToggle}
         onPointerDown={stopRowToggle}
       >
-        {menu && menuMessage ? <div className="admin-msg-personal-actions">
-          <SharedActionButton aria-label={t(done === 'link' ? 'child.call.linkCopied' : 'messageActions.copyLink')}
-            title={t('messageActions.copyLink')}
-            type="button" onClick={() => void copyMessage(true)}>
-            {done === 'link' ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
-            <span>{t(done === 'link' ? 'child.call.linkCopied' : 'child.call.copyLink')}</span>
-          </SharedActionButton>
-          {menu.canMarkUnread && <SharedActionButton aria-label={t('messageActions.markUnread')}
-            title={t('messageActions.markUnread')}
-            type="button"
-            onClick={() => void menu.markUnread(menuMessage).then(() => acknowledge('unread'), () => undefined)}>
-            {done === 'unread' ? <Check aria-hidden="true" /> : <MessageSquareDot aria-hidden="true" />}
-            <span>{t('messageActions.markUnread')}</span>
-          </SharedActionButton>}
-        </div> : null}
         <SharedActionButton
           aria-label={copied ? t('messageActions.copied') : t('messageActions.copy')}
           onClick={() => void copyMessage(false)}
@@ -137,6 +122,19 @@ export const ChannelMessageActions = ({
         >
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </SharedActionButton>
+        {menu && menuMessage ? <>
+          <SharedActionButton aria-label={t(done === 'link' ? 'child.call.linkCopied' : 'messageActions.copyLink')}
+            title={t('messageActions.copyLink')}
+            type="button" onClick={() => void copyMessage(true)}>
+            {done === 'link' ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+          </SharedActionButton>
+          {menu.canMarkUnread && <SharedActionButton aria-label={t('messageActions.markUnread')}
+            title={t('messageActions.markUnread')}
+            type="button"
+            onClick={() => void menu.markUnread(menuMessage).then(() => acknowledge('unread'), () => undefined)}>
+            {done === 'unread' ? <Check aria-hidden="true" /> : <MessageSquareDot aria-hidden="true" />}
+          </SharedActionButton>}
+        </> : null}
         {!readOnly ? <EmojiReactionButton
           // Reset the touch menu's picker when its owning menu is dismissed.
           key={touchActionsOpen ? 'touch' : 'hover'}
