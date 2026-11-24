@@ -23,6 +23,7 @@ import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { isAbsolute, relative, resolve } from 'node:path'
+import { clickTab, waitForSelectedTab } from '../navigation/lib/page.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_ROOT, ADMIN_URL, API_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
@@ -333,11 +334,10 @@ try {
     await panel.scrollIntoViewIfNeeded()
     // 1280 opens on the family page's last choice; 390 on the one 1280 made here.
     const expected = width === 1280 ? work.busy : work.everything
-    assert.equal(await panel.getByRole('radio', { name: expected }).getAttribute('aria-checked'), 'true',
-      'the work doorway shows the stored choice')
+    await waitForSelectedTab(doorway.page, work.title, expected)
     assert.ok(await panel.getByRole('button', { name: work.allowCalendar }).isVisible())
     if (width === 1280) {
-      await panel.getByRole('radio', { name: work.everything }).click()
+      await clickTab(doorway.page, work.title, work.everything)
       for (let attempt = 0; attempt < 20 && await storedChoice() !== 'everything'; attempt += 1) await doorway.page.waitForTimeout(250)
       assert.equal(await storedChoice(), 'everything')
     }

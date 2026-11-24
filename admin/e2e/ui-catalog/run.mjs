@@ -12,7 +12,7 @@ const checkout = path.resolve(import.meta.dirname, '../../..')
 assert(!path.resolve(directory).startsWith(checkout + path.sep), 'Screenshots must survive worktree removal')
 await mkdir(directory, { recursive: true })
 assert(process.env.NAV_E2E_HEADED !== '1', 'Catalog verification runs headless')
-const server = await startAdmin({ reuseExisting: false })
+const server = await startAdmin({ reuseExisting: false, env: { NESSIE_UI_CATALOG_E2E_FIXTURE: '1' } })
 let browser
 const errors = []
 try {
@@ -22,11 +22,32 @@ try {
       hasTouch: width === 390, reducedMotion: 'reduce', colorScheme: 'light' })
     page.setDefaultNavigationTimeout(120_000)
     page.on('pageerror', (error) => errors.push(error.message))
-    for (const family of ['controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']) {
+    for (const family of ['directory', 'calendar', 'pagination', 'diff', 'controls', 'selection', 'status', 'identity', 'containers', 'lists', 'feedback', 'navigation', 'overlays']) {
       await page.goto(`${base}/e2e/ui-catalog/index.html?family=${family}`)
       await page.locator(`[data-family="${family}"]`).waitFor()
       await page.evaluate(() => { document.documentElement.dataset.theme = 'nebula' })
       await page.screenshot({ path: path.join(directory, `new-${family}-${width}.png`), fullPage: true, animations: 'disabled' })
+      if (family === 'directory') {
+        const search = page.getByRole('searchbox')
+        await search.fill('PaginationFooter')
+        assert.equal(await page.getByRole('link', { name: 'PaginationFooter', exact: true }).count(), 1)
+        await search.fill('no-such-nessie-component')
+        await page.getByText('0 component definitions').waitFor()
+      }
+      if (family === 'calendar') {
+        await page.getByText('Choir practice').waitFor()
+        if (width === 390) {
+          await page.getByRole('radio').nth(1).click()
+          await page.locator('.fcal-day-empty').waitFor()
+        } else assert.equal(await page.locator('.fcal-day').count(), 7)
+      }
+      if (family === 'pagination') {
+        await page.getByRole('button', { name: 'Next page' }).click()
+        await page.getByText('26–50 of 64').waitFor()
+        await page.getByRole('combobox').selectOption('100')
+        assert(await page.getByRole('button', { name: 'Previous page' }).isDisabled())
+        assert(await page.getByRole('button', { name: 'Next page' }).isDisabled())
+      }
       if (family === 'controls') {
         const invalid = page.getByLabel('Invalid name')
         assert.equal(await invalid.getAttribute('aria-invalid'), 'true')

@@ -56,6 +56,19 @@ lists feature-specific implementations and their exact locations.
 | Workflow editor | `features/workflow-designer/`, `features/workflows/`, `features/workflow-tools/` | Canvas, node select/edit, connections, validation, test run | Preserve graph interactions; consolidate shared fields and panels underneath them. |
 | CRM and mail | `features/deep-crm/`, `features/comms/`, `features/connected-mail/`, `features/mailbox/` | Directory/detail, sender/inbox, reader/reply/compose, permissions | Preserve selected-team boundaries and reader/composer continuity. |
 
+The admin unit suite compares the bodies of named JSX-rendering functions in this index. An exact copy fails `component-ownership.test.ts` and reports both owners. Similar interactions written differently still need review against the families below.
+
+## Complex component ownership
+
+| Interaction | Owner | Where the caller differs |
+| --- | --- | --- |
+| Move between pages | `shared/PageNavigation.tsx` | List footers add range and page size. Dashboard cards use icons and convert one-based server pages at the boundary. Chat search supplies the current page label because the provider reports only whether another page exists. |
+| Append the next cursor page | `shared/LoadMoreButton.tsx` | The caller owns its authorised query, copy and placement. A conversation spanning two histories must advance each cursor independently. Scroll-driven virtual lists retain their viewport anchor. |
+| Read a calendar day | [CalendarDay](../../admin/src/family/calendar/CalendarDay.tsx) | A wide week repeats the day seven times. On phones a date strip selects one day. The team's `features/team-calendar/AvailabilityGrid.tsx` lays people out against clock time to compare free slots. It preserves hidden and unavailable lanes. |
+| Compare text revisions | `shared/LineDiffView.tsx` | Publishing and template review supply their line changes and control the height and unchanged state. |
+| Explain a contact match | `features/comms/contacts/EvidenceChips.tsx` | The suggestion row and review summary use the same ranked chips. The summary adds the model's explanation. |
+| Set rolling trigger status | `features/triggers/RollingStatusField.tsx` | Both interval and repeating schedules edit the same field and show the same help. |
+
 ## Consolidation order
 
 1. Compare existing canonical components with their consumers. Record the
@@ -77,7 +90,9 @@ features rather than copying their business logic into a giant gallery.
 ## Runnable preview
 
 Run the admin dev server with `NESSIE_UI_CATALOG_E2E_FIXTURE=1`, then open
-`/e2e/ui-catalog/index.html`. Use `?family=controls` (or selection, status,
+`/e2e/ui-catalog/index.html`. Search the directory by component name or source path. The index lists top-level named JSX-rendering functions, wrapped components and classes in production admin TSX, with a link to each definition. Lazy route aliases and re-exports lead back to their implementation.
+
+Use `?family=calendar`, `?family=pagination`, `?family=diff`, or `?family=controls` (or selection, status,
 identity, containers, lists, feedback, navigation, overlays). Overlay state
 `&state=open` starts the real Dialog open. The fixture imports production
 components and CSS; its plain HTML heading/navigation only indexes examples.
@@ -114,12 +129,16 @@ matching base/final captures from their feature journeys.
 
 | Family | Visible examples |
 | --- | --- |
+| directory | Search by definition or source path, page through matches and follow the source link |
+| calendar | Seven days on desktop and a selectable day on mobile, with an all-day family item and empty days |
+| pagination | A 64-record list with page navigation, range, page size changes and disabled boundaries |
+| diff | Added, removed and unchanged lines using the publisher and agent template renderer |
 | controls | Primary/secondary/danger/disabled buttons; normal, compact/mono, invalid and disabled fields; select; textarea |
 | selection | Default/row/touch checkboxes and disabled checked checkbox; off/on/mixed/disabled switches |
 | status | Seven pill tones; small sentence-case chip; section label; ordinary/external/removable project labels; five notice tones |
 | identity | Initials at 24/32/48/56 px; glyph fallback; muted bordered tile |
 | containers | Row/section/attention cards; facts inside a card, standalone rows and grid |
-| lists | Populated/empty/loading record tables; populated/empty embedded tables; record list; pagination |
+| lists | Populated/empty/loading record tables; populated/empty embedded tables; record list |
 | feedback | Empty state; failed query with retry; idle/saving/saved/failed save status; detail skeleton |
 | navigation | Tablist and full-width radio group, selected and disabled choices |
 | overlays | Closed dialog/menu controls; `new-dialog-open-<width>.png`; `new-menu-open-<width>.png` |

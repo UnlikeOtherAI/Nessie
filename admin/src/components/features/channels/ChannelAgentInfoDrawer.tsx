@@ -11,7 +11,7 @@ import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
-import { ChannelAgentGlyph } from './ChannelAgentGlyph'
+import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentAvailability } from '../../shared/AgentAvailability'
 import { AgentModelChip } from '../model-tiers/AgentModelChip'
 import { ChannelComposer } from './ChannelComposer'
@@ -253,7 +253,7 @@ export const ChannelAgentInfoDrawer = ({
         >
           <header className="flex items-start justify-between gap-3 border-b border-[color:var(--sep)] px-5 pb-4 pt-5">
             <div className="flex min-w-0 items-center gap-3">
-              <ChannelAgentGlyph agent={assistantAvatar} size="lg" token={token} />
+              <AgentAvatar agent={assistantAvatar} size="lg" token={token} />
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
                   {agent.displayName}
@@ -290,7 +290,7 @@ export const ChannelAgentInfoDrawer = ({
           <header className="flex-shrink-0 border-b border-[color:var(--sep)] px-5 pb-4 pt-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <ChannelAgentGlyph agent={agent} size="lg" token={token} />
+                <AgentAvatar agent={agent} size="lg" token={token} />
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
                     {agent.name}

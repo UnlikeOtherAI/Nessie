@@ -116,6 +116,12 @@ const client = {
       createdAt: stamp, threadId: path.split('/')[3],
     } }
     if (path === '/api/agents' || path.startsWith('/api/agents?')) return agents
+    const sharing = /^\/api\/executors\/([^/]+)\/sharing\?/.exec(path)
+    if (sharing) return {
+      executorId: sharing[1], teamId: id(998), ownerUserId: id(900), everyone: false,
+      people: [], projects: [], availablePeople: [], availableProjects: [],
+    }
+    if (path === '/api/executors/folder-sync') return { computers: [] }
     if (path === '/api/executors' || path.startsWith('/api/executors?')) return computers
     if (path.startsWith('/api/teams')) return Array.from({ length: count }, (_, i) => ({ id: id(i), name: `Team ${i + 1}`, memberCount: i + 1 }))
     if (path.startsWith('/api/statuses')) return [{ id: id(0), label: 'Working', emoji: '💼', activeNow: false, isActive: false, schedules: [] }]

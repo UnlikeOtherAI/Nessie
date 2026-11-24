@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -82,10 +83,9 @@ export const OutreachHome = ({ initialHelpOpen, onOpenBatch }: {
                 <BatchesTable batches={rows} onOpen={onOpenBatch} />
                 {batches.hasNextPage ? (
                   <div className="flex justify-center">
-                    <button className="admin-button admin-button-secondary" disabled={batches.isFetchingNextPage}
-                      onClick={() => void batches.fetchNextPage()} type="button">
+                    <LoadMoreButton query={batches}>
                       {t(batches.isFetchingNextPage ? 'home.loadingMore' : 'home.more')}
-                    </button>
+                    </LoadMoreButton>
                   </div>
                 ) : null}
               </>

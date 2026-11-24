@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -103,8 +104,8 @@ export const PersonTimeline = ({ schema, recordId }: { schema: CrmObject; record
         <PersonTimelineEntry key={item.id} entry={item} schema={schema} />)}</div>
         : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.empty')}</p>}
     </QueryState>
-    {query.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"
-      disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-      {t('profiles.showMore')}</button> : null}
+    <LoadMoreButton className="admin-button admin-button-secondary justify-self-start" query={query}>
+      {t('profiles.showMore')}
+    </LoadMoreButton>
   </section>
 }

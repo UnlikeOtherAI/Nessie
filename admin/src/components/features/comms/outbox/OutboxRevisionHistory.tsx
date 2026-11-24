@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
@@ -72,9 +73,6 @@ const VersionList = ({ item }: { item: OutboxItem }) => {
       </div>)}
     {history.isError && <LoadError retry={() => void (history.isFetchNextPageError && !accessLost
       ? history.fetchNextPage() : history.refetch())} />}
-    {!history.isError && history.hasNextPage && <button className="admin-button admin-button-secondary"
-      disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()} type="button">
-      {t('history.older')}
-    </button>}
+    {!history.isError && <LoadMoreButton query={history}>{t('history.older')}</LoadMoreButton>}
   </>
 }

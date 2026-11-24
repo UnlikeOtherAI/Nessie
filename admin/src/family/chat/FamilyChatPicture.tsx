@@ -1,7 +1,7 @@
 import { IdentityTile } from '../../components/primitives/IdentityTile'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { UserAvatar } from '../../components/shared/UserAvatar'
-import type { AgentRecord, UserRecord } from '../../lib/api-client'
+import type { UserRecord } from '../../lib/api-client'
 import { familyAsset, HelperPortrait } from '../shell'
 import type { FamilyChat } from './chat-list'
 
@@ -13,10 +13,6 @@ export const FamilyPersonPicture = ({ size, token, user }: {
 }) => (
   <UserAvatar avatarAttachmentId={user.avatarAttachmentId ?? undefined} avatarUrl={user.avatarUrl ?? undefined}
     displayName={user.displayName} size={size} token={token} userId={user.id} />
-)
-
-const Helper = ({ agent, size, token }: { agent: AgentRecord; size: number; token: string | null }) => (
-  <AgentAvatar agent={agent} size={size} token={token} />
 )
 
 /**
@@ -41,7 +37,7 @@ export const FamilyChatPicture = ({ chat, name, size = 44, token }: {
   if (chat.personalAssistant) return <HelperPortrait helper="nessie" label={name} size={size} />
   const pictures = [
     ...chat.people.map((user) => ({ id: `person:${user.id}`, node: (px: number) => <FamilyPersonPicture size={px} token={token} user={user} /> })),
-    ...chat.helpers.map((agent) => ({ id: `helper:${agent.id}`, node: (px: number) => <Helper agent={agent} size={px} token={token} /> })),
+    ...chat.helpers.map((agent) => ({ id: `helper:${agent.id}`, node: (px: number) => <AgentAvatar agent={agent} size={px} token={token} /> })),
   ]
   if (pictures.length === 0) {
     return (

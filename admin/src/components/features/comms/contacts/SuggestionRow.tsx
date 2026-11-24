@@ -8,8 +8,7 @@ import { Link } from 'react-router-dom'
 
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
-import { Pill } from '../../../primitives/Pill'
-import { useAgentIdentityLookup } from '../../../../providers/AgentIdentityProvider'
+import { EvidenceChips } from './EvidenceChips'
 import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { customerRecordSeed } from '../customer-avatar'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
@@ -93,7 +92,6 @@ export const SuggestionRow = ({
   busy = false, from, manages, onDismiss, onReopen, onReview, suggestion,
 }: SuggestionRowProps) => {
   const { t } = useTranslation('commsCrm')
-  const lookupAgent = useAgentIdentityLookup()
   const { contact, other, record } = suggestion
   const merge = suggestion.kind === 'merge'
   const left = merge && other && from === other.id ? other : contact
@@ -102,20 +100,7 @@ export const SuggestionRow = ({
   const endpoint = standingEndpoint(right ? [left, right] : [left], manages)
   const standing = suggestion.canAct ? undefined
     : endpoint ? t('contact.standing', { endpoint }) : t('contact.standingAny')
-  const chips = evidenceChips(suggestion.evidence).map((chip) => (
-    <Pill
-      height="control"
-      key={chip.kind}
-      size="sm"
-      title={chip.reason}
-      tone={chip.kind === 'model_judgement' || chip.kind === 'agent' ? 'info' : 'muted'}
-      uppercase={false}
-    >
-      {t(`suggestions.evidence.${chip.kind}`, {
-        agent: chip.agentId ? lookupAgent(chip.agentId)?.name ?? t('suggestions.anAgent') : '',
-      })}
-    </Pill>
-  ))
+  const chips = <EvidenceChips chips={evidenceChips(suggestion.evidence)} />
   const reviewLabel = merge ? t(from ? 'suggestions.review' : 'suggestions.merge') : t('suggestions.link')
   const review = (
     <button
