@@ -2,7 +2,7 @@
 
 Authoritative standard for calendar visibility, working hours, time off, the
 team's week and a meeting for a group. A work team draws the week as
-**Calendar**, under Calendars in the Channels sidebar; a family draws it as its Calendar. It
+**Calendar**, under Calendars in the Clients sidebar; a family draws it as its Calendar. It
 is a capability of every team
 ([family build contract](../plans/2026-11-17-family-teams/build.md)).
 
@@ -151,14 +151,17 @@ Disclosure: this read is the exception named in
 
 The work team's page (`/calendar`, `TeamCalendarPage`,
 `admin/src/components/features/team-calendar/`): who is free, one row per
-person with time across. It is a page of the Channels section, listed in its
-sidebar as Overview under Calendars, for two reasons:
+person with time across. It is a page of the Clients section, listed in its
+sidebar as Overview under Calendars, after Businesses:
 
 - **Not a rail section.** The native apps accept only the section ids they
   know, so a new rail section would need a native release.
-- **Not in Clients.** The shell covers every `/comms` address with the Clients
-  introduction until a team starts Clients (`ClientsIntroGate`), and a team's
-  calendar is for every team, with or without Clients.
+- **Outside `/comms`.** The shell covers every `/comms` address with the
+  Clients introduction until a team starts Clients (`ClientsIntroGate`), and a
+  team's calendar is for every team, with or without Clients. So the page
+  keeps its own address, `/calendar`, and joins the Clients section the way
+  `/mail` does: the surface registry files it under `comms`, and the shell
+  draws the Clients sidebar for it.
 
 - **Day and week.** A day shows its hours (07:00 to 20:00, widened to the hour
   by any event outside them); a week shows seven days, each at the same
@@ -186,8 +189,8 @@ sidebar as Overview under Calendars, for two reasons:
 - **One implementation.** Days and colours (`days.ts`), the reader's own
   calendar steps (`useOwnCalendar`) and the sharing choice are shared with the
   family's Calendar, which keeps its own seven-column frame.
-- **The menu's Calendars section** (`calendarsGroup` in
-  `buildChannelsMenuModel.tsx`): **Overview** opens the page; below it are the
+- **The menu's Calendars section** (`calendarsMenuGroup` in
+  `admin/src/layouts/admin-shell/clients-menu/calendars-menu-group.ts`): **Overview** opens the page; below it are the
   reader's own provider accounts and each calendar kept in Nessie they may
   read, from one read (`GET /api/calendars`, `useCalendarDirectory`). Nobody
   else's account is ever listed. An account's row opens the reader's own week
@@ -198,8 +201,8 @@ sidebar as Overview under Calendars, for two reasons:
   (`?calendar=<id>&view=week`): its own lane, the people its events on screen
   name, and no Free for all, which is the overview's question. The line above
   the grid names what the page is narrowed to and has Show all calendars. The
-  section folds like Projects and Channels, remembered on the device.
-- **Doorways.** The Channels sidebar › Calendars › Overview; Settings › Connected accounts
+  section folds like the other Clients sections, remembered on the device.
+- **Doorways.** The Clients sidebar › Calendars › Overview; Settings › Connected accounts
   › Email › "Open the team's calendar"; and any address
   `/calendar?schedule=1&guest=<address>`, which opens Schedule a meeting once
   with that guest.

@@ -74,7 +74,7 @@
         "Svaka osoba bira šta tim vidi iz njenog kalendara: <strong>Naslovi, mesta i gosti</strong>, <strong>Naslovi i mesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Niko ne može tu izmenu da napravi umesto nekoga, ni vlasnik ni administrator. Radno vreme i odsustva uvek se prikazuju."
       ],
       "steps": [
-        "Otvorite <strong>Kanali</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong> da bi se prikazalo i vaše vreme. Vaš nalog se zatim prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoju nedelju.",
+        "Otvorite <strong>Klijenti</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong> da bi se prikazalo i vaše vreme. Vaš nalog se zatim prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoju nedelju.",
         "Izaberite <strong>Dan</strong> ili <strong>Sedmica</strong>. Pritisnite <strong>Svi</strong> da izaberete osobe koje želite da vidite, ili pritisnite neko ime da vidite sedmicu te osobe.",
         "Proverite <strong>Vaše radno vreme</strong>. Početno je od ponedeljka do petka, od 09:00 do 17:00: promenite vremena ili isključite dan u kojem ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>.",
         "Izaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",

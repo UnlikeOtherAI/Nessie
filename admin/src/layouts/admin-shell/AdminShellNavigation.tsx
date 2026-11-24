@@ -29,7 +29,6 @@ export const buildShellNavigation = ({
       dmCollapsed={shell.dmCollapsed}
       onNavigateAgent={shell.navigateToAgent}
       onNavigateChannel={shell.navigateToChannel}
-      onNavigateCalendar={shell.navigateToCalendar}
       onNavigateThreads={shell.navigateToThreads}
       onNavigateUnreadMessages={shell.navigateToUnreadMessages}
       onNavigateDm={shell.navigateToDm}

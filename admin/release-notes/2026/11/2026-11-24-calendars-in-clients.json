@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Calendars moved to the Clients sidebar",
+  "changes": [
+    "Calendars, with Overview, your own calendar accounts and the calendars kept in Nessie, is now a section of the Clients sidebar, after Businesses. It no longer appears in the Channels sidebar.",
+    "The calendar page stays open for every team, including teams that have not started Clients yet."
+  ]
+}

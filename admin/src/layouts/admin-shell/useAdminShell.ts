@@ -59,7 +59,8 @@ export const useAdminShell = () => {
   const isSettingsRoute = matchesSettingsRoute(location.pathname);
   const isKnowledgeRoute = location.pathname.startsWith('/knowledge-base');
   const isCommsRoute = !matchesAdminRoute(location.pathname)
-    && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail'));
+    && (location.pathname.startsWith('/comms') || location.pathname.startsWith('/mail')
+      || location.pathname === '/calendar');
   const isProjectsRoute = location.pathname.startsWith('/projects');
   const isFinanceRoute = location.pathname === '/finance' || location.pathname.startsWith('/finance/');
   const isDevRoute = location.pathname === '/dev' || location.pathname.startsWith('/dev/');
@@ -300,10 +301,6 @@ export const useAdminShell = () => {
     void navigate('/unread-messages');
   }, [navigate]);
 
-  const navigateToCalendar = useCallback((search = '') => {
-    void navigate(`/calendar${search}`);
-  }, [navigate]);
-
   const navigateToNewConversation = useCallback(() => {
     void navigate('/channels/new', {
       state: newChannelComposeLocationState(`${location.pathname}${location.search}${location.hash}`),
@@ -455,7 +452,6 @@ export const useAdminShell = () => {
     navigateToChannel,
     navigateToThreads,
     navigateToUnreadMessages,
-    navigateToCalendar,
     navigateToDm,
     navigateToNewAgent,
     navigateToNewConversation,
