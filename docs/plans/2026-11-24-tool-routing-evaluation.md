@@ -2,6 +2,8 @@
 
 Proposed after the [November 24 Maxis pilot](../testing/tool-routing-benchmark/2026-11-24.md). This plan changes no production route. The next decision is whether tool feedback can improve the existing path enough to justify introducing another model.
 
+Inkling is a local experiment model on Maxis only. Production worker and tool-helper trials must use models approved for production and collect fresh evidence on those models.
+
 The requested independent Fable 5.2 xhigh review on dictator is pending. The local Claude provider returned an authentication error before starting the review.
 
 ## 1. Establish a production baseline
