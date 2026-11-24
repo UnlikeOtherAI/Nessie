@@ -35,10 +35,8 @@ export const listContactListRows = async (
     deps.prisma.commsContactListMember.count({ where }),
   ])
   const recordIds = members.map((member) => member.providerRecordId)
-  const [reads, contacts] = await Promise.all([
-    deps.records.read(actor, authority, recordIds),
-    loadRecordContacts(deps, actor, authority, recordIds, scope),
-  ])
+  const reads = await deps.records.read(actor, authority, recordIds)
+  const contacts = await loadRecordContacts(deps, actor, authority, reads, scope)
   const rows: CommsContactListRow[] = recordIds.map((recordId) => {
     const summary = contacts.get(recordId)
     if (summary) return { ...summary, kind: 'contact' as const }

@@ -218,6 +218,7 @@ dbTest('People is the team’s CRM people in its order, a linked one shown as it
     }
 
     const people = await page('/api/comms/contacts')
+    assert.equal(crm.calls.filter((call) => call.method === 'get').length, 0, 'the CRM page already supplied the linked record')
     assert.deepEqual(rowKeys(people.rows), [`contact:${jana.contactId}`, 'record:r2', 'record:r3'])
     const [linked] = people.rows
     assert.ok(linked?.kind === 'contact' && linked.recordLink?.status === 'ready')

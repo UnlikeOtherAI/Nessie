@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu';
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
 import { useTeamArchiveAccess } from '../../facades/auth/team-archive';
-import { useFailedWorkflowRuns } from '../../facades/workflows/hooks';
+import { useFailedWorkflowRunCount } from '../../facades/workflows/hooks';
 import { isReactNativeWebView, requestNativeFullRefresh } from '../../lib/native-shell';
 import { buildAdminMenuModel } from './admin-menu/buildAdminMenuModel';
 import {
@@ -53,10 +53,10 @@ export const AdminSidebarNav = ({
   );
   // W29: the count is the entitlement-scoped failed-runs feed the triage
   // column reads.
-  const { data: failedWorkflowRuns = [] } = useFailedWorkflowRuns();
+  const { data: failedWorkflowRuns = 0 } = useFailedWorkflowRunCount();
 
   const model = buildAdminMenuModel({
-    failedWorkflowRuns: failedWorkflowRuns.length,
+    failedWorkflowRuns,
     // The native shell keeps the cache-busting full refresh, as the menu's
     // last row under a rule of its own.
     onFullRefresh: isReactNativeWebView() ? requestNativeFullRefresh : undefined,

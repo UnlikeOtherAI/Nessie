@@ -127,11 +127,14 @@ const client = {
       enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null }
     if (path === '/api/accounts/access-check-capability') return { allowed: false }
     if (path === '/api/gmail/send-grants') return { grants: [] }
-    if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
     console.warn(`microsoft fixture: unexpected GET ${path}`)
     throw Error(`Unexpected GET ${path}`)
+  },
+  getPage: async (path: string) => {
+    if (path === '/api/workflow-runs?status=failed&countOnly=true') return { data: [], meta: { total: 0 } }
+    throw Error(`Unexpected paged GET ${path}`)
   },
   post: async (path: string, body: unknown) => {
     if (path.endsWith('/microsoft/start')) {

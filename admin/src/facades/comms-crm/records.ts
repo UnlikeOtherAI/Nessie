@@ -181,7 +181,6 @@ export const useCrmAction = (
   const refresh = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
     queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
-    queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
     queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
   ])
   /** The outcome, or null when the write was refused, skipped, or landed after its surface left. */
