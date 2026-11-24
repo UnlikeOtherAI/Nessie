@@ -41,6 +41,7 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 type Props = PropsWithChildren<{
+  nativeChatActive?: boolean
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
@@ -61,7 +62,8 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, initialLoadPending, lastKnownScreen,
+  nativeChatActive, blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index,
+  initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs,
 }: Props): React.JSX.Element => {
@@ -104,7 +106,7 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
-  const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
+  const showNativeScreenBar = !nativeChatActive && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
@@ -176,8 +178,8 @@ export const NativeShellFrame = ({
     createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs),
     presentation.projectShortcuts,
   )
-  const hasNativeStatusBackdrop = showNativeScreenBar || (tablet && showBar)
-  const nativeStatusBackdropIsDark = showNativeScreenBar
+  const hasNativeStatusBackdrop = Boolean(nativeChatActive) || showNativeScreenBar || (tablet && showBar)
+  const nativeStatusBackdropIsDark = nativeChatActive || showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 

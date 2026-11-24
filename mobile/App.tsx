@@ -35,6 +35,8 @@ import {
   nativeShellPresentationFor,
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
+import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
+import { chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
@@ -154,6 +156,7 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
+  const chatPreview = useNativeChatPreview(runScript)
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
@@ -223,6 +226,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
+      chatPreview: chatPreviewEnabled,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -372,6 +376,10 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (msg?.type === 'nessie:chat-preview') {
+      chatPreview.receive(msg, event.nativeEvent.url)
+      return
+    }
     if (typeof msg?.type === 'string' && msg.type.startsWith('nessie:voice-call-')) {
       if (!isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
       if (msg.type === 'nessie:voice-call-observe') {
@@ -461,18 +469,24 @@ const Shell = (): React.JSX.Element => {
     })
   }
 
-  const onIndexChange = (next: number): void => applyNativeTabIndexChange({
-    tabs: navigationTabs,
-    closeSearchOverlay: nativeActions.closeSearchOverlay,
-    closeTransientMenus: nativeActions.closeTransientMenus,
-    dismissNativeMenus,
-    isIpad: IS_IPAD,
-    navigateTo,
-    next,
-    openSearchOverlay: nativeActions.openSearchOverlay,
-    runScript,
-    setIndex,
-  })
+  const onIndexChange = (next: number): void => {
+    if (chatPreview.active && navigationTabs[next]?.key === 'channels') {
+      chatPreview.returnToChannels()
+      return
+    }
+    applyNativeTabIndexChange({
+      tabs: navigationTabs,
+      closeSearchOverlay: nativeActions.closeSearchOverlay,
+      closeTransientMenus: nativeActions.closeTransientMenus,
+      dismissNativeMenus,
+      isIpad: IS_IPAD,
+      navigateTo,
+      next,
+      openSearchOverlay: nativeActions.openSearchOverlay,
+      runScript,
+      setIndex,
+    })
+  }
 
   const linkNavigation = createWebViewLinkNavigation({
     adminUrl: ADMIN_URL,
@@ -483,14 +497,15 @@ const Shell = (): React.JSX.Element => {
   })
 
   return (
-    <NativeShellFrame navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
+    <NativeShellFrame nativeChatActive={chatPreview.active}
+      navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
       initialLoadPending={bootRecovery.initialLoadPending}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
-        <MobileAdminWebView
+        <MobileAdminWebView chatActive={chatPreview.active}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}
@@ -515,6 +530,7 @@ const Shell = (): React.JSX.Element => {
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            chatPreview.retire()
             voicePage.current = null
             dictationDocument.current += 1
             kelpie.retire()
@@ -540,6 +556,9 @@ const Shell = (): React.JSX.Element => {
           webRef={webRef}
           webviewKey={bootRecovery.webviewKey}
         />
+        {!connectionRecoveryVisible && chatPreview.render(
+          display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), presentation,
+        )}
         {connectionRecoveryVisible ? (
           <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
             presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
