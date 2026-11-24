@@ -9,7 +9,7 @@ import type {
   WorkflowTemplateRecord,
 } from '../lib/api-client'
 import { QueryState } from '../components/shared/QueryState'
-import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate } from '../facades/workflows/hooks'
+import { useFailedWorkflowRunCount, useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate } from '../facades/workflows/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
@@ -102,7 +102,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     queryKey: workflowKeys.templates,
   })
   const templates = templatesList.items
+  const failureCount = useFailedWorkflowRunCount(!showFailedRuns)
   const failedRunsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-failed-runs',
+    enabled: showFailedRuns,
     params: { status: 'failed' },
     paramPrefix: 'failed-runs-',
     path: '/api/workflow-runs',
@@ -215,7 +217,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     'workflows',
     <WorkflowsListColumn
       designerAvailable={designerAvailable}
-      failedRunsCount={failedRuns.length}
+      failedRunsCount={(showFailedRuns ? failedRunsList.total : undefined) ?? failureCount.data ?? failedRuns.length}
       filteredTemplates={filteredTemplates}
       key="workflows"
       onImported={(template) =>

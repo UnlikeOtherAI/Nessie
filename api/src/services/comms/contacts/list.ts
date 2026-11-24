@@ -191,8 +191,8 @@ const recordPage = async (
   authority: CommsCrmAuthority,
   page: CommsCustomerProviderPage & { total?: number | null },
 ): Promise<CommsContactListResponse> => {
-  const recordIds = page.records.map((record) => record.key.recordId)
-  const contacts = await loadRecordContacts(deps, actor, authority, recordIds, scope)
+  const reads = new Map(page.records.map((record) => [record.key.recordId, { status: 'ready', record }] as const))
+  const contacts = await loadRecordContacts(deps, actor, authority, reads, scope)
   const rows: CommsContactListRow[] = page.records.map((record) => {
     const summary = contacts.get(record.key.recordId)
     return summary ? { ...summary, kind: 'contact' as const } : {
