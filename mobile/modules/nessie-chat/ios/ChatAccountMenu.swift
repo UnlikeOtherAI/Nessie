@@ -182,6 +182,11 @@ final class ChatPalette: ObservableObject {
   var ink: Color { color("ink", default: .white) }
   var muted: Color { color("muted", default: .gray) }
   var rail: Color { color("rail", default: Color(red: 0.04, green: 0.09, blue: 0.16)) }
+  var railScheme: ColorScheme {
+    var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+    UIColor(rail).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+    return red * 0.2126 + green * 0.7152 + blue * 0.0722 < 0.5 ? .dark : .light
+  }
   var railInk: Color { color("railInk", default: .white) }
   var accent: Color { color("accent", default: .blue) }
   var onAccent: Color { color("onAccent", default: .white) }
