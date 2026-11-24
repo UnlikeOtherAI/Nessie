@@ -21,9 +21,19 @@ export const searchCatalogOperations = (
   const scoped = operations.filter(entry =>
     (typeof args.capabilityId !== 'string' || entry.capabilityId === args.capabilityId)
     && (typeof args.groupId !== 'string' || entry.groupId === args.groupId))
-  const ranked = scoped.map(entry => {
+  // A single operation-shaped keyword is an ID or name fragment. Splitting
+  // it into independent terms floods the page with unrelated sibling tools.
+  const identifier = /^[a-z0-9]+(?:_[a-z0-9]+)+$/u.test(query)
+  const literal = identifier ? new RegExp(`(?<![a-z0-9_])${query}(?![a-z0-9_])`, 'u') : null
+  const exact = identifier && scoped.find(entry => entry.descriptor.toolName.toLowerCase() === query)
+  const ranked = (exact ? [exact] : scoped).map(entry => {
     const label = `${entry.descriptor.toolName} ${entry.summary}`.toLowerCase()
     const detail = entry.descriptor.description.toLowerCase()
+    if (literal) {
+      const name = `_${entry.descriptor.toolName.toLowerCase()}_`
+      if (name.includes(`_${query}_`)) return { entry, score: 2 }
+      return { entry, score: Number(literal.test(label) || literal.test(detail)) }
+    }
     const score = terms.reduce((total, term) => total + (label.includes(term) ? 2 : detail.includes(term) ? 1 : 0),
       query && label.includes(query) ? terms.length * 3 : 0)
     return { entry, score }
@@ -36,7 +46,10 @@ export const searchCatalogOperations = (
     ...(typeof args.capabilityId === 'string' ? { capabilityId: args.capabilityId } : {}),
     ...(typeof args.groupId === 'string' ? { groupId: args.groupId } : {}),
     operations: page, matchCount: ranked.length, nextCursor: next < ranked.length ? next : null,
-    advice: 'Load selected exact IDs together in operationIds; full descriptions and schemas appear after load. '
+    advice: identifier && !ranked.length
+      ? 'No authorized operation in this scope has that ID. If the exact ID is required, report it unavailable. '
+        + 'For a broader task, search with separate keywords.'
+      : 'Load selected exact IDs together in operationIds; full descriptions and schemas appear after load. '
       + 'Search other terms if needed; these matches are not the whole capability.',
   })
   let next = cursor

@@ -49,9 +49,12 @@ test('search pages a stable compact index without leaking other scopes or refere
     cursor = page.nextCursor
   }
   assert.deepEqual(seen, operations.map(entry => entry.descriptor.toolName))
+  const exact = JSON.parse(catalog.execute({ action: 'search', query: 'tab_000' }).output)
+  assert.deepEqual(exact.operations.map((item: { id: string }) => item.id), ['tab_000'])
   catalog.dropOperations(['tab_000'])
   const remaining = JSON.parse(catalog.execute({ action: 'search', groupId: 'kelpie', query: 'tab_000' }).output)
-  assert.equal(remaining.matchCount, 79)
+  assert.equal(remaining.matchCount, 0)
+  assert.match(remaining.advice, /No authorized operation in this scope has that ID/)
   assert.ok(remaining.operations.every((entry: { id: string }) => entry.id !== 'tab_000'))
   const unavailable = catalog.execute({ action: 'search', capabilityId: 'unavailable', query: 'tab' })
   assert.equal(unavailable.success, false)
@@ -68,4 +71,11 @@ test('search handles unmatched and malformed queries and retains schema-budget e
   assert.equal(JSON.parse(catalog.execute({ action: 'search', query: 'huge' }).output).operations[0].id, 'huge')
   assert.equal(catalog.execute({ action: 'load', operationIds: ['huge'] }).success, false)
   assert.deepEqual(catalog.snapshot().activeIds, [])
+})
+
+test('a qualified name fragment matches whole segments in the authorized group', () => {
+  const catalog = new ToolCatalog([operation('kelpie_open_tab'), operation('kelpie_reopen_tab'),
+    operation('kelpie_open_table'), operation('open_tab', 'other')])
+  const page = JSON.parse(catalog.execute({ action: 'search', groupId: 'kelpie', query: 'open_tab' }).output)
+  assert.deepEqual(page.operations.map((item: { id: string }) => item.id), ['kelpie_open_tab'])
 })
