@@ -116,9 +116,9 @@ const assertTodoPayloadSources = (
   if (canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id,
     context.runContext?.agent ?? { id: context.agentId })) return
   if (scope.principalUserId) {
-    throw new Error('Private checklist text must stay within this agent and your own checklist or home conversation.')
+    throw new Error('Private checklist text must come from your own checklist or home conversation with this agent. This write was refused. Explain the source restriction to the person. Retrying, delegating or saving the text elsewhere cannot resolve it.')
   }
-  throw new Error('Restricted information cannot be saved to this team checklist.')
+  throw new Error('Restricted information cannot be saved to this team checklist. Explain the source restriction to the person. Retrying, delegating or saving the text elsewhere cannot resolve it.')
 }
 
 const PROPOSAL_RESTRICTED_MESSAGE =

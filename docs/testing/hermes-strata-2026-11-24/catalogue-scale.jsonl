@@ -1,0 +1,24 @@
+{"size":83,"query":"tab_00037","arm":"base","count":83,"bytes":3780,"top":"tab_00037","p50ms":0.205,"p95ms":0.463}
+{"size":83,"query":"tab_00037","arm":"candidate","count":1,"bytes":408,"top":"tab_00037","p50ms":0.072,"p95ms":0.174}
+{"size":83,"query":"tab_99999","arm":"base","count":83,"bytes":3780,"top":"kelpie_close_tab","p50ms":0.174,"p95ms":0.359}
+{"size":83,"query":"tab_99999","arm":"candidate","count":0,"bytes":215,"top":null,"p50ms":0.073,"p95ms":0.157}
+{"size":83,"query":"open_tab","arm":"base","count":83,"bytes":3780,"top":"kelpie_open_tab","p50ms":0.153,"p95ms":0.213}
+{"size":83,"query":"open_tab","arm":"candidate","count":1,"bytes":420,"top":"kelpie_open_tab","p50ms":0.072,"p95ms":0.142}
+{"size":83,"query":"open_tab close_tab page_text","arm":"base","count":83,"bytes":3780,"top":"kelpie_get_page_text","p50ms":0.174,"p95ms":0.326}
+{"size":83,"query":"open_tab close_tab page_text","arm":"candidate","count":83,"bytes":3780,"top":"kelpie_get_page_text","p50ms":0.181,"p95ms":0.309}
+{"size":1003,"query":"tab_00037","arm":"base","count":1003,"bytes":3782,"top":"tab_00037","p50ms":0.888,"p95ms":1.626}
+{"size":1003,"query":"tab_00037","arm":"candidate","count":1,"bytes":408,"top":"tab_00037","p50ms":0.594,"p95ms":0.87}
+{"size":1003,"query":"tab_99999","arm":"base","count":1003,"bytes":3782,"top":"kelpie_close_tab","p50ms":0.765,"p95ms":1.482}
+{"size":1003,"query":"tab_99999","arm":"candidate","count":0,"bytes":215,"top":null,"p50ms":0.653,"p95ms":1.12}
+{"size":1003,"query":"open_tab","arm":"base","count":1003,"bytes":3782,"top":"kelpie_open_tab","p50ms":0.768,"p95ms":1.442}
+{"size":1003,"query":"open_tab","arm":"candidate","count":1,"bytes":420,"top":"kelpie_open_tab","p50ms":0.648,"p95ms":1.074}
+{"size":1003,"query":"open_tab close_tab page_text","arm":"base","count":1003,"bytes":3782,"top":"kelpie_get_page_text","p50ms":1.031,"p95ms":1.597}
+{"size":1003,"query":"open_tab close_tab page_text","arm":"candidate","count":1003,"bytes":3782,"top":"kelpie_get_page_text","p50ms":0.958,"p95ms":1.543}
+{"size":10003,"query":"tab_00037","arm":"base","count":10003,"bytes":3783,"top":"tab_00037","p50ms":9.319,"p95ms":16.185}
+{"size":10003,"query":"tab_00037","arm":"candidate","count":1,"bytes":408,"top":"tab_00037","p50ms":6.54,"p95ms":10.688}
+{"size":10003,"query":"tab_99999","arm":"base","count":10003,"bytes":3783,"top":"kelpie_close_tab","p50ms":11.078,"p95ms":19.252}
+{"size":10003,"query":"tab_99999","arm":"candidate","count":0,"bytes":215,"top":null,"p50ms":10.667,"p95ms":16.992}
+{"size":10003,"query":"open_tab","arm":"base","count":10003,"bytes":3783,"top":"kelpie_open_tab","p50ms":9.755,"p95ms":15.032}
+{"size":10003,"query":"open_tab","arm":"candidate","count":1,"bytes":420,"top":"kelpie_open_tab","p50ms":9.201,"p95ms":14.943}
+{"size":10003,"query":"open_tab close_tab page_text","arm":"base","count":10003,"bytes":3783,"top":"kelpie_get_page_text","p50ms":11.294,"p95ms":18.685}
+{"size":10003,"query":"open_tab close_tab page_text","arm":"candidate","count":10003,"bytes":3783,"top":"kelpie_get_page_text","p50ms":11.499,"p95ms":17.626}

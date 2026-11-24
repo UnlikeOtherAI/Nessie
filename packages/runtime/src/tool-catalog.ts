@@ -116,7 +116,7 @@ const DOOR_ADVICE = `or hand the work to ${CAPABILITY_USE_TOOL_ID}, naming the c
 const gateway = (door: boolean): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
   description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
-    + 'Use search with short tool-name keywords to find exact operation IDs without paging full guides. '
+    + 'Search for a named operation using its exact ID as the query. Otherwise use short tool-name keywords. '
     + 'For a local program, search capabilityId="local-computers" with server and query in one call. '
     + 'Load everything the task will need in one call, as operation IDs or an operation group, '
     + 'and wait for success before calling them. '
