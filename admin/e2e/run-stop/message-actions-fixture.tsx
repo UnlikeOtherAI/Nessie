@@ -40,6 +40,7 @@ export const MessageActionsFixture = () => {
           meDisplayName="Viewer"
           meUserId="viewer"
           message={message}
+          readOnly={message.id === 'second'}
           onAddReaction={(_id, emoji) => setLastAction(emoji)}
           onCancelEdit={() => undefined}
           onChangeEditingContent={() => undefined}
