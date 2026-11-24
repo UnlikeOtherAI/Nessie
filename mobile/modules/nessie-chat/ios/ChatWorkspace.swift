@@ -464,6 +464,9 @@ private struct NativeChatPage: View {
             }
           }
           .navigationTitle(menu ? "" : title).navigationBarTitleDisplayMode(.inline)
+          .toolbarBackground(palette.rail, for: .navigationBar)
+          .toolbarBackground(.visible, for: .navigationBar)
+          .toolbarColorScheme(palette.railScheme, for: .navigationBar)
           .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
               if !menu, let channel {
