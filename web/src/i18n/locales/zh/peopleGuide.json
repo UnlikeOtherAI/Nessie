@@ -74,7 +74,7 @@
         "每个人自行决定团队能看到自己日历的哪些内容：<strong>标题、地点和参会人</strong>、<strong>标题和地点</strong>、<strong>仅显示忙碌</strong>或<strong>不显示任何内容</strong>。任何人都不能替他人更改这一选择，包括所有者或管理员。工作时间和休假始终可见。"
       ],
       "steps": [
-        "打开<strong>频道</strong>，在<strong>日历</strong>下点按<strong>概览</strong>。在<strong>你的日历</strong>下，点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>，这样你自己的时间也会显示出来。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。",
+        "打开<strong>客户</strong>，在<strong>日历</strong>下点按<strong>概览</strong>。在<strong>你的日历</strong>下，点按<strong>连接 Google Calendar</strong>或<strong>连接 Outlook</strong>，这样你自己的时间也会显示出来。你的账户随后会列在<strong>日历</strong>下：点按它即可打开你自己的一周。",
         "选择<strong>日</strong>或<strong>周</strong>。点按<strong>所有人</strong>选择要显示的人员，或点按某个姓名查看该人员的一周安排。",
         "检查<strong>你的工作时间</strong>。默认为周一至周五，09:00 至 17:00：你可以更改时间，或取消勾选你不工作的某一天。在<strong>休假</strong>下添加假期。",
         "选择会议时长：<strong>30 分钟</strong>、<strong>1 小时</strong>或<strong>2 小时</strong>，然后点按<strong>全员空闲</strong>中的一个绿色块，或点按<strong>安排会议</strong>。",

@@ -19,6 +19,7 @@ import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import { outboxMenuGroup, type ClientsMenuOutbox } from './outbox-menu-group'
+import { calendarsMenuGroup, type ClientsMenuCalendars } from './calendars-menu-group'
 import { INBOX_LIFECYCLE_EXPANSION_ID, lifecycleMenu, stageChildren, type ClientsMenuStageState } from './lifecycle-menu'
 export { INBOX_LIFECYCLE_EXPANSION_ID, type ClientsMenuStageState } from './lifecycle-menu'
 import {
@@ -107,6 +108,8 @@ export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
   accounts: readonly ClientsMenuAccount[]
   accountAttention?: Readonly<Record<string, number>> | undefined
+  /** The reader's Calendars, under Businesses; absent only where a caller draws none. */
+  calendars?: ClientsMenuCalendars
   /** Contacts, those not in the CRM yet and open merge suggestions; absent until the read lands. */
   contactCounts?: CommsContactCounts | undefined
   /**
@@ -164,6 +167,7 @@ export type ClientsMenuInput = {
 export const buildClientsMenuModel = ({
   accounts,
   accountAttention,
+  calendars,
   contactCounts,
   counts,
   hasCrm = false,
@@ -522,6 +526,7 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
+    ...(calendars ? [calendarsMenuGroup(calendars, pathname, search)] : []),
     ...(hasMailboxes ? [{
       id: 'mailboxes',
       header: { label: t.comms('navigation.mailboxes') },

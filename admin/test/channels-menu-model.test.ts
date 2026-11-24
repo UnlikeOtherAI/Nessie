@@ -59,7 +59,6 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     onNavigateDm: record('dm'),
     onNavigateNewConversation: record('newConversation'),
     onNavigateProject: record('project'),
-    onNavigateCalendar: record('calendar'),
     onNavigateThreads: record('threads'),
     onNavigateUnreadMessages: record('unreadMessages'),
     onOpenCreateChannel: record('createChannel'),
@@ -140,60 +139,23 @@ test('the menu is the Channels list the shells already find', () => {
   assert.equal(model.scrollKey, 'sidebar:channel-list')
 })
 
-test('Threads and Unread messages head the menu, then Calendars, above Starred', () => {
+test('Threads and Unread messages head the menu, above Starred', () => {
   const model = build({
     threadsUnreadCount: 3,
     visibleStarredEntries: [{ channel: channel('starred'), type: 'channel' }],
   })
 
-  assert.deepEqual(model.groups.map((held) => held.id), ['top', 'calendars', 'starred', 'projects', 'channels', 'dms'])
+  assert.deepEqual(model.groups.map((held) => held.id), ['top', 'starred', 'projects', 'channels', 'dms'])
   assert.equal(group(model, 'top').header, undefined)
   assert.deepEqual(rows(model, 'top').map((held) => held.label), ['Threads', 'Unread messages'])
-  // Calendars folds like the sections below it, and opens on its overview.
-  assert.deepEqual(group(model, 'calendars').header, { label: 'Calendars' })
-  assert.deepEqual(rows(model, 'calendars').map((held) => held.label), ['Overview'])
   assert.equal(row(model, 'top', 'threads').unread, 3)
   // A permanent destination: it is listed with nothing unread too.
   assert.equal(row(model, 'top', 'unread-messages').unread, 0)
 })
 
-test('Calendars lists the overview, each of the reader\'s accounts and each calendar, and marks the one on screen', () => {
-  const calendars = {
-    accounts: [{ id: 'account-1', account: 'me@example.test' }],
-    calendars: [{ id: 'calendar-1', name: 'Holidays' }, { id: 'calendar-2', name: null }],
-    readerId: 'reader-1',
-    search: '',
-  }
-  const calls: Calls = []
-  const overview = build({ calendars, pathname: '/calendar' }, calls)
-  assert.deepEqual(rows(overview, 'calendars').map((held) => [held.label, held.selection]), [
-    ['Overview', 'current'], ['me@example.test', undefined], ['Holidays', undefined],
-    // A person's own calendar kept in Nessie has no name of its own.
-    ['Your calendar', undefined],
-  ])
-  const narrowed = build({ calendars: { ...calendars, search: '?calendar=calendar-1' }, pathname: '/calendar' })
-  assert.deepEqual(rows(narrowed, 'calendars').map((held) => held.selection), [undefined, undefined, 'current', undefined])
-  const own = build({ calendars: { ...calendars, search: '?account=account-1&view=week' }, pathname: '/calendar' })
-  assert.deepEqual(rows(own, 'calendars').map((held) => held.selection), [undefined, 'current', undefined, undefined])
-  // Off the page nothing is current, whatever the address carries.
-  const elsewhere = build({ calendars: { ...calendars, search: '?calendar=calendar-1' }, pathname: '/threads' })
-  assert.ok(rows(elsewhere, 'calendars').every((held) => held.selection === undefined))
-  // An account opens the reader's own week; a calendar narrows the page to it, a week at a time.
-  row(overview, 'calendars', 'calendar-account-account-1').onSelect?.()
-  row(overview, 'calendars', 'calendar-calendar-1').onSelect?.()
-  row(overview, 'calendars', 'calendar-overview').onSelect?.()
-  assert.deepEqual(calls.filter((call) => call[0] === 'calendar'), [
-    ['calendar', '?account=account-1&view=week&people=reader-1'], ['calendar', '?calendar=calendar-1&view=week'],
-    ['calendar'],
-  ])
-})
-
 test('Threads and Unread messages are current on their own pages', () => {
   assert.equal(row(build({ pathname: '/threads' }), 'top', 'threads').selection, 'current')
   assert.equal(row(build({ pathname: '/threads' }), 'top', 'unread-messages').selection, undefined)
-  // The team's calendar is a permanent destination beside them.
-  assert.equal(row(build({ pathname: '/calendar' }), 'calendars', 'calendar-overview').selection, 'current')
-  assert.equal(row(build({ pathname: '/threads' }), 'calendars', 'calendar-overview').selection, undefined)
   assert.equal(
     row(build({ pathname: '/unread-messages' }), 'top', 'unread-messages').selection,
     'current',
@@ -201,7 +163,7 @@ test('Threads and Unread messages are current on their own pages', () => {
 })
 
 test('Starred is left out when nothing is starred', () => {
-  assert.deepEqual(build().groups.map((held) => held.id), ['top', 'calendars', 'projects', 'channels', 'dms'])
+  assert.deepEqual(build().groups.map((held) => held.id), ['top', 'projects', 'channels', 'dms'])
 })
 
 test('the sections keep the ids things outside the menu find them by', () => {
@@ -209,7 +171,7 @@ test('the sections keep the ids things outside the menu find them by', () => {
 
   assert.deepEqual(
     model.groups.map((held) => held.domId),
-    [undefined, 'sidebar-nav-calendars', 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels',
+    [undefined, 'sidebar-nav-starred', 'sidebar-nav-projects', 'sidebar-nav-channels',
       'sidebar-nav-direct-messages'],
   )
   assert.equal(group(model, 'starred').header?.icon, 'star')
@@ -830,7 +792,7 @@ test('collapsed categories count their own rows, including rooms hidden under pr
   for (const collapsedProjectIds of [new Set<string>(), new Set(['delivery'])]) {
     const model = build({ ...input, collapsedProjectIds })
     assert.deepEqual(model.groups.map((held) => held.header?.unreadWhenCollapsed?.text),
-      [undefined, undefined, '9', '5', '4', '4'])
+      [undefined, '9', '5', '4', '4'])
     assert.equal(group(model, 'projects').header?.unreadWhenCollapsed?.label, 'Unread (5)')
   }
   assert.ok(build().groups.every((held) => held.header?.unreadWhenCollapsed === undefined))

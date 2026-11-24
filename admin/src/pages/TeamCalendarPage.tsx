@@ -7,7 +7,7 @@ import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 
 /**
- * Calendar (`/calendar`, in the Channels sidebar): who in the team is free,
+ * Calendar (`/calendar`, in the Clients sidebar): who in the team is free,
  * on one page, with its guide beside it as Help. The work doorway to the
  * team's week (docs/standards/team-calendar.md); the family draws the same
  * read as its own Calendar.
