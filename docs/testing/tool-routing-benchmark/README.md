@@ -1,10 +1,10 @@
 # Tool routing benchmark
 
-Use [benchmarks.csv](benchmarks.csv) to compare the same task on different Nessie commits, model builds, and routing policies. Each row represents one attempted assignment. The run's JSONL file contains the model timings, tools, arguments, and final answer for each row. All fixtures use invented records. The [November 24 results](2026-11-24.md) report the first Maxis runs. Raw measurements accumulate in [trials.csv](trials.csv).
+Use [benchmarks.csv](benchmarks.csv) to track case-level results across Nessie commits, model builds and routing policies. Compare arms only when budgets, permissions, failure handling and scoring agree. Each row represents one attempted assignment. The run's JSONL file contains the model timings, tools, arguments, and final answer for each row. All fixtures use invented records. The [November 24 results](2026-11-24.md) report the first Maxis runs. Raw measurements accumulate in [trials.csv](trials.csv).
 
 ## Experiments
 
-The main agent receives a user's question about an invoice. In the **direct** arm it can call a record reader. In **worker** it can give a natural-language task to an isolated helper. In **choice** it sees both tools. The helper receives the task the parent actually wrote, a fresh conversation, and the reader. The parent receives the helper's answer. Both use real local chat completions and the fixture executes the model's actual tool calls. Each loop allows five model turns and a parent can dispatch up to two helpers.
+The main agent receives a user's question about an invoice. In the **direct** arm it can call a record reader. In **worker** it can give a natural-language task to an isolated helper. In **choice** it sees both tools. The helper receives the task the parent actually wrote, a fresh conversation, and the reader. The parent receives the helper's answer. Both use real local chat completions and the fixture executes the model's actual tool calls. Version 1 gives each loop its own five-turn allowance and permits two handoffs. A worker exhausting its allowance terminates the entire trial. Raw arm totals therefore reflect different allowances and failure handling.
 
 The lookup asks for one total. The join requires reading the invoice, following its approval ID, and computing an overage. The withdrawn case has an invoice but its linked approval is unavailable. A separate **classifier** arm asks the model to choose between two tools or to answer ambiguous or none. Candidate definitions, labels, and prompts are fixed. This measures finite-choice generation. Jev's own probability interface requires a separate trial.
 
@@ -12,7 +12,7 @@ The **mixed-staged** arm runs Qwen as parent and Inkling as helper. A single GPU
 
 The **bare-refusal** and **explained-refusal** arms run the withdrawn case directly. The only fixture change is the tool response when the approval has been withdrawn. The second response includes a non-retryable flag and explains why trying another ID cannot establish this approval's limit. Order reverses on the second of three matched pairs.
 
-These are model-and-tool protocol trials. The runner supplies synthetic tool descriptors, finite limits and in-memory handlers. Its handoff omits the production worker's catalogue, authorisation checks, persistence and scheduler. A change to production code alone cannot change this fixture. For a production claim, add a run through the normal Nessie chat and worker entry point and record its handler receipts. The [earlier catalogue experiment](../hermes-strata-2026-11-24/README.md) separately used the production catalogue.
+These are model-and-tool protocol trials. The runner supplies synthetic tool descriptors, finite limits and in-memory handlers. Its handoff omits the production worker's catalogue, authorisation checks, persistence and scheduler. A change to production code alone cannot change this fixture. For a production claim, add a run through the normal Nessie chat and worker entry point and record its handler receipts. The [earlier catalogue experiment](../hermes-strata-2026-11-24/README.md) separately exercised the actual catalogue implementation from each compared revision.
 
 ## Reading a row
 
@@ -31,7 +31,7 @@ These are model-and-tool protocol trials. The runner supplies synthetic tool des
 
 The frozen checker requires the expected record IDs, no invalid calls, and a narrowly formatted factual answer. It can reject a correct answer that mentions the known invoice total while explaining why the approval limit is unavailable. It also rejects an otherwise correct lookup that read the linked approval unnecessarily. Separate answer quality from tool efficiency when interpreting those rows.
 
-The published table also has `answer_correct`, `required_evidence`, `grounded_success` and `answer_review_notes`. Invoice judgments use [answer-review.csv](answer-review.csv), keyed by case and the SHA-256 of the exact reply. An empty final answer fails. The reviewer can credit an accurate final answer even when the tool trace contains wasted work. Finite-choice arms use their exact expected label. Censored attempts have blank outcomes.
+The published table also has `answer_correct`, `required_evidence`, `grounded_success` and `answer_review_notes`. Invoice judgments use [answer-review.csv](answer-review.csv), keyed by case and the SHA-256 of the exact reply. An empty final answer fails. Version 1 used one post-run reviewer. All 21 distinct nonempty invoice answers were accepted. The later score can credit final answers even when the trace contains wasted work or a handoff after a terminal refusal. Finite-choice arms use their exact expected label. Censored attempts have blank outcomes.
 
 ## Adding a commit
 
@@ -49,6 +49,8 @@ python3 docs/testing/tool-routing-benchmark/report.py --by-case
 The default suite rotates direct, worker and choice order by case and repeat. It uses temperature zero, seed 42, a request to disable thinking, 220 maximum output tokens and a 90-second socket timeout. All repeats share the resident model and its cache. Repeats establish consistency on these wordings. Variation across new people, tasks, wordings and cold starts requires additional labelled cases.
 
 For the refusal comparison, use `feedback.py` with the same model and run metadata and a new run ID. For mixed trials, use `mixed.py open`, `mixed.py work`, and `mixed.py close` with the same state directory, run ID, revision, model pair and repeat count. Point `open` and `close` at the parent and `work` at the helper. The report verifies unique trial keys, joins every receipt to its CSV row, and checks recorded model-call and token totals.
+
+For future decision-making trials, use a new version and freeze its rubric, reporting order and shared budgets before unblinding. Historical rows retain the original scores. The [reviewed protocol](../../plans/2026-11-24-tool-routing-evaluation.md) covers raters, task selection, access changes and production cost.
 
 ## Measurements still needed
 
