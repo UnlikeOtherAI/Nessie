@@ -12,7 +12,7 @@ import {
   canActorStartWorkflowRun,
   workflowInstallationEntitlementFilter,
 } from '../src/services/workflow-entitlement.js'
-import { getWorkflowRun } from '../src/services/workflow-runs.js'
+import { getWorkflowRun, listWorkflowRuns } from '../src/services/workflow-runs.js'
 import { installWorkflowTemplate, listWorkflowTemplates } from '../src/services/workflow-templates.js'
 
 // W19 + W22 + W25 — the reachability matrix, its audit trail, and run origin:
@@ -186,6 +186,14 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
       startedByActorType: 'user',
     },
   })
+  for (const [viewer, total] of [[member, 1], [otherTeam, 0]] as const) {
+    const installationWhere = await workflowInstallationEntitlementFilter(prisma, viewer)
+    const counted = await listWorkflowRuns(prisma, seed.organizationId, {
+      countOnly: true, ...(installationWhere ? { installationWhere } : {}),
+    })
+    assert.deepEqual(counted.data, [])
+    assert.equal(counted.meta.total, total)
+  }
   const detail = await getWorkflowRun(prisma, seed.organizationId, run.id)
   assert.ok(detail)
   assert.equal(

@@ -215,11 +215,17 @@ export const countOpenCommsConversations = async (
   scope: CommsConversationScope,
   teamId?: string,
 ): Promise<CommsConversationCounts> => {
-  const count = (view: CommsConversationView) => prisma.commsConversation.count({
-    where: commsConversationWhere(scope, { view, state: 'open', teamId }),
+  const groups = await prisma.commsConversation.groupBy({
+    by: ['assignedUserId'],
+    where: commsConversationWhere(scope, { state: 'open', teamId }),
+    _count: { _all: true },
   })
-  const [all, mine, assigned, unassigned] = await Promise.all([
-    count('all'), count('mine'), count('assigned'), count('unassigned'),
-  ])
-  return { all, mine, assigned, unassigned }
+  const counts = { all: 0, mine: 0, assigned: 0, unassigned: 0 }
+  for (const { assignedUserId, _count } of groups) {
+    counts.all += _count._all
+    if (assignedUserId === null) counts.unassigned = _count._all
+    else counts.assigned += _count._all
+    if (assignedUserId === scope.actorUserId) counts.mine = _count._all
+  }
+  return counts
 }

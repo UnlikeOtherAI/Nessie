@@ -36,10 +36,8 @@ const newestFirst = (a: IdentityRow, b: IdentityRow): number =>
   b.lastSeenAt.getTime() - a.lastSeenAt.getTime() || a.id.localeCompare(b.id)
 
 /** The name the channels gave: the newest identity's sender name, else its key. */
-export const contactLocalLabel = (identities: IdentityRow[]): string => {
-  const newest = [...identities].sort(newestFirst)[0]
-  return newest ? newest.senderLabel ?? newest.senderKey : ''
-}
+const contactLocalLabel = (newest?: Pick<IdentityRow, 'senderLabel' | 'senderKey'>): string =>
+  newest?.senderLabel ?? newest?.senderKey ?? ''
 
 /**
  * Each contact's active record link with its live read. A DeepCRM record that
@@ -132,7 +130,11 @@ const identityRows = async (prisma: PrismaClient, contactIds: string[]) => {
     } } },
   })
   const byContact = new Map<string, IdentityWithEndpoints[]>()
-  for (const row of rows) byContact.set(row.contactId, [...(byContact.get(row.contactId) ?? []), row])
+  for (const row of rows) {
+    const group = byContact.get(row.contactId)
+    if (group) group.push(row)
+    else byContact.set(row.contactId, [row])
+  }
   return byContact
 }
 
@@ -161,14 +163,22 @@ export const loadContactRowFacts = async (
   contactIds: string[],
 ): Promise<Map<string, ContactRowFacts>> => {
   const ids = [...new Set(contactIds)]
+  if (ids.length === 0) return new Map()
   const [identities, records] = await Promise.all([
-    identityRows(deps.prisma, ids), loadContactRecords(deps, actor, ids),
+    deps.prisma.$queryRaw<Array<{ contactId: string; label: string }>>`
+      SELECT DISTINCT ON (contact_id) contact_id AS "contactId", coalesce(sender_label, sender_key) AS label
+      FROM comms_contact_identities
+      WHERE contact_id = ANY(${ids}::uuid[])
+      ORDER BY contact_id, last_seen_at DESC, id ASC
+    `,
+    loadContactRecords(deps, actor, ids),
   ])
+  const labels = new Map(identities.map((row) => [row.contactId, row.label]))
   return new Map(ids.map((id) => {
     const read = records.get(id)?.read
     const record = read?.status === 'ready' ? read.record : null
     return [id, {
-      label: record?.displayName ?? contactLocalLabel(identities.get(id) ?? []),
+      label: record?.displayName ?? labels.get(id) ?? '',
       stage: record?.lifecycle ?? null,
       company: record?.companyLabel ?? null,
     }]
@@ -215,7 +225,7 @@ export const loadContactIdentities = async (
 export const loadContactSummaries = async (
   deps: ContactReadDeps,
   actor: AuthorizedActionContext,
-  contacts: CommsContact[],
+  contacts: Pick<CommsContact, 'id' | 'teamId'>[],
   scope: CommsConversationScope,
 ): Promise<Map<string, CommsContactSummary>> => {
   const ids = contacts.map((contact) => contact.id)
@@ -246,7 +256,7 @@ export const loadContactSummaries = async (
     summaries.set(contact.id, {
       id: contact.id,
       teamId: contact.teamId,
-      label: record?.displayName ?? contactLocalLabel(rows),
+      label: record?.displayName ?? contactLocalLabel(rows[0]),
       seed: contact.id,
       pictureUrl: contactPictureUrl(rows),
       providers,
@@ -277,27 +287,39 @@ export const loadRecordContacts = async (
   deps: ContactReadDeps,
   actor: AuthorizedActionContext,
   authority: CommsCrmAuthority,
-  recordIds: string[],
+  reads: ReadonlyMap<string, ContactRecordRead>,
   scope: CommsConversationScope,
 ): Promise<Map<string, CommsContactSummary>> => {
-  if (recordIds.length === 0) return new Map()
+  if (reads.size === 0) return new Map()
   const links = await deps.prisma.commsContactRecordLink.findMany({
     where: {
-      authorityId: authority.id, revokedAt: null, providerRecordId: { in: [...new Set(recordIds)] },
+      authorityId: authority.id, revokedAt: null, providerRecordId: { in: [...reads.keys()] },
       contact: { organizationId: authority.organizationId, teamId: authority.teamId, mergedIntoId: null },
     },
-    select: { contactId: true, providerRecordId: true },
+    select: { contact: { select: { id: true, teamId: true } }, providerRecordId: true },
     orderBy: [{ linkedAt: 'asc' }, { id: 'asc' }],
   })
-  const contactByRecord = new Map<string, string>()
+  const contactByRecord = new Map<string, Pick<CommsContact, 'id' | 'teamId'>>()
   for (const link of links) {
-    if (!contactByRecord.has(link.providerRecordId)) contactByRecord.set(link.providerRecordId, link.contactId)
+    if (!contactByRecord.has(link.providerRecordId)) contactByRecord.set(link.providerRecordId, link.contact)
   }
-  const contactIds = [...new Set(contactByRecord.values())]
-  const summaries = await loadContactSummaries(deps, actor, contactIds.length === 0 ? []
-    : await deps.prisma.commsContact.findMany({ where: { id: { in: contactIds } } }), scope)
-  return new Map([...contactByRecord].flatMap(([recordId, contactId]) => {
-    const summary = summaries.get(contactId)
+  if (contactByRecord.size === 0) return new Map()
+  // Reuse only this request's provider answers. A concurrent relink or authority
+  // change must still resolve the new target as the viewer.
+  const records: ContactRecordReader = {
+    async read(viewer, current, ids) {
+      if (current.id !== authority.id || current.updatedAt.getTime() !== authority.updatedAt.getTime()) {
+        return deps.records.read(viewer, current, ids)
+      }
+      const missing = ids.filter((id) => !reads.has(id))
+      if (!missing.length) return new Map(reads)
+      return new Map([...reads, ...await deps.records.read(viewer, current, missing)])
+    },
+  }
+  const contacts = [...contactByRecord.values()]
+  const summaries = await loadContactSummaries({ ...deps, records }, actor, contacts, scope)
+  return new Map([...contactByRecord].flatMap(([recordId, contact]) => {
+    const summary = summaries.get(contact.id)
     return summary ? [[recordId, summary] as const] : []
   }))
 }

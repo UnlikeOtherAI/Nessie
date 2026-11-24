@@ -54,6 +54,7 @@ export const listWorkflowRuns = async (
   prisma: PrismaClient,
   organizationId: string,
   input: {
+    countOnly?: boolean
     cursor?: string
     direction?: PaginationDirection
     installationId?: string
@@ -75,6 +76,7 @@ export const listWorkflowRuns = async (
     ...(input.installationWhere ? { installation: input.installationWhere } : {}),
   }
   const total = await prisma.workflowRun.count({ where })
+  if (input.countOnly) return { data: [], meta: { total, hasMore: false, nextCursor: null, prevCursor: null } }
 
   const parsed = decodeKeysetCursor(input.cursor)
   const backwards = input.direction === 'backward'

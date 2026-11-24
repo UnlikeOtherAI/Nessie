@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 
 import {
   BlockWorkflowStepRunBodySchema,
-  WorkflowListQuerySchema,
+  WorkflowRunListQuerySchema,
   CancelWorkflowRunBodySchema,
   RetryWorkflowRunBodySchema,
   SkipWorkflowStepRunBodySchema,
@@ -68,7 +68,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const query = parseInput(WorkflowListQuerySchema, request.query ?? {}, reply)
+    const query = parseInput(WorkflowRunListQuerySchema, request.query ?? {}, reply)
     if (!query) {
       return reply
     }
@@ -76,6 +76,7 @@ export const registerWorkflowRunRoutes = (app: FastifyInstance, deps: RouteDeps)
     const installationWhere =
       (await workflowInstallationEntitlementFilter(prisma, actorContext)) ?? undefined
     const page = await listWorkflowRuns(prisma, actorContext.tenant.organizationId, {
+      countOnly: query.countOnly === 'true',
       cursor: query.cursor,
       direction: query.direction,
       limit: query.limit,
