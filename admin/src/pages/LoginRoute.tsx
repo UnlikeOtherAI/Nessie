@@ -9,6 +9,7 @@ import { readPendingExternalAuth } from '../lib/pkce'
 import { useOptionalAuthSession } from '../providers/AuthSessionProvider'
 import { LoginPage } from './LoginPage'
 import { hasInvitationReturn, readInvitationTarget } from '../lib/invitation-return'
+import { readChatMessageTarget } from '../lib/chat-message-link'
 import { InvitationTeamEntry } from './login/InvitationTeamEntry'
 
 /**
@@ -29,6 +30,10 @@ import { InvitationTeamEntry } from './login/InvitationTeamEntry'
 export const LoginRoute = () => {
   const location = useLocation()
   if (hasWebExternalAuthCallback(location.search)) return <ExternalAuthCallbackWaiting />
+  if (new URLSearchParams(location.search).has('chat')) {
+    const target = readChatMessageTarget(location.search)
+    return <InvitationTeamEntry target={target} messagePath={target?.route} />
+  }
   if (hasInvitationReturn(location.search)) {
     return <InvitationTeamEntry target={readInvitationTarget(location.search)} />
   }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
   type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
@@ -107,6 +107,7 @@ export const ChannelMessageRow = ({
 }: ChannelMessageRowProps) => {
   const { t } = useTranslation('channels')
   const reducedMotion = useReducedMotion()
+  const touchPress = useRef(false)
   const touchActionsOpen = activeActionMessageId === message.id
   const [actionsFading, setActionsFading] = useState(false)
   const [actionInteraction, setActionInteraction] = useState(0)
@@ -253,15 +254,17 @@ export const ChannelMessageRow = ({
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
       onPointerEnter={preloadThoughtProcess}
-      onPointerDown={(event) => {
-        // A file, link or control owns its tap. Opening the row toolbar here
-        // can move that control before pointerup and swallow the intended click.
-        const target = event.target as Element
-        if (target.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]')) return
-        if (event.pointerType !== 'mouse') {
-          setActionsFading(false)
-          setActiveActionMessageId((current) => (current === message.id ? null : message.id))
-        }
+      onPointerDown={(event) => { touchPress.current = event.pointerType !== 'mouse' }}
+      onClick={(event) => {
+        // Reveal the toolbar after the tap lands. Moving a button under the
+        // finger on pointerdown can activate it with the same tap.
+        if (!touchPress.current || !event.detail) return
+        touchPress.current = false
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        setActionsFading(false)
+        setActiveActionMessageId((current) => current === message.id ? null : message.id)
       }}
       tabIndex={0}
     >

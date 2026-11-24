@@ -71,9 +71,9 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const [failed, setFailed] = useState(false)
   const depart = useEntryDeparture()
   const parameters = new URLSearchParams(location.search)
-  const invitationReturn = hasInvitationReturn(location.search)
-  const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT || invitationReturn
-  const candidate = parameters.get('intent') === 'add-account' || invitationReturn ? null
+  const explicitTeam = hasInvitationReturn(location.search) || parameters.has('chat')
+  const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT || explicitTeam
+  const candidate = parameters.get('intent') === 'add-account' || explicitTeam ? null
     : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
   const checkingReturn = Boolean(candidate && checkedReturn !== candidate)
   const navigationKey = JSON.stringify([location.pathname, location.search, validatedReturn, sessionState, me?.user.id])
@@ -86,7 +86,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     const parameters = new URLSearchParams(location.search)
-    if (parameters.get('intent') === 'add-account' || hasInvitationReturn(location.search)) {
+    if (parameters.get('intent') === 'add-account' || hasInvitationReturn(location.search) || parameters.has('chat')) {
       forgetTenantReturn()
       setValidatedReturn(null)
       return undefined

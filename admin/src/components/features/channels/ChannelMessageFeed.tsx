@@ -2,7 +2,7 @@ import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgentCardMessageMetadataSchema } from '@nessie/schemas'
 import type {
-  AgentRecord,
+  AgentRecord, ChannelRecord,
   PersonalAssistantPresenceParticipant,
   UserRecord,
 } from '../../../lib/api-client'
@@ -40,6 +40,7 @@ import {
 import { useResolveReactorName } from './useResolveReactorName'
 import { useCollapsedFeedDates } from './useCollapsedFeedDates'
 
+import { useFeedMessageMenu } from './useFeedMessageMenu'
 import { FeedConversationContext } from './feed-conversation'
 import { buildFeedMessageRefs, FeedMessageRefsContext } from './feed-message-refs'
 import { useFeedDateFocus } from './useFeedDateFocus'
@@ -87,6 +88,7 @@ interface ChannelMessageFeedProps {
    * The conversation this feed shows, for the cards that act on their own
    * message's place (`feed-conversation.ts`); null while there is none yet.
    */
+  channel?: ChannelRecord | null
   channelId: string | null
   // Documents an agent is writing into this conversation (`useThreadStream`).
   // Optional: the read-only info drawers render a feed with no live surface, so
@@ -178,7 +180,7 @@ export const ChannelMessageFeed = ({
   authorIdentities,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
-  channelId,
+  channel, channelId,
   documentSessions,
   documentStore,
   feedItems,
@@ -299,8 +301,10 @@ export const ChannelMessageFeed = ({
     token,
     steering,
   )
+  const menu = useFeedMessageMenu(channelId, channel, threadId ?? undefined)
   const conversation = useMemo(() => channelId
-    ? { channelId, openPostedRun: readOnly ? undefined : openPostedRun } : null, [channelId, openPostedRun, readOnly])
+    ? { channelId, menu, openPostedRun: readOnly ? undefined : openPostedRun } : null,
+  [channelId, menu, openPostedRun, readOnly])
   // Thread-anchored runs render under the message their reply will hang from;
   // only the channel feed shows those, since a reply panel is already scoped.
   const pendingByRoot = useMemo(

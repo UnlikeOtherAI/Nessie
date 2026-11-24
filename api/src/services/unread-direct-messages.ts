@@ -205,10 +205,13 @@ const listUnreadMessages = async (
 const unreadMessageHref = (
   channelId: string,
   message: { id: string; rootMessageId: string | null; threadId: string },
-): string => message.rootMessageId
-  ? buildChannelMessagePath({ channelId, messageId: message.id, rootMessageId: message.rootMessageId,
+): string => {
+  const path = message.rootMessageId
+    ? buildChannelMessagePath({ channelId, messageId: message.id, rootMessageId: message.rootMessageId,
     threadId: message.threadId })
-  : `/channels/${channelId}/threads/${message.threadId}`
+    : `/channels/${channelId}/threads/${message.threadId}`
+  return `${path}?message=${encodeURIComponent(message.id)}`
+}
 
 export const listUnreadChannelMessages = (prisma: PrismaClient, viewer: UnreadMessageViewer, channelId?: string) =>
   listUnreadMessages(prisma, viewer, false, channelId)

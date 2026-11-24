@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Link to a chat message or mark it unread",
+  "changes": [
+    "Copy a link from a message’s menu to open that message in its team and conversation.",
+    "Mark a message or reply as unread for yourself."
+  ]
+}
