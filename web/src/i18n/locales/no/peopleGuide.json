@@ -74,7 +74,7 @@
         "Hver person velger hva teamet får se av kalenderen sin: <strong>Titler, steder og gjester</strong>, <strong>Titler og steder</strong>, <strong>Bare opptatt</strong> eller <strong>Ingenting</strong>. Ingen kan endre det valget for noen andre, heller ikke en eier eller administrator. Arbeidstid og fravær vises alltid."
       ],
       "steps": [
-        "Åpne <strong>Kanaler</strong> og trykk på <strong>Oversikt</strong> under <strong>Kalendere</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Koble til Google Calendar</strong> eller <strong>Koble til Outlook</strong>, så vises også din egen tid. Kontoen din står deretter under <strong>Kalendere</strong>: trykk på den for å åpne din egen uke.",
+        "Åpne <strong>Clients</strong> og trykk på <strong>Oversikt</strong> under <strong>Kalendere</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Koble til Google Calendar</strong> eller <strong>Koble til Outlook</strong>, så vises også din egen tid. Kontoen din står deretter under <strong>Kalendere</strong>: trykk på den for å åpne din egen uke.",
         "Velg <strong>Dag</strong> eller <strong>Uke</strong>. Trykk på <strong>Alle</strong> for å velge hvem som skal vises, eller trykk på et navn for å se den personens uke.",
         "Sjekk <strong>Din arbeidstid</strong>. Den starter som mandag til fredag, 09:00 til 17:00: endre tidene, eller fjern haken for en dag du ikke jobber. Legg til ferie under <strong>Fravær</strong>.",
         "Velg hvor lenge møtet er, <strong>30 min</strong>, <strong>1 t</strong> eller <strong>2 t</strong>, og trykk deretter på en grønn blokk i <strong>Ledig for alle</strong>, eller trykk på <strong>Planlegg et møte</strong>.",

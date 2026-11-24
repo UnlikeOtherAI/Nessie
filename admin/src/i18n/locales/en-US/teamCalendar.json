@@ -154,7 +154,7 @@
     },
     "steps": {
       "title": "See who is free and schedule a meeting",
-      "step1": "Open <strong>Channels</strong> and press <strong>Overview</strong> under <strong>Calendars</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
+      "step1": "Open <strong>Clients</strong> and press <strong>Overview</strong> under <strong>Calendars</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
       "step2": "Choose <strong>Day</strong> or <strong>Week</strong>. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
       "step3": "Check <strong>Your working hours</strong>. They start as Monday to Friday, 9:00 AM to 5:00 PM: change the times, or untick a day you do not work. Add vacations under <strong>Time off</strong>.",
       "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",

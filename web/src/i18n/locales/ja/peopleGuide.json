@@ -74,7 +74,7 @@
         "人ごとに、チームに見せるカレンダーの範囲を選びます。<strong>件名、場所、参加者</strong>、<strong>件名と場所</strong>、<strong>予定ありのみ</strong>、<strong>何も表示しない</strong>から選べます。ほかの人の選択を変えることは、オーナーや管理者でもできません。勤務時間と休暇は常に表示されます。"
       ],
       "steps": [
-        "<strong>チャンネル</strong>を開き、<strong>カレンダー</strong>の下にある<strong>概要</strong>を押します。<strong>あなたのカレンダー</strong>で、<strong>Google カレンダーを接続</strong>または<strong>Outlook を接続</strong>を押すと、自分の予定も表示されます。接続すると、<strong>カレンダー</strong>の一覧にあなたのアカウントが表示されます。それを押すと、自分の 1 週間の予定が開きます。",
+        "<strong>Clients</strong>を開き、<strong>カレンダー</strong>の下にある<strong>概要</strong>を押します。<strong>あなたのカレンダー</strong>で、<strong>Google カレンダーを接続</strong>または<strong>Outlook を接続</strong>を押すと、自分の予定も表示されます。接続すると、<strong>カレンダー</strong>の一覧にあなたのアカウントが表示されます。それを押すと、自分の 1 週間の予定が開きます。",
         "<strong>日</strong>または<strong>週</strong>を選びます。<strong>全員</strong>を押して表示する人を選ぶか、名前を押してその人の週を表示します。",
         "<strong>あなたの勤務時間</strong>を確認します。初期値は月曜日から金曜日、09:00〜17:00です。時刻を変えるか、働かない曜日のチェックを外します。<strong>休暇</strong>で休みの予定を追加します。",
         "ミーティングの長さを<strong>30 分</strong>、<strong>1 時間</strong>、<strong>2 時間</strong>から選び、<strong>全員の空き時間</strong>の緑のブロックを押すか、<strong>ミーティングを予定する</strong>を押します。",
