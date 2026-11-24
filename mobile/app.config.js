@@ -21,6 +21,9 @@ module.exports = ({ config }) => {
     ],
     ios: {
       ...config.ios,
+      ...(process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1' ? {
+        infoPlist: { ...config.ios?.infoPlist, EXDevMenuShowFloatingActionButton: false },
+      } : {}),
       googleServicesFile: process.env.NESSIE_IOS_GOOGLE_SERVICES_PLIST ?? './GoogleService-Info.plist',
     },
   }, variant)

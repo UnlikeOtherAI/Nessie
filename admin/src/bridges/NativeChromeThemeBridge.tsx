@@ -91,7 +91,12 @@ export const NativeChromeThemeBridge = () => {
       // Only the React Native shell floats a creation sheet over the list; a
       // palette posted while no list is mounted leaves the last one in place.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
-      const listPalette = list ? readNativeListPalette(getComputedStyle(list)) : null
+      const listPalette = list ? readNativeListPalette(getComputedStyle(list))
+        : iosPhone && shellInfo?.chatPreview === 2 ? {
+          listSurface: focusSurface ?? palette.getPropertyValue('--sb').trim(),
+          listText: chrome.text,
+          listTextMuted: chrome.textMuted,
+        } : null
       postPalette(
         bridge,
         listPalette ? { ...chrome, ...listPalette } : chrome,

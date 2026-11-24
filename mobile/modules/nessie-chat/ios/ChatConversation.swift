@@ -1,0 +1,567 @@
+import AVFoundation
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+private struct NativeRun: Identifiable {
+  let id: String
+  let root: String
+  var text = ""
+  var notes: [String] = []
+}
+private struct NamedSheet: Identifiable { let id: String }
+struct ChatConversation: View {
+  let api: ChatAPI
+  let channel: ChatValue
+  let thread: String
+  let root: String?
+  let agents: [ChatValue]
+  let navigate: (String) -> Void
+  var inline = false
+  @State private var rows: [ChatValue] = []
+  @State private var parent: ChatValue?
+  @State private var cursor: String?
+  @State private var runs: [NativeRun] = []
+  @State private var error: String?
+  @State private var draft = ""
+  @FocusState private var composing: Bool
+  @State private var messageKey = UUID()
+  @State private var alsoSend = false
+  @State private var staged: [ChatValue] = []
+  @State private var mentions: [String: String] = [:]
+  @State private var sending = false
+  @State private var uploading = false
+  @State private var showFiles = false
+  @State private var showPhotos = false
+  @State private var photo: PhotosPickerItem?
+  @State private var more = false
+  @State private var emoji: NamedSheet?
+  @State private var thought: NamedSheet?
+  @State private var edit: NamedSheet?
+  @State private var edited = ""
+  @State private var deleting: NamedSheet?
+  @State private var eventID = ""
+  @State private var editingMessage = false
+  @State private var recorder: AVAudioRecorder?
+  @State private var sections = false
+  private var base: String { "/api/threads/" + thread }
+  private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
+  private var canPost: Bool { channel["viewerCanPost"] != .flag(false) }
+  private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
+  private var mentionPrefix: String? {
+    guard let word = draft.split(whereSeparator: \.isWhitespace).last, word.hasPrefix("@"),
+      draft.last?.isWhitespace != true
+    else { return nil }
+    return String(word.dropFirst())
+  }
+  @MainActor private func refresh(older: Bool = false) async throws {
+    var components = URLComponents()
+    var query: [URLQueryItem] = []
+    if let root { query.append(.init(name: "rootMessageId", value: root)) }
+    if older, let cursor { query.append(.init(name: "before", value: cursor)) }
+    components.queryItems = query.isEmpty ? nil : query
+    let result = try await api.page(base + "/messages" + (components.string ?? ""))
+    var fetched = result["data"].items
+    if let root, !older { parent = try await api.get(base + "/messages/" + root)["message"] }
+    try Task.checkCancellation()
+    let keep =
+      older
+      ? rows
+      : rows.filter { cached in
+        fetched.first.map { cached["createdAt"].text < $0["createdAt"].text } ?? false
+      }
+    var ids: Set<String> = []
+    fetched = (fetched + keep).filter { ids.insert($0.id).inserted }
+    rows = fetched.sorted { ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id) }
+    if older || keep.isEmpty {
+      cursor = result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil
+    }
+  }
+  @MainActor private func observe() async {
+    do {
+      try await refresh()
+      var read: [String: Any] = [:]
+      if let root {
+        read["rootMessageId"] = root
+        read["lastReadMessageId"] = rows.last?.id ?? root
+      }
+      try await api.get(base + "/read", "POST", read)
+    } catch  where !Task.isCancelled { self.error = error.localizedDescription } catch {}
+    while !Task.isCancelled {
+      do {
+        let seed = try await api.get(base + "/thinking")["runs"].items
+        runs = seed.map {
+          NativeRun(
+            id: $0["runId"].text, root: $0["rootMessageId"].text,
+            notes: $0["entries"].items.map { $0["content"].text })
+        }
+        try await api.stream(thread, after: eventID) { name, id, data in
+          if !id.isEmpty { eventID = id }
+          let run = data["runId"].text
+          if name == "stream.start" {
+            runs.removeAll { $0.id == run }
+            runs.append(NativeRun(id: run, root: data["rootMessageId"].text))
+          }
+          if let index = runs.firstIndex(where: { $0.id == run }) {
+            if name == "stream.delta" { runs[index].text += data["content"].text }
+            if name.hasPrefix("stream.thinking."), !data["content"].text.isEmpty {
+              runs[index].notes.append(data["content"].text)
+            }
+          }
+          if name == "stream.done" || name == "stream.error" {
+            runs.removeAll { $0.id == run }
+            try? await refresh()
+          }
+          if name.hasPrefix("message.") { try? await refresh() }
+        }
+      } catch  where Task.isCancelled { return } catch {}
+      do {
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        try await refresh()
+      } catch  where Task.isCancelled { return } catch {}
+    }
+  }
+  private func work(_ op: @escaping @MainActor () async throws -> Void) {
+    Task {
+      do { try await op() } catch  where !Task.isCancelled {
+        self.error = error.localizedDescription
+      } catch {}
+    }
+  }
+  private func send() {
+    guard canPost, !sending, !uploading else { return }
+    sending = true
+    let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    work {
+      defer { sending = false }
+      var body: [String: Any] = [
+        "content": text, "clientMessageId": messageKey.uuidString,
+        "attachmentIds": staged.map(\.id),
+      ]
+      if let root {
+        body["rootMessageId"] = root
+        body["alsoSendToChannel"] = alsoSend
+      }
+      body["agentMentions"] = mentions.filter { text.contains("@" + $0.value) }.keys.map {
+        ["type": "agent", "agentId": $0]
+      }
+      try await api.get(base + "/messages", "POST", body)
+      composing = false
+      draft = ""
+      staged = []
+      mentions = [:]
+      messageKey = UUID()
+      try await refresh()
+    }
+  }
+  private func upload(_ data: Data, name: String, mime: String) async throws {
+    let result = try await api.upload(data, name: name, mime: mime)
+    staged.append(result)
+    messageKey = UUID()
+  }
+  private func listen() {
+    if let recorder {
+      recorder.stop()
+      self.recorder = nil
+      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+      uploading = true
+      work {
+        defer {
+          uploading = false
+          try? FileManager.default.removeItem(at: recorder.url)
+        }
+        try await upload(Data(contentsOf: recorder.url), name: "voice.m4a", mime: "audio/mp4")
+      }
+    } else {
+      AVAudioSession.sharedInstance().requestRecordPermission { yes in
+        DispatchQueue.main.async {
+          guard yes else {
+            error = L("Microphone access is required to record.")
+            return
+          }
+          do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+            try session.setActive(true)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+              UUID().uuidString + ".m4a")
+            let next = try AVAudioRecorder(
+              url: url,
+              settings: [
+                AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 44100,
+                AVNumberOfChannelsKey: 1,
+              ])
+            guard next.record() else { throw ChatFailure(message: L("Recording could not start.")) }
+            recorder = next
+          } catch { self.error = error.localizedDescription }
+        }
+      }
+    }
+  }
+  private func react(_ id: String, _ glyph: String) {
+    work {
+      try await api.get(base + "/messages/" + id + "/reactions", "POST", ["emoji": glyph])
+      try await refresh()
+    }
+  }
+  private func name(_ message: ChatValue) -> String {
+    if !message["author"].label.isEmpty { return message["author"].label }
+    if let agent = agents.first(where: { $0.id == message["agentId"].text }) { return agent.label }
+    return L(message["role"].text == "assistant" ? "Assistant" : "Member")
+  }
+  private func message(_ m: ChatValue) -> some View {
+    let author = name(m)
+    let reactions = m["reactions"].items
+    let user = m["userId"].text == api.userID || m["author"].id == api.userID
+    let thoughtID = m["metadata"]["postedByRunId"].text
+    return HStack(alignment: .top, spacing: 10) {
+      Text(author.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined())
+        .font(.headline).frame(width: 34, height: 34).background(
+          .tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 8))
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(alignment: .firstTextBaseline) {
+          Text(author).font(.subheadline.bold())
+          if let date = chatDate(m["createdAt"].text) {
+            Text(date, style: .time).font(.caption).foregroundStyle(.secondary)
+          }
+        }
+        if m["restricted"].yes {
+          Label(L("Restricted message"), systemImage: "lock")
+        } else if m["deletedAt"] != .null {
+          Text(L("Message deleted")).foregroundStyle(.secondary)
+        } else {
+          if !m["content"].text.isEmpty { ChatMarkdown(text: m["content"].text) }
+          ChatCards(api: api, message: m, navigate: navigate)
+          if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
+        }
+        if !reactions.isEmpty {
+          let glyphs = reactions.reduce(into: [String]()) { result, r in
+            if !result.contains(r["emoji"].text) { result.append(r["emoji"].text) }
+          }
+          ScrollView(.horizontal, showsIndicators: false) {
+            HStack {
+              ForEach(glyphs, id: \.self) { glyph in
+                let matches = reactions.filter { $0["emoji"].text == glyph }
+                Button {
+                  react(m.id, glyph)
+                } label: {
+                  Text(glyph + " " + String(matches.count)).font(.caption)
+                    .padding(.horizontal, 9).padding(.vertical, 4).background(
+                      .thinMaterial, in: Capsule())
+                }.accessibilityLabel(L("Reaction") + " " + glyph)
+              }
+            }
+          }
+        }
+        if root == nil && m["replyCount"].count > 0 {
+          Button {
+            navigate(roomPath + "/replies/" + m.id)
+          } label: {
+            Label(repliesLabel(m["replyCount"].count), systemImage: "bubble.left.and.bubble.right")
+              .font(.footnote.weight(.semibold))
+          }
+        }
+      }
+      Spacer(minLength: 0)
+      Menu {
+        if root == nil { Button(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) } }
+        Button(L("Add reaction")) { emoji = .init(id: m.id) }
+        Button(L("Copy text")) { UIPasteboard.general.string = m["content"].text }
+        if !thoughtID.isEmpty { Button(L("Thought process")) { thought = .init(id: thoughtID) } }
+        if user && m["deletedAt"] == .null {
+          Button(L("Edit message")) {
+            edited = m["content"].text
+            edit = .init(id: m.id)
+          }
+          Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
+        }
+      } label: {
+        Image(systemName: "ellipsis").padding(5)
+      }.accessibilityLabel(L("Message actions"))
+    }.padding(.horizontal, 14).padding(.vertical, 7)
+  }
+  private var composer: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      if let error {
+        HStack {
+          Text(error).font(.caption).foregroundStyle(.red)
+          Spacer()
+          Button(L("Dismiss")) { self.error = nil }
+        }
+      }
+      if root != nil {
+        Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $alsoSend).font(.caption)
+          .fixedSize()
+      }
+      if let prefix = mentionPrefix {
+        ScrollView(.horizontal, showsIndicators: false) {
+          HStack {
+            ForEach(
+              agents.filter { prefix.isEmpty || $0.label.localizedCaseInsensitiveContains(prefix) }
+                .prefix(8), id: \.id
+            ) { agent in
+              Button("@" + agent.label) {
+                draft = String(draft.dropLast(prefix.count + 1)) + "@" + agent.label + " "
+                mentions[agent.id] = agent.label
+              }
+            }
+          }
+        }
+      }
+      ForEach(staged, id: \.id) { f in
+        HStack {
+          Label(f["filename"].text, systemImage: "paperclip").font(.footnote)
+          Button {
+            work {
+              try await api.get("/api/attachments/" + f.id, "DELETE")
+              staged.removeAll { $0.id == f.id }
+              messageKey = UUID()
+            }
+          } label: {
+            Image(systemName: "xmark.circle")
+          }.accessibilityLabel(L("Remove attachment"))
+        }
+      }
+      HStack(alignment: .bottom, spacing: 8) {
+        Button {
+          more = true
+        } label: {
+          Image(systemName: "plus.circle").font(.title2)
+        }.accessibilityLabel(L("Add to message"))
+        TextField(
+          root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread"),
+          text: $draft, axis: .vertical
+        )
+        .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(sending)
+        if uploading {
+          ProgressView()
+        } else if draft.isEmpty && staged.isEmpty {
+          Button {
+            listen()
+          } label: {
+            Image(systemName: recorder == nil ? "mic" : "stop.circle.fill").font(.title2)
+          }.accessibilityLabel(L(recorder == nil ? "Record voice message" : "Stop recording"))
+        } else {
+          Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title) }.disabled(
+            sending || !canPost
+          ).accessibilityLabel(L("Send message"))
+        }
+      }.padding(8).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+    }.padding(.horizontal, 12).padding(.vertical, 6)
+      .confirmationDialog(L("Add to message"), isPresented: $more) {
+        Button(L("Photos and videos")) { showPhotos = true }
+        Button(L("Choose file")) { showFiles = true }
+        Button(L("Emoji")) { emoji = .init(id: "draft") }
+      }
+  }
+  private var transcript: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      if cursor != nil {
+        Button(L("Earlier messages")) { work { try await refresh(older: true) } }.padding()
+      }
+      ForEach(Array(displayRows.enumerated()), id: \.element.id) { i, m in
+        if i == 0 || !sameChatDay(displayRows[i - 1]["createdAt"].text, m["createdAt"].text) {
+          if let date = chatDate(m["createdAt"].text) {
+            Text(date, format: .dateTime.month().day()).font(.caption.bold()).frame(
+              maxWidth: .infinity
+            ).padding(8)
+          }
+        }
+        message(m).id(m.id)
+      }
+      ForEach(runs.filter { $0.root == (root ?? "") }) { run in
+        VStack(alignment: .leading) {
+          HStack {
+            ProgressView()
+            Button(L("Thinking…")) { thought = .init(id: run.id) }
+          }
+          if !run.text.isEmpty { ChatMarkdown(text: run.text) }
+          Button(L("Stop")) {
+            work { try await api.get("/api/runs/" + run.id + "/cancel", "POST", [:]) }
+          }
+        }.padding()
+      }
+      Color.clear.frame(height: 1).id("end")
+    }
+  }
+  var body: some View {
+    VStack(spacing: 0) {
+      if root == nil {
+        HStack {
+          Menu {
+            Label(L("Messages"), systemImage: "checkmark")
+            Button(L("Files")) { navigate("/channels/" + channel.id + "/files") }
+          } label: {
+            Label(L("Messages"), systemImage: "bubble.left").font(.subheadline.weight(.semibold))
+          }
+          Spacer()
+        }
+        .padding(.horizontal).padding(.vertical, 8)
+        Divider()
+      }
+      if inline {
+        transcript
+      } else {
+        ScrollViewReader { scroll in
+          ScrollView {
+            transcript
+          }
+          .task(id: rows.last?.id) {
+            guard root == nil, !rows.isEmpty else { return }
+            await Task.yield()
+            if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
+          }
+        }
+      }
+      if canPost { composer }
+    }
+    .task(id: thread + (root ?? "")) {
+      if inline {
+        do { try await refresh() } catch  where !Task.isCancelled {
+          self.error = error.localizedDescription
+        } catch {}
+      } else {
+        await observe()
+      }
+    }
+    .onChange(of: draft) { _ in if !sending { messageKey = UUID() } }
+    .onDisappear {
+      if let recorder {
+        recorder.stop()
+        try? FileManager.default.removeItem(at: recorder.url)
+        try? AVAudioSession.sharedInstance().setActive(false)
+        self.recorder = nil
+      }
+    }
+    .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item]) { result in
+      guard case .success(let url) = result else { return }
+      uploading = true
+      work {
+        defer { uploading = false }
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        try await upload(
+          Data(contentsOf: url), name: url.lastPathComponent,
+          mime: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
+            ?? "application/octet-stream")
+      }
+    }
+    .photosPicker(
+      isPresented: $showPhotos, selection: $photo, matching: .any(of: [.images, .videos])
+    )
+    .onChange(of: photo) { item in
+      guard let item else { return }
+      uploading = true
+      work {
+        defer {
+          uploading = false
+          photo = nil
+        }
+        guard let bytes = try await item.loadTransferable(type: Data.self) else {
+          throw ChatFailure(message: L("Could not read the selected file."))
+        }
+        let type = item.supportedContentTypes.first ?? .data
+        try await upload(
+          bytes, name: "attachment." + (type.preferredFilenameExtension ?? "bin"),
+          mime: type.preferredMIMEType ?? "application/octet-stream")
+      }
+    }
+    .sheet(item: $emoji) { target in
+      ChatEmojiSheet { glyph in
+        if target.id == "draft" { draft += glyph } else { react(target.id, glyph) }
+        emoji = nil
+      }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+    }
+    .sheet(item: $thought) { run in ThoughtLog(api: api, thread: thread, run: run.id) }
+    .sheet(item: $edit) { item in
+      NavigationStack {
+        Form { TextEditor(text: $edited).frame(minHeight: 100) }
+          .navigationTitle(L("Edit message")).toolbar {
+            Button(L("Cancel")) { edit = nil }
+            Button(L("Save")) {
+              work {
+                try await api.get(base + "/messages/" + item.id, "PATCH", ["content": edited])
+                edit = nil
+                try await refresh()
+              }
+            }
+          }
+      }
+    }
+    .confirmationDialog(
+      L("Delete message?"),
+      isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+      presenting: deleting
+    ) { item in
+      Button(L("Delete message"), role: .destructive) {
+        work {
+          try await api.get(base + "/messages/" + item.id, "DELETE")
+          try await refresh()
+        }
+      }
+    }
+  }
+}
+func chatDate(_ text: String) -> Date? {
+  try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(text)
+}
+private func sameChatDay(_ a: String, _ b: String) -> Bool {
+  String(a.prefix(10)) == String(b.prefix(10))
+}
+struct ChatMarkdown: View {
+  let text: String
+  var body: some View {
+    Text(
+      (try? AttributedString(
+        markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+        ?? AttributedString(text)
+    )
+    .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+struct ThoughtLog: View {
+  let api: ChatAPI
+  let thread: String
+  let run: String
+  @State private var record: ChatValue = .null
+  @State private var error: String?
+  @State private var steer = ""
+  @State private var sending = false
+  @Environment(\.dismiss) private var dismiss
+  var body: some View {
+    NavigationStack {
+      List {
+        if let error { Text(error) }
+        ForEach(record["entries"].items, id: \.id) { item in Text(item["content"].text) }
+        if record["steeringRequesterUserId"].text == api.userID
+          && record["run"]["status"].text == "running"
+        {
+          TextField(L("Add a thought"), text: $steer)
+          Button(L("Send")) {
+            Task {
+              sending = true
+              defer { sending = false }
+              do {
+                try await api.get(
+                  "/api/runs/" + run + "/steer", "POST",
+                  ["content": steer, "id": UUID().uuidString])
+                steer = ""
+              } catch { self.error = error.localizedDescription }
+            }
+          }.disabled(steer.isEmpty || sending)
+        }
+      }.navigationTitle(L("Thought process")).toolbar { Button(L("Done")) { dismiss() } }
+    }.task {
+      while !Task.isCancelled {
+        do {
+          record = try await api.get("/api/threads/" + thread + "/runs/" + run + "/thinking")
+          if !["running", "queued"].contains(record["run"]["status"].text) { return }
+          try await Task.sleep(nanoseconds: 1_500_000_000)
+        } catch {
+          if !Task.isCancelled { self.error = error.localizedDescription }
+          return
+        }
+      }
+    }
+  }
+}
