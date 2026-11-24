@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { CrmObject, CrmRecord } from '@nessie/schemas'
@@ -83,9 +84,9 @@ export const PersonOverview = ({ schema, record, onSection }: {
               href={crmRecordPath({ ...schema, kind: 'objects', objectId: link.objectId }, link.recordId)} />)}
           </RowList> : <p className="text-sm text-[color:var(--tx3)]">{t(relationships.hasNextPage ? 'personJournal.moreRelationships' : 'personJournal.noRelationships')}</p>}
         </QueryState>
-        {relationships.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"
-          disabled={relationships.isFetchingNextPage} onClick={() => void relationships.fetchNextPage()}>
-          {t('profiles.showMore')}</button> : null}
+        <LoadMoreButton className="admin-button admin-button-secondary justify-self-start" query={relationships}>
+          {t('profiles.showMore')}
+        </LoadMoreButton>
         <button className="admin-button admin-button-secondary justify-self-start"
           onClick={() => onSection('relationships')}>{t(links.length || relationships.isError
             ? 'personJournal.manageRelationships' : 'personJournal.addRelationship')}</button>

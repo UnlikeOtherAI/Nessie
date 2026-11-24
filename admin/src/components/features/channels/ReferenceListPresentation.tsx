@@ -1,3 +1,4 @@
+import { PageNavigation } from '../../shared/PageNavigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { useEffect, useState } from 'react'
@@ -84,13 +85,7 @@ const ReferenceList = ({ kind, messageId, generation }: {
         </li>)}
       </ul>
     )}
-    {pageCount > 1 && <div className="flex items-center gap-2">
-      <button className="admin-button admin-button-secondary" disabled={page === 0} onClick={() => setPage(page - 1)}
-        type="button">{t('common:pagination.previous')}</button>
-      <span className="text-xs">{t('common:pagination.pageOf', { page: page + 1, total: pageCount })}</span>
-      <button className="admin-button admin-button-secondary" disabled={page + 1 >= pageCount}
-        onClick={() => setPage(page + 1)} type="button">{t('common:pagination.next')}</button>
-    </div>}
+    {pageCount > 1 && <PageNavigation page={page} pageCount={pageCount} onPageChange={setPage} />}
     {selected && <Dialog onClose={close} open size="lg" title={active?.title || title}>
       {active ? <div className="grid gap-4 p-4">
         {active.kind === 'crm' ? <dl className="grid gap-2">

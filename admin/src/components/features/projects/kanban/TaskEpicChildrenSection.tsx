@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -169,16 +170,9 @@ export const TaskEpicChildrenSection = ({
           ))}
         </ul>
       )}
-      {children.hasNextPage ? (
-        <button
-          className="admin-button admin-button-secondary admin-button-compact justify-self-start"
-          disabled={children.isFetchingNextPage}
-          onClick={() => void children.fetchNextPage()}
-          type="button"
-        >
-          {children.isFetchingNextPage ? t('taskDialog.epicChildrenLoading') : t('taskDialog.epicChildrenMore')}
-        </button>
-      ) : null}
+      <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={children}>
+        {children.isFetchingNextPage ? t('taskDialog.epicChildrenLoading') : t('taskDialog.epicChildrenMore')}
+      </LoadMoreButton>
     </section>
   )
 }

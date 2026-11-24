@@ -1,6 +1,7 @@
 import { PAGE_SIZE_OPTIONS } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { PageNavigation } from './PageNavigation'
 import { Select } from './FormControls'
 
 /** The size lists open at; the largest at which one page needs no pager. */
@@ -67,37 +68,8 @@ export const PaginationFooter = ({
         .filter(Boolean)
         .join(' ')}
     >
-      <div className={compact ? 'flex items-center justify-between gap-3' : 'flex items-center gap-3'}>
-        <button
-          aria-label={t('pagination.previousPage')}
-          className="admin-button admin-button-secondary"
-          disabled={!canPrevious}
-          onClick={() => onPageChange(page - 1)}
-          type="button"
-        >
-          {t('pagination.previous')}
-        </button>
-        {!compact ? (
-          <span aria-live="polite" className="text-sm tabular-nums text-[color:var(--tx2)]">
-            {positionLabel ?? t('pagination.pageOf', { page: page + 1, total: pageCount })}
-          </span>
-        ) : null}
-        <button
-          aria-label={t('pagination.nextPage')}
-          className="admin-button admin-button-secondary"
-          disabled={!canNext}
-          onClick={() => onPageChange(page + 1)}
-          type="button"
-        >
-          {t('pagination.next')}
-        </button>
-      </div>
-
-      {compact ? (
-        <span aria-live="polite" className="text-center text-sm tabular-nums text-[color:var(--tx2)]">
-          {positionLabel ?? t('pagination.pageOf', { page: page + 1, total: pageCount })}
-        </span>
-      ) : null}
+      <PageNavigation canPrevious={canPrevious} canNext={canNext} layout={compact ? 'stacked' : 'inline'}
+        onPageChange={onPageChange} page={page} pageCount={pageCount} positionLabel={positionLabel} />
 
       <div className={compact
         ? 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2'

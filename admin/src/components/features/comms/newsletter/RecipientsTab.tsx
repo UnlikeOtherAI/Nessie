@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
@@ -85,10 +86,9 @@ export const RecipientsTab = ({ campaignId, counts, onOpenRecord }: {
               <NewsletterRecipientsTable onOpen={(row) => onOpenRecord(row.record)} rows={rows} />
               {recipients.hasNextPage ? (
                 <div className="flex justify-center">
-                  <button className="admin-button admin-button-secondary" disabled={recipients.isFetchingNextPage}
-                    onClick={() => void recipients.fetchNextPage()} type="button">
+                  <LoadMoreButton query={recipients}>
                     {t(recipients.isFetchingNextPage ? 'recipients.loadingMore' : 'recipients.more')}
-                  </button>
+                  </LoadMoreButton>
                 </div>
               ) : null}
             </>

@@ -1,3 +1,4 @@
+import { PageNavigation } from '../../shared/PageNavigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { readTaskListPresentation, TASK_LIST_PRESENTATION_PAGE_SIZE as PAGE_SIZE } from '@nessie/schemas'
@@ -123,12 +124,6 @@ const TicketList = ({ taskIds, storageKey, place }: {
     {hidden > 0 && <p className="text-xs">{t('taskList.hidden', { count: hidden })}</p>}
     {openTaskId && <TicketDialogOverChat readOnly={place.projectedReceipt}
       onClose={() => setOpenTaskId(null)} taskId={openTaskId} />}
-    {pageCount > 1 && <div className="flex items-center gap-2">
-      <button aria-label={common('pagination.previousPage')} className="admin-button admin-button-secondary"
-        disabled={!page} onClick={() => setPage(page - 1)} type="button">{common('pagination.previous')}</button>
-      <span aria-live="polite" className="text-xs tabular-nums">{common('pagination.pageOf', { page: page + 1, total: pageCount })}</span>
-      <button aria-label={common('pagination.nextPage')} className="admin-button admin-button-secondary"
-        disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)} type="button">{common('pagination.next')}</button>
-    </div>}
+    {pageCount > 1 && <PageNavigation page={page} pageCount={pageCount} onPageChange={setPage} />}
   </ChatCardShell>
 }

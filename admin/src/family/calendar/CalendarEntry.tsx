@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { userDisplayLabel } from '../../lib/user-display-label'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useOptionalAuthSession } from '../../providers/auth-session-context'
 import type { PersonColour } from '../../components/features/team-calendar/days'
 import type { WeekEntry } from './week'
 
@@ -18,7 +18,7 @@ export const CalendarEntry = ({ entry, person, timeFormat }: {
   timeFormat: Intl.DateTimeFormat
 }) => {
   const { t } = useTranslation('family-calendar')
-  const { token } = useAuthSession()
+  const token = useOptionalAuthSession()?.token ?? null
   const busy = entry.kind === 'event' && entry.title === undefined
   const when = entry.allDay
     ? t('allDay')

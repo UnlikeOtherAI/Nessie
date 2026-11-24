@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SharePhoneChannel } from './SharePhoneChannel'
@@ -21,7 +22,8 @@ export const PersonalSmsThreads = ({ number }: { number: { id: string; address: 
       <ul className="divide-y divide-[color:var(--sep)]">{threads.data?.pages.flatMap(batch => batch.items).map(row =>
         <li key={row.id}><Link className="block py-3 text-[color:var(--lnk)]"
           to={`/channels/${row.channelId}/threads/${row.id}`}>{row.title || page.address}</Link></li>)}</ul>}
-    {threads.hasNextPage && <button type="button" className="admin-button admin-button-secondary"
-      disabled={threads.isFetchingNextPage} onClick={() => void threads.fetchNextPage()}>{t('smsChannel.more')}</button>}
+    <LoadMoreButton query={threads}>
+      {t('smsChannel.more')}
+    </LoadMoreButton>
   </section>
 }

@@ -1,3 +1,4 @@
+import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
@@ -101,10 +102,9 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
           </ul>
           {history.hasNextPage ? (
             <div className="py-3">
-              <button aria-busy={history.isFetchingNextPage} className="admin-button admin-button-secondary"
-                disabled={history.isFetchingNextPage} onClick={() => void history.fetchNextPage()} type="button">
+              <LoadMoreButton query={history}>
                 {t('history.earlier')}
-              </button>
+              </LoadMoreButton>
             </div>
           ) : null}
         </div>
