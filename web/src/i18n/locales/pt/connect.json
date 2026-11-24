@@ -51,6 +51,17 @@
     "phoneVerification": "Para verificar o seu número de telefone, abra a ligação fornecida pela aplicação e introduza o código recebido por SMS no Nessie.",
     "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
   },
+  "mail": {
+    "heading": "Perguntar sobre o seu correio",
+    "intro": "Uma aplicação pode pesquisar e ler as caixas de correio que ligou ao Nessie, para responder a perguntas como «Qual das minhas caixas recebeu o orçamento revisto?». Abra <strong>Clientes › Caixas de correio</strong> e escolha <strong>Set up in Your settings › Security › Nessie MCP</strong>. A aplicação não lê nenhum correio até que o permita:",
+    "items": [
+      "<strong>É o utilizador que assinala cada caixa.</strong> No ecrã de aprovação, assinale <strong>Ler as caixas escolhidas</strong> e depois cada caixa que a aplicação pode ler. Vê o endereço de cada uma e se é sua ou partilhada com a equipa. De início nada está assinalado, e cada equipa adicional tem a sua própria escolha.",
+      "<strong>Nada é acrescentado mais tarde.</strong> Uma caixa que ligue depois nunca é incluída. Para mudar a lista, revogue a aplicação em <strong>Definições › Segurança › Nessie MCP</strong> e volte a ligá-la.",
+      "<strong>Só lê.</strong> A aplicação pode pesquisar nas caixas escolhidas sem lhe perguntar sempre. Não pode enviar, apagar nem marcar correio como lido.",
+      "<strong>Os canais de email de Clientes são à parte.</strong> A aplicação lê as conversas de um canal com a permissão <strong>Ler Clientes</strong>, e apenas o que Clientes recebeu."
+    ],
+    "retention": "O correio que a aplicação já leu fica nessa aplicação, segundo as suas próprias regras de privacidade e conservação. Revogar interrompe as leituras seguintes, mas não apaga o que a aplicação guardou."
+  },
   "manage": {
     "heading": "Ver e desligar o que ligou",
     "body": "Cada aplicação ligada aparece no Nessie em <strong>Definições › Segurança › Nessie MCP</strong>, com o que pode fazer, as equipas que alcança e quando foi usada pela última vez. Revogar termina-a de imediato. Um proprietário da organização vê todas as ligações da organização e pode desativar por completo a ligação, em <strong>Admin › Segurança › Nessie MCP</strong>. As chaves de acesso estão no primeiro separador de Segurança."

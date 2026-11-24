@@ -837,6 +837,7 @@
       "clientsRead": "Leggere Clienti",
       "clientsWrite": "Lavorare in Clienti",
       "clientsSend": "Scrivere ai clienti",
+      "mailRead": "Leggere le caselle scelte",
       "separator": ", ",
       "websiteTools": "strumenti dei siti web",
       "codingSessionsRead": "Leggere le conversazioni di programmazione",
@@ -925,6 +926,10 @@
         "label": "Scrivere ai clienti",
         "detail": "Rispondere o avviare conversazioni via e-mail/SMS e inviare o riprendere invii collettivi verificati a tuo nome. I clienti li ricevono. Disattivato finché non lo attivi."
       },
+      "mail_read": {
+        "label": "Leggere le caselle scelte",
+        "detail": "Cercare e leggere le caselle di posta che spunti qui sotto, direttamente da Gmail o dal tuo server di posta, senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta. Disattivato finché non lo attivi."
+      },
       "website_tools": {
         "label": "Usare gli strumenti dei siti web",
         "detail": "Leggere e usare i siti registrati tramite browser ospitati che puoi controllare. Le azioni possono modificare o eliminare i dati del sito. Questo non concede un browser né un accesso."
@@ -974,7 +979,30 @@
     "teamBlocked": "Non è stato possibile aprire {{team}} senza accedervi di nuovo.",
     "continueWithout": "Continua senza {{team}}",
     "cancelConnecting": "Annulla",
-    "superUserTemplates": "Come superutente della piattaforma, gli permetti anche di salvare le copie di lavoro dei modelli di agente di Nessie. La pubblicazione resta a te, nell’admin."
+    "superUserTemplates": "Come superutente della piattaforma, gli permetti anche di salvare le copie di lavoro dei modelli di agente di Nessie. La pubblicazione resta a te, nell’admin.",
+    "mail": {
+      "chooseTitle": "Caselle che può leggere in {{team}}",
+      "automatic": "Può cercare e leggere queste caselle quando vuole, senza chiedertelo ogni volta.",
+      "retention": "La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che ha conservato.",
+      "noneToChoose": "In {{team}} non hai caselle di posta che un’app possa leggere.",
+      "loadFailed": "Impossibile caricare le tue caselle di posta.",
+      "loading": "Caricamento delle caselle…",
+      "personal": "Tua",
+      "shared": "Condivisa con il team",
+      "later": "Lascia una casella senza spunta per tenerla privata. Le caselle collegate in seguito non vengono mai aggiunte.",
+      "clientsHistory": "I canali e-mail di Clienti non sono elencati qui. L’app legge le loro conversazioni con Leggere Clienti, e solo ciò che Clienti ha ricevuto.",
+      "addTeamWithMail": "Aggiungi il team con queste caselle",
+      "addTeamWithoutMail": "Aggiungi il team senza posta",
+      "credentialTitle": "Caselle che può leggere in {{team}}",
+      "credentialNone": "Non può leggere nessuna casella in {{team}}.",
+      "credentialEnded": "Questa connessione è terminata, quindi non può leggere nessuna casella.",
+      "credentialChange": "Per cambiare queste caselle, revoca la connessione qui sotto e collega di nuovo l’app. Le caselle collegate in seguito non vengono mai aggiunte."
+    },
+    "mailDoorway": {
+      "title": "Chiedi a un’app di IA della tua posta",
+      "mailbox": "Claude, ChatGPT o Codex possono cercare nelle caselle che scegli quando li colleghi a Nessie. Aggiungere qui una casella non dà accesso a nessuna app.",
+      "channel": "Un’app di IA collegata a Nessie legge le conversazioni di questo canale con il permesso Leggere Clienti, e solo ciò che Clienti ha ricevuto. Non può leggere la casella stessa."
+    }
   },
   "settingsGate": {
     "lockedAt": "Questa impostazione è stata definita a livello {{scope}} e non può essere modificata qui.",

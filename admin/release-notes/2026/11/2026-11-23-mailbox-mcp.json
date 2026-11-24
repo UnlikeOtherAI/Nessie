@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Ask your AI app about selected mailboxes",
+  "changes": [
+    "Open Programs from Clients › Mailboxes and choose the Gmail or IMAP accounts your AI app may read in this team.",
+    "Search several selected mailboxes together, see which inboxes answered, and open the original conversation in Nessie."
+  ]
+}

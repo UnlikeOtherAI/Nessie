@@ -34,6 +34,7 @@ import { mailFolderSearch, mailPath, mailReplyPath, type MailAddress, useConnect
 import { useMarkConnectedMailRead } from '../facades/mail/read-state'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useOpenMailSettings } from '../components/shared/useOpenMailSettings'
+import { useOpenPrograms } from '../components/features/paired-agents/MailAiAppsDoorway'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
@@ -101,6 +102,7 @@ export const ConnectedMailPage = () => {
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const openMailSettings = useOpenMailSettings()
+  const openPrograms = useOpenPrograms()
   const routeLocation = useLocation()
   const layout = useNavigationLayout()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -294,6 +296,7 @@ export const ConnectedMailPage = () => {
       compact: true, icon: 'refresh' as const, id: 'refresh-mail', label: t('mail.refresh'), onSelect: refresh, priority: 2,
     }] : []),
     ...(compose ? [{ id: 'new-email', label: t('mail.newEmail'), onSelect: compose, primary: true, priority: 1 }] : []),
+    ...(account?.canRead ? [{ id: 'ai-apps', label: t('mail.aiApps'), onSelect: openPrograms, priority: 3 }] : []),
   ]
   const openThread = (id: string) => navigate(`${mailPath(address)}/threads/${encodeURIComponent(id)}${routeLocation.search}`)
   const reply = (message: ConnectedMailMessage, mode?: MailReplyMode) => navigate(mailReplyPath(address, message, mode))

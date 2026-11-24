@@ -1,0 +1,202 @@
+import type { AgentAccessScope, Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
+import {
+  mailActorOf,
+  readableMailboxBindings,
+  type MailboxSourceBinding,
+  type MailboxSourceKind,
+} from './mailbox-selection.js'
+
+/**
+ * The mailboxes a connected program may read, decided afresh on every call.
+ *
+ * A grant names one typed source in one of the credential's teams together
+ * with the owner, Google subject and generation the person saw at consent. It
+ * is usable only while the credential is live and holds `mail_read`, the call
+ * runs in that grant's team, and the ordinary Mail reader still offers the
+ * source to the same person with the same identity and generation. A
+ * transfer, disconnect, reconnection or password reauthorization advances the
+ * generation, and generations never go backwards, so a stale grant can never
+ * become usable again; widening access always takes a fresh approval
+ * (docs/plans/2026-11-23-mailbox-mcp.md).
+ */
+
+export type GrantedMailbox = {
+  accountId: string
+  address: string
+  /** The grant row for this consent version; stable while the grant is live. */
+  grantId: string
+  label: string
+  scope: 'personal' | 'shared'
+  source: MailboxSourceKind
+}
+
+type GrantRow = {
+  commsConnectionId: string | null
+  id: string
+  mailboxConnectionId: string | null
+  ownerUserId: string | null
+  providerAccountId: string | null
+  source: MailboxSourceKind
+  sourceRevision: number
+}
+
+const grantSelect = {
+  commsConnectionId: true,
+  id: true,
+  mailboxConnectionId: true,
+  ownerUserId: true,
+  providerAccountId: true,
+  source: true,
+  sourceRevision: true,
+} as const
+
+const sourceIdOf = (grant: Pick<GrantRow, 'commsConnectionId' | 'mailboxConnectionId' | 'source'>): string | null =>
+  grant.source === 'gmail' ? grant.commsConnectionId : grant.mailboxConnectionId
+
+/** Whether a grant still names exactly this live source, as captured. */
+const bindsTo = (grant: GrantRow, binding: MailboxSourceBinding | undefined): binding is MailboxSourceBinding =>
+  binding !== undefined
+  && binding.sourceRevision === grant.sourceRevision
+  && binding.ownerUserId === grant.ownerUserId
+  && binding.providerAccountId === grant.providerAccountId
+
+const liveGrants = async (
+  prisma: PrismaClient,
+  input: { credentialId: string; teamId: string; actor: NonNullable<ReturnType<typeof mailActorOf>> },
+): Promise<GrantedMailbox[]> => {
+  const grants = await prisma.agentAccessCredentialMailbox.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: grantSelect,
+    where: { credentialId: input.credentialId, teamId: input.teamId },
+  })
+  if (grants.length === 0) return []
+  const selection = grants.flatMap(grant => {
+    const id = sourceIdOf(grant)
+    return id ? [{ id, source: grant.source }] : []
+  })
+  const live = new Map((await readableMailboxBindings(prisma, input.actor, selection))
+    .map((binding) => [`${binding.source}:${binding.accountId}`, binding]))
+  return grants.flatMap((grant) => {
+    const binding = live.get(`${grant.source}:${sourceIdOf(grant)}`)
+    if (!bindsTo(grant, binding)) return []
+    return [{ accountId: binding.accountId, address: binding.address, grantId: grant.id, label: binding.label,
+      scope: binding.scope, source: binding.source }]
+  })
+}
+
+/** The credential's own teams: the approving one and those recorded beside it. */
+const credentialReaches = (
+  credential: { teamId: string | null; teams: { teamId: string }[] },
+  teamId: string,
+): boolean => credential.teamId === teamId || credential.teams.some((team) => team.teamId === teamId)
+
+/**
+ * The live mailboxes the calling program may read in the actor's selected
+ * team. The actor is the admitted context of an MCP call, so it carries the
+ * credential that authenticated it; anything else reads nothing.
+ */
+export const listGrantedMailboxes = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+): Promise<GrantedMailbox[]> => {
+  const credentialId = actor.actionContext.agentCredentialId
+  const mailActor = mailActorOf(actor)
+  if (!credentialId || !mailActor) return []
+  const credential = await prisma.agentAccessCredential.findFirst({
+    select: { scopes: true, teamId: true, teams: { select: { teamId: true } } },
+    where: {
+      expiresAt: { gt: new Date() },
+      id: credentialId,
+      organizationId: mailActor.organizationId,
+      revokedAt: null,
+      userId: mailActor.userId,
+    },
+  })
+  if (!credential?.scopes.includes('mail_read') || !credentialReaches(credential, mailActor.teamId)) return []
+  return liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId })
+}
+
+/**
+ * The owner's own view of one program's mailboxes in their current team, from
+ * their browser session. Nobody else's session reads it — an organisation
+ * administrator included — because the addresses are the owner's.
+ */
+export const listCredentialMailboxesForOwner = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  credentialId: string,
+): Promise<Omit<GrantedMailbox, 'grantId'>[] | null> => {
+  const mailActor = mailActorOf(actor)
+  const credential = await prisma.agentAccessCredential.findFirst({
+    select: { expiresAt: true, revokedAt: true, scopes: true, teamId: true, teams: { select: { teamId: true } } },
+    where: { id: credentialId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
+  })
+  if (!credential) return null
+  if (!mailActor || credential.revokedAt || credential.expiresAt.getTime() <= Date.now()
+    || !credential.scopes.includes('mail_read') || !credentialReaches(credential, mailActor.teamId)) return []
+  return (await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }))
+    .map(({ grantId: _grantId, ...mailbox }) => mailbox)
+}
+
+/**
+ * Turn an approval's staged selections into the credential's grants, inside
+ * the transaction that mints it. Only the teams the credential actually
+ * reaches contribute, only with `mail_read` approved, and only while each
+ * source still has the generation, owner and subject the person saw; a source
+ * that moved in between is dropped, never re-bound.
+ */
+export const mintMailboxGrants = async (
+  tx: Prisma.TransactionClient,
+  input: { credentialId: string; requestId: string; scopes: readonly AgentAccessScope[]; teamIds: readonly string[] },
+): Promise<number> => {
+  if (!input.scopes.includes('mail_read') || input.teamIds.length === 0) return 0
+  const staged = await tx.agentAuthorizationMailbox.findMany({
+    select: { ...grantSelect, teamId: true },
+    where: { requestId: input.requestId, teamId: { in: [...input.teamIds] } },
+  })
+  if (staged.length === 0) return 0
+  const mailboxIds = staged.flatMap((row) => (row.mailboxConnectionId ? [row.mailboxConnectionId] : []))
+  const commsIds = staged.flatMap((row) => (row.commsConnectionId ? [row.commsConnectionId] : []))
+  const [mailboxes, comms] = await Promise.all([
+    mailboxIds.length === 0 ? [] : tx.mailboxConnection.findMany({
+      select: { clientsOnly: true, id: true, ownerUserId: true, ownershipRevision: true, status: true, teamId: true },
+      where: { id: { in: mailboxIds } },
+    }),
+    commsIds.length === 0 ? [] : tx.commsConnection.findMany({
+      select: { authorizationRevision: true, id: true, ownerUserId: true, providerAccountId: true, status: true,
+        teamId: true },
+      where: { id: { in: commsIds } },
+    }),
+  ])
+  const mailboxRows = new Map(mailboxes.map((row) => [row.id, row]))
+  const commsRows = new Map(comms.map((row) => [row.id, row]))
+  const current = staged.filter((row) => {
+    if (row.source === 'gmail') {
+      const source = row.commsConnectionId ? commsRows.get(row.commsConnectionId) : undefined
+      return source !== undefined && source.status === 'active' && source.teamId === row.teamId
+        && source.authorizationRevision === row.sourceRevision && source.ownerUserId === row.ownerUserId
+        && source.providerAccountId !== null && source.providerAccountId === row.providerAccountId
+    }
+    const source = row.mailboxConnectionId ? mailboxRows.get(row.mailboxConnectionId) : undefined
+    return source !== undefined && source.status === 'active' && !source.clientsOnly
+      && source.ownershipRevision === row.sourceRevision && source.ownerUserId === row.ownerUserId
+      && (source.ownerUserId === null ? source.teamId === row.teamId : source.teamId === null)
+  })
+  if (current.length === 0) return 0
+  const created = await tx.agentAccessCredentialMailbox.createMany({
+    data: current.map((row) => ({
+      credentialId: input.credentialId,
+      teamId: row.teamId,
+      source: row.source,
+      commsConnectionId: row.commsConnectionId,
+      mailboxConnectionId: row.mailboxConnectionId,
+      ownerUserId: row.ownerUserId,
+      providerAccountId: row.providerAccountId,
+      sourceRevision: row.sourceRevision,
+    })),
+    skipDuplicates: true,
+  })
+  return created.count
+}

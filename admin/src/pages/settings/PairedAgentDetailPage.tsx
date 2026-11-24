@@ -96,7 +96,7 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
     >
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
-        <PairedAgentDetail credential={credential} />
+        <PairedAgentDetail credential={credential} ownCredential={!organization} />
         {lifecycle === 'active' ? (
           <SettingsGroup title={t('pairedAgents.credential')}>
             <SettingsRow layout="compact-action" title={credential.label}>

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { replyFixture } from './reply-all.mjs'
+import { startMailReaderSession } from './fixtures.mjs'
+import { composeBodyText, replyFixture } from './reply-all.mjs'
 
 /** Card Edit uses the same production composer and frozen provider references after reload. */
 export const replyEditJourneys = async (browser, adminUrl, artifacts) => {
@@ -10,12 +11,7 @@ export const replyEditJourneys = async (browser, adminUrl, artifacts) => {
     const fixture = replyFixture(source, { card: true })
     fixture.allowSend()
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB', hasTouch: width === 390 })
-    await context.addInitScript(() => {
-      localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
-      localStorage.setItem('nessie.language', 'en-GB')
-      class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; send() {} close() {} }
-      window.WebSocket = QuietWebSocket
-    })
+    await context.addInitScript(startMailReaderSession, 'en-GB')
     await context.route('**/api/**', fixture.respond)
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
@@ -32,15 +28,17 @@ export const replyEditJourneys = async (browser, adminUrl, artifacts) => {
       assert.ok(page.url().includes('threadId=thread-1'))
       assert.equal(await field('cc').inputValue(), 'colleague@example.test')
       await field('message').click()
-      await field('message').fill('Human edited the same original reply.')
+      await field('message').press('ControlOrMeta+a')
+      await page.keyboard.insertText('Human edited the same original reply.')
+      assert.equal(await composeBodyText(field('message')), 'Human edited the same original reply.')
       await page.goBack()
       await page.getByTestId('agent-card').waitFor()
       await page.goForward()
       await field('message').click()
-      assert.equal(await field('message').inputValue(), 'Human edited the same original reply.')
+      assert.equal(await composeBodyText(field('message')), 'Human edited the same original reply.')
       await page.reload({ waitUntil: 'domcontentloaded' })
       await field('message').click()
-      assert.equal(await field('message').inputValue(), 'Human edited the same original reply.')
+      assert.equal(await composeBodyText(field('message')), 'Human edited the same original reply.')
       assert.equal(await field('cc').inputValue(), 'colleague@example.test')
       assert.equal(fixture.writes.length, 0, 'Edit and reload must not send')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)

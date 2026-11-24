@@ -3221,6 +3221,7 @@ model Team {
 
   @@unique([id, externalOrgId, externalTeamId])
   ticketCommentPublications TicketCommentPublication[]
+  programMailboxGrants      AgentAccessCredentialMailbox[]
 
   @@map("teams")
 }
@@ -11586,6 +11587,8 @@ model CommsConnection {
   healthAlerts          UserAlert[]           @relation("ConnectionHealthAlert")
   draftActions          GmailDraftAction[]
   mailboxAgentAccess    GmailMailboxAgentAccess[]
+  programMailboxGrants  AgentAccessCredentialMailbox[]
+  programMailboxStaging AgentAuthorizationMailbox[]
   pendingTransfer       GmailMailboxTransfer?
   /// Changes to the user's provider authorization invalidate pending handovers.
   authorizationRevision Int       @default(0) @map("authorization_revision")
@@ -13941,6 +13944,8 @@ model MailboxConnection {
   credential      MailboxConnectionCredential?
   healthAlerts    UserAlert[]                    @relation("ConnectionHealthAlert")
   agentAccess     MailboxConnectionAgentAccess[]
+  programMailboxGrants   AgentAccessCredentialMailbox[]
+  programMailboxStaging  AgentAuthorizationMailbox[]
   sendActions     MailboxSendAction[]
   commsEndpoint   CommsEndpoint?
   newsletterCampaigns NewsletterCampaign[]
@@ -14265,6 +14270,18 @@ enum AgentAccessScope {
   /// and schedule a meeting on their calendar, which invites its guests. Never
   /// granted unless the person ticks it (docs/standards/paired-agents.md).
   calendar_write
+  /// Search and read the live mailboxes the person selected for this program,
+  /// one explicit selection per team (`AgentAccessCredentialMailbox`). Never
+  /// granted unless the person ticks it (docs/plans/2026-11-23-mailbox-mcp.md).
+  mail_read
+}
+
+/// Which live mail reader a program's mailbox selection names.
+enum AgentMailboxSource {
+  /// A person's own Google account (`CommsConnection`).
+  gmail
+  /// An SMTP/IMAP connection (`MailboxConnection`), personal or team-shared.
+  mailbox
 }
 
 enum AgentAuthorizationStatus {
@@ -14386,6 +14403,8 @@ model AgentAuthorizationRequest {
   approvedByUser User?             @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   oauthClient    AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: Cascade)
   teams          AgentAuthorizationTeam[]
+  /// Mailboxes the approver selected, staged per team until the credential is minted.
+  mailboxes      AgentAuthorizationMailbox[]
 
   /// Further teams the approver chose and the approval has not recorded yet,
   /// as `[{ teamRef, label }]` — `teamRef` is the id the team picker showed
@@ -14508,6 +14527,8 @@ model AgentAccessCredential {
   oauthClient      AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: SetNull)
   approvalRequests ApprovalRequest[]
   teams            AgentAccessCredentialTeam[]
+  /// The live mailboxes this program may read, per team; empty unless the person selected some.
+  mailboxes        AgentAccessCredentialMailbox[]
   retiredRefreshTokens AgentRefreshTokenRetirement[]
 
   @@index([userId, revokedAt])
@@ -14531,6 +14552,69 @@ model AgentAccessCredentialTeam {
 
   @@id([credentialId, teamId])
   @@map("agent_access_credential_teams")
+}
+
+/// A mailbox the approver selected on a pending program approval, in one of
+/// its teams. Copied onto the credential at mint (`AgentAccessCredentialMailbox`)
+/// only while the source's identity and generation still match what was shown.
+model AgentAuthorizationMailbox {
+  id                  String             @id @default(uuid()) @db.Uuid
+  requestId           String             @map("request_id") @db.Uuid
+  teamId              String             @map("team_id") @db.Uuid
+  source              AgentMailboxSource
+  /// Exactly one of these names the source, matching `source` (CHECK constraint).
+  mailboxConnectionId String?            @map("mailbox_connection_id") @db.Uuid
+  commsConnectionId   String?            @map("comms_connection_id") @db.Uuid
+  /// The private owner at selection; null for a team-shared mailbox.
+  ownerUserId         String?            @map("owner_user_id") @db.Uuid
+  /// `MailboxConnection.ownershipRevision` or `CommsConnection.authorizationRevision`.
+  sourceRevision      Int                @map("source_revision")
+  /// Google's immutable subject for a Gmail source; never the address.
+  providerAccountId   String?            @map("provider_account_id")
+  createdAt           DateTime           @default(now()) @map("created_at")
+
+  request           AgentAuthorizationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  mailboxConnection MailboxConnection?        @relation(fields: [mailboxConnectionId], references: [id], onDelete: Cascade)
+  commsConnection   CommsConnection?          @relation(fields: [commsConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, teamId, mailboxConnectionId], map: "agent_auth_mailboxes_request_team_mailbox_key")
+  @@unique([requestId, teamId, commsConnectionId], map: "agent_auth_mailboxes_request_team_comms_key")
+  @@index([mailboxConnectionId], map: "agent_auth_mailboxes_mailbox_idx")
+  @@index([commsConnectionId], map: "agent_auth_mailboxes_comms_idx")
+  @@map("agent_authorization_mailboxes")
+}
+
+/// One live mailbox a program may read in one of its teams. A grant is usable
+/// only while the source's owner, provider identity and generation equal the
+/// ones captured at consent; a transfer, disconnect or reauthorization advances
+/// the generation, so a stale grant never reactivates. `id` is the grant
+/// reference for this consent version.
+model AgentAccessCredentialMailbox {
+  id                  String             @id @default(uuid()) @db.Uuid
+  credentialId        String             @map("credential_id") @db.Uuid
+  teamId              String             @map("team_id") @db.Uuid
+  source              AgentMailboxSource
+  /// Exactly one of these names the source, matching `source` (CHECK constraint).
+  mailboxConnectionId String?            @map("mailbox_connection_id") @db.Uuid
+  commsConnectionId   String?            @map("comms_connection_id") @db.Uuid
+  /// The private owner at consent; null for a team-shared mailbox.
+  ownerUserId         String?            @map("owner_user_id") @db.Uuid
+  /// `MailboxConnection.ownershipRevision` or `CommsConnection.authorizationRevision`.
+  sourceRevision      Int                @map("source_revision")
+  /// Google's immutable subject for a Gmail source; never the address.
+  providerAccountId   String?            @map("provider_account_id")
+  createdAt           DateTime           @default(now()) @map("created_at")
+
+  credential        AgentAccessCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  team              Team                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  mailboxConnection MailboxConnection?    @relation(fields: [mailboxConnectionId], references: [id], onDelete: Cascade)
+  commsConnection   CommsConnection?      @relation(fields: [commsConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([credentialId, teamId, mailboxConnectionId], map: "agent_cred_mailboxes_cred_team_mailbox_key")
+  @@unique([credentialId, teamId, commsConnectionId], map: "agent_cred_mailboxes_cred_team_comms_key")
+  @@index([mailboxConnectionId], map: "agent_cred_mailboxes_mailbox_idx")
+  @@index([commsConnectionId], map: "agent_cred_mailboxes_comms_idx")
+  @@map("agent_access_credential_mailboxes")
 }
 
 /// Shared local capacity is enrolled independently of Desktop/executor transport.

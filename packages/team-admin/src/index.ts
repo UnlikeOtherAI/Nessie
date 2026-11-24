@@ -472,6 +472,7 @@ export * from './sms-prepaid-retirement.js'
 export * from './sms-agent-prepaid.js'
 
 export * from './private-mailbox-transfer.js'
+export * from './program-mailbox-grants.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
 

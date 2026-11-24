@@ -51,6 +51,17 @@
     "phoneVerification": "Para verificar tu número de teléfono, abre el enlace que te da la aplicación e introduce el código del SMS en Nessie.",
     "start": "Inicia una conversación con algo como «enumera mis proyectos de Nessie»."
   },
+  "mail": {
+    "heading": "Preguntar por tu correo",
+    "intro": "Una app puede buscar y leer los buzones que has conectado a Nessie, para responder preguntas como «¿Cuál de mis buzones recibió el presupuesto revisado?». Abre <strong>Clientes › Buzones</strong> y elige <strong>Configurar en Tus ajustes › Seguridad › Nessie MCP</strong>. La app no lee ningún correo hasta que lo permitas:",
+    "items": [
+      "<strong>Tú marcas cada buzón.</strong> En la pantalla de aprobación, marca <strong>Leer los buzones elegidos</strong> y después cada buzón que la app puede leer. Ves la dirección de cada uno y si es tuyo o compartido con el equipo. Al principio no hay ninguno marcado, y cada equipo adicional tiene su propia elección.",
+      "<strong>Después no se añade nada.</strong> Un buzón que conectes más tarde nunca se incluye. Para cambiar la lista, revoca la app en <strong>Ajustes › Seguridad › Nessie MCP</strong> y vuelve a conectarla.",
+      "<strong>Solo lee.</strong> La app puede buscar en los buzones elegidos sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído.",
+      "<strong>Los canales de correo de Clientes van aparte.</strong> La app lee las conversaciones de un canal con el permiso <strong>Leer Clientes</strong>, y solo lo que Clientes ha recibido."
+    ],
+    "retention": "El correo que la app ya ha leído se queda en esa app según sus propias normas de privacidad y conservación. Revocar detiene las lecturas siguientes, pero no borra lo que haya guardado."
+  },
   "manage": {
     "heading": "Ver y desconectar lo que conectaste",
     "body": "Cada aplicación conectada aparece en Nessie en <strong>Ajustes › Seguridad › Nessie MCP</strong>, con lo que puede hacer, a qué equipos llega y cuándo se usó por última vez. Revocar la termina de inmediato. Un propietario de la organización ve cada conexión de la organización, y puede desactivar por completo la conexión, en <strong>Admin › Seguridad › Nessie MCP</strong>. Las claves de acceso están en la primera pestaña de Seguridad."

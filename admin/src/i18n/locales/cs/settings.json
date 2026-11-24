@@ -837,6 +837,7 @@
       "clientsRead": "Číst Klienty",
       "clientsWrite": "Pracovat v Klientech",
       "clientsSend": "Psát zákazníkům",
+      "mailRead": "Číst vybrané schránky",
       "separator": ", ",
       "websiteTools": "nástroje webů",
       "codingSessionsRead": "Číst konverzace o programování",
@@ -925,6 +926,10 @@
         "label": "Psát zákazníkům",
         "detail": "Vaším jménem odpovídat zákazníkům, zahajovat e-mailové a SMS konverzace a odesílat či obnovovat zkontrolované hromadné zprávy. Zákazníci je obdrží. Vypnuto, dokud tuto možnost nezapnete."
       },
+      "mail_read": {
+        "label": "Číst vybrané schránky",
+        "detail": "Prohledávat a číst schránky, které níže zaškrtnete, přímo z Gmailu nebo vašeho poštovního serveru, aniž by se vás pokaždé ptal. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou. Vypnuto, dokud tuto možnost nezapnete."
+      },
       "website_tools": {
         "label": "Používat nástroje webů",
         "detail": "Číst a ovládat registrované weby prostřednictvím hostovaných prohlížečů, které smíte ovládat. Akce na stránce mohou změnit nebo smazat data webu. Toto oprávnění neposkytuje prohlížeč ani přihlášení."
@@ -974,7 +979,30 @@
     "teamBlocked": "Tým {{team}} nešlo otevřít bez nového přihlášení do něj.",
     "continueWithout": "Pokračovat bez týmu {{team}}",
     "cancelConnecting": "Zrušit",
-    "superUserTemplates": "Jako superuživatel platformy mu také dovolujete ukládat pracovní verze šablon agentů Nessie. Publikovat je můžete jen vy, v administraci."
+    "superUserTemplates": "Jako superuživatel platformy mu také dovolujete ukládat pracovní verze šablon agentů Nessie. Publikovat je můžete jen vy, v administraci.",
+    "mail": {
+      "chooseTitle": "Schránky, které může číst v týmu {{team}}",
+      "automatic": "Tyto schránky může prohledávat a číst, kdykoli se rozhodne, aniž by se vás pokaždé ptal.",
+      "retention": "Pošta, kterou už přečetl, zůstává u dané aplikace podle jejích vlastních pravidel ochrany soukromí a uchovávání. Odvoláním zastavíte další čtení, ale neodstraníte, co si aplikace ponechala.",
+      "noneToChoose": "V týmu {{team}} nemáte žádnou schránku, kterou by aplikace mohla číst.",
+      "loadFailed": "Vaše schránky se nepodařilo načíst.",
+      "loading": "Načítání schránek…",
+      "personal": "Vaše",
+      "shared": "Sdílená s týmem",
+      "later": "Schránku, kterou chcete nechat soukromou, nezaškrtávejte. Schránky připojené později se nikdy nepřidají.",
+      "clientsHistory": "E-mailové kanály Klientů tu nejsou. Jejich konverzace aplikace čte s oprávněním Číst Klienty, a jen to, co Klienti přijali.",
+      "addTeamWithMail": "Přidat tým s těmito schránkami",
+      "addTeamWithoutMail": "Přidat tým bez pošty",
+      "credentialTitle": "Schránky, které může číst v týmu {{team}}",
+      "credentialNone": "V týmu {{team}} nemůže číst žádnou schránku.",
+      "credentialEnded": "Toto připojení skončilo, takže nemůže číst žádnou schránku.",
+      "credentialChange": "Chcete-li schránky změnit, níže připojení odvolejte a aplikaci připojte znovu. Schránky připojené později se nikdy nepřidají."
+    },
+    "mailDoorway": {
+      "title": "Zeptejte se AI aplikace na svou poštu",
+      "mailbox": "Claude, ChatGPT nebo Codex mohou prohledávat schránky, které vyberete při jejich připojení k Nessie. Přidáním schránky sem žádná aplikace přístup nezíská.",
+      "channel": "AI aplikace připojená k Nessie čte konverzace tohoto kanálu s oprávněním Číst Klienty, a jen to, co Klienti přijali. Samotnou schránku číst nemůže."
+    }
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",

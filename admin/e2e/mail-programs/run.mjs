@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { isAbsolute, relative, resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+// Mail access for connected programs, headless, against the recorded fixture
+// API: what each consent sends, what the owner and the organisation see, and
+// where the Clients doorways lead. Evidence goes outside the worktree.
+const directory = process.env.MAIL_PROGRAMS_EVIDENCE_DIR
+if (!directory) throw new Error('Set MAIL_PROGRAMS_EVIDENCE_DIR outside the worktree.')
+const outside = relative(REPO_ROOT, resolve(directory))
+assert.ok(outside && (outside.startsWith('..') || isAbsolute(outside)), 'Evidence must stay outside the worktree')
+await mkdir(directory, { recursive: true })
+
+const server = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+const open = async (page, surface, extra = '') => {
+  // A cold dev server compiles the fixture on first load.
+  await page.goto(`${ADMIN_URL}/e2e/mail-programs/index.html?surface=${surface}${extra}`, { timeout: 300_000 })
+}
+const calls = (page, path) => page.evaluate((wanted) =>
+  window.mailPrograms.calls.filter((call) => call.path === wanted), path)
+const noOverflow = async (page) => assert.equal(
+  await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'no horizontal scroll')
+const capture = async (page, name, width) => {
+  await page.evaluate(() => document.fonts.ready)
+  await noOverflow(page)
+  await page.screenshot({ path: resolve(directory, `${name}-${width}.png`), fullPage: true, animations: 'disabled' })
+}
+
+try {
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 844 : 1000 }, hasTouch: width < 1000,
+    })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    // Device pairing: the mail permission starts off, ticking it lists this
+    // team's mailboxes with none ticked, and only the ticked one is sent.
+    await open(page, 'device')
+    const dialog = page.getByRole('dialog')
+    const mail = dialog.getByRole('checkbox', { name: 'Read selected mailboxes', exact: true })
+    await mail.waitFor({ timeout: 120_000 })
+    assert.equal(await mail.isChecked(), false, 'mail starts unticked')
+    assert.equal(await dialog.getByTestId('mailbox-choices').count(), 0, 'no picker before mail is ticked')
+    assert.equal((await calls(page, '/api/mcp/agent-access/mailboxes')).length, 0, 'no mailbox read before mail is ticked')
+    await mail.check()
+    const work = dialog.getByRole('checkbox', { name: 'Work', exact: true })
+    const support = dialog.getByRole('checkbox', { name: 'Support', exact: true })
+    await work.waitFor()
+    assert.equal(await work.isChecked(), false)
+    assert.equal(await support.isChecked(), false)
+    await dialog.getByText('support@northwind.example · Shared with the team').waitFor()
+    // Before any mailbox is ticked: reads run unprompted, and read mail stays with the app.
+    const warning = dialog.getByTestId('mailbox-choices-warning')
+    assert.match(await warning.textContent(), /without asking you each time/)
+    assert.match(await warning.textContent(), /its own privacy and retention rules/)
+    await work.check()
+    await capture(page, 'device-consent', width)
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const [device] = await calls(page, '/api/mcp/agent-access/decide')
+    assert.deepEqual(device.body.mailboxSelections, ['token-sales-work'])
+    assert.ok(device.body.scopes.includes('mail_read'))
+
+    // Unticking mail after choosing a mailbox sends no mailbox at all.
+    await open(page, 'device')
+    await mail.waitFor()
+    await mail.check()
+    await work.check()
+    await mail.uncheck()
+    assert.equal(await dialog.getByTestId('mailbox-choices').count(), 0)
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const [withoutMail] = await calls(page, '/api/mcp/agent-access/decide')
+    assert.deepEqual(withoutMail.body.mailboxSelections, [])
+    assert.equal(withoutMail.body.scopes.includes('mail_read'), false)
+
+    // OAuth consent: the same panel, and the choice travels with Allow.
+    await open(page, 'oauth')
+    await mail.waitFor()
+    await mail.check()
+    await support.check()
+    await dialog.getByText('claude.ai', { exact: false }).first().waitFor()
+    await capture(page, 'oauth-consent', width)
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await page.getByText('Returned to the program').waitFor()
+
+    // A further team: its own mailboxes, none ticked, and a choice to add it without mail.
+    await open(page, 'oauth-team')
+    const desk = page.getByRole('checkbox', { name: 'Support desk', exact: true })
+    await desk.waitFor()
+    assert.equal(await desk.isChecked(), false)
+    assert.equal(await page.getByRole('checkbox', { name: 'Work', exact: true }).count(), 0, 'no other team’s mailboxes')
+    await page.getByRole('button', { name: 'Add team without mail', exact: true }).waitFor()
+    await desk.check()
+    await capture(page, 'further-team-mail', width)
+    await page.getByRole('button', { name: 'Add team with these mailboxes', exact: true }).click()
+    await page.getByText('Returned to the program').waitFor()
+
+    // The owner sees the credential's mailboxes; the organisation never asks.
+    await open(page, 'credential')
+    await page.getByText('Mailboxes it can read in Sales').first().waitFor()
+    await page.getByText('dana@northwind.example · Yours').waitFor()
+    await page.getByText(/revoke this connection below and connect the app again/).waitFor()
+    await capture(page, 'credential-mailboxes', width)
+    await open(page, 'org-credential')
+    await page.getByText('Read selected mailboxes', { exact: true }).first().waitFor()
+    assert.equal(await page.getByText('Mailboxes it can read in Sales').count(), 0)
+    assert.equal((await page.evaluate(() => window.mailPrograms.calls
+      .filter((call) => call.path.endsWith('/mailboxes')))).length, 0, 'organisation view reads no addresses')
+
+    // Clients › Mailboxes leads to Programs; adding a mailbox grants nothing.
+    await open(page, 'mail')
+    const connect = page.getByRole('button', { name: 'Set up in Your settings › Security › Nessie MCP' })
+    await connect.waitFor()
+    assert.equal(await page.getByRole('link', { name: 'Read the full guide' }).first().getAttribute('href'),
+      'https://nessie.works/docs/connect')
+    await capture(page, 'mailboxes-doorway', width)
+    await connect.click()
+    await page.waitForFunction(() =>
+      document.querySelector('[data-testid="location"]')?.textContent === '/settings/security?tab=programs')
+
+    await open(page, 'channel')
+    await page.getByText(/with the Read Clients permission/).waitFor()
+    await capture(page, 'channel-doorway', width)
+
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  console.log(`Mail access for programs verified at 1280 and 390 px; evidence in ${directory}`)
+} finally {
+  await browser.close()
+  await stopProcess(server)
+}

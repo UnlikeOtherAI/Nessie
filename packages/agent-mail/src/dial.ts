@@ -2,6 +2,8 @@ import { connect as netConnect, isIP, type Socket } from 'node:net'
 import { checkServerIdentity, connect as tlsConnect, type TLSSocket } from 'node:tls'
 import { resolveVettedAddresses, UrlSafetyError } from '@nessie/runtime'
 
+import { MailReadAbortedError } from './wire.js'
+
 /**
  * Opening a socket to an operator-supplied mail server.
  *
@@ -48,6 +50,11 @@ const TLS_MIN_VERSION = 'TLSv1.2' as const
 
 export type DialOptions = {
   timeoutMs: number
+  /**
+   * Cancels the dial and, through the session that owns it, every later read:
+   * the socket is destroyed rather than left to finish behind a timed-out caller.
+   */
+  signal?: AbortSignal
   /** Test seam only; production always resolves through the shared vetting. */
   resolveHost?: (hostname: string) => Promise<string[]>
 }
@@ -80,7 +87,12 @@ const socketFailure = (error: Error): MailDialError => {
 }
 
 /** The one place a mail host is turned into an address we are willing to dial. */
+export const assertNotAborted = (signal: AbortSignal | undefined): void => {
+  if (signal?.aborted) throw new MailReadAbortedError()
+}
+
 const vettedAddress = async (host: string, options: DialOptions): Promise<string> => {
+  assertNotAborted(options.signal)
   let addresses: string[]
   try {
     addresses = await resolveVettedAddresses(
@@ -98,6 +110,8 @@ const vettedAddress = async (host: string, options: DialOptions): Promise<string
       'network',
     )
   }
+  // A lookup cannot be cancelled mid-flight; nothing is dialled after an abort.
+  assertNotAborted(options.signal)
   const address = addresses[0]
   if (!address) throw new MailDialError('That mail server hostname does not resolve.')
   return address
@@ -105,14 +119,16 @@ const vettedAddress = async (host: string, options: DialOptions): Promise<string
 
 const withConnectTimeout = <T extends Socket>(
   socket: T,
-  timeoutMs: number,
+  options: DialOptions,
   event: 'connect' | 'secureConnect',
 ): Promise<T> =>
   new Promise((resolve, reject) => {
+    const { signal, timeoutMs } = options
     const settle = (error?: Error): void => {
       socket.setTimeout(0)
       socket.off('error', onError)
       socket.off('timeout', onTimeout)
+      signal?.removeEventListener('abort', onAbort)
       if (error) {
         socket.destroy()
         reject(error)
@@ -123,10 +139,13 @@ const withConnectTimeout = <T extends Socket>(
     const onError = (error: Error): void => settle(socketFailure(error))
     const onTimeout = (): void =>
       settle(new MailDialError('The mail server did not answer in time.', 'network'))
+    const onAbort = (): void => settle(new MailReadAbortedError())
     socket.setTimeout(timeoutMs)
     socket.once('error', onError)
     socket.once('timeout', onTimeout)
     socket.once(event, () => settle())
+    signal?.addEventListener('abort', onAbort, { once: true })
+    if (signal?.aborted) onAbort()
   })
 
 /** Implicit TLS: encrypted from the first byte. */
@@ -147,7 +166,7 @@ export const dialTls = async (
     rejectUnauthorized: true,
     servername: endpoint.host,
   })
-  return withConnectTimeout(socket, options.timeoutMs, 'secureConnect')
+  return withConnectTimeout(socket, options, 'secureConnect')
 }
 
 /** Plaintext, for a STARTTLS endpoint. Nothing secret may be written to it. */
@@ -158,7 +177,7 @@ export const dialPlain = async (
   assertPort(endpoint.port)
   const address = await vettedAddress(endpoint.host, options)
   const socket = netConnect({ family: isIP(address), host: address, port: endpoint.port })
-  return withConnectTimeout(socket, options.timeoutMs, 'connect')
+  return withConnectTimeout(socket, options, 'connect')
 }
 
 /**
@@ -177,5 +196,5 @@ export const upgradeToTls = async (
     servername: host,
     socket,
   })
-  return withConnectTimeout(secured, options.timeoutMs, 'secureConnect')
+  return withConnectTimeout(secured, options, 'secureConnect')
 }

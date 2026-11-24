@@ -1,6 +1,8 @@
 import type { Socket } from 'node:net'
 
-import { dialPlain, dialTls, upgradeToTls, type DialOptions, type MailEndpoint } from './dial.js'
+import {
+  assertNotAborted, dialPlain, dialTls, upgradeToTls, type DialOptions, type MailEndpoint,
+} from './dial.js'
 import { MailWire } from './wire.js'
 import { parseImapBodyStructure, type ImapBodyPart } from './imap-bodystructure.js'
 
@@ -53,15 +55,28 @@ const LITERAL_HEADER = /\{(\d+)\}$/
 const MAX_COMMAND_RESPONSE_BYTES = 2_000_000
 const MAX_UNTAGGED_RESPONSES = 2_000
 
+export type ImapSessionOptions = DialOptions & {
+  maxBufferBytes?: number
+  /**
+   * Open folders with EXAMINE (RFC 3501 6.3.2): the server must not change any
+   * flag, including `\Recent`, for the rest of the session.
+   */
+  readOnlyFolders?: boolean
+}
+
 export class ImapSession {
   private tagCounter = 0
+
+  private readOnlyFolders = false
+
+  private detachAbort: (() => void) | null = null
 
   private constructor(private wire: MailWire) {}
 
   static async open(
     endpoint: MailEndpoint,
     credentials: { username: string; password: string },
-    options: DialOptions & { maxBufferBytes?: number },
+    options: ImapSessionOptions,
   ): Promise<ImapSession> {
     return ImapSession.handshake(
       endpoint.security === 'tls'
@@ -83,7 +98,7 @@ export class ImapSession {
     connected: Socket,
     endpoint: MailEndpoint,
     credentials: { username: string; password: string },
-    options: DialOptions & { maxBufferBytes?: number },
+    options: ImapSessionOptions,
   ): Promise<ImapSession> {
     const wireOptions = {
       maxBufferBytes: options.maxBufferBytes ?? 32 * 1024 * 1024,
@@ -92,8 +107,17 @@ export class ImapSession {
     let socket: Socket = connected
     let wire = new MailWire(socket, wireOptions)
     const session = new ImapSession(wire)
+    session.readOnlyFolders = options.readOnlyFolders === true
+    const { signal } = options
+    if (signal) {
+      // Follow the session's current wire: STARTTLS replaces it mid-handshake.
+      const onAbort = (): void => session.wire.abort()
+      signal.addEventListener('abort', onAbort, { once: true })
+      session.detachAbort = () => signal.removeEventListener('abort', onAbort)
+    }
 
     try {
+      assertNotAborted(signal)
       const greeting = await wire.readLine()
       if (!/^\*\s+(OK|PREAUTH)\b/i.test(greeting)) {
         throw new ImapError('The mail server refused the connection.', 'protocol')
@@ -131,7 +155,8 @@ export class ImapSession {
       }
       return session
     } catch (error) {
-      wire.close()
+      session.detachAbort?.()
+      session.wire.close()
       throw error
     }
   }
@@ -223,7 +248,7 @@ export class ImapSession {
   }> {
     let result: { text: string; untagged: ImapResponse[] }
     try {
-      result = await this.run(['SELECT ', { literal: folder }])
+      result = await this.run([this.readOnlyFolders ? 'EXAMINE ' : 'SELECT ', { literal: folder }])
     } catch (error) {
       if (error instanceof ImapError && error.kind === 'protocol') {
         throw new ImapError(`There is no folder called “${folder}” in this mailbox.`, 'not_found')
@@ -421,6 +446,8 @@ export class ImapSession {
   }
 
   close(): void {
+    this.detachAbort?.()
+    this.detachAbort = null
     try {
       this.wire.write('nX LOGOUT\r\n')
     } catch {

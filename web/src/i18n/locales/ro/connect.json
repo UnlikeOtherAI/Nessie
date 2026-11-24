@@ -51,6 +51,17 @@
     "phoneVerification": "Pentru a-ți verifica numărul de telefon, deschide linkul oferit de aplicație și introdu codul din SMS în Nessie.",
     "start": "Începeți o conversație cu ceva de genul „listează-mi proiectele Nessie”."
   },
+  "mail": {
+    "heading": "Întrebări despre e-mailul tău",
+    "intro": "O aplicație poate căuta și citi căsuțele de e-mail pe care le-ai conectat la Nessie, ca să răspundă la întrebări precum „În care dintre căsuțele mele a ajuns oferta revizuită?”. Deschide <strong>Clienți › Căsuțe de e-mail</strong> și alege <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplicația nu citește niciun e-mail până nu permiți:",
+    "items": [
+      "<strong>Bifezi tu fiecare căsuță.</strong> Pe ecranul de aprobare, bifează <strong>Citește căsuțele alese</strong>, apoi fiecare căsuță pe care aplicația o poate citi. Vezi adresa fiecăreia și dacă este a ta sau partajată cu echipa. La început nu este bifat nimic, iar fiecare echipă în plus are propria alegere.",
+      "<strong>Nimic nu se adaugă mai târziu.</strong> O căsuță pe care o conectezi după aceea nu este inclusă niciodată. Ca să schimbi lista, revocă aplicația din <strong>Setări › Securitate › Nessie MCP</strong> și conecteaz-o din nou.",
+      "<strong>Doar citește.</strong> Aplicația poate căuta în căsuțele alese fără să te întrebe de fiecare dată. Nu poate trimite, șterge sau marca e-mailuri ca citite.",
+      "<strong>Canalele de e-mail din Clienți sunt separate.</strong> Aplicația citește conversațiile unui canal cu permisiunea <strong>Citește Clienți</strong>, și doar ce a primit Clienți."
+    ],
+    "retention": "E-mailurile deja citite de aplicație rămân la ea, după propriile reguli de confidențialitate și păstrare. Revocarea oprește citirile următoare, dar nu șterge ce a păstrat aplicația."
+  },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",
     "body": "Fiecare aplicație conectată este listată în Nessie sub <strong>Setări › Securitate › Nessie MCP</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima dată. Revocarea o încheie imediat. Un proprietar al organizației vede fiecare conexiune din organizație și poate dezactiva complet conectarea, sub <strong>Admin › Securitate › Nessie MCP</strong>. Cheile de acces se află în prima filă din Securitate."

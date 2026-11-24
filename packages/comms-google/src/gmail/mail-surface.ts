@@ -6,6 +6,7 @@ import {
 } from './read-budget.js'
 import { GMAIL_MAX_ATTACHMENTS } from './part-limits.js'
 import { gmailMimeParts } from './mime-parts.js'
+import { gmailMailSearchQuery, type GmailMailSearchFilters } from './mail-search-query.js'
 
 const MAX_BODY_CHARS = 100_000
 const MAX_ADDRESS_CHARS = 1_000
@@ -14,6 +15,17 @@ const MAX_CONTENT_TYPE_CHARS = 200
 const MAX_HEADER_CHARS = 1_000
 const MAX_MESSAGES = 200
 export const GMAIL_THREAD_METADATA_CONCURRENCY = 8
+/**
+ * Bytes an external read lets into the process before parsing. A page of
+ * thread ids, one thread's From/Subject metadata, and one whole thread
+ * (attachments are fetched separately and never inlined in `format=full`).
+ */
+export const GMAIL_EXTERNAL_LIST_MAX_BYTES = 256 * 1024
+export const GMAIL_EXTERNAL_METADATA_MAX_BYTES = 1024 * 1024
+export const GMAIL_EXTERNAL_THREAD_MAX_BYTES = 8 * 1024 * 1024
+
+/** A read for a program outside Nessie; see {@link isExternalReadableMessage}. */
+export type GmailExternalRead = { signal?: AbortSignal }
 
 const bounded = (value: string, max: number): string => value.slice(0, max)
 const optionalHeader = (value: string, max = MAX_HEADER_CHARS): string | null =>
@@ -86,6 +98,33 @@ export const isTeamMailMessage = (raw: unknown): boolean => {
   return !labels.includes('DRAFT') && !labels.includes('TRASH') && !labels.includes('SPAM')
     && (labels.includes('INBOX') || labels.includes('SENT'))
 }
+
+/**
+ * What a program outside Nessie may see: delivered mail, never a draft, spam
+ * or trash. A message without labels is refused rather than assumed ordinary.
+ */
+export const isExternalReadableMessage = (raw: unknown): boolean => {
+  if (!raw || typeof raw !== 'object' || !('labelIds' in raw) || !Array.isArray(raw.labelIds)) return false
+  const labels = raw.labelIds
+  return !labels.includes('DRAFT') && !labels.includes('SPAM') && !labels.includes('TRASH')
+}
+
+/** Filter by label before any field is projected, so a mixed thread cannot disclose an excluded message. */
+const admittedMessages = (
+  messages: unknown[],
+  sharedHistory: boolean,
+  external: GmailExternalRead | undefined,
+): unknown[] => messages.filter((message) =>
+  (!sharedHistory || isTeamMailMessage(message)) && (!external || isExternalReadableMessage(message)))
+
+const providerInit = (
+  accessToken: string,
+  external: GmailExternalRead | undefined,
+  maxResponseBytes: number,
+) => ({
+  headers: { authorization: `Bearer ${accessToken}` },
+  ...(external ? { maxResponseBytes, ...(external.signal ? { signal: external.signal } : {}) } : {}),
+})
 
 const header = (headers: Header[] | undefined, name: string): string => {
   const match = headers?.find((entry) =>
@@ -180,11 +219,6 @@ const toMessage = (
   }
 }
 
-const queryFor = (query: string | undefined, unreadOnly: boolean | undefined): string | undefined => {
-  const terms = [query?.trim(), unreadOnly ? 'is:unread' : undefined].filter(Boolean)
-  return terms.length > 0 ? terms.join(' ') : undefined
-}
-
 const metadataThreadUrl = (threadId: string): string => {
   const headers = ['From', 'Subject'].map((name) => `metadataHeaders=${name}`).join('&')
   return `${GMAIL_API_BASE}/threads/${encodeURIComponent(threadId)}?format=metadata&${headers}`
@@ -242,20 +276,25 @@ const mapBounded = async <T, R>(
 export const listGmailMailThreads = async (
   fetchImpl: FetchLike,
   accessToken: string,
-  input: { cursor?: string; pageSize: number; query?: string; unreadOnly?: boolean; sharedHistory?: boolean },
+  input: GmailMailSearchFilters & {
+    cursor?: string
+    pageSize: number
+    sharedHistory?: boolean
+    externalReader?: GmailExternalRead
+  },
 ): Promise<GmailMailThreadPage> => {
+  const external = input.externalReader
   const params: Record<string, string> = {
     maxResults: String(Math.min(Math.max(input.pageSize, 1), 100)),
   }
-  const query = queryFor(input.sharedHistory ? ['{in:inbox in:sent}', input.query].filter(Boolean).join(' ')
-    : input.query, input.unreadOnly)
+  const query = gmailMailSearchQuery(input, external ? 'external' : input.sharedHistory ? 'shared' : 'personal')
   if (query) params.q = query
   if (input.cursor) params.pageToken = input.cursor
   const listedResponse = await requestJson(
     fetchImpl,
     'threads.list',
     `${GMAIL_API_BASE}/threads?${encodeForm(params)}`,
-    { headers: { authorization: `Bearer ${accessToken}` } },
+    providerInit(accessToken, external, GMAIL_EXTERNAL_LIST_MAX_BYTES),
   )
   const { body } = listedResponse
   const listed = body as {
@@ -270,11 +309,12 @@ export const listGmailMailThreads = async (
       fetchImpl,
       'threads.get.metadata',
       metadataThreadUrl(ref.id),
-      { headers: { authorization: `Bearer ${accessToken}` } },
+      providerInit(accessToken, external, GMAIL_EXTERNAL_METADATA_MAX_BYTES),
     )
     const messages = (response.body as { messages?: unknown[] }).messages ?? []
-    return input.sharedHistory
-      ? metadataSummary(ref.id, undefined, messages.filter(isTeamMailMessage))
+    // The listed snippet is Gmail's whole-thread view; a filtered corpus uses only its admitted messages.
+    return input.sharedHistory || external
+      ? metadataSummary(ref.id, undefined, admittedMessages(messages, input.sharedHistory === true, external))
       : metadataSummary(ref.id, ref.snippet, messages)
   })
   const items = summaries.filter((summary): summary is GmailMailThreadPage['items'][number] => Boolean(summary))
@@ -291,16 +331,17 @@ export const readGmailMailThread = async (
   accessToken: string,
   threadId: string,
   sharedHistory = false,
+  externalReader?: GmailExternalRead,
 ): Promise<GmailMailConversation> => {
   const response = await requestJson(
     fetchImpl,
     'threads.get',
     `${GMAIL_API_BASE}/threads/${encodeURIComponent(threadId)}?format=full`,
-    { headers: { authorization: `Bearer ${accessToken}` } },
+    providerInit(accessToken, externalReader, GMAIL_EXTERNAL_THREAD_MAX_BYTES),
   )
   const { body } = response
   const allMessages = (body as { messages?: unknown[] }).messages ?? []
-  const rawMessages = sharedHistory ? allMessages.filter(isTeamMailMessage) : allMessages
+  const rawMessages = admittedMessages(allMessages, sharedHistory, externalReader)
   const earlierMessagesMayExist = rawMessages.length > MAX_MESSAGES
   const normalized = rawMessages.slice(-MAX_MESSAGES)
     .flatMap((message) => {

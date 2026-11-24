@@ -837,6 +837,7 @@
       "clientsRead": "Leer Clientes",
       "clientsWrite": "Trabajar en Clientes",
       "clientsSend": "Escribir a clientes",
+      "mailRead": "Leer los buzones elegidos",
       "separator": ", ",
       "websiteTools": "herramientas de sitios web",
       "codingSessionsRead": "Leer conversaciones de programación",
@@ -925,6 +926,10 @@
         "label": "Escribir a clientes",
         "detail": "Responder o iniciar conversaciones por correo/SMS y enviar o reanudar envíos colectivos revisados en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
       },
+      "mail_read": {
+        "label": "Leer los buzones elegidos",
+        "detail": "Buscar y leer los buzones que marques abajo, directamente desde Gmail o tu servidor de correo, sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído. Desactivado hasta que lo actives."
+      },
       "website_tools": {
         "label": "Usar herramientas de sitios web",
         "detail": "Leer y operar sitios registrados mediante navegadores alojados que puedes controlar. Las acciones pueden modificar o eliminar datos del sitio. Esto no concede un navegador ni un inicio de sesión."
@@ -974,7 +979,30 @@
     "teamBlocked": "No se pudo abrir {{team}} sin volver a iniciar sesión en él.",
     "continueWithout": "Continuar sin {{team}}",
     "cancelConnecting": "Cancelar",
-    "superUserTemplates": "Como superusuario de la plataforma, también le permites guardar copias de trabajo de las plantillas de agentes de Nessie. Publicarlas sigue siendo cosa tuya, en el panel de administración."
+    "superUserTemplates": "Como superusuario de la plataforma, también le permites guardar copias de trabajo de las plantillas de agentes de Nessie. Publicarlas sigue siendo cosa tuya, en el panel de administración.",
+    "mail": {
+      "chooseTitle": "Buzones que puede leer en {{team}}",
+      "automatic": "Puede buscar y leer estos buzones cuando lo decida, sin preguntarte cada vez.",
+      "retention": "El correo que ya ha leído se queda en esa app, según sus propias normas de privacidad y conservación. Revocar detiene las lecturas siguientes, pero no borra lo que haya guardado.",
+      "noneToChoose": "No tienes en {{team}} ningún buzón que una app pueda leer.",
+      "loadFailed": "No se han podido cargar tus buzones.",
+      "loading": "Cargando buzones…",
+      "personal": "Tuyo",
+      "shared": "Compartido con el equipo",
+      "later": "Deja un buzón sin marcar para mantenerlo privado. Los buzones que conectes después nunca se añaden.",
+      "clientsHistory": "Los canales de correo de Clientes no aparecen aquí. La app lee sus conversaciones con Leer Clientes, y solo lo que Clientes ha recibido.",
+      "addTeamWithMail": "Añadir el equipo con estos buzones",
+      "addTeamWithoutMail": "Añadir el equipo sin correo",
+      "credentialTitle": "Buzones que puede leer en {{team}}",
+      "credentialNone": "No puede leer ningún buzón en {{team}}.",
+      "credentialEnded": "Esta conexión ha terminado, así que no puede leer ningún buzón.",
+      "credentialChange": "Para cambiar estos buzones, revoca la conexión abajo y vuelve a conectar la app. Los buzones que conectes después nunca se añaden."
+    },
+    "mailDoorway": {
+      "title": "Pregunta a una app de IA por tu correo",
+      "mailbox": "Claude, ChatGPT o Codex pueden buscar en los buzones que elijas al conectarlos a Nessie. Añadir aquí un buzón no da acceso a ninguna app.",
+      "channel": "Una app de IA conectada a Nessie lee las conversaciones de este canal con el permiso Leer Clientes, y solo lo que Clientes ha recibido. No puede leer el buzón en sí."
+    }
   },
   "settingsGate": {
     "lockedAt": "Esta opción se configuró en el nivel {{scope}} y no se puede cambiar aquí.",

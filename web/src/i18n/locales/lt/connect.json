@@ -51,6 +51,17 @@
     "phoneVerification": "Norėdami patvirtinti telefono numerį, atidarykite programos pateiktą nuorodą ir įveskite SMS kodą „Nessie“.",
     "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
   },
+  "mail": {
+    "heading": "Klausimai apie jūsų paštą",
+    "intro": "Programa gali ieškoti ir skaityti pašto dėžutėse, kurias prijungėte prie Nessie, kad atsakytų į klausimus, pavyzdžiui: „Į kurią mano dėžutę atėjo pataisytas pasiūlymas?“. Atidarykite <strong>Klientai › Pašto dėžutės</strong> ir pasirinkite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Programa neskaito jokių laiškų, kol neleisite:",
+    "items": [
+      "<strong>Kiekvieną dėžutę pažymite patys.</strong> Patvirtinimo ekrane pažymėkite <strong>Skaityti pasirinktas pašto dėžutes</strong>, tada kiekvieną dėžutę, kurią programa gali skaityti. Matote kiekvienos adresą ir ar ji jūsų, ar bendrinama su komanda. Iš pradžių nieko nepažymėta, o kiekviena papildoma komanda turi savo pasirinkimą.",
+      "<strong>Vėliau nieko nepridedama.</strong> Vėliau prijungta dėžutė niekada neįtraukiama. Norėdami pakeisti sąrašą, atšaukite programą skiltyje <strong>Nustatymai › Saugumas › Nessie MCP</strong> ir prijunkite ją iš naujo.",
+      "<strong>Ji tik skaito.</strong> Programa gali ieškoti pasirinktose dėžutėse, kiekvieną kartą jūsų neklausdama. Ji negali siųsti, ištrinti ar pažymėti laiškų kaip perskaitytų.",
+      "<strong>Klientų el. pašto kanalai atskiri.</strong> Programa skaito kanalo pokalbius su leidimu <strong>Skaityti Klientus</strong>, ir tik tai, ką Klientai gavo."
+    ],
+    "retention": "Laiškai, kuriuos programa jau perskaitė, lieka toje programoje pagal jos pačios privatumo ir saugojimo taisykles. Atšaukus prieigą tolesnis skaitymas sustoja, bet tai, ką programa išsaugojo, neištrinama."
+  },
   "manage": {
     "heading": "Ką prijungėte — matyti ir atjungti",
     "body": "Kiekviena prijungta programa išvardyta Nessie skiltyje <strong>Nustatymai › Saugumas › Nessie MCP</strong>, nurodant, ką ji gali daryti, kurias komandas pasiekia ir kada ji paskutinį kartą buvo naudota. Panaikinti ją nutraukia iš karto. Organizacijos savininkas mato kiekvieną jungtį organizacijoje ir gali visiškai išjungti prijungimą skiltyje <strong>Administravimas › Saugumas › Nessie MCP</strong>. Prieigos raktai yra pirmame Saugumo skirtuke."
