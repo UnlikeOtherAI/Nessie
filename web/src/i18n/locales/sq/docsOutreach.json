@@ -77,6 +77,7 @@
       "Shtypni <strong>Dërgo email</strong> ose <strong>Dërgo tekst</strong>, ose <strong>Programo…</strong> për ta dërguar më vonë. Hapet mesazhi tjetër."
     ],
     "after": [
+      "Te Kutia dalëse → Të dërguara, filtroji email-et sipas rezultatit. Bisedat e kontaktit shfaqin email-et e kthyera dhe arsyen.",
       "Gjurmimi i hapjeve është aktiv si parazgjedhje. Çaktivizojeni pranë titullit të mesazhit për një email ose te cilësimet e klientëve për të gjithë ekipin. Te mesazhet e dërguara shfaqet koha kur u ngarkua imazhi. Aplikacioni i postës mund ta ngarkojë automatikisht.",
       "Nuk është në rregull? <strong>Ktheje te agjenti…</strong> kërkon një rishkrim me shënimin tuaj, që mund të zbatohet për çdo mesazh nga e njëjta kërkesë. <strong>Anashkalo</strong> e lë mënjanë një; <strong>Shqyrto sërish</strong> e kthen.",
       "Për të konfiguruar një agjent që heton një listë kompanish dhe përgatit një mesazh për çdo njërën, shihni <salesAgent>Konfiguro një agjent kërkimi shitjesh</salesAgent>.",

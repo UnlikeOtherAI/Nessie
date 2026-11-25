@@ -2,6 +2,10 @@ import { LoadMoreButton } from '../../../shared/LoadMoreButton'
 import { useTranslation } from 'react-i18next'
 
 import { useCommsConversations } from '../../../../facades/comms/hooks'
+import { useOutboxItems } from '../../../../facades/comms/outbox'
+import { outboxItemPath } from '../../../../facades/comms/outbox-model'
+import { commsReadAccessDenied } from '../../../../facades/comms/refresh'
+import { OutboxQueueRow } from '../outbox/OutboxQueueRow'
 import { useNow } from '../../../../hooks/useNow'
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { ActorName, shortId } from '../../../shared/ActorName'
@@ -16,36 +20,53 @@ export const ContactConversations = ({ contactId }: { contactId: string }) => {
   const { t } = useTranslation('commsCrm')
   const conversations = useCommsConversations({ view: 'all', sort: 'newest', contact: contactId })
   const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
+  const { t: outbox } = useTranslation('commsOutbox')
+  const bounces = useOutboxItems({ view: 'sent', contactId, delivery: 'bounced' })
+  const bounced = commsReadAccessDenied(bounces) ? [] : bounces.data?.items ?? []
   const now = useNow(60_000)
   // Opened from here, a conversation's own queue is this contact's, in every state.
   const queryString = new URLSearchParams({ view: 'all', state: 'all', contact: contactId }).toString()
   return (
-    <QueryState
-      emptyLabel={t('contact.noConversations')}
-      errorLabel={t('contact.conversationsFailed')}
-      isEmpty={rows.length === 0}
-      loadingLabel={t('contact.conversationsLoading')}
-      query={conversations}
-    >
-      {() => (
-        <div className="grid gap-3">
-          <div className="overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]">
-            {rows.map((conversation) => (
-              <CommsQueueRow
-                conversation={conversation}
-                key={conversation.id}
-                now={now}
-                queryString={queryString}
-                selected={false}
-              />
-            ))}
-          </div>
-          <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={conversations}>
-            {t('contact.moreConversations')}
+    <div className="grid gap-3">
+      {bounced.length > 0 && (
+        <section className="overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]">
+          <h3 className="px-3 py-2 text-sm font-semibold">{outbox('tracking.emailBounced')}</h3>
+          {bounced.map(item => (
+            <OutboxQueueRow item={item} key={item.id} now={now} selected={false}
+              to={outboxItemPath(item.id, { view: 'sent', delivery: 'bounced' })} />
+          ))}
+          <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact m-2" query={bounces}>
+            {outbox('queue.more')}
           </LoadMoreButton>
-        </div>
+        </section>
       )}
-    </QueryState>
+      <QueryState
+        emptyLabel={t('contact.noConversations')}
+        errorLabel={t('contact.conversationsFailed')}
+        isEmpty={rows.length === 0}
+        loadingLabel={t('contact.conversationsLoading')}
+        query={conversations}
+      >
+        {() => (
+          <div className="grid gap-3">
+            <div className="overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]">
+              {rows.map((conversation) => (
+                <CommsQueueRow
+                  conversation={conversation}
+                  key={conversation.id}
+                  now={now}
+                  queryString={queryString}
+                  selected={false}
+                />
+              ))}
+            </div>
+            <LoadMoreButton className="admin-button admin-button-secondary admin-button-compact justify-self-start" query={conversations}>
+              {t('contact.moreConversations')}
+            </LoadMoreButton>
+          </div>
+        )}
+      </QueryState>
+    </div>
   )
 }
 

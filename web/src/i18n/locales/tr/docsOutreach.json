@@ -77,6 +77,7 @@
       "<strong>E-posta gönder</strong> ya da <strong>Kısa mesaj gönder</strong>’e ya da daha sonra göndermek için <strong>Zamanla…</strong>’ya basın. Sonraki ileti açılır."
     ],
     "after": [
+      "Giden Kutusu → Gönderilenler bölümünde e-postaları sonuca göre filtreleyin. Kişinin konuşmalarında geri dönen e-postalar ve nedenleri görünür.",
       "Açılma takibi varsayılan olarak açıktır. Tek bir e-posta için mesaj başlığının yanından, tüm ekip için müşteri ayarlarından kapatabilirsiniz. Gönderilen iletilerde görselin yüklenme zamanı gösterilir. Posta uygulaması görseli otomatik yükleyebilir.",
       "Doğru değil mi? <strong>Ajana geri gönder…</strong>, notunuzla birlikte yeniden yazılmasını ister; bu, aynı istekten gelen her ileti için uygulanabilir. <strong>Atla</strong> bir iletiyi bir kenara koyar; <strong>Yeniden incele</strong> onu geri getirir.",
       "Bir şirket listesini araştırıp her biri için bir ileti hazırlayan bir ajan kurmak için bkz. <salesAgent>Bir satış araştırma ajanı kurun</salesAgent>.",

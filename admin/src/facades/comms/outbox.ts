@@ -8,6 +8,7 @@ import {
   OutboxVersionDetailSchema,
   OutboxVersionPageSchema,
   EditableSalesStageSchema, SalesRulesSchema, type SalesRulesUpdate, type SalesStageCorrection,
+  type OutboxDeliveryFilter,
   type OutboxItem,
   type OutboxItemList,
   type OutboxMessage,
@@ -91,16 +92,25 @@ export const useOutboxVersion = (id: string, version: number) => {
 const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
 
-export type OutboxListFilter = { mine?: boolean; view?: OutboxView; request?: string; conversationId?: string;
-  lifecycle?: string }
+export type OutboxListFilter = {
+  contactId?: string
+  delivery?: OutboxDeliveryFilter
+  mine?: boolean
+  view?: OutboxView
+  request?: string
+  conversationId?: string
+  lifecycle?: string
+}
 
 const filterQuery = (filter: OutboxListFilter): string => {
   const params = new URLSearchParams()
   if (filter.mine) params.set('mine', 'true')
   if (filter.view) params.set('view', filter.view)
+  if (filter.delivery) params.set('delivery', filter.delivery)
   if (filter.request) params.set('request', filter.request)
   if (filter.lifecycle) params.set('lifecycle', filter.lifecycle)
   if (filter.conversationId) params.set('conversationId', filter.conversationId)
+  if (filter.contactId) params.set('contactId', filter.contactId)
   return params.toString()
 }
 

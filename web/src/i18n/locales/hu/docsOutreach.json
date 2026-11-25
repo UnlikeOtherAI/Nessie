@@ -77,6 +77,7 @@
       "Nyomja meg az <strong>E-mail küldése</strong> vagy az <strong>SMS küldése</strong> gombot, vagy az <strong>Ütemezés…</strong> gombot, hogy később menjen ki. A következő üzenet nyílik meg."
     ],
     "after": [
+      "A Kimenő üzenetek → Elküldött nézetben eredmény szerint szűrheted az e-maileket. A kapcsolat beszélgetései mutatják a visszapattant leveleket és az okot.",
       "A megnyitáskövetés alapból be van kapcsolva. Egy levélnél az üzenet címe mellett, a csapatnál az ügyfélbeállításokban kapcsolhatja ki. Az elküldött leveleknél látható a kép betöltésének ideje. A levelezőprogram automatikusan is betöltheti.",
       "Nem jó? A <strong>Visszaküldés az ügynöknek…</strong> átírást kér az Ön megjegyzésével, amely ugyanabból a kérésből származó minden üzenetre vonatkozhat. A <strong>Kihagyás</strong> félretesz egyet; az <strong>Újra átnézés</strong> visszahozza.",
       "Ha olyan ügynököt állítana be, amely cégek listáját kutatja és mindegyikhez üzenetet készít, lásd: <salesAgent>Értékesítési kutató ügynök beállítása</salesAgent>.",

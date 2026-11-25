@@ -75,6 +75,11 @@
     "older": "Versiones anteriores"
   },
   "tracking": {
+    "emailBounced": "Correo devuelto",
+    "otherBounce": "Otro motivo de devolución",
+    "outcome": "Estado del correo",
+    "imageLoaded": "Imagen cargada",
+    "noMatches": "No hay correos con este estado.",
     "title": "Seguimiento de correos",
     "label": "Registrar aperturas",
     "policy": "Activado de forma predeterminada para el correo saliente. Al desactivarlo se borran las aperturas registradas y se desactivan los píxeles existentes. Mientras esté desactivado, los correos se enviarán sin píxel.",

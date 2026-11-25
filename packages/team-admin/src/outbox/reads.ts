@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { queueCursorBinding } from '../queue-cursor.js'
 import { Prisma } from '@prisma/client'
 import {
-  OUTBOX_LIMITS,
+  OUTBOX_BOUNCE_REASONS, OUTBOX_LIMITS,
+  type OutboxDeliveryFilter,
   DEFAULT_SALES_STAGES, SalesStageListSchema, COMMS_OPEN_STATES,
   outboxViewOfStatus,
   OutboxItemStatusSchema,
@@ -198,19 +199,57 @@ export type OutboxListOptions = {
   limit?: number
 }
 
+const deliveryWhere = (outcome: OutboxDeliveryFilter): Prisma.OutboxItemWhereInput => {
+  const email = { channel: 'email', status: 'sent' } as const
+  switch (outcome) {
+    case 'bounced': return { ...email, deliveryReport: { in: [...OUTBOX_BOUNCE_REASONS] } }
+    case 'sent': return { ...email, deliveryReport: null }
+    case 'loaded': return { ...email, firstOpenedAt: { not: null } }
+    case 'pending': return { ...email, firstOpenedAt: null, pixelToken: { not: null } }
+    case 'off': return { ...email, pixelToken: null }
+    default: return { ...email, deliveryReport: outcome }
+  }
+}
+
+// An outbound-only stream can exist before the address first appears in
+// the contact directory. Match that stream's primary address within the team.
+const contactSentItemIds = (db: OutboxDb, scope: OutboxTeamScope, contactId: string, endpointIds: string[]) =>
+  db.$queryRaw<{ id: string }[]>`
+    SELECT item.id FROM outbox_items item
+    JOIN comms_messages msg ON msg.id = item.message_id AND msg.kind = 'outbound'
+    JOIN comms_streams stream ON stream.id = msg.stream_id
+      AND stream.endpoint_id = COALESCE(item.email_sender_endpoint_id, item.endpoint_id)
+    JOIN comms_contact_identities identity ON identity.provider = 'email' AND identity.provider_scope = ''
+      AND identity.sender_key = lower(stream.customer_address)
+    WHERE item.organization_id = ${scope.organizationId}::uuid AND item.team_id = ${scope.teamId}::uuid
+      AND identity.organization_id = item.organization_id AND identity.team_id = item.team_id
+      AND identity.contact_id = ${contactId}::uuid
+      AND stream.endpoint_id = ANY(${endpointIds}::uuid[])
+      AND item.channel = 'email' AND item.status = 'sent'
+      AND item.delivery_report IN (${Prisma.join([...OUTBOX_BOUNCE_REASONS])})`
+
 export const listOutboxItems = async (
   db: OutboxDb, scope: OutboxReader, query: OutboxListQuery, options: OutboxListOptions = {},
 ): Promise<{ rows: OutboxItemRow[]; truncated: boolean }> => {
-  const view = query.view ?? (query.conversationId || query.lifecycle ? undefined : 'to_review')
-  const stage = await outboxStageScope(db, scope, options.evidenceEndpointIds ?? (options.readable ? [] : undefined))
+  const view = query.delivery || query.contactId ? 'sent' : query.view ?? (query.conversationId || query.lifecycle ? undefined : 'to_review')
+  const contactEndpoints = query.contactId ? await readableOutboxEndpointIds(db, scope) : undefined
+  const contactItems = query.contactId && contactEndpoints
+    ? await contactSentItemIds(db, scope, query.contactId, contactEndpoints) : undefined
+  if (contactItems?.length === 0) return { rows: [], truncated: false }
+  const evidence = options.evidenceEndpointIds ?? (options.readable ? [] : contactEndpoints)
+  const stage = await outboxStageScope(db, scope, evidence)
   const key = keyOf(view, query.lifecycle)
   const limit = Math.min(options.limit ?? OUTBOX_LIMITS.listItems, OUTBOX_LIMITS.listItems)
   const range = { ...(options.since ? { gte: options.since } : {}), ...(options.until ? { lte: options.until } : {}) }
+  const currentQueue = !query.delivery && !query.contactId && !query.lifecycle
+    && !query.request && !query.conversationId
   const rows = await db.outboxItem.findMany({
     where: { AND: [
       outboxReadableWhere(scope),
+      ...(contactItems ? [{ id: { in: contactItems.map(item => item.id) } }] : []),
       outboxListWhere(options.readable ?? {}, { ...query, view }),
-      ...(!query.lifecycle && !query.request && !query.conversationId ? [currentOutboxWhere] : []),
+      ...(query.delivery ? [deliveryWhere(query.delivery)] : []),
+      ...(currentQueue ? [currentOutboxWhere] : []),
       ...(query.lifecycle ? [{ salesRelationship: { ...stage, stage: query.lifecycle }, answeredByMessageId: null, status: { not: 'skipped' } }] : []),
       ...(options.since || options.until ? [viewTimeWhere(key, range)] : []),
       ...(query.mine ? [await mineWhere(db, scope)] : []),
@@ -229,7 +268,7 @@ const pageCursor = z.object({
 
 /** Current membership is resolved for every page before calling this reader. */
 export const readOutboxPage = async (db: OutboxDb, scope: OutboxScope, query: OutboxListQuery) => {
-  const view = query.view ?? (query.lifecycle || query.conversationId ? undefined : 'to_review')
+  const view = query.delivery || query.contactId ? 'sent' : query.view ?? (query.lifecycle || query.conversationId ? undefined : 'to_review')
   const binding = queueCursorBinding([scope.organizationId, scope.teamId, scope.userId], query)
   let after: OutboxPagePosition | undefined
   if (query.cursor) {

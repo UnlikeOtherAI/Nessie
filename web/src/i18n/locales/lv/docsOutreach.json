@@ -77,6 +77,7 @@
       "Nospiediet <strong>Sūtīt e-pastu</strong> vai <strong>Sūtīt īsziņu</strong>, vai <strong>Ieplānot…</strong>, lai nosūtītu vēlāk. Atveras nākamā ziņa."
     ],
     "after": [
+      "Sadaļā Izsūtne → Nosūtītie filtrējiet e-pastus pēc rezultāta. Kontaktpersonas sarunās redzami atgrieztie e-pasti un iemesls.",
       "Atvēršanas izsekošana pēc noklusējuma ir ieslēgta. Vienai vēstulei to izslēdziet blakus ziņojuma virsrakstam, bet komandai – klientu iestatījumos. Nosūtītajās vēstulēs redzams attēla ielādes laiks. Pasta lietotne to var ielādēt automātiski.",
       "Nav pareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> lūdz pārrakstīt ar jūsu piezīmi, un tā var attiekties uz katru ziņu no tā paša pieprasījuma. <strong>Izlaist</strong> atliek vienu malā; <strong>Pārskatīt vēlreiz</strong> to atgriež.",
       "Lai iestatītu aģentu, kas pēta uzņēmumu sarakstu un sagatavo ziņu katram, skatiet <salesAgent>Iestatīt pārdošanas izpētes aģentu</salesAgent>.",

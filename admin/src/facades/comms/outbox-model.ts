@@ -1,6 +1,7 @@
 import {
   OUTBOX_PATH,
   OUTBOX_VIEWS,
+  OutboxDeliveryFilterSchema, type OutboxDeliveryFilter,
   outboxViewOfStatus,
   parseOutboxEmailAddresses,
   type CommsEndpoint,
@@ -45,8 +46,14 @@ export const outboxDeliveryName = (item: OutboxItem): string =>
     ?? item.recipient.business ?? item.recipient.name
 
 /** The Outbox's narrowing, all of it in the address. */
-export type OutboxCriteria = { mine?: boolean; request?: string; lifecycle?: string; allStatuses?: boolean;
-  view: OutboxView }
+export type OutboxCriteria = {
+  delivery?: OutboxDeliveryFilter | undefined
+  mine?: boolean
+  request?: string
+  lifecycle?: string
+  allStatuses?: boolean
+  view: OutboxView
+}
 
 const isView = (value: string | null): value is OutboxView =>
   OUTBOX_VIEWS.some((view) => view === value)
@@ -57,13 +64,16 @@ export const outboxCriteria = (search: string): OutboxCriteria => {
   const request = params.get('request')
   const lifecycle = params.get('lifecycle')
   const validView = isView(view) && !(lifecycle && view === 'skipped')
+  const delivery = OutboxDeliveryFilterSchema.safeParse(params.get('delivery'))
   return { view: validView ? view : 'to_review', ...(request ? { request } : {}),
+    ...(view === 'sent' && delivery.success ? { delivery: delivery.data } : {}),
     ...(params.get('mine') === 'true' ? { mine: true } : {}), ...(lifecycle ? { lifecycle, allStatuses: !validView } : {}) }
 }
 
 const criteriaQuery = (criteria: OutboxCriteria): string => {
   const params = new URLSearchParams()
   if (!criteria.allStatuses && (criteria.lifecycle || criteria.view !== 'to_review')) params.set('view', criteria.view)
+  if (criteria.view === 'sent' && criteria.delivery) params.set('delivery', criteria.delivery)
   if (criteria.lifecycle) params.set('lifecycle', criteria.lifecycle)
   if (criteria.mine) params.set('mine', 'true')
   if (criteria.request) params.set('request', criteria.request)

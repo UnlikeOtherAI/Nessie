@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { OUTBOX_VIEWS } from '@nessie/schemas'
+import { OUTBOX_VIEWS, OutboxDeliveryFilterSchema } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../../shared/ColumnEdgeResizer'
@@ -72,6 +72,22 @@ export const OutboxQueue = ({
           </span>
         ) : null}
       </div>
+      {criteria.view === 'sent' && !criteria.allStatuses && (
+        <label className="flex shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-3 py-2 text-sm">
+          <span>{t('tracking.outcome')}</span>
+          <select className="min-w-0 flex-1" value={criteria.delivery ?? ''}
+            onChange={event => {
+              const outcome = OutboxDeliveryFilterSchema.safeParse(event.target.value)
+              void navigate(outboxPath({ ...criteria, delivery: outcome.success ? outcome.data : undefined }))
+            }}>
+            <option value="">{t('sales.all')}</option>
+            {OutboxDeliveryFilterSchema.options.map(outcome => <option key={outcome} value={outcome}>
+              {t(outcome === 'loaded' ? 'tracking.imageLoaded' : outcome === 'bounced' ? 'tracking.emailBounced'
+                : outcome === 'failed' ? 'tracking.otherBounce' : `tracking.${outcome}`)}
+            </option>)}
+          </select>
+        </label>
+      )}
       {request || criteria.mine ? (
         <FilterChipList
           chips={[
@@ -86,7 +102,9 @@ export const OutboxQueue = ({
         {onListRetry && <p role="alert" className="m-3 text-sm">{t('queue.unavailable')}{' '}
           <button type="button" className="text-[color:var(--lnk)] underline" onClick={onListRetry}>{t('history.retry')}</button>
         </p>}
-        {loading || (onListRetry && !rows.length) ? null : criteria.mine && rows.length === 0 ? (
+        {loading || (onListRetry && !rows.length) ? null : criteria.delivery && rows.length === 0 ? (
+          <EmptyState className="m-3">{t('tracking.noMatches')}</EmptyState>
+        ) : criteria.mine && rows.length === 0 ? (
           <EmptyState className="m-3">{t('empty.mine')}</EmptyState>
         ) : firstTime ? (
           <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>

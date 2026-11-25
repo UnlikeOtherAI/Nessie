@@ -77,6 +77,7 @@
       "Tryck på <strong>Skicka e-post</strong> eller <strong>Skicka sms</strong>, eller <strong>Schemalägg…</strong> för att skicka det senare. Nästa meddelande öppnas."
     ],
     "after": [
+      "I Utkorg → Skickat kan du filtrera mejl efter resultat. Kontaktens konversationer visar mejl som kommit i retur och orsaken.",
       "Öppningsspårning är på som standard. Stäng av den vid meddelandets rubrik för ett mejl eller i kundinställningarna för hela teamet. Under Skickat visas när bilden laddades. Mejlappar kan ladda den automatiskt.",
       "Inte rätt? <strong>Skicka tillbaka till agenten…</strong> begär en omskrivning med din anteckning, vilket kan gälla varje meddelande från samma begäran. <strong>Hoppa över</strong> lägger ett åt sidan; <strong>Granska igen</strong> hämtar tillbaka det.",
       "För att sätta upp en agent som undersöker en lista med företag och förbereder ett meddelande för varje, se <salesAgent>Sätt upp en säljresearchagent</salesAgent>.",

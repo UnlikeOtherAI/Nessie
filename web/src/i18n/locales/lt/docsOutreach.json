@@ -77,6 +77,7 @@
       "Paspauskite <strong>Siųsti el. laišką</strong> arba <strong>Siųsti SMS</strong>, arba <strong>Planuoti…</strong>, kad išsiųstumėte vėliau. Atsidaro kita žinutė."
     ],
     "after": [
+      "Skiltyje Siunčiami → Išsiųsti filtruokite laiškus pagal rezultatą. Kontakto pokalbiuose rodomi grąžinti laiškai ir jų grąžinimo priežastys.",
       "Atidarymų stebėjimas įjungtas pagal numatytąsias nuostatas. Vienam laiškui jį išjunkite šalia žinutės antraštės, komandai – klientų nuostatose. Išsiųstuose laiškuose rodoma, kada įkeltas vaizdas. Pašto programa gali jį įkelti automatiškai.",
       "Ne taip? <strong>Grąžinti agentui…</strong> prašo perrašyti su jūsų pastaba, ir ji gali būti taikoma visoms žinutėms iš tos pačios užklausos. <strong>Praleisti</strong> atideda vieną į šalį; <strong>Peržiūrėti dar kartą</strong> ją grąžina.",
       "Norėdami nustatyti agentą, kuris tiria įmonių sąrašą ir parengia žinutę kiekvienai, žr. <salesAgent>Nustatyti pardavimų tyrimų agentą</salesAgent>.",
