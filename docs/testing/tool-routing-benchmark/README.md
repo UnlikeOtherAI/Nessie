@@ -2,6 +2,10 @@
 
 Use [benchmarks.csv](benchmarks.csv) to track case-level results across Nessie commits, model builds and routing policies. Compare arms only when budgets, permissions, failure handling and scoring agree. Each row represents one attempted assignment. The run's JSONL file contains the model timings, tools, arguments, and final answer for each row. All fixtures use invented records. The [November 24 results](2026-11-24.md) report the first Maxis runs. Raw measurements accumulate in [trials.csv](trials.csv).
 
+## Agent base prompt
+
+The [real-conversation benchmark](base-prompt.md) measures the complete first request on Strata, including every advertised tool schema. The [per-run CSV](base-prompt.csv) records model requests, tool receipts, answers, timings and notes by source revision. These runs use the ordinary Nessie chat and worker path on a development installation.
+
 ## Experiments
 
 The main agent receives a user's question about an invoice. In the **direct** arm it can call a record reader. In **worker** it can give a natural-language task to an isolated helper. In **choice** it sees both tools. The helper receives the task the parent actually wrote, a fresh conversation, and the reader. The parent receives the helper's answer. Both use real local chat completions and the fixture executes the model's actual tool calls. Version 1 gives each loop its own five-turn allowance and permits two handoffs. A worker exhausting its allowance terminates the entire trial. Raw arm totals therefore reflect different allowances and failure handling.

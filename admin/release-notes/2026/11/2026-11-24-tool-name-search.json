@@ -3,6 +3,7 @@
   "title": "More precise agent tool searches",
   "changes": [
     "An agent searching for a specific tool name gets a smaller set of matches and clearer feedback when the operation is unavailable.",
-    "A refused checklist write tells the agent which source restriction prevented the save."
+    "A refused checklist write tells the agent which source restriction prevented the save.",
+    "Agents start with shorter instructions and can call a tool already on hand without searching for it first."
   ]
 }
