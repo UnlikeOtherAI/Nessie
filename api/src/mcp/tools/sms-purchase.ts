@@ -9,13 +9,17 @@ const spending = { effect: 'write', scope: 'clients_send', openWorld: true } as 
 
 export const smsPurchaseTools = (): McpToolDefinition[] => [
   smsAdminTool({
-    ...spending, name: 'number_purchase', title: 'Open checkout for an SMS number',
-    description: 'Choose the exact number and monthly quote from nessie_clients_sms_inventory and open a checkout '
-      + 'the person must complete. Supply the accepted quote ID and reuse the idempotency key for the same purchase.',
+    ...spending, name: 'number_purchase', title: 'Open checkout for a phone number',
+    description: 'Open checkout after the person chooses the exact number and accepts the current monthly price '
+      + 'from nessie_clients_sms_inventory. Use the same approved application and pass the required text and '
+      + 'call capabilities. Give the person the checkout link and reuse the key for retries of this purchase.',
   }, {
     applicationId: z.string().uuid(), number: SmsE164, name: z.string().trim().min(1).max(120),
     description: z.string().max(1000), quoteId: z.string().min(1), addressId: z.string().uuid().nullable(),
-    idempotencyKey: z.string().uuid(), allowCalls: z.boolean().optional(),
+    idempotencyKey: z.string().uuid(),
+    requireSms: z.boolean().optional().describe('Require texting. Defaults to true. Set false for a voice-only number.'),
+    requireVoice: z.boolean().optional().describe('Require call capability for this purchase.'),
+    allowCalls: z.boolean().optional().describe('Enable calls on the number. Defaults to false.'),
   }, (input, { sms, actor, teamId }) => acquireSmsNumber(sms, actor, input, teamId)),
   smsAdminTool({
     name: 'payment_status', title: 'Check SMS checkout status', effect: 'read', scope: 'clients_read', openWorld: true,

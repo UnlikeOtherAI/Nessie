@@ -5,8 +5,9 @@ import type { SmsProviderContext } from '@nessie/team-admin'
 export const smsProviderFixture = () => {
   const sid = (prefix: string) => prefix + randomUUID().replaceAll('-', '')
   const accountSid = sid('AC'), regulationSid = sid('RN'), czRegulationSid = sid('RN'), bundleSid = sid('BU')
+  const czNationalRegulationSid = sid('RN')
   const requests: { path: string; method: string }[] = []
-  const controls: { loseNext: string | null; compliant: boolean } = { loseNext: null, compliant: true }
+  const controls = { loseNext: null as string | null, compliant: true, localRentalTypes: ['local', 'national'] }
   const requirements = { end_user: [{ fields: ['business_name'], detailed_fields: [{
     machine_name: 'business_name', friendly_name: 'Business name', description: 'Registered legal business name',
   }] }], supporting_document: [[{ name: 'Business address', type: 'document', requirement_name: 'address',
@@ -46,10 +47,20 @@ export const smsProviderFixture = () => {
       account_sid: accountSid, from: '+447700900999', to: '+447700900123', direction: 'inbound',
       status: 'received', error_code: null,
       date_created: new Date(Date.now() - 5000).toUTCString() })
+    const subresources = (country: string) => {
+      const base = `/2010-04-01/Accounts/${accountSid}/AvailablePhoneNumbers/${country}`
+      return { mobile: `${base}/Mobile.json`, ...(country === 'CZ' ? { local: `${base}/Local.json` } : {}) }
+    }
     if (path.endsWith('/AvailablePhoneNumbers.json')) return json({ countries: ['GB', 'CZ'].map((country) => ({
       country: country === 'GB' ? 'United Kingdom' : 'Czech Republic', country_code: country,
-      subresource_uris: { mobile: `/2010-04-01/Accounts/${accountSid}/AvailablePhoneNumbers/${country}/Mobile.json` },
+      subresource_uris: subresources(country),
     })), uri: path })
+    if (path.endsWith('/AvailablePhoneNumbers/CZ.json')) return json({ country_code: 'CZ', subresource_uris: subresources('CZ') })
+    if (path.endsWith('/AvailablePhoneNumbers/CZ/Local.json')) return json({ available_phone_numbers: [{
+      phone_number: '+420910000123', iso_country: 'CZ', address_requirements: 'none', capabilities: { sms: false, voice: true },
+    }] })
+    if (path === '/v1/PhoneNumbers/Countries/CZ') return json({ iso_country: 'CZ',
+      phone_number_prices: controls.localRentalTypes.map(number_type => ({ number_type, current_price: '3.00' })) })
     if (/AvailablePhoneNumbers\/(GB|CZ)\/Mobile.json$/.test(path)) {
       const country = path.includes('/CZ/') ? 'CZ' : 'GB'
       return json({ available_phone_numbers: [{ phone_number: country === 'GB' ? '+447700900124' : '+420790000123',
@@ -57,6 +68,9 @@ export const smsProviderFixture = () => {
     }
     if (path.endsWith('/Regulations')) {
       const country = url.searchParams.get('IsoCountry')
+      if (country === 'CZ' && url.searchParams.get('NumberType') === 'national') return page([{
+        sid: czNationalRegulationSid, iso_country: country, number_type: 'national', end_user_type: 'business', requirements,
+      }])
       return page([{ sid: country === 'CZ' ? czRegulationSid : regulationSid, iso_country: country,
         number_type: 'mobile', end_user_type: 'business', requirements }])
     }
