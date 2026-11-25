@@ -10,6 +10,7 @@
     "unknown": "The draft may already be in Outbox. Check it to continue."
   },
   "sales": {
+    "unsent": "Not sent yet",
     "address": "Address",
     "correctionFailed": "The stage could not be saved. Check the current stage and try again.",
     "title": "Sales lifecycle",
@@ -119,6 +120,7 @@
     "truncated": "Showing the first 500. Answer these to see the rest."
   },
   "empty": {
+    "unsent": "No messages are waiting to be sent.",
     "lifecycle": "No messages in this stage match your filters.",
     "openQueue": "Open queue",
     "firstTitle": "Nothing to review yet",

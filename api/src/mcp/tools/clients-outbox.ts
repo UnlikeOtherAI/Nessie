@@ -127,7 +127,7 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
       + 'lifecycle for a stage, and nextCursor for the next page. Give itemId alone to open any authorised item. '
       + 'With itemId, history lists previous versions, beforeVersion pages them and version opens one saved body.',
     inputSchema: {
-      ...OutboxListQuerySchema.shape,
+      ...OutboxListQuerySchema.omit({ unsent: true }).shape,
       itemId: z.string().uuid().optional(), history: z.boolean().optional(),
       beforeVersion: OutboxVersionNumberSchema.optional(),
       version: OutboxVersionNumberSchema.optional(),

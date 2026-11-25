@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Een gesprek door de verkoopfasen volgen",
     "text": [
+      "Kies in de levenscyclus van het Postvak UIT ‘Nog niet verzonden’ om berichten te zien die op beoordeling wachten, gepland zijn of naar de agent zijn teruggestuurd.",
       "Open in Klanten de levenscyclus in Postvak UIT of Postvak IN. Alleen fasen met berichten zijn zichtbaar. Na de eerste bevestigde verzending blijft het bericht als koud contact in Postvak UIT. Een antwoord van de klant verplaatst het hele gesprek naar Postvak IN. Daar kun je een vervolgbericht voorbereiden en het in de huidige fase in Postvak UIT controleren.",
       "Onder een concept of verzonden bericht vind je de versiegeschiedenis. Teambeheerders bewerken de fasen en instructies via Beheer › Klanten › Klantgegevens › Verkoopcyclus. Jev gebruikt die instructies om relaties in te delen."
     ]

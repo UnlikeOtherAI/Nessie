@@ -92,7 +92,7 @@ const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
 
 export type OutboxListFilter = { mine?: boolean; view?: OutboxView; request?: string; conversationId?: string;
-  lifecycle?: string }
+  lifecycle?: string; unsent?: boolean }
 
 const filterQuery = (filter: OutboxListFilter): string => {
   const params = new URLSearchParams()
@@ -100,6 +100,7 @@ const filterQuery = (filter: OutboxListFilter): string => {
   if (filter.view) params.set('view', filter.view)
   if (filter.request) params.set('request', filter.request)
   if (filter.lifecycle) params.set('lifecycle', filter.lifecycle)
+  if (filter.unsent) params.set('unsent', 'true')
   if (filter.conversationId) params.set('conversationId', filter.conversationId)
   return params.toString()
 }
