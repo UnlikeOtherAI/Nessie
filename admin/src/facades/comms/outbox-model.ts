@@ -1,5 +1,6 @@
 import {
   OUTBOX_PATH,
+  OUTBOX_UNSENT_VIEWS,
   OUTBOX_VIEWS,
   OutboxDeliveryFilterSchema, type OutboxDeliveryFilter,
   outboxViewOfStatus,
@@ -7,6 +8,7 @@ import {
   type CommsEndpoint,
   type OutboxItem,
   type OutboxView,
+  type OutboxViewCounts,
 } from '@nessie/schemas'
 
 /**
@@ -51,6 +53,7 @@ export type OutboxCriteria = {
   mine?: boolean
   request?: string
   lifecycle?: string
+  unsent?: boolean
   allStatuses?: boolean
   view: OutboxView
 }
@@ -62,19 +65,23 @@ export const outboxCriteria = (search: string): OutboxCriteria => {
   const params = new URLSearchParams(search)
   const view = params.get('view')
   const request = params.get('request')
-  const lifecycle = params.get('lifecycle')
-  const validView = isView(view) && !(lifecycle && view === 'skipped')
+  const unsent = params.get('unsent') === 'true'
+  const lifecycle = unsent ? null : params.get('lifecycle')
+  const validView = isView(view) && !(lifecycle && view === 'skipped') && (!unsent || isOutboxUnsent(view))
   const delivery = OutboxDeliveryFilterSchema.safeParse(params.get('delivery'))
   return { view: validView ? view : 'to_review', ...(request ? { request } : {}),
-    ...(view === 'sent' && delivery.success ? { delivery: delivery.data } : {}),
-    ...(params.get('mine') === 'true' ? { mine: true } : {}), ...(lifecycle ? { lifecycle, allStatuses: !validView } : {}) }
+    ...(validView && view === 'sent' && delivery.success ? { delivery: delivery.data } : {}),
+    ...(params.get('mine') === 'true' ? { mine: true } : {}),
+    ...(unsent ? { unsent: true, allStatuses: !validView } : {}),
+    ...(lifecycle ? { lifecycle, allStatuses: !validView } : {}) }
 }
 
 const criteriaQuery = (criteria: OutboxCriteria): string => {
   const params = new URLSearchParams()
-  if (!criteria.allStatuses && (criteria.lifecycle || criteria.view !== 'to_review')) params.set('view', criteria.view)
-  if (criteria.view === 'sent' && criteria.delivery) params.set('delivery', criteria.delivery)
+  if (!criteria.allStatuses && (criteria.lifecycle || criteria.unsent || criteria.view !== 'to_review')) params.set('view', criteria.view)
+  if (!criteria.unsent && criteria.view === 'sent' && criteria.delivery) params.set('delivery', criteria.delivery)
   if (criteria.lifecycle) params.set('lifecycle', criteria.lifecycle)
+  if (criteria.unsent) params.set('unsent', 'true')
   if (criteria.mine) params.set('mine', 'true')
   if (criteria.request) params.set('request', criteria.request)
   return params.size > 0 ? `?${params.toString()}` : ''
@@ -88,8 +95,14 @@ export const outboxItemPath = (id: string, criteria: OutboxCriteria): string =>
 /** The list an item is shown in: one being sent sits with the sent ones. */
 export const outboxViewOf = (item: Pick<OutboxItem, 'status'>): OutboxView => outboxViewOfStatus(item.status)
 
+const isOutboxUnsent = (status: OutboxItem['status']): boolean => OUTBOX_UNSENT_VIEWS.some(view => view === status)
+
+export const outboxUnsentCount = (counts: OutboxViewCounts): number =>
+  OUTBOX_UNSENT_VIEWS.reduce((total, view) => total + counts[view], 0)
+
 export const outboxItemsIn = (items: readonly OutboxItem[], criteria: OutboxCriteria): OutboxItem[] =>
   items.filter((item) => (criteria.allStatuses || outboxViewOf(item) === criteria.view)
+    && (!criteria.unsent || isOutboxUnsent(item.status))
     && (!criteria.lifecycle || item.lifecycle === criteria.lifecycle && item.status !== 'skipped')
     && (!criteria.request || item.requestId === criteria.request))
 

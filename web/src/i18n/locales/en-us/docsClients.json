@@ -9,6 +9,7 @@
     "title": "Where to find it",
     "items": [
       "Press <strong>Clients</strong> in the main navigation. It opens on the <strong>Dashboard</strong>.",
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device.",
       "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
       "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Follow a conversation through the sales stages",
     "text": [
+      "Under Lifecycle in Outbox, choose Not sent yet to see messages waiting for review, scheduled to send, or back with the agent.",
       "In Clients, open Lifecycle in Outbox or Inbox. Only stages with messages appear. After the first send is accepted, the message stays in Outbox as Contacted · Cold. A customer reply moves the whole thread to Inbox. Prepare a follow-up there to review it in Outbox at the current stage.",
       "Open Revision history below a draft or sent message to read earlier versions. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
     ]

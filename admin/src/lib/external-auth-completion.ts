@@ -1,5 +1,6 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
 import { readTeamAddressHandoffUrl, readTenantHandoffUrl } from './browser-handoff'
+import { readChatMessageTarget } from './chat-message-link'
 import { readInvitationTarget } from './invitation-return'
 import { CHOOSE_USE_PATH } from './family-sign-up'
 import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
@@ -103,7 +104,9 @@ export const completeExternalAuthCallback = async (input: {
   // only ever be a route this app owns, and it must resolve in any team for the
   // same reason `/channels` is the default.
   const capturedPath = safeReturnPath(claim.pending.returnPath, DEFAULT_RETURN_PATH)
-  const invitationReturn = readInvitationTarget(new URL(capturedPath, 'https://nessie.invalid').search)
+  const captured = new URL(capturedPath, 'https://nessie.invalid')
+  const invitationReturn = readInvitationTarget(captured.search)
+    ?? (captured.pathname === LOGIN_PATH ? readChatMessageTarget(captured.search) : null)
   const leavesCurrentPlace = Boolean(claim.pending.targetTeam || claim.pending.addAccount)
   const arrivalPath = leavesCurrentPlace && !invitationReturn ? DEFAULT_RETURN_PATH : capturedPath
   const successPath = safeReturnPath(claim.pending.successPath, arrivalPath)

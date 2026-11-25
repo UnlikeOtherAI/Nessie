@@ -146,6 +146,7 @@ export type WsEventMap = {
     replyParticipantIds: string[]
   }
   'thread.read': {
+    refreshReadState?: boolean
     rootMessageId?: string
     threadId: ThreadId
   }

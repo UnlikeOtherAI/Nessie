@@ -15,6 +15,13 @@ test('stage pages bind scope and filters, handle ties, and redact restricted evi
     await f.prepare(Array.from({ length: 20 }, (_, i) => f.message(`pub-${start + i}@example.test`)))
   }
   assert.equal((await outboxSummary(f.prisma, scope)).lifecycleReady, false)
+  const draftQuery = { unsent: 'true' } as const
+  const drafts = await readOutboxPage(f.prisma, scope, draftQuery)
+  assert.ok(drafts?.nextCursor)
+  const moreDrafts = await readOutboxPage(f.prisma, scope, { ...draftQuery, cursor: drafts.nextCursor })
+  assert.ok(moreDrafts)
+  assert.equal(new Set([...drafts.rows, ...moreDrafts.rows].map(row => row.id)).size, 60)
+  assert.equal(await readOutboxPage(f.prisma, scope, { cursor: drafts.nextCursor }), null)
   await f.prisma.team.update({ where: { id: f.team.id }, data: { salesLifecycleReadyAt: new Date() } })
   const now = new Date()
   await f.prisma.outboxItem.updateMany({ where: { teamId: f.team.id }, data: { queueEnteredAt: now } })
@@ -60,6 +67,7 @@ test('stage pages bind scope and filters, handle ties, and redact restricted evi
     status: 'sent', sendKey: randomUUID(), answeredByMessageId: reply.id,
   } })
   assert.equal((await listOutboxItems(f.prisma, scope, { view: 'sent' }, options)).rows.length, 0)
+  assert.equal((await listOutboxItems(f.prisma, scope, draftQuery)).rows.length, 59)
   assert.equal((await listOutboxItems(f.prisma, scope, { view: 'sent', request: item.requestId! }, options)).rows.length, 1)
   await f.prisma.team.update({ where: { id: f.team.id }, data: { salesLifecycleReadyAt: null } })
   assert.equal((await listOutboxItems(f.prisma, scope, { view: 'sent' })).rows.length, 1)
@@ -125,7 +133,13 @@ test('summary counts only visible channels and excludes conversations with restr
   assert.deepEqual(new Map(allowed.requests.map(({ id, waiting }) => [id, waiting])),
     new Map([[mixed.request.id, 2], [privateOnly.request.id, 1]]))
   assert.equal(allowed.lifecycle?.find(stage => stage.key === 'uncontacted')?.count, 3)
-  assert.equal(allowed.inboxLifecycle?.find(stage => stage.key === 'uncontacted')?.count, 3)
+  assert.deepEqual(allowed.inboxLifecycle, [], 'inbound conversations alone do not open the sales lifecycle')
+
+  const markSent = async (id: string) => f.prisma.outboxItem.update({ where: { id }, data: {
+    status: 'sent', sendKey: randomUUID(), sentAt: new Date(),
+  } })
+  await markSent(privateOnly.created[0]!.id)
+  assert.equal((await outboxSummary(f.prisma, f.scope())).inboxLifecycle?.find(stage => stage.key === 'uncontacted')?.count, 3)
 
   const scope = f.scope(f.teammate.id)
   const restricted = await outboxSummary(f.prisma, scope)
@@ -133,7 +147,11 @@ test('summary counts only visible channels and excludes conversations with restr
   assert.deepEqual(restricted.requests.map(({ id, waiting }) => ({ id, waiting })),
     [{ id: mixed.request.id, waiting: 1 }])
   assert.equal(restricted.lifecycle?.find(stage => stage.key === 'uncontacted')?.count, 1)
-  assert.equal(restricted.inboxLifecycle?.find(stage => stage.key === 'uncontacted')?.count, 1)
+  assert.deepEqual(restricted.inboxLifecycle, [], 'an unreadable send does not reveal that a lifecycle exists')
+  assert.deepEqual((await listOutboxItems(f.prisma, scope, { unsent: 'true' })).rows.map(row => row.id),
+    [publicItem.created[0]!.id])
+  await markSent(publicItem.created[0]!.id)
+  assert.equal((await outboxSummary(f.prisma, scope)).inboxLifecycle?.find(stage => stage.key === 'uncontacted')?.count, 1)
 
   await f.prisma.commsEndpoint.update({ where: { id: f.sms.id }, data: { grantRequired: true } })
   const empty = await outboxSummary(f.prisma, scope)

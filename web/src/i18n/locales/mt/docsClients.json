@@ -9,6 +9,7 @@
     "title": "Fejn issibha",
     "items": [
       "Agħfas <strong>Clients</strong> fin-navigazzjoni ewlenija. Tiftaħ fuq il-<strong>Dashboard</strong>.",
+      "Iftaħ <strong>Calendars</strong> eżatt fuq <strong>Outbox</strong>. It-taqsima tibda magħluqa u tiftakar l-għażla tiegħek fuq dan l-apparat.",
       "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad ringiela għal kull kanal taħt <strong>Kontijiet</strong> u waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>. Il-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>, u l-+ ħdejn <strong>Inbox</strong> jiftaħ <strong>Żid kanal</strong>.",
       "<strong>Kompiti</strong>, fuq nett tal-menu, jelenka l-follow-ups li t-tim tiegħek għandu jagħmel.",
       "L-issettjar għat-tim kollu jinsab taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong> u <strong>Lingwi u traduzzjoni</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Segwi konverżazzjoni mill-istadji tal-bejgħ",
     "text": [
+      "Fiċ-Ċiklu tal-ħajja tal-Kaxxa tal-Ħruġ, agħżel “Għadhom ma ntbagħtux” biex tara l-messaġġi li qed jistennew reviżjoni, huma skedati jew intbagħtu lura lill-aġent.",
       "Taħt Klijenti, iftaħ iċ-ċiklu tal-ħajja fil-kaxxa tal-ħruġ jew tad-dħul. Jidhru biss l-istadji li fihom messaġġi. Wara l-ewwel konferma li l-messaġġ intbagħat, jibqa’ fil-kaxxa tal-ħruġ bħala kuntatt kiesaħ. Meta jwieġeb il-klijent, il-konverżazzjoni kollha tmur fil-kaxxa tad-dħul. Hemm tista’ tħejji messaġġ ieħor biex tirrevedih fil-kaxxa tal-ħruġ fl-istadju attwali.",
       "Il-verżjonijiet preċedenti jinsabu fl-istorja tar-reviżjonijiet taħt l-abbozz jew il-messaġġ mibgħut. L-amministraturi tat-tim ibiddlu l-istadji u l-istruzzjonijiet taħt Amministrazzjoni › Klijenti › Rekords tal-klijenti › Ċiklu tal-bejgħ. Jev juża dawn l-istruzzjonijiet biex jikklassifika r-relazzjonijiet."
     ]

@@ -1,5 +1,6 @@
 import {
   DEFAULT_SALES_STAGES,
+  OUTBOX_UNSENT_VIEWS,
   SalesRulesUpdateSchema,
   OutboxItemRevisionSchema,
   OutboxItemScheduleSchema,
@@ -103,11 +104,13 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 }
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
-  options: { changed?: boolean; held?: boolean; unsaved?: boolean; readonly?: boolean;
+  options: { changed?: boolean; held?: boolean; unsaved?: boolean; readonly?: boolean; legacy?: boolean;
+    historicalBounce?: boolean;
     mediaRefusals?: (message: OutboxItem['message']) => EmailMediaRefusal[] } = {}): void => {
   let stages = DEFAULT_SALES_STAGES
   let version = 0
   let items: OutboxItem[] = seed.map(item => {
+    if (options.legacy) return item
     const lifecycle = item.lifecycle ?? (item.status === 'sent' ? 'cold' : 'uncontacted')
     const stage = stages.find(candidate => candidate.key === lifecycle)
     return { ...item, ...(item.id === ID.bell ? { contentVersion: 22 } : {}), lifecycle,
@@ -161,9 +164,9 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       return { enabled, canManage: true }
     } },
     { method: 'GET', pattern: /^\/summary$/, handle: () => ({
-      counts: countsOf(items),
-      lifecycleReady: true,
-      lifecycle: stages.flatMap(stage => {
+      counts: countsOf(options.historicalBounce ? [] : items),
+      lifecycleReady: !options.legacy,
+      lifecycle: options.legacy ? [] : stages.flatMap(stage => {
         const count = items.filter(item => item.lifecycle === stage.key && item.status !== 'skipped').length
         return count ? [{ ...stage, count }] : []
       }),
@@ -175,10 +178,16 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     { method: 'GET', pattern: /^\/items$/, handle: (_match, _body, query) => {
       const conversationId = query.get('conversationId')
       const view = query.get('view') as OutboxView | null
+      if (options.historicalBounce) {
+        const delivery = query.get('delivery')
+        return { items: delivery === 'bounced' || delivery === 'failed_full' ? items : [], truncated: false }
+      }
       const request = query.get('request')
       const stage = query.get('lifecycle')
+      const unsent = query.get('unsent') === 'true'
       return { items: items.filter((item) => (conversationId ? item.sent?.conversationId === conversationId
-        : stage && !view ? item.status !== 'skipped' : outboxViewOfStatus(item.status) === (view ?? 'to_review'))
+        : (!view && (stage || unsent)) || outboxViewOfStatus(item.status) === (view ?? 'to_review'))
+        && (!unsent || OUTBOX_UNSENT_VIEWS.some(status => status === item.status))
         && (!stage || item.lifecycle === stage && item.status !== 'skipped') && (!request || item.requestId === request)),
       truncated: false }
     } },

@@ -35,6 +35,9 @@ INSERT INTO outbox_items(id,organization_id,team_id,request_id,endpoint_id,chann
   SELECT md5('bench-item-'||p.n||'-'||seq)::uuid,:'org',:'team',:'request',p.endpoint,'email',p.address,
     p.address,'Requested follow-up','Hello','Hello',p.n||'-'||seq,
     timestamp '2026-02-01' + seq * interval '1 minute',now() FROM bench_people p CROSS JOIN generate_series(1,25) seq;
+-- Keep Inbox lifecycle enabled by a sent Outbox item on a channel visible to the benchmark reader.
+UPDATE outbox_items SET status='sent',sent_at=now(),send_key=md5('bench-send')::uuid
+  WHERE id=md5('bench-item-20-1')::uuid;
 UPDATE sales_relationships r SET stage=CASE WHEN p.n%499=0 THEN 'prospect' ELSE 'cold' END
   FROM bench_people p WHERE r.team_id=:'team' AND r.address=p.address;
 ANALYZE sales_relationships;

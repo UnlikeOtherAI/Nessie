@@ -217,6 +217,7 @@ export const ChannelMessageBody = ({
       ) : null}
       {!isEditingMessage ? (
         <ChannelMessageActions
+          menuMessage={projectedReceipt || message.restricted || message.deletedAt ? undefined : message}
           readOnly={readOnly}
           canDelete={canDelete}
           canEdit={canEdit && !message.requiresConfirmation}

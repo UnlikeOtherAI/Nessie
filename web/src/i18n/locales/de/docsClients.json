@@ -9,6 +9,7 @@
     "title": "Wo Sie es finden",
     "items": [
       "Drücken Sie in der Hauptnavigation auf <strong>Clients</strong>. Es öffnet sich auf dem <strong>Dashboard</strong>.",
+      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong>. Der Bereich ist standardmäßig eingeklappt und merkt sich Ihre Auswahl auf diesem Gerät.",
       "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert, und das + neben <strong>Posteingang</strong> öffnet <strong>Kanal hinzufügen</strong>.",
       "<strong>Aufgaben</strong>, oben im Menü, listet die Nachfassaktionen auf, die Ihr Team erledigen muss.",
       "Einstellungen für das ganze Team finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong> und <strong>Sprachen & Übersetzung</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Gesprächsverläufe nach Vertriebsphase verfolgen",
     "text": [
+      "Wähle unter Lebenszyklus im Postausgang „Noch nicht gesendet“, um Nachrichten zu sehen, die zur Prüfung anstehen, geplant sind oder an den Agenten zurückgegeben wurden.",
       "Öffne in Kunden den Lebenszyklus im Postausgang oder Posteingang. Dort erscheinen nur Phasen mit Nachrichten. Nach dem ersten bestätigten Versand bleibt die Nachricht als kalter Kontakt im Postausgang. Antwortet der Kunde, erscheint die gesamte Unterhaltung im Posteingang. Dort kannst du eine Folgenachricht vorbereiten und im Postausgang in derselben Phase prüfen.",
       "Unter einem Entwurf oder einer gesendeten Nachricht findest du den Versionsverlauf. Teamadmins bearbeiten die Phasen und ihre Beschreibungen unter Admin › Kunden › Kundendatensätze › Vertriebszyklus. Jev ordnet Beziehungen anhand dieser Regeln ein."
     ]

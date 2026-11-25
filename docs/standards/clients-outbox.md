@@ -373,9 +373,11 @@ share eligible documents while sending.
 - **Home:** Clients › Outbox, a section above Inbox (`outbox-menu-group.ts`,
   fed by `useOutboxSummary` in `CommsSidebarNav`). Its rows are the five
   lists. To review, Scheduled and With the agent carry a count. Lifecycle
-  lists the team's stages with current work. The Inbox uses the same stages
-  for open conversations. Each section hides empty stages and disappears when
-  it has no qualifying rows. Original request cards remain reachable.
+  starts with Not sent yet when there are items in To review, Scheduled or
+  With the agent. That filter works before sales stages are enabled. The
+  Inbox uses the team's stages for open conversations once the reader has
+  visible Outbox send history. Each fold hides empty queues and disappears
+  when it has no qualifying rows. Original request cards remain reachable.
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
   as the Inbox lays out, and one of them at a time on a phone.

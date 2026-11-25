@@ -10,6 +10,7 @@
     "unknown": "Le brouillon est peut-être déjà dans la boîte d’envoi. Vérifiez-le pour continuer."
   },
   "sales": {
+    "unsent": "Pas encore envoyés",
     "address": "Adresse",
     "correctionFailed": "Impossible d’enregistrer l’étape. Vérifiez l’étape actuelle et réessayez.",
     "title": "Cycle de vente",
@@ -124,6 +125,7 @@
     "truncated": "Les 500 premiers sont affichés. Répondez-y pour voir la suite."
   },
   "empty": {
+    "unsent": "Aucun message n’est en attente d’envoi.",
     "lifecycle": "Aucun message à cette étape ne correspond à vos filtres.",
     "openQueue": "Ouvrir la file",
     "firstTitle": "Rien à vérifier pour l'instant",

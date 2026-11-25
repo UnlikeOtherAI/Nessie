@@ -74,6 +74,21 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
   assert.equal((await counts()).get(s.threadId), 0)
   assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
   assert.equal(await loadPushBadgeCount(prisma, badgeInput), 0)
+  const rootMark = { ...input, rootMessageId: rootA.id, lastReadMessageId: rootA.id, unread: true as const }
+  assert.equal(await markThreadRead(prisma, rootMark), true)
+  await markThreadRead(prisma, { ...input, preserveUnreadMarks: true })
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
+  await markThreadRead(prisma, input)
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
+  const manual = { ...input, rootMessageId: rootA.id, lastReadMessageId: first.id, unread: true as const }
+  assert.equal(await markThreadRead(prisma, manual), true)
+  assert.equal(await markThreadRead(prisma, manual), true)
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
+  await markThreadRead(prisma, input)
+  await markThreadRead(prisma, { ...input, rootMessageId: rootA.id, preserveUnreadMarks: true })
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
+  await markThreadRead(prisma, { ...input, rootMessageId: rootA.id, lastReadMessageId: latest.id })
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
   await prisma.message.update({ where: { id: rootA.id }, data: { content: '', deletedAt: at } })
   const later = await prisma.message.create({ data: {
     threadId: s.threadId, rootMessageId: rootA.id, role: 'assistant', content: 'Reply under tombstone',

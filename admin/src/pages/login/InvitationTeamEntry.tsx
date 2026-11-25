@@ -13,6 +13,10 @@ import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { useTheme } from '../../providers/ThemeProvider'
+import { chatMessageEntryPath } from '../../lib/chat-message-link'
+import { openTeamSession } from '../../lib/open-team-session'
+import { teamsFromMe } from '../../lib/teams'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { LoginPage } from '../LoginPage'
 
 type InvitationAttempt = { key: string; result: Promise<void> }
@@ -21,9 +25,11 @@ type InvitationAttempt = { key: string; result: Promise<void> }
 let invitationAttempt: InvitationAttempt | null = null
 
 /** The accepted team owns entry until live membership and its destination are verified. */
-export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | null }) => {
+export const InvitationTeamEntry = ({ target, messagePath }: {
+  target: InvitationTarget | null; messagePath?: string
+}) => {
   const { me, sessionState, startupSettled,
-    readCurrentUserId, readCurrentAccountSlot, switchUoaTeam } = useAuthSession()
+    readCurrentUserId, readCurrentAccountSlot, recoveryExchange, switchContext, switchUoaTeam } = useAuthSession()
   const { signInTheme } = useTheme()
   const landInTeam = useTeamSwitchNavigation()
   const [failed, setFailed] = useState(false)
@@ -40,7 +46,8 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
     && team.teamId === teamId)?.interface
   const appInterface = nativeTeamInterface()
   const differentApp = Boolean(teamInterface && appInterface && teamInterface !== appInterface)
-  const landingPath = teamInterface === 'family' ? FAMILY_SETUP_PATH : undefined
+  const navigate = useOpenRoute()
+  const landingPath = messagePath ?? (teamInterface === 'family' ? FAMILY_SETUP_PATH : undefined)
 
   useEffect(() => {
     const leave = () => { invitationAttempt = null }
@@ -83,17 +90,38 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
       const isCurrent = () => invitationAttempt === current && window.location.href === href
         && readCurrentUserId() === userId && readCurrentAccountSlot() === slot
       current.result = (async () => {
+        if (messagePath && me && me.auth.providerType !== 'uoa') {
+          if (me.context.teamId !== teamId || me.context.organizationId !== organizationId) {
+            const local = teamsFromMe(me).find((entry) =>
+              entry.organizationId === organizationId && entry.teamId === teamId)
+            if (!local) throw new Error('Unknown team')
+            await switchContext({ organizationId, teamId, projectId: local.projectId })
+          }
+          if (isCurrent()) await navigate(messagePath, { replace: true })
+          return
+        }
+        if (messagePath && me?.uoaTeams?.some((entry) => entry.active
+          && entry.organizationId === organizationId && entry.teamId === teamId)) {
+          await landInTeam(teamId, messagePath, isCurrent)
+          return
+        }
         let handoffUrl: string | null
         try {
           // The URL is only a request. UOA's live membership and exact-team
           // authorization remain the authority, including after revocation.
-          handoffUrl = readTenantHandoffUrl(await switchUoaTeam({ organizationId, teamId, browserHandoff: true }))
+          const opened = messagePath ? await openTeamSession(
+            () => recoveryExchange({ teamSession: true }, { organizationId, teamId }, userId), isCurrent,
+          ) : null
+          if (!isCurrent()) return
+          const switched = opened ?? await switchUoaTeam({ organizationId, teamId, browserHandoff: !messagePath })
+          handoffUrl = messagePath ? null : readTenantHandoffUrl(switched)
         } catch (error) {
           if (!isCurrent()) return
           if (classifyTeamSwitchFailure(error) !== 'reauthorize' || !providerId
             || (retry === 0 && matchesRetry({ providerId, targetTeam: { organizationId, teamId } }))) throw error
           await startTeamSwitchReauthorization({
             providerId, sourceUserId: userId, targetTeam: { organizationId, teamId }, theme: signInTheme, isCurrent,
+            ...(messagePath && { successPath: chatMessageEntryPath({ organizationId, teamId, route: messagePath }) }),
           })
           return
         }
@@ -110,7 +138,7 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
     }
   }, [differentApp, organizationId, teamId, userId, providerId, sessionState, startupSettled,
     retry, returnedFromHistory, readCurrentAccountSlot, readCurrentUserId,
-    switchUoaTeam, landInTeam, signInTheme, landingPath])
+    switchUoaTeam, landInTeam, signInTheme, landingPath, me, messagePath, navigate, recoveryExchange, switchContext])
 
   if (differentApp) return <TeamEntryFailure />
   if (!target || failed) return <TeamEntryFailure onRetry={target ? () => {

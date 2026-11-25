@@ -451,6 +451,7 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
+    ...(calendars ? [calendarsMenuGroup(calendars, pathname, search)] : []),
     // What agents prepared and nobody has sent yet, over what customers wrote.
     ...(outbox ? [outboxMenuGroup(outbox, pathname, search)] : []),
     {
@@ -526,7 +527,6 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
-    ...(calendars ? [calendarsMenuGroup(calendars, pathname, search)] : []),
     ...(hasMailboxes ? [{
       id: 'mailboxes',
       header: { label: t.comms('navigation.mailboxes') },

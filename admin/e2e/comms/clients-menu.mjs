@@ -71,12 +71,13 @@ try {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
-      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 1,
+      const inboxLifecycle = menu.getByRole('button', { name: 'LIFECYCLE', exact: true })
+      await inboxLifecycle.waitFor()
+      assert(await inboxLifecycle.count() === 1,
         'Inbox must own the only Lifecycle subsection')
       const lifecycle = menu.getByRole('button', { name: /^(Show|Hide) lifecycle stages$/ })
       assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'People\'s stages must start collapsed')
-      const inboxLifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
-      const accounts = menu.getByRole('button', { name: 'Accounts', exact: true })
+      const accounts = menu.getByRole('button', { name: 'ACCOUNTS', exact: true })
       const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
       assert(await lead.count() === 0, 'People\'s stages are visible before expanding')
       const chevronPosition = await lifecycle.evaluate((button) => {
@@ -269,6 +270,28 @@ try {
       await page.waitForURL((url) => url.searchParams.get('view') === 'suggestions')
       if (width < 768) await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       await menu.waitFor()
+      if (width === 390 || width === 1280) {
+        let toReview = 0
+        await context.route('**/api/comms/outbox/summary*', (route) => route.fulfill({
+          contentType: 'application/json', body: JSON.stringify({ data: { lifecycleReady: false, requests: [],
+            counts: { scheduled: 0, sent: 0, skipped: 0, to_review: toReview, with_agent: 0 } } }),
+        }))
+        await Promise.all([
+          page.waitForResponse(response => new URL(response.url()).pathname === '/api/comms/outbox/summary'),
+          page.reload({ waitUntil: 'domcontentloaded' }),
+        ])
+        await inboxMine.waitFor()
+        await inboxLifecycle.waitFor({ state: 'detached' })
+        toReview = 1
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        const unsent = menu.getByRole('link', { name: /Not sent yet/ })
+        await unsent.waitFor()
+        assert(await inboxLifecycle.count() === 1,
+          'A legacy team with a draft should have a Lifecycle fold only in Outbox')
+        await page.screenshot({ path: join(shots, `clients-menu-unsent-${width}.png`) })
+        await unsent.click()
+        await page.waitForURL((url) => url.pathname === '/comms/outbox' && url.searchParams.get('unsent') === 'true')
+      }
       await page.goto(`${adminUrl}/admin`, { waitUntil: 'domcontentloaded' })
       // Admin's menu is flat content homes: Clients is one row, whose home is
       // Channels, with Saved replies and Languages & translation as that page's

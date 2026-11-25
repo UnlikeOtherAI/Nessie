@@ -26,6 +26,10 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel => b
   onCreateContact: () => undefined,
   onCreateList: () => undefined,
   onDeleteList: () => undefined,
+  outbox: {
+    counts: { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 },
+    t: i18n.getFixedT('en-GB', 'commsOutbox'),
+  },
   pathname: '/comms/dashboard',
   search: '',
   t: { comms: i18n.getFixedT('en-GB', 'comms') },
@@ -40,10 +44,10 @@ const rows = (model: SidebarMenuModel): SidebarMenuRow[] => {
   return held.items.filter((item): item is SidebarMenuRow => item.kind === 'row')
 }
 
-test('Calendars is a Clients section after Businesses, found by its old id', () => {
+test('Calendars sits immediately above Outbox in Clients', () => {
   const model = build()
   const ids = model.groups.map((group) => group.id)
-  assert.equal(ids.indexOf('calendars'), ids.indexOf('businesses') + 1)
+  assert.equal(ids[ids.indexOf('calendars') + 1], 'outbox')
   const group = model.groups.find((held) => held.id === 'calendars')
   assert.equal(group?.domId, 'sidebar-nav-calendars')
   assert.deepEqual(group?.header, { label: 'Calendars' })

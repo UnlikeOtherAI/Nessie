@@ -9,6 +9,7 @@
     "title": "Kje ga najdete",
     "items": [
       "Pritisnite <strong>Clients</strong> v glavni navigaciji. Odpre se na <strong>Pregledu</strong>.",
+      "Odprite <strong>Calendars</strong> tik nad <strong>Outbox</strong>. Razdelek je privzeto strnjen in si na tej napravi zapomni vašo izbiro.",
       "Meni Clients ima <strong>Nabiralnik</strong> z <strong>Vsi</strong>, <strong>Moji</strong> in <strong>Nedodeljeni</strong>, nato po eno vrstico za vsak kanal pod <strong>Računi</strong> in po eno za vsako stopnjo pod <strong>Življenjski cikel</strong>. Osebni kanali so označeni z <strong>Samo vi</strong>, gumb + ob <strong>Nabiralniku</strong> pa odpre <strong>Dodaj kanal</strong>.",
       "<strong>Naloge</strong> na vrhu menija našteva naknadna opravila, ki jih mora ekipa opraviti.",
       "Nastavitve za celotno ekipo so pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Shranjeni odgovori</strong> in <strong>Jeziki in prevajanje</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Spremljanje pogovora po prodajnih fazah",
     "text": [
+      "V razdelku Življenjski cikel v odhodni pošti izberite »Še ni poslano«, da prikažete sporočila, ki čakajo na pregled, so načrtovana ali vrnjena agentu.",
       "V razdelku Stranke odprite življenjski cikel v odhodnih ali prejetih sporočilih. Prikazane so le faze s sporočili. Po prvi potrjeni oddaji sporočilo ostane med odhodnimi kot hladen stik. Odgovor stranke premakne celoten pogovor med prejeta sporočila. Tam lahko pripravite naslednje sporočilo za pregled med odhodnimi v trenutni fazi.",
       "Prejšnje različice najdete v zgodovini pod osnutkom ali poslanim sporočilom. Skrbniki ekipe urejajo faze in navodila v Skrbništvo › Stranke › Kartoteka strank › Prodajni cikel. Jev po teh navodilih razvršča odnose s strankami."
     ]

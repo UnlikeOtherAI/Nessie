@@ -3,6 +3,7 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
+      "U meniju poruke kopirajte vezu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
       "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da biste videli poruke koje ulaze u broj na kartici. Броје се само непрочитане поруке у каналима чији сте члан. Када се придружите каналу, број непрочитаних порука почиње од нуле.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacionoj traci. Dugme plus je skriveno dok je meni otvoren.",

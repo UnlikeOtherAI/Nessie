@@ -83,7 +83,8 @@ export const OutboxScreen = ({
         {showQueue ? (
           <OutboxQueue
             criteria={criteria}
-            firstTime={!loading && !criteria.lifecycle && !criteria.request && (totalCount ?? items.length) === 0}
+            firstTime={!loading && !criteria.lifecycle && !criteria.unsent && !criteria.request
+              && (totalCount ?? items.length) === 0}
             items={items}
             loading={loading}
             nextPage={nextPage}

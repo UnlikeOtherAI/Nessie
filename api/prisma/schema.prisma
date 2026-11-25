@@ -3354,6 +3354,7 @@ model ChannelWebhook {
 }
 
 model ChannelMember {
+  unreadMarks MessageUnreadMark[]
   id        String     @id @default(uuid()) @db.Uuid
   channelId String     @map("channel_id") @db.Uuid
   userId    String     @map("user_id") @db.Uuid
@@ -3434,6 +3435,17 @@ model Thread {
   /// otherwise carry is a General thread the agent list never reads.
   @@index([channelId, agentId], map: "threads_channel_agent_idx")
   @@map("threads")
+}
+
+model MessageUnreadMark {
+  memberId  String        @map("member_id") @db.Uuid
+  messageId String        @map("message_id") @db.Uuid
+  member    ChannelMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  message   Message       @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, messageId])
+  @@index([messageId])
+  @@map("message_unread_marks")
 }
 
 model ThreadReadState {
@@ -4167,6 +4179,7 @@ model Message {
   disclosureGrants            DisclosureGrant[]
   embedding                   MessageEmbedding?
   pushSurfacePresences        UserPushSurfacePresence[]      @relation("PushSurfaceReplyRoot")
+  unreadMarks                 MessageUnreadMark[]
   conversationReadStates      MessageConversationReadState[] @relation("MessageConversationReadRoot")
   executorConversationLeases  ExecutorConversationLease[]    @relation("ExecutorConversationLeaseRoot")
 

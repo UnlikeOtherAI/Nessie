@@ -208,6 +208,8 @@ export const markThreadRead = async (
     teamId?: string | null
     uoaIdentity?: UoaSessionIdentity
     rootMessageId?: string
+    preserveUnreadMarks?: true
+    unread?: true
     lastReadMessageId?: string
     /**
      * The request that is reading. The feed and the Threads inbox judge a
@@ -219,6 +221,7 @@ export const markThreadRead = async (
     userId: string
   },
 ): Promise<boolean> => {
+  if (input.unread && (!input.rootMessageId || !input.lastReadMessageId)) return false
   // The original per-container cursor remains a safe baseline while existing
   // installs migrate. New acknowledgements always write the precise root
   // cursor instead, so opening reply A cannot make reply B look read.
@@ -355,6 +358,24 @@ export const markThreadRead = async (
       : candidates.find((message) => message.id !== root.id && canRead(message))
     if (input.lastReadMessageId && latestMessage && !canRead(latestMessage)) return false
 
+    if (input.unread && latestMessage) {
+      // The membership owns this personal override. Leaving and rejoining
+      // starts clean, even for a message the person explicitly marked.
+      const rows = await prisma.$queryRaw<Array<{ message_id: string }>>(Prisma.sql`
+        INSERT INTO message_unread_marks (member_id, message_id)
+        SELECT cm.id, m.id FROM messages m
+        JOIN threads t ON t.id = m.thread_id
+        JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
+        WHERE m.id = ${latestMessage.id}::uuid AND m.deleted_at IS NULL
+        ON CONFLICT (member_id, message_id) DO UPDATE SET message_id = EXCLUDED.message_id
+        RETURNING message_id
+      `)
+      return rows.length > 0
+    }
+
+    // Message dates are UTC timestamps without time zone. Convert Prisma's
+    // timestamptz parameters explicitly on databases with a local time zone.
+    const acknowledged = latestMessage ?? root
     const cursorCandidates = [
       latestMessage
         ? { at: latestMessage.createdAt, id: latestMessage.id }
@@ -373,13 +394,23 @@ export const markThreadRead = async (
     // pair, including Postgres timestamp(3) ties. Reading a reply advances a
     // root-only cursor even when the root's UUID sorts after that reply.
     await prisma.$executeRaw(Prisma.sql`
+      WITH clear_marks AS (
+        DELETE FROM message_unread_marks mark USING channel_members cm, messages m
+        WHERE NOT ${input.preserveUnreadMarks === true} AND cm.id = mark.member_id
+          AND cm.user_id = ${input.userId}::uuid AND m.id = mark.message_id
+          AND (m.id = ${root.id}::uuid OR (
+            m.root_message_id = ${root.id}::uuid AND ${acknowledged.id}::uuid <> ${root.id}::uuid
+            AND (m.created_at, m.id) <=
+              ((${acknowledged.createdAt}::timestamptz AT TIME ZONE 'UTC'), ${acknowledged.id}::uuid)
+          ))
+      )
       INSERT INTO "message_conversation_read_states" (
         "id", "root_message_id", "user_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
       ) VALUES (
         gen_random_uuid(),
         ${input.rootMessageId}::uuid,
         ${input.userId}::uuid,
-        ${cursor.at},
+        (${cursor.at}::timestamptz AT TIME ZONE 'UTC'),
         ${cursor.id || null}::uuid,
         CURRENT_TIMESTAMP,
         CURRENT_TIMESTAMP
@@ -422,8 +453,14 @@ export const markThreadRead = async (
   // The main feed shows roots but not their replies. Advance every visible
   // root only to its own creation time (or the old safe baseline), leaving
   // replies unread until their exact panel is opened.
-  const baseline = legacyReadState?.lastReadAt ?? new Date(0)
+  const baseline = Prisma.sql`(${legacyReadState?.lastReadAt ?? new Date(0)}::timestamptz AT TIME ZONE 'UTC')`
   await prisma.$executeRaw(Prisma.sql`
+    WITH clear_marks AS (
+      DELETE FROM message_unread_marks mark USING channel_members cm, messages m
+      WHERE NOT ${input.preserveUnreadMarks === true} AND cm.id = mark.member_id
+          AND cm.user_id = ${input.userId}::uuid AND m.id = mark.message_id
+        AND m.thread_id = ${input.threadId}::uuid AND m.root_message_id IS NULL
+    )
     INSERT INTO "message_conversation_read_states" (
       "id", "root_message_id", "user_id", "last_read_at", "last_read_message_id", "created_at", "updated_at"
     )
