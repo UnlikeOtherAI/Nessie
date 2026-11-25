@@ -3,12 +3,13 @@ import {
   AgentCardMessageMetadataSchema,
   AgentCardRespondBodySchema,
   agentCardFieldIsVisible,
-  resolveMessageChatComponents,
+  readChatComponents,
+  readIntegrationUiCards,
   type AgentCardPresenter,
   type AgentCardRespondBody,
   type AgentCardChoiceBlock,
   type PresentedAgentCardBlock,
-} from '@nessie/schemas'
+} from '@nessie/schemas/chat-cards'
 
 export type CardPalette = Readonly<Record<string, string>>
 export type CardRecord = Record<string, unknown>
@@ -33,17 +34,23 @@ export function messageCardPresentation(message: CardRecord) {
   if (message.restricted === true || message.deletedAt) return undefined
   const { id, threadId, role, metadata, chatSurface } = message
   if (typeof id !== 'string' || typeof threadId !== 'string') return undefined
-  const components = resolveMessageChatComponents(chatSurface, id, threadId, metadata,
-    typeof role === 'string' ? role : undefined)
+  // The API projects custom cards for this viewer. The web presenter owns their data and actions.
+  const order = chatSurface === undefined ? ['IntegrationResults', 'AgentCard'] as const
+    : readChatComponents(chatSurface, id, threadId)
   const record = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
     ? metadata as CardRecord : undefined
   const pointer = AgentCardMessageMetadataSchema.shape.agentCard.safeParse(record?.agentCard)
+  const cardId = order?.includes('AgentCard') && pointer.success ? pointer.data.cardId : undefined
+  const results = order?.includes('IntegrationResults') ? readIntegrationUiCards(record) : []
+  const components = order?.filter(name => name === 'AgentCard' ? Boolean(cardId)
+    : name === 'IntegrationResults' ? results.length > 0 : true)
   const notice = record?.orchestrationNotice
   const needsBilling = role === 'assistant' && notice !== null && typeof notice === 'object'
     && 'kind' in notice && notice.kind === 'credits_exhausted'
   return {
     components,
-    cardId: components?.includes('AgentCard') && pointer.success ? pointer.data.cardId : undefined,
+    cardId,
+    results,
     needsWeb: needsBilling || message.requiresConfirmation === true || message.restrictedSources === true
       || Boolean(components?.some(name => name !== 'AgentCard' && name !== 'IntegrationResults')),
   }

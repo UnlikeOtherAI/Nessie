@@ -1,0 +1,87 @@
+import { z } from 'zod'
+import { BASIC_CATALOG_ID, CHAT_CATALOG_ID } from './chat-catalog.js'
+
+/** This catalog's product components read their own message and use the viewer's
+ * normal resource endpoints. No form value or resource snapshot travels here. */
+export const chatComponentMessageParts = {
+  investigation: 'SelectedEvidence',
+  messageRef: 'MessageReference',
+  approvalGate: 'Approval',
+  voiceCall: 'VoiceCall',
+  uiCards: 'IntegrationResults',
+  dashboardEmbeds: 'DashboardWidgets',
+  dashboardPresentation: 'Dashboard',
+  taskListPresentation: 'Tickets',
+  referenceList: 'RecordList',
+  mailSurfaceDoorway: 'Mail',
+  appSetupCard: 'AppSetup',
+  runStop: 'ContinueRun',
+  runRestart: 'RestartRun',
+  agentCard: 'AgentCard',
+  outcomeJobId: 'Outcome',
+  specialistTeamRef: 'Specialists',
+  webSearch: 'SearchResults',
+  todoRef: 'Progress',
+  agentHandoffDoorway: 'Handoff',
+  conversationRef: 'Conversation',
+  researchRunRef: 'Research',
+  deepWaterNotice: 'ResearchNotice',
+  outboxRequestRef: 'Outbox',
+  tableRef: 'Table',
+  workflowRun: 'WorkflowRun',
+  workflowPreview: 'WorkflowPreview',
+  ticketWorkEvent: 'TicketWorkEvent',
+} as const
+
+export const chatComponentCardKinds = {
+  comms_connect: 'ConnectComms',
+  email_account_connect: 'ConnectEmail',
+  google_scope_request: 'Permissions',
+  microsoft_scope_request: 'Permissions',
+  allowed_by_rule: 'RuleReceipt',
+} as const
+
+export type ChatComponentName = typeof chatComponentMessageParts[keyof typeof chatComponentMessageParts]
+  | typeof chatComponentCardKinds[keyof typeof chatComponentCardKinds]
+const names = new Set<string>([...Object.values(chatComponentMessageParts), ...Object.values(chatComponentCardKinds)])
+const nameSchema = z.custom<ChatComponentName>(value => typeof value === 'string' && names.has(value))
+const sourceBinding = z.object({ '@path': z.literal('/source') }).strict()
+const componentId = z.string().regex(/^[\p{XID_Start}_][\p{XID_Continue}]*$/u)
+const childNode = z.object({ id: componentId, component: nameSchema, source: sourceBinding }).strict()
+const columnNode = z.object({
+  id: z.literal('root'), component: z.literal('Column'), '@catalogId': z.literal(BASIC_CATALOG_ID),
+  children: z.array(componentId).max(names.size),
+}).strict()
+
+export const ChatSurfaceSchema = z.object({
+  version: z.literal('1.0'),
+  createSurface: z.object({
+    catalogId: z.literal(CHAT_CATALOG_ID),
+    surfaceId: z.string(),
+    dataModel: z.object({ source: z.object({ threadId: z.string(), messageId: z.string() }).strict() }).strict(),
+    components: z.array(z.union([columnNode, childNode])).min(2).max(names.size + 1),
+  }).strict(),
+}).strict()
+export type ChatSurface = z.infer<typeof ChatSurfaceSchema>
+
+/** Resolve the ordered, flat v1.0 component graph. Reject the entire surface
+ * when an id is missing, duplicated or belongs to another message. */
+export function readChatComponents(
+  value: unknown, messageId: string, threadId: string,
+): ChatComponentName[] | undefined {
+  const parsed = ChatSurfaceSchema.safeParse(value)
+  if (!parsed.success || parsed.data.createSurface.surfaceId !== 'message/' + messageId) return
+  const { components, dataModel } = parsed.data.createSurface
+  if (dataModel.source.messageId !== messageId || dataModel.source.threadId !== threadId) return
+  const nodes = new Map(components.map(node => [node.id, node]))
+  const root = nodes.get('root')
+  if (nodes.size !== components.length || root?.component !== 'Column'
+    || root.children.length !== nodes.size - 1 || new Set(root.children).size !== root.children.length) return
+  const result: ChatComponentName[] = []
+  for (const id of root.children) {
+    const node = nodes.get(id)
+    if (!node || node.component === 'Column' || node.id !== node.component) return
+    result.push(node.component)
+  }
+  return result
+}

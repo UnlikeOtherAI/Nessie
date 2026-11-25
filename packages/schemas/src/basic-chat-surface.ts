@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { IntegrationUiCardSchema, type IntegrationUiCard } from './integrations.js'
+import { IntegrationUiCardSchema, type IntegrationUiCard } from './integration-ui-card.js'
 
 import { BASIC_CATALOG_ID } from './chat-catalog.js'
 export { BASIC_CATALOG_ID } from './chat-catalog.js'

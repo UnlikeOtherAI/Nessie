@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { readIntegrationUiCards, type BasicChatSurface, type IntegrationUiCard } from '@nessie/schemas'
+import type { BasicChatSurface, IntegrationChatResult, IntegrationUiCard } from '@nessie/schemas/chat-cards'
 import { AndroidAgentCard } from './AndroidAgentCard'
 import { CardButton, CardPanel, CardText, WebCardButton, cardStyles, openCardLink } from './CardControls'
 import { messageCardPresentation, messageCardTarget, type CardPalette, type CardRecord } from './card-model'
@@ -21,7 +21,7 @@ export function AndroidChatCards({ session, palette, channel, message, navigate,
   renderMarkdown }: ChatCardsProps) {
   const presentation = useMemo(() => messageCardPresentation(message), [message])
   if (!presentation) return null
-  const { cardId, components, needsWeb } = presentation
+  const { cardId, components, needsWeb, results } = presentation
   if (!needsWeb && !components?.length) return null
   const target = messageCardTarget(channel.id, message)
   const openInWeb = target ? () => presentMessage(target) : undefined
@@ -33,7 +33,7 @@ export function AndroidChatCards({ session, palette, channel, message, navigate,
           openInWeb={openInWeb} renderMarkdown={renderMarkdown} />
       }
       if (component === 'IntegrationResults') {
-        return <IntegrationResults key={component} metadata={message.metadata} palette={palette}
+        return <IntegrationResults key={component} results={results} palette={palette}
           externalAgent={channel.systemChannelType === 'external_agent' && message.role === 'assistant'}
           navigate={navigate} openInWeb={openInWeb} />
       }
@@ -108,12 +108,11 @@ function LegacyResult({ item, palette, navigate, openInWeb }: { item: Integratio
   </CardPanel>
 }
 
-function IntegrationResults({ metadata, palette, externalAgent, navigate, openInWeb }: {
-  metadata: unknown; palette: CardPalette; externalAgent: boolean;
+function IntegrationResults({ results, palette, externalAgent, navigate, openInWeb }: {
+  results: IntegrationChatResult[]; palette: CardPalette; externalAgent: boolean;
   navigate: (path: string) => void; openInWeb?: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
-  const results = useMemo(() => readIntegrationUiCards(metadata), [metadata])
   const activities: ReactNode[] = []
   const cards: ReactNode[] = []
   results.forEach((result, index) => {
