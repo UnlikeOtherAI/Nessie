@@ -1,4 +1,4 @@
-import type { MenuEntry } from '../../../lib/interface/catalogue.generated'
+import type { MenuEntry, MenuReorder } from '../../../lib/interface/catalogue.generated'
 
 export type EntryContent = Omit<MenuEntry, 'id' | 'commands'>
 type ControlRole = 'select' | 'disclosure' | 'star' | 'action' | 'menu' | 'reorder'
@@ -22,4 +22,7 @@ export const bindMenuEntry = (content: EntryContent, controls: MenuControl[] = [
 
 export const menuEntryFor = (element: HTMLElement) => entries.get(element)
 
-export const menuReorders = new WeakMap<HTMLElement, (from: string, to: string) => boolean>()
+export const menuReorders = new WeakMap<HTMLElement, {
+  describe: (rowId: string) => MenuReorder | undefined
+  move: (from: string, to: string) => boolean
+}>()

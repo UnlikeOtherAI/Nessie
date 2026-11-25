@@ -3,12 +3,14 @@ import assert from 'node:assert/strict'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { createSidebarMenuFixtures } from './fixtures.mjs'
+import { createSidebarMenuFixtures, reorderMailboxes } from './fixtures.mjs'
 
 const server = await startAdmin()
 const browser = await launchBrowser()
 try {
-  const fixtures = createSidebarMenuFixtures({ session: me => ({ ...me, user: { ...me.user, superAdmin: true } }) })
+  const fixtures = createSidebarMenuFixtures({
+    mailboxes: reorderMailboxes, session: me => ({ ...me, user: { ...me.user, superAdmin: true } }),
+  })
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
   page.setDefaultNavigationTimeout(180_000)
   await page.route('**/api/**', fixtures.respond)
@@ -46,6 +48,48 @@ try {
   const send = (name, detail) => page.evaluate(([name, detail]) =>
     window.dispatchEvent(new CustomEvent('nessie:' + name, { detail })), [name, detail])
   const inspect = () => page.evaluate(async () => (await import('/e2e/sidebar-menus/inspect.ts')).inspectMenu())
+  const verifyMailboxMoves = async () => {
+    const waitMailboxOrder = async (titles) => {
+      const ready = await page.waitForFunction(expected => [...window.testColumns.values()].find(({ model }) => {
+        const rows = model.entries.filter(entry => entry.reorder?.actions.length)
+        return model.id === 'clients' && rows.length === expected.length
+          && rows.every((entry, index) => entry.title === expected[index])
+      }), titles)
+      return ready.jsonValue()
+    }
+    const initial = await waitMailboxOrder(['Archive mailbox', 'Personal mailbox', 'Receipts mailbox'])
+    const [archive, personal, receipts] = initial.model.entries.filter(entry => entry.reorder?.actions.length)
+    assert.equal(receipts.reorder.label, 'Move Receipts mailbox')
+    assert.equal(receipts.reorder.position, 'Receipts mailbox, position 3 of 3.')
+    assert.deepEqual(archive.reorder.actions, [{ label: 'Move down', target: personal.id }])
+    assert.deepEqual(receipts.reorder.actions, [{ label: 'Move up', target: personal.id }])
+    await send('menu-presented', { owner: initial.owner, epoch: initial.epoch, revision: initial.revision })
+    const order = ['Archive mailbox', 'Receipts mailbox', 'Personal mailbox']
+    await send('menu-command', {
+      owner: initial.owner, epoch: initial.epoch, revision: initial.revision, id: receipts.id, to: receipts.reorder.actions[0].target,
+    })
+    const moved = await waitMailboxOrder(order)
+    assert.notEqual(moved.revision, initial.revision)
+    const stored = await page.evaluate(() => Object.keys(localStorage)
+      .filter(key => key.endsWith(':clients.mailbox-order')).map(key => JSON.parse(localStorage.getItem(key))))
+    assert.deepEqual(stored, [['mailbox:gmail:archive', 'mailbox:gmail:receipts', 'mailbox:gmail:personal']])
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    const reloaded = await waitMailboxOrder(order)
+    assert.notEqual(reloaded.owner, initial.owner)
+    await page.locator('[data-sidebar-menu="clients"] [data-menu-label="Receipts mailbox"]').evaluate(async row => {
+      row.scrollIntoView({ block: 'center' })
+      await new Promise(resolve => requestAnimationFrame(resolve))
+    })
+    const agentMove = await page.evaluate(async () => (await import('/e2e/sidebar-menus/inspect.ts'))
+      .moveMailbox('Personal mailbox', 'Receipts mailbox'))
+    assert.equal(agentMove.status, 'dispatched')
+    assert.equal(agentMove.value.status, 'dispatched')
+    await waitMailboxOrder(['Archive mailbox', 'Personal mailbox', 'Receipts mailbox'])
+    const reset = await page.evaluate(() => Object.keys(localStorage)
+      .filter(key => key.endsWith(':clients.mailbox-order')).map(key => JSON.parse(localStorage.getItem(key))))
+    assert.deepEqual(reset, [['mailbox:gmail:archive', 'mailbox:gmail:personal', 'mailbox:gmail:receipts']])
+    console.log('Clients mailbox order changed through native and page tools and persisted across reload')
+  }
   await page.goto(ADMIN_URL + '/channels', { waitUntil: 'domcontentloaded' })
   await page.locator('[data-menu-label="Watercooler"]').first().waitFor({ state: 'visible' })
   assert.equal(await page.evaluate(() => window.testColumns.size), 0)
@@ -74,7 +118,7 @@ try {
     nav.querySelector('button')?.focus()
     return nav.contains(document.activeElement)
   }), false)
-  assert.equal((await inspect()).status, 'unavailable')
+  assert.equal((await inspect()).status, 'unsupported')
   await send('menu-command', action)
   const collapsed = await page.waitForFunction(() => [...window.testColumns.values()]
     .find(m => m.model.entries.some(e => e.title === 'Starred' && e.expanded === false)))
@@ -93,7 +137,7 @@ try {
   await send('menu-command', menuAction)
   await page.locator('.sidebar-menu-popover').waitFor({ state: 'visible' })
   await page.waitForFunction(owner => !window.testColumns.has(owner), expanded.owner)
-  assert.equal((await inspect()).status, 'unavailable')
+  assert.equal((await inspect()).status, 'unsupported')
   await page.keyboard.press('Escape')
   const resumed = await waitColumn('channels', 'Watercooler')
   await page.evaluate(async () => {
@@ -101,7 +145,7 @@ try {
     window.releaseFixtureForeground = holdNativeInterfaceForeground()
   })
   await page.waitForFunction(owner => !window.testColumns.has(owner), resumed.owner)
-  assert.equal((await inspect()).status, 'unavailable')
+  assert.equal((await inspect()).status, 'unsupported')
   await page.evaluate(() => window.releaseFixtureForeground())
   await waitColumn('channels', 'Watercooler')
   for (const [id, path, title] of [
@@ -116,6 +160,7 @@ try {
     assert.ok(current.model.entries.every(entry => typeof entry.id === 'string' && Array.isArray(entry.commands)))
     assert.ok(current.bounds.width > 0 && current.bounds.height > 0)
     assert.notEqual(current.owner, channels.owner)
+    if (id === 'clients') await verifyMailboxMoves()
     console.log(id + ' published its catalogue')
   }
 } finally {

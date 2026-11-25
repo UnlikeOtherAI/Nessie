@@ -56,6 +56,7 @@ export type SidebarMenuReorder = {
   ids: string[]
   onReorder: (ids: string[]) => void
   handleLabel: (label: string) => string
+  moveLabels?: { up: string; down: string }
   instructions: string
   announcement: (label: string, position: number, count: number) => string
   cancelled: (label: string) => string

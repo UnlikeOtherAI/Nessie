@@ -34,6 +34,7 @@ const visibleInColumn = (element: HTMLElement, navigation: HTMLElement) => {
 export function readMenuColumn(root: HTMLElement, navigation: HTMLElement, id: string, label: string) {
   const commands = new Map<string, HTMLElement>()
   const moves = new Map<string, { list: HTMLElement; rowId: string }>()
+  const entryIdsByList = new Map<HTMLElement, Map<string, string>>()
   const entries: MenuEntry[] = []
   for (const element of columnEntries(root)) {
     if (!visibleInColumn(element, navigation)) continue
@@ -53,16 +54,35 @@ export function readMenuColumn(root: HTMLElement, navigation: HTMLElement, id: s
     const row = element.closest<HTMLElement>('[data-sidebar-reorder-id]')
     const movable = binding.content.kind === 'row' && row?.dataset.sidebarReorderDisabled !== 'true'
       && row?.dataset.sidebarReorderId && list && list.contains(row) && menuReorders.has(list)
-    if (movable) moves.set(key, { list, rowId: row.dataset.sidebarReorderId! })
+    if (movable) {
+      const rowId = row.dataset.sidebarReorderId!
+      moves.set(key, { list, rowId })
+      let entryIds = entryIdsByList.get(list)
+      if (!entryIds) {
+        entryIds = new Map()
+        entryIdsByList.set(list, entryIds)
+      }
+      entryIds.set(rowId, key)
+    }
     const artwork = binding.content.kind === 'row' && !binding.content.icon ? menuArtwork(element) : {}
     entries.push({
       ...binding.content, ...artwork, id: key, commands: controls, reorderGroup: movable ? elementId(list) : undefined,
     })
   }
-  const model: MenuColumn = { id, label, entries }
+  const model: MenuColumn = { id, label, entries: entries.map(entry => {
+    const source = moves.get(entry.id)
+    const reorder = source && menuReorders.get(source.list)?.describe(source.rowId)
+    if (!source || !reorder) return entry
+    const targets = entryIdsByList.get(source.list)
+    const actions = reorder.actions.flatMap(action => {
+      const target = targets?.get(action.target)
+      return target ? [{ ...action, target }] : []
+    })
+    return { ...entry, reorder: { ...reorder, actions } }
+  }) }
   const move = (from: string, to: string) => {
     const source = moves.get(from), target = moves.get(to)
-    return !!source && source.list === target?.list && menuReorders.get(source.list)?.(source.rowId, target.rowId)
+    return !!source && source.list === target?.list && menuReorders.get(source.list)?.move(source.rowId, target.rowId)
   }
   return { model, commands, move }
 }
