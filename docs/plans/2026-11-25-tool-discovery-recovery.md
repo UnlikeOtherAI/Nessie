@@ -50,6 +50,10 @@ The Inkling message lookup also needs a worker-return test. Its first helper del
 
 A proposed specialist must beat the best direct path on the same work and shared budget, including its handoff and the parent's final response. Compare short reads with genuine multi-step assignments. Keep model preference and effort within the eligible funding lane, and preserve the parent's grants across the entire assignment. The [routing experiment plan](2026-11-24-tool-routing-evaluation.md) gives the per-tool and worker comparisons.
 
+## Optional search words and persona instructions
+
+In the [five-prompt Strata trial](../testing/tool-routing-benchmark/query-hints/README.md), 16 grant-filtered search words cost 36 tokens on a matched request. Query instructions alone and the version with the hint line each used 36 main-model requests across ten chats. Moving feature guidance out of the shared prompt made the larger difference. With three published skills, the persona version opened at 3,723 tokens and the current prompt at 5,395. Both answered all ten cases. The persona version needed three extra requests for shared-browser setup and printed internal identifiers in a document answer. Keep the hint optional; test readable source links and explanation-only access to setup guides before transferring the persona variant to the worker.
+
 ## Decisions from the independent review
 
 Fable proposed freezing the ranker before using Inkling’s queries as a held-out set. This review used both model traces to plan the fixes, so reserve fresh people’s wordings for that comparison. Keep Inkling’s role local. Fable’s memory proposal is the first recovery experiment above. Its numeric gates below are targets to test.
