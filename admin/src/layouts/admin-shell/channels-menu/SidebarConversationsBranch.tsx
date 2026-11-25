@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentConversationSummary } from '@nessie/schemas'
 
+import { useBulkRead } from '../../../facades/threads/bulk-read'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useStartAgentConversation } from '../../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../../lib/channel-route'
@@ -54,6 +55,8 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   params: { agentId, agentName, channelId, selected, openFromMenu },
 }) => {
   const { t } = useTranslation('agentConversations')
+  const { t: inbox } = useTranslation('inbox')
+  const bulkRead = useBulkRead()
   const { pathname } = useLocation()
   const start = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
@@ -113,6 +116,13 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     const title = conversationDisplayTitle(conversation)
     const to = conversationPath(conversation)
     return {
+      contextAction: {
+        disabled: bulkRead.isPending || !conversation.unreadCount,
+        icon: 'check',
+        id: 'mark-all-read',
+        label: inbox('markAllRead'),
+        onPress: () => bulkRead.markAllRead({ kind: 'messages', channelIds: [channelId], threadId: conversation.id }),
+      },
       id: `conversation:${conversation.id}`,
       kind: 'row',
       label: title,

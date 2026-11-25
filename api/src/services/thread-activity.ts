@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, type LivePersonDisplayResolver } from '@nessie/team-admin'
+import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, messageReadStateJoins, unreadMessagePredicate, type LivePersonDisplayResolver } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
@@ -7,6 +7,7 @@ import { resolveAgentReadEntitlements, resolveDisclosureViewer, type DisclosureV
 
 import { projectMessageAuthors } from './message-author-display.js'
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
+import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
 
 const DEFAULT_LIMIT = 50
@@ -159,39 +160,15 @@ const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId
     AND ${readableMessageSql(Prisma.sql`root.id`, input)}
 `
 
-/**
- * The Threads inbox is deliberately a separate, fail-closed read model. A
- * conversation row must be entitled at both the root and each reply; raw
- * materialised root counters would reveal withheld replies and are never used.
- *
- * Only the follow ids leave the database whole. Each followed root's latest
- * readable reply from somebody else, its read watermark and its unread flag are
- * one indexed probe per root in SQL, which also orders, pages and counts the
- * unread rows; message bodies are read for the page alone.
- */
-export const listThreadActivity = async (
-  prisma: PrismaClient,
-  input: {
-    personDisplays?: LivePersonDisplayResolver
-    sourceActor?: AuthorizedActionContext
-    organizationId: string
-    /** The selected team: followed replies in another team's rooms are not listed. */
-    teamId: string
-    uoaIdentity?: UoaSessionIdentity
-    userId: string
-    cursor?: string
-    limit?: number
-    unreadOnly?: boolean
-  },
-): Promise<{
-  data: { items: ThreadActivityRecord[]; unreadTotal: number }
-  meta: { hasMore: boolean; nextCursor: string | null; prevCursor: string | null }
-}> => {
-  const empty = {
-    data: { items: [], unreadTotal: 0 },
-    meta: { hasMore: false, nextCursor: null, prevCursor: null },
-  }
-  const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT)
+type ActivityReader = {
+  sourceActor?: AuthorizedActionContext
+  organizationId: string
+  teamId: string
+  uoaIdentity?: UoaSessionIdentity
+  userId: string
+}
+
+const loadFollowedActivity = async (prisma: PrismaClient, input: ActivityReader) => {
   const follows = await prisma.messageThreadFollow.findMany({
     where: {
       userId: input.userId,
@@ -204,7 +181,7 @@ export const listThreadActivity = async (
     select: { rootMessageId: true },
   })
   const rootIds = follows.map((follow) => follow.rootMessageId)
-  if (rootIds.length === 0) return empty
+  if (rootIds.length === 0) return null
 
   const restricted = await prisma.message.findMany({
     where: {
@@ -222,11 +199,65 @@ export const listThreadActivity = async (
     ...authority,
     requiredScopes: restricted.flatMap((message) => message.basisScopes),
   })
-  if (viewer.kind !== 'user') return empty
+  if (viewer.kind !== 'user') return null
   const withheld = new Set(await loadWithheldMessageIds(prisma,
     { organizationId: input.organizationId, sourceActor: input.sourceActor, viewer }, restricted))
   const readableRestricted = JSON.stringify(
     restricted.filter(message => !withheld.has(message.id)).map(approvedDisclosure))
+
+  return { authority, rootIds, viewer, withheld, readableRestricted }
+}
+
+export const markThreadActivityRead = async (prisma: PrismaClient, input: ActivityReader): Promise<string[]> => {
+  const followed = await loadFollowedActivity(prisma, input)
+  if (!followed) return []
+  const disclosure = { withheld: [...followed.withheld], readableRestricted: followed.readableRestricted }
+  const activity = followedActivitySql({ rootIds: followed.rootIds, userId: input.userId, ...disclosure })
+  return acknowledgeUnreadMessages(prisma, input.userId, Prisma.sql`
+    SELECT m.id AS message_id, m.root_message_id AS root_id, m.created_at, t.id AS thread_id, cm.id AS member_id
+    FROM (${activity}) activity
+    JOIN message_thread_follows follow ON follow.root_message_id = activity.root_id
+      AND follow.user_id = ${input.userId}::uuid
+    JOIN messages m ON m.root_message_id = activity.root_id
+    JOIN threads t ON t.id = m.thread_id
+    JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
+    ${messageReadStateJoins(input.userId)}
+    WHERE activity.unread AND m.deleted_at IS NULL AND m.role <> 'system'
+      AND (m.id = activity.latest_id OR ${unreadMessagePredicate(input.userId)})
+      AND ${readableMessageSql(Prisma.sql`m.id`, disclosure)}
+  `)
+}
+
+/**
+ * The Threads inbox is deliberately a separate, fail-closed read model. A
+ * conversation row must be entitled at both the root and each reply; raw
+ * materialised root counters would reveal withheld replies and are never used.
+ *
+ * Only the follow ids leave the database whole. Each followed root's latest
+ * readable reply from somebody else, its read watermark and its unread flag are
+ * one indexed probe per root in SQL, which also orders, pages and counts the
+ * unread rows; message bodies are read for the page alone.
+ */
+export const listThreadActivity = async (
+  prisma: PrismaClient,
+  input: ActivityReader & {
+    personDisplays?: LivePersonDisplayResolver
+    cursor?: string
+    limit?: number
+    unreadOnly?: boolean
+  },
+): Promise<{
+  data: { items: ThreadActivityRecord[]; unreadTotal: number }
+  meta: { hasMore: boolean; nextCursor: string | null; prevCursor: string | null }
+}> => {
+  const empty = {
+    data: { items: [], unreadTotal: 0 },
+    meta: { hasMore: false, nextCursor: null, prevCursor: null },
+  }
+  const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT)
+  const followed = await loadFollowedActivity(prisma, input)
+  if (!followed) return empty
+  const { authority, rootIds, viewer, withheld, readableRestricted } = followed
 
   const cursor = decodeKeysetCursor(input.cursor)
   for (let attempt = 0; attempt < READ_ATTEMPTS; attempt++) {

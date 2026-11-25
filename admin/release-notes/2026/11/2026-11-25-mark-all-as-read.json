@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Mark unread messages and threads as read",
+  "changes": [
+    "Choose Mark all as read at the top of Threads or Unread messages, or right-click an unread item in the Channels menu to clear its unread count.",
+    "Dragging across menu labels no longer selects them."
+  ]
+}

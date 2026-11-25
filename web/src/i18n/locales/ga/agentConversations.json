@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Marcáil gach rud mar léite",
+    "text": "Sa roghchlár Cainéil, oscail Snáitheanna nó Teachtaireachtaí neamhléite agus roghnaigh «Marcáil gach rud mar léite» ag barr an leathanaigh. Is féidir leat deaschliceáil ar mhír sa roghchlár freisin chun a comhaireamh neamhléite a ghlanadh."
+  },
   "intro": "Oibríonn tú le gníomhaire mar a oibríonn tú le comhghleacaí: iarrann tú i gcomhrá nó i gcainéal, déanann sé an obair agus freagraíonn sé ann. Agus é ag obair, is féidir leat féachaint air, rud a bhfuil eolas air a chur leis, nó stad a chur leis. Nuair a theastaíonn cinneadh uaidh, iarrann sé ort ar chárta.",
   "where": {
     "title": "Cá bhfaighear é",

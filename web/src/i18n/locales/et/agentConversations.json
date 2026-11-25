@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Märgi kõik loetuks",
+    "text": "Ava menüüs Kanalid Lõimed või Lugemata sõnumid ja vali ülaosas „Märgi kõik loetuks“. Lugemata sõnumite loenduri nullimiseks võid teha ka menüüüksusel paremklõpsu."
+  },
   "intro": "Agendiga töötad samamoodi nagu kolleegiga: küsid vestluses või kanalis, ta teeb töö ära ja vastab seal. Selle ajal saad jälgida, lisada midagi, mida ta peaks teadma, või ta peatada. Kui ta vajab otsust, küsib ta sinult kaardil.",
   "where": {
     "title": "Kust seda leida",

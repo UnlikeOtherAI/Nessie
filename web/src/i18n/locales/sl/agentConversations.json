@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Označi vse kot prebrano",
+    "text": "V meniju Kanali odprite Niti ali Neprebrana sporočila in na vrhu izberite »Označi vse kot prebrano«. Z desnim klikom na element menija lahko ponastavite njegovo število neprebranih sporočil."
+  },
   "intro": "Z agentom sodelujete tako kot s sodelavcem: vprašate v pogovoru ali kanalu, on opravi delo in odgovori tam. Medtem ko dela, lahko spremljate, dodate kaj, kar bi moral vedeti, ali ga ustavite. Kadar potrebuje odločitev, vas vpraša na kartici.",
   "where": {
     "title": "Kje ga najdete",
