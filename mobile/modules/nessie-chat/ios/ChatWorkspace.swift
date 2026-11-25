@@ -104,7 +104,10 @@ private struct NativeChatPage: View {
   private var roomAgent: ChatValue? {
     guard let channel else { return nil }
     if assistant["channel"].id == channel.id { return assistant["agent"] }
-    return agents.first { $0["dmChannelId"].text == channel.id }
+    guard channel["type"].text == "dm", !channel["isGroupDm"].yes else { return nil }
+    return agents.first { agent in
+      agent["channelIds"].items.contains { $0.text == channel.id }
+    }
   }
   private var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
   private var root: String? { parts.count > 5 ? parts[5] : nil }
