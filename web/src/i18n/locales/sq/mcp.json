@@ -143,11 +143,13 @@
     "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business dhe Google Ads.",
     "supported": {
       "heading": "Çdo aplikacion që mbështet Nessie",
-      "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë."
+      "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë.",
+      "audience": "Kur lidhni një aplikacion, zgjidhni kush mund ta përdorë llogarinë. Me përzgjedhjen e personalizuar mund të shtoni persona, projekte ose të gjitha projektet. Qasjen mund ta ndryshoni më vonë te skeda e llogarive të aplikacionit.",
+      "required": "Çdo anëtar lidh një llogari personale me secilin aplikacion të detyrueshëm. Administratorët e ekipit mund ta bëjnë aplikacionin të detyrueshëm për ekipin, ndërsa administratorët e organizatës edhe për organizatën ose një projekt. Pas hyrjes ose rifreskimit të faqes, zgjidhni Lidh pranë çdo aplikacioni të detyrueshëm. Numrat më të vegjël të përparësisë shfaqen të parët."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
+      "purpose": "Agjentët mund të lexojnë, krijojnë, ndryshojnë dhe fshijnë regjistrime në Odoo sipas lejeve të llogarisë suaj. Ju miratoni çdo ndryshim.",
       "where": "Hapni <strong>Apps</strong>, gjeni raftin <strong>Verified by Nessie</strong> dhe zgjidhni <strong>Odoo</strong>. Shqyrtoni hollësitë, zgjidhni kush mund ta përdorë lidhjen dhe konfirmoni <strong>Connect Odoo</strong>.",
       "before": "Përdorni Odoo 19 ose më të ri me qasje në API-në e jashtme. Odoo Online kërkon planin Custom. Krijoni një çelës API te <strong>Preferences → Account Security → New API Key</strong>. Shihni <odooApi>udhëzuesin e Odoo për API-në e jashtme JSON-2</odooApi>. Përgatitni adresën HTTPS të faqes suaj Odoo. Shtoni emrin e bazës së të dhënave vetëm nëse e kërkon serveri.",
       "steps": [
@@ -155,7 +157,7 @@
         "Për një lidhje projekti ose kanali, zgjidhni <strong>Shared key</strong> që agjentët me qasje të miratuar ta përdorin. <strong>Personal key</strong> funksionon vetëm në ekzekutime në emrin tuaj. Vendosni adresën HTTPS të faqes Odoo, emrin opsional të bazës së të dhënave dhe çelësin API, pastaj zgjidhni <strong>Save key</strong>.",
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
-      "goodToKnow": "Vendoseni çelësin API vetëm në fushën e maskuar, asnjëherë në bisedë. Agjentët mund të lexojnë regjistrime si kontaktet, produktet dhe porositë e shitjes sipas lejeve të llogarisë Odoo, por nuk mund t'i ndryshojnë ato. Te <strong>Accounts</strong> mund ta rilidhni, rifreskoni ose shkëputni llogarinë. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>."
+      "goodToKnow": "Vendoseni çelësin API vetëm në fushën e maskuar, asnjëherë në bisedë. Te <strong>Accounts</strong> mund ta rilidhni, rifreskoni ose shkëputni llogarinë. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets dhe Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Lidhni Google Analytics 4 që agjenti të mund të lexojë hollësi të pronave, raporte dhe aktivitet në kohë reale. Nessie kërkon qasje vetëm për lexim.",
+      "purpose": "Lexoni raportet e GA4 dhe administroni pronat, rrjedhat e të dhënave, ngjarjet kryesore dhe përkufizimet e personalizuara.",
       "where": "Hapni <strong>Apps</strong>, gjeni raftin <strong>Verified by Nessie</strong> dhe zgjidhni <strong>Google Analytics</strong>. Shqyrtoni hollësitë, zgjidhni kush mund ta përdorë lidhjen dhe konfirmoni <strong>Connect Google Analytics</strong>.",
       "before": "Hyni me një llogari Google që mund të lexojë pronat GA4 që ju duhen. Nëse hyrja nuk është e disponueshme, kërkojini administratorit të Nessie të konfigurojë lidhjen Google Analytics.",
       "steps": [
-        "Hyni në Google dhe miratoni qasje vetëm për lexim në Google Analytics.",
+        "Hyni në Google dhe kontrolloni lejet. Rilidhni një llogari vetëm për lexim për të lejuar ndryshime.",
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
-      "goodToKnow": "Lidhja nuk mund të ndryshojë cilësimet ose të dhënat e Analytics. Te <strong>Accounts</strong> mund të rifreskoni qasjen ose ta shkëputni. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>. Lidhja e projektit ose kanalit nuk ndan hyrjen tuaj në Google; çdo person, ekzekutimet e të cilit e përdorin, duhet të lidhë llogarinë e vet Google."
+      "goodToKnow": "Te <strong>Accounts</strong> mund të rifreskoni qasjen ose ta shkëputni. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>. Lidhja e projektit ose kanalit nuk ndan hyrjen tuaj në Google; çdo person, ekzekutimet e të cilit e përdorin, duhet të lidhë llogarinë e vet Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
       ],
       "goodToKnow": "Agjentët nuk mund të ndryshojnë një fushatë, një ofertë apo një buxhet, dhe Google zbaton lejet e llogarisë që u identifikua. Thoni cilat data dhe fushata keni parasysh, për shembull klikimet dhe kostoja për fushatë në 30 ditët e fundit."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Te aplikacionet hapni Stripe dhe vendosni një çelës të kufizuar Stripe. Zgjidhni lejet e leximit dhe shkrimit në Stripe. Nessie kërkon miratimin tuaj për çdo ndryshim, përfshirë rimbursimet. Çelësat e prodhimit lejojnë vetëm lexim. Për ndryshime përdorni një çelës të mjedisit të testimit."
     }
   }
 }

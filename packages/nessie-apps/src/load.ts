@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,4 +29,15 @@ export const loadNessieAppManifest = (directory: string = NESSIE_APPS_DIRECTORY)
     return parsed.data
   })
   return NessieAppManifestSchema.parse({ entries })
+}
+
+/** Published app artwork travels with the manifest and is served after the catalogue visibility check. */
+export const readNessieAppIcon = async (slug: string): Promise<Buffer | null> => {
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(slug)) return null
+  try {
+    return await readFile(join(NESSIE_APPS_DIRECTORY, 'icons', slug + '.png'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+    throw error
+  }
 }

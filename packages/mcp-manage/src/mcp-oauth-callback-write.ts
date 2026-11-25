@@ -21,9 +21,10 @@ export const createOAuthCallbackWriter = (prisma: PrismaClient, secretStore: Sec
     const current = await tx.mcpServerInstance.findUniqueOrThrow({ where: { id: initial.id } })
     if (current.organizationId !== record.organizationId || current.catalogEntryId !== initial.catalogEntryId
       || current.scopeType !== initial.scopeType || current.scopeId !== initial.scopeId) changed()
+    const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
+      OR: [{ organizationId: null }, { organizationId: record.organizationId }] } })
+    if (catalog?.authMethod !== 'oauth2') changed()
     if (record.transportUrl) {
-      const catalog = await tx.mcpCatalogEntry.findFirst({ where: { id: current.catalogEntryId,
-        OR: [{ organizationId: null }, { organizationId: record.organizationId }] } })
       const transport = catalog ? resolveInstanceTransport(current, catalog) : null
       if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
         || transport.url !== record.transportUrl) changed()

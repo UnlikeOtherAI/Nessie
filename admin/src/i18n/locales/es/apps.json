@@ -66,6 +66,7 @@
     "needsReconnect": "Hay que volver a conectar",
     "connectionError": "Error de conexión",
     "turnedOff": "Desactivada",
+    "memberReference": "Miembro del equipo {{id}}",
     "unavailable": "No disponible",
     "unavailableNow": "No disponible ahora",
     "connectingHelp": "La configuración no ha terminado. Abre la aplicación para ver qué falta.",
@@ -170,6 +171,8 @@
     "authentication": "Autenticación",
     "audience": "Quién puede usarla",
     "chooseAudience": "Elige para quién es esta conexión",
+    "team": "Todo el equipo",
+    "teamScope": "Todos los miembros del equipo seleccionado pueden usar esta conexión a través de los agentes que tengan acceso.",
     "justYou": "Solo tú",
     "channel": "Un canal",
     "project": "Un proyecto",
@@ -482,6 +485,7 @@
       "instance": "Solo el administrador de la instancia puede desbloquearla para todas las organizaciones.",
       "organization": "Solo el propietario o administrador de la organización puede desbloquearla."
     },
+    "memberReference": "Miembro del equipo {{id}}",
     "unavailable": {
       "integration": "El producto administra la aplicación, así que no se puede bloquear aquí.",
       "organization": "Solo el propietario o administrador de la organización puede bloquearla."
@@ -562,7 +566,8 @@
       "needsChanges": "Comprobación: Necesita cambios",
       "tooLarge": "Comprobación: Demasiado grande para comprobarlo por completo",
       "uncertain": "Comprobación: Contenido no confirmado",
-      "unavailable": "Comprobación: No disponible"
+      "memberReference": "Miembro del equipo {{id}}",
+    "unavailable": "Comprobación: No disponible"
     },
     "incompleteHelp": "Este editor necesita metadatos públicos completos de herramientas y recursos, sin acceso a cuentas ni plantillas de prompt sin resolver. Pide al editor un endpoint público compatible en los ajustes de transporte y compruébalo de nuevo. Los cambios guardados siguen disponibles; la clasificación puede cambiar si el texto no cambia.",
     "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
@@ -571,7 +576,7 @@
     "setup": "Usa Odoo 19 o posterior con acceso a la API externa. Introduce la dirección de tu sitio de Odoo y una clave API de tu cuenta de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere. No compartas la clave en conversaciones."
   },
   "googleAnalytics": {
-    "setup": "Inicia sesión con una cuenta de Google que pueda leer tus propiedades de Google Analytics 4. Nessie solicita acceso de solo lectura a Analytics; no puede modificar tus propiedades."
+    "setup": "Consulta informes de GA4 y administra propiedades, flujos de datos, eventos clave y definiciones personalizadas. Inicia sesión en Google y revisa los permisos. Vuelve a conectar una cuenta de solo lectura para permitir cambios."
   },
   "fields": {
     "optional": "{{label}} (opcional)",
@@ -665,5 +670,41 @@
     "secretNoteAgent": "{{name}} nunca ve el secreto y no se guarda en este chat.",
     "save": "Guardar y conectar",
     "saving": "Guardando…"
+  },
+  "stripeApi": {
+    "setup": "Las claves de producción solo permiten leer. Usa una clave del entorno de pruebas para hacer cambios."
+  },
+  "mandatory": {
+    "personal": "Cada miembro conecta su propia cuenta a la aplicación obligatoria.",
+    "team": "Obligatorio para todo el equipo",
+    "organization": "Obligatorio para toda la organización",
+    "project": "Obligatorio para un proyecto",
+    "order": "Prioridad",
+    "title": "Acciones obligatorias",
+    "sort": "Ordenar por",
+    "name": "Nombre",
+    "saveError": "No se pudo guardar este requisito. Inténtalo de nuevo.",
+    "loadError": "No se pudo abrir esta aplicación. Selecciona Conectar para volver a intentarlo."
+  },
+  "nativeTools": {
+    "account": "Etiqueta de la cuenta (opcional)",
+    "tools": "Herramientas del agente",
+    "basic": "Herramientas básicas",
+    "full": "Todas las herramientas",
+    "failed": "No se pudo guardar la selección."
+  },
+  "audience": {
+    "custom": "Personalizado",
+    "address": "Línea de destinatarios",
+    "search": "Buscar una persona o un proyecto",
+    "allProjects": "Todos los proyectos de este equipo",
+    "projectName": "Proyecto · {{name}}",
+    "memberReference": "Miembro del equipo {{id}}",
+    "unavailable": "Destinatario no disponible",
+    "loadError": "No se pudieron cargar las personas o los proyectos del equipo.",
+    "help": "La persona que conectó la cuenta y los destinatarios que selecciones podrán usarla. La pertenencia al proyecto se comprueba en cada uso.",
+    "edit": "Editar acceso",
+    "save": "Guardar acceso",
+    "failed": "No se pudo guardar el acceso."
   }
 }

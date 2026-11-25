@@ -36,6 +36,7 @@ import { registerAgentPortraitRoutes } from './routes/agent-portrait-routes.js'
 import { registerGitHubCiRoutes } from './routes/github-ci.js'
 import { registerAppRoutes } from './routes/apps.js'
 import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
+import { registerMandatoryActionsRoutes } from './routes/mandatory-actions.js'
 import { registerAppsConnectRoutes } from './routes/apps-connect.js'
 import { registerAppsRegistryRoutes } from './routes/apps-registry.js'
 import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
@@ -439,6 +440,7 @@ export const registerApiRoutes = (
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)
   registerAppsConnectRoutes(app, deps)
+  registerMandatoryActionsRoutes(app, deps)
   registerWellKnownOAuthClientRoutes(app, deps)
   registerIntegrationRoutes(app, deps)
   registerExternalAgentRoutes(app, deps)

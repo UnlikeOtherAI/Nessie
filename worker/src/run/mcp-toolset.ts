@@ -1,5 +1,7 @@
-import {
+import { analyticsCredential, analyticsToolPermitted, connectorToolInMode,
   buildAuthorizedTransport,
+  sameFirstPartySource,
+  stripeKeyMode,
   loadMcpRunScopeContext,
   EnvSecretResolver,
   isMcpRegistryRowExposed,
@@ -196,6 +198,11 @@ export const buildMcpToolset = async (
   const orderedRows = [...rows].sort((left, right) => (allocationKey(left) < allocationKey(right) ? -1 : 1))
   const allocateExposedName = createMcpToolNameAllocator(managedToolNames)
 
+  // Full catalogues can have hundreds of rows using the same account. Dispatch always resolves afresh.
+  const inventoryCredentials = new Map<string, {
+    credential: Awaited<ReturnType<typeof resolveCredentialRefWithSource>>
+    secret: string | null
+  }>()
   for (const row of orderedRows) {
     if (!row.mcpInstanceId || !row.mcpInstance) continue
     const originalToolName = extractOriginalToolName(row)
@@ -236,20 +243,26 @@ export const buildMcpToolset = async (
       continue
     }
 
+    const { catalogEntryId, fullToolset } = row.mcpInstance
+    if (!connectorToolInMode(catalogEntryId, fullToolset === true, originalToolName)) continue
     const admission = admitFirstPartyRow(row)
     if (admission.kind === 'malformed') continue
     const exposedName = allocateExposedName(originalToolName, deepWater)
 
-    const credential = deepWater
-      ? { credentialRef: row.mcpInstance.credentialRef, source: 'instance_default' as const }
-      : await resolveCredentialRefWithSource(prisma, row.mcpInstanceId, {
-        userId: runScope.effectiveUserId,
-        agentId: runtimeContext.agentId,
-        ...selectedCredentialScope(row.mcpInstance),
-        organizationId,
-      })
+    let resolved = inventoryCredentials.get(row.mcpInstanceId)
+    if (!resolved) {
+      const credential = deepWater
+        ? { credentialRef: row.mcpInstance.credentialRef, source: 'instance_default' as const }
+        : await resolveCredentialRefWithSource(prisma, row.mcpInstanceId, {
+          userId: runScope.effectiveUserId, agentId: runtimeContext.agentId,
+          ...selectedCredentialScope(row.mcpInstance), organizationId,
+        })
+      const secret = credential.credentialRef ? await secretResolver.resolve(credential.credentialRef) : null
+      resolved = { credential, secret }
+      inventoryCredentials.set(row.mcpInstanceId, resolved)
+    }
+    const { credential, secret } = resolved
     const credentialRef = credential.credentialRef
-    const secret = credentialRef ? await secretResolver.resolve(credentialRef) : null
     // Never advertise a credential-backed tool without this person's usable secret.
     if (
       !deepWater
@@ -260,6 +273,12 @@ export const buildMcpToolset = async (
       && !secret
     ) {
       continue
+    }
+    if (admission.kind === 'first_party' && admission.source.provider === 'google-analytics'
+      && (!secret || !analyticsToolPermitted(originalToolName, analyticsCredential(secret)))) continue
+    if (admission.kind === 'first_party' && admission.source.provider === 'stripe') {
+      const mode = secret && stripeKeyMode(secret)
+      if (!mode || (admission.effect === 'write' && mode === 'live')) continue
     }
     const userCredentialScopeId = personalMcpCredentialOwner({ managed: deepWater,
       userId: runScope.effectiveUserId, scopeType: row.mcpInstance.scopeType,
@@ -281,7 +300,7 @@ export const buildMcpToolset = async (
 
     entries.push({
       registryEntryId: row.id, originalToolName, exposedName, title: row.label,
-      description: row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
+      description: row.mcpInstance.accountLabel ? `[${row.mcpInstance.accountLabel}] ${row.description}` : row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
       connectorLabel: row.mcpInstance.catalogEntry.label,
       purposeDescriptor: row.mcpInstance.catalogEntry.purposeDescriptor,
       catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,
@@ -303,6 +322,7 @@ export const buildMcpToolset = async (
     })
   }
 
+  inventoryCredentials.clear()
   deepCrm.complete(entries, allocateExposedName)
 
   const loadFresh = (expected: { registryEntryId: string; tool: string; fingerprint: string }) =>
@@ -383,6 +403,12 @@ export const buildMcpToolset = async (
         || fresh.mcpInstance.scopeId !== target.scopeId) {
         return { inputSummary, output: 'This connected operation changed or is no longer authorized. '
           + 'Open its capability guide again.', success: false }
+      }
+      const admission = admitFirstPartyRow(fresh)
+      if (admission.kind === 'malformed' || (target.firstParty
+        ? admission.kind !== 'first_party' || !sameFirstPartySource(target.firstParty, admission.source)
+        : admission.kind !== 'remote')) {
+        return { inputSummary, output: 'This connected operation changed. Open its capability guide again.', success: false }
       }
       const credential = target.deepWater
         ? { credentialRef: fresh.mcpInstance.credentialRef, source: 'instance_default' as const }

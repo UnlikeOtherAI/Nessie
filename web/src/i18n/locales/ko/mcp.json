@@ -143,11 +143,13 @@
     "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business, Google Ads을 다룹니다.",
     "supported": {
       "heading": "Nessie가 지원하는 모든 앱",
-      "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다."
+      "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다.",
+      "audience": "앱을 연결할 때 계정을 사용할 사람을 선택하세요. 사용자 지정으로 사람, 프로젝트 또는 모든 프로젝트를 추가할 수 있습니다. 나중에 앱의 계정 탭에서 변경할 수 있습니다.",
+      "required": "각 구성원은 필수 앱마다 자신의 계정을 연결합니다. 팀 관리자는 팀 전체에 앱 연결을 요구할 수 있으며, 조직 관리자는 조직 전체나 프로젝트에도 요구할 수 있습니다. 로그인하거나 페이지를 새로 고친 후 각 필수 앱 옆의 연결을 선택하세요. 우선순위 숫자가 작을수록 먼저 표시됩니다."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",
+      "purpose": "에이전트는 계정 권한에 따라 Odoo 레코드를 읽고 생성하고 수정하고 삭제할 수 있습니다. 변경할 때마다 승인이 필요합니다.",
       "where": "<strong>Apps</strong>를 열고 <strong>Verified by Nessie</strong> 선반에서 <strong>Odoo</strong>를 선택합니다. 세부 정보를 확인하고 연결을 사용할 사람을 선택한 다음 <strong>Connect Odoo</strong>를 확인합니다.",
       "before": "외부 API에 접근할 수 있는 Odoo 19 이상을 사용하세요. Odoo Online에는 Custom 요금제가 필요합니다. <strong>Preferences → Account Security → New API Key</strong>에서 API 키를 만드세요. <odooApi>Odoo 외부 JSON-2 API 안내서</odooApi>를 참고하세요. Odoo 웹사이트의 HTTPS 주소를 준비하세요. 서버에서 요구하는 경우에만 데이터베이스 이름을 추가하세요.",
       "steps": [
@@ -155,7 +157,7 @@
         "프로젝트 또는 채널 연결에는 접근 권한을 받은 에이전트가 사용할 수 있도록 <strong>Shared key</strong>를 선택하세요. <strong>Personal key</strong>는 사용자를 대신해 실행되는 경우에만 사용할 수 있습니다. Odoo 웹사이트의 HTTPS 주소와 필요한 경우 데이터베이스 이름, API 키를 입력한 다음 <strong>Save key</strong>를 선택하세요.",
         "Nessie가 연결을 확인하면 선택한 대상에서 사용할 수 있습니다."
       ],
-      "goodToKnow": "API 키는 마스킹된 입력란에만 입력하고 대화에는 절대 보내지 마세요. 에이전트는 Odoo 계정 권한에 따라 연락처, 제품, 판매 주문 등의 레코드를 읽을 수 있지만 Odoo 레코드를 변경할 수는 없습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요."
+      "goodToKnow": "API 키는 마스킹된 입력란에만 입력하고 대화에는 절대 보내지 마세요. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Google Analytics 4를 연결하면 에이전트가 속성 세부 정보, 보고서, 실시간 활동을 읽을 수 있습니다. Nessie는 읽기 전용 권한을 요청합니다.",
+      "purpose": "GA4 보고서를 읽고 속성, 데이터 스트림, 주요 이벤트 및 맞춤 정의를 관리하세요.",
       "where": "<strong>Apps</strong>를 열고 <strong>Verified by Nessie</strong> 선반에서 <strong>Google Analytics</strong>를 선택합니다. 세부 정보를 확인하고 연결을 사용할 사람을 선택한 다음 <strong>Connect Google Analytics</strong>를 확인합니다.",
       "before": "필요한 GA4 속성을 읽을 수 있는 Google 계정으로 로그인하세요. 로그인할 수 없다면 Nessie 관리자에게 Google Analytics 연결을 설정해 달라고 요청하세요.",
       "steps": [
-        "Google에 로그인하고 Google Analytics 읽기 전용 접근을 승인하세요.",
+        "Google에 로그인하고 권한을 확인하세요. 읽기 전용 계정으로 수정하려면 계정을 다시 연결하세요.",
         "Nessie가 연결을 확인하면 선택한 대상에서 사용할 수 있습니다."
       ],
-      "goodToKnow": "연결을 통해 Analytics 설정이나 데이터를 변경할 수 없습니다. <strong>Accounts</strong>에서 접근 권한을 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요. 프로젝트 또는 채널 연결은 Google 로그인 정보를 공유하지 않습니다. 연결을 사용하는 각 실행의 사용자는 자신의 Google 계정을 연결해야 합니다."
+      "goodToKnow": "<strong>Accounts</strong>에서 접근 권한을 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요. 프로젝트 또는 채널 연결은 Google 로그인 정보를 공유하지 않습니다. 연결을 사용하는 각 실행의 사용자는 자신의 Google 계정을 연결해야 합니다."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
       ],
       "goodToKnow": "에이전트는 캠페인, 입찰가, 예산을 바꿀 수 없으며, Google은 로그인한 계정의 권한을 적용합니다. 원하는 기간과 캠페인을 말해 주세요. 예: 최근 30일간 캠페인별 클릭 수와 비용."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "앱에서 Stripe를 열고 제한된 Stripe 키를 입력하세요. 읽기 및 쓰기 권한은 Stripe에서 설정합니다. 환불을 포함한 모든 변경에 대해 Nessie가 승인을 요청합니다. 라이브 키는 읽기 전용입니다. 변경하려면 샌드박스 키를 사용하세요."
     }
   }
 }

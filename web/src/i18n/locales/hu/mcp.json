@@ -143,11 +143,13 @@
     "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések a Google, az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR, a LinkedIn, a Slack, a Twilio, a WhatsApp Business és a Google Ads beállítását írják le.",
     "supported": {
       "heading": "Minden alkalmazás, amelyet a Nessie támogat",
-      "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki."
+      "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki.",
+      "audience": "Az alkalmazás csatlakoztatásakor válaszd ki, ki használhatja a fiókot. Az egyéni beállítással személyeket, projekteket vagy az összes projektet hozzáadhatod. A hozzáférést később az alkalmazás Fiókok lapján módosíthatod.",
+      "required": "Minden tag a saját fiókját csatlakoztatja minden kötelező alkalmazáshoz. A csapatadminisztrátorok a csapatnak, a szervezeti adminisztrátorok a teljes szervezetnek vagy egy projektnek is kötelezővé tehetik az alkalmazást. Bejelentkezéskor vagy az oldal frissítése után válaszd a Csatlakozás gombot minden kötelező alkalmazás mellett. A kisebb prioritási számú elemek jelennek meg először."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Csatlakoztasson egy Odoo-fiókot, hogy az ügynök kapcsolatokat, termékeket és értékesítési rendeléseket olvashasson. A kapcsolat csak olvasási jogú, a hozzáférést pedig az Odoo-fiók engedélyei határozzák meg.",
+      "purpose": "Az ügynökök a fiókja jogosultságaival olvashatnak, létrehozhatnak, módosíthatnak és törölhetnek Odoo-rekordokat. Minden módosítást Ön hagy jóvá.",
       "where": "Nyissa meg az <strong>Apps</strong> részt, keresse meg a <strong>Verified by Nessie</strong> polcot, és válassza az <strong>Odoo</strong> lehetőséget. Nézze át a részleteket, válassza ki, ki használhatja a kapcsolatot, majd erősítse meg a <strong>Connect Odoo</strong> műveletet.",
       "before": "Használjon Odoo 19-es vagy újabb verziót külső API-hozzáféréssel. Az Odoo Online használatához Custom csomag szükséges. Hozzon létre API-kulcsot a <strong>Preferences → Account Security → New API Key</strong> helyen. Lásd az <odooApi>Odoo külső JSON-2 API-útmutatóját</odooApi>. Készítse elő az Odoo-webhely HTTPS-címét. Az adatbázis nevét csak akkor adja meg, ha a kiszolgáló kéri.",
       "steps": [
@@ -155,7 +157,7 @@
         "Projekt- vagy csatornakapcsolatnál válassza a <strong>Shared key</strong> lehetőséget, hogy a hozzáférést kapott ügynökök használhassák. A <strong>Personal key</strong> csak az Ön nevében futó munkamenetekben működik. Adja meg az Odoo-webhely HTTPS-címét, szükség esetén az adatbázis nevét és az API-kulcsot, majd válassza a <strong>Save key</strong> lehetőséget.",
         "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
       ],
-      "goodToKnow": "Az API-kulcsot csak a maszkolt mezőbe írja be, beszélgetésbe soha. Az ügynökök az Odoo-fiók engedélyei szerint olvashatnak kapcsolatokat, termékeket és értékesítési rendeléseket, de nem módosíthatják az Odoo rekordjait. Az <strong>Accounts</strong> részben újracsatlakozhat, frissíthet vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek."
+      "goodToKnow": "Az API-kulcsot csak a maszkolt mezőbe írja be, beszélgetésbe soha. Az <strong>Accounts</strong> részben újracsatlakozhat, frissíthet vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets és Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Csatlakoztassa a Google Analytics 4-et, hogy az ügynök tulajdonságadatokat, jelentéseket és valós idejű aktivitást olvashasson. A Nessie csak olvasási hozzáférést kér.",
+      "purpose": "Olvasson GA4-jelentéseket, és kezelje a tulajdonokat, adatfolyamokat, kulcseseményeket és egyéni definíciókat.",
       "where": "Nyissa meg az <strong>Apps</strong> részt, keresse meg a <strong>Verified by Nessie</strong> polcot, és válassza a <strong>Google Analytics</strong> lehetőséget. Nézze át a részleteket, válassza ki, ki használhatja a kapcsolatot, majd erősítse meg a <strong>Connect Google Analytics</strong> műveletet.",
       "before": "Jelentkezzen be olyan Google-fiókkal, amely olvashatja a szükséges GA4-tulajdonságokat. Ha a bejelentkezés nem érhető el, kérje meg a Nessie-rendszergazdát a Google Analytics-kapcsolat beállítására.",
       "steps": [
-        "Jelentkezzen be a Google-ba, és hagyja jóvá a Google Analytics csak olvasási hozzáférését.",
+        "Jelentkezzen be a Google-ba, és ellenőrizze az engedélyeket. A szerkesztéshez csatlakoztassa újra a csak olvasásra jogosult fiókot.",
         "Miután a Nessie ellenőrizte a kapcsolatot, az a kiválasztott kör számára használatra kész."
       ],
-      "goodToKnow": "A kapcsolat nem módosíthatja az Analytics beállításait vagy adatait. Az <strong>Accounts</strong> részben frissítheti a hozzáférést vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek. A projekt- vagy csatornakapcsolat nem osztja meg az Ön Google-bejelentkezését; mindenkinek, akinek a futása használja, a saját Google-fiókját kell csatlakoztatnia."
+      "goodToKnow": "Az <strong>Accounts</strong> részben frissítheti a hozzáférést vagy leválaszthatja a fiókot. A személyes kapcsolat az Ön futásaiban elérhető az ügynököknek, kivéve, ha megtagadja a hozzáférést. Projekt- vagy csatornakapcsolat esetén az <strong>Agents with access</strong> részen adjon hozzáférést az egyes ügynököknek. A projekt- vagy csatornakapcsolat nem osztja meg az Ön Google-bejelentkezését; mindenkinek, akinek a futása használja, a saját Google-fiókját kell csatlakoztatnia."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
       ],
       "goodToKnow": "Az ügynökök nem módosíthatnak kampányt, ajánlatot vagy költségkeretet, és a Google a bejelentkezett fiók engedélyeit alkalmazza. Mondd meg, melyik időszakra és kampányokra gondolsz, például kattintások és költség kampányonként az elmúlt 30 napban."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Az alkalmazások között nyissa meg a Stripe-t, és adjon meg egy korlátozott Stripe-kulcsot. Az olvasási és írási jogokat a Stripe-ban állítsa be. A Nessie minden módosításhoz, így a visszatérítésekhez is jóváhagyást kér. Az éles kulcsok csak olvasásra használhatók. Módosításhoz használjon tesztkörnyezeti kulcsot."
     }
   }
 }

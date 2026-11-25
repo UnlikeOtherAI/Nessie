@@ -143,11 +143,13 @@
     "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business、Google Ads の手順を説明します。",
     "supported": {
       "heading": "Nessie が対応しているすべてのアプリ",
-      "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。"
+      "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。",
+      "audience": "アプリを接続するときに、アカウントを使えるユーザーを選びます。カスタムを選ぶと、個人、プロジェクト、またはすべてのプロジェクトを追加できます。後からアプリのアカウントタブで変更できます。",
+      "required": "各メンバーが必須アプリごとに自分のアカウントを接続します。チーム管理者はチーム全体に、組織管理者は組織全体やプロジェクトにもアプリの接続を必須にできます。サインイン時やページの再読み込み後に、必須アプリごとの「接続」を選んでください。優先順位の番号が小さいものから表示されます。"
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
+      "purpose": "エージェントはアカウントの権限に従い、Odoo のレコードを読み取り、作成、更新、削除できます。変更ごとに承認が必要です。",
       "where": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> の棚から <strong>Odoo</strong> を選びます。詳細を確認し、接続を使える人を選んでから <strong>Connect Odoo</strong> を確定します。",
       "before": "外部 API にアクセスできる Odoo 19 以降を使用してください。Odoo Online では Custom プランが必要です。<strong>Preferences → Account Security → New API Key</strong> から API キーを作成します。<odooApi>Odoo 外部 JSON-2 API ガイド</odooApi>も参照してください。Odoo サイトの HTTPS アドレスを用意します。データベース名はサーバーが必要とする場合のみ追加してください。",
       "steps": [
@@ -155,7 +157,7 @@
         "プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。Odoo サイトの HTTPS アドレス、必要に応じてデータベース名、API キーを入力し、<strong>Save key</strong> を選びます。",
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
-      "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。エージェントは Odoo アカウントの権限に従って連絡先、商品、販売注文などを読み取れますが、レコードを変更できません。<strong>Accounts</strong> で再接続、更新、切断できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
+      "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。<strong>Accounts</strong> で再接続、更新、切断できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
     },
     "google": {
       "heading": "Google: Gmail、Calendar、Drive、Docs、Sheets、Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Google Analytics 4 を接続すると、エージェントはプロパティの詳細、レポート、リアルタイムのアクティビティを読み取れます。Nessie が要求するのは読み取り専用アクセスです。",
+      "purpose": "GA4 レポートを読み取り、プロパティ、データ ストリーム、キーイベント、カスタム定義を管理できます。",
       "where": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> の棚から <strong>Google Analytics</strong> を選びます。詳細を確認し、接続を使える人を選んでから <strong>Connect Google Analytics</strong> を確定します。",
       "before": "必要な GA4 プロパティを読み取れる Google アカウントでサインインしてください。サインインできない場合は、Nessie 管理者に Google Analytics 接続の設定を依頼してください。",
       "steps": [
-        "Google にサインインして、Google Analytics の読み取り専用アクセスを許可します。",
+        "Google にログインして権限を確認してください。読み取り専用の接続で編集するには、アカウントを再接続してください。",
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
-      "goodToKnow": "接続から Analytics の設定やデータを変更することはできません。<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。プロジェクトまたはチャンネル接続で Google のサインイン情報が共有されることはありません。接続を実行で使う各ユーザーが、自分の Google アカウントを接続する必要があります。"
+      "goodToKnow": "<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。プロジェクトまたはチャンネル接続で Google のサインイン情報が共有されることはありません。接続を実行で使う各ユーザーが、自分の Google アカウントを接続する必要があります。"
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
       ],
       "goodToKnow": "エージェントはキャンペーン、入札、予算を変更できず、Google はサインインしたアカウントの権限を適用します。対象の期間とキャンペーンを伝えてください。例: 過去 30 日間のキャンペーン別のクリック数と費用。"
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "アプリで Stripe を開き、Stripe の制限付きキーを入力します。読み取りと書き込みの権限は Stripe で設定します。返金を含め、変更のたびに Nessie が承認を求めます。 本番環境のキーは読み取り専用です。変更にはサンドボックスのキーを使います。"
     }
   }
 }

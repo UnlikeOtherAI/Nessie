@@ -112,6 +112,24 @@ test('resolver refreshes an expired token and persists the renewed bundle', asyn
   assert.equal(state.updates, 1)
 })
 
+test('Analytics refresh narrows consent to the scopes Google returned and persists it', async () => {
+  const { prisma, state } = makePrisma()
+  const readonly = 'https://www.googleapis.com/auth/analytics.readonly'
+  const ref = await createPgSecretStore(prisma, SECRET).put({
+    accessToken: 'old', refreshToken: 'refresh', clientId: 'client', tokenEndpoint: TOKEN_ENDPOINT, expiresIn: -10,
+    analyticsScopes: [readonly, 'https://www.googleapis.com/auth/analytics.edit'],
+  })
+  const resolver = createPgSecretResolver(prisma, SECRET, { fetchImpl: async () => Response.json({
+    access_token: 'new', expires_in: 3600, scope: readonly,
+  }) })
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const credential = await resolver.resolve(ref)
+    assert.ok(credential)
+    assert.deepEqual(JSON.parse(credential), { token: 'new', analyticsScopes: [readonly] })
+  }
+  assert.equal(state.updates, 1)
+})
+
 test('resolver returns the stale token when the provider refuses the refresh', async () => {
   const { prisma, state } = makePrisma()
   const store = createPgSecretStore(prisma, SECRET)

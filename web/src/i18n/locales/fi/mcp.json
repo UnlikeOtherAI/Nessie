@@ -143,11 +143,13 @@
     "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Googlen, Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin, LinkedInin, Slackin, Twilioin, WhatsApp Businessin ja Google Adsin.",
     "supported": {
       "heading": "Kaikki sovellukset, joita Nessie tukee",
-      "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä."
+      "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä.",
+      "audience": "Kun yhdistät sovelluksen, valitse, ketkä voivat käyttää tiliä. Mukautetulla valinnalla voit lisätä henkilöitä, projekteja tai kaikki projektit. Voit muuttaa käyttöoikeuksia myöhemmin sovelluksen tilivälilehdellä.",
+      "required": "Jokainen jäsen yhdistää oman tilinsä kuhunkin pakolliseen sovellukseen. Tiimin ylläpitäjä voi määrätä sovelluksen tiimille pakolliseksi. Organisaation ylläpitäjä voi tehdä saman myös koko organisaatiolle tai projektille. Valitse kirjautumisen tai sivun päivityksen jälkeen kunkin pakollisen sovelluksen vierestä Yhdistä. Pienemmät prioriteettinumerot näkyvät ensin."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
+      "purpose": "Agentit voivat lukea, luoda, muuttaa ja poistaa Odoo-tietueita tilisi oikeuksilla. Hyväksyt jokaisen muutoksen.",
       "where": "Avaa <strong>Apps</strong>, etsi <strong>Verified by Nessie</strong> -hylly ja valitse <strong>Odoo</strong>. Tarkista tiedot, valitse ketkä saavat käyttää yhteyttä ja vahvista valitsemalla <strong>Connect Odoo</strong>.",
       "before": "Käytä Odoo 19:ää tai uudempaa versiota, jossa on ulkoisen API:n käyttöoikeus. Odoo Online edellyttää Custom-tilausta. Luo API-avain kohdassa <strong>Preferences → Account Security → New API Key</strong>. Katso <odooApi>Odoon ulkoisen JSON-2 API:n opas</odooApi>. Ota Odoo-sivustosi HTTPS-osoite valmiiksi. Lisää tietokannan nimi vain, jos palvelimesi sitä tarvitsee.",
       "steps": [
@@ -155,7 +157,7 @@
         "Valitse projekti- tai kanavayhteydelle <strong>Shared key</strong>, jotta käyttöoikeuden saaneet agentit voivat käyttää sitä. <strong>Personal key</strong> toimii vain puolestasi suoritettavissa ajoissa. Anna Odoo-sivuston HTTPS-osoite, tietokannan nimi tarvittaessa ja API-avain. Valitse sitten <strong>Save key</strong>.",
         "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
       ],
-      "goodToKnow": "Anna API-avain vain peitettyyn kenttään, älä koskaan keskusteluun. Agentit voivat lukea esimerkiksi yhteystietoja, tuotteita ja myyntitilauksia Odoo-tilin käyttöoikeuksien rajoissa, mutta eivät voi muuttaa Odoo-tietueita. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>."
+      "goodToKnow": "Anna API-avain vain peitettyyn kenttään, älä koskaan keskusteluun. Kohdassa <strong>Accounts</strong> voit yhdistää tilin uudelleen, päivittää sen tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Yhdistä Google Analytics 4, jotta agentti voi lukea ominaisuustietoja, raportteja ja reaaliaikaista toimintaa. Nessie pyytää vain lukuoikeutta.",
+      "purpose": "Lue GA4-raportteja ja hallitse mittauskokonaisuuksia, datastriimejä, tärkeimpiä tapahtumia ja omia määrityksiä.",
       "where": "Avaa <strong>Apps</strong>, etsi <strong>Verified by Nessie</strong> -hylly ja valitse <strong>Google Analytics</strong>. Tarkista tiedot, valitse ketkä saavat käyttää yhteyttä ja vahvista valitsemalla <strong>Connect Google Analytics</strong>.",
       "before": "Kirjaudu Google-tilillä, jolla on lukuoikeus tarvitsemiisi GA4-ominaisuuksiin. Jos kirjautuminen ei ole käytettävissä, pyydä Nessie-ylläpitäjää määrittämään Google Analytics -yhteys.",
       "steps": [
-        "Kirjaudu Googleen ja hyväksy Google Analyticsin lukuoikeus.",
+        "Kirjaudu Googleen ja tarkista oikeudet. Salli muutokset yhdistämällä vain lukuun käytetty tili uudelleen.",
         "Kun Nessie on tarkistanut yhteyden, se on valmis valitsemallesi yleisölle."
       ],
-      "goodToKnow": "Yhteys ei voi muuttaa Analytics-asetuksia tai tietoja. Kohdassa <strong>Accounts</strong> voit päivittää käyttöoikeuden tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>. Projekti- tai kanavayhteys ei jaa Google-kirjautumistasi. Jokaisen, jonka ajoissa yhteyttä käytetään, on yhdistettävä oma Google-tilinsä."
+      "goodToKnow": "Kohdassa <strong>Accounts</strong> voit päivittää käyttöoikeuden tai katkaista yhteyden. Henkilökohtainen yhteys on käytettävissä omien ajojesi agenteille, ellei käyttöoikeutta ole estetty. Anna projekti- tai kanavayhteydessä kullekin agentille käyttöoikeus kohdassa <strong>Agents with access</strong>. Projekti- tai kanavayhteys ei jaa Google-kirjautumistasi. Jokaisen, jonka ajoissa yhteyttä käytetään, on yhdistettävä oma Google-tilinsä."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
       ],
       "goodToKnow": "Agentit eivät voi muuttaa kampanjaa, hintatarjousta tai budjettia, ja Google soveltaa kirjautuneen tilin oikeuksia. Kerro, mitä päivämääriä ja kampanjoita tarkoitat, esimerkiksi klikkaukset ja kulut kampanjoittain viimeisten 30 päivän ajalta."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Avaa sovelluksista Stripe ja anna rajoitettu Stripe-avain. Valitse luku- ja kirjoitusoikeudet Stripessä. Nessie pyytää hyväksyntäsi jokaiselle muutokselle, myös maksunpalautuksille. Tuotantoavaimilla voi vain lukea tietoja. Tee muutokset testiympäristön avaimella."
     }
   }
 }

@@ -58,6 +58,21 @@ export const HttpUrlSchema = z.string().refine(isHttpUrl, {
   message: 'Must be an http(s) URL',
 })
 
+export const CONNECTOR_ACCOUNT_IDS = {
+  odoo: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005',
+  'google-analytics': 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
+  stripe: '85f03a95-58ce-48db-848d-c8728e24ec85',
+  fermentea: 'a752c238-2e4e-4ba4-9e12-90a5e288888b',
+} as const
+
+const connectorSlugsById = new Map<string, keyof typeof CONNECTOR_ACCOUNT_IDS>(
+  (Object.keys(CONNECTOR_ACCOUNT_IDS) as (keyof typeof CONNECTOR_ACCOUNT_IDS)[]).map(slug =>
+    [CONNECTOR_ACCOUNT_IDS[slug], slug]),
+)
+
+export const connectorAccountSlug = (catalogId: string | undefined) =>
+  catalogId === undefined ? undefined : connectorSlugsById.get(catalogId)
+
 // ─── Categories ─────────────────────────────────────────────────────────────
 
 /**
@@ -285,7 +300,16 @@ export const AppConnectionStatusSchema = z.enum([
 ])
 export type AppConnectionStatus = z.infer<typeof AppConnectionStatusSchema>
 
+export const AppCustomAudienceSchema = z.object({
+  userIds: z.array(z.string().uuid()).max(100),
+  projectIds: z.array(z.string().uuid()).max(100),
+  allProjects: z.boolean(),
+}).strict().refine(audience => audience.userIds.length + audience.projectIds.length > 0 || audience.allProjects)
+export type AppCustomAudience = z.infer<typeof AppCustomAudienceSchema>
+
 export const AppConnectionSummaryRecordSchema = z.object({
+  customAudience: AppCustomAudienceSchema.optional(),
+  fullToolset: z.boolean().optional(),
   // A server-derived permission, computed from the same live membership check
   // as DELETE /api/app-connections/:id. A shared account is visible to everyone
   // it serves, but only its manager may remove it.

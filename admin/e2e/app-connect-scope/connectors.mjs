@@ -104,12 +104,15 @@ try {
     ])
     await page.goto(`${fixture}?view=shelf`)
     await moreApps.waitFor()
-    for (const connector of ['odoo', 'google-analytics']) {
+    for (const connector of ['odoo', 'google-analytics', 'stripe']) {
       await page.goto(`${fixture}?view=detail&connector=${connector}`)
       await page.getByTestId('app-detail-hero').waitFor()
       await page.getByRole('link', { name: 'Read the full guide' }).waitFor()
       await capture(page, `${connector}-detail-${width}`)
     }
+    await openKeyForm(page, '', 'stripe', 'API key or token')
+    await page.getByText('Live keys are read-only. Use a sandbox key for writes.', { exact: true }).last().waitFor()
+    assert.equal(await page.getByLabel(labelled('API key or token')).getAttribute('type'), 'password')
     await page.goto(`${fixture}?view=ordinary&connector=odoo`)
     await page.getByText('A read-only connection for your work.', { exact: true }).waitFor()
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')

@@ -143,11 +143,13 @@
     "intro": "Nessie erbjuder officiella kopplingar för vissa tjänster. Du hittar och hanterar dem i <strong>Apps</strong>; de här stegen gäller Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business och Google Ads.",
     "supported": {
       "heading": "Alla appar som Nessie stöder",
-      "body": "Öppna <strong>Apps</strong> och välj <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du söka bland alla tjänster som Nessie ansluter; <strong>Load more</strong> visar resten av listan. <strong>Made by Nessie</strong> anger en app som Nessie kör själv, <strong>Built into Nessie</strong> en av Nessies egna kopplingar och <strong>Reviewed by Nessie</strong> en leverantörs egen koppling: Nessie har kontrollerat att leverantören publicerar den och hur du loggar in, men har inte provat den med ett riktigt konto."
+      "body": "Öppna <strong>Apps</strong> och välj <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du söka bland alla tjänster som Nessie ansluter; <strong>Load more</strong> visar resten av listan. <strong>Made by Nessie</strong> anger en app som Nessie kör själv, <strong>Built into Nessie</strong> en av Nessies egna kopplingar och <strong>Reviewed by Nessie</strong> en leverantörs egen koppling: Nessie har kontrollerat att leverantören publicerar den och hur du loggar in, men har inte provat den med ett riktigt konto.",
+      "audience": "När du ansluter en app väljer du vilka som får använda kontot. Med ett anpassat urval kan du lägga till personer, projekt eller alla projekt. Du kan ändra åtkomsten senare på appens kontoflik.",
+      "required": "Varje medlem ansluter sitt eget konto till varje obligatorisk app. Teamadministratörer kan göra en app obligatorisk för teamet. Organisationsadministratörer kan också kräva den för organisationen eller ett projekt. Efter inloggning eller omladdning av sidan väljer du Anslut bredvid varje obligatorisk app. Lägre prioritetstal visas först."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Anslut ett Odoo-konto så att en agent kan läsa poster som kontakter, produkter och försäljningsorder. Anslutningen är skrivskyddad och åtkomsten följer Odoo-kontots behörigheter.",
+      "purpose": "Agenter kan läsa, skapa, ändra och radera Odoo-poster med ditt kontos behörigheter. Du godkänner varje ändring.",
       "where": "Öppna <strong>Apps</strong>, hitta hyllan <strong>Verified by Nessie</strong> och välj <strong>Odoo</strong>. Granska informationen, välj vem som får använda anslutningen och bekräfta <strong>Connect Odoo</strong>.",
       "before": "Använd Odoo 19 eller senare med åtkomst till det externa API:et. Odoo Online kräver en Custom-plan. Skapa en API-nyckel under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos guide till det externa JSON-2-API:et</odooApi>. Ha HTTPS-adressen till din Odoo-webbplats redo. Lägg till databasnamnet bara om servern kräver det.",
       "steps": [
@@ -155,7 +157,7 @@
         "Välj <strong>Shared key</strong> för en projekt- eller kanalanslutning så att agenter med beviljad åtkomst kan använda nyckeln. <strong>Personal key</strong> fungerar bara i körningar för din räkning. Ange HTTPS-adressen till din Odoo-webbplats, eventuellt databasnamn och API-nyckeln. Välj sedan <strong>Save key</strong>.",
         "När Nessie har kontrollerat anslutningen är den klar för målgruppen du valde."
       ],
-      "goodToKnow": "Ange API-nyckeln bara i det maskerade fältet, aldrig i en konversation. Agenter kan läsa poster som kontakter, produkter och försäljningsorder enligt Odoo-kontots behörigheter, men inte ändra Odoo-poster. Under <strong>Accounts</strong> kan du ansluta kontot igen, uppdatera eller koppla från det. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>."
+      "goodToKnow": "Ange API-nyckeln bara i det maskerade fältet, aldrig i en konversation. Under <strong>Accounts</strong> kan du ansluta kontot igen, uppdatera eller koppla från det. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets och Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Anslut Google Analytics 4 så att en agent kan läsa egenskapsinformation, rapporter och aktivitet i realtid. Nessie begär endast läsåtkomst.",
+      "purpose": "Läs GA4-rapporter och hantera egendomar, dataströmmar, viktiga händelser och anpassade definitioner.",
       "where": "Öppna <strong>Apps</strong>, hitta hyllan <strong>Verified by Nessie</strong> och välj <strong>Google Analytics</strong>. Granska informationen, välj vem som får använda anslutningen och bekräfta <strong>Connect Google Analytics</strong>.",
       "before": "Logga in med ett Google-konto som får läsa de GA4-egenskaper du behöver. Om inloggning inte är tillgänglig ber du Nessie-administratören konfigurera Google Analytics-anslutningen.",
       "steps": [
-        "Logga in på Google och godkänn skrivskyddad åtkomst till Google Analytics.",
+        "Logga in på Google och granska behörigheterna. Anslut ett skrivskyddat konto igen för att tillåta ändringar.",
         "När Nessie har kontrollerat anslutningen är den klar för målgruppen du valde."
       ],
-      "goodToKnow": "Anslutningen kan inte ändra Analytics-inställningar eller data. Under <strong>Accounts</strong> kan du uppdatera åtkomsten eller koppla från. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>. En projekt- eller kanalanslutning delar inte din Google-inloggning. Varje person vars körningar använder den måste ansluta sitt eget Google-konto."
+      "goodToKnow": "Under <strong>Accounts</strong> kan du uppdatera åtkomsten eller koppla från. En personlig anslutning är tillgänglig för agenter i dina körningar om åtkomst inte nekas. För en projekt- eller kanalanslutning ger du varje agent åtkomst under <strong>Agents with access</strong>. En projekt- eller kanalanslutning delar inte din Google-inloggning. Varje person vars körningar använder den måste ansluta sitt eget Google-konto."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Logga in i fönstret som öppnas och ge åtkomst. När du är tillbaka i Nessie är anslutningen klar."
       ],
       "goodToKnow": "Agenter kan inte ändra en kampanj, ett bud eller en budget, och Google tillämpar behörigheterna för kontot som loggade in. Säg vilka datum och kampanjer du menar, till exempel klick och kostnad per kampanj de senaste 30 dagarna."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Öppna Stripe under Appar och ange en begränsad Stripe-nyckel. Välj läs- och skrivbehörigheter i Stripe. Nessie ber om ditt godkännande för varje ändring, även återbetalningar. Produktionsnycklar ger endast läsåtkomst. Använd en sandlådenyckel för ändringar."
     }
   }
 }
