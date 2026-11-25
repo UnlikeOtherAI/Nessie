@@ -177,7 +177,10 @@ struct ChatAccountMenu: View {
 final class ChatPalette: ObservableObject {
   @Published var values: [String: String] = [:]
   private func color(_ key: String, default fallback: Color) -> Color {
-    guard let input = values[key] else { return fallback }
+    Self.css(values[key], default: fallback)
+  }
+  static func css(_ input: String?, default fallback: Color) -> Color {
+    guard let input else { return fallback }
     if input.hasPrefix("#") {
       let chars = input.dropFirst()
       let hex =
@@ -193,7 +196,8 @@ final class ChatPalette: ObservableObject {
         separatedBy: CharacterSet(charactersIn: "0123456789.").inverted
       ).compactMap(Double.init)
       if numbers.count >= 3 {
-        return Color(red: numbers[0] / 255, green: numbers[1] / 255, blue: numbers[2] / 255)
+        return Color(red: numbers[0] / 255, green: numbers[1] / 255, blue: numbers[2] / 255,
+          opacity: numbers.count > 3 ? numbers[3] : 1)
       }
     }
     return fallback

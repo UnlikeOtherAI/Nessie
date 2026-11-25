@@ -1,3 +1,5 @@
+import { ChannelPanelHost, useChannelPresentation } from '../../../primitives/ChannelPanelHost'
+import { readNativeShellInfo } from '../../../../lib/native-shell'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChannelFileRecord } from '../../../../facades/channels/files'
@@ -37,10 +39,34 @@ export const ChannelFileTile = ({
   const imagePath = file.kind === 'image' && !undrawable ? attachmentPreviewPath(file) : null
   const image = useAuthedObjectUrlFromPath(seen ? imagePath : null, token)
   const family = familyOf(file)
+  const isChannel = useChannelPresentation()
+  const native = isChannel && readNativeShellInfo()?.channelPanels === 1
+  const [thumbnail, setThumbnail] = useState<{ source: string; artwork: string } | null>(null)
+  const artwork = thumbnail?.source === image ? thumbnail?.artwork : undefined
+  const publishThumbnail = (img: HTMLImageElement) => {
+    if (!native || !image || !img.naturalWidth || !img.naturalHeight) return
+    // Share only the already-authorized thumbnail, downsampled in memory. The original stays in the file viewer.
+    const canvas = document.createElement('canvas')
+    const scale = Math.min(1, 144 / Math.max(img.naturalWidth, img.naturalHeight))
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    const context = canvas.getContext('2d')
+    if (!context) return
+    try {
+      context.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const encoded = canvas.toDataURL('image/png')
+      if (encoded.length <= 128 * 1024) setThumbnail({ source: image, artwork: encoded })
+    } catch { /* The mounted image remains available if WebKit cannot export its pixels. */ }
+  }
+  const label = t('viewNamed', { name: file.filename })
+  const controls = native && (!image || artwork) ? [{
+    id: file.id, role: 'file' as const, label: file.filename, detail: label, symbol: family, artwork, activate: () => onOpen(file),
+  }] : []
 
   return (
+    <ChannelPanelHost layout="tile" id="file" label={label} actions={controls}>
     <button
-      aria-label={t('viewNamed', { name: file.filename })}
+      aria-label={label}
       className={[
         'group flex w-full min-w-0 flex-col gap-1.5 rounded-[var(--radius-md)] p-1.5',
         'hover:bg-[var(--overlay-weak)] active:bg-[var(--overlay)]',
@@ -67,6 +93,7 @@ export const ChannelFileTile = ({
             className="h-full w-full object-cover"
             decoding="async"
             draggable={false}
+            onLoad={native ? event => publishThumbnail(event.currentTarget) : undefined}
             onError={() => setUndrawable(true)}
             src={image}
           />
@@ -88,5 +115,6 @@ export const ChannelFileTile = ({
         {file.filename}
       </span>
     </button>
+    </ChannelPanelHost>
   )
 }

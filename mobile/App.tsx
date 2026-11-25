@@ -378,7 +378,7 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
-    if (msg?.type === 'nessie:menu-column') {
+    if (msg?.type === 'nessie:menu-column' || msg?.type === 'nessie:channel-panel') {
       chatPreview.receiveColumn(msg, event.nativeEvent.url)
       return
     }

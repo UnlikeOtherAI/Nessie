@@ -81,6 +81,7 @@ struct ChatFailure: LocalizedError {
 }
 
 final class ChatAPI: ObservableObject {
+  @Published private(set) var sections: ChannelPanel?
   @Published var accounts: [ChatValue] = []
   let teams: [ChatValue]
   let owner: String
@@ -106,6 +107,7 @@ final class ChatAPI: ObservableObject {
       let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
+    self.sections = Self.sectionModel(grant)
     self.teams =
       (try? JSONDecoder().decode([ChatValue].self, from: Data((grant["teams"] ?? "[]").utf8))) ?? []
     self.owner = owner
@@ -145,12 +147,20 @@ final class ChatAPI: ObservableObject {
     return target.url
   }
 
+  private static func sectionModel(_ grant: [String: String]) -> ChannelPanel? {
+    guard let value = grant["sections"], !value.isEmpty else { return nil }
+    guard let model = try? JSONDecoder().decode(ChannelPanel.self, from: Data(value.utf8)),
+      model.id == grant["path"] else { return nil }
+    return model
+  }
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
       grant["organizationId"] == drafts.scope.organization, grant["path"] == path,
       URL(string: origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
+    let next = Self.sectionModel(grant)
+    if next != sections { sections = next }
     credentialLock.lock()
     defer { credentialLock.unlock() }
     if !token.isEmpty { token = replacement }

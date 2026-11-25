@@ -55,6 +55,9 @@ public final class NessieChatModule: Module {
     }
     View(ChatSurfaceView.self) {
       Events("onAction")
+      Prop("panel") { (view: ChatSurfaceView, json: String?) in
+        view.panel.snapshot = json.flatMap { try? JSONDecoder().decode(ChannelPanelSnapshot.self, from: Data($0.utf8)) }
+      }
       Prop("column") { (view: ChatSurfaceView, json: String?) in
         view.column.snapshot = json.flatMap {
           try? JSONDecoder().decode(MenuColumnSnapshot.self, from: Data($0.utf8))
@@ -78,7 +81,15 @@ public final class NessieChatModule: Module {
 private struct OpenMessagePresenter: EnvironmentKey {
   static let defaultValue: (String) -> Void = { _ in }
 }
+private struct ChannelSectionAction: EnvironmentKey {
+  static let defaultValue: (String) -> Void = { _ in }
+}
 extension EnvironmentValues {
+  var channelSectionAction: (String) -> Void {
+    get { self[ChannelSectionAction.self] }
+    set { self[ChannelSectionAction.self] = newValue }
+  }
+
   var openMessagePresenter: (String) -> Void {
     get { self[OpenMessagePresenter.self] }
     set { self[OpenMessagePresenter.self] = newValue }
@@ -92,6 +103,7 @@ private struct NativeDestination: View {
   var body: some View {
     if let api = registry.sessions[owner] {
       ChatWorkspace(api: api, action: action)
+        .environment(\.channelSectionAction, { action("channel-section", $0) })
         .environment(\.openMessagePresenter, { action("present-message", $0) })
         .id(owner)
         .onAppear { api.authorizationFailed = { action("renew", "") } }
@@ -112,6 +124,7 @@ final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette()
   let column = MenuColumnState()
+  let panel = ChannelPanelState()
   private var displayedOwner: String?
   private let host = UIHostingController(rootView: AnyView(EmptyView()))
   required init(appContext: AppContext? = nil) {
@@ -143,7 +156,13 @@ final class ChatSurfaceView: ExpoView {
   func show(_ owner: String) {
     guard displayedOwner != owner else { return }
     displayedOwner = owner
-    if owner.hasPrefix("column/") {
+    if owner.hasPrefix("panel/") {
+      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: ChannelPanelView(state: panel) { [weak self] revision, id in
+        self?.onAction(["owner": owner, "columnRevision": revision, "id": id, "value": ""])
+      }))
+      return
+    }
+    if owner.hasPrefix("menu/") || owner.hasPrefix("column/") {
       host.rootView = AnyView(
         LocalizedChatRoot(palette: palette, content: MenuColumnView(state: column) { [weak self] revision, id, target in
           self?.onAction(["owner": owner, "columnRevision": revision, "id": id, "value": target])

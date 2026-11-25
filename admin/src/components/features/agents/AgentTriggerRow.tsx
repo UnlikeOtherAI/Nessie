@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -106,26 +107,26 @@ export const AgentTriggerRow = ({
       {!readOnly ? (
         <div className="flex shrink-0 flex-wrap gap-2">
           {canRunTriggerNow(trigger) ? (
-            <button className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">
+            <ChannelActionButton className={buttonClass} onClick={() => actions.onFire(trigger)} type="button">
               {t('triggers.runNow')}
-            </button>
+            </ChannelActionButton>
           ) : null}
           {trigger.status === 'needs_reauthorization' ? (
-            <button className={buttonClass} onClick={() => actions.onReauthorize(trigger.id)} type="button">
+            <ChannelActionButton className={buttonClass} onClick={() => actions.onReauthorize(trigger.id)} type="button">
               {t('triggers.reauthorize')}
-            </button>
+            </ChannelActionButton>
           ) : trigger.status === 'paused' || trigger.status === 'error' ? (
-            <button className={buttonClass} onClick={() => actions.onResume(trigger.id)} type="button">
+            <ChannelActionButton className={buttonClass} onClick={() => actions.onResume(trigger.id)} type="button">
               {t('triggers.resume')}
-            </button>
+            </ChannelActionButton>
           ) : trigger.status === 'active' ? (
-            <button className={buttonClass} onClick={() => actions.onPause(trigger.id)} type="button">
+            <ChannelActionButton className={buttonClass} onClick={() => actions.onPause(trigger.id)} type="button">
               {t('triggers.pause')}
-            </button>
+            </ChannelActionButton>
           ) : null}
-          <button className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
+          <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
             {t('triggers.edit')}
-          </button>
+          </ChannelActionButton>
         </div>
       ) : null}
     </li>

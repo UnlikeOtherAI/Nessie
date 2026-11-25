@@ -331,6 +331,7 @@
     "test:e2e:sidebar-menu-component": "node e2e/sidebar-menu-component/run.mjs",
     "test:e2e:navigation-style": "node e2e/navigation-style/run.mjs",
     "dev:interface-demo": "node e2e/sidebar-menus/serve-native.mjs",
+    "test:e2e:channel-interface": "node e2e/sidebar-menus/native-channel-panels.mjs",
     "test:e2e:interface-menus": "node e2e/sidebar-menus/native-column.mjs",
     "test:e2e:sidebar-menus": "node e2e/sidebar-menus/run.mjs",
     "test:e2e:sidebar-resize": "node e2e/sidebar-menus/resize.mjs",

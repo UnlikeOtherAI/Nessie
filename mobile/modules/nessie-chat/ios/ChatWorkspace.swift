@@ -180,7 +180,12 @@ private struct NativeChatPage: View {
                     star(channel.id, type: "channel")
                   }
                   Button(L("Search messages")) { go("/channels/" + channel.id + "/search") }
-                  Button(L("Channel information")) { go("/channels/" + channel.id + "/info") }
+                  if assistant["channel"].id != channel.id && channel["scope"].text != "clients" {
+                    Button(L("Channel information")) {
+                      let room = "/channels/" + channel.id
+                      go(room + (parts.count >= 4 && parts[2] == "threads" ? "/threads/" + thread : "") + "/info")
+                    }
+                  }
                 }
                 Button(L("Open in web"), action: openInWeb)
               } label: {
@@ -360,7 +365,7 @@ struct ChatInbox: View {
 }
 
 struct AgentChatHome: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let agent: ChatValue
   let navigate: (String) -> Void
@@ -420,6 +425,11 @@ struct AgentChatHome: View {
         } else if loaded && rows.isEmpty {
           Text(L("No conversations yet")).foregroundStyle(.secondary)
         }
+      }
+    }.safeAreaInset(edge: .top, spacing: 0) {
+      if let choices = api.sections, !choices.controls.isEmpty {
+        ChatSectionsPicker(choices: choices) { navigate("/channels/" + channel.id + "?tab=files") }
+          .background(.bar)
       }
     }.safeAreaInset(edge: .bottom) {
       VStack(alignment: .leading, spacing: 6) {

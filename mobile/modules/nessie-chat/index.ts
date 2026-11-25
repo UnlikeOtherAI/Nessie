@@ -4,6 +4,7 @@ import type { ViewProps } from 'react-native'
 export type NativeChatAction = { owner: string; id: string; value: string; columnRevision?: number }
 export const loadNativeChatView = () => requireNativeViewManager<ViewProps & {
   owner: string
+  panel?: string
   column?: string
   palette: Record<string, string>
   onAction: (event: { nativeEvent: NativeChatAction }) => void

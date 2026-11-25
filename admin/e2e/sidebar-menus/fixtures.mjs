@@ -324,6 +324,7 @@ export const createSidebarMenuFixtures = ({
   unreadMessages = [],
   unreadConversations = [],
 } = {}) => {
+  const mutedRooms = new Map()
   const calls = []
   const conversationQueries = []
   const patches = []
@@ -368,6 +369,7 @@ export const createSidebarMenuFixtures = ({
     if (path === '/api/teams') return teams
     if (path === '/api/channels') return channelList.map((channel) => ({
       ...channel,
+      muted: mutedRooms.get(channel.id) ?? channel.muted,
       unreadCount: unreadByChannel[channel.id] ?? channel.unreadCount,
       viewerIsMember: channel.id === nonMemberChannelId ? false : channel.viewerIsMember,
     }))
@@ -506,6 +508,17 @@ export const createSidebarMenuFixtures = ({
     const url = new URL(request.url())
     const path = url.pathname
     calls.push(`${request.method()} ${path}`)
+    if (request.method() === 'PATCH' && path.endsWith('/notifications')) {
+      const room = channelList.find(channel => path === '/api/channels/' + channel.id + '/notifications')
+      if (room) {
+        const muted = request.postDataJSON()?.muted
+        if (typeof muted !== 'boolean' || room.id === nonMemberChannelId || room.viewerIsMember === false) {
+          return route.fulfill({ status: 403, json: { error: 'Membership required.' } })
+        }
+        mutedRooms.set(room.id, muted)
+        return route.fulfill({ json: { data: { muted } } })
+      }
+    }
     if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
       const body = request.postDataJSON() ?? {}
       patches.push(body)

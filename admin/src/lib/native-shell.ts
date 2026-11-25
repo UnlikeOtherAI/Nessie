@@ -18,6 +18,7 @@ import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
+  channelPanels?: 1
   menuColumns?: 1
   chatApiOrigin?: string
   chatPreview?: 2
