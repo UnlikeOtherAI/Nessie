@@ -1,3 +1,5 @@
+import { NativeIphoneChat } from './NativeIphoneChat'
+import { readNativeShellInfo } from '../../lib/native-shell'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Suspense, useEffect, useRef, useState } from 'react'
@@ -171,7 +173,9 @@ export const UserMenuTrigger = ({
           <span aria-hidden="true" className="news-account-dot" />
         ) : null}
       </button>
-      <UserMenuPopover
+      {nativeShellBridge && readNativeShellInfo()?.chatPreview === 2 ? (
+        menuOpen ? <NativeIphoneChat close={close} logout={onLogout} path="/account-menu" /> : null
+      ) : <UserMenuPopover
         anchorRef={avatarButtonRef}
         onClose={close}
         onLogout={onLogout}
@@ -182,7 +186,7 @@ export const UserMenuTrigger = ({
         placement={placement}
         token={token}
         user={me.user}
-      />
+      />}
       {me.user.superAdmin ? <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} /> : null}
       {newsOpen ? (
         <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>

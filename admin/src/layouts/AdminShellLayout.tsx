@@ -1,3 +1,4 @@
+import { NativeIphoneChat, isIphoneChatRoute } from './admin-shell/NativeIphoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
@@ -383,6 +384,7 @@ const AuthenticatedAdminShellLayout = () => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
+    isIphoneChatRoute(shell.pathname) ? <NativeIphoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
     <>
       {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>

@@ -1,3 +1,4 @@
+import { chatPreviewEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
@@ -21,6 +22,7 @@ import { adminOwnsOrigin } from '../lib/variant-identity'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
 
 type Props = {
+  chatActive?: boolean
   appIcon: NativeShellInfo['appIcon']
   backgroundColor: string
   bottomInset: number
@@ -49,7 +51,7 @@ type Props = {
 
 /** The persistent admin WebView and the native safety boundary around its navigation. */
 export const MobileAdminWebView = ({
-  appIcon,
+  appIcon, chatActive,
   backgroundColor,
   bottomInset,
   formFactor,
@@ -81,6 +83,7 @@ export const MobileAdminWebView = ({
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
+    chatPreview: chatPreviewEnabled,
     formFactor,
     sideTabs,
     pendingPushPath,
@@ -107,6 +110,7 @@ export const MobileAdminWebView = ({
 
   return (
     <WebView
+      accessibilityElementsHidden={chatActive}
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
       domStorageEnabled
       cacheEnabled
