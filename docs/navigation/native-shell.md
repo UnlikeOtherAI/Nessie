@@ -487,6 +487,12 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   reusing the accent for its text made the default Nessie theme render blue on
   blue. Inactive sections continue to use the chrome's muted foreground.
 
+  Android uses the same filled selection, with a theme-matched dock and
+  creation sheet. The dock and accent-filled controls use the published ink
+  when it meets the custom-theme contrast floor. The team picker uses the
+  hosted surface, selected-row, control and scrim colors and keeps the team's
+  picture.
+
   `bg` is the colour *around* the WebView, and what that means depends on the
   form factor. An iPhone gets the chrome's `--main`, because `NativeScreenBar`
   paints the whole top strip itself and the backdrop only shows through as

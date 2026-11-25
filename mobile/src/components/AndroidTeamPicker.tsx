@@ -1,27 +1,37 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import {
   AccessibilityInfo, ActivityIndicator, Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet,
-  Text, useColorScheme, useWindowDimensions, View,
+  Text, useWindowDimensions, View,
 } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import type { TeamPicker, TeamPickerRow } from '../../modules/nessie-chat/catalogue.generated'
 import { NativeTeamAvatar } from './NativeTeamAvatar'
+import { withOpacity } from '../lib/ipad-native-chrome'
+import { nativeReadableForeground } from '../lib/native-readable-foreground'
+import { isDark } from '../lib/webview-inject'
+import type { NativeShellPresentation } from './native-shell-presentation'
 
-const colours = {
-  light: { surface: '#fff', text: '#1d1b20', muted: '#49454f', handle: '#79747e',
-    tile: '#e7e0ec', error: '#a32323', ripple: '#ebe7ed' },
-  dark: { surface: '#25232a', text: '#eeeaf1', muted: '#cdc5d1', handle: '#a49ca7',
-    tile: '#47414d', error: '#ffb4ab', ripple: '#413d47' },
-}
-
-export const AndroidTeamPicker = ({ model, accent, send }: {
+export const AndroidTeamPicker = ({ model, presentation, send }: {
   model: TeamPicker
-  accent: string
+  presentation: NativeShellPresentation
   send: (id: string) => void
 }) => {
   const { height } = useWindowDimensions()
-  const theme = colours[useColorScheme() === 'dark' ? 'dark' : 'light']
+  const { accent, chatColors, chromeSurface, phoneOnAccent, phoneText, phoneTextMuted } = presentation
+  const surface = chatColors?.surface ?? chromeSurface
+  const text = chatColors?.text ?? phoneText
+  const muted = chatColors?.textMuted ?? phoneTextMuted
+  const glyph = nativeReadableForeground(surface, accent, text)
+  const onAccent = nativeReadableForeground(accent, phoneOnAccent, text)
+  const theme = {
+    surface, text, muted,
+    tile: chatColors?.controlSurface ?? withOpacity(text, 0.10),
+    selected: chatColors?.selection ?? withOpacity(text, 0.12),
+    error: nativeReadableForeground(surface, chatColors?.danger ?? (isDark(surface) ? '#fca5a5' : '#b91c1c'), text),
+    ripple: chatColors?.controlPressed ?? withOpacity(text, 0.16),
+    scrim: chatColors?.scrim ?? 'rgba(0,0,0,0.42)',
+  }
   const title = useRef<Text>(null)
   const offset = useRef(new Animated.Value(0)).current
   const close = () => {
@@ -52,12 +62,14 @@ export const AndroidTeamPicker = ({ model, accent, send }: {
       onShow={() => { if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus') }}>
       <SafeAreaProvider>
         <View style={styles.stage}>
-          <Pressable accessible={false} disabled={model.busy} onPress={close} style={styles.scrim} />
+          <Pressable accessible={false} disabled={model.busy} onPress={close}
+            style={[styles.scrim, { backgroundColor: theme.scrim }]} />
           <Animated.View accessibilityViewIsModal
-            style={[styles.sheet, { backgroundColor: theme.surface, maxHeight: height * 0.86, transform: [{ translateY: offset }] }]}>
+            style={[styles.sheet, { backgroundColor: theme.surface, maxHeight: height * 0.86,
+              transform: [{ translateY: offset }] }]}>
             <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.sheetContents}>
               <View {...pan.panHandlers} style={styles.header}>
-                <View style={[styles.handle, { backgroundColor: theme.handle }]} />
+                <View style={[styles.handle, { backgroundColor: theme.muted }]} />
                 <View style={styles.titleRow}>
                   <Text accessible accessibilityRole="header" ref={title} style={[styles.title, { color: theme.text }]}>
                     {model.title}
@@ -71,12 +83,15 @@ export const AndroidTeamPicker = ({ model, accent, send }: {
               </View>
               <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
                 {model.teams.map(row => (
-                  <Pressable accessibilityRole="button" accessibilityState={{ selected: row.selected, busy: row.busy, disabled: model.busy }}
-                    disabled={model.busy} android_ripple={{ color: theme.ripple }} key={row.id} onPress={() => send(row.id)} style={styles.row}>
+                  <Pressable accessibilityRole="button"
+                    accessibilityState={{ selected: row.selected, busy: row.busy, disabled: model.busy }}
+                    disabled={model.busy} android_ripple={{ color: theme.ripple }} key={row.id}
+                    onPress={() => send(row.id)}
+                    style={[styles.row, row.selected ? { backgroundColor: theme.selected } : null]}>
                     <NativeTeamAvatar label={row.title} imageUrl={row.image ?? null} size={34}
                       backgroundColor={theme.tile} textColor={theme.text} />
                     {renderLabel(row)}
-                    {row.busy ? <ActivityIndicator color={accent} /> : row.selected
+                    {row.busy ? <ActivityIndicator color={glyph} /> : row.selected
                       ? <MaterialIcons name="check" size={22} color={theme.text} /> : null}
                   </Pressable>
                 ))}
@@ -89,8 +104,8 @@ export const AndroidTeamPicker = ({ model, accent, send }: {
                         <Pressable accessibilityLabel={[model.acceptLabel, row.title].join(', ')} accessibilityRole="button"
                           accessibilityState={{ busy: row.busy, disabled: model.busy }} disabled={model.busy}
                           android_ripple={{ color: theme.ripple }} onPress={() => send(row.id)}
-                          style={[styles.accept, { backgroundColor: theme.tile }]}>
-                          <Text style={{ color: theme.text }}>{row.busy ? model.acceptingLabel : model.acceptLabel}</Text>
+                          style={[styles.accept, { backgroundColor: accent }]}>
+                          <Text style={{ color: onAccent }}>{row.busy ? model.acceptingLabel : model.acceptLabel}</Text>
                         </Pressable>
                       </View>
                     ))}
@@ -106,7 +121,7 @@ export const AndroidTeamPicker = ({ model, accent, send }: {
                 {model.error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite"
                   style={[styles.notice, { color: theme.error }]}>{model.error}</Text> : null}
                 {model.teams.length === 0 && model.invitations.length === 0 && !model.addLabel
-                  ? model.loading ? <ActivityIndicator color={accent} style={styles.notice} />
+                  ? model.loading ? <ActivityIndicator color={glyph} style={styles.notice} />
                     : <Text style={[styles.notice, { color: theme.muted }]}>{model.emptyLabel}</Text>
                   : null}
               </ScrollView>
@@ -120,7 +135,7 @@ export const AndroidTeamPicker = ({ model, accent, send }: {
 
 const styles = StyleSheet.create({
   stage: { flex: 1, justifyContent: 'flex-end' },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.42)' },
+  scrim: StyleSheet.absoluteFillObject,
   sheet: { width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: 28,
     borderTopRightRadius: 28, overflow: 'hidden' },
   sheetContents: { flexShrink: 1 },
