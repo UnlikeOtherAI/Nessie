@@ -12,15 +12,18 @@ from urllib.request import Request, urlopen
 
 def shape(value):
     if isinstance(value, dict):
-        return {k: shape(v) for k, v in value.items() if k != "description"}
+        # A property named "description" is still an argument in the contract.
+        maps = {"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"}
+        return {k: ({name: shape(schema) for name, schema in v.items()} if k in maps else shape(v))
+                for k, v in value.items() if k != "description"}
     if isinstance(value, list):
         return [shape(item) for item in value]
     return value
 
 
 def measurement(payload, url):
-    body = {"model": payload["model"], "messages": payload["messages"], "tools": payload["tools"],
-            "max_tokens": 1, "stream": False, "temperature": 0}
+    body = dict(payload, max_tokens=1, stream=False, temperature=0)
+    body.pop("stream_options", None)
     req = Request(url.rstrip("/") + "/chat/completions", json.dumps(body).encode(),
                   {"Content-Type": "application/json"})
     with urlopen(req, timeout=180) as response:
@@ -52,12 +55,21 @@ def run():
     trials = [json.loads(line) for line in args.trials.read_text().splitlines() if line.strip()]
     rows = []
     for trial in trials:
-        runs = sorted((r for r in receipts if r["thread_id"] == trial["thread_id"]),
-                      key=lambda r: r["created_at"])
-        receipt = runs[trial["turn"] - 1]
+        start = datetime.datetime.fromisoformat(trial["utc"]).timestamp() * 1000
+        runs = [r for r in receipts if r["thread_id"] == trial["thread_id"]]
+        if trial.get("message_id"):
+            runs = [r for r in runs if r["trigger_message_id"] == trial["message_id"]]
+        else:
+            # Early fixture exports recorded time and thread before they recorded message_id.
+            def started_ms(row):
+                created = datetime.datetime.fromisoformat(row["created_at"])
+                return created.replace(tzinfo=datetime.timezone.utc).timestamp() * 1000
+            runs = [r for r in runs if start - 250 <= started_ms(r) <= start + trial["ms"] + 250]
+        if len(runs) != 1:
+            raise ValueError(f"Expected one run for {trial['thread_id']} turn {trial['turn']}, found {len(runs)}")
+        receipt = runs[0]
         if receipt["run_id"] in existing:
             continue
-        start = datetime.datetime.fromisoformat(trial["utc"]).timestamp() * 1000
         # The suite records host time before submitting. Match the new user text as well as time,
         # since even an isolated fixture can have asynchronous reviews or another active chat.
         first = None
@@ -73,14 +85,14 @@ def run():
             raise ValueError(f"No first request for {receipt['run_id']}")
         encoded = json.dumps(shape(first["tools"]), ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
         rows.append({
-            "revision": args.revision, "arm": trial["arm"], "case": trial["case"], "repeat": trial["repeat"],
+            "revision": args.revision, "utc": trial["utc"], "arm": trial["arm"], "case": trial["case"], "repeat": trial["repeat"],
             "user_turn": trial["turn"], "run_id": receipt["run_id"], "status": receipt["status"],
             "model": first["model"], "first_input_tokens": measurement(first, args.endpoint),
             "first_tool_count": len(first["tools"]), "tool_contract_sha256": hashlib.sha256(encoded).hexdigest(),
             "main_requests": receipt["main_requests"], "other_requests": int(receipt["requests"])-int(receipt["main_requests"]),
             "tool_sequence": receipt["tools"], "tool_failures": receipt["tool_failures"],
             "ledger_input_tokens": receipt["usage_input"], "ledger_output_tokens": receipt["usage_output"],
-            "elapsed_ms": trial["ms"], "answer": trial["answer"], "notes": args.notes,
+            "elapsed_ms": trial["ms"], "answer": trial["answer"], "correct": "", "notes": args.notes,
         })
     if rows:
         with args.out.open("a", encoding="utf-8", newline="") as f:

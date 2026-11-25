@@ -2,6 +2,8 @@
 
 **Retain current routing.** The [Maxis pilot](../testing/tool-routing-benchmark/2026-11-24.md) recorded tool calls, timing and repeatability on short synthetic tasks. Its unequal budgets, error handling and post-run scoring prevent a decision about production worker defaults or refusal text. Inkling is a local research control on Maxis only.
 
+The [November 25 base-prompt comparison](../testing/tool-routing-benchmark/base-prompt.md) kept the existing routes and eight first-turn tools. Shortening the instructions brought the largest fresh matched request to 4,971 Strata tokens. The final arm used 38 main-model requests for 21 correct outcomes, against 40 for the original. Median response time increased in this sample. The measurements support the prompt change on this fixture and leave the choice of worker model open.
+
 Fable 5.2 reviewed revision `149b78e1d2` on dictator, with xhigh requested. Its main objections were that a worker hitting the cap killed its parent, the later reviewer accepted every nonempty invoice answer, and several apparently successful routes sought the same source again after access was refused. The plan below addresses those objections before testing model preferences.
 
 ## 1. Freeze a fair comparison
