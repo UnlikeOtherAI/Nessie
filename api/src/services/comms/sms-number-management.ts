@@ -35,7 +35,8 @@ type ManagedSmsNumber = NonNullable<Awaited<ReturnType<typeof readManagedSmsNumb
 
 export const smsNumberGetAgentCandidates = (deps: RouteDeps, selected: ManagedSmsNumber) =>
   !selected.allocation.number.smsCapable ? listPhoneVoiceAgentCandidates(deps.prisma, {
-    organizationId: selected.actor.tenant.organizationId, teamId: selected.params.teamId, userId: selected.actor.actor.actorId,
+    organizationId: selected.actor.tenant.organizationId, teamId: selected.params.teamId,
+    userId: selected.actor.actor.actorId,
   }) : listCommsEndpointAgentCandidates(deps.prisma, {
     organizationId: selected.actor.tenant.organizationId, endpointId: selected.allocation.endpointId,
     teamId: selected.params.teamId, viewerUserId: selected.actor.actor.actorId,

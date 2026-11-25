@@ -13,3 +13,17 @@ export const smsTickedNumbers = (chosen: string[] | null, available: SmsInventor
 
 /** Digits for the provider's number search: digits only, at most ten; two or more search, none is a sample. */
 export const smsSearchDigits = (value: string) => value.replace(/\D/g, '').slice(0, 10)
+
+export type NumberUse = 'callsAndTexts' | 'voiceTextsOnly' | 'voiceOnly'
+
+const useFor = (row: SmsInventory['numbers'][number]): NumberUse | undefined => {
+  if (row.sms) return row.voice === true ? 'callsAndTexts' : 'voiceTextsOnly'
+  if (row.voice === true) return 'voiceOnly'
+}
+
+export const numberUses = (numbers: SmsInventory['numbers'], preference?: NumberUse) => {
+  const order: NumberUse[] = ['callsAndTexts', 'voiceTextsOnly', 'voiceOnly']
+  const uses = order.filter((use) => numbers.some((row) => useFor(row) === use))
+  const use = preference && uses.includes(preference) ? preference : uses[0]
+  return { use, uses, numbers: use ? numbers.filter((row) => useFor(row) === use) : [] }
+}

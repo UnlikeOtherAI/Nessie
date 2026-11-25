@@ -45,11 +45,11 @@ or charge for a call on its own.
 The Twilio Calls adapter now supports regional create/read/end/redirect
 operations with fixed callbacks, bounded duration and recording off. No
 application route invokes its paid create operation yet.
-The regional phone-number adapter can read and set only Twilio's VoiceUrl and
-VoiceMethod, preserving the SMS webhook. It refuses existing foreign VoiceUrl,
-voice-application or trunk ownership and checks the provider's mutation receipt.
-It is not wired to the product switch until the inbound admission route and
-paid call contract are ready, so the existing number's live routing is intact.
+The regional phone-number adapter checks for an existing voice webhook, application
+or trunk before assigning Nessie's voice handler. For calls-only IE1 numbers it
+also checks the active US1 handler, sets `voiceRegion` to `ie1` through the
+Twilio Routes v3 API, and reads the assigned region back. These operations
+preserve the number's SMS webhook.
 Profile now relays personal telephone state to UOA through the existing
 customer-lifecycle actor credential. A person can save an unverified pending
 number without an SMS sender, while an existing verified number remains active.

@@ -40,7 +40,7 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   await label('Number country').selectOption('DE')
   await messages('A business address in Germany is required.').waitFor()
   await dialog.locator('summary').filter({ hasText: 'Requirements' }).click()
-  await dialog.getByText('German Business Evidence', { exact: true }).waitFor()
+  await dialog.getByText('Commercial-register excerpt, trade licence or tax notification.', { exact: false }).waitFor()
   await next.click()
   await dialog.getByLabel(/^Legal business name/).waitFor()
   assert.equal(await dialog.getByLabel(/^Legal business name/).inputValue(), 'UnlikeOtherAI s.r.o.')
@@ -140,6 +140,7 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
     assert.deepEqual([body.number, body.quoteId, body.requireSms, body.requireVoice], [prefix + '790', monthlyQuote.id, sms, voice])
     expectedPurchases++
     await messages(prefix + '790 · €' + amount + '/month').waitFor()
+    if (!sms) assert.doesNotMatch(await dialog.innerText(), /texts are paid|SMS is charged/i)
     const returnUrl = page.url()
     const operationId = new URL(returnUrl).searchParams.get('operation')
     const checkout = 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture'
@@ -152,6 +153,11 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
     await control({ operationId, paymentState: 'paid' })
     await page.goto(returnUrl)
     await page.waitForURL(/\/admin\/phone-numbers\/[a-f0-9-]+$/)
+    if (!sms) {
+      await page.getByRole('button', { name: 'Pause calls', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Which agent should answer calls?' }).waitFor()
+      assert.doesNotMatch(await page.getByRole('main').last().innerText(), /prepaid credits|pause texts|text inbox/i)
+    }
     const owned = (await directory()).numbers.filter((row) => row.number === body.number)
     assert.equal((await purchases()).length, expectedPurchases, 'Returning from checkout only completes the held purchase')
     assert.equal(owned.length, 1)
