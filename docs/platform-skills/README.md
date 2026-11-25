@@ -38,6 +38,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Household paperwork | [household-paperwork/SKILL.md](household-paperwork/SKILL.md) |
 | Family holidays | [family-holidays/SKILL.md](family-holidays/SKILL.md) |
 | Design your team | [design-your-team/SKILL.md](design-your-team/SKILL.md) |
+| Organise documents | [organise-documents/SKILL.md](organise-documents/SKILL.md) |
 
 ## Provenance and licence
 

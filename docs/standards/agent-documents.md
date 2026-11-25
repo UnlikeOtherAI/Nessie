@@ -136,6 +136,16 @@ About tab shows `AGENTS.md` and `personality.md` read-only, from the
 record the agent ships with, and has no documents section; it must not
 materialise an editable home or turn a blueprint into tenant-owned state.
 
+## How an agent keeps its documents in order
+
+The [`organise-documents`](../platform-skills/organise-documents/SKILL.md)
+platform skill is the method: which space a document belongs in, a `Map`
+document at the top of the home that the agent reads first, an `Index` in any
+large folder, and what the tools refuse. Because an agent cannot write its
+core files, the line that sends it to its map is added to `AGENTS.md` by its
+owner. Change the skill when a rule here changes what an agent may read, move
+or name. [How it was tested](../testing/organise-documents-skill.md).
+
 ## What reaches a model
 
 Run admission pins the exact published versions of both required files in
