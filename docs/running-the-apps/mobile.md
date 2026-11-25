@@ -258,8 +258,7 @@ choose a conversation and tap its reply count. Use the ellipsis beside a
 message to reply, edit or react. The account button opens the iOS account
 sheet. Conversation links, Back and tab changes use the same navigation
 history as the web app. SwiftUI renders the selected screen and URLSession
-sends requests to the configured API for the selected team. New labels use an English iOS string
-catalog. On the Channels menu, tap a section heading or a project to fold its
+sends requests to the configured API for the selected team. Menu and chat labels use the app’s supported languages. On the Channels menu, tap a section heading or a project to fold its
 rows. Tap the moon to switch Focus mode on or off. The menu and the area
 behind the clock change color together. Use a test team for this preview.
 
