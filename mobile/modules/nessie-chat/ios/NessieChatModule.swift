@@ -1,10 +1,6 @@
 import ExpoModulesCore
 import SwiftUI
 
-extension Notification.Name {
-  static let chatChannelsSelected = Notification.Name("nessie.chat.channelsSelected")
-}
-
 private final class ChatSessions: ObservableObject {
   static let shared = ChatSessions()
   @Published var sessions: [String: ChatAPI] = [:]
@@ -26,11 +22,6 @@ public final class NessieChatModule: Module {
         } else if let api = ChatAPI(grant, origin) {
           ChatSessions.shared.sessions[owner] = api
         }
-      }
-    }
-    Function("returnToChannels") {
-      DispatchQueue.main.async {
-        NotificationCenter.default.post(name: .chatChannelsSelected, object: nil)
       }
     }
     Function("accounts") { (owner: String, data: String) in

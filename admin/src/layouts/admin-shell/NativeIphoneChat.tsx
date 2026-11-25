@@ -1,19 +1,21 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
-import { useEffect, useRef } from 'react'
-import { readNativeShellInfo } from '../../lib/native-shell'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
+import { readNativeShellInfo, supportsNativeChat } from '../../lib/native-shell'
 import { readTeamContentContext, isCurrentTeamContent } from '../../lib/team-content-context'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
 import { useTeamSelect } from './useTeamSelect'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 const uuidPattern = new RegExp('^' + uuid + '$', 'i')
 const room = new RegExp('^/channels/' + uuid + '(?:/threads/' + uuid + '(?:/replies/' + uuid + ')?)?/?$', 'i')
 const roomSection = new RegExp('^/channels/' + uuid + '/(?:files|info|search)/?$', 'i')
 export function isIphoneChatRoute(path: string) {
-  return readNativeShellInfo()?.chatPreview === 2 && (path === '/channels/new' || path === '/threads'
+  return supportsNativeChat() && (path === '/channels/new' || path === '/threads'
     || path === '/unread-messages' || room.test(path) || roomSection.test(path))
 }
 
@@ -30,38 +32,65 @@ export function NativeIphoneChat({ path, close, logout }: {
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
   const open = useOpenRoute()
+  const navigation = usePhoneNavigation()
+  const location = useLocation()
+  const routeKey = location.key
+  const isRoute = location.pathname === path
+  const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ open, close, logout, refreshAccessToken,
+  const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
-  current.current = { open, close, logout, refreshAccessToken,
-    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
+  useLayoutEffect(() => {
+    current.current = { open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress,
+      listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
+  })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
   const signedIn = Boolean(token)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const scope = readTeamContentContext()
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
-    if (readNativeShellInfo()?.chatPreview !== 2) return
+    if (!supportsNativeChat()) return
+    const apiOrigin = readNativeShellInfo()?.chatApiOrigin
     const owner = crypto.randomUUID()
-    const retire = () => post({ owner, retire: true })
+    let retired = false
+    let backPending = false
+    const isCurrentOwner = () => !retired && current.current.routeKey === routeKey
+      && isCurrentTeamContent(scope) && supportsNativeChat()
+    const retire = () => {
+      if (retired) return
+      retired = true
+      post({ owner, retire: true })
+    }
     const act = (e: Event) => {
       const { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount,
-        select, teams } = current.current
+        navigation, routeAddress, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
-      if (!isCurrentTeamContent(scope) || info?.owner !== owner) return
+      if (!isCurrentOwner() || info?.owner !== owner) return
+      if (info.id === 'back' && isRoute && navigation) {
+        const back = navigation.resolveBackAction()
+        if (!back || backPending) return
+        backPending = back.kind === 'route'
+        navigation.performBackAction(back)
+        return
+      }
       if (info.id === 'present-message') {
+        if (typeof info.value !== 'string') return
         const [channelId, threadId, rootMessageId, messageId, extra] = info.value.split('/')
         if (!channelId || !threadId || !rootMessageId || !messageId || extra !== undefined) return
         if (![channelId, threadId, rootMessageId, messageId].every(part => uuidPattern.test(part))) return
-        void open(buildChannelMessagePath({ channelId, threadId, rootMessageId, messageId }), {
-          state: { interfaceChatPresenter: 'web', highlightMessageId: messageId },
+        const conversation = rootMessageId === messageId
+          ? '/channels/' + channelId + '/threads/' + threadId
+          : buildChannelMessagePath({ channelId, threadId, rootMessageId, messageId })
+        void open(conversation + '?message=' + messageId, {
+          state: { interfaceChatPresenter: 'web', highlightMessageId: messageId, interfaceChatOriginKey: routeKey },
         })
         return
       }
       if (info.id === 'accounts' || info.id === 'switch-account') {
         void listSignedInAccounts().then(async accounts => {
-          if (!isCurrentTeamContent(scope)) return
+          if (!isCurrentOwner()) return
           const others = accounts.filter(account => account.user.id !== userId)
           if (info.id === 'accounts') post({ owner, accounts: others.map(({ user }) => ({
             user: { id: user.id, displayName: user.displayName ?? user.email },
@@ -79,17 +108,25 @@ export function NativeIphoneChat({ path, close, logout }: {
       if (info.id === 'focus' && !current.current.updating) current.current.toggleFocusMode()
       if (info.id === 'close') close?.()
       if (info.id === 'logout') { close?.(); logout?.() }
-      if (info.id === 'renew' && sessionMode === 'renewable') void refreshAccessToken().catch(retire)
-      if (info.id === 'navigate' && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        if (path !== '/channels/new') close?.()
-        void open(info.value)
+      if (info.id === 'renew' && sessionMode === 'renewable') {
+        void refreshAccessToken().catch(() => {
+          if (isCurrentOwner()) post({ owner, retire: true })
+        })
+      }
+      if (info.id === 'navigate' && info.value !== routeAddress
+        && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
+        if (path === '/channels/new') void open(info.value, { replace: true })
+        else {
+          close?.()
+          void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
+        }
       }
     }
     window.addEventListener('nessie:native-chat-navigation', act)
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
-      if (isCurrentTeamContent(scope)) post({ owner, path, generation: scope.generation, token: credential,
-        userId, organizationId, teamId,
+      if (isCurrentOwner()) post({ owner, path, generation: scope.generation, token: credential,
+        userId, organizationId, teamId, apiOrigin,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label }) => ({ id, label }))) })
     }
     return () => {
@@ -98,9 +135,9 @@ export function NativeIphoneChat({ path, close, logout }: {
       scope.signal.removeEventListener('abort', retire)
       retire()
     }
-  }, [path, signedIn, userId, teamId, organizationId, sessionMode])
+  }, [path, routeKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode])
   useEffect(() => {
     if (token) sendToken.current?.(token)
-  }, [path, token, userId, teamId, organizationId, sessionMode])
+  }, [path, routeKey, token, userId, teamId, organizationId, sessionMode])
   return null
 }

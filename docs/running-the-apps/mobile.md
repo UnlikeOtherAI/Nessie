@@ -256,8 +256,9 @@ the development client. Set `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` and
 `EXPO_PUBLIC_ADMIN_URL` to that admin's URL before starting Expo. Open Channels,
 choose a conversation and tap its reply count. Use the ellipsis beside a
 message to reply, edit or react. The account button opens the iOS account
-sheet. SwiftUI owns the navigation stack and URLSession sends requests to the
-admin origin’s API for the selected team. New labels use an English iOS string
+sheet. Conversation links, Back and tab changes use the same navigation
+history as the web app. SwiftUI renders the selected screen and URLSession
+sends requests to the configured API for the selected team. New labels use an English iOS string
 catalog. On the Channels menu, tap a section heading or a project to fold its
 rows. Tap the moon to switch Focus mode on or off. The menu and the area
 behind the clock change color together. Use a test team for this preview.
