@@ -185,6 +185,9 @@ try {
   const action = { owner: channels.owner, epoch: channels.epoch, revision: channels.revision, id: toggle.id }
   const nav = page.locator('[data-sidebar-menu="channels"] > nav')
   const starred = nav.locator('[data-menu-label="Starred"]')
+  assert.equal(await starred.locator('[data-menu-part="label"]').first()
+    .evaluate(label => getComputedStyle(label).textTransform), 'uppercase')
+  assert.equal(header.title, 'Starred')
   await send('menu-command', action)
   assert.equal(await starred.getAttribute('data-menu-expanded'), 'true')
   await send('menu-presented', action)

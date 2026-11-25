@@ -118,8 +118,8 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
       <View style={[workspaceStyles.pad, styles.profile, rule]}>
         <View importantForAccessibility="no-hide-descendants" style={styles.avatar}>
           {uri ? <Image accessible={false} source={{ uri }} style={styles.avatar} />
-            : <View style={[styles.avatar, styles.initials, { backgroundColor: theme.accent }]}>
-              <Text style={{ color: theme.onAccent, fontSize: 18, fontWeight: '700' }}>{initials}</Text>
+            : <View style={[styles.avatar, styles.initials, { backgroundColor: theme.controlSurface }]}>
+              <Text style={{ color: theme.ink, fontSize: 18, fontWeight: '700' }}>{initials}</Text>
             </View>}
           {profile?.presence ? <View importantForAccessibility="no"
             style={[styles.avatarPresence, { backgroundColor: presenceColor, borderColor: theme.surface }]} /> : null}

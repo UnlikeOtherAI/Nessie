@@ -1,4 +1,4 @@
-import { NativeIphoneChat } from './NativeIphoneChat'
+import { NativePhoneChat } from './NativePhoneChat'
 import { supportsNativeChat } from '../../lib/native-shell'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -176,7 +176,7 @@ export const UserMenuTrigger = ({
         ) : null}
       </button>
       {nativeShellBridge && supportsNativeChat() && !webPresenter ? (
-        menuOpen ? <NativeIphoneChat close={close} logout={onLogout} path="/account-menu"
+        menuOpen ? <NativePhoneChat close={close} logout={onLogout} path="/account-menu"
           openAccountInWeb={() => setWebPresenter(true)} /> : null
       ) : <UserMenuPopover
         anchorRef={avatarButtonRef}

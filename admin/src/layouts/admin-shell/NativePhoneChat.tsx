@@ -19,7 +19,7 @@ const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 const uuidPattern = new RegExp('^' + uuid + '$', 'i')
 const room = new RegExp('^/channels/' + uuid + '(?:/threads/' + uuid + '(?:/replies/' + uuid + ')?)?/?$', 'i')
 const roomSection = new RegExp('^/channels/' + uuid + '/(?:files|info|search)/?$', 'i')
-export function isIphoneChatRoute(path: string) {
+export function isNativePhoneChatRoute(path: string) {
   if (readNativeShellInfo()?.channelPanels === 1 && path.endsWith('/info')) return false
   return supportsNativeChat() && (path === '/channels/new' || path === '/threads'
     || path === '/unread-messages' || room.test(path) || roomSection.test(path))
@@ -38,7 +38,7 @@ const post = (data: object) => {
 }
 
 // Publish the ledger decision separately from a screen's short-lived credential or menu commands.
-export function IphoneNavigationDestination({ kind }: { kind: 'menu' | 'chat' | 'web' }) {
+export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web' }) {
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
@@ -66,7 +66,7 @@ export function IphoneNavigationDestination({ kind }: { kind: 'menu' | 'chat' | 
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
+export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
   path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
 }) {
   const [sections, setSections] = useState('')

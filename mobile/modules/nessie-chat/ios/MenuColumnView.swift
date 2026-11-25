@@ -41,6 +41,7 @@ struct CatalogueUnreadBadge: View {
 }
 
 private struct MenuEntryContents: View {
+  @EnvironmentObject private var palette: ChatPalette
   let entry: MenuEntry
   private static let symbols = [
     "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
@@ -66,7 +67,7 @@ private struct MenuEntryContents: View {
         switch slot {
         case .leading:
           if let glyph = entry.glyph {
-            ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .accentColor)
+            ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .clear, foreground: palette.ink)
           } else if let icon = entry.icon, let symbol = Self.symbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
           }
@@ -75,6 +76,7 @@ private struct MenuEntryContents: View {
             CatalogueTitle(
               value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
                 || entry.emphasized == true || entry.unread != nil)
+              .textCase(entry.kind == "header" || entry.kind == "heading" ? .uppercase : nil)
             if let hint = entry.hint { Text(hint).font(.caption).foregroundStyle(.secondary) }
             ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
               if accessory.warning == true && accessory.text == nil {
@@ -85,9 +87,9 @@ private struct MenuEntryContents: View {
         case .count:
           if let count = entry.count { Text(count).monospacedDigit().foregroundStyle(.secondary) }
         case .unread:
-          if let unread = entry.unread { CatalogueUnreadBadge(value: unread) }
+          if palette.values["focus"] != "true", let unread = entry.unread { CatalogueUnreadBadge(value: unread) }
         case .badge:
-          if let badge = entry.badge { CatalogueUnreadBadge(value: badge).foregroundStyle(.red) }
+          if let badge = entry.badge { CatalogueUnreadBadge(value: badge).foregroundStyle(palette.color("navDanger", default: palette.danger)) }
         case .trailing:
           ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
             HStack(spacing: 4) {
@@ -98,7 +100,7 @@ private struct MenuEntryContents: View {
               if accessory.progress == true { ProgressView() }
             }
             .font(.caption)
-            .foregroundStyle(accessory.warning == true ? Color.orange : Color.secondary)
+            .foregroundStyle(accessory.warning == true ? palette.color("navWarning", default: palette.warning) : palette.muted)
             .accessibilityHidden(true)
           }
           if entry.selected == true { Image(systemName: "checkmark").accessibilityHidden(true) }
@@ -194,6 +196,8 @@ struct MenuColumnView: View {
     if let snapshot = state.snapshot {
       List {
         ForEach(snapshot.model.entries, id: \.id) { entry in
+          let selected = palette.color("selection", default: palette.accent.opacity(0.16))
+          let fill = entry.selected == true ? selected : entry.ancestor == true ? selected.opacity(0.5) : .clear
           let row = MenuColumnEntry(entry: entry,
             press: { command(snapshot.revision, $0, "") },
             move: { target in
@@ -216,7 +220,7 @@ struct MenuColumnView: View {
               row
             }
           }.listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
-            .listRowBackground(palette.list).listRowSeparator(.hidden)
+            .listRowBackground(ZStack { palette.list; fill }).listRowSeparator(.hidden)
         }
         if palette.clearance > 0 {
           Color.clear.frame(height: palette.clearance).listRowBackground(Color.clear)

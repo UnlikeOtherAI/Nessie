@@ -199,7 +199,8 @@ export function AndroidChannelDetails({ api, channel, kind, palette, action }: W
       renderItem={({ item }) => search
         ? <WorkspaceRow palette={palette} title={text(item.authorName)} preview={text(item.snippet)}
           onPress={() => { void openResult(item) }} />
-        : <View style={workspaceStyles.pad}><ChatAttachment api={api} file={item} palette={palette} /></View>}
+        : <View style={workspaceStyles.pad}><ChatAttachment api={api} file={item} palette={palette}
+          onOpenInWeb={() => action('present-web')} /></View>}
     />
   </View>
 }

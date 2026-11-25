@@ -101,17 +101,17 @@ function useColors(palette: Palette) {
   const muted = color(palette.muted, translucent(ink, 0.75))
   const accent = color(palette.accent, ink)
   const selection = color(palette.selection, translucent(accent, 0.16))
-  const danger = color(palette.danger, dark ? '#ffb4ad' : '#a91d25')
+  const danger = color(palette.navDanger, dark ? '#ffb4ad' : '#a91d25')
   return {
     surface, ink, muted, accent, selection, danger,
     quiet: color(palette.quiet, translucent(ink, 0.64)),
     onAccent: color(palette.onAccent, isDarkColor(accent) ? '#ffffff' : '#1a1a1a'),
     ancestor: color(palette.ancestor, translucent(selection, 0.5)),
-    divider: color(palette.divider, translucent(ink, 0.16)),
-    controlSurface: color(palette.controlSurface, translucent(ink, 0.07)),
-    controlPressed: color(palette.controlPressed, translucent(ink, 0.14)),
+    divider: color(palette.navDivider, translucent(ink, 0.16)),
+    controlSurface: color(palette.navControlSurface, translucent(ink, 0.07)),
+    controlPressed: color(palette.navControlPressed, translucent(ink, 0.14)),
     overlaySurface: color(palette.panel, surface),
-    warning: color(palette.warning, dark ? '#ffd28a' : '#8a4708'),
+    warning: color(palette.navWarning, dark ? '#ffd28a' : '#8a4708'),
     dangerSoft: color(palette.dangerSoft, translucent(danger, 0.12)),
     link: color(palette.link, accent),
     focus: palette.focus === 'true',

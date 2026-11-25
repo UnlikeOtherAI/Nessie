@@ -10,7 +10,8 @@ import { AndroidTeamPicker } from './AndroidTeamPicker'
 import { applyNativeFocusChrome } from './native-focus-chrome'
 import type { NativeShellPresentation } from './native-shell-presentation'
 
-const installed = Platform.OS === 'ios' && requireOptionalNativeModule<{ teamPickerVersion?: number }>('NessieChat')?.teamPickerVersion === 1
+const installed = Platform.OS === 'ios'
+  && requireOptionalNativeModule<{ teamPickerVersion?: number }>('NessieChat')?.teamPickerVersion === 1
 const Picker = installed ? loadNativeChatView() : null
 const androidPicker = Platform.OS === 'android'
 export const nativeTeamPickerAvailable = androidPicker || Boolean(Picker)
@@ -55,9 +56,11 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
   const receive = (raw: unknown, source: string) => {
     if (!raw || typeof raw !== 'object') return
     const { owner, revision, epoch, picker } = raw as Message
-    if (!nativeTeamPickerAvailable || !ready.current || !isNativeFileExportSource(source, ADMIN_URL) || epoch !== document.current
+    if (!nativeTeamPickerAvailable || !ready.current || !isNativeFileExportSource(source, ADMIN_URL)
+      || epoch !== document.current
       || typeof owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(owner)
-      || typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision <= (revisions.current.get(owner) ?? 0)) return
+      || typeof revision !== 'number' || !Number.isSafeInteger(revision)
+      || revision <= (revisions.current.get(owner) ?? 0)) return
     const model = picker === null ? null : readTeamPickerModel(picker)
     if (picker !== null && model === null) return
     revisions.current.set(owner, revision)
@@ -71,12 +74,15 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     runScript("window.dispatchEvent(new CustomEvent('nessie:team-picker-command',{detail:" + JSON.stringify(detail) + '}))')
   }
   const render = (presentation: NativeShellPresentation, language: string) => {
+    const theme = applyNativeFocusChrome(presentation)
     if (androidPicker && snapshot) return (
-      <AndroidTeamPicker key={snapshot.owner} model={snapshot.model} presentation={applyNativeFocusChrome(presentation)}
+      <AndroidTeamPicker key={snapshot.owner} model={snapshot.model} presentation={theme}
         send={id => send({ nativeEvent: { id, owner: snapshot.owner, revision: snapshot.revision, value: '' } })} />
     )
     return Picker && <Picker owner="team-picker" teamPicker={snapshot ? JSON.stringify(snapshot) : undefined}
-      palette={{ accent: presentation.accent, language }} style={styles.presenter} onAction={send} />
+      palette={{ surface: theme.background, text: theme.phoneText, textMuted: theme.phoneTextMuted,
+        accent: theme.accent, onAccent: theme.phoneOnAccent, ...theme.chatColors, language }}
+      style={styles.presenter} onAction={send} />
   }
   return { receive, documentReady, retire, render }
 }

@@ -64,7 +64,7 @@ export function ChatButton({ palette, label, accessibilityLabel, onPress, disabl
     style={({ pressed }) => [styles.button, icon ? styles.iconButton : undefined, {
       backgroundColor: primary ? accent : pressed ? palette.controlPressed : resting,
       opacity: disabled ? .5 : 1,
-      transform: primary && pressed ? [{ scale: .96 }] : undefined,
+      transform: [{ scale: primary && pressed ? 0.96 : 1 }],
     }]}>
     {icon ? <MaterialIcons name={icon} size={23} color={color} />
       : <Text style={[styles.buttonText, { color }]}>{label}</Text>}
@@ -206,7 +206,7 @@ export function ChatEmojiPicker({ palette, choose, close }: {
           accessibilityState={{ selected: category === name }} onPress={() => setCategory(name)}
           style={({ pressed }) => [styles.button, {
             backgroundColor: category === name ? accent : pressed ? palette.controlPressed : undefined,
-            transform: pressed && category === name ? [{ scale: .96 }] : undefined,
+            transform: [{ scale: pressed && category === name ? 0.96 : 1 }],
           }]}>
           <Text style={{ color: category === name ? onAccent : palette.text }}>
             {chatText(palette, name || 'All')}

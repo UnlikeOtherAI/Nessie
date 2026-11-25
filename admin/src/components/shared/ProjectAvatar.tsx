@@ -16,6 +16,7 @@ const FolderMark = ({ size, navigation }: { size: number; navigation?: boolean }
     className={navigation ? 'shrink-0' : 'shrink-0 text-[color:var(--tx3)]'}
     fill="none"
     height={Math.round(size * (navigation ? 1 : 0.72))}
+    data-icon="folder"
     stroke="currentColor"
     strokeWidth="1.8"
     viewBox="0 0 24 24"

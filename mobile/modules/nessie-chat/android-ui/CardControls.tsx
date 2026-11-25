@@ -32,7 +32,6 @@ export function CardButton({ label, description, palette, onPress, disabled, sel
     disabled={disabled} onPress={onPress} style={({ pressed }) => [cardStyles.button, {
       borderColor: colors.borderColor,
       backgroundColor: pressed ? colors.pressedBackgroundColor : colors.backgroundColor,
-      transform: pressed && !disabled ? [{ scale: 0.97 }] : undefined,
     }]}
   >
     <Text style={{ color: colors.color, fontWeight: '600' }}>{label}</Text>

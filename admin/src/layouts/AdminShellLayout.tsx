@@ -1,5 +1,5 @@
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
-import { NativeIphoneChat, isIphoneChatRoute, IphoneNavigationDestination } from './admin-shell/NativeIphoneChat'
+import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
@@ -240,7 +240,7 @@ const AuthenticatedAdminShellLayout = () => {
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
-  const nativeChatRoute = phoneLayout && isIphoneChatRoute(shell.pathname);
+  const nativeChatRoute = phoneLayout && isNativePhoneChatRoute(shell.pathname);
   const showNativeChat = nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
@@ -394,7 +394,7 @@ const AuthenticatedAdminShellLayout = () => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
-    showNativeChat ? <NativeIphoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
+    showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
     <>
       {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
@@ -448,7 +448,7 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
-                {supportsNativeChat() && <IphoneNavigationDestination
+                {supportsNativeChat() && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}

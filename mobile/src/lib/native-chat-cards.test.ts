@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { URL, fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { AgentCardPresenterSchema, BASIC_CATALOG_ID, CHAT_CATALOG_ID,
   readIntegrationUiCards } from '@nessie/schemas/chat-cards'

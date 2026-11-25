@@ -1,5 +1,5 @@
 import { readNativeShellInfo } from '../../lib/native-shell';
-import { NativeIphoneChat } from './NativeIphoneChat';
+import { NativePhoneChat } from './NativePhoneChat';
 import { Suspense, useEffect } from 'react';
 import { CreateChannelDialog } from '../../components/shared/CreateChannelDialog';
 import { CreateProjectDialog } from '../../components/shared/CreateProjectDialog';
@@ -41,7 +41,7 @@ export const SidebarDialogs = ({
   const nativeChannel = native && createChannelTarget?.scope === 'standalone';
   return (
     <>
-      {nativeChannel ? <NativeIphoneChat path="/compose/channel" close={onCloseCreateChannel} /> : <CreateChannelDialog
+      {nativeChannel ? <NativePhoneChat path="/compose/channel" close={onCloseCreateChannel} /> : <CreateChannelDialog
         onClose={onCloseCreateChannel}
         onCreated={onCreatedChannel}
         open={createChannelTarget !== null}
@@ -50,7 +50,7 @@ export const SidebarDialogs = ({
         scope={createChannelTarget?.scope}
         teamId={createChannelTarget?.teamId}
       />}
-      {native && createProjectOpen ? <NativeIphoneChat path="/compose/project" close={onCloseCreateProject} />
+      {native && createProjectOpen ? <NativePhoneChat path="/compose/project" close={onCloseCreateProject} />
         : <CreateProjectDialog onClose={onCloseCreateProject} open={createProjectOpen} />}
       {createTicketOpen ? (
         <Suspense fallback={null}>

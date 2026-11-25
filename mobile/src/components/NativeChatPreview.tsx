@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Platform, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
-import { loadNativeChatView, type NativeChatAction } from '../../modules/nessie-chat'
+import { type NativeChatAction } from '../../modules/nessie-chat'
+import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
 import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import type { NativeShellPresentation } from './native-shell-presentation'
@@ -22,19 +23,12 @@ type Grant = {
   owner: string; path: string; generation: string; userId: string; token: string
   teamId: string; organizationId: string; apiOrigin: string
 }
-type Module = {
-  admit(grant: Record<string, string>, origin: string): void
-  retire(owner: string): void
-  retireScope(generation: string): void
-  accounts(owner: string, data: string): void
-}
-const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct') && Platform.OS === 'ios' && !Platform.isPad
-  && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1'
-  ? requireOptionalNativeModule<Module>('NessieChat') : null
+const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct')
+  && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1' ? getChatModule() : null
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
 const presentsSheet = (path: string) => path === '/account-menu' || path === '/channels/new' || path.startsWith('/compose/')
-const Screen = chatModule ? loadNativeChatView() : null
+const Screen = chatModule ? getChatScreen() : null
 // Keep the credential out of view props, navigation state, logs and persistent storage.
 export function useNativeChatPreview(runScript: (script: string) => void, locale: NativeLocale) {
   useEffect(() => {
@@ -141,9 +135,16 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     }
   }
   const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
+  const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
+      && column.generation === destination.generation && column.routeKey === destination.key) : undefined
+  const preparingMenu = destination?.kind === 'menu' && drawnScope.current === destination.generation
+    && !unavailableMenus.current.has(destination.key)
+  const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (!Screen) return null
     const palette = {
+      surface: theme.background, text: theme.phoneText, textMuted: theme.phoneTextMuted,
+      link: theme.strongAccent, ...theme.chatColors,
       list: theme.listSurface ?? theme.chromeSurface, ink: theme.listText ?? theme.phoneText,
       muted: theme.listTextMuted ?? theme.phoneTextMuted, rail: theme.phoneHeaderSurface,
       railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
@@ -151,8 +152,6 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
       clearance: String(bottom), language: locale,
     }
-    const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
-      && column.generation === destination.generation && column.routeKey === destination.key) : undefined
     const page = screens.find(screen => screen.routeKey === destination?.key
       && screen.generation === destination?.generation
       && !presentsSheet(screen.path))
@@ -170,15 +169,12 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       }
     }
     if (stackLayer && destination) {
-      const preparingMenu = destination.kind === 'menu' && drawnScope.current === destination.generation
-        && !unavailableMenus.current.has(destination.key)
-      const visible = !webMenuOpen && (destination.kind === 'chat' || Boolean(menu) || preparingMenu)
       return <>
         <Screen key={destination.generation} owner="navigation" palette={palette}
           navigation={JSON.stringify({ ...destination, owner: page?.owner ?? null,
             menuOwner: menu?.owner ?? null, menu: menu && JSON.parse(menu.json), bounds: menu?.bounds, header })}
-          pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={!visible}
-          style={[StyleSheet.absoluteFill, !visible && styles.covered]}
+          pointerEvents={coversWeb ? 'auto' : 'none'} accessibilityElementsHidden={!coversWeb} importantForAccessibility={coversWeb ? 'auto' : 'no-hide-descendants'}
+          style={[StyleSheet.absoluteFill, !coversWeb && styles.covered]}
           onAction={send} />
         {screens.filter(item => presentsSheet(item.path)).map(({ owner }) => (
           <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={send} />
@@ -202,7 +198,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   }
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, stableFrame: Boolean(destination), coversWeb: active && !webMenuOpen,
+  return { receiveColumn, documentReady, active, stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }
 const styles = StyleSheet.create({ covered: { opacity: 0 }, account: { position: 'absolute', height: 1, width: 1 } })
