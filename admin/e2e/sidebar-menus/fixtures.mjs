@@ -296,6 +296,11 @@ const commsTeam = (id, name) => ({
   id, name, externalOrgId: 'portal-123', externalTeamId: 'portal-123', canConfigure: true,
 })
 
+export const reorderMailboxes = ['Archive', 'Personal', 'Receipts'].map(name => ({
+  id: name.toLowerCase(), address: name.toLowerCase() + '@example.test', label: name + ' mailbox',
+  source: 'gmail', scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true,
+}))
+
 const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevCursor: null } })
 
 /**
@@ -311,6 +316,7 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  */
 export const createSidebarMenuFixtures = ({
   groupDmWithAgent = false,
+  mailboxes = [],
   navigationStyle = 'tree',
   nonMemberChannelId,
   session = (account) => account,
@@ -467,6 +473,7 @@ export const createSidebarMenuFixtures = ({
         ? { all: 2, mine: 0, assigned: 1, unassigned: 1 }
         : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
     }
+    if (path === '/api/mail/accounts') return mailboxes
     if (path === '/api/comms/endpoints') {
       return {
         endpoints: [

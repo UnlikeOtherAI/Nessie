@@ -111,6 +111,7 @@ private struct MenuEntryContents: View {
 private struct MenuColumnEntry: View {
   let entry: MenuEntry
   let press: (String) -> Void
+  let move: (String) -> Void
   private var primary: MenuCommand? {
     entry.commands.first { $0.role == "select" }
       ?? entry.commands.first { $0.role == "disclosure" && entry.kind != "row" }
@@ -164,6 +165,17 @@ private struct MenuColumnEntry: View {
           }
         }.disabled(command.disabled).accessibilityLabel(command.label)
       }
+      if let reorder = entry.reorder, !reorder.actions.isEmpty {
+        Menu {
+          ForEach(reorder.actions, id: \.target) { action in
+            Button(action.label) { move(action.target) }
+          }
+        } label: {
+          Image(systemName: "line.3.horizontal").frame(minWidth: 40, minHeight: 44)
+        }
+        .accessibilityLabel(reorder.label)
+        .accessibilityValue(reorder.position)
+      }
     }.buttonStyle(.plain).padding(
       .leading, CGFloat(min(12, max(0, entry.depth))) * 14 + (entry.kind == "row" ? 8 : 0)
     )
@@ -175,12 +187,18 @@ private struct MenuColumnEntry: View {
 struct MenuColumnView: View {
   @ObservedObject var state: MenuColumnState
   @EnvironmentObject private var palette: ChatPalette
+  @State private var pendingMove: (id: String, position: String)?
   let command: (Int, String, String) -> Void
   var body: some View {
     if let snapshot = state.snapshot {
       List {
         ForEach(snapshot.model.entries, id: \.id) { entry in
-          let row = MenuColumnEntry(entry: entry) { command(snapshot.revision, $0, "") }
+          let row = MenuColumnEntry(entry: entry,
+            press: { command(snapshot.revision, $0, "") },
+            move: { target in
+              if let position = entry.reorder?.position { pendingMove = (entry.id, position) }
+              command(snapshot.revision, entry.id, target)
+            })
           Group {
             if let group = entry.reorderGroup {
               row.draggable(entry.id)
@@ -206,7 +224,17 @@ struct MenuColumnView: View {
         .foregroundStyle(palette.ink).background(palette.list)
         .accessibilityLabel(snapshot.model.label)
         .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
-        .task(id: snapshot.revision) { command(snapshot.revision, "presented", "") }
+        .task(id: snapshot.revision) {
+          command(snapshot.revision, "presented", "")
+          if let pendingMove {
+            self.pendingMove = nil
+            if let moved = snapshot.model.entries.first(where: { $0.id == pendingMove.id }),
+              let position = moved.reorder?.position, position != pendingMove.position
+            {
+              AccessibilityNotification.Announcement(position).post()
+            }
+          }
+        }
     }
   }
 }

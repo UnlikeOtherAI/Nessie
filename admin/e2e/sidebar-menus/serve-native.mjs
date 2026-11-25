@@ -2,7 +2,7 @@
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT } from '../navigation/lib/config.mjs'
-import { channels, createSidebarMenuFixtures, ids } from './fixtures.mjs'
+import { channels, createSidebarMenuFixtures, ids, reorderMailboxes } from './fixtures.mjs'
 
 const channel = channels.find(room => room.id === ids.watercooler)
 const thread = channel.defaultThreadId
@@ -33,6 +33,7 @@ const approval = message('00000001-0000-4000-8000-000000000302', 'Publish the me
 const update = message('00000001-0000-4000-8000-000000000301', 'Project update',
   'IntegrationResults', { uiCards: [result] }, '2026-11-25T10:00:00Z')
 const fixture = createSidebarMenuFixtures({
+  mailboxes: reorderMailboxes,
   session: account => ({ ...account, user: { ...account.user, superAdmin: true } }),
   unreadMessages: [{ channelId: channel.id, channelLabel: channel.label, unreadCount: 3,
     latestMessage: { content: update.content, createdAt: update.createdAt },
