@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, auf dessen Dateien und Programme es zugreifen soll. Node.js oder einen Quellcode-Checkout benötigen Sie nicht.",
+  "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, auf dessen Dateien und Programme es zugreifen soll.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installieren",
   "macos": {

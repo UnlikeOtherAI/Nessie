@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer conectează un computer pe care îl controlați la Nessie. Instalați-l sub contul de sistem de operare ale cărui fișiere și programe trebuie să le folosească. Nu aveți nevoie de Node.js sau de o copie a sursei.",
+  "intro": "Nessie Computer conectează un computer pe care îl controlați la Nessie. Instalați-l sub contul de sistem de operare ale cărui fișiere și programe trebuie să le folosească.",
   "downloads": "Descărcări",
   "guide": "Instalarea Nessie Computer",
   "macos": {

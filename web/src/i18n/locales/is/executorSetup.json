@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer tengir tölvu sem þú stjórnar við Nessie. Settu það upp undir stýrikerfisreikningnum sem skrár hennar og forrit á að nota. Þú þarft hvorki Node.js né afrit af frumkóðanum.",
+  "intro": "Nessie Computer tengir tölvu sem þú stjórnar við Nessie. Settu það upp undir stýrikerfisreikningnum sem skrár hennar og forrit á að nota.",
   "downloads": "Niðurhal",
   "guide": "Setja upp Nessie Computer",
   "macos": {

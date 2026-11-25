@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer 可将你控制的电脑连接到 Nessie。请在应使用其文件和程序的操作系统账户下安装它。你无需 Node.js，也无需源代码检出。",
+  "intro": "Nessie Computer 可将你控制的电脑连接到 Nessie。请在应使用其文件和程序的操作系统账户下安装它。",
   "downloads": "下载",
   "guide": "安装 Nessie Computer",
   "macos": {

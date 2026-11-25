@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computerは、お使いのコンピューターをNessieに接続します。インストールは、そのコンピューターのファイルとプログラムを使うOSアカウントで行ってください。Node.jsやソースコードのチェックアウトは必要ありません。",
+  "intro": "Nessie Computerは、お使いのコンピューターをNessieに接続します。インストールは、そのコンピューターのファイルとプログラムを使うOSアカウントで行ってください。",
   "downloads": "ダウンロード",
   "guide": "Nessie Computer のインストール",
   "macos": {

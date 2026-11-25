@@ -1,5 +1,5 @@
 {
-  "intro": "A Nessie Computer összeköti Önnél lévő számítógépét a Nessie-vel. Telepítse abban az operációs rendszer-fiókban, amelynek fájljait és programjait használnia kell. Nincs szükség Node.js-re vagy forrástár-másolatra.",
+  "intro": "A Nessie Computer összeköti Önnél lévő számítógépét a Nessie-vel. Telepítse abban az operációs rendszer-fiókban, amelynek fájljait és programjait használnia kell.",
   "downloads": "Letöltések",
   "guide": "A Nessie Computer telepítése",
   "macos": {

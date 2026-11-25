@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer připojí počítač, který vlastníte, k Nessie. Nainstalujte ho pod účtem operačního systému, jehož soubory a programy má používat. Nepotřebujete Node.js ani zdrojový checkout.",
+  "intro": "Nessie Computer připojí počítač, který vlastníte, k Nessie. Nainstalujte ho pod účtem operačního systému, jehož soubory a programy má používat.",
   "downloads": "Ke stažení",
   "guide": "Instalace Nessie Computer",
   "macos": {

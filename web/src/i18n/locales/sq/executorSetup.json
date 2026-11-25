@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer lidh një kompjuter që kontrolloni me Nessie. Instalojeni nën llogarinë e sistemit operativ, skedarët dhe programet e së cilës duhet të përdorë. Nuk ju nevojitet Node.js ose një kopje e kodit burim.",
+  "intro": "Nessie Computer lidh një kompjuter që kontrolloni me Nessie. Instalojeni nën llogarinë e sistemit operativ, skedarët dhe programet e së cilës duhet të përdorë.",
   "downloads": "Shkarkime",
   "guide": "Instaloni Nessie Computer",
   "macos": {

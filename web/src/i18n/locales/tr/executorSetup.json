@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılması gereken işletim sistemi hesabı altına kurun. Node.js ya da bir kaynak kod kopyasına ihtiyacınız yoktur.",
+  "intro": "Nessie Computer, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılması gereken işletim sistemi hesabı altına kurun.",
   "downloads": "İndirmeler",
   "guide": "Nessie Computer kurulumu",
   "macos": {

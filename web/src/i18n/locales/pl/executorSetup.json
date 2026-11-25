@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer łączy komputer, którym zarządzasz, z Nessie. Zainstaluj go na koncie systemowym, którego pliki i programy ma używać. Nie potrzebujesz Node.js ani kopii źródeł.",
+  "intro": "Nessie Computer łączy komputer, którym zarządzasz, z Nessie. Zainstaluj go na koncie systemowym, którego pliki i programy ma używać.",
   "downloads": "Pliki do pobrania",
   "guide": "Instalacja Nessie Computer",
   "macos": {

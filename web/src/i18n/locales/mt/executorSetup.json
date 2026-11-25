@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer jgħaqqad kompjuter li int tikkontrolla ma’ Nessie. Installah taħt il-kont tal-OS li l-fajls u l-programmi tiegħu għandhom jintużaw. M’intix meħtieġ Node.js jew checkout tas-sorsa.",
+  "intro": "Nessie Computer jgħaqqad kompjuter li int tikkontrolla ma’ Nessie. Installah taħt il-kont tal-OS li l-fajls u l-programmi tiegħu għandhom jintużaw.",
   "downloads": "Tniżżil",
   "guide": "Installa Nessie Computer",
   "macos": {

@@ -1,5 +1,5 @@
 {
-  "intro": "O Nessie Computer liga um computador que controla ao Nessie. Instale-o na conta do sistema operativo cujos ficheiros e programas deve usar. Não precisa de Node.js nem de um checkout do código-fonte.",
+  "intro": "O Nessie Computer liga um computador que controla ao Nessie. Instale-o na conta do sistema operativo cujos ficheiros e programas deve usar.",
   "downloads": "Transferências",
   "guide": "Instalar o Nessie Computer",
   "macos": {

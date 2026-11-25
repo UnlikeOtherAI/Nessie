@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer는 여러분이 관리하는 컴퓨터를 Nessie에 연결합니다. 그 컴퓨터가 사용해야 할 파일과 프로그램이 있는 OS 계정 아래에 설치하세요. Node.js나 소스 체크아웃은 필요하지 않습니다.",
+  "intro": "Nessie Computer는 여러분이 관리하는 컴퓨터를 Nessie에 연결합니다. 그 컴퓨터가 사용해야 할 파일과 프로그램이 있는 OS 계정 아래에 설치하세요.",
   "downloads": "다운로드",
   "guide": "Nessie Computer 설치",
   "macos": {

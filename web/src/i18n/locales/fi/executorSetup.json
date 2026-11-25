@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer yhdistää hallitsemasi tietokoneen Nessieen. Asenna se sen käyttöjärjestelmätilin alle, jonka tiedostoja ja ohjelmia sen pitää käyttää. Et tarvitse Node.js:ää tai lähdekoodikopiota.",
+  "intro": "Nessie Computer yhdistää hallitsemasi tietokoneen Nessieen. Asenna se sen käyttöjärjestelmätilin alle, jonka tiedostoja ja ohjelmia sen pitää käyttää.",
   "downloads": "Lataukset",
   "guide": "Asenna Nessie Computer",
   "macos": {

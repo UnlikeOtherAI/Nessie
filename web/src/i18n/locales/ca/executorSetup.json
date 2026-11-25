@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer connecta a Nessie un ordinador que controles. Instal·la'l amb el compte del sistema operatiu les fitxers i programes del qual ha de fer servir. No cal Node.js ni una còpia del codi font.",
+  "intro": "Nessie Computer connecta a Nessie un ordinador que controles. Instal·la'l amb el compte del sistema operatiu les fitxers i programes del qual ha de fer servir.",
   "downloads": "Baixades",
   "guide": "Instal·lar Nessie Computer",
   "macos": {

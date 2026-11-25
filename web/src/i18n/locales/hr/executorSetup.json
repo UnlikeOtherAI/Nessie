@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer povezuje računalo kojim upravljate s Nessiejem. Instalirajte ga pod OS računom čije datoteke i programe treba koristiti. Ne trebate Node.js ni izvorni kod.",
+  "intro": "Nessie Computer povezuje računalo kojim upravljate s Nessiejem. Instalirajte ga pod OS računom čije datoteke i programe treba koristiti.",
   "downloads": "Preuzimanja",
   "guide": "Instalacija Nessie Computer",
   "macos": {

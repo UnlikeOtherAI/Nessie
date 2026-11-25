@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer pripája počítač, ktorý ovládate, k Nessie. Nainštalujte ho pod účtom operačného systému, ktorého súbory a programy má používať. Nepotrebujete Node.js ani zdrojový kód.",
+  "intro": "Nessie Computer pripája počítač, ktorý ovládate, k Nessie. Nainštalujte ho pod účtom operačného systému, ktorého súbory a programy má používať.",
   "downloads": "Na stiahnutie",
   "guide": "Inštalácia Nessie Computer",
   "macos": {

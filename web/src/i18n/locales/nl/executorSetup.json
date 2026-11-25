@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer verbindt een computer die jij beheert met Nessie. Installeer het onder het besturingssysteemaccount dat toegang moet hebben tot de bestanden en programma's. Node.js of een checkout van de broncode is niet nodig.",
+  "intro": "Nessie Computer verbindt een computer die jij beheert met Nessie. Installeer het onder het besturingssysteemaccount dat toegang moet hebben tot de bestanden en programma's.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installeren",
   "macos": {

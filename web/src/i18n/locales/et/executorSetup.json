@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer ühendab sinu kontrollitava arvuti Nessiega. Paigalda see selle operatsioonisüsteemi konto all, mille failid ja programmid see peaks kasutama. Node.js-i ega lähtekoodi repositooriumi ei vaja.",
+  "intro": "Nessie Computer ühendab sinu kontrollitava arvuti Nessiega. Paigalda see selle operatsioonisüsteemi konto all, mille failid ja programmid see peaks kasutama.",
   "downloads": "Allalaadimised",
   "guide": "Nessie Computeri paigaldamine",
   "macos": {

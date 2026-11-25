@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer kobler en maskin du kontrollerer, til Nessie. Installer den under OS-kontoen hvis filer og programmer den skal bruke. Du trenger ikke Node.js eller en kildekodekopi.",
+  "intro": "Nessie Computer kobler en maskin du kontrollerer, til Nessie. Installer den under OS-kontoen hvis filer og programmer den skal bruke.",
   "downloads": "Nedlastinger",
   "guide": "Installer Nessie Computer",
   "macos": {
