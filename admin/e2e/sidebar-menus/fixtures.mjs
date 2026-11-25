@@ -439,6 +439,24 @@ export const createSidebarMenuFixtures = ({
       const found = rootSpaces.find((item) => item.spaceId === oneSpace[1])
       return found ? spaceRecord(found) : null
     }
+    const directoryPage = /^\/api\/knowledge-base\/directory\/pages\/([^/]+)$/u.exec(path)
+    if (directoryPage) {
+      const row = Object.values(pages).flat().find(item => item.id === directoryPage[1])
+      if (!row) return null
+      const space = rootSpaces.find(item => item.spaceId === row.spaceId)
+      const project = knowledgeRoot.projects.find(entry => entry.space.spaceId === row.spaceId)
+      const home = {
+        spaceId: row.spaceId, spaceName: space.name, projectId: project?.projectId ?? null,
+        projectName: project?.projectName ?? null, ownerAgentId: space.ownerAgentId ?? null, parentPath: [],
+        rootKind: row.spaceId === ids.myDocuments ? 'personal' : project ? 'project' : space.ownerAgentId ? 'agent' : 'shared',
+      }
+      let parent = pages[row.spaceId].find(item => item.id === row.parentPageId)
+      while (parent) {
+        home.parentPath.unshift({ id: parent.id, title: parent.title })
+        parent = pages[row.spaceId].find(item => item.id === parent.parentPageId)
+      }
+      return { page: row, listInSpace: true, shared: null, home }
+    }
     const onePage = /^\/api\/knowledge-base\/pages\/([^/]+)$/u.exec(path)
     if (onePage) {
       return Object.values(pages).flat().find((item) => item.id === onePage[1]) ?? null
