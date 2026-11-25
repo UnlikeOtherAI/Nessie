@@ -1,5 +1,4 @@
 import { BASIC_CATALOG_ID, readIntegrationUiCards } from './basic-chat-surface.js'
-import { z } from 'zod'
 import { CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 export { AGENT_CARD_CATALOG_ID, CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 import { AgentCardMessageMetadataSchema } from './agent-card-message-schema.js'
@@ -24,71 +23,12 @@ import { TicketWorkThreadEventSchema } from './ticket-work-thread.js'
 import { readVoiceCallRecord } from './voice.js'
 import { WorkflowPreviewMessageMetadataSchema } from './workflow-preview.js'
 import { readWebSearchCard } from './web-search-card.js'
+import { chatComponentMessageParts as messageParts, chatComponentCardKinds as cardKinds,
+  readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
 
-/** This catalog's product components read their own message and use the viewer's
- * normal resource endpoints. No form value or resource snapshot travels here. */
-const messageParts = {
-  investigation: 'SelectedEvidence',
-  messageRef: 'MessageReference',
-  approvalGate: 'Approval',
-  voiceCall: 'VoiceCall',
-  uiCards: 'IntegrationResults',
-  dashboardEmbeds: 'DashboardWidgets',
-  dashboardPresentation: 'Dashboard',
-  taskListPresentation: 'Tickets',
-  referenceList: 'RecordList',
-  mailSurfaceDoorway: 'Mail',
-  appSetupCard: 'AppSetup',
-  runStop: 'ContinueRun',
-  runRestart: 'RestartRun',
-  agentCard: 'AgentCard',
-  outcomeJobId: 'Outcome',
-  specialistTeamRef: 'Specialists',
-  webSearch: 'SearchResults',
-  todoRef: 'Progress',
-  agentHandoffDoorway: 'Handoff',
-  conversationRef: 'Conversation',
-  researchRunRef: 'Research',
-  deepWaterNotice: 'ResearchNotice',
-  outboxRequestRef: 'Outbox',
-  tableRef: 'Table',
-  workflowRun: 'WorkflowRun',
-  workflowPreview: 'WorkflowPreview',
-  ticketWorkEvent: 'TicketWorkEvent',
-} as const
+export { ChatSurfaceSchema, readChatComponents, type ChatComponentName, type ChatSurface } from './chat-surface-wire.js'
 
-const cardKinds = {
-  comms_connect: 'ConnectComms',
-  email_account_connect: 'ConnectEmail',
-  google_scope_request: 'Permissions',
-  microsoft_scope_request: 'Permissions',
-  allowed_by_rule: 'RuleReceipt',
-} as const
-
-export type ChatComponentName = typeof messageParts[keyof typeof messageParts]
-  | typeof cardKinds[keyof typeof cardKinds]
-const names = new Set<string>([...Object.values(messageParts), ...Object.values(cardKinds)])
 const entries = Object.entries(messageParts)
-const nameSchema = z.custom<ChatComponentName>(value => typeof value === 'string' && names.has(value))
-const sourceBinding = z.object({ '@path': z.literal('/source') }).strict()
-const componentId = z.string().regex(/^[\p{XID_Start}_][\p{XID_Continue}]*$/u)
-const childNode = z.object({ id: componentId, component: nameSchema, source: sourceBinding }).strict()
-const columnNode = z.object({
-  id: z.literal('root'), component: z.literal('Column'), '@catalogId': z.literal(BASIC_CATALOG_ID),
-  children: z.array(componentId).max(names.size),
-}).strict()
-
-export const ChatSurfaceSchema = z.object({
-  version: z.literal('1.0'),
-  createSurface: z.object({
-    catalogId: z.literal(CHAT_CATALOG_ID),
-    surfaceId: z.string(),
-    dataModel: z.object({ source: z.object({ threadId: z.string(), messageId: z.string() }).strict() }).strict(),
-    components: z.array(z.union([columnNode, childNode])).min(2).max(names.size + 1),
-  }).strict(),
-}).strict()
-export type ChatSurface = z.infer<typeof ChatSurfaceSchema>
-
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
@@ -168,28 +108,6 @@ export function createChatSurface(
   }
 }
 
-/** Resolve the ordered, flat v1.0 component graph. Reject the entire surface
- * when an id is missing, duplicated or belongs to another message. */
-export function readChatComponents(
-  value: unknown, messageId: string, threadId: string,
-): ChatComponentName[] | undefined {
-  const parsed = ChatSurfaceSchema.safeParse(value)
-  if (!parsed.success || parsed.data.createSurface.surfaceId !== 'message/' + messageId) return
-  const { components, dataModel } = parsed.data.createSurface
-  if (dataModel.source.messageId !== messageId || dataModel.source.threadId !== threadId) return
-  const nodes = new Map(components.map(node => [node.id, node]))
-  const root = nodes.get('root')
-  if (nodes.size !== components.length || root?.component !== 'Column'
-    || root.children.length !== nodes.size - 1 || new Set(root.children).size !== root.children.length) return
-  const result: ChatComponentName[] = []
-  for (const id of root.children) {
-    const node = nodes.get(id)
-    if (!node || node.component === 'Column' || node.id !== node.component) return
-    result.push(node.component)
-  }
-  return result
-}
-
 /** Older servers omit the graph. A supplied graph determines the order, but
  * each node still needs its source on the message before replacing transcript text. */
 export function resolveMessageChatComponents(
@@ -203,6 +121,7 @@ export function resolveMessageChatComponents(
 }
 
 // Generate the published vocabulary from the same registry used for projection.
+const names = new Set([...Object.values(messageParts), ...Object.values(cardKinds)])
 const components = Object.fromEntries([...names].map(component => [component, {
   type: 'object',
   properties: { component: { const: component }, source: { const: { '@path': '/source' } } },

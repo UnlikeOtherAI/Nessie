@@ -1,10 +1,14 @@
 import { requireNativeViewManager } from 'expo-modules-core'
-import type { StyleProp, ViewStyle } from 'react-native'
+import type { ViewProps } from 'react-native'
 
-export type NativeChatAction = { owner: string; id: string; value: string }
-export const loadNativeChatView = () => requireNativeViewManager<{
+export type NativeChatAction = { owner: string; id: string; value: string; columnRevision?: number; revision?: number }
+export type NativeChatViewProps = ViewProps & {
   owner: string
+  teamPicker?: string
+  navigation?: string
+  panel?: string
+  column?: string
   palette: Record<string, string>
-  style: StyleProp<ViewStyle>
   onAction: (event: { nativeEvent: NativeChatAction }) => void
-}>('NessieChat')
+}
+export const loadNativeChatView = () => requireNativeViewManager<NativeChatViewProps>('NessieChat')

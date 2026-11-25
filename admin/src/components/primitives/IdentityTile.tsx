@@ -67,6 +67,7 @@ export const IdentityTile = ({
 }: IdentityTileProps) => (
   <span
     aria-hidden="true"
+    data-interface-identity={fallback.kind === 'glyph' ? fallback.glyph : fallback.kind === 'initials' ? fallback.text : ''}
     className={[
       'relative inline-flex flex-shrink-0 items-center justify-center overflow-hidden',
       'font-semibold leading-none',

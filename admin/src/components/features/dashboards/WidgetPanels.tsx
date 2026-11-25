@@ -1,3 +1,4 @@
+import { ChannelPanelHost } from '../../primitives/ChannelPanelHost'
 /**
  * The non-chart renderers: stat, table, status.
  *
@@ -69,14 +70,20 @@ export const StatWidgetView = ({
     ? dataset.rows.flatMap((entry) => (typeof entry[sparkKey] === 'number' ? [entry[sparkKey] as number] : []))
     : []
 
+  const formatted = value === null ? '—' : formatNumber(value, widget.format)
+  const changeLabel = delta !== null && change !== null ? t(delta >= 0 ? 'change_up' : 'change_down', { change }) : undefined
+  const trendLabel = t('stat_trend')
+  const metric = { id: 'value', role: 'metric' as const, label: formatted,
+    detail: [changeLabel, widget.presentation.detail].filter(Boolean).join(' · '), trend, trendLabel }
   return (
+    <ChannelPanelHost id="dashboard-stat" label={widget.presentation.title} layout="metric" actions={trend.length <= 1000 ? [metric] : []}>
     <div className="dashboard-stat">
       <div className="dashboard-stat-value-row">
         <span
           className={['dashboard-stat-value', toneTextClass[widget.presentation.tone]].join(' ')}
           data-testid="stat-value"
         >
-          {value === null ? '—' : formatNumber(value, widget.format)}
+          {formatted}
         </span>
         {delta !== null && change !== null ? (
           <Pill
@@ -99,8 +106,9 @@ export const StatWidgetView = ({
           {widget.presentation.detail}
         </div>
       ) : null}
-      <Sparkline color={markColor(widget.presentation.tone)} label={t('stat_trend')} values={trend} />
+      <Sparkline color={markColor(widget.presentation.tone)} label={trendLabel} values={trend} />
     </div>
+    </ChannelPanelHost>
   )
 }
 
@@ -262,20 +270,24 @@ export const StatusWidgetView = ({
   const tone = STATE_TONE[mapped]
   const since = widget.binding.since ? row?.[widget.binding.since] : null
 
+  const detail = since ? t('since') + ' ' + (typeof since === 'string' ? formatTemporal(since) : formatCell(since)) : undefined
+  const label = t(tone.labelKey)
   return (
+    <ChannelPanelHost id="dashboard-status" label={label} actions={[{ id: 'status', role: 'status', label, detail }]}>
     <div className="flex h-full flex-col justify-center gap-0.5">
       <span className="flex min-w-0 items-center gap-2.5" data-status={mapped} data-testid="status-state">
         {/* The word carries the state; the dot only repeats it in colour. */}
         <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tone.dot }} />
         <span className="truncate text-2xl font-semibold leading-8 tracking-tight text-[color:var(--tx)]">
-          {t(tone.labelKey)}
+          {label}
         </span>
       </span>
       {since ? (
         <span className="truncate pl-5 text-xs text-[color:var(--tx3)]">
-          {t('since')} {typeof since === 'string' ? formatTemporal(since) : formatCell(since)}
+          {detail}
         </span>
       ) : null}
     </div>
+    </ChannelPanelHost>
   )
 }

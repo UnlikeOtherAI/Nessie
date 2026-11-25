@@ -1,3 +1,5 @@
+import { ConversationStack } from '../../../../lib/interface/catalogue.generated'
+import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -297,10 +299,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           searchResults={search.searchResults}
           onChangeQuery={search.setSearchQuery}
           onClose={search.closeSearch}
-          onSelectResult={(messageId) => {
-            search.jumpToMessage(messageId)
-            search.closeSearch()
-          }}
+          onSelectResult={search.selectResult}
         />
       ) : null}
 
@@ -330,137 +329,146 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {!props.packageEditor && !props.messagesOnly ? <ChannelTabStrip
-            showConversationsTab={conversationsTab !== null}
-            showAgentsTab={agentsTabAvailable}
-            showAutomationsTab={!isConversationSurface}
-            showTriggersTab={triggersTabAvailable}
-            showTodosTab={todosTabAvailable}
-            visibleActiveTab={visibleActiveTab}
-            onSelectTab={setActiveTab}
-          /> : null}
-
-          <div className="relative flex min-h-0 flex-1 flex-col">
-          <div
-            className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
-            data-testid="channel-content-scroll"
-            ref={feedScroll.containerRef}
-          >
-            <div className={homeShown ? 'flex min-h-full flex-col' : undefined} ref={feedScroll.contentRef}>
-              {visibleActiveTab === 'messages' && sessionHome ? (
-                <AgentSessionHome
-                  composer={phoneLayout ? null : surfaceComposer}
-                  home={sessionHome}
-                  locked={composer.isSendPending || composer.hasUnresolvedAttempt}
-                />
-              ) : visibleActiveTab === 'messages' ? (
-                <ChannelMessageFeed
-                  readOnly={!roomControls.canPost}
-                  canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
-                    && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
-                  channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
-                  viewerCanConfigureAnnouncements={activeChannel?.viewerCanConfigureAnnouncements}
-                  channel={activeChannel}
-                  channelId={activeChannel?.id ?? null}
-                  documentSessions={documentSessions}
-                  documentStore={documentStore}
-                  agentById={agentMap}
-                  agentMap={agentMap}
-                  channelUsers={channelUsers}
-                  personalAssistantPresences={personalAssistantPresences}
-                  editingContent={editingContent}
-                  editingMessageId={editingMessageId}
-                  externalAgentDisplayName={activeChannel?.label}
-                  feedItems={feedItems}
-                  revealMessageId={search.revealMessageId}
-                  historyStatus={messageHistory}
-                  isExternalAgentConversation={isExternalAgentConversation}
-                  isPersonalAssistantConversation={isPersonalAssistantConversation}
-                  meAvatar={{
-                    avatarAttachmentId: me.user.avatarAttachmentId,
-                    avatarUrl: me.user.avatarUrl,
-                  }}
-                  meDisplayName={userDisplayLabel(me.user.displayName)}
-                  meUserId={me.user.id}
-                  optimisticMessages={composer.optimisticMessages}
-                  pendingMessages={pendingMessages}
-                  renderContent={renderContent}
-                  steering={steering.feed}
-                  showLivenessHint={channelLiveness.visible}
-                  threadId={activeThreadId ?? undefined}
-                  token={token}
-                  updatePending={updatePending}
-                  emptyState={
-                    isExternalAgentConversation && externalAgentIdentity ? (
-                      <ExternalAgentIntro
-                        identity={externalAgentIdentity}
-                        onSelectStarter={(prompt) => void composer.sendText(prompt)}
-                      />
-                    ) : emptyState ?? (unreadChannelId ? (
-                      <div className="p-5">
-                        <div className="admin-card flex flex-wrap items-center gap-3 p-4 text-sm text-[color:var(--tx3)]">
-                          <span>{t('messageFeed.unreadInConversations')}</span>
-                          <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-                            onClick={() => props.onOpenRoute(`/unread-messages?channelId=${encodeURIComponent(unreadChannelId)}`)}>
-                            {t('inbox:unread.title')}
-                          </button>
-                        </div>
-                      </div>
-                    ) : undefined)
-                  }
-                  shareRestrictedMessage={async (messageId, input) => {
-                    await shareRestricted.mutateAsync({ messageId, ...input })
-                  }}
-                  onAddReaction={addReaction}
-                  onCancelEdit={cancelEdit}
-                  onChangeEditingContent={changeEditingContent}
-                  onConfirmDelete={confirmDelete}
-                  onOpenThread={replyThread.openThread}
-                  onJumpToMessage={search.jumpToMessage}
-                  onSelectAgent={
-                    isPersonalAssistantConversation ? undefined : onSelectMessageAgent
-                  }
-                  onSelectUser={activeChannel?.type === 'dm' ? undefined : onSelectMessageUser}
-                  onStartEdit={startEdit}
-                  onSubmitEdit={(messageId) => void submitEdit(messageId)}
-                  resolveThreadParticipant={replyThread.resolveThreadParticipant}
-                />
-              ) : null}
-
-              {visibleActiveTab === 'conversations' && conversationsTab ? (
-                <AgentConversationBrowser
-                  {...conversationsTab}
-                  key={conversationsTab.agent.id}
-                  layout="tab"
-                />
-              ) : null}
-
-              <ChannelTabPanels
-                activeThreadId={activeThreadId}
-                activeChannel={activeChannel}
-                boundAgents={boundAgents}
-                conversationAgent={conversationAgent}
-                isPersonalAssistantConversation={isPersonalAssistantConversation}
-                personalAssistantPresences={personalAssistantPresences}
-                currentUserId={me.user.id}
+          <ScreenSlots layout={ConversationStack}>{{
+            tabs: (
+              !props.packageEditor && !props.messagesOnly ? <ChannelTabStrip
+                showConversationsTab={conversationsTab !== null}
+                showAgentsTab={agentsTabAvailable}
+                showAutomationsTab={!isConversationSurface}
+                showTriggersTab={triggersTabAvailable}
+                showTodosTab={todosTabAvailable}
                 visibleActiveTab={visibleActiveTab}
-                onCreateAgent={onCreateAgent}
-              />
-            </div>
-          </div>
-          {visibleActiveTab === 'messages' ? (
-            <div className="browser-pip-slot" ref={props.browserPipSlot} />
-          ) : null}
-          </div>
+                onSelectTab={setActiveTab}
+              /> : null
+            ),
+            transcript: (
+              <div className="relative flex min-h-0 flex-1 flex-col">
+              <div
+                className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+                data-testid="channel-content-scroll"
+                ref={feedScroll.containerRef}
+              >
+                <div className={homeShown ? 'flex min-h-full flex-col' : undefined} ref={feedScroll.contentRef}>
+                  {visibleActiveTab === 'messages' && sessionHome ? (
+                    <AgentSessionHome
+                      composer={phoneLayout ? null : surfaceComposer}
+                      home={sessionHome}
+                      locked={composer.isSendPending || composer.hasUnresolvedAttempt}
+                    />
+                  ) : visibleActiveTab === 'messages' ? (
+                    <ChannelMessageFeed
+                      readOnly={!roomControls.canPost}
+                       canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
+                         && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
+                      channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
+                      viewerCanConfigureAnnouncements={activeChannel?.viewerCanConfigureAnnouncements}
+                      channel={activeChannel}
+                      channelId={activeChannel?.id ?? null}
+                      documentSessions={documentSessions}
+                      documentStore={documentStore}
+                      agentById={agentMap}
+                      agentMap={agentMap}
+                      channelUsers={channelUsers}
+                      personalAssistantPresences={personalAssistantPresences}
+                      editingContent={editingContent}
+                      editingMessageId={editingMessageId}
+                      externalAgentDisplayName={activeChannel?.label}
+                      feedItems={feedItems}
+                      revealMessageId={search.revealMessageId}
+                      historyStatus={messageHistory}
+                      isExternalAgentConversation={isExternalAgentConversation}
+                      isPersonalAssistantConversation={isPersonalAssistantConversation}
+                      meAvatar={{
+                        avatarAttachmentId: me.user.avatarAttachmentId,
+                        avatarUrl: me.user.avatarUrl,
+                      }}
+                      meDisplayName={userDisplayLabel(me.user.displayName)}
+                      meUserId={me.user.id}
+                      optimisticMessages={composer.optimisticMessages}
+                      pendingMessages={pendingMessages}
+                      renderContent={renderContent}
+                      steering={steering.feed}
+                      showLivenessHint={channelLiveness.visible}
+                      threadId={activeThreadId ?? undefined}
+                      token={token}
+                      updatePending={updatePending}
+                      emptyState={
+                        isExternalAgentConversation && externalAgentIdentity ? (
+                          <ExternalAgentIntro
+                            identity={externalAgentIdentity}
+                            onSelectStarter={(prompt) => void composer.sendText(prompt)}
+                          />
+                        ) : emptyState ?? (unreadChannelId ? (
+                          <div className="p-5">
+                            <div className="admin-card flex flex-wrap items-center gap-3 p-4 text-sm text-[color:var(--tx3)]">
+                              <span>{t('messageFeed.unreadInConversations')}</span>
+                              <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+                                onClick={() => props.onOpenRoute(`/unread-messages?channelId=${encodeURIComponent(unreadChannelId)}`)}>
+                                {t('inbox:unread.title')}
+                              </button>
+                            </div>
+                          </div>
+                        ) : undefined)
+                      }
+                      shareRestrictedMessage={async (messageId, input) => {
+                        await shareRestricted.mutateAsync({ messageId, ...input })
+                      }}
+                      onAddReaction={addReaction}
+                      onCancelEdit={cancelEdit}
+                      onChangeEditingContent={changeEditingContent}
+                      onConfirmDelete={confirmDelete}
+                      onOpenThread={replyThread.openThread}
+                      onJumpToMessage={search.jumpToMessage}
+                      onSelectAgent={
+                        isPersonalAssistantConversation ? undefined : onSelectMessageAgent
+                      }
+                      onSelectUser={activeChannel?.type === 'dm' ? undefined : onSelectMessageUser}
+                      onStartEdit={startEdit}
+                      onSubmitEdit={(messageId) => void submitEdit(messageId)}
+                      resolveThreadParticipant={replyThread.resolveThreadParticipant}
+                    />
+                  ) : null}
 
-          {/* The composer, or why it is not here (`ChannelPostRefusal`). On the
-              agent home it stands in the middle of the page where there is room,
-              and here, at the bottom edge like any chat's, on a phone. */}
-          {visibleActiveTab === 'messages' && !sessionHome ? (
-            <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
-          ) : null}
-          {visibleActiveTab === 'messages'
-            && (sessionHome ? phoneLayout : roomControls.canPost && !workThread?.readOnly) ? surfaceComposer : null}
+                  {visibleActiveTab === 'conversations' && conversationsTab ? (
+                    <AgentConversationBrowser
+                      {...conversationsTab}
+                      key={conversationsTab.agent.id}
+                      layout="tab"
+                    />
+                  ) : null}
+
+                  <ChannelTabPanels
+                    activeThreadId={activeThreadId}
+                    activeChannel={activeChannel}
+                    boundAgents={boundAgents}
+                    conversationAgent={conversationAgent}
+                    isPersonalAssistantConversation={isPersonalAssistantConversation}
+                    personalAssistantPresences={personalAssistantPresences}
+                    currentUserId={me.user.id}
+                    visibleActiveTab={visibleActiveTab}
+                    onCreateAgent={onCreateAgent}
+                  />
+                </div>
+              </div>
+              {visibleActiveTab === 'messages' ? (
+                <div className="browser-pip-slot" ref={props.browserPipSlot} />
+              ) : null}
+              </div>
+            ),
+            composer: (
+              <>
+                {/* The composer, or why it is not here (`ChannelPostRefusal`). On the
+                    agent home it stands in the middle of the page where there is room,
+                    and here, at the bottom edge like any chat's, on a phone. */}
+                {visibleActiveTab === 'messages' && !sessionHome ? (
+                  <ChannelPostRefusal postRefusal={roomControls.postRefusal} workThread={workThread} />
+                ) : null}
+                {visibleActiveTab === 'messages'
+                  && (sessionHome ? phoneLayout : roomControls.canPost && !workThread?.readOnly)
+                  ? surfaceComposer : null}
+              </>
+            ),
+          }}</ScreenSlots>
         </div>
       </div>
 

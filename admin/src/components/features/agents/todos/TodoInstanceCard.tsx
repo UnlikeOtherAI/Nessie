@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { hasPersonalAgentTodoScope, type AgentTodoRecord, type AgentTodoStepStatus } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
@@ -76,14 +77,14 @@ export const TodoInstanceCard = ({
         {isCancellable ? (
           <div className="ml-auto flex shrink-0 gap-2">
             {!todo.activeRunId ? (
-              <button className="admin-button admin-button-primary" onClick={() => onRun(todo)} type="button">
+              <ChannelActionButton className="admin-button admin-button-primary" onClick={() => onRun(todo)} type="button">
                 {t('todos.instances.runNow')}
-              </button>
+              </ChannelActionButton>
             ) : null}
             {canChange ? (
-              <button className="admin-button admin-button-danger" onClick={() => onCancel(todo)} type="button">
+              <ChannelActionButton className="admin-button admin-button-danger" onClick={() => onCancel(todo)} type="button">
                 {t('todos.instances.cancelTodo')}
-              </button>
+              </ChannelActionButton>
             ) : null}
           </div>
         ) : null}

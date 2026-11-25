@@ -1,3 +1,8 @@
+import {
+  ConversationAccessories, ConversationSummaryBindings, type ConversationSummaryModel,
+} from '../../../../lib/interface/catalogue.generated'
+import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
+import { RowTitle, RowPreview } from '../../../shared/interface/RowParts'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState, type ComponentPropsWithoutRef } from 'react'
@@ -215,6 +220,14 @@ export const AgentConversationList = ({
     const blink = flash && flash.conversationId === conversation.id ? flash.press : null
     const elsewhere =
       showAllRooms || (activeChannelId !== null && conversation.channel.id !== activeChannelId)
+    const model: ConversationSummaryModel = {
+      title: conversationDisplayTitle(conversation),
+      preview: conversationBodyLine(conversation, t('body.noMessagesYet')),
+      unreadCount: conversation.unreadCount,
+    }
+    const badge = <ScreenSlots layout={ConversationAccessories}>{{
+      UnreadBadge: <UnreadBadge value={model[ConversationSummaryBindings.unreadBadge]} />,
+    }}</ScreenSlots>
     const age = formatConversationTime(conversation.lastActivityAt)
     const to = conversationPath(conversation)
     const key = blink === null ? conversation.id : `${conversation.id}:${blink}`
@@ -258,14 +271,14 @@ export const AgentConversationList = ({
                 conversation.unreadCount > 0 ? 'font-semibold' : '',
               ].filter(Boolean).join(' ')}
             >
-              {conversationDisplayTitle(conversation)}
+              <RowTitle value={model[ConversationSummaryBindings.rowTitle]} />
             </span>
             {elsewhere ? (
               <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">
                 {conversationRoomLabel(conversation.channel)}
               </span>
             ) : null}
-            <UnreadBadge value={conversation.unreadCount} />
+            {badge}
           </ConversationRowButton>
         </div>
       )
@@ -293,14 +306,14 @@ export const AgentConversationList = ({
             the agent's "its local model is online", never a conversation's.
           */}
           <span className="flex w-6 flex-shrink-0 justify-center pt-1.5">
-            <UnreadBadge value={conversation.unreadCount} />
+            {badge}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-semibold text-[color:var(--tx)]">
-              {conversationDisplayTitle(conversation)}
+              <RowTitle value={model[ConversationSummaryBindings.rowTitle]} />
             </span>
             <span className="truncate text-xs text-[color:var(--tx2)]">
-              {conversationBodyLine(conversation, t('body.noMessagesYet'))}
+              <RowPreview value={model[ConversationSummaryBindings.rowPreview]} />
             </span>
           </span>
           <span className="flex flex-shrink-0 flex-col items-end gap-1 pt-0.5">

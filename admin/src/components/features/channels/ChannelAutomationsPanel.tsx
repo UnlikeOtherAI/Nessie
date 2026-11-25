@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 import { Skeleton } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
@@ -93,7 +94,7 @@ const InstallationAutomationRow = ({
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <button
+        <ChannelActionButton
           className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--on-accent)] disabled:opacity-50"
           data-testid="channel-automation-run-now"
           disabled={startRun.isPending || status !== 'active'}
@@ -101,9 +102,9 @@ const InstallationAutomationRow = ({
           type="button"
         >
           {t('child.automation.runNow')}
-        </button>
+        </ChannelActionButton>
         {canPause ? (
-          <button
+          <ChannelActionButton
             className="rounded-md border border-[color:var(--sep)] px-3 py-1.5 text-xs font-semibold text-[color:var(--tx2)] disabled:opacity-50"
             data-testid="channel-automation-pause"
             disabled={updateInstallation.isPending}
@@ -111,9 +112,9 @@ const InstallationAutomationRow = ({
             type="button"
           >
             {t(status === 'paused' ? 'child.automation.resume' : 'child.automation.pause')}
-          </button>
+          </ChannelActionButton>
         ) : null}
-        <button
+        <ChannelActionButton
           className="rounded-md px-2 py-1.5 text-xs font-semibold text-[color:var(--tx3)] hover:text-[var(--tx)]"
           onClick={() =>
             navigate(`/admin/automations?tab=workflows&installation=${encodeURIComponent(installationId)}`)
@@ -121,7 +122,7 @@ const InstallationAutomationRow = ({
           type="button"
         >
           {t('child.automation.open')}
-        </button>
+        </ChannelActionButton>
       </div>
       <span className="hidden" data-testid="channel-automation-channel">{channelId}</span>
     </div>

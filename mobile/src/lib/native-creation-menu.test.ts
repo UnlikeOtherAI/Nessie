@@ -9,12 +9,13 @@ import {
   NATIVE_CREATION_OPTIONS,
   NATIVE_CREATION_OPTION_COLORS,
   nativeCreationMenuMetrics,
+  nativeCreationOptionColors,
   nativeCreationSheetPalette,
   shouldDismissNativeCreationMenu,
   visibleNativeCreationOptions,
 } from './native-creation-menu'
 
-test('every creation row paints the web create menu hue pair, not the theme accent', () => {
+test('Apple creation rows retain the web create menu hue pairs', () => {
   // Mirrored from `.create-menu-icon-<kind>` in admin/src/styles.css: the badge
   // is the hue washed over the sheet at the web's own percentage, the glyph a
   // darker shade of that hue. Message stays on the theme accent and is never
@@ -26,10 +27,15 @@ test('every creation row paints the web create menu hue pair, not the theme acce
     ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
   })
   for (const option of NATIVE_CREATION_OPTIONS) {
-    assert.ok(
-      NATIVE_CREATION_OPTION_COLORS[option.action],
-      `${option.action} has a colour pair`,
-    )
+    assert.deepEqual(nativeCreationOptionColors(option.action), NATIVE_CREATION_OPTION_COLORS[option.action])
+  }
+})
+
+test('Android creation marks use the visible sheet ink across themes', () => {
+  for (const ink of ['#172346', '#f0e6fa', '#31221d']) {
+    for (const option of NATIVE_CREATION_OPTIONS) {
+      assert.deepEqual(nativeCreationOptionColors(option.action, ink), { glyph: ink, wash: ink, washOpacity: 0.12 })
+    }
   }
 })
 

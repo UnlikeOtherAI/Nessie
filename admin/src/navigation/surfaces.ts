@@ -198,6 +198,17 @@ export const SURFACES: Surface[] = [
     type: 'nested',
   },
   {
+    depth: 2,
+    identityOf: (match) => `channel:${match[1]}`,
+    keyScope: () => 'channel',
+    parentOf: (match) => ({ label: 'Back to conversation', pathname: `/channels/${match[1]}` }),
+    pattern: /^\/channels\/([^/]+)\/search$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
     // An agent tool is a full phone screen over its conversation, exactly as a
     // reply thread is, and closes back to the same place.
     depth: 2,
@@ -269,7 +280,7 @@ export const SURFACES: Surface[] = [
       state: ['tab', 'research', 'message'],
     },
     parentOf: toChannels,
-    pattern: /^\/channels\/([^/]+)(?:\/.*)?$/,
+    pattern: /^\/channels\/([^/]+)(?:\/(?!search$).*)?$/,
     root: CHANNELS_ROOT,
     section: 'channels',
     type: 'detail',

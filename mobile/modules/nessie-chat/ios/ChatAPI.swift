@@ -81,35 +81,55 @@ struct ChatFailure: LocalizedError {
 }
 
 final class ChatAPI: ObservableObject {
+  @Published private(set) var sections: ChannelPanel?
   @Published var accounts: [ChatValue] = []
+  private var preparation: Task<ChatDirectory, Error>?
+  private(set) var preparedDirectory: ChatDirectory?
+  private(set) var preparedTranscript: ChatTranscriptPage?
+  var readyForPresentation = false
+  var isActive: Bool {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    return !token.isEmpty
+  }
+  var preparationProblem: String?
   let teams: [ChatValue]
-  @Published var recent: [String] = []
   let owner: String
   let path: String
   let userID: String
   let teamID: String
+  private let organizationID: String
+  private let messageLinkEntry: URL?
   let generation: String
   let endpoint: URL
+  let drafts: ChatDrafts
   private let credentialLock = NSLock()
   private var token: String
   private let session: URLSession
   var authorizationFailed: (() -> Void)?
-  init?(_ grant: [String: String], _ origin: String) {
+  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
           && ["127.0.0.1", "localhost", "::1"].contains(origin.host ?? "")),
       let owner = grant["owner"], let path = grant["path"], let user = grant["userId"],
-      let team = grant["teamId"],
+      let team = grant["teamId"], let organization = grant["organizationId"],
+      let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
+    self.sections = Self.sectionModel(grant)
     self.teams =
       (try? JSONDecoder().decode([ChatValue].self, from: Data((grant["teams"] ?? "[]").utf8))) ?? []
     self.owner = owner
     self.path = path
     self.userID = user
     self.teamID = team
-    self.generation = grant["generation"] ?? ""
+    let scope = ChatDraftScope(
+      endpoint: origin, generation: generation, user: user, organization: organization, team: team)
+    self.drafts = drafts.flatMap { $0.scope == scope ? $0 : nil } ?? ChatDrafts(scope: scope)
+    self.generation = generation
+    self.organizationID = organization
+    self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
     let config = URLSessionConfiguration.ephemeral
@@ -117,16 +137,63 @@ final class ChatAPI: ObservableObject {
     config.urlCache = nil
     self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
   }
+  func messageLink(channelID: String, message: ChatValue) -> URL? {
+    let threadID = message["threadId"].text
+    let root = message["rootMessageId"].text
+    guard let entry = messageLinkEntry,
+      var target = URLComponents(url: entry, resolvingAgainstBaseURL: false),
+      target.scheme == "https" || target.scheme == "http",
+      target.host != nil, target.user == nil, target.password == nil, target.path.hasSuffix("/login"),
+      !organizationID.isEmpty, !teamID.isEmpty,
+      [channelID, threadID, message.id, root.isEmpty ? message.id : root].allSatisfy({ UUID(uuidString: $0) != nil })
+    else { return nil }
+    let room = "/channels/" + channelID + "/threads/" + threadID
+    let route = root.isEmpty ? room : room + "/replies/" + root
+    target.queryItems = [
+      .init(name: "org", value: organizationID),
+      .init(name: "team", value: teamID),
+      .init(name: "chat", value: route + "?message=" + message.id),
+    ]
+    return target.url
+  }
+
+  private static func sectionModel(_ grant: [String: String]) -> ChannelPanel? {
+    guard let value = grant["sections"], !value.isEmpty else { return nil }
+    guard let model = try? JSONDecoder().decode(ChannelPanel.self, from: Data(value.utf8)),
+      model.id == grant["path"] else { return nil }
+    return model
+  }
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
-      grant["path"] == path, URL(string: origin) == endpoint, let replacement = grant["token"],
+      grant["organizationId"] == drafts.scope.organization, grant["path"] == path,
+      URL(string: origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
+    let next = Self.sectionModel(grant)
+    if next != sections { sections = next }
     credentialLock.lock()
     defer { credentialLock.unlock() }
     if !token.isEmpty { token = replacement }
   }
+  @MainActor func preparePage() async throws -> ChatDirectory {
+    if let preparedDirectory { return preparedDirectory }
+    if let preparation { return try await preparation.value }
+    let task = Task { () throws -> ChatDirectory in
+      let directory = try await ChatDirectory.read(self)
+      if let target = directory.transcript(at: path) {
+        preparedTranscript = try await ChatTranscriptPage.read(self, thread: target.thread, root: target.root)
+      }
+      try Task.checkCancellation()
+      preparedDirectory = directory
+      return directory
+    }
+    preparation = task
+    defer { preparation = nil }
+    return try await task.value
+  }
+
   func retire() {
+    preparation?.cancel()
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
@@ -201,11 +268,27 @@ final class ChatAPI: ObservableObject {
     _ thread: String, after: String,
     receive: @escaping @MainActor (String, String, ChatValue) async -> Void
   ) async throws {
-    var request = try request("/api/threads/\(thread)/stream", "GET")
+    try await eventStream("/api/threads/\(thread)/stream", after: after, receive: receive)
+  }
+
+  func channelEvents(
+    after: String, connected: @escaping @MainActor () async -> Void,
+    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
+  ) async throws {
+    try await eventStream("/api/events/stream", after: after, connected: connected, receive: receive)
+  }
+
+  private func eventStream(
+    _ path: String, after: String, connected: (@MainActor () async -> Void)? = nil,
+    receive: @escaping @MainActor (String, String, ChatValue) async -> Void
+  ) async throws {
+    var request = try request(path, "GET")
     request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
     if !after.isEmpty { request.setValue(after, forHTTPHeaderField: "Last-Event-ID") }
     let (stream, response) = try await session.bytes(for: request)
     try check(response)
+    try Task.checkCancellation()
+    await connected?()
     var name = ""
     var id = ""
     for try await line in stream.lines {
@@ -222,6 +305,7 @@ final class ChatAPI: ObservableObject {
       {
         await receive(name, id, value)
         name = ""
+        id = ""
       }
     }
   }

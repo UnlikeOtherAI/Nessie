@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../interface/ChannelActionButton'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useTranslation } from 'react-i18next'
 import type { UserRecord } from '../../../lib/api-client'
@@ -58,7 +59,7 @@ export const CurrentUserRow = ({
     </div>
     <Pill radius="chip" size="sm">{t('members.user')}</Pill>
     {canRemove && user.id !== currentUserId && (
-      <button
+      <ChannelActionButton nativeLabel={removeLabel} nativeIcon="remove"
         className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)]`}
         disabled={removePending}
         onClick={() => onRemove(user.id)}
@@ -66,7 +67,7 @@ export const CurrentUserRow = ({
         type="button"
       >
         <CloseIcon className="h-3.5 w-3.5" />
-      </button>
+      </ChannelActionButton>
     )}
   </div>
   )
@@ -107,7 +108,7 @@ export const AvailableUserRow = ({
         {user.email}
       </div>
     </div>
-    <button
+    <ChannelActionButton nativeLabel={t('members.add')} nativeIcon="add"
       className={[
         actionBtnClass,
         'border border-[color:var(--border-strong)] text-[color:var(--tx2)]',
@@ -118,7 +119,7 @@ export const AvailableUserRow = ({
       type="button"
     >
       {t('members.add')}
-    </button>
+    </ChannelActionButton>
   </div>
   )
 }

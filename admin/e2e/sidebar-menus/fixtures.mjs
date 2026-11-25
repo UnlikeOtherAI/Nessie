@@ -296,6 +296,11 @@ const commsTeam = (id, name) => ({
   id, name, externalOrgId: 'portal-123', externalTeamId: 'portal-123', canConfigure: true,
 })
 
+export const reorderMailboxes = ['Archive', 'Personal', 'Receipts'].map(name => ({
+  id: name.toLowerCase(), address: name.toLowerCase() + '@example.test', label: name + ' mailbox',
+  source: 'gmail', scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true,
+}))
+
 const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevCursor: null } })
 
 /**
@@ -311,6 +316,7 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
  */
 export const createSidebarMenuFixtures = ({
   groupDmWithAgent = false,
+  mailboxes = [],
   navigationStyle = 'tree',
   nonMemberChannelId,
   session = (account) => account,
@@ -318,6 +324,7 @@ export const createSidebarMenuFixtures = ({
   unreadMessages = [],
   unreadConversations = [],
 } = {}) => {
+  const mutedRooms = new Map()
   const calls = []
   const conversationQueries = []
   const patches = []
@@ -362,9 +369,11 @@ export const createSidebarMenuFixtures = ({
     if (path === '/api/teams') return teams
     if (path === '/api/channels') return channelList.map((channel) => ({
       ...channel,
+      muted: mutedRooms.get(channel.id) ?? channel.muted,
       unreadCount: unreadByChannel[channel.id] ?? channel.unreadCount,
       viewerIsMember: channel.id === nonMemberChannelId ? false : channel.viewerIsMember,
     }))
+    if (path === '/api/settings/scoped') return { settings: [] }
     if (path === '/api/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
@@ -439,6 +448,24 @@ export const createSidebarMenuFixtures = ({
       const found = rootSpaces.find((item) => item.spaceId === oneSpace[1])
       return found ? spaceRecord(found) : null
     }
+    const directoryPage = /^\/api\/knowledge-base\/directory\/pages\/([^/]+)$/u.exec(path)
+    if (directoryPage) {
+      const row = Object.values(pages).flat().find(item => item.id === directoryPage[1])
+      if (!row) return null
+      const space = rootSpaces.find(item => item.spaceId === row.spaceId)
+      const project = knowledgeRoot.projects.find(entry => entry.space.spaceId === row.spaceId)
+      const home = {
+        spaceId: row.spaceId, spaceName: space.name, projectId: project?.projectId ?? null,
+        projectName: project?.projectName ?? null, ownerAgentId: space.ownerAgentId ?? null, parentPath: [],
+        rootKind: row.spaceId === ids.myDocuments ? 'personal' : project ? 'project' : space.ownerAgentId ? 'agent' : 'shared',
+      }
+      let parent = pages[row.spaceId].find(item => item.id === row.parentPageId)
+      while (parent) {
+        home.parentPath.unshift({ id: parent.id, title: parent.title })
+        parent = pages[row.spaceId].find(item => item.id === parent.parentPageId)
+      }
+      return { page: row, listInSpace: true, shared: null, home }
+    }
     const onePage = /^\/api\/knowledge-base\/pages\/([^/]+)$/u.exec(path)
     if (onePage) {
       return Object.values(pages).flat().find((item) => item.id === onePage[1]) ?? null
@@ -448,6 +475,11 @@ export const createSidebarMenuFixtures = ({
       return url.searchParams.get('teamId') === ids.billingTeam
         ? { all: 2, mine: 0, assigned: 1, unassigned: 1 }
         : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
+    }
+    if (path === '/api/mail/accounts') return mailboxes
+    if (path === '/api/executor-sessions/catalog') return { sections: [] }
+    if (path === '/api/comms/overview/lifecycle' || path === '/api/comms/overview/stages') {
+      return { state: 'not_configured' }
     }
     if (path === '/api/comms/endpoints') {
       return {
@@ -476,6 +508,17 @@ export const createSidebarMenuFixtures = ({
     const url = new URL(request.url())
     const path = url.pathname
     calls.push(`${request.method()} ${path}`)
+    if (request.method() === 'PATCH' && path.endsWith('/notifications')) {
+      const room = channelList.find(channel => path === '/api/channels/' + channel.id + '/notifications')
+      if (room) {
+        const muted = request.postDataJSON()?.muted
+        if (typeof muted !== 'boolean' || room.id === nonMemberChannelId || room.viewerIsMember === false) {
+          return route.fulfill({ status: 403, json: { error: 'Membership required.' } })
+        }
+        mutedRooms.set(room.id, muted)
+        return route.fulfill({ json: { data: { muted } } })
+      }
+    }
     if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
       const body = request.postDataJSON() ?? {}
       patches.push(body)
@@ -526,6 +569,11 @@ export const createSidebarMenuFixtures = ({
         id: unread.href.split('/').at(-1), threadId: unread.href.split('/').at(-1),
         role: 'assistant', agentId: ids.designer, attachmentCount: 0, ...unread.latestMessage,
       }] : []) })
+    }
+    const projectDocs = /^\/api\/knowledge-base\/projects\/([^/]+)\/documents$/u.exec(path)
+    if (projectDocs && request.method() === 'POST') {
+      const entry = knowledgeRoot.projects.find(project => project.projectId === projectDocs[1])
+      return route.fulfill({ json: { data: entry ? spaceRecord(entry.space) : null } })
     }
     // A project's Docs tab reads the project's own spaces, a page at a time.
     const projectId = url.searchParams.get('projectId')

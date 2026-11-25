@@ -125,7 +125,7 @@ export const UserAvatar = ({
 
   const tile = (
     <IdentityTile
-      background="var(--accent)"
+      background="color-mix(in srgb, currentColor 10%, transparent)"
       className={className}
       color="var(--on-accent)"
       fallback={{ kind: 'initials', text: userAvatarInitials(label) }}

@@ -874,6 +874,7 @@
         "$TURBO_ROOT$/mobile/modules/nessie-phone-keyboard/**",
         "$TURBO_ROOT$/mobile/src/i18n/native.tsx", "$TURBO_ROOT$/mobile/src/i18n/locales/**",
         "$TURBO_ROOT$/mobile/modules/nessie-dictation/**",
+        "$TURBO_ROOT$/mobile/plugins/with-ios-pod-deployment-target.js", "$TURBO_ROOT$/mobile/plugins/ios-deployment-target.js",
         "$TURBO_ROOT$/mobile/plugins/with-dictation-keyboard.js", "$TURBO_ROOT$/mobile/plugins/with-android-gradle-version.js",
         "$TURBO_ROOT$/mobile/plugins/with-android-release-signing.js"]
     },

@@ -98,7 +98,7 @@
     "flow": "该集成采用配置 JWT 流程，而非标准 OIDC：API 在 <code>GET /api/auth/sso/config</code> 提供已签名的 RS256 配置文档，并在 <code>GET /.well-known/jwks.json</code> 提供对应的 JWKS，两者都位于 API 主机上。设置它是一次性的操作流程：生成一个 RSA-2048 密钥对，并设置 <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code> 和 <code>UOA_CONTACT_EMAIL</code>；点击一次按钮，以发起集成请求；等待该请求获批，届时会向联系地址发送一个携带客户端密钥的一次性链接；然后设置 <code>UOA_CLIENT_SECRET</code> 并重新启动 API。每个域名下的 <code>kid</code> 必须唯一。",
     "iphoneDuo": "在 iPhone Duo 上，展开并转动手机，即可横屏或竖屏使用 Nessie。外屏始终保持竖屏。两个显示屏的侧边栏都会显示所有可用的功能入口。",
     "switchHeading": "切换团队",
-    "switchSteps": "在 Nessie 中选择团队图标，然后从列表中选择一个团队。切换团队时，Nessie 会使用你当前的登录会话。如果该团队要求重新登录，Nessie 会打开登录页面。",
+    "switchSteps": "在 Nessie 中选择团队图标，然后从列表中选择一个团队。切换团队时，Nessie 会使用你当前的登录会话。如果该团队要求重新登录，Nessie 会打开登录页面。当前团队旁会显示勾号。",
     "switchRecovery": "请等待进度条消失后再登录或重试。如果出现连接错误，请稍等片刻后重试打开团队。仅在 Nessie 提示时重新登录。如果团队不可用，请联系组织管理员检查你的访问权限。"
   },
   "domain": {

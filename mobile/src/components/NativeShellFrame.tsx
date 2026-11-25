@@ -11,6 +11,7 @@ import { currentNativeScreenBar } from '../lib/native-screen-bar-state'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import type { createNativeWebviewActions } from '../lib/native-webview-actions'
 import { useNativeFocusChrome } from '../lib/use-native-focus-chrome'
+import { nativeReadableForeground } from '../lib/native-readable-foreground'
 import { statusBarStyleForNativeBackdrop } from '../lib/status-bar'
 import { isDark } from '../lib/webview-inject'
 import {
@@ -42,8 +43,9 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 type Props = PropsWithChildren<{
+  stableChatFrame?: boolean
   nativeChatActive?: boolean
-  renderNativeChat: (presentation: NativeShellPresentation) => React.ReactNode
+  renderNativeChat: (presentation: NativeShellPresentation, stack: boolean, header: number) => React.ReactNode
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
@@ -64,7 +66,8 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, renderNativeChat, blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index,
+  nativeChatActive, stableChatFrame, renderNativeChat, blurTargetRef, children, currentPath,
+  dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs,
@@ -94,6 +97,9 @@ export const NativeShellFrame = ({
     teamName: ipadTeamName,
   } = focusedPresentation
   const creationSheet = nativeCreationSheetPalette(focusedPresentation)
+  const androidOnAccent = IS_ANDROID ? nativeReadableForeground(accent, phoneOnAccent, phoneHeaderText) : phoneOnAccent
+  const creationOnAccent = IS_ANDROID
+    ? nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text) : phoneOnAccent
   useEffect(() => {
     if (IS_IPAD || Platform.OS !== 'ios') return
     runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
@@ -164,7 +170,8 @@ export const NativeShellFrame = ({
     platform: Platform.OS,
     safeArea: insets,
     nativePhoneHeaderHeight: getNativePhoneHeaderHeight(largePhoneLandscape),
-    showNativeScreenBar,
+    showNativeScreenBar: stableChatFrame
+      ? shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate }) : showNativeScreenBar,
     showTabBar: showBar,
   })
   // The frame ends at the keyboard's top edge (src/lib/keyboard-overlap.ts), so
@@ -211,8 +218,15 @@ export const NativeShellFrame = ({
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
         {children}
-        {!connectionRecoveryVisible && renderNativeChat(focusedPresentation)}
+        {!connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
+
+      {stableChatFrame && !connectionRecoveryVisible && (
+        <View pointerEvents="box-none" style={[styles.webviewLayer, { left: contentLeft, right: contentRight,
+          top: insets.top, bottom: Math.max(webviewInsets.bottom, keyboardOverlap) }]}>
+          {renderNativeChat(focusedPresentation, true, webviewInsets.top - insets.top)}
+        </View>
+      )}
 
       {/* After the WebView layer, not before it: the dock floats over a frame
           that now reaches the bottom of the window, and a later sibling is
@@ -225,13 +239,12 @@ export const NativeShellFrame = ({
           activeIndex={index}
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
-          activeIndicatorColor={withOpacity(accent, 0.14)}
           activeTintColor={accent}
           bottom={insets.bottom + androidDockGeometry(androidLandscape).bottomGap}
           dark={isDark(ipadChromeSurface)}
           inactiveTintColor={inactive}
           landscape={androidLandscape}
-          onAccentColor={phoneOnAccent}
+          onAccentColor={androidOnAccent}
           onIndexChange={onIndexChange}
           rippleColor={withOpacity(accent, 0.18)}
           surfaceColor={ipadChromeSurface}
@@ -264,6 +277,8 @@ export const NativeShellFrame = ({
       {showNativeScreenBar ? (
         <NativeScreenBar accentColor={accent} account={nativeAccount} barState={screenBarState}
           dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
+          onAccentColor={IS_ANDROID ? androidOnAccent : undefined}
+          dangerColor={IS_ANDROID ? focusedPresentation.chatColors?.danger : undefined}
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
@@ -279,7 +294,7 @@ export const NativeShellFrame = ({
             IS_ANDROID ? 'android' : 'ios', androidLandscape,
           )), left: contentLeft + 16, right: contentRight + 16 }}
           offersTicket={focusedPresentation.creationOffersTicket}
-          onAccentColor={phoneOnAccent} onOpen={nativeActions.closeTransientMenus}
+          onAccentColor={creationOnAccent} onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
       ) : null}
@@ -308,7 +323,7 @@ export const NativeShellFrame = ({
             right: windowWidth - contentLeft - nativeCreationColumn.right + NATIVE_SPLIT_CREATION_LANE_INSET,
           }}
           offersTicket={focusedPresentation.creationOffersTicket}
-          onAccentColor={phoneOnAccent}
+          onAccentColor={creationOnAccent}
           onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu}
           sheetMutedText={creationSheet.mutedText}

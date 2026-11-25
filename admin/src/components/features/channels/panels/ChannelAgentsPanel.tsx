@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
@@ -84,13 +85,13 @@ export const ChannelAgentsPanel = ({
             {t('agentsPanel.description')}
           </p>
         </div>
-        <button
+        <ChannelActionButton
           className="admin-button admin-button-secondary"
           onClick={onCreateAgent}
           type="button"
         >
           {t('agentsPanel.create')}
-        </button>
+        </ChannelActionButton>
       </div>
 
       {boundAgents.length > 0 ? (

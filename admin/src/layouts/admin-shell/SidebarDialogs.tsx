@@ -1,3 +1,5 @@
+import { readNativeShellInfo } from '../../lib/native-shell';
+import { NativePhoneChat } from './NativePhoneChat';
 import { Suspense, useEffect } from 'react';
 import { CreateChannelDialog } from '../../components/shared/CreateChannelDialog';
 import { CreateProjectDialog } from '../../components/shared/CreateProjectDialog';
@@ -35,9 +37,11 @@ export const SidebarDialogs = ({
   // shell is up, and either press finds it loaded.
   useEffect(() => { preloadWhenIdle(CreateTicketDialog); }, []);
 
+  const native = readNativeShellInfo()?.menuColumns === 1;
+  const nativeChannel = native && createChannelTarget?.scope === 'standalone';
   return (
     <>
-      <CreateChannelDialog
+      {nativeChannel ? <NativePhoneChat path="/compose/channel" close={onCloseCreateChannel} /> : <CreateChannelDialog
         onClose={onCloseCreateChannel}
         onCreated={onCreatedChannel}
         open={createChannelTarget !== null}
@@ -45,8 +49,9 @@ export const SidebarDialogs = ({
         projectId={createChannelTarget?.projectId}
         scope={createChannelTarget?.scope}
         teamId={createChannelTarget?.teamId}
-      />
-      <CreateProjectDialog onClose={onCloseCreateProject} open={createProjectOpen} />
+      />}
+      {native && createProjectOpen ? <NativePhoneChat path="/compose/project" close={onCloseCreateProject} />
+        : <CreateProjectDialog onClose={onCloseCreateProject} open={createProjectOpen} />}
       {createTicketOpen ? (
         <Suspense fallback={null}>
           <CreateTicketDialog onClose={onCloseCreateTicket} open />

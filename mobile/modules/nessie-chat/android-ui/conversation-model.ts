@@ -1,0 +1,64 @@
+export type ChatRecord = Record<string, unknown>
+
+export const record = (value: unknown): ChatRecord =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? value as ChatRecord : {}
+export const records = (value: unknown): ChatRecord[] => Array.isArray(value) ? value.map(record) : []
+export const string = (value: unknown): string => typeof value === 'string' ? value : ''
+export const number = (value: unknown): number => typeof value === 'number' && Number.isFinite(value) ? value : 0
+export const label = (value: ChatRecord): string =>
+  [value.displayName, value.name, value.label, value.title].map(string).find(Boolean) ?? ''
+
+export function transcriptPath(thread: string, root?: string, cursor?: string) {
+  const query: string[] = []
+  if (root) query.push('rootMessageId=' + encodeURIComponent(root))
+  if (cursor) query.push('before=' + encodeURIComponent(cursor))
+  return `/api/threads/${thread}/messages${query.length ? '?' + query.join('&') : ''}`
+}
+
+export function refreshesNativeTranscript(name: string, envelope: unknown, channelId: string, threadId: string) {
+  if (name === 'connected' || name === 'realtime.gap') return true
+  if (name !== 'message.new' && name !== 'message.reply' && name !== 'message.reply.meta') return false
+  const data = record(record(envelope).data)
+  return data.channelId === channelId && data.threadId === threadId
+}
+
+const sortKey = (message: ChatRecord) => `${string(message.createdAt)}\u0000${string(message.id)}`
+export function mergeTranscript(fetched: ChatRecord[], cached: ChatRecord[], older = false): ChatRecord[] {
+  const ordered = new Map<string, ChatRecord>()
+  const first = fetched.reduce<string | null>((min, message) => {
+    const key = sortKey(message)
+    return min === null || key < min ? key : min
+  }, null)
+  for (const row of cached) {
+    if (older || (first !== null && sortKey(row) < first)) ordered.set(string(row.id), row)
+  }
+  for (const row of fetched) {
+    if (string(row.id)) ordered.set(string(row.id), row)
+  }
+  return [...ordered.values()].sort((left, right) => sortKey(left).localeCompare(sortKey(right)))
+}
+
+export const readableMessage = (message: ChatRecord) => message.restricted !== true && message.deletedAt == null
+export const canComposeMessage = (channel: ChatRecord, root?: string, parent?: ChatRecord) =>
+  channel.viewerCanPost !== false
+    && (!root || Boolean(parent && readableMessage(parent) && !parent.requiresConfirmation))
+
+export const messageRoot = (message: ChatRecord) => string(message.rootMessageId) || string(message.id)
+export const roomThreadPath = (channelId: string, threadId: string, rootId?: string) =>
+  `/channels/${channelId}/threads/${threadId}${rootId ? `/replies/${rootId}` : ''}`
+
+export function messageCommands(message: ChatRecord, channel: ChatRecord, userId: string, root?: string) {
+  const readable = readableMessage(message) && message.role !== 'system'
+  const canPost = channel.viewerCanPost !== false
+  const ownMessage = message.role === 'user' && (message.userId === userId || record(message.author).id === userId)
+  return {
+    readable,
+    reply: readable && canPost && !root && !message.requiresConfirmation,
+    react: readable && canPost,
+    copyText: readable && Boolean(string(message.content)),
+    markUnread: readable && channel.viewerIsMember !== false,
+    edit: readable && canPost && ownMessage && !message.requiresConfirmation,
+    delete: readable && canPost && ownMessage,
+    thought: readable ? string(record(message.metadata).postedByRunId) : '',
+  }
+}
