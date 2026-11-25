@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import type { BasicChatSurface, IntegrationChatResult, IntegrationUiCard } from '@nessie/schemas/chat-cards'
 import { AndroidAgentCard } from './AndroidAgentCard'
 import { CardButton, CardPanel, CardText, WebCardButton, cardStyles, openCardLink } from './CardControls'
+import { cardTheme, type CardSemanticColor, type CardTheme } from './card-theme'
 import { messageCardPresentation, messageCardTarget, type CardPalette, type CardRecord } from './card-model'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
@@ -17,8 +18,9 @@ type ChatCardsProps = {
   renderMarkdown?: (text: string) => ReactNode
 }
 
-export function AndroidChatCards({ session, palette, channel, message, navigate, presentMessage,
+export function AndroidChatCards({ session, palette: publisherPalette, channel, message, navigate, presentMessage,
   renderMarkdown }: ChatCardsProps) {
+  const palette = useMemo(() => cardTheme(publisherPalette), [publisherPalette])
   const presentation = useMemo(() => messageCardPresentation(message), [message])
   if (!presentation) return null
   const { cardId, components, needsWeb, results } = presentation
@@ -43,7 +45,7 @@ export function AndroidChatCards({ session, palette, channel, message, navigate,
   </View>
 }
 
-function BasicResult({ surface, palette }: { surface: BasicChatSurface; palette: CardPalette }) {
+function BasicResult({ surface, palette }: { surface: BasicChatSurface; palette: CardTheme }) {
   const { components, dataModel } = surface.createSurface
   const nodes = new Map(components.map(node => [node.id, node]))
   function draw(id: string): ReactNode {
@@ -56,7 +58,7 @@ function BasicResult({ surface, palette }: { surface: BasicChatSurface; palette:
       case 'Card': return <CardPanel key={id} palette={palette}>{draw(node.child)}</CardPanel>
       case 'Divider': return <View key={id} accessibilityRole="none" importantForAccessibility="no"
         style={[node.axis === 'vertical' ? styles.verticalDivider : styles.horizontalDivider,
-          { backgroundColor: palette.muted ?? '#6b7280' }]} />
+          { backgroundColor: palette.divider }]} />
       case 'Text': return <CardText key={id} palette={palette} tone={node.variant}>
         {typeof node.text === 'string' ? node.text : dataModel?.[node.text['@path'].slice(1)]}
       </CardText>
@@ -69,8 +71,11 @@ const statusLabel = {
   idle: 'Idle', queued: 'Queued', running: 'Running', needs_setup: 'Needs setup',
   completed: 'Completed', failed: 'Failed', warning: 'Warning',
 } satisfies Record<IntegrationUiCard['status'], string>
+const statusColor: Partial<Record<IntegrationUiCard['status'], CardSemanticColor>> = {
+  queued: 'link', running: 'link', needs_setup: 'warning', failed: 'danger', warning: 'warning',
+}
 
-function integrationLabel(productSlug: string | undefined, palette: CardPalette) {
+function integrationLabel(productSlug: string | undefined, palette: CardTheme) {
   switch (productSlug) {
     case 'deep-water': return 'Deep Water'
     case 'deeptest': return 'DeepTest'
@@ -80,13 +85,15 @@ function integrationLabel(productSlug: string | undefined, palette: CardPalette)
   }
 }
 
-function LegacyResult({ item, palette, navigate, openInWeb }: { item: IntegrationUiCard; palette: CardPalette;
+function LegacyResult({ item, palette, navigate, openInWeb }: { item: IntegrationUiCard; palette: CardTheme;
   navigate: (path: string) => void; openInWeb?: () => void }) {
   const [linkFailed, setLinkFailed] = useState(false)
   return <CardPanel palette={palette}>
     <View style={cardStyles.row}>
       <CardText palette={palette} tone="caption">{integrationLabel(item.productSlug, palette)}</CardText>
-      <CardText palette={palette} tone="caption">{chatText(palette, statusLabel[item.status])}</CardText>
+      <CardText palette={palette} tone="caption" semantic={statusColor[item.status]}>
+        {chatText(palette, statusLabel[item.status])}
+      </CardText>
     </View>
     <CardText palette={palette} tone="title">{item.title}</CardText>
     {item.summary ? <CardText palette={palette}>{item.summary}</CardText> : null}
@@ -109,7 +116,7 @@ function LegacyResult({ item, palette, navigate, openInWeb }: { item: Integratio
 }
 
 function IntegrationResults({ results, palette, externalAgent, navigate, openInWeb }: {
-  results: IntegrationChatResult[]; palette: CardPalette; externalAgent: boolean;
+  results: IntegrationChatResult[]; palette: CardTheme; externalAgent: boolean;
   navigate: (path: string) => void; openInWeb?: () => void
 }) {
   const [expanded, setExpanded] = useState(false)
@@ -126,10 +133,8 @@ function IntegrationResults({ results, palette, externalAgent, navigate, openInW
   })
   return <>
     {activities.length ? <View style={cardStyles.column}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
-        style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => setExpanded(value => !value)}>
-        <CardText palette={palette} tone="caption">{chatText(palette, 'Thought process')}</CardText>
-      </Pressable>
+      <CardButton palette={palette} label={chatText(palette, 'Thought process')} expanded={expanded}
+        onPress={() => setExpanded(value => !value)} />
       {expanded ? activities : null}
     </View> : null}
     {cards}
