@@ -23,6 +23,9 @@ CASES = {
 
 
 def cases_for(suite, label):
+    if suite == "wording":
+        fixture = json.loads(Path(__file__).with_name("wording-cases.json").read_text(encoding="utf-8"))
+        return {case["id"]: [case["prompt"]] for case in fixture}
     if suite == "now-and-later":
         return {"schedule_and_act": [
             f"Schedule a one-time task named {label} tomorrow at 18:00 UTC to count my active schedules and report here. Also check the list now and tell me how many are active, including the one you just saved.",
@@ -53,11 +56,13 @@ def run():
     parser.add_argument("--arm", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--repeat", type=int, default=2)
-    parser.add_argument("--suite", choices=["base", "actions", "discovery", "shared", "now-and-later"], default="base")
+    parser.add_argument("--suite", choices=["base", "actions", "discovery", "shared", "now-and-later", "wording"], default="base")
     parser.add_argument("--schedule-label", help="Fresh synthetic task name for create, amend and cancel")
     parser.add_argument("--agent-id", help="Existing shared fixture agent")
     parser.add_argument("--channel-id", help="Existing channel bound to the shared fixture agent")
     args = parser.parse_args()
+    if args.suite == "wording" and args.repeat != 1:
+        parser.error("Use --repeat 1 for wording. Its fixture includes both orders and their distinct records.")
     if args.suite in {"actions", "now-and-later"} and (not args.schedule_label or args.repeat != 1):
         parser.error("Scheduled changes require a fresh --schedule-label and --repeat 1")
     if args.suite == "shared" and not (args.agent_id and args.channel_id):
