@@ -7,6 +7,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
 import { useTeamSelect } from './useTeamSelect'
+import { holdNativeInterfaceForeground } from '../../navigation/native-interface-foreground'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
@@ -59,6 +60,7 @@ export function NativeIphoneChat({ path, close, logout }: {
     if (!supportsNativeChat()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
     const owner = crypto.randomUUID()
+    const releaseForeground = holdNativeInterfaceForeground()
     let retired = false
     let backPending = false
     const isCurrentOwner = () => !retired && current.current.routeKey === routeKey
@@ -66,6 +68,7 @@ export function NativeIphoneChat({ path, close, logout }: {
     const retire = () => {
       if (retired) return
       retired = true
+      releaseForeground()
       post({ owner, retire: true })
     }
     const act = (e: Event) => {

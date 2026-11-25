@@ -17,6 +17,7 @@ type Grant = {
 type Module = {
   admit(grant: Grant, origin: string): void
   retire(owner: string): void
+  retireScope(generation: string): void
   accounts(owner: string, data: string): void
 }
 const chatModule = __DEV__ && Platform.OS === 'ios' && !Platform.isPad
@@ -73,8 +74,12 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
   }
   const receive = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
-    const data = raw as Grant & { epoch?: number; retire?: boolean; accounts?: unknown[] }
+    const data = raw as Grant & { epoch?: number; retireScope?: string; retire?: boolean; accounts?: unknown[] }
     if (!epoch.current || data.epoch !== epoch.current) return
+    if (typeof data.retireScope === 'string' && data.retireScope.length > 0) {
+      chatModule.retireScope(data.retireScope)
+      return
+    }
     if (typeof data.owner !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(data.owner)) return
     if (Array.isArray(data.accounts)) { chatModule.accounts(data.owner, JSON.stringify(data.accounts)); return }
     if (data.retire) {
