@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Data agentene dine møter mens de jobber",
       "intro": "Dette er delen som fortjener mest oppmerksomhet, fordi en agent når lenger enn en chat-app.",
+      "googleWorkspace": "Nessie følger <googlepolicy>Google API Services User Data Policy</googlepolicy>, inkludert kravene om begrenset bruk, når Nessie bruker eller deler data fra Google Workspace-API-er. UnlikeOtherAI og de konfigurerte modelleverandørene bruker disse dataene bare til å levere funksjoner du godkjenner. Ingen av dem bruker dem til å trene generelle KI-modeller.",
       "items": [
         "<strong>Tilkoblede postbokser.</strong> En autorisert agent kan lese eller sende e-post på dine vegne. Nessie leser personlige Gmail-meldinger fra Google når du åpner eller søker i dem. For å kjenne igjen nye meldinger lagrer Nessie identifikatorer for postboks, melding og tråd, hendelsestype og tidspunkt. Disse registreringene inneholder ikke emne, meldingstekst, deltakerliste eller vedlegg. En postboks som er koblet til Clients-innboksen, for eksempel <code>sales@</code> eller <code>support@</code>, lagrer i tillegg samtaler sammen med kundens post, også en begrenset mengde tidligere e-post. Når en agent jobber med en melding, sendes innholdet til den konfigurerte modelleverandøren. Det kan omfatte korrespondanse fra andre personer.",
         "<strong>Vertsbaserte agentpostbokser.</strong> En distribusjon kan i stedet gi en agent sin egen adresse. E-post til den adressen <em>lagres</em> i Nessie: meldingen tolkes, vedleggene lagres, og den rå originalen slettes fra innkommende-bøtten etter en konfigurerbar periode (30 dager med mindre driftsansvarlig endrer det).",
@@ -131,7 +132,7 @@
       "En midlertidig privat nettlesertilgang utløper etter høyst femten minutter.",
       "Identitetsmellomlagre holdes bare i minnet og utløper etter sekunder eller minutter; de er aldri et varig lager.",
       "Firebase opplyser at Crashlytics beholder krasjspor og tilhørende installasjonsidentifikatorer i 90 dager før fjerningen begynner. Sentrys oppbevaring av hendelser følger planen som er konfigurert for vår EU-organisasjon.",
-      "Når du kobler fra Gmail, stopper synkroniseringen. Ankomstregistreringene blir liggende i Nessie. Du fjerner dem ved å åpne Google-kontoen i Nessie-innstillingene dine og velge <strong>Slett importerte data</strong>. De opprinnelige meldingene blir liggende i Gmail. Samtaler som er lagret sammen med en kundes post i Clients-innboksen, blir liggende til de slettes."
+      "Når du kobler fra Gmail, stopper synkroniseringen. Ankomstregistreringene blir liggende i Nessie. Du fjerner dem ved å åpne Google-kontoen i Nessie-innstillingene dine og velge <strong>Slett importerte data (Delete imported data)</strong>. De opprinnelige meldingene blir liggende i Gmail. Samtaler som er lagret sammen med en kundes post i Clients-innboksen, blir liggende til de slettes."
     ]
   },
   "protection": {

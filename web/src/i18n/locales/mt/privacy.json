@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Dejta li l-aġenti tiegħek jiltaqgħu magħha waqt ix-xogħol",
       "intro": "Din hija l-parti li ħaqqha l-aktar attenzjoni, għaliex aġent jilħaq aktar ’il bogħod minn app tal-chat.",
+      "googleWorkspace": "Nessie issegwi l-<googlepolicy>Google API Services User Data Policy</googlepolicy>, inklużi r-rekwiżiti tagħha ta’ użu limitat, meta tuża jew taqsam dejta mill-API ta’ Google Workspace. UnlikeOtherAI u l-fornituri tal-mudelli kkonfigurati jużaw din id-dejta biss biex jipprovdu l-karatteristiċi li tawtorizza int. L-ebda wieħed minnhom ma jużaha biex iħarreġ mudelli tal-AI ta’ skop ġenerali.",
       "items": [
         "<strong>Kaxxi tal-posta konnessi.</strong> Aġent awtorizzat jista’ jaqra jew jibgħat posta f’ismek. Nessie taqra l-messaġġi personali ta’ Gmail minn Google meta tiftaħhom jew tfittixhom. Biex tagħraf li waslu messaġġi ġodda, taħżen l-identifikaturi tal-kaxxa tal-posta, tal-messaġġ u tal-konversazzjoni, it-tip ta’ avveniment u l-ħin. Dawn ir-rekords ma fihomx suġġett, korp tal-messaġġ, lista tal-parteċipanti jew annessi. Kaxxa tal-posta konnessa mal-inbox tal-Clients, bħal <code>sales@</code> jew <code>support@</code>, taħżen ukoll konversazzjonijiet mar-rekord tal-klijent, inkluż ammont limitat ta’ posta ta’ qabel. Meta aġent jaħdem fuq messaġġ, il-kontenut tiegħu jintbagħat lill-fornitur tal-mudell ikkonfigurat. Dan jista’ jinkludi korrispondenza minn persuni oħra.",
         "<strong>Kaxxi tal-posta ta’ aġenti ospitati.</strong> Installazzjoni tista’ minflok tagħti lil aġent indirizz tiegħu stess. Il-posta lil dak l-indirizz <em>hija</em> maħżuna f’Nessie: il-messaġġ jiġi analizzat, l-annessi tiegħu jinħażnu, u l-oriġinal mhux ipproċessat jitħassar mill-bucket tad-dħul wara perjodu konfigurabbli (30 jum sakemm l-operatur ma jbiddilx).",
@@ -131,7 +132,7 @@
       "Għoti temporanju ta’ browser privat jiskadi wara mhux aktar minn ħmistax-il minuta.",
       "Il-caches tal-identità jinżammu fil-memorja biss u jiskadu f’sekondi jew minuti; qatt ma jkunu maħżen dejjiemi.",
       "Firebase jgħid li Crashlytics iżomm traċċi tal-crashes u identifikaturi assoċjati tal-installazzjoni għal 90 jum qabel ma jibda t-tneħħija. Iż-żamma tal-avvenimenti ta’ Sentry issegwi l-pjan ikkonfigurat għall-organizzazzjoni tal-UE tagħna.",
-      "Id-diskonnessjoni ta’ Gmail twaqqaf is-sinkronizzazzjoni. Ir-rekords tal-wasliet jibqgħu f’Nessie. Biex tneħħihom, iftaħ il-kont ta’ Google fis-settings ta’ Nessie u agħżel <strong>Ħassar id-dejta importata</strong>. Il-messaġġi oriġinali jibqgħu f’Gmail. Il-konversazzjonijiet maħżuna mar-rekord ta’ klijent fl-inbox tal-Clients jibqgħu sakemm jitħassru."
+      "Id-diskonnessjoni ta’ Gmail twaqqaf is-sinkronizzazzjoni. Ir-rekords tal-wasliet jibqgħu f’Nessie. Biex tneħħihom, iftaħ il-kont ta’ Google fis-settings ta’ Nessie u agħżel <strong>Ħassar id-dejta importata (Delete imported data)</strong>. Il-messaġġi oriġinali jibqgħu f’Gmail. Il-konversazzjonijiet maħżuna mar-rekord ta’ klijent fl-inbox tal-Clients jibqgħu sakemm jitħassru."
     ]
   },
   "protection": {

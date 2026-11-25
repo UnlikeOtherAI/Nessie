@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Andmed, millega teie agendid töö käigus kokku puutuvad",
       "intro": "See on osa, mis väärib kõige rohkem tähelepanu, sest agent ulatub kaugemale kui vestlusrakendus.",
+      "googleWorkspace": "Nessie järgib <googlepolicy>Google API Services User Data Policy</googlepolicy>, sealhulgas selle piiratud kasutuse nõudeid, kui ta kasutab või jagab Google Workspace’i API-de andmeid. UnlikeOtherAI ja seadistatud mudelipakkujad kasutavad neid andmeid ainult selleks, et pakkuda funktsioone, mille olete lubanud. Kumbki neist ei kasuta neid üldotstarbeliste tehisintellektimudelite treenimiseks.",
       "items": [
         "<strong>Ühendatud postkastid.</strong> Volitatud agent saab teie nimel kirju lugeda või saata. Nessie loeb isiklikke Gmaili sõnumeid Google’ilt, kui te neid avate või otsite. Uute saabumiste tuvastamiseks salvestab Nessie postkasti, sõnumi ja jutulõnga tunnused, sündmuse liigi ja kellaaja. Need kirjed ei sisalda teemarida, sõnumi sisu, osalejate loendit ega manuseid. Kliendisuhtluse postkasti ühendatud postkast, näiteks <code>sales@</code> või <code>support@</code>, salvestab lisaks vestlused kliendi kirje juurde, sealhulgas piiratud hulga varasemaid kirju. Kui agent sõnumiga töötab, saadetakse selle sisu seadistatud mudelipakkujale. See võib hõlmata ka teiste inimeste kirjavahetust.",
         "<strong>Majutatud agendi postkastid.</strong> Keskkond võib agendile anda hoopis oma aadressi. Sellele aadressile saadetud kiri <em>salvestatakse</em> Nessie’s: sõnum parsitakse, manused salvestatakse ja algne toorkiri kustutatakse saabuvate kirjade salvest seadistatava aja möödudes (30 päeva, kui operaator seda ei muuda).",
@@ -131,7 +132,7 @@
       "Ajutine privaatne brauseri luba aegub kõige rohkem viieteistkümne minuti pärast.",
       "Identiteedi vahemälusid hoitakse ainult mälus ja need aeguvad sekundite või minutitega; need ei ole kunagi püsiv salv.",
       "Firebase sõnul hoiab Crashlytics krahhijälgi ja nendega seotud paigalduse identifikaatoreid 90 päeva, enne kui eemaldamine algab. Sentry sündmuste säilitamine järgib meie ELi organisatsiooni jaoks seadistatud plaani.",
-      "Gmaili lahtiühendamine peatab sünkroonimise. Saabumiskirjed jäävad Nessie’sse. Nende eemaldamiseks avage Nessie seadetes Google’i konto ja valige <strong>Kustuta imporditud andmed</strong>. Algsed sõnumid jäävad Gmaili alles. Kliendisuhtluse postkastis kliendi kirje juures hoitavad vestlused jäävad alles, kuni need kustutatakse."
+      "Gmaili lahtiühendamine peatab sünkroonimise. Saabumiskirjed jäävad Nessie’sse. Nende eemaldamiseks avage Nessie seadetes Google’i konto ja valige <strong>Kustuta imporditud andmed (Delete imported data)</strong>. Algsed sõnumid jäävad Gmaili alles. Kliendisuhtluse postkastis kliendi kirje juures hoitavad vestlused jäävad alles, kuni need kustutatakse."
     ]
   },
   "protection": {

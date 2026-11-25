@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Datele pe care agenții dumneavoastră le întâlnesc în timpul lucrului",
       "intro": "Aceasta este partea care merită cea mai mare atenție, pentru că un agent ajunge mai departe decât o aplicație de chat.",
+      "googleWorkspace": "Nessie respectă <googlepolicy>Google API Services User Data Policy</googlepolicy>, inclusiv cerințele acesteia privind utilizarea limitată, atunci când folosește sau partajează date din API-urile Google Workspace. UnlikeOtherAI și furnizorii de modele configurați folosesc aceste date doar pentru a oferi funcțiile pe care le autorizați dumneavoastră. Niciunul dintre ei nu le folosește pentru a antrena modele de IA de uz general.",
       "items": [
         "<strong>Căsuțe de e-mail conectate.</strong> Un agent autorizat poate citi sau trimite e-mailuri în numele dumneavoastră. Nessie citește mesajele personale din Gmail de la Google atunci când le deschideți sau le căutați. Pentru a recunoaște sosirile noi, Nessie păstrează identificatorii căsuței, ai mesajului și ai conversației, tipul evenimentului și ora. Aceste înregistrări nu conțin subiectul, corpul mesajului, lista participanților sau atașamentele. O căsuță conectată la inboxul Clienți, precum <code>sales@</code> sau <code>support@</code>, păstrează în plus conversațiile la fișa clientului, inclusiv o cantitate limitată de e-mailuri mai vechi. Când un agent lucrează la un mesaj, conținutul acestuia este trimis furnizorului de modele configurat. Aici poate intra și corespondența altor persoane.",
         "<strong>Căsuțe de e-mail găzduite ale agenților.</strong> O instalare poate, în schimb, să îi dea unui agent propria adresă. E-mailurile trimise la acea adresă <em>sunt</em> stocate în Nessie: mesajul este analizat, atașamentele sunt stocate, iar originalul brut este șters din bucket-ul de intrare după o perioadă configurabilă (30 de zile, dacă operatorul nu o schimbă).",
@@ -131,7 +132,7 @@
       "O permisiune temporară de browser privat expiră după cel mult cincisprezece minute.",
       "Memoriile cache de identitate sunt păstrate numai în memorie și expiră în secunde sau minute; nu sunt niciodată o stocare durabilă.",
       "Firebase afirmă că Crashlytics păstrează urmele erorilor fatale și identificatorii de instalare asociați timp de 90 de zile, înainte de a începe ștergerea. Retenția evenimentelor în Sentry urmează planul configurat pentru organizația noastră din UE.",
-      "Deconectarea Gmail oprește sincronizarea. Înregistrările de sosire rămân în Nessie. Pentru a le elimina, deschideți contul Google din setările Nessie și alegeți <strong>Ștergeți datele importate</strong>. Mesajele originale rămân în Gmail. Conversațiile păstrate la fișa unui client în inboxul Clienți rămân până când sunt șterse."
+      "Deconectarea Gmail oprește sincronizarea. Înregistrările de sosire rămân în Nessie. Pentru a le elimina, deschideți contul Google din setările Nessie și alegeți <strong>Ștergeți datele importate (Delete imported data)</strong>. Mesajele originale rămân în Gmail. Conversațiile păstrate la fișa unui client în inboxul Clienți rămân până când sunt șterse."
     ]
   },
   "protection": {

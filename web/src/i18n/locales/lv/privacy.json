@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Dati, ar kuriem aģenti saskaras darba laikā",
       "intro": "Šī ir daļa, kurai pelnīta vislielākā uzmanība, jo aģents aizsniedzas tālāk nekā tērzēšanas lietotne.",
+      "googleWorkspace": "Nessie ievēro <googlepolicy>Google API Services User Data Policy</googlepolicy>, tostarp tās ierobežotās izmantošanas prasības, kad izmanto vai kopīgo datus no Google Workspace API. UnlikeOtherAI un konfigurētie modeļu nodrošinātāji šos datus izmanto tikai to funkciju nodrošināšanai, ko jūs atļaujat. Neviens no tiem tos neizmanto vispārējas nozīmes AI modeļu apmācībai.",
       "items": [
         "<strong>Pievienotās pastkastes.</strong> Pilnvarots aģents var lasīt vai sūtīt pastu jūsu vārdā. Nessie lasa personiskās Gmail ziņas no Google, kad tās atverat vai meklējat. Lai atpazītu jaunas ienākušās ziņas, Nessie glabā pastkastes, ziņas un sarunas identifikatorus, notikuma veidu un laiku. Šajos ierakstos nav tēmas, ziņas teksta, dalībnieku saraksta vai pielikumu. Klientu iesūtnei pievienota pastkaste, piemēram, <code>sales@</code> vai <code>support@</code>, papildus glabā sarunas pie klienta ieraksta, tostarp ierobežotu iepriekšējās pastas apjomu. Kad aģents strādā ar ziņu, tās saturs tiek nosūtīts konfigurētajam modeļa nodrošinātājam. Tas var ietvert citu cilvēku sarakstu.",
         "<strong>Hostētās aģentu pastkastes.</strong> Izvietojums tā vietā var piešķirt aģentam savu adresi. Pasts uz šo adresi <em>tiek</em> glabāts Nessie: ziņojums tiek parsēts, tā pielikumi tiek saglabāti, bet neapstrādātais oriģināls pēc konfigurējama laika posma tiek dzēsts no ienākošā pasta krātuvē (30 dienas, ja operators to nemaina).",
@@ -131,7 +132,7 @@
       "Pagaidu privātā pārlūka piešķīrums beidzas ne vēlāk kā pēc piecpadsmit minūtēm.",
       "Identitātes kešatmiņas tiek glabātas tikai atmiņā un beidzas sekundēs vai minūtēs; tās nekad nav pastāvīga krātuve.",
       "Firebase norāda, ka Crashlytics glabā avāriju pēdas un saistītos instalācijas identifikatorus 90 dienas, pirms sāk dzēšanu. Sentry notikumu glabāšanas ilgums atbilst plānam, kas konfigurēts mūsu ES organizācijai.",
-      "Gmail atvienošana aptur sinhronizāciju. Ienākšanas ieraksti paliek Nessie. Lai tos noņemtu, atveriet Google kontu Nessie iestatījumos un izvēlieties <strong>Dzēst importētos datus</strong>. Oriģinālās ziņas paliek Gmail. Klientu iesūtnē pie klienta ieraksta glabātās sarunas paliek, līdz tiek izdzēstas."
+      "Gmail atvienošana aptur sinhronizāciju. Ienākšanas ieraksti paliek Nessie. Lai tos noņemtu, atveriet Google kontu Nessie iestatījumos un izvēlieties <strong>Dzēst importētos datus (Delete imported data)</strong>. Oriģinālās ziņas paliek Gmail. Klientu iesūtnē pie klienta ieraksta glabātās sarunas paliek, līdz tiek izdzēstas."
     ]
   },
   "protection": {

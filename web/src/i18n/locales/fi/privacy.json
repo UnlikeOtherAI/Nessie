@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Tiedot, joita agenttisi kohtaavat työskennellessään",
       "intro": "Tämä on osa, joka ansaitsee eniten huomiota, koska agentti yltää pidemmälle kuin chat-sovellus.",
+      "googleWorkspace": "Nessie noudattaa <googlepolicy>Google API Services User Data Policy</googlepolicy> -käytäntöä, sen rajoitetun käytön vaatimukset mukaan lukien, kun se käyttää tai jakaa Google Workspace -rajapintojen tietoja. UnlikeOtherAI ja määritetyt mallien tarjoajat käyttävät näitä tietoja vain sellaisten ominaisuuksien toimittamiseen, jotka sallit. Kumpikaan ei käytä niitä yleiskäyttöisten tekoälymallien kouluttamiseen.",
       "items": [
         "<strong>Liitetyt postilaatikot.</strong> Valtuutettu agentti voi lukea tai lähettää postia puolestasi. Nessie lukee henkilökohtaiset Gmail-viestit Googlelta, kun avaat tai haet niitä. Uusien saapuneiden tunnistamiseksi Nessie tallentaa postilaatikon, viestin ja keskusteluketjun tunnisteet, tapahtumatyypin ja ajan. Nämä tietueet eivät sisällä aihetta, viestin tekstiä, osallistujaluetteloa tai liitteitä. Asiakkaat-osion postilaatikkoon liitetty postilaatikko, esimerkiksi <code>sales@</code> tai <code>support@</code>, tallentaa lisäksi keskustelut asiakkaan tietueen yhteyteen, mukaan lukien rajatun määrän aiempaa postia. Kun agentti käsittelee viestiä, sen sisältö lähetetään määritetylle mallin tarjoajalle. Tämä voi sisältää muiden ihmisten kirjeenvaihtoa.",
         "<strong>Isännöidyt agenttien postilaatikot.</strong> Käyttöönotto voi sen sijaan antaa agentille oman osoitteen. Kyseiseen osoitteeseen tuleva posti <em>tallennetaan</em> Nessieen: viesti jäsennetään, liitteet tallennetaan, ja alkuperäinen raakaviesti poistetaan saapuvan postin säilöstä määritettävän ajan kuluttua (30 päivää, ellei ylläpitäjä muuta sitä).",
@@ -131,7 +132,7 @@
       "Tilapäinen yksityisen selaimen oikeus päättyy enintään viidentoista minuutin kuluttua.",
       "Henkilöllisyyden välimuistit säilytetään vain muistissa ja ne vanhenevat sekunneissa tai minuuteissa; ne eivät koskaan ole pysyvä tietovarasto.",
       "Firebasen mukaan Crashlytics säilyttää kaatumisjäljet ja niihin liittyvät asennustunnisteet 90 päivää ennen poistamisen aloittamista. Sentryn tapahtumien säilytys noudattaa EU-organisaatiollemme määritettyä tilausta.",
-      "Gmailin yhteyden katkaiseminen pysäyttää synkronoinnin. Saapumistietueet jäävät Nessieen. Voit poistaa ne avaamalla Google-tilin Nessien asetuksissa ja valitsemalla <strong>Poista tuodut tiedot</strong>. Alkuperäiset viestit säilyvät Gmailissa. Asiakkaat-osion postilaatikossa asiakkaan tietueen yhteyteen tallennetut keskustelut säilyvät, kunnes ne poistetaan."
+      "Gmailin yhteyden katkaiseminen pysäyttää synkronoinnin. Saapumistietueet jäävät Nessieen. Voit poistaa ne avaamalla Google-tilin Nessien asetuksissa ja valitsemalla <strong>Poista tuodut tiedot (Delete imported data)</strong>. Alkuperäiset viestit säilyvät Gmailissa. Asiakkaat-osion postilaatikossa asiakkaan tietueen yhteyteen tallennetut keskustelut säilyvät, kunnes ne poistetaan."
     ]
   },
   "protection": {
