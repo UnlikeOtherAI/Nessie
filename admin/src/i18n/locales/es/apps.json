@@ -573,7 +573,7 @@
     "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
   },
   "odoo": {
-    "setup": "Usa Odoo 19 o posterior con acceso a la API externa. Introduce la dirección de tu sitio de Odoo y una clave API de tu cuenta de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere. No compartas la clave en conversaciones."
+    "setup": "Usa Odoo 19 o posterior con acceso a la API externa. Odoo Online requiere el plan Custom. Introduce la dirección de tu sitio de Odoo y una clave API de tu cuenta de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere. Las claves API de Odoo caducan, así que vuelve a conectar con una clave nueva cuando Odoo rechace la anterior. No compartas la clave en conversaciones."
   },
   "googleAnalytics": {
     "setup": "Consulta informes de GA4 y administra propiedades, flujos de datos, eventos clave y definiciones personalizadas. Inicia sesión en Google y revisa los permisos. Vuelve a conectar una cuenta de solo lectura para permitir cambios."

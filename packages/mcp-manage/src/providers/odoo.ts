@@ -12,11 +12,14 @@ const offset = z.number().int().min(0).max(1_000_000).default(0)
 const context = z.strictObject({
   allowed_company_ids: ids.optional().describe('Authorized company IDs, with the current company first.'),
   active_test: z.boolean().optional().describe('Set false to include archived records.'),
+  lang: z.string().regex(/^[a-z]{2,3}(_[A-Z][A-Za-z0-9]{1,7})?(@[a-z]+)?$/).optional().describe('Language code for translated fields, such as en_US.'),
+  tz: z.string().regex(/^[A-Za-z0-9_+\-]+(\/[A-Za-z0-9_+\-]+){0,2}$/).max(64).optional().describe('IANA time zone, such as Europe/Prague.'),
 }).optional()
 const scalar = z.union([z.string().max(4000), z.number(), z.boolean(), z.null()])
 const domain = z.array(z.union([
   z.enum(['&', '|', '!']),
-  z.tuple([model, z.enum(['=', '!=', '>', '>=', '<', '<=', 'in', 'not in', 'like', 'ilike', '=like', '=ilike', 'child_of', 'parent_of']),
+  z.tuple([model, z.enum(['=', '!=', '>', '>=', '<', '<=', '=?', 'in', 'not in', 'like', 'not like', 'ilike', 'not ilike', '=like', '=ilike',
+    'child_of', 'parent_of']),
     z.union([scalar, z.array(scalar).max(100)])]),
 ])).max(100).default([])
 const fieldName = z.string().regex(/^[a-z][a-z0-9_]{0,127}$/)

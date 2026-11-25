@@ -573,7 +573,7 @@
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
   },
   "odoo": {
-    "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations."
+    "setup": "Use Odoo 19 or later with external API access. Odoo Online needs the Custom plan. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Odoo API keys expire, so reconnect with a new key when Odoo rejects the old one. Keep the key out of conversations."
   },
   "googleAnalytics": {
     "setup": "Read GA4 reports and manage properties, data streams, key events and custom definitions. Sign in to Google and review the permissions. Reconnect an existing read-only account to allow edits."
