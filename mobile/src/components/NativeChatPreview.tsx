@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { loadNativeChatView, type NativeChatAction } from '../../modules/nessie-chat'
+import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin } from '../lib/native-chat-origin'
@@ -28,7 +29,7 @@ export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
 const presentsSheet = (path: string) => path === '/account-menu' || path === '/channels/new' || path.startsWith('/compose/')
 const Screen = chatModule ? loadNativeChatView() : null
 // Keep the credential out of view props, navigation state, logs and persistent storage.
-export function useNativeChatPreview(runScript: (script: string) => void) {
+export function useNativeChatPreview(runScript: (script: string) => void, locale: NativeLocale) {
   useEffect(() => {
     if (chatPreviewEnabled) {
       type Preferences = { setPreferencesAsync(v: object): Promise<void> }
@@ -100,7 +101,7 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
       railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
       teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
       presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
-      clearance: String(bottom),
+      clearance: String(bottom), language: locale,
     }
     return <>
       {!webMenuOpen && !screens.length && columns.map(column => (

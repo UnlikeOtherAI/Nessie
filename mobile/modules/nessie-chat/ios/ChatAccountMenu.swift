@@ -122,7 +122,7 @@ struct ChatAccountMenu: View {
               }
             }
           }
-          LabeledContent(L("Language"), value: L("English"))
+          LabeledContent(L("Language"), value: chatLanguageName())
         }
         Section {
           ForEach(ActionMenuSlot.allCases, id: \.self) { slot in
