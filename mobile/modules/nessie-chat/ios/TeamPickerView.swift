@@ -45,14 +45,18 @@ private struct TeamPickerSheet: View {
           ForEach(model.teams, id: \.id) { row in
             Button { send(current, row.id) } label: {
               HStack(spacing: 12) {
-                ChatAvatar(name: row.title, photo: row.image ?? "", size: 32, background: palette.accent)
+                ChatAvatar(
+                  name: row.title, photo: row.image ?? "", size: 34,
+                  background: palette.controlSurface, foreground: palette.text)
                 TeamPickerLabel(row: row)
                 Spacer()
-                if row.busy { ProgressView() }
-                else if row.selected { Image(systemName: "checkmark").foregroundStyle(palette.accent) }
+                if row.busy { ProgressView().tint(palette.link) }
+                else if row.selected { Image(systemName: "checkmark").foregroundStyle(palette.text) }
               }.contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .listRowBackground(palette.surface.overlay(row.selected ? palette.contentSelection : Color.clear))
+            .listRowSeparatorTint(palette.divider)
             .accessibilityAddTraits(row.selected ? .isSelected : [])
           }
           if !model.invitations.isEmpty {
@@ -61,45 +65,70 @@ private struct TeamPickerSheet: View {
                 HStack {
                   TeamPickerLabel(row: row)
                   Spacer()
-                  Button(row.busy ? model.acceptingLabel : model.acceptLabel) { send(current, row.id) }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel([model.acceptLabel, row.title].joined(separator: ", "))
+                  Button { send(current, row.id) } label: {
+                    Text(row.busy ? model.acceptingLabel : model.acceptLabel)
+                      .foregroundStyle(palette.contentOnAccent)
+                  }
+                  .buttonStyle(.borderedProminent)
+                  .tint(palette.contentAccent)
+                  .accessibilityLabel([model.acceptLabel, row.title].joined(separator: ", "))
                 }
+                .listRowBackground(palette.surface)
+                .listRowSeparatorTint(palette.divider)
               }
             }
           }
           if let add = model.addLabel {
-            Button { send(current, "add") } label: { Label(add, systemImage: "plus") }
+            Button { send(current, "add") } label: {
+              Label(add, systemImage: "plus").foregroundStyle(palette.text)
+            }.listRowBackground(palette.surface)
           }
-          if let error = model.error { Text(error).foregroundStyle(.red) }
+          if let error = model.error {
+            Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface)
+          }
           if model.teams.isEmpty && model.invitations.isEmpty && model.addLabel == nil {
-            if model.loading { ProgressView().frame(maxWidth: .infinity) }
-            else { Text(model.emptyLabel).foregroundStyle(.secondary) }
+            if model.loading {
+              ProgressView().tint(palette.link).frame(maxWidth: .infinity).listRowBackground(palette.surface)
+            } else {
+              Text(model.emptyLabel).foregroundStyle(palette.textMuted).listRowBackground(palette.surface)
+            }
           }
         }
         .disabled(model.busy)
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background { palette.groupedSurface }
+        .foregroundStyle(palette.text)
         .navigationTitle(model.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) {
-            Button { send(current, "close") } label: { Image(systemName: "xmark") }
+            Button { send(current, "close") } label: {
+              Image(systemName: "xmark").foregroundStyle(palette.text)
+            }
               .accessibilityLabel(model.closeLabel).disabled(model.busy)
           }
         }
       }
+      .environment(\.colorScheme, palette.contentScheme)
+      .tint(palette.link)
+      .presentationBackground { palette.groupedSurface }
       .interactiveDismissDisabled(model.busy)
     }
   }
 }
 
 private struct TeamPickerLabel: View {
+  @EnvironmentObject private var palette: ChatPalette
   let row: TeamPickerRow
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(row.title).font(.body)
-      if let marker = row.organizationMarker { Text(marker).font(.caption).foregroundStyle(.secondary) }
-      if let detail = row.detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
+      Text(row.title).font(.body.weight(row.selected ? .semibold : .medium)).foregroundStyle(palette.text)
+      if let marker = row.organizationMarker { Text(marker).font(.caption).foregroundStyle(palette.textMuted) }
+      if let detail = row.detail { Text(detail).font(.subheadline).foregroundStyle(palette.textMuted) }
     }
   }
 }
