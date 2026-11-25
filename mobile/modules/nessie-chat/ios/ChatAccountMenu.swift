@@ -123,6 +123,12 @@ struct ChatAccountMenu: View {
             }
           }
           LabeledContent(L("Language"), value: L("English"))
+          Button {
+            action("present-account-web", "")
+            close()
+          } label: {
+            Label(L("Open in web"), systemImage: "safari")
+          }
         }
         Section {
           ForEach(ActionMenuSlot.allCases, id: \.self) { slot in

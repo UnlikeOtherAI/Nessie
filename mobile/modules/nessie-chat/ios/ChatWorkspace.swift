@@ -63,7 +63,8 @@ private struct NativeChatPage: View {
   @State private var agents: [ChatValue] = []
   @State private var assistant: ChatValue = .null
   @State private var account = false
-  @State private var accountDestination: String?
+  @State private var confirmWebHandoff = false
+  @State private var accountExit: (id: String, value: String)?
   @State private var loaded = false
   @State private var problem: String?
   private var parts: [String] { path.split(separator: "/").map(String.init) }
@@ -79,6 +80,16 @@ private struct NativeChatPage: View {
   private var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
   private var root: String? { parts.count > 5 ? parts[5] : nil }
   private func go(_ path: String) { action("navigate", path) }
+  private func openInWeb() {
+    if let channel, parts.count != 3 {
+      let draftThread = roomAgent != nil && parts.count == 2 ? nil : thread
+      if api.drafts.hasDraft(channel: channel.id, thread: draftThread, replyRoot: root) {
+        confirmWebHandoff = true
+        return
+      }
+    }
+    action("present-web", "")
+  }
   private var title: String {
     if path == "/threads" { return L("Threads") }
     if path == "/unread-messages" { return L("Unread messages") }
@@ -163,16 +174,17 @@ private struct NativeChatPage: View {
           .toolbarColorScheme(palette.railScheme, for: .navigationBar)
           .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-              if let channel {
-                Menu {
+              Menu {
+                if let channel {
                   Button(L(isStarred(channel.id) ? "Remove from Starred" : "Add to Starred")) {
                     star(channel.id, type: "channel")
                   }
                   Button(L("Search messages")) { go("/channels/" + channel.id + "/search") }
                   Button(L("Channel information")) { go("/channels/" + channel.id + "/info") }
-                } label: {
-                  Image(systemName: "ellipsis.circle")
                 }
+                Button(L("Open in web"), action: openInWeb)
+              } label: {
+                Image(systemName: "ellipsis.circle").accessibilityLabel(L("More actions"))
               }
             }
           }
@@ -181,12 +193,18 @@ private struct NativeChatPage: View {
         .task { await load() }
       }
     }
+    .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
+      Button(L("Open in web")) { action("present-web", "") }
+      Button(L("Cancel"), role: .cancel) {}
+    } message: {
+      Text(L("Your draft stays in the iPhone view."))
+    }
     .sheet(
       isPresented: $account,
       onDismiss: {
-        if let destination = accountDestination {
-          accountDestination = nil
-          action("navigate", destination)
+        if let exit = accountExit {
+          accountExit = nil
+          action(exit.id, exit.value)
         } else if path == "/account-menu" {
           action("close", "")
         }
@@ -196,7 +214,11 @@ private struct NativeChatPage: View {
         api: api,
         action: { id, value in
           // Finish UIKit's sheet dismissal before replacing its presenting screen.
-          if id == "navigate" { accountDestination = value } else { action(id, value) }
+          if id == "navigate" || id == "present-account-web" {
+            accountExit = (id, value)
+          } else {
+            action(id, value)
+          }
         },
         close: { account = false })
     }
@@ -308,9 +330,16 @@ struct AgentChatHome: View {
   let navigate: (String) -> Void
   @State private var rows: [ChatValue] = []
   @State private var error: String?
-  @State private var draft = ""
-  @State private var busy = false
-  @State private var attempt = UUID()
+  @Bindable private var composerDraft: ChatComposerDraft
+
+  init(api: ChatAPI, channel: ChatValue, agent: ChatValue, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.channel = channel
+    self.agent = agent
+    self.navigate = navigate
+    composerDraft = api.drafts.composer(channel: channel.id)
+  }
+
   private func open(_ id: String) { navigate("/channels/" + channel.id + "/threads/" + id) }
   var body: some View {
     List {
@@ -322,23 +351,30 @@ struct AgentChatHome: View {
       if let error { Text(error).foregroundStyle(.red) }
     }.safeAreaInset(edge: .bottom) {
       HStack {
-        TextField(L("Start a conversation"), text: $draft, axis: .vertical).textFieldStyle(
-          .roundedBorder)
+        TextField(L("Start a conversation"), text: $composerDraft.text, axis: .vertical)
+          .textFieldStyle(.roundedBorder).disabled(composerDraft.sending)
         Button {
+          guard !composerDraft.sending else { return }
+          composerDraft.sending = true
+          let text = composerDraft.text
+          let key = composerDraft.messageKey
           Task {
-            busy = true
-            defer { busy = false }
+            defer { composerDraft.sending = false }
             do {
               let r = try await api.get(
                 "/api/agents/" + agent.id + "/conversations", "POST",
-                ["channelId": channel.id, "message": draft, "clientMessageId": attempt.uuidString])
+                ["channelId": channel.id, "message": text, "clientMessageId": key.uuidString])
+              if composerDraft.messageKey == key { composerDraft.clear() }
               open(r["conversation"].id)
             } catch { self.error = error.localizedDescription }
           }
         } label: {
           Image(systemName: "arrow.up.circle.fill").font(.title)
-        }.disabled(busy || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-          .accessibilityLabel(L("Send message"))
+        }.disabled(
+          composerDraft.sending
+            || composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        )
+        .accessibilityLabel(L("Send message"))
       }.padding(.horizontal).padding(.vertical, 8).background(.bar)
     }.task {
       do {
@@ -347,7 +383,6 @@ struct AgentChatHome: View {
         ).items
       } catch { self.error = error.localizedDescription }
     }
-    .onChange(of: draft) { _ in attempt = UUID() }
   }
 }
 enum ChatNewItem: String, Identifiable {

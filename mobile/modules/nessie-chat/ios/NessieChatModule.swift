@@ -4,10 +4,33 @@ import SwiftUI
 private final class ChatSessions: ObservableObject {
   static let shared = ChatSessions()
   @Published var sessions: [String: ChatAPI] = [:]
+  private var drafts: ChatDrafts?
+
+  func admit(_ grant: [String: String], origin: String) {
+    guard let owner = grant["owner"] else { return }
+    if let existing = sessions[owner] {
+      existing.renew(grant, origin)
+    } else if let api = ChatAPI(grant, origin, drafts: drafts) {
+      if drafts !== api.drafts {
+        retire("")
+        drafts = api.drafts
+      }
+      sessions[owner] = api
+    }
+  }
+
   func retire(_ owner: String) {
     for id in Array(sessions.keys) where owner.isEmpty || id == owner {
       sessions.removeValue(forKey: id)?.retire()
     }
+    if owner.isEmpty {
+      drafts?.clear()
+      drafts = nil
+    }
+  }
+
+  func retireScope(_ generation: String) {
+    if drafts?.scope.generation == generation { retire("") }
   }
 }
 
@@ -15,14 +38,7 @@ public final class NessieChatModule: Module {
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
     Function("admit") { (grant: [String: String], origin: String) in
-      DispatchQueue.main.async {
-        guard let owner = grant["owner"] else { return }
-        if let existing = ChatSessions.shared.sessions[owner] {
-          existing.renew(grant, origin)
-        } else if let api = ChatAPI(grant, origin) {
-          ChatSessions.shared.sessions[owner] = api
-        }
-      }
+      DispatchQueue.main.async { ChatSessions.shared.admit(grant, origin: origin) }
     }
     Function("accounts") { (owner: String, data: String) in
       guard let accounts = try? JSONDecoder().decode([ChatValue].self, from: Data(data.utf8)) else {
@@ -32,6 +48,9 @@ public final class NessieChatModule: Module {
     }
     Function("retire") { (owner: String) in
       DispatchQueue.main.async { ChatSessions.shared.retire(owner) }
+    }
+    Function("retireScope") { (generation: String) in
+      DispatchQueue.main.async { ChatSessions.shared.retireScope(generation) }
     }
     View(ChatSurfaceView.self) {
       Events("onAction")

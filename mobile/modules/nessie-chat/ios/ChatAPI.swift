@@ -89,17 +89,19 @@ final class ChatAPI: ObservableObject {
   let teamID: String
   let generation: String
   let endpoint: URL
+  let drafts: ChatDrafts
   private let credentialLock = NSLock()
   private var token: String
   private let session: URLSession
   var authorizationFailed: (() -> Void)?
-  init?(_ grant: [String: String], _ origin: String) {
+  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
           && ["127.0.0.1", "localhost", "::1"].contains(origin.host ?? "")),
       let owner = grant["owner"], let path = grant["path"], let user = grant["userId"],
-      let team = grant["teamId"],
+      let team = grant["teamId"], let organization = grant["organizationId"],
+      let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
     self.teams =
@@ -108,7 +110,10 @@ final class ChatAPI: ObservableObject {
     self.path = path
     self.userID = user
     self.teamID = team
-    self.generation = grant["generation"] ?? ""
+    let scope = ChatDraftScope(
+      endpoint: origin, generation: generation, user: user, organization: organization, team: team)
+    self.drafts = drafts.flatMap { $0.scope == scope ? $0 : nil } ?? ChatDrafts(scope: scope)
+    self.generation = generation
     self.endpoint = origin
     self.token = token
     let config = URLSessionConfiguration.ephemeral
@@ -118,7 +123,8 @@ final class ChatAPI: ObservableObject {
   }
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
-      grant["path"] == path, URL(string: origin) == endpoint, let replacement = grant["token"],
+      grant["organizationId"] == drafts.scope.organization, grant["path"] == path,
+      URL(string: origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
     credentialLock.lock()
