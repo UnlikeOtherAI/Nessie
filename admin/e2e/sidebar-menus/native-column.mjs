@@ -66,7 +66,8 @@ try {
     await send('menu-presented', { owner: initial.owner, epoch: initial.epoch, revision: initial.revision })
     const order = ['Archive mailbox', 'Receipts mailbox', 'Personal mailbox']
     await send('menu-command', {
-      owner: initial.owner, epoch: initial.epoch, revision: initial.revision, id: receipts.id, to: receipts.reorder.actions[0].target,
+      owner: initial.owner, epoch: initial.epoch, revision: initial.revision,
+      id: receipts.id, to: receipts.reorder.actions[0].target,
     })
     const moved = await waitMailboxOrder(order)
     assert.notEqual(moved.revision, initial.revision)
