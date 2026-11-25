@@ -8,7 +8,9 @@ const entity = z.object({ fields: z.array(z.string()), detailed_fields: z.array(
 const accepted = entity.extend({ name: z.string(), type: z.string().min(1), url: z.string().url() })
 const evidence = z.object({ name: z.string(), type: z.literal('document'), requirement_name: z.string().min(1),
   description: z.string(), accepted_documents: z.array(accepted).min(1) })
-const requirements = z.object({ end_user: z.array(entity), supporting_document: z.array(z.array(evidence).min(1)) })
+// Twilio also returns one empty group when an application requires business details alone.
+const documentGroups = z.union([z.array(z.array(evidence).min(1)), z.tuple([z.tuple([])])])
+const requirements = z.object({ end_user: z.array(entity), supporting_document: documentGroups })
 export type SmsRequirement = {
   key: string; label: string; required: boolean; type: 'text' | 'email' | 'select' | 'document'; hint: string
   alternatives: string[]; options: { value: string; label: string }[]

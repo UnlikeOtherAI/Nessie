@@ -534,6 +534,23 @@
     "toll-free": "Gratuit"
   },
   "needDomesticAddress": "Une adresse professionnelle dans le pays suivant est requise : {{country}}.",
+  "worldwideBusinessAddress": "Vous pouvez utiliser une adresse professionnelle dans le pays de votre choix.",
+  "previewNumbers": "Aperçu des numéros",
+  "numberPreview": "{{shown}} sur {{found}}. Vous pourrez choisir votre numéro après validation de la demande.",
+  "countryPicker": {
+    "showAll": "Afficher tous les pays",
+    "search": "Rechercher un pays",
+    "empty": "Aucun pays ne correspond à la recherche.",
+    "checking": "Vérification des numéros disponibles…",
+    "more": "Afficher plus de pays",
+    "unconfirmed": "Disponibilité non confirmée",
+    "local": "Numéros locaux (géographiques)",
+    "mobile": "Numéros mobiles",
+    "national": "Numéros nationaux",
+    "tollFree": "Numéros gratuits",
+    "sms": "SMS",
+    "calls": "Appels"
+  },
   "addressCountryAccepted": "Votre adresse professionnelle ({{country}}) respecte le critère de pays.",
   "areaAddressRequired": "Une adresse professionnelle dans la zone couverte par le numéro est requise.",
   "pauseCalls": "Suspendre les appels",

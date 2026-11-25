@@ -15,7 +15,7 @@ export const NumberEligibility = ({ country, applicant, eligibility, approval }:
   const status = approval?.status === 'approved' && approval.validUntil && Date.parse(approval.validUntil) <= Date.now()
     ? 'expired' : approval?.status ?? eligibility.state
   const addressMessage = policy === 'domestic' ? (abroad ? 'needDomesticAddress' : 'domesticAddressRule')
-    : policy === 'worldwide' && applicant?.country ? 'addressCountryAccepted' : undefined
+    : policy === 'worldwide' ? (applicant?.country ? 'addressCountryAccepted' : 'worldwideBusinessAddress') : undefined
   return <div className="grid gap-2 text-sm" aria-live="polite">
     <p className="font-medium">{t(`status.${status}`)}</p>
     {addressMessage && <p>{t(addressMessage, { country: smsCountryName(
