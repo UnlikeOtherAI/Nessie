@@ -26,6 +26,7 @@
         "Lesen Sie, was Erlauben bedeutet, und drücken Sie dann <strong>Synchronisation auf diesem Computer erlauben</strong>. Die erste Kopie startet; die Seite zeigt <strong>Startet</strong>, dann <strong>Synchronisiert</strong>, dann <strong>Auf dem neuesten Stand</strong>."
       ],
       "after": [
+        "Über den Tabs zeigt Details den Teamordner. Erlauben öffnet die Freigabe in Nessie. Ablehnen schaltet die Synchronisierung für dieses Team auf dem Computer aus.",
         "Mit dem Erlauben handelt die Synchronisation in Ihrem Namen: Sie kopiert jedes Dokument, das Sie in diesem Team lesen können, auch sensible und eingeschränkte, und schreibt Ihre Änderungen mit Ihrem Zugriff zurück. Die Kopien auf dem Computer sind nicht verschlüsselt, daher kann jeder, der das Benutzerkonto dieses Computers nutzen kann, sie lesen."
       ]
     },

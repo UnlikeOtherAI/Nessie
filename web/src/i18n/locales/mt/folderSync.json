@@ -26,6 +26,7 @@
         "Aqra dak li tfisser il-permess, imbagħad agħfas <strong>Ippermetti s-sinkronizzazzjoni fuq dan il-kompjuter</strong>. L-ewwel kopja tibda; il-paġna turi <strong>Qed jibda</strong>, imbagħad <strong>Qed jisinkronizza</strong>, imbagħad <strong>Aġġornat</strong>."
       ],
       "after": [
+        "Mit-talba fuq it-tabs tista’ tara l-folder tat-tim, tiftaħ il-paġna tal-approvazzjoni f’Nessie jew tirrifjuta t-talba biex titfi s-sinkronizzazzjoni ta’ dak it-tim fuq dan il-kompjuter.",
         "Il-permess jippermetti lis-sinkronizzazzjoni taġixxi bismek: tikkopja kull dokument li tista’ taqra f’dan it-tim, inklużi dawk sensittivi u ristretti, u tikteb lura l-bidliet tiegħek bl-aċċess tiegħek. Il-kopji fuq il-kompjuter mhumiex ikkriptati, għalhekk kull min jista’ juża dak il-kont tal-kompjuter jista’ jaqrahom."
       ]
     },

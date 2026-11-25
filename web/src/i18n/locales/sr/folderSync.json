@@ -26,6 +26,7 @@
         "Pročitajte šta znači dozvola, pa pritisnite <strong>Dozvoli sinhronizaciju na ovom računaru</strong>. Prva kopija kreće; stranica prikazuje <strong>Pokreće se</strong>, zatim <strong>Sinhronizuje se</strong>, pa <strong>Ažurno</strong>."
       ],
       "after": [
+        "У захтеву изнад картица можете да погледате фасциклу тима, отворите страницу за одобрење у апликацији Nessie или одбијете захтев и искључите синхронизацију тог тима на овом рачунару.",
         "Dozvolom sinhronizacija radi u vaše ime: kopira svaki dokument koji smete da čitate u ovom timu, uključujući osetljive i ograničene, i upisuje vaše izmene nazad sa vašim pristupom. Kopije na računaru nisu šifrovane, pa ih može čitati svako ko može da koristi taj nalog na računaru."
       ]
     },

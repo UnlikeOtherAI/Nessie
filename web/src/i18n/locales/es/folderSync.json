@@ -26,6 +26,7 @@
         "Lee qué significa permitir y luego pulsa <strong>Permitir la sincronización en este ordenador</strong>. Empieza la primera copia; la página muestra <strong>Iniciando</strong>, después <strong>Sincronizando</strong> y luego <strong>Al día</strong>."
       ],
       "after": [
+        "En el aviso sobre las pestañas, Detalles muestra la carpeta del equipo, Permitir abre la aprobación en Nessie y Rechazar desactiva la sincronización de ese equipo en este ordenador.",
         "Permitir hace que la sincronización actúe en tu nombre: copia cada documento que puedes leer en este equipo, incluidos los sensibles y restringidos, y devuelve tus cambios con tu acceso. Las copias del ordenador no están cifradas, así que cualquiera que pueda usar esa cuenta del ordenador puede leerlas."
       ]
     },

@@ -26,6 +26,7 @@
         "Lisez ce que signifie l’autorisation, puis appuyez sur <strong>Autoriser la synchronisation sur cet ordinateur</strong>. La première copie démarre ; la page affiche <strong>Démarrage</strong>, puis <strong>Synchronisation en cours</strong>, puis <strong>À jour</strong>."
       ],
       "after": [
+        "Dans la demande au-dessus des onglets, Détails affiche le dossier de l’équipe, Autoriser ouvre la page de confirmation dans Nessie et Refuser désactive la synchronisation de cette équipe sur cet ordinateur.",
         "L’autorisation permet à la synchronisation d’agir en tant que vous : elle copie chaque document que vous pouvez lire dans cette équipe, y compris les documents sensibles et restreints, et renvoie vos modifications avec vos accès. Les copies sur l’ordinateur ne sont pas chiffrées ; quiconque peut utiliser ce compte d’ordinateur peut donc les lire."
       ]
     },

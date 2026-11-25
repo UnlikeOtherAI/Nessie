@@ -26,6 +26,7 @@
         "Les hva å tillate betyr, og trykk deretter på <strong>Tillat synkronisering på denne maskinen</strong>. Den første kopien starter; siden viser <strong>Starter</strong>, deretter <strong>Synkroniserer</strong>, og til slutt <strong>Oppdatert</strong>."
       ],
       "after": [
+        "I forespørselen over fanene kan du se teamets mappe, åpne siden for godkjenning i Nessie eller avslå og slå av synkronisering for dette teamet på datamaskinen.",
         "Å tillate lar synkroniseringen handle som deg: den kopierer hvert dokument du kan lese i dette teamet, også sensitive og begrensede, og skriver endringene dine tilbake med din tilgang. Kopiene på maskinen er ikke kryptert, så alle som kan bruke den maskinkontoen, kan lese dem."
       ]
     },
