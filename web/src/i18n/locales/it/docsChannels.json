@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Aggiungere un numero di cellulare",
+    "title": "Aggiungere un numero di telefono",
     "text": [
-      "Un proprietario o amministratore dell’organizzazione aggiunge un numero in <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Aggiungi numero</strong>: sceglie l’attività e il paese, invia la domanda del paese e attende l’approvazione, poi sceglie un numero e lo paga mensilmente. Sceglie il team che lo usa, e in <strong>Dove devono andare gli SMS in arrivo?</strong> seleziona <strong>Inbox di Clienti</strong> oppure un agente.",
-      "Chiunque possa usare un numero lo collega poi in Clienti."
+      "Un proprietario o amministratore dell’organizzazione aggiunge un numero in <strong>Admin</strong> › <strong>Numeri di telefono</strong> › <strong>Aggiungi numero</strong>. Scegli il paese in cui desideri il numero e l’impresa che ne fa richiesta. Se disponibile, è preselezionata l’opzione chiamate e SMS. A seconda dell’offerta puoi scegliere anche solo chiamate o solo SMS. Scegli quindi tra i tipi disponibili un numero mobile, locale, nazionale o verde.",
+      "Verifica quali documenti e quale indirizzo aziendale richiede il paese per quel tipo di numero. Ottenuta l’eventuale approvazione, scegli un numero disponibile e controlla la tariffa mensile per quel tipo prima di confermare.",
+      "Le chiamate sono inizialmente disattivate. Per usarle, scegli separatamente chi risponde e autorizza gli addebiti per le chiamate. Se il numero riceve SMS, seleziona il team e, in <strong>Dove devono andare gli SMS in arrivo?</strong>, scegli <strong>Inbox di Clienti</strong> o un agente."
     ],
     "steps": [
       "In <strong>Aggiungi canale</strong>, premi <strong>Collega</strong> su <strong>SMS</strong>.",

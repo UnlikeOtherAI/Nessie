@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Żid numru tal-mobile",
+    "title": "Żid numru tat-telefon",
     "text": [
-      "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong> › <strong>Żid numru</strong>: agħżel in-negozju u l-pajjiż, ibgħat l-applikazzjoni tal-pajjiż u stenna l-approvazzjoni, imbagħad agħżel numru u ħallsu kull xahar. Agħżel it-tim li jużah, u taħt <strong>Fejn għandhom imorru l-messaġġi li jidħlu?</strong> agħżel <strong>Inbox tal-Clients</strong> jew aġent.",
-      "Min jista’ juża numru jikkonnettjah imbagħad f’Clients."
+      "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong> › <strong>Żid numru</strong>. Agħżel il-pajjiż fejn trid in-numru u l-kumpanija li qed tapplika għalih. Jekk ikun disponibbli numru għat-telefonati u l-SMS flimkien, din l-għażla tkun magħżula minn qabel. Skont x’hemm disponibbli tista’ tagħżel ukoll telefonati biss jew SMS biss. Imbagħad agħżel mit-tipi ta’ numri offruti — mobbli, lokali, nazzjonali jew bla ħlas għal min iċempel.",
+      "Ara liema indirizz tal-kumpanija u liema dokumenti jitlob il-pajjiż għal dak it-tip ta’ numru. Wara li tikseb l-approvazzjoni, jekk meħtieġa, agħżel numru disponibbli u ċċekkja l-prezz ta’ kull xahar għat-tip tiegħu qabel tikkonferma.",
+      "It-telefonati jkunu mitfija fil-bidu. Biex tużahom, agħżel separatament min iwieġeb u awtorizza l-ħlasijiet għat-telefonati. Jekk in-numru jirċievi SMS, agħżel it-tim u taħt <strong>Fejn għandhom imorru l-messaġġi li jidħlu?</strong> agħżel <strong>Inbox tal-Clients</strong> jew aġent."
     ],
     "steps": [
       "F’<strong>Żid kanal</strong>, agħfas <strong>Ikkonnetti</strong> fuq <strong>SMS</strong>.",

@@ -77,8 +77,9 @@
   "sms": {
     "title": "Cuir uimhir ghutháin leis",
     "text": [
-      "Cuireann úinéir nó riarthóir na heagraíochta uimhir leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Cuir uimhir leis</strong>: roghnaigh an gnólacht agus an tír, seol iarratas na tíre agus fan le faomhadh, ansin roghnaigh uimhir agus íoc as go míosúil í. Roghnaigh an fhoireann a úsáideann é, agus faoi <strong>Cá gcaithfidh téacsanna isteacha dul?</strong> roghnaigh <strong>Bosca isteach Clients</strong> nó gníomhaire.",
-      "Nascann aon duine a bhfuil cead aige uimhir a úsáid í ansin i Clients."
+      "Cuireann úinéir nó riarthóir na heagraíochta uimhir leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Cuir uimhir leis</strong>. Roghnaigh an tír inar mian leat uimhir a fháil agus an gnólacht atá ag déanamh an iarratais. Roghnaítear glaonna agus SMS de réir réamhshocraithe má tá siad ar fáil le chéile. Féadfaidh tú glaonna amháin nó SMS amháin a roghnú freisin má thairgtear iad. Ansin roghnaigh cineál atá ar fáil — uimhir mhóibíleach, áitiúil, náisiúnta nó saorghlao.",
+      "Seiceáil cén seoladh gnó agus cé na doiciméid a éilíonn an tír don chineál sin uimhreach. Tar éis aon fhormheas riachtanach a fháil, roghnaigh uimhir atá ar fáil agus seiceáil an praghas míosúil don chineál sin sula ndeimhníonn tú.",
+      "Bíonn glaonna múchta ar dtús. Chun glaonna a úsáid, roghnaigh ar leithligh cé a fhreagraíonn agus ceadaigh na táillí glaonna. Má fhaigheann an uimhir SMS, roghnaigh an fhoireann agus roghnaigh <strong>Bosca isteach Clients</strong> nó gníomhaire faoi <strong>Cá gcaithfidh téacsanna isteacha dul?</strong>."
     ],
     "steps": [
       "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Nasc</strong> faoi <strong>SMS</strong>.",

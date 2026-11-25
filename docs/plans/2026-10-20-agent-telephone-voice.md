@@ -150,11 +150,23 @@ The fixed public media WebSocket endpoint validates Twilio's upgrade signature;
 its bounded, serial frame handler claims the lease before opening a model.
 The OpenAI Realtime backend is connected in the Protocol 2 implementation below;
 production still refuses paid calls until its UOA Voice admission gate is configured.
-New number setup offers voice-capable inventory, but starts each purchased
-number on Texts only. Older API purchase callers that omit the voice choice
-also remain SMS-only. The number's call selector changes the stored voice
-permission independently of SMS. Texts only clears the specialist binding and
-blocks both call directions. Personal Assistant enables calls without a
+In **Admin → Phone numbers → Add number**, the applicant chooses the destination
+country and the legal business applying for the number. The wizard prefers
+numbers that support both calls and texts and offers calls only or texts only
+when available. For that use it lists the mobile, local, national and toll-free
+types currently offered. The applicant checks the business address and document
+requirements for the country and type. Any required approval applies to that
+business, country and type. The monthly rental quote is for the selected type.
+Availability can change before confirmation, and a business applying outside
+its home country must meet the destination's requirements.
+
+Calls start switched off even for a voice-capable number. Existing API callers
+that omit the voice option also keep calls switched off. Choosing a call
+responder and obtaining its scoped voice billing grant are separate from rental.
+The number's call selector changes the stored voice
+permission independently of SMS. Its off option reads **Texts only** on an
+SMS-capable number and **Calls off** on a calls-only number. Selecting it
+clears the specialist binding and blocks both call directions. Personal Assistant enables calls without a
 specialist; a named agent enables calls and binds that specialist on the current
 allocation. A billing reservation and an
 explicit call request remain required before any outbound dial.
@@ -290,7 +302,7 @@ member authority from the `From` header alone.
 | Area | Evidence in this checkout | Required change |
 | --- | --- | --- |
 | Number ownership | `SmsNumber`, `SmsAllocation`, `SmsOperation` in `api/prisma/schema.prisma`; allocation owns a Clients endpoint, and reallocation creates a new endpoint | Retain this single number inventory and allocation history; add independent voice configuration and immutable call allocation references |
-| Provider setup | `packages/team-admin/src/sms-provider-numbers.ts` searches SMS-capable Mobile inventory and changes SMS fields; `sms-provider-region.ts` selects messaging region | Read voice capability and voice routing separately. SMS-ready is not voice-ready; do not change messaging region or invent dual capability |
+| Provider setup | `packages/team-admin/src/sms-provider-numbers.ts` searches inventory by country and number type and reads each number’s SMS and voice capabilities. `sms-provider-region.ts` selects the messaging region. | Configure voice routing only for numbers with confirmed voice support. Preserve the messaging region. |
 | Destination UI | `admin/src/components/features/sms/NumberDestination.tsx` edits one agent plus SMS mode | Reuse destination presentation with explicit SMS and Voice fields; selecting one must not change the other |
 | Admin voice | `api/src/routes/voice.ts` resolves an authorised agent/conversation or `loadPersonalAssistantState`; it now reads the caller's current UOA display name through the organisation directory. Clients in `admin/src/facades/voice/` and native iOS module speak Gemini | Extract transport-neutral context and execution without creating a browser session for a telephone caller |
 | Voice configuration | `Agent.voiceName`, `Agent.speakingStyle`; `packages/schemas/src/voice.ts` defines curated Gemini voices | Add provider/model/mode selection and provider-qualified voice IDs; preserve existing explicit Gemini settings |
@@ -400,7 +412,8 @@ and premium ranges disabled.
    separate SMS destination and Voice destination controls. The owner selector
    offers Team, My personal number, and an administrator's searchable team
    roster with avatars. Number lists show Team or Personal with the owner's
-   live UOA name. The voice dropdown starts with Texts only; a personal
+   live UOA name. The voice dropdown starts with Texts only or Calls off,
+   depending on SMS support. A personal
    number may also select the named owner's Personal Assistant. It owns
    inbound enablement, outbound enablement and authorized human transfer target.
    Voice can be off while SMS works, and vice versa. Reuse the existing number

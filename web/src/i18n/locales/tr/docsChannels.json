@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Bir cep numarası ekleyin",
+    "title": "Telefon numarası ekleme",
     "text": [
-      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altında bir numara ekler: işletmeyi ve ülkeyi seçin, ülkenin başvurusunu gönderin ve onay bekleyin, ardından bir numara seçip aylık ödeyin. Onu kullanacak ekibi seçin ve <strong>Gelen kısa mesajlar nereye gitmeli?</strong> altında <strong>Clients gelen kutusu</strong> ya da bir ajanı seçin.",
-      "Bir numarayı kullanabilecek olan herkes numarayı Clients içinde bağlar."
+      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altında bir numara ekler. Numarayı hangi ülkede istediğinizi ve başvuruyu yapan tüzel kişiyi seçin. Arama ve SMS birlikte sunuluyorsa bu seçenek önceden seçilidir. Sunulan seçeneklere göre yalnızca aramaları veya yalnızca SMS’i de seçebilirsiniz. Ardından sunulan türler arasından mobil, yerel, ulusal veya ücretsiz aranabilen bir numara türü seçin.",
+      "Ülkenin bu numara türü için hangi iş adresini ve belgeleri istediğini kontrol edin. Gerekiyorsa onay aldıktan sonra mevcut numaralardan birini seçin ve onaylamadan önce o türün aylık ücretini inceleyin.",
+      "Başlangıçta aramalar kapalıdır. Aramalar için kimin yanıtlayacağını ayrıca seçin ve arama ücretlerinin tahsil edilmesine izin verin. Numara SMS alabiliyorsa ekibi seçin ve <strong>Gelen kısa mesajlar nereye gitmeli?</strong> altında <strong>Clients gelen kutusu</strong> veya bir ajan seçin."
     ],
     "steps": [
       "<strong>Kanal ekle</strong> penceresinde <strong>SMS</strong> altındaki <strong>Bağla</strong>’ya basın.",
