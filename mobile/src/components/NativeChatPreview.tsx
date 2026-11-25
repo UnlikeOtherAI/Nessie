@@ -5,7 +5,7 @@ import { loadNativeChatView, type NativeChatAction } from '../../modules/nessie-
 import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import type { NativeShellPresentation } from './native-shell-presentation'
-import { nativeChatApiOrigin } from '../lib/native-chat-origin'
+import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
@@ -16,7 +16,7 @@ type Grant = {
   teamId: string; organizationId: string; apiOrigin: string
 }
 type Module = {
-  admit(grant: Grant, origin: string): void
+  admit(grant: Record<string, string>, origin: string): void
   retire(owner: string): void
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
@@ -88,10 +88,10 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     if (data.retire) {
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
-    } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin
-      && [data.path, data.userId, data.token, data.teamId, data.organizationId, data.generation]
-      .every(value => typeof value === 'string' && value.length > 0)) {
-      chatModule.admit(data, chatApiOrigin)
+    } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
+      const grant = nativeChatGrant(data)
+      if (!grant) return
+      chatModule.admit(grant, chatApiOrigin)
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), { owner: data.owner, path: data.path }])
     }
   }
