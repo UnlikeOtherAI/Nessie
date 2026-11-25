@@ -1,3 +1,4 @@
+import { selectNumberCountry } from './select-country.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -51,7 +52,7 @@ try {
       if (await hideHelp.isVisible()) await hideHelp.click()
       await add.click()
       const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-      await dialog.getByLabel('Number country', { exact: true }).selectOption('CZ')
+      await selectNumberCountry(page, 'CZ')
       await dialog.getByRole('button', { name: 'Next', exact: true }).click()
       const field = (label) => dialog.getByLabel(label, { exact: false })
       for (const [label, , value] of answers) {
@@ -104,7 +105,7 @@ try {
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
       await add.click()
-      await dialog.getByLabel('Number country', { exact: true }).selectOption('CZ')
+      await selectNumberCountry(page, 'CZ')
       await dialog.getByRole('button', { name: 'Next', exact: true }).click()
       await field('Representative’s last name').click()
       await page.keyboard.press('End')

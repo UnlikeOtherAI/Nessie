@@ -1,3 +1,4 @@
+import { selectNumberCountry } from './select-country.mjs'
 import assert from 'node:assert/strict'
 
 const czechBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'
@@ -13,7 +14,7 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   const choose = async (country, business = czechBusiness) => {
     await page.goto(origin + '/admin/phone-numbers')
     await page.getByRole('button', { name: 'Add number', exact: true }).click()
-    await label('Number country').selectOption(country)
+    await selectNumberCountry(page, country, { showAll: country === 'US' })
     await label('Legal business').selectOption(business)
   }
   const directory = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
@@ -33,11 +34,11 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   await choose('US')
   await messages('No matching numbers are available right now.').waitFor()
   assert.ok(await next.isDisabled())
-  await label('Number country').selectOption('FR')
+  await selectNumberCountry(page, 'FR', { showAll: true })
   await messages('Some number types could not be verified.').waitFor()
   assert.ok(await next.isDisabled())
 
-  await label('Number country').selectOption('DE')
+  await selectNumberCountry(page, 'DE', { showAll: true })
   await messages('A business address in Germany is required.').waitFor()
   await dialog.locator('summary').filter({ hasText: 'Requirements' }).click()
   await dialog.getByText('Commercial-register excerpt, trade licence or tax notification.', { exact: false }).waitFor()
