@@ -1,0 +1,20 @@
+/* The flag-only font already used by the website also draws regional pairs on Windows. */
+@font-face {
+  font-family: 'Twemoji Country Flags';
+  src: url('country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2') format('woff2');
+  font-display: swap;
+}
+
+.sms-country-flag {
+  font-family: 'Twemoji Country Flags', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.admin-input.sms-country-input {
+  padding-inline-end: 2rem;
+}
+
+.admin-input.sms-country-input.with-flag {
+  padding-inline-start: 2.75rem;
+}
