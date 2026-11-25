@@ -36,6 +36,7 @@ import {
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
+import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { chatApiOrigin, chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
@@ -158,6 +159,7 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
+  const teamPicker = useNativeTeamPicker(runScript)
   const chatPreview = useNativeChatPreview(runScript, nativeLocale)
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
@@ -228,7 +230,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      chatPreview: chatPreviewEnabled, chatApiOrigin,
+      teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled, chatApiOrigin,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -378,6 +380,10 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (msg?.type === 'nessie:team-picker') {
+      teamPicker.receive(msg, event.nativeEvent.url)
+      return
+    }
     if (msg?.type === 'nessie:menu-column' || msg?.type === 'nessie:channel-panel') {
       chatPreview.receiveColumn(msg, event.nativeEvent.url)
       return
@@ -442,7 +448,7 @@ const Shell = (): React.JSX.Element => {
       noteTransientMenu: active => {
         phoneBack.noteTransientMenu(active)
         if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
-          chatPreview.setWebMenuOpen(active)
+          chatPreview.setWebMenuOpen(active && !msg.nativePicker)
         }
       },
       openConnectorAuthorization: (url) => openConnectorAuthorizationUrl(
@@ -502,6 +508,7 @@ const Shell = (): React.JSX.Element => {
   })
 
   return (
+    <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
@@ -534,11 +541,13 @@ const Shell = (): React.JSX.Element => {
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
           onLoadEnd={() => {
+            teamPicker.documentReady(loadingUrl.current ?? sourceUri)
             chatPreview.documentReady(loadingUrl.current ?? sourceUri)
             void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            teamPicker.retire()
             chatPreview.retire()
             voicePage.current = null
             dictationDocument.current += 1
@@ -552,6 +561,7 @@ const Shell = (): React.JSX.Element => {
           }}
           onMessage={onMessage}
           onRenderProcessGone={() => {
+            teamPicker.retire()
             reportShellFailure(new Error('WebView process terminated'), 'webview.process')
             kelpie.retire(); bootRecovery.remountWebView()
           }}
@@ -570,6 +580,8 @@ const Shell = (): React.JSX.Element => {
             presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
         ) : null}
     </NativeShellFrame>
+    {teamPicker.render({ accent: presentation.accent, language: nativeLocale })}
+    </>
   )
 }
 

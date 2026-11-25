@@ -89,6 +89,7 @@ export type NativeShellMessage = {
   generation?: string
   voiceCall?: unknown
   muted?: boolean
+  nativePicker?: boolean
   teamAvatarUrl?: string
   /** `nessie:team`: the admin's avatar revision, bumped by an upload or removal. */
   teamAvatarRevision?: number

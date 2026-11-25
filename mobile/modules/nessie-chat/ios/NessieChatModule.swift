@@ -38,6 +38,7 @@ private final class ChatSessions: ObservableObject {
 public final class NessieChatModule: Module {
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
+    Constant("teamPickerVersion") { 1 }
     Function("admit") { (grant: [String: String], origin: String) in
       DispatchQueue.main.async { ChatSessions.shared.admit(grant, origin: origin) }
     }
@@ -55,6 +56,9 @@ public final class NessieChatModule: Module {
     }
     View(ChatSurfaceView.self) {
       Events("onAction")
+      Prop("teamPicker") { (view: ChatSurfaceView, json: String?) in
+        view.teamPicker.snapshot = json.flatMap { try? JSONDecoder().decode(TeamPickerSnapshot.self, from: Data($0.utf8)) }
+      }
       Prop("navigation") { (view: ChatSurfaceView, json: String?) in
         view.setNavigation(json)
       }
@@ -254,6 +258,7 @@ final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette()
   let column = MenuColumnState()
+  let teamPicker = TeamPickerState()
   let panel = ChannelPanelState()
   fileprivate let navigation = PhoneNavigationState()
   private var navigationJSON: String?
@@ -322,6 +327,13 @@ final class ChatSurfaceView: ExpoView {
   func show(_ owner: String) {
     guard displayedOwner != owner else { return }
     displayedOwner = owner
+    if owner == "team-picker" {
+      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: TeamPickerHost(state: teamPicker) {
+        [weak self] snapshot, id in
+        self?.onAction(["owner": snapshot.owner, "revision": snapshot.revision, "id": id, "value": ""])
+      }))
+      return
+    }
     if owner == "navigation" {
       host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: PhoneNavigationView(state: navigation) {
         [weak self] owner, id, value, revision in

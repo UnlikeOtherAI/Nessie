@@ -118,7 +118,7 @@ const run = async (browser, scenario, width) => {
     await otherRow.click()
     // The one waiting card, on the entry stage.
     const opening = page.locator('.entry-stage')
-    await opening.getByText('Opening your team…', { exact: true }).waitFor()
+    await opening.getByRole('status').filter({ hasText: 'Opening your team…' }).waitFor()
     assert.equal(await imageSource(opening), targetSource, 'the loading card keeps the selected row image')
     await page.waitForFunction((src) => [...document.images].some((img) =>
       img.src === src && img.complete && img.naturalWidth > 0), targetSource)

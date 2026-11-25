@@ -98,7 +98,7 @@
     "flow": "Integracija koristi tok config-JWT, a ne standardni OIDC: API poslužuje potpisani RS256 konfiguracijski dokument na <code>GET /api/auth/sso/config</code> i odgovarajući JWKS na <code>GET /.well-known/jwks.json</code>, oba na API hostu. Postavljanje se obavlja jednom: generišite RSA-2048 par ključeva i postavite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> i <code>UOA_CONTACT_EMAIL</code>; jednom kliknite dugme da pošaljete zahtjev za integraciju; nakon odobrenja na kontakt adresu stiže jednokratna veza sa tajnom klijenta; postavite <code>UOA_CLIENT_SECRET</code> i ponovo pokrenite API. <code>kid</code> mora biti jedinstven za svaku domenu.",
     "iphoneDuo": "Na iPhone Duo otvorite telefon i okrenite ga da koristite Nessie uspravno ili vodoravno. Vanjski ekran ostaje uspravan. Sva dostupna odredišta nalaze se u bočnoj traci na oba ekrana.",
     "switchHeading": "Promjena tima",
-    "switchSteps": "Odaberite ikonu tima u Nessieju, a zatim tim s liste. Pri prelasku u drugi tim Nessie koristi vašu trenutnu prijavu. Ako tim zahtijeva novu prijavu, Nessie otvara stranicu za prijavu.",
+    "switchSteps": "Odaberite ikonu tima u Nessieju, a zatim tim s liste. Pri prelasku u drugi tim Nessie koristi vašu trenutnu prijavu. Ako tim zahtijeva novu prijavu, Nessie otvara stranicu za prijavu. Na iPhoneu i iPadu kvačica označava vaš trenutni tim.",
     "switchRecovery": "Ako se pojavi greška povezivanja, pričekajte i pokušajte ponovo otvoriti tim. Ponovo se prijavite samo kada Nessie to zatraži. Ako tim nije dostupan, zamolite administratora organizacije da provjeri vaš pristup."
   },
   "domain": {

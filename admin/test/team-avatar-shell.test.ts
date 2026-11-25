@@ -93,10 +93,9 @@ test('the shell can refresh an uploaded active avatar through the current-team r
 
 test('the team menu reserves the current-team relay for active upload refreshes', () => {
   const menu = readSource('../src/layouts/admin-shell/TeamMenu.tsx')
-  assert.ok(
-    menu.includes('{...(isActive ? {} : { teamId:'),
-    'TeamMenu must omit teamId for the active row and keep it for the rest',
-  )
+  assert.match(menu, /teamId: selected \? undefined : rowRelayTeamId\(team\)/)
+  assert.match(menu, /<TeamAvatar \{\.\.\.avatar\}/, 'web rows use the shared image source')
+  assert.match(menu, /id: row.id, source: avatar/, 'native rows use the same source')
 })
 
 test('team switches retain the provider-versioned image address', () => {
