@@ -17,6 +17,7 @@
   "salesLifecycle": {
     "title": "Følg en samtale gennem salgsfaserne",
     "text": [
+      "Vælg „Ikke sendt endnu“ under Livscyklus i Udbakke for at se beskeder, der afventer gennemgang, er planlagt eller er sendt tilbage til agenten.",
       "Åbn livscyklussen i udbakken eller indbakken under Kunder. Kun faser med beskeder vises. Efter første bekræftede afsendelse bliver beskeden i udbakken som en kold kontakt. Når kunden svarer, flyttes hele samtalen til indbakken. Her kan du forberede en opfølgning til gennemgang i udbakken i den aktuelle fase.",
       "Åbn versionshistorikken under en kladde eller sendt besked for at læse tidligere versioner. Teamadministratorer redigerer faser og anvisninger under Administration › Kunder › Kundekartotek › Salgscyklus. Jev bruger anvisningerne til at klassificere relationerne."
     ]

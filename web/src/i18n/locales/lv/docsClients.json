@@ -17,6 +17,7 @@
   "salesLifecycle": {
     "title": "Sarunas virzība pa pārdošanas posmiem",
     "text": [
+      "Izsūtnes sadaļā Dzīves cikls izvēlieties “Vēl nav nosūtīts”, lai redzētu ziņojumus, kas gaida pārskatīšanu, ir ieplānoti vai atdoti aģentam.",
       "Sadaļā Klienti atveriet dzīves ciklu izsūtnē vai iesūtnē. Redzami tikai posmi, kuros ir ziņojumi. Pēc pirmās nosūtīšanas apstiprināšanas ziņojums paliek izsūtnē kā aukstais kontakts. Klienta atbilde pārvieto visu sarunu uz iesūtni. Tur varat sagatavot nākamo ziņojumu un pārskatīt to izsūtnē pašreizējā posmā.",
       "Iepriekšējās versijas varat lasīt izmaiņu vēsturē zem melnraksta vai nosūtītā ziņojuma. Komandas administratori maina posmus un norādījumus sadaļā Administrēšana › Klienti › Klientu kartītes › Pārdošanas cikls. Jev izmanto šos norādījumus klientu attiecību klasificēšanai."
     ]

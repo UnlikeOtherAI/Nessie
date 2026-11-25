@@ -25,9 +25,10 @@ type CountedStage = CommsLifecycleStage & { count?: number | undefined }
 export const lifecycleMenu = (
   id: string, label: string, stages: readonly CountedStage[], state: ClientsMenuStageState | undefined,
   row: (stage: CountedStage, count: number) => SidebarMenuRow,
+  firstRows: SidebarMenuRow[] = [],
 ): SidebarMenuItem[] => {
-  const items = stages.flatMap(stage => stage.count && stage.count > 0
-    ? [{ ...row(stage, stage.count), leading: createElement(LifecycleStageMark, { stage }) }] : [])
+  const items = [...firstRows, ...stages.flatMap(stage => stage.count && stage.count > 0
+    ? [{ ...row(stage, stage.count), leading: createElement(LifecycleStageMark, { stage }) }] : [])]
   if (!items.length && !state) return []
   return [{ id, kind: 'fold', label: label.toLocaleUpperCase(), indentChildren: true, startsOpen: true,
     children: stageChildren(id, items, state) }]

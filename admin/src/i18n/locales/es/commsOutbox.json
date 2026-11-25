@@ -10,6 +10,7 @@
     "unknown": "Puede que el borrador ya esté en la bandeja de salida. Compruébalo para continuar."
   },
   "sales": {
+    "unsent": "Aún sin enviar",
     "address": "Dirección",
     "correctionFailed": "No se pudo guardar la etapa. Comprueba la etapa actual e inténtalo de nuevo.",
     "title": "Ciclo de ventas",
@@ -119,6 +120,7 @@
     "truncated": "Se muestran los primeros 500. Responde a estos para ver el resto."
   },
   "empty": {
+    "unsent": "No hay mensajes pendientes de envío.",
     "lifecycle": "Ningún mensaje de esta etapa coincide con tus filtros.",
     "openQueue": "Abrir la cola",
     "firstTitle": "Aún no hay nada que revisar",
