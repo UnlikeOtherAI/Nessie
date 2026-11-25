@@ -1,8 +1,15 @@
 import SwiftUI
 
+func chatMessageReference(channelID: String, message: ChatValue) -> String? {
+  let root = message["rootMessageId"].text
+  let ids = [channelID, message["threadId"].text, root.isEmpty ? message.id : root, message.id]
+  guard ids.allSatisfy({ UUID(uuidString: $0) != nil }) else { return nil }
+  return ids.joined(separator: "/")
+}
+
 struct ChatCards: View {
   @Environment(\.openMessagePresenter) private var openMessage
-  let channelId: String
+  let channel: ChatValue
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
@@ -33,30 +40,29 @@ struct ChatCards: View {
     let metadata = message["metadata"]
     let pointer = metadata["agentCard"]["cardId"].text
     let ordered = components
+    let openInWeb = chatMessageReference(channelID: channel.id, message: message).map { target in
+      { openMessage(target) }
+    }
+    let needsWeb = message["requiresConfirmation"].yes || message["restrictedSources"].yes
+      || ordered.contains { !["IntegrationResults", "AgentCard"].contains($0) }
     VStack(alignment: .leading, spacing: 8) {
       ForEach(ordered, id: \.self) { component in
-        if component == "AgentCard", metadata["agentCard"]["schemaVersion"].count == 1,
+        if component == "AgentCard", metadata["agentCard"]["schemaVersion"] == .number(1),
           UUID(uuidString: pointer) != nil
         {
-          AgentCard(api: api, id: pointer, navigate: navigate)
+          AgentCard(api: api, id: pointer, navigate: navigate, openInWeb: openInWeb)
         } else if component == "IntegrationResults" {
-          integrationCards(metadata)
+          integrationCards(metadata, openInWeb: openInWeb)
         }
       }
-      if ordered.contains(where: { !["IntegrationResults", "AgentCard"].contains($0) }) {
-        let rootId = message["rootMessageId"].text
-        let path = [
-          channelId, message["threadId"].text, rootId.isEmpty ? message.id : rootId, message.id,
-        ]
-        if path.allSatisfy({ UUID(uuidString: $0) != nil }) {
-          Button(L("Open conversation")) { openMessage(path.joined(separator: "/")) }
-        }
+      if let openInWeb, needsWeb {
+        Button(L("Open conversation"), action: openInWeb)
       }
     }
   }
   private enum IntegrationResult {
     case basic(BasicChatSurface)
-    case legacy(ChatValue)
+    case legacy(LegacyIntegrationCard)
   }
 
   private func results(_ metadata: ChatValue) -> [IntegrationResult] {
@@ -72,42 +78,159 @@ struct ChatCards: View {
         {
           output.append(.basic(surface))
         }
-      } else if !item["kind"].text.isEmpty && item["kind"].text != "deep_research" {
-        output.append(.legacy(item))
+      } else if let card = LegacyIntegrationCard(item) {
+        output.append(.legacy(card))
       }
     }
     return output
   }
 
-  private func integrationCards(_ metadata: ChatValue) -> some View {
-    ForEach(Array(results(metadata).enumerated()), id: \.offset) { _, result in
+  @ViewBuilder private func integrationCards(_ metadata: ChatValue, openInWeb: (() -> Void)?) -> some View {
+    let results = results(metadata)
+    let showsActivity = channel["systemChannelType"].text == "external_agent"
+      && message["role"].text == "assistant"
+    let activity = showsActivity ? results.compactMap { result -> LegacyIntegrationCard? in
+      guard case .legacy(let card) = result, card.isActivity else { return nil }
+      return card
+    } : []
+    if !activity.isEmpty {
+      DisclosureGroup(L("Thought process")) {
+        ForEach(Array(activity.enumerated()), id: \.offset) { _, card in
+          legacyCard(card)
+        }
+      }
+    }
+    ForEach(Array(results.enumerated()), id: \.offset) { _, result in
       switch result {
-      case .basic(let surface): BasicChatCard(surface: surface)
-      case .legacy(let item):
-        VStack(alignment: .leading, spacing: 5) {
-          Text(item["title"].text).font(.headline)
-          ChatMarkdown(text: item["body"].text)
-          ForEach(item["actions"].items, id: \.self) { a in
-            let href = a["href"].text
-            if ChatDestination.owns(href) && href.split(separator: "/").count == 2
-              && ["project_board", "security_review"].contains(item["kind"].text)
-            {
-              Button(a.label) { navigate(href) }
-            } else if let url = URL(string: href), url.scheme == "https", url.user == nil,
-              url.password == nil
-            {
-              Link(a.label, destination: url)
-            }
-          }
-        }.padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+      case .basic(let surface): BasicChatCard(surface: surface, openInWeb: openInWeb)
+      case .legacy(let card):
+        if !showsActivity || !card.isActivity { legacyCard(card) }
       }
     }
   }
+
+  private func legacyCard(_ card: LegacyIntegrationCard) -> some View {
+    VStack(alignment: .leading, spacing: 5) {
+      HStack {
+        Text(card.product).foregroundStyle(.secondary)
+        Text(card.status.label).fontWeight(.semibold)
+      }.font(.caption)
+      Text(card.title).font(.headline)
+      if !card.summary.isEmpty { Text(card.summary) }
+      ForEach(Array(card.fields.enumerated()), id: \.offset) { _, field in
+        LabeledContent(field["label"].text, value: field["value"].text)
+      }
+      ForEach(Array(card.actions.enumerated()), id: \.offset) { _, action in
+        let href = card.href(action)
+        if let href, href.hasPrefix("/") {
+          Button(action["label"].text) { navigate(href) }
+        } else if let href, let url = URL(string: href) {
+          Link(action["label"].text, destination: url)
+        } else {
+          Text(action["label"].text).font(.caption)
+        }
+      }
+    }.padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+  }
 }
+
+/// The persistent result-card shape in packages/schemas/src/integrations.ts.
+private struct LegacyIntegrationCard {
+  enum Status: String {
+    case idle, queued, running, completed, failed, warning
+    case needsSetup = "needs_setup"
+
+    var label: String {
+      switch self {
+      case .idle: L("Idle")
+      case .queued: L("Queued")
+      case .running: L("Running")
+      case .needsSetup: L("Needs setup")
+      case .completed: L("Completed")
+      case .failed: L("Failed")
+      case .warning: L("Warning")
+      }
+    }
+  }
+
+  let kind: String
+  let title: String
+  let status: Status
+  let product: String
+  let summary: String
+  let isActivity: Bool
+  let fields: [ChatValue]
+  let actions: [ChatValue]
+
+  private static func nonEmpty(_ value: ChatValue) -> Bool {
+    !value.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  private static func optionalArray(_ raw: ChatValue?) -> [ChatValue]? {
+    guard let raw else { return [] }
+    guard case .array(let items) = raw else { return nil }
+    return items
+  }
+
+  init?(_ raw: ChatValue) {
+    guard case .object(let properties) = raw,
+      ["integration", "project_board", "security_review"].contains(raw["kind"].text),
+      Self.nonEmpty(raw["title"]), let status = Status(rawValue: raw["status"].text),
+      properties["role"] == nil || ["activity", "result"].contains(raw["role"].text),
+      properties["productSlug"] == nil || Self.nonEmpty(raw["productSlug"]),
+      let fields = Self.optionalArray(properties["fields"]), let actions = Self.optionalArray(properties["actions"])
+    else { return nil }
+    if let summary = properties["summary"] {
+      guard case .string = summary else { return nil }
+    }
+    let links = actions.filter { $0["type"].text != "open_deep_water_research_launcher" }
+    guard fields.allSatisfy({ Self.nonEmpty($0["label"]) && Self.nonEmpty($0["value"]) }),
+      links.allSatisfy({ action in
+        guard case .object(let fields) = action, Self.nonEmpty(action["label"]) else { return false }
+        return (fields["type"] == nil || action["type"].text == "link")
+          && (fields["href"] == nil || !action["href"].text.isEmpty)
+          && (fields["variant"] == nil || ["primary", "secondary"].contains(action["variant"].text))
+      })
+    else { return nil }
+    kind = raw["kind"].text
+    title = raw["title"].text
+    self.status = status
+    switch raw["productSlug"].text {
+    case "deep-water": product = "Deep Water"
+    case "deeptest": product = "DeepTest"
+    case "buildme": product = "buildme.live"
+    case "deepsignal": product = "DeepSignal"
+    default: product = L("Integration")
+    }
+    summary = raw["summary"].text
+    isActivity = raw["role"].text == "activity"
+    self.fields = fields
+    self.actions = links
+  }
+
+  func href(_ action: ChatValue) -> String? {
+    let raw = action["href"].text
+    guard raw.utf16.count <= 2048, !raw.contains("\\"),
+      !raw.unicodeScalars.contains(where: {
+        $0.value < 32 || $0.value == 127 || CharacterSet.whitespacesAndNewlines.contains($0)
+      })
+    else { return nil }
+    if ["project_board", "security_review"].contains(kind),
+      raw.range(of: #"^/channels/[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
+    { return raw }
+    guard raw.lowercased().hasPrefix("https://"),
+      let url = URLComponents(string: raw), let host = url.host, !host.isEmpty,
+      url.user == nil, url.password == nil
+    else { return nil }
+    return url.url?.absoluteString
+  }
+}
+
 private struct AgentCard: View {
   let api: ChatAPI
   let id: String
   let navigate: (String) -> Void
+  let openInWeb: (() -> Void)?
   @State private var card: ChatValue = .null
   @State private var values: [String: ChatValue] = [:]
   @State private var secrets: [String: String] = [:]
@@ -119,6 +242,14 @@ private struct AgentCard: View {
     card["action"].text == "respond" && card["status"].text == "open" && !busy
   }
   private var blocks: [ChatValue] { card["blocks"].items }
+  private var requiresWeb: Bool {
+    card["browserLogin"] != .null || card["portrait"] != .null || card["mailCompose"] != .null
+      || card["service"]["key"].text == "mail" || card["clientsQuestion"].yes
+      || card["actions"].items.contains { action in
+        action["collectsValues"].yes || (action["submits"].yes && !action["href"].text.isEmpty)
+          || (action["key"].text == "review" && action["href"].text.isEmpty)
+      }
+  }
   private var quickAction: ChatValue? {
     let fields = blocks.filter { ["choice", "input", "secret"].contains($0["type"].text) }
     guard card["status"].text == "open", fields.count == 1, fields[0]["type"].text == "choice",
@@ -178,8 +309,12 @@ private struct AgentCard: View {
         if !captures.isEmpty { body["secrets"] = captures }
       }
       do {
-        try await api.get("/api/agent-cards/" + id + "/respond", "POST", body)
+        let result = try await api.get("/api/agent-cards/" + id + "/respond", "POST", body)
         secrets = [:]
+        if result["executorReview"] != .null {
+          openInWeb?()
+          return
+        }
         await load()
         if !href.isEmpty { navigate(href) }
       } catch { problem = error.localizedDescription }
@@ -209,12 +344,14 @@ private struct AgentCard: View {
       return AnyView(
         DisclosureGroup(f["summary"].text) { ForEach(f["blocks"].items, id: \.self) { block($0) } })
     case "image":
-      return AnyView(
+      return AnyView(VStack(alignment: .leading) {
         ChatFile(
           api: api,
           file: .object([
             "id": f["attachmentId"], "filename": f["alt"], "hasThumbnail": .flag(true),
-          ])))
+          ]))
+        if !f["caption"].text.isEmpty { Text(f["caption"].text).font(.caption) }
+      })
     case "link":
       if let url = URL(string: f["href"].text), url.scheme == "https" {
         return AnyView(Link(label, destination: url))
@@ -231,8 +368,13 @@ private struct AgentCard: View {
           Text(label).bold()
           Text(f["destinationLabel"].text).font(.caption)
           Text(f["help"].text).font(.caption)
-          SecureField(label, text: Binding(get: { secrets[key] ?? "" }, set: { secrets[key] = $0 }))
-            .textFieldStyle(.roundedBorder).disabled(!allowed)
+          if card["status"].text == "open" {
+            SecureField(label, text: Binding(get: { secrets[key] ?? "" }, set: { secrets[key] = $0 }))
+              .textFieldStyle(.roundedBorder).disabled(!allowed)
+          } else {
+            Text(card["resolution"]["secrets"][key].text == "provided" ? L("Provided") : L("Not provided"))
+              .font(.caption).foregroundStyle(.secondary)
+          }
         })
     case "choice":
       return AnyView(
@@ -338,6 +480,34 @@ private struct AgentCard: View {
     f.dateFormat = "yyyy-MM-dd"
     return f
   }()
+  private var receiptLabel: String {
+    switch card["status"].text {
+    case "resolved":
+      return card["chatAnswer"] == .null ? L("Answered") : L("Answered in chat")
+    case "cancelled":
+      return card["chatAnswer"] == .null ? L("Cancelled") : L("Closed in chat")
+    case "expired": return L("Expired")
+    default: return L("Waiting for an answer")
+    }
+  }
+
+  @ViewBuilder private var receipt: some View {
+    let resolved = card["chatAnswer"] == .null ? card["resolution"] : card["chatAnswer"]
+    let waitingFor = card["waitingFor"].items.map(\.text).joined(separator: ", ")
+    let waiting = card["status"].text == "open" && card["action"].text == "none"
+    VStack(alignment: .leading, spacing: 3) {
+      Text(receiptLabel)
+      if waiting && !waitingFor.isEmpty { Text(waitingFor) }
+      if resolved != .null {
+        HStack {
+          if !resolved["actionLabel"].text.isEmpty { Text(resolved["actionLabel"].text) }
+          if !resolved["byName"].text.isEmpty { Text(resolved["byName"].text) }
+          if let time = chatDate(resolved["at"].text) { Text(time, style: .time) }
+        }
+      }
+    }.font(.caption).foregroundStyle(.secondary)
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       if card == .null && problem == nil { ProgressView() }
@@ -347,21 +517,24 @@ private struct AgentCard: View {
         if !card["subtitle"].text.isEmpty {
           Text(card["subtitle"].text).font(.subheadline).foregroundStyle(.secondary)
         }
-        ForEach(Array(blocks.enumerated()), id: \.offset) { _, f in if visible(f) { block(f) } }
-        if card["status"].text == "resolved" {
-          Label(card["resolution"]["actionLabel"].text, systemImage: "checkmark.circle.fill")
-            .foregroundStyle(.secondary)
-        }
-        ForEach(card["actions"].items, id: \.self) { a in
-          if a != quickAction && allowed {
-            Button(a.label) { if a["style"].text == "danger" { confirm = a } else { answer(a) } }
-              .buttonStyle(.bordered)
+        if requiresWeb {
+          if let openInWeb { Button(L("Open conversation"), action: openInWeb) }
+        } else {
+          ForEach(Array(blocks.enumerated()), id: \.offset) { _, f in if visible(f) { block(f) } }
+          receipt
+          if busy { ProgressView() }
+          ForEach(card["actions"].items, id: \.self) { a in
+            if a != quickAction && card["status"].text == "open" && card["action"].text == "respond" {
+              Button(a.label) { if a["style"].text == "danger" { confirm = a } else { answer(a) } }
+                .buttonStyle(.bordered).disabled(busy)
+            }
           }
         }
       }
       if let problem {
         Text(problem).font(.caption).foregroundStyle(.red)
         Button(L("Try again")) { Task { await load() } }
+        if let openInWeb { Button(L("Open conversation"), action: openInWeb) }
       }
     }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(
       .thinMaterial, in: RoundedRectangle(cornerRadius: 12)

@@ -70,9 +70,9 @@ struct BasicChatSurface {
           node["text"] = text
         case .object(let reference):
           guard reference.count == 1, let path = reference["@path"]?.text, path.hasPrefix("/"),
-            let text = bindings[String(path.dropFirst())]
+            bindings[String(path.dropFirst())] != nil
           else { return nil }
-          node["text"] = text
+          node["text"] = ["@path": path]
         default: return nil
         }
         if let variant = properties["variant"] {
@@ -96,7 +96,7 @@ struct BasicChatSurface {
     let surfaceMessage: [String: Any] = [
       "version": "1.0",
       "createSurface": [
-        "catalogId": Self.catalogID, "surfaceId": id, "components": nodes,
+        "catalogId": Self.catalogID, "surfaceId": id, "components": nodes, "dataModel": bindings,
       ] as [String: Any],
     ]
     guard let data = try? JSONSerialization.data(withJSONObject: surfaceMessage, options: [.sortedKeys]),
@@ -109,17 +109,47 @@ struct BasicChatSurface {
 
 struct BasicChatCard: View {
   let surface: BasicChatSurface
+  let openInWeb: (() -> Void)?
   @State private var model: SurfaceViewModel?
-  private static let catalog = BasicCatalogImplementation.makeCatalog(version: .v10)
+  @State private var unavailable = false
+
+  @MainActor private static let catalog: Catalog<ComponentImplementation> = {
+    let supported = ["Column", "Row", "Card", "Text", "Divider"]
+    let components = BasicCatalogImplementation.v10Components.filter { supported.contains($0.name) }.map { component in
+      guard component.name == "Text" else { return component }
+      // External result text is literal in the conversation, including Markdown punctuation.
+      return ComponentImplementation(api: component) { node in
+        Text(verbatim: node.string(for: "text") ?? "")
+          .font(node.string(for: "variant") == "caption" ? .caption : .body)
+          .accessibilityIdentifier("a2ui-" + node.id)
+      }
+    }
+    return Catalog(id: BasicChatSurface.catalogID, protocolVersion: .v10, components: components)
+  }()
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      if let model { Surface(viewModel: model, catalog: Self.catalog) }
+    Group {
+      if let model {
+        Surface(viewModel: model, catalog: Self.catalog)
+      } else if unavailable, let openInWeb {
+        Button(L("Open conversation"), action: openInWeb)
+      }
     }.task(id: surface.json) {
       model = nil
-      guard let message = try? MessageParser().parse(jsonString: surface.json) else { return }
+      unavailable = false
+      guard let message = try? MessageParser().parse(jsonString: surface.json) else {
+        unavailable = true
+        return
+      }
       let processor = MessageProcessor(catalogs: [Self.catalog])
       processor.process(message: message)
-      model = processor.surfaceGroupModel.surfacesMap[surface.id]
+      if let rendered = processor.surfaceGroupModel.surfacesMap[surface.id],
+        rendered.rootNode?.state == .resolved
+      {
+        model = rendered
+      } else {
+        unavailable = true
+      }
     }
   }
 }

@@ -236,6 +236,11 @@ private struct NativeChatPage: View {
   }
 }
 
+private struct InboxRow: Identifiable {
+  let id: String
+  let item: ChatValue
+}
+
 struct ChatInbox: View {
   let api: ChatAPI
   let channels: [ChatValue]
@@ -247,23 +252,53 @@ struct ChatInbox: View {
   @State private var problem: String?
   @State private var cursor: String?
   @State private var loaded = false
+  @State private var loadingMore = false
+  @State private var markingRead: Set<String> = []
+
   @MainActor private func load(_ append: Bool = false) async {
+    guard !append || (!loadingMore && cursor != nil) else { return }
+    if append { loadingMore = true }
+    defer { if append { loadingMore = false } }
+    let unreadFilter = unread
+    var target = URLComponents()
+    target.path = unreadMessages ? "/api/channels/unread" : "/api/threads/activity"
+    var query: [URLQueryItem] = unreadFilter ? [.init(name: "unread", value: "true")] : []
+    if append, let cursor { query.append(.init(name: "cursor", value: cursor)) }
+    if !query.isEmpty { target.queryItems = query }
+    guard let path = target.string else { return }
     do {
-      var p =
-        unreadMessages
-        ? "/api/channels/unread" : "/api/threads/activity" + (unread ? "?unread=true" : "")
-      if append, let cursor {
-        p +=
-          (p.contains("?") ? "&cursor=" : "?cursor=") + cursor.addingPercentEncoding(
-            withAllowedCharacters: .alphanumerics)!
-      }
-      let result = try await api.get(p)
+      let result = try await api.get(path)
       try Task.checkCancellation()
-      items = (append ? items : []) + result["items"].items
-      cursor = result["hasMore"].yes ? result["nextCursor"].text : nil
+      guard unreadFilter == unread else { return }
+      var seen = Set<String>()
+      items = ((append ? items : []) + result["items"].items).filter {
+        seen.insert(rowID($0)).inserted
+      }
+      cursor = result["hasMore"].yes && !result["nextCursor"].text.isEmpty
+        ? result["nextCursor"].text : nil
       problem = nil
       loaded = true
-    } catch  where !Task.isCancelled { problem = error.localizedDescription } catch {}
+    } catch  where !Task.isCancelled && unreadFilter == unread {
+      problem = error.localizedDescription
+    } catch {}
+  }
+
+  private func rowID(_ item: ChatValue) -> String {
+    unreadMessages ? item["channelId"].text : item["rootMessageId"].text
+  }
+
+  private func markRead(_ item: ChatValue) {
+    let root = item["rootMessageId"].text
+    guard markingRead.insert(root).inserted else { return }
+    Task {
+      defer { markingRead.remove(root) }
+      do {
+        try await api.get("/api/threads/" + item["threadId"].text + "/read", "POST", [
+          "rootMessageId": root, "lastReadMessageId": item["latestReply"].id,
+        ])
+        await load()
+      } catch { problem = error.localizedDescription }
+    }
   }
   var body: some View {
     List {
@@ -277,49 +312,48 @@ struct ChatInbox: View {
             case .status:
               if let problem {
                 Button(problem + " · " + L("Try again")) { Task { await load() } }
-              } else if loaded && items.isEmpty {
+              } else if !loaded {
+                ProgressView()
+              } else if items.isEmpty {
                 Text(L(unreadMessages ? "No unread messages" : "No thread activity yet"))
-                  .foregroundStyle(
-                    .secondary)
+                  .foregroundStyle(.secondary)
               }
             case .items:
-              ForEach(items, id: \.self) { item in
+              ForEach(items.map { InboxRow(id: rowID($0), item: $0) }) { row in
+                let item = row.item
                 if unreadMessages {
                   UnreadMessageRow(item: item) { navigate(item["href"].text) }
                 } else {
-                  let path =
-                    "/channels/" + item["channelId"].text + "/threads/" + item["threadId"].text
-                    + "/replies/" + item["rootMessageId"].text
+                  let conversation = "/channels/" + item["channelId"].text + "/threads/" + item["threadId"].text
+                  let replies = conversation + "/replies/" + item["rootMessageId"].text
+                  let title = item["threadTitle"].text
+                  let channel = channels.first { $0.id == item["channelId"].text }
+                  let channelLabel = (channel?["type"].text == "standard" ? "#" : "") + item["channelLabel"].text
                   VStack(alignment: .leading, spacing: 8) {
                     Button {
-                      navigate(path)
+                      navigate(title.isEmpty ? replies : conversation)
                     } label: {
-                      Text("#" + item["channelLabel"].text).font(.headline)
+                      VStack(alignment: .leading, spacing: 4) {
+                        Text(title.isEmpty ? channelLabel : title).font(.headline)
+                        if !title.isEmpty { Text(channelLabel).font(.caption).foregroundStyle(.secondary) }
+                      }
                     }
-
                     HStack {
-                      Button(repliesLabel(item["replyCount"].count)) { navigate(path) }
+                      Button(repliesLabel(item["replyCount"].count)) { navigate(replies) }
                       Spacer()
                       if item["unread"].yes {
-                        Button(L("Mark read")) {
-                          Task {
-                            do {
-                              try await api.get(
-                                "/api/threads/" + item["threadId"].text + "/read", "POST",
-                                ["rootMessageId": item["rootMessageId"].text])
-                              await load()
-                            } catch { problem = error.localizedDescription }
-                          }
-                        }
+                        Button(L("Mark read")) { markRead(item) }
+                          .disabled(markingRead.contains(item["rootMessageId"].text))
                       }
                     }.font(.footnote)
-                    if let channel = channels.first(where: { $0.id == item["channelId"].text }) {
+                    if let channel {
                       ChatConversation(
                         api: api, channel: channel, thread: item["threadId"].text,
                         root: item["rootMessageId"].text,
                         agents: agents, navigate: navigate, inline: true)
                     } else {
-                      Text(item["root"]["content"].text)
+                      ChatMarkdown(text: item["root"]["content"].text)
+                      ChatMarkdown(text: item["latestReply"]["content"].text)
                     }
                   }.buttonStyle(.borderless)
                 }
@@ -327,7 +361,9 @@ struct ChatInbox: View {
             }
           }
         case .pagination:
-          if cursor != nil { Button(L("Load more")) { Task { await load(true) } } }
+          if cursor != nil {
+            Button(L("Load more")) { Task { await load(true) } }.disabled(loadingMore)
+          }
         }
       }
     }.task(id: unread) { await load() }.refreshable { await load() }
@@ -340,46 +376,81 @@ struct AgentChatHome: View {
   let agent: ChatValue
   let navigate: (String) -> Void
   @State private var rows: [ChatValue] = []
-  @State private var error: String?
+  @State private var cursor: String?
+  @State private var listError: String?
+  @State private var loading = false
+  @State private var loaded = false
+  @State private var sendError: String?
   @State private var draft = ""
   @State private var busy = false
   @State private var attempt = UUID()
   private func open(_ id: String) { navigate("/channels/" + channel.id + "/threads/" + id) }
+
+  @MainActor private func load(_ append: Bool = false) async {
+    guard !loading, !append || cursor != nil else { return }
+    loading = true
+    defer { loading = false }
+    var target = URLComponents()
+    target.path = "/api/agents/" + agent.id + "/conversations"
+    var query = [URLQueryItem(name: "channelId", value: channel.id)]
+    if append, let cursor { query.append(.init(name: "cursor", value: cursor)) }
+    target.queryItems = query
+    guard let path = target.string else { return }
+    do {
+      let page = try await api.page(path)
+      try Task.checkCancellation()
+      var seen = Set<String>()
+      rows = ((append ? rows : []) + page["data"].items).filter { seen.insert($0.id).inserted }
+      let meta = page["meta"]
+      cursor = meta["hasMore"].yes && !meta["nextCursor"].text.isEmpty ? meta["nextCursor"].text : nil
+      loaded = true
+      listError = nil
+    } catch  where !Task.isCancelled { listError = error.localizedDescription } catch {}
+  }
+
   var body: some View {
     List {
       Section(L("Conversations")) {
         ForEach(rows, id: \.id) { row in
           ConversationSummaryRow(item: row) { open(row.id) }
         }
+        if let listError {
+          Button(listError + " · " + L("Try again")) { Task { await load(cursor != nil) } }
+            .disabled(loading)
+        } else if loading {
+          ProgressView()
+        } else if cursor != nil {
+          Button(L("Load more")) { Task { await load(true) } }
+        } else if loaded && rows.isEmpty {
+          Text(L("No conversations yet")).foregroundStyle(.secondary)
+        }
       }
-      if let error { Text(error).foregroundStyle(.red) }
     }.safeAreaInset(edge: .bottom) {
-      HStack {
-        TextField(L("Start a conversation"), text: $draft, axis: .vertical).textFieldStyle(
-          .roundedBorder)
-        Button {
-          Task {
-            busy = true
-            defer { busy = false }
-            do {
-              let r = try await api.get(
-                "/api/agents/" + agent.id + "/conversations", "POST",
-                ["channelId": channel.id, "message": draft, "clientMessageId": attempt.uuidString])
-              open(r["conversation"].id)
-            } catch { self.error = error.localizedDescription }
-          }
-        } label: {
-          Image(systemName: "arrow.up.circle.fill").font(.title)
-        }.disabled(busy || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-          .accessibilityLabel(L("Send message"))
+      VStack(alignment: .leading, spacing: 6) {
+        if let sendError { Text(sendError).font(.caption).foregroundStyle(.red) }
+        HStack {
+          TextField(L("Start a conversation"), text: $draft, axis: .vertical)
+            .textFieldStyle(.roundedBorder).disabled(busy)
+          Button {
+            Task {
+              busy = true
+              sendError = nil
+              defer { busy = false }
+              do {
+                let r = try await api.get(
+                  "/api/agents/" + agent.id + "/conversations", "POST",
+                  ["channelId": channel.id, "message": draft, "clientMessageId": attempt.uuidString])
+                draft = ""
+                open(r["conversation"].id)
+              } catch { sendError = error.localizedDescription }
+            }
+          } label: {
+            if busy { ProgressView() } else { Image(systemName: "arrow.up.circle.fill").font(.title) }
+          }.disabled(busy || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .accessibilityLabel(L("Send message"))
+        }
       }.padding(.horizontal).padding(.vertical, 8).background(.bar)
-    }.task {
-      do {
-        rows = try await api.get(
-          "/api/agents/" + agent.id + "/conversations?channelId=" + channel.id
-        ).items
-      } catch { self.error = error.localizedDescription }
-    }
+    }.task { await load() }.refreshable { await load() }
     .onChange(of: draft) { _ in attempt = UUID() }
   }
 }

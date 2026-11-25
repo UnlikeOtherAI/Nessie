@@ -42,11 +42,18 @@ struct ChatConversation: View {
   @State private var deleting: NamedSheet?
   @State private var eventID = ""
   @State private var editingMessage = false
+  @State private var editError: String?
+  @State private var markingUnread: Set<String> = []
   @State private var recorder: AVAudioRecorder?
   @State private var sections = false
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
-  private var canPost: Bool { channel["viewerCanPost"] != .flag(false) }
+  private var canPost: Bool {
+    guard channel["viewerCanPost"] != .flag(false) else { return false }
+    guard root != nil else { return true }
+    guard let parent else { return false }
+    return parent["deletedAt"] == .null && !parent["requiresConfirmation"].yes
+  }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
   private var mentionPrefix: String? {
     guard let word = draft.split(whereSeparator: \.isWhitespace).last, word.hasPrefix("@"),
@@ -209,11 +216,54 @@ struct ChatConversation: View {
     if let agent = agents.first(where: { $0.id == message["agentId"].text }) { return agent.label }
     return L(message["role"].text == "assistant" ? "Assistant" : "Member")
   }
+  private func markUnread(_ m: ChatValue) {
+    guard markingUnread.insert(m.id).inserted else { return }
+    let origin = m["rootMessageId"].text
+    work {
+      defer { markingUnread.remove(m.id) }
+      try await api.get(base + "/read", "POST", [
+        "rootMessageId": origin.isEmpty ? m.id : origin,
+        "lastReadMessageId": m.id, "unread": true,
+      ])
+    }
+  }
+
+  private func workEventLabel(_ kind: String) -> String? {
+    switch kind {
+    case "woken": L("Work resumed")
+    case "stopped": L("Work stopped")
+    case "document_woken": L("Work resumed by a document change")
+    case "reminder_cancelled": L("Reminder cancelled")
+    default: nil
+    }
+  }
+
+  @ViewBuilder private func transcriptRow(_ m: ChatValue) -> some View {
+    if m["role"].text == "system" {
+      let event = m["metadata"]["ticketWorkEvent"]
+      if let label = workEventLabel(event["kind"].text), !event["summary"].text.isEmpty {
+        HStack(alignment: .top) {
+          VStack(alignment: .leading) {
+            Text(label).fontWeight(.semibold)
+            Text(event["summary"].text)
+          }
+          Spacer()
+          if let date = chatDate(m["createdAt"].text) { Text(date, style: .time) }
+        }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 4)
+      }
+    } else {
+      message(m)
+    }
+  }
+
   private func message(_ m: ChatValue) -> some View {
     let author = name(m)
     let reactions = m["reactions"].items
     let user = m["userId"].text == api.userID || m["author"].id == api.userID
     let thoughtID = m["metadata"]["postedByRunId"].text
+    let readable = !m["restricted"].yes && m["deletedAt"] == .null
+    let requiresConfirmation = m["requiresConfirmation"].yes
+    let readOnly = channel["viewerCanPost"] == .flag(false)
     return HStack(alignment: .top, spacing: 10) {
       Text(author.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined())
         .font(.headline).frame(width: 34, height: 34).background(
@@ -224,6 +274,9 @@ struct ChatConversation: View {
           if let date = chatDate(m["createdAt"].text) {
             Text(date, style: .time).font(.caption).foregroundStyle(.secondary)
           }
+          if readable && m["editedAt"] != .null {
+            Text(L("(edited)")).font(.caption).foregroundStyle(.secondary)
+          }
         }
         if m["restricted"].yes {
           Label(L("Restricted message"), systemImage: "lock")
@@ -231,10 +284,10 @@ struct ChatConversation: View {
           Text(L("Message deleted")).foregroundStyle(.secondary)
         } else {
           if !m["content"].text.isEmpty { ChatMarkdown(text: m["content"].text) }
-          ChatCards(channelId: channel.id, api: api, message: m, navigate: navigate)
+          ChatCards(channel: channel, api: api, message: m, navigate: navigate)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
         }
-        if !reactions.isEmpty {
+        if !readOnly && !reactions.isEmpty {
           let glyphs = reactions.reduce(into: [String]()) { result, r in
             if !result.contains(r["emoji"].text) { result.append(r["emoji"].text) }
           }
@@ -253,7 +306,7 @@ struct ChatConversation: View {
             }
           }
         }
-        if root == nil && m["replyCount"].count > 0 {
+        if root == nil && !requiresConfirmation && m["replyCount"].count > 0 {
           Button {
             navigate(roomPath + "/replies/" + m.id)
           } label: {
@@ -263,32 +316,40 @@ struct ChatConversation: View {
         }
       }
       Spacer(minLength: 0)
-      Menu {
-        if root == nil { Button(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) } }
-        Button(L("Add reaction")) { emoji = .init(id: m.id) }
-        Button(L("Copy text")) { UIPasteboard.general.string = m["content"].text }
-        if !thoughtID.isEmpty { Button(L("Thought process")) { thought = .init(id: thoughtID) } }
-        if user && m["deletedAt"] == .null {
-          Button(L("Edit message")) {
-            edited = m["content"].text
-            edit = .init(id: m.id)
+      if readable {
+        Menu {
+          if root == nil && !requiresConfirmation && !readOnly {
+            Button(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) }
           }
-          Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
-        }
-      } label: {
-        Image(systemName: "ellipsis").padding(5)
-      }.accessibilityLabel(L("Message actions"))
+          if !readOnly { Button(L("Add reaction")) { emoji = .init(id: m.id) } }
+          if !m["content"].text.isEmpty {
+            Button(L("Copy text")) { UIPasteboard.general.string = m["content"].text }
+          }
+          if let link = api.messageLink(channelID: channel.id, message: m) {
+            Button(L("Copy link to message")) { UIPasteboard.general.string = link.absoluteString }
+          }
+          if channel["viewerIsMember"] != .flag(false) {
+            Button(L("Mark as unread")) { markUnread(m) }.disabled(markingUnread.contains(m.id))
+          }
+          if !thoughtID.isEmpty { Button(L("Thought process")) { thought = .init(id: thoughtID) } }
+          if user && !readOnly && m["role"].text == "user" {
+            if !requiresConfirmation {
+              Button(L("Edit message")) {
+                edited = m["content"].text
+                editError = nil
+                edit = .init(id: m.id)
+              }
+            }
+            Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
+          }
+        } label: {
+          Image(systemName: "ellipsis").padding(5)
+        }.accessibilityLabel(L("Message actions"))
+      }
     }.padding(.horizontal, 14).padding(.vertical, 7)
   }
   private var composer: some View {
     VStack(alignment: .leading, spacing: 6) {
-      if let error {
-        HStack {
-          Text(error).font(.caption).foregroundStyle(.red)
-          Spacer()
-          Button(L("Dismiss")) { self.error = nil }
-        }
-      }
       if root != nil {
         Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $alsoSend).font(.caption)
           .fixedSize()
@@ -355,19 +416,30 @@ struct ChatConversation: View {
       }
   }
   private var transcript: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    let visible = displayRows.filter { m in
+      m["role"].text != "system" || (workEventLabel(m["metadata"]["ticketWorkEvent"]["kind"].text) != nil
+        && !m["metadata"]["ticketWorkEvent"]["summary"].text.isEmpty)
+    }
+    return VStack(alignment: .leading, spacing: 0) {
+      if let error {
+        HStack {
+          Text(error).font(.caption).foregroundStyle(.red)
+          Spacer()
+          Button(L("Dismiss")) { self.error = nil }
+        }.padding(.horizontal, 12)
+      }
       if cursor != nil {
         Button(L("Earlier messages")) { work { try await refresh(older: true) } }.padding()
       }
-      ForEach(Array(displayRows.enumerated()), id: \.element.id) { i, m in
-        if i == 0 || !sameChatDay(displayRows[i - 1]["createdAt"].text, m["createdAt"].text) {
+      ForEach(Array(visible.enumerated()), id: \.element.id) { i, m in
+        if i == 0 || !sameChatDay(visible[i - 1]["createdAt"].text, m["createdAt"].text) {
           if let date = chatDate(m["createdAt"].text) {
             Text(date, format: .dateTime.month().day()).font(.caption.bold()).frame(
               maxWidth: .infinity
             ).padding(8)
           }
         }
-        message(m).id(m.id)
+        transcriptRow(m).id(m.id)
       }
       ForEach(runs.filter { $0.root == (root ?? "") }) { run in
         VStack(alignment: .leading) {
@@ -483,17 +555,30 @@ struct ChatConversation: View {
     .sheet(item: $thought) { run in ThoughtLog(api: api, thread: thread, run: run.id) }
     .sheet(item: $edit) { item in
       NavigationStack {
-        Form { TextEditor(text: $edited).frame(minHeight: 100) }
-          .navigationTitle(L("Edit message")).toolbar {
-            Button(L("Cancel")) { edit = nil }
-            Button(L("Save")) {
-              work {
+        Form {
+          TextEditor(text: $edited).frame(minHeight: 100).disabled(editingMessage)
+          if let editError { Text(editError).font(.caption).foregroundStyle(.red) }
+        }
+        .interactiveDismissDisabled(editingMessage)
+        .navigationTitle(L("Edit message")).toolbar {
+          Button(L("Cancel")) { edit = nil }.disabled(editingMessage)
+          Button(L("Save")) {
+            guard !editingMessage else { return }
+            editingMessage = true
+            editError = nil
+            Task {
+              defer { editingMessage = false }
+              do {
                 try await api.get(base + "/messages/" + item.id, "PATCH", ["content": edited])
-                edit = nil
-                try await refresh()
+              } catch {
+                editError = error.localizedDescription
+                return
               }
+              edit = nil
+              work { try await refresh() }
             }
-          }
+          }.disabled(editingMessage || edited.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
       }
     }
     .confirmationDialog(

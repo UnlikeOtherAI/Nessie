@@ -226,9 +226,9 @@ struct ChannelDetails: View {
                   let message = try await api.get("/api/threads/" + thread + "/messages/" + row.id)[
                     "message"]
                   let root = message["rootMessageId"].text
-                  navigate(
-                    "/channels/" + channel.id + "/threads/" + thread + "/replies/"
-                      + (root.isEmpty ? row.id : root))
+                  let room = "/channels/" + channel.id + "/threads/" + thread
+                  let target = root.isEmpty ? room : room + "/replies/" + root
+                  navigate(target + "?message=" + row.id)
                 } catch { problem = error.localizedDescription }
               }
             } label: {
