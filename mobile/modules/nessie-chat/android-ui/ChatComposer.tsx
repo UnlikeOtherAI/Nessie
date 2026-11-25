@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, AppState, Keyboard, PermissionsAndroid, ScrollView, StyleSheet, Switch,
-  Text, TextInput, View } from 'react-native'
+  Text, View } from 'react-native'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 import { label, type ChatRecord, record, string } from './conversation-model'
 import { chatMedia, type ChatMediaSelection, messagePayload, newMessageKey, readComposerDraft,
   useComposerDraft } from './ConversationDraft'
-import { ChatButton, ChatEmojiPicker, ChatSheet, type ConversationPalette } from './ConversationMedia'
+import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette } from './ConversationMedia'
 import { describeError } from './useTranscript'
 
 export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents, palette, refresh, focused, report }: {
@@ -29,6 +29,8 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
   const roomLabel = label(channel)
   const prompt = rootId ? chatText(palette, 'Reply to thread') : chatText(palette, 'Message #%@', roomLabel)
   const fallback = chatText(palette, 'Try again')
+  const accent = palette.contentAccent ?? palette.accent
+  const onAccent = palette.contentOnAccent ?? palette.onAccent
 
   useEffect(() => {
     focusVersion.current++
@@ -135,10 +137,12 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
     } finally { startingRecording.current = false }
   }
 
-  return <View style={[styles.composer, { borderTopColor: palette.muted ?? '#888' }]}>
+  return <View style={[styles.composer, { borderTopColor: palette.divider, backgroundColor: palette.surface }]}>
     {rootId ? <View style={styles.replyToggle}>
-      <Text style={{ color: palette.ink }}>{chatText(palette, 'Also send to #%@', roomLabel)}</Text>
+      <Text style={{ color: palette.text, flexShrink: 1 }}>{chatText(palette, 'Also send to #%@', roomLabel)}</Text>
       <Switch value={draft.alsoSend} onValueChange={alsoSend => update(current => ({ ...current, alsoSend }))}
+        thumbColor={draft.alsoSend ? onAccent : palette.textMuted}
+        trackColor={{ false: palette.controlPressed, true: accent }}
         disabled={disabled || recording} accessibilityLabel={chatText(palette, 'Also send to #%@', roomLabel)} />
     </View> : null}
     {availableAgents.length ? <ScrollView horizontal keyboardShouldPersistTaps="handled" style={styles.mentions}>
@@ -152,7 +156,7 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
     {draft.attachments.map(file => {
       const id = string(file.id)
       return <View key={id} style={styles.attachmentRow}>
-        <Text numberOfLines={1} style={{ color: palette.ink, flex: 1 }}>{string(file.filename)}</Text>
+        <Text numberOfLines={1} style={{ color: palette.text, flex: 1 }}>{string(file.filename)}</Text>
         <ChatButton palette={palette} icon="close" label={chatText(palette, 'Remove attachment')}
           disabled={disabled || recording} onPress={() => {
             void withAttachments(async () => {
@@ -164,20 +168,21 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
           }} />
       </View>
     })}
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: palette.controlSurface }]}>
       <ChatButton palette={palette} icon="add-circle-outline" label={chatText(palette, 'Add to message')}
         onPress={() => setMenu('files')}
         disabled={disabled || recording} />
-      <TextInput multiline editable={focused && !draft.sending && !recording} value={draft.text}
+      <ChatTextInput multiline editable={focused && !draft.sending && !recording} value={draft.text}
         accessibilityLabel={prompt}
-        placeholder={prompt} placeholderTextColor={palette.muted} style={[styles.input, { color: palette.ink }]}
+        placeholder={prompt} palette={palette} style={styles.input}
         onChangeText={text => update(current => ({ ...current, text }))} />
-      {disabled ? <ActivityIndicator color={palette.accent} style={styles.progress} />
+      {disabled ? <ActivityIndicator color={palette.link} style={styles.progress} />
         : recording || (!draft.text.trim() && !draft.attachments.length) ? (chatMedia ?
           <ChatButton palette={palette} icon={recording ? 'stop-circle' : 'mic-none'} onPress={() => { void recordVoice() }}
+            tone={recording ? 'danger' : 'plain'}
             label={chatText(palette, recording ? 'Stop recording' : 'Record voice message')} /> : null)
           : <ChatButton palette={palette} icon="arrow-upward" label={chatText(palette, 'Send message')}
-            onPress={() => { void send() }} />}
+            tone="primary" onPress={() => { void send() }} />}
     </View>
     {focused && menu === 'files' ? <ChatSheet title={chatText(palette, 'Add to message')}
       palette={palette} close={() => setMenu(null)}>
@@ -196,7 +201,7 @@ export function ChatComposer({ api, draftKey, channel, threadId, rootId, agents,
 
 const styles = StyleSheet.create({
   composer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 8, paddingVertical: 4 },
-  row: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+  row: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, borderRadius: 22, padding: 2 },
   input: { flex: 1, minHeight: 44, maxHeight: 140, paddingHorizontal: 7, paddingVertical: 9, fontSize: 16 },
   progress: { minWidth: 44, minHeight: 44 },
   replyToggle: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 8, gap: 5 },

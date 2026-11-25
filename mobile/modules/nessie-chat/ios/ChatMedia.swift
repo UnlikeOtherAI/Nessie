@@ -25,6 +25,7 @@ private struct FilePreview: UIViewControllerRepresentable {
 }
 
 struct ChatFile: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let file: ChatValue
   @State private var thumb: UIImage?
@@ -57,10 +58,13 @@ struct ChatFile: View {
             RoundedRectangle(cornerRadius: 9))
         } else {
           Label(file["filename"].text, systemImage: "paperclip")
+            .foregroundStyle(palette.text)
+            .padding(.horizontal, 9).frame(minHeight: 44)
+            .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 8))
         }
       }.disabled(busy).accessibilityLabel(file["filename"].text)
-      if busy { ProgressView() }
-      if let error { Text(error).font(.caption).foregroundStyle(.red) }
+      if busy { ProgressView().tint(palette.link) }
+      if let error { Text(error).font(.caption).foregroundStyle(palette.danger) }
     }
     .task(id: file.id) {
       guard file["mime"].text.hasPrefix("image/") || file["hasThumbnail"].yes else { return }
@@ -73,6 +77,7 @@ struct ChatFile: View {
         FilePreview(url: file.url)
           .toolbar { Button(L("Done")) { preview = nil } }
       }
+      .tint(palette.link)
     }
     .onDisappear(perform: clean)
   }
@@ -84,6 +89,7 @@ struct ChatFile: View {
   }
 }
 struct MessageFiles: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let messageID: String
   @State private var items: [ChatValue] = []
@@ -91,7 +97,7 @@ struct MessageFiles: View {
   var body: some View {
     VStack(alignment: .leading) {
       ForEach(items, id: \.id) { ChatFile(api: api, file: $0) }
-      if let error { Text(error).font(.caption).foregroundStyle(.secondary) }
+      if let error { Text(error).font(.caption).foregroundStyle(palette.danger) }
     }.task(id: messageID) {
       do { items = try await api.get("/api/messages/" + messageID + "/attachments").items } catch {
         self.error = error.localizedDescription
@@ -112,6 +118,7 @@ private struct GlyphGroup: Decodable, Identifiable {
   var id: String { name }
 }
 struct ChatEmojiSheet: View {
+  @EnvironmentObject private var palette: ChatPalette
   let select: (String) -> Void
   @State private var query = ""
   @State private var tone = 0
@@ -142,13 +149,14 @@ struct ChatEmojiSheet: View {
                     .accessibilityLabel(entry.name)
                 }
               } header: {
-                Text(L(group.name)).font(.caption.bold()).frame(
+                Text(L(group.name)).font(.caption.bold()).foregroundStyle(palette.textMuted).frame(
                   maxWidth: .infinity, alignment: .leading)
               }
             }
           }
         }.padding()
-      }.searchable(text: $query, prompt: L("Search emoji")).navigationTitle(L("Emoji"))
+      }.background(palette.surface)
+        .searchable(text: $query, prompt: L("Search emoji")).navigationTitle(L("Emoji"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
           Menu {
@@ -165,11 +173,12 @@ struct ChatEmojiSheet: View {
             Image(systemName: "slider.horizontal.3")
           }
         }
-    }
+    }.tint(palette.link)
   }
 }
 
 struct ChannelDetails: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let channel: ChatValue
   let section: String
@@ -210,16 +219,20 @@ struct ChannelDetails: View {
   var body: some View {
     List {
       if section == "info" {
-        LabeledContent(L("Name"), value: channel.label)
-        if !channel["description"].text.isEmpty { Text(channel["description"].text) }
-        if !channel["topic"].text.isEmpty { Text(channel["topic"].text) }
+        LabeledContent(L("Name"), value: channel.label).listRowBackground(palette.surface)
+        if !channel["description"].text.isEmpty {
+          Text(channel["description"].text).listRowBackground(palette.surface)
+        }
+        if !channel["topic"].text.isEmpty { Text(channel["topic"].text).listRowBackground(palette.surface) }
       } else {
         if section == "search" {
-          TextField(L("Search messages"), text: $query).accessibilityLabel(L("Search messages"))
+          TextField(L("Search messages"), text: $query,
+            prompt: Text(L("Search messages")).foregroundColor(palette.textMuted))
+            .accessibilityLabel(L("Search messages")).listRowBackground(palette.controlSurface)
         }
         ForEach(rows, id: \.id) { row in
           if section == "files" {
-            ChatFile(api: api, file: row)
+            ChatFile(api: api, file: row).listRowBackground(palette.surface)
           } else {
             Button {
               Task {
@@ -236,18 +249,26 @@ struct ChannelDetails: View {
             } label: {
               VStack(alignment: .leading) {
                 Text(row["authorName"].text).font(.headline)
-                Text(row["snippet"].text)
+                Text(row["snippet"].text).foregroundStyle(palette.textMuted)
               }
-            }
+            }.listRowBackground(palette.surface)
           }
         }
         if loaded && rows.isEmpty {
           Text(L(section == "files" ? "No files yet" : "No matching messages")).foregroundStyle(
-            .secondary)
+            palette.textMuted).listRowBackground(palette.surface)
         }
-        if cursor != nil { Button(L("Load more")) { Task { await load(append: true) } } }
-        if let problem { Button(problem + " · " + L("Try again")) { Task { await load() } } }
+        if cursor != nil {
+          Button(L("Load more")) { Task { await load(append: true) } }.listRowBackground(palette.surface)
+        }
+        if let problem {
+          Button(problem + " · " + L("Try again")) { Task { await load() } }
+            .foregroundStyle(palette.danger).listRowBackground(palette.surface)
+        }
       }
-    }.task(id: query) { await load() }
+    }
+    .foregroundStyle(palette.text).tint(palette.link)
+    .scrollContentBackground(.hidden).background(palette.surface)
+    .task(id: query) { await load() }
   }
 }

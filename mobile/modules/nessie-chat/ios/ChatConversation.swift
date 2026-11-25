@@ -38,6 +38,7 @@ struct ChatTranscriptPage {
 }
 
 struct ChatConversation: View {
+  @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let thread: String
@@ -290,7 +291,7 @@ struct ChatConversation: View {
           }
           Spacer()
           if let date = chatDate(m["createdAt"].text) { Text(date, style: .time) }
-        }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 18).padding(.vertical, 4)
+        }.font(.caption).foregroundStyle(palette.textMuted).padding(.horizontal, 18).padding(.vertical, 4)
       }
     } else {
       message(m)
@@ -306,23 +307,21 @@ struct ChatConversation: View {
     let requiresConfirmation = m["requiresConfirmation"].yes
     let readOnly = channel["viewerCanPost"] == .flag(false)
     return HStack(alignment: .top, spacing: 10) {
-      Text(author.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined())
-        .font(.headline).frame(width: 34, height: 34).background(
-          .tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 8))
+      ChatAvatar(name: author, photo: "", size: 34, background: palette.controlSurface, foreground: palette.text)
       VStack(alignment: .leading, spacing: 5) {
         HStack(alignment: .firstTextBaseline) {
-          Text(author).font(.subheadline.bold())
+          Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
           if let date = chatDate(m["createdAt"].text) {
-            Text(date, style: .time).font(.caption).foregroundStyle(.secondary)
+            Text(date, style: .time).font(.caption).foregroundStyle(palette.textMuted)
           }
           if readable && m["editedAt"] != .null {
-            Text(L("(edited)")).font(.caption).foregroundStyle(.secondary)
+            Text(L("(edited)")).font(.caption).foregroundStyle(palette.textMuted)
           }
         }
         if m["restricted"].yes {
-          Label(L("Restricted message"), systemImage: "lock")
+          Label(L("Restricted message"), systemImage: "lock").foregroundStyle(palette.textMuted)
         } else if m["deletedAt"] != .null {
-          Text(L("Message deleted")).foregroundStyle(.secondary)
+          Text(L("Message deleted")).foregroundStyle(palette.textMuted)
         } else {
           if !m["content"].text.isEmpty { ChatMarkdown(text: m["content"].text) }
           ChatCards(channel: channel, api: api, message: m, navigate: navigate)
@@ -340,8 +339,9 @@ struct ChatConversation: View {
                   react(m.id, glyph)
                 } label: {
                   Text(glyph + " " + String(matches.count)).font(.caption)
-                    .padding(.horizontal, 9).padding(.vertical, 4).background(
-                      .thinMaterial, in: Capsule())
+                    .foregroundStyle(palette.text)
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .background(palette.controlSurface, in: Capsule())
                 }.accessibilityLabel(L("Reaction") + " " + glyph)
               }
             }
@@ -352,7 +352,7 @@ struct ChatConversation: View {
             navigate(roomPath + "/replies/" + m.id)
           } label: {
             Label(repliesLabel(m["replyCount"].count), systemImage: "bubble.left.and.bubble.right")
-              .font(.footnote.weight(.semibold))
+              .font(.footnote.weight(.semibold)).foregroundStyle(palette.text)
           }
         }
       }
@@ -384,16 +384,18 @@ struct ChatConversation: View {
             Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
           }
         } label: {
-          Image(systemName: "ellipsis").padding(5)
+          Image(systemName: "ellipsis").foregroundStyle(palette.text).padding(5)
         }.accessibilityLabel(L("Message actions"))
       }
     }.padding(.horizontal, 14).padding(.vertical, 7)
   }
   private var composer: some View {
-    VStack(alignment: .leading, spacing: 6) {
+    let placeholder = root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread")
+    return VStack(alignment: .leading, spacing: 6) {
       if root != nil {
         Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $composerDraft.alsoSend)
           .font(.caption)
+          .foregroundStyle(palette.text).tint(palette.contentAccent)
           .fixedSize().disabled(composerDraft.sending)
       }
       if let prefix = mentionPrefix {
@@ -407,14 +409,14 @@ struct ChatConversation: View {
                 composerDraft.text =
                   String(composerDraft.text.dropLast(prefix.count + 1)) + "@" + agent.label + " "
                 composerDraft.mentions[agent.id] = agent.label
-              }.disabled(composerDraft.sending)
+              }.tint(palette.link).disabled(composerDraft.sending)
             }
           }
         }
       }
       ForEach(composerDraft.attachments, id: \.id) { f in
         HStack {
-          Label(f["filename"].text, systemImage: "paperclip").font(.footnote)
+          Label(f["filename"].text, systemImage: "paperclip").font(.footnote).foregroundStyle(palette.text)
           Button {
             composerDraft.attachmentBusy = true
             work {
@@ -423,7 +425,7 @@ struct ChatConversation: View {
               composerDraft.attachments.removeAll { $0.id == f.id }
             }
           } label: {
-            Image(systemName: "xmark.circle")
+            Image(systemName: "xmark.circle").foregroundStyle(palette.text).frame(width: 44, height: 44)
           }.accessibilityLabel(L("Remove attachment"))
             .disabled(composerDraft.sending || composerDraft.attachmentBusy)
         }
@@ -432,28 +434,36 @@ struct ChatConversation: View {
         Button {
           more = true
         } label: {
-          Image(systemName: "plus.circle").font(.title2)
+          Image(systemName: "plus.circle").font(.title2).foregroundStyle(palette.text).frame(width: 44, height: 44)
         }.accessibilityLabel(L("Add to message"))
           .disabled(composerDraft.sending || composerDraft.attachmentBusy)
         TextField(
-          root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread"),
-          text: $composerDraft.text, axis: .vertical
+          placeholder,
+          text: $composerDraft.text,
+          prompt: Text(placeholder).foregroundColor(palette.textMuted),
+          axis: .vertical
         )
+        .foregroundStyle(palette.text).tint(palette.link)
         .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(composerDraft.sending)
         if composerDraft.attachmentBusy {
-          ProgressView()
+          ProgressView().tint(palette.link).frame(width: 44, height: 44)
         } else if composerDraft.text.isEmpty && composerDraft.attachments.isEmpty {
           Button {
             listen()
           } label: {
             Image(systemName: recorder == nil ? "mic" : "stop.circle.fill").font(.title2)
+              .foregroundStyle(recorder == nil ? palette.text : palette.danger)
+              .frame(width: 44, height: 44)
           }.accessibilityLabel(L(recorder == nil ? "Record voice message" : "Stop recording"))
         } else {
-          Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title) }.disabled(
-            composerDraft.sending || !canPost
-          ).accessibilityLabel(L("Send message"))
+          Button(action: send) {
+            Image(systemName: "arrow.up").font(.headline).foregroundStyle(palette.contentOnAccent)
+              .frame(width: 36, height: 36).background(palette.contentAccent, in: Circle())
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .disabled(composerDraft.sending || !canPost).accessibilityLabel(L("Send message"))
         }
-      }.padding(8).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+      }.padding(8).background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 20))
     }.padding(.horizontal, 12).padding(.vertical, 6)
       .confirmationDialog(L("Add to message"), isPresented: $more) {
         Button(L("Photos and videos")) { showPhotos = true }
@@ -469,7 +479,7 @@ struct ChatConversation: View {
     return VStack(alignment: .leading, spacing: 0) {
       if let error {
         HStack {
-          Text(error).font(.caption).foregroundStyle(.red)
+          Text(error).font(.caption).foregroundStyle(palette.danger)
           Spacer()
           Button(L("Dismiss")) { self.error = nil }
         }.padding(.horizontal, 12)
@@ -480,7 +490,7 @@ struct ChatConversation: View {
       ForEach(Array(visible.enumerated()), id: \.element.id) { i, m in
         if i == 0 || !sameChatDay(visible[i - 1]["createdAt"].text, m["createdAt"].text) {
           if let date = chatDate(m["createdAt"].text) {
-            Text(date, format: .dateTime.month().day()).font(.caption.bold()).frame(
+            Text(date, format: .dateTime.month().day()).font(.caption.bold()).foregroundStyle(palette.textMuted).frame(
               maxWidth: .infinity
             ).padding(8)
           }
@@ -490,13 +500,13 @@ struct ChatConversation: View {
       ForEach(runs.filter { $0.root == (root ?? "") }) { run in
         VStack(alignment: .leading) {
           HStack {
-            ProgressView()
+            ProgressView().tint(palette.link)
             Button(L("Thinking…")) { thought = .init(id: run.id) }
           }
           if !run.text.isEmpty { ChatMarkdown(text: run.text) }
           Button(L("Stop")) {
             work { try await api.get("/api/runs/" + run.id + "/cancel", "POST", [:]) }
-          }
+          }.tint(palette.danger)
         }.padding()
       }
       Color.clear.frame(height: 1).id("end")
@@ -535,6 +545,8 @@ struct ChatConversation: View {
         }
       }
     }
+    .foregroundStyle(palette.text).tint(palette.link)
+    .background(palette.surface)
     .task(id: [api.owner, thread, root ?? ""]) {
       if inline {
         do { try await refresh() } catch  where !Task.isCancelled {
@@ -596,8 +608,13 @@ struct ChatConversation: View {
       NavigationStack {
         Form {
           TextEditor(text: $edited).frame(minHeight: 100).disabled(editingMessage)
-          if let editError { Text(editError).font(.caption).foregroundStyle(.red) }
+            .foregroundStyle(palette.text).scrollContentBackground(.hidden)
+            .listRowBackground(palette.controlSurface)
+          if let editError {
+            Text(editError).font(.caption).foregroundStyle(palette.danger).listRowBackground(palette.surface)
+          }
         }
+        .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
         .interactiveDismissDisabled(editingMessage)
         .navigationTitle(L("Edit message")).toolbar {
           Button(L("Cancel")) { edit = nil }.disabled(editingMessage)
@@ -641,17 +658,24 @@ private func sameChatDay(_ a: String, _ b: String) -> Bool {
   String(a.prefix(10)) == String(b.prefix(10))
 }
 struct ChatMarkdown: View {
+  @EnvironmentObject private var palette: ChatPalette
   let text: String
+  private var formatted: AttributedString {
+    var content = (try? AttributedString(
+      markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+      ?? AttributedString(text)
+    for run in content.runs where run.link != nil {
+      content[run.range].foregroundColor = palette.link
+    }
+    return content
+  }
   var body: some View {
-    Text(
-      (try? AttributedString(
-        markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-        ?? AttributedString(text)
-    )
-    .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+    Text(formatted).foregroundStyle(palette.text)
+      .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 struct ThoughtLog: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let thread: String
   let run: String
@@ -663,12 +687,15 @@ struct ThoughtLog: View {
   var body: some View {
     NavigationStack {
       List {
-        if let error { Text(error) }
-        ForEach(record["entries"].items, id: \.id) { item in Text(item["content"].text) }
+        if let error { Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface) }
+        ForEach(record["entries"].items, id: \.id) { item in
+          Text(item["content"].text).foregroundStyle(palette.text).listRowBackground(palette.surface)
+        }
         if record["steeringRequesterUserId"].text == api.userID
           && record["run"]["status"].text == "running"
         {
-          TextField(L("Add a thought"), text: $steer)
+          TextField(L("Add a thought"), text: $steer, prompt: Text(L("Add a thought")).foregroundColor(palette.textMuted))
+            .foregroundStyle(palette.text).listRowBackground(palette.controlSurface)
           Button(L("Send")) {
             Task {
               sending = true
@@ -680,9 +707,11 @@ struct ThoughtLog: View {
                 steer = ""
               } catch { self.error = error.localizedDescription }
             }
-          }.disabled(steer.isEmpty || sending)
+          }.disabled(steer.isEmpty || sending).listRowBackground(palette.surface)
         }
-      }.navigationTitle(L("Thought process")).toolbar { Button(L("Done")) { dismiss() } }
+      }
+      .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
+      .navigationTitle(L("Thought process")).toolbar { Button(L("Done")) { dismiss() } }
     }.task {
       while !Task.isCancelled {
         do {
@@ -699,6 +728,7 @@ struct ThoughtLog: View {
 }
 
 struct ChatSectionsPicker: View {
+  @EnvironmentObject private var palette: ChatPalette
   @Environment(\.channelSectionAction) private var selectSection
   let choices: ChannelPanel?
   let openFiles: () -> Void
@@ -725,12 +755,12 @@ struct ChatSectionsPicker: View {
           }
         } label: {
           Label(L("Messages"), systemImage: "bubble.left").font(
-            .subheadline.weight(.semibold))
+            .subheadline.weight(.semibold)).foregroundStyle(palette.text)
         }
         Spacer()
       }
       .padding(.horizontal).padding(.vertical, 8)
-      Divider()
+      Divider().overlay(palette.divider)
     }
   }
 }
