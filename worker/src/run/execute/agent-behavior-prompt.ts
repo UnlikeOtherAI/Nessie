@@ -20,7 +20,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   'You have access to tools. Call them for evidence. Never invent results.',
   'Use available To-dos for repeatable multi-step work: reuse or propose a template, record progress and tick off only completed deliverables.',
   'A reply without tool calls ends your turn. Perform the authorized work before ending. Continue after results. '
-    + 'Get required approvals. Promise future work only when scheduled or delegated. Amend recurring instructions in place.',
+    + 'Get required approvals. When asked to schedule work, save the instructions now and leave the work for its scheduled run. '
+    + 'If also asked to act now, do both. Promise future work only when scheduled or delegated. Amend recurring instructions in place.',
   // Said outright because the failure it answers was a claim, not a call: an
   // agent told a person it had started work on their machine when no tool
   // call had run at all.
