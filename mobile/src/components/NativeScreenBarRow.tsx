@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useMemo, useRef } from 'react'
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import Svg, { Path } from 'react-native-svg'
 import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
 import { IpadNativeAccountButton, type IpadNativeAccount } from './IpadNativeAccountMenu'
 import { NativeFocusModeButton } from './NativeFocusModeButton'
 import { NativeTeamAvatar } from './NativeTeamAvatar'
+import { rememberAndroidTeamPickerTrigger } from './NativeTeamPicker'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
 import { partitionNativeScreenBarItems } from '../lib/native-screen-bar'
 import { useNativeCopy } from '../i18n/native'
@@ -43,6 +44,7 @@ export const NativeScreenBarRow = ({
   onAction, onBack, onMenu, teamAvatarUrl, teamName,
 }: NativeScreenBarRowProps): React.JSX.Element => {
   const copy = useNativeCopy()
+  const teamTrigger = useRef<View>(null)
   const { visible, overflow } = useMemo(
     () => partitionNativeScreenBarItems(bar?.items ?? [], slotBudget), [bar, slotBudget],
   )
@@ -100,8 +102,16 @@ export const NativeScreenBarRow = ({
   return (
     <View style={[styles.content, team ? { paddingHorizontal: 12 } : null]}>
       {!showLeading ? null : team ? (
-        <Pressable accessibilityLabel={bar.leading?.label} accessibilityRole="button"
-          onPress={() => layerKey && onAction(layerKey, 'team', '16')}
+        <Pressable accessibilityLabel={bar.leading?.label} accessibilityRole="button" ref={teamTrigger}
+          onPress={() => {
+            if (!layerKey) return
+            if (Platform.OS === 'android') rememberAndroidTeamPickerTrigger(() => {
+              if (!teamTrigger.current) return
+              teamTrigger.current.focus()
+              AccessibilityInfo.sendAccessibilityEvent(teamTrigger.current, 'focus')
+            })
+            onAction(layerKey, 'team', '16')
+          }}
           style={({ pressed }) => [styles.team, pressed ? { opacity: 0.6 } : null]}>
           <NativeTeamAvatar backgroundColor={withOpacity(accentColor, 0.45)} imageUrl={teamAvatarUrl}
             label={teamName ?? copy.account.team} size={30} textColor={headerText} />
