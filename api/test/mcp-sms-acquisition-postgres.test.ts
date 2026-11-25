@@ -101,6 +101,7 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
         } })
         const body = await response.json()
         assert.equal(response.status, 200, JSON.stringify(body))
+        assert.ok(body && typeof body === 'object' && 'data' in body)
         return body.data
       }
 
@@ -112,6 +113,18 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.equal(teamNumbers.numbers[0]?.canManage, false)
       assert.deepEqual(teamNumbers.applications, [])
       assert.ok((await use('countries')).some((row: { country: string }) => row.country === 'CZ'))
+      const offers = await use('countries', { country: 'CZ' })
+      assert.deepEqual(await read('countries/CZ/numbers'), offers)
+      assert.equal(offers.incomplete, false)
+      assert.ok(offers.numbers.some((row: { numberType: string; sms: boolean; voice: boolean }) =>
+        row.numberType === 'national' && !row.sms && row.voice))
+      fixture.transport.controls.localRentalTypes = []
+      const partial = await use('countries', { country: 'CZ' })
+      assert.equal(partial.incomplete, true)
+      assert.deepEqual(partial.numbers.map((row: { numberType: string }) => row.numberType), ['mobile'])
+      fixture.transport.controls.localRentalTypes = ['local', 'national']
+      const national = { country: 'CZ', numberType: 'national' }
+      assert.equal((await use('eligibility', national)).state, 'application')
       assert.equal((await use('eligibility', { country: 'CZ' })).state, 'application')
       assert.equal((await use('register_lookup', { country: 'CZ', number: '00006947' })).match.legalName,
         'Ministerstvo financí')
@@ -119,6 +132,17 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       const { id: applicationId } = await use('application_start', {
         country: 'CZ', businessId: fixture.application.businessId,
       })
+      const nationalApplication = await use('application_start', { ...national, businessId: fixture.application.businessId })
+      assert.notEqual(nationalApplication.id, applicationId)
+      assert.equal((await directory()).applications.find(row => row.id === nationalApplication.id)?.numberType, 'national')
+      const nationalInventory = await use('inventory', { applicationId: nationalApplication.id, requireVoice: true })
+      assert.deepEqual(nationalInventory.numbers.map((row: { number: string }) => row.number), ['+420910000123'])
+      assert.equal(nationalInventory.monthlyQuote, null, 'A GB mobile quote cannot price a CZ national number')
+      assert.deepEqual((await use('inventory', { applicationId: nationalApplication.id, requireSms: true })).numbers, [])
+      await use('number_purchase', { applicationId: nationalApplication.id, number: '+420910000123',
+        name: 'Voice', description: '', quoteId: quote.id, addressId: null, idempotencyKey: randomUUID(),
+        requireSms: false, requireVoice: true }, { refusal: 'APPROVAL_REQUIRED' })
+      assert.equal(payments.size, 0)
       const application = async () => {
         const row = (await directory()).applications.find(item => item.id === applicationId)
         assert.ok(row)
@@ -132,7 +156,8 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
         applicationId, idempotencyKey: randomUUID(), customerName: 'Fixture company',
         street: '1 Example Street', city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB',
       }, { refusal: 'ADDRESS_UNCERTAIN' })
-      const address = (await directory()).businesses.find(row => row.id === fixture.application.businessId)?.addresses[0]
+      const business = (await directory()).businesses.find(row => row.id === fixture.application.businessId)
+      const address = business?.addresses[0]
       assert.ok(address?.operationId)
       assert.equal(address.state, 'uncertain')
       const { id: addressId, operationId: addressOperation } = address
@@ -175,12 +200,14 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.equal((await directory()).applications.find(item => item.id === disposable.id)?.status, 'cancelled')
 
       const approved = fixture.application.id
-      const inventory = SmsInventorySchema.parse(await use('inventory', { applicationId: approved, allowCalls: false }))
+      const inventory = SmsInventorySchema.parse(await use('inventory', { applicationId: approved }))
+      assert.deepEqual((await use('inventory', { applicationId: approved, requireVoice: true })).numbers, [])
       assert.equal(inventory.monthlyQuote?.amount, '5.50')
       const selected = inventory.numbers[0]
       assert.ok(selected)
       const purchase = await use('number_purchase', {
-        applicationId: approved, number: selected.number, allowCalls: false, addressId,
+        applicationId: approved, number: selected.number, requireSms: true, requireVoice: false,
+        allowCalls: false, addressId,
         name: 'Support SMS', description: '', quoteId: quote.id, idempotencyKey: randomUUID(),
       })
       assert.equal(purchase.checkoutUrl, checkoutUrl)
@@ -196,6 +223,33 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.equal((await use('payment_cancel', operation)).state, 'cancelled')
       assert.equal((await use('payment_status', operation)).paymentState, 'ended')
       assert.equal(payments.size, 1, 'Continuation preserves the original payment operation')
+      const nationalRow = await prisma.smsApplication.findUniqueOrThrow({ where: { id: nationalApplication.id } })
+      const nationalBundle = 'BU' + randomUUID().replaceAll('-', '')
+      const bundles = fixture.transport.resources.bundles
+      bundles.set(nationalBundle, { ...bundles.get(fixture.transport.bundleSid),
+        sid: nationalBundle, regulation_sid: nationalRow.regulationSid })
+      await prisma.smsApplication.update({ where: { id: nationalRow.id }, data: { status: 'approved', bundleSid: nationalBundle } })
+      const nationalQuote = { ...quote, id: 'fixture-national', country: 'CZ', numberType: 'national' as const,
+        rateBasis: 'monthly_number' as const }
+      fixture.setBilling({
+        authority: { quote: async () => [nationalQuote], verify: async ({ country, numberType, quoteId }) => {
+          assert.deepEqual({ country, numberType, quoteId }, { ...national, quoteId: nationalQuote.id })
+          return nationalQuote
+        } },
+        beginNumber: async (id, quoteId, phoneNumber) => {
+          assert.equal(quoteId, nationalQuote.id)
+          return { ...payment(id, phoneNumber), paymentQuote: nationalQuote }
+        },
+        numberStatus: async () => { throw new Error('Unexpected status request') },
+      })
+      const voiceOffer = await use('inventory', { applicationId: nationalRow.id, requireVoice: true })
+      assert.equal(voiceOffer.monthlyQuote.id, nationalQuote.id)
+      const voicePurchase = await use('number_purchase', { applicationId: nationalRow.id,
+        number: voiceOffer.numbers[0].number, name: 'Calls', description: '', quoteId: voiceOffer.monthlyQuote.id,
+        addressId: null, requireSms: false, requireVoice: true, idempotencyKey: randomUUID() })
+      assert.equal(voicePurchase.state, 'awaiting_payment')
+      const held = await prisma.smsNumber.findUniqueOrThrow({ where: { id: voicePurchase.id } })
+      assert.deepEqual([held.smsCapable, held.voiceCapable, held.voiceAllowed], [false, true, false])
       assert.equal(fixture.transport.requests.some(row => row.method === 'POST'
         && row.path.endsWith('/IncomingPhoneNumbers.json')), false, 'An open checkout does not acquire a number')
 
