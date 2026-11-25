@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { readNativeShellInfo } from '../../lib/native-shell'
 import { readTeamContentContext, isCurrentTeamContent } from '../../lib/team-content-context'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
 import { useTeamSelect } from './useTeamSelect'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -25,12 +26,14 @@ export function NativeIphoneChat({ path, close, logout }: {
   path: string; close?: () => void; logout: () => void
 }) {
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
+  const { toggleFocusMode, updating } = useFocusMode()
   const open = useOpenRoute()
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
   const current = useRef({ open, close, logout, refreshAccessToken,
-    listSignedInAccounts, switchAccount, select, teams })
-  current.current = { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount, select, teams }
+    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
+  current.current = { open, close, logout, refreshAccessToken,
+    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
   const signedIn = Boolean(token)
@@ -62,6 +65,7 @@ export function NativeIphoneChat({ path, close, logout }: {
         const team = teams.find(t => t.teamId === info.value)
         if (team) void select(team)
       }
+      if (info.id === 'focus' && !current.current.updating) current.current.toggleFocusMode()
       if (info.id === 'close') close?.()
       if (info.id === 'logout') { close?.(); logout() }
       if (info.id === 'renew' && sessionMode === 'renewable') void refreshAccessToken().catch(retire)

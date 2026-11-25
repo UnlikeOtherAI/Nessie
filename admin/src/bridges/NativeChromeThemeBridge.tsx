@@ -86,16 +86,18 @@ export const NativeChromeThemeBridge = () => {
       const shell = frame?.classList.contains('focus-mode')
         ? frame.querySelector(':scope > .admin-shell')
         : null
-      const shellBackground = shell ? getComputedStyle(shell).backgroundColor : ''
+      const shellStyle = shell ? getComputedStyle(shell) : null
+      const shellBackground = shellStyle?.backgroundColor ?? ''
       const focusSurface = shell && !isTransparentColour(shellBackground) ? shellBackground : null
       // Only the React Native shell floats a creation sheet over the list; a
       // palette posted while no list is mounted leaves the last one in place.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
       const listPalette = list ? readNativeListPalette(getComputedStyle(list))
         : iosPhone && shellInfo?.chatPreview === 2 ? {
-          listSurface: focusSurface ?? palette.getPropertyValue('--sb').trim(),
+          listSurface: palette.getPropertyValue('--sb').trim(),
           listText: chrome.text,
           listTextMuted: chrome.textMuted,
+          ...(shellStyle ? readNativeListPalette(shellStyle) : null),
         } : null
       postPalette(
         bridge,

@@ -1,7 +1,7 @@
 import { useEffect, type PropsWithChildren, type RefObject } from 'react'
-import { Platform, StyleSheet, View } from 'react-native'
+import { AppState, Platform, StyleSheet, View } from 'react-native'
 import { BlurTargetView } from 'expo-blur'
-import { StatusBar } from 'expo-status-bar'
+import { setStatusBarStyle, StatusBar } from 'expo-status-bar'
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import { NativeCopyProvider, type NativeCopy } from '../i18n/native'
 import type { NativeShellDisplay } from '../lib/use-native-shell-display'
@@ -29,6 +29,7 @@ import {
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNativeTabRail'
 import { IpadNativeChrome } from './IpadNativeChrome'
+import { chatPreviewEnabled } from './NativeChatPreview'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
@@ -42,6 +43,7 @@ const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 type Props = PropsWithChildren<{
   nativeChatActive?: boolean
+  renderNativeChat: (presentation: NativeShellPresentation) => React.ReactNode
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
@@ -62,7 +64,7 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index,
+  nativeChatActive, renderNativeChat, blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs,
@@ -183,17 +185,33 @@ export const NativeShellFrame = ({
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 
+  const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
+  useEffect(() => {
+    if (!chatPreviewEnabled || initialLoadPending || !hasNativeStatusBackdrop) return
+    // UIKit can restore its default ink when a sheet or navigation controller leaves.
+    // RN deduplicates identical StatusBar props, even across that handoff.
+    const restore = () => setStatusBarStyle(barStyle, false)
+    const frame = requestAnimationFrame(restore)
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') restore()
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      subscription.remove()
+    }
+  }, [barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive])
+
   return (
     <NativeCopyProvider value={nativeCopy}>
     <View style={[styles.fill, { backgroundColor: bg }]}>
-      <StatusBar style={statusBarStyleForNativeBackdrop(
-        hasNativeStatusBackdrop,
-        nativeStatusBackdropIsDark,
-        statusBarStyle,
-      )} />
+      <StatusBar animated style={barStyle} />
 
+      {nativeChatActive && (
+        <View pointerEvents="none" style={{ height: insets.top, backgroundColor: phoneHeaderSurface }} />
+      )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
         {children}
+        {!connectionRecoveryVisible && renderNativeChat(focusedPresentation)}
       </BlurTargetView>
 
       {/* After the WebView layer, not before it: the dock floats over a frame

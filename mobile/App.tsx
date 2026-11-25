@@ -498,6 +498,9 @@ const Shell = (): React.JSX.Element => {
 
   return (
     <NativeShellFrame nativeChatActive={chatPreview.active}
+      renderNativeChat={theme => chatPreview.render(
+        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme,
+      )}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
@@ -556,9 +559,6 @@ const Shell = (): React.JSX.Element => {
           webRef={webRef}
           webviewKey={bootRecovery.webviewKey}
         />
-        {!connectionRecoveryVisible && chatPreview.render(
-          display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), presentation,
-        )}
         {connectionRecoveryVisible ? (
           <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
             presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />

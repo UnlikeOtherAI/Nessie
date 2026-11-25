@@ -93,6 +93,7 @@ private struct NativeChatPage: View {
   @State private var agents: [ChatValue] = []
   @State private var assistant: ChatValue = .null
   @State private var account = false
+  @State private var accountDestination: String?
   @State private var creation: ChatNewItem?
   @State private var showCreateMenu = false
   @State private var loaded = false
@@ -167,10 +168,12 @@ private struct NativeChatPage: View {
     if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
   }
   @ViewBuilder private func group<Rows: View>(
-    _ title: String, _ symbol: String, @ViewBuilder rows: () -> Rows
+    _ title: String, _ symbol: String, create kind: ChatNewItem? = nil, @ViewBuilder rows: () -> Rows
   ) -> some View {
     Section {
-      if !collapsed.contains(title) { rows() }
+      if !collapsed.contains(title) {
+        rows().listRowInsets(EdgeInsets(top: 1, leading: 30, bottom: 1, trailing: 16))
+      }
     } header: {
       HStack(spacing: 4) {
         Button {
@@ -178,17 +181,11 @@ private struct NativeChatPage: View {
         } label: {
           HStack(spacing: 10) {
             Image(systemName: symbol).frame(width: 24)
-            Text(title).font(.subheadline.weight(.semibold))
+            Text(title).textCase(.uppercase).font(.subheadline.weight(.semibold))
             Spacer()
-            Image(systemName: collapsed.contains(title) ? "chevron.right" : "chevron.down").font(
-              .caption)
+            disclosureChevron(collapsed.contains(title))
           }.contentShape(Rectangle())
         }
-        let kind: ChatNewItem? =
-          title == L("Projects")
-          ? .project
-          : (title == L("Shared channels")
-            ? .channel : (title == L("Direct messages") ? .message : nil))
         if let kind {
           Button {
             creation = kind
@@ -202,9 +199,14 @@ private struct NativeChatPage: View {
       }.buttonStyle(.plain).foregroundStyle(palette.ink).textCase(nil)
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 8))
         .background(palette.list)
-    }.listRowInsets(EdgeInsets(top: 1, leading: 16, bottom: 1, trailing: 16))
-      .listRowBackground(palette.list).listRowSeparator(.hidden).listSectionSeparatorTint(
+    }.listRowBackground(palette.list).listRowSeparator(.hidden).listSectionSeparatorTint(
         palette.muted.opacity(0.25))
+  }
+
+  private func disclosureChevron(_ collapsed: Bool) -> some View {
+    Image(systemName: collapsed ? "chevron.forward" : "chevron.down")
+      .font(.caption.weight(.semibold)).foregroundStyle(palette.ink)
+      .accessibilityHidden(true)
   }
 
   @ViewBuilder private func unreadBadge(_ count: Int) -> some View {
@@ -282,15 +284,9 @@ private struct NativeChatPage: View {
         Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
       }.accessibilityLabel(L("More actions"))
       Button {
-        Task {
-          do {
-            me = try await api.get(
-              "/api/auth/me/preferences", "PATCH",
-              ["focusModeEnabled": !me["user"]["preferences"]["focusModeEnabled"].yes])
-          } catch { problem = error.localizedDescription }
-        }
+        action("focus", "")
       } label: {
-        Image(systemName: me["user"]["preferences"]["focusModeEnabled"].yes ? "moon.fill" : "moon")
+        Image(systemName: palette.values["focus"] == "true" ? "moon.fill" : "moon")
           .frame(width: 44, height: 44)
       }
       .accessibilityLabel(L("Focus mode"))
@@ -349,31 +345,40 @@ private struct NativeChatPage: View {
             }
           }
         }
-        group(L("Projects"), "folder") {
+        group(L("Projects"), "folder", create: .project) {
           ForEach(projects.filter { !isStarred($0.id) }, id: \.id) { project in
-            DisclosureGroup(
-              isExpanded: Binding(
-                get: { !collapsed.contains(project.id) }, set: { _ in toggle(project.id) })
-            ) {
+            let isCollapsed = collapsed.contains(project.id)
+            Button {
+              toggle(project.id)
+            } label: {
+              HStack(spacing: 10) {
+                Image(systemName: "folder").frame(width: 25)
+                Text(project.label)
+                Spacer()
+                disclosureChevron(isCollapsed)
+              }.frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(L(isCollapsed ? "Collapsed" : "Expanded"))
+            .contextMenu { Button(L("Open project")) { go("/projects/" + project.id) } }
+            if !isCollapsed {
               ForEach(
                 channels.filter {
                   $0["projectId"].text == project.id && $0["scope"].text == "project"
                     && $0["type"].text == "standard" && !isStarred($0.id)
                 }, id: \.id
-              ) { room in roomRow(room) }
-            } label: {
-              Label(project.label, systemImage: "folder")
-            }.contextMenu { Button(L("Open project")) { go("/projects/" + project.id) } }
+              ) { room in roomRow(room).padding(.leading, 14) }
+            }
           }
         }
-        group(L("Shared channels"), "number") {
+        group(L("Shared Channels"), "number", create: .channel) {
           ForEach(
             channels.filter {
               $0["scope"].text == "standalone" && $0["type"].text == "standard" && !isStarred($0.id)
             }, id: \.id
           ) { room in roomRow(room) }
         }
-        group(L("Direct messages"), "person.2") {
+        group(L("Direct Messages"), "person.2", create: .message) {
           let personal = assistant["channel"]
           if !personal.id.isEmpty && !isStarred(personal.id) && !isStarred(assistant["agent"].id) {
             roomRow(personal, L("Personal Assistant"))
@@ -487,9 +492,21 @@ private struct NativeChatPage: View {
         .task { await load() }
       }
     }
-    .sheet(isPresented: $account, onDismiss: { if path == "/account-menu" { action("close", "") } })
-    {
-      ChatAccountMenu(api: api, action: action, close: { account = false })
+    .sheet(isPresented: $account, onDismiss: {
+      if let destination = accountDestination {
+        accountDestination = nil
+        action("navigate", destination)
+      } else if path == "/account-menu" {
+        action("close", "")
+      }
+    }) {
+      ChatAccountMenu(
+        api: api,
+        action: { id, value in
+          // Finish UIKit's sheet dismissal before replacing its presenting screen.
+          if id == "navigate" { accountDestination = value } else { action(id, value) }
+        },
+        close: { account = false })
     }
   }
 }
@@ -714,7 +731,7 @@ struct ChatCreate: View {
           TextField(L("Name"), text: $name)
           if kind == .channel {
             Picker(L("Project"), selection: $project) {
-              Text(L("Shared channels")).tag("")
+              Text(L("Shared Channels")).tag("")
               ForEach(projects, id: \.id) { Text($0.label).tag($0.id) }
             }
           }
