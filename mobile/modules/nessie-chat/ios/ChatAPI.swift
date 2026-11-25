@@ -83,7 +83,6 @@ struct ChatFailure: LocalizedError {
 final class ChatAPI: ObservableObject {
   @Published var accounts: [ChatValue] = []
   let teams: [ChatValue]
-  @Published var recent: [String] = []
   let owner: String
   let path: String
   let userID: String

@@ -19,69 +19,36 @@ enum ChatDestination {
     return parts.count == 4
       || (parts.count == 6 && parts[4] == "replies" && UUID(uuidString: String(parts[5])) != nil)
   }
-  static func ancestry(_ path: String) -> [String] {
-    let p = path.split(separator: "/")
-    if path == "/channels" { return [] }
-    if p.count == 3 { return ["/" + p.prefix(2).joined(separator: "/"), path] }
-    if p.count == 6 { return ["/" + p.prefix(4).joined(separator: "/"), path] }
-    return [path]
-  }
 }
+
 struct ChatWorkspace: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let action: ChatAction
-  @State private var stack: [String]
-  init(api: ChatAPI, action: @escaping ChatAction) {
-    self.api = api
-    self.action = action
-    _stack = State(initialValue: ChatDestination.ancestry(api.path))
+
+  // The accepted web route is the only presented destination. UIKit supplies the
+  // Back button and edge swipe; the shared ledger decides which route follows.
+  private var presentation: Binding<[String]> {
+    Binding(
+      get: { [api.path] },
+      set: { if $0.isEmpty { action("back", "") } })
   }
-  private func navigate(_ path: String) {
-    if path == "/channels" {
-      action("navigate", "/channels")
-    } else if ChatDestination.owns(path) {
-      if stack.last != path {
-        stack.append(path)
-        if path.hasPrefix("/channels/"),
-          let id = path.split(separator: "/").dropFirst().first.map(String.init)
-        {
-          api.recent = Array(([id] + api.recent.filter { $0 != id }).prefix(15))
-        }
-      }
-    } else {
-      action("navigate", path)
-    }
-  }
-  private func screen(_ path: String) -> some View {
-    NativeChatPage(
-      api: api, path: path,
-      action: { id, value in
-        if id == "navigate" { navigate(value) } else { action(id, value) }
-      })
-  }
+
   var body: some View {
     if let kind = ChatNewItem(path: api.path) {
       ChatCreationSheet(api: api, kind: kind, action: action)
     } else if api.path == "/account-menu" {
-      screen(api.path)
+      NativeChatPage(api: api, path: api.path, action: action)
     } else {
       GeometryReader { geometry in
-        NavigationStack(path: $stack) {
-          palette.list.navigationDestination(for: String.self) { path in screen(path) }
+        NavigationStack(path: presentation) {
+          palette.list.navigationDestination(for: String.self) { path in
+            NativeChatPage(api: api, path: path, action: action)
+          }
         }
         .frame(height: max(0, geometry.size.height - palette.clearance))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(
-          (stack.isEmpty ? palette.list : Color(uiColor: .systemBackground)).ignoresSafeArea(
-            edges: .bottom)
-        )
-        .onChange(of: stack.isEmpty) { _, empty in
-          if empty { action("navigate", "/channels") }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .chatChannelsSelected)) { _ in
-          action("navigate", "/channels")
-        }
+        .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
       }
     }
   }

@@ -83,6 +83,22 @@ test('a conversation selected from the tree returns straight to its menu', () =>
   assert.equal(resolveBack({ pathname, state: null, owners: null, ledger: null })?.to, '/channels/c1')
 })
 
+test('native chat Back pops to the same-section caller only when its ledger key matches', () => {
+  const pathname = '/channels/c1/threads/t1/replies/m1'
+  const ledger = ledgerOf(['/channels', '/threads?view=unread', pathname + '?message=m2'])
+  assert.deepEqual(resolveBack({
+    pathname, ledger, owners: null, state: { interfaceChatOriginKey: 'k1' },
+  }), {
+    kind: 'route', label: 'Back', mode: 'pop', to: '/threads', swipeable: true,
+  })
+  const stale = resolveBack({
+    pathname, ledger, owners: null, state: { interfaceChatOriginKey: 'k0' },
+  })
+  assert.deepEqual(stale, {
+    kind: 'route', label: 'Back to conversation', mode: 'replace', to: '/channels/c1?message=m2', swipeable: true,
+  })
+})
+
 test('menu selections put the menu immediately behind the destination in browser history', () => {
   assert.equal(menuSelectionHistory('/channels', '/admin', '/channels'), 'push')
   assert.equal(menuSelectionHistory('/channels/c1', '/channels', '/channels'), 'replace')
