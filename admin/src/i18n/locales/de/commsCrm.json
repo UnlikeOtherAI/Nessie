@@ -450,7 +450,7 @@
       "CRM_RESTORE_CONFLICT": "Der Datensatz oder seine Verknüpfungen stehen im Konflikt mit aktuellen CRM-Daten. Beheben Sie den Konflikt vor der Wiederherstellung."
     },
     "memberErrors": {
-      "CRM_MODEL_UNCONFIGURED": "Das CRM dieses Teams ist für diesen Datensatztyp noch nicht eingerichtet. Bitten Sie einen Teaminhaber oder Administrator, Kunden zu öffnen; die Einrichtung wird dann automatisch abgeschlossen.",
+      "CRM_MODEL_UNCONFIGURED": "Das CRM dieses Teams ist für diesen Datensatztyp noch nicht eingerichtet. Bitten Sie einen Teaminhaber oder Administrator, Klienten zu öffnen; die Einrichtung wird dann automatisch abgeschlossen.",
       "CRM_MAPPING_INVALID": "Die in der CRM-Einrichtung dieses Teams gespeicherten Datensatztypen oder Felder stimmen nicht mit dem aktuellen Schema überein. Ein Teaminhaber oder Administrator muss die Einrichtung prüfen.",
       "CRM_MODEL_CONFLICT": "Die CRM-Einrichtung dieses Teams steht im Konflikt mit vorhandenen Datensatztypen oder Feldern. Ein Teaminhaber oder Administrator muss die Einrichtung prüfen."
     },
