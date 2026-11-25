@@ -475,6 +475,10 @@ export const createSidebarMenuFixtures = ({
         : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
     }
     if (path === '/api/mail/accounts') return mailboxes
+    if (path === '/api/executor-sessions/catalog') return { sections: [] }
+    if (path === '/api/comms/overview/lifecycle' || path === '/api/comms/overview/stages') {
+      return { state: 'not_configured' }
+    }
     if (path === '/api/comms/endpoints') {
       return {
         endpoints: [

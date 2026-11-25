@@ -31,6 +31,7 @@ export const packageScopeForFiles = (files, readFile) => {
     || ['mobile/metro-dictation.js', 'mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
       'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-catalogue.ts', 'mobile/src/lib/dictation-download.ts',
       'mobile/src/lib/dictation-download-store.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
+      'mobile/plugins/with-ios-pod-deployment-target.js', 'mobile/plugins/ios-deployment-target.js',
       'mobile/plugins/with-dictation-keyboard.js', 'mobile/plugins/with-android-gradle-version.js',
       'mobile/plugins/with-android-release-signing.js', 'mobile/plugins/with-computer-keyboard.js',
       'mobile/src/components/DictationSurface.tsx', 'mobile/src/components/KeyboardSessionControl.tsx',

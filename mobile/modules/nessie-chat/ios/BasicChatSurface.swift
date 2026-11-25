@@ -128,7 +128,7 @@ struct BasicChatCard: View {
   }()
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: 0) {
       if let model {
         Surface(viewModel: model, catalog: Self.catalog)
       } else if unavailable, let openInWeb {

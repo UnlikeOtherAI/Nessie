@@ -513,7 +513,7 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
-        <MobileAdminWebView chatActive={chatPreview.active}
+        <MobileAdminWebView chatActive={chatPreview.coversWeb}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}

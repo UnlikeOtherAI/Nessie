@@ -41,6 +41,7 @@ test('standalone dictation follows its external mobile inputs without selecting 
   for (const path of ['mobile/dictation-entry.tsx', 'mobile/src/components/NativeDictation.tsx',
     'mobile/src/lib/local-dictation.ts', 'mobile/src/lib/dictation-capture.ts', 'mobile/src/i18n/native.tsx',
     'mobile/src/i18n/locales/cs/native.json', 'mobile/modules/nessie-dictation/index.ts',
+    'mobile/plugins/with-ios-pod-deployment-target.js', 'mobile/plugins/ios-deployment-target.js',
     'mobile/metro-dictation.js', 'mobile/plugins/with-dictation-keyboard.js',
     'mobile/plugins/with-android-release-signing.js']) {
     assert.equal(packageScopeForFiles(['turbo.json', path], read),

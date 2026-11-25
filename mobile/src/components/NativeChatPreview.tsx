@@ -133,6 +133,9 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       ))}
     </>
   }
-  return { receiveColumn, documentReady, active: active && !webMenuOpen, receive, render, retire, setWebMenuOpen }
+  // Keep the frame geometry stable while a web popover covers chat. A WebView
+  // resize dismisses the section switcher, including the tap that just opened it.
+  return { receiveColumn, documentReady, active, coversWeb: active && !webMenuOpen,
+    receive, render, retire, setWebMenuOpen }
 }
 const styles = StyleSheet.create({ covered: { opacity: 0 }, account: { position: 'absolute', height: 1, width: 1 } })
