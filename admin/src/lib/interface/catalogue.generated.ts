@@ -63,10 +63,22 @@ export type MenuEntry = {
   starred?: boolean
   accessories?: MenuAccessory[]
   commands: MenuCommand[]
+  reorder?: MenuReorder
   reorderGroup?: string
 }
 
 export const MenuGroup = ["header","items"] as const
+
+export type MenuMove = {
+  label: string
+  target: string
+}
+
+export type MenuReorder = {
+  label: string
+  position: string
+  actions: MenuMove[]
+}
 
 export const MenuRowContent = ["leading","title","count","unread","badge","trailing"] as const
 

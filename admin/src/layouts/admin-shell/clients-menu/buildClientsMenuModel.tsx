@@ -137,6 +137,7 @@ export type ClientsMenuInput = {
   /** The team's lists, oldest first; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
   mailboxOrder?: readonly string[]
+  mailboxMoveLabels?: { up: string; down: string }
   /**
    * The Outbox section, above the Inbox: messages agents prepared for a person
    * to send (docs/standards/clients-outbox.md). Absent only where a caller draws no Outbox.
@@ -178,6 +179,7 @@ export const buildClientsMenuModel = ({
   lists,
   personalSms,
   mailboxes,
+  mailboxMoveLabels,
   mailboxOrder,
   outbox,
   onReorderMailboxes,
@@ -339,6 +341,7 @@ export const buildClientsMenuModel = ({
               ids: mailboxRows.map((row) => row.id),
               onReorder: onReorderMailboxes,
               handleLabel: (label: string) => t.comms('menu.reorderMailbox', { label }),
+              moveLabels: mailboxMoveLabels,
               instructions: t.comms('menu.reorderInstructions'),
               announcement: (label: string, position: number, count: number) =>
                 t.comms('menu.reorderPosition', { label, position, total: count }),

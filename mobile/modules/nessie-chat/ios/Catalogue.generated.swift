@@ -79,11 +79,23 @@ struct MenuEntry: Codable, Hashable {
   let starred: Bool?
   let accessories: [MenuAccessory]?
   let commands: [MenuCommand]
+  let reorder: MenuReorder?
   let reorderGroup: String?
 }
 
 enum MenuGroupSlot: String, CaseIterable {
   case header, items
+}
+
+struct MenuMove: Codable, Hashable {
+  let label: String
+  let target: String
+}
+
+struct MenuReorder: Codable, Hashable {
+  let label: String
+  let position: String
+  let actions: [MenuMove]
 }
 
 enum MenuRowContentSlot: String, CaseIterable {
