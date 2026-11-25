@@ -169,7 +169,8 @@ test('card-only replies are supported for shared and personal agents without req
     context.agent.agentKind = agentKind
     for (const hasCardTool of [true, false]) {
       const system = systemContent(buildModelPrompt([], context, 'ukaž mail', null, { hasCardTool }))
-      assert.equal(system.split('A posted card is already a reply.').length - 1, 1)
+      assert.match(system, /a self-contained card can deliver that result without another written reply/)
+      assert.match(system, /A posted card is already a reply/)
       assert.match(system, /Add chat text only when it supplies missing context or a necessary next action/)
     }
   }
@@ -181,7 +182,7 @@ test('saved watches receive a silent completion protocol without forcing routine
   context.run.triggerId = 'saved-mail-watch'
   const messages = buildModelPrompt([], context, 'Zkontroluj mail, když nic není tak nepiš.', null)
   const allSystem = messages.filter(message => message.role === 'system').map(message => message.content).join('\n')
-  assert.match(allSystem, /Silent watches need no reply/)
+  assert.match(allSystem, /system does not require a written reply/)
   assert.match(allSystem, /finish with just ✅: Nessie completes the run without posting that mark or a chat message/)
   assert.match(allSystem, /Report real failures or necessary next actions in words/)
   assert.doesNotMatch(allSystem, /say so in a line/)
@@ -379,8 +380,7 @@ test('a delegated assignment remains beside the exact AGENTS.md and personality.
 
 test('the shared main prompt guides proportionate completion without a token rule', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
-  assert.match(system, /Perform the authorized work before ending/)
-  assert.match(system, /Continue after results/)
+  assert.match(system, /perform the authorized work with the available tools before ending/)
   // Length is the reply section's guidance, present once; no rule in code caps it.
   assert.equal(system.split(AGENT_REPLY_INSTRUCTIONS).length - 1, 1)
   assert.doesNotMatch(system, /output-token cap/)
@@ -388,8 +388,9 @@ test('the shared main prompt guides proportionate completion without a token rul
 
 test('every agent receives the tool-confirmed readiness rule once', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
-  const rule = 'Claim completion only on a confirming tool result. '
-    + 'Verify required inputs, preparation and approvals before calling work ready. Saving a plan alone is insufficient.'
+  const rule = 'Say something is done only when a tool result confirmed it. '
+    + 'Work is ready or complete only when its required inputs, preparation and approvals are confirmed; '
+    + 'saving a plan alone does not finish the work.'
   assert.equal(system.split(rule).length - 1, 1)
 })
 
