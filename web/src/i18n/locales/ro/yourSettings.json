@@ -21,6 +21,9 @@
       "items": [
         "<strong>Culoarea dvs.</strong> — vă reprezintă oriunde echipa este afișată unul lângă altul, de exemplu în calendarul echipei. Se salvează când apăsați.",
         "<strong>Cum vă spun agenții</strong> — un nume sau o formulă de adresare, de exemplu Tom sau doamna Carter, pe un rând de cel mult 60 de caractere. Apăsați <strong>Salvează</strong>. Toți agenții care lucrează pentru dvs. îl folosesc."
+      ],
+      "after": [
+        "Nessie îți afișează inițialele dacă fotografia de profil nu se poate încărca."
       ]
     },
     "calendar": {

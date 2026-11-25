@@ -21,6 +21,9 @@
       "items": [
         "<strong>A sua cor</strong> — representa-o onde quer que a sua equipa seja mostrada lado a lado, como no calendário da equipa. Fica guardada ao premir.",
         "<strong>Como os agentes o tratam</strong> — um nome ou forma de tratamento, como Tom ou Sra. Carter, numa linha de até 60 caracteres. Prima <strong>Guardar</strong>. Todos os agentes que trabalham para si o usam."
+      ],
+      "after": [
+        "A Nessie mostra as suas iniciais se não for possível carregar a fotografia de perfil."
       ]
     },
     "calendar": {

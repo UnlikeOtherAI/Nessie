@@ -21,6 +21,9 @@
       "items": [
         "<strong>Ngjyra juaj</strong> — ju përfaqëson kudo ku ekipi shfaqet krah për krah, për shembull në kalendarin e ekipit. Ruhet kur e shtypni.",
         "<strong>Si ju thërrasin agjentët</strong> — një emër apo një formë drejtimi, për shembull Tom ose zonja Carter, në një rresht deri në 60 karaktere. Shtypni <strong>Ruaj</strong>. E përdor çdo agjent që punon për ju."
+      ],
+      "after": [
+        "Nessie shfaq inicialet e tua nëse fotografia e profilit nuk mund të ngarkohet."
       ]
     },
     "calendar": {

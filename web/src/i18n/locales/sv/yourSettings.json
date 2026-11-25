@@ -21,6 +21,9 @@
       "items": [
         "<strong>Din färg</strong> — står för dig överallt där ditt team visas sida vid sida, till exempel i teamets kalender. Sparas när du trycker.",
         "<strong>Vad agenter kallar dig</strong> — ett namn eller tilltal, till exempel Tom eller fru Carter, på en rad med högst 60 tecken. Tryck på <strong>Spara</strong>. Alla agenter som arbetar åt dig använder det."
+      ],
+      "after": [
+        "Nessie visar dina initialer om din profilbild inte kan läsas in."
       ]
     },
     "calendar": {

@@ -21,6 +21,9 @@
       "items": [
         "<strong>Vaše barva</strong> — zastupuje vás všude, kde je tým vidět vedle sebe, třeba v kalendáři týmu. Uloží se hned po kliknutí.",
         "<strong>Jak vás oslovují agenti</strong> — jméno nebo oslovení, třeba Tome nebo paní Nováková, na jednom řádku o nejvýš 60 znacích. Klikněte na <strong>Uložit</strong>. Používá ho každý agent, který pro vás pracuje."
+      ],
+      "after": [
+        "Pokud se profilová fotka nenačte, Nessie zobrazí vaše iniciály."
       ]
     },
     "calendar": {
