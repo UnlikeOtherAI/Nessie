@@ -1,4 +1,4 @@
-import { chatPreviewEnabled } from './NativeChatPreview'
+import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
@@ -83,7 +83,7 @@ export const MobileAdminWebView = ({
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
-    chatPreview: chatPreviewEnabled,
+    chatPreview: chatPreviewEnabled, chatApiOrigin,
     formFactor,
     sideTabs,
     pendingPushPath,

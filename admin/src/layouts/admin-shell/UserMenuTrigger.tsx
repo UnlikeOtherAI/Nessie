@@ -1,5 +1,5 @@
 import { NativeIphoneChat } from './NativeIphoneChat'
-import { readNativeShellInfo } from '../../lib/native-shell'
+import { supportsNativeChat } from '../../lib/native-shell'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Suspense, useEffect, useRef, useState } from 'react'
@@ -173,7 +173,7 @@ export const UserMenuTrigger = ({
           <span aria-hidden="true" className="news-account-dot" />
         ) : null}
       </button>
-      {nativeShellBridge && readNativeShellInfo()?.chatPreview === 2 ? (
+      {nativeShellBridge && supportsNativeChat() ? (
         menuOpen ? <NativeIphoneChat close={close} logout={onLogout} path="/account-menu" /> : null
       ) : <UserMenuPopover
         anchorRef={avatarButtonRef}

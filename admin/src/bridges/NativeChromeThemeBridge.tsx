@@ -14,7 +14,7 @@ import {
 } from '../lib/native-chrome-theme'
 import { isDesktopApp } from '../lib/desktop'
 import { publishDesktopChrome } from '../lib/desktop-chrome'
-import { isReactNativeWebView, readNativeShellInfo } from '../lib/native-shell'
+import { isReactNativeWebView, readNativeShellInfo, supportsNativeChat } from '../lib/native-shell'
 import { ORGANIZATION_THEME_STYLE_ID } from '../lib/theme-storage'
 
 type NativeChromeWindow = Window & {
@@ -93,7 +93,7 @@ export const NativeChromeThemeBridge = () => {
       // palette posted while no list is mounted leaves the last one in place.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
       const listPalette = list ? readNativeListPalette(getComputedStyle(list))
-        : iosPhone && shellInfo?.chatPreview === 2 ? {
+        : iosPhone && supportsNativeChat(shellInfo) ? {
           listSurface: palette.getPropertyValue('--sb').trim(),
           listText: chrome.text,
           listTextMuted: chrome.textMuted,

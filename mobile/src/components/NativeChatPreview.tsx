@@ -1,28 +1,29 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { loadNativeChatView, type NativeChatAction } from '../../modules/nessie-chat'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import type { NativeShellPresentation } from './native-shell-presentation'
+import { nativeChatApiOrigin } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
-type Column = { owner: string; revision: number; json: string; bounds: ColumnBounds }
+type Column = { owner: string; epoch: number; revision: number; json: string; bounds: ColumnBounds }
 
 type Grant = {
   owner: string; path: string; generation: string; userId: string; token: string
-  teamId: string; organizationId: string
+  teamId: string; organizationId: string; apiOrigin: string
 }
 type Module = {
   admit(grant: Grant, origin: string): void
-  returnToChannels(): void
   retire(owner: string): void
   accounts(owner: string, data: string): void
 }
 const chatModule = __DEV__ && Platform.OS === 'ios' && !Platform.isPad
   && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1'
   ? requireOptionalNativeModule<Module>('NessieChat') : null
-export const chatPreviewEnabled = Boolean(chatModule)
+export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
+export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
 const presentsSheet = (path: string) => path === '/account-menu' || path === '/channels/new' || path.startsWith('/compose/')
 const Screen = chatModule ? loadNativeChatView() : null
 // Keep the credential out of view props, navigation state, logs and persistent storage.
@@ -36,34 +37,52 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
   }, [])
   const [screens, setScreens] = useState<Array<{ owner: string; path: string }>>([])
   const [columns, setColumns] = useState<Column[]>([])
-  const retire = useCallback(() => { chatModule?.retire(''); setScreens([]); setColumns([]) }, [])
+  const [webMenuOpen, setWebMenuOpen] = useState(false)
+  const nextEpoch = useRef(0)
+  const epoch = useRef<number | undefined>(undefined)
+  const revisions = useRef(new Map<string, number>())
+  const documentReady = (source: string) => {
+    if (!chatPreviewEnabled || !isNativeFileExportSource(source, ADMIN_URL)) return
+    const current = epoch.current ?? ++nextEpoch.current
+    epoch.current = current
+    runScript("window.__nessieNativeChatEpoch=" + current + ";window.dispatchEvent(new Event('nessie:native-chat-ready'));")
+  }
+  const retire = useCallback(() => {
+    epoch.current = undefined
+    revisions.current.clear()
+    chatModule?.retire(''); setScreens([]); setColumns([]); setWebMenuOpen(false)
+  }, [])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
-    const { owner, retire: remove, bounds, model, revision } = raw as {
-      owner: string; retire?: boolean; bounds?: ColumnBounds; model?: { entries?: unknown[] }; revision: number
+    const { owner, epoch: sourceEpoch, retire: remove, bounds, model, revision } = raw as {
+      owner: string; epoch?: number; retire?: boolean; bounds?: ColumnBounds; model?: { entries?: unknown[] }; revision: number
     }
     if (typeof owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(owner)) return
+    if (!epoch.current || sourceEpoch !== epoch.current || !Number.isSafeInteger(revision)
+      || revision <= (revisions.current.get(owner) ?? 0)) return
+    revisions.current.set(owner, revision)
     if (remove || !bounds || !['top', 'left', 'width', 'height'].every(key => {
       const value = bounds[key as keyof ColumnBounds]
       return Number.isFinite(value) && value >= -1 && value <= 16384
-    }) || !Number.isSafeInteger(revision) || !Array.isArray(model?.entries)) {
+    }) || !Array.isArray(model?.entries)) {
       setColumns(current => current.filter(column => column.owner !== owner))
       return
     }
-    const column = { owner, revision, json: JSON.stringify({ model, revision }), bounds }
+    const column = { owner, epoch: sourceEpoch, revision, json: JSON.stringify({ model, revision }), bounds }
     setColumns(current => [...current.filter(other => other.owner !== owner), column])
   }
   const receive = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
-    const data = raw as Grant & { retire?: boolean; accounts?: unknown[] }
+    const data = raw as Grant & { epoch?: number; retire?: boolean; accounts?: unknown[] }
+    if (!epoch.current || data.epoch !== epoch.current) return
     if (typeof data.owner !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(data.owner)) return
     if (Array.isArray(data.accounts)) { chatModule.accounts(data.owner, JSON.stringify(data.accounts)); return }
     if (data.retire) {
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
-    } else if ([data.path, data.userId, data.token, data.teamId, data.organizationId, data.generation]
+    } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin && [data.path, data.userId, data.token, data.teamId, data.organizationId, data.generation]
       .every(value => typeof value === 'string' && value.length > 0)) {
-      chatModule.admit(data, new URL(ADMIN_URL).origin)
+      chatModule.admit(data, chatApiOrigin)
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), { owner: data.owner, path: data.path }])
     }
   }
@@ -79,12 +98,12 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
       clearance: String(bottom),
     }
     return <>
-      {!active && columns.map(column => (
+      {!webMenuOpen && !screens.length && columns.map(column => (
         <Screen key={column.owner} owner={'column/' + column.owner} column={column.json}
           palette={palette} style={{ position: 'absolute', ...column.bounds }}
           onAction={({ nativeEvent }) => {
             if (nativeEvent.owner !== 'column/' + column.owner || nativeEvent.columnRevision !== column.revision) return
-            const detail = { owner: column.owner, revision: column.revision, id: nativeEvent.id,
+            const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
               to: nativeEvent.value || undefined }
             const name = nativeEvent.id === 'presented' ? 'nessie:menu-presented' : 'nessie:menu-command'
             runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
@@ -92,7 +111,9 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
       ))}
       {screens.map(({ owner, path }) => (
         <Screen key={owner} owner={owner} palette={palette}
-          style={presentsSheet(path) ? styles.account : StyleSheet.absoluteFill}
+          accessibilityElementsHidden={webMenuOpen} importantForAccessibility={webMenuOpen ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={webMenuOpen ? 'none' : 'auto'}
+          style={[presentsSheet(path) ? styles.account : StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
           onAction={({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
             if (nativeEvent.owner === owner) {
               const detail = JSON.stringify(nativeEvent)
@@ -102,7 +123,6 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
       ))}
     </>
   }
-  return { receiveColumn, active, receive, render, retire,
-    returnToChannels: () => chatModule?.returnToChannels() }
+  return { receiveColumn, documentReady, active: active && !webMenuOpen, receive, render, retire, setWebMenuOpen }
 }
-const styles = StyleSheet.create({ account: { position: 'absolute', height: 1, width: 1 } })
+const styles = StyleSheet.create({ covered: { opacity: 0 }, account: { position: 'absolute', height: 1, width: 1 } })
