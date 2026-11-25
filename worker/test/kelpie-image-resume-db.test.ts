@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import type { ProviderMessage } from '@nessie/runtime'
-import { KELPIE_BROWSER_TOOL_ID, KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
+import { KELPIE_BROWSERS_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
 import { claimKelpieConnection, createKelpieJob, pollKelpieCommands,
   recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resolveLiveEntitlementDecision } from '../../packages/runtime/src/uoa-live-entitlements.js'
@@ -85,6 +85,38 @@ const linkedKelpie = async (t: TestContext) => {
   })
   return { f, connection, context }
 }
+
+dbTest('a live request from elsewhere opens the exact standby desktop using its captured account proof', async t => {
+  const { f, connection, context } = await linkedKelpie(t)
+  const home = await claimKelpieConnection(f.prisma, f.owner, {
+    ...f.hello, installationId: randomUUID(), platform: 'windows', label: 'Home PC', lifecycle: 'standby',
+    capabilities: ['browser.control.v1', 'browser.present.v1'],
+  })
+  const caller = context(f.run.id)
+  const credentialId = randomUUID()
+  const actorContext = { ...caller.actorContext, actionContext: { ...caller.actorContext.actionContext,
+    uoaIdentity: { ...caller.actorContext.actionContext.uoaIdentity, assuranceCredentialId: credentialId } } }
+  let checks = 0
+  const request = {
+    ...caller, actorContext,
+    uoaAssuranceResolver: async (scope: { assuranceCredentialId?: string }) => {
+      assert.equal(scope.assuranceCredentialId, credentialId)
+      checks++
+      return 'fixture-person-assurance'
+    },
+  }
+  const listed = await kelpieTool(KELPIE_BROWSERS_TOOL_ID, { action: 'list' }, request as never)
+  assert.ok(listed?.success, listed?.output)
+  assert.ok(JSON.parse(listed.output).devices.some((item: { id: string; status: string }) =>
+    item.id === home.deviceId && item.status === 'standby'))
+  const opened = await kelpieTool(KELPIE_BROWSERS_TOOL_ID, { action: 'open', deviceId: home.deviceId }, request as never)
+  assert.ok(opened?.success, opened?.output)
+  assert.equal(JSON.parse(opened.output).deviceId, home.deviceId)
+  assert.ok(checks >= 2)
+  assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, connection), [])
+  const commands = await pollKelpieCommands(f.prisma, f.ring, home)
+  assert.ok(commands?.some(item => item.type === 'command' && item.operation === 'present'))
+})
 
 dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileService, and stays run-scoped', async t => {
   const { f, connection, context } = await linkedKelpie(t)

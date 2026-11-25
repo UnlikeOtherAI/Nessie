@@ -8,7 +8,7 @@ import { KelpieBrowserControlRequestSchema, type KelpieJob, type KelpieOwner } f
 import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob, cancelKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
   reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
-  trustedKelpieImageReference, kelpieSendingClientId } from '@nessie/runtime/kelpie'
+  trustedKelpieImageReference, kelpieSendingBrowser, kelpieSendingClientId } from '@nessie/runtime/kelpie'
 import { createKelpieResumeHook } from '../checkpoint-admission.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
@@ -140,9 +140,7 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
 }
 
 /** Automatic choice remains sticky throughout a continuation chain, including offline devices. */
-const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string,
-  capability: 'browser.control.v1' | 'page.extract' = 'browser.control.v1') => {
-  const devices = await listKelpieDevices(context.prisma, owner)
+const taskDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string) => {
   const pinned = await context.prisma.$queryRaw<Array<{ device_id: string }>>(Prisma.sql`
     WITH RECURSIVE lineage AS (
       SELECT id, continuation_of_run_id FROM runs WHERE id = ${context.run.id}::uuid
@@ -157,20 +155,25 @@ const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwn
       WHERE j.owner_issuer = ${owner.issuer} AND j.owner_subject = ${owner.subject}
         AND j.thread_id = ${context.run.threadId}::uuid AND j.team_id = ${teamIdFor(context)}::uuid
     ) SELECT device_id FROM candidates ORDER BY created_at DESC LIMIT 1`)
-  const localClient = await kelpieSendingClientId(context.prisma, context.run, requesterId(context))
-  if (localClient && pinned[0] && requested && requested !== pinned[0].device_id) {
-    throw new Error('Keep Browser on the sending device for this task, or ask the person to select a different browser.')
+  if (pinned[0] && requested && requested !== pinned[0].device_id) {
+    throw new Error('This task already has a browser. Ask the person before switching computers.')
   }
-  if (requested) {
-    const device = devices.find(value => value.id === requested)
+  return requested ?? pinned[0]?.device_id
+}
+
+const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string,
+  capability: 'browser.control.v1' | 'page.extract' = 'browser.control.v1') => {
+  const target = await taskDevice(context, owner, requested)
+  const devices = await listKelpieDevices(context.prisma, owner)
+  if (target) {
+    const device = devices.find(value => value.id === target)
     if (!device) throw new Error('That Kelpie browser is not available on your account.')
     return requireKelpieCapability(device, capability)
   }
-  if (!pinned[0] && localClient) {
+  if (await kelpieSendingClientId(context.prisma, context.run, requesterId(context))) {
     throw new Error('Open Browser on the sending device with kelpie_browsers action=open before using it.')
   }
-  const device = pinned[0] ? devices.find(value => value.id === pinned[0]!.device_id)
-    : devices.find(value => value.status === 'ready' && value.capabilities.includes(capability))
+  const device = devices.find(value => value.status === 'ready' && value.capabilities.includes(capability))
   if (!device) throw new Error('No ready Kelpie browser. Open Kelpie signed into this UOA account.')
   return requireKelpieCapability(device, capability)
 }
@@ -182,7 +185,8 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
     const requesterUserId = requesterId(context)
     const teamId = teamIdFor(context)
     if (!context.consumedSources) throw new Error('Kelpie requires the run disclosure source sink.')
-    const owner = await resolveKelpieOwner(context.prisma, context.actorContext, context.kelpieAccessDeps)
+    const accessDeps = { assuranceResolver: context.uoaAssuranceResolver, ...context.kelpieAccessDeps }
+    const owner = await resolveKelpieOwner(context.prisma, context.actorContext, accessDeps)
     const selectedDeviceId = await selectedKelpieDevice(context, requesterUserId)
     const agent = await context.prisma.agent.findUnique({
       where: { id: context.agentId }, select: { toolPolicy: true },
@@ -191,17 +195,38 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
       : toolName === KELPIE_JOB_TOOL_ID ? 'result' : toolName === KELPIE_BROWSERS_TOOL_ID ? 'devices' : 'tabs'
     if (!agent || !kelpieToolPolicyAllows(agent.toolPolicy, policyOperation)) throw new Error('Kelpie access is switched off.')
     if (toolName === KELPIE_BROWSERS_TOOL_ID) {
-      const input = z.object({ action: z.enum(['list', 'open']).default('list') }).strict().parse(args)
+      const input = z.object({ action: z.enum(['list', 'open']).default('list'), deviceId: z.string().uuid().optional() }).strict().parse(args)
+      const sendingBrowser = await kelpieSendingBrowser(context.prisma, context.run, requesterUserId)
+      const devices = await listKelpieDevices(context.prisma, owner)
+      const sendingDevice = devices.find(device => device.installationId === sendingBrowser?.installationId)
       if (input.action === 'open') {
-        if (selectedDeviceId) throw new Error('This message selected a connected browser. Use that selection directly.')
         context.consumedSources.add({ scopeType: 'user', scopeId: requesterUserId })
+        const selected = exactKelpieSelection(selectedDeviceId, input.deviceId)
+        const target = await taskDevice(context, owner, selected) ?? sendingDevice?.id
+        if (target) {
+          const device = devices.find(item => item.id === target)
+          if (!device || !['ready', 'standby'].includes(device.status)) {
+            throw new Error('The requested computer is unavailable. Check that Nessie is running and signed in there.')
+          }
+          if (!device.capabilities.includes('browser.present.v1')) {
+            throw new Error('This browser cannot open a window remotely. Use its ready tabs or choose a Nessie desktop.')
+          }
+          if (!context.toolCallId || !context.atRestEncryptionKeyRing) throw new Error('Browser needs a durable invocation.')
+          const job = await createKelpieJob(context.prisma, context.atRestEncryptionKeyRing, {
+            owner, requesterUserId, deviceId: target, organizationId: context.channel.organizationId, teamId,
+            agentId: context.agentId, threadId: context.run.threadId,
+            runId: context.run.id, toolCallId: context.toolCallId,
+            operation: 'present', tabId: null, tabVersion: null, input: {}, deadline: new Date(Date.now() + 30_000),
+            resumeState: resumeStateFor(context), waitForResult: true,
+          })
+          return presentJob(context, job, true)
+        }
         const presented = await presentKelpieOnSendingDevice(context, owner, requesterUserId, teamId)
         return { outputPreview: JSON.stringify(presented) }
       }
       context.consumedSources?.add({ scopeType: 'user', scopeId: requesterUserId })
       return { outputPreview: JSON.stringify({ selectedDeviceId,
-        sendingDeviceBrowserAvailable: !!await kelpieSendingClientId(context.prisma, context.run, requesterUserId),
-        devices: await listKelpieDevices(context.prisma, owner) }) }
+        sendingDeviceBrowserAvailable: !!sendingBrowser, sendingDeviceId: sendingDevice?.id, devices }) }
     }
     const ring = context.atRestEncryptionKeyRing
     if (!ring) throw new Error('Kelpie result encryption is not configured.')
@@ -214,7 +239,7 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
       if (input.action === 'cancel') await cancelKelpieJob(context.prisma, scope)
       if (input.action === 'wait' && !kelpieTerminal(row.state)) {
         const hook = createKelpieResumeHook(context.prisma, { humanAuthority: context.humanAuthorityAdmission,
-          ...context.kelpieAccessDeps })
+          ...accessDeps })
         const wake = await hook.prepare!(row.id)
         await context.prisma.$transaction(tx => registerKelpieWaiter(tx, scope,
           wake, {

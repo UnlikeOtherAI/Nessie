@@ -11,6 +11,30 @@ import { kelpieFixture } from './kelpie-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const noop: KelpieTerminalHook = async () => undefined
 
+dbTest('a standby desktop accepts only a presentation for its own installation', async t => {
+  const f = await kelpieFixture(t)
+  const home = await claimKelpieConnection(f.prisma, f.owner, { ...f.hello,
+    installationId: randomUUID(), label: 'Home', lifecycle: 'standby',
+    capabilities: ['browser.control', 'browser.control.v1', 'browser.present.v1'] })
+  const presence = (lifecycle: 'ready' | 'standby' | 'paused') => touchKelpieConnection(f.prisma, {
+    ...home, lifecycle, modelReady: false, modelInstalled: false, modelCapabilities: [],
+  })
+  const request = { ...f.input, deviceId: home.deviceId, operation: 'present' as const, tabId: null, tabVersion: null, input: {} }
+  assert.equal((await listKelpieDevices(f.prisma, f.owner)).find(device => device.id === home.deviceId)?.status, 'standby')
+  await assert.rejects(createKelpieJob(f.prisma, f.ring, { ...f.input, deviceId: home.deviceId }))
+  await assert.rejects(createKelpieJob(f.prisma, f.ring, { ...request, deviceId: f.connection.deviceId }))
+  const job = await createKelpieJob(f.prisma, f.ring, request)
+  assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, f.connection), [])
+  const command = (await pollKelpieCommands(f.prisma, f.ring, home))?.[0]
+  assert.ok(command?.type === 'command')
+  assert.equal(command.jobId, job.id)
+  await presence('paused')
+  assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, home), [])
+  await revokeKelpieDevice(f.prisma, f.owner, home.deviceId)
+  assert.equal(await presence('ready'), false)
+  assert.equal(await pollKelpieCommands(f.prisma, f.ring, home), null)
+})
+
 dbTest('database deadline expires a late completion before any sweep and acknowledges its terminal receipt', async t => {
   const f = await kelpieFixture(t)
   const job = await createKelpieJob(f.prisma, f.ring, f.input)

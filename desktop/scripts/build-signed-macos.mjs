@@ -7,6 +7,7 @@ import { promisify } from 'node:util'
 import { prepareMacExecutorRuntime } from '../../executor/packaging/macos/prepare-runtime.mjs'
 import { signMacApp, notarizeAndStaple } from '../../executor/packaging/macos/sign-app.mjs'
 import { prepareAppleProfile } from '../../native/dictation/scripts/prepare-apple-profile.mjs'
+import { embedSignedMacChromium } from '../../vendor/kelpie/scripts/sign-macos-app.mjs'
 import {
   codesignArguments, gatekeeperAssessArguments, hdiutilArguments, resolveBuildMode,
 } from '../../executor/packaging/macos/dmg-plan.mjs'
@@ -35,6 +36,14 @@ execute('pnpm', ['--dir', 'desktop', 'exec', 'tauri', 'build', '--target', targe
 const app = join(root, 'desktop/src-tauri/target', target, 'release/bundle/macos/Nessie.app')
 const runtime = await prepareMacExecutorRuntime(join(root, 'executor'), join(app, 'Contents/Resources/executor-runtime'), config.version)
 await signMacApp(app, mode, runtime, { bundleEntitlements: join(root, 'desktop/src-tauri/Entitlements.plist') })
+const revision = (await run('git', ['-C', join(root, 'vendor/kelpie'), 'rev-parse', 'HEAD'])).stdout.trim()
+await embedSignedMacChromium({
+  app, source: join(root, '.artifacts/kelpie-macos', process.arch === 'arm64' ? 'arm64' : 'x86_64', revision),
+  identity: mode.identity, team: mode.teamId,
+})
+await run('codesign', codesignArguments({ entitlements: join(root, 'desktop/src-tauri/Entitlements.plist'),
+  identity: mode.identity, path: app }))
+await run('codesign', ['--verify', '--deep', '--strict', app])
 await notarizeAndStaple(app, mode.notary)
 await run('spctl', gatekeeperAssessArguments(app, 'exec'))
 const output = join(root, 'dist/desktop-macos')

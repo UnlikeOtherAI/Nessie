@@ -56,7 +56,7 @@ try {
     for (const state of ['empty', 'loading', 'error', 'action-error']) {
       await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=${state}`)
       await page.locator('[data-ready="true"]').waitFor()
-      if (state === 'empty') await page.getByText('Open Kelpie and sign in', { exact: false }).waitFor()
+      if (state === 'empty') await page.getByText('Sign in to Nessie on a Mac or Windows PC', { exact: false }).waitFor()
       if (state === 'error') await page.getByText('Could not load your browsers. Try again.').waitFor()
       if (state === 'action-error') {
         await page.getByText('Could not stop this browser job. Try again.', { exact: true }).waitFor()

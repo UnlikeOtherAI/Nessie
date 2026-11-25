@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { nativeKelpieNonce } from '../../../lib/native-kelpie'
+import { nativeKelpieNonce } from '../lib/native-kelpie'
 
 const subscribe = (changed: () => void): (() => void) => {
   window.addEventListener('nessie:native-shell-info', changed)

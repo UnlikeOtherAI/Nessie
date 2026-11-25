@@ -16,10 +16,10 @@ export const KelpieOwnerSchema = z.object({
   issuer: z.string().url().max(500), subject: z.string().min(1).max(200),
 }).strict()
 export type KelpieOwner = z.infer<typeof KelpieOwnerSchema>
-export const KelpieLifecycleSchema = z.enum(['ready', 'paused', 'signed_out'])
-export const KelpieCapabilitySchema = z.enum(['browser.control', 'browser.control.v1', 'page.extract'])
+export const KelpieLifecycleSchema = z.enum(['ready', 'standby', 'paused', 'signed_out'])
+export const KelpieCapabilitySchema = z.enum(['browser.control', 'browser.control.v1', 'page.extract', 'browser.present.v1'])
 export const KelpieOperationSchema = z.enum([
-  'control', 'tabs', 'open', 'navigate', 'snapshot', 'click', 'type', 'scroll', 'back', 'forward', 'reload', 'extract',
+  'control', 'tabs', 'open', 'navigate', 'snapshot', 'click', 'type', 'scroll', 'back', 'forward', 'reload', 'extract', 'present',
 ])
 export type KelpieOperation = z.infer<typeof KelpieOperationSchema>
 const JsonObjectSchema = z.record(z.unknown()).refine(value => {
@@ -31,9 +31,13 @@ export const KelpieHelloSchema = z.object({
   type: z.literal('hello'), protocol: z.literal(KELPIE_PROTOCOL), ticket: z.string().min(1).max(16_384),
   installationId: z.string().uuid(), label: z.string().trim().min(1).max(120),
   platform: z.enum(['macos', 'windows', 'linux', 'ios', 'android']),
-  capabilities: z.array(KelpieCapabilitySchema).max(3), lifecycle: KelpieLifecycleSchema, modelReady: z.boolean(),
+  capabilities: z.array(KelpieCapabilitySchema).max(4), lifecycle: KelpieLifecycleSchema, modelReady: z.boolean(),
   modelInstalled: z.boolean(), modelCapabilities: z.array(z.literal('text')).max(1), delegatedBrowsing: z.literal(false),
-}).strict()
+}).strict().refine(value => {
+  const presenter = value.capabilities.includes('browser.present.v1')
+  return (!presenter || value.platform === 'macos' || value.platform === 'windows')
+    && (value.lifecycle !== 'standby' || presenter)
+}, 'Standby requires desktop window presentation.')
 export type KelpieHello = z.infer<typeof KelpieHelloSchema>
 export const KelpieNativeFrameSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('auth'), generation: GenerationSchema, ticket: z.string().min(1).max(16_384) }).strict(),
@@ -74,11 +78,12 @@ export const KelpieCommandSchema = z.object({
   if (isControl && !unbound && (!value.tabId || !value.tabVersion || request?.tabId !== value.tabId)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A matching tab and document version are required.' })
   }
-  if (!isControl && value.operation !== 'tabs' && value.operation !== 'open' && (!value.tabId || !value.tabVersion)) {
+  const windowOrTabs = ['present', 'tabs', 'open'].includes(value.operation)
+  if (!isControl && !windowOrTabs && (!value.tabId || !value.tabVersion)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A tab and its document version are required.' })
   }
-  if (!isControl && (value.operation === 'tabs' || value.operation === 'open') && (value.tabId !== null || value.tabVersion !== null)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Listing or opening tabs cannot bind an existing tab.' })
+  if (windowOrTabs && (value.tabId !== null || value.tabVersion !== null)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'This operation cannot bind an existing tab.' })
   }
 }).transform(value => value.operation === 'control'
   ? { ...value, input: { request: KelpieBrowserControlRequestSchema.parse(value.input.request) } }
@@ -97,7 +102,7 @@ export const KelpieServerFrameSchema = z.union([
 export type KelpieServerFrame = z.infer<typeof KelpieServerFrameSchema>
 export const KelpieAccountDeviceSchema = z.object({
   id: z.string().uuid(), installationId: z.string().uuid(), label: z.string(), platform: z.string(),
-  capabilities: z.array(KelpieCapabilitySchema), status: z.enum(['ready', 'paused', 'signed_out', 'offline', 'revoked']),
+  capabilities: z.array(KelpieCapabilitySchema), status: z.enum(['ready', 'standby', 'paused', 'signed_out', 'offline', 'revoked']),
   modelReady: z.boolean(), modelInstalled: z.boolean(), modelCapabilities: z.array(z.literal('text')),
   delegatedBrowsing: z.literal(false), lastSeenAt: z.string().datetime(),
 }).strict()

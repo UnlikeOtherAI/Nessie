@@ -12,7 +12,7 @@ test('tab actions require an exact tab/document pair and bounded JSON output', (
   assert.equal(KelpieCommandSchema.safeParse({ ...command, tabId: null }).success, false)
   assert.equal(KelpieCommandSchema.safeParse({ ...command, operation: 'open', tabId: null, tabVersion: null,
     input: { url: 'https://example.test' } }).success, true)
-  for (const operation of ['tabs', 'open']) {
+  for (const operation of ['tabs', 'open', 'present']) {
     const input = operation === 'open' ? { url: 'https://example.test' } : {}
     assert.equal(KelpieCommandSchema.safeParse({ ...command, operation, input }).success, false)
     assert.equal(KelpieCommandSchema.safeParse({ ...command, operation, input, tabId: null }).success, false)
@@ -35,6 +35,7 @@ test('native operations reject arbitrary execution, credential URLs and unsuppor
     assert.equal(KelpieOperationInputSchema.safeParse({ operation, input }).success, true)
   }
   const invalid = [
+    ['present', { url: 'https://example.test' }],
     ['open', { url: 'https://account:secret@example.test' }], ['navigate', { url: 'javascript:alert(1)' }],
     ['snapshot', { evaluate: 'document.cookie' }], ['click', { x: 10, y: 20 }],
     ['type', { selector: 'input', text: 'a'.repeat(12001) }], ['scroll', { deltaY: Infinity }],
@@ -82,6 +83,7 @@ test('local profile references and verified grants remain separate native messag
   const base = { type: 'nessie:kelpie', protocolVersion: 1, nonce: randomUUID(), requestId: randomUUID() }
   const local = { ...base, action: 'openLocal', profile: { subject: 'upstream-reference', session: 'b'.repeat(64) } }
   assert.equal(NativeKelpieMessageSchema.safeParse(local).success, true)
+  assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, action: 'prepareLocal' }).success, true)
   assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, grant: { accessToken: 'unverified' } }).success, false)
   assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, profile: { ...local.profile, accessToken: 'unverified' } }).success, false)
   assert.equal(NativeKelpieMessageSchema.safeParse({ ...local, action: 'authorize' }).success, false)

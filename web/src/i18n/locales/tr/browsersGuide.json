@@ -1,5 +1,9 @@
 {
   "intro": "Bir ajan bir tarayıcı kullandığında — bir web sitesinde rezervasyon yapmak, sipariş vermek, paylaşım yapmak ya da bir şeye bakmak için — her adımı sohbetten izleyebilir, tarayıcıyı başka bir işle uğraşırken kendi penceresinde tutabilir ve istediğiniz an kontrolü devralabilirsiniz. Siz kontrolde olduğunuzda ajan bekler; kontrolü geri verdiğinizde kaldığı yerden devam eder.",
+  "desktop": {
+    "title": "Kelpie’yi bilgisayarınızda kullanın",
+    "text": "Mac veya Windows bilgisayarınızda Nessie’yi açık, oturumunuzu da etkin bırakın. Bir ajandan o bilgisayarda web’e göz atmasını istediğinizde Kelpie bir Nessie penceresinde açılır. Telefonunuzdan mesajınıza bilgisayarın adını yazın veya konuşmadaki tarayıcı listesinden bilgisayarı seçin. Mac’te tarayıcıyı pencere menüsünden de açabilirsiniz. Yerleşik Kelpie, Nessie’de oturum açtığınız UnlikeOtherAI hesabını kullanır."
+  },
   "where": {
     "title": "Nerede bulunur",
     "items": [

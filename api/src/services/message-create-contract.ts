@@ -82,6 +82,7 @@ export type CreateThreadMessageInput = {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
   nativeBrowserClientId?: string
+  nativeBrowserInstallationId?: string
   directTextRecipientId?: string
   channelMentionUserIds?: string[]
   agentMentions?: AgentMention[]

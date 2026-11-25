@@ -2,8 +2,8 @@
   "browsers": "Deine Browser",
   "browser": "Browser",
   "action": "Aktion",
-  "empty": "Öffnen Sie Kelpie und melden Sie sich mit demselben Konto an.",
-  "intro": "Ihre Browser verbinden sich automatisch, wenn Kelpie geöffnet und angemeldet ist. Nur Sie sehen diese Liste. Die Aktivität gehört zum ausgewählten Team.",
+  "empty": "Melde dich auf einem Mac oder Windows-PC bei Nessie an und lass die App geöffnet. Du kannst auch Kelpie mit demselben Konto öffnen.",
+  "intro": "Wähle den Computer, dessen Browser du verwenden möchtest. Computer mit geöffneter, angemeldeter Nessie-App und geöffnete Kelpie-Browser erscheinen hier automatisch. Nur du siehst diese Liste. Die Aktivitäten gehören zum ausgewählten Team.",
   "aiReady": "Lokale KI bereit",
   "aiLoading": "Lokale KI nicht bereit",
   "aiAbsent": "Keine lokale KI",
@@ -35,6 +35,7 @@
     "android": "Android"
   },
   "status": {
+    "standby": "Zum Öffnen verfügbar",
     "ready": "Bereit",
     "paused": "Pausiert",
     "signed_out": "Abgemeldet",
@@ -51,6 +52,7 @@
     "expired": "Abgelaufen"
   },
   "operation": {
+    "present": "Browserfenster öffnen",
     "tabs": "Tabs auflisten",
     "open": "Seite öffnen",
     "navigate": "Navigieren",

@@ -68,8 +68,9 @@ struct SessionBoundary {
 
         let localTransport = AccountTransport()
         let localSession = NessieKelpieSession(subject: "person-a", binding: String(repeating: "b", count: 64),
-                                               transport: localTransport) { _, _, _ in }
+                                               accountLabel: "Person A", transport: localTransport) { _, _, _ in }
         precondition(localSession.grant == nil && localSession.uoaSession.subject == nil)
+        precondition(localSession.uoaSession.accountLabel == "Person A")
         try await denied { try await localSession.verifyOwner() }
         precondition(localTransport.requests == 0)
         try await localSession.updateFromHost(initial)
@@ -114,14 +115,18 @@ struct SessionBoundary {
         let localController = NessieKelpieController(nonce: nonce, presentation: localPresentation, transport: { unavailable }) { connections.append($0) }
         let localMessage: [String: Any] = ["type": "nessie:kelpie", "protocolVersion": 1, "nonce": nonce.uuidString,
             "requestId": UUID().uuidString, "action": "openLocal",
-            "profile": ["subject": "person-a", "session": String(repeating: "b", count: 64)]]
+            "profile": ["subject": "person-a", "session": String(repeating: "b", count: 64), "accountLabel": "Person A"]]
         let localOpen = try JSONSerialization.data(withJSONObject: localMessage)
+        var prepareMessage = localMessage
+        prepareMessage["action"] = "prepareLocal"
+        try await localController.receive(JSONSerialization.data(withJSONObject: prepareMessage))
+        precondition(localPresentation.shown == 0 && connections.count == 1)
         try await localController.receive(localOpen)
         precondition(unavailable.requests == 0 && localPresentation.sessions.count == 1)
         localController.hide()
         try await localController.receive(localOpen)
         precondition(localPresentation.sessions[0] === localPresentation.sessions[1])
-        precondition(connections.count == 2)
+        precondition(connections.count == 3)
         for connection in connections {
             precondition(connection["action"] as? String == "connection")
             precondition((connection["installationId"] as? String).flatMap(UUID.init(uuidString:)) != nil)

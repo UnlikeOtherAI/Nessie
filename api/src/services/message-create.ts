@@ -224,6 +224,8 @@ export const createThreadMessage = async (
       ? { kelpieDeviceId: input.kelpieDeviceId } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.nativeBrowserClientId
       ? { nativeBrowserClientId: input.nativeBrowserClientId } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.nativeBrowserInstallationId
+      ? { nativeBrowserInstallationId: input.nativeBrowserInstallationId } : {}),
     ...(input.ticketWorkSteer ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
   } as Prisma.InputJsonValue
 

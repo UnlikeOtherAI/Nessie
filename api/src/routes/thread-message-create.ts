@@ -131,7 +131,7 @@ export const registerCreateThreadMessageRoute = (
     }
     if (body.kelpieDeviceId) {
       try {
-        const owner = await resolveKelpieOwner(prisma, actorContext)
+        const owner = await resolveKelpieOwner(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver })
         const devices = await listKelpieDevices(prisma, owner)
         if (!devices.some(device => device.id === body.kelpieDeviceId)) {
           throw new KelpieError('KELPIE_NOT_FOUND', 404, 'That Kelpie browser is not available on your account.')
@@ -203,7 +203,8 @@ export const registerCreateThreadMessageRoute = (
     if (ticketReference && (!body.rootMessageId || !clientMessageId || !body.content?.trim()
       || actorContext.actor.actorType !== 'user' || body.agentMentions?.length || body.attachmentIds?.length
       || body.alsoSendToChannel || body.requiresConfirmation || body.investigation || body.creditBudgetIntent
-      || body.explicitGoalIntent || body.wireframeContext || body.kelpieDeviceId || body.nativeBrowserClientId)) {
+      || body.explicitGoalIntent || body.wireframeContext || body.kelpieDeviceId
+      || body.nativeBrowserClientId || body.nativeBrowserInstallationId)) {
       return sendApiError(reply, 400, 'INVALID_TICKET_REFERENCE', 'Send the selected tickets in their original reply thread.')
     }
     if (ticketReference && !workThread && ticketWorkThreadRefOf(thread.metadata)) {
@@ -237,6 +238,7 @@ export const registerCreateThreadMessageRoute = (
       ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
       ...(body.nativeBrowserClientId ? { nativeBrowserClientId: body.nativeBrowserClientId } : {}),
+      ...(body.nativeBrowserInstallationId ? { nativeBrowserInstallationId: body.nativeBrowserInstallationId } : {}),
       ...(ticketWorkSteer ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
@@ -308,7 +310,10 @@ export const registerCreateThreadMessageRoute = (
         && !Array.isArray(originalMetadata) ? originalMetadata.kelpieDeviceId : undefined
       const originalBrowserClient = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata) ? originalMetadata.nativeBrowserClientId : undefined
-      if (originalKelpieDevice !== body.kelpieDeviceId || originalBrowserClient !== body.nativeBrowserClientId) {
+      const originalInstallation = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata) ? originalMetadata.nativeBrowserInstallationId : undefined
+      if (originalKelpieDevice !== body.kelpieDeviceId || originalBrowserClient !== body.nativeBrowserClientId
+        || originalInstallation !== body.nativeBrowserInstallationId) {
         sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
           'This send already exists with a different Kelpie browser. Check the conversation before sending again.')
         return reply

@@ -16,6 +16,15 @@ test('accepts an unexpired distribution profile for this app and shared history 
   assert.doesNotThrow(() => validateAppleProfile(profile(), request))
 })
 
+test('an Apple service wildcard permits CloudDocuments only with the named container and production environment', () => {
+  const developerId = { ...profile(), services: ['*'], associatedDomains: ['*'] }
+  const direct = { ...request, associatedDomains: ['applinks:app.nessie.works', 'applinks:*.nessie.works'] }
+  assert.doesNotThrow(() => validateAppleProfile(developerId, direct))
+  for (const field of ['cloudContainers', 'ubiquityContainers', 'environments']) {
+    assert.throws(() => validateAppleProfile({ ...developerId, [field]: ['*'] }, direct))
+  }
+})
+
 test('rejects another app, team, platform, development or expired profile', () => {
   for (const patch of [
     { platform: 'iOS' }, { teamIdentifier: 'OTHER' }, { entitlementTeam: 'OTHER' },

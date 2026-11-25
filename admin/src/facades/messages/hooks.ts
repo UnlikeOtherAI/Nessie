@@ -66,6 +66,7 @@ export interface SendMessageThreadExtras {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
   nativeBrowserClientId?: string
+  nativeBrowserInstallationId?: string
   rootMessageId?: string
   alsoSendToChannel?: boolean
   requiresConfirmation?: boolean

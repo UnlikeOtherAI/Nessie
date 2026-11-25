@@ -28,11 +28,14 @@ export function validateAppleProfile(metadata, { bundleIdentifier, teamIdentifie
   if (!Number.isFinite(expires) || expires <= now) throw new Error('The provisioning profile has expired.')
   for (const [field, value] of [
     ['cloudContainers', container], ['ubiquityContainers', container],
-    ['services', 'CloudDocuments'], ['environments', 'Production'],
+    ['environments', 'Production'],
   ]) {
     if (!metadata[field]?.includes(value)) {
       throw new Error(`The provisioning profile does not authorize ${field}: ${value}.`)
     }
+  }
+  if (!metadata.services?.some(service => service === 'CloudDocuments' || service === '*')) {
+    throw new Error('The provisioning profile does not authorize CloudDocuments.')
   }
   for (const domain of associatedDomains) {
     if (!metadata.associatedDomains?.some(allowed => allowed === '*' || allowed === domain)) {
@@ -48,20 +51,13 @@ async function decodeProfile(source) {
     const { stdout } = await executeFile('/usr/bin/security', ['cms', '-D', '-i', source], { maxBuffer: 4 * 1024 * 1024 })
     await writeFile(path, stdout, { mode: 0o600 })
     const value = async key => (await executeFile('/usr/libexec/PlistBuddy', ['-c', `Print ${key}`, path])).stdout.trim()
-    const list = async key => {
-      const values = []
-      for (let index = 0; index < 100; index++) {
-        const item = await value(`${key}:${index}`).catch(() => null)
-        if (item === null) break
-        values.push(item)
-      }
-      return values
+    const { stdout: entitlementJson } = await executeFile('/usr/bin/plutil', ['-extract', 'Entitlements', 'json', '-o', '-', path])
+    const grants = JSON.parse(entitlementJson)
+    const list = key => {
+      const grant = grants[key]
+      return typeof grant === 'string' ? [grant] : Array.isArray(grant) ? grant : []
     }
     const entitlement = ':Entitlements:'
-    const environments = await list(entitlement + 'com.apple.developer.icloud-container-environment')
-    if (!environments.length) {
-      environments.push(await value(entitlement + 'com.apple.developer.icloud-container-environment').catch(() => ''))
-    }
     return {
       platform: await value(':Platform:0'),
       teamIdentifier: await value(':TeamIdentifier:0'),
@@ -71,11 +67,11 @@ async function decodeProfile(source) {
       getTaskAllow: await value(entitlement + 'com.apple.security.get-task-allow')
         .catch(() => value(entitlement + 'get-task-allow')).catch(() => 'false'),
       expirationDate: await value(':ExpirationDate'),
-      cloudContainers: await list(entitlement + 'com.apple.developer.icloud-container-identifiers'),
-      ubiquityContainers: await list(entitlement + 'com.apple.developer.ubiquity-container-identifiers'),
-      services: await list(entitlement + 'com.apple.developer.icloud-services'),
-      environments,
-      associatedDomains: await list(entitlement + 'com.apple.developer.associated-domains'),
+      cloudContainers: list('com.apple.developer.icloud-container-identifiers'),
+      ubiquityContainers: list('com.apple.developer.ubiquity-container-identifiers'),
+      services: list('com.apple.developer.icloud-services'),
+      environments: list('com.apple.developer.icloud-container-environment'),
+      associatedDomains: list('com.apple.developer.associated-domains'),
     }
   } finally {
     await rm(directory, { recursive: true, force: true })

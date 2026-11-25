@@ -7,9 +7,14 @@ type KelpieWindow = Window & {
   __nessieNativeKelpie?: { protocolVersion?: unknown; nonce?: unknown }
   __nessieNativeKelpieLocalBrowser?: unknown
   __nessieNativeKelpiePresentation?: unknown
+  __nessieNativeKelpieStandby?: unknown
   ReactNativeWebView?: { postMessage: (data: string) => void }
 }
 let client: { nonce: string; id: string } | null = null
+let standby: { nonce: string; subject: string; installationId: string } | null = null
+export const rememberNativeKelpieInstallation = (value: typeof standby): void => { standby = value }
+export const nativeKelpieInstallationId = (subject?: string | null): string | undefined =>
+  standby && standby.nonce === nativeKelpieNonce() && standby.subject === subject ? standby.installationId : undefined
 export const nativeKelpieClientId = (): string | null => {
   const nonce = nativeKelpieNonce()
   const info = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpiePresentation)
@@ -33,6 +38,13 @@ export const nativeKelpieSupportsLocalBrowser = (): boolean => {
   if (!nonce) return false
   const local = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpieLocalBrowser)
   return local.success && local.data.nonce === nonce
+}
+
+export const nativeKelpieSupportsStandby = (): boolean => {
+  const nonce = nativeKelpieNonce()
+  if (!nonce || !isDesktopApp()) return false
+  const info = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpieStandby)
+  return info.success && info.data.nonce === nonce
 }
 
 /** Acknowledgement means the native controller/window was actually presented. */

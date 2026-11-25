@@ -19,6 +19,7 @@ export type KelpieHostSession = z.infer<typeof KelpieHostSessionSchema>
 /** Selects local files only. No bearer or remote permission is asserted by this reference. */
 export const NativeKelpieLocalProfileSchema = z.object({
   subject: z.string().min(1).max(256), session: z.string().regex(/^[a-f0-9]{64}$/),
+  accountLabel: z.string().min(1).max(256).optional(),
 }).strict()
 export type NativeKelpieLocalProfile = z.infer<typeof NativeKelpieLocalProfileSchema>
 
@@ -32,6 +33,7 @@ const envelope = z.object({
 })
 export const NativeKelpieMessageSchema = z.discriminatedUnion('action', [
   envelope.extend({ action: z.literal('openLocal'), profile: NativeKelpieLocalProfileSchema }).strict(),
+  envelope.extend({ action: z.literal('prepareLocal'), profile: NativeKelpieLocalProfileSchema }).strict(),
   envelope.extend({ action: z.literal('authorize'), grant: KelpieHostSessionSchema }).strict(),
   envelope.extend({ action: z.literal('open'), grant: KelpieHostSessionSchema }).strict(),
   envelope.extend({ action: z.literal('session'), grant: KelpieHostSessionSchema }).strict(),

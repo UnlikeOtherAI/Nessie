@@ -3,7 +3,7 @@ import { loadUoaDelegatedIdentitySettings, requestUoaOrganization, type UoaOrgRe
 import { KelpieError } from '@nessie/runtime/kelpie'
 import type { KelpieOwner } from '@nessie/schemas'
 
-export type KelpieTicketIdentity = KelpieOwner & { expiresAt: number; ticketId: string }
+export type KelpieTicketIdentity = KelpieOwner & { source: 'embedded' | 'native'; expiresAt: number; ticketId: string }
 const TicketSchema = z.object({ active: z.literal(true), iss: z.string().url(), sub: z.string().min(1).max(200),
   aud: z.string().url(), client_id: z.string().min(1), app_id: z.string().min(1),
   exp: z.number().int().positive(), jti: z.string().min(1).max(200) })
@@ -39,6 +39,6 @@ export const validateKelpieTicket = async (
     || parsed.data.exp <= now || parsed.data.exp > now + 125) {
     throw new KelpieError('KELPIE_AUTH_INVALID', 401, 'Kelpie authentication failed.')
   }
-  return { issuer: parsed.data.iss, subject: parsed.data.sub,
+  return { issuer: parsed.data.iss, subject: parsed.data.sub, source: parsed.data.source,
     expiresAt: parsed.data.exp * 1000, ticketId: parsed.data.jti }
 }

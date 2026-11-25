@@ -18,7 +18,8 @@ struct Grant {
 class HostSession : public std::enable_shared_from_this<HostSession> {
  public:
   explicit HostSession(Grant grant, std::shared_ptr<Pipe> pipe, std::string nonce);
-  HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce);
+  HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce,
+              std::string account_label = "UnlikeOtherAI");
   static void VerifyOwner(const Grant& grant);
   std::shared_ptr<::kelpie::account::HostSession> Provider();
   void Accept(Grant grant, const std::string& request);
@@ -29,6 +30,7 @@ class HostSession : public std::enable_shared_from_this<HostSession> {
   std::string subject() const;
   std::string session_id() const;
   const std::string& local_binding() const { return local_binding_; }
+  const std::string& account_label() const { return account_label_; }
  private:
   Grant Current(bool force = false);
   ::kelpie::account::AccountResponse Request(const std::string& path, const std::string& method,
@@ -37,6 +39,7 @@ class HostSession : public std::enable_shared_from_this<HostSession> {
   mutable std::mutex mutex_;
   std::condition_variable changed_;
   const std::string subject_, local_binding_;
+  const std::string account_label_ = "UnlikeOtherAI";
   std::optional<Grant> grant_;
   bool retired_ = false;
   unsigned generation_ = 0;

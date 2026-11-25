@@ -19,11 +19,13 @@ export const pollKelpieCommands = async (
     JOIN runs r ON r.id = j.run_id WHERE j.device_id = ${connection.deviceId}::uuid
       AND ((j.state IN ('cancelled','expired') AND j.cancel_acknowledged_at IS NULL)
         OR (j.state IN ('queued','accepted','progress') AND j.deadline > now()
-          AND NOT ${kelpieRunBlockedSql()} AND ${devices[0].lifecycle === 'ready'}
+          AND NOT ${kelpieRunBlockedSql()}
+          AND (${devices[0].lifecycle === 'ready'} OR (j.operation = 'present' AND ${devices[0].lifecycle === 'standby'}))
           AND (j.operation <> 'extract' OR ${devices[0].model_ready})
           AND ((j.operation = 'control' AND 'browser.control.v1' = ANY(${devices[0].capabilities}::text[]))
             OR (j.operation = 'extract' AND 'page.extract' = ANY(${devices[0].capabilities}::text[]))
-            OR (j.operation NOT IN ('control','extract') AND 'browser.control' = ANY(${devices[0].capabilities}::text[])))))
+            OR (j.operation = 'present' AND 'browser.present.v1' = ANY(${devices[0].capabilities}::text[]))
+            OR (j.operation NOT IN ('control','extract','present') AND 'browser.control' = ANY(${devices[0].capabilities}::text[])))))
       ORDER BY j.created_at LIMIT 32`)
   return rows.map(row => row.cancel_requested_at || kelpieTerminal(row.state)
     ? { type: 'cancel' as const, generation: connection.generation, jobId: row.id,
