@@ -534,6 +534,23 @@
     "toll-free": "Toll-free"
   },
   "needDomesticAddress": "A business address in {{country}} is required.",
+  "worldwideBusinessAddress": "You can use a business address in any country.",
+  "previewNumbers": "Preview numbers",
+  "numberPreview": "Showing {{shown}} of {{found}} found. Choose your number after approval.",
+  "countryPicker": {
+    "showAll": "Show all countries",
+    "search": "Search countries",
+    "empty": "No matching countries.",
+    "checking": "Checking number availability…",
+    "more": "Show more countries",
+    "unconfirmed": "Availability unconfirmed",
+    "local": "Local (geographic) numbers",
+    "mobile": "Mobile numbers",
+    "national": "National numbers",
+    "tollFree": "Toll-free numbers",
+    "sms": "SMS",
+    "calls": "Calling"
+  },
   "addressCountryAccepted": "The address rule accepts your business address in {{country}}.",
   "areaAddressRequired": "A business address in the area covered by the number is required.",
   "pauseCalls": "Pause calls",

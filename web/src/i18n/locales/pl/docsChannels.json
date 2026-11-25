@@ -77,8 +77,11 @@
   "sms": {
     "title": "Dodawanie numeru telefonu",
     "text": [
-      "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>. Wybierz kraj, w którym chcesz uzyskać numer, oraz firmę składającą wniosek. Jeśli dostępne są numery do połączeń i SMS-ów, ta opcja jest domyślnie zaznaczona. Zależnie od oferty możesz też wybrać same połączenia lub same SMS-y. Następnie wybierz jeden z dostępnych typów numerów — komórkowy, lokalny, krajowy lub bezpłatny dla dzwoniącego.",
-      "Sprawdź, jakiego adresu firmy i jakich dokumentów wymaga dany kraj dla tego typu numeru. Po uzyskaniu zgody, jeśli jest wymagana, wybierz dostępny numer i przed potwierdzeniem sprawdź miesięczną cenę dla tego typu.",
+      "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>. Wybierz kraj, w którym chcesz uzyskać numer, oraz firmę składającą wniosek.",
+      "Wyszukaj kraj po nazwie. Przy każdym wyniku zobaczysz flagę, oferowane typy numerów i podpisane ikony połączeń lub SMS-ów. Domyślnie lista obejmuje kraje, w których obecny adres firmy jest akceptowany dla co najmniej jednego typu numeru. Włącz <strong>Pokaż wszystkie kraje</strong> nad listą, aby uwzględnić też kraje wymagające lokalnego adresu lub takie, których zasady nie zostały jeszcze potwierdzone.",
+      "Jeśli dostępne są numery do połączeń i SMS-ów, ta opcja jest domyślnie zaznaczona. Zależnie od oferty możesz też wybrać same połączenia lub same SMS-y. Następnie wybierz jeden z dostępnych typów numerów — komórkowy, lokalny, krajowy lub bezpłatny dla dzwoniącego.",
+      "Sprawdź, jakiego adresu firmy i jakich dokumentów wymaga dany kraj dla tego typu numeru. Podaj adres, pod którym firma prowadzi działalność. Jeśli wymagany jest dowód adresu, dołącz go jako osobny plik. Możesz ponownie wykorzystać dokument rejestracyjny tej samej firmy, jeśli wybrany kraj go akceptuje.",
+      "Przed zatwierdzeniem wniosku w sekcji <strong>Podgląd numerów</strong> zobaczysz maksymalnie trzy przykłady. Podgląd nie rezerwuje numerów. Po uzyskaniu wymaganej zgody wybierz spośród wszystkich pasujących numerów dostępnych w chwili zakupu i sprawdź miesięczną opłatę przed potwierdzeniem.",
       "Początkowo połączenia są wyłączone. Aby z nich korzystać, osobno wybierz, kto odbiera, i zezwól na naliczanie opłat za połączenia. Jeśli numer odbiera SMS-y, wybierz zespół, a w sekcji <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wskaż <strong>Skrzynkę Clients</strong> lub agenta."
     ],
     "steps": [

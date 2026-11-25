@@ -7,6 +7,7 @@ import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations } from './sms-provider-regulatory.js'
 import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
 import { smsApplicant } from './sms-applicant-fields.js'
+import { smsApplicationDocuments } from './sms-registration-evidence.js'
 import { stableStringify } from '@nessie/db'
 
 const Create = z.object({ country: SmsCountryCode, numberType: PhoneNumberType.optional(),
@@ -85,7 +86,8 @@ export const saveSmsApplicationDraft = async (
     if (validateFields) {
       const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: input.documentIds },
         businessId: observed.businessId, status: 'ready' } })
-      if (smsValidateApplicationEvidence(regulation, input.fields, documents, applicant).length) {
+      const evidence = smsApplicationDocuments(mapped.requirements, input.fields, documents)
+      if (smsValidateApplicationEvidence(regulation, input.fields, evidence, applicant).length) {
         throw new SmsDomainError('APPLICATION_EVIDENCE_REQUIRED', 400)
       }
     }

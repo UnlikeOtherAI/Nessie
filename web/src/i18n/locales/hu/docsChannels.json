@@ -77,8 +77,11 @@
   "sms": {
     "title": "Telefonszám hozzáadása",
     "text": [
-      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Szám hozzáadása</strong> alatt ad hozzá számot. Válassza ki, melyik országban szeretne számot, és melyik cég nevében igényli. Ha elérhető, alapértelmezés szerint a hívásra és SMS-re egyaránt alkalmas számok jelennek meg. A kínálattól függően csak hívásra vagy csak SMS-re alkalmas számot is választhat. Ezután válasszon az elérhető mobil-, helyi, országos vagy díjmentesen hívható számok típusai közül.",
-      "Ellenőrizze, milyen céges címet és dokumentumokat kér az adott ország ehhez a számtípushoz. Az esetleg szükséges jóváhagyás után válasszon elérhető számot, és a megerősítés előtt ellenőrizze a típus havidíját.",
+      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> › <strong>Szám hozzáadása</strong> alatt ad hozzá számot. Válassza ki, melyik országban szeretne számot, és melyik cég nevében igényli.",
+      "Keressen rá az ország nevére. Minden találatnál látható a zászló, az elérhető számtípusok, valamint a hívást vagy az SMS-t jelző feliratos ikonok. Alapból azok az országok jelennek meg, amelyek legalább egy számtípushoz elfogadják a cég jelenlegi címét. Kapcsolja be a lista feletti <strong>Összes ország megjelenítése</strong> kapcsolót, ha azokat is látni szeretné, amelyek helyi címet kérnek, vagy amelyeknek a szabályai még nincsenek megerősítve.",
+      "Ha elérhető, alapértelmezés szerint a hívásra és SMS-re egyaránt alkalmas számok jelennek meg. A kínálattól függően csak hívásra vagy csak SMS-re alkalmas számot is választhat. Ezután válasszon az elérhető mobil-, helyi, országos vagy díjmentesen hívható számok típusai közül.",
+      "Ellenőrizze, milyen céges címet és dokumentumokat kér az adott ország ehhez a számtípushoz. Adja meg a cég tényleges működési helyének címét. Ha a címet igazolni kell, az igazolást külön fájlként csatolja. Ugyanannak a cégnek a bejegyzését igazoló korábbi dokumentumot újra felhasználhatja, ha a kiválasztott ország elfogadja.",
+      "A jóváhagyás előtt a <strong>Számok előnézete</strong> legfeljebb három példát mutat. Az előnézet nem foglal le számot. Az esetleges jóváhagyás után vásárláskor az összes éppen elérhető, megfelelő szám közül választhat. Megerősítés előtt ellenőrizze a havidíjat.",
       "A hívások kezdetben ki vannak kapcsolva. A használatukhoz külön válassza ki, ki fogadja őket, és engedélyezze a hívásdíjak terhelését. Ha a szám SMS-t is fogad, válassza ki a csapatot, majd a <strong>Hová menjenek a bejövő SMS-ek?</strong> mezőben a <strong>Clients postafiókját</strong> vagy egy ügynök nevét."
     ],
     "steps": [

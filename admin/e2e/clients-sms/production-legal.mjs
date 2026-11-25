@@ -1,3 +1,4 @@
+import { selectNumberCountry } from './select-country.mjs'
 import assert from 'node:assert/strict'
 
 /** Ordinary browser forms call the real API; only the fixture provider transport is simulated. */
@@ -5,7 +6,7 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   await page.goto(origin + '/admin/phone-numbers')
   await page.getByRole('button', { name: 'Add number', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-  await dialog.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await selectNumberCountry(page, 'GB')
   await dialog.getByRole('button', { name: 'Next', exact: true }).click()
   // The only business is applied as without asking; Change is the way to a new one.
   await dialog.getByRole('button', { name: 'Change', exact: true }).click()

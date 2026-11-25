@@ -77,10 +77,13 @@ const readInventory = async (context: SmsProviderContext, country: string, resou
 
 const readOffers = async (context: SmsProviderContext, country: string, resource: Resource,
   search: Record<string, string>, filters: Record<string, string>[]) => {
-  const [pages, rentalTypes] = await Promise.all([
+  // Let every inventory request finish even when the pricing lookup fails.
+  const [pages, [pricing]] = await Promise.all([
     Promise.allSettled(filters.map((filter) => readInventory(context, country, resource, { ...search, ...filter }))),
-    resource === 'Local' ? localRentalTypes(context, country) : [],
+    Promise.allSettled(resource === 'Local' ? [localRentalTypes(context, country)] : []),
   ])
+  if (pricing?.status === 'rejected') throw pricing.reason
+  const rentalTypes = pricing?.value ?? []
   const firstFailure = pages.find((page) => page.status === 'rejected')
   if (firstFailure && pages.every((page) => page.status === 'rejected')) throw firstFailure.reason
   const rows = pages.flatMap((page) => page.status === 'fulfilled' ? page.value : [])

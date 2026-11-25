@@ -77,8 +77,11 @@
   "sms": {
     "title": "Tilføj et telefonnummer",
     "text": [
-      "En organisationsejer eller administrator tilføjer et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>. Vælg det land, du vil have et nummer i, og den virksomhed, der søger om det. Opkald og sms er valgt på forhånd, når det er muligt. Afhængigt af udbuddet kan du også vælge kun opkald eller kun sms. Vælg derefter blandt de tilgængelige mobilnumre, lokale numre, nationale numre og frikaldsnumre.",
-      "Tjek, hvilken virksomhedsadresse og hvilke dokumenter landet kræver for den valgte nummertype. Efter en eventuel godkendelse kan du vælge et ledigt nummer og se månedsprisen for typen, før du bekræfter.",
+      "En organisationsejer eller administrator tilføjer et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>. Vælg det land, du vil have et nummer i, og den virksomhed, der søger om det.",
+      "Søg efter landet ved navn. Hvert resultat viser landets flag, de udbudte nummertyper og ikoner med tekst for opkald eller sms. Som udgangspunkt vises lande, der accepterer virksomhedens nuværende adresse for mindst én nummertype. Slå <strong>Vis alle lande</strong> til over listen for også at se lande, der kræver en lokal adresse, eller hvor reglerne endnu ikke er bekræftet.",
+      "Opkald og sms er valgt på forhånd, når det er muligt. Afhængigt af udbuddet kan du også vælge kun opkald eller kun sms. Vælg derefter blandt de tilgængelige mobilnumre, lokale numre, nationale numre og frikaldsnumre.",
+      "Tjek, hvilken virksomhedsadresse og hvilke dokumenter landet kræver for den valgte nummertype. Angiv virksomhedens fysiske adresse. Hvis der kræves dokumentation for adressen, skal du vedhæfte den som en separat fil. Du kan genbruge et registreringsdokument for samme virksomhed, hvis det valgte land accepterer det.",
+      "Før godkendelsen viser <strong>Forhåndsvisning af numre</strong> op til tre eksempler. Visningen reserverer ingen numre. Efter en eventuel godkendelse kan du ved købet vælge blandt alle ledige numre, der passer til dit valg. Tjek månedsprisen, før du bekræfter.",
       "Opkald er slået fra til at begynde med. For at bruge opkald skal du særskilt vælge, hvem der svarer, og godkende betaling for opkald. Hvis nummeret modtager sms, skal du vælge teamet og under <strong>Hvor skal indgående sms'er gå hen?</strong> vælge <strong>Clients-indbakke</strong> eller en agent."
     ],
     "steps": [
