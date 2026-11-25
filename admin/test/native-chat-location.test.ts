@@ -5,7 +5,9 @@ import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-
 const location = { pathname: '/channels/room/threads/thread', search: '', hash: '' }
 const native = (changes: Partial<typeof location> & { state?: unknown } = {},
   action = 'PUSH', previousWebPath: string | null = null) =>
-  canPresentNativeChatLocation(changes.pathname ?? location.pathname, { ...location, ...changes }, action, previousWebPath)
+  canPresentNativeChatLocation(
+    changes.pathname ?? location.pathname, { ...location, ...changes }, action, previousWebPath,
+  )
 
 test('the iPhone preview admits plain chat navigation and leaves compose and arrival intents to web chat', () => {
   assert.equal(native(), true)

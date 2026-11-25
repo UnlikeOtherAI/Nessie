@@ -49,10 +49,12 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
   const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey,
-    routeAddress, routeState: location.state, token, openAccountInWeb, listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
+    routeAddress, routeState: location.state, token, openAccountInWeb,
+    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
     current.current = { open, close, logout, refreshAccessToken, navigation, routeKey,
-      routeAddress, routeState: location.state, token, openAccountInWeb, listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
+      routeAddress, routeState: location.state, token, openAccountInWeb,
+    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)

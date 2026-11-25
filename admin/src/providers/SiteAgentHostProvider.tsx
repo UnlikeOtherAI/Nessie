@@ -98,7 +98,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         return token
       },
       mount, launcher: false, open: chatVisible.current,
-      routeTemplate: () => nativeInterfaceOwnsForeground() ? null : siteAgentRouteTemplate(latest.current.location.pathname),
+      routeTemplate: () => nativeInterfaceOwnsForeground() ? null
+        : siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => !nativeInterfaceOwnsForeground() && isCurrentTeamContent(content)
         && siteAgentOffersRoute(latest.current.location.pathname)

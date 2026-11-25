@@ -17,7 +17,10 @@ function menuFrame(root: HTMLElement) {
     || box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) return null
   if (!siteAgentPageRoots(document).some(layer => layer.contains(root))) return null
   const points = [[.5, .5], [.25, .25], [.25, .75], [.75, .25], [.75, .75]] as const
-  if (points.some(([x, y]) => !root.contains(document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)))) return null
+  if (points.some(([x, y]) => {
+    const target = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)
+    return !root.contains(target)
+  })) return null
   return { left: box.left, top: box.top, width: box.width, height: box.height }
 }
 
@@ -89,8 +92,10 @@ export function useMenuCatalogue(
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; publish() })
     }
     const currentSnapshot = (event: Event) => {
-      const detail = (event as CustomEvent<{ owner: string; epoch: number; revision: number; id?: string; to?: string }>).detail
-      if (!signature || detail?.owner !== owner || detail.epoch !== publishedEpoch || detail.revision !== revision) return null
+      type Command = { owner: string; epoch: number; revision: number; id?: string; to?: string }
+      const detail = (event as CustomEvent<Command>).detail
+      if (!signature || detail?.owner !== owner || detail.epoch !== publishedEpoch
+        || detail.revision !== revision) return null
       const snapshot = capture()
       if (!snapshot || snapshot.signature !== signature) { publish(); return null }
       return { detail, snapshot }
