@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Segna tutto come letto",
+  "markAllReadFailed": "Impossibile segnare gli elementi come letti. Riprova.",
   "alerts": {
     "acceptFailed": "Impossibile accettare questo invito. Riprova.",
     "title": "Avvisi",

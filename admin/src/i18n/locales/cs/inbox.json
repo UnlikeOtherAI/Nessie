@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Označit vše jako přečtené",
+  "markAllReadFailed": "Položky se nepodařilo označit jako přečtené. Zkuste to znovu.",
   "alerts": {
     "acceptFailed": "Pozvánku se nepodařilo přijmout. Zkuste to znovu.",
     "title": "Upozornění",

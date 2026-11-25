@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Merkja allt sem lesið",
+    "text": "Opnaðu Þræði eða Ólesin skilaboð í valmyndinni Rásir og veldu „Merkja allt sem lesið“ efst. Þú getur einnig hægrismellt á valmyndaratriði til að núllstilla teljara ólesinna skilaboða fyrir það."
+  },
   "intro": "Þú vinnur með umboðsmanni eins og með samstarfsfélaga: þú spyrð í samtali eða rás, hann vinnur verkið og svarar þar. Á meðan hann vinnur geturðu fylgst með, bætt við einhverju sem hann þarf að vita eða stöðvað hann. Þegar hann þarf ákvörðun spyr hann þig á spjaldi.",
   "where": {
     "title": "Hvar þetta er",

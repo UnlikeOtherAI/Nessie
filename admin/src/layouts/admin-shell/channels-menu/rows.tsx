@@ -39,6 +39,9 @@ import { agentExpansionId, projectExpansionId } from './useChannelsMenuExpansion
 export const channelsMenuRows = (input: ChannelsMenuInput) => {
   const { currentChannelId, picture, selectedThreadId, t, token } = input
 
+  const markChannelRead = (channelId: string, count = input.unreadCountByChannelId.get(channelId) ?? 0) =>
+    input.markReadAction({ kind: 'messages', channelIds: [channelId] }, count)
+
   const star = (type: StarredItem['type'], id: string, name: string, starred: boolean) => ({
     label: t.shell(starred ? 'sidebar.unstar' : 'sidebar.star', { name }),
     onToggle: () => input.onToggleStar(type, id),
@@ -57,6 +60,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       : { icon: 'channel' })
 
   const channelRow = (channel: ChannelRecord, starred: boolean, prefix = ''): SidebarMenuRow => ({
+    contextAction: markChannelRead(channel.id, channel.unreadCount),
     id: `${prefix}channel:${channel.id}`,
     kind: 'row',
     label: channel.label,
@@ -102,6 +106,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     const { agentId, channelId, name } = options
     const selected = Boolean(channelId && channelId === currentChannelId)
     return {
+      contextAction: channelId ? markChannelRead(channelId, options.unread) : undefined,
       id: options.id,
       kind: 'row',
       label: options.label ?? name,
@@ -148,6 +153,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     const presence = input.getPresence(person.id)
     const active = Boolean(person.dmChannelId && input.activeDmChannelId === person.dmChannelId)
     return {
+      contextAction: person.dmChannelId ? markChannelRead(person.dmChannelId) : undefined,
       hint: person.isViewer ? t.shell('sidebar.you') : undefined,
       id: `${prefix}user:${person.id}`,
       kind: 'row',
@@ -217,6 +223,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         mode: 'toggle',
         startsExpanded: true,
       },
+      contextAction: input.markReadAction(
+        { kind: 'messages', projectIds: [project.id] },
+        unreadIn(project.channels),
+      ),
       id: `project:${project.id}`,
       kind: 'row',
       label: project.name,
@@ -338,6 +348,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
   }
 
   const groupDmRow = (group: SidebarGroupDm): SidebarMenuRow => ({
+    contextAction: markChannelRead(group.dmChannelId),
     id: `group:${group.dmChannelId}`,
     kind: 'row',
     label: group.label,
@@ -422,6 +433,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         },
         emphasis: 'strong',
         expansion: { mode: 'open' },
+        contextAction: input.markReadAction(
+          { kind: 'messages', channelIds: channels.map((channel) => channel.id) },
+          unreadIn(channels),
+        ),
         id: `starred:project:${project.id}`,
         kind: 'row',
         label: project.name,
@@ -437,7 +452,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     return personRow(entry.person, true, 'starred:')
   }
 
-  const starredUnread = (): number => {
+  const starredRooms = (): Map<string, number> => {
     // A conversation can be starred by its room or by the person or agent in it.
     const rooms = new Map<string, number>()
     const include = (id: string | undefined, fallback?: number) => {
@@ -455,7 +470,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
           ? input.personalAssistantUnreadCount : undefined)
       }
     }
-    return Array.from(rooms.values()).reduce((sum, unread) => sum + unread, 0)
+    return rooms
   }
 
   return {
@@ -468,7 +483,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     projectRow,
     projectUnread,
     starredEntry,
-    starredUnread,
+    starredRooms,
     unreadIn,
   }
 }

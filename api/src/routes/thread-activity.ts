@@ -3,7 +3,8 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema } from '../contracts/thread-activity.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { listThreadActivity, ThreadActivityReadChangedError } from '../services/thread-activity.js'
+import { publishBulkRead } from './publish-bulk-read.js'
+import { listThreadActivity, markThreadActivityRead, ThreadActivityReadChangedError } from '../services/thread-activity.js'
 import type { RouteDeps } from './types.js'
 
 export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -34,5 +35,20 @@ export const registerThreadActivityRoutes = (app: FastifyInstance, deps: RouteDe
       if (error instanceof ThreadActivityReadChangedError) return sendApiError(reply, 409, 'CONFLICT', 'Conflict')
       throw error
     }
+  })
+
+  app.post('/api/threads/activity/read', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+
+    const changed = await markThreadActivityRead(deps.prisma, {
+      sourceActor: actorContext,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      userId: actorContext.actor.actorId,
+    })
+    await publishBulkRead(deps, actorContext, changed)
+    return createApiResponse({ ok: true })
   })
 }

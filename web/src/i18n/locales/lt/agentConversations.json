@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Pažymėti viską kaip perskaityta",
+    "text": "Meniu „Kanalai“ atidarykite „Gijos“ arba „Neskaitytos žinutės“ ir viršuje pasirinkite „Pažymėti viską kaip perskaityta“. Taip pat galite dešiniuoju pelės mygtuku spustelėti meniu punktą ir išvalyti jo neskaitytų žinučių skaitiklį."
+  },
   "intro": "Su agentu dirbate taip, kaip dirbtumėte su kolega: klausiate pokalbyje ar kanale, jis atlieka darbą ir atsako ten pat. Kol jis dirba, galite stebėti, pridėti ko jam reikia žinoti ar jį sustabdyti. Kai jam reikia sprendimo, jis klausia jūsų kortelėje.",
   "where": {
     "title": "Kur tai rasti",

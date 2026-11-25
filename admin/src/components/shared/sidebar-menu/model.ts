@@ -113,6 +113,7 @@ export type SidebarMenuExpansion =
   }
 
 export type SidebarMenuRow = {
+  contextAction?: SidebarMenuAction
   /** Inline, at the row's end: a project's New board. */
   actions?: SidebarMenuAction[]
   /** What the row is called where its label alone does not say. */
@@ -227,6 +228,7 @@ export type SidebarMenuGroup = {
     action?: SidebarMenuAction
     /** False: a title — Your settings, Projects. */
     collapsible?: boolean
+    contextAction?: SidebarMenuAction
     /** A plain tally of the group's rows, for a group that starts folded. */
     count?: SidebarMenuCount
     icon?: IconName

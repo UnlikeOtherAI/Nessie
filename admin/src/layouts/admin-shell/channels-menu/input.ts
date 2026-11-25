@@ -1,3 +1,5 @@
+import type { SidebarMenuAction } from '../../../components/shared/sidebar-menu/model'
+import type { BulkReadScope } from '../../../facades/threads/bulk-read'
 import type { TFunction } from 'i18next'
 
 import type { AgentRecord, ChannelRecord } from '../../../lib/api-client'
@@ -22,6 +24,7 @@ export type ChannelsMenuInput = {
   currentProjectId?: string
   /** A person's status as it is now. */
   getPresence: (userId: string) => { statusEmoji: string | null; statusLabel: string | null } | null
+  markReadAction: (scope: BulkReadScope, count: number) => SidebarMenuAction
   onNavigateAgent: (agentId: string) => void
   onNavigateChannel: (channelId: string) => void
   openFromMenu: (to: string, state: Record<string, unknown>) => void

@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Merkitse kaikki luetuiksi",
+    "text": "Avaa Kanavat-valikosta Ketjut tai Lukemattomat viestit ja valitse ylhäältä ”Merkitse kaikki luetuiksi”. Voit myös napsauttaa valikon kohtaa hiiren oikealla painikkeella ja nollata sen lukemattomien viestien laskurin."
+  },
   "intro": "Teet agentin kanssa samalla tavalla kuin kollegan kanssa: kysyt keskustelussa tai kanavalla, se tekee työn ja vastaa siellä. Sen työskennellessä voit seurata, lisätä jotakin, minkä sen pitäisi tietää, tai pysäyttää sen. Kun se tarvitsee päätöksen, se kysyy sinulta kortilla.",
   "where": {
     "title": "Mistä sen löytää",

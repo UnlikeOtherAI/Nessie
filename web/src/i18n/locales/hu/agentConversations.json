@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Az összes megjelölése olvasottként",
+    "text": "A Csatornák menüben nyisd meg a Szálak vagy az Olvasatlan üzenetek oldalt, majd felül válaszd az „Összes megjelölése olvasottként” lehetőséget. Jobb gombbal is kattinthatsz egy menüpontra az olvasatlan üzeneteinek törléséhez a számlálóból."
+  },
   "intro": "Egy ügynökkel úgy dolgozik, ahogy egy munkatársával: beszélgetésben vagy csatornában kér tőle valamit, ő elvégzi a munkát, és ott válaszol. Miközben dolgozik, figyelheti, hozzáadhat valamit, amit tudnia kell, vagy leállíthatja. Ha döntésre van szüksége, egy kártyán kérdezi meg Öntől.",
   "where": {
     "title": "Hol találja",

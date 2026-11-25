@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { encodeKeysetCursor } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 
-import { listThreadActivity, ThreadActivityReadChangedError } from '../src/services/thread-activity.js'
+import { listThreadActivity, markThreadActivityRead, ThreadActivityReadChangedError } from '../src/services/thread-activity.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -150,10 +150,14 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     })
     assert.deepEqual(beyond.data.items, [])
     assert.equal(beyond.data.unreadTotal, 7, 'a page past the end still reports the total')
-    const stillUnread = [a, b, ...plain.map((row) => row.root)]
-    await prisma.messageConversationReadState.createMany({ data: stillUnread.map((root) => ({
-      rootMessageId: root.id, userId: viewer, lastReadAt: at(59),
-    })) })
+    const scope = { organizationId, teamId: team.id, userId: viewer }
+    const memberId = (await prisma.channelMember.findUniqueOrThrow({
+      where: { channelId_userId: { channelId: general.channel.id, userId: viewer } },
+    })).id
+    await prisma.messageUnreadMark.create({ data: { memberId, messageId: aReadable.id } })
+    assert.deepEqual(await markThreadActivityRead(prisma, scope), [general.thread.id])
+    assert.equal(await prisma.messageUnreadMark.count({ where: { memberId, messageId: aReadable.id } }), 0)
+    assert.deepEqual(await markThreadActivityRead(prisma, scope), [], 'repeating the action is a no-op')
     const caughtUp = await list({ unreadOnly: true })
     assert.deepEqual(caughtUp.data.items, [])
     assert.equal(caughtUp.data.unreadTotal, 0, 'an empty unread page still reports the total')
@@ -173,6 +177,7 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
       organizationId, teamId: otherTeam.id, userId: viewer, personDisplays,
     })
     assert.deepEqual(otherTeamView.data.items.map((item) => item.rootMessageId), [foreign.id])
+    assert.equal(otherTeamView.data.unreadTotal, 1)
   } finally {
     await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
     await prisma.user.deleteMany({ where: { id: { in: [viewer, other] } } })

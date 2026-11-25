@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu } from '../../components/shared/sidebar-menu';
+import { useBulkRead } from '../../facades/threads/bulk-read';
 import { useNavigationStyle } from '../../facades/auth/hooks';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
@@ -79,6 +80,8 @@ type SidebarNavProps = {
  * `useChannelsMenuExpansion`'s, and how a row is drawn is the component's.
  */
 export const SidebarNav = (props: SidebarNavProps) => {
+  const { t: inbox } = useTranslation('inbox');
+  const bulkRead = useBulkRead();
   const { t: shell } = useTranslation('shell');
   const { t: agents } = useTranslation('agents');
   const { t: common } = useTranslation('common');
@@ -136,6 +139,13 @@ export const SidebarNav = (props: SidebarNavProps) => {
 
   const model = buildChannelsMenuModel({
     ...shown,
+    markReadAction: (scope, count) => ({
+      disabled: bulkRead.isPending || count === 0,
+      icon: 'check',
+      id: 'mark-all-read',
+      label: inbox('markAllRead'),
+      onPress: () => bulkRead.markAllRead(scope),
+    }),
     openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
     collapsedProjectIds,
     getPresence,

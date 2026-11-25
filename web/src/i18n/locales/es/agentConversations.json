@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Marcar todo como leído",
+    "text": "En el menú Canales, abre Hilos o Mensajes no leídos y selecciona «Marcar todo como leído» en la parte superior. También puedes hacer clic con el botón derecho en un elemento del menú para borrar su contador de mensajes no leídos."
+  },
   "intro": "Trabajas con un agente como trabajarías con un compañero: se lo pides en una conversación o en un canal, hace el trabajo y responde allí. Mientras trabaja puedes mirar, añadir algo que debería saber o detenerlo. Cuando necesita que decidas algo, te lo pregunta en una tarjeta.",
   "where": {
     "title": "Dónde encontrarlo",
