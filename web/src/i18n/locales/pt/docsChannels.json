@@ -77,8 +77,11 @@
   "sms": {
     "title": "Adicionar um número de telefone",
     "text": [
-      "Um proprietário ou administrador da organização adiciona um número em <strong>Admin</strong> › <strong>Números de telefone</strong> › <strong>Adicionar número</strong>. Escolha o país onde pretende ter o número e a empresa que faz o pedido. Se houver números para chamadas e SMS, essa opção fica selecionada por predefinição. Consoante a oferta, também pode escolher apenas chamadas ou apenas SMS. Depois escolha um dos tipos disponíveis entre móvel, local, nacional e gratuito para quem liga.",
-      "Verifique que morada da empresa e que documentos o país exige para esse tipo de número. Depois de obter a aprovação, se for necessária, escolha um número disponível e consulte o preço mensal desse tipo antes de confirmar.",
+      "Um proprietário ou administrador da organização adiciona um número em <strong>Admin</strong> › <strong>Números de telefone</strong> › <strong>Adicionar número</strong>. Escolha o país onde pretende ter o número e a empresa que faz o pedido.",
+      "Pesquise o país pelo nome. Cada resultado mostra a bandeira, os tipos de número disponíveis e os ícones com legendas para chamadas ou SMS. Por predefinição, aparecem os países que aceitam a morada atual da empresa para pelo menos um tipo de número. Ative <strong>Mostrar todos os países</strong> acima da lista para incluir os países que exigem uma morada local ou cujas regras ainda não foram confirmadas.",
+      "Se houver números para chamadas e SMS, essa opção fica selecionada por predefinição. Consoante a oferta, também pode escolher apenas chamadas ou apenas SMS. Depois escolha um dos tipos disponíveis entre móvel, local, nacional e gratuito para quem liga.",
+      "Verifique que morada da empresa e que documentos o país exige para esse tipo de número. Indique a morada física da empresa. Se for pedido um comprovativo de morada, anexe-o num ficheiro separado. Pode reutilizar um documento de registo da mesma empresa se o país de destino o aceitar.",
+      "Antes da aprovação, a <strong>Pré-visualização de números</strong> mostra até três exemplos. A pré-visualização não reserva nenhum número. Depois de obter a aprovação, se necessária, escolha entre todos os números que correspondem aos seus critérios e estão disponíveis no momento da compra. Verifique o preço mensal antes de confirmar.",
       "As chamadas começam desativadas. Para as utilizar, escolha em separado quem atende e autorize a cobrança das chamadas. Se o número receber SMS, selecione a equipa e, em <strong>Para onde devem ir as mensagens recebidas?</strong>, escolha <strong>Caixa de entrada de Clientes</strong> ou um agente."
     ],
     "steps": [

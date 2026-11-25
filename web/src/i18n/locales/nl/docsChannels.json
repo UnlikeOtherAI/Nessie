@@ -77,8 +77,11 @@
   "sms": {
     "title": "Een telefoonnummer toevoegen",
     "text": [
-      "Een eigenaar of beheerder van de organisatie voegt een nummer toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Nummer toevoegen</strong>. Kies het land waar je een nummer wilt en het bedrijf dat de aanvraag doet. Als er nummers voor bellen én sms zijn, staat die optie al geselecteerd. Afhankelijk van het aanbod kun je ook alleen bellen of alleen sms kiezen. Kies vervolgens uit de beschikbare mobiele, lokale, landelijke of gratis nummers.",
-      "Controleer welk bedrijfsadres en welke documenten het land voor dit type nummer vereist. Kies na de eventuele goedkeuring een beschikbaar nummer en bekijk de maandprijs voor dit type voordat je bevestigt.",
+      "Een eigenaar of beheerder van de organisatie voegt een nummer toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Nummer toevoegen</strong>. Kies het land waar je een nummer wilt en het bedrijf dat de aanvraag doet.",
+      "Zoek het land op naam. Elk resultaat toont de vlag, de aangeboden nummertypen en pictogrammen met labels voor bellen of sms. Standaard zie je landen waar je huidige bedrijfsadres voor minstens één nummertype wordt geaccepteerd. Zet <strong>Alle landen tonen</strong> boven de lijst aan om ook landen te zien die een lokaal adres vereisen of waarvan de regels nog niet zijn bevestigd.",
+      "Als er nummers voor bellen én sms zijn, staat die optie al geselecteerd. Afhankelijk van het aanbod kun je ook alleen bellen of alleen sms kiezen. Kies vervolgens uit de beschikbare mobiele, lokale, landelijke of gratis nummers.",
+      "Controleer welk bedrijfsadres en welke documenten het land voor dit type nummer vereist. Vul het fysieke vestigingsadres in. Als een adresbewijs nodig is, voeg je dat als apart bestand toe. Een bestaand registratiedocument van hetzelfde bedrijf kun je opnieuw gebruiken als het gekozen land het accepteert.",
+      "Vóór de goedkeuring zie je onder <strong>Nummervoorbeeld</strong> maximaal drie voorbeelden. Dit reserveert geen nummers. Na eventuele goedkeuring kies je bij aankoop uit alle passende nummers die op dat moment beschikbaar zijn. Controleer het maandbedrag voordat je bevestigt.",
       "Bellen staat in het begin uit. Om te bellen kies je afzonderlijk wie opneemt en geef je toestemming voor de gesprekskosten. Als het nummer sms kan ontvangen, kies je het team en selecteer je bij <strong>Waar moeten inkomende sms’jes naartoe?</strong> de <strong>Clients-inbox</strong> of een agent."
     ],
     "steps": [

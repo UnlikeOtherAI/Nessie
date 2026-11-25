@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import type { PhoneNumberType } from '@nessie/schemas'
 import sanitizeHtml from 'sanitize-html'
 import { readCommsMediaBody } from './comms-media-download.js'
 import { SmsCountryCode, type SmsProviderContext } from './sms-provider-request.js'
@@ -28,18 +29,17 @@ const plainText = (value: string) => value.replace(/<[^>]+>/gu, ' ').replace(/\s
 const businessAddress = /^(?:(?:registered )?business address|address)\b\s*/u
 
 /** Read only the requested number class's business table, ignoring personal and representative addresses. */
-export const smsGuidelineAddressPolicy = (html: string, regulation: SmsRegulation): AddressPolicy => {
-  const markup = sanitizeHtml(html, {
-    allowedTags: ['h1', 'h2', 'p', 'table', 'tr', 'td', 'br'], allowedAttributes: {} })
+const guidelineAddressPolicy = (markup: string, country: string, numberType: PhoneNumberType,
+  regulation: SmsRegulation | null): AddressPolicy => {
   const title = plainText(markup.match(/<h1>([\s\S]*?)<\/h1>/u)?.[1] ?? '')
-  const suffix = ` (${regulation.iso_country.toLowerCase()})`
+  const suffix = ` (${country.toLowerCase()})`
   if (!title.endsWith(suffix)) return 'unknown'
   const countryName = title.slice(0, -suffix.length)
   const sections = markup.split('<h2>').slice(1).filter((section) => {
     const heading = plainText(section.split('</h2>')[0]!)
     if (!heading.startsWith(countryName + ': ') || !heading.endsWith(' numbers')) return false
     return heading.slice(countryName.length + 2, -' numbers'.length).split(/,\s*| and /u)
-      .includes(regulation.number_type)
+      .includes(numberType)
   })
   if (sections.length !== 1) return 'unknown'
   let forBusiness = false
@@ -63,6 +63,7 @@ export const smsGuidelineAddressPolicy = (html: string, regulation: SmsRegulatio
     forBusiness = false
   }
   if (businessTables !== 1 || policies.size !== 1) return 'unknown'
+  if (!regulation) return [...policies][0]!
   // The compliance API can also describe an address restriction. A conflicting or unfamiliar
   // geographic qualification must not be silently overridden by the public table.
   const { metadata } = smsRegulatoryRequirements(regulation)
@@ -84,32 +85,52 @@ export const smsGuidelineAddressPolicy = (html: string, regulation: SmsRegulatio
   return policies.size === 1 ? [...policies][0]! : 'unknown'
 }
 
-const fetchBusinessAddressPolicy = async (provider: SmsProviderContext, regulation: SmsRegulation) => {
+const guidanceMarkup = (html: string) => sanitizeHtml(html, {
+  allowedTags: ['h1', 'h2', 'p', 'table', 'tr', 'td', 'br'], allowedAttributes: {},
+})
+
+export const smsGuidelineAddressPolicy = (html: string, regulation: SmsRegulation) =>
+  guidelineAddressPolicy(guidanceMarkup(html), regulation.iso_country, regulation.number_type, regulation)
+
+const readGuidanceMarkup = async (provider: SmsProviderContext, country: string) => {
   try {
-    const response = await provider.fetchImpl(smsCountryGuidance(regulation.iso_country), {
+    const response = await provider.fetchImpl(smsCountryGuidance(country), {
       headers: { Accept: 'text/html' }, redirect: 'error', signal: AbortSignal.timeout(4_000),
     }, { redirectPolicy: 'none' })
     if (response.ok && response.headers.get('content-type')?.startsWith('text/html')) {
-      return smsGuidelineAddressPolicy((await readCommsMediaBody(response, 2_000_000)).toString('utf8'), regulation)
+      const html = (await readCommsMediaBody(response, 2_000_000)).toString('utf8')
+      return guidanceMarkup(html)
     }
     await response.body?.cancel()
   } catch { /* Leave the official guidance available whenever its scope or wording cannot be established. */ }
-  return 'unknown' as const
+  return null
 }
 
 type CachedPolicy = { policy: AddressPolicy; expiresAt: number }
 const byProvider = new WeakMap<SmsProviderContext['config'], Map<string, CachedPolicy>>()
 
-/** Cache only the small advisory result. Changed API requirements are reconciled immediately. */
-export const smsBusinessAddressPolicy = async (provider: SmsProviderContext, regulation: SmsRegulation) => {
-  const key = createHash('sha256').update(JSON.stringify(regulation)).digest('hex')
+/** Share one page across the rental classes in a read. Cache only the result for identical regulation inputs. */
+export const smsCountryAddressPolicyReader = (provider: SmsProviderContext, country: string) => {
+  let page: Promise<string | null> | undefined
   const cache = byProvider.get(provider.config) ?? new Map<string, CachedPolicy>()
   byProvider.set(provider.config, cache)
-  const prior = cache.get(key)
-  if (prior && prior.expiresAt > Date.now()) return prior.policy
-  const policy = await fetchBusinessAddressPolicy(provider, regulation)
-  cache.delete(key)
-  if (cache.size >= 64) cache.delete(cache.keys().next().value!)
-  cache.set(key, { policy, expiresAt: Date.now() + (policy === 'unknown' ? 15_000 : 300_000) })
-  return policy
+  return async (numberType: PhoneNumberType, regulation: SmsRegulation | null): Promise<AddressPolicy> => {
+    if (regulation && (regulation.iso_country !== country || regulation.number_type !== numberType)) return 'unknown'
+    const key = createHash('sha256').update(JSON.stringify([country, numberType, regulation])).digest('hex')
+    const prior = cache.get(key)
+    if (prior && prior.expiresAt > Date.now()) return prior.policy
+    let policy: AddressPolicy = 'unknown'
+    const markup = await (page ??= readGuidanceMarkup(provider, country))
+    if (markup) {
+      try { policy = guidelineAddressPolicy(markup, country, numberType, regulation) }
+      catch { /* Unrecognized regulation metadata cannot establish an address policy. */ }
+    }
+    cache.delete(key)
+    if (cache.size >= 64) cache.delete(cache.keys().next().value!)
+    cache.set(key, { policy, expiresAt: Date.now() + (policy === 'unknown' ? 15_000 : 300_000) })
+    return policy
+  }
 }
+
+export const smsBusinessAddressPolicy = (provider: SmsProviderContext, regulation: SmsRegulation) =>
+  smsCountryAddressPolicyReader(provider, regulation.iso_country)(regulation.number_type, regulation)

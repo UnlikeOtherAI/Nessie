@@ -6,6 +6,15 @@ const Timestamp = z.string().datetime()
 
 export const PhoneNumberType = z.enum(['mobile', 'local', 'national', 'toll-free'])
 export type PhoneNumberType = z.infer<typeof PhoneNumberType>
+const SmsBusinessAddressPolicy = z.enum(['worldwide', 'domestic', 'locality', 'unknown'])
+
+/** Stock with different address restrictions stays separate even within one rental class. */
+export const SmsCountryChoicesSchema = z.object({
+  country: Country, incomplete: z.boolean(), types: z.array(z.object({
+    numberType: PhoneNumberType, sms: z.boolean(), voice: z.boolean(), addressPolicy: SmsBusinessAddressPolicy,
+  })),
+})
+export type SmsCountryChoices = z.infer<typeof SmsCountryChoicesSchema>
 
 /** Only UOA-authorized customer amounts belong in this public contract. */
 export const SmsFinalQuoteSchema = z.object({
@@ -53,7 +62,7 @@ export const SmsBusinessSchema = z.object({
 })
 export const SmsEligibilitySchema = z.object({
   numberType: PhoneNumberType.optional(),
-  addressPolicy: z.enum(['worldwide', 'domestic', 'locality', 'unknown']).default('unknown'),
+  addressPolicy: SmsBusinessAddressPolicy.default('unknown'),
   country: Country, name: z.string(), state: z.enum([
     'ready', 'application', 'missing', 'pending', 'action', 'unknown', 'unavailable',
   ]), reason: z.string(), source: z.string(), checkedAt: Timestamp,
