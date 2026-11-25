@@ -443,11 +443,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Kontakte, Produkte und Verkaufsaufträge aus Odoo lesen."
+        "description": "Odoo-Datensätze finden und bearbeiten und Aufträge bestätigen, im Rahmen Ihrer Odoo-Berechtigungen."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Google Analytics 4-Properties, Zugriffe und Berichte lesen."
+        "description": "GA4-Berichte ausführen und Properties, Datenstreams und Schlüsselereignisse verwalten."
       }
     },
     "footerLead": "Suchst du etwas anderes?",
@@ -675,6 +675,7 @@
     "setup": "Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Änderungen einen Sandbox-Schlüssel."
   },
   "mandatory": {
+    "intro": "Ihr Team bittet alle, diese Apps zu verbinden. Jede nutzt Ihr eigenes Konto.",
     "personal": "Jedes Mitglied verbindet ein eigenes Konto mit der erforderlichen App.",
     "team": "Für das gesamte Team verpflichtend",
     "organization": "Für die gesamte Organisation verpflichtend",

@@ -443,11 +443,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Consultez les contacts, produits et commandes clients dans Odoo."
+        "description": "Recherchez et modifiez des enregistrements Odoo et confirmez des commandes selon vos droits Odoo."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Consultez les propriétés, le trafic et les rapports Google Analytics 4."
+        "description": "Exécutez des rapports GA4 et gérez les propriétés, les flux de données et les événements clés."
       }
     },
     "footerLead": "Vous cherchez autre chose ?",
@@ -675,6 +675,7 @@
     "setup": "Les clés de production permettent uniquement la lecture. Utilisez une clé de test pour les modifications."
   },
   "mandatory": {
+    "intro": "Votre équipe demande à chacun de connecter ces applications. Chacune utilise votre propre compte.",
     "personal": "Chaque membre connecte son propre compte à l’application obligatoire.",
     "team": "Obligatoire pour toute l’équipe",
     "organization": "Obligatoire pour toute l’organisation",
