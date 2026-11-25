@@ -21,6 +21,9 @@
       "items": [
         "<strong>Renginiz</strong> — ekibinizin yan yana gösterildiği her yerde, örneğin ekibin takviminde, sizi temsil eder. Dokunduğunuzda kaydedilir.",
         "<strong>Ajanların size nasıl hitap ettiği</strong> — bir ad ya da hitap şekli, örneğin Tom ya da Bayan Carter, en fazla 60 karakterlik tek bir satırda. <strong>Kaydet</strong> seçeneğine dokunun. Sizin için çalışan her ajan bunu kullanır."
+      ],
+      "after": [
+        "Profil fotoğrafınız yüklenemezse Nessie adınızın ve soyadınızın baş harflerini gösterir."
       ]
     },
     "calendar": {

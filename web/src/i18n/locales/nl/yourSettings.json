@@ -21,6 +21,9 @@
       "items": [
         "<strong>Jouw kleur</strong> — staat voor jou overal waar je team naast elkaar wordt getoond, zoals in de agenda van het team. Wordt opgeslagen zodra je klikt.",
         "<strong>Hoe agents je noemen</strong> — een naam of aanspreekvorm, zoals Tom of mevrouw Carter, op één regel van maximaal 60 tekens. Klik op <strong>Opslaan</strong>. Elke agent die voor je werkt, gebruikt die."
+      ],
+      "after": [
+        "Nessie toont je initialen als je profielfoto niet kan worden geladen."
       ]
     },
     "calendar": {

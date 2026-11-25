@@ -21,6 +21,9 @@
       "items": [
         "<strong>Il tuo colore</strong> — ti rappresenta ovunque il tuo team sia mostrato fianco a fianco, come nel calendario del team. Si salva quando fai clic.",
         "<strong>Come ti chiamano gli agenti</strong> — un nome o una formula, come Tom o la signora Carter, in una riga di massimo 60 caratteri. Fai clic su <strong>Salva</strong>. Ogni agente che lavora per te lo usa."
+      ],
+      "after": [
+        "Nessie mostra le tue iniziali se la foto del profilo non si carica."
       ]
     },
     "calendar": {

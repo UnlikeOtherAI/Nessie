@@ -21,6 +21,9 @@
       "items": [
         "<strong>Votre couleur</strong> — vous représente partout où votre équipe est affichée côte à côte, comme dans l’agenda de l’équipe. Elle est enregistrée dès que vous cliquez.",
         "<strong>Comment les agents vous appellent</strong> — un prénom ou une formule, comme Tom ou Madame Carter, sur une ligne de 60 caractères au plus. Cliquez sur <strong>Enregistrer</strong>. Tous les agents qui travaillent pour vous l’utilisent."
+      ],
+      "after": [
+        "Nessie affiche vos initiales si votre photo de profil ne peut pas être chargée."
       ]
     },
     "calendar": {

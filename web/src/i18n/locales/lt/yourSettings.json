@@ -21,6 +21,9 @@
       "items": [
         "<strong>Jūsų spalva</strong> — žymi jus visur, kur jūsų komanda rodoma greta, pavyzdžiui, komandos kalendoriuje. Išsaugoma spustelėjus.",
         "<strong>Kaip į jus kreipiasi agentai</strong> — vardas ar kreipinys, pavyzdžiui, Tomai ar ponia Carter, vienoje iki 60 ženklų eilutėje. Spustelėkite <strong>Išsaugoti</strong>. Jį naudoja kiekvienas jums dirbantis agentas."
+      ],
+      "after": [
+        "Jei profilio nuotraukos nepavyksta įkelti, „Nessie“ rodo jūsų inicialus."
       ]
     },
     "calendar": {

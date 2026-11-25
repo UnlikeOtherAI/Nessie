@@ -21,6 +21,9 @@
       "items": [
         "<strong>Din farve</strong> — står for dig overalt, hvor dit team vises side om side, for eksempel i teamets kalender. Den gemmes, når du trykker.",
         "<strong>Hvad agenter kalder dig</strong> — et navn eller en tiltaleform, for eksempel Tom eller fru Carter, på én linje med op til 60 tegn. Tryk på <strong>Gem</strong>. Alle agenter, der arbejder for dig, bruger det."
+      ],
+      "after": [
+        "Nessie viser dine initialer, hvis dit profilbillede ikke kan indlæses."
       ]
     },
     "calendar": {

@@ -21,6 +21,9 @@
       "items": [
         "<strong>Twój kolor</strong> — oznacza ciebie wszędzie tam, gdzie zespół jest pokazany obok siebie, na przykład w kalendarzu zespołu. Zapisuje się po naciśnięciu.",
         "<strong>Jak zwracają się do ciebie agenci</strong> — imię lub forma zwracania się, na przykład Tom albo pani Carter, w jednym wierszu do 60 znaków. Naciśnij <strong>Zapisz</strong>. Używa jej każdy agent, który dla ciebie pracuje."
+      ],
+      "after": [
+        "Nessie wyświetla Twoje inicjały, jeśli nie można wczytać zdjęcia profilowego."
       ]
     },
     "calendar": {

@@ -21,6 +21,9 @@
       "items": [
         "<strong>Tu color</strong> — te representa allí donde tu equipo aparece en paralelo, como en el calendario del equipo. Se guarda al pulsarlo.",
         "<strong>Cómo te llaman los agentes</strong> — un nombre o una forma de tratamiento, como Tom o la señora Carter, en una línea de hasta 60 caracteres. Pulsa <strong>Guardar</strong>. Todos los agentes que trabajan para ti lo usan."
+      ],
+      "after": [
+        "Nessie muestra tus iniciales si no se puede cargar tu foto de perfil."
       ]
     },
     "calendar": {

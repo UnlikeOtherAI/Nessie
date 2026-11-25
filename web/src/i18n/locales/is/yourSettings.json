@@ -21,6 +21,9 @@
       "items": [
         "<strong>Liturinn þinn</strong> — stendur fyrir þig alls staðar þar sem teymið þitt er sýnt hlið við hlið, til dæmis í dagatali teymisins. Vistast þegar þú ýtir.",
         "<strong>Hvað umboðsmenn kalla þig</strong> — nafn eða ávarp, til dæmis Tom eða frú Carter, í einni línu með allt að 60 stöfum. Ýttu á <strong>Vista</strong>. Allir umboðsmenn sem vinna fyrir þig nota það."
+      ],
+      "after": [
+        "Nessie sýnir upphafsstafi nafnsins þíns ef ekki er hægt að hlaða prófílmyndinni þinni."
       ]
     },
     "calendar": {
