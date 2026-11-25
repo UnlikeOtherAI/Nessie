@@ -573,7 +573,7 @@
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
   },
   "odoo": {
-    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Non condividere la chiave nelle conversazioni."
+    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Odoo Online richiede il piano Custom. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Le chiavi API di Odoo scadono: quando Odoo rifiuta quella vecchia, ricollegati con una nuova chiave. Non condividere la chiave nelle conversazioni."
   },
   "googleAnalytics": {
     "setup": "Consulta i report GA4 e gestisci proprietà, stream di dati, eventi chiave e definizioni personalizzate. Accedi a Google e controlla le autorizzazioni. Ricollega un account di sola lettura per consentire le modifiche."

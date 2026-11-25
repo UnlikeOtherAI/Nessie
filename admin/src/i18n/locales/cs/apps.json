@@ -576,7 +576,7 @@
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   },
   "odoo": {
-    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací."
+    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Odoo Online vyžaduje tarif Custom. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíče API v Odoo vyprší, proto se po odmítnutí starého klíče znovu připojte s novým. Klíč nevkládejte do konverzací."
   },
   "googleAnalytics": {
     "setup": "Čtěte přehledy GA4 a spravujte služby, datové streamy, klíčové události a vlastní definice. Přihlaste se ke Googlu a zkontrolujte oprávnění. Pro úpravy znovu připojte účet, který měl přístup jen pro čtení."

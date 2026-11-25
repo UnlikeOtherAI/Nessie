@@ -8,20 +8,24 @@ import { operation, type ProviderOperation } from './provider-operation.js'
 const stripeId = z.string().regex(/^[a-zA-Z0-9_]{1,255}$/)
 const currency = z.string().regex(/^[a-z]{3}$/)
 const amount = z.number().int().min(1).max(99_999_999)
+// Stripe accepts a zero unit amount for free prices; payments and refunds still need a positive amount.
+const unitAmount = z.number().int().min(0).max(99_999_999)
 const text = z.string().min(1).max(500)
 const retryKey = z.string().regex(/^[a-zA-Z0-9_-]{8,200}$/)
   .describe('Unique key for this change. Reuse the same key and arguments if the outcome is uncertain.')
 const fields = {
   account: ['id', 'country', 'default_currency', 'charges_enabled', 'payouts_enabled'],
-  customers: ['id', 'deleted', 'name', 'email', 'description', 'currency', 'balance', 'delinquent'],
+  customers: ['id', 'deleted', 'created', 'name', 'email', 'description', 'currency', 'balance', 'delinquent'],
   products: ['id', 'name', 'active', 'description', 'default_price'],
   prices: ['id', 'active', 'product', 'currency', 'unit_amount', 'recurring', 'type', 'nickname'],
-  invoices: ['id', 'customer', 'status', 'currency', 'amount_due', 'amount_paid', 'total', 'number', 'description'],
+  invoices: ['id', 'created', 'customer', 'status', 'currency', 'amount_due', 'amount_paid', 'amount_remaining', 'total', 'number',
+    'description', 'due_date'],
   invoiceitems: ['id', 'customer', 'invoice', 'amount', 'currency', 'description'],
-  subscriptions: ['id', 'customer', 'status', 'cancel_at_period_end', 'latest_invoice', 'currency'],
-  payment_intents: ['id', 'status', 'amount', 'amount_received', 'currency', 'customer', 'description', 'latest_charge'],
+  subscriptions: ['id', 'created', 'customer', 'status', 'cancel_at_period_end', 'canceled_at', 'latest_invoice', 'currency'],
+  payment_intents: ['id', 'created', 'status', 'amount', 'amount_received', 'currency', 'customer', 'description', 'latest_charge'],
   refunds: ['id', 'status', 'amount', 'currency', 'charge', 'payment_intent', 'reason'],
-  charges: ['id', 'status', 'amount', 'currency', 'customer', 'payment_intent', 'paid', 'refunded', 'amount_refunded'],
+  charges: ['id', 'created', 'status', 'amount', 'currency', 'customer', 'payment_intent', 'paid', 'refunded', 'amount_refunded',
+    'failure_message'],
   payouts: ['id', 'status', 'amount', 'currency', 'arrival_date', 'description'],
 } as const
 type Resource = keyof typeof fields
@@ -45,18 +49,37 @@ async function send(c: FirstPartyCall, resource: Resource, suffix: string, metho
 }
 
 const subscriptionStatus = z.enum(['all', 'active', 'canceled', 'ended', 'incomplete', 'incomplete_expired', 'past_due', 'paused', 'trialing', 'unpaid'])
-const pagination = { limit: z.number().int().min(1).max(100).default(25), starting_after: stripeId.optional() }
-const listQuery = (a: { limit: number; starting_after?: string; status?: string }) => '?' + new URLSearchParams({
+const unixTime = z.number().int().min(0).max(4_102_444_800)
+const pagination = { limit: z.number().int().min(1).max(100).default(25), starting_after: stripeId.optional(),
+  created_gte: unixTime.optional().describe('Only records created at or after this Unix time.'),
+  created_lte: unixTime.optional().describe('Only records created at or before this Unix time.') }
+type ListArgs = { limit: number; starting_after?: string; created_gte?: number; created_lte?: number
+  status?: string; customer?: string; email?: string; product?: string }
+const listQuery = (a: ListArgs) => '?' + new URLSearchParams({
   limit: String(a.limit),
   ...(a.starting_after ? { starting_after: a.starting_after } : {}),
+  ...(a.created_gte !== undefined ? { 'created[gte]': String(a.created_gte) } : {}),
+  ...(a.created_lte !== undefined ? { 'created[lte]': String(a.created_lte) } : {}),
   ...(a.status ? { status: a.status } : {}),
+  ...(a.customer ? { customer: a.customer } : {}),
+  ...(a.email ? { email: a.email } : {}),
+  ...(a.product ? { product: a.product } : {}),
 })
+// Stripe documents these filters on each list endpoint; every other list takes pagination and creation time only.
+const listFilters: Partial<Record<Resource, z.ZodRawShape>> = {
+  customers: { email: z.email().max(512).optional().describe('Exact, case-sensitive email address.') },
+  invoices: { customer: stripeId.optional(), status: z.enum(['draft', 'open', 'paid', 'uncollectible', 'void']).optional() },
+  payment_intents: { customer: stripeId.optional() },
+  subscriptions: { customer: stripeId.optional(), status: subscriptionStatus.optional() },
+  charges: { customer: stripeId.optional() },
+  invoiceitems: { customer: stripeId.optional() },
+  prices: { product: stripeId.optional() },
+}
 const reads = (Object.keys(fields) as Resource[]).filter(r => r !== 'account').flatMap(resource => [
-  resource === 'subscriptions' ? operation('subscriptions_list', 'List Stripe subscriptions',
-    'List subscriptions, including canceled ones with status all. Follow has_more with starting_after.', 'read',
-    { ...pagination, status: subscriptionStatus.optional() }, (a, c) => send(c, resource, listQuery(a), 'GET'))
-    : operation(`${resource}_list`, `List Stripe ${resource}`, 'Read one page. If has_more is true, pass the last ID as starting_after.', 'read',
-    pagination, (a, c) => send(c, resource, listQuery(a), 'GET')),
+  operation(`${resource}_list`, `List Stripe ${resource}`, resource === 'subscriptions'
+    ? 'List subscriptions. Stripe omits canceled ones unless status is all or canceled. Follow has_more with starting_after.'
+    : 'Read one page. If has_more is true, pass the last ID as starting_after.', 'read',
+  { ...pagination, ...listFilters[resource] }, (a, c) => send(c, resource, listQuery(a as ListArgs), 'GET')),
   operation(`${resource}_get`, `Read Stripe ${resource} record`, 'Retrieve one Stripe record by ID.', 'read',
     { id: stripeId }, (a, c) => send(c, resource, `/${a.id}`, 'GET')),
 ])
@@ -96,7 +119,7 @@ export const stripeOperations = [
   post('products', 'create', 'Create a catalogue product.', { name: text, description: text.optional() }, root, present),
   post('products', 'update', 'Rename, edit or archive a product.', { id: stripeId, ...details, active: z.boolean().optional() }, byId, ({ id: _, ...v }) => present(v)),
   post('prices', 'create', 'Create a one-time or recurring price in minor currency units.', {
-    product: stripeId, currency, unit_amount: amount, interval: z.enum(['day', 'week', 'month', 'year']).optional(),
+    product: stripeId, currency, unit_amount: unitAmount, interval: z.enum(['day', 'week', 'month', 'year']).optional(),
   }, root, ({ interval, ...v }) => present({ ...v, 'recurring[interval]': interval })),
   post('prices', 'update', 'Change a price nickname or whether it is active.', { id: stripeId, nickname: text.optional(), active: z.boolean().optional() },
     byId, ({ id: _, ...v }) => present(v)),
@@ -116,7 +139,7 @@ export const stripeOperations = [
     { amount, currency, customer: stripeId.optional(), description: text.optional(),
       capture_method: z.enum(['automatic_async', 'automatic', 'manual']).optional().describe('Choose manual to authorize now and capture later.'),
     }, root, v => present({ ...v, 'automatic_payment_methods[enabled]': true, 'automatic_payment_methods[allow_redirects]': 'never' })),
-  post('payment_intents', 'confirm', 'Confirm a sandbox intent with a saved payment method. For an externally created intent, use one that excludes redirect payment methods.',
+  post('payment_intents', 'confirm', 'Confirm a sandbox intent with a saved payment method. Intents from payment_intents_create work. An intent created elsewhere with redirect payment methods enabled fails, because confirming it needs a return URL.',
     { id: stripeId, payment_method: stripeId }, a => `/${a.id}/confirm`, a => ({ payment_method: a.payment_method })),
   post('payment_intents', 'capture', 'Capture an authorized sandbox payment, optionally for a smaller amount.',
     { id: stripeId, amount_to_capture: amount.optional() }, a => `/${a.id}/capture`, a => present({ amount_to_capture: a.amount_to_capture })),

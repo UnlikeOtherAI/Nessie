@@ -573,7 +573,7 @@
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
   },
   "odoo": {
-    "setup": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Geben Sie Ihre Odoo-Webadresse und einen API-Schlüssel aus Ihrem Odoo-Konto ein. Ergänzen Sie den Datenbanknamen nur, wenn Ihr Server ihn benötigt. Teilen Sie den Schlüssel nicht in Unterhaltungen."
+    "setup": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Odoo Online erfordert den Custom-Tarif. Geben Sie Ihre Odoo-Webadresse und einen API-Schlüssel aus Ihrem Odoo-Konto ein. Ergänzen Sie den Datenbanknamen nur, wenn Ihr Server ihn benötigt. Odoo-API-Schlüssel laufen ab. Verbinden Sie sich mit einem neuen Schlüssel, wenn Odoo den alten ablehnt. Teilen Sie den Schlüssel nicht in Unterhaltungen."
   },
   "googleAnalytics": {
     "setup": "Lesen Sie GA4-Berichte und verwalten Sie Properties, Datenstreams, Schlüsselereignisse und benutzerdefinierte Definitionen. Melden Sie sich bei Google an und prüfen Sie die Berechtigungen. Verbinden Sie ein Konto mit reinem Lesezugriff erneut, um Änderungen zu erlauben."

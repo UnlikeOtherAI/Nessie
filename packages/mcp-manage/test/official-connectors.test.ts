@@ -3,8 +3,9 @@ import test from 'node:test'
 
 import { McpAuthError } from '@nessie/mcp-client'
 import type { PinnedFetch } from '@nessie/runtime'
-import { ODOO_CONNECTION_FIELDS, parseConnectionFieldValues } from '@nessie/schemas'
-import { callFirstPartyTool, firstPartyToolClass, firstPartyToolClassFromMetadata, firstPartyToolDescriptors, probeFirstPartyConnection } from '../src/first-party-providers.js'
+import { CONNECTOR_ACCOUNT_IDS, ODOO_CONNECTION_FIELDS, parseConnectionFieldValues } from '@nessie/schemas'
+import { callFirstPartyTool, connectorToolInMode, firstPartyToolClass, firstPartyToolClassFromMetadata, firstPartyToolDescriptors,
+  probeFirstPartyConnection } from '../src/first-party-providers.js'
 import { sealConnectionCredential } from '../src/connection-fields.js'
 
 const token = 'synthetic-api-key'
@@ -333,6 +334,41 @@ test('Stripe checks the resolved key on every call and sends no live writes, bef
     accessToken: 'rk_test_fixture', tenant: null, http: mock.http,
   })).success, true)
   assert.equal(mock.seen[1].init.method, 'POST')
+})
+
+test('Stripe Basic lists filter on the server, allow free prices and can build a sendable invoice', async () => {
+  const mock = wire(200, { object: 'list', has_more: false, data: [{ id: 'in_1', created: 1, due_date: 2, amount_remaining: 0,
+    hosted_invoice_url: 'https://invoice.stripe.com/secret' }] })
+  const call = (name: string, args: object) => callFirstPartyTool({ provider: 'stripe' }, name, args,
+    { accessToken: 'rk_test_fixture', tenant: null, http: mock.http })
+  const listed = await call('invoices_list', { customer: 'cus_1', status: 'open', created_gte: 1_700_000_000, limit: 10 })
+  const query = new URL(mock.seen[0].url).searchParams
+  assert.deepEqual(Object.fromEntries(query), { limit: '10', 'created[gte]': '1700000000', status: 'open', customer: 'cus_1' })
+  assert.deepEqual(JSON.parse(listed.output), { has_more: false, data: [{ id: 'in_1', created: 1, due_date: 2, amount_remaining: 0 }] })
+  await call('customers_list', { email: 'buyer@example.com' })
+  assert.equal(new URL(mock.seen[1].url).searchParams.get('email'), 'buyer@example.com')
+  assert.equal((await call('customers_list', { status: 'open' })).success, false)
+  assert.equal((await call('prices_create', { idempotencyKey: 'free-price-1',
+    values: { product: 'prod_1', currency: 'usd', unit_amount: 0 } })).success, true)
+  assert.equal(new URLSearchParams(String(mock.seen.at(-1)?.init.body)).get('unit_amount'), '0')
+  for (const name of ['invoices_create', 'invoiceitems_create', 'invoices_finalize']) {
+    assert.equal(connectorToolInMode(CONNECTOR_ACCOUNT_IDS.stripe, false, name), true)
+  }
+  assert.equal(connectorToolInMode(CONNECTOR_ACCOUNT_IDS.stripe, false, 'invoices_void'), false)
+})
+
+test('Odoo passes language, time zone and negated text operators through JSON-2 context and domains', async () => {
+  const mock = wire(200, [])
+  const result = await callFirstPartyTool({ provider: 'odoo' }, 'records_search', {
+    model: 'res.partner', fields: ['name'], domain: [['name', 'not ilike', 'test']], context: { lang: 'cs_CZ', tz: 'Europe/Prague' },
+  }, { accessToken: odoo, tenant: null, http: mock.http })
+  assert.equal(result.success, true)
+  const body = JSON.parse(String(mock.seen[0].init.body))
+  assert.deepEqual(body.domain, [['name', 'not ilike', 'test']])
+  assert.deepEqual(body.context, { lang: 'cs_CZ', tz: 'Europe/Prague' })
+  assert.equal((await callFirstPartyTool({ provider: 'odoo' }, 'records_search', {
+    model: 'res.partner', fields: ['name'], context: { lang: 'cs_CZ; drop' },
+  }, { accessToken: odoo, tenant: null, http: mock.http })).success, false)
 })
 
 test('Stripe Full sends nested forms, v2 JSON, pagination and the intended sandbox retry identity', async () => {

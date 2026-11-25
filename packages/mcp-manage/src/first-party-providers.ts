@@ -154,7 +154,8 @@ const basicTools: Readonly<Record<keyof typeof CONNECTOR_ACCOUNT_IDS, ReadonlySe
   fermentea: new Set(['search', 'list_items', 'get_item', 'get_website_page', 'read_document']),
   odoo: new Set(['models_list', 'fields_get', 'records_search', 'records_read', 'records_count', 'records_create', 'records_update']),
   'google-analytics': new Set(['accounts_list', 'metadata_get', 'report_run', 'realtime_report_run', 'property_get', 'key_event_create']),
-  'stripe': new Set(['account_get', 'customers_list', 'customers_get', 'customers_create', 'invoices_list', 'invoices_get', 'invoices_create', 'payment_intents_list', 'refunds_create']),
+  'stripe': new Set(['account_get', 'customers_list', 'customers_get', 'customers_create', 'invoices_list', 'invoices_get',
+    'invoices_create', 'invoiceitems_create', 'invoices_finalize', 'payment_intents_list', 'refunds_create']),
 }
 
 export const connectorToolInMode = (catalogId: string | undefined, full: boolean, name: string): boolean => {

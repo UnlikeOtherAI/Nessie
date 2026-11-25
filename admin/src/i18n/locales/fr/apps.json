@@ -573,7 +573,7 @@
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
   },
   "odoo": {
-    "setup": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Saisissez l’adresse de votre site Odoo et une clé API de votre compte Odoo. Ajoutez le nom de la base de données uniquement si votre serveur l’exige. Ne partagez pas la clé dans les conversations."
+    "setup": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Odoo Online nécessite la formule Custom. Saisissez l’adresse de votre site Odoo et une clé API de votre compte Odoo. Ajoutez le nom de la base de données uniquement si votre serveur l’exige. Les clés API Odoo expirent : reconnectez-vous avec une nouvelle clé quand Odoo refuse l’ancienne. Ne partagez pas la clé dans les conversations."
   },
   "googleAnalytics": {
     "setup": "Consultez les rapports GA4 et gérez les propriétés, les flux de données, les événements clés et les définitions personnalisées. Connectez-vous à Google et vérifiez les autorisations. Reconnectez un compte en lecture seule pour autoriser les modifications."
