@@ -72,7 +72,13 @@ test('the Outbox lists current work by stage and preserves its five status queue
     ['outbox:to_review', 'outbox:scheduled', 'outbox:with_agent', 'outbox:sent', 'outbox:skipped'])
   assert.deepEqual(rows.map((row) => row.count?.text), ['5', '2', '1', undefined, undefined])
   assert.equal(rows.find((row) => row.selection === 'current')?.id, 'outbox:scheduled')
-  assert.equal(one.items.items.length, 5)
+  const firstFold = one.items.items.at(-1)
+  assert.ok(firstFold?.kind === 'fold' && firstFold.children.status === 'ready')
+  assert.deepEqual(firstFold.children.items.map(row => row.id), ['outbox:unsent'])
+  const empty = outboxMenuGroup({ counts: { ...counts, scheduled: 0, sent: 0, to_review: 0, with_agent: 0 },
+    lifecycleLabel: 'Lifecycle', t }, '/comms/outbox', '')
+  assert.ok(empty.items.status === 'ready')
+  assert.equal(empty.items.items.length, 5, 'skipped items alone leave Lifecycle hidden')
   const several = outboxMenuGroup({ counts, stages: [{ key: 'cold', label: 'Cold', count: 5 },
     { key: 'client', label: 'Client', count: 0 }], lifecycleLabel: 'Lifecycle', t },
     '/comms/outbox', '?view=scheduled&lifecycle=cold')
@@ -82,7 +88,19 @@ test('the Outbox lists current work by stage and preserves its five status queue
   assert.equal(fold.label, 'LIFECYCLE')
   const stages = fold.children.items.filter((row): row is SidebarMenuRow => row.kind === 'row')
   assert.deepEqual(stages.map(row => [row.label, row.count?.text, row.selection, row.to]),
-    [['Cold', '5', 'current', '/comms/outbox?lifecycle=cold']])
+    [['sales.unsent', '8', undefined, '/comms/outbox?unsent=true'],
+      ['Cold', '5', 'current', '/comms/outbox?lifecycle=cold']])
+})
+
+test('Not sent yet combines only the three unsent queues and keeps the status and Mine filters in the address', () => {
+  const rows = [item('a', 'to_review'), item('b', 'scheduled'), item('c', 'with_agent'),
+    item('d', 'sending'), item('e', 'sent'), item('f', 'skipped')]
+  const all = outboxCriteria('?unsent=true')
+  assert.deepEqual(outboxCriteria('?unsent=true&view=sent'), all)
+  assert.deepEqual(outboxItemsIn(rows, all).map(row => row.id), ['a', 'b', 'c'])
+  const filtered = outboxCriteria('?view=scheduled&unsent=true&mine=true')
+  assert.equal(outboxItemPath('b', filtered), '/comms/outbox/b?view=scheduled&unsent=true&mine=true')
+  assert.deepEqual(outboxItemsIn(rows, filtered).map(row => row.id), ['b'])
 })
 
 test('a stage opens all live statuses and keeps an explicit status across item navigation', () => {

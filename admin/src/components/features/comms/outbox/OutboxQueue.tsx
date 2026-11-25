@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { OUTBOX_VIEWS } from '@nessie/schemas'
+import { OUTBOX_UNSENT_VIEWS, OUTBOX_VIEWS } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../../shared/ColumnEdgeResizer'
@@ -48,6 +48,8 @@ export const OutboxQueue = ({
   // A request's name on every row says nothing once the list is that request.
   const titles = new Map(requests.map((entry) => [entry.id, entry.title]))
   const showRequest = !criteria.request && new Set(rows.map((item) => item.requestId)).size > 1
+  const grouped = Boolean(criteria.lifecycle || criteria.unsent)
+  const views = criteria.unsent ? OUTBOX_UNSENT_VIEWS : OUTBOX_VIEWS.filter(view => view !== 'skipped')
   return (
     <aside
       className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${
@@ -55,12 +57,13 @@ export const OutboxQueue = ({
       style={resize ? { width: resize.width } : undefined}
     >
       <div className="comms-queue-header flex h-11 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-3">
-        {criteria.lifecycle && <span className="min-w-0 flex-1 truncate text-sm font-semibold">{stageLabel ?? comms('navigation.lifecycle')}</span>}
-        {criteria.lifecycle ? <select aria-label={t('sales.all')} className="min-w-0 max-w-[55%] text-sm" value={criteria.allStatuses ? '' : criteria.view}
+        {grouped && <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+          {criteria.unsent ? t('sales.unsent') : stageLabel ?? comms('navigation.lifecycle')}</span>}
+        {grouped ? <select aria-label={t('sales.all')} className="min-w-0 max-w-[55%] text-sm" value={criteria.allStatuses ? '' : criteria.view}
           onChange={event => void navigate(outboxPath({ ...criteria, view: (event.target.value || 'to_review') as OutboxView,
             allStatuses: !event.target.value }))}>
           <option value="">{t('sales.all')}</option>
-          {OUTBOX_VIEWS.filter(view => view !== 'skipped').map(view => <option key={view} value={view}>{t(`views.${view}`)}</option>)}
+          {views.map(view => <option key={view} value={view}>{t(`views.${view}`)}</option>)}
         </select> : <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>}
         {onToggleMine && (
           <button aria-pressed={Boolean(criteria.mine)} className="admin-button admin-button-secondary admin-button-compact"
@@ -97,14 +100,14 @@ export const OutboxQueue = ({
               open={lifecycle => void navigate(outboxPath({ ...criteria, lifecycle }))} />
             <button className="text-[color:var(--lnk)] underline" type="button"
               onClick={() => void navigate(outboxPath({ view: criteria.view }))}>{t('empty.openQueue')}</button>
-          </> : t(`empty.${criteria.view}`)}</EmptyState>
+          </> : criteria.unsent && criteria.allStatuses ? t('empty.unsent') : t(`empty.${criteria.view}`)}</EmptyState>
         ) : rows.map((item) => (
           <OutboxQueueRow
             item={item}
             key={item.id}
             now={now}
             requestTitle={showRequest && item.requestId ? titles.get(item.requestId) : undefined}
-            showStatus={Boolean(criteria.lifecycle && criteria.allStatuses)}
+            showStatus={Boolean(grouped && criteria.allStatuses)}
             selected={item.id === selectedId}
             to={outboxItemPath(item.id, criteria)}
           />

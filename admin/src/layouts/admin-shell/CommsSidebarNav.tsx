@@ -123,18 +123,15 @@ export const CommsSidebarNav = () => {
   // The Outbox section is always drawn: its home says what it is for before any agent has prepared a message.
   const outbox = useOutboxSummary(true, pathname.startsWith('/comms/outbox') && new URLSearchParams(search).get('mine') === 'true')
   const visibleSummary = commsReadAccessDenied(outbox) ? undefined : outbox.data
-  const salesStageState: ClientsMenuStageState | undefined = commsReadAccessDenied(outbox)
-    ? { status: 'denied', message: comms('dashboard.lifecycle.denied') }
-    : outbox.isError || outbox.data?.lifecycleUnavailable ? { status: 'error', message: comms('dashboard.lifecycle.error'),
-      retryLabel: comms('dashboard.lifecycle.retry'), onRetry: () => { void outbox.refetch() },
-      retainRows: retainCommsReadAfterError(outbox) }
-    : outbox.isPending || outbox.data?.lifecycleReady === false
-      ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
+  // A disabled sales-stage rollout can last indefinitely. Only render real queues from the summary.
+  const salesStageError: ClientsMenuStageState | undefined = outbox.isError && visibleSummary
+    && retainCommsReadAfterError(outbox) ? {
+      status: 'error', message: comms('dashboard.lifecycle.refreshFailed'),
+      retryLabel: comms('dashboard.lifecycle.retry'), onRetry: () => { void outbox.refetch() }, retainRows: true,
+    } : undefined
   const { t: outboxT } = useTranslation('commsOutbox')
   const localStages = (stages: NonNullable<typeof visibleSummary>['lifecycle']) =>
     stages?.map(stage => ({ ...stage, label: salesStageText(outboxT, stage, 'label') })) ?? []
-  const waitingForRollout = visibleSummary?.lifecycleReady === false && !visibleSummary.lifecycleUnavailable
-  const emptyOutbox = visibleSummary && Object.entries(visibleSummary.counts).every(([status, count]) => status === 'skipped' || count === 0)
   const personalSms = useClientsSmsNumbers('personal')
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
@@ -161,7 +158,7 @@ export const CommsSidebarNav = () => {
           counts: counts.data,
           hasCrm,
           inboxStages: { stages: localStages(visibleSummary?.inboxLifecycle) },
-          inboxStageState: waitingForRollout && counts.isSuccess && counts.data.all === 0 ? undefined : salesStageState,
+          inboxStageState: visibleSummary?.inboxLifecycle?.length ? salesStageError : undefined,
           recordsStageState: stageState(recordStages, recordsExpanded),
           lifecycle: recordStages.data?.state === 'ready'
             ? { stages: recordStages.data.stages.map((stage) => ({
@@ -181,7 +178,7 @@ export const CommsSidebarNav = () => {
           onCreateList: () => setListDialog({ kind: 'new' }),
           onDeleteList: (id) => setListDialog({ id, kind: 'delete' }),
           outbox: { counts: visibleSummary?.counts ?? NO_OUTBOX_COUNTS,
-            stageState: waitingForRollout && emptyOutbox ? undefined : salesStageState,
+            stageState: visibleSummary?.lifecycle?.length ? salesStageError : undefined,
             t: outboxT, stages: localStages(visibleSummary?.lifecycle), lifecycleLabel: comms('navigation.lifecycle') },
           pathname,
           search,

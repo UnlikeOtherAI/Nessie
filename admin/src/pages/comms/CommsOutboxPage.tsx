@@ -68,6 +68,7 @@ export const CommsOutboxPage = () => {
   const list = useOutboxItems({ ...(criteria.mine ? { mine: true } : {}),
     ...(!criteria.allStatuses ? { view: criteria.view } : {}),
     ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
+    ...(criteria.unsent ? { unsent: true } : {}),
     ...(criteria.request ? { request: criteria.request } : {}) })
   const summary = useOutboxSummary(true, criteria.mine)
   const visibleSummary = commsReadAccessDenied(summary) ? undefined : summary.data

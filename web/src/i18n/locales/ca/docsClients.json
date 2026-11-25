@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Segueix una conversa per les etapes de venda",
     "text": [
+      "Al cicle de vida de la safata de sortida, trieu «Encara sense enviar» per veure els missatges pendents de revisió, programats o retornats a l’agent.",
       "A Clients, obre el cicle de vida a la safata de sortida o d’entrada. Només hi apareixen les etapes amb missatges. Després del primer enviament confirmat, el missatge queda a la sortida com a contacte fred. La resposta del client mou tota la conversa a l’entrada. Des d’allà pots preparar un missatge de seguiment per revisar-lo a la sortida en l’etapa actual.",
       "L’historial sota l’esborrany o el missatge enviat mostra les versions anteriors. Els administradors de l’equip editen les etapes i les instruccions a Administració › Clients › Fitxes de clients › Cicle de venda. Jev classifica cada relació segons aquestes instruccions."
     ]

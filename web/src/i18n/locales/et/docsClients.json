@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Vestluse jälgimine müügietappides",
     "text": [
+      "Vali Väljundkausta elutsükli jaotises „Veel saatmata“, et näha ülevaatust ootavaid, ajastatud või agendile tagastatud sõnumeid.",
       "Ava klientide vaates väljund- või sisendkausta elutsükkel. Näed ainult etappe, kus on sõnumeid. Pärast esimest kinnitatud saatmist jääb sõnum väljundkausta külma kontaktina. Kliendi vastus viib kogu vestluse sisendkausta. Seal saad koostada jätkusõnumi ja selle samas etapis väljundkaustas üle vaadata.",
       "Varasemaid versioone näed mustandi või saadetud sõnumi all versiooniajaloos. Tiimi administraatorid muudavad etappe ja juhiseid jaotises Haldus › Kliendid › Kliendikaardid › Müügitsükkel. Jev liigitab kliendisuhteid nende juhiste alusel."
     ]

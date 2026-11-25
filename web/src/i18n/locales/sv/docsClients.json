@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Följ ett samtal genom säljfaserna",
     "text": [
+      "Välj ”Inte skickat än” under Livscykel i Utkorgen för att se meddelanden som väntar på granskning, är schemalagda eller har skickats tillbaka till agenten.",
       "Öppna livscykeln i utkorgen eller inkorgen under Kunder. Bara faser med meddelanden visas. Efter den första bekräftade sändningen ligger meddelandet kvar i utkorgen som en kall kontakt. När kunden svarar flyttas hela samtalet till inkorgen. Där kan du förbereda en uppföljning och granska den i utkorgen i den aktuella fasen.",
       "Tidigare versioner finns i versionshistoriken under ett utkast eller skickat meddelande. Teamadministratörer ändrar faser och instruktioner under Administration › Kunder › Kundregister › Säljcykel. Jev använder instruktionerna för att klassificera kundrelationerna."
     ]

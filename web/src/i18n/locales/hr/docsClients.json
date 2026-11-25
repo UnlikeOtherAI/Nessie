@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Praćenje razgovora kroz prodajne faze",
     "text": [
+      "U životnom ciklusu izlazne pošte odaberite „Još nije poslano“ da biste vidjeli poruke koje čekaju pregled, zakazane su ili su vraćene agentu.",
       "U odjeljku Klijenti otvorite životni ciklus u odlaznim ili dolaznim porukama. Vide se samo faze s porukama. Nakon potvrde prvog slanja poruka ostaje u odlaznim porukama kao hladan kontakt. Odgovor klijenta premješta cijeli razgovor među dolazne poruke. Tamo možete pripremiti sljedeću poruku za pregled u odlaznim porukama u trenutačnoj fazi.",
       "Povijest ispod skice ili poslane poruke sadrži prethodne verzije. Administratori tima uređuju faze i upute u Administracija › Klijenti › Evidencija klijenata › Prodajni ciklus. Jev razvrstava odnose s klijentima prema tim uputama."
     ]

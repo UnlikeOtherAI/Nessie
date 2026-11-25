@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Follow a conversation through the sales stages",
     "text": [
+      "Under Lifecycle in Outbox, choose Not sent yet to see messages waiting for review, scheduled to send, or back with the agent.",
       "In Clients, open Lifecycle in Outbox or Inbox. Only stages with messages appear. After the first send is accepted, the message stays in Outbox as Contacted · Cold. A customer reply moves the whole thread to Inbox. Prepare a follow-up there to review it in Outbox at the current stage.",
       "Open Revision history below a draft or sent message to read earlier versions. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
     ]

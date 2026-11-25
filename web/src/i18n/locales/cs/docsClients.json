@@ -18,6 +18,7 @@
   "salesLifecycle": {
     "title": "Jak sledovat fázi obchodního vztahu",
     "text": [
+      "V části Životní cyklus ve složce K odeslání vyberte „Ještě neodesláno“. Uvidíte zprávy čekající na kontrolu, naplánované zprávy i zprávy vrácené agentovi.",
       "V Klientech otevřete Životní cyklus v odchozích nebo příchozích zprávách. Zobrazí se jen fáze se zprávami. Po potvrzení prvního odeslání zůstane zpráva mezi odchozími ve fázi studeného kontaktu. Odpověď zákazníka přesune celé vlákno mezi příchozí. Tam můžete připravit další zprávu ke kontrole ve stávající fázi.",
       "Starší verze najdete v historii pod konceptem i pod odeslanou zprávou. Správci týmu upravují fáze a jejich popisy v Administraci › Klienti › Záznamy zákazníků › Obchodní cyklus. Podle těchto pokynů Jev zařazuje jednotlivé vztahy."
     ]
