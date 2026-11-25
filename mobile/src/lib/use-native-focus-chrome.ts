@@ -57,5 +57,10 @@ export const useNativeFocusChrome = (
     return () => cancelAnimationFrame(frame)
   }, [targetKey])
 
-  return { ...target, ...shown }
+  return {
+    ...target, ...shown,
+    listSurface: target.listSurface === null ? null : shown.listSurface,
+    listText: target.listText === null ? null : shown.listText,
+    listTextMuted: target.listTextMuted === null ? null : shown.listTextMuted,
+  }
 }
