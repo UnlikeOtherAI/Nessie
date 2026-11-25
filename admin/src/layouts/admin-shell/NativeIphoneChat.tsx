@@ -6,6 +6,7 @@ import { readTeamContentContext, isCurrentTeamContent } from '../../lib/team-con
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
+import { currentAppFolder, sharedBrowserOrigin } from '../../lib/team-path'
 import { useTeamSelect } from './useTeamSelect'
 import { holdNativeInterfaceForeground } from '../../navigation/native-interface-foreground'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -20,6 +21,8 @@ export function isIphoneChatRoute(path: string) {
     || path === '/unread-messages' || room.test(path) || roomSection.test(path))
 }
 
+const draftScopes = new WeakSet<AbortSignal>()
+
 const post = (data: object) => {
   const shell = window as Window & {
     __nessieNativeChatEpoch?: number
@@ -32,8 +35,8 @@ const post = (data: object) => {
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativeIphoneChat({ path, close, logout }: {
-  path: string; close?: () => void; logout?: () => void
+export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
+  path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
 }) {
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
@@ -45,11 +48,11 @@ export function NativeIphoneChat({ path, close, logout }: {
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress, token,
-    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
+  const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey,
+    routeAddress, routeState: location.state, token, openAccountInWeb, listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress, token,
-      listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
+    current.current = { open, close, logout, refreshAccessToken, navigation, routeKey,
+      routeAddress, routeState: location.state, token, openAccountInWeb, listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
@@ -61,6 +64,12 @@ export function NativeIphoneChat({ path, close, logout }: {
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
     const owner = crypto.randomUUID()
     const releaseForeground = holdNativeInterfaceForeground()
+    // A route can leave native chat before the account or team changes. Keep
+    // one draft retirement listener for the whole team content admission.
+    if (!draftScopes.has(scope.signal)) {
+      draftScopes.add(scope.signal)
+      scope.signal.addEventListener('abort', () => post({ owner, retireScope: scope.generation }), { once: true })
+    }
     let retired = false
     let backPending = false
     const isCurrentOwner = () => !retired && current.current.routeKey === routeKey
@@ -73,7 +82,7 @@ export function NativeIphoneChat({ path, close, logout }: {
     }
     const act = (e: Event) => {
       const { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount,
-        navigation, routeAddress, select, teams } = current.current
+        navigation, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
       if (info.id === 'back' && isRoute && navigation) {
@@ -81,6 +90,15 @@ export function NativeIphoneChat({ path, close, logout }: {
         if (!back || backPending) return
         backPending = back.kind === 'route'
         navigation.performBackAction(back)
+        return
+      }
+      if (info.id === 'present-web' && isRoute && routeAddress) {
+        const state = routeState && typeof routeState === 'object' && !Array.isArray(routeState) ? routeState : {}
+        void open(routeAddress, { replace: true, state: { ...state, interfaceChatPresenter: 'web' } })
+        return
+      }
+      if (info.id === 'present-account-web' && path === '/account-menu') {
+        openAccountInWeb?.()
         return
       }
       if (info.id === 'present-message') {
@@ -135,6 +153,7 @@ export function NativeIphoneChat({ path, close, logout }: {
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin,
+        messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label }) => ({ id, label }))) })
     }
     const replay = () => {

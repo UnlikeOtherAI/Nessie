@@ -798,5 +798,10 @@ exact source revision; compiling schemas alone omits executor-protocol exports.
 ### Shared menu and chat preview on iPhone
 
 The development build enables the [interface catalogue](../../interface/README.md) with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Use iOS 17 or later. Open Channels, switch sections from the tab bar or More, and select a menu group or conversation. Web-owned message cards open their conversation in the existing admin presenter.
+Use **More actions → Open in web** on an iPhone chat screen for the full
+admin view. The iPhone account menu also offers **Open in web** for language
+and status settings. Native composer drafts return when you reopen the same
+channel, conversation or reply in the iPhone preview. They stay in the app's
+memory for the current account and team and clear when the web session reloads.
 
 Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.
