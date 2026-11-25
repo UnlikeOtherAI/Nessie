@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
-  checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
+  checkAppleStringCatalog, checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
   webLocaleCodes,
 } from './lint-translations.mjs';
 
@@ -183,6 +183,34 @@ test('checks native wrapper catalog keys and values, with optional placeholder r
   assert.ok(errors.some((error) => error.includes('it/native.json: missing key action')));
   const advanced = await checkNativeCatalogs(root, 'mobile', { advanced: true });
   assert.ok(advanced.some((error) => error.includes('fr/native.json: prompt interpolation tokens differ')));
+});
+
+test('checks Swift string catalogue coverage, placeholder types and literal source keys', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-apple-i18n-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = join(root, 'NativeChat.xcstrings');
+  const key = '%lld replies';
+  const unit = (value) => ({ stringUnit: { state: 'translated', value } });
+  const localizations = Object.fromEntries(['en', ...LOCALES].map((locale) => [locale, { variations: { plural: {
+    one: unit('%lld reply'),
+    ...(locale === 'cs' ? { few: unit('%lld odpovědi') } : {}),
+    other: unit(key),
+  } } }]));
+  const save = () => writeFile(file, JSON.stringify({ sourceLanguage: 'en', strings: { [key]: { localizations } } }));
+  await save();
+  await writeFile(join(root, 'Sample.swift'), 'Text(L("%lld replies"))');
+  assert.deepEqual(await checkAppleStringCatalog(file, 'mobile'), []);
+
+  delete localizations.cs.variations.plural.few;
+  delete localizations.it;
+  localizations.de.variations.plural.other = unit('%@ Antworten');
+  await save();
+  await writeFile(join(root, 'Sample.swift'), 'Text(L("Missing button"))');
+  const errors = await checkAppleStringCatalog(file, 'mobile');
+  assert.ok(errors.some((error) => error.includes('cs: %lld replies is missing plural forms')));
+  assert.ok(errors.some((error) => error.includes('it: %lld replies is missing a translation')));
+  assert.ok(errors.some((error) => error.includes('de: %lld replies format placeholders differ')));
+  assert.ok(errors.some((error) => error.includes('Sample.swift uses missing key Missing button')));
 });
 
 test('checks Windows installer locale files and required Czech NSIS strings', async (t) => {
