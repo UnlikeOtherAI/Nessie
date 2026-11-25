@@ -112,7 +112,10 @@ export const NumberCountryPicker = ({ countries, country, applicant, onChoose }:
           aria-controls={open ? listId : undefined} aria-expanded={open} autoComplete="off" ref={input}
           className={'sms-country-input' + (selectedFlag ? ' with-flag' : '')} onClick={openList}
           onChange={(event) => {
-            setQuery(event.target.value); setOpen(true); resetPage(); setHighlight(''); setKeyboard(false)
+            const typed = event.target.value
+            // Some input methods append to the displayed choice even after select(). Keep what the person typed.
+            setQuery(query === null && selectedName && typed !== selectedName ? typed.replace(selectedName, '') : typed)
+            setOpen(true); resetPage(); setHighlight(''); setKeyboard(false)
           }} onFocus={(event) => event.currentTarget.select()} onKeyDown={onKeyDown}
           placeholder={t('countryPicker.search')} role="combobox" value={query ?? selectedName} />
         <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[color:var(--tx3)]">
