@@ -18,16 +18,17 @@ export const AndroidTeamPicker = ({ model, presentation, send }: {
   send: (id: string) => void
 }) => {
   const { height } = useWindowDimensions()
-  const { accent, chatColors, chromeSurface, phoneOnAccent, phoneText, phoneTextMuted } = presentation
+  const { chatColors, chromeSurface, phoneOnAccent, phoneText, phoneTextMuted } = presentation
+  const accent = chatColors?.contentAccent ?? presentation.accent
   const surface = chatColors?.surface ?? chromeSurface
   const text = chatColors?.text ?? phoneText
   const muted = chatColors?.textMuted ?? phoneTextMuted
   const glyph = nativeReadableForeground(surface, accent, text)
-  const onAccent = nativeReadableForeground(accent, phoneOnAccent, text)
+  const onAccent = nativeReadableForeground(accent, chatColors?.contentOnAccent ?? phoneOnAccent, text)
   const theme = {
     surface, text, muted,
     tile: chatColors?.controlSurface ?? withOpacity(text, 0.10),
-    selected: chatColors?.selection ?? withOpacity(text, 0.12),
+    selected: chatColors?.contentSelection ?? withOpacity(text, 0.12),
     error: nativeReadableForeground(surface, chatColors?.danger ?? (isDark(surface) ? '#fca5a5' : '#b91c1c'), text),
     ripple: chatColors?.controlPressed ?? withOpacity(text, 0.16),
     scrim: chatColors?.scrim ?? 'rgba(0,0,0,0.42)',
@@ -76,7 +77,8 @@ export const AndroidTeamPicker = ({ model, presentation, send }: {
                   </Text>
                   <Pressable accessibilityLabel={model.closeLabel} accessibilityRole="button"
                     accessibilityState={{ disabled: model.busy }} disabled={model.busy}
-                    android_ripple={{ color: theme.ripple, borderless: true }} onPress={close} style={styles.closeButton}>
+                    android_ripple={{ color: theme.ripple, borderless: true }}
+                    onPress={close} style={styles.closeButton}>
                     <MaterialIcons name="close" size={22} color={theme.text} />
                   </Pressable>
                 </View>
@@ -97,7 +99,9 @@ export const AndroidTeamPicker = ({ model, presentation, send }: {
                 ))}
                 {model.invitations.length > 0 ? (
                   <>
-                    <Text accessibilityRole="header" style={[styles.section, { color: theme.muted }]}>{model.invitationsTitle}</Text>
+                    <Text accessibilityRole="header" style={[styles.section, { color: theme.muted }]}>
+                      {model.invitationsTitle}
+                    </Text>
                     {model.invitations.map(row => (
                       <View style={styles.row} key={row.id}>
                         {renderLabel(row)}

@@ -28,7 +28,11 @@ export function menuArtwork(element: HTMLElement) {
   const identity = lead?.querySelector<HTMLElement>('[data-interface-identity]')
   if (identity) {
     const image = identity.querySelector('img')
-    return { avatar: image ? thumbnail(image) : undefined, glyph: identity.dataset.interfaceIdentity }
+    const avatar = image ? thumbnail(image) : undefined
+    const glyph = identity.dataset.interfaceIdentity
+    const icon = identity.querySelector<SVGElement>('[data-icon]')?.dataset.icon
+    if (!avatar && !glyph && icon) return { icon }
+    return { avatar, glyph }
   }
   return { icon: lead?.querySelector<SVGElement>('[data-icon]')?.dataset.icon }
 }

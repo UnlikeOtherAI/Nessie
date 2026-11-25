@@ -1,0 +1,146 @@
+diff --git a/android/src/main/cpp/NativeProxy.cpp b/android/src/main/cpp/NativeProxy.cpp
+--- a/android/src/main/cpp/NativeProxy.cpp
++++ b/android/src/main/cpp/NativeProxy.cpp
+@@ -5,1 +5,2 @@
++#include <memory>
+ #include <string>
+@@ -12,1 +13,14 @@
+ namespace rnscreens {
++
++namespace {
++// Keep this listener process-lifetime to avoid races during initialization,
++// when nativeAddMutationsListener() can be called concurrently from different
++// threads. A function-local static initializes thread-safely, and an immortal
++// instance suits core's delegate list, which is append-only. For more details:
++// https://github.com/software-mansion/react-native-screens/pull/4413
++const std::shared_ptr<RNSScreenRemovalListener> &removalListener() {
++  static const std::shared_ptr<RNSScreenRemovalListener> instance =
++      std::make_shared<RNSScreenRemovalListener>();
++  return instance;
++}
++} // namespace
+@@ -35,8 +49,13 @@
+-  if (!screenRemovalListener_) {
+-    screenRemovalListener_ =
+-        std::make_shared<RNSScreenRemovalListener>([this](int tag) {
++  {
++    // Capture a copy of the global ref, never `this`: the listener outlives
++    // this NativeProxy, and the old live read of javaPart_ at call time raced
++    // invalidateNative(). installMutex_ keeps the copy from racing the
++    // invalidation write and keeps the stored token matching the last install.
++    std::lock_guard<std::mutex> lock(installMutex_);
++    removalListenerToken_ =
++        removalListener()->setListener([javaPart = javaPart_](int tag) {
+           static const auto method =
+-              javaPart_->getClass()->getMethod<void(jint)>(
++              javaPart->getClass()->getMethod<void(jint)>(
+                   "notifyScreenRemoved");
+-          method(javaPart_, tag);
++          method(javaPart, tag);
+         });
+@@ -81,3 +100,3 @@
+   if (!wasRegistered) {
+-    coordinator->setMountingOverrideDelegate(screenRemovalListener_);
++    coordinator->setMountingOverrideDelegate(removalListener());
+     coordinatorsWithMountingOverrides_.push_back(coordinator);
+@@ -92,2 +111,7 @@
+ void NativeProxy::invalidateNative() {
++  // Disarm before the hybrid is collected; also releases the captured global
++  // ref so the Java NativeProxy stays collectable. Serialized with the install
++  // path so the token is never stale and javaPart_ is not nulled mid-capture.
++  std::lock_guard<std::mutex> lock(installMutex_);
++  removalListener()->clearListener(removalListenerToken_);
+   javaPart_ = nullptr;
+diff --git a/android/src/main/cpp/NativeProxy.h b/android/src/main/cpp/NativeProxy.h
+--- a/android/src/main/cpp/NativeProxy.h
++++ b/android/src/main/cpp/NativeProxy.h
+@@ -7,1 +7,2 @@
++#include <cstdint>
+ #include <mutex>
+@@ -15,3 +16,2 @@
+  public:
+-  std::shared_ptr<RNSScreenRemovalListener> screenRemovalListener_;
+   std::vector<std::weak_ptr<const facebook::react::MountingCoordinator>>
+@@ -29,1 +29,7 @@
+   std::mutex coordinatorsMutex_;
++
++  // Serializes callback install (nativeAddMutationsListener) with
++  // invalidateNative: the install-time copy of javaPart_ must not race the
++  // invalidation write, and the stored token must match the last install.
++  std::mutex installMutex_;
++  uint64_t removalListenerToken_{0};
+diff --git a/cpp/RNSScreenRemovalListener.cpp b/cpp/RNSScreenRemovalListener.cpp
+--- a/cpp/RNSScreenRemovalListener.cpp
++++ b/cpp/RNSScreenRemovalListener.cpp
+@@ -2,2 +2,17 @@
+ #include <react/renderer/mounting/ShadowViewMutation.h>
++#include <utility>
+ using namespace facebook::react;
++
++uint64_t RNSScreenRemovalListener::setListener(
++    std::function<void(int)> &&listenerFunction) {
++  std::lock_guard<std::mutex> lock(listenerMutex_);
++  listenerFunction_ = std::move(listenerFunction);
++  return ++currentToken_;
++}
++
++void RNSScreenRemovalListener::clearListener(uint64_t token) {
++  std::lock_guard<std::mutex> lock(listenerMutex_);
++  if (token == currentToken_) {
++    listenerFunction_ = nullptr;
++  }
++}
+@@ -9,2 +24,17 @@
+     ShadowViewMutationList mutations) const {
++  // Copy under the lock, invoke outside it: the callback makes a JNI call and
++  // must not run while holding a lock the module thread also takes.
++  std::function<void(int)> listener;
++  {
++    std::lock_guard<std::mutex> lock(listenerMutex_);
++    listener = listenerFunction_;
++  }
++
++  if (!listener) {
++    // Orphaned between module teardown and the next install: pass the
++    // transaction through untouched.
++    return MountingTransaction{
++        surfaceId, transactionNumber, std::move(mutations), telemetry};
++  }
++
+   for (const ShadowViewMutation &mutation : mutations) {
+@@ -18,3 +48,3 @@
+       // here. This final filter is applied later in NativeProxy.
+-      listenerFunction_(mutation.oldChildShadowView.tag);
++      listener(mutation.oldChildShadowView.tag);
+     }
+diff --git a/cpp/RNSScreenRemovalListener.h b/cpp/RNSScreenRemovalListener.h
+--- a/cpp/RNSScreenRemovalListener.h
++++ b/cpp/RNSScreenRemovalListener.h
+@@ -7,1 +7,5 @@
++#include <cstdint>
++#include <functional>
++#include <mutex>
++
+ using namespace facebook::react;
+@@ -9,4 +13,10 @@
+ struct RNSScreenRemovalListener : public MountingOverrideDelegate {
+-  std::function<void(int)> listenerFunction_;
+-  RNSScreenRemovalListener(std::function<void(int)> &&listenerFunction_)
+-      : listenerFunction_(std::move(listenerFunction_)) {}
++  RNSScreenRemovalListener() = default;
++
++  // RN core lacks a `removeMountingOverrideDelegate` API, so this instance is
++  // process-immortal and swaps its callback instead of being replaced. The
++  // ownership token keeps a stale proxy's teardown from clearing a newer
++  // proxy's listener.
++  // See https://github.com/software-mansion/react-native-screens/pull/4413
++  uint64_t setListener(std::function<void(int)> &&listenerFunction);
++  void clearListener(uint64_t token);
+@@ -19,2 +29,7 @@
+       ShadowViewMutationList mutations) const override;
++
++ private:
++  mutable std::mutex listenerMutex_;
++  std::function<void(int)> listenerFunction_;
++  uint64_t currentToken_{0};
+ };

@@ -1,6 +1,7 @@
 import { nativeTeamPickerAvailable } from './NativeTeamPicker'
 import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
+import { View } from 'react-native'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
 import type {
@@ -84,7 +85,7 @@ export const MobileAdminWebView = ({
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
-    teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled, chatApiOrigin,
+    teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
     formFactor,
     sideTabs,
     pendingPushPath,
@@ -109,9 +110,8 @@ export const MobileAdminWebView = ({
   const beforeLoad = bootstrapScript + (cachedDocument
     ? `\nwindow.__nessieNativeAdminDocumentReady = function () { ${installShell} };` : '')
 
-  return (
+  const webView = (
     <WebView
-      accessibilityElementsHidden={chatActive}
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
       domStorageEnabled
       cacheEnabled
@@ -134,6 +134,7 @@ export const MobileAdminWebView = ({
       onHttpError={onHttpError}
       onLoadEnd={endLoad}
       onLoadStart={(event) => {
+        if ('isHistoryUpdate' in event.nativeEvent && event.nativeEvent.isHistoryUpdate === true) return
         cachePhase.current = 'loading'; loadCompleted.current = false
         onLoadStart(event.nativeEvent.url)
       }}
@@ -180,4 +181,6 @@ export const MobileAdminWebView = ({
       style={{ flex: 1, backgroundColor }}
     />
   )
+  return <View style={{ flex: 1 }} collapsable={false} accessibilityElementsHidden={chatActive}
+    importantForAccessibility={chatActive ? 'no-hide-descendants' : 'auto'}>{webView}</View>
 }

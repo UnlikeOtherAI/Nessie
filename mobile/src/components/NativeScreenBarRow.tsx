@@ -71,7 +71,7 @@ export const NativeScreenBarRow = ({
     const label = item.accessibilityLabel ?? item.label
     if (item.kind === 'account') return (
       <View key={item.id} style={styles.slot}>
-        <IpadNativeAccountButton {...account} accessibilityLabel={label} avatarForeground={onAccentColor}
+        <IpadNativeAccountButton {...account} accessibilityLabel={label} avatarForeground={headerText}
           disabled={item.disabled} selected={item.selected} onPress={() => pressItem(item)} theme={theme} />
       </View>
     )
@@ -130,9 +130,9 @@ export const NativeScreenBarRow = ({
             onAction(layerKey, 'team', '16')
           }}
           style={({ pressed }) => [styles.team, pressed ? { opacity: 0.6 } : null]}>
-          <NativeTeamAvatar backgroundColor={onAccentColor ? accentColor : withOpacity(accentColor, 0.45)}
+          <NativeTeamAvatar backgroundColor={withOpacity(headerText, 0.10)}
             imageUrl={teamAvatarUrl} label={teamName ?? copy.account.team} size={30}
-            textColor={onAccentColor ?? headerText} />
+            textColor={headerText} />
           {teamNameFits ? <Text numberOfLines={1} style={[styles.teamName, { color: headerText }]}>
             {teamName ?? copy.account.team}
           </Text> : null}

@@ -50,7 +50,7 @@ struct ChatAccountMenu: View {
           HStack {
             ChatAvatar(
               name: user.label, photo: palette.values["userPhoto"] ?? "", size: 46,
-              background: palette.contentAccent, foreground: palette.contentOnAccent, border: palette.surface,
+              background: palette.controlSurface, foreground: palette.text, border: palette.surface,
               presence: palette.values["presence"])
             VStack(alignment: .leading) {
               Text(user.label).font(.headline)

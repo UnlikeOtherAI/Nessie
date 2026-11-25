@@ -10,6 +10,17 @@ import {
   reduceNativeShellPresentation,
 } from './native-shell-presentation'
 
+test('a theme switch replaces the open chat palette', () => {
+  const light = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'theme', chatColors: { surface: '#fffafa', selection: '#f2dde6' },
+  })
+  assert.equal(light.chatColors?.surface, '#fffafa')
+  const dark = reduceNativeShellPresentation(light, {
+    type: 'theme', chatColors: { surface: '#281d23', selection: '#473344' },
+  })
+  assert.deepEqual(dark.chatColors, { surface: '#281d23', selection: '#473344' })
+})
+
 test('native team presentation carries its public picture and clears invalid values', () => {
   const withTeam = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:team',

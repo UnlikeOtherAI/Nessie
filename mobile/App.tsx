@@ -37,6 +37,7 @@ import {
 } from './src/components/native-shell-presentation'
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
+import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import { chatApiOrigin, chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
@@ -230,7 +231,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled, chatApiOrigin,
+      teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -511,7 +512,9 @@ const Shell = (): React.JSX.Element => {
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
-        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
+        display.keyboardOpen ? 0 : Platform.OS === 'android'
+          ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
+          : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
       )}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}

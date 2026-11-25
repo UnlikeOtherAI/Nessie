@@ -53,6 +53,16 @@ boundaries; the native app must also compile when its module dependencies change
 
 ### Navigation and native chrome
 
+Android WebView sends a load-start event when the admin calls `pushState` or
+`replaceState`. The pinned WebView patch marks those history notifications.
+The shell retires native menu owners and chat grants when a document loads or
+reloads. An in-document route change keeps the document and lets the navigation
+ledger push or pop the corresponding Android Fragment. Expo SDK 55 pins
+`react-native-screens` 4.23.0. Its Android patch backports the upstream
+[screen-removal listener fix](https://github.com/software-mansion/react-native-screens/pull/4413)
+for a crash during startup or React context teardown.
+
+
 The frontend-only Finance mock is reached from the native Clients menu on
 installed wrappers with fixed tabs. Its screen message uses their accepted
 Clients section while retaining the Finance path, title and Back action;

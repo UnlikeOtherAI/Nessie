@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
+import { type IpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
 import { NativeIdentityAvatar } from './NativeTeamAvatar'
 import { useNativeCopy } from '../i18n/native'
 
@@ -50,7 +50,7 @@ const PresenceBadge = ({
 // delegates to the WebView, which keeps the same account menu and actions.
 export const IpadNativeAccountButton = ({
   accessibilityLabel,
-  avatarForeground = '#ffffff',
+  avatarForeground,
   disabled = false,
   selected = false,
   avatarUrl,
@@ -77,14 +77,14 @@ export const IpadNativeAccountButton = ({
     ]}
   >
     <NativeIdentityAvatar
-      backgroundColor={theme.activeTintColor}
+      backgroundColor={withOpacity(avatarForeground ?? theme.inactiveTintColor, 0.10)}
       imageUrl={avatarUrl}
       initialsFallback="U"
       label={name ?? ''}
       purpose="person"
       shape="circle"
       size={ACCOUNT_AVATAR_SIZE}
-      textColor={avatarForeground}
+      textColor={avatarForeground ?? theme.inactiveTintColor}
     />
     {statusEmoji ? (
       <View style={[styles.statusBadge, { backgroundColor: theme.backgroundColor }]}>

@@ -95,3 +95,30 @@ index 7f5c24d6e2..b8285c434d 100644
    /**
     * When the initial load fails due to network connectivity issues,
     * [_webView reload] doesn't reload the webpage. Therefore, we must
+diff --git a/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java b/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
+--- a/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
++++ b/android/src/main/java/com/reactnativecommunity/webview/RNCWebViewClient.java
+@@ -44,2 +44,3 @@
+     protected boolean mLastLoadFailed = false;
++    private boolean mAwaitingDocumentHistory = false;
+     protected RNCWebView.ProgressChangedFilter progressChangedFilter = null;
+@@ -54,2 +55,3 @@
+         super.onPageFinished(webView, url);
++        mAwaitingDocumentHistory = false;
+         String cookies = CookieManager.getInstance().getCookie(url);
+@@ -77,1 +79,6 @@
++      // pushState and replaceState update history without starting a new document.
++      WritableMap event = createWebViewEvent(webView, url);
++      event.putBoolean("isHistoryUpdate", !mAwaitingDocumentHistory && !isReload);
++      mAwaitingDocumentHistory = false;
++
+       ((RNCWebView) webView).dispatchEvent(
+@@ -80,3 +87,3 @@
+           RNCWebViewWrapper.getReactTagFromWebView(webView),
+-          createWebViewEvent(webView, url)));
++          event));
+     }
+@@ -86,2 +93,3 @@
+       super.onPageStarted(webView, url, favicon);
++      mAwaitingDocumentHistory = true;
+       mLastLoadFailed = false;

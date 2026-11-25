@@ -54,7 +54,8 @@ const server = await createServer({
   root: ADMIN_ROOT, configFile: resolve(ADMIN_ROOT, 'vite.config.ts'),
   cacheDir: resolve(ADMIN_ROOT, 'node_modules/.vite-interface-demo'),
   optimizeDeps: { entries: ['index.html'] },
-  server: { host: '127.0.0.1', port: ADMIN_PORT, strictPort: true },
+  // A verification build can regenerate workspace libraries while a phone is navigating.
+  server: { host: '127.0.0.1', port: ADMIN_PORT, strictPort: true, watch: null, hmr: false },
   plugins: [{
     name: 'native-interface-fixture', enforce: 'pre',
     transformIndexHtml: () => [{ tag: 'script', injectTo: 'head-prepend',

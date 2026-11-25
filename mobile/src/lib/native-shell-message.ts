@@ -55,6 +55,7 @@ export type NativeShellMessage = {
   id?: number
   left?: number
   /** `theme`: the navigation list the creation control floats over. */
+  chatColors?: Record<string, string>
   listSurface?: string
   listText?: string
   listTextMuted?: string

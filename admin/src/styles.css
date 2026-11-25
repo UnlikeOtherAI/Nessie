@@ -3794,6 +3794,7 @@ form.fb-address {
 }
 
 .sidebar-menu-header-label {
+  text-transform: uppercase;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
