@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Chat message actions fit on one row",
+  "changes": ["On touchscreens, the message menu shifts left to keep its icons together. On narrow screens the buttons get narrower while keeping a 24-pixel margin on each side."]
+}
