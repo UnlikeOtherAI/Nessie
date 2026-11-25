@@ -26,6 +26,7 @@
         "Read what allowing means, then press <strong>Allow sync on this computer</strong>. The first copy starts; the page shows <strong>Starting</strong>, then <strong>Syncing</strong>, then <strong>Up to date</strong>."
       ],
       "after": [
+        "When the request appears above the tabs, choose Details to see the team’s folder, Allow to open the approval screen in Nessie, or Decline to turn off sync for that team on this computer.",
         "Allowing lets sync act as you: it copies every document you can read in this team, sensitive and restricted ones included, and writes your changes back with your access. The copies on the computer are not encrypted, so anyone who can use that computer account can read them."
       ]
     },

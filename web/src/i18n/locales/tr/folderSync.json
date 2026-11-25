@@ -26,6 +26,7 @@
         "İzin vermenin ne anlama geldiğini okuyun, ardından <strong>Bu bilgisayarda eşitlemeye izin ver</strong>’e basın. İlk kopya başlar; sayfa önce <strong>Başlatılıyor</strong>, sonra <strong>Eşitleniyor</strong>, ardından <strong>Güncel</strong> gösterir."
       ],
       "after": [
+        "Sekmelerin üzerindeki istekten ekibin klasörünü görebilir, Nessie’de onay sayfasını açabilir veya isteği reddederek bu bilgisayarda o ekibin eşitlemesini kapatabilirsiniz.",
         "İzin vermek, eşitlemenin sizin adınıza hareket etmesine olanak tanır: bu ekipte okuyabildiğiniz her belgeyi — hassas ve kısıtlı olanlar dâhil — kopyalar ve değişikliklerinizi kendi erişiminizle geri yazar. Bilgisayardaki kopyalar şifrelenmez; bu nedenle o bilgisayar hesabını kullanabilen herkes bunları okuyabilir."
       ]
     },

@@ -26,6 +26,7 @@
         "Prečítajte si, čo znamená povolenie, potom stlačte <strong>Povoliť synchronizáciu na tomto počítači</strong>. Prvá kópia sa spustí; stránka zobrazí <strong>Spúšťa sa</strong>, potom <strong>Synchronizuje sa</strong> a potom <strong>Aktuálne</strong>."
       ],
       "after": [
+        "Vo výzve nad kartami môžete zobraziť priečinok tímu, otvoriť stránku schválenia v Nessie alebo žiadosť odmietnuť a vypnúť synchronizáciu tohto tímu na počítači.",
         "Povolenie umožňuje synchronizácii konať za vás: skopíruje každý dokument, ktorý v tomto tíme môžete čítať, vrátane citlivých a obmedzených, a vaše zmeny zapisuje späť s vaším prístupom. Kópie na počítači nie sú šifrované, takže ich môže čítať ktokoľvek, kto môže použiť účet na tomto počítači."
       ]
     },

@@ -26,6 +26,7 @@
         "Lees wat toestaan betekent, en druk daarna op <strong>Synchronisatie op deze computer toestaan</strong>. De eerste kopie start; de pagina toont <strong>Starten</strong>, daarna <strong>Synchroniseren</strong>, daarna <strong>Up-to-date</strong>."
       ],
       "after": [
+        "Via het verzoek boven de tabbladen kun je de teammap bekijken, de goedkeuringspagina in Nessie openen of het verzoek afwijzen om synchronisatie voor dit team op deze computer uit te schakelen.",
         "Toestaan laat synchronisatie namens jou handelen: het kopieert elk document dat je in dit team kunt lezen, ook gevoelige en beperkte, en schrijft je wijzigingen terug met jouw toegang. De kopieën op de computer zijn niet versleuteld, dus iedereen die dat computeraccount kan gebruiken, kan ze lezen."
       ]
     },

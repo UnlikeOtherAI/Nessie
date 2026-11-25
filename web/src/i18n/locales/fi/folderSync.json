@@ -26,6 +26,7 @@
         "Lue, mitä salliminen tarkoittaa, ja paina sitten <strong>Salli synkronointi tällä koneella</strong>. Ensimmäinen kopio alkaa; sivu näyttää <strong>Käynnistetään</strong>, sitten <strong>Synkronoidaan</strong>, sitten <strong>Ajan tasalla</strong>."
       ],
       "after": [
+        "Välilehtien yläpuolella olevasta pyynnöstä voit tarkastella tiimin kansiota, avata hyväksyntäsivun Nessiessä tai hylätä pyynnön ja poistaa tiimin synkronoinnin käytöstä tällä tietokoneella.",
         "Sallimalla synkronointi toimii sinun nimissäsi: se kopioi jokaisen dokumentin, jonka voit lukea tässä tiimissä, arkaluonteiset ja rajoitetut mukaan lukien, ja kirjoittaa muutoksesi takaisin omilla käyttöoikeuksillasi. Koneen kopiot eivät ole salattuja, joten jokainen, joka voi käyttää sitä käyttäjätiliä, voi lukea ne."
       ]
     },

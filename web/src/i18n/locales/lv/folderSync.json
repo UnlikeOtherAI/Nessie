@@ -26,6 +26,7 @@
         "Izlasiet, ko nozīmē atļaut, un pēc tam nospiediet <strong>Atļaut sinhronizāciju šajā datorā</strong>. Pirmā kopija sākas; lapa rāda <strong>Sāk</strong>, pēc tam <strong>Sinhronizē</strong>, pēc tam <strong>Atjaunināts</strong>."
       ],
       "after": [
+        "Pieprasījumā virs cilnēm varat apskatīt komandas mapi, atvērt apstiprināšanas lapu lietotnē Nessie vai noraidīt pieprasījumu, lai šajā datorā izslēgtu komandas sinhronizāciju.",
         "Atļaujot, sinhronizācija darbojas jūsu vārdā: tā kopē katru dokumentu, ko varat lasīt šajā komandā, arī sensitīvos un ierobežotos, un ieraksta jūsu izmaiņas atpakaļ ar jūsu piekļuvi. Kopijas datorā nav šifrētas, tāpēc ikviens, kas var izmantot šo datora kontu, var tās lasīt."
       ]
     },

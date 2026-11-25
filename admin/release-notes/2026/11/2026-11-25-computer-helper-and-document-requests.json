@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Nessie Computer shows when a team is connecting or the Mac is waiting for updates",
+  "changes": [
+    "Teams on a Mac show Connecting while they start or reconnect to Nessie. Settings tells you when it is waiting for the update helper and when Nessie will retry an update check.",
+    "Document sync requests offer Details, Allow and Decline. Allow opens the signed-in owner’s approval screen. Decline turns off sync for that team on this computer."
+  ]
+}

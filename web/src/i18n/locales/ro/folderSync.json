@@ -26,6 +26,7 @@
         "Citiți ce înseamnă permisiunea, apoi apăsați <strong>Permite sincronizarea pe acest computer</strong>. Prima copie începe; pagina arată <strong>Se pornește</strong>, apoi <strong>Se sincronizează</strong>, apoi <strong>La zi</strong>."
       ],
       "after": [
+        "Din solicitarea de deasupra filelor poți vedea dosarul echipei, deschide pagina de aprobare în Nessie sau refuza solicitarea pentru a opri sincronizarea echipei pe acest computer.",
         "Permisiunea îi lasă sincronizării să acționeze în numele dumneavoastră: copiază fiecare document pe care îl puteți citi în această echipă, inclusiv cele sensibile și restricționate, și scrie înapoi modificările dumneavoastră cu accesul dumneavoastră. Copiile de pe computer nu sunt criptate, așa că oricine poate folosi acel cont de computer le poate citi."
       ]
     },
