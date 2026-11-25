@@ -32,17 +32,20 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
       // Each allocation owns its endpoint; number routing resolves the current allocation independently.
       externalAccountId: `${number.accountSid}:${number.providerSid}:${number.revision + 1}`,
       address: number.number, label: input.name,
-      status: 'read_only',
-      grants: { create: { userId: actor.userId, role: 'manager', grantedByUserId: actor.userId } },
+      status: number.smsCapable ? 'read_only' : 'disconnected',
+      grants: number.smsCapable ? { create: {
+        userId: actor.userId, role: 'manager', grantedByUserId: actor.userId,
+      } } : undefined,
     } })
     // The allocator proof compares this timestamp with the application-written audit timestamp.
     await tx.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id, startedAt: new Date() } })
   } else if (allocation && !changedTeam) {
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { label: input.name } })
   }
+  const allocationStatus = number.smsCapable || !input.teamId ? 'setup' : number.status === 'paused' ? 'paused' : 'active'
   const updated = await tx.smsNumber.update({ where: { id: number.id }, data: {
     name: input.name, description: input.description, revision: { increment: 1 },
-    ...(changedTeam ? { routingReady: false, status: 'setup' } : {}),
+    ...(changedTeam ? { routingReady: false, status: allocationStatus } : {}),
   } })
   await smsAudit(tx, actor, changedTeam ? 'number.allocate' : 'number.edit', number.id)
   return updated
@@ -58,6 +61,6 @@ export const retireSmsAllocation = async (tx: Prisma.TransactionClient,
     where: { id: allocation.endpointId }, select: { roomChannelId: true },
   })
   await removeCommsEndpointAgents(tx, { endpointId: allocation.endpointId, roomChannelId: endpoint.roomChannelId })
-  await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
+  await tx.commsEndpoint.updateMany({ where: { id: allocation.endpointId, status: { not: 'disconnected' } }, data: { status: 'read_only' } })
   await tx.smsAllocation.update({ where: { id: allocation.id }, data: { endedAt: new Date() } })
 }

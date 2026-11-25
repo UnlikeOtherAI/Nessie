@@ -61,7 +61,7 @@ export const claimOutboundPhoneCall = async (prisma: PrismaClient, provider: Sms
     const number = await tx.smsNumber.findFirst({
       where: { id: input.numberId, organizationId: input.organizationId,
         voiceCapable: true, voiceAllowed: true,
-        status: { notIn: ['released', 'suspended', 'unacquired'] } },
+        status: { in: ['setup', 'active'] } },
       select: { accountSid: true, number: true, country: true, allocations: {
         where: { endedAt: null, endpoint: {
           organizationId: input.organizationId, teamId: input.teamId,

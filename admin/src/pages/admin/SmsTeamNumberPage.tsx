@@ -11,9 +11,9 @@ export const SmsTeamNumberPage = () => {
   const { teamId = '', numberId = '' } = useParams()
   const { me } = useAuthSession()
   const directory = useSmsDirectory(teamId)
-  const personal = directory.data?.numbers.some((number) => number.id === numberId && number.personalOwnerSubject)
+  const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsPage title={t('number')} back={'/admin/teams/' + teamId + '?tab=phoneNumbers'}
-    help={personal ? 'help.personal' : 'help.team'}>
+    help={number?.smsCapable === false ? 'help.callsOnly' : number?.personalOwnerSubject ? 'help.personal' : 'help.team'}>
     {me?.context.teamId === teamId ? <SmsAvailability audience="team">{() =>
       <SelectedTeamNumber teamId={teamId} numberId={numberId} />}</SmsAvailability>
       : <p>{t('selectTeamFirst')}</p>}

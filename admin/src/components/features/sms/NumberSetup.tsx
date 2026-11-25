@@ -22,7 +22,7 @@ export const NumberSetup = ({ number, teams }: {
   request.current = action.mutateAsync
   const teamId = teams.find((team) => team.id === me?.context.teamId)?.id
   const needed = number.canManage && ['setup', 'active', 'paused'].includes(number.status)
-    && (!number.teamId || !number.routingReady)
+    && (!number.teamId || number.smsCapable && !number.routingReady)
   const operation = number.operation?.kind === 'routing' ? number.operation : null
   const step = !number.teamId ? 'team' : operation ? 'resume:' + operation.id : 'routing'
   const run = () => {
@@ -47,7 +47,7 @@ export const NumberSetup = ({ number, teams }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needed, step, pending, teamId, operation?.state])
   if (!needed) return null
-  return <Section title={t('numberSetupTitle')} description={t('numberSetupExplanation')}>
+  return <Section title={t('numberSetupTitle')} description={number.smsCapable ? t('numberSetupExplanation') : undefined}>
     <p role="status" className="flex items-center gap-2 text-sm"><Icon name="loader" size="sm"
       className={pending ? 'motion-safe:animate-spin' : undefined} />
       {t(!number.teamId ? 'assigningTeam' : 'settingUpMessaging')}</p>

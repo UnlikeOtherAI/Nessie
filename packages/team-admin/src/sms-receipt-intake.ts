@@ -90,7 +90,7 @@ const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountS
   // a verified provider creation-time interval selects its historical team allocation.
   if (!id) throw new SmsDomainError('CALLBACK_ALLOCATION_UNKNOWN', 404)
   const allocation = await tx.smsAllocation.findUnique({ where: { id }, include: { number: true } })
-  if (!allocation || allocation.number.accountSid !== event.AccountSid || allocation.number.number !== event.To) {
+  if (!allocation || !allocation.number.smsCapable || allocation.number.accountSid !== event.AccountSid || allocation.number.number !== event.To) {
     throw new SmsDomainError('CALLBACK_ALLOCATION_UNKNOWN', 404)
   }
   await lockSmsNumber(tx, allocation.numberId)
