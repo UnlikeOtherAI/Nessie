@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import { useState, type FormEvent } from 'react'
 import { CHANNEL_WEBHOOK_LIMIT, CHANNEL_WEBHOOK_NAME_MAX } from '@nessie/schemas'
@@ -70,13 +71,13 @@ export const DetailsWebhooks = ({ channel }: { channel: ChannelRecord }) => {
               }"}' ${revealed.url}`}
             />
             <div>
-              <button
+              <ChannelActionButton
                 className="admin-button admin-button-secondary"
                 onClick={() => setRevealed(null)}
                 type="button"
               >
                 {t('overhaul.webhooks.done')}
-              </button>
+              </ChannelActionButton>
             </div>
           </div>
         ) : null}
@@ -118,13 +119,13 @@ export const DetailsWebhooks = ({ channel }: { channel: ChannelRecord }) => {
                   value={name}
                 />
               </FormField>
-              <button
+              <ChannelActionButton
                 className="admin-button admin-button-primary"
                 disabled={!name.trim() || create.isPending}
                 type="submit"
               >
                 {t('overhaul.webhooks.create')}
-              </button>
+              </ChannelActionButton>
             </div>
             <p className="text-xs text-[color:var(--tx3)]">{t('overhaul.webhooks.nameHelp')}</p>
             <FormError>

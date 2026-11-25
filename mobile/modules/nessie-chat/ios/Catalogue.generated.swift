@@ -8,6 +8,38 @@ enum ActivityBodySlot: String, CaseIterable {
   case status, items
 }
 
+enum ChannelControlRole: String, Codable, Hashable {
+  case choice, status, toggle, link, button, add, remove, inspect, clone, file, send, retry, metric
+}
+
+struct ChannelControl: Codable, Hashable {
+  let id: String
+  let role: ChannelControlRole
+  let label: String
+  let detail: String?
+  let selected: Bool?
+  let disabled: Bool?
+  let artwork: String?
+  let symbol: String?
+  let trend: [Double]?
+  let trendLabel: String?
+}
+
+enum ChannelPanelLayout: String, Codable, Hashable {
+  case rows, picker, action, tile, metric
+}
+
+struct ChannelPanel: Codable, Hashable {
+  let id: String
+  let label: String
+  let controls: [ChannelControl]
+  let layout: ChannelPanelLayout
+  let ink: String?
+  let secondaryInk: String?
+  let fill: String?
+  let accent: String?
+}
+
 enum SectionListSlot: String, CaseIterable {
   case top, starred, projects, channels, dms
 }

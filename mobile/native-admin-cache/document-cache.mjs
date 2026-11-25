@@ -1,6 +1,6 @@
 import '../../admin/public/native-admin-cache-store.js'
 import '../../admin/public/native-admin-cache-controller.js'
-import { createReleaseResources, installReleaseResources } from './release-resources.mjs'
+import { renderAdminDocument } from './render-document.mjs'
 
 const HEX = /^[a-f0-9]{64}$/
 
@@ -90,12 +90,7 @@ export const openAcceptedAdmin = async () => {
   const client = createDocumentCacheClient()
   const { release, files } = await readAcceptedAdmin(client)
   installDocumentCacheClient(client)
-  const resources = createReleaseResources(files)
-  installReleaseResources(resources)
-  const entry = files.find(file => file.path === '/index.html')
-  const html = resources.html(new TextDecoder().decode(entry.bytes))
-  document.open(); document.write(html); document.close()
-  globalThis.__nessieNativeAdminDocumentReady?.()
+  renderAdminDocument(files)
   // The same cache owner survives document replacement and supports old and new
   // accepted client commands. Authority and credential storage are unchanged.
   void client.controller.collect().catch(() => undefined)

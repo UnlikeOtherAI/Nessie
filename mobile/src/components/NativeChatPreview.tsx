@@ -9,7 +9,7 @@ import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
-type Column = { owner: string; epoch: number; revision: number; json: string; bounds: ColumnBounds }
+type Column = { kind: 'panel' | 'menu'; owner: string; epoch: number; revision: number; json: string; bounds: ColumnBounds }
 
 type Grant = {
   owner: string; path: string; generation: string; userId: string; token: string
@@ -21,7 +21,7 @@ type Module = {
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
 }
-const chatModule = __DEV__ && Platform.OS === 'ios' && !Platform.isPad
+const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct') && Platform.OS === 'ios' && !Platform.isPad
   && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1'
   ? requireOptionalNativeModule<Module>('NessieChat') : null
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
@@ -57,10 +57,11 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
-    const { owner, epoch: sourceEpoch, retire: remove, bounds, model, revision } = raw as {
-      owner: string; epoch?: number; retire?: boolean; bounds?: ColumnBounds
-      model?: { entries?: unknown[] }; revision: number
+    const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision } = raw as {
+      type?: string; owner: string; epoch?: number; retire?: boolean; bounds?: ColumnBounds
+      model?: { entries?: unknown[]; controls?: unknown[] }; revision: number
     }
+    const kind = type === 'nessie:channel-panel' ? 'panel' : 'menu'
     if (typeof owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(owner)) return
     if (!epoch.current || sourceEpoch !== epoch.current || !Number.isSafeInteger(revision)
       || revision <= (revisions.current.get(owner) ?? 0)) return
@@ -68,11 +69,12 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     if (remove || !bounds || !['top', 'left', 'width', 'height'].every(key => {
       const value = bounds[key as keyof ColumnBounds]
       return Number.isFinite(value) && value >= -1 && value <= 16384
-    }) || !Array.isArray(model?.entries)) {
+    }) || !Array.isArray(kind === 'panel' ? model?.controls : model?.entries)) {
       setColumns(current => current.filter(column => column.owner !== owner))
       return
     }
-    const column = { owner, epoch: sourceEpoch, revision, json: JSON.stringify({ model, revision }), bounds }
+    const column: Column = { kind, owner, epoch: sourceEpoch, revision, bounds,
+      json: JSON.stringify({ model, revision }) }
     setColumns(current => [...current.filter(other => other.owner !== owner), column])
   }
   const receive = (raw: unknown, source: string) => {
@@ -108,13 +110,14 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     }
     return <>
       {!webMenuOpen && !screens.length && columns.map(column => (
-        <Screen key={column.owner} owner={'column/' + column.owner} column={column.json}
+        <Screen key={column.owner} owner={column.kind + '/' + column.owner}
+          {...(column.kind === 'panel' ? { panel: column.json } : { column: column.json })}
           palette={palette} style={{ position: 'absolute', ...column.bounds }}
           onAction={({ nativeEvent }) => {
-            if (nativeEvent.owner !== 'column/' + column.owner || nativeEvent.columnRevision !== column.revision) return
+            if (nativeEvent.owner !== column.kind + '/' + column.owner || nativeEvent.columnRevision !== column.revision) return
             const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
               to: nativeEvent.value || undefined }
-            const name = nativeEvent.id === 'presented' ? 'nessie:menu-presented' : 'nessie:menu-command'
+            const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
             runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
           }} />
       ))}

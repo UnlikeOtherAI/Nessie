@@ -4,6 +4,34 @@ export const ActionMenu = ["alerts","clients","news","update","dictation","setti
 
 export const ActivityBody = ["status","items"] as const
 
+export type ChannelControlRole = "choice" | "status" | "toggle" | "link" | "button" | "add" | "remove" | "inspect" | "clone" | "file" | "send" | "retry" | "metric"
+
+export type ChannelControl = {
+  id: string
+  role: ChannelControlRole
+  label: string
+  detail?: string
+  selected?: boolean
+  disabled?: boolean
+  artwork?: string
+  symbol?: string
+  trend?: number[]
+  trendLabel?: string
+}
+
+export type ChannelPanelLayout = "rows" | "picker" | "action" | "tile" | "metric"
+
+export type ChannelPanel = {
+  id: string
+  label: string
+  controls: ChannelControl[]
+  layout: ChannelPanelLayout
+  ink?: string
+  secondaryInk?: string
+  fill?: string
+  accent?: string
+}
+
 export const SectionList = ["top","starred","projects","channels","dms"] as const
 
 export type ConversationSummaryModel = {

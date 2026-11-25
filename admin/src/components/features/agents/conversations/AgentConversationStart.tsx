@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { faPenToSquare } from '@fortawesome/free-regular-svg-icons'
@@ -114,7 +115,7 @@ export const AgentConversationStartButton = ({
   return (
     <>
       {appearance === 'row' ? (
-        <button
+        <ChannelActionButton
           className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[color:var(--tx)] hover:bg-[color:var(--conversations-row-hover)] focus-visible:bg-[color:var(--conversations-row-hover)] disabled:opacity-60"
           data-testid={testIds.button}
           disabled={control.disabled}
@@ -123,9 +124,9 @@ export const AgentConversationStartButton = ({
         >
           <FontAwesomeIcon aria-hidden className="h-3.5 w-3.5 flex-shrink-0 text-[color:var(--tx2)]" icon={faPenToSquare} />
           <span className="truncate">{label}</span>
-        </button>
+        </ChannelActionButton>
       ) : (
-        <button
+        <ChannelActionButton
           className="admin-button admin-button-primary w-full"
           data-testid={testIds.button}
           disabled={control.disabled}
@@ -133,7 +134,7 @@ export const AgentConversationStartButton = ({
           type="button"
         >
           {label}
-        </button>
+        </ChannelActionButton>
       )}
       {control.error ? (
         <Notice className="mt-2" role="alert" size="sm" tone="danger">

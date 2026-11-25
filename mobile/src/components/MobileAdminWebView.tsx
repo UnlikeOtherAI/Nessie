@@ -1,6 +1,6 @@
 import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
-import { nativeAdminCacheMessage, nativeAdminDocumentSource } from '../../modules/nessie-admin-cache'
+import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
 import WebView from 'react-native-webview'
 import type {
   ShouldStartLoadRequest,
@@ -137,6 +137,8 @@ export const MobileAdminWebView = ({
         onLoadStart(event.nativeEvent.url)
       }}
       onMessage={(event) => {
+        if (cachedDocument && cachePhase.current === 'loading'
+          && respondToPreviewBlock(event.nativeEvent.data, event.nativeEvent.url, ADMIN_URL, runScript)) return
         const phase = cachedDocument && nativeAdminCacheMessage(
           event.nativeEvent.data, event.nativeEvent.url, sourceUri,
         )

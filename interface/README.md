@@ -41,3 +41,11 @@ Start the fixture with `pnpm --filter @nessie/admin dev:interface-demo`. Open it
 On iPhone, open Channels, collapse and expand Starred, then open Watercooler. The text “The native A2UI card rendered.” should appear under Project update on the first visit. Use Back to return to Channels. Reopen Watercooler and select More → Dev from the bottom bar. The Dev menu should open. Return to Watercooler and choose Open conversation under the second message. The web feed should show Approve and Cancel on “Publish the meeting notes?”.
 
 Run `pnpm --filter @nessie/admin test:e2e:interface-menus` to check all eight menu families, stale native commands, keyboard focus and inspection through the page tools. The Clients case changes mailbox order through both control paths and checks the saved order after reload.
+
+## Channels controls
+
+A Channels controller publishes a `ChannelPanel` with a layout and a list of typed controls. It supplies the same labels, disabled states and callbacks used on the web. Only controls visible in the foreground, in the selected team and in the viewport can publish. SwiftUI acknowledges the current revision before the web control gives up accessibility focus. A tap uses the controller's existing action. Leaving the page, changing teams or opening a covering dialog retires the control.
+
+The conversation picker uses the sections offered by that room or agent. Details, membership, notification and response switches, automations, webhooks, file tiles and dashboard metrics use the same mechanism. Text editors, the live browser, chart editing, secret fields and product card confirmations run in their existing presenters. File tiles use an in-memory thumbnail of a file the page has already loaded.
+
+Open Watercooler, tap Messages and select Automations. Open Members, choose Notifications from the Details picker, and mute the room. The same switch restores notifications. Run `pnpm --filter @nessie/admin test:e2e:channel-interface` for the selection and mutation checks.

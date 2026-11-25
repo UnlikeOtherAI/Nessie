@@ -1,5 +1,5 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { readNativeShellInfo, supportsNativeChat } from '../../lib/native-shell'
 import { readTeamContentContext, isCurrentTeamContent } from '../../lib/team-content-context'
@@ -12,11 +12,15 @@ import { holdNativeInterfaceForeground } from '../../navigation/native-interface
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
+const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
+  .then(module => ({ default: module.NativeConversationSections })))
+
 const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 const uuidPattern = new RegExp('^' + uuid + '$', 'i')
 const room = new RegExp('^/channels/' + uuid + '(?:/threads/' + uuid + '(?:/replies/' + uuid + ')?)?/?$', 'i')
 const roomSection = new RegExp('^/channels/' + uuid + '/(?:files|info|search)/?$', 'i')
 export function isIphoneChatRoute(path: string) {
+  if (readNativeShellInfo()?.channelPanels === 1 && path.endsWith('/info')) return false
   return supportsNativeChat() && (path === '/channels/new' || path === '/threads'
     || path === '/unread-messages' || room.test(path) || roomSection.test(path))
 }
@@ -38,6 +42,7 @@ const post = (data: object) => {
 export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
   path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
 }) {
+  const [sections, setSections] = useState('')
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
   const open = useOpenRoute()
@@ -48,11 +53,11 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey,
+  const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, routeKey,
     routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { open, close, logout, refreshAccessToken, navigation, routeKey,
+    current.current = { sections, open, close, logout, refreshAccessToken, navigation, routeKey,
       routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
@@ -116,6 +121,13 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
         })
         return
       }
+      if (info.id === 'channel-section' && routeAddress === path && current.current.sections) {
+        const model = JSON.parse(current.current.sections) as { id: string; controls: Array<{ id: string }> }
+        if (model.id === path && model.controls.some(control => control.id === info.value) && info.value !== 'messages') {
+          void open(path + '?tab=' + encodeURIComponent(info.value), { replace: true })
+        }
+        return
+      }
       if (info.id === 'accounts' || info.id === 'switch-account') {
         void listSignedInAccounts().then(async accounts => {
           if (!isCurrentOwner()) return
@@ -154,7 +166,7 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, generation: scope.generation, token: credential,
-        userId, organizationId, teamId, apiOrigin,
+        userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label }) => ({ id, label }))) })
     }
@@ -173,6 +185,9 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
   }, [path, routeKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode])
   useEffect(() => {
     if (token) sendToken.current?.(token)
-  }, [path, routeKey, token, userId, teamId, organizationId, sessionMode])
-  return null
+  }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections])
+  return readNativeShellInfo()?.channelPanels === 1 && room.test(path) && !path.includes('/replies/')
+    ? <Suspense fallback={null}>
+        <NativeConversationSections key={path} path={path} publish={setSections} />
+      </Suspense> : null
 }

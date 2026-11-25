@@ -805,3 +805,7 @@ channel, conversation or reply in the iPhone preview. They stay in the app's
 memory for the current account and team and clear when the web session reloads.
 
 Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.
+
+In a conversation, tap **Messages** to choose another section. A shared room can offer Files, Automations and Agents. Agent conversations offer the sections enabled for that agent. Open **Members** to reach Details, then use its picker to change notifications or manage the room. Webhook changes and membership removal use the room's existing permissions and confirmation steps.
+
+For a direct iPhone preview that runs without Metro, build the admin distribution from the matching revision. Set `NESSIE_DEVICE_ADMIN_DIST` to its absolute distribution directory, `EXPO_PUBLIC_RELEASE_CHANNEL=direct`, and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` before Expo prebuild. Use the deployment's HTTPS admin and API origins when bundling the Release app. Prebuild verifies every referenced object and embeds the admin in the signed app. The preview uses the normal sign-in flow. Use the [identity-checked device installer](../testing/ios-device-updates.md). If the phone has the legacy app, it asks which bundle identity the owner wants to install.

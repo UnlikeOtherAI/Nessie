@@ -11,7 +11,7 @@ private struct NativeRun: Identifiable {
 }
 private struct NamedSheet: Identifiable { let id: String }
 struct ChatConversation: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let thread: String
   let root: String?
@@ -478,18 +478,9 @@ struct ChatConversation: View {
         switch slot {
         case .tabs:
           if root == nil {
-            HStack {
-              Menu {
-                Label(L("Messages"), systemImage: "checkmark")
-                Button(L("Files")) { navigate("/channels/" + channel.id + "/files") }
-              } label: {
-                Label(L("Messages"), systemImage: "bubble.left").font(
-                  .subheadline.weight(.semibold))
-              }
-              Spacer()
+            ChatSectionsPicker(choices: inline ? nil : api.sections) {
+              navigate("/channels/" + channel.id + "?tab=files")
             }
-            .padding(.horizontal).padding(.vertical, 8)
-            Divider()
           }
         case .transcript:
           if inline {
@@ -670,6 +661,43 @@ struct ThoughtLog: View {
           return
         }
       }
+    }
+  }
+}
+
+struct ChatSectionsPicker: View {
+  @Environment(\.channelSectionAction) private var selectSection
+  let choices: ChannelPanel?
+  let openFiles: () -> Void
+
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack {
+        Menu {
+          if let choices, !choices.controls.isEmpty {
+            ForEach(choices.controls, id: \.id) { choice in
+              Button {
+                selectSection(choice.id)
+              } label: {
+                if choice.selected == true {
+                  Label(choice.label, systemImage: "checkmark")
+                } else {
+                  Text(choice.label)
+                }
+              }
+            }
+          } else {
+            Label(L("Messages"), systemImage: "checkmark")
+            Button(L("Files")) { openFiles() }
+          }
+        } label: {
+          Label(L("Messages"), systemImage: "bubble.left").font(
+            .subheadline.weight(.semibold))
+        }
+        Spacer()
+      }
+      .padding(.horizontal).padding(.vertical, 8)
+      Divider()
     }
   }
 }
