@@ -64,7 +64,8 @@ The local headless `admin/e2e/crm-records/setup-review.mjs` checks connector
 scope preservation and live custom template-field selection/validation. Set
 `CRM_SETUP_CONTEXT=1` to exercise initial saved app/account inspection through
 the existing service record DTO. `mapping-errors.mjs` checks all three CRM
-setup failures and healthy recovery. `CRM_HOURS_COMPANY=1` on
+setup failures, as a team administrator (sent to the assistant) and as a member
+(told a team owner or admin finishes it), and healthy recovery. `CRM_HOURS_COMPANY=1` on
 `hours-readback.mjs` checks the ordinary Businesses list and record link with
 an empty advanced profile mapping. These are HTTP fixtures, not a claim of
 native persistence. Use the worktree port resolver and existing CRM source
