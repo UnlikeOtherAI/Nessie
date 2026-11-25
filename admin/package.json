@@ -392,6 +392,7 @@
     "test:e2e:client-tasks": "node e2e/client-tasks/run.mjs",
     "test:e2e:crm-relationships": "node e2e/crm-records/relationships.mjs",
     "test:e2e:crm-records": "node e2e/crm-records/run.mjs",
+    "test:e2e:crm-pagination": "node e2e/crm-records/pagination.mjs",
     "test:e2e:crm-definition-validation": "node e2e/crm-records/definition-validation.mjs",
     "test:e2e:comms-import": "node e2e/comms/run-client-import.mjs",
     "test:e2e:organization-admin": "node e2e/organization-admin/run.mjs",
