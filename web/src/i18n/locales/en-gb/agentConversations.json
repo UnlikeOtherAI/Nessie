@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Mark all as read",
+    "text": "In the Channels menu, open Threads or Unread messages and choose Mark all as read at the top. You can also right-click an item in the Channels menu and choose the same action to clear its unread messages or replies."
+  },
   "intro": "You work with an agent the way you work with a colleague: you ask in a conversation or a channel, it does the work and answers there. While it works you can watch, add something it should know, or stop it. When it needs a decision, it asks you on a card.",
   "where": {
     "title": "Where to find it",

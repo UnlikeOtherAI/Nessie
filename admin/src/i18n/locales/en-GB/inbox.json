@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Mark all as read",
+  "markAllReadFailed": "Could not mark items as read. Try again.",
   "alerts": {
     "acceptFailed": "Could not accept this invitation. Try again.",
     "title": "Alerts",

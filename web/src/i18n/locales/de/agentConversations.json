@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Alles als gelesen markieren",
+    "text": "Öffne im Menü Kanäle die Threads oder Ungelesene Nachrichten und wähle oben „Alle als gelesen markieren“. Per Rechtsklick auf einen Menüeintrag kannst du dessen Zähler für ungelesene Nachrichten zurücksetzen."
+  },
   "intro": "Sie arbeiten mit einem Agenten so, wie Sie mit einer Kollegin oder einem Kollegen arbeiten: Sie fragen in einer Unterhaltung oder einem Kanal, er erledigt die Arbeit und antwortet dort. Während er arbeitet, können Sie zusehen, etwas ergänzen, das er wissen sollte, oder ihn anhalten. Braucht er eine Entscheidung, fragt er Sie auf einer Karte nach.",
   "where": {
     "title": "So finden Sie es",

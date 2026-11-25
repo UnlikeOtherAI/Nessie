@@ -3671,6 +3671,28 @@ form.fb-address {
    that find rows by it. The rules for that name further up this file were
    written for the menus being replaced, so every property they set is set
    again here, at a higher specificity. */
+.sidebar-menu,
+.admin-topbar-menu,
+.admin-account-menu,
+.frosted-menu-panel,
+.tab-navigation-menu,
+.tabbar-menu,
+.comms-message-menu,
+[role='menu'],
+[role='menubar'],
+[role='listbox'] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:is(.sidebar-menu, .admin-topbar-menu, .admin-account-menu, .frosted-menu-panel,
+  .tab-navigation-menu, .tabbar-menu, .comms-message-menu, [role='menu'], [role='menubar'], [role='listbox'])
+  :is(input, textarea, [contenteditable='true']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 .sidebar-menu {
   --menu-scrollbar-thumb: transparent;
   --menu-row: 32px;
@@ -7647,11 +7669,6 @@ select.admin-input.admin-input-compact {
     user-select: none;
   }
 
-  /* The left navigation menu is a list of tap targets on touch — nothing in it
-     should ever enter text-selection or fire the iOS touch callout on long
-     press. user-select inherits, so this one rule on the container covers every
-     row type (section headers, channels, DMs, project tiles). */
-  .admin-sidebar-nav,
   .finder-rows {
     -webkit-touch-callout: none;
     -webkit-user-select: none;

@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Segna tutto come letto",
+    "text": "Nel menu Canali, apri Discussioni o Messaggi non letti e scegli «Segna tutto come letto» in alto. Puoi anche fare clic con il tasto destro su una voce del menu per azzerare il suo contatore dei messaggi non letti."
+  },
   "intro": "Lavori con un agente come lavoreresti con un collega: chiedi in una conversazione o in un canale, lui svolge il lavoro e risponde lì. Mentre lavora puoi osservarlo, aggiungere qualcosa che deve sapere o fermarlo. Quando ha bisogno di una decisione, te la chiede con una scheda.",
   "where": {
     "title": "Dove trovarlo",

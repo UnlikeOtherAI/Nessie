@@ -1,3 +1,4 @@
+import { useContextAction } from '../../components/overlays/useContextAction'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,6 +67,17 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const unreadCount = summary.data?.unreadCount ?? 0
   const badgeCount = alertsBadgeCount(unreadCount, billingReminder)
 
+  const markAllRead = () => markRead.mutate({ all: true }, {
+    onError: () => notifyMutationError(t('alerts.markReadFailed')),
+  })
+  const context = useContextAction(t('alerts.title'), {
+    disabled: unreadCount === 0 || markRead.isPending,
+    icon: 'check',
+    id: 'mark-all-read',
+    label: t('markAllRead'),
+    onPress: markAllRead,
+  })
+
   const openAlert = (alert: UserAlertRecord) => {
     setOpen(false)
     if (!alert.readAt) {
@@ -79,6 +91,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   return (
     <div className="relative">
       <button
+        {...context.gestures}
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={unreadCount > 0 ? t('alerts.unreadCount', { count: unreadCount }) : t('alerts.title')}
@@ -98,6 +111,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
           </span>
         ) : null}
       </button>
+      {context.menu}
       <Popover
         anchorRef={triggerRef}
         className="admin-topbar-menu max-h-96 overflow-y-auto"
@@ -113,9 +127,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
           <button
             className="text-xs text-[color:var(--accent)] disabled:cursor-default disabled:text-[color:var(--tx3)]"
             disabled={unreadCount === 0 || markRead.isPending}
-            onClick={() => markRead.mutate({ all: true }, {
-              onError: () => notifyMutationError(t('alerts.markReadFailed')),
-            })}
+            onClick={markAllRead}
             type="button"
           >
             {t('alerts.markAllRead')}

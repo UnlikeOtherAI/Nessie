@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { loadUnreadCountsByThread, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 
+import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { buildChannelListWhere } from './channels.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
 import { listReadableChannelThreadIds } from './message-read-state.js'
@@ -20,7 +21,10 @@ type UnreadMessageRow = {
   thread_id: string
 }
 
-const UnreadMessageRecordSchema = UnreadDirectMessageRecordSchema.extend({ href: z.string().startsWith('/channels/') })
+const UnreadMessageRecordSchema = UnreadDirectMessageRecordSchema.extend({
+  href: z.string().startsWith('/channels/'),
+  threadId: z.string().uuid().optional(),
+})
 export const UnreadMessagesResponseSchema = z.object({ items: z.array(UnreadMessageRecordSchema) })
 type UnreadMessageRecord = z.infer<typeof UnreadMessageRecordSchema>
 
@@ -175,6 +179,7 @@ const listUnreadMessages = async (
           ...(message.deletedAt ? { deleted: true as const } : {}),
           ...(!access.readable ? { restricted: true as const } : {}),
         },
+        ...(channelId && access.readable && { threadId: message.threadId }),
         unreadCount: channel.unreadCount,
       }
       return {
@@ -220,4 +225,40 @@ export const listUnreadDirectMessages = async (
   prisma: PrismaClient,
   viewer: UnreadMessageViewer,
 ): Promise<UnreadDirectMessageRecord[]> =>
-  (await listUnreadMessages(prisma, viewer, true)).map(({ href: _href, ...item }) => item)
+  (await listUnreadMessages(prisma, viewer, true)).map(({ href: _href, threadId: _threadId, ...item }) => item)
+
+export const markUnreadChannelMessagesRead = async (
+  prisma: PrismaClient,
+  input: UnreadMessageViewer,
+  scope: { channelIds?: string[]; projectIds?: string[]; threadId?: string },
+): Promise<string[]> => {
+  const channels = await prisma.channel.findMany({
+    where: {
+      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
+      members: { some: { userId: input.userId } },
+      ...(scope.channelIds && { id: { in: scope.channelIds } }),
+      ...(scope.projectIds && { projectId: { in: scope.projectIds } }),
+      ...(scope.threadId && { threads: { some: { id: scope.threadId } } }),
+    },
+    select: { id: true, threads: { select: { id: true } } },
+  })
+  const unreadByThread = await loadUnreadCountsByThread(
+    prisma, channels.flatMap(({ threads }) => threads.map(({ id }) => id)), input.userId,
+  )
+  const threadIds: string[] = []
+  for (const channel of channels) {
+    if (!channel.threads.some(({ id }) => unreadByThread.get(id))) continue
+    const readable = await listReadableChannelThreadIds(prisma, channel.id, input) ?? []
+    threadIds.push(...readable.filter((id) => !scope.threadId || scope.threadId === id))
+  }
+  if (threadIds.length === 0) return []
+  return acknowledgeUnreadMessages(prisma, input.userId, Prisma.sql`
+    SELECT m.id AS message_id, COALESCE(m.root_message_id, m.id) AS root_id, m.created_at,
+      t.id AS thread_id, cm.id AS member_id
+    FROM threads t
+    JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
+    JOIN messages m ON m.thread_id = t.id
+    ${messageReadStateJoins(input.userId)}
+    WHERE t.id = ANY(${threadIds}::uuid[]) AND ${unreadMessagePredicate(input.userId)}
+  `)
+}

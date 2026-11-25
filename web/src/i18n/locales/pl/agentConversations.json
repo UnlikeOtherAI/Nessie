@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Oznacz wszystko jako przeczytane",
+    "text": "W menu Kanały otwórz Wątki lub Nieprzeczytane wiadomości i wybierz u góry „Oznacz wszystko jako przeczytane”. Możesz też kliknąć element menu prawym przyciskiem myszy, aby wyzerować jego licznik nieprzeczytanych wiadomości."
+  },
   "intro": "Z agentem pracujesz tak jak z kolegą: pytasz w rozmowie lub na kanale, a on wykonuje pracę i odpowiada tam. Podczas pracy możesz ją obserwować, dodać coś, co powinien wiedzieć, albo go zatrzymać. Gdy potrzebuje decyzji, pyta cię na karcie.",
   "where": {
     "title": "Gdzie to znaleźć",

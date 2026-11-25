@@ -4,7 +4,7 @@ import type { UnreadDirectMessageRecord } from '../../lib/api-client'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-type UnreadMessageRecord = UnreadDirectMessageRecord & { href: string }
+export type UnreadMessageRecord = UnreadDirectMessageRecord & { href: string; threadId?: string }
 
 export const useUnreadMessages = (channelId?: string) => {
   const apiClient = useApiClient()
