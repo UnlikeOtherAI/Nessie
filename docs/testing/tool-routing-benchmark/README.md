@@ -8,6 +8,8 @@ The [real-conversation benchmark](base-prompt.md) measures the complete first re
 
 The [wording trial](wording.md) and [matched Inkling comparison](inkling-wording.md) test whether a fresh chat finds the right operation when a person describes the task indirectly or in colloquial Czech. The rows record the tool actually called and whether its result supports the answer. The [recovery plan](../../plans/2026-11-25-tool-discovery-recovery.md) identifies the first changes to test.
 
+The [optional search-word trial](query-hints/README.md) compares five Personal Assistant openings, including a smaller one with full Unslop, using the same eight native tool declarations. It includes the literal prompts and individual chat outcomes.
+
 ## Experiments
 
 The main agent receives a user's question about an invoice. In the **direct** arm it can call a record reader. In **worker** it can give a natural-language task to an isolated helper. In **choice** it sees both tools. The helper receives the task the parent actually wrote, a fresh conversation, and the reader. The parent receives the helper's answer. Both use real local chat completions and the fixture executes the model's actual tool calls. Version 1 gives each loop its own five-turn allowance and permits two handoffs. A worker exhausting its allowance terminates the entire trial. Raw arm totals therefore reflect different allowances and failure handling.
