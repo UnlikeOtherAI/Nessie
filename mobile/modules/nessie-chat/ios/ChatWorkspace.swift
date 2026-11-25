@@ -53,30 +53,72 @@ struct ChatWorkspace: View {
     }
   }
 }
-private struct NativeChatPage: View {
+struct ChatDirectory {
+  let me: ChatValue
+  let channels, agents: [ChatValue]
+  let assistant: ChatValue
+
+  func agent(for channel: ChatValue) -> ChatValue? {
+    if assistant["channel"].id == channel.id { return assistant["agent"] }
+    guard channel["type"].text == "dm", !channel["isGroupDm"].yes else { return nil }
+    return agents.first { agent in agent["channelIds"].items.contains { $0.text == channel.id } }
+  }
+
+  func transcript(at path: String) -> (thread: String, root: String?)? {
+    let parts = path.split(separator: "/").map(String.init)
+    guard parts.count >= 2, parts[0] == "channels", let room = channels.first(where: { $0.id == parts[1] })
+    else { return nil }
+    if parts.count == 2, agent(for: room) == nil, !room["defaultThreadId"].text.isEmpty {
+      return (room["defaultThreadId"].text, nil)
+    }
+    guard parts.count >= 4, parts[2] == "threads" else { return nil }
+    return (parts[3], parts.count == 6 ? parts[5] : nil)
+  }
+
+  static func read(_ api: ChatAPI) async throws -> Self {
+    async let identity = api.get("/api/auth/me")
+    async let rooms = api.get("/api/channels")
+    async let roster = api.get("/api/agents")
+    async let personal = api.get("/api/personal-assistant")
+    let (me, channels, agents, assistant) = try await (identity, rooms, roster, personal)
+    try Task.checkCancellation()
+    guard me["user"].id == api.userID, me["context"]["teamId"].text == api.teamID else {
+      throw ChatFailure(message: L("Your team changed. Reopen Channels."))
+    }
+    var people = agents.items
+    let agent = assistant["agent"]
+    if !agent.id.isEmpty && !people.contains(where: { $0.id == agent.id }) { people.append(agent) }
+    return Self(me: me, channels: channels.items, agents: people, assistant: assistant)
+  }
+}
+
+struct NativeChatPage: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let path: String
   let action: ChatAction
-  @State private var me: ChatValue = .null
-  @State private var channels: [ChatValue] = []
-  @State private var agents: [ChatValue] = []
-  @State private var assistant: ChatValue = .null
+  @State private var directory: ChatDirectory?
+  @State private var updatedMe: ChatValue?
+  private var me: ChatValue { updatedMe ?? directory?.me ?? .null }
+  private var channels: [ChatValue] { directory?.channels ?? [] }
+  private var agents: [ChatValue] { directory?.agents ?? [] }
+  private var assistant: ChatValue { directory?.assistant ?? .null }
   @State private var account = false
   @State private var confirmWebHandoff = false
   @State private var accountExit: (id: String, value: String)?
-  @State private var loaded = false
   @State private var problem: String?
+  @State private var loadedOwner: String?
+  init(api: ChatAPI, path: String, action: @escaping ChatAction) {
+    self.api = api
+    self.path = path
+    self.action = action
+    _directory = State(initialValue: api.preparedDirectory)
+    _problem = State(initialValue: api.preparationProblem)
+    _loadedOwner = State(initialValue: api.preparedDirectory != nil || api.preparationProblem != nil ? api.owner : nil)
+  }
   private var parts: [String] { path.split(separator: "/").map(String.init) }
   private var channel: ChatValue? { parts.count >= 2 ? channels.first { $0.id == parts[1] } : nil }
-  private var roomAgent: ChatValue? {
-    guard let channel else { return nil }
-    if assistant["channel"].id == channel.id { return assistant["agent"] }
-    guard channel["type"].text == "dm", !channel["isGroupDm"].yes else { return nil }
-    return agents.first { agent in
-      agent["channelIds"].items.contains { $0.text == channel.id }
-    }
-  }
+  private var roomAgent: ChatValue? { channel.flatMap { directory?.agent(for: $0) } }
   private var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
   private var root: String? { parts.count > 5 ? parts[5] : nil }
   private func go(_ path: String) { action("navigate", path) }
@@ -103,26 +145,11 @@ private struct NativeChatPage: View {
   }
   @MainActor private func load() async {
     do {
-      async let identity = api.get("/api/auth/me")
-      async let rooms = api.get("/api/channels")
-      async let roster = api.get("/api/agents")
-      async let personal = api.get("/api/personal-assistant")
-      let results = try await (identity, rooms, roster, personal)
-      guard results.0["user"].id == api.userID, results.0["context"]["teamId"].text == api.teamID
-      else {
-        throw ChatFailure(message: L("Your team changed. Reopen Channels."))
-      }
-      me = results.0
-      channels = results.1.items
-      agents = results.2.items
-      assistant = results.3
-      let personalAgent = assistant["agent"]
-      if !personalAgent.id.isEmpty && !agents.contains(where: { $0.id == personalAgent.id }) {
-        agents.append(personalAgent)
-      }
-      loaded = true
+      directory = try await api.preparePage()
+      updatedMe = nil
+      loadedOwner = api.owner
       problem = nil
-    } catch  where !Task.isCancelled { problem = error.localizedDescription } catch {}
+    } catch where !Task.isCancelled && api.isActive { problem = error.localizedDescription } catch {}
   }
   private var starred: [ChatValue] { me["user"]["preferences"]["starred"].items }
   private func isStarred(_ id: String) -> Bool { starred.contains { $0.id == id } }
@@ -134,7 +161,7 @@ private struct NativeChatPage: View {
       } else {
         values.append(["id": id, "type": type])
       }
-      do { me = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": values]) } catch
+      do { updatedMe = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": values]) } catch
       { problem = error.localizedDescription }
     }
   }
@@ -150,7 +177,7 @@ private struct NativeChatPage: View {
                 Text(problem)
                 Button(L("Try again")) { Task { await load() } }
               }
-            } else if !loaded {
+            } else if directory == nil {
               ProgressView()
             } else if path == "/threads" || path == "/unread-messages" {
               ChatInbox(
@@ -195,7 +222,7 @@ private struct NativeChatPage: View {
           }
         }
         .accessibilityIdentifier("nessie.native.chat")
-        .task { await load() }
+        .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
       }
     }
     .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
@@ -360,7 +387,7 @@ struct ChatInbox: View {
           }
         }
       }
-    }.task(id: unread) { await load() }.refreshable { await load() }
+    }.task(id: [api.owner, String(unread)]) { await load() }.refreshable { await load() }
   }
 }
 
@@ -462,7 +489,7 @@ struct AgentChatHome: View {
           .accessibilityLabel(L("Send message"))
         }
       }.padding(.horizontal).padding(.vertical, 8).background(.bar)
-    }.task { await load() }.refreshable { await load() }
+    }.task(id: api.owner) { await load() }.refreshable { await load() }
   }
 }
 enum ChatNewItem: String, Identifiable {

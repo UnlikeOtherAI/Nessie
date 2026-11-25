@@ -1,5 +1,5 @@
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
-import { NativeIphoneChat, isIphoneChatRoute } from './admin-shell/NativeIphoneChat'
+import { NativeIphoneChat, isIphoneChatRoute, IphoneNavigationDestination } from './admin-shell/NativeIphoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
@@ -25,7 +25,7 @@ import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
-import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
+import { supportsNativeChat, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout,
@@ -448,6 +448,8 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                {supportsNativeChat() && <IphoneNavigationDestination
+                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}

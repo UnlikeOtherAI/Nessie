@@ -279,6 +279,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
           { path: ':channelId/threads/:threadId/info' },
           { path: ':channelId/threads/:threadId/info/members' },
           { path: ':channelId/threads/:threadId/info/members/add' },
+          { path: ':channelId/search' },
           { path: ':channelId/info' },
           { path: ':channelId/info/members' },
           { path: ':channelId/info/members/add' },

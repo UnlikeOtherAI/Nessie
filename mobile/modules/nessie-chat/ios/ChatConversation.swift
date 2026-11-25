@@ -10,6 +10,33 @@ private struct NativeRun: Identifiable {
   var notes: [String] = []
 }
 private struct NamedSheet: Identifiable { let id: String }
+struct ChatTranscriptPage {
+  let thread: String
+  let root: String?
+  let messages: [ChatValue]
+  let parent: ChatValue?
+  let cursor: String?
+
+  static func read(_ api: ChatAPI, thread: String, root: String?, before: String? = nil) async throws -> Self {
+    let base = "/api/threads/" + thread + "/messages"
+    var components = URLComponents()
+    var query: [URLQueryItem] = []
+    if let root { query.append(.init(name: "rootMessageId", value: root)) }
+    if let before { query.append(.init(name: "before", value: before)) }
+    components.queryItems = query.isEmpty ? nil : query
+    let result = try await api.page(base + (components.string ?? ""))
+    var parent: ChatValue?
+    if let root, before == nil { parent = try await api.get(base + "/" + root)["message"] }
+    try Task.checkCancellation()
+    var ids = Set<String>()
+    let messages = result["data"].items.filter { ids.insert($0.id).inserted }.sorted {
+      ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id)
+    }
+    return Self(thread: thread, root: root, messages: messages, parent: parent,
+      cursor: result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil)
+  }
+}
+
 struct ChatConversation: View {
   @ObservedObject var api: ChatAPI
   let channel: ChatValue
@@ -32,8 +59,16 @@ struct ChatConversation: View {
     self.navigate = navigate
     self.inline = inline
     composerDraft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+    if let page = api.preparedTranscript, page.thread == thread, page.root == root {
+      _rows = State(initialValue: page.messages)
+      _parent = State(initialValue: page.parent)
+      _cursor = State(initialValue: page.cursor)
+      _preparedOwner = State(initialValue: api.owner)
+    }
   }
   @State private var rows: [ChatValue] = []
+  @State private var preparedOwner: String?
+  @State private var lastScrolledMessage: String?
   @State private var parent: ChatValue?
   @State private var cursor: String?
   @State private var runs: [NativeRun] = []
@@ -71,15 +106,9 @@ struct ChatConversation: View {
     return String(word.dropFirst())
   }
   @MainActor private func refresh(older: Bool = false) async throws {
-    var components = URLComponents()
-    var query: [URLQueryItem] = []
-    if let root { query.append(.init(name: "rootMessageId", value: root)) }
-    if older, let cursor { query.append(.init(name: "before", value: cursor)) }
-    components.queryItems = query.isEmpty ? nil : query
-    let result = try await api.page(base + "/messages" + (components.string ?? ""))
-    var fetched = result["data"].items
-    if let root, !older { parent = try await api.get(base + "/messages/" + root)["message"] }
-    try Task.checkCancellation()
+    let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: older ? cursor : nil)
+    var fetched = page.messages
+    if !older { parent = page.parent }
     let keep =
       older
       ? rows
@@ -90,20 +119,21 @@ struct ChatConversation: View {
     fetched = (fetched + keep).filter { ids.insert($0.id).inserted }
     rows = fetched.sorted { ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id) }
     if older || keep.isEmpty {
-      cursor = result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil
+      cursor = page.cursor
     }
   }
   @MainActor private func observe() async {
+    guard api.isActive else { return }
     do {
-      try await refresh()
+      if preparedOwner == api.owner { preparedOwner = nil } else { try await refresh() }
       var read: [String: Any] = [:]
       if let root {
         read["rootMessageId"] = root
         read["lastReadMessageId"] = rows.last?.id ?? root
       }
       try await api.get(base + "/read", "POST", read)
-    } catch  where !Task.isCancelled { self.error = error.localizedDescription } catch {}
-    while !Task.isCancelled {
+    } catch where !Task.isCancelled && api.isActive { self.error = error.localizedDescription } catch {}
+    while !Task.isCancelled && api.isActive {
       do {
         let seed = try await api.get(base + "/thinking")["runs"].items
         runs = seed.map {
@@ -491,9 +521,12 @@ struct ChatConversation: View {
                 transcript
               }
               .task(id: rows.last?.id) {
-                guard root == nil, !rows.isEmpty else { return }
+                guard root == nil, let last = rows.last?.id, last != lastScrolledMessage else { return }
                 await Task.yield()
-                if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
+                if !Task.isCancelled {
+                  lastScrolledMessage = last
+                  scroll.scrollTo("end", anchor: .bottom)
+                }
               }
             }
           }
@@ -502,7 +535,7 @@ struct ChatConversation: View {
         }
       }
     }
-    .task(id: thread + (root ?? "")) {
+    .task(id: [api.owner, thread, root ?? ""]) {
       if inline {
         do { try await refresh() } catch  where !Task.isCancelled {
           self.error = error.localizedDescription

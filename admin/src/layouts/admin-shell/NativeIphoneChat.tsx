@@ -1,8 +1,8 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import { readNativeShellInfo, supportsNativeChat } from '../../lib/native-shell'
-import { readTeamContentContext, isCurrentTeamContent } from '../../lib/team-content-context'
+import { readTeamContentContext, isCurrentTeamContent, subscribeTeamContent } from '../../lib/team-content-context'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
@@ -35,6 +35,33 @@ const post = (data: object) => {
   const epoch = shell.__nessieNativeChatEpoch
   if (typeof epoch !== 'number' || !Number.isSafeInteger(epoch) || epoch < 1) return
   shell.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:chat-preview', ...data, epoch }))
+}
+
+// Publish the ledger decision separately from a screen's short-lived credential or menu commands.
+export function IphoneNavigationDestination({ kind }: { kind: 'menu' | 'chat' | 'web' }) {
+  const location = useLocation()
+  const navigation = usePhoneNavigation()
+  const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
+  const back = navigation?.resolveBackAction()
+  const parent = back?.kind === 'route' ? back.to : null
+  const address = location.pathname + location.search + location.hash
+  useLayoutEffect(() => {
+    if (!supportsNativeChat() || !scope.key || !isCurrentTeamContent(scope)) return
+    const destination = { kind, key: location.key, address, parent, generation: scope.generation }
+    const publish = () => post({ destination })
+    const clear = () => post({ retireScope: scope.generation })
+    publish()
+    window.addEventListener('nessie:native-chat-ready', publish)
+    scope.signal.addEventListener('abort', clear, { once: true })
+    return () => {
+      window.removeEventListener('nessie:native-chat-ready', publish)
+      scope.signal.removeEventListener('abort', clear)
+    }
+  }, [scope, location.key, address, kind, parent])
+  useLayoutEffect(() => () => {
+    if (supportsNativeChat()) post({ retireScope: scope.generation })
+  }, [scope])
+  return null
 }
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
@@ -150,7 +177,7 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
       if (info.id === 'logout') { close?.(); logout?.() }
       if (info.id === 'renew' && sessionMode === 'renewable') {
         void refreshAccessToken().catch(() => {
-          if (isCurrentOwner()) post({ owner, retire: true })
+          if (isCurrentOwner()) post({ owner, routeKey, retire: true, denied: true })
         })
       }
       if (info.id === 'navigate' && info.value !== routeAddress
@@ -165,7 +192,7 @@ export function NativeIphoneChat({ path, close, logout, openAccountInWeb }: {
     window.addEventListener('nessie:native-chat-navigation', act)
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
-      if (isCurrentOwner()) post({ owner, path, generation: scope.generation, token: credential,
+      if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label }) => ({ id, label }))) })

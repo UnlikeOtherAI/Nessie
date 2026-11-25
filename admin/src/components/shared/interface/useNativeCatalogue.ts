@@ -57,17 +57,25 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     const owner = crypto.randomUUID()
     let signature = '', revision = 0, presentedRevision = 0, publishedEpoch = 0, frame = 0
     const post = (data: object) => transport.postMessage(JSON.stringify({
-      type: kind === 'menu' ? 'nessie:menu-column' : 'nessie:channel-panel', owner, generation: scope.generation, epoch: publishedEpoch, ...data,
+      type: kind === 'menu' ? 'nessie:menu-column' : 'nessie:channel-panel', owner, routeKey,
+      generation: scope.generation, epoch: publishedEpoch, ...data,
     }))
-    const hide = () => {
+    let unavailableEpoch = 0
+    const withdraw = (departing: boolean) => {
       navigation.removeAttribute('aria-hidden')
       navigation.inert = false
       presentedRevision = 0
-      if (signature) {
-        signature = ''
-        if (target.__nessieNativeChatEpoch === publishedEpoch) post({ revision: ++revision, retire: true })
+      const epoch = target.__nessieNativeChatEpoch
+      if (signature && epoch === publishedEpoch) {
+        post({ revision: ++revision, retire: true, departing })
+      } else if (!departing && kind === 'menu' && epoch && unavailableEpoch !== epoch) {
+        publishedEpoch = epoch
+        post({ revision: ++revision, retire: true })
       }
+      signature = ''
+      unavailableEpoch = epoch ?? 0
     }
+    const hide = () => withdraw(false)
     const capture = () => {
       const epoch = target.__nessieNativeChatEpoch
       if (!epoch || !Number.isSafeInteger(epoch) || epoch < 1 || !scope.key || !isCurrentTeamContent(scope)) return null
@@ -79,12 +87,13 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       const next = capture()
       if (!next) { hide(); return }
       if (signature === next.signature) return
-      if (next.epoch !== publishedEpoch) hide()
+      if (signature && next.epoch !== publishedEpoch) hide()
       if (presentedRevision) {
         navigation.removeAttribute('aria-hidden')
         navigation.inert = false
         presentedRevision = 0
       }
+      unavailableEpoch = 0
       signature = next.signature
       publishedEpoch = next.epoch
       post({ revision: ++revision, model: next.model, bounds: next.bounds })
@@ -140,7 +149,7 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     publish()
     return () => {
       refresh.current = null
-      hide(); cancelAnimationFrame(frame); stopObserving(); size.disconnect(); scope.signal.removeEventListener('abort', hide)
+      withdraw(true); cancelAnimationFrame(frame); stopObserving(); size.disconnect(); scope.signal.removeEventListener('abort', hide)
       unsuspend()
       element.removeEventListener('load', schedule, true)
       document.removeEventListener('toggle', schedule, true)

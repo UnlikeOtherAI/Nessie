@@ -104,6 +104,14 @@ try {
     entry.model.controls.some(control => control.label === 'Delete'))), false)
   console.log('Passed webhook confirmation, cancellation and restricted membership.')
   console.log('Passed iPhone Details sections, mute and unmute, stale receipts and the native add-person action.')
+  const conversation = '/channels/' + ids.watercooler
+  await page.goto(ADMIN_URL + conversation + '/search')
+  const search = page.getByPlaceholder('Search messages in this channel')
+  await search.fill('meeting')
+  assert.equal(new URL(page.url()).pathname, conversation + '/search')
+  await search.press('Escape')
+  await page.waitForURL(url => url.pathname === conversation)
+  await search.waitFor({ state: 'hidden' })
 } finally {
   await browser.close()
   await stopProcess(server)

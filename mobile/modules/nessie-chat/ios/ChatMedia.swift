@@ -214,7 +214,9 @@ struct ChannelDetails: View {
         if !channel["description"].text.isEmpty { Text(channel["description"].text) }
         if !channel["topic"].text.isEmpty { Text(channel["topic"].text) }
       } else {
-        if section == "search" { TextField(L("Search messages"), text: $query) }
+        if section == "search" {
+          TextField(L("Search messages"), text: $query).accessibilityLabel(L("Search messages"))
+        }
         ForEach(rows, id: \.id) { row in
           if section == "files" {
             ChatFile(api: api, file: row)
