@@ -3,6 +3,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
+      "V meniju sporočila kopirajte povezavo, ki ga odpre v pogovoru prave ekipe, ali ga zase označite kot neprebranega.",
       "V pogledu <strong>Kanali</strong> odprite <strong>Neprebrana sporočila</strong>, da si ogledate sporočila, zajeta v številki na zavihku. Štejejo se samo neprebrana sporočila v kanalih, katerih član ste. Ko se pridružite kanalu, se štetje neprebranih sporočil začne pri nič.",
       "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
       "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",

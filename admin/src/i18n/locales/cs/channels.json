@@ -123,6 +123,8 @@
     "user": "uživatel"
   },
   "messageActions": {
+    "copyLink": "Kopírovat odkaz na zprávu",
+    "markUnread": "Označit jako nepřečtené",
     "copied": "Zpráva zkopírována",
     "copy": "Kopírovat zprávu",
     "copiedShort": "Zkopírováno",

@@ -102,7 +102,7 @@ export const ThreadInboxCard = ({
       threadId: activity.threadId,
     },
   })
-  const markRead = useMarkThreadRead()
+  const markRead = useMarkThreadRead(activity.threadId)
   const messageActions = useChannelMessageActions(activity.threadId)
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const isLoading = rootQuery.isLoading || repliesQuery.isLoading

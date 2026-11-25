@@ -132,6 +132,7 @@ export const MessageReplyMetaEventSchema = z.object({
 })
 export type MessageReplyMetaEvent = z.infer<typeof MessageReplyMetaEventSchema>
 export const ThreadReadEventSchema = z.object({
+  refreshReadState: z.boolean().optional(),
   rootMessageId: z.string().uuid().optional(),
   threadId: ThreadIdSchema,
 })

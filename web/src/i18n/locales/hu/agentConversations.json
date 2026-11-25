@@ -3,6 +3,7 @@
   "where": {
     "title": "Hol találja",
     "items": [
+      "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
       "Nyissa meg az <strong>Olvasatlan üzenetek</strong> listát a <strong>Csatornák</strong> nézetben a fülön jelzett üzenetek megtekintéséhez. Csak azoknak a csatornáknak az olvasatlan üzenetei számítanak bele az összesítésbe, amelyeknek tagja vagy. Amikor csatlakozol egy csatornához, az olvasatlan üzenetek számlálója nulláról indul.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",

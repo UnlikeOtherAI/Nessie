@@ -358,6 +358,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   readOnly={!roomControls.canPost}
                   channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel?.viewerCanConfigureAnnouncements}
+                  channel={activeChannel}
                   channelId={activeChannel?.id ?? null}
                   documentSessions={documentSessions}
                   documentStore={documentStore}

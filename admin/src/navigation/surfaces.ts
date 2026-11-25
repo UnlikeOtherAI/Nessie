@@ -220,7 +220,7 @@ export const SURFACES: Surface[] = [
     identityOf: (match) => `channel:${match[1]}`,
     keyScope: () => 'channel',
     // A research brief opened from the reply thread (or its conversation) shows over it.
-    intent: { state: ['research'] },
+    intent: { state: ['research', 'message'] },
     parentOf: (match) => ({
       label: 'Back to conversation',
       pathname: `/channels/${match[1]}`,
@@ -241,7 +241,7 @@ export const SURFACES: Surface[] = [
     fillsViewport: true,
     identityOf: (match) => `channel:${match[1]}`,
     // A research brief opened from this conversation shows over it.
-    intent: { state: ['research'] },
+    intent: { state: ['research', 'message'] },
     keyScope: () => 'channel',
     parentOf: (match) => ({
       label: 'Back to conversation',
@@ -266,7 +266,7 @@ export const SURFACES: Surface[] = [
     keyScope: () => 'channel',
     intent: {
       consume: ['messageId', 'incomingCall', 'acceptCall'],
-      state: ['tab', 'research'],
+      state: ['tab', 'research', 'message'],
     },
     parentOf: toChannels,
     pattern: /^\/channels\/([^/]+)(?:\/.*)?$/,
@@ -412,6 +412,7 @@ export const SURFACES: Surface[] = [
       label: 'Back to dashboard',
       pathname: `/projects/${match[1]}/dashboards/${match[2]}`,
     }),
+    intent: { state: ['message'] },
     pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)\/designer$/,
     root: PROJECTS_ROOT,
     section: 'projects',
@@ -427,6 +428,7 @@ export const SURFACES: Surface[] = [
       label: 'Back to Dashboard Designer',
       pathname: `/projects/${match[1]}/dashboards/${match[2]}/designer`,
     }),
+    intent: { state: ['message'] },
     pattern: /^\/projects\/([^/]+)\/dashboards\/([^/]+)\/designer\/(?:replies|tools)\/([^/]+)$/,
     root: PROJECTS_ROOT,
     section: 'projects',

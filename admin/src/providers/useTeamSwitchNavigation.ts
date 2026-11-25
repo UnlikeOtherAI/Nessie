@@ -57,7 +57,9 @@ export const useTeamSwitchNavigation = (): (
         currentHostIsTenant: Boolean(tenantHost?.kind),
         currentHostServesApp: true,
         currentTeamPrefix: currentTeamPath(),
-        fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), teamId),
+        fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), teamId, {
+          throwOnError: landingPath !== TEAM_LANDING_PATH,
+        }),
         inNativeShell: isNativeShell(),
         landingPath,
       })

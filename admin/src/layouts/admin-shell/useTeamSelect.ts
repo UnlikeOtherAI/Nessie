@@ -1,6 +1,6 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
+import { openTeamSession } from '../../lib/open-team-session'
 
 import { useTranslation } from 'react-i18next'
 
@@ -19,9 +19,6 @@ import type { TeamDeparture } from './useTeamOpening'
 import { useSharedTeamOpening } from './TeamOpeningProvider'
 
 type TeamSelectionSource = { userId: string | undefined; slot: string | null }
-
-/** How long a switch waits before asking a busy UOA once more. */
-const TEAM_SESSION_RETRY_MS = 1_500
 
 /**
  * Choosing a row in the team switcher.
@@ -47,27 +44,6 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   const sourceMatches = useCallback((source: TeamSelectionSource): boolean =>
     readCurrentAccountSlot() === source.slot && readCurrentUserId() === source.userId,
   [readCurrentAccountSlot, readCurrentUserId])
-
-  // A team UOA cannot open from this sign-in, or an ended sign-in, is refused
-  // and recovered below in the browser. UOA busy for a moment is retried once;
-  // if it still cannot answer, the switch falls back to the ordinary path, so a
-  // failure here is never worse than switching was before.
-  const openTeamSession = useCallback(async (
-    open: () => Promise<SessionPayload>, isCurrent: () => boolean,
-  ): Promise<SessionPayload | null> => {
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        return await open()
-      } catch (error) {
-        const code = error instanceof AuthSessionApiError ? error.code : undefined
-        if (code === 'TEAM_SESSION_OWN_TEAM') return null
-        const transient = code === 'TEAM_SWITCH_UNAVAILABLE' || code === 'TEAM_SWITCH_CONFLICT'
-        if (!transient || !isCurrent()) throw error
-        if (attempt > 0) return null
-        await new Promise((resolve) => setTimeout(resolve, TEAM_SESSION_RETRY_MS))
-      }
-    }
-  }, [])
 
   const land = useCallback(async (team: Team, isCurrent: () => boolean,
     tenantHandoffUrl: string | null = null): Promise<TeamDeparture | undefined> => {
@@ -183,7 +159,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
           }))
       }
     }
-  }, [isAttemptCurrent, land, onDone, openTeamSession, reconcileSession, recoveryExchange, signInTheme, sourceMatches,
+  }, [isAttemptCurrent, land, onDone, reconcileSession, recoveryExchange, signInTheme, sourceMatches,
     switchContext, switchUoaTeam, t])
 
   const select = useCallback(async (team: Team): Promise<void> => {
