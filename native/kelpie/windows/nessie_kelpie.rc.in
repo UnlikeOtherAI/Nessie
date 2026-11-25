@@ -2,3 +2,27 @@
 #include "resource.h"
 IDI_KELPIE ICON "@NESSIE_ICON@"
 1 RT_MANIFEST "@NESSIE_MANIFEST@"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION @NESSIE_FILE_VERSION@
+ PRODUCTVERSION @NESSIE_FILE_VERSION@
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "UnlikeOtherAI s.r.o.\0"
+      VALUE "FileDescription", "Nessie Browser\0"
+      VALUE "FileVersion", "@NESSIE_APP_VERSION@\0"
+      VALUE "ProductName", "Nessie\0"
+      VALUE "ProductVersion", "@NESSIE_APP_VERSION@\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

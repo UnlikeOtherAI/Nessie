@@ -12,15 +12,22 @@ const liveRun = Prisma.sql`r.status = 'running' AND r.cancel_requested_at IS NUL
 type Row = { tool_call_id: string; client_id: string; thread_id: string; expires_at: Date;
   status: string; device_id: string | null }
 
-export const kelpieSendingClientId = async (db: PrismaClient, input: { messageId: string; threadId: string },
-  requesterUserId: string): Promise<string | null> => {
+export const kelpieSendingBrowser = async (db: PrismaClient, input: { messageId: string; threadId: string },
+  requesterUserId: string): Promise<{ clientId: string; installationId?: string } | null> => {
   const message = await db.message.findFirst({ where: { id: input.messageId, threadId: input.threadId,
     userId: requesterUserId, role: 'user', deletedAt: null }, select: { metadata: true } })
   const metadata = message?.metadata
-  const client = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
-    && metadata.authorship === PERSON_MESSAGE_AUTHORSHIP
-    ? z.string().uuid().safeParse(metadata.nativeBrowserClientId) : null
-  return client?.success ? client.data : null
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP) return null
+  const client = z.string().uuid().safeParse(metadata.nativeBrowserClientId)
+  if (!client.success) return null
+  const installation = z.string().uuid().safeParse(metadata.nativeBrowserInstallationId)
+  return { clientId: client.data, ...(installation.success ? { installationId: installation.data } : {}) }
+}
+
+export const kelpieSendingClientId = async (db: PrismaClient, input: { messageId: string; threadId: string },
+  requesterUserId: string): Promise<string | null> => {
+  const browser = await kelpieSendingBrowser(db, input, requesterUserId)
+  return browser?.clientId ?? null
 }
 
 /** A person's immutable composer context selects the document, never model arguments. */

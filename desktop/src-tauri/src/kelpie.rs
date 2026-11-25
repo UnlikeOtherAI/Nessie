@@ -187,7 +187,32 @@ pub fn shutdown(app: &tauri::AppHandle) {
     let _ = app;
 }
 
-#[cfg(windows)]
+/// The menu and the composer's Open button reach the same signed-in host session.
+#[cfg(target_os = "macos")]
+pub fn open_from_menu(app: &tauri::AppHandle, failure: &str) -> Result<(), ()> {
+    let window = app.get_webview_window("main").ok_or(())?;
+    let state = app.state::<KelpieState>();
+    let nonce = state.binding.lock().map_err(|_| ())?.clone().ok_or(())?;
+    if !document_is_current(app, &nonce) {
+        return Err(());
+    }
+    let script = format!(
+        r#"(() => {{
+        if (window.top !== window || location.origin !== {origin}) return;
+        const failed = () => window.alert({failure});
+        if (window.__nessieNativeKelpie?.nonce !== {nonce}) {{ failed(); return; }}
+        const event = new CustomEvent('nessie:kelpie-open', {{
+            cancelable: true, detail: {{ complete: error => {{ if (error) failed(); }} }}
+        }});
+        if (window.dispatchEvent(event)) failed();
+    }})()"#,
+        origin = serde_json::to_string(&state.origin).map_err(|_| ())?,
+        nonce = serde_json::to_string(&nonce).map_err(|_| ())?,
+        failure = serde_json::to_string(failure).map_err(|_| ())?
+    );
+    window.eval(script).map_err(|_| ())
+}
+
 fn document_is_current(app: &tauri::AppHandle, nonce: &str) -> bool {
     let Some(window) = app.get_webview_window("main") else {
         return false;
@@ -266,7 +291,7 @@ fn advertise(window: &WebviewWindow, nonce: &str) {
         return;
     }
     let script = format!(
-        "(() => {{ if (window.top !== window || location.origin !== {}) return; window.__nessieNativeKelpie = {{protocolVersion:1,nonce:{}}}; window.__nessieNativeKelpieLocalBrowser = {{...window.__nessieNativeKelpie}}; window.__nessieNativeKelpiePresentation = {{...window.__nessieNativeKelpie}}; window.dispatchEvent(new Event('nessie:native-shell-info')); }})()",
+        "(() => {{ if (window.top !== window || location.origin !== {}) return; window.__nessieNativeKelpie = {{protocolVersion:1,nonce:{}}}; window.__nessieNativeKelpieLocalBrowser = {{...window.__nessieNativeKelpie}}; window.__nessieNativeKelpiePresentation = {{...window.__nessieNativeKelpie}}; window.__nessieNativeKelpieStandby = {{...window.__nessieNativeKelpie}}; window.dispatchEvent(new Event('nessie:native-shell-info')); }})()",
         serde_json::to_string(&state.origin).unwrap_or_default(), serde_json::to_string(nonce).unwrap_or_default(),
     );
     let _ = window.eval(script);

@@ -40,10 +40,14 @@ final class NessieKelpieController {
               let action = message["action"] as? String else { throw KelpieUOASession.Failure(status: 400) }
         let base: Set<String> = ["type", "protocolVersion", "nonce", "requestId", "action"]
         switch action {
-        case "openLocal":
+        case "openLocal", "prepareLocal":
+            #if !os(macOS)
+            guard action == "openLocal" else { throw KelpieUOASession.Failure(status: 400) }
+            #endif
             guard Set(message.keys) == base.union(["profile"]) else { throw KelpieUOASession.Failure(status: 400) }
             let profile = try Self.localProfile(message["profile"])
-            try await openLocal(subject: profile.subject, binding: profile.binding)
+            try await openLocal(subject: profile.subject, binding: profile.binding, accountLabel: profile.label,
+                                present: action == "openLocal")
         case "open", "session", "authorize":
             guard Set(message.keys) == base.union(["grant"]), let grant = message["grant"] as? [String: Any] else {
                 throw KelpieUOASession.Failure(status: 400)
@@ -62,7 +66,7 @@ final class NessieKelpieController {
             provider?.reject(requestID: requestID, status: status)
         default: throw KelpieUOASession.Failure(status: 400)
         }
-        if action == "open" || action == "openLocal", let browser, let provider {
+        if ["open", "openLocal", "prepareLocal"].contains(action), let browser, let provider {
             emit(["protocolVersion": 1, "nonce": nonce.uuidString.lowercased(),
                   "requestId": request, "session": provider.sessionID,
                   "action": "connection", "installationId": browser.connectionInstallationID])
@@ -77,14 +81,21 @@ final class NessieKelpieController {
         }
     }
 
-    private static func localProfile(_ value: Any?) throws -> (subject: String, binding: String) {
-        guard let profile = value as? [String: String], Set(profile.keys) == ["subject", "session"],
+    private struct LocalProfile {
+        let subject: String
+        let binding: String
+        let label: String?
+    }
+
+    private static func localProfile(_ value: Any?) throws -> LocalProfile {
+        guard let profile = value as? [String: String], Set(profile.keys).isSubset(of: ["subject", "session", "accountLabel"]),
               let subject = profile["subject"], !subject.isEmpty, subject.utf8.count <= 256,
+              profile["accountLabel"].map({ !$0.isEmpty && $0.utf8.count <= 512 }) ?? true,
               let binding = profile["session"], binding.utf8.count == 64,
               binding.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
             throw KelpieUOASession.Failure(status: 400)
         }
-        return (subject, binding)
+        return LocalProfile(subject: subject, binding: binding, label: profile["accountLabel"])
     }
 
     /// Returning to Nessie retains tabs while pausing browser automation.
@@ -99,16 +110,17 @@ final class NessieKelpieController {
         provider = nil
     }
 
-    private func openLocal(subject: String, binding: String) async throws {
+    private func openLocal(subject: String, binding: String, accountLabel: String?, present: Bool) async throws {
         if let provider, let browser, provider.subject == subject, provider.localBinding == binding {
             let attempt = generation
-            try await presentation.show(browser)
+            if present { try await presentation.show(browser) }
             guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
             return
         }
         retire()
         let attempt = generation
-        let provider = NessieKelpieSession(subject: subject, binding: binding, transport: transportFactory()) { [weak self] action, requestID, session in
+        let provider = NessieKelpieSession(subject: subject, binding: binding, accountLabel: accountLabel,
+                                          transport: transportFactory()) { [weak self] action, requestID, session in
             guard let self, self.generation == attempt else { return }
             self.emit(["protocolVersion": 1, "nonce": self.nonce.uuidString.lowercased(),
                        "requestId": requestID.uuidString.lowercased(), "session": session, "action": action.rawValue])
@@ -119,7 +131,16 @@ final class NessieKelpieController {
             guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
             let browser = KelpieBrowserSession(uoaSession: provider.uoaSession, localControlEnabled: false)
             self.browser = browser
-            try await presentation.show(browser)
+            #if os(macOS)
+            browser.setWindowPresentation { [weak self, weak browser] in
+                guard let self, let browser, self.generation == attempt,
+                      self.provider?.grant?.subject == subject else { throw KelpieUOASession.Failure(status: 401) }
+                try await self.presentation.show(browser)
+            }
+            browser.setForeground(false)
+            browser.start()
+            #endif
+            if present { try await presentation.show(browser) }
             guard generation == attempt else { throw KelpieUOASession.Failure(status: 401) }
         } catch {
             if generation == attempt { retire() }

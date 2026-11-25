@@ -56,8 +56,8 @@ pub async fn receive(app: &AppHandle, data: String, nonce: String) -> Result<(),
             return Err("Native browser document changed".into());
         }
         let state = app.state::<KelpieState>();
-        let opening = matches!(action, "open" | "openLocal");
-        let local = action == "openLocal";
+        let local = matches!(action, "openLocal" | "prepareLocal");
+        let opening = action == "open" || local;
         let subject = value
             .pointer(if local {
                 "/profile/subject"

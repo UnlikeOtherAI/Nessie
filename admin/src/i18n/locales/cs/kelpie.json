@@ -2,8 +2,8 @@
   "browsers": "Vaše prohlížeče",
   "browser": "Prohlížeč",
   "action": "Akce",
-  "empty": "Otevřete Kelpie a přihlaste se stejným účtem.",
-  "intro": "Prohlížeče se připojí automaticky, když je Kelpie otevřené a jste přihlášeni. Tento seznam vidíte jen vy. Aktivita patří vybranému týmu.",
+  "empty": "Přihlaste se do Nessie na Macu nebo počítači s Windows a nechte aplikaci otevřenou, případně otevřete Kelpie se stejným účtem.",
+  "intro": "Vyberte počítač, jehož prohlížeč chcete použít. Počítače s otevřenou Nessie, ke které jste přihlášeni, a otevřené prohlížeče Kelpie se zde zobrazí automaticky. Seznam vidíte jen vy. Aktivita patří vybranému týmu.",
   "aiReady": "Místní AI připravena",
   "aiLoading": "Místní AI není připravena",
   "aiAbsent": "Bez místní AI",
@@ -35,6 +35,7 @@
     "android": "Android"
   },
   "status": {
+    "standby": "Prohlížeč lze otevřít",
     "ready": "Připraveno",
     "paused": "Pozastaveno",
     "signed_out": "Odhlášeno",
@@ -51,6 +52,7 @@
     "expired": "Vypršelo"
   },
   "operation": {
+    "present": "Otevřít okno prohlížeče",
     "tabs": "Seznam karet",
     "open": "Otevření stránky",
     "navigate": "Navigace",

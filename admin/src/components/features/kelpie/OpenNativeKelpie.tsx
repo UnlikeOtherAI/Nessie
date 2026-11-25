@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { requestOpenNativeKelpie } from '../../../lib/native-kelpie'
 import { FormError } from '../../shared/FormActions'
-import { useNativeKelpieAvailable } from './useNativeKelpieAvailable'
+import { useNativeKelpieAvailable } from '../../../hooks/useNativeKelpieAvailable'
 
 /** One doorway reused by the account home and conversation browser picker. */
 export const OpenNativeKelpie = () => {

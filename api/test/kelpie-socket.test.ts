@@ -19,7 +19,7 @@ dbTest('v1 native hello receives the canonical request and its durable terminal 
     app.get('/api/kelpie/connect', { websocket: true }, socket => attachKelpieSocket(socket, {
       prisma: f.prisma, encryptionKeyRing: f.ring, onTerminal: async () => undefined,
       authorizeDispatch: async () => true,
-      validateTicket: async () => ({ ...f.owner, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }),
+      validateTicket: async () => ({ ...f.owner, source: 'native' as const, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }),
     }))
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
     t.after(() => app.close())
@@ -77,7 +77,7 @@ dbTest('ticket revocation during dispatch authorization prevents the next native
     validateTicket: async () => {
       validations++
       if (revoked) throw new Error('Authority revoked during the awaited team check')
-      return { ...f.owner, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }
+      return { ...f.owner, source: 'native' as const, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }
     },
   }))
   // A real transport keeps the event loop alive while the production poller is
@@ -112,7 +112,7 @@ dbTest('real outbound socket authenticates the first frame, persists only instal
       validateTicket: async ticket => {
         calls++
         if (ticket !== 'test-ticket') throw new Error('Invalid ticket')
-        return { issuer: 'https://uoa.example.test', subject, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }
+        return { issuer: 'https://uoa.example.test', subject, source: 'native' as const, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }
       },
     }))
     await app.ready()
@@ -126,6 +126,13 @@ dbTest('real outbound socket authenticates the first frame, persists only instal
     bad.send(JSON.stringify({ type: 'event', generation: randomUUID() }))
     await badClosed
     assert.equal(calls, 0)
+    const standalone = await app.injectWS('/api/kelpie/connect')
+    const refused = once(standalone, 'close')
+    standalone.send(JSON.stringify({ type: 'hello', protocol: 1, ticket: 'test-ticket', installationId: randomUUID(),
+      label: 'Home', platform: 'windows', capabilities: ['browser.control', 'browser.present.v1'],
+      lifecycle: 'standby', modelReady: false, modelInstalled: false, modelCapabilities: [], delegatedBrowsing: false }))
+    await refused
+    assert.equal(await prisma.kelpieDevice.count({ where: { ownerSubject: subject } }), 0)
     const socket = await app.injectWS('/api/kelpie/connect')
     const message = once(socket, 'message')
     const installationId = randomUUID()
@@ -144,5 +151,5 @@ dbTest('real outbound socket authenticates the first frame, persists only instal
     socket.send(JSON.stringify({ type: 'heartbeat', generation: randomUUID(), lifecycle: 'ready', modelReady: true,
       modelInstalled: true, modelCapabilities: ['text'], delegatedBrowsing: false }))
     await closed
-    assert.equal(calls, 1)
+    assert.equal(calls, 2)
   })

@@ -1,4 +1,6 @@
 {
+  "openBrowser": "Abrir el navegador",
+  "openBrowserFailed": "Inicia sesión en Nessie e intenta abrir el navegador de nuevo.",
   "cancel": "Cancelar",
   "prepareTitle": "Preparar el alojamiento local de Ollama",
   "prepareMessage": "Nessie Desktop creará una clave de máquina protegida para este equipo. No iniciará Ollama, inspeccionará archivos, descargará modelos ni enviará contenido de conversaciones hasta que elijas en Nessie uno de los modelos de este equipo para tu propio agente.",

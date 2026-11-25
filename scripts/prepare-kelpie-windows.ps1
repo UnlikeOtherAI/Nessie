@@ -28,13 +28,17 @@ function Run([scriptblock]$Action) {
     & $Action
     if ($LASTEXITCODE -ne 0) { throw "Native browser build failed ($LASTEXITCODE)" }
 }
+$cefDownloader = Join-Path $sdk 'scripts/download-cef-windows.ps1'
 if (!$CefRoot) {
-    $download = & (Join-Path $sdk 'scripts/download-cef-windows.ps1') -CacheRoot (Join-Path $out 'cef-cache')
+    $download = & $cefDownloader -CacheRoot (Join-Path $out 'cef-cache')
     if ($LASTEXITCODE -ne 0 -or $download -notmatch '^CEF_ROOT=(.+)$') { throw 'Pinned CEF SDK unavailable' }
     $CefRoot = $matches[1]
 }
 $proof = Get-Content -Raw -LiteralPath (Join-Path $CefRoot '.kelpie-cef-proof.json') | ConvertFrom-Json
-if ($proof.archiveSha256 -ne 'DB3E0751979C3CB3068F732ED4F0EF12ADE69D183D98CEEE120AD08C8D00F74C' -or
+# Kelpie pins one archive for both its standalone app and embedding hosts.
+$archivePin = @(Select-String -LiteralPath $cefDownloader -CaseSensitive -Pattern '^\$expectedSha256 = "([0-9A-Fa-f]{64})"\s*$')
+if ($archivePin.Count -ne 1) { throw 'Pinned Kelpie SDK does not declare one Windows CEF archive digest' }
+if ($proof.archiveSha256 -ne $archivePin[0].Matches[0].Groups[1].Value -or
     $proof.bootstrapSha256 -ne (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $CefRoot 'Release/bootstrap.exe')).Hash) {
     throw 'CEF source does not match its pinned archive proof'
 }
@@ -50,7 +54,12 @@ if (!(Select-String -LiteralPath $wrapperCache -Pattern '^USE_SANDBOX:BOOL=ON$' 
     throw 'CEF wrapper must retain its sandbox and static runtime'
 }
 $build = Join-Path $out 'build'
-Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DNESSIE_KELPIE_TESTS=OFF "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" }
+$version = (Get-Content (Join-Path $root 'desktop/src-tauri/tauri.conf.json') -Raw | ConvertFrom-Json).version
+if ($env:TAURI_CONFIG) {
+    $overrides = $env:TAURI_CONFIG | ConvertFrom-Json -AsHashtable
+    if ($overrides.ContainsKey('version')) { $version = $overrides.version }
+}
+Run { cmake -S (Join-Path $root 'native/kelpie/windows') -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release -DNESSIE_KELPIE_TESTS=OFF "-DCEF_ROOT=$CefRoot" "-DCEF_WRAPPER=$CefWrapper" "-DNESSIE_APP_VERSION=$version" }
 Run { cmake --build $build --target nessie_kelpie --parallel 2 }
 $stage = [IO.Path]::GetFullPath((Join-Path $root 'desktop/src-tauri/resources/kelpie-windows'))
 # Check every child component before recursively replacing this fixed generated directory.
@@ -80,4 +89,21 @@ Copy-Item -Recurse -LiteralPath (Join-Path $sdk 'core/native/licenses') -Destina
 foreach ($name in @('nessie_kelpie.exe', 'nessie_kelpie.dll', 'chrome_elf.dll')) {
     if (!(Test-Path -LiteralPath (Join-Path $stage $name))) { throw 'Incomplete browser runtime' }
 }
-Run { node (Join-Path $root 'desktop/scripts/sign-kelpie-windows.mjs') $stage }
+$signOptions = @()
+$bootstrap = Join-Path $stage 'nessie_kelpie.exe'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $bootstrap).Hash -ne $proof.bootstrapSha256) {
+    throw 'Staged bootstrap must match the pinned CEF executable before branding'
+}
+. (Join-Path $sdk 'scripts/brand-bootstrap-windows.ps1')
+Copy-KelpieBranding (Join-Path $stage 'nessie_kelpie.dll') $bootstrap
+$brand = (Get-Item -LiteralPath $bootstrap).VersionInfo
+if ($brand.ProductName -ne 'Nessie' -or $brand.ProductVersion -ne $version) { throw 'Incorrect Nessie browser identity' }
+if ($env:NESSIE_WINDOWS_SIGN_COMMAND) {
+    # Windows prefers the Microsoft system catalog to an embedded signature for this redistributable.
+    $compiler = Get-AuthenticodeSignature -LiteralPath (Join-Path $stage 'd3dcompiler_47.dll')
+    if ($compiler.Status -eq 'Valid' -and $compiler.SignatureType -eq 'Catalog' -and
+        $compiler.SignerCertificate.Subject -match '(?:^|, )O=Microsoft Corporation(?:,|$)') {
+        $signOptions += '--microsoft-compiler-catalog'
+    }
+}
+Run { node (Join-Path $root 'desktop/scripts/sign-kelpie-windows.mjs') $stage @signOptions }
