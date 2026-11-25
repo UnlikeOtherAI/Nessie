@@ -77,8 +77,11 @@
   "sms": {
     "title": "Żid numru tat-telefon",
     "text": [
-      "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong> › <strong>Żid numru</strong>. Agħżel il-pajjiż fejn trid in-numru u l-kumpanija li qed tapplika għalih. Jekk ikun disponibbli numru għat-telefonati u l-SMS flimkien, din l-għażla tkun magħżula minn qabel. Skont x’hemm disponibbli tista’ tagħżel ukoll telefonati biss jew SMS biss. Imbagħad agħżel mit-tipi ta’ numri offruti — mobbli, lokali, nazzjonali jew bla ħlas għal min iċempel.",
-      "Ara liema indirizz tal-kumpanija u liema dokumenti jitlob il-pajjiż għal dak it-tip ta’ numru. Wara li tikseb l-approvazzjoni, jekk meħtieġa, agħżel numru disponibbli u ċċekkja l-prezz ta’ kull xahar għat-tip tiegħu qabel tikkonferma.",
+      "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong> › <strong>Żid numru</strong>. Agħżel il-pajjiż fejn trid in-numru u l-kumpanija li qed tapplika għalih.",
+      "Fittex il-pajjiż skont ismu. Kull riżultat juri l-bandiera, it-tipi ta’ numri offruti u ikoni b’tikketti għat-telefonati jew l-SMS. Għall-ewwel tara l-pajjiżi li jaċċettaw l-indirizz attwali tan-negozju għal mill-inqas tip wieħed ta’ numru. Ixgħel <strong>Uri l-pajjiżi kollha</strong> fuq il-lista biex tara wkoll pajjiżi li jeħtieġu indirizz lokali jew li r-regoli tagħhom għadhom mhux ikkonfermati.",
+      "Jekk ikun disponibbli numru għat-telefonati u l-SMS flimkien, din l-għażla tkun magħżula minn qabel. Skont x’hemm disponibbli tista’ tagħżel ukoll telefonati biss jew SMS biss. Imbagħad agħżel mit-tipi ta’ numri offruti — mobbli, lokali, nazzjonali jew bla ħlas għal min iċempel.",
+      "Ara liema indirizz tal-kumpanija u liema dokumenti jitlob il-pajjiż għal dak it-tip ta’ numru. Daħħal l-indirizz fiżiku tan-negozju. Jekk tintalab prova tal-indirizz, ehmiżha bħala fajl separat. Tista’ terġa’ tuża dokument ta’ reġistrazzjoni tal-istess kumpanija jekk il-pajjiż magħżul jaċċettah.",
+      "Qabel l-approvazzjoni, <strong>Previżjoni tan-numri</strong> turi sa tliet eżempji. Il-previżjoni ma tirriżerva l-ebda numru. Wara l-approvazzjoni, jekk meħtieġa, agħżel minn fost in-numri kollha li jaqblu mal-għażla tiegħek u li jkunu disponibbli meta tixtri. Iċċekkja l-prezz fix-xahar qabel tikkonferma.",
       "It-telefonati jkunu mitfija fil-bidu. Biex tużahom, agħżel separatament min iwieġeb u awtorizza l-ħlasijiet għat-telefonati. Jekk in-numru jirċievi SMS, agħżel it-tim u taħt <strong>Fejn għandhom imorru l-messaġġi li jidħlu?</strong> agħżel <strong>Inbox tal-Clients</strong> jew aġent."
     ],
     "steps": [

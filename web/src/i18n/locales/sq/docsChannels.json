@@ -77,8 +77,11 @@
   "sms": {
     "title": "Shtimi i një numri telefoni",
     "text": [
-      "Një pronar ose administrator i organizatës shton një numër te <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Shto numër</strong>. Zgjidhni shtetin ku dëshironi numrin dhe shoqërinë që paraqet kërkesën. Nëse ka numra për thirrje dhe SMS, ky opsion zgjidhet paraprakisht. Sipas ofertës, mund të zgjidhni edhe vetëm thirrje ose vetëm SMS. Pastaj zgjidhni një nga llojet e ofruara — numër celular, lokal, kombëtar ose pa pagesë për telefonuesin.",
-      "Kontrolloni çfarë adrese të biznesit dhe çfarë dokumentesh kërkon shteti për atë lloj numri. Pasi të merrni miratimin, nëse kërkohet, zgjidhni një numër të disponueshëm dhe kontrolloni tarifën mujore për llojin e tij para se të konfirmoni.",
+      "Një pronar ose administrator i organizatës shton një numër te <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Shto numër</strong>. Zgjidhni shtetin ku dëshironi numrin dhe shoqërinë që paraqet kërkesën.",
+      "Kërkojeni shtetin sipas emrit. Çdo rezultat tregon flamurin, llojet e numrave që ofrohen dhe ikonat me etiketa për thirrje ose SMS. Fillimisht shfaqen shtetet që pranojnë adresën aktuale të shoqërisë për të paktën një lloj numri. Aktivizoni <strong>Shfaq të gjitha shtetet</strong> mbi listë që të përfshini edhe shtetet që kërkojnë adresë vendore ose rregullat e të cilave ende nuk janë konfirmuar.",
+      "Nëse ka numra për thirrje dhe SMS, ky opsion zgjidhet paraprakisht. Sipas ofertës, mund të zgjidhni edhe vetëm thirrje ose vetëm SMS. Pastaj zgjidhni një nga llojet e ofruara — numër celular, lokal, kombëtar ose pa pagesë për telefonuesin.",
+      "Kontrolloni çfarë adrese të biznesit dhe çfarë dokumentesh kërkon shteti për atë lloj numri. Jepni adresën fizike të shoqërisë. Nëse kërkohet dëshmi e adresës, bashkëngjiteni si skedar më vete. Mund të ripërdorni një dokument regjistrimi të së njëjtës shoqëri nëse shteti i zgjedhur e pranon.",
+      "Para miratimit, <strong>Parapamja e numrave</strong> shfaq deri në tre shembuj. Parapamja nuk rezervon asnjë numër. Pas miratimit, nëse kërkohet, zgjidhni mes të gjithë numrave që përputhen me kriteret tuaja dhe janë të disponueshëm në çastin e blerjes. Kontrolloni çmimin mujor para se të konfirmoni.",
       "Thirrjet janë të çaktivizuara në fillim. Për t’i përdorur, zgjidhni veçmas kush përgjigjet dhe autorizoni tarifat e thirrjeve. Nëse numri merr SMS, zgjidhni ekipin dhe te <strong>Ku duhet të shkojnë mesazhet hyrëse?</strong> zgjidhni <strong>Kutia hyrëse e Klientëve</strong> ose një agjent."
     ],
     "steps": [

@@ -77,8 +77,11 @@
   "sms": {
     "title": "Afegir un número de telèfon",
     "text": [
-      "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>. Tria el país on vols el número i l’empresa que el sol·licita. Si hi ha números per a trucades i SMS, aquesta opció apareix seleccionada. Segons l’oferta, també pots triar només trucades o només SMS. A continuació, tria entre els tipus disponibles un número mòbil, local, nacional o gratuït.",
-      "Comprova quina adreça de l’empresa i quins documents exigeix el país per a aquest tipus de número. Un cop obtinguda l’aprovació, si cal, tria un número disponible i revisa el preu mensual del seu tipus abans de confirmar.",
+      "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>. Tria el país on vols el número i l’empresa que el sol·licita.",
+      "Cerca el país pel nom. Cada resultat mostra la bandera, els tipus de número que s’hi ofereixen i les icones amb les etiquetes de trucades o SMS. Per defecte, hi apareixen els països que accepten l’adreça actual de l’empresa per a almenys un tipus de número. Activa <strong>Mostra tots els països</strong> a sobre de la llista per incloure-hi els que exigeixen una adreça local o tenen les condicions pendents de confirmar.",
+      "Si hi ha números per a trucades i SMS, aquesta opció apareix seleccionada. Segons l’oferta, també pots triar només trucades o només SMS. A continuació, tria entre els tipus disponibles un número mòbil, local, nacional o gratuït.",
+      "Comprova quina adreça de l’empresa i quins documents exigeix el país per a aquest tipus de número. Indica l’adreça física de l’empresa. Si et demanen un justificant de l’adreça, adjunta’l en un fitxer a part. Pots reutilitzar un document de registre de la mateixa empresa si el país de destinació l’accepta.",
+      "Abans de l’aprovació, <strong>Vista prèvia dels números</strong> mostra fins a tres exemples. La vista prèvia no reserva cap número. Un cop tinguis l’aprovació, si cal, tria entre tots els números disponibles que coincideixin amb els teus criteris en el moment de la compra i comprova el preu mensual abans de confirmar.",
       "Les trucades comencen desactivades. Per fer-les servir, tria per separat qui respon i autoritza els càrrecs per trucades. Si el número rep SMS, selecciona l’equip i a <strong>On han d'anar els SMS entrants?</strong> tria <strong>Safata d'entrada de Clients</strong> o un agent."
     ],
     "steps": [
