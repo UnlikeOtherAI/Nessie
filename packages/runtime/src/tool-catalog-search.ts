@@ -30,8 +30,11 @@ export const searchCatalogOperations = (
     const label = `${entry.descriptor.toolName} ${entry.summary}`.toLowerCase()
     const detail = entry.descriptor.description.toLowerCase()
     if (literal) {
-      const name = `_${entry.descriptor.toolName.toLowerCase()}_`
-      if (name.includes(`_${query}_`)) return { entry, score: 2 }
+      const fragment = `_${query}_`
+      if (`_${entry.descriptor.toolName.toLowerCase()}_`.includes(fragment)
+        || (entry.sourceToolName && `_${entry.sourceToolName.toLowerCase()}_`.includes(fragment))) {
+        return { entry, score: 2 }
+      }
       return { entry, score: Number(literal.test(label) || literal.test(detail)) }
     }
     const score = terms.reduce((total, term) => total + (label.includes(term) ? 2 : detail.includes(term) ? 1 : 0),
