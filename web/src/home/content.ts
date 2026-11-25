@@ -185,14 +185,12 @@ export function useAiBandCopy() {
 // The areas band, straight under the hero: the five areas, each a card that
 // opens the page the area leads with and names the pages behind it. The
 // card's words live in `home.suite`; a page's label is its Solutions menu one.
-// Each card opens with a scene of the area at work, drawn in the site's
-// colours on the area's own colour (web/public/media/areas/, no words, so one
-// picture serves every language). The area's page opens with the same picture.
+// The solution pages use full scenes. The homepage cards use simpler artwork.
 export const areaArt = (key: SolutionAreaKey) => ({ height: 540, src: `/media/areas/${key}.webp`, width: 960 })
 
 export const suiteBand = {
   cards: solutionAreas.map(({ items, key }) => ({
-    art: areaArt(key),
+    art: { height: 480, src: `/media/areas/home/${key}.webp`, width: 960 },
     href: items[0].href,
     key,
     lead: items[0].key,
