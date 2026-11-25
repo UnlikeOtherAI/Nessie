@@ -107,7 +107,9 @@ const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
 const LINK_APP = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
 const CONSENT_CALLBACK_URL = nativeConsentCallbackUrl(LINK_APP)
 const Shell = (): React.JSX.Element => {
-  const { locale: nativeLocale, copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale } = useNativeLocale()
+  const {
+    locale: nativeLocale, copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale,
+  } = useNativeLocale()
   useDirectAndroidUpdate(nativeCopy, nativeLocaleReady)
   const webRef = useRef<WebView>(null)
   const blurTargetRef = useRef<View>(null)
