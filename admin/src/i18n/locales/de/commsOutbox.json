@@ -76,6 +76,11 @@
     "older": "Ältere Versionen"
   },
   "tracking": {
+    "emailBounced": "E-Mail unzustellbar",
+    "otherBounce": "Anderer Grund für die Nichtzustellung",
+    "outcome": "E-Mail-Status",
+    "imageLoaded": "Bild geladen",
+    "noMatches": "Keine E-Mails mit diesem Status.",
     "title": "E-Mail-Tracking",
     "label": "Öffnungen erfassen",
     "policy": "Für E-Mails im Postausgang standardmäßig aktiviert. Ausschalten löscht erfasste Öffnungen und deaktiviert vorhandene Pixel. Solange die Einstellung aus ist, werden E-Mails ohne Pixel gesendet.",

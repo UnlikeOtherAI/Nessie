@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Find bounced Outbox emails",
+  "changes": [
+    "Filter Sent by email outcome, including mailbox full, invalid address and open tracking.",
+    "A linked CRM contact’s Conversations tab shows bounced Outbox emails and the reason reported by the mailbox."
+  ]
+}

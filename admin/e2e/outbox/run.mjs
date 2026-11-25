@@ -120,6 +120,13 @@ try {
     await tab.getByRole('combobox', { name: 'All statuses' }).selectOption('scheduled')
     await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
+    await see(tab, 'Nothing to review yet')
+    const outcome = tab.getByRole('combobox', { name: 'Email outcome' })
+    await outcome.selectOption('bounced')
+    await see(tab, 'The Bell')
+    await outcome.selectOption('failed_address')
+    await see(tab, 'No emails match this outcome.')
     for (const screen of SCREENS) {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
       await see(tab, screen.headline)

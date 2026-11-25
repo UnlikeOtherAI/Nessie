@@ -178,14 +178,21 @@ const PersonMarkSchema = z.object({ at: z.string().datetime(), by: z.string().nu
 
 export const OutboxTrackingSettingsSchema = z.object({ enabled: z.boolean(), canManage: z.boolean() }).strict()
 
+export const OUTBOX_BOUNCE_REASONS = ['failed', 'failed_address', 'failed_temporary', 'failed_full', 'failed_policy'] as const
+export const OutboxDeliveryReportSchema = z.enum([...OUTBOX_BOUNCE_REASONS,
+  'delayed', 'delivered', 'relayed', 'expanded', 'delivery_unknown'])
+export const OutboxDeliveryFilterSchema = z.enum([
+  'bounced', 'sent', ...OutboxDeliveryReportSchema.options, 'loaded', 'pending', 'off',
+])
+export type OutboxDeliveryFilter = z.infer<typeof OutboxDeliveryFilterSchema>
+
 export const OutboxItemSchema = z.object({
   staleFollowupConversationId: z.string().uuid().optional(),
   trackingDisabledBy: z.enum(['team', 'server']).optional(),
   trackingAllowed: z.boolean().optional(),
   pixelIssued: z.boolean().optional(),
   firstOpenedAt: z.string().datetime().optional(),
-  deliveryReport: z.enum(['failed', 'failed_address', 'failed_temporary', 'failed_full',
-    'failed_policy', 'delayed', 'delivered', 'relayed', 'expanded', 'delivery_unknown']).optional(),
+  deliveryReport: OutboxDeliveryReportSchema.optional(),
   id: z.string().uuid(),
   requestId: z.string().uuid().nullable(),
   /** What the person asked for: "Pubs within ten miles". */
@@ -279,7 +286,9 @@ export const OutboxSummarySchema = z.object({
 export type OutboxSummary = z.infer<typeof OutboxSummarySchema>
 
 export const OutboxListQuerySchema = z.object({
+  contactId: z.string().uuid().optional(),
   cursor: z.string().min(1).max(1024).optional(),
+  delivery: OutboxDeliveryFilterSchema.optional(),
   lifecycle: z.string().min(1).max(64).optional(),
   unsent: z.literal('true').optional(),
   mine: z.literal('true').optional(),

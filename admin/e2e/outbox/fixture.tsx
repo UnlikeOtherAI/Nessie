@@ -42,11 +42,14 @@ import '../../src/styles.css'
 
 const params = new URLSearchParams(window.location.search)
 const state = params.get('state')
-installOutboxApi(state === 'empty' ? [] : state === 'readonly'
+const historicalBounce = state === 'historical-bounce'
+installOutboxApi(historicalBounce
+  ? ITEMS.filter(item => item.id === ID.bell).map(item => ({ ...item, deliveryReport: 'failed_full' }))
+  : state === 'empty' ? [] : state === 'readonly'
   ? ITEMS.map((item) => ({ ...item, canChange: false, canSend: false }))
   : state === 'legacy' ? ITEMS.filter(item => item.status !== 'sent') : ITEMS,
   { changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved', readonly: state === 'readonly',
-    legacy: state === 'legacy' })
+    legacy: state === 'legacy', historicalBounce })
 
 /** The admin's Clients column beside the page, so the Outbox is seen where it lives: above the Inbox. */
 const Shell = ({ children }: { children: ReactNode }) => {

@@ -91,6 +91,31 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
   assert.equal(saved.emailTo, 'sarah@example.test, jo@example.test')
   assert.equal(saved.trackOpens, false)
   assert.equal((await loadOutboxItem(f.prisma, f.scope(), later.id)).trackOpens, false)
+
+  await f.prisma.outboxItem.update({ where: { id: first.id }, data: { deliveryReport: 'failed_full' } })
+  await f.prisma.outboxItem.update({ where: { id: later.id }, data: { deliveryReport: 'delivered' } })
+  const failures = await listOutboxItems(f.prisma, f.scope(), { view: 'sent', delivery: 'bounced' }, { limit: 1 })
+  assert.deepEqual(failures.rows.map(({ id }) => id), [first.id])
+  assert.equal(failures.truncated, false)
+  const delivered = await listOutboxItems(f.prisma, f.scope(), { view: 'sent', delivery: 'delivered' })
+  assert.deepEqual(delivered.rows.map(({ id }) => id), [later.id])
+
+  const contactScope = { organizationId: f.organization.id, teamId: f.team.id }
+  const contact = await f.prisma.commsContact.create({ data: contactScope })
+  const identity = await f.prisma.commsContactIdentity.create({ data: {
+    ...contactScope, contactId: contact.id, provider: 'email', senderKey: 'sarah@example.test',
+    firstSeenAt: now, lastSeenAt: now,
+  } })
+  const forContact = await listOutboxItems(f.prisma, f.scope(), { delivery: 'bounced', contactId: identity.contactId })
+  assert.deepEqual(forContact.rows.map(({ id }) => id), [first.id])
+  const originalContact = await f.prisma.commsContact.create({ data: contactScope })
+  await f.prisma.commsContactIdentity.create({ data: {
+    ...contactScope, contactId: originalContact.id, provider: 'email', senderKey: 'original@example.test',
+    firstSeenAt: now, lastSeenAt: now,
+  } })
+  const forOriginalContact = await listOutboxItems(f.prisma, f.scope(),
+    { delivery: 'bounced', contactId: originalContact.id })
+  assert.deepEqual(forOriginalContact.rows, [])
 })
 
 /** A conversation and the message a sender would have written under the key, in the given delivery state. */
