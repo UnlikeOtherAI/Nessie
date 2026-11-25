@@ -59,11 +59,10 @@ the complete original URL through shared sign-in and handoff. Unknown refusals,
 network failures, `429` and `5xx` remain retryable; a failed explicit team switch
 retains its source session.
 
-A known tenant offers Sign in once the wait for session restoration or
-admission has run eight seconds (`ENTRY_STAGE_SLOW_MS`); an ordinary wait
-shows no button, and an arriving handoff or landing entry offers none while it
-is being redeemed. After 30 seconds, the branded timeout retains
-that action alongside Try again. Automatic restoration continues, including
+A known tenant shows progress while it checks a session or admits it to a
+team. A refusal that requires sign-in opens the sign-in screen. If the check
+takes 30 seconds, the recovery screen offers Try again and, where available,
+Sign in. An incoming handoff has its own retry during redemption. Automatic restoration continues, including
 `Retry-After`; displaying the action does not clear a session or start
 authorization. Choosing it uses the same shared sign-in and original-URL return
 as a signed-out visit. No previous team content mounts while admission is
@@ -280,9 +279,8 @@ shell; the session was refused by the API (its sign-in asks the provider for
 another account there); the browser's sign-ins could not be read; or the
 launch failed.
 
-The waits a tenant offers after a long hold (`useTenantWaitSignIn`,
-`HostResolutionUnavailable`), Choose or create a team, and signing in again
-after a refused switch keep the shared entry.
+Signing in from a tenant’s timeout screen uses the shared entry, as do Choose
+or create a team and signing in again after a refused switch.
 
 ### Sign-in finishes on the team's address
 
@@ -825,10 +823,12 @@ records where it sits on the layer scale.
   undecorated
   desktop window's frame wraps the stage, so its drag area, controls and
   resize edges keep working.
-- **One way out, late, always.** A wait shows no button for eight seconds.
-  After that it always shows one, so a request that never answers is not a
-  dead end. A known tenant's wait offers Sign in, except while an arriving
-  entry is being redeemed. On the ordinary browser origin, Sign in can retire an
+- **Waiting and recovery.** Host, appearance and tenant checks keep the progress
+  bar until they resolve or reach their 30-second deadline. A confirmed sign-out
+  opens the sign-in screen immediately. A timeout opens recovery, where a known
+  tenant can offer Sign in. Other waits and pending handoffs offer their retry
+  after eight seconds. Recovery shows actions without the progress bar or
+  “Opening your team…” announcement. On the ordinary browser origin, Sign in can retire an
   unanswered ambient startup: fence renewal, invalidate the old coordinator, clear
   its local bearer and queries, then expose login with a fresh coordinator. Remote
   accounts remain intact; explicit login creates its own slot and reopens renewal.

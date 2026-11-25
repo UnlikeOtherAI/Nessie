@@ -58,6 +58,7 @@ test('source opening owns the chosen identity until route completion, failure or
     assert.equal(opening.isCurrent(documentAttempt!), true)
     // The user remains the same, but Back retires this opening while its
     // source address lookup is unanswered. It must not launch OAuth afterward.
+    storeToken('source-bearer')
     configureTeamPath('/rafiki', 'https://nessie.works')
     let releaseAddress: ((response: Response) => void) | undefined
     const address = new Promise<Response>(resolve => { releaseAddress = resolve })
@@ -108,7 +109,6 @@ test('source opening owns the chosen identity until route completion, failure or
     assert.equal(opening!.isCurrent(previousAccountAttempt!), false, 'another account retires the old opening')
     assert.ok(dom.window.document.querySelector('button'))
 
-    storeToken('source-bearer')
     for (const stage of ['address', 'handoff'] as const) {
       let attempt: number | null = null
       await act(async () => { attempt = opening!.begin(selected) })

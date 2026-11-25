@@ -99,7 +99,7 @@
     "iphoneDuo": "Su iPhone Duo, apri e ruota il telefono per usare Nessie in verticale o in orizzontale. Lo schermo esterno rimane in verticale. La barra laterale mostra tutte le sezioni disponibili su entrambi gli schermi.",
     "switchHeading": "Cambiare team",
     "switchSteps": "Seleziona l’icona del team in Nessie, poi scegli un team dall’elenco. Quando cambi team, Nessie usa la sessione corrente. Se il team richiede un nuovo accesso, Nessie apre la pagina di accesso.",
-    "switchRecovery": "Se compare un errore di connessione, attendi e riprova ad aprire il team. Accedi di nuovo solo quando Nessie te lo chiede. Se il team non è disponibile, chiedi all’amministratore della tua organizzazione di verificare il tuo accesso."
+    "switchRecovery": "Attendi che la barra di avanzamento scompaia prima di accedere o riprovare. Se compare un errore di connessione, attendi e riprova ad aprire il team. Accedi di nuovo solo quando Nessie te lo chiede. Se il team non è disponibile, chiedi all’amministratore della tua organizzazione di verificare il tuo accesso."
   },
   "domain": {
     "heading": "Configurare un dominio con TLS",

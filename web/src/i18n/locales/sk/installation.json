@@ -99,7 +99,7 @@
     "iphoneDuo": "Na iPhone Duo telefón roztvorte a otočte, aby ste mohli používať Nessie na výšku alebo na šírku. Vonkajší displej zostáva na výšku. Na oboch displejoch nájdete všetky dostupné sekcie v bočnom paneli.",
     "switchHeading": "Prepínanie tímov",
     "switchSteps": "V Nessie vyberte ikonu tímu a potom zvoľte tím zo zoznamu. Pri prepnutí tímu Nessie použije vaše aktuálne prihlásenie. Ak tím vyžaduje nové prihlásenie, Nessie otvorí prihlasovaciu stránku.",
-    "switchRecovery": "Ak sa zobrazí chyba pripojenia, chvíľu počkajte a skúste tím otvoriť znova. Znova sa prihláste, iba keď vás na to Nessie vyzve. Ak tím nie je dostupný, požiadajte správcu organizácie o kontrolu vášho prístupu."
+    "switchRecovery": "Pred prihlásením alebo opakovaním pokusu počkajte, kým zmizne ukazovateľ priebehu. Ak sa zobrazí chyba pripojenia, chvíľu počkajte a skúste tím otvoriť znova. Znova sa prihláste, iba keď vás na to Nessie vyzve. Ak tím nie je dostupný, požiadajte správcu organizácie o kontrolu vášho prístupu."
   },
   "domain": {
     "heading": "Doména a TLS",

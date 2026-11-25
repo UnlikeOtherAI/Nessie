@@ -101,7 +101,7 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
     }} />
   }
   // Nothing is known about the visitor yet, so the wait says nothing.
-  if (host.isLoading) return <EntryHold wordless />
+  if (host.isLoading) return <EntryHold wordless hasDeadline />
   const segment = host.data?.kind === 'organisation' && !isNativeShell()
     ? teamPathSegment(window.location.pathname) : null
   // The family address serves the app from a folder (`/app`): the website is

@@ -133,7 +133,9 @@ test('a departure holds the stage and marks the document as leaving, keeping wha
   let left = 0
   store.depart(() => { left += 1 })
   assert.equal(left, 1, 'the document is sent on its way once the stage holds')
-  assert.deepEqual(store.getSnapshot(), { held: true, departing: true, worded: true, actions: null, identity: SALES })
+  assert.deepEqual(store.getSnapshot(), {
+    held: true, departing: true, worded: true, hasDeadline: false, actions: null, identity: SALES,
+  })
   // Everything beneath lets go as the document leaves; the stage stays.
   switcher.release()
   assert.equal(store.getSnapshot().held, true)

@@ -271,41 +271,29 @@ const run = async (browser, scenario, width) => {
       return
     }
     if (entryFailure) {
-      const openWaitingEntry = async (path) => {
-        const throttled = scenario === 'entry-throttled'
-          ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
-          : null
-        await page.goto(`${TENANT}${path}`)
-        // Restoration is still running, so the wait has no words yet: the card is what is up.
-        await page.locator('.entry-stage [role="status"]').waitFor({ state: 'attached' })
-        if (!before) {
-          // An ordinary wait shows no button; the tenant's sign-in appears once it has run long.
-          assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
-          await page.screenshot({ path: resolve(SHOTS, `${scenario}-opening-${width}.png`) })
-        }
-        if (throttled) await throttled
-        if (!before) await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
-      }
-      await openWaitingEntry(scenario === 'entry-stalled' ? '/' : recoveryPath)
-      assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), before ? 0 : 1)
+      await page.clock.install()
+      const throttled = scenario === 'entry-throttled'
+        ? page.waitForResponse((response) => response.url().endsWith('/api/auth/refresh') && response.status() === 429)
+        : null
+      await page.goto(`${TENANT}${scenario === 'entry-stalled' ? '/' : recoveryPath}`)
+      await page.locator('.entry-stage [role="status"]').waitFor({ state: 'attached' })
+      if (throttled) await throttled
+      await page.clock.fastForward(8_100)
+      assert.equal(await page.locator('.entry-stage .team-opening__progress').count(), 1)
+      assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-waiting-${width}.png`) })
-      if (!before) {
-        const waitingUrl = page.url()
-        await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-        await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
-        assert.equal(new URL(page.url()).searchParams.get('return'), waitingUrl)
-        await openWaitingEntry(new URL(waitingUrl).pathname)
-      }
       const waitingRefreshes = entryTenantRefreshes
       await page.getByText('Your access could not be checked right now.', { exact: false }).waitFor({ timeout: 45_000 })
       assert.equal(await page.locator('.admin-shell').count(), 0, 'the previous team is never mounted')
       assert.equal(entryTenantRefreshes, waitingRefreshes, 'waiting does not bypass Retry-After')
-      assert.equal(entryTenantRefreshes, scenario === 'entry-stalled' ? 0 : before ? 1 : 2)
+      assert.equal(entryTenantRefreshes, scenario === 'entry-stalled' ? 0 : 1)
       await page.screenshot({ path: resolve(SHOTS, `${scenario}-error-${width}.png`) })
       if (before) {
         assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
         return
       }
+      assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 1)
+      assert.equal(await page.locator('.team-opening__progress').count(), 0)
     }
     if (renewalCode) {
       if (!entryFailure) {

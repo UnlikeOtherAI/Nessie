@@ -42,20 +42,18 @@ test('the waiting card keeps the same places whether or not the team and the wor
 
 test('a team with no picture is drawn with its initials, and a long name stays whole and escaped', () => {
   const name = 'A very long team name <Design & Research>'
-  const html = renderToStaticMarkup(h(TeamOpeningCard, { identity: { name, imageUrl: null }, message: WAITING },
-    h('button', { type: 'button' }, 'Sign in')))
+  const html = renderToStaticMarkup(h(TeamOpeningCard, { identity: { name, imageUrl: null }, message: WAITING }))
   assert.match(html, /title="A very long team name &lt;Design &amp; Research&gt;"/)
   assert.match(html, />A very long team name &lt;Design &amp; Research&gt;<\/h1>/)
   assert.match(html, /<span>AV<\/span>/)
   assert.doesNotMatch(html, /<img/)
-  assert.equal((html.match(/<button/g) ?? []).length, 1, 'only the supplied way out')
-  assert.match(html, /class="team-opening__actions"><button/)
+  assert.doesNotMatch(html, /<button|team-opening__actions/)
 })
 
 test('the stage arrives with an empty live region and draws the first paint of index.html', async () => {
   await initializeTestLocalization()
   const stage = (worded: boolean): string => renderToStaticMarkup(h(EntryStageSurface, {
-    held: true, identity: null, worded, actions: null, departing: false, onRetry: () => undefined,
+    held: true, identity: null, worded, hasDeadline: false, actions: null, departing: false, onRetry: () => undefined,
     onSettled: () => undefined, onWayOut: () => undefined,
   }))
   // Filling a live region is what a screen reader reads out; one that arrives

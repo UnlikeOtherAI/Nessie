@@ -99,7 +99,7 @@
     "iphoneDuo": "Klap je iPhone Duo open en draai de telefoon om Nessie staand of liggend te gebruiken. Het buitenste scherm blijft in de staande stand. Op beide schermen staan alle beschikbare onderdelen in de zijbalk.",
     "switchHeading": "Van team wisselen",
     "switchSteps": "Selecteer het teampictogram in Nessie en kies een team uit de lijst. Als je van team wisselt, gebruikt Nessie je huidige sessie. Als je voor het team opnieuw moet inloggen, opent Nessie de inlogpagina.",
-    "switchRecovery": "Wacht bij een verbindingsfout even en probeer het team opnieuw te openen. Meld u alleen opnieuw aan als Nessie daarom vraagt. Is het team niet beschikbaar, vraag dan de beheerder van uw organisatie om uw toegang te controleren."
+    "switchRecovery": "Wacht tot de voortgangsbalk verdwijnt voordat je inlogt of het opnieuw probeert. Wacht bij een verbindingsfout even en probeer het team opnieuw te openen. Meld u alleen opnieuw aan als Nessie daarom vraagt. Is het team niet beschikbaar, vraag dan de beheerder van uw organisatie om uw toegang te controleren."
   },
   "domain": {
     "heading": "Achter een domein met TLS plaatsen",

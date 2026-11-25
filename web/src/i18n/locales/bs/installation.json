@@ -99,7 +99,7 @@
     "iphoneDuo": "Na iPhone Duo otvorite telefon i okrenite ga da koristite Nessie uspravno ili vodoravno. Vanjski ekran ostaje uspravan. Sva dostupna odredišta nalaze se u bočnoj traci na oba ekrana.",
     "switchHeading": "Promjena tima",
     "switchSteps": "Odaberite ikonu tima u Nessieju, a zatim tim s liste. Pri prelasku u drugi tim Nessie koristi vašu trenutnu prijavu. Ako tim zahtijeva novu prijavu, Nessie otvara stranicu za prijavu.",
-    "switchRecovery": "Ako se pojavi greška povezivanja, pričekajte i pokušajte ponovo otvoriti tim. Ponovo se prijavite samo kada Nessie to zatraži. Ako tim nije dostupan, zamolite administratora organizacije da provjeri vaš pristup."
+    "switchRecovery": "Sačekajte da traka napretka nestane prije nego što se prijavite ili pokušate ponovo. Ako se pojavi greška povezivanja, pričekajte i pokušajte ponovo otvoriti tim. Ponovo se prijavite samo kada Nessie to zatraži. Ako tim nije dostupan, zamolite administratora organizacije da provjeri vaš pristup."
   },
   "domain": {
     "heading": "Postavljanje iza domene uz TLS",

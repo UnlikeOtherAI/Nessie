@@ -99,7 +99,7 @@
     "iphoneDuo": "Ava iPhone Duo ja pööra telefoni, et kasutada Nessiet püsti- või rõhtpaigutuses. Väline ekraan jääb püstpaigutusse. Kõik saadaolevad jaotised on mõlema ekraani külgribal.",
     "switchHeading": "Meeskonna vahetamine",
     "switchSteps": "Vali Nessies meeskonna ikoon ja seejärel loendist meeskond. Meeskonda vahetades kasutab Nessie sinu praegust seanssi. Kui meeskond nõuab uut sisselogimist, avab Nessie sisselogimislehe.",
-    "switchRecovery": "Kui ilmub ühenduse viga, oota veidi ja proovi meeskond uuesti avada. Logi uuesti sisse ainult siis, kui Nessie seda palub. Kui meeskond pole saadaval, palu oma organisatsiooni administraatoril juurdepääsu kontrollida."
+    "switchRecovery": "Enne sisselogimist või uuesti proovimist oodake, kuni edenemisriba kaob. Kui ilmub ühenduse viga, oota veidi ja proovi meeskond uuesti avada. Logi uuesti sisse ainult siis, kui Nessie seda palub. Kui meeskond pole saadaval, palu oma organisatsiooni administraatoril juurdepääsu kontrollida."
   },
   "domain": {
     "heading": "Domeen ja TLS",
