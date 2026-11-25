@@ -94,8 +94,11 @@
   "sms": {
     "title": "Add a phone number",
     "text": [
-      "An organization owner or admin adds a number under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>. Choose the country where you want the number and the legal business applying for it. If a number supports both calls and texts, the wizard selects that option first. You can also choose calls only or texts only if offered. Then choose a number type from those offered (mobile, local, national or toll-free).",
-      "Check which business address and documents the country requires for that number type. After any required approval, choose an available number and review the monthly quote for its type before confirming.",
+      "An organization owner or admin adds a number under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>. Choose the country where you want the number and the legal business applying for it.",
+      "Search for the country by name. Each result shows its flag, the number types on offer and labeled icons for calls or SMS. By default, a country appears if at least one type accepts your current business address. Turn on <strong>Show all countries</strong> above the list to include countries that require a local address or whose rules are unconfirmed.",
+      "If a number supports both calls and texts, the wizard selects that option first. You can also choose calls only or texts only if offered. Then choose a number type from those offered (mobile, local, national or toll-free).",
+      "Check which business address and documents the country requires for that number type. Give the physical business address. Supply a separate proof-of-address file if requested. You can reuse an existing registration document for the same legal business if the destination accepts it.",
+      "Before approval, <strong>Preview numbers</strong> shows up to three examples. The preview reserves no numbers. After any required approval, choose from all matching numbers available at purchase and check the monthly price before confirming.",
       "Calls start switched off. To use a number for calls, choose who answers and authorize voice charges separately. For a number that receives texts, select the team and use <strong>Where should incoming texts go?</strong> to send texts to <strong>Clients inbox</strong> or an agent."
     ],
     "steps": [
