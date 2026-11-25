@@ -1,9 +1,24 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 
 import { lockSmsNumber, SmsDomainError, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsReadOwnedNumber } from './sms-provider-numbers.js'
 import { ensureDomesticVoiceDialing } from './voice-dialing-permissions.js'
+
+type VoiceAgentScope = { organizationId: string; teamId: string; userId: string }
+
+const voiceAgentWhere = (scope: VoiceAgentScope): Prisma.AgentWhereInput => ({
+  AND: [buildVisibleAgentWhere(scope), { organizationId: scope.organizationId, teamId: scope.teamId,
+    visibility: 'team', agentKind: 'shared', systemManaged: false, deletedAt: null,
+    executionMode: { not: 'external_mcp' } }],
+})
+
+export const listPhoneVoiceAgentCandidates = async (prisma: PrismaClient, scope: VoiceAgentScope) => {
+  const agents = await prisma.agent.findMany({ where: voiceAgentWhere(scope),
+    orderBy: [{ name: 'asc' }, { id: 'asc' }], select: { id: true, name: true, visibility: true } })
+  return { agents: agents.map(({ id, name, visibility }) => ({ agentId: id, name, visibility })) }
+}
 
 /** Assign voice independently of the SMS responder on the same allocation. */
 export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, input: {
@@ -33,32 +48,24 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
         providerSid: number.providerSid, status: { notIn: ['released', 'suspended', 'unacquired'] } },
     })
     if (!current) throw new SmsDomainError('REVISION_CHANGED')
-    if (input.allowed) {
-      const destination = await tx.smsAllocation.findFirst({ where: {
-        numberId: number.id, endedAt: null,
-      }, select: { personalOwnerSub: true, voiceBinding: { select: { agentId: true } } } })
-      if (!destination?.personalOwnerSub && !destination?.voiceBinding && !input.agentId) {
-        throw new SmsDomainError('VOICE_DESTINATION_REQUIRED')
-      }
-    }
     const allocation = await tx.smsAllocation.findFirst({
       where: { numberId: number.id, endedAt: null, endpoint: {
         teamId: input.teamId, organizationId: actor.organizationId,
-      } }, select: { id: true, personalOwnerSub: true },
+      } }, select: { id: true, personalOwnerSub: true, voiceBinding: true },
     })
     if (!allocation) throw new SmsDomainError('NOT_FOUND', 404)
     if (input.allowed && !input.agentId && !allocation.personalOwnerSub) {
-      throw new SmsDomainError('PERSONAL_OWNER_REQUIRED')
+      throw new SmsDomainError(allocation.voiceBinding ? 'PERSONAL_OWNER_REQUIRED' : 'VOICE_DESTINATION_REQUIRED')
     }
     if (input.agentId) {
-      const agent = await tx.agent.findFirst({ where: { AND: [
-        buildVisibleAgentWhere({ organizationId: actor.organizationId, teamId: input.teamId,
-          userId: actor.userId }),
-        { id: input.agentId, organizationId: actor.organizationId, visibility: 'team',
-          agentKind: 'shared', systemManaged: false, deletedAt: null,
-          executionMode: { not: 'external_mcp' } },
-      ] }, select: { id: true } })
+      const agent = await tx.agent.findFirst({ where: {
+        ...voiceAgentWhere({ organizationId: actor.organizationId, teamId: input.teamId, userId: actor.userId }),
+        id: input.agentId,
+      }, select: { id: true } })
       if (!agent) throw new SmsDomainError('AGENT_NOT_ELIGIBLE')
+      // Retrying grant or webhook setup must reuse the saved binding and its grant key.
+      if (current.voiceAllowed && allocation.voiceBinding?.agentId === agent.id
+        && allocation.voiceBinding.inboundEnabled && allocation.voiceBinding.outboundEnabled) return
       await tx.phoneVoiceBinding.upsert({
         where: { allocationId: allocation.id },
         create: { allocationId: allocation.id, agentId: agent.id, inboundEnabled: true,
@@ -67,6 +74,7 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
           providerVerifiedAt: new Date(), revision: { increment: 1 } },
       })
     } else {
+      if (current.voiceAllowed === input.allowed && !allocation.voiceBinding) return
       await tx.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
     }
     await tx.smsNumber.update({ where: { id: number.id }, data: {

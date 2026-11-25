@@ -19,22 +19,25 @@ export const pauseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, input
   if (!input.paused) {
     await requireSmsAdmin(deps.prisma, actor)
     const number = await ownSmsNumber(deps.prisma, actor, input.numberId)
-    if (!number.providerSid || !number.serviceSid || number.accountSid !== deps.provider.config.accountSid) {
+    if (!number.providerSid || number.accountSid !== deps.provider.config.accountSid) {
       throw new SmsDomainError('NUMBER_UNAVAILABLE')
     }
     const allocation = await deps.prisma.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null } })
     if (!allocation) throw new SmsDomainError('TEAM_REQUIRED')
-    const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
-    const membership = await smsReadServiceMembership(deps.provider, number.serviceSid, number.providerSid)
-    const service = await smsReadMessagingService(deps.provider, number.serviceSid)
-    verifiedRouting = routing.sms_url === `${deps.publicInboundUrl}?allocation=${allocation.id}` &&
-      routing.sms_method === 'POST'
-      && membership.phone_number === number.number && routing.phone_number === number.number
-      && service.use_inbound_webhook_on_number && service.smart_encoding === number.smartEncoding
-      && service.validity_period === number.validityPeriod
-    verifiedReady = verifiedRouting && (await deps.verifySenderReadiness?.({
-        numberId: number.id, country: number.country, providerSid: number.providerSid, serviceSid: number.serviceSid,
-      }) ?? false)
+    if (number.smsCapable) {
+      if (!number.serviceSid) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+      const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
+      const membership = await smsReadServiceMembership(deps.provider, number.serviceSid, number.providerSid)
+      const service = await smsReadMessagingService(deps.provider, number.serviceSid)
+      verifiedRouting = routing.sms_url === `${deps.publicInboundUrl}?allocation=${allocation.id}` &&
+        routing.sms_method === 'POST'
+        && membership.phone_number === number.number && routing.phone_number === number.number
+        && service.use_inbound_webhook_on_number && service.smart_encoding === number.smartEncoding
+        && service.validity_period === number.validityPeriod
+      verifiedReady = verifiedRouting && (await deps.verifySenderReadiness?.({
+          numberId: number.id, country: number.country, providerSid: number.providerSid, serviceSid: number.serviceSid,
+        }) ?? false)
+    }
     await requireSmsAcquisitionApproval(deps, actor, number.applicationId)
   }
   return deps.prisma.$transaction(async (tx) => {
@@ -45,13 +48,13 @@ export const pauseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, input
   if (['released', 'suspended', 'unacquired'].includes(number.status) || !number.providerSid) {
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
-  const status = input.paused ? 'paused' : verifiedReady ? 'active' : 'setup'
+  const status = input.paused ? 'paused' : (!number.smsCapable || verifiedReady) ? 'active' : 'setup'
   const allocation = await tx.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null } })
   if (allocation) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
     await advanceCommsEndpointFences(tx, allocation.endpointId)
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: {
-      status: status === 'active' ? 'active' : 'read_only',
+      status: !number.smsCapable ? 'disconnected' : status === 'active' ? 'active' : 'read_only',
     } })
   }
   const updated = await tx.smsNumber.update({ where: { id: number.id }, data: { status, revision: { increment: 1 },
@@ -96,7 +99,7 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
       await retireSmsPrepaidAuthority(tx, number.id, allocation.id, true)
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
       await advanceCommsEndpointFences(tx, allocation.endpointId)
-      await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
+      await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: number.smsCapable ? 'read_only' : 'disconnected' } })
     }
     await tx.smsNumber.update({ where: { id: number.id }, data: { status: 'suspended', revision: { increment: 1 } } })
     const operation = await tx.smsOperation.create({ data: {
