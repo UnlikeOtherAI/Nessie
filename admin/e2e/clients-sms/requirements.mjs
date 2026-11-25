@@ -17,7 +17,7 @@ const evidence = (key, name, hint, types) => ({ ...text(key, name, hint, 'docume
 const representative = [text('first_name', 'Authorized Representative\'s First Name'),
   text('last_name', 'Authorized Representative\'s Last Name')]
 
-export const requirements = (country) => {
+export const requirements = (country, numberType = 'mobile') => {
   if (country === 'GB') return [text('business_name', 'Business Name'),
     internal('business_registration_identifier', 'Registration Authority'),
     text('business_registration_number', 'Business Registration Number',
@@ -33,6 +33,9 @@ export const requirements = (country) => {
       + ' information that might be useful for vetting your RC Bundle.'), required: false },
     evidence('proof_of_address', 'Proof of Address', 'The registered business address can be outside the United Kingdom.',
       [type('business_address', 'Business address', [address])]),
+  ]
+  if (country === 'CZ' && ['national', 'toll-free'].includes(numberType)) return [
+    text('business_name', 'Business Name'), text('business_id', 'Business ID'), ...representative,
   ]
   if (country === 'CZ') return [text('business_name', 'Business Name'),
     text('business_registration_number', 'Business ID', 'Identification number (IČO) of the business'),
@@ -80,5 +83,5 @@ export const eligibility = (business, applications, numberType = 'mobile') => ['
   return { country, name: ({ GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States' })[country],
     state, reason, numberType, addressPolicy: country === 'DE' ? 'domestic' : 'worldwide',
     source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
-    checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country) }
+    checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country, numberType) }
 })
