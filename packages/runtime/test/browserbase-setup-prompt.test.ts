@@ -50,6 +50,7 @@ test('every variant names the current setup pages and none of the retired addres
     const label = JSON.stringify(facts)
     assert.match(prompt, /Admin > Super users > Cloud browsers/, label)
     assert.match(prompt, /`\/admin\/advanced\/browsers`/, label)
+    assert.match(prompt, /Organisation and team administrators cannot configure provider credentials/, label)
     assert.match(prompt, /Never ask a person for a Browserbase key/, label)
     for (const retired of RETIRED_SETUP_ADDRESSES) assert.doesNotMatch(prompt, retired, label)
   }

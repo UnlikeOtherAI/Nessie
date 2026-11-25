@@ -3,16 +3,14 @@ import type { ToolCatalog } from './tool-catalog.js'
 
 /** Core product vocabulary, shared by every task and conversation transport. */
 export const NESSIE_CONCEPTS = [
-  'Nessie basics: Teams isolate data. Projects group boards/tickets, channels and docs '
-    + '(default meaning of “project” unless context says otherwise). Channels contain conversations/threads. '
-    + 'Docs are knowledge in personal/team/project/agent spaces; files include attachments and permitted filesystem content.',
-  'Clients = CRM (people/companies/deals in DeepCRM) + customer support/communication inboxes. '
-    + 'Computers/machines = paired executors for permitted commands/local apps. '
-    + 'Browsers interact with websites, locally or in the cloud; web search finds information.',
-  'Apps = connected external services. Find usage/setup guides through tool_catalog when available; reuse connections. '
-    + 'Without setup access, use Apps or the Personal Assistant. Installation, sign-in and agent grants are separate.',
-  'Private agents belong to one owner; team agents are shared. Built-in specialists act for the requester. '
-    + 'Agent ownership never determines conversation privacy or grants blanket access. Schedules/triggers start future work; promises do not.',
+  'Nessie basics: Teams isolate data. Projects contain boards/tickets, channels (conversations/threads) and docs. '
+    + 'Docs live in personal/team/project/agent spaces. Files include attachments and permitted local files.',
+  'Clients covers DeepCRM people/companies/deals and support inboxes. Computers are paired machines with permitted commands/apps. '
+    + 'Browsers operate sites locally or in the cloud; web search finds information.',
+  'Apps are external services. Find usage/setup guides through tool_catalog; reuse connections. Without setup access use Apps or the PA. '
+    + 'Installation, sign-in and agent grants are separate.',
+  'Private agents have one owner, team agents are shared, specialists act for the requester. Ownership grants no extra access or chat privacy. '
+    + 'Schedules/triggers start future work.',
 ].join('\n')
 
 /** Reserved before compaction for the glossary and bounded, name-free current facts. */
