@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nativeChatApiOrigin } from './native-chat-origin'
+import { nativeChatApiOrigin, nativeChatGrant } from './native-chat-origin'
 
 test('uses the installed API audience for hosted, same-origin and self-hosted chat', () => {
   assert.equal(nativeChatApiOrigin('https://app.nessie.works/channels'), 'https://api.nessie.works')
@@ -10,4 +10,11 @@ test('uses the installed API audience for hosted, same-origin and self-hosted ch
   for (const value of ['https://user@api.example', 'https://api.example/prefix', 'http://other.example', 'invalid']) {
     assert.equal(nativeChatApiOrigin('https://admin.example', value), undefined)
   }
+})
+
+test('the Expo grant contains only the admitted Swift string fields', () => {
+  const fields = { owner: 'owner', path: '/threads', generation: 'generation', userId: 'viewer',
+    token: 'fixture', teamId: 'team', organizationId: 'org', teams: '[]', messageLinkEntry: 'https://admin.test/login' }
+  assert.deepEqual(nativeChatGrant({ ...fields, epoch: 1, apiOrigin: 'https://api.test' }), fields)
+  assert.equal(nativeChatGrant({ ...fields, generation: 1 }), undefined)
 })
