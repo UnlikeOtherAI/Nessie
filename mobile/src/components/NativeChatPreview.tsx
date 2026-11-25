@@ -47,7 +47,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     if (!chatPreviewEnabled || !isNativeFileExportSource(source, ADMIN_URL)) return
     const current = epoch.current ?? ++nextEpoch.current
     epoch.current = current
-    runScript("window.__nessieNativeChatEpoch=" + current + ";window.dispatchEvent(new Event('nessie:native-chat-ready'));")
+    const notifyReady = "window.dispatchEvent(new Event('nessie:native-chat-ready'));"
+    runScript('window.__nessieNativeChatEpoch=' + current + ';' + notifyReady)
   }
   const retire = useCallback(() => {
     epoch.current = undefined
@@ -57,7 +58,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const { owner, epoch: sourceEpoch, retire: remove, bounds, model, revision } = raw as {
-      owner: string; epoch?: number; retire?: boolean; bounds?: ColumnBounds; model?: { entries?: unknown[] }; revision: number
+      owner: string; epoch?: number; retire?: boolean; bounds?: ColumnBounds
+      model?: { entries?: unknown[] }; revision: number
     }
     if (typeof owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(owner)) return
     if (!epoch.current || sourceEpoch !== epoch.current || !Number.isSafeInteger(revision)
@@ -86,7 +88,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     if (data.retire) {
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
-    } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin && [data.path, data.userId, data.token, data.teamId, data.organizationId, data.generation]
+    } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin
+      && [data.path, data.userId, data.token, data.teamId, data.organizationId, data.generation]
       .every(value => typeof value === 'string' && value.length > 0)) {
       chatModule.admit(data, chatApiOrigin)
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), { owner: data.owner, path: data.path }])
@@ -117,7 +120,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       ))}
       {screens.map(({ owner, path }) => (
         <Screen key={owner} owner={owner} palette={palette}
-          accessibilityElementsHidden={webMenuOpen} importantForAccessibility={webMenuOpen ? 'no-hide-descendants' : 'auto'}
+          accessibilityElementsHidden={webMenuOpen}
+          importantForAccessibility={webMenuOpen ? 'no-hide-descendants' : 'auto'}
           pointerEvents={webMenuOpen ? 'none' : 'auto'}
           style={[presentsSheet(path) ? styles.account : StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
           onAction={({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
