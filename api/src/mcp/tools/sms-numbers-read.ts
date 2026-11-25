@@ -1,4 +1,5 @@
-import { SmsDigits } from '@nessie/team-admin'
+import { PhoneNumberType } from '@nessie/schemas'
+import { phoneOffersForCountry, SmsDigits } from '@nessie/team-admin'
 import { z } from 'zod'
 import {
   lookupSmsBusinessRegister, readSmsAdminDirectory, readSmsCountries, readSmsEligibility, readSmsInventory,
@@ -27,23 +28,33 @@ export const smsNumberReadTools = (): McpToolDefinition[] => [
   }, {}, (context, _, deps) =>
     readSmsTeamDirectory(deps, configuredSms(context), context.actorContext, selectedSmsTeam(context))),
   smsAdminTool({
-    ...read, name: 'countries', title: 'List SMS numbering countries', openWorld: true,
-    description: 'List countries offering SMS-capable mobile numbers. Check a country with nessie_clients_sms_eligibility.',
-  }, {}, (_, { sms }) => readSmsCountries(sms)),
+    ...read, name: 'countries', title: 'Find phone numbers by country', openWorld: true,
+    description: 'List supported countries. Supply a country code to see current numbers, rental types, text and '
+      + 'call capabilities, and address requirements. An incomplete result means some stock could not be checked. '
+      + 'Check business requirements separately with nessie_clients_sms_eligibility.',
+  }, { country: country.optional() }, async (input, { sms }) => input.country
+    ? phoneOffersForCountry(sms.provider, input.country) : readSmsCountries(sms)),
   smsAdminTool({
-    ...read, name: 'eligibility', title: 'Check SMS country eligibility', openWorld: true,
-    description: 'Read the current carrier requirements for a two-letter country code from nessie_clients_sms_countries.',
-  }, { country }, (input, { sms }) => readSmsEligibility(sms, input.country)),
+    ...read, name: 'eligibility', title: 'Check phone number requirements', openWorld: true,
+    description: 'Read the current business requirements for the country and rental type found with '
+      + 'nessie_clients_sms_countries. The default rental type is mobile.',
+  }, { country, numberType: PhoneNumberType.optional() }, (input, { sms }) =>
+    readSmsEligibility(sms, input.country, input.numberType)),
   smsAdminTool({
     ...read, name: 'register_lookup', title: 'Look up a legal business', openWorld: true,
     description: 'Look up a registration number in the country’s official business register to prefill an SMS application.',
   }, { country, number: z.string().trim().min(1).max(32) }, (input, { sms }) =>
     lookupSmsBusinessRegister(sms, input.country, input.number)),
   smsAdminTool({
-    ...read, name: 'inventory', title: 'Find SMS numbers and prices', openWorld: true,
-    description: 'Find available mobile numbers and final customer prices for an application from '
-      + 'nessie_clients_sms_directory. Set allowCalls to false for SMS-only number setup.',
-  }, { applicationId: z.string().uuid(), digits: SmsDigits.optional(), allowCalls: z.boolean().optional() },
-  (input, { sms, actor }) =>
-    readSmsInventory(sms, actor, input.applicationId, input.digits, input.allowCalls !== false)),
+    ...read, name: 'inventory', title: 'Find phone numbers and prices', openWorld: true,
+    description: 'Find current stock and customer quotes for the application’s country and rental type. '
+      + 'Use requireSms or requireVoice to show only numbers supporting the selected capabilities. '
+      + 'Omit both to see all uses. An accepted monthly quote is required for checkout.',
+  }, { applicationId: z.string().uuid(), digits: SmsDigits.optional(), requireSms: z.boolean().optional(),
+    requireVoice: z.boolean().optional(), allowCalls: z.boolean().optional().describe('Legacy call-capability filter.') },
+  async (input, { sms, actor }) => {
+    const stock = await readSmsInventory(sms, actor, input.applicationId, input.digits,
+      input.requireVoice === true || input.allowCalls === true)
+    return input.requireSms ? { ...stock, numbers: stock.numbers.filter((number) => number.sms) } : stock
+  }),
 ]
