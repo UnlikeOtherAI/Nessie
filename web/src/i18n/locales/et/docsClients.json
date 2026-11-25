@@ -9,6 +9,7 @@
     "title": "Kust seda leida",
     "items": [
       "Vajuta põhinavigatsioonis <strong>Kliendid</strong>. See avaneb vahekaardil <strong>Ülevaade</strong>.",
+      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde.",
       "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
       "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",
       "Kogu meeskonna seaded asuvad jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Kanalid</strong>, <strong>Salvestatud vastused</strong> ja <strong>Keeled ja tõlge</strong>."

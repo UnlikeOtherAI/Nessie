@@ -38,6 +38,24 @@ try {
     try {
       await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
+      const calendars = menu.getByRole('button', { name: 'Calendars', exact: true })
+      const calendarOverview = menu.locator('#sidebar-nav-calendars a[href="/calendar"]')
+      await calendars.waitFor()
+      assert(await calendars.evaluate((button) => button.closest('section').nextElementSibling
+        ?.querySelector('.sidebar-menu-header [data-menu-part="label"]')?.textContent) === 'Outbox',
+        'Calendars must sit directly above Outbox')
+      assert(await calendars.getAttribute('aria-expanded') === 'false', 'Calendars must start collapsed')
+      assert(await calendarOverview.count() === 0, 'Calendar Overview is visible before expanding')
+      await calendars.click()
+      await calendarOverview.waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await calendarOverview.waitFor()
+      assert(await calendars.getAttribute('aria-expanded') === 'true', 'Reload closed Calendars')
+      await calendars.click()
+      await calendarOverview.waitFor({ state: 'detached' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await calendars.waitFor()
+      assert(await calendars.getAttribute('aria-expanded') === 'false', 'Reload opened Calendars')
       const inbox = menu.getByRole('button', { name: 'Inbox', exact: true })
       const contacts = menu.getByRole('button', { name: 'Contacts', exact: true })
       const inboxMine = menu.locator('a[href="/comms/inbox?view=mine"]')
@@ -63,20 +81,20 @@ try {
         chevrons: header.querySelectorAll('.sidebar-menu-chevron').length,
         uppercase: getComputedStyle(header.querySelector('[data-menu-part="label"]')).textTransform,
       })))
-      // Outbox, Inbox, Newsletter, Outreach, Contacts, Businesses and Mailboxes.
-      assert(headerStyle.length === 7 && headerStyle.every((header) => header.chevrons === 1
+      // Calendars, Outbox, Inbox, Newsletter, Outreach, Contacts, Businesses and Mailboxes.
+      assert(headerStyle.length === 8 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
       for (const destination of [dashboard]) {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
-      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 1,
+      const inboxLifecycle = menu.getByRole('button', { name: 'LIFECYCLE', exact: true })
+      assert(await inboxLifecycle.count() === 1,
         'Inbox must own the only Lifecycle subsection')
       const lifecycle = menu.getByRole('button', { name: /^(Show|Hide) lifecycle stages$/ })
       assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'People\'s stages must start collapsed')
-      const inboxLifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
-      const accounts = menu.getByRole('button', { name: 'Accounts', exact: true })
+      const accounts = menu.getByRole('button', { name: 'ACCOUNTS', exact: true })
       const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
       assert(await lead.count() === 0, 'People\'s stages are visible before expanding')
       const chevronPosition = await lifecycle.evaluate((button) => {

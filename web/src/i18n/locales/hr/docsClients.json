@@ -9,6 +9,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "Pritisnite <strong>Clients</strong> u glavnoj navigaciji. Otvara se na <strong>Nadzorna ploča</strong>.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju.",
       "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
       "Postavke za cijeli tim nalaze se pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong> i <strong>Jezici i prijevod</strong>."

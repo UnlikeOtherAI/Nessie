@@ -152,7 +152,7 @@ Disclosure: this read is the exception named in
 The work team's page (`/calendar`, `TeamCalendarPage`,
 `admin/src/components/features/team-calendar/`): who is free, one row per
 person with time across. It is a page of the Clients section, listed in its
-sidebar as Overview under Calendars, after Businesses:
+sidebar as Overview under Calendars, immediately above Outbox.
 
 - **Not a rail section.** The native apps accept only the section ids they
   know, so a new rail section would need a native release.
@@ -201,7 +201,7 @@ sidebar as Overview under Calendars, after Businesses:
   (`?calendar=<id>&view=week`): its own lane, the people its events on screen
   name, and no Free for all, which is the overview's question. The line above
   the grid names what the page is narrowed to and has Show all calendars. The
-  section folds like the other Clients sections, remembered on the device.
+  section starts collapsed and remembers the reader's choice on the device.
 - **Doorways.** The Clients sidebar › Calendars › Overview; Settings › Connected accounts
   › Email › "Open the team's calendar"; and any address
   `/calendar?schedule=1&guest=<address>`, which opens Schedule a meeting once

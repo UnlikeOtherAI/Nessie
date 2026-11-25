@@ -9,6 +9,7 @@
     "title": "Så hittar du det",
     "items": [
       "Tryck på <strong>Clients</strong> i huvudnavigeringen. Den öppnas på <strong>Översikt</strong>.",
+      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten.",
       "Clients-menyn har <strong>Inkorg</strong> med <strong>Alla</strong>, <strong>Mina</strong> och <strong>Ej tilldelade</strong>, sedan en rad per kanal under <strong>Konton</strong> och en per steg under <strong>Livscykel</strong>. Dina personliga kanaler är markerade med <strong>Endast du</strong>, och plustecknet bredvid <strong>Inkorg</strong> öppnar <strong>Lägg till kanal</strong>.",
       "<strong>Uppgifter</strong>, överst i menyn, listar de uppföljningar ditt team måste göra.",
       "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Sparade svar</strong> och <strong>Språk och översättning</strong>."
