@@ -111,7 +111,10 @@ never reinterpreted as DeepCRM IDs; their record links require a reviewed migrat
 `GET /api/comms/crm-authorities` and the integrated products read prepare a
 missing connection through `automaticallyConnectDeepCrm`. The first eligible
 owner/admin session prepares DeepCRM's standard schema and projects its own
-`tools/list`, with that person as the sync identity. Ordinary members can obtain
+`tools/list`, with that person as the sync identity. On the Clients read it also
+adds the standard Clients record types (Locations and the rest) to new and
+existing teams ([Clients CRM](clients-crm-records.md#standard-record-types-are-installed-automatically)).
+Ordinary members can obtain
 the scoped binding but cannot borrow an administrator's authority for schema
 provisioning. UOA and DeepCRM continue to enforce the caller's live access.
 A failed preparation leaves no partial tool projection and retries on the next
