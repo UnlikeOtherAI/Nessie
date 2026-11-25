@@ -9,6 +9,7 @@
     "title": "Къде да го намерите",
     "items": [
       "Натиснете <strong>Clients</strong> в основната навигация. Отваря се на <strong>Табло</strong>.",
+      "Отворете <strong>Calendars</strong> точно над <strong>Outbox</strong>. Разделът по подразбиране е свит и запомня избора ви на това устройство.",
       "В менюто Clients има <strong>Входящи</strong> с <strong>Всички</strong>, <strong>Мои</strong> и <strong>Неназначени</strong>, после по един ред за всеки канал под <strong>Акаунти</strong> и по един за всеки етап в <strong>Жизнен цикъл</strong>. Личните ви канали са маркирани с <strong>Само вие</strong>, а знакът + до <strong>Входящи</strong> отваря <strong>Добави канал</strong>.",
       "<strong>Задачи</strong>, в горната част на менюто, изброява последващите действия, които екипът ви трябва да извърши.",
       "Настройките за целия екип са под <strong>Admin</strong> › <strong>Clients</strong>: <strong>Канали</strong>, <strong>Запазени отговори</strong> и <strong>Езици и превод</strong>."

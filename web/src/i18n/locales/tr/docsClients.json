@@ -9,6 +9,7 @@
     "title": "Nerede bulunur",
     "items": [
       "Ana gezinmede <strong>Clients</strong>’a basın. <strong>Gösterge paneli</strong>’nde açılır.",
+      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar.",
       "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
       "Tüm ekip için ayarlar <strong>Yönetici</strong> › <strong>Clients</strong> altındadır: <strong>Kanallar</strong>, <strong>Kayıtlı yanıtlar</strong> ve <strong>Diller ve çeviri</strong>."

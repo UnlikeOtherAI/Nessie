@@ -9,6 +9,7 @@
     "title": "場所",
     "items": [
       "メインのナビゲーションで<strong>Clients</strong>を押します。最初に<strong>ダッシュボード</strong>が開きます。",
+      "<strong>Outbox</strong> のすぐ上にある <strong>Calendars</strong> を開きます。このセクションは初期状態では折りたたまれており、開閉の設定はこのデバイスに保存されます。",
       "Clientsメニューには、<strong>受信トレイ</strong>の下に<strong>すべて</strong>、<strong>自分のもの</strong>、<strong>未割り当て</strong>があります。<strong>アカウント</strong>の下には各チャンネルの行、<strong>ライフサイクル</strong>の下には各段階の行が表示されます。個人用チャンネルには<strong>自分のみ</strong>と表示され、<strong>受信トレイ</strong>の横の +（プラス）から<strong>チャンネルを追加</strong>を開けます。",
       "メニューの上部にある<strong>タスク</strong>には、チームが対応すべきフォローアップが一覧表示されます。",
       "チーム全体の設定は<strong>管理</strong> › <strong>Clients</strong>にあります。<strong>チャンネル</strong>、<strong>保存済みの返信</strong>、<strong>言語と翻訳</strong>があります。"
