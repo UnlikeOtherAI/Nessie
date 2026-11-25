@@ -3,6 +3,7 @@
   "downloads": "Pliki do pobrania",
   "guide": "Instalacja Nessie Computer",
   "macos": {
+    "intelCli": "Wersja wiersza poleceń z kodu źródłowego",
     "heading": "macOS",
     "body": "Wymaga Apple silicon i macOS 15 lub nowszego. Otwórz DMG, przeciągnij Nessie Computer do Aplikacji i uruchom. Gdy pojawi się prośba, zezwól na usługę pomocniczą w tle w Ustawieniach systemowych."
   },

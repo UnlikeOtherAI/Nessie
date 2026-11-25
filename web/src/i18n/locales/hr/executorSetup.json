@@ -3,6 +3,7 @@
   "downloads": "Preuzimanja",
   "guide": "Instalacija Nessie Computer",
   "macos": {
+    "intelCli": "Naredbeni redak iz izvornog koda",
     "heading": "macOS",
     "body": "Potreban je Apple silicon i macOS 15 ili noviji. Otvorite DMG, povucite Nessie Computer u Aplikacije i otvorite ga. Kada se zatraži, dopustite pomoćnu uslugu u pozadini u postavkama sustava."
   },

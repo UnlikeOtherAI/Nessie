@@ -3,6 +3,7 @@
   "downloads": "Downloads",
   "guide": "Installer Nessie Computer",
   "macos": {
+    "intelCli": "Kommandolinjen fra kildekoden",
     "heading": "macOS",
     "body": "Kræver Apple silicon og macOS 15 eller nyere. Åbn DMG-filen, træk Nessie Computer til Programmer, og åbn appen. Tillad baggrundshjælperen i Systemindstillinger, når du bliver bedt om det."
   },

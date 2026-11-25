@@ -3,6 +3,7 @@
   "downloads": "Shkarkime",
   "guide": "Instaloni Nessie Computer",
   "macos": {
+    "intelCli": "Rreshti i komandave nga kodi burimor",
     "heading": "macOS",
     "body": "Kërkon Apple silicon dhe macOS 15 ose më të ri. Hapni DMG, tërhiqni Nessie Computer te Applications dhe hapeni. Kur t’ju kërkohet, lejoni shërbimin ndihmës në sfond te cilësimet e sistemit."
   },

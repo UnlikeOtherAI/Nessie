@@ -3,6 +3,7 @@
   "downloads": "下载",
   "guide": "安装 Nessie Computer",
   "macos": {
+    "intelCli": "从源码构建命令行工具",
     "heading": "macOS",
     "body": "需要 Apple silicon 和 macOS 15 或更高版本。打开 DMG，将 Nessie Computer 拖入“应用程序”，然后打开。出现提示时，请在系统设置中允许后台辅助服务。"
   },

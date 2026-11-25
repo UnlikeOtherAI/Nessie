@@ -3,6 +3,7 @@
   "downloads": "Baixades",
   "guide": "Instal·lar Nessie Computer",
   "macos": {
+    "intelCli": "Línia d’ordres des del codi font",
     "heading": "macOS",
     "body": "Cal Apple silicon i macOS 15 o posterior. Obriu el DMG, arrossegueu Nessie Computer a Aplicacions i obriu-lo. Quan se us demani, permeteu el servei auxiliar en segon pla a Configuració del Sistema."
   },

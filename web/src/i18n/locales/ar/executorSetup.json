@@ -3,6 +3,7 @@
   "downloads": "التنزيلات",
   "guide": "تثبيت Nessie Computer",
   "macos": {
+    "intelCli": "سطر الأوامر من المصدر",
     "heading": "macOS",
     "body": "يتطلب Apple silicon وmacOS 15 أو أحدث. افتح ملف DMG واسحب Nessie Computer إلى التطبيقات، ثم افتحه. اسمح بالخدمة المساعدة في الخلفية من إعدادات النظام عند الطلب."
   },

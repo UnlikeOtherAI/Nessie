@@ -3,6 +3,7 @@
   "downloads": "Lataukset",
   "guide": "Asenna Nessie Computer",
   "macos": {
+    "intelCli": "Komentorivi lähdekoodista",
     "heading": "macOS",
     "body": "Vaatii Apple siliconin ja macOS 15:n tai uudemman. Avaa DMG, vedä Nessie Computer Ohjelmat-kansioon ja avaa se. Salli taustalla toimiva apupalvelu Järjestelmäasetuksissa pyydettäessä."
   },

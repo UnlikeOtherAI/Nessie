@@ -3,6 +3,7 @@
   "downloads": "Downloads",
   "guide": "Nessie Computer installeren",
   "macos": {
+    "intelCli": "Opdrachtregelversie uit de broncode",
     "heading": "macOS",
     "body": "Vereist Apple silicon en macOS 15 of nieuwer. Open de DMG, sleep Nessie Computer naar Apps en open de app. Sta de achtergrondhulp toe in Systeeminstellingen wanneer daarom wordt gevraagd."
   },

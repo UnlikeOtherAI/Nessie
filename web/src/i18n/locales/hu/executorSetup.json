@@ -3,6 +3,7 @@
   "downloads": "Letöltések",
   "guide": "A Nessie Computer telepítése",
   "macos": {
+    "intelCli": "Parancssor forráskódból",
     "heading": "macOS",
     "body": "Apple silicon és macOS 15 vagy újabb szükséges. Nyissa meg a DMG-fájlt, húzza a Nessie Computert az Alkalmazások mappába, majd nyissa meg. Kérésre engedélyezze a háttérszolgáltatást a Rendszerbeállításokban."
   },

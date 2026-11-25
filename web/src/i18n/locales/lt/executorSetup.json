@@ -3,6 +3,7 @@
   "downloads": "Atsisiuntimai",
   "guide": "Įdiegti Nessie Computer",
   "macos": {
+    "intelCli": "Komandų eilutė iš pirminio kodo",
     "heading": "macOS",
     "body": "Reikia Apple silicon ir macOS 15 arba naujesnės versijos. Atidarykite DMG, nutempkite Nessie Computer į Applications ir paleiskite. Kai prašoma, sistemos nustatymuose leiskite foninę pagalbinę tarnybą."
   },

@@ -3,6 +3,7 @@
   "downloads": "ダウンロード",
   "guide": "Nessie Computer のインストール",
   "macos": {
+    "intelCli": "ソースからコマンドライン版をビルド",
     "heading": "macOS",
     "body": "Apple silicon と macOS 15 以降が必要です。DMG を開き、Nessie Computer を「アプリケーション」にドラッグして起動します。確認が表示されたら、システム設定でバックグラウンドの補助サービスを許可してください。"
   },

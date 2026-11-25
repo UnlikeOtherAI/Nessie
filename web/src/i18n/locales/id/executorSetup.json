@@ -3,6 +3,7 @@
   "downloads": "Unduhan",
   "guide": "Instal Nessie Computer",
   "macos": {
+    "intelCli": "Baris perintah dari kode sumber",
     "heading": "macOS",
     "body": "Memerlukan Apple silicon dan macOS 15 atau lebih baru. Buka DMG, seret Nessie Computer ke Applications, lalu buka. Izinkan layanan pembantu di latar belakang melalui Pengaturan Sistem saat diminta."
   },

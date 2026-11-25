@@ -3,6 +3,7 @@
   "downloads": "Niðurhal",
   "guide": "Setja upp Nessie Computer",
   "macos": {
+    "intelCli": "Skipanalína úr frumkóða",
     "heading": "macOS",
     "body": "Krefst Apple silicon og macOS 15 eða nýrra. Opnaðu DMG-skrána, dragðu Nessie Computer í Applications og opnaðu forritið. Leyfðu hjálparþjónustunni að keyra í bakgrunni í kerfisstillingum þegar beðið er um það."
   },

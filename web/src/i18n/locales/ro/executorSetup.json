@@ -3,6 +3,7 @@
   "downloads": "Descărcări",
   "guide": "Instalarea Nessie Computer",
   "macos": {
+    "intelCli": "Linie de comandă din codul sursă",
     "heading": "macOS",
     "body": "Necesită Apple silicon și macOS 15 sau mai nou. Deschideți DMG, trageți Nessie Computer în Applications și deschideți aplicația. La cerere, permiteți serviciul auxiliar în fundal din configurările sistemului."
   },

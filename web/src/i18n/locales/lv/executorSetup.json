@@ -3,6 +3,7 @@
   "downloads": "Lejupielādes",
   "guide": "Nessie Computer instalēšana",
   "macos": {
+    "intelCli": "Komandrinda no pirmkoda",
     "heading": "macOS",
     "body": "Nepieciešams Apple silicon un macOS 15 vai jaunāka versija. Atveriet DMG, ievelciet Nessie Computer mapē Applications un atveriet to. Pēc pieprasījuma sistēmas iestatījumos atļaujiet fona palīgpakalpojumu."
   },

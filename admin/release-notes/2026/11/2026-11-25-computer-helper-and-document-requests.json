@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "title": "Nessie Computer shows when a team is connecting or the Mac is waiting for updates",
+  "title": "Nessie Computer shows when a team is connecting and lets you respond to document requests",
   "changes": [
-    "Teams on a Mac show Connecting while they start or reconnect to Nessie. Settings tells you when it is waiting for the update helper and when Nessie will retry an update check.",
+    "On Mac and Windows, teams show Connecting while they start or reconnect. Settings shows when the update helper is still checking. Teams keep sending heartbeats during a slow check.",
+    "Intel Macs running macOS Monterey 12 or later can run the command line from source and share workspace files with a team.",
     "Document sync requests offer Details, Allow and Decline. Allow opens the signed-in owner’s approval screen. Decline turns off sync for that team on this computer."
   ]
 }

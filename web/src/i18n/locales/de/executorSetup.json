@@ -3,6 +3,7 @@
   "downloads": "Downloads",
   "guide": "Nessie Computer installieren",
   "macos": {
+    "intelCli": "Befehlszeile aus dem Quellcode",
     "heading": "macOS",
     "body": "Erfordert Apple silicon und macOS 15 oder neuer. Öffnen Sie die DMG-Datei, ziehen Sie Nessie Computer in Programme und öffnen Sie die App. Erlauben Sie bei Aufforderung den Hintergrunddienst in den Systemeinstellungen."
   },

@@ -3,6 +3,7 @@
   "downloads": "Allalaadimised",
   "guide": "Nessie Computeri paigaldamine",
   "macos": {
+    "intelCli": "Käsurida lähtekoodist",
     "heading": "macOS",
     "body": "Vajab Apple siliconi ja macOS 15 või uuemat. Avage DMG, lohistage Nessie Computer kausta Applications ja avage rakendus. Küsimise korral lubage taustal töötav abiteenus süsteemiseadetes."
   },

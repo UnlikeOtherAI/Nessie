@@ -3,6 +3,7 @@
   "downloads": "Download",
   "guide": "Installare Nessie Computer",
   "macos": {
+    "intelCli": "Riga di comando dal codice sorgente",
     "heading": "macOS",
     "body": "Richiede Apple silicon e macOS 15 o successivo. Apri il DMG, trascina Nessie Computer in Applicazioni e aprilo. Quando richiesto, autorizza il servizio in background nelle Impostazioni di Sistema."
   },

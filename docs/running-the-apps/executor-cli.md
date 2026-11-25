@@ -6,7 +6,7 @@ source checkout.
 
 ## macOS
 
-The CLI requires macOS 15 or later on Apple Silicon:
+For the released CLI on Apple silicon, use macOS 15 or later:
 
 ```sh
 brew install unlikeotherai/tap/nessie-executor
@@ -23,6 +23,12 @@ brew install --cask unlikeotherai/tap/nessie-executor-app
 Choose the interface you want to use. Run one supervisor for each pairing.
 In the executor app, **Settings → Open Nessie Computer when I log in**
 controls automatic startup.
+
+Intel Macs running macOS Monterey 12 or later can run the command line from
+the [public source checkout](../../executor/CONTRIBUTING.md#intel-mac-command-line).
+Use `pnpm start add` to request a pairing code and `pnpm start status` to
+check it. Shared workspace files and configured MCP servers work without a
+guest VM. Automatic startup at login requires the signed Intel CLI package.
 
 ## Debian and Ubuntu
 

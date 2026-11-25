@@ -3,6 +3,7 @@
   "downloads": "Изтегляния",
   "guide": "Инсталиране на Nessie Computer",
   "macos": {
+    "intelCli": "Команден ред от изходния код",
     "heading": "macOS",
     "body": "Изисква Apple silicon и macOS 15 или по-нова версия. Отворете DMG, преместете Nessie Computer в Applications и го отворете. При подкана разрешете фоновата помощна услуга в системните настройки."
   },
