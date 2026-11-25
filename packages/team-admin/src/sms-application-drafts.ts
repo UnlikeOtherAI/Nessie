@@ -1,5 +1,6 @@
 import { syncSmsApplicationStatus } from './sms-application-review.js'
 import { z } from 'zod'
+import { PhoneNumberType } from '@nessie/schemas'
 import { SmsCountryCode } from './sms-provider-request.js'
 import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
@@ -8,15 +9,17 @@ import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplication
 import { smsApplicant } from './sms-applicant-fields.js'
 import { stableStringify } from '@nessie/db'
 
-const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
+const Create = z.object({ country: SmsCountryCode, numberType: PhoneNumberType.optional(),
+  businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
 export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Create>) => {
   const input = Create.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
-  const regulations = await smsRegulations(deps.provider, input.country)
+  const numberType = input.numberType ?? 'mobile'
+  const regulations = await smsRegulations(deps.provider, input.country, numberType)
   if (regulations.length > 1) throw new SmsDomainError('REGULATORY_METADATA_AMBIGUOUS')
   const regulation = regulations[0]
-  if (!regulation && !await deps.noBundleRequired(input.country)) throw new SmsDomainError(
+  if (!regulation && (numberType !== 'mobile' || !await deps.noBundleRequired(input.country))) throw new SmsDomainError(
     'REGULATORY_METADATA_UNAVAILABLE')
   const mapped = regulation ? smsRegulatoryRequirements(regulation) : null
   return deps.prisma.$transaction(async (tx) => {
@@ -28,10 +31,13 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
     } }) : null
     if (!business) throw new SmsDomainError('BUSINESS_REQUIRED')
     // A cancelled application is history; the business may apply again for the country.
-    const prior = await tx.smsApplication.findFirst({ where: { businessId: business.id, country: input.country,
+    const scope = { businessId: business.id, country: input.country, numberType }
+    const lock = `sms-application:${business.id}:${input.country}:${numberType}`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lock}))`
+    const prior = await tx.smsApplication.findFirst({ where: { ...scope,
       status: { not: 'cancelled' } } })
     if (prior) return prior
-    const application = await tx.smsApplication.create({ data: { businessId: business.id, country: input.country,
+    const application = await tx.smsApplication.create({ data: { ...scope,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
       fields: regulation ? smsApplicationFields(regulation,
         Object.fromEntries(Object.entries(z.record(z.string()).parse(business.details))
@@ -61,7 +67,7 @@ export const saveSmsApplicationDraft = async (
     organizationId: actor.organizationId, businessDetails })
   let internalKeys: string[] = []
   if (observed.regulationSid) {
-    const regulation = (await smsRegulations(deps.provider, observed.country))
+    const regulation = (await smsRegulations(deps.provider, observed.country, observed.numberType))
       .find((entry) => entry.sid === observed.regulationSid)
     if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
     const mapped = smsRegulatoryRequirements(regulation, applicant)
