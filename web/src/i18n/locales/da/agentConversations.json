@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Markér alt som læst",
+    "text": "Åbn Tråde eller Ulæste beskeder i menuen Kanaler, og vælg »Markér alt som læst« øverst. Du kan også højreklikke på et menupunkt for at nulstille dets antal ulæste beskeder."
+  },
   "intro": "Du arbejder med en agent, ligesom du ville med en kollega: du spørger i en samtale eller en kanal, den udfører arbejdet og svarer dér. Mens den arbejder, kan du følge med, tilføje noget, den bør vide, eller stoppe den. Når den har brug for en beslutning, spørger den dig på et kort.",
   "where": {
     "title": "Sådan finder du den",

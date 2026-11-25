@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Tandai semua sebagai sudah dibaca",
+    "text": "Di menu Saluran, buka Utas atau Pesan belum dibaca dan pilih “Tandai semua sebagai sudah dibaca” di bagian atas. Anda juga dapat mengeklik kanan item menu untuk mengosongkan penghitung pesan belum dibaca pada item tersebut."
+  },
   "intro": "Anda bekerja dengan agen seperti bekerja dengan rekan kerja: Anda bertanya dalam percakapan atau saluran, agen mengerjakan tugasnya dan menjawab di sana. Selama agen bekerja, Anda dapat mengamati, menambahkan sesuatu yang perlu ia ketahui, atau menghentikannya. Jika ia membutuhkan keputusan, ia akan bertanya kepada Anda melalui kartu.",
   "where": {
     "title": "Di mana menemukannya",

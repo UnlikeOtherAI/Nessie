@@ -54,7 +54,10 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     collapsedProjectIds: new Set(),
     getPresence: () => null,
     openFromMenu: record('openFromMenu'),
-    onNavigateAgent: record('agent'),
+    markReadAction: (_scope, count) => ({
+        disabled: count === 0, icon: 'check', id: 'mark-all-read', label: 'Mark all as read', onPress: () => {},
+      }),
+      onNavigateAgent: record('agent'),
     onNavigateChannel: record('channel'),
     onNavigateDm: record('dm'),
     onNavigateNewConversation: record('newConversation'),

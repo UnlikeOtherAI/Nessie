@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Merk alt som lest",
+    "text": "Åpne Tråder eller Uleste meldinger i menyen Kanaler, og velg «Merk alt som lest» øverst. Du kan også høyreklikke på et menyelement for å nullstille telleren for uleste meldinger der."
+  },
   "intro": "Du jobber med en agent slik du jobber med en kollega: du spør i en samtale eller en kanal, den gjør jobben og svarer der. Mens den jobber, kan du følge med, legge til noe den bør vite, eller stoppe den. Når den trenger en avgjørelse, spør den deg på et kort.",
   "where": {
     "title": "Slik finner du den",

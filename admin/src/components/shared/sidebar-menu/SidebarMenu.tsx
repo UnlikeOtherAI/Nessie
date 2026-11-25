@@ -23,6 +23,7 @@ import {
 } from './model'
 import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { preloadSidebarMenuReorder, SidebarMenuChildrenView } from './SidebarMenuList'
+import { useContextAction } from '../../overlays/useContextAction'
 import { SidebarRowMenu } from './SidebarRowMenu'
 
 type SidebarMenuProps = {
@@ -62,6 +63,7 @@ const Header = ({
   onToggle: () => void
 }) => {
   const header = group.header
+  const contextAction = useContextAction(header?.label ?? '', header?.contextAction)
   if (!header) return null
   const collapsible = header.collapsible !== false
   const unread = expanded ? undefined : header.unreadWhenCollapsed
@@ -94,6 +96,7 @@ const Header = ({
     >
       {collapsible ? (
         <button
+          {...contextAction.gestures}
           aria-controls={listId}
           aria-expanded={expanded}
           className="sidebar-menu-header-press"
@@ -107,6 +110,7 @@ const Header = ({
       ) : (
         <h2 className="sidebar-menu-header-press" data-static="true">{title}</h2>
       )}
+      {contextAction.menu}
       {header.menu ? (
         <SidebarRowMenu icon="plus" items={header.menu.items} label={header.menu.label} rowId={`header:${group.id}`} />
       ) : header.action ? (

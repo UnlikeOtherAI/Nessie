@@ -3,14 +3,16 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
+import { useContextAction } from '../components/overlays/useContextAction'
 import { EmptyState } from '../components/shared/EmptyState'
 import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
 import { Row, RowList } from '../components/shared/RowList'
+import { useBulkRead } from '../facades/threads/bulk-read'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { Pill } from '../components/primitives/Pill'
 import { formatRelativeTime } from '../i18n/formatters'
-import { useUnreadMessages } from '../facades/threads/unread-messages'
+import { useUnreadMessages, type UnreadMessageRecord } from '../facades/threads/unread-messages'
 
 const MessageIcon = () => (
   <span
@@ -24,24 +26,64 @@ const MessageIcon = () => (
   </span>
 )
 
-export const UnreadMessagesPage = () => {
+const UnreadMessageRow = ({
+  item, bulkRead,
+}: { item: UnreadMessageRecord; bulkRead: ReturnType<typeof useBulkRead> }) => {
   const { t, i18n } = useTranslation('inbox')
   const navigate = useOpenRoute()
+  const context = useContextAction(item.channelLabel, item.latestMessage.restricted ? undefined : {
+    disabled: bulkRead.isPending,
+    icon: 'check',
+    id: 'mark-all-read',
+    label: t('markAllRead'),
+    onPress: () => bulkRead.markAllRead({ kind: 'messages', channelIds: [item.channelId], threadId: item.threadId }),
+  })
+  const preview = item.latestMessage.restricted ? t('unread.restricted')
+    : item.latestMessage.deleted ? t('unread.deleted')
+    : item.latestMessage.content || t('unread.newMessage')
+
+  return (
+    <>
+      <Row
+        gestures={context.gestures}
+        leading={<MessageIcon />}
+        onClick={() => void navigate(item.href)}
+        subtitle={preview}
+        title={item.channelLabel}
+        trailing={
+          <span className="flex flex-col items-end gap-1">
+            <span className="text-xs text-[color:var(--tx3)]">
+              {formatRelativeTime(item.latestMessage.createdAt, i18n.resolvedLanguage ?? i18n.language)}
+            </span>
+            <Pill height="control" radius="capsule" size="sm" tone="accent">
+              {item.unreadCount}
+            </Pill>
+          </span>
+        }
+      />
+      {context.menu}
+    </>
+  )
+}
+
+export const UnreadMessagesPage = () => {
+  const { t } = useTranslation('inbox')
   const [searchParams] = useSearchParams()
   const channelId = searchParams.get('channelId') || undefined
   const unreadMessages = useUnreadMessages(channelId)
+  const bulkRead = useBulkRead()
   const items = unreadMessages.data ?? []
-  const previewFor = (item: {
-    latestMessage: { content: string; deleted?: true; restricted?: true }
-  }): string => {
-    if (item.latestMessage.restricted) return t('unread.restricted')
-    if (item.latestMessage.deleted) return t('unread.deleted')
-    return item.latestMessage.content || t('unread.newMessage')
-  }
 
   return (
     <section className="flex h-full min-h-0 flex-col">
-      <ScreenHeader title={t('unread.title')} />
+      <ScreenHeader actions={[{
+        collapse: 'never',
+        disabled: bulkRead.isPending || items.length === 0,
+        id: 'mark-all-read',
+        label: t('markAllRead'),
+        onSelect: () => bulkRead.markAllRead({ kind: 'messages', channelIds: channelId ? [channelId] : undefined }),
+        priority: 70,
+      }]} title={t('unread.title')} />
       <PageBody>
         <QueryState
           errorLabel={t('unread.loadError')}
@@ -56,25 +98,10 @@ export const UnreadMessagesPage = () => {
             ) : (
               <RowList label={t('unread.title')}>
                 {items.map((item) => (
-                  <Row
+                  <UnreadMessageRow
+                    item={item}
                     key={channelId ? item.href : item.channelId}
-                    leading={<MessageIcon />}
-                    onClick={() => void navigate(item.href)}
-                    subtitle={previewFor(item)}
-                    title={item.channelLabel}
-                    trailing={
-                      <span className="flex flex-col items-end gap-1">
-                        <span className="text-xs text-[color:var(--tx3)]">
-                          {formatRelativeTime(
-                            item.latestMessage.createdAt,
-                            i18n.resolvedLanguage ?? i18n.language,
-                          )}
-                        </span>
-                        <Pill height="control" radius="capsule" size="sm" tone="accent">
-                          {item.unreadCount}
-                        </Pill>
-                      </span>
-                    }
+                    bulkRead={bulkRead}
                   />
                 ))}
               </RowList>

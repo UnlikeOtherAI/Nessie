@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Tout marquer comme lu",
+  "markAllReadFailed": "Impossible de marquer ces éléments comme lus. Réessayez.",
   "alerts": {
     "acceptFailed": "Impossible d’accepter cette invitation. Réessayez.",
     "title": "Alertes",

@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Marca-ho tot com a llegit",
+    "text": "Des del menú Canals, obre Fils o Missatges no llegits i tria «Marca-ho tot com a llegit» a la part superior. També pots fer clic amb el botó dret en un element del menú per esborrar-ne el recompte de no llegits."
+  },
   "intro": "Treballes amb un agent com ho fas amb un company: li demanes en una conversa o un canal, fa la feina i respon allà mateix. Mentre treballa, pots mirar-ho, afegir-hi alguna cosa que hauria de saber o aturar-lo. Quan necessita una decisió, t'ho demana en una targeta.",
   "where": {
     "title": "On trobar-ho",

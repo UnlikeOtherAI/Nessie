@@ -62,7 +62,10 @@ const renderChannelsMenu = (shown: Partial<ChannelsMenuInput>): string =>
               collapsedProjectIds: new Set(),
               getPresence: () => null,
               openFromMenu: nothing,
-              onNavigateAgent: nothing,
+              markReadAction: (_scope, count) => ({
+        disabled: count === 0, icon: 'check', id: 'mark-all-read', label: 'Mark all as read', onPress: () => {},
+      }),
+      onNavigateAgent: nothing,
               onNavigateChannel: nothing,
               onNavigateDm: nothing,
               onNavigateNewConversation: nothing,

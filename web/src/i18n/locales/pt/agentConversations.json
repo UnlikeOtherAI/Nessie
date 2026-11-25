@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Marcar tudo como lido",
+    "text": "No menu Canais, abra Conversas ou Mensagens não lidas e escolha «Marcar tudo como lido» no topo. Também pode clicar com o botão direito num item do menu para limpar o respetivo contador de mensagens não lidas."
+  },
   "intro": "Trabalha com um agente da mesma forma que trabalha com um colega: pergunta numa conversa ou num canal, ele faz o trabalho e responde ali. Enquanto trabalha, pode acompanhá-lo, acrescentar algo que deva saber ou pará-lo. Quando precisa de uma decisão, pergunta-lhe num cartão.",
   "where": {
     "title": "Onde o encontrar",

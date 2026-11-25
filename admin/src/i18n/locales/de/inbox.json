@@ -1,4 +1,6 @@
 {
+  "markAllRead": "Alle als gelesen markieren",
+  "markAllReadFailed": "Die Einträge konnten nicht als gelesen markiert werden. Versuche es erneut.",
   "alerts": {
     "acceptFailed": "Diese Einladung konnte nicht angenommen werden. Bitte erneut versuchen.",
     "title": "Benachrichtigungen",

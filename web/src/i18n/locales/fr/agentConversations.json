@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Tout marquer comme lu",
+    "text": "Dans le menu Canaux, ouvrez Fils ou Messages non lus et choisissez « Tout marquer comme lu » en haut de la page. Vous pouvez aussi faire un clic droit sur un élément du menu pour remettre son compteur de messages non lus à zéro."
+  },
   "intro": "Vous travaillez avec un agent comme avec un collègue : vous lui demandez quelque chose dans une conversation ou un canal, il fait le travail et répond à cet endroit. Pendant qu’il travaille, vous pouvez suivre son avancement, ajouter une information qu’il doit connaître ou l’arrêter. Lorsqu’il a besoin d’une décision, il vous la demande sur une carte.",
   "where": {
     "title": "Où le trouver",

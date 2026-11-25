@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Markera alla som lästa",
+    "text": "Öppna Trådar eller Olästa meddelanden i menyn Kanaler och välj ”Markera alla som lästa” högst upp. Du kan också högerklicka på ett menyalternativ för att nollställa dess räknare för olästa meddelanden."
+  },
   "intro": "Du arbetar med en agent på samma sätt som med en kollega: du frågar i en konversation eller en kanal, den utför arbetet och svarar där. Medan den arbetar kan du följa med, lägga till något den bör veta, eller stoppa den. När den behöver ett beslut frågar den dig på ett kort.",
   "where": {
     "title": "Så hittar du det",
