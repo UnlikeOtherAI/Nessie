@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import os
 import SwiftUI
 
 private final class ChatSessions: ObservableObject {
@@ -41,7 +42,14 @@ public final class NessieChatModule: Module {
         }
       }
       Prop("palette") { (view: ChatSurfaceView, values: [String: String]) in
-        if view.palette.values != values { view.palette.values = values }
+        if view.palette.values != values {
+          localizedChat.withLock { copy in
+            if let language = values["language"], language != copy.language {
+              copy = ChatLocalization(language: language, resources: nativeStrings)
+            }
+          }
+          view.palette.values = values
+        }
       }
       Prop("owner") { (view: ChatSurfaceView, owner: String) in view.show(owner) }
     }
@@ -71,6 +79,16 @@ private struct NativeDestination: View {
     }
   }
 }
+private struct LocalizedChatRoot<Content: View>: View {
+  @ObservedObject var palette: ChatPalette
+  let content: Content
+
+  var body: some View {
+    content.environmentObject(palette)
+      .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
+  }
+}
+
 final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette()
@@ -108,15 +126,15 @@ final class ChatSurfaceView: ExpoView {
     displayedOwner = owner
     if owner.hasPrefix("column/") {
       host.rootView = AnyView(
-        MenuColumnView(state: column) { [weak self] revision, id, target in
+        LocalizedChatRoot(palette: palette, content: MenuColumnView(state: column) { [weak self] revision, id, target in
           self?.onAction(["owner": owner, "columnRevision": revision, "id": id, "value": target])
-        }.environmentObject(palette))
+        }))
       return
     }
     host.rootView = AnyView(
-      NativeDestination(owner: owner) { [weak self] id, value in
+      LocalizedChatRoot(palette: palette, content: NativeDestination(owner: owner) { [weak self] id, value in
         self?.onAction(["owner": owner, "id": id, "value": value])
-      }.environmentObject(palette))
+      }))
   }
 }
 
@@ -124,10 +142,17 @@ private final class ChatBundleMarker {}
 let nativeStrings =
   Bundle(for: ChatBundleMarker.self).url(forResource: "NessieChatStrings", withExtension: "bundle")
   .flatMap(Bundle.init(url:)) ?? Bundle.main
+private let localizedChat = OSAllocatedUnfairLock(
+  initialState: ChatLocalization(language: "en-GB", resources: nativeStrings))
+
 func L(_ key: String) -> String {
-  nativeStrings.localizedString(forKey: key, value: key, table: "NativeChat")
+  localizedChat.withLock { $0.text(key) }
 }
+
 func repliesLabel(_ count: Int) -> String {
-  let language = nativeStrings.preferredLocalizations.first ?? "en"
-  return String(format: L("%lld replies"), locale: Locale(identifier: language), Int64(count))
+  localizedChat.withLock { $0.replies(count) }
+}
+
+func chatLanguageName() -> String {
+  localizedChat.withLock { $0.languageName }
 }
