@@ -624,6 +624,7 @@ try {
     const doorway = await open({ width: 1280 })
     // Mail is a Clients page the Clients introduction never covers, like the calendar itself.
     await goto(doorway.page, '/mail')
+    await doorway.page.getByRole('button', { name: sidebar.calendars, exact: true }).click()
     const calendarsMenu = doorway.page.locator('#sidebar-nav-calendars')
     await calendarsMenu.getByRole('link', { name: sidebar.calendarOverview, exact: true }).click()
     await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
@@ -732,6 +733,7 @@ try {
 
     // The menu lists the new calendar under Calendars; its row narrows the page to it, a week at a time.
     const journeyCalendar = await prisma.nessieCalendar.findFirst({ where: { teamId, name: 'Journey holidays' } })
+    await page.getByRole('button', { name: sidebar.calendars, exact: true }).click()
     const menuRow = page.locator('#sidebar-nav-calendars').getByRole('link', { name: 'Journey holidays', exact: true })
     await menuRow.click()
     await page.waitForURL(`${ADMIN_URL}/calendar?calendar=${journeyCalendar.id}&view=week`)

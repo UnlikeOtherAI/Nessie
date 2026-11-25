@@ -9,6 +9,7 @@
     "title": "Mistä sen löytää",
     "items": [
       "Paina päävalikon <strong>Clients</strong>-kohtaa. Se avautuu <strong>Yleiskatsaukseen</strong>.",
+      "Avaa <strong>Calendars</strong> heti <strong>Outbox</strong>-osion yläpuolelta. Osio on oletuksena supistettu ja muistaa valintasi tällä laitteella.",
       "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>. Henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>, ja <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
       "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",
       "Koko tiimin asetukset ovat kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong>: <strong>Kanavat</strong>, <strong>Tallennetut vastaukset</strong> ja <strong>Kielet ja käännös</strong>."

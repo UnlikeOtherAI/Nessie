@@ -9,6 +9,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "Naciśnij <strong>Clients</strong> w głównej nawigacji. Otwiera się na <strong>Pulpicie</strong>.",
+      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu.",
       "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
       "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
       "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."

@@ -9,6 +9,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "Brúigh <strong>Clients</strong> sa phríomhnascleanúint. Osclaíonn sé ar an <strong>Dashboard</strong>.",
+      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo.",
       "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."

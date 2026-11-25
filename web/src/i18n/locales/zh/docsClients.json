@@ -9,6 +9,7 @@
     "title": "在哪里找到它",
     "items": [
       "在主导航中按下<strong>客户</strong>。它会打开<strong>仪表盘</strong>。",
+      "打开 <strong>Outbox</strong> 正上方的 <strong>Calendars</strong>。此区块默认折叠，并会在这台设备上记住你的选择。",
       "“客户”菜单中有<strong>收件箱</strong>，下设<strong>全部</strong>、<strong>我的</strong>和<strong>未指派</strong>；<strong>账户</strong>下每个渠道各占一行；<strong>生命周期</strong>下每个阶段各占一行。你的个人渠道标有<strong>只有你</strong>，<strong>收件箱</strong>旁边的 + 会打开<strong>添加渠道</strong>。",
       "位于菜单顶部的<strong>任务</strong>列出了你的团队需要完成的跟进事项。",
       "全团队的设置位于<strong>管理后台</strong> › <strong>客户</strong>下：<strong>渠道</strong>、<strong>已保存的回复</strong>以及<strong>语言与翻译</strong>。"
