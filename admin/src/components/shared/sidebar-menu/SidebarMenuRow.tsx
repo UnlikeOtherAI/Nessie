@@ -1,3 +1,6 @@
+import { MenuRowContent } from '../../../lib/interface/catalogue.generated'
+import { bindMenuEntry, type EntryContent, type MenuControl } from '../interface/menu-entry'
+import { ScreenSlots } from '../interface/ScreenSlots'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -29,11 +32,12 @@ const Leading = ({ leading, touch }: { leading: SidebarMenuRow['leading']; touch
   </span>
 )
 
-const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
+const InlineAction = ({ action, index }: { action: SidebarMenuAction; index: number }) => (
   <button
     aria-label={action.label}
     className="sidebar-menu-control"
     data-menu-part="action"
+    data-interface-action={index}
     disabled={action.disabled}
     onClick={() => action.onPress()}
     title={action.label}
@@ -79,38 +83,66 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   }
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
 
+  const entry: EntryContent = {
+    kind: 'row', depth: shape.level, title: row.label, hint: row.hint,
+    icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
+    count: row.count?.text, unread: unread ? String(row.unread) : undefined,
+    badge: row.badge && row.badge.count > 0 ? String(row.badge.count) : undefined,
+    selected: current, expanded: hasDisclosure ? expanded : undefined,
+  }
+  const controls: MenuControl[] = [
+    { role: 'select', label: row.ariaLabel ?? row.label, selector: '[data-menu-part="link"]', disabled: row.disabled },
+  ]
+  if (hasDisclosure) controls.push({ role: 'disclosure', label: (expanded ? labels?.collapse : labels?.expand) ?? row.label,
+    selector: '[data-menu-part="disclosure"]' })
+  if (row.star && !starInMenu) controls.push({ role: 'star', label: row.star.label, selector: '[data-menu-part="star"]' })
+  for (const [index, action] of (row.actions ?? []).entries()) controls.push({ role: 'action', label: action.label,
+    selector: '[data-interface-action="' + index + '"]', disabled: action.disabled })
+  if (menu) controls.push({ role: 'menu', label: menu.label, selector: '[data-menu-part="menu"]' })
   const content = (
-    <>
-      {shape.leading && !title ? <Leading leading={row.leading} touch={touch} /> : null}
-      <span className="sidebar-menu-label" data-menu-part="label">
-        {row.labelNode ?? <span className="truncate">{row.label}</span>}
-        {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
-        {row.labelSuffix}
-      </span>
-      {row.count ? (
-        <span className="sidebar-menu-count" data-menu-part="count" title={row.count.label}>
-          <span aria-hidden="true">{row.count.text}</span>
-          <span className="sr-only">{row.count.label}</span>
+    <ScreenSlots layout={MenuRowContent}>{{
+      leading: (
+        shape.leading && !title ? <Leading leading={row.leading} touch={touch} /> : null
+      ),
+      title: (
+        <span className="sidebar-menu-label" data-menu-part="label">
+          {row.labelNode ?? <span className="truncate">{entry.title}</span>}
+          {row.hint ? <span className="sidebar-menu-hint">{row.hint}</span> : null}
+          {row.labelSuffix}
         </span>
-      ) : null}
-      {unread ? (
-        <span className="sidebar-menu-unread sidebar-unread-count" data-menu-part="unread">
-          {row.unread}
-        </span>
-      ) : null}
-      {row.badge && row.badge.count > 0 ? (
-        <span
-          className="sidebar-menu-badge"
-          data-menu-part="badge"
-          data-testid={row.badge.testId}
-          title={row.badge.label}
-        >
-          <span aria-hidden={Boolean(row.badge.label)}>{row.badge.count}</span>
-          {row.badge.label ? <span className="sr-only">{row.badge.label}</span> : null}
-        </span>
-      ) : null}
-      {row.trailing}
-    </>
+      ),
+      count: (
+        row.count ? (
+          <span className="sidebar-menu-count" data-menu-part="count" title={row.count.label}>
+            <span aria-hidden="true">{entry.count}</span>
+            <span className="sr-only">{row.count.label}</span>
+          </span>
+        ) : null
+      ),
+      unread: (
+        unread ? (
+          <span className="sidebar-menu-unread sidebar-unread-count" data-menu-part="unread">
+            {entry.unread}
+          </span>
+        ) : null
+      ),
+      badge: (
+        row.badge && row.badge.count > 0 ? (
+          <span
+            className="sidebar-menu-badge"
+            data-menu-part="badge"
+            data-testid={row.badge.testId}
+            title={row.badge.label}
+          >
+            <span aria-hidden={Boolean(row.badge.label)}>{entry.badge}</span>
+            {row.badge.label ? <span className="sr-only">{row.badge.label}</span> : null}
+          </span>
+        ) : null
+      ),
+      trailing: (
+        row.trailing
+      ),
+    }}</ScreenSlots>
   )
 
   const pressProps = {
@@ -142,6 +174,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   return (
     <div
       className="sidebar-menu-row"
+      ref={bindMenuEntry(entry, controls)}
       data-disabled={row.disabled ? 'true' : undefined}
       data-emphasis={row.emphasis}
       data-lead-in-slot={leadInSlot ? 'true' : undefined}
@@ -176,7 +209,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
           <Icon filled={row.star.starred} name="star" size="sm" />
         </button>
       ) : null}
-      {row.actions?.map((action) => <InlineAction action={action} key={action.id} />)}
+      {row.actions?.map((action, index) => <InlineAction action={action} index={index} key={action.id} />)}
       {menu ? (
         'items' in menu
           ? <SidebarRowMenu items={menu.items} label={menu.label} rowId={row.id} />

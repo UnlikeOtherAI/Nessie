@@ -1,3 +1,4 @@
+import { buildChannelMessagePath } from '@nessie/schemas'
 import { useEffect, useRef } from 'react'
 import { readNativeShellInfo } from '../../lib/native-shell'
 import { readTeamContentContext, isCurrentTeamContent } from '../../lib/team-content-context'
@@ -8,10 +9,11 @@ import { useTeamSelect } from './useTeamSelect'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
+const uuidPattern = new RegExp('^' + uuid + '$', 'i')
 const room = new RegExp('^/channels/' + uuid + '(?:/threads/' + uuid + '(?:/replies/' + uuid + ')?)?/?$', 'i')
 const roomSection = new RegExp('^/channels/' + uuid + '/(?:files|info|search)/?$', 'i')
 export function isIphoneChatRoute(path: string) {
-  return readNativeShellInfo()?.chatPreview === 2 && (path === '/channels' || path === '/threads'
+  return readNativeShellInfo()?.chatPreview === 2 && (path === '/channels/new' || path === '/threads'
     || path === '/unread-messages' || room.test(path) || roomSection.test(path))
 }
 
@@ -23,7 +25,7 @@ const post = (data: object) => {
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
 export function NativeIphoneChat({ path, close, logout }: {
-  path: string; close?: () => void; logout: () => void
+  path: string; close?: () => void; logout?: () => void
 }) {
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
@@ -48,6 +50,15 @@ export function NativeIphoneChat({ path, close, logout }: {
         select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentTeamContent(scope) || info?.owner !== owner) return
+      if (info.id === 'present-message') {
+        const [channelId, threadId, rootMessageId, messageId, extra] = info.value.split('/')
+        if (!channelId || !threadId || !rootMessageId || !messageId || extra !== undefined) return
+        if (![channelId, threadId, rootMessageId, messageId].every(part => uuidPattern.test(part))) return
+        void open(buildChannelMessagePath({ channelId, threadId, rootMessageId, messageId }), {
+          state: { interfaceChatPresenter: 'web', highlightMessageId: messageId },
+        })
+        return
+      }
       if (info.id === 'accounts' || info.id === 'switch-account') {
         void listSignedInAccounts().then(async accounts => {
           if (!isCurrentTeamContent(scope)) return
@@ -67,10 +78,10 @@ export function NativeIphoneChat({ path, close, logout }: {
       }
       if (info.id === 'focus' && !current.current.updating) current.current.toggleFocusMode()
       if (info.id === 'close') close?.()
-      if (info.id === 'logout') { close?.(); logout() }
+      if (info.id === 'logout') { close?.(); logout?.() }
       if (info.id === 'renew' && sessionMode === 'renewable') void refreshAccessToken().catch(retire)
       if (info.id === 'navigate' && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        close?.()
+        if (path !== '/channels/new') close?.()
         void open(info.value)
       }
     }

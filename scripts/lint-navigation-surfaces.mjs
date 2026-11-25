@@ -16,6 +16,7 @@
 // so it runs anywhere `node` does; `admin/test/navigation-surfaces-total.test.ts` runs the same
 // extraction against the real, executed registry.
 
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -238,5 +239,6 @@ const main = () => {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/compile.mjs'), '--check'], { stdio: 'inherit' })
   main()
 }

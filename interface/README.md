@@ -1,0 +1,41 @@
+# Nessie interface catalogue
+
+Edit a screen in [screens](screens), run `node interface/compile.mjs`, and commit the generated Swift and TypeScript with the JSON. The navigation lint gate checks both copies. The catalogue ships with the clients. Changing a menu layout requires no API change or per-request screen generation.
+
+## From a menu to a native control
+
+The section switcher starts with the selected team's entitled, ordered destinations, including pinned projects. Each destination supplies an ID, section, localized title and path. Web adds its icon, active state and navigation history. The installed shell checks the destination against its supported routes before drawing a tab.
+
+Channels, Projects, Clients, Finance, Dev, Admin, Settings and the Documents tree all build a `SidebarMenuModel`. Their existing controllers own team reads, access, loading, pagination and saved expansion. The shared web menu binds each mounted row and group to catalogue components. Opening an asynchronous branch mounts its existing data adapter. Its new entries then enter the same column model.
+
+On the preview iPhone, the on-device admin publishes a JSON `MenuColumn` to the SwiftUI list. The current owner and revision identify the live presentation. Selecting, expanding, retrying, starring and moving a row dispatch back to the current mounted control. An editor or web overlay takes over its region until dismissed. Native rows can use different gestures and typography. The menu model contains no closures, session credentials or server queries.
+
+The iPhone column currently uses the embedded admin as its data and action controller. A standalone Swift, Android or Windows client would implement that controller and the catalogue renderers, including team admission, navigation and platform-specific editors. JSON alone cannot provide those capabilities. Updating the app or reloading an admin bundle also does not retire an in-flight action by itself. The mounted owner, revision and team generation do that.
+
+## A screen implementation
+
+[unread-message.json](screens/unread-message.json) binds title, preview, timestamp and unread badge to fields and declares an open-conversation action. Each client builds the model from the viewer's unread response. The preview for a deleted or restricted message comes from the relevant translated placeholder. The row renders a catalogue title, preview and the configured accessories. The caller binds the authorized message destination when building the row. The agent conversation list uses the same component catalogue for its title, latest preview and unread count. The conversation screen declares positions for tabs, transcript and composer. Text editing, selecting attachments, audio capture, streaming and cancellation still belong to the feature implementation.
+
+## Chat cards
+
+The transcript already has its own A2UI protocol. The API projects a message for the viewer before creating its surface. The envelope anchors the surface to the message and thread. The shared schema checks the graph and intersects its requested component order with the typed metadata. The existing web dispatcher decides whether a product card augments or replaces prose. Projected receipts have narrower actions. [Chat catalogue and presenter inventory](../docs/research/nessie-chat-a2ui.md) · [Message components](../packages/schemas/src/chat-surface.ts) · [Web dispatcher](../admin/src/components/features/channels/ChatMessageSurface.tsx)
+
+| Catalogue | Renderer and action ownership |
+| --- | --- |
+| A2UI Basic v1.0 integration result | Nessie accepts Column, Row, Card, Text and Divider, up to four distinct surfaces of 64 nodes each. The SwiftUI adapter validates the tree and literal or bound text before invoking the pinned official renderer. Web keeps the existing integration presenter, which also handles Nessie's authorized legacy link actions. |
+| Nessie chat v1 | Approval, permissions, run controls, workflow nodes, dashboards and other product components depend on Nessie endpoints and the viewer's permissions. A native chat with a web-owned card can open its exact message in the existing conversation presenter. |
+| Nessie agent card v1 | The message holds a card reference. The presenter reads the current card and audience and submits through the card endpoint. Form validation, human decisions, secret capture and browser sign-in belong to the corresponding presenter and server. |
+
+Both the upstream React SDK and SwiftUI SDK implement the Basic catalogue. A successful Basic render proves protocol compatibility for that subset. Product component names alone cannot supply Nessie's permission, mutation or receipt behavior. [Official SDK matrix](https://a2ui.org/concepts/sdks/) · [Pinned Swift implementation](https://github.com/a2ui-project/a2ui/tree/0c08d86cc0437474d860533096a1fe127f133e71/swift) · [Nessie's accepted Basic subset](../packages/schemas/src/basic-chat-surface.ts)
+
+## Agent access
+
+The menu screen registers a read-only semantic inspection with the admin's existing site-agent registry. It reports the currently visible public menu entries. Existing page tools perform normal actions through mounted controls. Their owner, visibility and privacy checks remain part of execution.
+
+UI SDK can expose registered components through `snapshot`, `query` and `act` when a browser supports WebMCP. Its action hook can decline individual steps, and querying closed controls can open them. Registering a second application-wide action tool would require duplicating Nessie's route, privacy and human-only rules. The demo uses the existing registry. A future UI SDK primitive can supply a component adapter there. [UI SDK WebMCP](https://ui-sdk.dev/docs/agents/connect-an-agent/webmcp) · [Nessie page tools](../docs/testing/t3-catalog-webmcp.md)
+
+## Run the demo
+
+Start the fixture with `pnpm --filter @nessie/admin dev:interface-demo`. Open its loopback URL in a separate browser profile, or set `EXPO_PUBLIC_ADMIN_URL` to that URL and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` when starting the iPhone development client. Use `NAV_E2E_ADMIN_PORT` to choose a separate port if the local admin is running. The fixture supplies a synthetic team with access to Finance and Dev. Its approval stays pending.
+
+Open Channels, collapse and expand Starred, then open Watercooler. The first message contains a Basic card with bound text. The second opens the publishing approval at its original message. The menu regression runs with `pnpm --filter @nessie/admin test:e2e:interface-menus` and exercises all eight families, native presentation, stale commands and inspection through the page tools.

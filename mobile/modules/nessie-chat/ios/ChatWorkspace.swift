@@ -39,7 +39,7 @@ struct ChatWorkspace: View {
   }
   private func navigate(_ path: String) {
     if path == "/channels" {
-      stack.removeAll()
+      action("navigate", "/channels")
     } else if ChatDestination.owns(path) {
       if stack.last != path {
         stack.append(path)
@@ -61,12 +61,14 @@ struct ChatWorkspace: View {
       })
   }
   var body: some View {
-    if api.path == "/account-menu" {
+    if let kind = ChatNewItem(path: api.path) {
+      ChatCreationSheet(api: api, kind: kind, action: action)
+    } else if api.path == "/account-menu" {
       screen(api.path)
     } else {
       GeometryReader { geometry in
         NavigationStack(path: $stack) {
-          screen("/channels").navigationDestination(for: String.self) { path in screen(path) }
+          palette.list.navigationDestination(for: String.self) { path in screen(path) }
         }
         .frame(height: max(0, geometry.size.height - palette.clearance))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -74,8 +76,11 @@ struct ChatWorkspace: View {
           (stack.isEmpty ? palette.list : Color(uiColor: .systemBackground)).ignoresSafeArea(
             edges: .bottom)
         )
+        .onChange(of: stack.isEmpty) { _, empty in
+          if empty { action("navigate", "/channels") }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .chatChannelsSelected)) { _ in
-          stack.removeAll()
+          action("navigate", "/channels")
         }
       }
     }
@@ -88,17 +93,12 @@ private struct NativeChatPage: View {
   let action: ChatAction
   @State private var me: ChatValue = .null
   @State private var channels: [ChatValue] = []
-  @State private var unreadThreads = 0
-  @State private var projects: [ChatValue] = []
   @State private var agents: [ChatValue] = []
   @State private var assistant: ChatValue = .null
   @State private var account = false
   @State private var accountDestination: String?
-  @State private var creation: ChatNewItem?
-  @State private var showCreateMenu = false
   @State private var loaded = false
   @State private var problem: String?
-  @State private var collapsed: Set<String> = []
   private var parts: [String] { path.split(separator: "/").map(String.init) }
   private var channel: ChatValue? { parts.count >= 2 ? channels.first { $0.id == parts[1] } : nil }
   private var roomAgent: ChatValue? {
@@ -106,12 +106,10 @@ private struct NativeChatPage: View {
     if assistant["channel"].id == channel.id { return assistant["agent"] }
     return agents.first { $0["dmChannelId"].text == channel.id }
   }
-  private var menu: Bool { path == "/channels" }
   private var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
   private var root: String? { parts.count > 5 ? parts[5] : nil }
   private func go(_ path: String) { action("navigate", path) }
   private var title: String {
-    if menu { return api.teams.first { $0.id == api.teamID }?.label ?? L("Channels") }
     if path == "/threads" { return L("Threads") }
     if path == "/unread-messages" { return L("Unread messages") }
     if root != nil { return L("Thread") }
@@ -126,28 +124,23 @@ private struct NativeChatPage: View {
     do {
       async let identity = api.get("/api/auth/me")
       async let rooms = api.get("/api/channels")
-      async let groups = api.get("/api/projects/directory")
       async let roster = api.get("/api/agents")
       async let personal = api.get("/api/personal-assistant")
-      let results = try await (identity, rooms, groups, roster, personal)
+      let results = try await (identity, rooms, roster, personal)
       guard results.0["user"].id == api.userID, results.0["context"]["teamId"].text == api.teamID
       else {
         throw ChatFailure(message: L("Your team changed. Reopen Channels."))
       }
       me = results.0
       channels = results.1.items
-      projects = results.2.items
-      agents = results.3.items
-      assistant = results.4
+      agents = results.2.items
+      assistant = results.3
       let personalAgent = assistant["agent"]
       if !personalAgent.id.isEmpty && !agents.contains(where: { $0.id == personalAgent.id }) {
         agents.append(personalAgent)
       }
       loaded = true
       problem = nil
-      if menu, let activity = try? await api.get("/api/threads/activity?limit=1") {
-        unreadThreads = activity["unreadTotal"].count
-      }
     } catch  where !Task.isCancelled { problem = error.localizedDescription } catch {}
   }
   private var starred: [ChatValue] { me["user"]["preferences"]["starred"].items }
@@ -164,278 +157,6 @@ private struct NativeChatPage: View {
       { problem = error.localizedDescription }
     }
   }
-  private func toggle(_ id: String) {
-    if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
-  }
-  @ViewBuilder private func group<Rows: View>(
-    _ title: String, _ symbol: String, create kind: ChatNewItem? = nil, @ViewBuilder rows: () -> Rows
-  ) -> some View {
-    Section {
-      if !collapsed.contains(title) {
-        rows().listRowInsets(EdgeInsets(top: 1, leading: 30, bottom: 1, trailing: 16))
-      }
-    } header: {
-      HStack(spacing: 4) {
-        Button {
-          toggle(title)
-        } label: {
-          HStack(spacing: 10) {
-            Image(systemName: symbol).frame(width: 24)
-            Text(title).textCase(.uppercase).font(.subheadline.weight(.semibold))
-            Spacer()
-            disclosureChevron(collapsed.contains(title))
-          }.contentShape(Rectangle())
-        }
-        if let kind {
-          Button {
-            creation = kind
-          } label: {
-            Image(systemName: "plus").frame(width: 44, height: 44)
-          }
-          .accessibilityLabel(
-            L(kind == .project ? "New project" : (kind == .channel ? "New channel" : "New message"))
-          )
-        }
-      }.buttonStyle(.plain).foregroundStyle(palette.ink).textCase(nil)
-        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 8))
-        .background(palette.list)
-    }.listRowBackground(palette.list).listRowSeparator(.hidden).listSectionSeparatorTint(
-        palette.muted.opacity(0.25))
-  }
-
-  private func disclosureChevron(_ collapsed: Bool) -> some View {
-    Image(systemName: collapsed ? "chevron.forward" : "chevron.down")
-      .font(.caption.weight(.semibold)).foregroundStyle(palette.ink)
-      .accessibilityHidden(true)
-  }
-
-  @ViewBuilder private func unreadBadge(_ count: Int) -> some View {
-    if count > 0 {
-      Text(count > 99 ? "99+" : String(count)).font(.caption2.bold()).monospacedDigit()
-        .foregroundStyle(palette.onAccent).padding(.horizontal, 5).frame(
-          minWidth: 18, minHeight: 18
-        )
-        .background(palette.accent, in: Capsule())
-    }
-  }
-  private func roomRow(_ room: ChatValue, _ name: String? = nil) -> some View {
-    Button {
-      go("/channels/" + room.id)
-    } label: {
-      HStack(spacing: 10) {
-        if room["type"].text == "dm" {
-          let agent = agents.first { $0["dmChannelId"].text == room.id }
-          ChatAvatar(
-            name: name ?? room.label, photo: agent?["avatarUrl"].text ?? "",
-            glyph: room.id == assistant["channel"].id ? "⚡" : (agent?["avatarEmoji"].text ?? ""),
-            size: 25,
-            background: room.id == assistant["channel"].id ? .yellow.opacity(0.8) : palette.accent)
-        } else {
-          Image(systemName: "number").frame(width: 25).foregroundStyle(palette.muted)
-        }
-        Text(name ?? room.label).fontWeight(room["unreadCount"].count > 0 ? .semibold : .regular)
-        Spacer()
-        unreadBadge(room["unreadCount"].count)
-      }
-    }.foregroundStyle(palette.ink).contextMenu {
-      Button(L(isStarred(room.id) ? "Remove from Starred" : "Add to Starred")) {
-        star(room.id, type: "channel")
-      }
-    }
-  }
-  private var header: some View {
-    HStack(spacing: 0) {
-      Menu {
-        ForEach(api.teams, id: \.id) { team in
-          Button {
-            if team.id != api.teamID { action("switch-team", team.id) }
-          } label: {
-            if team.id == api.teamID {
-              Label(team.label, systemImage: "checkmark")
-            } else {
-              Text(team.label)
-            }
-          }
-        }
-      } label: {
-        HStack(spacing: 7) {
-          ChatAvatar(
-            name: title, photo: palette.values["teamPhoto"] ?? "", size: 28,
-            background: palette.accent)
-          Text(title).font(.headline).lineLimit(1)
-          Image(systemName: "chevron.down").font(.caption.weight(.bold))
-        }.frame(minHeight: 44)
-      }.accessibilityLabel(L("Switch team")).accessibilityValue(title)
-      Spacer(minLength: 2)
-      Menu {
-        if api.recent.isEmpty { Text(L("No recent channels")) }
-        ForEach(api.recent, id: \.self) { id in
-          if let room = channels.first(where: { $0.id == id }) {
-            Button(room.label) { go("/channels/" + id) }
-          }
-        }
-      } label: {
-        Image(systemName: "clock.arrow.circlepath").frame(width: 44, height: 44)
-      }.accessibilityLabel(L("Recent channels"))
-      Menu {
-        Button(L("Search")) { go("/search") }
-        Button(L("Help and feedback")) { go("/feedback") }
-      } label: {
-        Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
-      }.accessibilityLabel(L("More actions"))
-      Button {
-        action("focus", "")
-      } label: {
-        Image(systemName: palette.values["focus"] == "true" ? "moon.fill" : "moon")
-          .frame(width: 44, height: 44)
-      }
-      .accessibilityLabel(L("Focus mode"))
-      Button {
-        account = true
-      } label: {
-        ChatAvatar(
-          name: me["user"].label, photo: palette.values["userPhoto"] ?? "", size: 30,
-          background: palette.accent,
-          presence: palette.values["presence"]
-        ).frame(width: 44, height: 44)
-      }.accessibilityLabel(L("Account menu"))
-    }.buttonStyle(.plain).font(.body.weight(.medium)).foregroundStyle(palette.railInk)
-      .padding(.leading, 12).padding(.trailing, 5).padding(.vertical, 6).background(palette.rail)
-  }
-  private var directory: some View {
-    VStack(spacing: 0) {
-      header
-      List {
-        Section {
-          Button {
-            go("/threads")
-          } label: {
-            HStack {
-              Label(L("Threads"), systemImage: "bubble.left.and.bubble.right").fontWeight(
-                unreadThreads > 0 ? .semibold : .regular)
-              Spacer()
-              unreadBadge(unreadThreads)
-            }
-          }
-          Button {
-            go("/unread-messages")
-          } label: {
-            let count = channels.reduce(0) { $0 + $1["unreadCount"].count }
-            HStack {
-              Label(L("Unread messages"), systemImage: "tray").fontWeight(
-                count > 0 ? .semibold : .regular)
-              Spacer()
-              unreadBadge(count)
-            }
-          }
-        }.listRowInsets(EdgeInsets(top: 1, leading: 16, bottom: 1, trailing: 16))
-          .listRowBackground(palette.list).listRowSeparator(.hidden)
-        if !starred.isEmpty {
-          group(L("Starred"), "star") {
-            ForEach(starred, id: \.self) { item in
-              if let room = channels.first(where: { $0.id == item.id }) {
-                roomRow(room)
-              } else if let agent = agents.first(where: { $0.id == item.id }),
-                let room = channels.first(where: { $0.id == agent["dmChannelId"].text })
-              {
-                roomRow(room, agent.label)
-              } else if let project = projects.first(where: { $0.id == item.id }) {
-                Button(project.label) { go("/projects/" + project.id) }
-              }
-            }
-          }
-        }
-        group(L("Projects"), "folder", create: .project) {
-          ForEach(projects.filter { !isStarred($0.id) }, id: \.id) { project in
-            let isCollapsed = collapsed.contains(project.id)
-            Button {
-              toggle(project.id)
-            } label: {
-              HStack(spacing: 10) {
-                Image(systemName: "folder").frame(width: 25)
-                Text(project.label)
-                Spacer()
-                disclosureChevron(isCollapsed)
-              }.frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityValue(L(isCollapsed ? "Collapsed" : "Expanded"))
-            .contextMenu { Button(L("Open project")) { go("/projects/" + project.id) } }
-            if !isCollapsed {
-              ForEach(
-                channels.filter {
-                  $0["projectId"].text == project.id && $0["scope"].text == "project"
-                    && $0["type"].text == "standard" && !isStarred($0.id)
-                }, id: \.id
-              ) { room in roomRow(room).padding(.leading, 14) }
-            }
-          }
-        }
-        group(L("Shared Channels"), "number", create: .channel) {
-          ForEach(
-            channels.filter {
-              $0["scope"].text == "standalone" && $0["type"].text == "standard" && !isStarred($0.id)
-            }, id: \.id
-          ) { room in roomRow(room) }
-        }
-        group(L("Direct Messages"), "person.2", create: .message) {
-          let personal = assistant["channel"]
-          if !personal.id.isEmpty && !isStarred(personal.id) && !isStarred(assistant["agent"].id) {
-            roomRow(personal, L("Personal Assistant"))
-          }
-          Button {
-            Task {
-              do {
-                let room = try await api.get(
-                  "/api/channels/conversations", "POST", ["userIds": [api.userID], "agentIds": []])
-                go("/channels/" + room.id)
-              } catch { problem = error.localizedDescription }
-            }
-          } label: {
-            HStack(spacing: 10) {
-              ChatAvatar(
-                name: me["user"].label, photo: palette.values["userPhoto"] ?? "", size: 25,
-                background: palette.accent)
-              Text(me["user"].label + " " + L("(you)"))
-            }
-          }
-          ForEach(
-            channels.filter {
-              $0["type"].text == "dm" && $0.id != personal.id && $0["dmUserId"].text != api.userID
-                && !isStarred($0.id) && !$0["lastMessageAt"].text.isEmpty
-            }, id: \.id
-          ) { room in
-            let agent = agents.first { $0["dmChannelId"].text == room.id }
-            roomRow(room, room["dmUserId"].text == api.userID ? me["user"].label : agent?.label)
-          }
-        }
-      }.listStyle(.plain).scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, 44).foregroundStyle(palette.ink).tint(palette.ink)
-        .background(palette.list).refreshable { await load() }
-        .overlay(alignment: .bottomTrailing) {
-          Button {
-            showCreateMenu = true
-          } label: {
-            Image(systemName: "plus").font(.title2.weight(.medium)).frame(width: 52, height: 52)
-              .foregroundStyle(palette.onAccent).background(palette.accent, in: Circle()).shadow(
-                color: .black.opacity(0.18), radius: 4, y: 2)
-          }.accessibilityLabel(L("Create")).padding()
-        }
-    }
-    .background(palette.list).toolbar(.hidden, for: .navigationBar)
-    .confirmationDialog(L("Create"), isPresented: $showCreateMenu) {
-      Button(L("Project")) { creation = .project }
-      Button(L("Channel")) { creation = .channel }
-      Button(L("Agent")) { go("/admin/agents/new") }
-      Button(L("Message")) { creation = .message }
-    }
-    .sheet(item: $creation) { item in
-      ChatCreate(api: api, kind: item, agents: agents, projects: projects) { path in
-        creation = nil
-        go(path)
-      }
-    }
-  }
   var body: some View {
     Group {
       if path == "/account-menu" {
@@ -450,8 +171,6 @@ private struct NativeChatPage: View {
               }
             } else if !loaded {
               ProgressView()
-            } else if menu {
-              directory
             } else if path == "/threads" || path == "/unread-messages" {
               ChatInbox(
                 api: api, channels: channels, agents: agents,
@@ -468,13 +187,13 @@ private struct NativeChatPage: View {
               Text(L("Conversation unavailable"))
             }
           }
-          .navigationTitle(menu ? "" : title).navigationBarTitleDisplayMode(.inline)
+          .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
           .toolbarBackground(palette.rail, for: .navigationBar)
           .toolbarBackground(.visible, for: .navigationBar)
           .toolbarColorScheme(palette.railScheme, for: .navigationBar)
           .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-              if !menu, let channel {
+              if let channel {
                 Menu {
                   Button(L(isStarred(channel.id) ? "Remove from Starred" : "Add to Starred")) {
                     star(channel.id, type: "channel")
@@ -492,14 +211,17 @@ private struct NativeChatPage: View {
         .task { await load() }
       }
     }
-    .sheet(isPresented: $account, onDismiss: {
-      if let destination = accountDestination {
-        accountDestination = nil
-        action("navigate", destination)
-      } else if path == "/account-menu" {
-        action("close", "")
+    .sheet(
+      isPresented: $account,
+      onDismiss: {
+        if let destination = accountDestination {
+          accountDestination = nil
+          action("navigate", destination)
+        } else if path == "/account-menu" {
+          action("close", "")
+        }
       }
-    }) {
+    ) {
       ChatAccountMenu(
         api: api,
         action: { id, value in
@@ -542,62 +264,69 @@ struct ChatInbox: View {
   }
   var body: some View {
     List {
-      if !unreadMessages { Toggle(L("Only unread replies"), isOn: $unread) }
-      if let problem {
-        Button(problem + " · " + L("Try again")) { Task { await load() } }
-      } else if loaded && items.isEmpty {
-        Text(L(unreadMessages ? "No unread messages" : "No thread activity yet")).foregroundStyle(
-          .secondary)
-      }
-      ForEach(items, id: \.self) { item in
-        if unreadMessages {
-          Button {
-            navigate(item["href"].text)
-          } label: {
-            VStack(alignment: .leading) {
-              Text(item["channelLabel"].text).font(.headline)
-              Text(item["latestMessage"]["content"].text).lineLimit(3)
-            }
-          }
-        } else {
-          let path =
-            "/channels/" + item["channelId"].text + "/threads/" + item["threadId"].text
-            + "/replies/" + item["rootMessageId"].text
-          VStack(alignment: .leading, spacing: 8) {
-            Button {
-              navigate(path)
-            } label: {
-              Text("#" + item["channelLabel"].text).font(.headline)
-            }
+      ForEach(ActivityListSlot.allCases, id: \.self) { slot in
+        switch slot {
+        case .filter:
+          if !unreadMessages { Toggle(L("Only unread replies"), isOn: $unread) }
+        case .list:
+          ForEach(ActivityBodySlot.allCases, id: \.self) { part in
+            switch part {
+            case .status:
+              if let problem {
+                Button(problem + " · " + L("Try again")) { Task { await load() } }
+              } else if loaded && items.isEmpty {
+                Text(L(unreadMessages ? "No unread messages" : "No thread activity yet"))
+                  .foregroundStyle(
+                    .secondary)
+              }
+            case .items:
+              ForEach(items, id: \.self) { item in
+                if unreadMessages {
+                  UnreadMessageRow(item: item) { navigate(item["href"].text) }
+                } else {
+                  let path =
+                    "/channels/" + item["channelId"].text + "/threads/" + item["threadId"].text
+                    + "/replies/" + item["rootMessageId"].text
+                  VStack(alignment: .leading, spacing: 8) {
+                    Button {
+                      navigate(path)
+                    } label: {
+                      Text("#" + item["channelLabel"].text).font(.headline)
+                    }
 
-            HStack {
-              Button(repliesLabel(item["replyCount"].count)) { navigate(path) }
-              Spacer()
-              if item["unread"].yes {
-                Button(L("Mark read")) {
-                  Task {
-                    do {
-                      try await api.get(
-                        "/api/threads/" + item["threadId"].text + "/read", "POST",
-                        ["rootMessageId": item["rootMessageId"].text])
-                      await load()
-                    } catch { problem = error.localizedDescription }
-                  }
+                    HStack {
+                      Button(repliesLabel(item["replyCount"].count)) { navigate(path) }
+                      Spacer()
+                      if item["unread"].yes {
+                        Button(L("Mark read")) {
+                          Task {
+                            do {
+                              try await api.get(
+                                "/api/threads/" + item["threadId"].text + "/read", "POST",
+                                ["rootMessageId": item["rootMessageId"].text])
+                              await load()
+                            } catch { problem = error.localizedDescription }
+                          }
+                        }
+                      }
+                    }.font(.footnote)
+                    if let channel = channels.first(where: { $0.id == item["channelId"].text }) {
+                      ChatConversation(
+                        api: api, channel: channel, thread: item["threadId"].text,
+                        root: item["rootMessageId"].text,
+                        agents: agents, navigate: navigate, inline: true)
+                    } else {
+                      Text(item["root"]["content"].text)
+                    }
+                  }.buttonStyle(.borderless)
                 }
               }
-            }.font(.footnote)
-            if let channel = channels.first(where: { $0.id == item["channelId"].text }) {
-              ChatConversation(
-                api: api, channel: channel, thread: item["threadId"].text,
-                root: item["rootMessageId"].text,
-                agents: agents, navigate: navigate, inline: true)
-            } else {
-              Text(item["root"]["content"].text)
             }
-          }.buttonStyle(.borderless)
+          }
+        case .pagination:
+          if cursor != nil { Button(L("Load more")) { Task { await load(true) } } }
         }
       }
-      if cursor != nil { Button(L("Load more")) { Task { await load(true) } } }
     }.task(id: unread) { await load() }.refreshable { await load() }
   }
 }
@@ -616,7 +345,9 @@ struct AgentChatHome: View {
   var body: some View {
     List {
       Section(L("Conversations")) {
-        ForEach(rows, id: \.id) { row in Button(row.label) { open(row.id) } }
+        ForEach(rows, id: \.id) { row in
+          ConversationSummaryRow(item: row) { open(row.id) }
+        }
       }
       if let error { Text(error).foregroundStyle(.red) }
     }.safeAreaInset(edge: .bottom) {
@@ -652,12 +383,42 @@ struct AgentChatHome: View {
 enum ChatNewItem: String, Identifiable {
   case project, channel, message
   var id: String { rawValue }
+  init?(path: String) {
+    switch path {
+    case "/channels/new": self = .message
+    case "/compose/channel": self = .channel
+    case "/compose/project": self = .project
+    default: return nil
+    }
+  }
 }
+
+private struct ChatCreationSheet: View {
+  let api: ChatAPI
+  let kind: ChatNewItem
+  let action: ChatAction
+  @State private var presented = false
+  @State private var destination: String?
+  var body: some View {
+    Color.clear.onAppear { presented = true }.sheet(
+      isPresented: $presented,
+      onDismiss: {
+        if let destination { action("navigate", destination) } else { action("close", "") }
+      }
+    ) {
+      ChatCreate(api: api, kind: kind) { path in
+        destination = path
+        presented = false
+      }
+    }
+  }
+}
+
 struct ChatCreate: View {
   let api: ChatAPI
   let kind: ChatNewItem
-  let agents: [ChatValue]
-  let projects: [ChatValue]
+  @State private var agents: [ChatValue] = []
+  @State private var projects: [ChatValue] = []
   let open: (String) -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var people: [ChatValue] = []
@@ -756,7 +517,15 @@ struct ChatCreate: View {
           }
         }.task {
           if kind == .message {
-            do { people = try await api.get("/api/users").items } catch {
+            do {
+              async let users = api.get("/api/users")
+              async let roster = api.get("/api/agents")
+              (people, agents) = try await (users.items, roster.items)
+            } catch {
+              problem = error.localizedDescription
+            }
+          } else if kind == .channel {
+            do { projects = try await api.get("/api/projects/directory").items } catch {
               problem = error.localizedDescription
             }
           }

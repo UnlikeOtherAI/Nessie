@@ -1,3 +1,4 @@
+import { SectionList } from '../../../lib/interface/catalogue.generated'
 import type {
   SidebarMenuCount,
   SidebarMenuGroup,
@@ -99,8 +100,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     ...people(input.sidebarPeople.filter((person) => !person.isViewer)),
   ]
 
-  const groups: SidebarMenuGroup[] = [
-    {
+  const sections: Record<typeof SectionList[number], SidebarMenuGroup | undefined> = {
+    top: {
       id: 'top',
       items: {
         items: [
@@ -124,7 +125,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         status: 'ready',
       },
     },
-    ...(input.visibleStarredEntries.length === 0 ? [] : [{
+    starred: input.visibleStarredEntries.length === 0 ? undefined : {
       domId: 'sidebar-nav-starred',
       header: {
         icon: 'star' as const,
@@ -134,8 +135,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       id: 'starred',
       starActions: 'menu' as const,
       items: { items: input.visibleStarredEntries.map(starredEntry), status: 'ready' as const },
-    }]),
-    {
+    },
+    projects: {
       domId: 'sidebar-nav-projects',
       header: {
         action: {
@@ -157,7 +158,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         status: 'ready',
       },
     },
-    {
+    channels: {
       domId: 'sidebar-nav-channels',
       header: {
         action: {
@@ -178,7 +179,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         status: 'ready',
       },
     },
-    {
+    dms: {
       domId: 'sidebar-nav-direct-messages',
       header: {
         action: {
@@ -193,7 +194,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       id: 'dms',
       items: { items: directMessages, status: 'ready' },
     },
-  ]
+  }
+  const groups = SectionList.flatMap(slot => sections[slot] ?? [])
 
   return {
     frame: 'aside',

@@ -1,0 +1,8 @@
+{
+  "component": "MenuColumn",
+  "fields": {
+    "id": "string",
+    "label": "string",
+    "entries": "MenuEntry[]"
+  }
+}

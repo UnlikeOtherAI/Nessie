@@ -73,7 +73,10 @@ struct ChatAccountMenu: View {
                 .frame(width: 8, height: 8)
               Text(L("Availability"))
               Spacer()
-              if !presence.isEmpty { Text(L(presence == "online" ? "Active" : presence.capitalized)).foregroundStyle(.secondary) }
+              if !presence.isEmpty {
+                Text(L(presence == "online" ? "Active" : presence.capitalized)).foregroundStyle(
+                  .secondary)
+              }
             }
             Picker(
               L("Availability"),
@@ -122,12 +125,24 @@ struct ChatAccountMenu: View {
           LabeledContent(L("Language"), value: L("English"))
         }
         Section {
-          entry("Alerts", "bell", "/alerts")
-          entry("Clients", "bubble.left.and.bubble.right", "/comms")
-          entry("News", "newspaper", "/news")
-          entry("Your settings", "gearshape", "/settings")
-          entry("Send feedback", "questionmark.circle", "/feedback")
-          if user["superAdmin"].yes { entry("Debug", "ladybug", "/admin/advanced/debug") }
+          ForEach(ActionMenuSlot.allCases, id: \.self) { slot in
+            switch slot {
+            case .alerts:
+              entry("Alerts", "bell", "/alerts")
+            case .clients:
+              entry("Clients", "bubble.left.and.bubble.right", "/comms")
+            case .news:
+              entry("News", "newspaper", "/news")
+            case .settings:
+              entry("Your settings", "gearshape", "/settings")
+            case .feedback:
+              entry("Send feedback", "questionmark.circle", "/feedback")
+            case .debug:
+              if user["superAdmin"].yes { entry("Debug", "ladybug", "/admin/advanced/debug") }
+            case .update: EmptyView()
+            case .dictation: EmptyView()
+            }
+          }
           Button(role: .destructive) {
             confirmLogout = true
           } label: {
@@ -183,7 +198,10 @@ final class ChatPalette: ObservableObject {
   var muted: Color { color("muted", default: .gray) }
   var rail: Color { color("rail", default: Color(red: 0.04, green: 0.09, blue: 0.16)) }
   var railScheme: ColorScheme {
-    var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+    var red: CGFloat = 0
+    var green: CGFloat = 0
+    var blue: CGFloat = 0
+    var alpha: CGFloat = 0
     UIColor(rail).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
     return red * 0.2126 + green * 0.7152 + blue * 0.0722 < 0.5 ? .dark : .light
   }

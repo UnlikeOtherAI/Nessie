@@ -527,6 +527,11 @@ export const createSidebarMenuFixtures = ({
         role: 'assistant', agentId: ids.designer, attachmentCount: 0, ...unread.latestMessage,
       }] : []) })
     }
+    const projectDocs = /^\/api\/knowledge-base\/projects\/([^/]+)\/documents$/u.exec(path)
+    if (projectDocs && request.method() === 'POST') {
+      const entry = knowledgeRoot.projects.find(project => project.projectId === projectDocs[1])
+      return route.fulfill({ json: { data: entry ? spaceRecord(entry.space) : null } })
+    }
     // A project's Docs tab reads the project's own spaces, a page at a time.
     const projectId = url.searchParams.get('projectId')
     if (path === '/api/knowledge-base/spaces' && projectId) {

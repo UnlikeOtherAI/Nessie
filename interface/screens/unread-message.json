@@ -1,0 +1,24 @@
+{
+  "model": "UnreadMessageModel",
+  "accessoriesLayout": "UnreadAccessories",
+  "component": "ActionRow",
+  "action": "openConversation",
+  "title": {
+    "component": "RowTitle",
+    "bind": "channelLabel"
+  },
+  "subtitle": {
+    "component": "RowPreview",
+    "bind": "preview"
+  },
+  "accessories": [
+    {
+      "component": "RelativeTime",
+      "bind": "createdAt"
+    },
+    {
+      "component": "UnreadBadge",
+      "bind": "unreadCount"
+    }
+  ]
+}

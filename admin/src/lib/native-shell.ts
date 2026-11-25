@@ -17,6 +17,7 @@ import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
+  menuColumns?: 1
   chatPreview?: 2
   projectShortcuts?: boolean
   navigationTabs?: boolean

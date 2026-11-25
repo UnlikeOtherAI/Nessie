@@ -1,0 +1,4 @@
+{
+  "component": "ConversationStack",
+  "slots": ["tabs", "transcript", "composer"]
+}

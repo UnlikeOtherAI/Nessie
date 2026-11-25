@@ -78,7 +78,7 @@ module.exports = config => {
       Object.assign(entry.buildSettings, {
         INFOPLIST_FILE: `${name}/Info.plist`, CODE_SIGN_ENTITLEMENTS: `${name}/Keyboard.entitlements`,
         SWIFT_VERSION: '5.9',
-        CLANG_CXX_LANGUAGE_STANDARD: '"c++17"', IPHONEOS_DEPLOYMENT_TARGET: '16.4',
+        CLANG_CXX_LANGUAGE_STANDARD: '"c++17"', IPHONEOS_DEPLOYMENT_TARGET: '17.0',
         TARGETED_DEVICE_FAMILY: '"1,2"', APPLICATION_EXTENSION_API_ONLY: 'YES',
         CODE_SIGN_STYLE: 'Automatic', DEVELOPMENT_TEAM: config.ios.appleTeamId,
         PRODUCT_BUNDLE_IDENTIFIER: `${identifier}.dictation-keyboard`, GENERATE_INFOPLIST_FILE: 'NO',

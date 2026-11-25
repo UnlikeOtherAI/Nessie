@@ -231,7 +231,7 @@ struct ChatConversation: View {
           Text(L("Message deleted")).foregroundStyle(.secondary)
         } else {
           if !m["content"].text.isEmpty { ChatMarkdown(text: m["content"].text) }
-          ChatCards(api: api, message: m, navigate: navigate)
+          ChatCards(channelId: channel.id, api: api, message: m, navigate: navigate)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
         }
         if !reactions.isEmpty {
@@ -386,34 +386,42 @@ struct ChatConversation: View {
   }
   var body: some View {
     VStack(spacing: 0) {
-      if root == nil {
-        HStack {
-          Menu {
-            Label(L("Messages"), systemImage: "checkmark")
-            Button(L("Files")) { navigate("/channels/" + channel.id + "/files") }
-          } label: {
-            Label(L("Messages"), systemImage: "bubble.left").font(.subheadline.weight(.semibold))
+      ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
+        switch slot {
+        case .tabs:
+          if root == nil {
+            HStack {
+              Menu {
+                Label(L("Messages"), systemImage: "checkmark")
+                Button(L("Files")) { navigate("/channels/" + channel.id + "/files") }
+              } label: {
+                Label(L("Messages"), systemImage: "bubble.left").font(
+                  .subheadline.weight(.semibold))
+              }
+              Spacer()
+            }
+            .padding(.horizontal).padding(.vertical, 8)
+            Divider()
           }
-          Spacer()
-        }
-        .padding(.horizontal).padding(.vertical, 8)
-        Divider()
-      }
-      if inline {
-        transcript
-      } else {
-        ScrollViewReader { scroll in
-          ScrollView {
+        case .transcript:
+          if inline {
             transcript
+          } else {
+            ScrollViewReader { scroll in
+              ScrollView {
+                transcript
+              }
+              .task(id: rows.last?.id) {
+                guard root == nil, !rows.isEmpty else { return }
+                await Task.yield()
+                if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
+              }
+            }
           }
-          .task(id: rows.last?.id) {
-            guard root == nil, !rows.isEmpty else { return }
-            await Task.yield()
-            if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
-          }
+        case .composer:
+          if canPost { composer }
         }
       }
-      if canPost { composer }
     }
     .task(id: thread + (root ?? "")) {
       if inline {

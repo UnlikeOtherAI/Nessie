@@ -3,7 +3,8 @@ import {
   arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { ReactNode, RefObject } from 'react'
+import { useLayoutEffect, type ReactNode, type RefObject } from 'react'
+import { menuReorders } from '../interface/menu-entry'
 
 import { Icon } from '../../primitives/icons'
 import type { SidebarMenuItem, SidebarMenuReorder as Reorder, SidebarMenuRow } from './model'
@@ -25,6 +26,12 @@ const SidebarMenuReorder = ({
     reorder.onReorder(arrayMove(reorder.ids, from, to))
     return true
   }
+  useLayoutEffect(() => {
+    const list = root.current
+    if (!list) return
+    menuReorders.set(list, move)
+    return () => { menuReorders.delete(list) }
+  })
   useSidebarReorderSiteAgent(root, { reorder, labels, disabledIds, move })
   return (
     <DndContext
