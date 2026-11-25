@@ -65,7 +65,10 @@ export const requirements = (country, numberType = 'mobile') => {
   return []
 }
 
-export const eligibility = (business, applications, numberType = 'mobile') => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
+const countryNames = { GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States',
+  AT: 'Austria', NL: 'Netherlands', SE: 'Sweden', SK: 'Slovakia' }
+
+export const eligibility = (business, applications, numberType = 'mobile') => Object.keys(countryNames).map((country) => {
   const matches = applications.filter((row) => row.businessId === business?.id && row.country === country
     && row.numberType === numberType && row.status !== 'cancelled')
   const application = matches.find((row) => row.status === 'approved') ?? matches[0]
@@ -80,8 +83,8 @@ export const eligibility = (business, applications, numberType = 'mobile') => ['
     reason = state === 'ready' ? 'A matching approved business application is available for this country.'
       : state === 'pending' ? 'An application already exists and is awaiting review.' : 'Continue the existing application.'
   }
-  return { country, name: ({ GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States' })[country],
-    state, reason, numberType, addressPolicy: country === 'DE' ? 'domestic' : 'worldwide',
+  return { country, name: countryNames[country],
+    state, reason, numberType, addressPolicy: ['AT', 'DE'].includes(country) ? 'domestic' : 'worldwide',
     source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
     checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country, numberType) }
 })

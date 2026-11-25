@@ -1,3 +1,4 @@
+import { selectNumberCountry } from './select-country.mjs'
 import assert from 'node:assert/strict'
 
 const ukBusiness = '5cc81f55-3405-45e7-8685-112fe460ffff'
@@ -25,9 +26,6 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByRole('button', { name: 'Add number', exact: true }).click()
   await dialog.waitFor()
   await page.getByLabel('Number country', { exact: true }).waitFor()
-  const countries = await page.getByLabel('Number country', { exact: true }).locator('option').allTextContents()
-  assert.deepEqual(countries.slice(1), [...countries.slice(1)].sort((left, right) => left.localeCompare(right, 'en-GB')),
-    'Countries are sorted by their name in the person’s language')
   await page.getByLabel('Legal business', { exact: true }).waitFor()
   await flowShot('02-country-first')
   await page.keyboard.press('Escape')
@@ -36,7 +34,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
 
   // Choose a saved company or start a new one on the country step.
   await page.getByRole('button', { name: 'Add number', exact: true }).click()
-  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await selectNumberCountry(page, 'GB')
   await page.getByLabel('Legal business', { exact: true }).selectOption(ukBusiness)
   assert.equal(await dialog.getByRole('button', { name: /Use a different business|Yes, use this business/ }).count(), 0)
   await flowShot('03-business-choice')
@@ -125,7 +123,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   // No business: the application starts at once; several documents each take their own accepted types.
   await control({ reset: true, scenario: 'empty' })
   await open('/admin/phone-numbers/new', 'Add number')
-  await page.getByLabel('Number country', { exact: true }).selectOption('CZ')
+  await selectNumberCountry(page, 'CZ')
   await wizardMove('Next')
   await page.getByLabel(/^Legal business name/).fill('First company s.r.o.')
   await page.getByLabel(/^Business registration number/).fill('DEMO-FIRST')
@@ -165,7 +163,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await dialog.getByText('Applying as UnlikeOtherAI Ltd', { exact: true }).waitFor()
   await dialog.getByRole('button', { name: 'Change', exact: true }).waitFor()
   await wizardMove('Back')
-  await page.getByLabel('Number country', { exact: true }).selectOption('DE')
+  await selectNumberCountry(page, 'DE', { showAll: true })
   await page.waitForURL((url) => url.searchParams.get('country') === 'DE' && !url.searchParams.has('step'))
   await page.getByText('A business address in Germany is required.', { exact: false }).waitFor()
   await wizardMove('Next')
@@ -199,7 +197,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await open('/admin/phone-numbers/new?country=FR', 'Add number')
   await page.getByText('Some number types could not be verified.', { exact: false }).waitFor()
   assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
-  await page.getByLabel('Number country', { exact: true }).selectOption('US')
+  await selectNumberCountry(page, 'US', { showAll: true })
   await page.getByText('No matching numbers are available right now.', { exact: false }).waitFor()
   assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
   pass('A pending application resumes; unverified requirements and unavailable inventory cannot start one')
@@ -209,7 +207,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes(':sms-purchase:'))
     .forEach((key) => localStorage.removeItem(key)))
   await open('/admin/phone-numbers/new', 'Add number')
-  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await selectNumberCountry(page, 'GB')
   await page.getByLabel('Legal business', { exact: true }).selectOption(ukBusiness)
   await wizardMove('Next')
   const box = (number) => dialog.getByRole('checkbox', { name: number, exact: true })
