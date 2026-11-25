@@ -53,3 +53,14 @@ test('invitation team reauthorization returns to the invitation before opening i
   assert.equal(result.outcome, 'completed')
   assert.equal(result.returnPath, returnPath)
 })
+
+test('signing in from a message link keeps the exact conversation despite a previous team return', async () => {
+  const returnPath = '/login?org=org&team=team&chat=%2Fchannels%2Fc%2Fthreads%2Ft%3Fmessage%3Dm'
+  const state = await seedPending({ returnPath, organizationId: 'org' })
+  const result = await complete({ callback: envelope('code', state).callback,
+    browserHandoffTarget: 'https://previous.nessie.test/channels',
+    login: async (input) => { assert.equal(input.browserHandoff, undefined) },
+  })
+  assert.equal(result.outcome, 'completed')
+  assert.equal(result.returnPath, returnPath)
+})

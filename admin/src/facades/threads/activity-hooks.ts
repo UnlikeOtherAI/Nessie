@@ -84,16 +84,16 @@ export const markThreadActivityReadInCache = (
 
 const parseThreadReadEvent = (
   frameData: string | undefined,
-): { rootMessageId: string; threadId: string } | null => {
+): { rootMessageId?: string; threadId: string; refreshReadState: boolean } | null => {
   if (!frameData) return null
   try {
     const envelope = JSON.parse(frameData) as unknown
     if (typeof envelope !== 'object' || envelope === null || Array.isArray(envelope)) return null
     const data = 'data' in envelope ? envelope.data : envelope
     if (typeof data !== 'object' || data === null || Array.isArray(data)) return null
-    const { rootMessageId, threadId } = data as Record<string, unknown>
-    return typeof rootMessageId === 'string' && typeof threadId === 'string'
-      ? { rootMessageId, threadId }
+    const { rootMessageId, threadId, refreshReadState } = data as Record<string, unknown>
+    return (rootMessageId === undefined || typeof rootMessageId === 'string') && typeof threadId === 'string'
+      ? { rootMessageId, threadId, refreshReadState: refreshReadState === true }
       : null
   } catch {
     return null
@@ -169,6 +169,10 @@ export const useThreadActivityEvents = (): void => {
         invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId, refresh.unread)
         void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
           predicate: (query) => query.queryKey.length > 3 })
+        if (!read.rootMessageId || read.refreshReadState) {
+          refresh.activity()
+          return
+        }
         let needsRefresh = false
         for (const unreadOnly of [false, true]) {
           const key = threadKeys.activity(unreadOnly)

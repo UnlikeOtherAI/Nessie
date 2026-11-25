@@ -110,16 +110,26 @@ export const useRenameThread = () => {
   })
 }
 
-export const useMarkThreadRead = () => {
+export const useMarkThreadRead = (threadId?: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { rootMessageId?: string; lastReadMessageId?: string; threadId: string }) =>
-      apiClient.post(`/api/threads/${input.threadId}/read`, input.rootMessageId
-        ? { rootMessageId: input.rootMessageId, lastReadMessageId: input.lastReadMessageId }
-        : {}),
+    scope: threadId ? { id: `read-state:${threadId}` } : undefined,
+    mutationFn: (input: {
+      rootMessageId?: string; lastReadMessageId?: string; threadId: string; unread?: true; preserveUnreadMarks?: true
+    }) =>
+      apiClient.post(`/api/threads/${input.threadId}/read`, {
+        ...(input.rootMessageId && { rootMessageId: input.rootMessageId, lastReadMessageId: input.lastReadMessageId }),
+        ...(input.unread && { unread: true }),
+        ...(input.preserveUnreadMarks && { preserveUnreadMarks: true }),
+      }),
     onSuccess: (_result, input) => {
+      if (input.unread || input.preserveUnreadMarks) {
+        invalidateThreadReadProjections(queryClient, input.threadId, input.rootMessageId)
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+        return
+      }
       for (const unreadOnly of [false, true]) {
         const key = threadKeys.activity(unreadOnly)
         queryClient.setQueryData<InfiniteData<ThreadActivityResponse>>(

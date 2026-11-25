@@ -7,7 +7,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Brain, Check, Copy, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
+import { Brain, Check, Copy, Link2, MessageSquareDot, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
+import { notifyMutationError } from '../../../providers/ToastProvider'
+import { useFeedConversation } from './feed-conversation'
+import type { MenuMessage } from './useFeedMessageMenu'
 import type { MessageReaction } from '../../../lib/api-client'
 import { EmojiReactionButton } from '../../shared/EmojiReactionButton'
 import { SharedActionButton, SharedActionToolbar } from '../../shared/ActionToolbar'
@@ -18,6 +21,7 @@ export type MessageThoughtProcessAction = { label: string; onOpen: () => void }
 
 type ChannelMessageActionsProps = {
   /** A projected exchange can be copied, but has no message mutations. */
+  menuMessage?: MenuMessage
   readOnly?: boolean
   canDelete: boolean
   canEdit: boolean
@@ -46,7 +50,7 @@ const stopRowToggle = (
 }
 
 export const ChannelMessageActions = ({
-  readOnly = false,
+  menuMessage, readOnly = false,
   canDelete,
   canEdit,
   content,
@@ -64,7 +68,9 @@ export const ChannelMessageActions = ({
 }: ChannelMessageActionsProps) => {
   const { t } = useTranslation('channels')
   const copiedTimer = useRef<number | null>(null)
-  const [copied, setCopied] = useState(false)
+  const menu = useFeedConversation()?.menu
+  const [done, setDone] = useState<'text' | 'link' | 'unread' | null>(null)
+  const copied = done === 'text'
 
   useEffect(
     () => () => {
@@ -77,19 +83,21 @@ export const ChannelMessageActions = ({
 
   const addReaction = (emoji: string) => onAddReaction(messageId, emoji)
 
-  const copyMessage = () => {
-    void navigator.clipboard.writeText(content).then(
-      () => {
-        setCopied(true)
-        if (copiedTimer.current !== null) {
-          window.clearTimeout(copiedTimer.current)
-        }
-        copiedTimer.current = window.setTimeout(() => {
-          setCopied(false)
-        }, 1400)
-      },
-      () => undefined,
-    )
+  const acknowledge = (action: 'text' | 'link' | 'unread') => {
+    setDone(action)
+    if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current)
+    copiedTimer.current = window.setTimeout(() => setDone(null), 1400)
+  }
+
+  const copyMessage = async (link: boolean) => {
+    if (!navigator.clipboard) return notifyMutationError(t('child.call.copyUnavailable'))
+    try {
+      const text = link && menu && menuMessage ? menu.linkFor(menuMessage) : content
+      await navigator.clipboard.writeText(text)
+      acknowledge(link ? 'link' : 'text')
+    } catch {
+      notifyMutationError(t(link ? 'child.call.copyFailed' : 'child.call.copyUnavailable'))
+    }
   }
 
   return (
@@ -108,12 +116,25 @@ export const ChannelMessageActions = ({
       >
         <SharedActionButton
           aria-label={copied ? t('messageActions.copied') : t('messageActions.copy')}
-          onClick={copyMessage}
+          onClick={() => void copyMessage(false)}
           title={copied ? t('messageActions.copiedShort') : t('messageActions.copy')}
           type="button"
         >
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
         </SharedActionButton>
+        {menu && menuMessage ? <>
+          <SharedActionButton aria-label={t(done === 'link' ? 'child.call.linkCopied' : 'messageActions.copyLink')}
+            title={t('messageActions.copyLink')}
+            type="button" onClick={() => void copyMessage(true)}>
+            {done === 'link' ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+          </SharedActionButton>
+          {menu.canMarkUnread && <SharedActionButton aria-label={t('messageActions.markUnread')}
+            title={t('messageActions.markUnread')}
+            type="button"
+            onClick={() => void menu.markUnread(menuMessage).then(() => acknowledge('unread'), () => undefined)}>
+            {done === 'unread' ? <Check aria-hidden="true" /> : <MessageSquareDot aria-hidden="true" />}
+          </SharedActionButton>}
+        </> : null}
         {!readOnly ? <EmojiReactionButton
           // Reset the touch menu's picker when its owning menu is dismissed.
           key={touchActionsOpen ? 'touch' : 'hover'}

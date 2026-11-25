@@ -29,6 +29,7 @@ import type { SignedOutReason } from '../providers/session-startup'
 import { LoginFooterLinks, LoginLanguageControl } from './login/LoginFooter'
 import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
+import { chatMessageEntryPath, readChatMessageTarget } from '../lib/chat-message-link'
 import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
 import {
   CHOOSE_USE_INTENT, FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, markFamilySignUpLaunched,
@@ -89,11 +90,13 @@ export const LoginPage = () => {
   const choosingUse = appInterface === null && new URLSearchParams(location.search).get('intent') === CHOOSE_USE_INTENT
   const entryStep = sessionState === 'authenticated' && !addingAccount
     ? familySignUp ? 'family' as const : choosingUse ? 'use' as const : null : null
-  const invitation = readInvitationTarget(location.search)
+  const chat = readChatMessageTarget(location.search)
+  const invitation = chat ?? readInvitationTarget(location.search)
   // A program's sign-in link that sent a signed-out person here; signing in
   // returns them to its decision rather than to the home screen.
   const continuation = signInContinuationOf(location.state)
-  const afterSignIn = invitation ? invitationReturnPath(invitation) : continuation ?? '/channels'
+  const afterSignIn = chat ? chatMessageEntryPath(chat)
+    : invitation ? invitationReturnPath(invitation) : continuation ?? '/channels'
   // The API refused the session that just ended (useAdmissionRecovery.ts).
   const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const { signInTheme } = useTheme()
