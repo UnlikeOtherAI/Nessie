@@ -8,7 +8,7 @@ The section switcher starts with the selected team's entitled, ordered destinati
 
 Channels, Projects, Clients, Finance, Dev, Admin, Settings and the Documents tree all build a `SidebarMenuModel`. Their existing controllers own team reads, access, loading, pagination and saved expansion. The shared web menu binds each mounted row and group to catalogue components. Opening an asynchronous branch mounts its existing data adapter. Its new entries then enter the same column model.
 
-On the preview iPhone, the on-device admin publishes a JSON `MenuColumn` to the SwiftUI list. The current owner and revision identify the live presentation. Selecting, expanding, retrying, starring and moving a row dispatch back to the current mounted control. An editor or web overlay takes over its region until dismissed. Native rows can use different gestures and typography. The menu model contains no closures, session credentials or server queries.
+On the preview iPhone, the on-device admin publishes a JSON `MenuColumn` to the SwiftUI list after the shell issues a document challenge. The document epoch, owner and revision identify the live presentation. Selecting, expanding, retrying, starring and moving a row dispatch back to the current mounted control after SwiftUI acknowledges the revision. An editor or web overlay takes over its region until dismissed. Native rows can use different gestures and typography. The menu model contains no closures, session credentials or server queries.
 
 The iPhone column currently uses the embedded admin as its data and action controller. A standalone Swift, Android or Windows client would implement that controller and the catalogue renderers, including team admission, navigation and platform-specific editors. JSON alone cannot provide those capabilities. Updating the app or reloading an admin bundle also does not retire an in-flight action by itself. The mounted owner, revision and team generation do that.
 
@@ -30,7 +30,7 @@ Both the upstream React SDK and SwiftUI SDK implement the Basic catalogue. A suc
 
 ## Agent access
 
-The menu screen registers a read-only semantic inspection with the admin's existing site-agent registry. It reports the currently visible public menu entries. Existing page tools perform normal actions through mounted controls. Their owner, visibility and privacy checks remain part of execution.
+The web menu registers a read-only semantic inspection with the admin's existing site-agent registry. It reports the currently visible public menu entries. Existing page tools perform normal actions through mounted controls. Their owner, visibility and privacy checks remain part of execution. While the iPhone presents a native menu, its web menu leaves the agent registry and keyboard focus order. A native screen or sheet suspends page tools until the web page resumes.
 
 UI SDK can expose registered components through `snapshot`, `query` and `act` when a browser supports WebMCP. Its action hook can decline individual steps, and querying closed controls can open them. Registering a second application-wide action tool would require duplicating Nessie's route, privacy and human-only rules. The demo uses the existing registry. A future UI SDK primitive can supply a component adapter there. [UI SDK WebMCP](https://ui-sdk.dev/docs/agents/connect-an-agent/webmcp) · [Nessie page tools](../docs/testing/t3-catalog-webmcp.md)
 
