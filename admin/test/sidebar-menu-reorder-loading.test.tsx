@@ -4,6 +4,7 @@ import { act } from 'react'
 import { JSDOM } from 'jsdom'
 import { MemoryRouter } from 'react-router-dom'
 
+import { readMenuColumn } from '../src/components/shared/interface/menu-column'
 import { SidebarMenuContext, type SidebarMenuContextValue } from '../src/components/shared/sidebar-menu/context'
 import type { SidebarMenuChildren, SidebarMenuRow } from '../src/components/shared/sidebar-menu/model'
 import { SidebarMenuChildrenView } from '../src/components/shared/sidebar-menu/SidebarMenuList'
@@ -20,7 +21,7 @@ const row = (id: string, extra: Partial<SidebarMenuRow> = {}): SidebarMenuRow =>
 const context: SidebarMenuContextValue = {
   expansion: { isExpanded: (_id, fallback) => fallback, toggle: () => undefined },
   menuId: 'clients', menuLabel: 'Clients', openMenuRowId: null, prewarm: () => undefined,
-  setOpenMenuRowId: () => undefined, touch: false,
+  setOpenMenuRowId: () => undefined, touch: false, unreadLabel: (count) => `Unread (${count})`,
 }
 
 const movable = (onReorder: (ids: string[]) => void = () => undefined): SidebarMenuChildren => ({
@@ -92,5 +93,33 @@ test('a movable list is drawn in place before the drag library arrives, then its
     assert.deepEqual(after.labels, before.labels)
     assert.deepEqual(after.movable, before.movable)
     assert.deepEqual(after.handles, ['Move Mailbox a', 'Move Mailbox b', 'Move Mailbox c'])
+  })
+})
+
+test('a published menu row preserves the mounted row’s status and accessible counts', async () => {
+  await withDom(async (dom, root) => {
+    const accessories = [{ icon: 'lock', label: 'Only you' }]
+    const item = row('personal', { accessories, badge: { count: 1, label: '1 needs attention' },
+      count: { text: '4+', label: 'At least 4 open' }, hint: 'Personal', selection: 'current',
+      star: { label: 'Remove from Starred', onToggle: () => undefined, starred: true }, unread: 3 })
+    await act(async () => root.render(
+      <MemoryRouter>
+        <SidebarMenuContext.Provider value={context}>
+          <div data-sidebar-menu="clients">
+            <SidebarMenuChildrenView level={0} sectioned={false} state={{ items: [item], status: 'ready' }} />
+          </div>
+        </SidebarMenuContext.Provider>
+      </MemoryRouter>,
+    ))
+    const element = dom.window.document.querySelector<HTMLElement>('[data-sidebar-menu]')!
+    const entry = readMenuColumn(element, 'clients', 'Clients')?.model.entries[0]
+    assert.ok(entry)
+    assert.deepEqual(entry.accessories, accessories)
+    assert.equal(entry.badgeLabel, '1 needs attention')
+    assert.equal(entry.countLabel, 'At least 4 open')
+    assert.equal(entry.hint, 'Personal')
+    assert.equal(entry.selected, true)
+    assert.equal(entry.starred, true)
+    assert.equal(entry.unreadLabel, 'Unread (3)')
   })
 })

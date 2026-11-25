@@ -1,0 +1,10 @@
+{
+  "component": "MenuAccessory",
+  "fields": {
+    "label": "string",
+    "text": "string?",
+    "icon": "string?",
+    "warning": "boolean?",
+    "progress": "boolean?"
+  }
+}

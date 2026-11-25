@@ -37,12 +37,12 @@ function record(name, fields) {
   const ts = [], properties = []
   for (const [field, type] of members) {
     identifier(field, /^[a-z][a-zA-Z0-9]*$/)
-    const [, base, modifier] = /^([A-Za-z]+)(\[\]|\?)?$/.exec(type) ?? []
+    const [, base, array, optional] = /^([A-Za-z]+)(\[\])?(\?)?$/.exec(type) ?? []
     const declared = Object.hasOwn(typeNames, base) ? typeNames[base] : recordNames.has(base) ? [base, base] : null
     if (!declared) throw new Error('Unknown type for ' + field)
     const [webType, swiftType] = declared
-    ts.push('  ' + field + (modifier === '?' ? '?' : '') + ': ' + webType + (modifier === '[]' ? '[]' : ''))
-    properties.push('  let ' + field + ': ' + (modifier === '[]' ? '[' + swiftType + ']' : swiftType + (modifier ?? '')))
+    ts.push('  ' + field + (optional ?? '') + ': ' + webType + (array ?? ''))
+    properties.push('  let ' + field + ': ' + (array ? '[' + swiftType + ']' : swiftType) + (optional ?? ''))
   }
   web += '\nexport type ' + name + ' = {\n' + ts.join('\n') + '\n}\n'
   swift += '\nstruct ' + name + ': Codable, Hashable {\n' + properties.join('\n') + '\n}\n'
