@@ -18,6 +18,12 @@ const cookieTags = {
   maxmind: (children: ReactNode) => <a href="https://www.maxmind.com">{children}</a>,
 }
 
+const googleWorkspaceTags = {
+  googlepolicy: (children: ReactNode) => (
+    <a href="https://developers.google.com/terms/api-services-user-data-policy">{children}</a>
+  ),
+}
+
 export const PrivacyPage = () => {
   const t = useCopy('privacy')
   return (
@@ -71,6 +77,9 @@ export const PrivacyPage = () => {
       <h3>{t.data.encountered.heading}</h3>
       <p>
         <LegalText text={t.data.encountered.intro} />
+      </p>
+      <p id="google-workspace">
+        <LegalText tags={googleWorkspaceTags} text={t.data.encountered.googleWorkspace} />
       </p>
       <BulletList items={t.data.encountered.items} />
 
