@@ -42,8 +42,9 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 
 type Props = PropsWithChildren<{
+  stableChatFrame?: boolean
   nativeChatActive?: boolean
-  renderNativeChat: (presentation: NativeShellPresentation) => React.ReactNode
+  renderNativeChat: (presentation: NativeShellPresentation, stack: boolean, header: number) => React.ReactNode
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
@@ -64,7 +65,8 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, renderNativeChat, blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index,
+  nativeChatActive, stableChatFrame, renderNativeChat, blurTargetRef, children, currentPath,
+  dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs,
@@ -164,7 +166,8 @@ export const NativeShellFrame = ({
     platform: Platform.OS,
     safeArea: insets,
     nativePhoneHeaderHeight: getNativePhoneHeaderHeight(largePhoneLandscape),
-    showNativeScreenBar,
+    showNativeScreenBar: stableChatFrame
+      ? shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate }) : showNativeScreenBar,
     showTabBar: showBar,
   })
   // The frame ends at the keyboard's top edge (src/lib/keyboard-overlap.ts), so
@@ -211,8 +214,15 @@ export const NativeShellFrame = ({
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
         {children}
-        {!connectionRecoveryVisible && renderNativeChat(focusedPresentation)}
+        {!connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
+
+      {stableChatFrame && !connectionRecoveryVisible && (
+        <View pointerEvents="box-none" style={[styles.webviewLayer, { left: contentLeft, right: contentRight,
+          top: insets.top, bottom: Math.max(webviewInsets.bottom, keyboardOverlap) }]}>
+          {renderNativeChat(focusedPresentation, true, webviewInsets.top - insets.top)}
+        </View>
+      )}
 
       {/* After the WebView layer, not before it: the dock floats over a frame
           that now reaches the bottom of the window, and a later sibling is

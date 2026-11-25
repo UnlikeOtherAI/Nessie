@@ -83,6 +83,16 @@ struct ChatFailure: LocalizedError {
 final class ChatAPI: ObservableObject {
   @Published private(set) var sections: ChannelPanel?
   @Published var accounts: [ChatValue] = []
+  private var preparation: Task<ChatDirectory, Error>?
+  private(set) var preparedDirectory: ChatDirectory?
+  private(set) var preparedTranscript: ChatTranscriptPage?
+  var readyForPresentation = false
+  var isActive: Bool {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    return !token.isEmpty
+  }
+  var preparationProblem: String?
   let teams: [ChatValue]
   let owner: String
   let path: String
@@ -165,7 +175,25 @@ final class ChatAPI: ObservableObject {
     defer { credentialLock.unlock() }
     if !token.isEmpty { token = replacement }
   }
+  @MainActor func preparePage() async throws -> ChatDirectory {
+    if let preparedDirectory { return preparedDirectory }
+    if let preparation { return try await preparation.value }
+    let task = Task { () throws -> ChatDirectory in
+      let directory = try await ChatDirectory.read(self)
+      if let target = directory.transcript(at: path) {
+        preparedTranscript = try await ChatTranscriptPage.read(self, thread: target.thread, root: target.root)
+      }
+      try Task.checkCancellation()
+      preparedDirectory = directory
+      return directory
+    }
+    preparation = task
+    defer { preparation = nil }
+    return try await task.value
+  }
+
   func retire() {
+    preparation?.cancel()
     credentialLock.lock()
     token = ""
     credentialLock.unlock()

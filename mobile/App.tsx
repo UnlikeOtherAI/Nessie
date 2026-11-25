@@ -502,9 +502,9 @@ const Shell = (): React.JSX.Element => {
   })
 
   return (
-    <NativeShellFrame nativeChatActive={chatPreview.active}
-      renderNativeChat={theme => chatPreview.render(
-        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme,
+    <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      renderNativeChat={(theme, stack, header) => chatPreview.render(
+        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
       )}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}

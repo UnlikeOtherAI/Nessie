@@ -112,6 +112,7 @@ private struct MenuColumnEntry: View {
   let entry: MenuEntry
   let press: (String) -> Void
   let move: (String) -> Void
+  @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 38
   private var primary: MenuCommand? {
     entry.commands.first { $0.role == "select" }
       ?? entry.commands.first { $0.role == "disclosure" && entry.kind != "row" }
@@ -140,7 +141,7 @@ private struct MenuColumnEntry: View {
           HStack {
             MenuEntryContents(entry: entry)
             if primary.role == "disclosure" { Image(systemName: mark("disclosure")) }
-          }.frame(minHeight: 44).contentShape(Rectangle())
+          }.frame(minHeight: rowHeight).contentShape(Rectangle())
         }
         .disabled(primary.disabled)
         .accessibilityLabel(primary.label)
@@ -161,7 +162,7 @@ private struct MenuColumnEntry: View {
           if entry.kind == "note" || entry.kind == "error" {
             Text(command.label)
           } else {
-            Image(systemName: mark(command.role)).frame(minWidth: 40, minHeight: 44)
+            Image(systemName: mark(command.role)).frame(minWidth: 44, minHeight: rowHeight)
           }
         }.disabled(command.disabled).accessibilityLabel(command.label)
       }
@@ -171,7 +172,7 @@ private struct MenuColumnEntry: View {
             Button(action.label) { move(action.target) }
           }
         } label: {
-          Image(systemName: "line.3.horizontal").frame(minWidth: 40, minHeight: 44)
+          Image(systemName: "line.3.horizontal").frame(minWidth: 44, minHeight: rowHeight)
         }
         .accessibilityLabel(reorder.label)
         .accessibilityValue(reorder.position)
@@ -214,13 +215,16 @@ struct MenuColumnView: View {
             } else {
               row
             }
-          }.listRowBackground(palette.list).listRowSeparator(.hidden)
+          }.listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+            .listRowBackground(palette.list).listRowSeparator(.hidden)
         }
         if palette.clearance > 0 {
           Color.clear.frame(height: palette.clearance).listRowBackground(Color.clear)
             .listRowSeparator(.hidden).accessibilityHidden(true)
         }
       }.listStyle(.plain).scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 38)
+        .listRowSpacing(2)
         .foregroundStyle(palette.ink).background(palette.list)
         .accessibilityLabel(snapshot.model.label)
         .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)

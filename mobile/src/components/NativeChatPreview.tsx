@@ -9,7 +9,14 @@ import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
-type Column = { kind: 'panel' | 'menu'; owner: string; epoch: number; revision: number; json: string; bounds: ColumnBounds }
+type Destination = {
+  generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
+}
+type Admission = { owner: string; path: string; generation: string; routeKey?: string }
+type Column = {
+  generation?: string; routeKey?: string; kind: 'panel' | 'menu'; owner: string; epoch: number
+  revision: number; json: string; bounds: ColumnBounds
+}
 
 type Grant = {
   owner: string; path: string; generation: string; userId: string; token: string
@@ -37,9 +44,13 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       void preferences?.setPreferencesAsync({ showFloatingActionButton: false }).catch(() => undefined)
     }
   }, [])
-  const [screens, setScreens] = useState<Array<{ owner: string; path: string }>>([])
+  const [screens, setScreens] = useState<Admission[]>([])
+  const [destination, setDestination] = useState<Destination | null>(null)
   const [columns, setColumns] = useState<Column[]>([])
   const [webMenuOpen, setWebMenuOpen] = useState(false)
+  // The outgoing native scene remains mounted while the next menu obtains its command owner.
+  const drawnScope = useRef<string | undefined>(undefined)
+  const unavailableMenus = useRef(new Set<string>())
   const nextEpoch = useRef(0)
   const epoch = useRef<number | undefined>(undefined)
   const revisions = useRef(new Map<string, number>())
@@ -53,12 +64,16 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const retire = useCallback(() => {
     epoch.current = undefined
     revisions.current.clear()
-    chatModule?.retire(''); setScreens([]); setColumns([]); setWebMenuOpen(false)
+    drawnScope.current = undefined
+    unavailableMenus.current.clear()
+    chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
-    const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision } = raw as {
-      type?: string; owner: string; epoch?: number; retire?: boolean; bounds?: ColumnBounds
+    const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision,
+      generation, routeKey, departing } = raw as {
+      type?: string; owner: string; generation?: string; routeKey?: string; epoch?: number
+      retire?: boolean; departing?: boolean; bounds?: ColumnBounds
       model?: { entries?: unknown[]; controls?: unknown[] }; revision: number
     }
     const kind = type === 'nessie:channel-panel' ? 'panel' : 'menu'
@@ -70,35 +85,63 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       const value = bounds[key as keyof ColumnBounds]
       return Number.isFinite(value) && value >= -1 && value <= 16384
     }) || !Array.isArray(kind === 'panel' ? model?.controls : model?.entries)) {
+      if (kind === 'menu' && routeKey && !departing) unavailableMenus.current.add(routeKey)
       setColumns(current => current.filter(column => column.owner !== owner))
       return
     }
-    const column: Column = { kind, owner, epoch: sourceEpoch, revision, bounds,
+    if (kind === 'menu' && routeKey && generation) {
+      unavailableMenus.current.delete(routeKey)
+      drawnScope.current = generation
+    }
+    const column: Column = { kind, owner, generation, routeKey, epoch: sourceEpoch, revision, bounds,
       json: JSON.stringify({ model, revision }) }
     setColumns(current => [...current.filter(other => other.owner !== owner), column])
   }
   const receive = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
-    const data = raw as Grant & { epoch?: number; retireScope?: string; retire?: boolean; accounts?: unknown[] }
+    const data = raw as Grant & {
+      epoch?: number; destination?: Destination; routeKey?: string
+      retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
+    }
     if (!epoch.current || data.epoch !== epoch.current) return
+    if (data.destination) {
+      const next = data.destination
+      if (['menu', 'chat', 'web'].includes(next.kind) && typeof next.generation === 'string'
+        && typeof next.key === 'string' && typeof next.address === 'string' && next.address.startsWith('/')
+        && (next.parent === null || typeof next.parent === 'string')) {
+        if (next.kind === 'web' || drawnScope.current !== next.generation) drawnScope.current = undefined
+        for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
+        setDestination(next)
+      }
+      return
+    }
     if (typeof data.retireScope === 'string' && data.retireScope.length > 0) {
-      chatModule.retireScope(data.retireScope)
+      const scope = data.retireScope
+      if (drawnScope.current === scope) drawnScope.current = undefined
+      unavailableMenus.current.clear()
+      chatModule.retireScope(scope)
+      setScreens(current => current.filter(screen => screen.generation !== scope))
+      setColumns(current => current.filter(column => column.generation !== scope))
+      setDestination(current => current?.generation === scope ? null : current)
       return
     }
     if (typeof data.owner !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(data.owner)) return
     if (Array.isArray(data.accounts)) { chatModule.accounts(data.owner, JSON.stringify(data.accounts)); return }
     if (data.retire) {
+      if (data.denied) setDestination(current => current?.key === data.routeKey ? null : current)
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
       const grant = nativeChatGrant(data)
       if (!grant) return
+      if (!presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
-      setScreens(prev => [...prev.filter(item => item.owner !== data.owner), { owner: data.owner, path: data.path }])
+      const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
+      setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
-  const active = screens.some(screen => !presentsSheet(screen.path))
-  const render = (bottom: number, theme: NativeShellPresentation) => {
+  const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
+  const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (!Screen) return null
     const palette = {
       list: theme.listSurface ?? theme.chromeSurface, ink: theme.listText ?? theme.phoneText,
@@ -108,37 +151,58 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
       clearance: String(bottom), language: locale,
     }
+    const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
+      && column.generation === destination.generation && column.routeKey === destination.key) : undefined
+    const page = screens.find(screen => screen.routeKey === destination?.key
+      && screen.generation === destination?.generation
+      && !presentsSheet(screen.path))
+    const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
+      if (webMenuOpen) return
+      const column = columns.find(item => nativeEvent.owner === item.kind + '/' + item.owner)
+      if (column) {
+        if (nativeEvent.columnRevision !== column.revision) return
+        const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
+          to: nativeEvent.value || undefined }
+        const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
+        runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
+      } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
+        runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(nativeEvent)}}))`)
+      }
+    }
+    if (stackLayer && destination) {
+      const preparingMenu = destination.kind === 'menu' && drawnScope.current === destination.generation
+        && !unavailableMenus.current.has(destination.key)
+      const visible = !webMenuOpen && (destination.kind === 'chat' || Boolean(menu) || preparingMenu)
+      return <>
+        <Screen key={destination.generation} owner="navigation" palette={palette}
+          navigation={JSON.stringify({ ...destination, owner: page?.owner ?? null,
+            menuOwner: menu?.owner ?? null, menu: menu && JSON.parse(menu.json), bounds: menu?.bounds, header })}
+          pointerEvents={visible ? 'auto' : 'none'} accessibilityElementsHidden={!visible}
+          style={[StyleSheet.absoluteFill, !visible && styles.covered]}
+          onAction={send} />
+        {screens.filter(item => presentsSheet(item.path)).map(({ owner }) => (
+          <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={send} />
+        ))}
+      </>
+    }
+    if (stackLayer) return null
     return <>
-      {!webMenuOpen && !screens.length && columns.map(column => (
+      {!webMenuOpen && !screens.length && columns.filter(column => column !== menu).map(column => (
         <Screen key={column.owner} owner={column.kind + '/' + column.owner}
           {...(column.kind === 'panel' ? { panel: column.json } : { column: column.json })}
-          palette={palette} style={{ position: 'absolute', ...column.bounds }}
-          onAction={({ nativeEvent }) => {
-            if (nativeEvent.owner !== column.kind + '/' + column.owner || nativeEvent.columnRevision !== column.revision) return
-            const detail = { owner: column.owner, epoch: column.epoch, revision: column.revision, id: nativeEvent.id,
-              to: nativeEvent.value || undefined }
-            const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
-            runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
-          }} />
+          palette={palette} style={{ position: 'absolute', ...column.bounds }} onAction={send} />
       ))}
-      {screens.map(({ owner, path }) => (
+      {!destination && screens.map(({ owner, path }) => (
         <Screen key={owner} owner={owner} palette={palette}
-          accessibilityElementsHidden={webMenuOpen}
-          importantForAccessibility={webMenuOpen ? 'no-hide-descendants' : 'auto'}
-          pointerEvents={webMenuOpen ? 'none' : 'auto'}
+          accessibilityElementsHidden={webMenuOpen} pointerEvents={webMenuOpen ? 'none' : 'auto'}
           style={[presentsSheet(path) ? styles.account : StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
-          onAction={({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
-            if (nativeEvent.owner === owner) {
-              const detail = JSON.stringify(nativeEvent)
-              runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${detail}}))`)
-            }
-          }} />
+          onAction={send} />
       ))}
     </>
   }
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, coversWeb: active && !webMenuOpen,
+  return { receiveColumn, documentReady, active, stableFrame: Boolean(destination), coversWeb: active && !webMenuOpen,
     receive, render, retire, setWebMenuOpen }
 }
 const styles = StyleSheet.create({ covered: { opacity: 0 }, account: { position: 'absolute', height: 1, width: 1 } })

@@ -299,10 +299,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           searchResults={search.searchResults}
           onChangeQuery={search.setSearchQuery}
           onClose={search.closeSearch}
-          onSelectResult={(messageId) => {
-            search.jumpToMessage(messageId)
-            search.closeSearch()
-          }}
+          onSelectResult={search.selectResult}
         />
       ) : null}
 

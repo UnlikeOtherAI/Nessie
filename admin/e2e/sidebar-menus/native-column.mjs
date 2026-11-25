@@ -17,12 +17,16 @@ try {
   await page.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
     const formFactor = innerWidth > innerHeight ? 'large-phone-landscape' : 'phone'
-    window.__nessieNativeShell = { formFactor, platform: 'ios', menuColumns: 1 }
+    window.__nessieNativeShell = { formFactor, platform: 'ios', menuColumns: 1, chatPreview: 2, chatApiOrigin: location.origin }
     if (sessionStorage.getItem('interface-fixture-admitted')) window.__nessieNativeChatEpoch = 1
     const columns = new Map()
     window.testColumns = columns
     window.ReactNativeWebView = { postMessage: raw => {
       const message = JSON.parse(raw)
+      if (message.type === 'nessie:chat-preview') {
+        if (message.destination) window.testDestination = message.destination
+        if (message.token) window.testChat = { owner: message.owner, key: message.routeKey, path: message.path }
+      }
       if (message.type !== 'nessie:menu-column') return
       if (message.retire) columns.delete(message.owner)
       else columns.set(message.owner, message)
@@ -164,6 +168,27 @@ try {
     if (id === 'clients') await verifyMailboxMoves()
     console.log(id + ' published its catalogue')
   }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(ADMIN_URL + '/channels')
+  const home = await waitColumn('channels', 'Watercooler')
+  const root = await (await page.waitForFunction(() =>
+    window.testDestination?.kind === 'menu' && window.testDestination)).jsonValue()
+  assert.equal(root.key, home.routeKey)
+  assert.equal(root.generation, home.generation)
+  const room = home.model.entries.find(entry => entry.title === 'Watercooler')
+  const openRoom = { owner: home.owner, epoch: home.epoch, revision: home.revision,
+    id: room.commands.find(command => command.role === 'select').id }
+  await send('menu-presented', openRoom)
+  await send('menu-command', openRoom)
+  const admitted = await (await page.waitForFunction(() =>
+    window.testDestination?.kind === 'chat' && window.testChat?.key === window.testDestination.key
+    && { route: window.testDestination, chat: window.testChat })).jsonValue()
+  assert.equal(admitted.route.address, admitted.chat.path)
+  assert.equal(admitted.route.parent, '/channels')
+  await send('native-chat-navigation', { owner: admitted.chat.owner, id: 'back', value: '' })
+  const returned = await waitColumn('channels', 'Watercooler')
+  assert.equal(await page.evaluate(() => window.testDestination.key), returned.routeKey)
+  assert.notEqual(returned.owner, home.owner)
 } finally {
   await browser.close()
   await stopProcess(server)
