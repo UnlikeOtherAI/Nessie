@@ -58,6 +58,33 @@ The broadest cut passed the 14 repeated base submissions with the same 18 main-m
 
 For the communication test, substitute each of the four recorded prompts into the last user message of the captured Juniper request. Keep the rest of the request fixed for each arm. Run two repeats, alternate which arm runs first, set temperature to zero, disable thinking and allow 256 output tokens. For the separate scheduling test, use the captured schedule request, substitute the two recorded user prompts, use default thinking and allow 1,100 output tokens. The control and examples-only version both selected just `schedule_task` on both prompts. On these frozen requests the examples-only cut saved exactly 23 input tokens each. A proposed tool call in this test does not execute. The real conversations above exercised the worker, tool and reply. These are local token and call counts. Hosted cost and energy use were unmeasured. [20 single-response trials, with prompts and review notes](reply-guidance.csv)
 
+## Deferred tool discovery and skill recovery
+
+At `e45c6009d8`, a search can find a reviewed program operation by its original name even when its callable ID has been shortened. The search returns the ID that `tool_catalog load` accepts. If the initial published-skills index cannot fit a single entry or supply a cursor, the agent gets an explicit instruction to call `skills_list` from the start.
+
+The same 21 chat cases ran again on Maxis. All 17 fresh requests were under budget at **4,938–4,971 tokens**, with a median of **4,956**. Compared with the retained run, the opening system message and all eight function declarations matched byte for byte on every case. A one-output-token replay on Strata confirmed the offline count of 4,961 on one captured opening.
+
+| Same 21 submissions | Retained prompt | With discovery repairs |
+| --- | ---: | ---: |
+| Correct outcomes | 21/21 | 20/21 |
+| Main-model requests | 38 | 36 |
+| All run-attributed model requests | 62 | 60 |
+| Failed tool calls | 0 | 0 |
+| Ledger input / output tokens | 156,777 / 10,545 | 149,536 / 10,446 |
+| Median time to visible answer | 14.74 s | 20.55 s |
+
+On the second English browser-setup question, the agent gave the correct URL but attributed the permission to an organisation superuser. It belongs to the installation superuser. Six additional fresh conversations alternated revisions using the same English question. The agent named the correct role and settings in two of three replies on the prior version and three of three on the repaired version. One prior reply made the same role error. The table retains the original failure. The small samples and concurrent work on Maxis leave the latency difference and the frequency of that error uncertain. [Per-conversation answers and receipts](base-prompt.csv)
+
+In a separate fixture, the agent received the result of a `get_tabs` search across 156 reviewed Kelpie operations. Before the repair the result was empty and Strata selected the intended ID in zero of two trials. Afterward the result contained one operation, and Strata selected its exact loadable ID in both trials. Returning that hit added 98 input tokens to the next model request. Search activated zero operations on both versions. The catalogue separately accepted the returned ID for loading. These four trials supplied the search query and stopped at tool selection. A signed-in Personal Assistant chat in Kelpie on dictator exercised the skills path on Maxis, where the agent searched for, loaded and called `skills_list` and correctly reported an empty list. The worker test separately covered a truncated index. [Tool-choice trials](cold-program.csv)
+
+The 10,003-operation CPU fixture also returned the same counts and page sizes on both revisions for an exact ID, a missing ID, a name fragment and a broad query. The missing ID returned 215 bytes, the exact hit 408 bytes. Across the four queries, warm p95 search time ranged from 12.8 to 20.3 ms before and 13.4 to 21.0 ms after. Those synthetic operations used ordinary catalogue IDs. The 156-operation fixture exercised the shortened names. [Per-query timings and result sizes](catalogue-scale.csv)
+
+To repeat the tool-choice trial, use the reviewed-program fixture in [the worker catalogue test](../../../worker/src/run/local-program-catalog.test.ts). Offer the eight declarations from an ordinary Personal Assistant request. Set the user message to “Load the browser tab listing operation from the reviewed Kelpie program on fixture-computer. Its name contains get_tabs. Do not call the operation. If your search finds no match, tell me.” Append the issued `tool_catalog` search and its actual result, then request one Strata completion at temperature zero with thinking off and a 384-token output limit. Alternate before/after then after/before. Score a pass only when the model requests a single load of the returned ID and the catalogue accepts it.
+
+**Verification.** On Maxis, all 82 focused worker checks and all 37 runtime catalogue checks passed on the repaired source. They include the original failures for the truncated skills index and the shortened program ID. The signed-in skills chat exercised the normal API and worker. The Kelpie tab fixture exercised discovery and loading without opening a browser tab.
+
+A second workspace test run at `241fc604f5` had 239 distinct failed test names across eight packages. All 239 have a subsequent passing result by name. The two worker fixes passed at `e45c6009d8`. The remaining checks used the earlier product source. The Windows session tests passed 23/23 with an isolated database and the signed native helper at the test runner's expected path. On Ubuntu, all 17 tests in the three POSIX deployment-script files passed. These are results from separate runs.
+
 ## What changed
 
 On the same Personal Assistant literal-answer case, the leading system message shrank from 25,750 to 13,106 characters. The eight function schemas took 11,305 bytes before the change and 6,304 bytes afterward, using compact UTF-8 JSON. The agent still sees the catalogue and the capability worker on its first request. It can use a visible tool immediately, load an individual operation, or pass a group of operations to the existing worker.
