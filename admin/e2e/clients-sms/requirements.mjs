@@ -31,7 +31,7 @@ export const requirements = (country) => {
     internal('is_subassigned', 'Is this number being assigned to the end customer ?'),
     { ...text('comments', 'Comments (Optional)', 'This is an optional field which you can use to specify any additional'
       + ' information that might be useful for vetting your RC Bundle.'), required: false },
-    evidence('proof_of_address', 'Proof of Address', 'Must be a valid United Kingdom address.',
+    evidence('proof_of_address', 'Proof of Address', 'The registered business address can be outside the United Kingdom.',
       [type('business_address', 'Business address', [address])]),
   ]
   if (country === 'CZ') return [text('business_name', 'Business Name'),
@@ -62,9 +62,9 @@ export const requirements = (country) => {
   return []
 }
 
-export const eligibility = (business, applications) => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
+export const eligibility = (business, applications, numberType = 'mobile') => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
   const matches = applications.filter((row) => row.businessId === business?.id && row.country === country
-    && row.status !== 'cancelled')
+    && row.numberType === numberType && row.status !== 'cancelled')
   const application = matches.find((row) => row.status === 'approved') ?? matches[0]
   let state = country === 'FR' ? 'unknown' : country === 'US' ? 'unavailable' : 'application'
   let reason = country === 'DE' ? 'German mobile numbers require a German address and matching German business evidence.'
@@ -74,10 +74,11 @@ export const eligibility = (business, applications) => ['GB', 'CZ', 'DE', 'FR', 
   if (application) {
     state = application.status === 'approved' ? 'ready' : ['pending', 'reviewing'].includes(application.status)
       ? 'pending' : application.status === 'draft' ? 'application' : 'action'
-    reason = state === 'ready' ? 'A matching approved business/mobile application is available for this country.'
+    reason = state === 'ready' ? 'A matching approved business application is available for this country.'
       : state === 'pending' ? 'An application already exists and is awaiting review.' : 'Continue the existing application.'
   }
   return { country, name: ({ GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States' })[country],
-    state, reason, source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
+    state, reason, numberType, addressPolicy: country === 'DE' ? 'domestic' : 'worldwide',
+    source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
     checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country) }
 })

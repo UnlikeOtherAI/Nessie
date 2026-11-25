@@ -28,17 +28,16 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   const countries = await page.getByLabel('Number country', { exact: true }).locator('option').allTextContents()
   assert.deepEqual(countries.slice(1), [...countries.slice(1)].sort((left, right) => left.localeCompare(right, 'en-GB')),
     'Countries are sorted by their name in the person’s language')
-  assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
+  await page.getByLabel('Legal business', { exact: true }).waitFor()
   await flowShot('02-country-first')
   await page.keyboard.press('Escape')
   await page.waitForURL((url) => url.pathname === '/admin/phone-numbers')
   await dialog.waitFor({ state: 'hidden' })
 
-  // Two businesses: the one choice is asked once, with the approved one already chosen, and no confirmation.
+  // Choose a saved company or start a new one on the country step.
   await page.getByRole('button', { name: 'Add number', exact: true }).click()
   await page.getByLabel('Number country', { exact: true }).selectOption('GB')
-  await wizardMove('Next')
-  assert.equal(await page.getByLabel('Legal business', { exact: true }).inputValue(), ukBusiness)
+  await page.getByLabel('Legal business', { exact: true }).selectOption(ukBusiness)
   assert.equal(await dialog.getByRole('button', { name: /Use a different business|Yes, use this business/ }).count(), 0)
   await flowShot('03-business-choice')
   await page.getByLabel('Legal business', { exact: true }).selectOption('new')
@@ -46,16 +45,17 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByLabel(/^Legal business name/).waitFor()
   await page.getByLabel(/^Legal business name/).fill('Unsaved business')
   const draftUrl = page.url()
+  const restoredName = page.getByLabel(/^Legal business name/).and(page.locator('input[value="Unsaved business"]'))
   await page.reload()
-  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  await restoredName.waitFor()
   await dialog.getByRole('button', { name: 'Close', exact: true }).click()
   await dialog.waitFor({ state: 'hidden' })
   await page.goto(draftUrl)
-  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  await restoredName.waitFor()
   // Back reaches the choice with this new business still chosen, so Next returns to the same draft.
   await wizardMove('Back')
   await wizardMove('Next')
-  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  await restoredName.waitFor()
   // Registration authority, classification and sub-assignment are Nessie's answers; the person gives the country.
   assert.equal(await page.getByLabel(/^Registered in/).inputValue(), '')
   await page.getByLabel(/^Registered in/).selectOption('CZ')
@@ -167,7 +167,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await wizardMove('Back')
   await page.getByLabel('Number country', { exact: true }).selectOption('DE')
   await page.waitForURL((url) => url.searchParams.get('country') === 'DE' && !url.searchParams.has('step'))
-  await page.getByText('German mobile numbers require', { exact: false }).waitFor()
+  await page.getByText('A business address in Germany is required.', { exact: false }).waitFor()
   await wizardMove('Next')
   assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
   // Saved answers prefill; the address already on file is used without asking.
@@ -192,16 +192,15 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   // An existing pending application resumes on its status instead of duplicating.
   await control({ reset: true })
   await open('/admin/phone-numbers/new?country=CZ', 'Add number')
-  await wizardMove('Next')
   await page.getByLabel('Legal business', { exact: true }).selectOption(czBusiness)
   await wizardMove('Next')
   await page.getByText('The provider review is pending.', { exact: false }).waitFor()
   assert.ok(page.url().includes('application=fa3b0969-d3ce-477b-8931-9723e9fc3534'))
   await open('/admin/phone-numbers/new?country=FR', 'Add number')
-  await page.getByText('Current requirements have not been verified', { exact: false }).waitFor()
+  await page.getByText('Some number types could not be verified.', { exact: false }).waitFor()
   assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
   await page.getByLabel('Number country', { exact: true }).selectOption('US')
-  await page.getByText('No SMS-capable mobile-number inventory', { exact: false }).waitFor()
+  await page.getByText('No matching numbers are available right now.', { exact: false }).waitFor()
   assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
   pass('A pending application resumes; unverified requirements and unavailable inventory cannot start one')
 
@@ -211,7 +210,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
     .forEach((key) => localStorage.removeItem(key)))
   await open('/admin/phone-numbers/new', 'Add number')
   await page.getByLabel('Number country', { exact: true }).selectOption('GB')
-  await wizardMove('Next')
+  await page.getByLabel('Legal business', { exact: true }).selectOption(ukBusiness)
   await wizardMove('Next')
   const box = (number) => dialog.getByRole('checkbox', { name: number, exact: true })
   assert.equal(await box('+44 7700 900789').isChecked(), true)
@@ -244,13 +243,16 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await box('+44 7700 900791').click()
   await box('+44 7700 900789').click()
   await control({ takeNumber: '+44 7700 900791' })
-  await page.route('**/api/sms/applications/*/inventory', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 800)); await route.continue()
+  const pendingRead = Promise.withResolvers()
+  await page.route(/\/api\/sms\/applications\/[^/]+\/inventory(?:\?|$)/, async (route) => {
+    await pendingRead.promise
+    await route.continue()
   }, { times: 1 })
-  await showOther.click()
-  // While the new list is read, a spinner stands where the list was.
-  await dialog.getByRole('status').filter({ hasText: 'Finding numbers…' }).waitFor()
-  assert.equal(await dialog.getByRole('checkbox').count(), 0)
+  try {
+    await showOther.click()
+    await dialog.getByRole('status', { name: 'Finding numbers\u2026', exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('checkbox').count(), 0)
+  } finally { pendingRead.resolve() }
   await box('+44 7700 900791').waitFor({ state: 'detached' })
   assert.equal(await box('+44 7700 900789').isChecked(), true)
   await box('+44 7700 900790').click()
