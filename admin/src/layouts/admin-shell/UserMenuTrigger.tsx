@@ -55,9 +55,12 @@ export const UserMenuTrigger = ({
   const navigate = useOpenRoute()
   const layout = useNavigationLayout()
   const avatarButtonRef = useRef<HTMLButtonElement>(null)
-  const { close, isOpen: menuOpen, toggle } = useTransientMenu()
-  const [webPresenter, setWebPresenter] = useState(false)
-  useEffect(() => { if (!menuOpen) setWebPresenter(false) }, [menuOpen])
+  const nativeAccount = nativeShellBridge && supportsNativeChat()
+  const accountMenu = useTransientMenu(nativeAccount)
+  const webPopover = useTransientMenu()
+  const menuOpen = accountMenu.isOpen || webPopover.isOpen
+  const close = webPopover.isOpen ? webPopover.close : accountMenu.close
+  const toggle = webPopover.isOpen ? webPopover.close : accountMenu.toggle
   // News only feeds the unread dot and the menu's count: it waits for the
   // first idle moment, or for the menu if somebody opens it before then.
   const idle = useAfterIdle()
@@ -175,9 +178,9 @@ export const UserMenuTrigger = ({
           <span aria-hidden="true" className="news-account-dot" />
         ) : null}
       </button>
-      {nativeShellBridge && supportsNativeChat() && !webPresenter ? (
+      {nativeAccount && !webPopover.isOpen ? (
         menuOpen ? <NativePhoneChat close={close} logout={onLogout} path="/account-menu"
-          openAccountInWeb={() => setWebPresenter(true)} /> : null
+          openAccountInWeb={webPopover.open} /> : null
       ) : <UserMenuPopover
         anchorRef={avatarButtonRef}
         onClose={close}
