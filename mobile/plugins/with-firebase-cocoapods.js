@@ -1,4 +1,5 @@
 const { withPodfile } = require('expo/config-plugins')
+const iosDeploymentTarget = require('./ios-deployment-target')
 
 // RNFirebase 26 resolves Firebase through SPM by default. SPM cannot share
 // Firebase's automatic libraries across static pod frameworks, so keep Expo's
@@ -11,10 +12,7 @@ module.exports = (config) => withPodfile(config, (mod) => {
 
   // Xcode 27 rejects dependency targets below iOS 15. Expo's deploymentTarget
   // updates the app, but some Firebase and React Native pods still declare 9-13.
-  // The app supports iOS 17.0+, so bring only older pod targets up to that floor.
-  const minimum = config.ios?.deploymentTarget ?? config.plugins
-    ?.find(plugin => Array.isArray(plugin) && plugin[0] === 'expo-build-properties')?.[1]?.ios?.deploymentTarget
-  if (!/^\d+\.\d+$/.test(minimum ?? '')) throw new Error('Missing iOS deployment target')
+  const minimum = iosDeploymentTarget(mod)
   if (mod.modResults.contents.includes('nessie_minimum_pod_deployment_target')) {
     // Expo may prebuild into an existing ios directory after the app floor moves.
     mod.modResults.contents = mod.modResults.contents
