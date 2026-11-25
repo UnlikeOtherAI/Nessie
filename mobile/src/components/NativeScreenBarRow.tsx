@@ -8,6 +8,7 @@ import { NativeFocusModeButton } from './NativeFocusModeButton'
 import { NativeTeamAvatar } from './NativeTeamAvatar'
 import { rememberAndroidTeamPickerTrigger } from './NativeTeamPicker'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
+import { nativeReadableForeground } from '../lib/native-readable-foreground'
 import { partitionNativeScreenBarItems } from '../lib/native-screen-bar'
 import { useNativeCopy } from '../i18n/native'
 
@@ -23,6 +24,8 @@ export type NativeScreenBarRowProps = {
   dark: boolean
   headerSurface: string
   headerText: string
+  onAccentColor?: string
+  dangerColor?: string
   onAction: (layerKey: string, id: string, itemId?: string) => void
   onBack: (layerKey: string) => void
   onMenu: (layerKey: string, menuId: string | null, itemIds?: readonly string[]) => void
@@ -40,7 +43,7 @@ const BackChevron = ({ color }: { color: string }) => (
 /** One set of native item controls, shared by phone layers and tablet shell chrome. */
 export const NativeScreenBarRow = ({
   bar, layerKey, slotBudget, showLeading = true, showTeamName, width, accentColor, account, dark,
-  headerSurface, headerText,
+  headerSurface, headerText, onAccentColor, dangerColor,
   onAction, onBack, onMenu, teamAvatarUrl, teamName,
 }: NativeScreenBarRowProps): React.JSX.Element => {
   const copy = useNativeCopy()
@@ -49,10 +52,13 @@ export const NativeScreenBarRow = ({
     () => partitionNativeScreenBarItems(bar?.items ?? [], slotBudget), [bar, slotBudget],
   )
   const theme = createIpadNativeChromeTheme({
-    activeForegroundColor: headerText, activeTintColor: accentColor, dark,
+    activeForegroundColor: onAccentColor ?? headerText, activeTintColor: accentColor, dark,
     inactiveTintColor: withOpacity(headerText, 0.78), surfaceColor: headerSurface,
   })
-  const circle = {
+  const circle = onAccentColor ? {
+    backgroundColor: withOpacity(headerText, 0.10),
+    borderColor: withOpacity(headerText, 0.18),
+  } : {
     backgroundColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.9)',
     borderColor: dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.06)',
   }
@@ -65,30 +71,41 @@ export const NativeScreenBarRow = ({
     const label = item.accessibilityLabel ?? item.label
     if (item.kind === 'account') return (
       <View key={item.id} style={styles.slot}>
-        <IpadNativeAccountButton {...account} accessibilityLabel={label} disabled={item.disabled}
-          selected={item.selected} onPress={() => pressItem(item)} theme={theme} />
+        <IpadNativeAccountButton {...account} accessibilityLabel={label} avatarForeground={onAccentColor}
+          disabled={item.disabled} selected={item.selected} onPress={() => pressItem(item)} theme={theme} />
       </View>
     )
     if (item.kind === 'focus') return (
       <View key={item.id} style={styles.slot}>
         <NativeFocusModeButton accessibilityLabel={label} disabled={item.disabled}
-          activeBackgroundColor={theme.activeBackgroundColor} activeTintColor={headerText}
+          activeBackgroundColor={theme.activeBackgroundColor} activeTintColor={theme.activeForegroundColor}
           enabled={item.checked} inactiveTintColor={theme.inactiveTintColor} onPress={() => pressItem(item)} />
       </View>
     )
     const glyph = item.icon === null ? null : SCREEN_BAR_ICONS[item.icon]
     const checked = item.kind === 'toggle' ? item.checked : undefined
+    const active = Boolean(item.selected || checked)
+    const foreground = active && onAccentColor ? onAccentColor : headerText
+    const iconColor = item.tone === 'danger' ? onAccentColor
+      ? nativeReadableForeground(active ? accentColor : headerSurface, dangerColor ?? '#e55353', foreground)
+      : '#e55353' : foreground
     return (
       <Pressable accessibilityLabel={item.badge ? `${label}, ${item.badge}` : label}
         accessibilityRole={item.kind === 'toggle' ? 'switch' : item.kind === 'link' ? 'link' : 'button'}
         accessibilityState={{ disabled: item.disabled, selected: item.selected, checked }}
         disabled={item.disabled} key={item.id} onPress={() => pressItem(item)}
         style={({ pressed }) => [styles.slot, item.primary && !glyph ? styles.textSlot : null,
-          (item.selected || checked) ? { backgroundColor: theme.activeBackgroundColor } : null,
+          active ? { backgroundColor: theme.activeBackgroundColor } : null,
           { opacity: item.disabled ? 0.4 : pressed ? 0.55 : 1 }]}>
-        {glyph ? <MaterialIcons color={item.tone === 'danger' ? '#e55353' : headerText} name={glyph} size={22} />
-          : <Text numberOfLines={1} style={[styles.label, { color: headerText }]}>{item.label}</Text>}
-        {item.badge ? <View style={styles.badge}><Text style={styles.badgeText}>{item.badge}</Text></View> : null}
+        {glyph ? <MaterialIcons color={iconColor} name={glyph} size={22} />
+          : <Text numberOfLines={1} style={[styles.label, { color: foreground }]}>{item.label}</Text>}
+        {item.badge ? (
+          <View style={[styles.badge, onAccentColor
+            ? { backgroundColor: active ? onAccentColor : accentColor } : null]}>
+            <Text style={[styles.badgeText, onAccentColor
+              ? { color: active ? accentColor : onAccentColor } : null]}>{item.badge}</Text>
+          </View>
+        ) : null}
       </Pressable>
     )
   }
@@ -113,8 +130,9 @@ export const NativeScreenBarRow = ({
             onAction(layerKey, 'team', '16')
           }}
           style={({ pressed }) => [styles.team, pressed ? { opacity: 0.6 } : null]}>
-          <NativeTeamAvatar backgroundColor={withOpacity(accentColor, 0.45)} imageUrl={teamAvatarUrl}
-            label={teamName ?? copy.account.team} size={30} textColor={headerText} />
+          <NativeTeamAvatar backgroundColor={onAccentColor ? accentColor : withOpacity(accentColor, 0.45)}
+            imageUrl={teamAvatarUrl} label={teamName ?? copy.account.team} size={30}
+            textColor={onAccentColor ?? headerText} />
           {teamNameFits ? <Text numberOfLines={1} style={[styles.teamName, { color: headerText }]}>
             {teamName ?? copy.account.team}
           </Text> : null}

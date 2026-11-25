@@ -7,6 +7,8 @@ import { isNativeFileExportSource } from '../lib/native-file-export'
 import { readTeamPickerModel } from '../lib/native-team-picker-model'
 import type { TeamPicker } from '../../modules/nessie-chat/catalogue.generated'
 import { AndroidTeamPicker } from './AndroidTeamPicker'
+import { applyNativeFocusChrome } from './native-focus-chrome'
+import type { NativeShellPresentation } from './native-shell-presentation'
 
 const installed = Platform.OS === 'ios' && requireOptionalNativeModule<{ teamPickerVersion?: number }>('NessieChat')?.teamPickerVersion === 1
 const Picker = installed ? loadNativeChatView() : null
@@ -68,13 +70,13 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     const detail = { id: nativeEvent.id, owner: snapshot.owner, epoch: document.current, revision: snapshot.revision }
     runScript("window.dispatchEvent(new CustomEvent('nessie:team-picker-command',{detail:" + JSON.stringify(detail) + '}))')
   }
-  const render = (palette: Record<string, string>) => {
+  const render = (presentation: NativeShellPresentation, language: string) => {
     if (androidPicker && snapshot) return (
-      <AndroidTeamPicker accent={palette.accent} key={snapshot.owner} model={snapshot.model}
+      <AndroidTeamPicker key={snapshot.owner} model={snapshot.model} presentation={applyNativeFocusChrome(presentation)}
         send={id => send({ nativeEvent: { id, owner: snapshot.owner, revision: snapshot.revision, value: '' } })} />
     )
     return Picker && <Picker owner="team-picker" teamPicker={snapshot ? JSON.stringify(snapshot) : undefined}
-      palette={palette} style={styles.presenter} onAction={send} />
+      palette={{ accent: presentation.accent, language }} style={styles.presenter} onAction={send} />
   }
   return { receive, documentReady, retire, render }
 }

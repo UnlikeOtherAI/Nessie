@@ -580,7 +580,7 @@ const Shell = (): React.JSX.Element => {
             presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
         ) : null}
     </NativeShellFrame>
-    {teamPicker.render({ accent: presentation.accent, language: nativeLocale })}
+    {teamPicker.render(presentation, nativeLocale)}
     </>
   )
 }

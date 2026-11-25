@@ -11,6 +11,7 @@ import { currentNativeScreenBar } from '../lib/native-screen-bar-state'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import type { createNativeWebviewActions } from '../lib/native-webview-actions'
 import { useNativeFocusChrome } from '../lib/use-native-focus-chrome'
+import { nativeReadableForeground } from '../lib/native-readable-foreground'
 import { statusBarStyleForNativeBackdrop } from '../lib/status-bar'
 import { isDark } from '../lib/webview-inject'
 import {
@@ -96,6 +97,9 @@ export const NativeShellFrame = ({
     teamName: ipadTeamName,
   } = focusedPresentation
   const creationSheet = nativeCreationSheetPalette(focusedPresentation)
+  const androidOnAccent = IS_ANDROID ? nativeReadableForeground(accent, phoneOnAccent, phoneHeaderText) : phoneOnAccent
+  const creationOnAccent = IS_ANDROID
+    ? nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text) : phoneOnAccent
   useEffect(() => {
     if (IS_IPAD || Platform.OS !== 'ios') return
     runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
@@ -235,13 +239,12 @@ export const NativeShellFrame = ({
           activeIndex={index}
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
-          activeIndicatorColor={withOpacity(accent, 0.14)}
           activeTintColor={accent}
           bottom={insets.bottom + androidDockGeometry(androidLandscape).bottomGap}
           dark={isDark(ipadChromeSurface)}
           inactiveTintColor={inactive}
           landscape={androidLandscape}
-          onAccentColor={phoneOnAccent}
+          onAccentColor={androidOnAccent}
           onIndexChange={onIndexChange}
           rippleColor={withOpacity(accent, 0.18)}
           surfaceColor={ipadChromeSurface}
@@ -274,6 +277,8 @@ export const NativeShellFrame = ({
       {showNativeScreenBar ? (
         <NativeScreenBar accentColor={accent} account={nativeAccount} barState={screenBarState}
           dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
+          onAccentColor={IS_ANDROID ? androidOnAccent : undefined}
+          dangerColor={IS_ANDROID ? focusedPresentation.chatColors?.danger : undefined}
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
@@ -289,7 +294,7 @@ export const NativeShellFrame = ({
             IS_ANDROID ? 'android' : 'ios', androidLandscape,
           )), left: contentLeft + 16, right: contentRight + 16 }}
           offersTicket={focusedPresentation.creationOffersTicket}
-          onAccentColor={phoneOnAccent} onOpen={nativeActions.closeTransientMenus}
+          onAccentColor={creationOnAccent} onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
       ) : null}
@@ -318,7 +323,7 @@ export const NativeShellFrame = ({
             right: windowWidth - contentLeft - nativeCreationColumn.right + NATIVE_SPLIT_CREATION_LANE_INSET,
           }}
           offersTicket={focusedPresentation.creationOffersTicket}
-          onAccentColor={phoneOnAccent}
+          onAccentColor={creationOnAccent}
           onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu}
           sheetMutedText={creationSheet.mutedText}

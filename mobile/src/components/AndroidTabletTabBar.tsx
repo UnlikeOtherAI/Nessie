@@ -18,7 +18,6 @@ type AndroidTabletTabBarProps = {
   activeIndex: number
   badgeCounts: NativeAttentionBadges
   blurTarget: RefObject<View | null>
-  activeIndicatorColor: string
   activeTintColor: string
   bottom: number
   dark: boolean
@@ -37,7 +36,6 @@ export const AndroidTabletTabBar = ({
   activeIndex, navigationState, onMore,
   badgeCounts,
   blurTarget,
-  activeIndicatorColor,
   activeTintColor,
   bottom,
   dark,
@@ -83,7 +81,7 @@ export const AndroidTabletTabBar = ({
         landscape ? styles.glassLandscape : null,
         {
           borderColor: withOpacity(inactiveTintColor, dark ? 0.32 : 0.24),
-          borderTopColor: withOpacity('#ffffff', dark ? 0.38 : 0.86),
+          borderTopColor: withOpacity(inactiveTintColor, dark ? 0.42 : 0.34),
         },
       ]}>
         <BlurView
@@ -94,18 +92,17 @@ export const AndroidTabletTabBar = ({
           style={StyleSheet.absoluteFill}
           tint={dark ? 'dark' : 'light'}
         />
-        {/* Older Android versions keep an opaque-enough tint for legibility;
-            current devices sample the live WebView through the blur target. */}
+        {/* Preserve the palette above work surfaces of either appearance. */}
         <View
           pointerEvents="none"
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: withOpacity(surfaceColor, Number(Platform.Version) < 31 ? 0.92 : 0.5) },
+            { backgroundColor: withOpacity(surfaceColor, Number(Platform.Version) < 31 ? 1 : 0.94) },
           ]}
         />
         {tabs.map((tab, index) => {
           const active = index === (compact?.index ?? activeIndex)
-          const color = active ? activeTintColor : inactiveTintColor
+          const color = active ? onAccentColor : inactiveTintColor
           const image = navigationState?.routes.find(route => route.key === tab.key)?.image
           const badge = compact ? Number(compact.routes[index]?.badge ?? 0)
             : badgeCounts[tab.key as keyof NativeAttentionBadges] ?? 0
@@ -124,10 +121,7 @@ export const AndroidTabletTabBar = ({
               style={({ pressed }) => [
                 styles.tab,
                 landscape ? styles.tabLandscape : null,
-                active ? {
-                  backgroundColor: activeIndicatorColor,
-                  borderColor: withOpacity(activeTintColor, 0.24),
-                } : null,
+                active ? { backgroundColor: activeTintColor } : null,
                 pressed ? styles.tabPressed : null,
               ]}
               testID={`android-tab-${tab.key}`}
@@ -148,7 +142,10 @@ export const AndroidTabletTabBar = ({
                 </Text>
               ) : null}
               {badge > 0 ? (
-                <Text style={[styles.badge, { backgroundColor: activeTintColor, color: onAccentColor }]}>
+                <Text style={[styles.badge, {
+                  backgroundColor: active ? onAccentColor : activeTintColor,
+                  color: active ? activeTintColor : onAccentColor,
+                }]}>
                   {badge > 99 ? '99+' : badge}
                 </Text>
               ) : null}

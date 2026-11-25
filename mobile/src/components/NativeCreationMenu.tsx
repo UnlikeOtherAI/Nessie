@@ -8,7 +8,7 @@ import { withOpacity } from '../lib/ipad-native-chrome'
 import {
   NATIVE_CREATION_ACTION_SIZE,
   NATIVE_CREATION_GLYPH_SIZE,
-  NATIVE_CREATION_OPTION_COLORS,
+  nativeCreationOptionColors,
   nativeCreationMenuMetrics,
   shouldDismissNativeCreationMenu,
   visibleNativeCreationOptions,
@@ -235,13 +235,15 @@ export const NativeCreationMenu = ({
                 style={[
                   StyleSheet.absoluteFill,
                   { backgroundColor: withOpacity(sheetSurface, Platform.OS === 'android'
-                    && Number(Platform.Version) < 31 ? 0.92 : 0.52) },
+                    ? (Number(Platform.Version) < 31 ? 1 : 0.92) : 0.52) },
                 ]}
               />
             </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
               {visibleNativeCreationOptions(offersTicket).map((option) => {
-                const colors = NATIVE_CREATION_OPTION_COLORS[option.action]
+                const colors = nativeCreationOptionColors(
+                  option.action, Platform.OS === 'android' ? sheetText : undefined,
+                )
                 const { accessibilityLabel, description, title } = optionCopy[option.action]
                 return (
                   <Pressable
