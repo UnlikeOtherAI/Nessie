@@ -11,6 +11,8 @@ const walk = async (browser, width) => {
   await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token'))
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
   const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(60_000)
   const business = (number) => page.getByRole('link', { name: `Example Business ${number}`, exact: true })
   const next = page.getByRole('button', { name: 'Next page' })
@@ -18,9 +20,15 @@ const walk = async (browser, width) => {
   const pageSize = page.getByLabel('Items per page')
   const search = page.getByRole('searchbox', { name: 'Search businesses' })
   const state = page.getByRole('combobox', { name: 'Show records' })
+  const checkRows = async (first) => {
+    const rows = page.getByRole('link', { name: /^Example Business \d{3}$/ })
+    assert.deepEqual(await rows.allTextContents(), Array.from({ length: 25 }, (_, index) =>
+      `Example Business ${String(first + index).padStart(3, '0')}`))
+  }
   try {
     await page.goto(`${adminUrl}${path}`)
     await business('001').waitFor()
+    await checkRows(1)
     assert(await next.isEnabled(), 'The selected team has a second page')
     const footer = await next.boundingBox()
     assert(footer && footer.x >= 0 && footer.y >= 0 && footer.x + footer.width <= width
@@ -33,10 +41,13 @@ const walk = async (browser, width) => {
     assert.equal(new URL(page.url()).searchParams.get('cursor'), 'businesses:25')
     await page.reload()
     await business('026').waitFor()
+    await checkRows(26)
     await next.click()
     await business('051').waitFor()
+    await checkRows(51)
     await next.click()
     await business('100').waitFor({ state: 'attached' })
+    await checkRows(76)
     assert(await next.isDisabled())
     await previous.click()
     await business('051').waitFor()
@@ -67,7 +78,17 @@ const walk = async (browser, width) => {
     await page.goto(`${adminUrl}${path}?scope=${fixture.ids.otherTeam}&page=1&cursor=businesses%3A25&limit=25`)
     await business('001').waitFor()
     assert.equal(await business('026').count(), 0, 'A cursor from another team advanced the directory')
+    const otherTeamRequest = page.waitForRequest((request) => {
+      const url = new URL(request.url())
+      return url.pathname === '/api/comms/crm-records/businesses' && url.searchParams.get('teamId') === fixture.ids.otherTeam
+    })
+    await page.goto(`${adminUrl}${path}?team=${fixture.ids.otherTeam}&scope=${fixture.ids.team}&page=1&cursor=businesses%3A25`)
+    assert.equal(new URL((await otherTeamRequest).url()).searchParams.has('cursor'), false)
+    assert.equal(await business('001').count(), 0)
     console.log(`PASS Businesses pagination at ${width}px`)
+  } catch (error) {
+    console.error({ url: page.url(), errors, screen: await page.locator('body').innerText() })
+    throw error
   } finally {
     await context.close()
   }
