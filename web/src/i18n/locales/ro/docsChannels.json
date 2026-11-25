@@ -77,8 +77,11 @@
   "sms": {
     "title": "Adăugarea unui număr de telefon",
     "text": [
-      "Un proprietar sau administrator al organizației adaugă un număr sub <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Adăugați număr</strong>. Alegeți țara în care doriți numărul și societatea care depune cererea. Dacă sunt disponibile numere pentru apeluri și SMS, această opțiune este preselectată. În funcție de ofertă, puteți alege și numai apeluri sau numai SMS. Apoi alegeți dintre tipurile disponibile un număr mobil, local, național sau gratuit pentru apelant.",
-      "Verificați ce adresă a societății și ce documente cere țara pentru acel tip de număr. După aprobare, dacă este necesară, alegeți un număr disponibil și verificați prețul lunar pentru tipul respectiv înainte de confirmare.",
+      "Un proprietar sau administrator al organizației adaugă un număr sub <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Adăugați număr</strong>. Alegeți țara în care doriți numărul și societatea care depune cererea.",
+      "Căutați țara după nume. Fiecare rezultat afișează steagul, tipurile de numere oferite și pictograme cu etichete pentru apeluri sau SMS. Inițial apar țările care acceptă adresa actuală a firmei pentru cel puțin un tip de număr. Activați <strong>Afișați toate țările</strong> deasupra listei pentru a include țările care cer o adresă locală sau ale căror reguli încă nu au fost confirmate.",
+      "Dacă sunt disponibile numere pentru apeluri și SMS, această opțiune este preselectată. În funcție de ofertă, puteți alege și numai apeluri sau numai SMS. Apoi alegeți dintre tipurile disponibile un număr mobil, local, național sau gratuit pentru apelant.",
+      "Verificați ce adresă a societății și ce documente cere țara pentru acel tip de număr. Introduceți adresa fizică a firmei. Dacă vi se cere o dovadă a adresei, atașați-o ca fișier separat. Puteți refolosi un document de înregistrare al aceleiași firme dacă țara aleasă îl acceptă.",
+      "Înainte de aprobare, <strong>Previzualizarea numerelor</strong> arată cel mult trei exemple. Previzualizarea nu rezervă niciun număr. După aprobare, dacă este necesară, alegeți dintre toate numerele potrivite disponibile în momentul achiziției și verificați tariful lunar înainte de a confirma.",
       "Apelurile sunt dezactivate la început. Pentru a le folosi, alegeți separat cine răspunde și autorizați taxarea apelurilor. Dacă numărul primește SMS-uri, selectați echipa și, la <strong>Unde trebuie să ajungă mesajele primite?</strong>, alegeți <strong>Căsuța de intrare Clienți</strong> sau un agent."
     ],
     "steps": [

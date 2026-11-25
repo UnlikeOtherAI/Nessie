@@ -77,8 +77,11 @@
   "sms": {
     "title": "Menambahkan nomor telepon",
     "text": [
-      "Pemilik atau admin organisasi menambahkan nomor di <strong>Admin</strong> › <strong>Nomor telepon</strong> › <strong>Tambah nomor</strong>. Pilih negara tempat Anda membutuhkan nomor dan badan usaha yang mengajukannya. Jika tersedia, opsi panggilan dan SMS sudah dipilih. Anda juga dapat memilih hanya panggilan atau hanya SMS sesuai ketersediaan. Kemudian pilih jenis nomor yang ditawarkan, yaitu seluler, lokal, nasional, atau bebas pulsa.",
-      "Periksa alamat usaha dan dokumen yang diwajibkan negara tersebut untuk jenis nomor itu. Setelah mendapat persetujuan jika diperlukan, pilih nomor yang tersedia dan periksa tarif bulanan untuk jenisnya sebelum mengonfirmasi.",
+      "Pemilik atau admin organisasi menambahkan nomor di <strong>Admin</strong> › <strong>Nomor telepon</strong> › <strong>Tambah nomor</strong>. Pilih negara tempat Anda membutuhkan nomor dan badan usaha yang mengajukannya.",
+      "Cari negara berdasarkan nama. Setiap hasil menampilkan bendera, jenis nomor yang ditawarkan, dan ikon berlabel untuk panggilan atau SMS. Pada awalnya, daftar menampilkan negara yang menerima alamat usaha Anda saat ini untuk setidaknya satu jenis nomor. Aktifkan <strong>Tampilkan semua negara</strong> di atas daftar untuk menyertakan negara yang mewajibkan alamat setempat atau yang ketentuannya belum terkonfirmasi.",
+      "Jika tersedia, opsi panggilan dan SMS sudah dipilih. Anda juga dapat memilih hanya panggilan atau hanya SMS sesuai ketersediaan. Kemudian pilih jenis nomor yang ditawarkan, yaitu seluler, lokal, nasional, atau bebas pulsa.",
+      "Periksa alamat usaha dan dokumen yang diwajibkan negara tersebut untuk jenis nomor itu. Masukkan alamat fisik usaha. Jika diminta bukti alamat, lampirkan sebagai berkas terpisah. Anda dapat menggunakan kembali dokumen pendaftaran badan usaha yang sama jika negara tujuan menerimanya.",
+      "Sebelum persetujuan, <strong>Pratinjau nomor</strong> menampilkan hingga tiga contoh. Pratinjau tidak memesan nomor. Setelah mendapat persetujuan jika diperlukan, pilih dari semua nomor yang cocok dan tersedia saat pembelian. Periksa harga bulanan sebelum mengonfirmasi.",
       "Panggilan awalnya dinonaktifkan. Untuk menggunakannya, pilih secara terpisah siapa yang menjawab dan izinkan penagihan biaya panggilan. Jika nomor menerima SMS, pilih tim lalu pilih <strong>Kotak masuk Klien</strong> atau agen pada <strong>Ke mana pesan teks masuk sebaiknya dikirim?</strong>."
     ],
     "steps": [
