@@ -11,11 +11,12 @@ import '../../src/styles.css'
 import { KelpieComposerFixture } from './composer'
 import { KelpieNativeFixtureProvider } from './native-provider'
 
-const devices: KelpieAccountDevice[] = ['ready', 'paused', 'offline', 'revoked'].map((status, i) => ({
+const devices: KelpieAccountDevice[] = ['ready', 'paused', 'offline', 'revoked', 'standby'].map((status, i) => ({
   id: `aaaaaaaa-0000-4000-8000-00000000000${i + 1}`, installationId: `bbbbbbbb-0000-4000-8000-00000000000${i + 1}`,
-  label: ['Studio Mac', 'Travel phone', 'Home Windows PC', 'Old Linux laptop'][i]!,
-  platform: ['macos', 'android', 'windows', 'linux'][i]!,
-  capabilities: ['browser.control', 'page.extract'], status: status as KelpieAccountDevice['status'],
+  label: ['Studio Mac', 'Travel phone', 'Home Windows PC', 'Old Linux laptop', 'Study desktop'][i]!,
+  platform: ['macos', 'android', 'windows', 'linux', 'windows'][i]!,
+  capabilities: status === 'standby' ? ['browser.control.v1', 'browser.present.v1'] : ['browser.control', 'page.extract'],
+  status: status as KelpieAccountDevice['status'],
   modelReady: i === 0, modelInstalled: i < 2, modelCapabilities: i < 2 ? ['text'] : [],
   delegatedBrowsing: false, lastSeenAt: '2026-10-11T12:00:00.000Z',
 }))
