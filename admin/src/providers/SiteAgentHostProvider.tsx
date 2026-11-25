@@ -17,6 +17,7 @@ import { createSiteAgentRailStore } from './site-agent-rail-store'
 import { useTeamContentContext } from './useTeamContentContext'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
 import { useSiteAgentHostSdk } from './useSiteAgentHostSdk'
+import { nativeInterfaceOwnsForeground } from '../navigation/native-interface-foreground'
 
 const MODES = ['help', 'chat', 'page'] as const
 
@@ -97,12 +98,14 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         return token
       },
       mount, launcher: false, open: chatVisible.current,
-      routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
+      routeTemplate: () => nativeInterfaceOwnsForeground() ? null : siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
-      roots: () => isCurrentTeamContent(content) && siteAgentOffersRoute(latest.current.location.pathname)
+      roots: () => !nativeInterfaceOwnsForeground() && isCurrentTeamContent(content)
+        && siteAgentOffersRoute(latest.current.location.pathname)
         ? sdk.siteAgentHostRoots(document) : [],
-      showHelp: show,
-      back: () => latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
+      showHelp: mode => nativeInterfaceOwnsForeground() ? false : show(mode),
+      back: () => nativeInterfaceOwnsForeground() ? false
+        : latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
       onState: (state) => {
         if (state !== 'closed') return
         setChatOpen(false)
