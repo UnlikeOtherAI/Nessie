@@ -16,7 +16,8 @@ const verification = () => ({ state: 'not-required', mode: 'manual', url: null, 
 export const businessFields = (business) => {
   const [first = '', ...rest] = business.representative.split(' ')
   return Object.fromEntries(Object.entries({ business_name: business.name,
-    business_registration_number: business.registration, business_id: business.registration, business_website: business.website,
+    business_registration_number: business.registration, business_id: business.registration,
+    business_website: business.website,
     first_name: first, last_name: rest.join(' '), email: business.email }).filter(([, value]) => value))
 }
 /** A seeded application already carries its answers; a new one starts empty and is prefilled by the form. */
