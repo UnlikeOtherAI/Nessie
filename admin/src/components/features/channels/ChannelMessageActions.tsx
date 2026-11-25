@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -71,6 +72,31 @@ export const ChannelMessageActions = ({
   const menu = useFeedConversation()?.menu
   const [done, setDone] = useState<'text' | 'link' | 'unread' | null>(null)
   const copied = done === 'text'
+  const toolbarAnchor = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const anchor = toolbarAnchor.current
+    const row = anchor?.closest('.admin-msg-row')
+    const toolbar = anchor?.querySelector<HTMLElement>('.admin-msg-actions')
+    if (!touchActionsOpen || !anchor || !row || !toolbar) return
+
+    const fitToolbar = () => {
+      const bounds = row.getBoundingClientRect()
+      const left = Math.max(bounds.left, 24)
+      const right = Math.min(bounds.right, document.documentElement.clientWidth - 24)
+      anchor.style.setProperty('--action-row-width', `${Math.max(0, right - left)}px`)
+      const room = right - anchor.getBoundingClientRect().left
+      toolbar.style.setProperty('--action-offset', `${Math.min(0, room - toolbar.getBoundingClientRect().width)}px`)
+    }
+
+    fitToolbar()
+    const observer = new ResizeObserver(fitToolbar)
+    observer.observe(row)
+    observer.observe(anchor)
+    observer.observe(toolbar)
+    observer.observe(document.documentElement)
+    return () => observer.disconnect()
+  }, [touchActionsOpen])
 
   useEffect(
     () => () => {
@@ -101,7 +127,7 @@ export const ChannelMessageActions = ({
   }
 
   return (
-    <>
+    <div ref={toolbarAnchor}>
       {!readOnly ? <ReactionPills
         currentUserId={currentUserId}
         reactions={reactions}
@@ -184,6 +210,6 @@ export const ChannelMessageActions = ({
           </SharedActionButton>
         ) : null}
       </SharedActionToolbar>
-    </>
+    </div>
   )
 }

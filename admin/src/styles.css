@@ -7671,9 +7671,23 @@ select.admin-input.admin-input-compact {
 
   .admin-msg-row[data-actions-open="true"] .admin-msg-actions {
     position: static;
-    max-width: 100%;
-    flex-wrap: wrap;
+    /* Use the full row before compressing touch targets. */
+    max-width: var(--action-row-width, 100%);
+    margin-left: var(--action-offset, 0px);
     margin-top: 6px;
+  }
+
+  .admin-msg-row[data-actions-open="true"] .admin-msg-actions > * {
+    min-width: 0;
+  }
+
+  .admin-msg-row[data-actions-open="true"] .admin-msg-actions [data-emoji-picker-open] {
+    flex: 0 1 44px;
+  }
+
+  .admin-msg-row[data-actions-open="true"] .admin-msg-action-button,
+  .admin-msg-row[data-actions-open="true"] .admin-msg-action-button svg {
+    max-width: 100%;
   }
 }
 
