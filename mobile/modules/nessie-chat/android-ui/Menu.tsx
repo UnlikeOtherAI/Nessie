@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   AccessibilityInfo, ActivityIndicator, Animated, FlatList, Image, Modal, PanResponder, Pressable,
-  ScrollView, StyleSheet, Switch, Text, View, processColor, useWindowDimensions, type LayoutChangeEvent,
+  ScrollView, StyleSheet, Switch, Text, View, processColor, useColorScheme, useWindowDimensions, type LayoutChangeEvent,
 } from 'react-native'
 import Svg, { Polyline } from 'react-native-svg'
 import { MenuRowContent, type ChannelControl, type ChannelPanel, type MenuColumn, type MenuCommand, type MenuEntry } from '../catalogue.generated'
@@ -33,6 +33,8 @@ const symbols: Readonly<Record<string, Glyph>> = {
   checklist: 'checklist', database: 'storage', phone: 'phone', message: 'chat-bubble-outline',
   sliders: 'tune',
 }
+const symbolFor = (name: string | undefined): Glyph | undefined =>
+  name && Object.hasOwn(symbols, name) ? symbols[name] : undefined
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value))
@@ -79,24 +81,44 @@ const color = (value: string | undefined, fallback: string): string =>
   typeof value === 'string' && processColor(value) != null ? value : fallback
 
 function translucent(value: string, opacity: number): string {
-  const rgba = processColor(value)
-  if (typeof rgba !== 'number') return `rgba(0, 0, 0, ${opacity})`
-  return `rgba(${rgba >>> 16 & 255}, ${rgba >>> 8 & 255}, ${rgba & 255}, ${opacity})`
+  const argb = processColor(value)
+  if (typeof argb !== 'number') return 'transparent'
+  const alpha = (argb >>> 24) * opacity / 255
+  return `rgba(${argb >>> 16 & 255}, ${argb >>> 8 & 255}, ${argb & 255}, ${alpha})`
 }
 
-function colors(palette: Palette) {
+function isDarkColor(value: string): boolean {
+  const argb = processColor(value)
+  return typeof argb === 'number' && (argb >>> 16 & 255) * 0.299
+    + (argb >>> 8 & 255) * 0.587 + (argb & 255) * 0.114 < 127.5
+}
+
+function useColors(palette: Palette) {
+  const systemDark = useColorScheme() === 'dark'
+  const surface = color(palette.list, color(palette.rail, systemDark ? '#1c1c1c' : '#ffffff'))
+  const dark = isDarkColor(surface)
+  const ink = color(palette.ink, dark ? '#f5f5f5' : '#1a1a1a')
+  const muted = color(palette.muted, translucent(ink, 0.75))
+  const accent = color(palette.accent, ink)
+  const selection = color(palette.selection, translucent(accent, 0.16))
+  const danger = color(palette.danger, dark ? '#ffb4ad' : '#a91d25')
   return {
-    surface: color(palette.list, '#24283d'),
-    ink: color(palette.ink, '#ffffff'),
-    muted: color(palette.muted, '#abafbd'),
-    accent: color(palette.accent, '#4285f4'),
-    onAccent: color(palette.onAccent, '#ffffff'),
-    warning: color(palette.warning, '#d68124'),
-    danger: color(palette.danger, '#e15050'),
+    surface, ink, muted, accent, selection, danger,
+    quiet: color(palette.quiet, translucent(ink, 0.64)),
+    onAccent: color(palette.onAccent, isDarkColor(accent) ? '#ffffff' : '#1a1a1a'),
+    ancestor: color(palette.ancestor, translucent(selection, 0.5)),
+    divider: color(palette.divider, translucent(ink, 0.16)),
+    controlSurface: color(palette.controlSurface, translucent(ink, 0.07)),
+    controlPressed: color(palette.controlPressed, translucent(ink, 0.14)),
+    overlaySurface: color(palette.panel, surface),
+    warning: color(palette.warning, dark ? '#ffd28a' : '#8a4708'),
+    dangerSoft: color(palette.dangerSoft, translucent(danger, 0.12)),
+    link: color(palette.link, accent),
+    focus: palette.focus === 'true',
   }
 }
 
-type Colors = ReturnType<typeof colors>
+type Colors = ReturnType<typeof useColors>
 
 function usePresentation(revision: number | undefined, id: string | undefined, action: Action) {
   const [laidOut, setLaidOut] = useState(false)
@@ -119,6 +141,44 @@ function usePresentation(revision: number | undefined, id: string | undefined, a
 const artwork = (value: string | undefined) =>
   typeof value === 'string' && value.startsWith('data:image/png;base64,') && value.length <= 1_500_000
     ? { uri: value } : undefined
+
+function useArtwork(value: string | undefined) {
+  const [failed, setFailed] = useState<string>()
+  const image = value && value !== failed ? artwork(value) : undefined
+  return { image, onError: image ? () => setFailed(image.uri) : undefined }
+}
+
+const menuDepth = (entry: MenuEntry) => Math.min(12, Math.max(0, entry.depth))
+const isHeading = (entry: MenuEntry) => entry.kind === 'header' || entry.kind === 'heading'
+const hasLeading = (entry: MenuEntry) => Boolean(symbolFor(entry.icon)) || entry.glyph != null || !!entry.avatar
+
+/** Reserve the icon lane for actual siblings, including the rows without a mark. */
+function iconLanes(entries: readonly MenuEntry[]) {
+  const sections = new Map<string, { ids: string[]; withIcon: boolean }>()
+  const parents: string[] = []
+  let group = ''
+  for (const entry of entries) {
+    if (entry.kind === 'header') {
+      parents.length = 0
+      group = entry.id
+      continue
+    }
+    const depth = menuDepth(entry)
+    parents.length = depth
+    const key = JSON.stringify([group, ...parents])
+    parents[depth] = entry.id
+    if (entry.kind !== 'row') continue
+    const section = sections.get(key) ?? { ids: [], withIcon: false }
+    section.ids.push(entry.id)
+    section.withIcon ||= hasLeading(entry)
+    sections.set(key, section)
+  }
+  return new Set([...sections.values()].flatMap(section => section.withIcon ? section.ids : []))
+}
+
+function headingText(text: string, language: string | undefined): string {
+  try { return text.toLocaleUpperCase(language || undefined) } catch { return text.toUpperCase() }
+}
 
 const hiddenFromAccessibility = { importantForAccessibility: 'no-hide-descendants' } as const
 const GlyphMark = ({ name, ink, size = 20 }: { name: Glyph; ink: string; size?: number }) =>
@@ -154,15 +214,18 @@ function Choices({ anchor, choices, close, label, select, tint }: {
       <View style={styles.modal}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} importantForAccessibility="no" />
         <View accessibilityRole="menu" accessibilityLabel={label} accessibilityViewIsModal
-          style={[styles.popup, placement, { backgroundColor: tint.surface, left, maxHeight, width: menuWidth }]}>
+          style={[styles.popup, placement, {
+            backgroundColor: tint.overlaySurface, borderColor: tint.divider, left, maxHeight, width: menuWidth,
+          }]}>
           <ScrollView keyboardShouldPersistTaps="handled">
             {choices.map(choice => (
               <Pressable key={choice.id} ref={choice === first ? initial : undefined}
                 accessibilityRole="menuitem" accessibilityState={{ selected: choice.selected, disabled: choice.disabled }}
                 accessibilityLabel={choice.label} focusable disabled={choice.disabled}
                 onPress={() => select(choice.id)}
-                android_ripple={{ color: translucent(tint.ink, 0.12) }}
-                style={[styles.option, choice.disabled && styles.disabled]}>
+                android_ripple={{ color: tint.controlPressed }}
+                style={[styles.option, choice.selected && { backgroundColor: tint.selection },
+                  choice.disabled && styles.disabled]}>
                 <Text style={[styles.wrap, { color: tint.ink }]}>{choice.label}</Text>
                 {choice.selected ? <GlyphMark name="check" ink={tint.accent} /> : null}
               </Pressable>
@@ -188,40 +251,54 @@ function useChoices(revision: number) {
   return { anchorRef, anchor, open, close }
 }
 
-function MenuRowContentView({ entry, tint }: { entry: MenuEntry; tint: Colors }) {
-  const photo = artwork(entry.avatar)
-  const initial = entry.title.split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase()
-  const emphasized = entry.selected || entry.ancestor || entry.emphasized || entry.unread
-  const heading = entry.kind === 'header' || entry.kind === 'heading'
-  const icon = entry.icon && symbols[entry.icon]
-  const badgeBackground = translucent(tint.accent, 0.16)
+function MenuRowContentView({ entry, iconLane, tint, language }: {
+  entry: MenuEntry; iconLane: boolean; tint: Colors; language: string | undefined
+}) {
+  const photo = useArtwork(entry.avatar)
+  const unread = tint.focus ? undefined : entry.unread
+  const emphasized = entry.selected || entry.ancestor || entry.emphasized || unread != null
+  const heading = isHeading(entry)
+  const icon = symbolFor(entry.icon)
+  const fallbackGlyph = entry.title.trim().split(/\s+/u).slice(0, 2)
+    .map(part => Array.from(part)[0]).join('')
+  const strong = heading || emphasized
+  const titleInk = entry.kind === 'error' ? tint.danger
+    : heading || ['fold', 'note', 'status'].includes(entry.kind) ? tint.quiet : strong ? tint.ink : tint.muted
+  const iconInk = heading && entry.icon === 'star' ? tint.warning : entry.selected ? tint.ink : tint.quiet
   return (
     <View {...hiddenFromAccessibility} style={styles.content}>
       {MenuRowContent.map(slot => <Fragment key={slot}>
-        {slot === 'leading' && (entry.glyph != null || photo
-          ? <View style={[styles.avatar, { backgroundColor: tint.accent }]}>
-            <Text style={[styles.avatarText, { color: tint.onAccent }]}>{entry.glyph || initial}</Text>
-            {photo ? <Image resizeMode="cover" source={photo} style={StyleSheet.absoluteFill} /> : null}
+        {slot === 'leading' && (iconLane || hasLeading(entry)) && (
+          <View style={styles.leading}>
+            {photo.image ? (
+              <Image resizeMode="cover" source={photo.image} onError={photo.onError} style={styles.avatar} />
+            ) : icon ? <GlyphMark name={icon} ink={iconInk} size={18} />
+              : entry.glyph != null && (
+                <Text style={[styles.avatarText, { color: tint.ink }]}>
+                  {entry.glyph || headingText(fallbackGlyph, language)}
+                </Text>
+              )}
           </View>
-          : icon && <GlyphMark name={icon} ink={tint.ink} />)}
+        )}
         {slot === 'title' && (
           <View style={styles.wrap}>
-            <Text numberOfLines={2} style={[styles.title, (heading || emphasized) && styles.bold,
-              heading && styles.heading, { color: tint.ink }]}>{entry.title}</Text>
-            {entry.hint ? <Text style={[styles.caption, { color: tint.muted }]}>{entry.hint}</Text> : null}
+            <Text numberOfLines={heading ? 1 : 2} style={[styles.title, strong && styles.bold,
+              heading && styles.heading, entry.kind === 'heading' && styles.subheading,
+              { color: titleInk }]}>{heading ? headingText(entry.title, language) : entry.title}</Text>
+            {entry.hint ? <Text style={[styles.caption, { color: tint.quiet }]}>{entry.hint}</Text> : null}
             {entry.accessories?.map((accessory, index) => accessory.warning && !accessory.text
-              ? <Text key={index} style={[styles.caption, { color: tint.muted }]}>{accessory.label}</Text> : null)}
+              ? <Text key={index} style={[styles.caption, { color: tint.warning }]}>{accessory.label}</Text> : null)}
           </View>
         )}
         {slot === 'count' && entry.count != null &&
-          <Text style={[styles.count, { color: tint.muted }]}>{entry.count}</Text>}
-        {slot === 'unread' && entry.unread != null &&
-          <Text style={[styles.badge, { color: tint.ink, backgroundColor: badgeBackground }]}>{entry.unread}</Text>}
+          <Text style={[styles.count, { color: tint.quiet }]}>{entry.count}</Text>}
+        {slot === 'unread' && unread != null &&
+          <Text style={[styles.badge, { color: tint.onAccent, backgroundColor: tint.accent }]}>{unread}</Text>}
         {slot === 'badge' && entry.badge != null &&
-          <Text style={[styles.badge, { color: tint.danger, backgroundColor: badgeBackground }]}>{entry.badge}</Text>}
+          <Text style={[styles.badge, { color: tint.danger, backgroundColor: tint.dangerSoft }]}>{entry.badge}</Text>}
         {slot === 'trailing' && entry.accessories?.map((accessory, index) => {
-          const ink = accessory.warning ? tint.warning : tint.muted
-          const mark = accessory.icon && symbols[accessory.icon]
+          const ink = accessory.warning ? tint.warning : tint.quiet
+          const mark = symbolFor(accessory.icon)
           return (
             <View key={index} style={styles.accessory}>
               {mark && <GlyphMark name={mark} ink={ink} size={15} />}
@@ -232,7 +309,8 @@ function MenuRowContentView({ entry, tint }: { entry: MenuEntry; tint: Colors })
             </View>
           )
         })}
-        {slot === 'trailing' && entry.selected && <GlyphMark name="check" ink={tint.accent} size={16} />}
+        {slot === 'trailing' && entry.kind === 'status' && <ActivityIndicator color={tint.accent} size="small" />}
+        {slot === 'trailing' && entry.selected && <GlyphMark name="check" ink={tint.ink} size={16} />}
       </Fragment>)}
     </View>
   )
@@ -274,8 +352,9 @@ function ReorderControl({ entry, revision, move, tint, finishDrag, setDragging }
         <Animated.View style={{ transform: [{ translateY }] }}>
           <Pressable ref={anchorRef} onPress={open} focusable accessibilityRole="button"
             accessibilityLabel={reorder.label} accessibilityValue={{ text: reorder.position }}
-            accessibilityState={{ expanded: Boolean(anchor) }} style={styles.iconButton}>
-            <GlyphMark name="reorder" ink={tint.ink} />
+            accessibilityState={{ expanded: Boolean(anchor) }} style={styles.iconButton}
+            android_ripple={{ color: tint.controlPressed }}>
+            <GlyphMark name="reorder" ink={tint.quiet} size={18} />
           </Pressable>
         </Animated.View>
       </View>
@@ -288,53 +367,83 @@ function ReorderControl({ entry, revision, move, tint, finishDrag, setDragging }
   )
 }
 
-function MenuRow({ entry, revision, action, tint, register, move, finishDrag, setDragging }: {
-  entry: MenuEntry; revision: number; action: Action; tint: Colors
+function MenuCommandButton({ command, entry, revision, action, tint, leading = false }: {
+  command: MenuCommand; entry: MenuEntry; revision: number; action: Action; tint: Colors; leading?: boolean
+}) {
+  const star = command.role === 'star'
+  const ink = star && entry.starred ? tint.warning : entry.selected ? tint.ink : tint.quiet
+  return (
+    <Pressable accessibilityRole={star ? 'togglebutton' : 'button'} accessibilityLabel={command.label}
+      accessibilityState={{ disabled: command.disabled, checked: star ? entry.starred : undefined,
+        expanded: command.role === 'disclosure' ? entry.expanded : undefined }}
+      disabled={command.disabled} focusable onPress={() => action(command.id, undefined, revision)}
+      android_ripple={{ color: tint.controlPressed }}
+      style={[styles.iconButton, leading && styles.disclosureButton, command.disabled && styles.disabled]}>
+      {entry.kind === 'note' || entry.kind === 'error'
+        ? <Text style={{ color: tint.link }}>{command.label}</Text>
+        : <GlyphMark name={commandMark(command.role, entry)} ink={ink} size={18} />}
+    </Pressable>
+  )
+}
+
+function MenuRow({
+  entry, revision, action, tint, iconLane, language, first, register, move, finishDrag, setDragging,
+}: {
+  entry: MenuEntry; revision: number; action: Action; tint: Colors; iconLane: boolean
+  language: string | undefined; first: boolean
   register: (id: string, node: View | null) => void; move: Move
   finishDrag: (source: MenuEntry, offset: number, revision: number) => void
   setDragging: (dragging: boolean) => void
 }) {
   const primary = entry.commands.find(command => command.role === 'select')
     ?? entry.commands.find(command => command.role === 'disclosure' && entry.kind !== 'row')
-  const heading = entry.kind === 'header' || entry.kind === 'heading'
-  const details = [entry.hint, entry.countLabel ?? entry.count, entry.unreadLabel ?? entry.unread,
-    entry.badgeLabel ?? entry.badge, ...(entry.accessories?.map(accessory => accessory.label) ?? [])].filter(Boolean).join(', ')
-  const contents = <MenuRowContentView entry={entry} tint={tint} />
+  const disclosure = entry.kind === 'row' ? entry.commands.find(command => command.role === 'disclosure') : undefined
+  const disclosureLeading = !!disclosure && !hasLeading(entry)
+  const primaryDisclosureLeading = primary?.role === 'disclosure' && !hasLeading(entry)
+  const heading = isHeading(entry)
+  const unreadLabel = tint.focus ? undefined : entry.unreadLabel ?? entry.unread
+  const details = [entry.hint, entry.countLabel ?? entry.count, unreadLabel, entry.badgeLabel ?? entry.badge,
+    ...(entry.accessories?.map(accessory => accessory.label) ?? [])].filter(Boolean).join(', ')
+  const contents = <MenuRowContentView entry={entry} iconLane={iconLane && !disclosureLeading}
+    tint={tint} language={language} />
+  const chevron = primary?.role === 'disclosure'
+    ? <GlyphMark name={commandMark(primary.role, entry)} ink={tint.quiet} size={16} /> : null
   const setNode = useCallback((node: View | null) => register(entry.id, node), [entry.id, register])
+  const commands = entry.commands.filter(command => command.id !== primary?.id && command.id !== disclosure?.id)
+  const top = !first && heading ? entry.kind === 'header' ? 10 : 6 : 0
+  const backgroundColor = entry.selected ? tint.selection : entry.ancestor ? tint.ancestor : undefined
   return (
     <View ref={setNode} collapsable={false} style={[styles.row,
-      { paddingStart: 12 + Math.min(12, Math.max(0, entry.depth)) * 14 + (entry.kind === 'row' ? 8 : 0) }]}>
+      { paddingStart: 6 + menuDepth(entry) * 14 + (entry.kind === 'row' && !disclosureLeading ? 8 : 0),
+        marginTop: top, backgroundColor }]}>
+      {disclosureLeading && disclosure && <MenuCommandButton command={disclosure} entry={entry}
+        action={action} revision={revision} tint={tint} leading />}
       {primary ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={primary.label}
+        <Pressable accessibilityRole={heading ? 'header' : 'button'} accessibilityLabel={primary.label}
           accessibilityValue={details ? { text: details } : undefined}
           accessibilityState={{ disabled: primary.disabled, expanded: entry.expanded, selected: entry.selected }}
           disabled={primary.disabled} focusable onPress={() => action(primary.id, undefined, revision)}
-          android_ripple={{ color: translucent(tint.ink, 0.1) }}
+          android_ripple={{ color: tint.controlPressed }}
           style={[styles.primary, primary.disabled && styles.disabled]}>
+          {primaryDisclosureLeading ? chevron : null}
           {contents}
-          {primary.role === 'disclosure' && <GlyphMark name={commandMark(primary.role, entry)} ink={tint.muted} size={16} />}
+          {primaryDisclosureLeading ? null : chevron}
         </Pressable>
       ) : (
-        <View accessible accessibilityRole={heading ? 'header' : 'text'} accessibilityLabel={entry.title}
+        <View accessible accessibilityRole={heading ? 'header' : entry.kind === 'error' ? 'alert' : 'text'}
+          accessibilityLabel={entry.title}
           accessibilityValue={details ? { text: details } : undefined} style={styles.primary}>
           {contents}
         </View>
       )}
-      {entry.commands.filter(command => command.id !== primary?.id).map(command => (
-        <Pressable key={command.id} accessibilityRole="button" accessibilityLabel={command.label}
-          accessibilityState={{ disabled: command.disabled, expanded: command.role === 'disclosure' ? entry.expanded : undefined }}
-          disabled={command.disabled} focusable onPress={() => action(command.id, undefined, revision)}
-          android_ripple={{ color: translucent(tint.ink, 0.1) }}
-          style={[styles.iconButton, command.disabled && styles.disabled]}>
-          {entry.kind === 'note' || entry.kind === 'error'
-            ? <Text style={{ color: tint.accent }}>{command.label}</Text>
-            : <GlyphMark name={commandMark(command.role, entry)} ink={tint.ink} />}
-        </Pressable>
-      ))}
+      {commands.map(command => <MenuCommandButton key={command.id} command={command} entry={entry}
+        action={action} revision={revision} tint={tint} />)}
       {entry.reorder?.actions.length ? (
         <ReorderControl entry={entry} revision={revision} move={move} tint={tint}
           finishDrag={finishDrag} setDragging={setDragging} />
       ) : null}
+      {disclosure && !disclosureLeading && <MenuCommandButton command={disclosure} entry={entry}
+        action={action} revision={revision} tint={tint} />}
     </View>
   )
 }
@@ -346,8 +455,9 @@ function measure(node: View): Promise<Rect> {
 export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
   const value = useMemo(() => decode<MenuColumn>(snapshot, isMenu), [snapshot])
   const onLayout = usePresentation(value?.revision, value?.model.id, action)
-  const tint = colors(palette)
+  const tint = useColors(palette)
   const entries = value?.model.entries
+  const lanes = useMemo(() => iconLanes(entries ?? []), [entries])
   const revision = value?.revision
   const clearance = Math.max(0, Number(palette.clearance) || 0)
   const nodes = useRef(new Map<string, View>())
@@ -398,7 +508,8 @@ export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
       <FlatList accessibilityRole="list" accessibilityLabel={value.model.label}
         scrollEnabled={dragRevision !== value.revision} keyboardShouldPersistTaps="handled" data={value.model.entries}
         keyExtractor={entry => entry.id} contentContainerStyle={{ paddingBottom: clearance }}
-        renderItem={({ item }) => <MenuRow entry={item} revision={value.revision} action={action}
+        renderItem={({ item, index }) => <MenuRow entry={item} revision={value.revision} action={action}
+          iconLane={lanes.has(item.id)} language={palette.language} first={index === 0}
           tint={tint} register={register} move={move} finishDrag={finishDrag} setDragging={setDragging} />} />
     </View>
   )
@@ -419,7 +530,8 @@ function PanelPicker({ model, revision, tint, select }: {
       <Pressable ref={anchorRef} focusable onPress={open} accessibilityRole="combobox" accessibilityLabel={model.label}
         accessibilityValue={selected ? { text: selected.label } : undefined}
         accessibilityState={{ expanded: Boolean(anchor) }}
-        style={[styles.picker, { backgroundColor: translucent(tint.ink, 0.06) }]}>
+        android_ripple={{ color: tint.controlPressed }}
+        style={[styles.picker, { backgroundColor: tint.controlSurface }]}>
         <Text numberOfLines={2} style={[styles.bold, styles.wrap, { color: tint.ink }]}>
           {selected?.label ?? model.label}
         </Text>
@@ -436,14 +548,15 @@ function PanelPicker({ model, revision, tint, select }: {
 }
 
 function PanelTile({ item, tint, select }: { item: ChannelControl; tint: Colors; select: () => void }) {
-  const image = artwork(item.artwork)
+  const { image, onError } = useArtwork(item.artwork)
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={item.detail ?? item.label}
       accessibilityState={{ disabled: item.disabled }} disabled={item.disabled} focusable onPress={select}
+      android_ripple={{ color: tint.controlPressed }}
       style={[styles.tile, item.disabled && styles.disabled]}>
       <View {...hiddenFromAccessibility} style={styles.tileArtwork}>
-        {image ? <Image resizeMode="contain" source={image} style={StyleSheet.absoluteFill} />
-          : <GlyphMark name={item.symbol === 'image' ? 'image' : 'description'} ink={tint.ink} size={28} />}
+        {image ? <Image resizeMode="contain" source={image} onError={onError} style={StyleSheet.absoluteFill} />
+          : <GlyphMark name={item.symbol === 'image' ? 'image' : 'description'} ink={tint.quiet} size={28} />}
       </View>
       <Text numberOfLines={2} style={[styles.caption, styles.tileLabel, { color: tint.ink }]}>{item.label}</Text>
     </Pressable>
@@ -481,27 +594,36 @@ function PanelRows({ model, tint, select }: {
       {model.controls.map(item => {
         const passive = item.role === 'status' || item.role === 'metric'
         const toggle = item.role === 'toggle'
+        const remove = item.role === 'remove'
+        const selected = !toggle && item.selected === true
+        const ink = remove || item.role === 'status' && model.id === 'error' ? tint.danger
+          : item.role === 'status' ? tint.quiet : item.role === 'retry' ? tint.link : tint.ink
         const contents = (
           <View style={styles.wrap}>
-            <Text numberOfLines={2} style={{ color: tint.ink }}>{item.label}</Text>
+            <Text numberOfLines={2} style={{ color: ink }}>{item.label}</Text>
             {item.detail ? <Text style={[styles.caption, { color: tint.muted }]}>{item.detail}</Text> : null}
           </View>
         )
-        if (passive) return <View key={item.id} style={styles.panelRow}>{contents}</View>
+        if (passive) return <View key={item.id} accessibilityLiveRegion={item.role === 'status' ? 'polite' : undefined}
+          style={styles.panelRow}>{contents}</View>
         return (
           <Pressable key={item.id} focusable disabled={item.disabled} onPress={() => select(item)}
             accessibilityRole={toggle ? 'switch' : item.role === 'link' ? 'link' : 'button'}
             accessibilityLabel={item.label} accessibilityValue={item.detail ? { text: item.detail } : undefined}
-            accessibilityState={{ disabled: item.disabled, checked: toggle ? Boolean(item.selected) : undefined }}
-            android_ripple={{ color: translucent(tint.ink, 0.1) }}
-            style={[styles.panelRow, item.disabled && styles.disabled]}>
+            accessibilityState={{ disabled: item.disabled, selected: toggle ? undefined : item.selected,
+              checked: toggle ? Boolean(item.selected) : undefined }}
+            android_ripple={{ color: tint.controlPressed }}
+            style={[styles.panelRow, selected && { backgroundColor: tint.selection },
+              item.disabled && styles.disabled]}>
             {contents}
             {toggle ? (
               <View pointerEvents="none" {...hiddenFromAccessibility}>
                 <Switch value={Boolean(item.selected)} disabled={item.disabled} focusable={false}
-                  trackColor={{ true: tint.accent }} />
+                  thumbColor={item.selected ? tint.onAccent : tint.muted}
+                  trackColor={{ true: tint.accent, false: tint.divider }} />
               </View>
-            ) : <GlyphMark name={item.role === 'remove' ? 'remove-circle-outline' : 'chevron-right'} ink={tint.muted} />}
+            ) : <GlyphMark name={actionGlyphs[item.role] ?? 'chevron-right'}
+              ink={remove || item.role === 'retry' ? ink : tint.quiet} />}
           </Pressable>
         )
       })}
@@ -512,14 +634,15 @@ function PanelRows({ model, tint, select }: {
 export function AndroidChannelPanel({ snapshot, palette, action }: Props) {
   const value = useMemo(() => decode<ChannelPanel>(snapshot, isPanel), [snapshot])
   const onLayout = usePresentation(value?.revision, value?.model.id, action)
+  const base = useColors(palette)
   if (!value) return null
   const { model, revision } = value
-  const base = colors(palette)
   const tint = { ...base, ink: color(model.ink, base.ink), muted: color(model.secondaryInk, base.muted),
     accent: color(model.accent, base.accent) }
   const first = model.controls[0]!
   const select = (item: ChannelControl) => { if (!item.disabled) action(item.id, undefined, revision) }
   const glyph = actionGlyphs[first.role]
+  const actionInk = first.role === 'remove' ? color(model.ink, tint.danger) : tint.ink
   return (
     <View onLayout={onLayout} testID={`nessie.interface.channels.${model.id}`}
       style={[styles.fill, styles.panel, { backgroundColor: color(model.fill, 'transparent') }]}>
@@ -530,10 +653,10 @@ export function AndroidChannelPanel({ snapshot, palette, action }: Props) {
       {model.layout === 'action' && (
         <Pressable accessibilityRole="button" accessibilityLabel={first.label} accessibilityState={{ disabled: first.disabled }}
           focusable disabled={first.disabled} onPress={() => select(first)}
-          android_ripple={{ color: translucent(tint.ink, 0.1) }}
+          android_ripple={{ color: tint.controlPressed }}
           style={[styles.action, first.disabled && styles.disabled]}>
-          {glyph ? <GlyphMark name={glyph} ink={tint.ink} />
-            : <Text numberOfLines={1} style={{ color: tint.ink }}>{first.label}</Text>}
+          {glyph ? <GlyphMark name={glyph} ink={actionInk} />
+            : <Text numberOfLines={1} style={{ color: actionInk }}>{first.label}</Text>}
         </Pressable>
       )}
     </View>
@@ -542,23 +665,29 @@ export function AndroidChannelPanel({ snapshot, palette, action }: Props) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  row: { alignItems: 'center', flexDirection: 'row', gap: 4, marginBottom: 2, minHeight: 38, paddingEnd: 12 },
-  primary: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 4, minHeight: 38, minWidth: 0 },
+  row: { alignItems: 'center', borderRadius: 8, flexDirection: 'row', gap: 4,
+    marginBottom: 2, marginHorizontal: 6, minHeight: 38, paddingEnd: 6 },
+  primary: { alignItems: 'center', borderRadius: 8, flex: 1, flexDirection: 'row', gap: 4, minHeight: 38, minWidth: 0 },
   content: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 8, minWidth: 0 },
   wrap: { flex: 1, minWidth: 0 },
   title: { fontSize: 15 },
-  heading: { fontSize: 13 },
+  heading: { fontSize: 13, letterSpacing: 0.5 },
+  subheading: { fontSize: 11 },
   bold: { fontWeight: '600' },
   caption: { fontSize: 12 },
   count: { fontSize: 13, fontVariant: ['tabular-nums'] },
   badge: { borderRadius: 100, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700', paddingHorizontal: 7, paddingVertical: 2 },
-  avatar: { alignItems: 'center', borderRadius: 7, height: 26, justifyContent: 'center', overflow: 'hidden', width: 26 },
+  leading: { alignItems: 'center', height: 22, justifyContent: 'center', width: 22 },
+  avatar: { borderRadius: 6, height: 22, width: 22 },
   avatarText: { fontSize: 12, fontWeight: '700' },
   accessory: { alignItems: 'center', flexDirection: 'row', gap: 4, maxWidth: '30%' },
-  disabled: { opacity: 0.48 },
-  iconButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 44, paddingHorizontal: 4 },
+  disabled: { opacity: 0.6 },
+  iconButton: { alignItems: 'center', borderRadius: 8, justifyContent: 'center',
+    minHeight: 38, minWidth: 44, paddingHorizontal: 4 },
+  disclosureButton: { minWidth: 27 },
   modal: { flex: 1 },
-  popup: { borderRadius: 12, elevation: 12, paddingVertical: 4, position: 'absolute' },
+  popup: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, elevation: 12,
+    overflow: 'hidden', paddingVertical: 4, position: 'absolute' },
   option: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 14, paddingVertical: 8 },
   panel: { borderRadius: 8 },
   picker: { alignItems: 'center', borderRadius: 100, flex: 1, flexDirection: 'row', gap: 8, paddingHorizontal: 12 },
@@ -568,6 +697,6 @@ const styles = StyleSheet.create({
   metric: { gap: 4 },
   metricValue: { fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '700' },
   panelRows: { gap: 4, paddingHorizontal: 8 },
-  panelRow: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 38, paddingVertical: 4 },
+  panelRow: { alignItems: 'center', borderRadius: 8, flexDirection: 'row', gap: 8, minHeight: 38, paddingVertical: 4 },
   action: { alignItems: 'center', flex: 1, justifyContent: 'center' },
 })
