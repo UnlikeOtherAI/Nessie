@@ -45,6 +45,7 @@ try {
     window.testColumns = columns
     window.ReactNativeWebView = { postMessage: raw => {
       const message = JSON.parse(raw)
+      if (message.type === 'nessie:transient-menu') window.testTransientMenu = message
       if (message.type === 'nessie:team-picker') window.testPicker = message.picker ? message : null
       if (message.type === 'nessie:chat-preview') {
         if (message.destination) window.testDestination = message.destination
@@ -176,6 +177,16 @@ try {
   await choose(await page.evaluate(() => window.testPicker), 'close')
   await page.waitForFunction(() => window.testPicker === null)
   console.log('Team picker rejected stale selections and sent the duplicate team to its own account slot')
+  await page.evaluate(() => window.__nessieToggleAccountMenu())
+  await page.waitForFunction(() => window.testTransientMenu?.nativePicker === true
+    && window.testChat?.path === '/account-menu')
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation', {
+    detail: { owner: window.testChat.owner, id: 'present-account-web', value: '' },
+  })))
+  await page.getByRole('link', { name: 'Your settings', exact: true }).waitFor()
+  await page.waitForFunction(() => window.testTransientMenu?.active === true && !window.testTransientMenu.nativePicker)
+  await page.evaluate(() => window.__nessieToggleAccountMenu())
+  await page.waitForFunction(() => window.testTransientMenu?.active === false)
   const channels = await waitColumn('channels', 'Watercooler')
   const observation = await inspect()
   assert.equal(observation.status, 'dispatched')
