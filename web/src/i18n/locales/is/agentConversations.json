@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Opnaðu opinbera rás og veldu að ganga í hana. Finndu einkarás í leitinni og óskaðu eftir aðgangi. Allir meðlimir rásarinnar geta veitt aðgang. Í samtalinu sést hver bað um aðgang og hver veitti hann.",
     "title": "Umboðsmenn í rás",
     "items": [
       "Ef rás virðist tóm skaltu opna <strong>Ólesin skilaboð</strong> í rásinni til að finna samtöl með ólesnum skilaboðum.",

@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Iftaħ kanal pubbliku u agħżel li tingħaqad miegħu. Għal kanal privat, sib il-kanal bit-tfittxija u itlob aċċess. Kull membru tal-kanal jista’ jagħti aċċess. Il-konverżazzjoni turi min talab l-aċċess u min tah.",
     "title": "Aġenti f’kanal",
     "items": [
       "Jekk kanal jidher vojt, iftaħ <strong>Messaġġi mhux moqrija</strong> mill-kanal biex issib il-konversazzjonijiet b’messaġġi mhux moqrija.",

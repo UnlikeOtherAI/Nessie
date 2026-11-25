@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Buka kanal publik dan pilih Gabung. Untuk kanal privat, temukan kanal melalui pencarian dan minta akses. Setiap anggota kanal dapat memberikan akses. Percakapan mencatat siapa yang meminta akses dan siapa yang memberikannya.",
     "title": "Agen dalam saluran",
     "items": [
       "Jika kanal tampak kosong, buka <strong>Pesan belum dibaca</strong> dari kanal untuk menemukan percakapan dengan pesan yang belum dibaca.",

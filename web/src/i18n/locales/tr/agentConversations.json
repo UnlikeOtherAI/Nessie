@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Herkese açık bir kanalı açıp katılma seçeneğini seçin. Özel bir kanalı aramada bulup erişim isteyin. Kanalın her üyesi erişim verebilir. Kimin erişim istediği ve kimin erişim verdiği sohbette kaydedilir.",
     "title": "Bir kanaldaki ajanlar",
     "items": [
       "Bir kanal boş görünüyorsa okunmamış mesaj içeren konuşmaları bulmak için kanaldan <strong>Okunmamış mesajlar</strong> bölümünü açın.",

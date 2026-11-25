@@ -3,7 +3,10 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 import { UoaRosterIdentityError, type LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { MessageAuthor } from '../contracts/messaging.js'
 
-type AuthorRecord = { author?: MessageAuthor | null }
+type AuthorRecord = { author?: MessageAuthor | null; role?: string; metadata?: Record<string, unknown> | null }
+const grantRecipient = (record: AuthorRecord) => record.role === 'system'
+  && record.metadata?.channelAccess === 'granted' && typeof record.metadata.requesterId === 'string'
+  ? record.metadata.requesterId : null
 export type MessageDisplayScope = {
   organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity
 }
@@ -14,7 +17,10 @@ export const projectMessageAuthors = async <T extends AuthorRecord>(
   displays: LivePersonDisplayResolver | undefined,
 ): Promise<T[]> => {
   if (!scope) return [...records]
-  const userIds = [...new Set(records.flatMap(record => record.author ? [record.author.id] : []))]
+  const userIds = [...new Set(records.flatMap(record => {
+    const recipient = grantRecipient(record)
+    return [...(record.author ? [record.author.id] : []), ...(recipient ? [recipient] : [])]
+  }))]
   if (!userIds.length) return [...records]
   if (!displays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
   const people = await displays.resolve(prisma, { organizationId: scope.organizationId, teamId: scope.teamId,
@@ -23,7 +29,14 @@ export const projectMessageAuthors = async <T extends AuthorRecord>(
   return records.map(record => {
     if (!record.author) return record
     const person = byId.get(record.author.id)
-    return { ...record, author: { id: record.author.id, displayName: person?.displayName ?? null,
-      avatarUrl: person?.avatarUrl ?? undefined,avatarAttachmentId:person?.avatarAttachmentId ?? undefined } }
+    const recipient = grantRecipient(record)
+    return { ...record,
+      ...(recipient ? { metadata: {
+        ...record.metadata, requesterName: byId.get(recipient)?.displayName ?? null,
+      } } : {}),
+      author: {
+        id: record.author.id, displayName: person?.displayName ?? null,
+        avatarUrl: person?.avatarUrl ?? undefined, avatarAttachmentId: person?.avatarAttachmentId ?? undefined,
+      } }
   })
 }

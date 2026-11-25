@@ -49,6 +49,7 @@ import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { Skeleton } from '../../primitives/Skeleton'
 import { QueryState } from '../../shared/QueryState'
 import { TicketWorkEventRow, ticketWorkEventOf } from '../ticket-work/TicketWorkEventRow'
+import { ChannelAccessNotice } from './PrivateChannelAccess'
 
 // Stable identity so a feed without a document facade never re-runs the
 // dialog's effects on a fresh array.
@@ -82,6 +83,7 @@ interface ChannelMessageFeedProps {
   projectedReceipt?: boolean
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
+  canGrantChannelAccess?: boolean
   channelAdminOnlyPosting?: boolean
   viewerCanConfigureAnnouncements?: boolean
   /**
@@ -178,6 +180,7 @@ export const ChannelMessageFeed = ({
   readOnly = false,
   revealMessageId,
   authorIdentities,
+  canGrantChannelAccess = false,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
   channel, channelId,
@@ -416,6 +419,12 @@ export const ChannelMessageFeed = ({
             }
 
             // A ticket work thread's event row: why its agent woke, not a message.
+            const accessEvent = item.message.metadata?.channelAccess
+            if (item.message.role === 'system' && !item.message.restricted &&
+              (accessEvent === 'requested' || accessEvent === 'requestClosed' || accessEvent === 'granted')) {
+              return <ChannelAccessNotice message={item.message} channelId={channelId}
+                canGrant={canGrantChannelAccess && !projectedReceipt} />
+            }
             const workEvent = ticketWorkEventOf(item.message)
             if (workEvent) {
               return <TicketWorkEventRow event={workEvent} key={item.message.id} message={item.message} />

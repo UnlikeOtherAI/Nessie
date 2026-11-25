@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Åbn en offentlig kanal, og vælg at deltage. Find en privat kanal i søgningen, og bed om adgang. Alle medlemmer af kanalen kan give adgang. Samtalen viser, hvem der bad om adgang, og hvem der gav den.",
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ud, skal du åbne <strong>Ulæste beskeder</strong> i kanalen for at finde samtaler med ulæste beskeder.",

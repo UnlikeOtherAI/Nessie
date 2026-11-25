@@ -55,7 +55,6 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
   const { t } = input
   const {
     agentDmRow,
-    channelRow,
     groupDmRow,
     personRow,
     personalAssistantRow,
@@ -65,7 +64,9 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     starredEntry,
     starredRooms,
     unreadIn,
+    roomRows,
   } = channelsMenuRows(input)
+  const sharedRooms = roomRows(input.standaloneChannels, null)
 
   const unreadBadge = (count: number): SidebarMenuCount | undefined => count > 0
     ? { label: t.shell('sidebar.unreadCount', { count }), text: String(count) }
@@ -189,10 +190,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       },
       id: 'channels',
       items: {
-        items: input.standaloneChannels.length === 0
-          ? [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }]
-          : input.standaloneChannels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+        items: sharedRooms.length ? sharedRooms : [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }],
         status: 'ready',
       },
     },

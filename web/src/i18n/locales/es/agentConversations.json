@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Abre un canal público y selecciona Unirse. Para un canal privado, búscalo y selecciona Solicitar acceso. Cualquier miembro del canal puede concederlo. En la conversación queda registrado quién lo solicitó y quién lo concedió.",
     "title": "Agentes en un canal",
     "items": [
       "Si un canal parece vacío, abre <strong>Mensajes sin leer</strong> desde el canal para encontrar las conversaciones con mensajes sin leer.",

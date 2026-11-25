@@ -297,7 +297,7 @@ export const ChannelMessageRow = ({
               onClick={personalAssistantPresence ? selectPersonalAssistant : messageAgent ? selectAgent : selectAuthor}
               type="button"
             >
-              {displayName}
+              <strong className="text-sm font-bold">{displayName}</strong>
             </button>
           ) : <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>}
           {message.role === 'user' && !webhookSender ? <StatusBadge presence={getPresence(message.userId)} /> : null}
