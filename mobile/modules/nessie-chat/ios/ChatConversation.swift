@@ -17,20 +17,28 @@ struct ChatConversation: View {
   let root: String?
   let agents: [ChatValue]
   let navigate: (String) -> Void
-  var inline = false
+  let inline: Bool
+  @Bindable private var composerDraft: ChatComposerDraft
+
+  init(
+    api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
+    navigate: @escaping (String) -> Void, inline: Bool = false
+  ) {
+    self.api = api
+    self.channel = channel
+    self.thread = thread
+    self.root = root
+    self.agents = agents
+    self.navigate = navigate
+    self.inline = inline
+    composerDraft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+  }
   @State private var rows: [ChatValue] = []
   @State private var parent: ChatValue?
   @State private var cursor: String?
   @State private var runs: [NativeRun] = []
   @State private var error: String?
-  @State private var draft = ""
   @FocusState private var composing: Bool
-  @State private var messageKey = UUID()
-  @State private var alsoSend = false
-  @State private var staged: [ChatValue] = []
-  @State private var mentions: [String: String] = [:]
-  @State private var sending = false
-  @State private var uploading = false
   @State private var showFiles = false
   @State private var showPhotos = false
   @State private var photo: PhotosPickerItem?
@@ -49,8 +57,9 @@ struct ChatConversation: View {
   private var canPost: Bool { channel["viewerCanPost"] != .flag(false) }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
   private var mentionPrefix: String? {
-    guard let word = draft.split(whereSeparator: \.isWhitespace).last, word.hasPrefix("@"),
-      draft.last?.isWhitespace != true
+    guard let word = composerDraft.text.split(whereSeparator: \.isWhitespace).last,
+      word.hasPrefix("@"),
+      composerDraft.text.last?.isWhitespace != true
     else { return nil }
     return String(word.dropFirst())
   }
@@ -129,45 +138,47 @@ struct ChatConversation: View {
     }
   }
   private func send() {
-    guard canPost, !sending, !uploading else { return }
-    sending = true
-    let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard canPost, !composerDraft.sending, !composerDraft.attachmentBusy else { return }
+    composerDraft.sending = true
+    let text = composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let messageKey = composerDraft.messageKey
+    let attachmentIds = composerDraft.attachments.map(\.id)
+    var body: [String: Any] = [
+      "content": text, "clientMessageId": messageKey.uuidString, "attachmentIds": attachmentIds,
+    ]
+    if let root {
+      body["rootMessageId"] = root
+      body["alsoSendToChannel"] = composerDraft.alsoSend
+    }
+    body["agentMentions"] = composerDraft.mentions.filter { text.contains("@" + $0.value) }.keys.map
+    {
+      ["type": "agent", "agentId": $0]
+    }
     work {
-      defer { sending = false }
-      var body: [String: Any] = [
-        "content": text, "clientMessageId": messageKey.uuidString,
-        "attachmentIds": staged.map(\.id),
-      ]
-      if let root {
-        body["rootMessageId"] = root
-        body["alsoSendToChannel"] = alsoSend
-      }
-      body["agentMentions"] = mentions.filter { text.contains("@" + $0.value) }.keys.map {
-        ["type": "agent", "agentId": $0]
-      }
+      defer { composerDraft.sending = false }
       try await api.get(base + "/messages", "POST", body)
       composing = false
-      draft = ""
-      staged = []
-      mentions = [:]
-      messageKey = UUID()
+      if composerDraft.messageKey == messageKey {
+        composerDraft.clear()
+      } else {
+        composerDraft.attachments.removeAll { attachmentIds.contains($0.id) }
+      }
       try await refresh()
     }
   }
   private func upload(_ data: Data, name: String, mime: String) async throws {
     let result = try await api.upload(data, name: name, mime: mime)
-    staged.append(result)
-    messageKey = UUID()
+    composerDraft.attachments.append(result)
   }
   private func listen() {
     if let recorder {
       recorder.stop()
       self.recorder = nil
       try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-      uploading = true
+      composerDraft.attachmentBusy = true
       work {
         defer {
-          uploading = false
+          composerDraft.attachmentBusy = false
           try? FileManager.default.removeItem(at: recorder.url)
         }
         try await upload(Data(contentsOf: recorder.url), name: "voice.m4a", mime: "audio/mp4")
@@ -290,8 +301,9 @@ struct ChatConversation: View {
         }
       }
       if root != nil {
-        Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $alsoSend).font(.caption)
-          .fixedSize()
+        Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $composerDraft.alsoSend)
+          .font(.caption)
+          .fixedSize().disabled(composerDraft.sending)
       }
       if let prefix = mentionPrefix {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -301,25 +313,28 @@ struct ChatConversation: View {
                 .prefix(8), id: \.id
             ) { agent in
               Button("@" + agent.label) {
-                draft = String(draft.dropLast(prefix.count + 1)) + "@" + agent.label + " "
-                mentions[agent.id] = agent.label
-              }
+                composerDraft.text =
+                  String(composerDraft.text.dropLast(prefix.count + 1)) + "@" + agent.label + " "
+                composerDraft.mentions[agent.id] = agent.label
+              }.disabled(composerDraft.sending)
             }
           }
         }
       }
-      ForEach(staged, id: \.id) { f in
+      ForEach(composerDraft.attachments, id: \.id) { f in
         HStack {
           Label(f["filename"].text, systemImage: "paperclip").font(.footnote)
           Button {
+            composerDraft.attachmentBusy = true
             work {
+              defer { composerDraft.attachmentBusy = false }
               try await api.get("/api/attachments/" + f.id, "DELETE")
-              staged.removeAll { $0.id == f.id }
-              messageKey = UUID()
+              composerDraft.attachments.removeAll { $0.id == f.id }
             }
           } label: {
             Image(systemName: "xmark.circle")
           }.accessibilityLabel(L("Remove attachment"))
+            .disabled(composerDraft.sending || composerDraft.attachmentBusy)
         }
       }
       HStack(alignment: .bottom, spacing: 8) {
@@ -328,14 +343,15 @@ struct ChatConversation: View {
         } label: {
           Image(systemName: "plus.circle").font(.title2)
         }.accessibilityLabel(L("Add to message"))
+          .disabled(composerDraft.sending || composerDraft.attachmentBusy)
         TextField(
           root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread"),
-          text: $draft, axis: .vertical
+          text: $composerDraft.text, axis: .vertical
         )
-        .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(sending)
-        if uploading {
+        .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(composerDraft.sending)
+        if composerDraft.attachmentBusy {
           ProgressView()
-        } else if draft.isEmpty && staged.isEmpty {
+        } else if composerDraft.text.isEmpty && composerDraft.attachments.isEmpty {
           Button {
             listen()
           } label: {
@@ -343,7 +359,7 @@ struct ChatConversation: View {
           }.accessibilityLabel(L(recorder == nil ? "Record voice message" : "Stop recording"))
         } else {
           Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title) }.disabled(
-            sending || !canPost
+            composerDraft.sending || !canPost
           ).accessibilityLabel(L("Send message"))
         }
       }.padding(8).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
@@ -432,7 +448,6 @@ struct ChatConversation: View {
         await observe()
       }
     }
-    .onChange(of: draft) { _ in if !sending { messageKey = UUID() } }
     .onDisappear {
       if let recorder {
         recorder.stop()
@@ -443,9 +458,9 @@ struct ChatConversation: View {
     }
     .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item]) { result in
       guard case .success(let url) = result else { return }
-      uploading = true
+      composerDraft.attachmentBusy = true
       work {
-        defer { uploading = false }
+        defer { composerDraft.attachmentBusy = false }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         try await upload(
@@ -459,10 +474,10 @@ struct ChatConversation: View {
     )
     .onChange(of: photo) { item in
       guard let item else { return }
-      uploading = true
+      composerDraft.attachmentBusy = true
       work {
         defer {
-          uploading = false
+          composerDraft.attachmentBusy = false
           photo = nil
         }
         guard let bytes = try await item.loadTransferable(type: Data.self) else {
@@ -476,7 +491,7 @@ struct ChatConversation: View {
     }
     .sheet(item: $emoji) { target in
       ChatEmojiSheet { glyph in
-        if target.id == "draft" { draft += glyph } else { react(target.id, glyph) }
+        if target.id == "draft" { composerDraft.text += glyph } else { react(target.id, glyph) }
         emoji = nil
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
     }

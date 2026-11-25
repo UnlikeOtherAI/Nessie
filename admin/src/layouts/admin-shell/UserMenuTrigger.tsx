@@ -56,6 +56,8 @@ export const UserMenuTrigger = ({
   const layout = useNavigationLayout()
   const avatarButtonRef = useRef<HTMLButtonElement>(null)
   const { close, isOpen: menuOpen, toggle } = useTransientMenu()
+  const [webPresenter, setWebPresenter] = useState(false)
+  useEffect(() => { if (!menuOpen) setWebPresenter(false) }, [menuOpen])
   // News only feeds the unread dot and the menu's count: it waits for the
   // first idle moment, or for the menu if somebody opens it before then.
   const idle = useAfterIdle()
@@ -173,8 +175,9 @@ export const UserMenuTrigger = ({
           <span aria-hidden="true" className="news-account-dot" />
         ) : null}
       </button>
-      {nativeShellBridge && supportsNativeChat() ? (
-        menuOpen ? <NativeIphoneChat close={close} logout={onLogout} path="/account-menu" /> : null
+      {nativeShellBridge && supportsNativeChat() && !webPresenter ? (
+        menuOpen ? <NativeIphoneChat close={close} logout={onLogout} path="/account-menu"
+          openAccountInWeb={() => setWebPresenter(true)} /> : null
       ) : <UserMenuPopover
         anchorRef={avatarButtonRef}
         onClose={close}
