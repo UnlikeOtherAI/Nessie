@@ -23,7 +23,7 @@ export const uploadSmsApplicationDocument = async (
   await requireSmsAdmin(deps.prisma, actor)
   const application = await ownSmsApplication(deps.prisma, actor, input.applicationId)
   if (!['draft', 'rejected'].includes(application.status)) throw new SmsDomainError('APPLICATION_READ_ONLY')
-  const regulations = await smsRegulations(deps.provider, application.country)
+  const regulations = await smsRegulations(deps.provider, application.country, application.numberType)
   const regulation = regulations.find((entry) => entry.sid === application.regulationSid)
   if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
   const types = smsRegulatoryRequirements(regulation).requirements.flatMap((entry) => entry.documentTypes)

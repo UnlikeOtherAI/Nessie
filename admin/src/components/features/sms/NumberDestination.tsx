@@ -83,13 +83,13 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
     if (agentId === null && !number.personalOwnerSubject) return
     const allowed = agentId !== textsOnly
     const selectedAgentId = allowed ? agentId : null
-    if (allowed === number.voiceAllowed && selectedAgentId === number.voiceAgentId) return
+    if (!voiceAction.isError && allowed === number.voiceAllowed && selectedAgentId === number.voiceAgentId) return
     voiceAction.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id + '/voice-agent',
       body: { agentId: selectedAgentId, allowed, revision: number.revision } })
   }
   return <>
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <>
-      <DestinationChoice title={t('incomingDestination')} description={t('incomingVerifiedOnly')}
+      {number.smsCapable && <DestinationChoice title={t('incomingDestination')} description={t('incomingVerifiedOnly')}
         selectedId={number.agentId}
         selectedLabel={personal && !number.agentId
           ? number.automaticReplies ? personalAssistant : t('numberChooseTextResponder')
@@ -98,13 +98,13 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
         choices={choices} face={face} canManage={number.canManage}
         disabled={!number.routingReady} pending={smsAction.isPending}
         error={!smsAction.error ? null : isSmsPrepaidUnavailable(smsAction.error)
-          ? t('prepaid.agentBillingUnavailable') : smsErrorMessage(smsAction.error)} onChoose={chooseSms} />
+          ? t('prepaid.agentBillingUnavailable') : smsErrorMessage(smsAction.error)} onChoose={chooseSms} />}
       <DestinationChoice title={t('voiceDestination')}
         description={t('voiceServiceExplanation')}
         selectedId={number.voiceAllowed && (number.voiceAgentId || number.personalOwnerSubject)
           ? number.voiceAgentId : textsOnly}
         selectedLabel={number.voiceAllowed ? number.voiceAgentName : null}
-        firstChoice={{ id: textsOnly, label: t('voiceTextsOnly') }}
+        firstChoice={{ id: textsOnly, label: t(number.smsCapable ? 'voiceTextsOnly' : 'callsOff') }}
         showNone={personal}
         noneLabel={personalAssistant}
         choices={choices} face={face} canManage={number.canManage}

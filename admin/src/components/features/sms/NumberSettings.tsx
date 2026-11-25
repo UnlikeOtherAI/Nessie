@@ -69,15 +69,16 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
           setName(shown(number)); setDescription(number.description); setConflict(false); setEditing(true)
         }}>{t('editNumber')}</button></div>
     </Section>
-    <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"
+    {number.smsCapable && <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"
       components={{ support: <a href="mailto:support@nessie.works" className="text-[color:var(--lnk)] hover:underline" /> }} />
-    </p></Section>
-    <Section title={t('numberLifecycle')} description={t('releaseExplanation')}>
+    </p></Section>}
+    <Section title={t('numberLifecycle')} description={t(number.smsCapable ? 'releaseExplanation' : 'voiceReleaseExplanation')}>
       <div className="flex flex-wrap gap-3">
         <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           onClick={() => action.mutate({ path: 'numbers/' + number.id + '/pause',
             body: { paused: number.status !== 'paused', revision: number.revision } })} type="button">
-          {t(number.status === 'paused' ? 'resumeSending' : 'pauseSending')}
+          {number.smsCapable ? t(number.status === 'paused' ? 'resumeSending' : 'pauseSending')
+            : t(number.status === 'paused' ? 'resumeCalls' : 'pauseCalls')}
         </button>
         <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           onClick={() => setRelease(true)} type="button">{t('releaseNumber')}</button>

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose a phone number for calls, texts or both",
+  "changes": [
+    "In Admin → Phone numbers → Add number, choose the country and the business applying. Numbers that support both calls and texts are selected first when available. You can also choose calls only or texts only and see which number types are offered.",
+    "Check the address, documents and approval needed for the selected country and number type. Review the monthly price for that type before confirming. Calling requires a separate choice of answering agent and authorisation for call charges."
+  ]
+}

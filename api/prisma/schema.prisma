@@ -15252,6 +15252,7 @@ model SmsAddress {
 }
 
 model SmsApplication {
+  numberType String @default("mobile") @map("number_type")
   id String @id @default(uuid()) @db.Uuid
   businessId String @map("business_id") @db.Uuid
   country String @db.Char(2)
@@ -15276,8 +15277,8 @@ model SmsApplication {
   numbers SmsNumber[]
   operations SmsOperation[]
   alerts UserAlert[] @relation("SmsApplicationDecisionAlert")
-  // One open application per business and country: a partial unique index in the migration
-  // (`sms_applications_open_business_country_key`, WHERE status <> 'cancelled'), which Prisma cannot express.
+  // One open application per business, country and number type: a partial unique index in the migration
+  // (`sms_applications_open_business_country_type_key`, WHERE status <> 'cancelled'), which Prisma cannot express.
   @@index([businessId, country])
   @@map("sms_applications")
 }
@@ -15303,6 +15304,7 @@ model SmsDocument {
 }
 
 model SmsNumber {
+  smsCapable Boolean @default(true) @map("sms_capable")
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   businessId String @map("business_id") @db.Uuid

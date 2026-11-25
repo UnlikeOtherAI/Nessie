@@ -65,7 +65,7 @@ export const SmsNumbersPage = () => {
         rows={directory.data?.applications ?? []} empty={t('noApplications')}
         rowActionLabel={() => t('application')}
         onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
-          { key: 'country', header: t('numberCountry'), render: (row) => <div>{smsCountryName(row.country, i18n.resolvedLanguage)}
+          { key: 'country', header: t('numberCountry'), render: (row) => <div>{smsCountryName(row.country, i18n.resolvedLanguage)} · {t(`rentalType.${row.numberType}`)}
             <p className="text-xs">{directory.data?.businesses.find((business) => business.id === row.businessId)?.name
               || t('businessDetailsNeeded')}</p></div> },
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },

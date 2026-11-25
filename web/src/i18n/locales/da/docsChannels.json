@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Tilføj et mobilnummer",
+    "title": "Tilføj et telefonnummer",
     "text": [
-      "En organisationsejer eller administrator tilføjer et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>: vælg virksomheden og landet, send landets ansøgning og vent på godkendelse, vælg derefter et nummer og betal for det månedligt. Vælg det team, der bruger det, og under <strong>Hvor skal indgående sms'er gå hen?</strong> vælger du <strong>Clients-indbakke</strong> eller en agent.",
-      "Alle, der må bruge et nummer, forbinder det derefter i Clients."
+      "En organisationsejer eller administrator tilføjer et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>. Vælg det land, du vil have et nummer i, og den virksomhed, der søger om det. Opkald og sms er valgt på forhånd, når det er muligt. Afhængigt af udbuddet kan du også vælge kun opkald eller kun sms. Vælg derefter blandt de tilgængelige mobilnumre, lokale numre, nationale numre og frikaldsnumre.",
+      "Tjek, hvilken virksomhedsadresse og hvilke dokumenter landet kræver for den valgte nummertype. Efter en eventuel godkendelse kan du vælge et ledigt nummer og se månedsprisen for typen, før du bekræfter.",
+      "Opkald er slået fra til at begynde med. For at bruge opkald skal du særskilt vælge, hvem der svarer, og godkende betaling for opkald. Hvis nummeret modtager sms, skal du vælge teamet og under <strong>Hvor skal indgående sms'er gå hen?</strong> vælge <strong>Clients-indbakke</strong> eller en agent."
     ],
     "steps": [
       "Tryk på <strong>Forbind</strong> ved <strong>SMS</strong> under <strong>Tilføj kanal</strong>.",

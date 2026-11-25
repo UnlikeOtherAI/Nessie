@@ -44,7 +44,8 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
       return previous
     }
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId, endedAt: null,
-      endpoint: { teamId, organizationId: actor.tenant.organizationId }, number: { revision: input.revision,
+      endpoint: { teamId, organizationId: actor.tenant.organizationId },
+      number: { smsCapable: true, revision: input.revision,
         status: { notIn: ['released', 'suspended', 'unacquired'] } } },
           include: { endpoint: { include: { agentAccess: true } } } })
     const acquisition = await tx.smsOperation.findFirst({ where: { numberId, kind: 'acquire', state: 'succeeded' } })

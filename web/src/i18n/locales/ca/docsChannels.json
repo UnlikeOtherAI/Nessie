@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Afegeix un número de mòbil",
+    "title": "Afegir un número de telèfon",
     "text": [
-      "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>: tria l'empresa i el país, envia la sol·licitud del país i espera l'aprovació, després tria un número i paga'l mensualment. Tria l'equip que l'utilitza, i a <strong>On han d'anar els SMS entrants?</strong> tria la <strong>Safata d'entrada de Clients</strong> o un agent.",
-      "Qualsevol que pugui fer servir un número el connecta després a Clients."
+      "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>. Tria el país on vols el número i l’empresa que el sol·licita. Si hi ha números per a trucades i SMS, aquesta opció apareix seleccionada. Segons l’oferta, també pots triar només trucades o només SMS. A continuació, tria entre els tipus disponibles un número mòbil, local, nacional o gratuït.",
+      "Comprova quina adreça de l’empresa i quins documents exigeix el país per a aquest tipus de número. Un cop obtinguda l’aprovació, si cal, tria un número disponible i revisa el preu mensual del seu tipus abans de confirmar.",
+      "Les trucades comencen desactivades. Per fer-les servir, tria per separat qui respon i autoritza els càrrecs per trucades. Si el número rep SMS, selecciona l’equip i a <strong>On han d'anar els SMS entrants?</strong> tria <strong>Safata d'entrada de Clients</strong> o un agent."
     ],
     "steps": [
       "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>SMS</strong>.",

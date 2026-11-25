@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Pievienojiet mobilo numuru",
+    "title": "Tālruņa numura pievienošana",
     "text": [
-      "Organizācijas īpašnieks vai administrators pievieno numuru zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong> › <strong>Pievienot numuru</strong>: izvēlas uzņēmumu un valsti, nosūta valsts pieteikumu un gaida apstiprinājumu, pēc tam izvēlas numuru un maksā par to katru mēnesi. Izvēlieties komandu, kas to lieto, un zem <strong>Kur jāiet ienākošajām īsziņām?</strong> izvēlieties <strong>Klientu iesūtne</strong> vai aģentu.",
-      "Ikviens, kam atļauts izmantot numuru, to pēc tam savieno sadaļā Klienti."
+      "Organizācijas īpašnieks vai administrators pievieno numuru zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong> › <strong>Pievienot numuru</strong>. Izvēlieties valsti, kurā vēlaties numuru, un uzņēmumu, kas tam piesakās. Ja ir pieejami numuri gan zvaniem, gan īsziņām, šī iespēja ir atlasīta sākumā. Atkarībā no piedāvājuma varat izvēlēties arī tikai zvanus vai tikai īsziņas. Pēc tam izvēlieties kādu no piedāvātajiem numuru veidiem — mobilo, vietējo, valsts mēroga vai zvanītājam bezmaksas numuru.",
+      "Pārbaudiet, kādu uzņēmuma adresi un dokumentus valsts pieprasa šim numura veidam. Kad ir saņemts apstiprinājums, ja tas nepieciešams, izvēlieties pieejamu numuru un pirms izvēles apstiprināšanas pārbaudiet šī veida mēneša maksu.",
+      "Sākumā zvani ir izslēgti. Lai tos izmantotu, atsevišķi izvēlieties, kas atbildēs, un atļaujiet iekasēt maksu par zvaniem. Ja numurs saņem īsziņas, izvēlieties komandu un sadaļā <strong>Kur jāiet ienākošajām īsziņām?</strong> norādiet <strong>Klientu iesūtne</strong> vai aģentu."
     ],
     "steps": [
       "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Savienot</strong> pie <strong>SMS</strong>.",

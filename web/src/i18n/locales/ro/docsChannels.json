@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Adăugați un număr de telefon mobil",
+    "title": "Adăugarea unui număr de telefon",
     "text": [
-      "Un proprietar sau administrator al organizației adaugă un număr sub <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Adăugați număr</strong>: alege afacerea și țara, trimite cererea țării și așteaptă aprobarea, apoi alege un număr și plătește pentru el lunar. Alegeți echipa care îl folosește și, la <strong>Unde trebuie să ajungă mesajele primite?</strong>, alegeți <strong>Căsuța de intrare Clienți</strong> sau un agent.",
-      "Oricine poate folosi un număr îl conectează apoi în Clienți."
+      "Un proprietar sau administrator al organizației adaugă un număr sub <strong>Admin</strong> › <strong>Numere de telefon</strong> › <strong>Adăugați număr</strong>. Alegeți țara în care doriți numărul și societatea care depune cererea. Dacă sunt disponibile numere pentru apeluri și SMS, această opțiune este preselectată. În funcție de ofertă, puteți alege și numai apeluri sau numai SMS. Apoi alegeți dintre tipurile disponibile un număr mobil, local, național sau gratuit pentru apelant.",
+      "Verificați ce adresă a societății și ce documente cere țara pentru acel tip de număr. După aprobare, dacă este necesară, alegeți un număr disponibil și verificați prețul lunar pentru tipul respectiv înainte de confirmare.",
+      "Apelurile sunt dezactivate la început. Pentru a le folosi, alegeți separat cine răspunde și autorizați taxarea apelurilor. Dacă numărul primește SMS-uri, selectați echipa și, la <strong>Unde trebuie să ajungă mesajele primite?</strong>, alegeți <strong>Căsuța de intrare Clienți</strong> sau un agent."
     ],
     "steps": [
       "În <strong>Adăugați canal</strong>, apăsați <strong>Conectați</strong> la <strong>SMS</strong>.",

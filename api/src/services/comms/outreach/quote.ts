@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
-import type { AuthorizedActionContext, OutreachEstimate } from '@nessie/schemas'
+import { PhoneNumberType, type AuthorizedActionContext, type OutreachEstimate } from '@nessie/schemas'
 import { smsDestinationCountry, type CommsSmsRuntime, type OutreachQuotePort } from '@nessie/team-admin'
 
 import { createUoaBillingClient } from '../../uoa-billing-client.js'
@@ -39,10 +39,14 @@ export const createOutreachQuoter = (deps: {
 }) => (actor: AuthorizedActionContext): OutreachQuotePort | undefined => {
   const sms = deps.sms
   if (!sms) return undefined
-  return async ({ recipients }) => {
+  return async ({ endpointId, recipients }) => {
     try {
       const billing = createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor,
         { assuranceResolver: deps.assuranceResolver }), actor.tenant.organizationId)
+      const allocation = await deps.prisma.smsAllocation.findFirst({ where: {
+        endpointId, endedAt: null, endpoint: { organizationId: actor.tenant.organizationId },
+      }, select: { number: { select: { application: { select: { numberType: true } } } } } })
+      const numberType = PhoneNumberType.parse(allocation?.number.application.numberType)
       const countries = await countriesOf(sms, recipients.map((recipient) => recipient.address))
       const groups = new Map<string, { address: string; recipients: number; segments: number }>()
       for (const recipient of recipients) {
@@ -55,8 +59,7 @@ export const createOutreachQuoter = (deps: {
       const byCountry: OutreachEstimate['byCountry'] = []
       const currencies = new Set<string>()
       for (const [country, group] of [...groups.entries()].sort(([left], [right]) => left.localeCompare(right))) {
-        // One outbound segment at the country's highest mobile carrier rate, as each text is reserved at.
-        const quote = await billing.quote(country, 'outbound', group.address)
+        const quote = await billing.quote(country, 'outbound', group.address, undefined, numberType)
         currencies.add(quote.currency)
         byCountry.push({ country, credits: Number(quote.amount) * group.segments, recipients: group.recipients,
           segments: group.segments })

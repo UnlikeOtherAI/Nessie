@@ -1,3 +1,4 @@
+import { PhoneNumberType } from '@nessie/schemas'
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob, stableStringify } from '@nessie/db'
@@ -31,7 +32,8 @@ export const sendPrivateSms = async (input: {
     id: input.numberId, organizationId: input.organizationId, status: 'active',
     accountSid: input.provider.config.accountSid,
     allocations: { some: { endedAt: null, endpoint: { teamId: input.teamId, status: 'active' } } },
-  }, include: { allocations: { where: { endedAt: null }, include: { endpoint: true } } } })
+  }, include: { application: { select: { numberType: true } },
+    allocations: { where: { endedAt: null }, include: { endpoint: true } } } })
   const allocation = number?.allocations[0]
   if (!number || !allocation || number.allocations.length !== 1
     || allocation.endpoint.teamId !== input.teamId || !number.serviceSid
@@ -48,8 +50,12 @@ export const sendPrivateSms = async (input: {
     to: input.destination, teamId: input.teamId,
     maxSegments: smsOutboundSegments(body, number.smartEncoding),
     grantId: input.prepaid.grantScope?.grantId ?? null, delegateId: input.prepaid.grantScope?.delegateId ?? null }
-  const binding: SmsDispatchBinding = { ...captured,
-    fingerprint: createHash('sha256').update(stableStringify({ ...captured, body,
+  // Legacy private operations hashed the same physical binding without the rental class.
+  const numberType = PhoneNumberType.parse(number.application.numberType)
+  const legacy = previous && typeof previous.input === 'object' && previous.input !== null
+    && !('numberType' in previous.input) && numberType === 'mobile'
+  const binding: SmsDispatchBinding = { ...captured, numberType,
+    fingerprint: createHash('sha256').update(stableStringify({ ...captured, ...(legacy ? {} : { numberType }), body,
       smartEncoding: number.smartEncoding })).digest('hex') }
   if (previous) {
     const captured = previous.input as Record<string, unknown>

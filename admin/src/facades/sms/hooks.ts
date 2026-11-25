@@ -7,7 +7,7 @@ import {
 } from './contracts'
 import { smsKeys } from './keys'
 import { useIsOrganizationAdmin } from '../auth/hooks'
-import { CommsEndpointAgentCandidatesSchema } from '@nessie/schemas'
+import { CommsEndpointAgentCandidatesSchema, SmsInventorySchema, type PhoneNumberType } from '@nessie/schemas'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { customerCommsKeys } from '../comms/keys'
 
@@ -49,17 +49,30 @@ export const useSmsCountries = () => {
   })
 }
 
-export const useSmsCountry = (country: string) => {
+export const useCountryNumberOffers = (country: string) => {
+  const api = useApiClient()
+  const manage = useIsOrganizationAdmin()
+  const configured = useSmsConfigured()
+  return useQuery({ enabled: manage && configured && Boolean(country), queryKey: smsKeys.offers(country),
+    queryFn: async () => z.object({ numbers: SmsInventorySchema.shape.numbers, incomplete: z.boolean() })
+      .parse(await api.get('/api/sms/countries/' + encodeURIComponent(country) + '/numbers')),
+    staleTime: 60_000,
+  })
+}
+
+export const useSmsCountry = (country: string, numberType: PhoneNumberType = 'mobile') => {
   const api = useApiClient()
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useQuery({ enabled: configured && canManage && Boolean(country), queryKey: smsKeys.country(country),
-    queryFn: async () => EligibilitySchema.parse(await api.get('/api/sms/countries/' + encodeURIComponent(country))),
+  return useQuery({ enabled: configured && canManage && Boolean(country),
+    queryKey: smsKeys.country(country, numberType),
+    queryFn: async () => EligibilitySchema.parse(await api.get('/api/sms/countries/' + encodeURIComponent(country)
+      + '?' + new URLSearchParams({ numberType }))),
   })
 }
 
 /** What the provider offers now: a random sample, or numbers containing `digits` when the person asked for them. */
-export const useSmsInventory = (applicationId: string, enabled: boolean, digits = '', allowCalls = true) => {
+export const useSmsInventory = (applicationId: string, enabled: boolean, digits = '', allowCalls = false) => {
   const api = useApiClient()
   const configured = useSmsConfigured()
   return useQuery({

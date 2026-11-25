@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { FileService } from '@nessie/runtime'
+import { PhoneNumberType } from '@nessie/schemas'
 import { stableStringify } from '@nessie/db'
 import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
@@ -20,6 +21,8 @@ const Document = z.object({ id: z.string().uuid(), kind: z.string(), name: z.str
   attachmentId: z.string().uuid().nullable(),
   contentType: z.string(), attributes: z.record(z.unknown()), providerSid: z.string().nullable() })
 const State = z.object({ request: Input, organizationId: z.string().uuid(), accountSid: z.string(),
+  // Persist the legal scope on new operations. Operations predating number classes were mobile only.
+  scope: z.object({ businessId: z.string().uuid(), country: z.string(), numberType: PhoneNumberType }).optional(),
   regulationSid: z.string(), fields: z.record(z.string()),
   documents: z.array(Document), endUserSid: z.string().nullable(), bundleSid: z.string().nullable(),
   documentSids: z.record(z.string()), assigned: z.array(z.string()), evaluated: z.boolean(), submitted: z.boolean(),
@@ -48,7 +51,7 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   }
   const application = await ownSmsApplication(deps.prisma, actor, input.applicationId)
   if (application.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
-  const regulation = (await smsRegulations(deps.provider, application.country))
+  const regulation = (await smsRegulations(deps.provider, application.country, application.numberType))
     .find((row) => row.sid === application.regulationSid)
   if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
   const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: application.documentIds },
@@ -71,6 +74,8 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   }
   const state: SubmissionState = { request: input, organizationId: actor.organizationId,
     accountSid: deps.provider.config.accountSid,
+    scope: { businessId: application.businessId, country: application.country,
+      numberType: PhoneNumberType.parse(application.numberType) },
     regulationSid: regulation.sid, fields, documents: documents.map((row) => Document.parse(row)),
     endUserSid: null, bundleSid: null, documentSids: {}, assigned: [], evaluated: false, submitted: false,
     flight: null }
@@ -160,6 +165,7 @@ const submissionStep = (deps: SmsDomainDeps, files: FileService,
     .some((row) => row.object_sid === itemSid) ? { assigned: [...state.assigned, itemSid] } : null }
   if (!state.evaluated) return { name: 'evaluation', execute: async () => {
     const result = await smsEvaluateBundle(deps.provider, state.bundleSid!)
+    if (result.regulation_sid !== state.regulationSid) throw new SmsProviderError('RECEIPT_MISMATCH', true)
     if (result.status !== 'compliant') throw new SmsEvaluationFailure(smsEvaluationIssues(result.results))
     return { evaluated: true }
   }, recover: async () => {
@@ -170,7 +176,8 @@ const submissionStep = (deps: SmsDomainDeps, files: FileService,
     return latest?.status === 'compliant' ? { evaluated: true } : null
   } }
   if (!state.submitted) return { name: 'submit', execute: async () => {
-    await smsSubmitBundle(deps.provider, state.bundleSid!)
+    const submitted = await smsSubmitBundle(deps.provider, state.bundleSid!)
+    if (submitted.regulation_sid !== state.regulationSid) throw new SmsProviderError('RECEIPT_MISMATCH', true)
     return { submitted: true }
   }, recover: async () => {
     const bundle = await smsReadBundle(deps.provider, state.bundleSid!)
@@ -198,7 +205,10 @@ export const resumeSmsApplicationSubmission = async (deps: SmsDomainDeps, actor:
       }
       if (operation.state === 'succeeded') return { operation, state, execute: false, recover: false }
       const current = await ownSmsApplication(tx, actor, operation.applicationId)
-      if (stableStringify(current.fields) !== stableStringify(state.fields)
+      if (state.request.applicationId !== current.id || current.regulationSid !== state.regulationSid
+        || current.numberType !== (state.scope?.numberType ?? 'mobile')
+        || (state.scope && (state.scope.businessId !== current.businessId || state.scope.country !== current.country))
+        || stableStringify(current.fields) !== stableStringify(state.fields)
         || stableStringify([...current.documentIds].sort()) !== stableStringify(
           state.documents.map((row) => row.id).sort())
         || current.contactEmail !== state.request.contactEmail) throw new SmsDomainError('APPLICATION_CHANGED')

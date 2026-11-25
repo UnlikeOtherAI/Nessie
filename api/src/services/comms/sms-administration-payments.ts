@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import {
+  assertSmsPurchasePayment, readSmsPurchase,
   cancelSmsNumberPayment, createUoaSmsRuntime, purchaseSmsNumber, SmsDomainError,
   type CommsSmsRuntime, type SmsActor, type SmsPurchaseInput,
 } from '@nessie/team-admin'
@@ -33,14 +34,16 @@ export const actOnSmsPayment = async (sms: CommsSmsRuntime, actor: SmsActor, ope
   action: SmsPaymentAction, selectedTeamId?: string) => {
   const persisted = await sms.prisma.smsOperation.findFirst({ where: {
     id: operationId, organizationId: actor.organizationId, kind: 'acquire',
-  } })
+  }, include: { number: { select: { country: true } } } })
   if (!persisted || !actor.billing) throw new SmsDomainError('NOT_FOUND', 404)
   await requireSmsAcquisitionVisibility(sms, persisted.numberId, selectedTeamId)
   if (action === 'cancel-payment') {
     if (!sms.cancelNumberPayment) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
     return cancelSmsNumberPayment(sms, actor, persisted.id, sms.cancelNumberPayment)
   }
-  if (action === 'continue') return acquireSmsNumber(sms, actor, persisted.input as SmsPurchaseInput, selectedTeamId)
+  if (action === 'continue') {
+    return acquireSmsNumber(sms, actor, readSmsPurchase(persisted.input).request, selectedTeamId)
+  }
   const billing = await actor.billing()
   const payment = await billing.numberStatus(persisted.id).catch(async (error: unknown) => {
     if (!(error instanceof UoaBillingError) || error.statusCode !== 404) throw error
@@ -60,6 +63,8 @@ export const actOnSmsPayment = async (sms: CommsSmsRuntime, actor: SmsActor, ope
     return { id: persisted.numberId, operationId: persisted.id, state: 'payment_not_started',
       checkoutUrl: null, phoneNumber: frozen.number }
   }
+  if (!persisted.number) throw new SmsDomainError('PAYMENT_SCOPE_CHANGED')
+  assertSmsPurchasePayment(persisted, persisted.number.country, payment)
   return { id: persisted.numberId, operationId: persisted.id, state: persisted.state,
     paymentState: payment.state, checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number,
     paymentQuote: payment.paymentQuote }

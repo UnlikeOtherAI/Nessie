@@ -21,7 +21,7 @@ export const businessFields = (business) => {
 }
 /** A seeded application already carries its answers; a new one starts empty and is prefilled by the form. */
 export const makeApplication = (id, business, country, status = 'draft', fields = businessFields(business)) => ({
-  id, revision: 1, businessId: business.id, country, status,
+  id, revision: 1, businessId: business.id, country, numberType: 'mobile', status,
   fields: Object.fromEntries(Object.entries(fields).filter(([key]) => requirements(country)
     .some((row) => row.key === key && row.type !== 'document'))),
   documentIds: [], requirements: requirements(country), contactEmail: null, operation: null,

@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Ajouter un numéro de téléphone mobile",
+    "title": "Ajouter un numéro de téléphone",
     "text": [
-      "Un propriétaire ou administrateur de l’organisation ajoute un numéro sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong> › <strong>Ajouter un numéro</strong> : choisissez l’entreprise et le pays, envoyez la demande propre au pays et attendez l’approbation, puis choisissez un numéro et payez-le chaque mois. Choisissez l’équipe qui l’utilise, et sous <strong>Où les SMS entrants doivent-ils aller ?</strong>, choisissez <strong>Boîte de réception Clients</strong> ou un agent.",
-      "Toute personne autorisée à utiliser un numéro le connecte ensuite dans Clients."
+      "Un propriétaire ou administrateur de l’organisation ajoute un numéro sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong> › <strong>Ajouter un numéro</strong>. Choisissez le pays dans lequel vous souhaitez un numéro et l’entreprise qui en fait la demande. L’option appels et SMS est présélectionnée si elle est disponible. Selon l’offre, vous pouvez aussi choisir les appels seuls ou les SMS seuls. Choisissez ensuite parmi les types proposés un numéro mobile, local, national ou gratuit.",
+      "Vérifiez l’adresse professionnelle et les justificatifs exigés par le pays pour ce type de numéro. Une fois l’autorisation obtenue si elle est requise, choisissez un numéro disponible et vérifiez le tarif mensuel de ce type avant de confirmer.",
+      "Les appels sont désactivés au départ. Pour les utiliser, choisissez séparément qui répond et autorisez la facturation des appels. Si le numéro reçoit des SMS, sélectionnez l’équipe puis, sous <strong>Où les SMS entrants doivent-ils aller ?</strong>, choisissez <strong>Boîte de réception Clients</strong> ou un agent."
     ],
     "steps": [
       "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Connecter</strong> sous <strong>SMS</strong>.",

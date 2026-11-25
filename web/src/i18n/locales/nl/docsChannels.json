@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Een mobiel nummer toevoegen",
+    "title": "Een telefoonnummer toevoegen",
     "text": [
-      "Een eigenaar of beheerder van de organisatie voegt een nummer toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Nummer toevoegen</strong>: kies het bedrijf en het land, stuur de aanvraag van het land en wacht op goedkeuring, kies daarna een nummer en betaal het maandelijks. Kies het team dat het gebruikt, en kies onder <strong>Waar moeten inkomende sms’jes naartoe?</strong> de <strong>Clients-inbox</strong> of een agent.",
-      "Iedereen die een nummer mag gebruiken, koppelt het daarna in Clients."
+      "Een eigenaar of beheerder van de organisatie voegt een nummer toe onder <strong>Admin</strong> › <strong>Telefoonnummers</strong> › <strong>Nummer toevoegen</strong>. Kies het land waar je een nummer wilt en het bedrijf dat de aanvraag doet. Als er nummers voor bellen én sms zijn, staat die optie al geselecteerd. Afhankelijk van het aanbod kun je ook alleen bellen of alleen sms kiezen. Kies vervolgens uit de beschikbare mobiele, lokale, landelijke of gratis nummers.",
+      "Controleer welk bedrijfsadres en welke documenten het land voor dit type nummer vereist. Kies na de eventuele goedkeuring een beschikbaar nummer en bekijk de maandprijs voor dit type voordat je bevestigt.",
+      "Bellen staat in het begin uit. Om te bellen kies je afzonderlijk wie opneemt en geef je toestemming voor de gesprekskosten. Als het nummer sms kan ontvangen, kies je het team en selecteer je bij <strong>Waar moeten inkomende sms’jes naartoe?</strong> de <strong>Clients-inbox</strong> of een agent."
     ],
     "steps": [
       "Druk bij <strong>Kanaal toevoegen</strong> op <strong>Koppelen</strong> bij <strong>SMS</strong>.",

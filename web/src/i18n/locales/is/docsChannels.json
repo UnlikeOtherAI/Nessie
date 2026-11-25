@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Bættu við farsímanúmeri",
+    "title": "Bæta við símanúmeri",
     "text": [
-      "Eigandi eða stjórnandi fyrirtækisins bætir við númeri undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong> › <strong>Bæta við númeri</strong>: velur fyrirtækið og landið, sendir umsókn landsins og bíður eftir samþykki, velur síðan númer og greiðir fyrir það mánaðarlega. Veldu teymið sem notar það, og undir <strong>Hvert eiga innkomin textaskilaboð að fara?</strong> velurðu <strong>Pósthólf Viðskiptavina</strong> eða umboðsmann.",
-      "Hver sem má nota númer tengir það svo í Viðskiptavinum."
+      "Eigandi eða stjórnandi fyrirtækisins bætir við númeri undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong> › <strong>Bæta við númeri</strong>. Veldu landið þar sem þú vilt fá númer og fyrirtækið sem sækir um. Símtöl og SMS eru sjálfgefið valin saman ef slíkt númer er í boði. Þú getur líka valið eingöngu símtöl eða eingöngu SMS ef það er í boði. Veldu síðan tegund úr þeim farsímanúmerum, staðbundnu númerum, landsnúmerum og gjaldfrjálsu númerum sem eru í boði.",
+      "Athugaðu hvaða heimilisfang fyrirtækisins og hvaða gögn landið krefst fyrir þessa tegund númers. Þegar tilskilið samþykki liggur fyrir skaltu velja laust númer og athuga mánaðargjaldið fyrir tegundina áður en þú staðfestir.",
+      "Slökkt er á símtölum í upphafi. Til að nota þau þarftu að velja sérstaklega hver svarar og heimila gjaldtöku fyrir símtöl. Ef númerið tekur við SMS skaltu velja teymi og velja <strong>Pósthólf Viðskiptavina</strong> eða fulltrúa undir <strong>Hvert eiga innkomin textaskilaboð að fara?</strong>."
     ],
     "steps": [
       "Í <strong>Bæta við rás</strong> ýtirðu á <strong>Tengja</strong> undir <strong>SMS</strong>.",
