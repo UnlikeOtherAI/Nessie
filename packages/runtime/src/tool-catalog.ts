@@ -13,6 +13,8 @@ export type CatalogOperation = {
   capabilityBrief: string
   descriptor: ToolSchemaDescriptor
   summary: string
+  /** Original operation name when a provider-facing tool ID has been shortened. */
+  sourceToolName?: string
   groupId?: string
   groupLabel?: string
   /** Source-labelled outcome data, distinct from operation instructions. */
