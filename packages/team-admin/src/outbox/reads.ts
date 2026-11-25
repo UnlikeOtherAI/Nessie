@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { queueCursorBinding } from '../queue-cursor.js'
 import { Prisma } from '@prisma/client'
 import {
-  OUTBOX_LIMITS,
+  OUTBOX_LIMITS, OUTBOX_UNSENT_VIEWS,
   DEFAULT_SALES_STAGES, SalesStageListSchema, COMMS_OPEN_STATES,
   outboxViewOfStatus,
   OutboxItemStatusSchema,
@@ -80,6 +80,11 @@ const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpo
       JOIN comms_conversation_streams cs ON cs.stream_id = s.id JOIN comms_conversations c ON c.id = cs.conversation_id
       WHERE c.organization_id = ${scope.organizationId}::uuid
         AND c.state::text IN (${Prisma.join([...COMMS_OPEN_STATES])}) AND NOT c.awaiting_first_reply
+        AND EXISTS (
+          SELECT 1 FROM outbox_items sent
+          WHERE sent.team_id = ${scope.teamId}::uuid AND sent.organization_id = ${scope.organizationId}::uuid
+            AND sent.endpoint_id = ANY(${endpointIds}::uuid[]) AND sent.status = 'sent'
+        )
         AND NOT EXISTS (
           SELECT 1 FROM comms_conversation_streams cs2 JOIN comms_streams s2 ON s2.id = cs2.stream_id
           WHERE cs2.conversation_id = c.id AND s2.endpoint_id <> ALL(${endpointIds}::uuid[])
@@ -144,8 +149,8 @@ const KEY: Record<OutboxView, ViewKey> = {
   to_review: { field: 'createdAt', dir: 'asc' },
   with_agent: { field: 'sentBackAt', dir: 'desc' },
 }
-const keyOf = (view: OutboxView | undefined, lifecycle?: string): ViewKey =>
-  !view && lifecycle ? { field: 'queueEnteredAt', dir: 'desc' } : KEY[view ?? 'sent']
+const keyOf = (view: OutboxView | undefined, acrossStatuses: boolean): ViewKey =>
+  !view && acrossStatuses ? { field: 'queueEnteredAt', dir: 'desc' } : KEY[view ?? 'sent']
 
 const requiredTime = (key: ViewKey) => key.field === 'queueEnteredAt' || key.field === 'createdAt'
 const tieDirection = (key: ViewKey) => key.field === 'queueEnteredAt' ? 'desc' : 'asc'
@@ -161,10 +166,12 @@ const orderOf = (key: ViewKey): Prisma.OutboxItemOrderByWithRelationInput[] => [
 /** Where a page resumes: the last item's own list time and id. */
 export type OutboxPagePosition = { at: Date | null; id: string }
 
+const positionOf = (row: OutboxItemRow, key: ViewKey): OutboxPagePosition =>
+  ({ at: row[key.field] ?? null, id: row.id })
+
 /** The position of an item in a list, for the cursor that resumes after it. */
 export const outboxPagePosition = (view: OutboxView | undefined,
-  row: OutboxItemRow, lifecycle?: string): OutboxPagePosition =>
-  ({ at: row[keyOf(view, lifecycle).field] ?? null, id: row.id })
+  row: OutboxItemRow, lifecycle?: string): OutboxPagePosition => positionOf(row, keyOf(view, Boolean(lifecycle)))
 
 /** Everything after `after` in the list's order, so items moving between lists never shift a page. */
 const afterWhere = (key: ViewKey, after: OutboxPagePosition): Prisma.OutboxItemWhereInput => {
@@ -201,15 +208,16 @@ export type OutboxListOptions = {
 export const listOutboxItems = async (
   db: OutboxDb, scope: OutboxReader, query: OutboxListQuery, options: OutboxListOptions = {},
 ): Promise<{ rows: OutboxItemRow[]; truncated: boolean }> => {
-  const view = query.view ?? (query.conversationId || query.lifecycle ? undefined : 'to_review')
+  const view = outboxQueryView(query)
   const stage = await outboxStageScope(db, scope, options.evidenceEndpointIds ?? (options.readable ? [] : undefined))
-  const key = keyOf(view, query.lifecycle)
+  const key = keyOf(view, Boolean(query.lifecycle || query.unsent))
   const limit = Math.min(options.limit ?? OUTBOX_LIMITS.listItems, OUTBOX_LIMITS.listItems)
   const range = { ...(options.since ? { gte: options.since } : {}), ...(options.until ? { lte: options.until } : {}) }
   const rows = await db.outboxItem.findMany({
     where: { AND: [
       outboxReadableWhere(scope),
       outboxListWhere(options.readable ?? {}, { ...query, view }),
+      ...(query.unsent ? [{ status: { in: [...OUTBOX_UNSENT_VIEWS] } }] : []),
       ...(!query.lifecycle && !query.request && !query.conversationId ? [currentOutboxWhere] : []),
       ...(query.lifecycle ? [{ salesRelationship: { ...stage, stage: query.lifecycle }, answeredByMessageId: null, status: { not: 'skipped' } }] : []),
       ...(options.since || options.until ? [viewTimeWhere(key, range)] : []),
@@ -223,26 +231,30 @@ export const listOutboxItems = async (
   return { rows: rows.slice(0, limit), truncated: rows.length > limit }
 }
 
+const outboxQueryView = (query: OutboxListQuery) =>
+  query.view ?? (query.conversationId || query.lifecycle || query.unsent ? undefined : 'to_review')
+
 const pageCursor = z.object({
   binding: z.string(), at: z.string().datetime().nullable(), id: z.string().uuid(),
 }).strict()
 
 /** Current membership is resolved for every page before calling this reader. */
 export const readOutboxPage = async (db: OutboxDb, scope: OutboxScope, query: OutboxListQuery) => {
-  const view = query.view ?? (query.lifecycle || query.conversationId ? undefined : 'to_review')
+  const view = outboxQueryView(query)
+  const key = keyOf(view, Boolean(query.lifecycle || query.unsent))
   const binding = queueCursorBinding([scope.organizationId, scope.teamId, scope.userId], query)
   let after: OutboxPagePosition | undefined
   if (query.cursor) {
     try {
       const cursor = pageCursor.parse(JSON.parse(Buffer.from(query.cursor, 'base64url').toString('utf8')))
-      if (cursor.binding !== binding || (!cursor.at && requiredTime(keyOf(view, query.lifecycle)))) return null
+      if (cursor.binding !== binding || (!cursor.at && requiredTime(key))) return null
       after = { at: cursor.at ? new Date(cursor.at) : null, id: cursor.id }
     } catch { return null }
   }
   const page = await listOutboxItems(db, scope, query, { limit: 50, ...(after ? { after } : {}) })
   const last = page.rows.at(-1)
   const nextCursor = page.truncated && last ? Buffer.from(JSON.stringify({
-    binding, ...outboxPagePosition(view, last, query.lifecycle),
+    binding, ...positionOf(last, key),
   })).toString('base64url') : null
   return { ...page, nextCursor }
 }

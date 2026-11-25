@@ -17,6 +17,7 @@
   "salesLifecycle": {
     "title": "Keskustelun seuraaminen myynnin eri vaiheissa",
     "text": [
+      "Valitse Lähtevät-kansion Elinkaari-osiosta ”Ei vielä lähetetty”, niin näet tarkistusta odottavat, ajastetut tai agentille palautetut viestit.",
       "Avaa Asiakkaat ja valitse lähtevien tai saapuneiden viestien elinkaari. Näet vain vaiheet, joissa on viestejä. Ensimmäisen vahvistetun lähetyksen jälkeen viesti jää lähteviin kylmänä kontaktina. Asiakkaan vastaus siirtää koko keskustelun saapuneisiin. Siellä voit valmistella jatkoviestin tarkistettavaksi lähtevissä nykyisessä vaiheessa.",
       "Aiemmat versiot löytyvät luonnoksen tai lähetetyn viestin alta versiohistoriasta. Tiimin ylläpitäjät muokkaavat vaiheita ja ohjeita kohdassa Hallinta › Asiakkaat › Asiakastiedot › Myynnin elinkaari. Jev luokittelee asiakassuhteet ohjeiden perusteella."
     ]

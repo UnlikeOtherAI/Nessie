@@ -105,7 +105,21 @@ try {
       await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=empty')}`)
       await see(tab, 'Nothing to review yet')
       assert.equal(await tab.getByRole('button', { name: 'LIFECYCLE', exact: true }).count(), 0)
+      await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=legacy')}`)
+      await tab.getByRole('link', { name: /Not sent yet/ }).click()
+      assert.equal(await tab.getByRole('button', { name: 'LIFECYCLE', exact: true }).count(), 1)
+      await shoot(tab, 'outbox-lifecycle-unsent-' + width + '.png', false)
+    } else {
+      await tab.goto(`${FIXTURE}?${page('/comms/outbox?unsent=true', 'state=legacy')}`)
     }
+    await see(tab, 'Not sent yet')
+    await see(tab, 'The Crown & Anchor')
+    await see(tab, 'The George')
+    await see(tab, 'The Ship')
+    assert.equal(await tab.locator('main').getByText('The Railway').count(), 0)
+    await tab.getByRole('combobox', { name: 'All statuses' }).selectOption('scheduled')
+    await see(tab, 'The George')
+    assert.equal(await tab.locator('main').getByText('The Crown & Anchor').count(), 0)
     for (const screen of SCREENS) {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
       await see(tab, screen.headline)

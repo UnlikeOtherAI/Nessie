@@ -33,7 +33,8 @@ export const OutboxItemStatusSchema = z.enum(OUTBOX_ITEM_STATUSES)
 export type OutboxItemStatus = z.infer<typeof OutboxItemStatusSchema>
 
 /** The lists a person works through. A message being sent is shown with the sent ones. */
-export const OUTBOX_VIEWS = ['to_review', 'scheduled', 'with_agent', 'sent', 'skipped'] as const
+export const OUTBOX_UNSENT_VIEWS = ['to_review', 'scheduled', 'with_agent'] as const
+export const OUTBOX_VIEWS = [...OUTBOX_UNSENT_VIEWS, 'sent', 'skipped'] as const
 export const OutboxViewSchema = z.enum(OUTBOX_VIEWS)
 export type OutboxView = z.infer<typeof OutboxViewSchema>
 
@@ -280,6 +281,7 @@ export type OutboxSummary = z.infer<typeof OutboxSummarySchema>
 export const OutboxListQuerySchema = z.object({
   cursor: z.string().min(1).max(1024).optional(),
   lifecycle: z.string().min(1).max(64).optional(),
+  unsent: z.literal('true').optional(),
   mine: z.literal('true').optional(),
   view: OutboxViewSchema.optional(),
   request: z.string().uuid().optional(),

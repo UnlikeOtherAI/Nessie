@@ -115,7 +115,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     depth: 2,
     fillsViewport: true,
     identityOf: (match) => `outbox-item:${match[1]}`,
-    intent: { state: ['view', 'request'] },
+    intent: { state: ['view', 'request', 'unsent'] },
     keyScope: () => 'outbox-item',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Outbox', pathname: '/comms/outbox' }),
@@ -129,7 +129,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // Clients › Outbox: what agents prepared for a person to send, one list at a time.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['view', 'request'] },
+    intent: { state: ['view', 'request', 'unsent'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/outbox$/,
     root: commsRoot,

@@ -1,9 +1,9 @@
 import type { TFunction } from 'i18next'
-import type { CommsLifecycleStage } from '@nessie/schemas'
+import { OUTBOX_UNSENT_VIEWS, type CommsLifecycleStage } from '@nessie/schemas'
 import { lifecycleMenu, OUTBOX_LIFECYCLE_EXPANSION_ID, type ClientsMenuStageState } from './lifecycle-menu'
 
 import {
-  OUTBOX_PATH, OUTBOX_VIEWS, outboxCriteria, outboxPath, type OutboxCriteria, type OutboxView,
+  OUTBOX_PATH, OUTBOX_VIEWS, outboxCriteria, outboxPath, outboxUnsentCount, type OutboxCriteria, type OutboxView,
 } from '../../../facades/comms/outbox-model'
 import type { IconName } from '../../../components/primitives/icons'
 import type { SidebarMenuGroup, SidebarMenuItem, SidebarMenuRow } from '../../../components/shared/sidebar-menu'
@@ -13,7 +13,7 @@ const VIEW_ICONS: Record<OutboxView, IconName> = {
 }
 
 /** The lists a person works carry a count; how many were sent or skipped is not news. */
-const COUNTED: ReadonlySet<OutboxView> = new Set(['to_review', 'scheduled', 'with_agent'])
+const COUNTED: ReadonlySet<OutboxView> = new Set(OUTBOX_UNSENT_VIEWS)
 
 /** Status counts and the visible stages in the team's configured order. */
 export type ClientsMenuOutbox = {
@@ -29,6 +29,7 @@ const under = (pathname: string): boolean => pathname === OUTBOX_PATH || pathnam
 const current = (row: OutboxCriteria, pathname: string, search: string): boolean => {
   if (!under(pathname)) return false
   const shown = outboxCriteria(search)
+  if (shown.unsent || row.unsent) return shown.unsent === row.unsent
   return shown.view === row.view && shown.lifecycle === row.lifecycle && (shown.request ?? '') === (row.request ?? '')
 }
 
@@ -50,12 +51,17 @@ export const outboxMenuGroup = (
   const items: SidebarMenuItem[] = [
     ...OUTBOX_VIEWS.map((view) => row(`outbox:${view}`, t(`views.${view}`), VIEW_ICONS[view], { view },
       COUNTED.has(view) ? counts[view] : undefined)),
-    ...(lifecycleLabel ? lifecycleMenu(OUTBOX_LIFECYCLE_EXPANSION_ID, lifecycleLabel, stages, stageState,
+  ]
+  const unsent = outboxUnsentCount(counts)
+  if (lifecycleLabel) {
+    const unsentRows = unsent > 0 ? [row('outbox:unsent', t('sales.unsent'), 'clock',
+      { unsent: true, allStatuses: true, view: 'to_review' }, unsent)] : []
+    items.push(...lifecycleMenu(OUTBOX_LIFECYCLE_EXPANSION_ID, lifecycleLabel, stages, stageState,
       (stage, count) => ({
         ...row('outbox:stage:' + stage.key, stage.label, 'list',
           { lifecycle: stage.key, allStatuses: true, view: 'to_review' }, count),
         selection: under(pathname) && outboxCriteria(search).lifecycle === stage.key ? 'current' : undefined,
-      })) : []),
-  ]
+      }), unsentRows))
+  }
   return { header: { label: t('title') }, id: 'outbox', items: { items, status: 'ready' } }
 }
