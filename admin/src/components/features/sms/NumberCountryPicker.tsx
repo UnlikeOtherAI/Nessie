@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SmsBusiness } from '../../../facades/sms/contracts'
 import { countryFeatures, countrySearchText } from '../../../facades/sms/country-choices'
@@ -31,9 +31,12 @@ export const NumberCountryPicker = ({ countries, country, applicant, onChoose }:
   const [highlight, setHighlight] = useState('')
   const [keyboard, setKeyboard] = useState(false)
   const term = countrySearchText(query ?? '', locale)
-  const named = countries.map(({ country: code }) => ({ code, name: smsCountryName(code, locale) }))
+  const named = useMemo(() => countries.map(({ country: code }) => ({ code, name: smsCountryName(code, locale) })),
+    [countries, locale])
+  const firstChoice = term ? term.toUpperCase() : country
   const matches = named.filter(({ code, name }) => !term || code.toLowerCase().startsWith(term)
     || countrySearchText(name, locale).includes(term))
+    .sort((left, right) => Number(right.code === firstChoice) - Number(left.code === firstChoice))
   const candidates = open ? matches.slice(0, readCount) : []
   const summaries = useCountryChoices(candidates.map(({ code }) => code))
   const rows = candidates.flatMap((entry, index) => {
@@ -71,21 +74,29 @@ export const NumberCountryPicker = ({ countries, country, applicant, onChoose }:
     setWanted((count) => count + pageSize)
     setReadCount((count) => count + pageSize)
   }
+  const failed = summaries.filter((summary) => summary.isError)
+  const unconfirmed = failed.length > 0 || summaries.some((summary) => summary.data?.incomplete)
+  const retry = () => { for (const result of failed) void result.refetch() }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return
+    if (country && query === null && !event.ctrlKey && !event.metaKey && !event.altKey
+      && (event.key.length === 1 || event.key === 'Backspace' || event.key === 'Delete')) input.current?.select()
     if (event.key === 'Escape' && open) { event.stopPropagation(); event.preventDefault(); close(); return }
     if (event.key === 'Tab') { close(); return }
     if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) return
     event.preventDefault()
     setKeyboard(true)
     if (!open) { openList(); return }
-    if (event.key === 'Enter') { if (active) choose(active.code); return }
+    if (event.key === 'Enter') {
+      if (active) choose(active.code)
+      else if (failed.length) retry()
+      return
+    }
     const index = rows.findIndex((row) => row.code === active?.code)
     if (event.key === 'ArrowDown' && index === rows.length - 1 && more && !checking) { loadMore(); return }
     const next = rows[Math.max(0, Math.min(rows.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))]
     if (next) setHighlight(next.code)
   }
-  const failed = summaries.filter((summary) => summary.isError)
   const selectedName = country ? smsCountryName(country, locale) : ''
   const selectedFlag = Boolean(country && query === null)
   return <div className="grid gap-2" ref={anchor}>
@@ -122,12 +133,10 @@ export const NumberCountryPicker = ({ countries, country, applicant, onChoose }:
         {t('countryPicker.checking')}
       </p>}
       {!checking && !more && !rows.length && !failed.length && <p role="status"
-        className="px-3 py-2 text-sm">{t('countryPicker.empty')}</p>}
+        className="px-3 py-2 text-sm">{t(unconfirmed ? 'countryPicker.unconfirmed' : 'countryPicker.empty')}</p>}
       {failed.length > 0 && <div className="flex items-center justify-between gap-2 px-3 py-1 text-xs">
         <span role="status">{t('countryPicker.unconfirmed')}</span>
-        <button className="admin-button admin-button-compact" onClick={() => {
-          for (const result of failed) void result.refetch()
-        }} type="button">{t('common:retry')}</button>
+        <button className="admin-button admin-button-compact" onClick={retry} type="button">{t('common:retry')}</button>
       </div>}
       {more && !fill && (all || !checking) && <button className="min-h-11 px-3 text-start text-sm text-[color:var(--lnk)]"
         onClick={loadMore} type="button">{t('countryPicker.more')}</button>}
