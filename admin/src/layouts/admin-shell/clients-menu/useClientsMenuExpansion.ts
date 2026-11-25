@@ -26,7 +26,7 @@ export const useClientsMenuExpansion = () => {
   const cookieName = useCallback((id: string) =>
     `clientsMenuCollapsed-${encodeURIComponent(scopeKey).replaceAll('.', '%2E')}-${id}`, [scopeKey])
   const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
-    IDS, cookieName, (id) => id === PEOPLE_EXPANSION_ID, scopeKey,
+    IDS, cookieName, (id) => id === PEOPLE_EXPANSION_ID || id === CALENDARS_EXPANSION_ID, scopeKey,
   )
   const controller = useMemo<SidebarMenuExpansionController>(() => ({
     isExpanded: (id, fallback) => IDS.includes(id)

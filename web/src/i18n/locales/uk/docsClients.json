@@ -9,6 +9,7 @@
     "title": "Де це знайти",
     "items": [
       "Натисніть <strong>Clients</strong> в основній навігації. Відкривається <strong>Панель</strong>.",
+      "Відкрийте розділ <strong>Calendars</strong> одразу над <strong>Outbox</strong>. Розділ згорнуто за замовчуванням, і він запам’ятовує ваш вибір на цьому пристрої.",
       "У меню Clients є <strong>Вхідні</strong> з <strong>Усі</strong>, <strong>Мої</strong> і <strong>Непризначені</strong>, потім по рядку для кожного каналу під <strong>Облікові записи</strong> і по одному для кожного етапу під <strong>Життєвий цикл</strong>. Ваші особисті канали позначено як <strong>Лише ви</strong>, а знак + поруч із <strong>Вхідні</strong> відкриває <strong>Додати канал</strong>.",
       "<strong>Справи</strong> вгорі меню перелічують подальші кроки, які має зробити ваша команда.",
       "Налаштування для всієї команди — в <strong>Адміністрування</strong> › <strong>Clients</strong>: <strong>Канали</strong>, <strong>Збережені відповіді</strong> і <strong>Мови і переклад</strong>."

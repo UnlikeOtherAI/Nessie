@@ -9,6 +9,7 @@
     "title": "찾는 곳",
     "items": [
       "기본 메뉴에서 <strong>Clients</strong>를 누르세요. <strong>대시보드</strong>에서 열립니다.",
+      "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다.",
       "Clients 메뉴에는 <strong>받은편지함</strong>이 있으며, 그 아래에 <strong>전체</strong>, <strong>내 것</strong>, <strong>담당자 없음</strong>이 있습니다. 그다음 <strong>계정</strong> 아래에 채널마다 한 행씩, <strong>라이프사이클</strong> 아래에 단계마다 한 행씩 있습니다. 개인 채널에는 <strong>나만</strong> 표시가 붙으며, <strong>받은편지함</strong> 옆의 +는 <strong>채널 추가</strong>를 엽니다.",
       "메뉴 맨 위의 <strong>작업</strong>에는 팀이 처리해야 할 후속 조치가 나열됩니다.",
       "팀 전체의 설정은 <strong>관리</strong> › <strong>Clients</strong> 아래에 있습니다. <strong>채널</strong>, <strong>저장된 답장</strong>, <strong>언어 및 번역</strong>입니다."

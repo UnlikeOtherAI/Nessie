@@ -9,6 +9,7 @@
     "title": "On trobar-ho",
     "items": [
       "Prem <strong>Clients</strong> a la navegació principal. S'obre al <strong>Tauler</strong>.",
+      "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong>. La secció està plegada per defecte i recorda la vostra tria en aquest dispositiu.",
       "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>. Els teus canals personals estan marcats amb <strong>Només tu</strong>, i el + al costat de <strong>Safata d'entrada</strong> obre <strong>Afegeix un canal</strong>.",
       "<strong>Tasques</strong>, a la part superior del menú, enumera els seguiments que ha de fer el teu equip.",
       "La configuració de tot l'equip és a <strong>Admin</strong> › <strong>Clients</strong>: <strong>Canals</strong>, <strong>Respostes desades</strong> i <strong>Idiomes i traducció</strong>."
