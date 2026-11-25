@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Alert, Image, StyleSheet, Text, View } from 'react-native'
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { ActionMenu } from '../catalogue.generated'
 import { chatText } from './strings'
 import { byId, label, record, records, text, urlId, type ChatRecord, type WorkspaceProps } from './workspace-data'
 import {
-  ChatButton, colors, WorkspaceInput, WorkspaceRow, WorkspaceSheet, WorkspaceStatus, WorkspaceText, workspaceStyles,
+  ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput, WorkspaceRow,
+  WorkspaceSheet, WorkspaceStatus, WorkspaceText, workspaceStyles,
 } from './WorkspacePrimitives'
 
 type Availability = 'auto' | 'active' | 'away'
@@ -107,74 +108,94 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
   const name = profile ? label(profile.user) : ''
   const presence = profile?.presence === 'online' ? 'Active' : profile?.presence
     ? profile.presence[0]!.toUpperCase() + profile.presence.slice(1) : ''
-  const presenceColor = profile?.presence === 'online' ? '#36a566'
-    : profile?.presence === 'away' ? '#d78926' : theme.muted
+  const presenceColor = profile?.presence === 'online' ? theme.online
+    : profile?.presence === 'away' ? theme.warning : theme.muted
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0] ?? '').join('').toUpperCase()
+  const rule = workspaceDivider(palette)
 
   return <WorkspaceSheet palette={palette} title={t('Account')} onClose={() => action('close')}>
-    <View style={[workspaceStyles.pad, styles.profile]}>
-      {uri ? <Image accessible={false} source={{ uri }} style={styles.avatar} />
-        : <View accessible={false} style={[styles.avatar, styles.initials, { backgroundColor: theme.accent }]}>
-          <Text style={{ color: theme.onAccent, fontWeight: '700' }}>{initials}</Text>
-        </View>}
-      <View style={workspaceStyles.fill}>
-        <WorkspaceText palette={palette} heading>{name}</WorkspaceText>
-        {profile && <WorkspaceText palette={palette} muted>{text(profile.user.email)}</WorkspaceText>}
+    <WorkspaceGroup palette={palette}>
+      <View style={[workspaceStyles.pad, styles.profile, rule]}>
+        <View importantForAccessibility="no-hide-descendants" style={styles.avatar}>
+          {uri ? <Image accessible={false} source={{ uri }} style={styles.avatar} />
+            : <View style={[styles.avatar, styles.initials, { backgroundColor: theme.accent }]}>
+              <Text style={{ color: theme.onAccent, fontSize: 18, fontWeight: '700' }}>{initials}</Text>
+            </View>}
+          {profile?.presence ? <View importantForAccessibility="no"
+            style={[styles.avatarPresence, { backgroundColor: presenceColor, borderColor: theme.surface }]} /> : null}
+        </View>
+        <View style={workspaceStyles.fill}>
+          <WorkspaceText palette={palette} heading>{name}</WorkspaceText>
+          {profile && <Text style={[styles.caption, { color: theme.muted }]}>{text(profile.user.email)}</Text>}
+        </View>
+        <WorkspaceIconButton palette={palette} title={t('Add account')} name="person-add-alt"
+          onPress={() => go('/login?intent=add-account')} />
       </View>
-      <ChatButton palette={palette} title={t('Add account')} icon="person-add-alt"
-        onPress={() => go('/login?intent=add-account')} />
-    </View>
-    {records(api.accounts).flatMap(account => {
-      const user = record(account.user)
-      const id = byId(user)
-      return id ? [<WorkspaceRow key={id} palette={palette} title={label(user)}
-        onPress={() => action('switch-account', id)} />] : []
-    })}
+      {records(api.accounts).flatMap(account => {
+        const user = record(account.user)
+        const id = byId(user)
+        return id ? [<WorkspaceRow key={id} palette={palette} title={label(user)}
+          onPress={() => action('switch-account', id)} />] : []
+      })}
+    </WorkspaceGroup>
     <WorkspaceStatus palette={palette} problem={problem} pending={!profile && pending} retry={() => { void load() }} />
-    {profile && <>
-      <View style={[workspaceStyles.pad, workspaceStyles.stack, workspaceStyles.divider]}>
-        <View style={styles.pair}>
-          <View style={workspaceStyles.strip}>
-            <View accessibilityElementsHidden importantForAccessibility="no"
-              style={[styles.presence, { backgroundColor: presenceColor }]} />
-            <WorkspaceText palette={palette} heading>{t('Availability')}</WorkspaceText>
+    <WorkspaceGroup palette={palette}>
+      {profile && <>
+        <View style={[workspaceStyles.pad, workspaceStyles.stack, rule]}>
+          <View style={styles.pair}>
+            <View style={workspaceStyles.strip}>
+              <View importantForAccessibility="no" style={[styles.presence, { backgroundColor: presenceColor }]} />
+              <WorkspaceText palette={palette}>{t('Availability')}</WorkspaceText>
+            </View>
+            {presence ? <Text style={[styles.caption, { color: theme.muted }]}>{t(presence)}</Text> : null}
           </View>
-          {presence ? <WorkspaceText palette={palette} muted>{t(presence)}</WorkspaceText> : null}
+          <View style={[styles.segments, { backgroundColor: theme.controlSurface }]}>
+            {(Object.keys(availabilityLabels) as Availability[]).map(value => {
+              const selected = profile.availability === value
+              return <Pressable accessibilityRole="radio" accessibilityState={{ selected, disabled: saving }}
+                key={value} disabled={saving} android_ripple={{ color: theme.controlPressed }}
+                style={[styles.segment, selected && { backgroundColor: theme.selection }]}
+                onPress={() => {
+                  if (selected) return
+                  void mutate(() => api.request('/api/presence/me', 'PUT', { state: value === 'auto' ? null : value }))
+                }}>
+                <Text style={[styles.segmentLabel, { color: theme.ink },
+                  selected && styles.selectedSegment]}>{t(availabilityLabels[value])}</Text>
+              </Pressable>
+            })}
+          </View>
         </View>
-        <View style={workspaceStyles.strip}>
-          {(Object.keys(availabilityLabels) as Availability[]).map(value =>
-            <ChatButton key={value} palette={palette} title={t(availabilityLabels[value])}
-              selected={profile.availability === value} disabled={saving} onPress={() => {
-                void mutate(() => api.request('/api/presence/me', 'PUT', { state: value === 'auto' ? null : value }))
-              }} />)}
-        </View>
+        <ChatButton palette={palette} title={t(profile.statuses.length ? 'Edit statuses' : 'Set up statuses')}
+          icon="sentiment-satisfied-alt" row disclosure onPress={() => go('/settings/status')} />
+        {profile.statuses.map(status => <ChatButton key={byId(status)} palette={palette}
+          title={[text(status.emoji), label(status)].filter(Boolean).join(' ')} row
+          selected={status.activeNow === true} disabled={saving} onPress={() => {
+            void mutate(() => status.activeNow === true ? api.request('/api/statuses/active', 'DELETE')
+              : api.request('/api/statuses/' + urlId(status.id) + '/activate', 'POST', {}))
+          }} />)}
+      </>}
+      <View style={[workspaceStyles.pad, styles.pair, rule]}>
+        <WorkspaceText palette={palette}>{t('Language')}</WorkspaceText>
+        <WorkspaceText palette={palette} muted>{languageName(palette.language)}</WorkspaceText>
       </View>
-      <ChatButton palette={palette} title={t(profile.statuses.length ? 'Edit statuses' : 'Set up statuses')}
-        icon="sentiment-satisfied-alt" onPress={() => go('/settings/status')} />
-      {profile.statuses.map(status => <ChatButton key={byId(status)} palette={palette}
-        title={[text(status.emoji), label(status)].filter(Boolean).join(' ')}
-        selected={status.activeNow === true} disabled={saving} onPress={() => {
-          void mutate(() => status.activeNow === true ? api.request('/api/statuses/active', 'DELETE')
-            : api.request('/api/statuses/' + urlId(status.id) + '/activate', 'POST', {}))
-        }} />)}
-    </>}
-    <View style={[workspaceStyles.pad, styles.pair]}>
-      <WorkspaceText palette={palette}>{t('Language')}</WorkspaceText>
-      <WorkspaceText palette={palette} muted>{languageName(palette.language)}</WorkspaceText>
-    </View>
-    <ChatButton palette={palette} title={t('Open in web')} icon="language" onPress={() => action('present-account-web')} />
-    <View style={workspaceStyles.divider} />
-    {ActionMenu.map(slot => {
-      const destination = destinations[slot]
-      if (!destination || (slot === 'debug' && profile?.user.superAdmin !== true)) return null
-      const [title, path, icon] = destination
-      return <ChatButton key={slot} palette={palette} title={t(title)} icon={icon} onPress={() => go(path)} />
-    })}
-    <ChatButton palette={palette} title={t('Sign out')} icon="logout" danger onPress={() => {
-      Alert.alert(t('Sign out of this account?'), undefined, [
-        { text: t('Cancel'), style: 'cancel' }, { text: t('Sign out'), style: 'destructive', onPress: () => action('logout') },
-      ], { cancelable: true })
-    }} />
+      <ChatButton palette={palette} title={t('Open in web')} icon="language" row
+        onPress={() => action('present-account-web')} />
+    </WorkspaceGroup>
+    <WorkspaceGroup palette={palette}>
+      {ActionMenu.map(slot => {
+        const destination = destinations[slot]
+        if (!destination || (slot === 'debug' && profile?.user.superAdmin !== true)) return null
+        const [title, path, icon] = destination
+        return <ChatButton key={slot} palette={palette} title={t(title)} icon={icon} row disclosure
+          onPress={() => go(path)} />
+      })}
+      <ChatButton palette={palette} title={t('Sign out')} icon="logout" danger row onPress={() => {
+        Alert.alert(t('Sign out of this account?'), undefined, [
+          { text: t('Cancel'), style: 'cancel' },
+          { text: t('Sign out'), style: 'destructive', onPress: () => action('logout') },
+        ], { cancelable: true })
+      }} />
+    </WorkspaceGroup>
   </WorkspaceSheet>
 }
 
@@ -273,44 +294,59 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
     })
 
   return <WorkspaceSheet palette={palette} title={t(creationTitle[form])} onClose={close}
-    trailing={<ChatButton palette={palette} title={t('Cancel')} disabled={busy} onPress={close} />}>
+    leading={<ChatButton palette={palette} title={t('Cancel')} disabled={busy} onPress={close} />}
+    trailing={<ChatButton palette={palette} title={t(message ? 'Open' : 'Create')} emphasis
+      disabled={!valid || busy} onPress={() => { void create() }} />}>
     {message ? <>
       <WorkspaceInput palette={palette} value={query} onChangeText={setQuery}
         placeholder={t('Search people and agents')} accessibilityLabel={t('Search people and agents')} editable={!busy} />
-      <WorkspaceText palette={palette} heading>{t('People')}</WorkspaceText>
-      {choices(people, selectedPeople, setSelectedPeople)}
-      <WorkspaceText palette={palette} heading>{t('Agents')}</WorkspaceText>
-      {choices(agents, selectedAgents, setSelectedAgents)}
+      <View style={workspaceStyles.stack}>
+        <WorkspaceText palette={palette} heading muted>{t('People')}</WorkspaceText>
+        <WorkspaceGroup palette={palette}>{choices(people, selectedPeople, setSelectedPeople)}</WorkspaceGroup>
+      </View>
+      <View style={workspaceStyles.stack}>
+        <WorkspaceText palette={palette} heading muted>{t('Agents')}</WorkspaceText>
+        <WorkspaceGroup palette={palette}>{choices(agents, selectedAgents, setSelectedAgents)}</WorkspaceGroup>
+      </View>
     </> : <>
       <WorkspaceInput palette={palette} value={name} onChangeText={setName} placeholder={t('Name')}
         accessibilityLabel={t('Name')} editable={!busy} />
-      {channel && <>
-        <WorkspaceText palette={palette} heading>{t('Project')}</WorkspaceText>
+      {channel && <WorkspaceGroup palette={palette}>
+        <View style={workspaceStyles.pad}>
+          <WorkspaceText palette={palette} heading muted>{t('Project')}</WorkspaceText>
+        </View>
         <ChatButton palette={palette} title={label(projects.find(item => item.id === project) ?? {})
-          || t('Shared Channels')} icon={choosingProject ? 'expand-less' : 'expand-more'} disabled={busy}
+          || t('Shared Channels')} icon={choosingProject ? 'expand-less' : 'expand-more'} disabled={busy} row
           onPress={() => setChoosingProject(value => !value)} />
         {choosingProject && [{ id: '', label: t('Shared Channels') }, ...projects].map(item =>
           <WorkspaceRow key={byId(item)} palette={palette} title={label(item)} selected={byId(item) === project}
             onPress={() => { setProject(byId(item)); setChoosingProject(false) }} />)}
-      </>}
-      <WorkspaceText palette={palette} heading>{t('Visibility')}</WorkspaceText>
-      <View style={workspaceStyles.strip}>
+      </WorkspaceGroup>}
+      <WorkspaceGroup palette={palette}>
+        <View style={workspaceStyles.pad}>
+          <WorkspaceText palette={palette} heading muted>{t('Visibility')}</WorkspaceText>
+        </View>
         {(Object.keys(visibilityLabels) as Visibility[]).filter(value => channel || value !== 'private').map(value =>
-          <ChatButton key={value} palette={palette} title={t(visibilityLabels[value])}
+          <ChatButton key={value} palette={palette} title={t(visibilityLabels[value])} row
             selected={visibility === value} disabled={busy} onPress={() => setVisibility(value)} />)}
-      </View>
+      </WorkspaceGroup>
     </>}
     <WorkspaceStatus palette={palette} problem={readProblem ?? writeProblem} pending={pending || busy}
       retry={readProblem ? () => { void load() } : undefined} />
-    <ChatButton palette={palette} title={t(message ? 'Open' : 'Create')} emphasis
-      disabled={!valid || busy} onPress={() => { void create() }} />
   </WorkspaceSheet>
 }
 
 const styles = StyleSheet.create({
   profile: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   initials: { justifyContent: 'center', alignItems: 'center' },
-  avatar: { width: 44, height: 44, borderRadius: 12 },
+  avatar: { width: 46, height: 46, borderRadius: 12 },
+  avatarPresence: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5,
+    position: 'absolute', right: -1, bottom: -1 },
+  caption: { fontSize: 13 },
+  segments: { flexDirection: 'row', borderRadius: 10, padding: 2, gap: 2 },
+  segment: { flex: 1, minHeight: 44, borderRadius: 8, alignItems: 'center', justifyContent: 'center', padding: 6 },
+  segmentLabel: { fontSize: 14, textAlign: 'center' },
+  selectedSegment: { fontWeight: '600' },
   presence: { width: 8, height: 8, borderRadius: 4 },
   pair: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
 })
