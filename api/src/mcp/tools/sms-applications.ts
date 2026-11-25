@@ -1,3 +1,4 @@
+import { PhoneNumberType } from '@nessie/schemas'
 import {
   cancelSmsApplication, createSmsApplication, refreshSmsApplicationStatus, saveSmsApplicationDraft, SmsDomainError,
   SmsLegalAddress, submitSmsApplication, uploadSmsApplicationDocument,
@@ -26,10 +27,12 @@ const smsFiles = (context: McpToolContext) => {
 
 export const smsApplicationTools = (): McpToolDefinition[] => [
   smsAdminTool({
-    ...write, name: 'application_start', title: 'Start an SMS number application',
-    description: 'Start or resume an SMS application for a country from nessie_clients_sms_countries. '
+    ...write, name: 'application_start', title: 'Start a phone number application',
+    description: 'Start or resume an application for the chosen country and rental type after checking '
+      + 'nessie_clients_sms_eligibility. The default rental type is mobile. '
       + 'Supply a business ID from nessie_clients_sms_directory or set newBusiness to true.',
-  }, { country, businessId: z.string().uuid().optional(), newBusiness: z.literal(true).optional() },
+  }, { country, numberType: PhoneNumberType.optional(),
+    businessId: z.string().uuid().optional(), newBusiness: z.literal(true).optional() },
   async (input, { sms, actor }) => {
     if (Boolean(input.businessId) === Boolean(input.newBusiness)) {
       return { code: 'INVALID_INPUT', error: 'Supply either businessId or newBusiness.' }
