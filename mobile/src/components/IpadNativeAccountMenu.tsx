@@ -14,6 +14,7 @@ export type IpadNativeAccount = {
 
 type IpadNativeAccountButtonProps = IpadNativeAccount & {
   accessibilityLabel?: string
+  avatarForeground?: string
   disabled?: boolean
   selected?: boolean
   onPress: () => void
@@ -49,6 +50,7 @@ const PresenceBadge = ({
 // delegates to the WebView, which keeps the same account menu and actions.
 export const IpadNativeAccountButton = ({
   accessibilityLabel,
+  avatarForeground = '#ffffff',
   disabled = false,
   selected = false,
   avatarUrl,
@@ -82,7 +84,7 @@ export const IpadNativeAccountButton = ({
       purpose="person"
       shape="circle"
       size={ACCOUNT_AVATAR_SIZE}
-      textColor="#ffffff"
+      textColor={avatarForeground}
     />
     {statusEmoji ? (
       <View style={[styles.statusBadge, { backgroundColor: theme.backgroundColor }]}>
