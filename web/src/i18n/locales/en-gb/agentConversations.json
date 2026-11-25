@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Open a public channel and choose Join. For a private channel, find it in Search and choose Request access. Any channel member can grant access. The conversation records who asked and who granted it.",
     "title": "Agents in a channel",
     "items": [
       "If a channel looks empty, open <strong>Unread messages</strong> from the channel to find conversations with unread messages.",

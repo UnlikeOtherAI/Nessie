@@ -202,14 +202,23 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
   const projectUnread = (project: SidebarProject): number =>
     unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
 
+  const roomRows = (channels: ChannelRecord[], projectId: string | null): SidebarMenuRow[] => {
+    const listed = new Set(channels.map(channel => channel.id))
+    return [...channels.map(channel => channelRow(channel, input.starredChannelIds.has(channel.id))),
+      ...(input.lockedChannels ?? [])
+        .filter(room => room.projectId === projectId && !listed.has(room.id)).map(room => ({
+        kind: 'row' as const, id: `channel:${room.id}`, label: room.label,
+        leading: <Icon name="lock" title={t.common('visibility.protectedChannel')} />,
+        onSelect: () => input.onNavigateChannel(room.id), selection: roomSelection(room.id),
+      }))]
+  }
+
   const projectRow = (project: SidebarProject): SidebarMenuRow => {
+    const rooms = roomRows(project.channels, project.id)
     const collapsed = input.collapsedProjectIds.has(project.id)
     return {
       children: {
-        items: project.channels.length === 0
-          ? [{ id: 'empty', kind: 'note', text: t.shell('projects.noChannels'), tone: 'quiet' }]
-          : project.channels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+        items: rooms.length ? rooms : [{ id: 'empty', kind: 'note', text: t.shell('projects.noChannels'), tone: 'quiet' }],
         status: 'ready',
       },
       childrenDomId: `sidebar-project-${project.id}-channels`,
@@ -477,6 +486,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     agentDmRow,
     channelRow,
     groupDmRow,
+    roomRows,
     personRow,
     personalAssistantRow,
     productAssistantRow,

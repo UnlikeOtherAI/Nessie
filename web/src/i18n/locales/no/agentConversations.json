@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Åpne en offentlig kanal og velg å bli med. Finn en privat kanal med søk og be om tilgang. Alle kanalmedlemmer kan gi tilgang. Samtalen viser hvem som ba om tilgang og hvem som ga den.",
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ut, åpner du <strong>Uleste meldinger</strong> i kanalen for å finne samtaler med uleste meldinger.",

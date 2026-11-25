@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SidebarMenu } from '../../components/shared/sidebar-menu';
 import { useBulkRead } from '../../facades/threads/bulk-read';
+import { useLockedChannelDoors } from '../../facades/channels/hooks';
 import { useNavigationStyle } from '../../facades/auth/hooks';
 import type { AgentRecord, ChannelRecord } from '../../lib/api-client';
 import { parseThreadIdFromPath } from '../../lib/channel-route';
@@ -137,8 +138,10 @@ export const SidebarNav = (props: SidebarNavProps) => {
     sidebarProjectsLoaded,
   });
 
+  const { data: lockedChannels } = useLockedChannelDoors();
   const model = buildChannelsMenuModel({
     ...shown,
+    lockedChannels,
     markReadAction: (scope, count) => ({
       disabled: bulkRead.isPending || count === 0,
       icon: 'check',

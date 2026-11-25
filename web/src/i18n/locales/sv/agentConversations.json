@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Öppna en offentlig kanal och välj att gå med. Hitta en privat kanal via sökningen och begär åtkomst. Alla kanalmedlemmar kan bevilja åtkomst. I samtalet står det vem som begärde åtkomst och vem som beviljade den.",
     "title": "Agenter i en kanal",
     "items": [
       "Om en kanal ser tom ut öppnar du <strong>Olästa meddelanden</strong> i kanalen för att hitta konversationer med olästa meddelanden.",

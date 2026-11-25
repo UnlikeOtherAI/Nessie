@@ -31,6 +31,7 @@ export const AgentConversationsPage = () => {
       <RichSteps items={copy.start.steps} />
 
       <h2 id="channels">{copy.channels.title}</h2>
+      <p>{copy.channels.access}</p>
       <RichItems items={copy.channels.items} />
 
       <h3 id="mark-all-as-read">{copy.unread.title}</h3>

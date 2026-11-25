@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Öffne einen öffentlichen Kanal und wähle „Beitreten“. Suche einen privaten Kanal über die Suche und wähle „Zugriff anfragen“. Jedes Kanalmitglied kann den Zugriff gewähren. Im Gespräch bleibt sichtbar, wer gefragt und wer den Zugriff gewährt hat.",
     "title": "Agenten in einem Kanal",
     "items": [
       "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",

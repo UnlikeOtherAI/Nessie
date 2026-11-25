@@ -7,7 +7,8 @@ type ThreadUnreadRow = { thread_id: string; unread_count: bigint | number }
 // events are the system-role exception: these rows are rendered in the feed.
 export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
   m.deleted_at IS NULL
-  AND (m.role <> 'system' OR m.metadata->'ticketWorkEvent'->>'kind' IN (
+  AND (m.role <> 'system' OR m.metadata->>'channelAccess' IN ('requested', 'requestClosed', 'granted')
+    OR m.metadata->'ticketWorkEvent'->>'kind' IN (
     ${Prisma.join(TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value))}
   ))
   AND (manual_unread.message_id IS NOT NULL OR (

@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Abra um canal público e escolha a opção de adesão. Para um canal privado, encontre-o na pesquisa e peça acesso. Qualquer membro do canal pode conceder acesso. A conversa regista quem o pediu e quem o concedeu.",
     "title": "Agentes num canal",
     "items": [
       "Se um canal parecer vazio, abre <strong>Mensagens não lidas</strong> no canal para encontrares as conversas com mensagens não lidas.",

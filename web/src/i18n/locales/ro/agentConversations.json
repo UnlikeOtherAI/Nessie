@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Deschide un canal public și alege să te alături. Pentru un canal privat, găsește-l prin căutare și cere acces. Orice membru al canalului poate acorda acces. Conversația arată cine a cerut acces și cine l-a acordat.",
     "title": "Agenți într-un canal",
     "items": [
       "Dacă un canal pare gol, deschide <strong>Mesaje necitite</strong> din canal pentru a găsi conversațiile cu mesaje necitite.",
