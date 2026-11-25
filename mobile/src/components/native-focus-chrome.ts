@@ -45,22 +45,28 @@ export const NATIVE_CHROME_KEYS = [
   'inactive',
   'phoneHeaderSurface',
   'phoneHeaderText',
+  'phoneOnAccent',
+  'listSurface',
+  'listText',
+  'listTextMuted',
   'phoneText',
   'phoneTextMuted',
   'strongAccent',
 ] as const
 
-export type NativeChromeColors = Pick<
-  NativeShellPresentation,
-  (typeof NATIVE_CHROME_KEYS)[number]
->
+export type NativeChromeColors = Record<(typeof NATIVE_CHROME_KEYS)[number], string>
 
 export const pickNativeChrome = (
   presentation: NativeShellPresentation,
-): NativeChromeColors =>
-  Object.fromEntries(
-    NATIVE_CHROME_KEYS.map((key) => [key, presentation[key]]),
-  ) as NativeChromeColors
+): NativeChromeColors => {
+  const colors = {
+    ...presentation,
+    listSurface: presentation.listSurface ?? presentation.chromeSurface,
+    listText: presentation.listText ?? presentation.phoneText,
+    listTextMuted: presentation.listTextMuted ?? presentation.phoneTextMuted,
+  }
+  return Object.fromEntries(NATIVE_CHROME_KEYS.map(key => [key, colors[key]])) as NativeChromeColors
+}
 
 export const nativeChromeKey = (chrome: NativeChromeColors): string =>
   NATIVE_CHROME_KEYS.map((key) => chrome[key]).join('|')

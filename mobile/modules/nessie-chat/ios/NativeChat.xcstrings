@@ -301,6 +301,16 @@
         }
       }
     },
+    "Collapsed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        }
+      }
+    },
     "Conversation unavailable": {
       "localizations": {
         "en": {
@@ -391,12 +401,12 @@
         }
       }
     },
-    "Direct messages": {
+    "Direct Messages": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Direct messages"
+            "value": "Direct Messages"
           }
         }
       }
@@ -467,6 +477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "English"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
           }
         }
       }
@@ -1061,12 +1081,12 @@
         }
       }
     },
-    "Shared channels": {
+    "Shared Channels": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shared channels"
+            "value": "Shared Channels"
           }
         }
       }
