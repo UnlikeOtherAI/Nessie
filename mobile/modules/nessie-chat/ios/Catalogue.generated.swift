@@ -36,6 +36,14 @@ enum ActivityListSlot: String, CaseIterable {
   case filter, list, pagination
 }
 
+struct MenuAccessory: Codable, Hashable {
+  let label: String
+  let text: String?
+  let icon: String?
+  let warning: Bool?
+  let progress: Bool?
+}
+
 struct MenuColumn: Codable, Hashable {
   let id: String
   let label: String
@@ -56,13 +64,20 @@ struct MenuEntry: Codable, Hashable {
   let title: String
   let hint: String?
   let count: String?
+  let countLabel: String?
   let unread: String?
+  let unreadLabel: String?
   let badge: String?
+  let badgeLabel: String?
   let icon: String?
   let avatar: String?
   let glyph: String?
   let expanded: Bool?
   let selected: Bool?
+  let ancestor: Bool?
+  let emphasized: Bool?
+  let starred: Bool?
+  let accessories: [MenuAccessory]?
   let commands: [MenuCommand]
   let reorderGroup: String?
 }

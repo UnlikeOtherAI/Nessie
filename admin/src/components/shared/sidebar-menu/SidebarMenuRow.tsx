@@ -58,7 +58,7 @@ const InlineAction = ({ action, index }: { action: SidebarMenuAction; index: num
  * held before it was drawn here.
  */
 export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, shape }: SidebarMenuRowShellProps) => {
-  const { expansion, prewarm, starActionsInMenu, touch } = useSidebarMenu()
+  const { expansion, prewarm, starActionsInMenu, touch, unreadLabel } = useSidebarMenu()
   const hasDisclosure = rowHasDisclosure(row)
   const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
@@ -66,7 +66,9 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const title = row.tone === 'title'
   const leadInSlot = shape.leading && !startDisclosure && !title
   const current = row.selection === 'current'
-  const unread = (row.unread ?? 0) > 0
+  const unreadCount = row.unread ?? 0
+  const unread = unreadCount > 0
+  const badge = row.badge && row.badge.count > 0 ? row.badge : undefined
   // Starred already names the state. Keep its removal action in the row menu.
   const starInMenu = starActionsInMenu && (!row.menu || 'items' in row.menu)
   const menu = starInMenu && row.star ? {
@@ -86,9 +88,12 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const entry: EntryContent = {
     kind: 'row', depth: shape.level, title: row.label, hint: row.hint,
     icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
-    count: row.count?.text, unread: unread ? String(row.unread) : undefined,
-    badge: row.badge && row.badge.count > 0 ? String(row.badge.count) : undefined,
-    selected: current, expanded: hasDisclosure ? expanded : undefined,
+    count: row.count?.text, countLabel: row.count?.label, unread: unread ? String(unreadCount) : undefined,
+    unreadLabel: unread ? unreadLabel(unreadCount) : undefined,
+    badge: badge ? String(badge.count) : undefined, badgeLabel: badge?.label,
+    selected: current, ancestor: row.selection === 'ancestor',
+    emphasized: row.emphasis === 'strong', expanded: hasDisclosure ? expanded : undefined,
+    starred: row.star?.starred, accessories: row.accessories,
   }
   const controls: MenuControl[] = [
     { role: 'select', label: row.ariaLabel ?? row.label, selector: '[data-menu-part="link"]', disabled: row.disabled },
@@ -127,15 +132,15 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
         ) : null
       ),
       badge: (
-        row.badge && row.badge.count > 0 ? (
+        badge ? (
           <span
             className="sidebar-menu-badge"
             data-menu-part="badge"
-            data-testid={row.badge.testId}
-            title={row.badge.label}
+            data-testid={badge.testId}
+            title={badge.label}
           >
-            <span aria-hidden={Boolean(row.badge.label)}>{entry.badge}</span>
-            {row.badge.label ? <span className="sr-only">{row.badge.label}</span> : null}
+            <span aria-hidden={Boolean(badge.label)}>{entry.badge}</span>
+            {badge.label ? <span className="sr-only">{badge.label}</span> : null}
           </span>
         ) : null
       ),

@@ -20,6 +20,14 @@ export const ConversationStack = ["tabs","transcript","composer"] as const
 
 export const ActivityList = ["filter","list","pagination"] as const
 
+export type MenuAccessory = {
+  label: string
+  text?: string
+  icon?: string
+  warning?: boolean
+  progress?: boolean
+}
+
 export type MenuColumn = {
   id: string
   label: string
@@ -40,13 +48,20 @@ export type MenuEntry = {
   title: string
   hint?: string
   count?: string
+  countLabel?: string
   unread?: string
+  unreadLabel?: string
   badge?: string
+  badgeLabel?: string
   icon?: string
   avatar?: string
   glyph?: string
   expanded?: boolean
   selected?: boolean
+  ancestor?: boolean
+  emphasized?: boolean
+  starred?: boolean
+  accessories?: MenuAccessory[]
   commands: MenuCommand[]
   reorderGroup?: string
 }

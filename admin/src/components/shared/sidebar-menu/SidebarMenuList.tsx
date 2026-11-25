@@ -270,7 +270,8 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
         data-menu-expanded={String(open)}
         data-menu-item="fold"
         data-menu-label={fold.label}
-        ref={bindMenuEntry({ kind: 'fold', depth: shape.level, title: fold.label, count: fold.count?.text, expanded: open },
+        ref={bindMenuEntry({ kind: 'fold', depth: shape.level, title: fold.label,
+          count: fold.count?.text, countLabel: fold.count?.label, expanded: open },
           [{ role: 'disclosure', label: fold.label }])}
         onClick={() => expansion.toggle(fold.id, open)}
         type="button"

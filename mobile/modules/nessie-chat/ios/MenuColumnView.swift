@@ -50,6 +50,15 @@ private struct MenuEntryContents: View {
     "folder": "folder", "users": "person.2", "settings": "gearshape", "star": "star",
     "hash": "number", "messageSquare": "bubble.left", "search": "magnifyingglass",
     "fileText": "doc.text", "activity": "waveform.path.ecg", "bell": "bell", "inbox": "tray",
+    "circleAlert": "exclamationmark.circle", "home": "house", "layers": "square.3.layers.3d",
+    "credits": "creditcard", "pieChart": "chart.pie", "refresh": "arrow.clockwise", "trash": "trash",
+    "team": "person.2", "contacts": "person.crop.rectangle", "dashboard": "square.grid.2x2",
+    "rows": "line.3.horizontal", "fileImage": "photo", "spreadsheet": "tablecells",
+    "fileSpreadsheet": "tablecells", "organisation": "building.2", "calendarClock": "calendar.badge.clock",
+    "barChart": "chart.bar", "person": "person", "notifications": "bell", "appearance": "paintbrush",
+    "smile": "face.smiling", "connections": "link", "security": "lock.shield", "shieldCheck": "checkmark.shield",
+    "book": "book", "bot": "bolt", "checklist": "checklist", "database": "cylinder", "phone": "phone",
+    "message": "bubble.left", "sliders": "slider.horizontal.3",
   ]
   var body: some View {
     HStack(spacing: 8) {
@@ -64,8 +73,14 @@ private struct MenuEntryContents: View {
         case .title:
           VStack(alignment: .leading, spacing: 2) {
             CatalogueTitle(
-              value: entry.title, emphasis: entry.selected == true || entry.unread != nil)
+              value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
+                || entry.emphasized == true || entry.unread != nil)
             if let hint = entry.hint { Text(hint).font(.caption).foregroundStyle(.secondary) }
+            ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
+              if accessory.warning == true && accessory.text == nil {
+                Text(accessory.label).font(.caption).foregroundStyle(.secondary)
+              }
+            }
           }.frame(maxWidth: .infinity, alignment: .leading)
         case .count:
           if let count = entry.count { Text(count).monospacedDigit().foregroundStyle(.secondary) }
@@ -74,6 +89,18 @@ private struct MenuEntryContents: View {
         case .badge:
           if let badge = entry.badge { CatalogueUnreadBadge(value: badge).foregroundStyle(.red) }
         case .trailing:
+          ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
+            HStack(spacing: 4) {
+              if let icon = accessory.icon, let symbol = Self.symbols[icon] {
+                Image(systemName: symbol)
+              }
+              if let text = accessory.text { Text(text).lineLimit(2) }
+              if accessory.progress == true { ProgressView() }
+            }
+            .font(.caption)
+            .foregroundStyle(accessory.warning == true ? Color.orange : Color.secondary)
+            .accessibilityHidden(true)
+          }
           if entry.selected == true { Image(systemName: "checkmark").accessibilityHidden(true) }
         }
       }
@@ -88,10 +115,17 @@ private struct MenuColumnEntry: View {
     entry.commands.first { $0.role == "select" }
       ?? entry.commands.first { $0.role == "disclosure" && entry.kind != "row" }
   }
+  private var accessibilityState: String {
+    let expansion = entry.expanded.map { L($0 ? "Expanded" : "Collapsed") }
+    let details = [entry.hint, entry.countLabel ?? entry.count, entry.unreadLabel ?? entry.unread,
+      entry.badgeLabel ?? entry.badge, expansion].compactMap { $0 }
+    return (details + (entry.accessories ?? []).map(\.label)).joined(separator: ", ")
+  }
+  private var heading: Bool { entry.kind == "heading" || entry.kind == "header" }
   private func mark(_ role: String) -> String {
     switch role {
     case "disclosure": return entry.expanded == true ? "chevron.down" : "chevron.right"
-    case "star": return "star"
+    case "star": return entry.starred == true ? "star.fill" : "star"
     case "menu": return "ellipsis.circle"
     default: return "plus.circle"
     }
@@ -106,10 +140,18 @@ private struct MenuColumnEntry: View {
             MenuEntryContents(entry: entry)
             if primary.role == "disclosure" { Image(systemName: mark("disclosure")) }
           }.frame(minHeight: 44).contentShape(Rectangle())
-        }.disabled(primary.disabled).accessibilityLabel(primary.label)
+        }
+        .disabled(primary.disabled)
+        .accessibilityLabel(primary.label)
+        .accessibilityValue(accessibilityState)
+        .accessibilityAddTraits(entry.selected == true ? .isSelected : [])
+        .accessibilityAddTraits(heading ? .isHeader : [])
       } else {
-        MenuEntryContents(entry: entry).accessibilityAddTraits(
-          entry.kind == "heading" || entry.kind == "header" ? .isHeader : [])
+        MenuEntryContents(entry: entry)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(entry.title)
+          .accessibilityValue(accessibilityState)
+          .accessibilityAddTraits(heading ? .isHeader : [])
       }
       ForEach(entry.commands.filter { $0.id != primary?.id }, id: \.id) { command in
         Button {

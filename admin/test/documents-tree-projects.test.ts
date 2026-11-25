@@ -29,6 +29,7 @@ const project = (overrides: Partial<ProjectDocumentsInput> = {}, calls: Calls = 
     rowsIn: (parentPageId) => PAGES.filter((held) => held.parentPageId === parentPageId),
     selectedPageId: undefined,
     selectedSpaceId: 'delivery',
+    sharedByLinkLabel: 'Shared by link',
     spaces: [{ id: 'delivery', name: 'Delivery' }],
     spacesState: 'ready',
     t: i18n.getFixedT('en-GB', 'knowledgeFinder'),
@@ -51,6 +52,10 @@ test('a project with one space holds that space’s folders and documents, the s
   assert.equal(contracts.expansion?.mode === 'toggle' && contracts.expansion.id, 'page:contracts')
   assert.equal(named(top, 'page:notes').data?.['data-finder-row'], 'notes')
   assert.ok(isValidElement(named(top, 'page:notes').trailing), 'a draft says so')
+  assert.deepEqual(named(top, 'page:notes').accessories, [
+    { label: i18n.getFixedT('en-GB', 'knowledgeFinder')('draftNotPublished'), text: 'Draft', warning: true },
+    { label: 'Shared by link', text: 'Shared by link' },
+  ])
 
   press(named(top, 'page:diagram.png'))
   press(named(top, 'page:empty'))
