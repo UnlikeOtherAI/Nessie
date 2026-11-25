@@ -80,13 +80,15 @@ const verifyIconActions = async (row) => {
     assert.equal(await button.locator('svg').count(), 1, name)
     const bounds = await button.boundingBox()
     assert.ok(bounds)
-    assert.deepEqual([bounds.y, bounds.width, bounds.height], [copy.y, copy.width, copy.height], name)
+    assert.equal(bounds.y, copy.y, name)
+    assert.equal(bounds.height, copy.height, name)
+    assert.ok(Math.abs(bounds.width - copy.width) < 1, name)
   }
 }
 
 export const verifyMessageActions = async (browser) => {
   await mkdir(screenshots, { recursive: true })
-  for (const width of [390, 768]) {
+  for (const width of [320, 390, 768]) {
     const { context, errors, first, page, second } = await open(browser, {
       viewport: { width, height: 1024 }, hasTouch: true, isMobile: true,
     })
@@ -99,6 +101,17 @@ export const verifyMessageActions = async (browser) => {
       const controls = await actions.boundingBox()
       assert.ok(textBounds && controls && controls.y >= textBounds.y + textBounds.height,
         'the open toolbar leaves the selected message visible')
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width,
+        'opening the toolbar must not widen the page')
+      const buttons = await actions.getByRole('button').evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()))
+      assert.ok(buttons.length >= 7)
+      assert.ok(buttons.every((button) => button.y === buttons[0].y && button.height === 44))
+      assert.ok(controls.x >= 24 && controls.x + controls.width <= width - 24 + 0.1)
+      const naturalWidth = buttons.length * 44 + (buttons.length - 1) * 2 + 6
+      assert.ok(Math.abs(controls.width - Math.min(naturalWidth, width - 48)) < 1)
+      assert.ok(Math.abs(controls.x - Math.min(textBounds.x, width - 24 - controls.width)) < 1)
+      assert.ok(buttons.every((button) => Math.abs(button.width - buttons[0].width) < 1))
       await page.screenshot({ path: resolve(screenshots, `${width}-open.png`), fullPage: true })
       await first.getByRole('button', { name: 'Copy link to message' }).tap()
       const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()))
@@ -178,6 +191,9 @@ export const verifyMessageActions = async (browser) => {
       assert.equal(await second.getByRole('button', { name: 'Copy link to message' }).isVisible(), true)
       assert.equal(await second.getByRole('button', { name: 'Mark as unread' }).isVisible(), true)
       assert.equal(await second.getByRole('button', { name: 'Edit message' }).count(), 0)
+      const shortMenu = await second.getByTestId('message-actions').boundingBox()
+      const shortMessage = await second.getByText('A message for second actions.').boundingBox()
+      assert.ok(shortMenu && shortMessage && Math.abs(shortMenu.x - shortMessage.x) < 1)
       await page.clock.runFor(4250)
       await isOpen(second, false)
       await page.screenshot({ path: resolve(screenshots, `${width}-closed.png`), fullPage: true })
