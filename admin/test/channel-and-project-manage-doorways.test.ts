@@ -169,7 +169,7 @@ test('the conversation surface renders the composer behind canPost', () => {
   // An agent DM's home is the one other place the box stands: in the middle
   // of that page, and in this slot only on a phone.
   assert.match(surface,
-    /\(sessionHome \? phoneLayout : roomControls\.canPost && !workThread\?\.readOnly\) \? surfaceComposer : null/)
+    /\(sessionHome \? phoneLayout : roomControls\.canPost && !workThread\?\.readOnly\)\s+\? surfaceComposer : null/)
   assert.match(surface, /const surfaceComposer = \(\s*<ConversationSurfaceComposer/)
   assert.match(source('components/features/channels/workspace/ConversationSurfaceComposer.tsx'), /<ChannelComposer /)
   // …and the refusal is drawn in its place, so a person is told why rather

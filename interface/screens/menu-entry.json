@@ -1,0 +1,20 @@
+{
+  "component": "MenuEntry",
+  "fields": {
+    "id": "string",
+    "kind": "string",
+    "depth": "integer",
+    "title": "string",
+    "hint": "string?",
+    "count": "string?",
+    "unread": "string?",
+    "badge": "string?",
+    "icon": "string?",
+    "avatar": "string?",
+    "glyph": "string?",
+    "expanded": "boolean?",
+    "selected": "boolean?",
+    "commands": "MenuCommand[]",
+    "reorderGroup": "string?"
+  }
+}

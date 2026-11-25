@@ -1,0 +1,170 @@
+import SwiftUI
+
+struct MenuColumnSnapshot: Decodable {
+  let revision: Int
+  let model: MenuColumn
+}
+
+final class MenuColumnState: ObservableObject {
+  @Published var snapshot: MenuColumnSnapshot?
+}
+
+struct CatalogueTitle: View {
+  let value: String
+  var emphasis = false
+  var body: some View {
+    Text(value).fontWeight(emphasis ? .semibold : .regular).lineLimit(2)
+  }
+}
+
+struct CataloguePreview: View {
+  let value: String
+  var body: some View { Text(value).font(.subheadline).lineLimit(3) }
+}
+
+struct CatalogueRelativeTime: View {
+  let timestamp: String
+  var body: some View {
+    if let date = chatDate(timestamp) {
+      Text(date, style: .relative).font(.caption).foregroundStyle(.secondary)
+    }
+  }
+}
+
+struct CatalogueUnreadBadge: View {
+  let value: String
+  var body: some View {
+    Text(value).font(.caption.bold()).monospacedDigit()
+      .padding(.horizontal, 7).padding(.vertical, 2)
+      .background(.tint.opacity(0.15), in: Capsule())
+  }
+}
+
+private struct MenuEntryContents: View {
+  let entry: MenuEntry
+  private static let symbols = [
+    "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
+    "plus": "plus", "document": "doc", "archive": "archivebox", "calendar": "calendar", "clock": "clock",
+    "mail": "envelope", "list": "list.bullet", "bank": "building.columns", "chart": "chart.bar",
+    "threads": "bubble.left.and.bubble.right", "check": "checkmark", "settings2": "slider.horizontal.3",
+    "folder": "folder", "users": "person.2", "settings": "gearshape", "star": "star",
+    "hash": "number", "messageSquare": "bubble.left", "search": "magnifyingglass",
+    "fileText": "doc.text", "activity": "waveform.path.ecg", "bell": "bell", "inbox": "tray",
+  ]
+  var body: some View {
+    HStack(spacing: 8) {
+      ForEach(MenuRowContentSlot.allCases, id: \.self) { slot in
+        switch slot {
+        case .leading:
+          if let glyph = entry.glyph {
+            ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .accentColor)
+          } else if let icon = entry.icon, let symbol = Self.symbols[icon] {
+            Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
+          }
+        case .title:
+          VStack(alignment: .leading, spacing: 2) {
+            CatalogueTitle(
+              value: entry.title, emphasis: entry.selected == true || entry.unread != nil)
+            if let hint = entry.hint { Text(hint).font(.caption).foregroundStyle(.secondary) }
+          }.frame(maxWidth: .infinity, alignment: .leading)
+        case .count:
+          if let count = entry.count { Text(count).monospacedDigit().foregroundStyle(.secondary) }
+        case .unread:
+          if let unread = entry.unread { CatalogueUnreadBadge(value: unread) }
+        case .badge:
+          if let badge = entry.badge { CatalogueUnreadBadge(value: badge).foregroundStyle(.red) }
+        case .trailing:
+          if entry.selected == true { Image(systemName: "checkmark").accessibilityHidden(true) }
+        }
+      }
+    }.contentShape(Rectangle())
+  }
+}
+
+private struct MenuColumnEntry: View {
+  let entry: MenuEntry
+  let press: (String) -> Void
+  private var primary: MenuCommand? {
+    entry.commands.first { $0.role == "select" }
+      ?? entry.commands.first { $0.role == "disclosure" && entry.kind != "row" }
+  }
+  private func mark(_ role: String) -> String {
+    switch role {
+    case "disclosure": return entry.expanded == true ? "chevron.down" : "chevron.right"
+    case "star": return "star"
+    case "menu": return "ellipsis.circle"
+    default: return "plus.circle"
+    }
+  }
+  var body: some View {
+    HStack(spacing: 4) {
+      if let primary {
+        Button {
+          press(primary.id)
+        } label: {
+          HStack {
+            MenuEntryContents(entry: entry)
+            if primary.role == "disclosure" { Image(systemName: mark("disclosure")) }
+          }.frame(minHeight: 44).contentShape(Rectangle())
+        }.disabled(primary.disabled).accessibilityLabel(primary.label)
+      } else {
+        MenuEntryContents(entry: entry).accessibilityAddTraits(
+          entry.kind == "heading" || entry.kind == "header" ? .isHeader : [])
+      }
+      ForEach(entry.commands.filter { $0.id != primary?.id }, id: \.id) { command in
+        Button {
+          press(command.id)
+        } label: {
+          if entry.kind == "note" || entry.kind == "error" {
+            Text(command.label)
+          } else {
+            Image(systemName: mark(command.role)).frame(minWidth: 40, minHeight: 44)
+          }
+        }.disabled(command.disabled).accessibilityLabel(command.label)
+      }
+    }.buttonStyle(.plain).padding(
+      .leading, CGFloat(min(12, max(0, entry.depth))) * 14 + (entry.kind == "row" ? 8 : 0)
+    )
+    .font(
+      entry.kind == "header" || entry.kind == "heading" ? .subheadline.weight(.semibold) : .body)
+  }
+}
+
+struct MenuColumnView: View {
+  @ObservedObject var state: MenuColumnState
+  @EnvironmentObject private var palette: ChatPalette
+  let command: (Int, String, String) -> Void
+  var body: some View {
+    if let snapshot = state.snapshot {
+      List {
+        ForEach(snapshot.model.entries, id: \.id) { entry in
+          let row = MenuColumnEntry(entry: entry) { command(snapshot.revision, $0, "") }
+          Group {
+            if let group = entry.reorderGroup {
+              row.draggable(entry.id)
+                .dropDestination(for: String.self) { values, _ in
+                  guard let source = values.first, source != entry.id,
+                    snapshot.model.entries.contains(where: {
+                      $0.id == source && $0.reorderGroup == group
+                    })
+                  else { return false }
+                  command(snapshot.revision, source, entry.id)
+                  return true
+                }
+            } else {
+              row
+            }
+          }.listRowBackground(palette.list).listRowSeparator(.hidden)
+        }
+        if palette.clearance > 0 {
+          Color.clear.frame(height: palette.clearance).listRowBackground(Color.clear)
+            .listRowSeparator(.hidden).accessibilityHidden(true)
+        }
+      }.listStyle(.plain).scrollContentBackground(.hidden)
+        .foregroundStyle(palette.ink).background(palette.list)
+        .accessibilityLabel(snapshot.model.label)
+        .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
+        .task(id: snapshot.revision) { command(snapshot.revision, "presented", "") }
+    }
+  }
+}

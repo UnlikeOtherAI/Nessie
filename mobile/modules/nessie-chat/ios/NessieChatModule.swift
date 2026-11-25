@@ -44,11 +44,26 @@ public final class NessieChatModule: Module {
     }
     View(ChatSurfaceView.self) {
       Events("onAction")
+      Prop("column") { (view: ChatSurfaceView, json: String?) in
+        view.column.snapshot = json.flatMap {
+          try? JSONDecoder().decode(MenuColumnSnapshot.self, from: Data($0.utf8))
+        }
+      }
       Prop("palette") { (view: ChatSurfaceView, values: [String: String]) in
         if view.palette.values != values { view.palette.values = values }
       }
       Prop("owner") { (view: ChatSurfaceView, owner: String) in view.show(owner) }
     }
+  }
+}
+
+private struct OpenMessagePresenter: EnvironmentKey {
+  static let defaultValue: (String) -> Void = { _ in }
+}
+extension EnvironmentValues {
+  var openMessagePresenter: (String) -> Void {
+    get { self[OpenMessagePresenter.self] }
+    set { self[OpenMessagePresenter.self] = newValue }
   }
 }
 
@@ -59,6 +74,7 @@ private struct NativeDestination: View {
   var body: some View {
     if let api = registry.sessions[owner] {
       ChatWorkspace(api: api, action: action)
+        .environment(\.openMessagePresenter, { action("present-message", $0) })
         .id(owner)
         .onAppear { api.authorizationFailed = { action("renew", "") } }
     }
@@ -67,6 +83,7 @@ private struct NativeDestination: View {
 final class ChatSurfaceView: ExpoView {
   let onAction = EventDispatcher()
   let palette = ChatPalette()
+  let column = MenuColumnState()
   private var displayedOwner: String?
   private let host = UIHostingController(rootView: AnyView(EmptyView()))
   required init(appContext: AppContext? = nil) {
@@ -98,6 +115,13 @@ final class ChatSurfaceView: ExpoView {
   func show(_ owner: String) {
     guard displayedOwner != owner else { return }
     displayedOwner = owner
+    if owner.hasPrefix("column/") {
+      host.rootView = AnyView(
+        MenuColumnView(state: column) { [weak self] revision, id, target in
+          self?.onAction(["owner": owner, "columnRevision": revision, "id": id, "value": target])
+        }.environmentObject(palette))
+      return
+    }
     host.rootView = AnyView(
       NativeDestination(owner: owner) { [weak self] id, value in
         self?.onAction(["owner": owner, "id": id, "value": value])

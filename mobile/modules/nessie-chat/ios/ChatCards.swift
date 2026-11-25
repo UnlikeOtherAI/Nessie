@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ChatCards: View {
+  @Environment(\.openMessagePresenter) private var openMessage
+  let channelId: String
   let api: ChatAPI
   let message: ChatValue
   let navigate: (String) -> Void
@@ -30,8 +32,9 @@ struct ChatCards: View {
   var body: some View {
     let metadata = message["metadata"]
     let pointer = metadata["agentCard"]["cardId"].text
+    let ordered = components
     VStack(alignment: .leading, spacing: 8) {
-      ForEach(components, id: \.self) { component in
+      ForEach(ordered, id: \.self) { component in
         if component == "AgentCard", metadata["agentCard"]["schemaVersion"].count == 1,
           UUID(uuidString: pointer) != nil
         {
@@ -40,16 +43,47 @@ struct ChatCards: View {
           integrationCards(metadata)
         }
       }
+      if ordered.contains(where: { !["IntegrationResults", "AgentCard"].contains($0) }) {
+        let rootId = message["rootMessageId"].text
+        let path = [
+          channelId, message["threadId"].text, rootId.isEmpty ? message.id : rootId, message.id,
+        ]
+        if path.allSatisfy({ UUID(uuidString: $0) != nil }) {
+          Button(L("Open conversation")) { openMessage(path.joined(separator: "/")) }
+        }
+      }
     }
   }
-  private func integrationCards(_ metadata: ChatValue) -> some View {
-    ForEach(Array(metadata["uiCards"].items.prefix(32).enumerated()), id: \.offset) { _, item in
-      if item["version"].text == "1.0"
-        && item["createSurface"]["catalogId"].text
-          == "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
-      {
-        BasicCard(surface: item["createSurface"])
+  private enum IntegrationResult {
+    case basic(BasicChatSurface)
+    case legacy(ChatValue)
+  }
+
+  private func results(_ metadata: ChatValue) -> [IntegrationResult] {
+    var ids = Set<String>()
+    var examined = 0
+    var output: [IntegrationResult] = []
+    for item in metadata["uiCards"].items {
+      guard case .object(let fields) = item else { continue }
+      if fields["version"] != nil || fields["createSurface"] != nil {
+        examined += 1
+        if examined <= 32, ids.count < 4, let surface = BasicChatSurface(item),
+          ids.insert(surface.id).inserted
+        {
+          output.append(.basic(surface))
+        }
       } else if !item["kind"].text.isEmpty && item["kind"].text != "deep_research" {
+        output.append(.legacy(item))
+      }
+    }
+    return output
+  }
+
+  private func integrationCards(_ metadata: ChatValue) -> some View {
+    ForEach(Array(results(metadata).enumerated()), id: \.offset) { _, result in
+      switch result {
+      case .basic(let surface): BasicChatCard(surface: surface)
+      case .legacy(let item):
         VStack(alignment: .leading, spacing: 5) {
           Text(item["title"].text).font(.headline)
           ChatMarkdown(text: item["body"].text)
@@ -70,62 +104,6 @@ struct ChatCards: View {
     }
   }
 }
-private struct BasicCard: View {
-  let surface: ChatValue
-  private func node(_ id: String, seen: Set<String>) -> AnyView {
-    let nodes = surface["components"].items
-    guard nodes.count <= 64, !seen.contains(id), let n = nodes.first(where: { $0.id == id }) else {
-      return AnyView(EmptyView())
-    }
-    let next = seen.union([id])
-    switch n["component"].text {
-    case "Card":
-      return AnyView(
-        node(n["child"].text, seen: next).padding(12).background(
-          .thinMaterial, in: RoundedRectangle(cornerRadius: 12)))
-    case "Column":
-      return AnyView(
-        VStack(alignment: .leading) {
-          ForEach(n["children"].items, id: \.self) { node($0.text, seen: next) }
-        })
-    case "Row":
-      return AnyView(
-        HStack { ForEach(n["children"].items, id: \.self) { node($0.text, seen: next) } })
-    case "Divider": return AnyView(Divider())
-    case "Text":
-      let value = n["text"]
-      let path = value["@path"].text
-      return AnyView(
-        Text(path.hasPrefix("/") ? surface["dataModel"][String(path.dropFirst())].text : value.text)
-          .font(n["variant"].text == "caption" ? .caption : .body))
-    default: return AnyView(EmptyView())
-    }
-  }
-  private var valid: Bool {
-    let rows = surface["components"].items
-    guard !rows.isEmpty, rows.count <= 64, Set(rows.map(\.id)).count == rows.count else {
-      return false
-    }
-    var pending = ["root"]
-    var seen = Set<String>()
-    while let id = pending.popLast() {
-      guard seen.insert(id).inserted, let row = rows.first(where: { $0.id == id }) else {
-        return false
-      }
-      switch row["component"].text {
-      case "Row", "Column":
-        guard row["children"].items.count <= 64 else { return false }
-        pending.append(contentsOf: row["children"].items.map(\.text))
-      case "Card": pending.append(row["child"].text)
-      case "Text", "Divider": break
-      default: return false
-      }
-    }
-    return seen.count == rows.count
-  }
-  var body: some View { if valid { node("root", seen: []) } }
-}
-
 private struct AgentCard: View {
   let api: ChatAPI
   let id: String

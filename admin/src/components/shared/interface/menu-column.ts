@@ -1,0 +1,50 @@
+import type { MenuColumn, MenuEntry } from '../../../lib/interface/catalogue.generated'
+import { menuArtwork } from './menu-artwork'
+import { menuEntryFor, menuReorders } from './menu-entry'
+
+const ids = new WeakMap<HTMLElement, string>()
+function elementId(element: HTMLElement) {
+  let id = ids.get(element)
+  if (!id) { id = crypto.randomUUID(); ids.set(element, id) }
+  return id
+}
+
+export const columnEntries = (root: HTMLElement) =>
+  [...root.querySelectorAll<HTMLElement>('[data-menu-item]')].filter(element =>
+    element.closest('[data-sidebar-menu]') === root && !element.closest('[inert],[hidden]'))
+
+/** Read the bindings supplied by the current render, including mounted asynchronous branches.
+ * Geometry and control anchors are web-adapter details and stay outside the model. */
+export function readMenuColumn(root: HTMLElement, id: string, label: string) {
+  const commands = new Map<string, HTMLElement>()
+  const moves = new Map<string, { list: HTMLElement; rowId: string }>()
+  const entries: MenuEntry[] = []
+  for (const element of columnEntries(root)) {
+    const binding = menuEntryFor(element)
+    // An inline editor owns keyboard focus and native text selection in WebKit.
+    if (!binding) return null
+    const controls = binding.controls.map(control => {
+      const button = control.selector ? element.querySelector<HTMLElement>(control.selector) : element
+      const disabled = control.disabled === true || !button || button.matches(':disabled,[aria-disabled="true"]')
+      const key = button ? elementId(button) : elementId(element) + '/' + control.role
+      if (button && !disabled) commands.set(key, button)
+      return { id: key, label: control.label, role: control.role, disabled }
+    })
+    const key = elementId(element)
+    const list = element.closest<HTMLElement>('.sidebar-menu-list')
+    const row = element.closest<HTMLElement>('[data-sidebar-reorder-id]')
+    const movable = binding.content.kind === 'row' && row?.dataset.sidebarReorderDisabled !== 'true'
+      && row?.dataset.sidebarReorderId && list && list.contains(row) && menuReorders.has(list)
+    if (movable) moves.set(key, { list, rowId: row.dataset.sidebarReorderId! })
+    const artwork = binding.content.kind === 'row' && !binding.content.icon ? menuArtwork(element) : {}
+    entries.push({
+      ...binding.content, ...artwork, id: key, commands: controls, reorderGroup: movable ? elementId(list) : undefined,
+    })
+  }
+  const model: MenuColumn = { id, label, entries }
+  const move = (from: string, to: string) => {
+    const source = moves.get(from), target = moves.get(to)
+    return !!source && source.list === target?.list && menuReorders.get(source.list)?.(source.rowId, target.rowId)
+  }
+  return { model, commands, move }
+}

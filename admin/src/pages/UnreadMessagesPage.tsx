@@ -6,23 +6,10 @@ import { useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/shared/EmptyState'
 import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
-import { Row, RowList } from '../components/shared/RowList'
+import { RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { Pill } from '../components/primitives/Pill'
-import { formatRelativeTime } from '../i18n/formatters'
+import { UnreadMessageRow } from '../components/shared/interface/UnreadMessageRow'
 import { useUnreadMessages } from '../facades/threads/unread-messages'
-
-const MessageIcon = () => (
-  <span
-    aria-hidden="true"
-    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent-soft)] text-[color:var(--accent)]"
-  >
-    <svg fill="none" height="20" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" width="20">
-      <path d="M5 18.5 3.5 21l3.2-.9A8.5 8.5 0 1 0 5 18.5Z" />
-      <path d="M8 12h.01M12 12h.01M16 12h.01" strokeLinecap="round" strokeWidth="2.5" />
-    </svg>
-  </span>
-)
 
 export const UnreadMessagesPage = () => {
   const { t, i18n } = useTranslation('inbox')
@@ -56,25 +43,16 @@ export const UnreadMessagesPage = () => {
             ) : (
               <RowList label={t('unread.title')}>
                 {items.map((item) => (
-                  <Row
+                  <UnreadMessageRow
                     key={channelId ? item.href : item.channelId}
-                    leading={<MessageIcon />}
-                    onClick={() => void navigate(item.href)}
-                    subtitle={previewFor(item)}
-                    title={item.channelLabel}
-                    trailing={
-                      <span className="flex flex-col items-end gap-1">
-                        <span className="text-xs text-[color:var(--tx3)]">
-                          {formatRelativeTime(
-                            item.latestMessage.createdAt,
-                            i18n.resolvedLanguage ?? i18n.language,
-                          )}
-                        </span>
-                        <Pill height="control" radius="capsule" size="sm" tone="accent">
-                          {item.unreadCount}
-                        </Pill>
-                      </span>
-                    }
+                    model={{
+                      channelLabel: item.channelLabel,
+                      preview: previewFor(item),
+                      createdAt: item.latestMessage.createdAt,
+                      unreadCount: item.unreadCount,
+                    }}
+                    locale={i18n.resolvedLanguage ?? i18n.language}
+                    openConversation={() => void navigate(item.href)}
                   />
                 ))}
               </RowList>

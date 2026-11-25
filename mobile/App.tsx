@@ -376,6 +376,10 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (msg?.type === 'nessie:menu-column') {
+      chatPreview.receiveColumn(msg, event.nativeEvent.url)
+      return
+    }
     if (msg?.type === 'nessie:chat-preview') {
       chatPreview.receive(msg, event.nativeEvent.url)
       return

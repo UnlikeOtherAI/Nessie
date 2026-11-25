@@ -1,0 +1,34 @@
+// Only transfer pixels the mounted identity already displays. A browser-only or unavailable
+// image still has its identity fallback. Source URLs and credentials stay with its resolver.
+const thumbnails = new WeakMap<HTMLImageElement, { src: string; data?: string }>()
+function thumbnail(image: HTMLImageElement) {
+  if (!image.complete || !image.naturalWidth) return undefined
+  const src = image.currentSrc
+  const previous = thumbnails.get(image)
+  if (previous?.src === src) return previous.data
+  let data: string | undefined
+  try {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 48
+    const context = canvas.getContext('2d')
+    if (context) {
+      const side = Math.min(image.naturalWidth, image.naturalHeight)
+      const x = (image.naturalWidth - side) / 2
+      const y = (image.naturalHeight - side) / 2
+      context.drawImage(image, x, y, side, side, 0, 0, 48, 48)
+      data = canvas.toDataURL('image/png')
+    }
+  } catch { /* Cross-origin pixels stay in the browser. */ }
+  thumbnails.set(image, { src, data })
+  return data
+}
+
+export function menuArtwork(element: HTMLElement) {
+  const lead = element.querySelector('.sidebar-menu-lead')
+  const identity = lead?.querySelector<HTMLElement>('[data-interface-identity]')
+  if (identity) {
+    const image = identity.querySelector('img')
+    return { avatar: image ? thumbnail(image) : undefined, glyph: identity.dataset.interfaceIdentity }
+  }
+  return { icon: lead?.querySelector<SVGElement>('[data-icon]')?.dataset.icon }
+}

@@ -4,8 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from '../../components/shared/PageHeaderActionMenu'
 import { toPublishedBar } from '../../components/shared/screen-bar-actions'
-import { useMainNavigation } from './useMainNavigation'
-import { useNavLabel } from '../../navigation/useNavLabel'
+import { useMainNavigation } from '../../navigation/useMainNavigation'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon'
 
@@ -20,7 +19,6 @@ type Props = {
 /** iPhone and narrow phone browsers share the same section overflow menu. */
 export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false }: Props) => {
   const { t } = useTranslation('shell')
-  const navLabel = useNavLabel()
   const navigation = usePhoneNavigation()
   const location = useLocation()
   const items = useMainNavigation()
@@ -31,7 +29,7 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
     : items.slice(4)
   const published = toPublishedBar({ title: '', leading: null, onBack: null, navigate: () => {},
     actions: sections.map((item) => ({
-      id: item.id, priority: 10, label: navLabel(item.id, item.label), kind: 'link', href: item.to,
+      id: item.id, priority: 10, label: item.destination.title, kind: 'link', href: item.destination.path,
       icon: item.id === 'search' ? 'search' : 'settings', selected: item.isActive(location.pathname),
     })) })
   useEffect(() => { onClose() }, [location.key, onClose])
@@ -48,6 +46,6 @@ export const TabNavigationMenu = ({ anchorRef, id, onClose, open, native = false
       const section = sections.find((item) => item.id === selectedId)
       if (!section) return
       onClose()
-      navigation?.selectTab(section.to)
+      navigation?.selectTab(section.destination.path)
     }} />
 }

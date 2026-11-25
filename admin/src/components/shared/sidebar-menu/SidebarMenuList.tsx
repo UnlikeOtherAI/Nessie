@@ -1,3 +1,4 @@
+import { bindMenuEntry, type EntryBinding } from '../interface/menu-entry'
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
 
 import { lazyDoorway, preloadWhenIdle } from '../../../hooks/lazy-doorway'
@@ -31,17 +32,20 @@ const domId = (menuId: string, id: string): string =>
 
 const Note = ({
   children,
+  binding,
   level,
   role,
   tone,
 }: {
   children: ReactNode
+  binding: EntryBinding
   level: number
   role?: 'alert' | 'status'
   tone: 'quiet' | 'error'
 }) => (
   <p
     className="sidebar-menu-note"
+    ref={bindMenuEntry(binding.content, binding.controls)}
     data-menu-depth={level}
     data-menu-item="note"
     data-tone={tone}
@@ -77,7 +81,8 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
         {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
-        <div aria-label={state.label} className="sidebar-menu-note" data-menu-depth={level} role="status">
+        <div aria-label={state.label} className="sidebar-menu-note" data-menu-depth={level} role="status"
+          data-menu-item="note" ref={bindMenuEntry({ kind: 'status', depth: level, title: state.label })}>
           <SkeletonBlock className="h-4 w-full" />
         </div>
       </div>
@@ -89,7 +94,10 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
         {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
-        <Note level={level} role="alert" tone="error">
+        <Note level={level} role="alert" tone="error" binding={{
+          content: { kind: 'error', depth: level, title: state.message },
+          controls: [{ role: 'action', label: state.retryLabel, selector: 'button' }],
+        }}>
           <span className="min-w-0 flex-1">{state.message}</span>
           <button className="sidebar-menu-retry" onClick={state.onRetry} type="button">
             {state.retryLabel}
@@ -136,6 +144,8 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
           data-menu-depth={level}
           data-menu-item="row"
           data-menu-label={more.label}
+          ref={bindMenuEntry({ kind: 'row', depth: level, title: more.label },
+            [{ role: 'select', label: more.ariaLabel ?? more.label, selector: 'button', disabled: more.busy }])}
           data-tone="quiet"
         >
           {shape.slot && !shape.leading
@@ -260,6 +270,8 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
         data-menu-expanded={String(open)}
         data-menu-item="fold"
         data-menu-label={fold.label}
+        ref={bindMenuEntry({ kind: 'fold', depth: shape.level, title: fold.label, count: fold.count?.text, expanded: open },
+          [{ role: 'disclosure', label: fold.label }])}
         onClick={() => expansion.toggle(fold.id, open)}
         type="button"
       >
@@ -304,13 +316,17 @@ const Item = ({ item, shape }: { item: SidebarMenuItem; shape: SidebarMenuListSh
           data-menu-depth={shape.level}
           data-menu-item="heading"
           data-menu-label={item.label}
+          ref={bindMenuEntry({ kind: 'heading', depth: shape.level, title: item.label })}
         >
           {item.label}
         </div>
       )
     case 'note':
       return (
-        <Note level={shape.level} role={item.tone === 'error' ? 'alert' : undefined} tone={item.tone}>
+        <Note level={shape.level} role={item.tone === 'error' ? 'alert' : undefined} tone={item.tone} binding={{
+          content: { kind: item.tone === 'error' ? 'error' : 'note', depth: shape.level, title: item.text },
+          controls: item.action ? [{ role: 'action', label: item.action.label, selector: 'button' }] : [],
+        }}>
           <span className="min-w-0 flex-1">{item.text}</span>
           {item.action ? (
             <button className="sidebar-menu-retry" onClick={item.action.onPress} type="button">

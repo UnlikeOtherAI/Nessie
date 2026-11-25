@@ -560,7 +560,7 @@ verification limits are in [error reporting](../standards/error-reporting.md).
 - React Native Firebase 26 defaults to Swift Package Manager, which cannot
   share Firebase libraries across Expo's static iOS pod frameworks. The
   `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
-  installation and raises older dependency pod targets to the app's iOS 16.4
+  installation and raises older dependency pod targets to the app's iOS 17.0
   minimum for Xcode 27; keep it when updating Firebase packages or Expo SDK.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
@@ -794,3 +794,9 @@ The iOS EAS post-install hook and local Android build use Turbo to build
 `@nessie/schemas` and its workspace dependencies before Metro bundles the app.
 A manual Xcode candidate also needs that generated workspace output from its
 exact source revision; compiling schemas alone omits executor-protocol exports.
+
+### Shared menu and chat preview on iPhone
+
+The development build enables the [interface catalogue](../../interface/README.md) with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Use iOS 17 or later. Open Channels, switch sections from the tab bar or More, and select a menu group or conversation. Web-owned message cards open their conversation in the existing admin presenter.
+
+Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.

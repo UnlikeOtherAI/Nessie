@@ -1,3 +1,4 @@
+import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
 import { NativeIphoneChat, isIphoneChatRoute } from './admin-shell/NativeIphoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
@@ -182,6 +183,7 @@ export const AdminShellLayout = () => {
 // useAdminShell starts several API queries; mounting it while an expired access
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
+  const location = useLocation();
   const billingAccess = useBillingAccess();
   const billingReminder = useBillingAccessReminder(billingAccess);
   const [noticeTarget, setNoticeTarget] = useState<HTMLElement | null>(null);
@@ -384,7 +386,9 @@ const AuthenticatedAdminShellLayout = () => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
-    isIphoneChatRoute(shell.pathname) ? <NativeIphoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
+    isIphoneChatRoute(shell.pathname) && location.state?.interfaceChatPresenter !== 'web' ? <NativeIphoneChat path={shell.pathname}
+      close={shell.pathname === '/channels/new' ? () => void navigate(readChannelComposeReturnTo(location.state), { replace: true }) : undefined}
+      logout={shell.logoutAndRedirect} /> :
     <>
       {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>

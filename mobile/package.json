@@ -21,7 +21,7 @@
     "test:appearance-navigation": "tsx --test src/lib/navigation-tabs.test.ts src/lib/native-shell-message-handler.test.ts src/lib/native-shell.test.ts src/lib/compact-native-tab-navigation.test.ts",
     "eas-build-pre-install": "node scripts/prepare-kelpie-ios.mjs",
     "test:e2e:native-admin-document": "node test/native-admin-cache-probe/run.mjs",
-    "eas-build-post-install": "pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2",
+    "eas-build-post-install": "node scripts/prepare-a2ui-plugin.mjs && pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2",
     "test:dictation-capture": "tsx --test src/lib/dictation-capture.test.ts src/lib/dictation-recognition.test.ts src/lib/dictation-elapsed.test.ts src/lib/typing-chunks.test.ts",
     "test:dictation-catalogue": "tsx --test src/lib/dictation-catalogue.test.ts",
     "test:dictation-download": "tsx --test src/lib/dictation-download.test.ts"

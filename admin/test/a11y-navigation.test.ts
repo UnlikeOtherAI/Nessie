@@ -151,7 +151,9 @@ test('the channel list and the Finder columns carry a stable scroll-memory key',
   const menu = source('../src/components/shared/sidebar-menu/SidebarMenu.tsx')
   assert.match(channelsMenu, /scrollKey: 'sidebar:channel-list'/)
   assert.match(menu, /const scroll = useScrollMemory\(model\.scrollKey\)/)
-  assert.match(menu, /ref=\{scroll\.ref\}/)
+  assert.match(menu, /const scrollRef = scroll\.ref/)
+  assert.match(menu, /const attach = useCallback[\s\S]*?scrollRef\(element\)/)
+  assert.match(menu, /ref=\{attach\}/)
 
   // Knowledge's scroll memory moved with its sidebar: each Finder column is a
   // scroll region of its own, keyed by which folder it is showing, so

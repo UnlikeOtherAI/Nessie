@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures } from './fixtures.mjs'
+
+const server = await startAdmin()
+const browser = await launchBrowser()
+try {
+  const fixtures = createSidebarMenuFixtures({ session: me => ({ ...me, user: { ...me.user, superAdmin: true } }) })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
+  page.setDefaultNavigationTimeout(180_000)
+  await page.route('**/api/**', fixtures.respond)
+  await page.addInitScript(() => {
+    localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
+    const formFactor = innerWidth > innerHeight ? 'large-phone-landscape' : 'phone'
+    window.__nessieNativeShell = { formFactor, platform: 'ios', menuColumns: 1 }
+    const columns = new Map()
+    window.testColumns = columns
+    window.ReactNativeWebView = { postMessage: raw => {
+      const message = JSON.parse(raw)
+      if (message.type !== 'nessie:menu-column') return
+      if (message.retire) columns.delete(message.owner)
+      else columns.set(message.owner, message)
+    } }
+  })
+  const issues = []
+  page.on('pageerror', error => issues.push(error.message))
+  page.on('requestfailed', req => { if (req.resourceType() === 'script') issues.push(new URL(req.url()).pathname) })
+  const waitColumn = async (id, title) => {
+    try {
+      const result = await page.waitForFunction(([id, title]) => [...window.testColumns.values()]
+        .find(({ model }) => model.id === id && model.entries.some(entry => entry.title === title)), [id, title])
+      return await result.jsonValue()
+    } catch (error) {
+      console.error(id, await page.locator('h1').allTextContents(), issues,
+        await page.locator('[data-sidebar-menu]').evaluateAll(nodes => nodes.map(node => ({
+          section: node.dataset.sidebarMenu, bounds: node.getBoundingClientRect().toJSON(),
+          titles: [...node.querySelectorAll('[data-menu-label]')].slice(0, 12).map(row => row.dataset.menuLabel),
+        }))))
+      throw error
+    }
+  }
+  const send = (name, detail) => page.evaluate(([name, detail]) =>
+    window.dispatchEvent(new CustomEvent('nessie:' + name, { detail })), [name, detail])
+  await page.goto(ADMIN_URL + '/channels', { waitUntil: 'domcontentloaded' })
+  const channels = await waitColumn('channels', 'Watercooler')
+  const observation = await page.evaluate(async () => (await import('/e2e/sidebar-menus/inspect.ts')).inspectMenu())
+  assert.equal(observation.status, 'dispatched')
+  assert.ok(observation.value.entries.some(entry => entry.title === 'Watercooler'))
+  const header = channels.model.entries.find(entry => entry.title === 'Starred')
+  const toggle = header.commands.find(cmd => cmd.role === 'disclosure')
+  const action = { owner: channels.owner, revision: channels.revision, id: toggle.id }
+  await send('menu-presented', action)
+  const nav = page.locator('[data-sidebar-menu="channels"] > nav')
+  await page.waitForFunction(() => document.querySelector('[data-sidebar-menu="channels"] > nav')
+    ?.getAttribute('aria-hidden') === 'true')
+  await send('menu-command', action)
+  const collapsed = await page.waitForFunction(() => [...window.testColumns.values()]
+    .find(m => m.model.entries.some(e => e.title === 'Starred' && e.expanded === false)))
+  const next = await collapsed.jsonValue()
+  await send('menu-command', action)
+  assert.equal(await nav.locator('[data-menu-label="Starred"]').getAttribute('data-menu-expanded'), 'false')
+  await send('menu-command', { ...action, revision: next.revision })
+  await page.waitForFunction(() => document.querySelector('[data-menu-label="Starred"]')?.dataset.menuExpanded === 'true')
+  for (const [id, path, title] of [
+    ['projects', '/projects', 'Browse all projects'], ['clients', '/comms', 'Dashboard'],
+    ['finance', '/finance', 'Receipts'], ['dev', '/dev', 'Computer dashboard'],
+    ['admin', '/admin', 'Agents'], ['settings', '/settings', 'Profile'],
+    ['documents', '/knowledge-base?view=tree', 'My Documents'],
+  ]) {
+    if (id === 'documents') await page.setViewportSize({ width: 956, height: 440 })
+    await page.goto(ADMIN_URL + path, { waitUntil: 'domcontentloaded' })
+    const current = await waitColumn(id, title)
+    assert.ok(current.model.entries.every(entry => typeof entry.id === 'string' && Array.isArray(entry.commands)))
+    assert.ok(current.bounds.width > 0 && current.bounds.height > 0)
+    assert.notEqual(current.owner, channels.owner)
+    console.log(id + ' published its catalogue')
+  }
+} finally {
+  await browser.close()
+  await stopProcess(server)
+}

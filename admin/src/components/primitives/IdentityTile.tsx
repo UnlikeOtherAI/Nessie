@@ -74,9 +74,11 @@ export const IdentityTile = ({
 
   const showImage = Boolean(imageUrl) && !broken
 
+  const fallbackText = fallback.kind === 'glyph' ? fallback.glyph : fallback.kind === 'initials' ? fallback.text : ''
   return (
     <span
       aria-hidden="true"
+      data-interface-identity={fallbackText}
       className={[
         'inline-flex flex-shrink-0 items-center justify-center overflow-hidden',
         'font-semibold leading-none',
