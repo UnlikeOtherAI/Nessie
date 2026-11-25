@@ -127,6 +127,25 @@ const metadataForMcpToolDescriptor = (
  * output schema a grant that never matched the row (`undefined` and `null`
  * digest differently), so the PA silently held none of its explicit tools.
  */
+/**
+ * The organisation's Personal Assistant, locked for tool-policy changes once per
+ * projection. A full connector catalogue projects hundreds of tools in one
+ * transaction, so looking the assistant up and locking it again per tool made
+ * capability capture outlast its transaction.
+ */
+const lockedPersonalAssistant = (tx: ToolRegistryTx, organizationId: string) => {
+  let found: Promise<{ id: string } | null> | undefined
+  return () => found ??= (async () => {
+    const personalAssistant = await tx.agent.findFirst({
+      where: { agentKind: 'personal_assistant', organizationId, systemManaged: true },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    })
+    if (personalAssistant) await acquireAgentToolPolicyLock(tx as Prisma.TransactionClient, personalAssistant.id)
+    return personalAssistant
+  })()
+}
+
 const grantNewProtectedDescriptorToPersonalAssistant = async (
   tx: ToolRegistryTx,
   input: {
@@ -138,21 +157,12 @@ const grantNewProtectedDescriptorToPersonalAssistant = async (
       metadata: unknown
       outputSchema: unknown
     }
-    organizationId: string
+    personalAssistant: () => Promise<{ id: string } | null>
   },
 ): Promise<void> => {
-  const personalAssistant = await tx.agent.findFirst({
-    where: {
-      agentKind: 'personal_assistant',
-      organizationId: input.organizationId,
-      systemManaged: true,
-    },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
+  const personalAssistant = await input.personalAssistant()
   if (!personalAssistant) return
 
-  await acquireAgentToolPolicyLock(tx as Prisma.TransactionClient, personalAssistant.id)
   const directGrant = await tx.toolGrant.findFirst({
     where: {
       agentId: personalAssistant.id,
@@ -259,6 +269,7 @@ export const projectMcpToolDescriptors = async (
   const existingByToolId = new Map(existingEntries.map((e) => [e.toolId, e]))
 
   const prismaSource = toPrismaToolRegistrySource('mcp-remote') as never
+  const personalAssistant = lockedPersonalAssistant(tx, organizationId)
   const seenToolIds = new Set<string>()
   for (const descriptor of descriptors) {
     const toolId = toRegistryToolId(instance.id, descriptor.name)
@@ -350,7 +361,7 @@ export const projectMcpToolDescriptors = async (
       await grantNewProtectedDescriptorToPersonalAssistant(tx, {
         descriptorName: descriptor.name,
         entry: projectedEntry,
-        organizationId,
+        personalAssistant,
       })
     }
   }

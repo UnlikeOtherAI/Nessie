@@ -445,11 +445,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Čtěte kontakty, produkty a prodejní objednávky z Odoo."
+        "description": "Vyhledávejte a upravujte záznamy Odoo a potvrzujte objednávky podle svých oprávnění v Odoo."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Čtěte služby, návštěvnost a přehledy Google Analytics 4."
+        "description": "Spouštějte přehledy GA4 a spravujte služby, datové streamy a klíčové události."
       }
     },
     "footerLead": "Hledáte něco jiného?",
@@ -678,6 +678,7 @@
     "setup": "Živé klíče slouží pouze ke čtení. Pro změny použijte klíč testovacího prostředí."
   },
   "mandatory": {
+    "intro": "Tým žádá všechny, aby si připojili tyto aplikace. Každá používá váš vlastní účet.",
     "personal": "Každý člen si k povinné aplikaci připojí vlastní účet.",
     "team": "Povinné pro celý tým",
     "organization": "Povinné pro celou organizaci",

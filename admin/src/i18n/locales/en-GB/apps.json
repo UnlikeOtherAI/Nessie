@@ -443,11 +443,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Read contacts, products and sales orders from Odoo."
+        "description": "Find and update Odoo records, and confirm orders, with your Odoo permissions."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Read Google Analytics 4 properties, traffic and reports."
+        "description": "Run GA4 reports and manage properties, streams and key events."
       }
     },
     "footerLead": "Looking for something else?",
@@ -675,6 +675,7 @@
     "setup": "Live keys are read-only. Use a sandbox key for writes."
   },
   "mandatory": {
+    "intro": "Your team asks everyone to connect these apps. Each one uses your own account.",
     "personal": "Each member connects their own account for a required app.",
     "team": "Mandatory for the whole team",
     "organization": "Mandatory for the whole organisation",

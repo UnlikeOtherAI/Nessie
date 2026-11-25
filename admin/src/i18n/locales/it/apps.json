@@ -443,11 +443,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Consulta contatti, prodotti e ordini di vendita di Odoo."
+        "description": "Cerca e aggiorna i record di Odoo e conferma gli ordini con i tuoi permessi Odoo."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Consulta proprietà, traffico e report di Google Analytics 4."
+        "description": "Esegui report GA4 e gestisci proprietà, stream di dati ed eventi chiave."
       }
     },
     "footerLead": "Cerchi qualcos’altro?",
@@ -675,6 +675,7 @@
     "setup": "Le chiavi di produzione consentono solo la lettura. Per le modifiche usa una chiave sandbox."
   },
   "mandatory": {
+    "intro": "Il tuo team chiede a tutti di collegare queste app. Ognuna usa il tuo account personale.",
     "personal": "Ogni membro collega il proprio account all’app obbligatoria.",
     "team": "Obbligatoria per tutto il team",
     "organization": "Obbligatoria per tutta l’organizzazione",
