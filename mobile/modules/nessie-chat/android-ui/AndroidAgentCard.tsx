@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ActivityIndicator, Alert, Pressable, Switch, TextInput, View } from 'react-native'
+import { ActivityIndicator, Switch, TextInput, View } from 'react-native'
 import {
   AGENT_CARD_DEFAULT_INPUT_MAX_CHARS,
   AGENT_CARD_OWN_ANSWER_MAX_CHARS,
@@ -13,14 +13,15 @@ import {
   type PresentedAgentCardBlock,
 } from '@nessie/schemas/chat-cards'
 import { CardButton, CardPanel, CardText, WebCardButton, cardStyles, openCardLink } from './CardControls'
-import { ChatAttachment } from './ConversationMedia'
+import { ChatAttachment, ChatSheet } from './ConversationMedia'
+import type { CardTheme } from './card-theme'
 import { agentCardForm, cardField, cardPressBody, chooseCardAnswer, chosenValues, requiresWebAgentCard, typeCardAnswer,
-  type CardAction, type CardAnswer, type CardForm, type CardPalette, type CardRecord } from './card-model'
+  type CardAction, type CardAnswer, type CardForm, type CardRecord } from './card-model'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 
 type AgentCardPresentationProps = {
-  palette: CardPalette
+  palette: CardTheme
   navigate: (path: string) => void
   openInWeb?: () => void
   renderMarkdown?: (text: string) => ReactNode
@@ -53,10 +54,10 @@ export function AndroidAgentCard({ session, cardId, message, palette, ...present
   }, [read])
   if (query.kind === 'ready' && query.card.status === 'cancelled' && query.card.service?.key === 'mail') return null
   return <CardPanel palette={palette}>
-    {query.kind === 'loading' ? <ActivityIndicator color={palette.accent} /> : null}
+    {query.kind === 'loading' ? <ActivityIndicator color={palette.link} /> : null}
     {query.kind === 'error' ? <>
       <View accessibilityRole="alert">
-        <CardText palette={palette}>{chatText(palette, 'Could not load this card.')}</CardText>
+        <CardText palette={palette} semantic="danger">{chatText(palette, 'Could not load this card.')}</CardText>
       </View>
       <CardButton palette={palette} label={chatText(palette, 'Try again')} onPress={() => {
         setQuery({ kind: 'loading' })
@@ -69,7 +70,7 @@ export function AndroidAgentCard({ session, cardId, message, palette, ...present
   </CardPanel>
 }
 
-function cardStatus(card: AgentCardPresenter, palette: CardPalette) {
+function cardStatus(card: AgentCardPresenter, palette: CardTheme) {
   const status = card.status
   if (status === 'resolved') return chatText(palette, card.chatAnswer ? 'Answered in chat' : 'Answered')
   if (status === 'cancelled') return chatText(palette, card.chatAnswer ? 'Closed in chat' : 'Cancelled')
@@ -83,6 +84,7 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
 }) {
   const [form, setForm] = useState(() => agentCardForm(card))
   const [busy, setBusy] = useState(false)
+  const [confirmation, setConfirmation] = useState<CardAction | null>(null)
   const [issue, setIssue] = useState(false)
   const [fieldIssues, setFieldIssues] = useState<Record<string, 'Required' | 'Check this field.'>>({})
   const pressing = useRef(false)
@@ -144,10 +146,7 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
   const requestPress = (action: CardAction, answers = form) => {
     if (disabled || pressing.current) return
     if (action.style !== 'danger') { void press(action, answers); return }
-    Alert.alert(action.label, undefined, [
-      { text: chatText(palette, 'Cancel'), style: 'cancel' },
-      { text: action.label, style: 'destructive', onPress: () => { void press(action, answers) } },
-    ], { cancelable: true })
+    setConfirmation(action)
   }
   const markdown = (text: string) => renderMarkdown?.(text) ?? <CardText palette={palette}>{text}</CardText>
   const choice = (block: Extract<PresentedAgentCardBlock, { type: 'choice' }>) => {
@@ -197,13 +196,17 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
         content = <>
           {block.nodes.map(node => <View key={node.id} style={cardStyles.column}>
             <CardText palette={palette} tone="title">{node.label}</CardText>
-            <CardText palette={palette} tone="caption">{chatText(palette, diagramStatus[node.status])}</CardText>
+            <CardText palette={palette} tone="caption" semantic={node.status === 'ready' ? undefined : 'warning'}>
+              {chatText(palette, diagramStatus[node.status])}
+            </CardText>
             <CardText palette={palette}>{node.detail}</CardText>
           </View>)}
           {block.edges.map((edge, row) => <View key={row} style={cardStyles.column}>
             <CardText palette={palette} tone="title">{edge.label}</CardText>
             <CardText palette={palette} tone="caption">{labels.get(edge.from)} → {labels.get(edge.to)}</CardText>
-            <CardText palette={palette} tone="caption">{chatText(palette, diagramStatus[edge.status])}</CardText>
+            <CardText palette={palette} tone="caption" semantic={edge.status === 'ready' ? undefined : 'warning'}>
+              {chatText(palette, diagramStatus[edge.status])}
+            </CardText>
             <CardText palette={palette}>{edge.detail}</CardText>
           </View>)}
         </>
@@ -242,7 +245,7 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
     const error = cardField(fieldIssues, key)
     return <View style={cardStyles.column} key={key}>
       {content}
-      {error ? <View accessibilityRole="alert"><CardText palette={palette} tone="caption">
+      {error ? <View accessibilityRole="alert"><CardText palette={palette} tone="caption" semantic="danger">
         {chatText(palette, error)}
       </CardText></View> : null}
     </View>
@@ -253,7 +256,9 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
     {card.service?.label ? <CardText palette={palette} tone="caption">{card.service.label}</CardText> : null}
     <CardText palette={palette} tone="title">{card.title}</CardText>
     {card.subtitle ? <CardText palette={palette}>{card.subtitle}</CardText> : null}
-    <CardText palette={palette} tone="caption">{cardStatus(card, palette)}</CardText>
+    <CardText palette={palette} tone="caption" semantic={card.status === 'expired' ? 'warning' : undefined}>
+      {cardStatus(card, palette)}
+    </CardText>
     {open && card.action === 'none' && card.waitingFor.length ? <CardText palette={palette} tone="caption">
       {card.waitingFor.join(', ')}
     </CardText> : null}
@@ -268,11 +273,19 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
     {canRespond ? <View style={cardStyles.row}>
       {card.actions.filter(action => !quick || action !== submit).map(action => <CardButton key={action.key}
         palette={palette} label={action.label} primary={action.style === 'primary'} disabled={busy}
+        semantic={action.style === 'danger' ? 'danger' : undefined}
         onPress={() => requestPress(action)} />)}
-      {busy ? <ActivityIndicator color={palette.accent} /> : null}
+      {busy ? <ActivityIndicator color={palette.link} /> : null}
     </View> : null}
+    {confirmation ? <ChatSheet title={confirmation.label} palette={palette}
+      closeLabel={chatText(palette, 'Cancel')} close={() => setConfirmation(null)}>
+      <CardButton palette={palette} label={confirmation.label} semantic="danger" onPress={() => {
+        setConfirmation(null)
+        void press(confirmation, form)
+      }} />
+    </ChatSheet> : null}
     {issue ? <View style={cardStyles.column} accessibilityRole="alert">
-      <CardText palette={palette}>
+      <CardText palette={palette} semantic="danger">
         {chatText(palette, 'Could not complete this action. Check the details and try again.')}
       </CardText>
       <WebCardButton palette={palette} open={openInWeb} />
@@ -280,23 +293,22 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
   </>
 }
 
-function CardDisclosure({ label, palette, children }: { label: string; palette: CardPalette; children: ReactNode }) {
+function CardDisclosure({ label, palette, children }: { label: string; palette: CardTheme; children: ReactNode }) {
   const [expanded, setExpanded] = useState(false)
   return <View style={cardStyles.column}>
-    <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
-      style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => setExpanded(current => !current)}>
-      <CardText palette={palette} tone="title">{label}</CardText>
-    </Pressable>
+    <CardButton label={label} palette={palette} expanded={expanded} onPress={() => setExpanded(current => !current)} />
     {expanded ? children : null}
   </View>
 }
 
-function CardInput({ block, palette, value, disabled, settled, onChange }: { block: InputBlock; palette: CardPalette;
+function CardInput({ block, palette, value, disabled, settled, onChange }: { block: InputBlock; palette: CardTheme;
   value?: CardAnswer; disabled: boolean; settled: boolean; onChange: (next: CardAnswer) => void }) {
   const [expanded, setExpanded] = useState(false)
   if (block.input === 'checkbox') return <View style={cardStyles.row}>
     <CardText palette={palette}>{block.label}</CardText>
-    <Switch accessibilityLabel={block.label} value={value === true} onValueChange={onChange} disabled={disabled} />
+    <Switch accessibilityLabel={block.label} value={value === true} onValueChange={onChange} disabled={disabled}
+      trackColor={{ false: palette.divider, true: palette.link }}
+      thumbColor={value === true ? palette.surface : palette.textMuted} />
   </View>
   const option = block.options?.find(item => item.value === value)
   const text = typeof value === 'string' || typeof value === 'number' ? String(value) : ''
@@ -304,11 +316,9 @@ function CardInput({ block, palette, value, disabled, settled, onChange }: { blo
     <CardText palette={palette} tone="title">{block.label}</CardText>
     {settled ? <CardText palette={palette}>{option?.label ?? text}</CardText>
       : block.input === 'select' ? <>
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled, expanded }}
-          style={{ minHeight: 44, justifyContent: 'center' }} disabled={disabled}
-          onPress={() => setExpanded(current => !current)}>
-          <CardText palette={palette}>{option?.label ?? chatText(palette, 'Select')}</CardText>
-        </Pressable>
+        <CardButton label={option?.label ?? chatText(palette, 'Select')} palette={palette}
+          accessibilityLabel={`${block.label}, ${option?.label ?? chatText(palette, 'Select')}`}
+          disabled={disabled} expanded={expanded} onPress={() => setExpanded(current => !current)} />
         {expanded ? <>
           <CardButton palette={palette} label={chatText(palette, 'Select')} disabled={disabled}
             onPress={() => { onChange(''); setExpanded(false) }} />
@@ -326,12 +336,17 @@ function CardInput({ block, palette, value, disabled, settled, onChange }: { blo
 }
 
 function CardEntry({ palette, label, value, placeholder, disabled, maxLength, secret, multiline, numeric,
-  onChange }: { palette: CardPalette; label: string; value: string; placeholder?: string; disabled: boolean;
+  onChange }: { palette: CardTheme; label: string; value: string; placeholder?: string; disabled: boolean;
   maxLength: number; secret?: boolean; multiline?: boolean; numeric?: boolean; onChange: (value: string) => void }) {
-  return <TextInput accessibilityLabel={label} style={[cardStyles.input,
-    { color: palette.ink ?? '#202124', borderColor: palette.muted ?? '#6b7280' }]}
-    value={value} onChangeText={onChange} autoCorrect={secret ? false : undefined} editable={!disabled}
-    placeholder={placeholder} placeholderTextColor={palette.muted} maxLength={maxLength}
+  const [focused, setFocused] = useState(false)
+  return <TextInput accessibilityLabel={label} accessibilityState={{ disabled }} style={[cardStyles.input,
+    { color: disabled ? palette.textMuted : palette.text,
+      borderColor: focused && !disabled ? palette.link : palette.divider, backgroundColor: palette.controlSurface }]}
+    value={value} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onChangeText={onChange}
+    autoCorrect={secret ? false : undefined} editable={!disabled}
+    placeholder={placeholder} placeholderTextColor={palette.textMuted} maxLength={maxLength}
+    cursorColor={palette.link} selectionColor={palette.contentSelection} selectionHandleColor={palette.link}
+    underlineColorAndroid="transparent"
     autoCapitalize={secret || numeric ? 'none' : undefined} secureTextEntry={secret}
     autoComplete={secret ? 'off' : undefined} importantForAutofill={secret ? 'no' : undefined}
     keyboardType={numeric ? 'numeric' : 'default'} multiline={multiline} />
