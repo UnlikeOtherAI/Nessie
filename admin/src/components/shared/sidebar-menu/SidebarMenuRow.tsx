@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
@@ -6,6 +6,7 @@ import { Icon, type IconName } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
 import type { SidebarMenuAction, SidebarMenuRow } from './model'
+import { useContextAction } from '../../overlays/useContextAction'
 import { SidebarRowMenu, SidebarRowMenuTrigger } from './SidebarRowMenu'
 
 type SidebarMenuRowShellProps = {
@@ -55,6 +56,7 @@ const InlineAction = ({ action }: { action: SidebarMenuAction }) => (
  */
 export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, shape }: SidebarMenuRowShellProps) => {
   const { expansion, prewarm, starActionsInMenu, touch } = useSidebarMenu()
+  const contextAction = useContextAction(row.label, row.contextAction)
   const hasDisclosure = rowHasDisclosure(row)
   const startDisclosure = rowHasStartDisclosure(row)
   // A row with nothing under it, in a list whose rows carry a mark, draws its
@@ -113,8 +115,10 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     </>
   )
 
+  const prewarmHandlers = row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : undefined
+  const gestures = contextAction.gestures ?? row.gestures
   const pressProps = {
-    ...row.gestures,
+    ...gestures,
     ...row.data,
     'aria-current': sidebarAriaCurrent(current),
     'aria-label': row.ariaLabel,
@@ -122,7 +126,11 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     'data-menu-part': 'link',
     'data-testid': row.testId,
     title: row.title,
-    ...(row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : {}),
+    ...prewarmHandlers,
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      gestures?.onPointerDown?.(event)
+      prewarmHandlers?.onPointerDown?.()
+    },
   }
 
   const disclosure = (
@@ -182,6 +190,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
           ? <SidebarRowMenu items={menu.items} label={menu.label} rowId={row.id} />
           : <SidebarRowMenuTrigger label={menu.label} onOpen={menu.onOpen} />
       ) : null}
+      {contextAction.menu}
       {dragHandle}
       {hasDisclosure && !startDisclosure ? disclosure : null}
     </div>

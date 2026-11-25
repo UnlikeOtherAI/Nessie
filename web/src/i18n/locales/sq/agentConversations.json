@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Shënoji të gjitha si të lexuara",
+    "text": "Në menynë Kanalet, hapni Temat ose Mesazhet e palexuara dhe zgjidhni «Shënoji të gjitha si të lexuara» në krye. Mund të klikoni edhe me të djathtën mbi një element të menysë për të zeruar numrin e mesazheve të palexuara."
+  },
   "intro": "Punoni me një agjent ashtu si punoni me një koleg: pyesni në një bisedë ose kanal, ai e kryen punën dhe përgjigjet aty. Ndërsa punon, mund ta shikoni, t’i shtoni diçka që duhet të dijë, ose ta ndaloni. Kur i duhet një vendim, ju pyet me një kartelë.",
   "where": {
     "title": "Ku e gjeni",

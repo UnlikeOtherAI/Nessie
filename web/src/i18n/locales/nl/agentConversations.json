@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Alles als gelezen markeren",
+    "text": "Open Threads of Ongelezen berichten in het menu Kanalen en kies bovenaan ‘Alles als gelezen markeren’. Je kunt ook met de rechtermuisknop op een menu-item klikken om de teller voor ongelezen berichten van dat item op nul te zetten."
+  },
   "intro": "Je werkt met een agent zoals je met een collega werkt: je vraagt het in een gesprek of een kanaal, hij doet het werk en antwoordt daar. Terwijl hij werkt, kun je meekijken, iets toevoegen dat hij moet weten, of hem stoppen. Als hij een beslissing nodig heeft, vraagt hij dat je op een kaart.",
   "where": {
     "title": "Waar je het vindt",

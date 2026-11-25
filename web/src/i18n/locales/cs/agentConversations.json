@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Označení všeho jako přečteného",
+    "text": "V nabídce Kanály otevřete Vlákna nebo Nepřečtené zprávy a nahoře zvolte „Označit vše jako přečtené“. Kliknutím pravým tlačítkem na položku nabídky můžete vynulovat její počet nepřečtených zpráv."
+  },
   "intro": "S agentem pracujete stejně jako s kolegou: zeptáte se v konverzaci nebo v kanálu, agent práci udělá a odpoví tam. Během práce můžete sledovat postup, doplnit, co by měl vědět, nebo ho zastavit. Pokud potřebuje rozhodnutí, zeptá se vás na kartě.",
   "where": {
     "title": "Kde to najdete",

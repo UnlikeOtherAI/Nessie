@@ -8,10 +8,14 @@ export const useFixtureMenuInput = (): ChannelsMenuInput => {
   const { t: agents } = useTranslation('agents')
   const { t: common } = useTranslation('common')
   const { t: conversations } = useTranslation('agentConversations')
+  const { t: inbox } = useTranslation('inbox')
   const { t: shell } = useTranslation('shell')
   return {
     attentionCountByProjectId: new Map(), collapsedProjectIds: new Set(),
     currentChannelId: 'local-chat', getPresence: () => null,
+    markReadAction: () => ({
+      disabled: true, icon: 'check', id: 'mark-all-read', label: inbox('markAllRead'), onPress: () => undefined,
+    }),
     openFromMenu: () => undefined,
     onNavigateAgent: () => undefined, onNavigateChannel: () => undefined,
     onNavigateDm: () => undefined, onNavigateNewConversation: () => undefined,

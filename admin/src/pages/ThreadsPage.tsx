@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { useAgents } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
+import { useBulkRead } from '../facades/threads/bulk-read'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useThreadActivityPage } from '../facades/threads/activity-hooks'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -26,6 +27,7 @@ export const ThreadsPage = () => {
   const { data: agents = [] } = useAgents()
   const { data: channels = [] } = useChannels()
   const { data: users = [] } = useUsers()
+  const bulkRead = useBulkRead()
   const items = list.items
   const headerActions: PageHeaderAction[] = [{
     checked: unreadOnly,
@@ -35,6 +37,13 @@ export const ThreadsPage = () => {
     onChange: toggleUnreadOnly,
     priority: 80,
     title: t('threads.unreadOnlyDescription'),
+  }, {
+    collapse: 'never',
+    disabled: bulkRead.isPending || !activity.data?.data.unreadTotal,
+    id: 'mark-all-read',
+    label: t('markAllRead'),
+    onSelect: () => bulkRead.markAllRead({ kind: 'threads' }),
+    priority: 70,
   }]
 
   // The inbox is no conversation of its own: a research card here opens its

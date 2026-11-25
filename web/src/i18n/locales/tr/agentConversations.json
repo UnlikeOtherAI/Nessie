@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Tümünü okundu olarak işaretle",
+    "text": "Kanallar menüsünden Konular veya Okunmamış mesajlar bölümünü açıp üstteki “Tümünü okundu olarak işaretle” seçeneğini kullanın. Bir menü öğesine sağ tıklayarak o öğenin okunmamış mesaj sayacını da sıfırlayabilirsiniz."
+  },
   "intro": "Bir ajanla bir meslektaşınızla çalışır gibi çalışırsınız: bir sohbette ya da kanalda sorarsınız, o işi yapar ve yanıtını orada verir. Çalışırken izleyebilir, bilmesi gereken bir şey ekleyebilir ya da onu durdurabilirsiniz. Bir karar gerektiğinde, bunu bir kartta size sorar.",
   "where": {
     "title": "Nerede bulunur",

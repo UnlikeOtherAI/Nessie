@@ -224,6 +224,97 @@ const readColumn = (node) => {
   }
 }
 
+const verifyBulkRead = async (page, menu, directory, desktop) => {
+  await page.route('**/api/**', unreadFixture.respond)
+  let unread = unreadMessages
+  let unreadThreads = 5
+  const writes = []
+  await page.route('**/api/**', async (route) => {
+    const request = route.request()
+    const { pathname } = new URL(request.url())
+    if (pathname === '/api/threads/activity') {
+      return route.fulfill({ json: { data: { hasMore: false, items: [], unreadTotal: unreadThreads } } })
+    }
+    if (pathname === '/api/channels/unread') {
+      return route.fulfill({ json: { data: { items: unread } } })
+    }
+    if (pathname === '/api/channels') {
+      return route.fulfill({ json: { data: channels.map((channel) => ({
+        ...channel, unreadCount: unread.find((item) => item.channelId === channel.id)?.unreadCount ?? 0,
+      })) } })
+    }
+    if (pathname === '/api/channels/unread/read' || pathname === '/api/threads/activity/read') {
+      const body = request.postDataJSON()
+      writes.push({ path: pathname, body })
+      if (pathname === '/api/threads/activity/read') unreadThreads = 0
+      else unread = body.channelIds ? unread.filter((item) => !body.channelIds.includes(item.channelId)) : []
+      return route.fulfill({ json: { data: { ok: true } } })
+    }
+    return route.fallback()
+  })
+  const channelPath = desktop ? unreadInboxState.path : '/channels'
+  await page.goto(`${ADMIN_URL}${channelPath}`, { waitUntil: 'domcontentloaded' })
+  const threads = menu.getByRole('button', { name: /^Threads/ })
+  if (desktop) {
+    const project = menu.getByText('Delivery', { exact: true })
+    await project.waitFor()
+    assert.equal(await project.evaluate((label) => getComputedStyle(label.closest('.sidebar-menu')).userSelect), 'none')
+    const channel = menu.getByRole('button', { name: /^Design review/ })
+    const label = channel.locator('[data-menu-part="label"]')
+    const box = await label.boundingBox()
+    assert.ok(box)
+    await page.mouse.move(box.x + 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 })
+    // Release outside the row to avoid a click after the drag.
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height + 5)
+    await page.mouse.up()
+    assert.equal(await page.evaluate(() => window.getSelection()?.toString()), '')
+    await channel.click({ button: 'right' })
+    const action = page.getByRole('menuitem', { name: 'Mark all as read' })
+    await action.waitFor()
+    await page.screenshot({ path: resolve(directory, 'channel-read-menu.png') })
+    await page.keyboard.press('Escape')
+    assert.equal(writes.length, 0)
+    await channel.focus()
+    await channel.press('Shift+F10')
+    await Promise.all([
+      page.waitForResponse((response) => response.url().endsWith('/api/channels/unread/read')),
+      action.click(),
+    ])
+    assert.deepEqual(writes[0], { path: '/api/channels/unread/read', body: { channelIds: [ids.designReview] } })
+    await page.waitForFunction(() =>
+      document.querySelector('[data-menu-label="Unread messages"] [data-menu-part="unread"]')?.textContent === '1')
+
+    await threads.click({ button: 'right' })
+    await action.waitFor()
+    await page.keyboard.press('Escape')
+    assert.equal(writes.length, 1)
+  }
+  await threads.click()
+  await page.waitForURL((url) => url.pathname === '/threads')
+  const markAll = page.getByRole('button', { name: 'Mark all as read', exact: true }).filter({ visible: true })
+  await markAll.waitFor()
+  await page.screenshot({ path: resolve(directory, 'threads-mark-all-read.png') })
+  await Promise.all([
+    page.waitForResponse((response) => new URL(response.url()).pathname === '/api/threads/activity'
+      && response.request().method() === 'GET'),
+    markAll.click(),
+  ])
+  assert.deepEqual(writes.at(-1), { path: '/api/threads/activity/read', body: {} })
+
+  if (!desktop) {
+    await page.goto(`${ADMIN_URL}${channelPath}`, { waitUntil: 'domcontentloaded' })
+  }
+  await menu.getByRole('button', { name: /^Unread messages/ }).click()
+  await page.waitForURL((url) => url.pathname === '/unread-messages')
+  await markAll.waitFor()
+  await page.screenshot({ path: resolve(directory, 'messages-mark-all-read.png') })
+  await markAll.click()
+  await page.getByText('You are all caught up', { exact: true }).waitFor()
+  assert.deepEqual(writes.at(-1), { path: '/api/channels/unread/read', body: {} })
+}
+
 const capture = async (context, viewportName, state, unanswered) => {
   const page = await context.newPage()
   page.setDefaultTimeout(60_000)
@@ -320,6 +411,17 @@ try {
     try {
       const states = (viewportName === 'desktop' ? DESKTOP_STATES : PHONE_STATES)
         .filter((state) => !only || only.includes(state.name))
+      if (viewportName !== 'phone-shell' && (!only || only.includes('channels-bulk-read'))) {
+        const page = await context.newPage()
+        try {
+          const directory = resolve(output, viewportName)
+          await mkdir(directory, { recursive: true })
+          await verifyBulkRead(page, page.locator(`${ASIDE}:visible`).first(), directory, viewportName === 'desktop')
+          console.log(`sidebar menus [${label}] ${viewportName}/channels-bulk-read: passed`)
+        } finally {
+          await page.close()
+        }
+      }
       for (const state of states) {
         const result = await capture(context, viewportName, state, fixture.unanswered)
         captures.push(result)

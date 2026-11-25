@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Označavanje svega kao pročitanog",
+    "text": "U meniju Kanali otvorite Niti ili Nepročitane poruke i na vrhu odaberite „Označi sve kao pročitano“. Možete i desnim klikom na stavku menija poništiti njen broj nepročitanih poruka."
+  },
   "intro": "Radite s agentom kao što radite s kolegom: pitate u razgovoru ili na kanalu, on obavi posao i odgovara tu. Dok radi, možete pratiti, dodati nešto što treba da zna ili ga zaustaviti. Kad mu treba odluka, pita vas na kartici.",
   "where": {
     "title": "Gdje ga pronaći",
