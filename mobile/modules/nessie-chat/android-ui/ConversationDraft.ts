@@ -8,6 +8,7 @@ type ChatMediaModule = {
   newId(): string
   copy(text: string): Promise<void>
   pick(photosAndVideos: boolean): Promise<ChatMediaSelection | null>
+  openPreview(uri: string, mimeType: string): Promise<boolean>
   startRecording(owner: string): Promise<void>
   stopRecording(owner: string): Promise<ChatMediaSelection | null>
   discardRecording(owner: string, uri: string | null): Promise<void>

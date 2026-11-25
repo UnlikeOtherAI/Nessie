@@ -3,7 +3,9 @@ import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleS
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import emojiCatalog from '../ios/Emoji.json'
 import { type ChatRecord, records, string } from './conversation-model'
+import { chatMedia } from './ConversationDraft'
 import { useChatForeground } from './foreground'
+import { type InlineToken, parseInlineMarkdown } from './inline-markdown'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 import { describeError } from './useTranscript'
@@ -11,25 +13,20 @@ import { describeError } from './useTranscript'
 export type ConversationPalette = Readonly<Record<string, string>>
 
 export function InlineChatMarkdown({ text, palette }: { text: string; palette: ConversationPalette }) {
-  const pattern = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`/g
-  const parts: ReactNode[] = []
-  let offset = 0
-  for (const match of text.matchAll(pattern)) {
-    const start = match.index!
-    parts.push(text.slice(offset, start))
-    offset = start + match[0].length
-    const [, label, href, bold, italic, code] = match
-    if (href) {
-      parts.push(<Text key={start} accessibilityRole="link" style={{ color: palette.accent, textDecorationLine: 'underline' }}
-        onPress={() => { void Linking.openURL(href).catch(() => undefined) }}>{label}</Text>)
-    } else {
-      parts.push(<Text key={start} style={bold ? styles.bold : italic ? styles.italic : styles.code}>
-        {bold ?? italic ?? code}
-      </Text>)
+  const draw = (token: InlineToken, key: number): ReactNode => {
+    switch (token.kind) {
+      case 'text': return token.value
+      case 'code': return <Text key={key} style={styles.code}>{token.value}</Text>
+      case 'strong': return <Text key={key} style={styles.bold}>{token.children.map(draw)}</Text>
+      case 'emphasis': return <Text key={key} style={styles.italic}>{token.children.map(draw)}</Text>
+      case 'link': return <Text key={key} accessibilityRole="link"
+        style={{ color: palette.accent, textDecorationLine: 'underline' }}
+        onPress={() => { void Linking.openURL(token.href).catch(() => undefined) }}>{token.children.map(draw)}</Text>
     }
   }
-  parts.push(text.slice(offset))
-  return <Text selectable style={[styles.messageText, { color: palette.ink }]}>{parts}</Text>
+  return <Text selectable style={[styles.messageText, { color: palette.ink }]}>
+    {parseInlineMarkdown(text).map(draw)}
+  </Text>
 }
 
 export function ChatSheet({ title, palette, close, busy, children }: {
@@ -64,8 +61,8 @@ export function ChatButton({ palette, label, accessibilityLabel, onPress, disabl
   </Pressable>
 }
 
-export function ChatAttachment({ api, file, palette }: {
-  api: ChatSession; file: ChatRecord; palette: ConversationPalette
+export function ChatAttachment({ api, file, palette, onOpenInWeb }: {
+  api: ChatSession; file: ChatRecord; palette: ConversationPalette; onOpenInWeb?: () => void
 }) {
   const focused = useChatForeground()
   const id = string(file.id)
@@ -92,36 +89,46 @@ export function ChatAttachment({ api, file, palette }: {
     if (!focused) setPreview('')
   }, [focused])
 
-  const open = () => {
+  const fallback = () => onOpenInWeb ? onOpenInWeb() : setError(chatText(palette, 'Try again'))
+  const open = async (share: boolean) => {
     if (!focused || !id || openBusy.current) return
     openBusy.current = true
     setBusy(true)
     setError('')
     const image = mimeType.startsWith('image/')
     const version = focusVersion.current
-    void api.download(path, fileName, mimeType || undefined, image ? 'preview' : 'open').then(uri => {
-      if (image && version === focusVersion.current) setPreview(uri)
-    }).catch(cause => {
+    try {
+      const uri = await api.download(path, fileName, mimeType || undefined, share ? 'open' : 'preview')
+      if (share || version !== focusVersion.current) return
+      if (image) { setPreview(uri); return }
+      const opened = await chatMedia?.openPreview(uri, mimeType).catch(() => false)
+      if (!opened && version === focusVersion.current) fallback()
+    } catch (cause) {
       setError(describeError(cause, chatText(palette, 'Try again')))
-    }).finally(() => { openBusy.current = false; setBusy(false) })
+    } finally { openBusy.current = false; setBusy(false) }
   }
 
   return <View>
-    <Pressable accessibilityRole="button" accessibilityLabel={fileName} accessibilityState={{ busy, disabled: !id }}
-      disabled={busy || !id} onPress={open} style={styles.attachment}>
-      {thumbnail ? <Image accessible={false} resizeMode="contain" source={{ uri: thumbnail }} style={styles.thumbnail} /> :
-        <Text style={{ color: palette.ink }}>{fileName}</Text>}
-      {busy ? <ActivityIndicator color={palette.accent} /> : null}
-    </Pressable>
+    <View style={styles.attachmentRow}>
+      <Pressable accessibilityRole="button" accessibilityLabel={fileName} accessibilityState={{ busy, disabled: !id }}
+        disabled={busy || !id} onPress={() => { void open(false) }} style={styles.attachment}>
+        {thumbnail ? <Image accessible={false} resizeMode="contain" source={{ uri: thumbnail }} style={styles.thumbnail} /> :
+          <Text style={{ color: palette.ink }}>{fileName}</Text>}
+        {busy ? <ActivityIndicator color={palette.accent} /> : null}
+      </Pressable>
+      <ChatButton palette={palette} icon="share" label={chatText(palette, 'Share')}
+        disabled={busy || !id} onPress={() => { void open(true) }} />
+    </View>
     {error ? <Text accessibilityRole="alert" style={{ color: palette.ink }}>{error}</Text> : null}
     {focused && preview ? <ChatSheet title={fileName} palette={palette} close={() => setPreview('')}>
-      <Image accessibilityLabel={fileName} resizeMode="contain" source={{ uri: preview }} style={styles.preview} />
+      <Image accessibilityLabel={fileName} resizeMode="contain" source={{ uri: preview }} style={styles.preview}
+        onError={() => { setPreview(''); fallback() }} />
     </ChatSheet> : null}
   </View>
 }
 
-export function MessageAttachments({ api, messageId, palette }: {
-  api: ChatSession; messageId: string; palette: ConversationPalette
+export function MessageAttachments({ api, messageId, palette, onOpenInWeb }: {
+  api: ChatSession; messageId: string; palette: ConversationPalette; onOpenInWeb?: () => void
 }) {
   const focused = useChatForeground()
   const [files, setFiles] = useState<ChatRecord[]>([])
@@ -137,7 +144,8 @@ export function MessageAttachments({ api, messageId, palette }: {
     })
     return () => { current = false }
   }, [api, fallback, focused, messageId])
-  return <View>{files.map(file => <ChatAttachment key={string(file.id)} api={api} file={file} palette={palette} />)}
+  return <View>{files.map(file => <ChatAttachment key={string(file.id)} api={api} file={file} palette={palette}
+    onOpenInWeb={onOpenInWeb} />)}
     {error ? <Text style={{ color: palette.muted }}>{error}</Text> : null}
   </View>
 }
@@ -203,7 +211,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52 },
   heading: { fontSize: 18, fontWeight: '700', flexShrink: 1 },
   button: { minWidth: 44, minHeight: 44, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' },
-  attachment: { minHeight: 44, alignItems: 'flex-start', justifyContent: 'center', paddingVertical: 4, gap: 4 },
+  attachmentRow: { flexDirection: 'row', alignItems: 'center' },
+  attachment: { flex: 1, minHeight: 44, alignItems: 'flex-start', justifyContent: 'center', paddingVertical: 4, gap: 4 },
   thumbnail: { width: 220, height: 140, maxWidth: '100%', borderRadius: 8 },
   preview: { width: '100%', height: 320 },
   field: { minHeight: 44, paddingHorizontal: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: '#888' },
