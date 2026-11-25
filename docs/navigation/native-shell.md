@@ -75,7 +75,9 @@ alerts, Focus and the account menu, on every tablet route. The hosted admin owns
 the existing SidebarRail and its creation menu; it hides its duplicate team,
 Focus and bottom-left account triggers and the web top bar. The account menu
 continues through the canonical hidden web anchor at the top right.
-On iOS, a shell advertising `teamPicker: 1` presents the team directory in a SwiftUI sheet.
+A shell advertising `teamPicker: 1` presents the team directory in a SwiftUI sheet on iOS
+or a system modal sheet on Android. Android Back and a downward drag on the
+sheet handle dismiss it when no team switch is running.
 The installed shell issues a document epoch and accepts updates from the admin origin.
 The open switcher resolves a row against its current directory and retires the sheet when its team context ends.
 Other shells open the Teams popover below the toolbar at the native button’s left edge.
