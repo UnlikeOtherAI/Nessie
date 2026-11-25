@@ -59,6 +59,7 @@
     "title": "Businesses and locations",
     "text": [
       "Go to <strong>Businesses</strong> › <strong>All</strong> and press <strong>Add business</strong>. A business record has <strong>Details</strong>, <strong>Next steps</strong> and <strong>Relationships</strong>. When your CRM has the corresponding record types set up, <strong>People</strong> and <strong>Locations</strong> show its staff and sites. Under <strong>Locations</strong>, <strong>Add location</strong> records a shop, office or site.",
+      "Use the controls below the list to browse more businesses and locations in your team.",
       "Open <strong>Relationships</strong> to view or link existing records. Each <strong>Relationship</strong> reads as one sentence showing who relates to whom: <strong>Contacts → works at → Harbour Bakery</strong>. Press <strong>Choose from Contacts</strong>, choose the person, then check <strong>This will link</strong> before pressing <strong>Link record</strong>. <strong>Change</strong> reopens the search; <strong>Cancel</strong> closes it without adding a link. Some relationships let you choose a record type first. <strong>Unlink</strong> removes only the link and keeps the record. Relationship names and record types come from your CRM. Definitions with identical names keep separate links; check the records linked below, and ask a CRM administrator if you are unsure which definition to use. To browse all records of the current type, open <strong>Details</strong> → <strong>Open record directory</strong>."
     ]
   },
