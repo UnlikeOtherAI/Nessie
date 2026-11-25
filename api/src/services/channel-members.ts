@@ -5,6 +5,7 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
 
 import { emitAuditEvent } from './audit.js'
+import { admitChannelMember, pendingRequestWhere } from './channel-access-requests.js'
 
 /**
  * Changing who is in a channel is a disclosure decision, so it takes the same
@@ -140,19 +141,10 @@ export const addMemberToChannel = async (
   }, { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
   if (!people.some(person => person.userId === input.userId)) return { kind: 'target_not_in_organization' }
 
-  const added = await prisma.channelMember.createMany({
-    data: [{ channelId: input.channelId, userId: input.userId }], skipDuplicates: true,
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid FOR UPDATE`
+    await admitChannelMember(tx, actorContext, input.channelId, input.userId)
   })
-  if (added.count) {
-    await emitAuditEvent(prisma, {
-      actorContext,
-      action: 'channel.member_added',
-      resourceId: input.channelId,
-      resourceType: 'channel',
-      outcome: 'success',
-      metadata: { memberUserId: input.userId },
-    })
-  }
   return { kind: 'changed' }
 }
 
@@ -180,8 +172,14 @@ export const removeMemberFromChannel = async (
     if (refusal) return refusal
   }
 
-  await prisma.channelMember.deleteMany({
-    where: { channelId: input.channelId, userId: input.userId },
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid FOR UPDATE`
+    const removed = await tx.channelMember.deleteMany({ where: { channelId: input.channelId, userId: input.userId } })
+    if (removed.count) {
+      // A request followed by a separate invitation cannot restore access after leaving.
+      await tx.message.updateMany({ where: pendingRequestWhere(input.channelId, input.userId),
+        data: { metadata: { channelAccess: 'requestClosed' } } })
+    }
   })
   await emitAuditEvent(prisma, {
     actorContext,

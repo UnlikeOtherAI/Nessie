@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Otvorte verejný kanál a vyberte možnosť pripojiť sa. Súkromný kanál nájdite vo vyhľadávaní a požiadajte o prístup. Prístup môže udeliť ktorýkoľvek člen kanála. V konverzácii ostane záznam o tom, kto požiadal o prístup a kto ho udelil.",
     "title": "Agenti v kanáli",
     "items": [
       "Ak kanál vyzerá prázdny, otvorte v ňom <strong>Neprečítané správy</strong> a nájdete konverzácie s neprečítanými správami.",

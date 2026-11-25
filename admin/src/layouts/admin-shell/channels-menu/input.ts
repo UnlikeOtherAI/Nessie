@@ -57,6 +57,7 @@ export type ChannelsMenuInput = {
   sidebarGroupDms: SidebarGroupDm[]
   sidebarPeople: SidebarPerson[]
   sidebarProductAssistants: SidebarProductAssistant[]
+  lockedChannels?: import('@nessie/schemas').LockedChannelDoor[]
   standaloneChannels: ChannelRecord[]
   starredAgentIds: Set<string>
   starredChannelIds: Set<string>

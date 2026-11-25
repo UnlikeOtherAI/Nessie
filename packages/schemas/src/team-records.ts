@@ -240,11 +240,14 @@ export type ProjectDirectoryEntry = z.infer<typeof ProjectDirectoryEntrySchema>
 
 /**
  * One row of a channel directory or single-channel read for a non-member.
- * Matches the project-directory pattern: a non-member of a protected standard
- * channel sees name, description, visibility and members and nothing else.
- * A member (or an admin who can manage the channel) receives the full
- * ChannelRecord instead.
+ * A protected standard channel exposes its name and the viewer's request state.
+ * Members and viewers of public standard channels receive a full record.
  */
+export const LockedChannelDoorSchema = z.object({
+  id: ChannelIdSchema, label: NonEmptyStringSchema, projectId: ProjectIdSchema.nullable(),
+}).strict()
+export type LockedChannelDoor = z.infer<typeof LockedChannelDoorSchema>
+
 export const ChannelDirectoryEntrySchema = z.discriminatedUnion('access', [
   z.object({
     access: z.literal('limited'),
@@ -252,6 +255,7 @@ export const ChannelDirectoryEntrySchema = z.discriminatedUnion('access', [
     label: NonEmptyStringSchema,
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
+    accessRequestState: z.enum(['available', 'pending', 'archived']).optional(),
     members: z.array(ProjectDirectoryMemberSchema),
     projectName: NonEmptyStringSchema,
     teamName: NonEmptyStringSchema.nullable(),

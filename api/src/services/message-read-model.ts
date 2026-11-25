@@ -320,7 +320,11 @@ export const listThreadMessages = async (
   // a root id lists that root's replies (#233).
   const where: Prisma.MessageWhereInput = {
     threadId,
-    OR: [{ role: { not: 'system' } }, TICKET_WORK_EVENT_ROWS],
+    OR: [{ role: { not: 'system' } }, TICKET_WORK_EVENT_ROWS, {
+      role: 'system', OR: ['requested', 'requestClosed', 'granted'].map(equals => ({
+        metadata: { path: ['channelAccess'], equals },
+      })),
+    }],
     rootMessageId: options.rootMessageId ?? null,
   }
   const andClauses: Prisma.MessageWhereInput[] = []

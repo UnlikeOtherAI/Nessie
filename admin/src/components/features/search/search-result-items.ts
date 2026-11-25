@@ -122,10 +122,7 @@ export const buildSearchResultItems = (
     if (entry.access === 'full' && !isProjectOwnedChannelRecord(entry.channel)) continue
     const channel = channelParts(entry)
     items.push({
-      // The Channels surface reads its entitled channel list. A protected
-      // discovery card is informative but cannot be opened there until the
-      // person is added; navigating would silently show a different room.
-      ...(entry.access === 'full' ? { href: `/channels/${channel.id}` } : {}),
+      href: `/channels/${channel.id}`,
       id: `channel:${channel.id}`,
       primary: channel.label,
       secondary: excerpt(channel.description, query)

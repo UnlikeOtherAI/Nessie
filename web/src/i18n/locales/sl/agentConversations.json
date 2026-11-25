@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Odprite javni kanal in izberite možnost za pridružitev. Zasebni kanal poiščite z iskanjem in zaprosite za dostop. Dostop lahko odobri vsak član kanala. V pogovoru ostane zapis, kdo je zaprosil za dostop in kdo ga je odobril.",
     "title": "Agenti v kanalu",
     "items": [
       "Če je kanal videti prazen, v njem odpri <strong>Neprebrana sporočila</strong> in poišči pogovore z neprebranimi sporočili.",

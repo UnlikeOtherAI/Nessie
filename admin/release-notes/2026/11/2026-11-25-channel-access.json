@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Join public chats and request access to private channels",
+  "changes": [
+    "Team members can join public channels when signed in with UnlikeOtherAI. Chat author names appear in bold.",
+    "Open a private channel from search or a link to request access. Any channel member can grant the request. The channel history records who asked and who granted access."
+  ]
+}

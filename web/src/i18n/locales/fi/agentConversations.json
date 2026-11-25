@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Avaa julkinen kanava ja valitse Liity. Etsi yksityinen kanava haulla ja pyydä pääsyä. Kuka tahansa kanavan jäsen voi hyväksyä pyynnön. Keskustelussa näkyy, kuka pyysi pääsyä ja kuka hyväksyi pyynnön.",
     "title": "Agentit kanavalla",
     "items": [
       "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",

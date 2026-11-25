@@ -103,7 +103,7 @@ test('a protected project result stays informative without an opening link', () 
 
 test('a protected channel result never opens an unrelated visible room', () => {
   const items = buildSearchResultItems(results, 'road', 'fulltext')
-  assert.equal(items.find((item) => item.id === 'channel:channel-1')?.href, undefined)
+  assert.equal(items.find((item) => item.id === 'channel:channel-1')?.href, '/channels/channel-1')
 })
 
 test('a public project search result remains openable for a non-member', () => {

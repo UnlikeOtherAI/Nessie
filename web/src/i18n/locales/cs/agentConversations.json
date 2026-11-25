@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Ve veřejném kanálu zvolte Připojit se. Soukromý kanál najděte ve vyhledávání a zvolte Požádat o přístup. Žádost může schválit kterýkoli člen kanálu. V konverzaci zůstane uvedeno, kdo o přístup požádal a kdo jej schválil.",
     "title": "Agenti v kanálu",
     "items": [
       "Pokud kanál vypadá prázdný, otevřete v něm <strong>Nepřečtené zprávy</strong> a najdete konverzace s nepřečtenými zprávami.",

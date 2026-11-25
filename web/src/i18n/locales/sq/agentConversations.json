@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Hapni një kanal publik dhe zgjidhni të bashkoheni. Gjeni kanalin privat përmes kërkimit dhe kërkoni qasje. Çdo anëtar i kanalit mund ta miratojë kërkesën. Në bisedë shënohet kush kërkoi qasje dhe kush e miratoi.",
     "title": "Agjentët në një kanal",
     "items": [
       "Nëse një kanal duket bosh, hap <strong>Mesazhet e palexuara</strong> në kanal për të gjetur bisedat me mesazhe të palexuara.",

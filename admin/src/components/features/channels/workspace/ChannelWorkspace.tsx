@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import type { ChannelRecord } from '../../../../lib/api-client'
+import { PrivateChannelDoor } from '../PrivateChannelAccess'
+import { QueryState } from '../../../shared/QueryState'
 import { Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useChannelPlaceableAgents } from '../../../../facades/agents/hooks'
@@ -38,18 +41,31 @@ import { useAgentSessionHome } from './useAgentSessionHome'
 import { useTicketWorkThreadGate } from '../../../../facades/ticket-work/hooks'
 import { useChannelWorkspaceScope, type ChannelWorkspaceScope } from './useChannelWorkspaceScope'
 
-export const ChannelWorkspace = ({ onRouteBack, scope }: {
-  onRouteBack: () => void; scope?: ChannelWorkspaceScope
+type WorkspaceProps = { onRouteBack: () => void; scope?: ChannelWorkspaceScope }
+export const ChannelWorkspace = (props: WorkspaceProps) => {
+  const { t } = useTranslation('channels')
+  const { data: channels = [], isPending: channelsPending } = useChannels()
+  const route = useChannelWorkspaceScope(channels, props.scope)
+  if (route.lockedChannel && !route.isComposeRoute) {
+    return <PrivateChannelDoor key={route.lockedChannel.id} entry={route.lockedChannel} />
+  }
+  if (route.channelId && !route.activeChannel && !route.isComposeRoute) {
+    return <QueryState query={route.direct} loadingLabel={t('messageFeed.loading')}
+      errorLabel={t('userInfo.conversationUnavailable')}>{() => null}</QueryState>
+  }
+  return <ChannelWorkspaceContent {...props} channels={channels} channelsPending={channelsPending} route={route} />
+}
+
+const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending, route }: WorkspaceProps & {
+  channels: ChannelRecord[]; channelsPending: boolean; route: ReturnType<typeof useChannelWorkspaceScope>
 }) => {
   const { t } = useTranslation('channels')
   const { me, token } = useAuthSession()
-  // The work shell opens an agent's activity; a surface without it (the family's) offers no doorway.
   const onSelectAgent = useShellState()?.onSelectAgent
-  const { data: channels = [], isPending: channelsPending } = useChannels()
   const {
     activeChannel, channelId, dashboardId, isComposeRoute, location, navigate,
     phoneLayout, redirect, searchParams, threadId, toolId,
-  } = useChannelWorkspaceScope(channels, scope)
+  } = route
   // Not `useAgents()`: a global agent is placeable in an ordinary channel, and
   // `GET /api/agents` omits every system-managed row — so Details' Agents,
   // the roster and the @mention typeahead would each have been blind to one

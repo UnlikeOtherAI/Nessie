@@ -1,4 +1,13 @@
 {
+  "channelAccess": {
+    "private": "Tento kanál je soukromý",
+    "request": "Požádat o přístup",
+    "pending": "Žádost odeslána",
+    "grant": "Udělit přístup",
+    "requested": "O přístup do kanálu žádá {{actor}}.",
+    "requestOpen": "O přístup do kanálu žádá {{actor}}. Žádost může schválit kdokoli z členů kanálu.",
+    "granted": "Přístup do kanálu pro {{requester}} schvaluje {{actor}}."
+  },
   "waitingCard": {
     "label": "Čeká se na vás",
     "answer": "Odpovědět zde",
