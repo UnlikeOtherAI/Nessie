@@ -5,10 +5,8 @@ import { useSuiteCopy } from './content'
 
 /**
  * The five areas, straight under the hero: what Nessie does for sales,
- * development, marketing, communication and support. Each card is painted in
- * its area's colour and opens with a scene of the area at work, says what the
- * area gets a business, opens the page the area leads with and names the pages
- * behind it. The header's Solutions menu draws the same list.
+ * development, marketing, communication and support. The header's Solutions
+ * menu draws from the same list.
  */
 export function Suite() {
   const suiteBand = useSuiteCopy()
