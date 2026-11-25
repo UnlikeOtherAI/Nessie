@@ -63,6 +63,6 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       .optional() }).strict(), request.query, reply, 'query')
     if (!actor || !params || !query) return reply
     return operation(reply, (runtime) => readSmsInventory(runtime, actor, params.id, query.digits,
-      query.allowCalls !== 'false'))
+      query.allowCalls === 'true'))
   })
 }

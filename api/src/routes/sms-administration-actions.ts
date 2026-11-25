@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { PhoneNumberType } from '@nessie/schemas'
 import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
   SmsLegalAddress, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
@@ -43,11 +44,14 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   app.post('/api/sms/applications', async (request, reply) => {
     const actor = await admit(request, reply, true)
     const input = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/),
-      businessId: z.string().uuid().optional(), newBusiness: z.literal(true).optional() }).strict()
+      numberType: PhoneNumberType.optional(), businessId: z.string().uuid().optional(),
+      newBusiness: z.literal(true).optional() }).strict()
       .refine((value) => Boolean(value.businessId) !== Boolean(value.newBusiness)), request.body, reply)
     if (!actor || !input) return reply
-    return operation(reply, async (sms) => ({ id: (await createSmsApplication(sms, actor,
-      { ...input, businessId: input.businessId ?? null })).id }))
+    return operation(reply, async (sms) => {
+      const application = await createSmsApplication(sms, actor, { ...input, businessId: input.businessId ?? null })
+      return { id: application.id, state: application.status }
+    })
   })
   for (const action of ['draft', 'save'] as const) app.post(`/api/sms/applications/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
@@ -106,6 +110,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(z.object({ number: z.string(), name: z.string(), description: z.string(),
       quoteId: z.string(), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid(),
+      requireVoice: z.boolean().optional(), requireSms: z.boolean().optional(),
       allowCalls: z.boolean().optional() }).strict(),
     request.body, reply)
     if (!actor || !params || !body) return reply

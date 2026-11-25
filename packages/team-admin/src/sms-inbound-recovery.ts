@@ -19,7 +19,8 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
   } })
   const allocation = number.allocations[0]
   const acquisition = await deps.prisma.smsOperation.findFirst({ where: { numberId, kind: 'acquire', state: 'succeeded' } })
-  if (number.smsCapable === false || number.accountSid !== deps.provider.config.accountSid || !number.providerSid || !allocation
+  if (number.smsCapable === false || number.accountSid !== deps.provider.config.accountSid
+    || !number.providerSid || !allocation
     || !acquisition || number.allocations.length !== 1 || !['setup', 'active', 'paused'].includes(number.status)) {
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
@@ -95,7 +96,8 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
 export const sweepSmsInboundRecovery = async (deps: SmsDomainDeps, options: {
   limit?: number; log?: (numberId: string, error: unknown) => void
 } = {}) => {
-  const due = await deps.prisma.smsNumber.findMany({ where: { smsCapable: true, accountSid: deps.provider.config.accountSid,
+  const due = await deps.prisma.smsNumber.findMany({ where: {
+    smsCapable: true, accountSid: deps.provider.config.accountSid,
     providerSid: { not: null }, status: { in: ['setup', 'active', 'paused'] },
     allocations: { some: { endedAt: null } },
     NOT: { operations: { some: { kind: 'inbound_sync', updatedAt: {

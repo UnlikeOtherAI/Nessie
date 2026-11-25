@@ -82,6 +82,9 @@ export const verifyQuoteConsent = async ({ page, origin, artifacts }) => {
     const body = await response.json()
     if (mode === 'unavailable') Object.assign(body.data, { monthlyQuote: null, messageQuotes: [], quotation: 'unavailable' })
     if (mode === 'missing') Object.assign(body.data, { monthlyQuote: null })
+    if (mode === 'unpriced-type') Object.assign(body.data, {
+      monthlyQuote: null, messageQuotes: [], quotation: 'unavailable', quotationIssue: 'NUMBER_TYPE_PRICE_REQUIRED',
+    })
     if (mode === 'changed') Object.assign(body.data.monthlyQuote, { id: 'new-final-quote', amount: '6.25' })
     if (mode === 'expired') body.data.monthlyQuote.expiresAt = '2020-01-01T00:00:00.000Z'
     await request.fulfill({ response, json: body })
@@ -109,6 +112,10 @@ export const verifyQuoteConsent = async ({ page, origin, artifacts }) => {
     await page.reload()
     await dialog.getByText('The price couldn’t be loaded.', { exact: false }).waitFor()
     await refresh.waitFor()
+    assert.equal(await dialog.getByRole('button', { name: /^Add \d+ numbers? ·/ }).count(), 0)
+    mode = 'unpriced-type'
+    await refresh.click()
+    await dialog.getByText('A monthly price has not been set for this number type in your billing region.').waitFor()
     assert.equal(await dialog.getByRole('button', { name: /^Add \d+ numbers? ·/ }).count(), 0)
     mode = 'unavailable'
     await refresh.click()

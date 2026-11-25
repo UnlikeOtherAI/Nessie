@@ -116,7 +116,7 @@ export const readSmsInventory = async (runtime: CommsSmsRuntime, actor: SmsActor
   const numbers = await phoneInventory(phoneDiscoveryContext(runtime.provider), application.country,
     numberType, digits, allowCalls)
   let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
-  let quotationIssue: 'BILLING_REGION_REQUIRED' | null = null
+  let quotationIssue: 'BILLING_REGION_REQUIRED' | 'NUMBER_TYPE_PRICE_REQUIRED' | null = null
   if (actor.billing) {
     try { quotes = await smsCustomerQuotes({ provider: runtime.provider,
       authority: (await actor.billing()).authority,
@@ -125,6 +125,8 @@ export const readSmsInventory = async (runtime: CommsSmsRuntime, actor: SmsActor
       // Honest quotation unavailable; a missing billing region is the one reason the person can fix here.
       if (error instanceof UoaBillingError && error.code === 'BILLING_REGION_REQUIRED') {
         quotationIssue = 'BILLING_REGION_REQUIRED'
+      } else if (error instanceof UoaBillingError && error.code === 'BILLING_SMS_MONTHLY_PRICE_REQUIRED') {
+        quotationIssue = 'NUMBER_TYPE_PRICE_REQUIRED'
       }
     }
   }

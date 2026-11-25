@@ -19,7 +19,7 @@ export const refreshSmsNumberReadiness = async (deps: SmsDomainDeps, numberId: s
     approved = Boolean(bundle && bundle.account_sid === number.accountSid
       && bundle.regulation_sid === application.regulationSid && bundle.status === 'twilio-approved'
       && (!bundle.valid_until || Date.parse(bundle.valid_until) > (deps.now?.() ?? new Date()).getTime()))
-  } else approved = approved && await deps.noBundleRequired(application.country)
+  } else approved = approved && application.numberType === 'mobile' && await deps.noBundleRequired(application.country)
   const ready = approved && await deps.verifySenderReadiness?.({ numberId, country: number.country,
     providerSid: number.providerSid, serviceSid: number.serviceSid }) === true
   const domesticReady = ready && await deps.verifyDestinationReadiness?.({ numberId, country: number.country,
