@@ -9,6 +9,7 @@
     "title": "Onde o encontrar",
     "items": [
       "Carregue em <strong>Clientes</strong> na navegação principal. Abre-se no <strong>Painel</strong>.",
+      "Abra <strong>Calendars</strong> logo acima de <strong>Outbox</strong>. A secção está fechada por predefinição e guarda a sua escolha neste dispositivo.",
       "O menu de Clientes tem a <strong>Caixa de entrada</strong> com <strong>Todas</strong>, <strong>Minhas</strong> e <strong>Não atribuídas</strong>, depois uma linha por canal em <strong>Contas</strong> e uma por fase em <strong>Ciclo de vida</strong>. Os seus canais pessoais estão marcados com <strong>Só você</strong>, e o + ao lado de <strong>Caixa de entrada</strong> abre <strong>Adicionar canal</strong>.",
       "<strong>Tarefas</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
       "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canais</strong>, <strong>Respostas guardadas</strong> e <strong>Idiomas e tradução</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Acompanhar uma conversa pelas etapas de venda",
     "text": [
+      "No Ciclo de vida da Caixa de saída, escolha «Ainda não enviadas» para ver as mensagens que aguardam revisão, foram agendadas ou devolvidas ao agente.",
       "Em Clientes, abra o ciclo de vida na caixa de saída ou de entrada. Só aparecem etapas com mensagens. Após a confirmação do primeiro envio, a mensagem fica na caixa de saída como contacto frio. A resposta do cliente move toda a conversa para a caixa de entrada. Aí pode preparar outra mensagem para rever na caixa de saída, na etapa atual.",
       "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação."
     ]

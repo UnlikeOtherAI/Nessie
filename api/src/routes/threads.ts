@@ -233,12 +233,15 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
+    if (body.unread && !deps.requireUserActor(actorContext, reply)) return reply
     const marked = await markThreadRead(prisma, {
       organizationId: actorContext.tenant.organizationId,
       teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       rootMessageId: body.rootMessageId,
       lastReadMessageId: body.lastReadMessageId,
+      unread: body.unread,
+      preserveUnreadMarks: body.preserveUnreadMarks,
       sourceActor: actorContext,
       threadId: thread.id,
       userId: actorContext.actor.actorId,
@@ -259,7 +262,8 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         userId: parseUserId(actorContext.actor.actorId),
       },
     ], {
-      data: { rootMessageId: body.rootMessageId, threadId: thread.id },
+      data: { rootMessageId: body.rootMessageId, threadId: thread.id,
+        ...((body.unread || body.preserveUnreadMarks) && { refreshReadState: true }) },
       event: 'thread.read',
     })
 

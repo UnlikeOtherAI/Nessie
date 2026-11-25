@@ -11,7 +11,8 @@ const message = {
 }
 const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-  context: { bootstrapMode: false, channelId: null, organizationId: message.id, projectId: null, teamId: null },
+  context: { bootstrapMode: false, channelId: null, organizationId: message.id,
+    projectId: message.id, teamId: message.threadId },
   session: { issuedAt: message.createdAt, sessionId: message.threadId },
   user: { id: 'viewer', displayName: 'Viewer', email: 'viewer@example.test', roleIds: ['member'] },
 }
@@ -34,6 +35,12 @@ const open = async (browser, options) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
     if (path === '/api/projects') return route.fulfill({ json: { data: [] } })
+    if (path === '/api/threads/message-actions-fixture/read' && route.request().method() === 'POST') {
+      assert.deepEqual(route.request().postDataJSON(), {
+        rootMessageId: 'first', lastReadMessageId: 'first', unread: true,
+      })
+      return route.fulfill({ json: { data: { ok: true } } })
+    }
     if (path.endsWith('/thinking')) return route.fulfill({ json: { data: { runs: [] } } })
     if (path.endsWith('/document-streams')) return route.fulfill({ json: { data: [] } })
     if (path.endsWith(`/messages/${message.id}`)) return route.fulfill({ json: { data: { message } } })
@@ -64,9 +71,24 @@ const isOpen = async (row, expected) => {
   assert.equal(await row.getAttribute('data-actions-open'), String(expected))
 }
 
+const verifyIconActions = async (row) => {
+  const copy = await row.getByRole('button', { name: 'Copy message', exact: true }).boundingBox()
+  assert.ok(copy)
+  for (const name of ['Copy link to message', 'Mark as unread']) {
+    const button = row.getByRole('button', { name, exact: true })
+    assert.equal(await button.innerText(), '', name)
+    assert.equal(await button.locator('svg').count(), 1, name)
+    const bounds = await button.boundingBox()
+    assert.ok(bounds)
+    assert.equal(bounds.y, copy.y, name)
+    assert.equal(bounds.height, copy.height, name)
+    assert.ok(Math.abs(bounds.width - copy.width) < 1, name)
+  }
+}
+
 export const verifyMessageActions = async (browser) => {
   await mkdir(screenshots, { recursive: true })
-  for (const width of [390, 768]) {
+  for (const width of [320, 390, 768]) {
     const { context, errors, first, page, second } = await open(browser, {
       viewport: { width, height: 1024 }, hasTouch: true, isMobile: true,
     })
@@ -74,7 +96,33 @@ export const verifyMessageActions = async (browser) => {
       const actions = first.getByTestId('message-actions')
       await first.getByText('A message for first actions.').tap({ position: { x: 2, y: 2 } })
       await isOpen(first, true)
+      await verifyIconActions(first)
+      const textBounds = await first.getByText('A message for first actions.').boundingBox()
+      const controls = await actions.boundingBox()
+      assert.ok(textBounds && controls && controls.y >= textBounds.y + textBounds.height,
+        'the open toolbar leaves the selected message visible')
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width,
+        'opening the toolbar must not widen the page')
+      const buttons = await actions.getByRole('button').evaluateAll((items) =>
+        items.map((item) => item.getBoundingClientRect().toJSON()))
+      assert.ok(buttons.length >= 7)
+      assert.ok(buttons.every((button) => button.y === buttons[0].y && button.height === 44))
+      assert.ok(controls.x >= 24 && controls.x + controls.width <= width - 24 + 0.1)
+      const naturalWidth = buttons.length * 44 + (buttons.length - 1) * 2 + 6
+      assert.ok(Math.abs(controls.width - Math.min(naturalWidth, width - 48)) < 1)
+      assert.ok(Math.abs(controls.x - Math.min(textBounds.x, width - 24 - controls.width)) < 1)
+      assert.ok(buttons.every((button) => Math.abs(button.width - buttons[0].width) < 1))
       await page.screenshot({ path: resolve(screenshots, `${width}-open.png`), fullPage: true })
+      await first.getByRole('button', { name: 'Copy link to message' }).tap()
+      const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()))
+      assert.equal(copied.origin, new URL(ADMIN_URL).origin)
+      assert.equal(copied.searchParams.get('team'), me.context.teamId)
+      assert.equal(copied.searchParams.get('org'), me.context.organizationId)
+      assert.equal(copied.searchParams.get('chat'),
+        '/channels/message-menu-room/threads/message-actions-fixture?message=first')
+      const marked = page.waitForResponse((response) => response.url().endsWith('/message-actions-fixture/read'))
+      await first.getByRole('button', { name: 'Mark as unread' }).tap()
+      assert.equal((await marked).status(), 200)
       await page.clock.runFor(4999)
       await isOpen(first, true)
       await page.clock.runFor(1)
@@ -140,6 +188,12 @@ export const verifyMessageActions = async (browser) => {
       await page.clock.runFor(1000)
       await isOpen(first, false)
       await isOpen(second, true)
+      assert.equal(await second.getByRole('button', { name: 'Copy link to message' }).isVisible(), true)
+      assert.equal(await second.getByRole('button', { name: 'Mark as unread' }).isVisible(), true)
+      assert.equal(await second.getByRole('button', { name: 'Edit message' }).count(), 0)
+      const shortMenu = await second.getByTestId('message-actions').boundingBox()
+      const shortMessage = await second.getByText('A message for second actions.').boundingBox()
+      assert.ok(shortMenu && shortMessage && Math.abs(shortMenu.x - shortMessage.x) < 1)
       await page.clock.runFor(4250)
       await isOpen(second, false)
       await page.screenshot({ path: resolve(screenshots, `${width}-closed.png`), fullPage: true })
@@ -151,6 +205,7 @@ export const verifyMessageActions = async (browser) => {
   try {
     await desktop.first.hover()
     await desktop.page.clock.runFor(6000)
+    await verifyIconActions(desktop.first)
     assert.equal(await desktop.first.getByTestId('message-actions').isVisible(), true, 'mouse hover remains visible')
     await desktop.page.mouse.move(0, 0)
     assert.equal(await desktop.first.getByTestId('message-actions').isVisible(), false)

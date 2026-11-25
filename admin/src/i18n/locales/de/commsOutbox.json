@@ -10,6 +10,7 @@
     "unknown": "Der Entwurf ist möglicherweise schon im Postausgang. Prüfen Sie ihn, um fortzufahren."
   },
   "sales": {
+    "unsent": "Noch nicht gesendet",
     "address": "Adresse",
     "correctionFailed": "Die Phase konnte nicht gespeichert werden. Prüfen Sie die aktuelle Phase und versuchen Sie es erneut.",
     "title": "Vertriebsphasen",
@@ -124,6 +125,7 @@
     "truncated": "Die ersten 500 werden angezeigt. Beantworten Sie diese, um den Rest zu sehen."
   },
   "empty": {
+    "unsent": "Es warten keine Nachrichten auf den Versand.",
     "lifecycle": "Keine Nachrichten in dieser Phase entsprechen deinen Filtern.",
     "openQueue": "Warteschlange öffnen",
     "firstTitle": "Noch nichts zu prüfen",

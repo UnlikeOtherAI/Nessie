@@ -9,6 +9,7 @@
     "title": "Unde îl găsiți",
     "items": [
       "Apăsați <strong>Clienți</strong> în navigarea principală. Se deschide pe <strong>Tablou de bord</strong>.",
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv.",
       "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
       "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Urmărește conversația prin etapele de vânzare",
     "text": [
+      "În secțiunea Ciclu de viață a căsuței de ieșire, alege „Încă netrimise” pentru a vedea mesajele care așteaptă verificarea, sunt programate sau au fost returnate agentului.",
       "În Clienți, deschide ciclul de viață din căsuța de ieșire sau de intrare. Apar doar etapele cu mesaje. După confirmarea primei trimiteri, mesajul rămâne în căsuța de ieșire ca un contact rece. Răspunsul clientului mută întreaga conversație în căsuța de intrare. Acolo poți pregăti următorul mesaj pentru verificare în căsuța de ieșire, în etapa curentă.",
       "Istoricul de sub ciornă sau de sub mesajul trimis arată versiunile anterioare. Administratorii echipei editează etapele și instrucțiunile în Administrare › Clienți › Fișe clienți › Ciclu de vânzare. Jev folosește instrucțiunile pentru a clasifica fiecare relație."
     ]

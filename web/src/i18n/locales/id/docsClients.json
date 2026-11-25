@@ -9,6 +9,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "Tekan <strong>Klien</strong> di navigasi utama. Halaman ini terbuka di <strong>Dasbor</strong>.",
+      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini.",
       "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>. Saluran pribadi Anda ditandai <strong>Hanya Anda</strong>, dan tombol + di samping <strong>Kotak masuk</strong> membuka <strong>Tambah saluran</strong>.",
       "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
       "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Ikuti percakapan melalui tahap penjualan",
     "text": [
+      "Di bagian Siklus hidup pada Kotak keluar, pilih “Belum dikirim” untuk melihat pesan yang menunggu peninjauan, dijadwalkan, atau dikembalikan kepada agen.",
       "Di Klien, buka siklus hidup di Kotak Keluar atau Kotak Masuk. Hanya tahap yang berisi pesan yang muncul. Setelah pengiriman pertama dikonfirmasi, pesan tetap di Kotak Keluar sebagai kontak dingin. Balasan pelanggan memindahkan seluruh percakapan ke Kotak Masuk. Dari sana, siapkan pesan lanjutan untuk ditinjau di Kotak Keluar pada tahap saat ini.",
       "Buka riwayat revisi di bawah draf atau pesan terkirim untuk membaca versi sebelumnya. Admin tim mengubah tahap dan petunjuk di Admin › Klien › Catatan pelanggan › Siklus penjualan. Jev menggunakan petunjuk tersebut untuk mengelompokkan setiap hubungan pelanggan."
     ]

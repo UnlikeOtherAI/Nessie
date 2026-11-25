@@ -9,6 +9,7 @@
     "title": "Kur tai rasti",
     "items": [
       "Paspauskite <strong>Klientai</strong> pagrindinėje navigacijoje. Atsidaro <strong>Skydelis</strong>.",
+      "Atverkite <strong>Calendars</strong> tiesiai virš <strong>Outbox</strong>. Pagal numatytuosius nustatymus skiltis sutraukta ir šiame įrenginyje įsimena jūsų pasirinkimą.",
       "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
       "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Pokalbio stebėjimas pagal pardavimo etapus",
     "text": [
+      "Siunčiamųjų aplanko gyvavimo ciklo skiltyje pasirinkite „Dar neišsiųsta“, kad pamatytumėte peržiūros laukiančius, suplanuotus ar agentui grąžintus pranešimus.",
       "Klientų skiltyje atverkite siunčiamų arba gautų laiškų gyvavimo ciklą. Matomi tik tie etapai, kuriuose yra žinučių. Patvirtinus pirmą siuntimą, žinutė lieka siunčiamų laiškų aplanke kaip šaltasis kontaktas. Klientui atsakius visas pokalbis perkeliamas į gautus laiškus. Ten galite parengti kitą žinutę ir peržiūrėti ją siunčiamų laiškų aplanke tame pačiame etape.",
       "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą."
     ]

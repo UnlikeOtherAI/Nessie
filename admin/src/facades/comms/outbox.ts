@@ -100,6 +100,7 @@ export type OutboxListFilter = {
   request?: string
   conversationId?: string
   lifecycle?: string
+  unsent?: boolean
 }
 
 const filterQuery = (filter: OutboxListFilter): string => {
@@ -109,6 +110,7 @@ const filterQuery = (filter: OutboxListFilter): string => {
   if (filter.delivery) params.set('delivery', filter.delivery)
   if (filter.request) params.set('request', filter.request)
   if (filter.lifecycle) params.set('lifecycle', filter.lifecycle)
+  if (filter.unsent) params.set('unsent', 'true')
   if (filter.conversationId) params.set('conversationId', filter.conversationId)
   if (filter.contactId) params.set('contactId', filter.contactId)
   return params.toString()

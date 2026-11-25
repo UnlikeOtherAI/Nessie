@@ -10,6 +10,7 @@
     "unknown": "La bozza potrebbe essere già in Posta in uscita. Verificala per continuare."
   },
   "sales": {
+    "unsent": "Non ancora inviati",
     "address": "Indirizzo",
     "correctionFailed": "Impossibile salvare la fase. Controlla la fase attuale e riprova.",
     "title": "Ciclo di vendita",
@@ -124,6 +125,7 @@
     "truncated": "Vengono mostrati i primi 500. Rispondi a questi per vedere gli altri."
   },
   "empty": {
+    "unsent": "Nessun messaggio è in attesa di invio.",
     "lifecycle": "Nessun messaggio in questa fase corrisponde ai filtri selezionati.",
     "openQueue": "Apri la coda",
     "firstTitle": "Ancora niente da controllare",

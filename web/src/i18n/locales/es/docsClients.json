@@ -9,6 +9,7 @@
     "title": "Dónde encontrarlo",
     "items": [
       "Pulsa <strong>Clientes</strong> en la navegación principal. Se abre en el <strong>Panel</strong>.",
+      "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo.",
       "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>. Tus canales personales aparecen marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
       "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
       "Los ajustes de todo el equipo están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong> e <strong>Idiomas y traducción</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Sigue una conversación por las etapas de venta",
     "text": [
+      "En Ciclo de vida de la Bandeja de salida, elige «Aún sin enviar» para ver los mensajes pendientes de revisión, programados o devueltos al agente.",
       "En Clientes, abre el ciclo de vida en la bandeja de salida o de entrada. Solo aparecen etapas con mensajes. Tras confirmarse el primer envío, el mensaje queda en la bandeja de salida como contacto frío. Cuando el cliente responde, toda la conversación pasa a la bandeja de entrada. Desde allí puedes preparar un seguimiento para revisarlo en la bandeja de salida en la etapa actual.",
       "Abre el historial bajo el borrador o el mensaje enviado para leer versiones anteriores. Los administradores del equipo editan las etapas y sus instrucciones en Administración › Clientes › Fichas de clientes › Ciclo de ventas. Jev usa esas instrucciones para clasificar cada relación."
     ]

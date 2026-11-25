@@ -123,6 +123,8 @@
     "user": "Person"
   },
   "messageActions": {
+    "copyLink": "Link zur Nachricht kopieren",
+    "markUnread": "Als ungelesen markieren",
     "copied": "Nachricht kopiert",
     "copy": "Nachricht kopieren",
     "copiedShort": "Kopiert",

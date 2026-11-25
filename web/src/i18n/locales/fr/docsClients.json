@@ -9,6 +9,7 @@
     "title": "Où le trouver",
     "items": [
       "Appuyez sur <strong>Clients</strong> dans la navigation principale. Il s’ouvre sur le <strong>Tableau de bord</strong>.",
+      "Ouvrez <strong>Calendriers</strong>, juste au-dessus de <strong>Boîte d’envoi</strong>. La section est repliée par défaut et mémorise votre choix sur cet appareil.",
       "Le menu Clients comporte <strong>Boîte de réception</strong> avec <strong>Tous</strong>, <strong>Les miens</strong> et <strong>Non attribués</strong>, puis une ligne par canal sous <strong>Comptes</strong>, et une par étape sous <strong>Cycle de vie</strong>. Vos canaux personnels sont marqués <strong>Vous uniquement</strong>, et le + à côté de <strong>Boîte de réception</strong> ouvre <strong>Ajouter un canal</strong>.",
       "<strong>Tâches</strong>, en haut du menu, liste les relances que votre équipe doit effectuer.",
       "Les réglages de toute l’équipe se trouvent sous <strong>Admin</strong> › <strong>Clients</strong> : <strong>Canaux</strong>, <strong>Réponses enregistrées</strong> et <strong>Langues & traduction</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Suivre une conversation au fil des étapes de vente",
     "text": [
+      "Dans le cycle de vie de la boîte d’envoi, choisissez « Pas encore envoyés » pour voir les messages à vérifier, programmés ou renvoyés à l’agent.",
       "Dans Clients, ouvrez le cycle de vie dans la boîte d’envoi ou de réception. Seules les étapes contenant des messages apparaissent. Après le premier envoi confirmé, le message reste dans la boîte d’envoi comme contact froid. Une réponse du client déplace toute la conversation dans la boîte de réception. Vous pouvez y préparer une relance à vérifier dans la boîte d’envoi, à l’étape en cours.",
       "L’historique sous le brouillon ou le message envoyé donne accès aux versions précédentes. Les administrateurs de l’équipe modifient les étapes et leurs consignes dans Administration › Clients › Fiches clients › Cycle de vente. Jev suit ces consignes pour classer chaque relation."
     ]

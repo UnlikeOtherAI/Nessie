@@ -10,6 +10,7 @@
     "unknown": "Koncept už možná je v sekci K odeslání. Ověřte ho a pokračujte."
   },
   "sales": {
+    "unsent": "Ještě neodesláno",
     "address": "Adresa",
     "correctionFailed": "Fázi se nepodařilo uložit. Zkontrolujte aktuální fázi a zkuste to znovu.",
     "title": "Fáze obchodního vztahu",
@@ -126,6 +127,7 @@
     "truncated": "Zobrazuje se prvních 500. Vyřiďte je a uvidíte další."
   },
   "empty": {
+    "unsent": "Žádné zprávy nečekají na odeslání.",
     "lifecycle": "Žádné zprávy v této fázi neodpovídají vašim filtrům.",
     "openQueue": "Otevřít frontu",
     "firstTitle": "Zatím není co kontrolovat",

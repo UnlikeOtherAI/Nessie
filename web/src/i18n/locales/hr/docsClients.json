@@ -9,6 +9,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "Pritisnite <strong>Clients</strong> u glavnoj navigaciji. Otvara se na <strong>Nadzorna ploča</strong>.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju.",
       "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
       "Postavke za cijeli tim nalaze se pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong> i <strong>Jezici i prijevod</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Praćenje razgovora kroz prodajne faze",
     "text": [
+      "U životnom ciklusu izlazne pošte odaberite „Još nije poslano“ da biste vidjeli poruke koje čekaju pregled, zakazane su ili su vraćene agentu.",
       "U odjeljku Klijenti otvorite životni ciklus u odlaznim ili dolaznim porukama. Vide se samo faze s porukama. Nakon potvrde prvog slanja poruka ostaje u odlaznim porukama kao hladan kontakt. Odgovor klijenta premješta cijeli razgovor među dolazne poruke. Tamo možete pripremiti sljedeću poruku za pregled u odlaznim porukama u trenutačnoj fazi.",
       "Povijest ispod skice ili poslane poruke sadrži prethodne verzije. Administratori tima uređuju faze i upute u Administracija › Klijenti › Evidencija klijenata › Prodajni ciklus. Jev razvrstava odnose s klijentima prema tim uputama."
     ]

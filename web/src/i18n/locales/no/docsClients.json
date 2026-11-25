@@ -9,6 +9,7 @@
     "title": "Slik finner du den",
     "items": [
       "Trykk på <strong>Clients</strong> i hovednavigasjonen. Den åpnes på <strong>Dashbord</strong>.",
+      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten.",
       "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>. De personlige kanalene dine er merket med <strong>Bare deg</strong>, og plusstegnet ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
       "<strong>Oppgaver</strong>, øverst i menyen, lister oppfølgingene teamet ditt må gjøre.",
       "Innstillinger for hele teamet ligger under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Lagrede svar</strong> og <strong>Språk og oversettelse</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Følg en samtale gjennom salgsfasene",
     "text": [
+      "Velg «Ikke sendt ennå» under Livssyklus i Utboks for å se meldinger som venter på gjennomgang, er planlagt eller er sendt tilbake til agenten.",
       "Åpne livssyklusen i utboksen eller innboksen under Kunder. Bare faser med meldinger vises. Etter første bekreftede sending blir meldingen i utboksen som en kald kontakt. Når kunden svarer, flyttes hele samtalen til innboksen. Der kan du klargjøre en oppfølging som du sjekker i utboksen i gjeldende fase.",
       "Åpne versjonsloggen under et utkast eller en sendt melding for å lese tidligere versjoner. Teamadministratorer redigerer fasene og instruksjonene under Administrasjon › Kunder › Kunderegister › Salgssyklus. Jev bruker instruksjonene til å klassifisere kundeforholdene."
     ]

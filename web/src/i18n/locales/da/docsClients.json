@@ -9,6 +9,7 @@
     "title": "Sådan finder du det",
     "items": [
       "Tryk på <strong>Clients</strong> i hovednavigationen. Den åbner på <strong>Dashboard</strong>.",
+      "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong>. Afsnittet er som udgangspunkt foldet sammen og husker dit valg på denne enhed.",
       "Clients-menuen har <strong>Indbakke</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, derefter én række pr. kanal under <strong>Konti</strong> og én pr. trin under <strong>Livscyklus</strong>. Dine personlige kanaler er markeret med <strong>Kun dig</strong>, og + ved siden af <strong>Indbakke</strong> åbner <strong>Tilføj kanal</strong>.",
       "<strong>Opgaver</strong>, øverst i menuen, lister de opfølgninger, dit team skal lave.",
       "Indstillinger for hele teamet findes under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Gemte svar</strong> og <strong>Sprog & oversættelse</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Følg en samtale gennem salgsfaserne",
     "text": [
+      "Vælg „Ikke sendt endnu“ under Livscyklus i Udbakke for at se beskeder, der afventer gennemgang, er planlagt eller er sendt tilbage til agenten.",
       "Åbn livscyklussen i udbakken eller indbakken under Kunder. Kun faser med beskeder vises. Efter første bekræftede afsendelse bliver beskeden i udbakken som en kold kontakt. Når kunden svarer, flyttes hele samtalen til indbakken. Her kan du forberede en opfølgning til gennemgang i udbakken i den aktuelle fase.",
       "Åbn versionshistorikken under en kladde eller sendt besked for at læse tidligere versioner. Teamadministratorer redigerer faser og anvisninger under Administration › Kunder › Kundekartotek › Salgscyklus. Jev bruger anvisningerne til at klassificere relationerne."
     ]

@@ -9,6 +9,7 @@
     "title": "Kur to atrast",
     "items": [
       "Nospiediet <strong>Klienti</strong> galvenajā navigācijā. Tas atveras <strong>Pārskatā</strong>.",
+      "Atveriet <strong>Calendars</strong> tieši virs <strong>Outbox</strong>. Pēc noklusējuma sadaļa ir sakļauta un šajā ierīcē atceras jūsu izvēli.",
       "Klientu izvēlnē <strong>Iesūtne</strong> ir <strong>Visi</strong>, <strong>Mani</strong> un <strong>Nepiešķirtie</strong>; pēc tam viena rinda katram kanālam zem <strong>Konti</strong> un viena katram posmam zem <strong>Dzīves cikls</strong>. Jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>, un + blakus <strong>Iesūtne</strong> atver <strong>Pievienot kanālu</strong>.",
       "<strong>Uzdevumi</strong> izvēlnes augšdaļā uzskaita turpmākos soļus, kas jāveic jūsu komandai.",
       "Visas komandas iestatījumi atrodas zem <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong> un <strong>Valodas un tulkošana</strong>."
@@ -17,6 +18,7 @@
   "salesLifecycle": {
     "title": "Sarunas virzība pa pārdošanas posmiem",
     "text": [
+      "Izsūtnes sadaļā Dzīves cikls izvēlieties “Vēl nav nosūtīts”, lai redzētu ziņojumus, kas gaida pārskatīšanu, ir ieplānoti vai atdoti aģentam.",
       "Sadaļā Klienti atveriet dzīves ciklu izsūtnē vai iesūtnē. Redzami tikai posmi, kuros ir ziņojumi. Pēc pirmās nosūtīšanas apstiprināšanas ziņojums paliek izsūtnē kā aukstais kontakts. Klienta atbilde pārvieto visu sarunu uz iesūtni. Tur varat sagatavot nākamo ziņojumu un pārskatīt to izsūtnē pašreizējā posmā.",
       "Iepriekšējās versijas varat lasīt izmaiņu vēsturē zem melnraksta vai nosūtītā ziņojuma. Komandas administratori maina posmus un norādījumus sadaļā Administrēšana › Klienti › Klientu kartītes › Pārdošanas cikls. Jev izmanto šos norādījumus klientu attiecību klasificēšanai."
     ]

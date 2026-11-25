@@ -115,7 +115,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     depth: 2,
     fillsViewport: true,
     identityOf: (match) => `outbox-item:${match[1]}`,
-    intent: { state: ['view', 'request'] },
+    intent: { state: ['view', 'request', 'unsent'] },
     keyScope: () => 'outbox-item',
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Outbox', pathname: '/comms/outbox' }),
@@ -129,7 +129,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // Clients › Outbox: what agents prepared for a person to send, one list at a time.
     fillsViewport: true,
     depth: 1,
-    intent: { state: ['view', 'request'] },
+    intent: { state: ['view', 'request', 'unsent'] },
     parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
     pattern: /^\/comms\/outbox$/,
     root: commsRoot,
@@ -164,6 +164,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    intent: { state: ['message'] },
     fillsViewport: true, depth: 4,
     pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)\/replies\/([^/]+)$/,
     identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
@@ -177,7 +178,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     identityOf: (match) => `comms-activity-thread:${match[1]}:${match[2]}`, keyScope: () => 'comms-activity',
     root: commsRoot, section: 'comms', type: 'nested', splitInline: true, parent: 'origin',
     parentOf: (match) => ({ label: 'Back to Agent Activity', pathname: `/comms/accounts/${match[1]}/activity` }),
-    intent: { state: ['cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
+    intent: { state: ['cursor', 'trail', 'page', 'direction', 'limit', 'scope', 'message'] },
   },
   {
     fillsViewport: true, depth: 2,

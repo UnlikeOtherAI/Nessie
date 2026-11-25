@@ -335,11 +335,13 @@ export type ListThreadMessagesQuery = z.infer<typeof ListThreadMessagesQuerySche
 // Omit rootMessageId when the visible surface is the channel feed. Supplying a
 // root acknowledges only that one reply conversation.
 export const MarkThreadReadBodySchema = z.object({
+  unread: z.literal(true).optional(),
+  preserveUnreadMarks: z.literal(true).optional(),
   rootMessageId: z.string().uuid().optional(),
   // The client only supplies a message it rendered through the disclosure
   // predicate. This is the exact read cursor for a reply conversation.
   lastReadMessageId: z.string().uuid().optional(),
-})
+}).refine((body) => !body.unread || Boolean(body.rootMessageId && body.lastReadMessageId))
 export type MarkThreadReadBody = z.infer<typeof MarkThreadReadBodySchema>
 
 // Explicit follow/unfollow of a reply thread (#233).

@@ -310,6 +310,7 @@ export const ThreadReplyPanel = ({
                   readOnly={activeChannel.viewerCanPost === false}
                   channelAdminOnlyPosting={activeChannel.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel.viewerCanConfigureAnnouncements}
+                  channel={activeChannel}
                   channelId={activeChannel.id}
                   agentById={agentMap}
                   agentMap={agentMap}
