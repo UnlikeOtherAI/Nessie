@@ -10,8 +10,9 @@ import { BILLING_SMS_PATHS, billingSmsNumberV1JsonSchema, billingSmsReservationV
   billingSmsStandingRetireResultV1JsonSchema, type BillingSmsStandingRetireResultV1,
   type BillingSmsGrantV1, type BillingSmsStandingHoldV1, type BillingSmsFinalQuoteV1,
   type BillingSmsNumberV1, type BillingSmsReservationV1 } from '@unlikeotherai/billing-statement-protocol'
+import { smsRateBasis } from './sms-provider-pricing.js'
 import type { SmsDispatchBinding } from './sms-prepaid.js'
-import { SmsDomainError } from './sms-domain.js'
+import { SmsDomainError, type SmsDomainDeps } from './sms-domain.js'
 const invalidUoaBillingResponse = (_description: string): never => { throw new Error('Invalid SMS billing recovery response') }
 
 const ajv = new Ajv2020.default({ allErrors: true, strict: true })
@@ -115,7 +116,8 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
       if (!validateQuote(quote) || quote.scope.organisation_id !== scope.organizationId
         || quote.scope.country !== country || quote.scope.direction !== 'outbound'
         || quote.scope.destination !== binding.to || quote.scope.carrier !== null || quote.scope.mcc !== null
-        || quote.scope.mnc !== null || quote.rate_basis !== 'maximum_mobile_carrier'
+        || quote.scope.mnc !== null || quote.scope.number_type !== binding.numberType
+        || quote.rate_basis !== smsRateBasis('outbound', binding.numberType)
         || Date.parse(quote.expires_at) <= Date.now()) return invalidUoaBillingResponse('an invalid delegated SMS quote')
       const value = await post(BILLING_SMS_PATHS.reserve, { organisation_id: scope.organizationId,
         team_id: scope.teamId, user_id: scope.userId, grant_id: scope.grantId, delegate_id: scope.delegateId,
@@ -152,12 +154,34 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
         return invalidUoaBillingResponse('an invalid SMS release')
       }
     },
-    attachNumber: async (input: { resourceId: string; accountSid: string; providerSid: string }) => {
-    const value = await post(BILLING_SMS_PATHS.numberAttach, { resource_id: input.resourceId,
-      account_sid: input.accountSid, phone_number_sid: input.providerSid })
-    if (!validateNumber(value) || value.resource_id !== input.resourceId || value.state !== 'active'
-      || !value.acquisition_authorized) return invalidUoaBillingResponse('an invalid phone number attachment')
-  }, endNumber: async (resourceId: string, reason: 'released' | 'acquisition_unavailable') => {
+    attachNumber: async (input: Parameters<NonNullable<SmsDomainDeps['attachNumberBilling']>>[0]) => {
+      const { terms } = input
+      const verifyTerms = (value: unknown, attached: boolean) => {
+        if (!validateNumber(value) || value.resource_id !== input.resourceId || !value.acquisition_authorized
+          || value.organisation_id !== input.externalOrganizationId
+          || value.quote.scope.organisation_id !== value.organisation_id
+          || value.phone_number !== terms.phoneNumber || value.quote.id !== terms.quoteId
+          || value.quote.scope.country !== terms.country || value.quote.scope.number_type !== terms.numberType
+          || value.quote.scope.direction !== 'monthly' || value.quote.scope.destination !== null
+          || value.quote.scope.carrier !== null || value.quote.scope.mcc !== null || value.quote.scope.mnc !== null
+          || value.quote.rate_basis !== smsRateBasis('monthly', terms.numberType)
+          || (terms.amount !== undefined && (value.quote.amount !== terms.amount
+            || value.quote.currency !== terms.currency))
+          || (value.state !== 'active' && (attached || value.state !== 'paid'))) {
+          return invalidUoaBillingResponse('an invalid phone number attachment')
+        }
+        return value.quote
+      }
+      const paid = verifyTerms(await post(BILLING_SMS_PATHS.numberRuntimeStatus,
+        { resource_id: input.resourceId }), false)
+      const active = verifyTerms(await post(BILLING_SMS_PATHS.numberAttach, { resource_id: input.resourceId,
+        account_sid: input.accountSid, phone_number_sid: input.providerSid }), true)
+      // Legacy operations captured only the UOA quote ID. Its paid price must survive attachment too.
+      if (paid.amount !== active.amount || paid.currency !== active.currency) {
+        return invalidUoaBillingResponse('changed phone number payment terms')
+      }
+    },
+    endNumber: async (resourceId: string, reason: 'released' | 'acquisition_unavailable') => {
     const proof = await cancelNumber(resourceId, reason)
     // Ending/refund recovery is not cancellation completion. Keep the durable caller operation pending.
     if (proof.state !== 'ended') throw new SmsDomainError('BILLING_RECOVERY_REQUIRED', 503)

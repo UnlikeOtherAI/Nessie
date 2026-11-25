@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { BILLING_SMS_PATHS, type BillingSmsFinalQuoteV1 } from '@unlikeotherai/billing-statement-protocol'
 import { createUoaSmsBilling } from '../src/services/uoa-sms-billing.js'
-import type { UoaBillingClient } from '../src/services/uoa-billing-client.js'
+import { UoaBillingError, type UoaBillingClient } from '../src/services/uoa-billing-client.js'
 
 const localOrg = '12345678-1234-4234-8234-123456789abc'
 const finalQuote = (direction: 'monthly' | 'inbound' | 'outbound' = 'monthly'): BillingSmsFinalQuoteV1 => ({
@@ -109,4 +109,34 @@ test('a quote in the organisation\'s region currency keeps it; a currency outsid
   }
   await assert.rejects(setup(() => ({ ...finalQuote(), currency: 'JPY' })).billing.quote('GB', 'monthly'),
     { code: 'UOA_BILLING_RESPONSE_INVALID' })
+})
+
+test('national sender requests its outbound basis for a foreign recipient and rejects a mobile quote', async () => {
+  const binding = { dispatchId: localOrg, fingerprint: 'a'.repeat(64), resourceId: 'number', allocationId: 'allocation',
+    accountSid: 'AC' + '1'.repeat(32), from: '+420910000123', to: '+447700900123', teamId: localOrg,
+    maxSegments: 1, numberType: 'national' as const, grantId: null, delegateId: null }
+  const base = finalQuote('outbound')
+  for (const valid of [true, false]) {
+    const { billing, calls } = setup((path, body) => {
+      if (path === BILLING_SMS_PATHS.reserve) return { dispatch_id: binding.dispatchId, reservation_id: 'res',
+        state: 'reserved', dispatch_token: null, reserved_credits: '1', consumed_credits: null, message_sid: null }
+      assert.equal(body.country, 'GB')
+      assert.equal(body.number_type, 'national')
+      return { ...base, rate_basis: valid ? 'maximum_number_carrier' : 'maximum_mobile_carrier',
+        scope: { ...base.scope, number_type: valid ? 'national' : 'mobile', destination: binding.to } }
+    })
+    if (valid) await billing.reserve(binding, 'GB')
+    else await assert.rejects(billing.reserve(binding, 'GB'), { code: 'UOA_BILLING_RESPONSE_INVALID' })
+    assert.equal(calls.length, valid ? 2 : 1)
+  }
+})
+
+test('a voice-only local rental remains quotable when UOA has no per-message policy', async () => {
+  const { billing } = setup((_path, body) => {
+    assert.equal(body.number_type, 'local')
+    if (body.direction === 'inbound') throw new UoaBillingError('BILLING_SMS_ROUTE_BOUND_REQUIRED', 'No SMS tariff', 503)
+    return { ...finalQuote(), rate_basis: 'monthly_number', scope: { ...finalQuote().scope, number_type: 'local' } }
+  })
+  const result = await billing.authority.quote({ organizationId: localOrg, country: 'GB', numberType: 'local' })
+  assert.deepEqual(result.map(row => [row.direction, row.numberType, row.amount]), [['monthly', 'local', '0.0000987654321']])
 })

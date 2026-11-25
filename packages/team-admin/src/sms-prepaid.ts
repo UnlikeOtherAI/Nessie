@@ -1,8 +1,10 @@
+import type { PhoneNumberType } from '@nessie/schemas'
 import { SegmentedMessage } from 'sms-segments-calculator'
 
 export type SmsDispatchBinding = {
   dispatchId: string; fingerprint: string; resourceId: string; allocationId: string
   accountSid: string; from: string; to: string; teamId: string; maxSegments: number
+  numberType: PhoneNumberType
   grantId: string | null; delegateId: string | null
 }
 export type SmsDispatchReservation = {

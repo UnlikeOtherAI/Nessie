@@ -1,6 +1,7 @@
 import { humanMayDispatchReply } from './comms-human-reply.js'
 import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { PhoneNumberType } from '@nessie/schemas'
 import { createHash } from 'node:crypto'
 import { stableStringify, enqueueQueueJob } from '@nessie/db'
 import { SMS_FINANCIAL_RECOVERY_TOPIC } from './sms-financial-recovery.js'
@@ -53,7 +54,9 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   const stream = await prisma.commsStream.findFirst({ where: {
     id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
     endpoint: { organizationId: input.organizationId, provider: 'sms' },
-  }, include: { endpoint: { include: { smsAllocations: { include: { number: true } } } } } })
+  }, include: { endpoint: { include: { smsAllocations: { include: {
+    number: { include: { application: { select: { numberType: true } } } },
+  } } } } } })
   const allocation = stream?.endpoint.smsAllocations[0]
   if (!stream || !allocation || allocation.endedAt || stream.endpoint.status !== 'active'
     || !SmsE164.safeParse(stream.customerAddress).success) {
@@ -69,7 +72,9 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     kind: 'acquire', state: 'succeeded' } })
   if (!acquisition) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
   const captured = { dispatchId: input.idempotencyKey, resourceId: acquisition.id,
-    allocationId: allocation.id, accountSid: number.accountSid, from: number.number, to: stream.customerAddress,
+    numberType: PhoneNumberType.parse(number.application.numberType),
+    allocationId: allocation.id, accountSid: number.accountSid,
+    from: number.number, to: stream.customerAddress,
     teamId: stream.endpoint.teamId, maxSegments: smsOutboundSegments(input.body, number.smartEncoding),
     grantId: prepaid.grantScope?.grantId ?? null, delegateId: prepaid.grantScope?.delegateId ?? null }
   const binding: SmsDispatchBinding = { ...captured, fingerprint: createHash('sha256').update(stableStringify({

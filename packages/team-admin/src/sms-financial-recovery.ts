@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { PhoneNumberType } from '@nessie/schemas'
 import { z } from 'zod'
 import { createUoaSmsRuntime } from './sms-uoa-runtime.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
@@ -8,6 +9,7 @@ const Binding = z.object({ dispatchId: z.string().uuid(), fingerprint: z.string(
   resourceId: z.string().uuid(), allocationId: z.string().uuid(), accountSid: z.string(),
   from: z.string(), to: z.string(), teamId: z.string().uuid(), maxSegments: z.number().int().min(1).max(100),
   grantId: z.string().nullable(), delegateId: z.string().nullable(),
+  numberType: PhoneNumberType.default('mobile'),
   providerMessageId: z.string().regex(/^SM[a-fA-F0-9]{32}$/).optional() }).strict()
 
 /** Persisted physical binding survives reassignment and expired human sessions. Never dispatches a message. */
