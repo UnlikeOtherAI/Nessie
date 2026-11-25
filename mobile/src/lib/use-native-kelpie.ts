@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NativeKelpieCapabilitySchema, NativeKelpieHostRequestSchema, NativeKelpieMessageSchema } from '@nessie/schemas'
+import { NativeKelpieCapabilitySchema, NativeKelpieHostRequestSchema, NativeKelpieMessageSchema } from '@nessie/schemas/kelpie-host'
 import { nativeKelpie } from '../../modules/nessie-kelpie'
 
 const trusted = (url: string, origin: string): boolean => {

@@ -11,7 +11,7 @@ import {
   integrationActionHref,
   type AgentCardPresenter,
   type PresentedAgentCardBlock,
-} from '@nessie/schemas'
+} from '@nessie/schemas/chat-cards'
 import { CardButton, CardPanel, CardText, WebCardButton, cardStyles, openCardLink } from './CardControls'
 import { ChatAttachment } from './ConversationMedia'
 import { agentCardForm, cardField, cardPressBody, chooseCardAnswer, chosenValues, requiresWebAgentCard, typeCardAnswer,
@@ -210,7 +210,7 @@ function AgentCardFormView({ card, session, path, refresh, palette, navigate, op
         break
       }
       case 'image': content = <>
-        <ChatAttachment api={session} palette={palette} file={{
+        <ChatAttachment api={session} palette={palette} onOpenInWeb={openInWeb} file={{
           id: block.attachmentId, filename: block.alt, mime: 'image/*', hasThumbnail: true,
         }} />
         {block.caption ? <CardText palette={palette} tone="caption">{block.caption}</CardText> : null}

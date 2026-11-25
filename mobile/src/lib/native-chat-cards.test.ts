@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { AgentCardPresenterSchema, BASIC_CATALOG_ID, createChatSurface, readIntegrationUiCards } from '@nessie/schemas'
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
+import { AgentCardPresenterSchema, BASIC_CATALOG_ID, CHAT_CATALOG_ID,
+  readIntegrationUiCards } from '@nessie/schemas/chat-cards'
 import { agentCardForm, cardPressBody, chooseCardAnswer, messageCardPresentation, messageCardTarget,
-  requiresWebAgentCard, typeCardAnswer } from './card-model'
+  requiresWebAgentCard, typeCardAnswer } from '../../modules/nessie-chat/android-ui/card-model'
 
 const channelId = '00000000-0000-4000-8000-000000000001'
 const threadId = '00000000-0000-4000-8000-000000000002'
@@ -37,8 +40,20 @@ test('exact card handoff preserves reply identity and rejects invalid destinatio
 
 test('card presentation stays tied to a visible message and its own chat graph', () => {
   const metadata = { agentCard: { cardId, schemaVersion: 1 }, uiCards: [{ kind: 'deep_research' }] }
-  const chatSurface = createChatSurface(messageId, metadata, threadId, message.role)
-  assert.equal(messageCardPresentation({ ...message, chatSurface, metadata })?.cardId, cardId)
+  const chatSurface = { version: '1.0', createSurface: {
+    surfaceId: 'message/' + messageId, catalogId: CHAT_CATALOG_ID,
+    dataModel: { source: { messageId, threadId } },
+    components: [
+      { id: 'root', component: 'Column', '@catalogId': BASIC_CATALOG_ID, children: ['AgentCard', 'Approval'] },
+      { id: 'AgentCard', component: 'AgentCard', source: { '@path': '/source' } },
+      { id: 'Approval', component: 'Approval', source: { '@path': '/source' } },
+    ],
+  } }
+  const projected = messageCardPresentation({ ...message, chatSurface, metadata })
+  assert.equal(projected?.cardId, cardId)
+  assert.equal(projected?.needsWeb, true)
+  assert.equal(messageCardPresentation({ ...message, metadata })?.cardId, cardId)
+  assert.equal(messageCardPresentation({ ...message, chatSurface, metadata: {} })?.cardId, undefined)
   assert.equal(messageCardPresentation({ ...message, chatSurface, metadata, id: rootMessageId })?.cardId, undefined)
   assert.equal(messageCardPresentation({ ...message, metadata, restricted: true }), undefined)
   assert.equal(messageCardPresentation({ ...message, metadata, requiresConfirmation: true })?.needsWeb, true)
@@ -89,4 +104,22 @@ test('agent card field validation keeps answers, conditional fields and masked v
   assert.equal(requiresWebAgentCard(card), false)
   assert.equal(requiresWebAgentCard({ ...card, actions: [{ ...card.actions[0], href: '/mail' }] }), true)
   assert.equal(requiresWebAgentCard({ ...card, clientsQuestion: true }), true)
+})
+
+test('built mobile schema entry points bundle for browsers without server modules', async () => {
+  const { metafile } = await build({
+    stdin: {
+      contents: `export * from '@nessie/schemas/chat-cards'; export * from '@nessie/schemas/kelpie-host'`,
+      resolveDir: fileURLToPath(new URL('../../', import.meta.url)),
+    },
+    bundle: true, platform: 'browser', write: false, logLevel: 'silent', metafile: true,
+  })
+  const inputs = Object.keys(metafile.inputs).map(path => path.replaceAll('\\', '/'))
+  for (const module of ['chat-surface-wire', 'agent-card', 'integration-ui-card', 'kelpie-host']) {
+    assert.ok(inputs.some(path => path.endsWith(`/schemas/dist/${module}.js`)), `missing built ${module}`)
+  }
+  for (const path of inputs) {
+    assert.doesNotMatch(path, /\/schemas\/dist\/(?:index|chat-surface|integrations|jobs|kelpie)\.js$/u)
+    assert.doesNotMatch(path, /kelpie-shared/u)
+  }
 })
