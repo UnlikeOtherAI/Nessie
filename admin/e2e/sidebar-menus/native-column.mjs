@@ -16,6 +16,7 @@ try {
     localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
     const formFactor = innerWidth > innerHeight ? 'large-phone-landscape' : 'phone'
     window.__nessieNativeShell = { formFactor, platform: 'ios', menuColumns: 1 }
+    if (sessionStorage.getItem('interface-fixture-admitted')) window.__nessieNativeChatEpoch = 1
     const columns = new Map()
     window.testColumns = columns
     window.ReactNativeWebView = { postMessage: raw => {
@@ -44,26 +45,65 @@ try {
   }
   const send = (name, detail) => page.evaluate(([name, detail]) =>
     window.dispatchEvent(new CustomEvent('nessie:' + name, { detail })), [name, detail])
+  const inspect = () => page.evaluate(async () => (await import('/e2e/sidebar-menus/inspect.ts')).inspectMenu())
   await page.goto(ADMIN_URL + '/channels', { waitUntil: 'domcontentloaded' })
+  await page.locator('[data-menu-label="Watercooler"]').first().waitFor({ state: 'visible' })
+  assert.equal(await page.evaluate(() => window.testColumns.size), 0)
+  await page.evaluate(() => {
+    sessionStorage.setItem('interface-fixture-admitted', '1')
+    window.__nessieNativeChatEpoch = 1
+    window.dispatchEvent(new Event('nessie:native-chat-ready'))
+  })
   const channels = await waitColumn('channels', 'Watercooler')
-  const observation = await page.evaluate(async () => (await import('/e2e/sidebar-menus/inspect.ts')).inspectMenu())
+  const observation = await inspect()
   assert.equal(observation.status, 'dispatched')
   assert.ok(observation.value.entries.some(entry => entry.title === 'Watercooler'))
   const header = channels.model.entries.find(entry => entry.title === 'Starred')
   const toggle = header.commands.find(cmd => cmd.role === 'disclosure')
-  const action = { owner: channels.owner, revision: channels.revision, id: toggle.id }
-  await send('menu-presented', action)
+  const action = { owner: channels.owner, epoch: channels.epoch, revision: channels.revision, id: toggle.id }
   const nav = page.locator('[data-sidebar-menu="channels"] > nav')
-  await page.waitForFunction(() => document.querySelector('[data-sidebar-menu="channels"] > nav')
-    ?.getAttribute('aria-hidden') === 'true')
+  const starred = nav.locator('[data-menu-label="Starred"]')
+  await send('menu-command', action)
+  assert.equal(await starred.getAttribute('data-menu-expanded'), 'true')
+  await send('menu-presented', action)
+  await page.waitForFunction(() => {
+    const nav = document.querySelector('[data-sidebar-menu="channels"] > nav')
+    return nav?.inert && nav.getAttribute('aria-hidden') === 'true'
+  })
+  assert.equal(await nav.evaluate(nav => {
+    nav.querySelector('button')?.focus()
+    return nav.contains(document.activeElement)
+  }), false)
+  assert.equal((await inspect()).status, 'unavailable')
   await send('menu-command', action)
   const collapsed = await page.waitForFunction(() => [...window.testColumns.values()]
     .find(m => m.model.entries.some(e => e.title === 'Starred' && e.expanded === false)))
   const next = await collapsed.jsonValue()
   await send('menu-command', action)
-  assert.equal(await nav.locator('[data-menu-label="Starred"]').getAttribute('data-menu-expanded'), 'false')
+  assert.equal(await starred.getAttribute('data-menu-expanded'), 'false')
+  await send('menu-presented', { ...action, revision: next.revision })
   await send('menu-command', { ...action, revision: next.revision })
   await page.waitForFunction(() => document.querySelector('[data-menu-label="Starred"]')?.dataset.menuExpanded === 'true')
+  const expanded = await waitColumn('channels', 'Watercooler')
+  const rowMenu = expanded.model.entries.find(entry => entry.title === 'Watercooler' && entry.commands.some(cmd => cmd.role === 'menu'))
+  assert.ok(rowMenu, 'The starred row exposes its mounted menu trigger')
+  const menu = rowMenu.commands.find(cmd => cmd.role === 'menu')
+  const menuAction = { owner: expanded.owner, epoch: expanded.epoch, revision: expanded.revision, id: menu.id }
+  await send('menu-presented', menuAction)
+  await send('menu-command', menuAction)
+  await page.locator('.sidebar-menu-popover').waitFor({ state: 'visible' })
+  await page.waitForFunction(owner => !window.testColumns.has(owner), expanded.owner)
+  assert.equal((await inspect()).status, 'unavailable')
+  await page.keyboard.press('Escape')
+  const resumed = await waitColumn('channels', 'Watercooler')
+  await page.evaluate(async () => {
+    const { holdNativeInterfaceForeground } = await import('/src/navigation/native-interface-foreground.ts')
+    window.releaseFixtureForeground = holdNativeInterfaceForeground()
+  })
+  await page.waitForFunction(owner => !window.testColumns.has(owner), resumed.owner)
+  assert.equal((await inspect()).status, 'unavailable')
+  await page.evaluate(() => window.releaseFixtureForeground())
+  await waitColumn('channels', 'Watercooler')
   for (const [id, path, title] of [
     ['projects', '/projects', 'Browse all projects'], ['clients', '/comms', 'Dashboard'],
     ['finance', '/finance', 'Receipts'], ['dev', '/dev', 'Computer dashboard'],

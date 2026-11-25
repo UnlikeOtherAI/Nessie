@@ -157,12 +157,13 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
     const { pathname } = useLocation()
     const scroll = useScrollMemory(model.scrollKey)
     const root = useRef<HTMLDivElement | null>(null)
+    const nav = useRef<HTMLElement | null>(null)
     const scrollRef = scroll.ref
     const attach = useCallback((element: HTMLDivElement | null) => {
       root.current = element
       scrollRef(element)
     }, [scrollRef])
-    useMenuCatalogue(root, model.id, model.label)
+    useMenuCatalogue(root, nav, model.id, model.label)
     const scrollbar = useTransientScrollbar(`${model.id}:${pathname}`)
     const [openMenuRowId, setOpenMenuRowId] = useState<string | null>(null)
 
@@ -193,7 +194,7 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
             onWheel={scrollbar.reveal}
             ref={attach}
           >
-            <nav aria-label={model.label}>
+            <nav aria-label={model.label} ref={nav}>
               {model.groups.map((group) => {
                 const expansionId = groupExpansionId(group.id)
                 const listId = group.domId ?? `sidebar-menu-${model.id}-${group.id}`
