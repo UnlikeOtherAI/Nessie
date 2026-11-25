@@ -229,7 +229,7 @@ struct NativeChatPage: View {
       Button(L("Open in web")) { action("present-web", "") }
       Button(L("Cancel"), role: .cancel) {}
     } message: {
-      Text(L("Your draft stays in the iPhone view."))
+      Text(L("Your draft stays in the app."))
     }
     .sheet(
       isPresented: $account,
