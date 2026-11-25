@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Lägg till ett mobilnummer",
+    "title": "Lägg till ett telefonnummer",
     "text": [
-      "En ägare eller administratör i organisationen lägger till ett nummer under <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Lägg till nummer</strong>: välj verksamheten och landet, skicka landets ansökan och vänta på godkännande, välj sedan ett nummer och betala för det månadsvis. Välj teamet som använder det, och under <strong>Vart ska inkommande sms gå?</strong> väljer du <strong>Clients-inkorgen</strong> eller en agent.",
-      "Alla som får använda ett nummer ansluter det sedan i Clients."
+      "En ägare eller administratör i organisationen lägger till ett nummer under <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Lägg till nummer</strong>. Välj landet där du vill ha numret och företaget som ansöker. Om det finns nummer för både samtal och sms är det alternativet förvalt. Beroende på utbudet kan du också välja enbart samtal eller enbart sms. Välj sedan bland de typer som erbjuds — mobilnummer, lokala nummer, nationella nummer eller nummer som är gratis att ringa.",
+      "Kontrollera vilken företagsadress och vilka handlingar landet kräver för den typen av nummer. Efter ett eventuellt godkännande väljer du ett ledigt nummer och kontrollerar månadspriset för typen innan du bekräftar.",
+      "Samtal är avstängda från början. För att använda samtal väljer du separat vem som svarar och godkänner samtalsavgifterna. Om numret kan ta emot sms väljer du teamet och anger <strong>Clients-inkorgen</strong> eller en agent under <strong>Vart ska inkommande sms gå?</strong>."
     ],
     "steps": [
       "Under <strong>Lägg till kanal</strong> trycker du på <strong>Anslut</strong> under <strong>SMS</strong>.",

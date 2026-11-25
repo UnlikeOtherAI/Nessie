@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Lisa mobiilinumber",
+    "title": "Telefoninumbri lisamine",
     "text": [
-      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>: vali ettevõte ja riik, saada riigi taotlus ja oota kinnitust, seejärel vali number ja maksa selle eest kuus. Vali meeskond, mis seda kasutab, ning jaotises <strong>Kuhu sissetulevad sõnumid peaksid minema?</strong> vali <strong>Klientide postkast</strong> või agent.",
-      "Igaüks, kes tohib numbrit kasutada, ühendab selle seejärel Klientides."
+      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>. Vali riik, kus numbrit vajad, ja taotluse esitav ettevõte. Kui saadaval on kõnesid ja SMS-e toetav number, on see valik vaikimisi määratud. Sõltuvalt pakkumisest saad valida ka ainult kõned või ainult SMS-id. Seejärel vali saadaolevate mobiili-, kohalike, üleriigiliste ja tasuta numbrite seast sobiv tüüp.",
+      "Kontrolli, millist ettevõtte aadressi ja milliseid dokumente riik selle numbritüübi puhul nõuab. Kui vajalik heakskiit on saadud, vali vaba number ja vaata enne kinnitamist üle selle tüübi kuutasu.",
+      "Kõned on alguses välja lülitatud. Kõnede kasutamiseks vali eraldi, kes vastab, ja luba kõnetasude arvestamine. Kui number võtab vastu SMS-e, vali meeskond ja jaotises <strong>Kuhu sissetulevad sõnumid peaksid minema?</strong> kas <strong>Klientide postkast</strong> või agent."
     ],
     "steps": [
       "Jaotises <strong>Lisa kanal</strong> vajuta <strong>SMS</strong>i juures <strong>Ühenda</strong>.",

@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Dodaj numer komórkowy",
+    "title": "Dodawanie numeru telefonu",
     "text": [
-      "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>: wybiera firmę i kraj, wysyła wniosek dla danego kraju i czeka na zatwierdzenie, a potem wybiera numer i płaci za niego co miesiąc. Wybierz zespół, który go używa, a w sekcji <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wybierz <strong>Skrzynkę Clients</strong> albo agenta.",
-      "Każdy, kto może używać numeru, łączy go potem w Clients."
+      "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>. Wybierz kraj, w którym chcesz uzyskać numer, oraz firmę składającą wniosek. Jeśli dostępne są numery do połączeń i SMS-ów, ta opcja jest domyślnie zaznaczona. Zależnie od oferty możesz też wybrać same połączenia lub same SMS-y. Następnie wybierz jeden z dostępnych typów numerów — komórkowy, lokalny, krajowy lub bezpłatny dla dzwoniącego.",
+      "Sprawdź, jakiego adresu firmy i jakich dokumentów wymaga dany kraj dla tego typu numeru. Po uzyskaniu zgody, jeśli jest wymagana, wybierz dostępny numer i przed potwierdzeniem sprawdź miesięczną cenę dla tego typu.",
+      "Początkowo połączenia są wyłączone. Aby z nich korzystać, osobno wybierz, kto odbiera, i zezwól na naliczanie opłat za połączenia. Jeśli numer odbiera SMS-y, wybierz zespół, a w sekcji <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wskaż <strong>Skrzynkę Clients</strong> lub agenta."
     ],
     "steps": [
       "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>SMS</strong>.",

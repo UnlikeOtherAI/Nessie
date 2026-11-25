@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Dodajte broj mobilnog telefona",
+    "title": "Dodavanje broja telefona",
     "text": [
-      "Vlasnik ili administrator organizacije dodaje broj pod <strong>Admin</strong> › <strong>Brojevi telefona</strong> › <strong>Dodaj broj</strong>: izaberite preduzeće i državu, pošaljite prijavu za tu državu i sačekajte odobrenje, pa izaberite broj i platite ga mesečno. Izaberite tim koji ga koristi, a pod <strong>Gde dolazeće poruke treba da idu?</strong> izaberite <strong>Inbox Klijenata</strong> ili agenta.",
-      "Ko god sme da koristi broj, zatim ga povezuje u Klijentima."
+      "Vlasnik ili administrator organizacije dodaje broj pod <strong>Admin</strong> › <strong>Brojevi telefona</strong> › <strong>Dodaj broj</strong>. Izaberite državu u kojoj želite broj i preduzeće koje podnosi zahtev. Ako postoje brojevi za pozive i SMS, ta opcija je unapred izabrana. U zavisnosti od ponude možete izabrati i samo pozive ili samo SMS. Zatim izaberite neku od ponuđenih vrsta broja — mobilni, lokalni, nacionalni ili besplatan za pozivaoca.",
+      "Proverite koju poslovnu adresu i dokumente država traži za tu vrstu broja. Posle odobrenja, ako je potrebno, izaberite slobodan broj i pre potvrde proverite mesečnu cenu za tu vrstu.",
+      "Pozivi su u početku isključeni. Da biste ih koristili, posebno izaberite ko odgovara i odobrite naplatu poziva. Ako broj prima SMS, izaberite tim i pod <strong>Gde dolazeće poruke treba da idu?</strong> odaberite <strong>Inbox Klijenata</strong> ili agenta."
     ],
     "steps": [
       "U <strong>Dodaj kanal</strong>, pritisnite <strong>Poveži</strong> pod <strong>SMS</strong>.",
