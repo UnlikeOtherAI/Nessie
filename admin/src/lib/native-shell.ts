@@ -13,11 +13,13 @@ import {
   INTERFACE_APP_BASE_PATH, INTERFACE_NATIVE_APP_SCHEMES, TeamInterfaceSchema, type InterfaceApp, type TeamInterface,
 } from '@nessie/schemas/team-interface'
 
+import { getBaseUrl } from './api-base-url'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
   menuColumns?: 1
+  chatApiOrigin?: string
   chatPreview?: 2
   projectShortcuts?: boolean
   navigationTabs?: boolean
@@ -88,6 +90,15 @@ export const readNativePendingPushPath = (): string | null => {
 export const readNativeShellInfo = (): NativeShellInfo | null => {
   if (typeof window === 'undefined') return null
   return (window as NativeShellWindow).__nessieNativeShell ?? null
+}
+
+/** Only hand chat to a build admitted to the same API as the signed-in admin. */
+export const supportsNativeChat = (info = readNativeShellInfo()): boolean => {
+  if (info?.chatPreview !== 2 || !info.chatApiOrigin) return false
+  try {
+    const api = new URL(getBaseUrl() || window.location.origin, window.location.origin)
+    return api.href === info.chatApiOrigin + '/'
+  } catch { return false }
 }
 
 /**

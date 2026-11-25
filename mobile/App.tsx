@@ -36,7 +36,7 @@ import {
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
-import { chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
+import { chatApiOrigin, chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
@@ -226,7 +226,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      chatPreview: chatPreviewEnabled,
+      chatPreview: chatPreviewEnabled, chatApiOrigin,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -437,7 +437,10 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen,
       markBooted: bootRecovery.markBooted,
       noteBackState: phoneBack.noteBackState,
-      noteTransientMenu: phoneBack.noteTransientMenu,
+      noteTransientMenu: active => {
+        phoneBack.noteTransientMenu(active)
+        if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) chatPreview.setWebMenuOpen(active)
+      },
       openConnectorAuthorization: (url) => openConnectorAuthorizationUrl(
         url,
         (targetUrl) => Linking.openURL(targetUrl),
@@ -474,10 +477,6 @@ const Shell = (): React.JSX.Element => {
   }
 
   const onIndexChange = (next: number): void => {
-    if (chatPreview.active && navigationTabs[next]?.key === 'channels') {
-      chatPreview.returnToChannels()
-      return
-    }
     applyNativeTabIndexChange({
       tabs: navigationTabs,
       closeSearchOverlay: nativeActions.closeSearchOverlay,
@@ -533,6 +532,7 @@ const Shell = (): React.JSX.Element => {
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
           onLoadEnd={() => {
+            chatPreview.documentReady(loadingUrl.current ?? sourceUri)
             void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}

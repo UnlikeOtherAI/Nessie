@@ -365,6 +365,7 @@ export const createSidebarMenuFixtures = ({
       unreadCount: unreadByChannel[channel.id] ?? channel.unreadCount,
       viewerIsMember: channel.id === nonMemberChannelId ? false : channel.viewerIsMember,
     }))
+    if (path === '/api/settings/scoped') return { settings: [] }
     if (path === '/api/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
