@@ -2,6 +2,7 @@ import { useMenuCatalogue } from '../interface/useMenuCatalogue'
 import { MenuGroup } from '../../../lib/interface/catalogue.generated'
 import { bindMenuEntry, type MenuControl } from '../interface/menu-entry'
 import { ScreenSlots } from '../interface/ScreenSlots'
+import { useTranslation } from 'react-i18next'
 import {
   forwardRef,
   useCallback,
@@ -99,7 +100,8 @@ const Header = ({
     <div
       className="sidebar-menu-header"
       ref={bindMenuEntry({ kind: 'header', depth: 0, title: header.label, icon: header.icon,
-        count: header.count?.text, unread: unread?.text, expanded: collapsible ? expanded : undefined }, controls)}
+        count: header.count?.text, countLabel: header.count?.label, unread: unread?.text,
+        unreadLabel: unread?.label, expanded: collapsible ? expanded : undefined }, controls)}
       data-menu-depth={0}
       data-menu-expanded={collapsible ? String(expanded) : undefined}
       data-menu-item="header"
@@ -151,6 +153,7 @@ const Header = ({
 export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
   ({ expansion, model }, ref) => {
     const prewarm = usePrewarm()
+    const { t } = useTranslation('shell')
     const { pathname } = useLocation()
     const scroll = useScrollMemory(model.scrollKey)
     const root = useRef<HTMLDivElement | null>(null)
@@ -170,8 +173,9 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
 
     const touch = isReactNativeWebView()
     const context = useMemo<SidebarMenuContextValue>(
-      () => ({ expansion, menuId: model.id, menuLabel: model.label, openMenuRowId, prewarm, setOpenMenuRowId, touch }),
-      [expansion, model.id, model.label, openMenuRowId, prewarm, touch],
+      () => ({ expansion, menuId: model.id, menuLabel: model.label, openMenuRowId, prewarm,
+        setOpenMenuRowId, touch, unreadLabel: (count) => t('sidebar.unreadCount', { count }) }),
+      [expansion, model.id, model.label, openMenuRowId, prewarm, t, touch],
     )
 
     return (
