@@ -5,6 +5,8 @@ import { allocateSmsNumber } from '../../packages/team-admin/src/sms-number-allo
 import { withSmsNumber } from '../../packages/team-admin/test/sms-domain-support.js'
 import { recordPhoneAssistantText, phoneCallListWhere } from '../src/services/voice/telephony/phone-call-transcript.js'
 import { readPhoneCallUsage } from '../src/services/voice/telephony/phone-call-usage.js'
+import { admitIncomingPhoneCall } from '../../packages/team-admin/src/phone-call-incoming.js'
+import { phoneBillingGrant } from '../src/services/voice/telephony/phone-paid-admission.js'
 import { recordPhoneCallStatus } from '../src/services/voice/telephony/phone-call-status.js'
 
 if (!process.env.DATABASE_URL) throw new Error('Telephone lifecycle tests require DATABASE_URL')
@@ -77,5 +79,50 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
       await f.prisma.phoneCallEvent.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCallTransfer.deleteMany({ where: { callId: call.id } })
       await f.prisma.phoneCall.deleteMany({ where: { id: { in: [call.id, historicalPrivate.id, shared.id] } } })
+    }
+  }))
+
+
+test('inbound calls on a calls-only allocation require its active agent grant', async () =>
+  withSmsNumber(async f => {
+    const teamId = f.teams[0]!.id
+    await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: {
+      smsCapable: false, registrationReady: false, routingReady: false, serviceSid: null,
+      voiceAllowed: true, voiceCapable: true,
+    } })
+    await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0, teamId,
+      name: 'Calls only', description: '' })
+    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id } })
+    const agent = await f.prisma.agent.create({ data: { organizationId: f.organizationId, teamId, name: 'Call agent' } })
+    try {
+      const binding = await f.prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,
+        agentId: agent.id, inboundEnabled: true, providerVerifiedAt: new Date() } })
+      const call = await admitIncomingPhoneCall(f.prisma, { accountSid: f.number.accountSid, fields: {
+        AccountSid: f.number.accountSid, CallSid: 'CA' + randomUUID().replaceAll('-', ''),
+        From: '+447700900456', To: f.number.number,
+      } })
+      assert.ok(call)
+      assert.equal(call.agentId, agent.id)
+      await assert.rejects(phoneBillingGrant(f.prisma, call, async () => assert.fail('no scoped grant')),
+        /Telephone grant unavailable/)
+      const resource = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId: f.number.id, kind: 'acquire' } })
+      const grantId = randomUUID()
+      await f.prisma.smsOperation.create({ data: { organizationId: f.organizationId, numberId: f.number.id,
+        key: randomUUID(), kind: 'voice_grant', state: 'active', input: { allocationId: allocation.id,
+          numberId: f.number.id, resourceId: resource.id, agentId: agent.id, revision: 1,
+          bindingRevision: binding.revision, ownerSubject: null, direction: 'inbound', destinations: [], grantId } } })
+      const result = await phoneBillingGrant(f.prisma, call, async body => {
+        assert.deepEqual(body, { product: 'nessie', grant_id: grantId })
+        return { id: grantId, state: 'active', purpose: 'agent_call', direction: 'inbound',
+          number_id: resource.id, allocation_id: allocation.id, delegate_id: agent.id,
+          max_duration_seconds: 240, max_concurrent_calls: 1, destinations: [],
+          billing_origin: { organisation_id: f.organizationId, team_id: teamId, subject: 'test-operator',
+            token_version: 1, expires_at: new Date(Date.now() + 60000).toISOString() } }
+      })
+      assert.equal(result.grant.id, grantId)
+    } finally {
+      await f.prisma.phoneCall.deleteMany({ where: { allocationId: allocation.id } })
+      await f.prisma.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
+      await f.prisma.agent.delete({ where: { id: agent.id } })
     }
   }))

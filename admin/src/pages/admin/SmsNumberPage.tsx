@@ -20,7 +20,7 @@ export const SmsNumberPage = () => {
   const { me } = useAuthSession()
   const selectedTeam = useSmsDirectory(me?.context.teamId)
   const teamNumber = selectedTeam.data?.numbers.find((row) => row.id === numberId)
-  return <SmsPage title={number?.name ?? t('number')} back="/admin/phone-numbers" help="help.numbers">
+  return <SmsPage title={number?.name ?? t('number')} back="/admin/phone-numbers" help={number?.smsCapable === false ? 'help.callsOnly' : 'help.numbers'}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
       <SmsQuery query={directory} empty={!number}>{() => number && <>
       <div><SmsStatus status={number.status} /></div>

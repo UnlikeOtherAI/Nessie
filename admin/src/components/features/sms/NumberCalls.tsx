@@ -39,11 +39,12 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
       'failed', 'busy', 'no-answer', 'canceled']
     return known.includes(value) ? t(`callStatus.${value}`) : value
   }
+  const canStart = number.canManage && number.voiceAllowed && ['active', 'setup'].includes(number.status)
   return <Section title={t('callsTitle')}>
     {!number.voiceAllowed ? <p className="text-sm text-[color:var(--tx2)]">
       {t('callSelectResponder')}
     </p> : null}
-    {number.canManage && number.voiceAllowed ? (
+    {canStart ? (
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
         event.preventDefault()
         const to = destination.trim()
@@ -60,7 +61,7 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
           || start.isPending} type="submit">{t('placeCall')}</button>
       </form>
     ) : null}
-    {number.canManage && number.voiceAllowed ? <p className="text-xs text-[color:var(--tx3)]">
+    {canStart ? <p className="text-xs text-[color:var(--tx3)]">
       {t('domesticCallsOnly')}
     </p> : null}
     {start.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">

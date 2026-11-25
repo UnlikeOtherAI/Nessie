@@ -85,6 +85,42 @@ test('voice webhook setup changes only voice fields and can clear its own route'
     { sid, phoneNumber: from, url: voiceUrl, enabled: false })).voice_url, null)
 })
 
+test('a calls-only line routes incoming calls to its Dublin webhook without configuring SMS', async () => {
+  const sid = `PN${'e'.repeat(32)}`
+  const url = 'https://api.nessie.works/api/voice/telephone/incoming'
+  let voiceUrl = 'https://demo.twilio.com/welcome/voice/', region = 'us1', regionWrites = 0, regionReads = 0
+  const context = provider(async (address, init) => {
+    const fields = new URLSearchParams(String(init?.body))
+    if (String(address) === `https://routes.twilio.com/v3/PhoneNumbers/${encodeURIComponent(from)}`) {
+      assert.equal(voiceUrl, url)
+      if (init?.method === 'POST') {
+        assert.deepEqual([...fields], [['voiceRegion', 'ie1']])
+        regionWrites++
+        region = 'ie1'
+      } else regionReads++
+      return Response.json({ phoneNumber: from, voiceRegion: region, messagingRegion: 'us1' })
+    }
+    if (String(address) === `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/IncomingPhoneNumbers/${sid}.json`) {
+      assert.equal(init?.method, 'GET')
+      return Response.json({ sid, account_sid: accountSid, phone_number: from, capabilities: { voice: true },
+        voice_url: 'https://demo.twilio.com/welcome/voice/' })
+    }
+    assert.equal(String(address),
+      `https://api.dublin.ie1.twilio.com/2010-04-01/Accounts/${accountSid}/IncomingPhoneNumbers/${sid}.json`)
+    if (init?.method === 'POST') {
+      assert.deepEqual([...fields], [['VoiceUrl', url], ['VoiceMethod', 'POST']])
+      voiceUrl = url
+    }
+    return Response.json({ sid, account_sid: accountSid, phone_number: from, capabilities: { voice: true, sms: false },
+      voice_url: voiceUrl, voice_method: 'POST', sms_url: '' })
+  })
+  const input = { sid, phoneNumber: from, url, enabled: true, voiceOnly: true }
+  assert.equal((await twilioSetVoiceWebhook(context, input)).voice_url, url)
+  assert.equal((await twilioSetVoiceWebhook(context, input)).voice_url, url)
+  assert.equal(regionWrites, 1)
+  assert.equal(regionReads, 3)
+})
+
 test('voice webhook setup refuses foreign call routing', async () => {
   const sid = `PN${'e'.repeat(32)}`
   let writes = 0
