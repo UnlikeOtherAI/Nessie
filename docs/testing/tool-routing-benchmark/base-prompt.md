@@ -26,6 +26,21 @@ Two additional submissions tested an explicit request to act **now and later**. 
 
 All three arms used the same Strata server on Maxis, Qwen `qwen3.8-flash-next-gsq-rco-iq3_s`, a 262,144-token context, the server's default chat template, and copies of the same development database. The six base cases ran twice in reverse order. The remaining cases ran once per arm. Arms ran in sequence on a shared host with concurrent compilation and a warm provider cache. The small sample, run order and host load limit latency comparisons. The embedding route in this fixture returned HTTP 404 on an unnecessary lookup in the first compact arm. Ordinary learned-memory recall and paid-provider cost were outside this comparison.
 
+## Hermes on the same request
+
+Each agent received “Reply with exactly the word Juniper.” The columns below use the same Strata chat template, default reasoning setting and Qwen tokenizer. The system-text column counts message bodies with the system role. The complete request also includes message formatting, run context, the user message and tool schemas. The schema increment is the difference when rendering the same request twice, with and without its tool declarations.
+
+| Agent and platform | System text | Request without tools | Schema increment | Initial tools | Complete request |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nessie Personal Assistant | 3,028 | 3,167 | 1,774 | 8 | **4,941** |
+| Hermes API server | 2,405 | 2,466 | 7,364 | 17 | **9,830** |
+| Hermes CLI | 2,333 | 2,394 | 7,776 | 18 | **10,170** |
+| Hermes Telegram | 2,456 | 2,517 | 7,776 | 18 | **10,293** |
+
+Hermes saved 572–695 tokens in system text. Its eager tool schemas cost an additional 5,590–6,002 tokens compared with Nessie's. The largest Hermes declarations by serialized size were `delegate_task`, `skill_manage`, `browser_exec` and `execute_code`. Hermes also exposed its search, describe and call tools for deferred operations. These profiles offer different capabilities.
+
+On dictator, the Hermes checkout was fast-forwarded to `8da92dde83`. Fresh profiles used the normal platform toolset resolver, default SOUL, no project files, no optional provider credentials and no seeded skills. The OpenAI-compatible loopback fixture captured the real first request from `AIAgent.run_conversation` and returned a synthetic reply. The Telegram case exercised the agent's platform configuration. Using Hermes's actual medium reasoning setting reduced each complete count by 38 tokens. The offline renderer and tokenizer from the installed Maxis Strata bundle exactly reproduced all 21 prior retained-arm live prompt counts. This measures opening size; it supplies no Hermes task-quality or latency comparison. [Per-platform CSV](agent-startup.csv) · [Hermes inspection agent](https://github.com/NousResearch/hermes-agent/blob/8da92dde83f194370fe754e1087bea51963152d1/hermes_cli/prompt_size.py) · [Hermes quick setup](https://github.com/NousResearch/hermes-agent/blob/8da92dde83f194370fe754e1087bea51963152d1/hermes_cli/setup_quick.py)
+
 ## What changed
 
 On the same Personal Assistant literal-answer case, the leading system message shrank from 25,750 to 13,106 characters. The eight function schemas took 11,305 bytes before the change and 6,304 bytes afterward, using compact UTF-8 JSON. The agent still sees the catalogue and the capability worker on its first request. It can use a visible tool immediately, load an individual operation, or pass a group of operations to the existing worker.
