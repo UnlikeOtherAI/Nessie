@@ -1,4 +1,4 @@
-import { readChannelComposeReturnTo } from '../lib/channel-compose-navigation'
+import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativeIphoneChat, isIphoneChatRoute } from './admin-shell/NativeIphoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
@@ -16,9 +16,9 @@ import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { useTeamInterface } from '../facades/team/interface';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
 import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/ShellKnowledgeProvider';
@@ -184,6 +184,8 @@ export const AdminShellLayout = () => {
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const webChatPath = useRef<string | null>(null);
   const billingAccess = useBillingAccess();
   const billingReminder = useBillingAccessReminder(billingAccess);
   const [noticeTarget, setNoticeTarget] = useState<HTMLElement | null>(null);
@@ -238,6 +240,12 @@ const AuthenticatedAdminShellLayout = () => {
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
+  const nativeChatRoute = phoneLayout && isIphoneChatRoute(shell.pathname);
+  const showNativeChat = nativeChatRoute
+    && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
+  useLayoutEffect(() => {
+    webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
+  }, [location.key, location.pathname, nativeChatRoute, showNativeChat]);
   const nativeShell = isReactNativeWebView();
   // The Tauri window takes the same chrome palette: it paints the empty frame a
   // reload leaves behind, and macOS draws its titlebar furniture in it.
@@ -386,9 +394,7 @@ const AuthenticatedAdminShellLayout = () => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
-    isIphoneChatRoute(shell.pathname) && location.state?.interfaceChatPresenter !== 'web' ? <NativeIphoneChat path={shell.pathname}
-      close={shell.pathname === '/channels/new' ? () => void navigate(readChannelComposeReturnTo(location.state), { replace: true }) : undefined}
-      logout={shell.logoutAndRedirect} /> :
+    showNativeChat ? <NativeIphoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
     <>
       {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>

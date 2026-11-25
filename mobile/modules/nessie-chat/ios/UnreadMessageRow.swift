@@ -60,14 +60,17 @@ struct UnreadMessageRow: View {
 
 struct ConversationSummaryRow: View {
   let model: ConversationSummaryModel
+  let lastActivityAt: String
   let openConversation: () -> Void
 
   init(item: ChatValue, openConversation: @escaping () -> Void) {
     let progress = item["activeRun"]["progressLine"].text
+    let preview = progress.isEmpty ? item["lastMessagePreview"].text : progress
     model = ConversationSummaryModel(
-      title: item["titleIsDefault"].yes ? L("New conversation") : item.label,
-      preview: progress.isEmpty ? item["lastMessagePreview"].text : progress,
+      title: item["titleIsDefault"].yes ? L("New conversation") : item["title"].text,
+      preview: preview.isEmpty ? L("No messages yet") : preview,
       unreadCount: item["unreadCount"].count)
+    lastActivityAt = item["lastActivityAt"].text
     self.openConversation = openConversation
   }
 
@@ -75,6 +78,7 @@ struct ConversationSummaryRow: View {
     CatalogueActionRow(title: model[keyPath: ConversationSummaryBindings.rowTitle],
       preview: model[keyPath: ConversationSummaryBindings.rowPreview], emphasis: model.unreadCount > 0,
       open: openConversation) {
+      CatalogueRelativeTime(timestamp: lastActivityAt)
       ForEach(ConversationAccessoriesSlot.allCases, id: \.self) { accessory in
         switch accessory {
         case .unreadBadge:
