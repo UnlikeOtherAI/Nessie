@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Marchează totul ca citit",
+    "text": "În meniul Canale, deschide Fire sau Mesaje necitite și alege „Marchează totul ca citit” în partea de sus. Poți și să faci clic dreapta pe un element din meniu ca să-i resetezi contorul de mesaje necitite."
+  },
   "intro": "Lucrați cu un agent la fel cum lucrați cu un coleg: cereți într-o conversație sau un canal, el face treaba și răspunde acolo. În timp ce lucrează, puteți urmări, adăuga ceva ce ar trebui să știe sau îl puteți opri. Când are nevoie de o decizie, vă întreabă pe un card.",
   "where": {
     "title": "Unde îl găsiți",

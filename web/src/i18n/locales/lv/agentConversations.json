@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Atzīmēt visu kā izlasītu",
+    "text": "Izvēlnē Kanāli atveriet Pavedieni vai Nelasītie ziņojumi un augšā izvēlieties “Atzīmēt visu kā izlasītu”. Varat arī ar peles labo pogu noklikšķināt uz izvēlnes vienuma, lai atiestatītu tā nelasīto ziņojumu skaitu."
+  },
   "intro": "Ar aģentu strādājat tāpat kā ar kolēģi: jautājat sarunā vai kanālā, tas veic darbu un atbild tur. Kamēr tas strādā, varat to vērot, pievienot kaut ko, ko tam vajadzētu zināt, vai to apturēt. Kad tam nepieciešams lēmums, tas jums jautā kartītē.",
   "where": {
     "title": "Kur to atrast",

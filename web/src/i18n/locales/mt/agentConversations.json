@@ -1,4 +1,8 @@
 {
+  "unread": {
+    "title": "Immarka kollox bħala moqri",
+    "text": "Fil-menu Kanali, iftaħ Konversazzjonijiet jew Messaġġi mhux moqrija u agħżel “Immarka kollox bħala moqri” fin-naħa ta’ fuq. Tista’ wkoll tikklikkja bil-buttuna tal-lemin fuq oġġett fil-menu biex tneħħi l-għadd tal-messaġġi mhux moqrija tiegħu."
+  },
   "intro": "Taħdem ma’ aġent bl-istess mod kif taħdem ma’ kollega: tistaqsi f’konversazzjoni jew f’kanal, hu jagħmel ix-xogħol u jwieġeb hemm. Waqt li jaħdem tista’ tara x’qed jagħmel, iżżid xi ħaġa li għandu jkun jaf, jew twaqqfu. Meta jkollu bżonn deċiżjoni, jistaqsik permezz ta’ kartuna.",
   "where": {
     "title": "Fejn issibha",

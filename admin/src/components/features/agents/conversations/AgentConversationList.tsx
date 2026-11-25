@@ -1,6 +1,6 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
-import { useState } from 'react'
+import { useState, type ComponentPropsWithoutRef } from 'react'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
@@ -10,6 +10,8 @@ import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { conversationPath } from '../../../../lib/conversation-path'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
+import { useBulkRead } from '../../../../facades/threads/bulk-read'
+import { useContextAction } from '../../../overlays/useContextAction'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { Skeleton } from '../../../primitives/Skeleton'
@@ -90,6 +92,29 @@ type AgentConversationListProps = {
   pageSize?: number
 }
 
+const ConversationRowButton = ({
+  action, menuLabel, onPointerDown, ...button
+}: ComponentPropsWithoutRef<'button'> & {
+  action: Parameters<typeof useContextAction>[1]
+  menuLabel: string
+}) => {
+  const context = useContextAction(menuLabel, action)
+  return (
+    <>
+      <button
+        {...button}
+        {...context.gestures}
+        onPointerDown={(event) => {
+          context.gestures?.onPointerDown?.(event)
+          onPointerDown?.(event)
+        }}
+        type="button"
+      />
+      {context.menu}
+    </>
+  )
+}
+
 /**
  * Every conversation an agent is in that the reader may see — or, with
  * `roomId`, one room's.
@@ -125,6 +150,8 @@ export const AgentConversationList = ({
   search = '',
 }: AgentConversationListProps) => {
   const { t, i18n } = useTranslation('agentConversations')
+  const { t: inbox } = useTranslation('inbox')
+  const bulkRead = useBulkRead()
   const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const {
@@ -195,12 +222,23 @@ export const AgentConversationList = ({
       void navigate(to)
       onSelect?.(conversation)
     }
+    const menuLabel = conversationDisplayTitle(conversation)
+    const action = {
+      disabled: bulkRead.isPending || !conversation.unreadCount,
+      icon: 'check' as const,
+      id: 'mark-all-read',
+      label: inbox('markAllRead'),
+      onPress: () => bulkRead.markAllRead({
+        kind: 'messages', channelIds: [conversation.channel.id], threadId: conversation.id,
+      }),
+    }
     if (presentation === 'column') {
       // A chat app's history row: the title alone, the unread count after it,
       // and no rule between rows — the fill is the selection.
       return (
         <div key={key} role="listitem">
-          <button
+          <ConversationRowButton
+            action={action}
             aria-current={current ? 'true' : undefined}
             className={[
               'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left',
@@ -210,8 +248,8 @@ export const AgentConversationList = ({
               blink === null ? '' : 'admin-attention-pulse',
             ].filter(Boolean).join(' ')}
             data-testid={ROW_TEST_IDS.column}
+            menuLabel={menuLabel}
             onClick={open}
-            type="button"
             {...prewarmRowHandlers(prewarm, to)}
           >
             <span
@@ -228,13 +266,14 @@ export const AgentConversationList = ({
               </span>
             ) : null}
             <UnreadBadge value={conversation.unreadCount} />
-          </button>
+          </ConversationRowButton>
         </div>
       )
     }
     return (
       <div key={key} role="listitem">
-        <button
+        <ConversationRowButton
+          action={action}
           aria-current={current ? 'true' : undefined}
           className={[
             'flex w-full items-start gap-2 px-3 py-2 text-left transition-colors border-b border-[color:var(--sep)]',
@@ -244,8 +283,8 @@ export const AgentConversationList = ({
             blink === null ? '' : 'admin-attention-pulse',
           ].filter(Boolean).join(' ')}
           data-testid={ROW_TEST_IDS[presentation]}
+          menuLabel={menuLabel}
           onClick={open}
-          type="button"
           {...prewarmRowHandlers(prewarm, to)}
         >
           {/*
@@ -274,7 +313,7 @@ export const AgentConversationList = ({
               </Pill>
             ) : null}
           </span>
-        </button>
+        </ConversationRowButton>
       </div>
     )
   }
@@ -359,7 +398,7 @@ export const AgentConversationList = ({
   ) : null)
 
   return (
-    <div className="flex flex-col">
+    <div className="flex select-none flex-col">
       <div className="flex flex-col" role="list">
         {ordinary.map((row) => row.render())}
       </div>

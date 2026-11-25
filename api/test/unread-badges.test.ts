@@ -4,7 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { loadChannelUnreadCount, loadUnreadCountsByThread, loadUnreadReplyCounts } from '@nessie/team-admin'
 import { markThreadRead } from '../src/services/message-read-state.js'
-import { listUnreadChannelMessages } from '../src/services/unread-direct-messages.js'
+import { listUnreadChannelMessages, markUnreadChannelMessagesRead } from '../src/services/unread-direct-messages.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'
 import { seed } from './disclosure-read-fixtures.js'
 import { loadPushBadgeCount } from '../../worker/src/control/push-badge.js'
@@ -130,4 +130,18 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
   assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
   assert.equal(await loadPushBadgeCount(prisma, badgeInput), 1)
   assert.equal((await listUnreadChannelMessages(prisma, viewer))[0]?.latestMessage.content, newReply.content)
+  const sibling = await prisma.message.create({ data: {
+    threadId: legacyThread.id, role: 'assistant', content: 'Unread in a sibling conversation',
+  } })
+  assert.equal(await markThreadRead(prisma, manual), true)
+  assert.deepEqual(await markUnreadChannelMessagesRead(prisma, viewer, {
+    channelIds: [s.channelId], threadId: s.threadId,
+  }), [s.threadId])
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
+  assert.equal((await listUnreadChannelMessages(prisma, viewer))[0]?.latestMessage.content, sibling.content)
+  assert.deepEqual(await markUnreadChannelMessagesRead(prisma, viewer, { channelIds: [s.channelId] }), [legacyThread.id])
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
+  assert.deepEqual(await listUnreadChannelMessages(prisma, viewer), [])
+  assert.deepEqual(await markUnreadChannelMessagesRead(prisma, viewer, {}), [])
+
 })

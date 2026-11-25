@@ -6,6 +6,7 @@ import type {
   ChannelRecord,
   UserRecord,
 } from '../../lib/api-client'
+import { useContextAction } from '../../components/overlays/useContextAction'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import {
   useMarkThreadRead,
@@ -103,6 +104,18 @@ export const ThreadInboxCard = ({
     },
   })
   const markRead = useMarkThreadRead(activity.threadId)
+  const markCardRead = () => markRead.mutate({
+    lastReadMessageId: activity.latestReply.id,
+    rootMessageId: activity.rootMessageId,
+    threadId: activity.threadId,
+  })
+  const context = useContextAction(activity.threadTitle ?? activity.channelLabel, {
+    disabled: !activity.unread || markRead.isPending,
+    icon: 'check',
+    id: 'mark-read',
+    label: t('threadInbox.markRead'),
+    onPress: markCardRead,
+  })
   const messageActions = useChannelMessageActions(activity.threadId)
   const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const isLoading = rootQuery.isLoading || repliesQuery.isLoading
@@ -119,6 +132,7 @@ export const ThreadInboxCard = ({
     >
       <div className="flex items-start justify-between gap-3 border-b border-[color:var(--sep)] px-5 py-3">
         <button
+          {...context.gestures}
           className="min-w-0 text-left outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           onClick={onOpen}
           type="button"
@@ -145,16 +159,13 @@ export const ThreadInboxCard = ({
             {activity.unread ? ` · ${t('threadInbox.newActivity')}` : ''}
           </div>
         </button>
+        {context.menu}
         <div className="flex flex-shrink-0 items-center gap-2">
           {activity.unread ? (
             <button
               className="admin-button admin-button-primary"
               disabled={markRead.isPending}
-              onClick={() => markRead.mutate({
-                lastReadMessageId: activity.latestReply.id,
-                rootMessageId: activity.rootMessageId,
-                threadId: activity.threadId,
-              })}
+              onClick={markCardRead}
               type="button"
             >
               {markRead.isPending ? t('threadInbox.markingRead') : t('threadInbox.markRead')}
