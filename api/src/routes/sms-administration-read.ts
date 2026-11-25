@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { SmsDigits } from '@nessie/team-admin'
+import { PhoneNumberType } from '@nessie/schemas'
+import { phoneOffersForCountry, SmsDigits } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   lookupSmsBusinessRegister, readSmsAdminDirectory, readSmsCountries, readSmsEligibility, readSmsInventory,
@@ -35,11 +36,18 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     if (!await admit(request, reply)) return reply
     return operation(reply, readSmsCountries)
   })
+  app.get('/api/sms/countries/:country/numbers', async (request, reply) => {
+    if (!await admit(request, reply)) return reply
+    const params = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/) }), request.params, reply, 'params')
+    if (!params) return reply
+    return operation(reply, (runtime) => phoneOffersForCountry(runtime.provider, params.country))
+  })
   app.get('/api/sms/countries/:country', async (request, reply) => {
     if (!await admit(request, reply)) return reply
     const params = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/) }).strict(), request.params, reply, 'params')
-    if (!params) return reply
-    return operation(reply, (runtime) => readSmsEligibility(runtime, params.country))
+    const query = parseInput(z.object({ numberType: PhoneNumberType.default('mobile') }), request.query, reply, 'query')
+    if (!params || !query) return reply
+    return operation(reply, (runtime) => readSmsEligibility(runtime, params.country, query.numberType))
   })
   app.get('/api/sms/registers/:country/:number', async (request, reply) => {
     if (!await admit(request, reply)) return reply

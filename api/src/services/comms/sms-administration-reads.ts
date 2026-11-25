@@ -1,7 +1,8 @@
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { PhoneNumberType, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   readSmsDirectory, resolveSelectedTeamManagement, readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion,
-  smsMobileCountries, smsMobileInventory, smsCustomerQuotes, smsRegulations, smsRegulatoryRequirements,
+  phoneCountries, phoneDiscoveryContext, phoneInventory, smsBusinessAddressPolicy, smsCountryGuidance,
+  smsCustomerQuotes, smsRegulations, smsRegulatoryRequirements,
   SmsDomainError, type SmsActor, type CommsSmsRuntime,
 } from '@nessie/team-admin'
 import { namePersonalNumbers } from './sms-number-owners.js'
@@ -68,30 +69,36 @@ export const readSmsTeamDirectory = async (deps: SmsAuthorityDeps, runtime: Comm
   })) }
 }
 
-const countrySource = (country: string) => `https://www.twilio.com/guidelines/${country.toLowerCase()}/regulatory`
-
 export const readSmsCountries = async (runtime: CommsSmsRuntime) =>
-  (await smsMobileCountries(runtime.provider)).map((country) => ({
-    ...country, state: 'unknown', reason: 'Select the country to verify current business requirements',
-    source: countrySource(country.country), checkedAt: new Date().toISOString(), applicationId: null,
+  (await phoneCountries(phoneDiscoveryContext(runtime.provider))).map((country) => ({
+    ...country, addressPolicy: 'unknown', state: 'unknown',
+    reason: 'Select the country to verify current business requirements',
+    source: smsCountryGuidance(country.country), checkedAt: new Date().toISOString(), applicationId: null,
     requirements: [],
   }))
 
-export const readSmsEligibility = async (runtime: CommsSmsRuntime, countryCode: string) => {
-  const country = (await smsMobileCountries(runtime.provider)).find((item) => item.country === countryCode)
+export const readSmsEligibility = async (runtime: CommsSmsRuntime, countryCode: string,
+  numberType: PhoneNumberType = 'mobile') => {
+  const provider = phoneDiscoveryContext(runtime.provider)
+  const country = (await phoneCountries(provider)).find((item) => item.country === countryCode)
   if (!country) throw new SmsDomainError('NOT_FOUND', 404)
   let requirements: ReturnType<typeof smsRegulatoryRequirements>['requirements'] = []
+  let addressPolicy: Awaited<ReturnType<typeof smsBusinessAddressPolicy>> = 'unknown'
   let state = 'unknown'
   try {
-    const regulations = await smsRegulations(runtime.provider, country.country)
+    const regulations = await smsRegulations(provider, country.country, numberType)
     if (regulations.length === 1) {
       requirements = smsRegulatoryRequirements(regulations[0]!).requirements
+      addressPolicy = await smsBusinessAddressPolicy(provider, regulations[0]!)
       state = 'application'
-    } else if (!regulations.length && await runtime.noBundleRequired(country.country)) state = 'ready'
+    } else if (!regulations.length && numberType === 'mobile' && await runtime.noBundleRequired(country.country)) {
+      state = 'ready'
+    }
   } catch { state = 'unavailable' }
-  return { ...country, state, reason: state === 'application' ? 'Complete the current business requirements'
+  return { ...country, numberType, addressPolicy, state,
+    reason: state === 'application' ? 'Complete the current business requirements'
     : state === 'ready' ? 'No regulatory bundle required under a verified provider rule'
-      : 'Current requirements could not be established', source: countrySource(country.country),
+      : 'Current requirements could not be established', source: smsCountryGuidance(country.country),
   checkedAt: new Date().toISOString(), applicationId: null, requirements }
 }
 
@@ -105,13 +112,15 @@ export const readSmsInventory = async (runtime: CommsSmsRuntime, actor: SmsActor
     id: applicationId, business: { organizationId: actor.organizationId },
   } })
   if (!application) throw new SmsDomainError('NOT_FOUND', 404)
-  const numbers = await smsMobileInventory(runtime.provider, application.country, digits, allowCalls)
+  const numberType = PhoneNumberType.parse(application.numberType)
+  const numbers = await phoneInventory(phoneDiscoveryContext(runtime.provider), application.country,
+    numberType, digits, allowCalls)
   let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
   let quotationIssue: 'BILLING_REGION_REQUIRED' | null = null
   if (actor.billing) {
     try { quotes = await smsCustomerQuotes({ provider: runtime.provider,
       authority: (await actor.billing()).authority,
-      organizationId: actor.organizationId, country: application.country })
+      organizationId: actor.organizationId, country: application.country, numberType })
     } catch (error) {
       // Honest quotation unavailable; a missing billing region is the one reason the person can fix here.
       if (error instanceof UoaBillingError && error.code === 'BILLING_REGION_REQUIRED') {
