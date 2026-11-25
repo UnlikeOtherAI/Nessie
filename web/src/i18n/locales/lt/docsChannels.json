@@ -77,8 +77,11 @@
   "sms": {
     "title": "Telefono numerio pridėjimas",
     "text": [
-      "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>. Pasirinkite šalį, kurioje norite numerio, ir paraišką teikiančią įmonę. Jei yra numerių skambučiams ir SMS, ši parinktis jau pažymėta. Jei siūloma, galite rinktis tik skambučius arba tik SMS. Tada pasirinkite iš siūlomų mobiliojo ryšio, vietinių, nacionalinių arba skambinančiajam nemokamų numerių tipų.",
-      "Patikrinkite, kokio įmonės adreso ir kokių dokumentų šalis reikalauja šio tipo numeriui. Gavę patvirtinimą, jei jo reikia, pasirinkite laisvą numerį ir prieš patvirtindami peržiūrėkite šio tipo mėnesio kainą.",
+      "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>. Pasirinkite šalį, kurioje norite numerio, ir paraišką teikiančią įmonę.",
+      "Ieškokite šalies pagal pavadinimą. Prie kiekvienos šalies matysite vėliavą, siūlomus numerių tipus ir skambučius ar SMS žyminčias piktogramas su užrašais. Iš pradžių rodomos šalys, kuriose dabartinis įmonės adresas tinka bent vienam numerio tipui. Virš sąrašo įjunkite <strong>Rodyti visas šalis</strong>, jei norite matyti ir šalis, kuriose reikia vietinio adreso arba kurių taisyklės dar nepatvirtintos.",
+      "Jei yra numerių skambučiams ir SMS, ši parinktis jau pažymėta. Jei siūloma, galite rinktis tik skambučius arba tik SMS. Tada pasirinkite iš siūlomų mobiliojo ryšio, vietinių, nacionalinių arba skambinančiajam nemokamų numerių tipų.",
+      "Patikrinkite, kokio įmonės adreso ir kokių dokumentų šalis reikalauja šio tipo numeriui. Nurodykite fizinį įmonės adresą. Jei reikia adresą patvirtinančio dokumento, pridėkite jį kaip atskirą failą. Galite dar kartą naudoti tos pačios įmonės registracijos dokumentą, jei pasirinkta šalis jį priima.",
+      "Prieš patvirtinimą skiltyje <strong>Numerių peržiūra</strong> matysite iki trijų pavyzdžių. Peržiūrint numeriai nerezervuojami. Gavę patvirtinimą, jei jo reikia, rinkitės iš visų pirkimo metu prieinamų tinkamų numerių ir prieš patvirtindami pirkinį patikrinkite mėnesio kainą.",
       "Iš pradžių skambučiai išjungti. Norėdami jais naudotis, atskirai pasirinkite, kas atsilieps, ir leiskite taikyti skambučių mokesčius. Jei numeriu galima gauti SMS, pasirinkite komandą ir skiltyje <strong>Kur turėtų eiti gaunamos SMS?</strong> nurodykite <strong>Klientų gautuosius</strong> arba agentą."
     ],
     "steps": [

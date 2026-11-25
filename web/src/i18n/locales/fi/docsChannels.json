@@ -77,8 +77,11 @@
   "sms": {
     "title": "Puhelinnumeron lisääminen",
     "text": [
-      "Organisaation omistaja tai ylläpitäjä lisää numeron kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Lisää numero</strong>. Valitse maa, josta haluat numeron, sekä numeroa hakeva yritys. Puhelut ja tekstiviestit on valittu valmiiksi, jos niitä molempia tukeva numero on saatavilla. Tarjonnan mukaan voit valita myös pelkät puhelut tai tekstiviestit. Valitse sitten saatavilla olevista tyypeistä matkapuhelinnumero, paikallinen numero, valtakunnallinen numero tai maksuton numero.",
-      "Tarkista, mitä yrityksen osoitetta ja asiakirjoja maa edellyttää kyseiseltä numerotyypiltä. Kun mahdollinen hyväksyntä on saatu, valitse vapaa numero ja tarkista numerotyypin kuukausihinta ennen vahvistamista.",
+      "Organisaation omistaja tai ylläpitäjä lisää numeron kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Lisää numero</strong>. Valitse maa, josta haluat numeron, sekä numeroa hakeva yritys.",
+      "Hae maata nimellä. Kukin hakutulos näyttää lipun, tarjolla olevat numerotyypit sekä puhelujen tai tekstiviestien kuvakkeet selitteineen. Oletuksena näkyvät maat, joissa yrityksen nykyinen osoite kelpaa vähintään yhdelle numerotyypille. Ota luettelon yläpuolella käyttöön <strong>Näytä kaikki maat</strong>, jos haluat nähdä myös maat, jotka edellyttävät paikallista osoitetta tai joiden vaatimuksia ei ole vahvistettu.",
+      "Puhelut ja tekstiviestit on valittu valmiiksi, jos niitä molempia tukeva numero on saatavilla. Tarjonnan mukaan voit valita myös pelkät puhelut tai tekstiviestit. Valitse sitten saatavilla olevista tyypeistä matkapuhelinnumero, paikallinen numero, valtakunnallinen numero tai maksuton numero.",
+      "Tarkista, mitä yrityksen osoitetta ja asiakirjoja maa edellyttää kyseiseltä numerotyypiltä. Anna yrityksen toimipaikan osoite. Jos osoitteesta vaaditaan todiste, liitä se erillisenä tiedostona. Voit käyttää uudelleen saman yrityksen rekisteröintiasiakirjaa, jos kohdemaa hyväksyy sen.",
+      "Ennen hyväksyntää <strong>Numeroiden esikatselu</strong> näyttää enintään kolme esimerkkiä. Esikatselu ei varaa numeroita. Mahdollisen hyväksynnän jälkeen voit valita kaikista ostohetkellä saatavilla olevista ehdoillesi sopivista numeroista. Tarkista kuukausihinta ennen vahvistamista.",
       "Puhelut ovat aluksi pois käytöstä. Jos haluat käyttää puheluita, valitse erikseen vastaaja ja hyväksy puheluiden laskutus. Jos numero vastaanottaa tekstiviestejä, valitse tiimi ja kohdassa <strong>Minne saapuvat tekstiviestit menevät?</strong> joko <strong>Clients-postilaatikko</strong> tai agentti."
     ],
     "steps": [

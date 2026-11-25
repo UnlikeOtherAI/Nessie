@@ -77,8 +77,11 @@
   "sms": {
     "title": "Dodavanje telefonskog broja",
     "text": [
-      "Vlasnik ili administrator organizacije dodaje broj pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong> › <strong>Dodaj broj</strong>. Izaberite državu u kojoj želite broj i firmu koja podnosi zahtjev. Ako je dostupna, unaprijed je odabrana opcija za pozive i SMS. U zavisnosti od ponude možete izabrati i samo pozive ili samo SMS. Zatim izaberite ponuđenu vrstu broja — mobilni, lokalni, nacionalni ili besplatni za pozivaoca.",
-      "Provjerite koju poslovnu adresu i dokumente država traži za tu vrstu broja. Nakon odobrenja, ako je potrebno, izaberite dostupan broj i prije potvrde pregledajte mjesečnu cijenu za tu vrstu.",
+      "Vlasnik ili administrator organizacije dodaje broj pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong> › <strong>Dodaj broj</strong>. Izaberite državu u kojoj želite broj i firmu koja podnosi zahtjev.",
+      "Potražite državu po nazivu. Uz svaku se prikazuju zastava, ponuđene vrste brojeva i ikone s oznakama za pozive ili SMS. Početna lista sadrži države koje prihvataju trenutnu adresu firme za barem jednu vrstu broja. Uključite <strong>Prikaži sve države</strong> iznad liste da biste vidjeli i države koje traže lokalnu adresu ili čija pravila još nisu potvrđena.",
+      "Ako je dostupna, unaprijed je odabrana opcija za pozive i SMS. U zavisnosti od ponude možete izabrati i samo pozive ili samo SMS. Zatim izaberite ponuđenu vrstu broja — mobilni, lokalni, nacionalni ili besplatni za pozivaoca.",
+      "Provjerite koju poslovnu adresu i dokumente država traži za tu vrstu broja. Navedite fizičku adresu firme. Ako se traži dokaz o adresi, priložite ga kao zasebnu datoteku. Postojeći dokument o registraciji iste firme možete ponovo koristiti ako ga odabrana država prihvata.",
+      "Prije odobrenja <strong>Pregled brojeva</strong> prikazuje do tri primjera. Pregled ne rezerviše broj. Nakon odobrenja, ako je potrebno, izaberite među svim odgovarajućim brojevima dostupnim pri kupovini i provjerite mjesečnu cijenu prije potvrde.",
       "Pozivi su u početku isključeni. Za pozive posebno izaberite ko odgovara i odobrite naplatu poziva. Ako broj prima SMS, izaberite tim i pod <strong>Kuda treba da idu dolazne poruke?</strong> odaberite <strong>Sanduče Klijenata</strong> ili agenta."
     ],
     "steps": [
