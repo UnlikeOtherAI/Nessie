@@ -439,7 +439,9 @@ const Shell = (): React.JSX.Element => {
       noteBackState: phoneBack.noteBackState,
       noteTransientMenu: active => {
         phoneBack.noteTransientMenu(active)
-        if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) chatPreview.setWebMenuOpen(active)
+        if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+          chatPreview.setWebMenuOpen(active)
+        }
       },
       openConnectorAuthorization: (url) => openConnectorAuthorizationUrl(
         url,
