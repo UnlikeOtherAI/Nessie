@@ -2,6 +2,7 @@ import { PhoneNumberType } from '@nessie/schemas'
 import { numberUses, type NumberUse } from '../../../facades/sms/number-choice'
 import { NumberEligibility } from './NumberEligibility'
 import { NumberUseChoice } from './NumberUseChoice'
+import { NumberCountryPicker } from './NumberCountryPicker'
 import { smsCountryName } from '../../../facades/sms/display'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -157,12 +158,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
       <SmsQuery query={options}>{() => <SmsQuery query={directory}>{() => loading ? <SmsLoading /> : <>
         {step === 'country' && <Section title={t('chooseCountry')} description={t('countryExplanation')}>
           <SmsError error={error} />
-          <FormField label={t('numberCountry')}><Select value={country}
-            onChange={(event) => setCountry(event.target.value)}>
-            <option value="">{t('selectCountry')}</option>
-            {countries.map((row) => <option key={row.country} value={row.country}>
-              {smsCountryName(row.country, locale)}</option>)}
-          </Select></FormField>
+          <NumberCountryPicker countries={countries} country={country} applicant={applicant} onChoose={setCountry} />
           {usable.length > 0 && <FormField label={t('legalBusiness')}><Select value={applicantId ?? ''}
             onChange={(event) => setBusinessChoice(event.target.value)}>
             {!applicantId && <option value="">{t('selectBusiness')}</option>}

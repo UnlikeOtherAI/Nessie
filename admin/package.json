@@ -577,6 +577,7 @@
     "@tiptap/starter-kit": "3.31.3",
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "@xterm/xterm": "5.5.0",
+    "country-flag-emoji-polyfill": "0.1.10",
     "emoji-picker-react": "4.19.1",
     "i18next": "^26.3.1",
     "jmespath": "^0.16.0",

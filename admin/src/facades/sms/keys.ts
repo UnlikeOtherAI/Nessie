@@ -2,6 +2,7 @@ export const smsKeys = {
   all: ['sms'] as const,
   directory: (teamId?: string) => ['sms', 'directory', teamId ?? 'organisation'] as const,
   countries: ['sms', 'countries'] as const,
+  countryChoices: (country: string) => ['sms', 'country-choices', country] as const,
   country: (country: string, type = 'mobile') => ['sms', 'countries', country, type] as const,
   offers: (country: string) => ['sms', 'offers', country] as const,
   status: ['sms', 'status'] as const,
