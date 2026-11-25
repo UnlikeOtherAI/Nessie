@@ -8292,54 +8292,54 @@
       },
       "extractionState": "manual"
     },
-    "Your draft stays in the iPhone view.": {
+    "Your draft stays in the app.": {
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Váš koncept zůstane v zobrazení pro iPhone."
+            "value": "Váš koncept zůstane v aplikaci."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Entwurf bleibt in der iPhone-Ansicht."
+            "value": "Dein Entwurf bleibt in der App."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your draft stays in the iPhone view."
+            "value": "Your draft stays in the app."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your draft stays in the iPhone view."
+            "value": "Your draft stays in the app."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your draft stays in the iPhone view."
+            "value": "Your draft stays in the app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu borrador se conserva en la vista del iPhone."
+            "value": "Tu borrador se conserva en la aplicación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre brouillon reste dans l’interface iPhone."
+            "value": "Votre brouillon reste dans l’application."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La bozza resta nella vista per iPhone."
+            "value": "La bozza resta nell’app."
           }
         }
       }
