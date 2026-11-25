@@ -7,8 +7,8 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description: 'Schedule future work; default here. To amend, inspect list_scheduled_tasks by id and pass complete replacement instructions. '
-    + 'Omit schedule/name to preserve timing/label. Keep original destination and authorizer. If asked to start now too, save then act. Verify receipt.',
+  description: 'Save future work here. Leave its searches and other actions for the scheduled time unless also asked to act now. '
+    + 'To amend, read the task by id, replace its instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
