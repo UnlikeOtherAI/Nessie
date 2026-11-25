@@ -52,7 +52,8 @@ export function useNativeChatPreview(runScript: (script: string) => void) {
       muted: theme.listTextMuted ?? theme.phoneTextMuted, rail: theme.phoneHeaderSurface,
       railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
       teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
-      presence: theme.nativeAccount.presence, clearance: String(bottom),
+      presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
+      clearance: String(bottom),
     }}
     style={path === '/account-menu' ? styles.account : StyleSheet.absoluteFill}
     onAction={({ nativeEvent }: { nativeEvent: NativeChatAction }) => {

@@ -258,7 +258,9 @@ choose a conversation and tap its reply count. Use the ellipsis beside a
 message to reply, edit or react. The account button opens the iOS account
 sheet. SwiftUI owns the navigation stack and URLSession sends requests to the
 admin origin’s API for the selected team. New labels use an English iOS string
-catalog. Use a test team for this preview.
+catalog. On the Channels menu, tap a section heading or a project to fold its
+rows. Tap the moon to switch Focus mode on or off. The menu and the area
+behind the clock change color together. Use a test team for this preview.
 
 On Xcode 26 the Expo installer can hang at "Connecting to device". If so, build
 and install manually after `expo prebuild`:
