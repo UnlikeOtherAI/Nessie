@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const SYSTEM_TOOL_FEEDBACK_TOOL_ID = 'system_tool_feedback'
 export const SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC = 'system-tool-feedback.embed'
-export const SYSTEM_TOOL_FEEDBACK_INSTRUCTION = 'When unclear Nessie system-tool procedures or app/MCP connection steps waste substantial time or tokens, call system_tool_feedback with the missing guidance, discovery and wasted effort; report procedures only, never users, company-proprietary or private data, secrets or connected-app internals.'
+export const SYSTEM_TOOL_FEEDBACK_INSTRUCTION = 'If unclear Nessie tool or app/MCP setup instructions waste substantial effort, call system_tool_feedback with procedures only, never users, company-proprietary or private data.'
 
 export const SystemToolFeedbackInputSchema = z.object({
   title: z.string().trim().min(1).max(200),

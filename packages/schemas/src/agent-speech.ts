@@ -9,15 +9,10 @@ import { z } from 'zod'
  * arguments a reviewer reads, came out as six UUIDs and a version id.
  */
 export const AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION =
-  'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers. '
-  + 'Keep internal references out of everything a person will read: your answers and progress messages, '
-  + 'and the text you write into a draft, its reason and findings, a note, a card or a document. '
-  + 'Internal references include record, document, item and version IDs, email UIDs, UIDVALIDITY values, '
-  + 'provider message or thread IDs, connection IDs, run IDs and correlation tokens. '
-  + 'A reference appearing in an event, tool result, subject or earlier chat is not a request to show it. '
-  + 'Pass exact references in the tool parameters that take an ID; a text parameter a person will read '
-  + 'follows this rule. A business reference the person works with, such as a company registration number, '
-  + 'an invoice number or a row in their own spreadsheet, is not internal.'
+  'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers. This includes answers, progress, '
+  + 'drafts, findings, notes, cards and documents. Keep internal record/version IDs, email UIDs, UIDVALIDITY, provider message or thread IDs, '
+  + 'connection/run IDs and correlation tokens in their machine parameters. A reference in a subject or earlier chat is not a request to show it. '
+  + 'Keep business references such as invoice numbers, company registrations and spreadsheet rows.'
 
 /**
  * How an agent talks to you — one per-agent instruction, two surfaces.

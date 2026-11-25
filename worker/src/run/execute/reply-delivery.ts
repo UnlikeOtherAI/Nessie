@@ -31,9 +31,6 @@ export const replyDeliveryInstruction = (
   destinationSentence(replyRootMessageId, triggerMessageId),
   'Writing the requested content as your answer is how you post it there. '
     + 'No message-sending tool is needed for this reply.',
-  'Earlier assistant statements that a missing posting tool prevents this reply are incorrect. '
-    + 'Use this current delivery fact, even when the person asks you to retry an earlier request. '
-    + 'Give the requested answer instead of sending the person to configure messaging access.',
-  'This delivery grants no access to other conversations and changes no future schedules or saved '
-    + 'instructions. Claim those changes only after an authorized tool successfully makes them.',
+  'Earlier assistant statements that a missing tool prevents posting here are incorrect, including on retries.',
+  'Other conversations and future schedules require their own authorized actions.',
 ].join('\n')

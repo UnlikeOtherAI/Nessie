@@ -115,33 +115,26 @@ const DOOR_ADVICE = `or hand the work to ${CAPABILITY_USE_TOOL_ID}, naming the c
 
 const gateway = (door: boolean): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
-  description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
-    + 'Search for a named operation using its exact ID as the query. Otherwise use short tool-name keywords. '
-    + 'For a local program, search capabilityId="local-computers" with server and query in one call. '
-    + 'Load everything the task will need in one call, as operation IDs or an operation group, '
-    + 'and wait for success before calling them. '
-    + (door ? `For work across a large group, call ${CAPABILITY_USE_TOOL_ID} with its capabilityId and groupId `
-      + 'instead of loading it: a worker holding every operation of that group does the task and returns only '
-      + 'its result. Load single operations for small, repeated calls. ' : '')
-    + 'After an operation is not active, check the catalogue, load it if available, and retry once. '
-    + 'References are guidance, not callable tools; loading never grants access. '
-    + 'Read further pages as needed; follow nextCursor to null before claiming a list is complete. '
-    + 'Respect explicit denials and authentication requirements.',
+  description: 'List capabilities, open guides, search exact IDs or keywords. '
+    + 'For local programs search local-computers with server and query. Batch-load IDs or a group; '
+    + 'call after success. If inactive, load and retry once. '
+    + (door ? `For large groups call ${CAPABILITY_USE_TOOL_ID} with its capabilityId and groupId. ` : '')
+    + 'Guides and loads grant no access. Respect denials and sign-in. '
+    + 'Follow nextCursor to null for a complete list.',
   inputSchema: {
     type: 'object',
     properties: {
       action: { type: 'string', enum: ['list', 'open', 'search', 'load', 'release'] },
       query: { type: 'string', maxLength: 240,
-        description: 'Search operation names and descriptions for these literal keywords. Omit for a compact index.' },
-      capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
-      groupId: { type: 'string', description: 'Exact group ID from an opened capability. '
-        + 'Open reads the group; load activates its callable operations when they fit.' },
+        description: 'Keywords in name or description; omit for index.' },
+      capabilityId: { type: 'string' },
+      groupId: { type: 'string', description: 'Group from open. Load activates it if it fits.' },
       operationIds: { type: 'array', items: { type: 'string' },
-        description: 'Exact operation IDs from a capability guide.' },
+        description: 'Exact IDs from guide.' },
       cursor: { type: 'integer', minimum: 0,
-        description: 'Next index from a paginated list or guide.' },
-      server: { type: 'string', description: 'Reviewed local program to inspect when opening or searching local-computers.' },
-      executorId: { type: 'string', description: 'Paired computer ID when more than one is available.' },
+        description: 'Returned nextCursor.' },
+      server: { type: 'string', description: 'Reviewed local program in local-computers.' },
+      executorId: { type: 'string', description: 'Disambiguates paired computers.' },
     },
     required: ['action'],
     additionalProperties: false,
