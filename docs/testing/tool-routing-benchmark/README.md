@@ -6,7 +6,7 @@ Use [benchmarks.csv](benchmarks.csv) to track case-level results across Nessie c
 
 The [real-conversation benchmark](base-prompt.md) measures the complete first request on Strata, including every advertised tool schema. The [per-run CSV](base-prompt.csv) records model requests, tool receipts, answers, timings and notes by source revision. These runs use the ordinary Nessie chat and worker path on a development installation.
 
-The [wording trial](wording.md) tests whether a fresh chat finds the right operation when a person describes the task indirectly or in colloquial Czech. It records the tool actually called and whether its result supports the answer.
+The [wording trial](wording.md) and [matched Inkling comparison](inkling-wording.md) test whether a fresh chat finds the right operation when a person describes the task indirectly or in colloquial Czech. The rows record the tool actually called and whether its result supports the answer. The [recovery plan](../../plans/2026-11-25-tool-discovery-recovery.md) identifies the first changes to test.
 
 ## Experiments
 

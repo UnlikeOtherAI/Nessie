@@ -1,6 +1,6 @@
 # Finding a tool from the person's words
 
-On 25 November 2026 the Nessie Personal Assistant on Maxis received 24 fresh chat submissions. None contained a tool ID or a supplied catalogue query. In **23/24** it read a source that could answer the question. In **22/24** the reply answered the question correctly with evidence from that source.
+On 25 November 2026 the Nessie Personal Assistant running Strata on Maxis received 24 fresh chat submissions. None contained a tool ID or a supplied catalogue query. In **23/24** it read a source that could answer the question. In **22/24** the reply answered the question correctly with evidence from that source.
 
 | User wording | Relevant source read | Correct, supported answer | Median main-model requests | Median time to reply |
 | --- | ---: | ---: | ---: | ---: |
@@ -16,6 +16,8 @@ Two cases explain the difference between finding a tool and answering correctly.
 - On a plain English request for the number of **active** schedules, the agent found the correct tool and saw that the only schedule was cancelled. It answered that there was one scheduled task and suggested it might still fire. The correct active count was zero. All six schedule requests used the schedule reader.
 
 All 24 chats finished. They used 115 main-model requests and 141 model requests across all roles. Initial requests included eight tool schemas and measured **4,949–4,974 tokens**, with a median of **4,958**. The local fixture lacked a working embedding endpoint. Seventeen memory calls failed across seven conversations. This affects both recovery and elapsed time. These results cover one local model, four task families and two runs of each wording. The broad catalogue stress test and the Hermes startup comparison measured different questions.
+
+The [matched Inkling trial](inkling-wording.md) repeats these chats and the browser trials below. Both CSVs retain the original Strata rows.
 
 ## Browser operations with similar names
 
