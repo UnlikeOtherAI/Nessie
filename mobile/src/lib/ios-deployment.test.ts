@@ -15,6 +15,13 @@ test('the shared keyboard can use the minimum OS of each host app', () => {
   assert.equal(iosDeploymentTarget({ ...nessie, ios: { deploymentTarget: '18.0' } }), '18.0')
 })
 
+test('both hosts raise low CocoaPods resource targets to their own supported minimum', () => {
+  for (const host of [nessie, dictation]) {
+    assert.ok(host.plugins.some((plugin: unknown) =>
+      typeof plugin === 'string' && plugin.endsWith('/with-ios-pod-deployment-target')))
+  }
+})
+
 test('only the Nessie host autolinks its iOS 17 chat module', () => {
   const chat = requireConfig('../../modules/nessie-chat/package.json')
   const podspec = readFileSync(new URL('../../modules/nessie-chat/ios/NessieChat.podspec', import.meta.url), 'utf8')
