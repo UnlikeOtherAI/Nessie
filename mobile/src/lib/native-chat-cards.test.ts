@@ -6,6 +6,7 @@ import { AgentCardPresenterSchema, BASIC_CATALOG_ID, CHAT_CATALOG_ID,
   readIntegrationUiCards } from '@nessie/schemas/chat-cards'
 import { agentCardForm, cardPressBody, chooseCardAnswer, messageCardPresentation, messageCardTarget,
   requiresWebAgentCard, typeCardAnswer } from '../../modules/nessie-chat/android-ui/card-model'
+import { cardButtonColors, cardTheme } from '../../modules/nessie-chat/android-ui/card-theme'
 
 const channelId = '00000000-0000-4000-8000-000000000001'
 const threadId = '00000000-0000-4000-8000-000000000002'
@@ -122,4 +123,48 @@ test('built mobile schema entry points bundle for browsers without server module
     assert.doesNotMatch(path, /\/schemas\/dist\/(?:index|chat-surface|integrations|jobs|kelpie)\.js$/u)
     assert.doesNotMatch(path, /kelpie-shared/u)
   }
+})
+
+test('custom day and night card colors follow the work surface and distinguish control states', () => {
+  const light = {
+    surface: '#faf3e2', text: '#2c2218', textMuted: '#604936', divider: '#79624f',
+    controlSurface: '#f1e5d0', controlPressed: '#dfccb4', link: '#1b583f', danger: '#a62435', warning: '#855117',
+    scrim: '#39251477', contentSelection: '#daebdc', contentAccent: '#176047', contentOnAccent: '#fafff9',
+  }
+  const dark = {
+    surface: '#272b39', text: '#fdf0de', textMuted: '#ddd2ca', divider: '#707690',
+    controlSurface: '#393b51', controlPressed: '#464967', link: '#d6bbfb', danger: '#ffaece', warning: '#f7c97d',
+    scrim: '#0b0a157a', contentSelection: '#463654', contentAccent: '#c0a3f2', contentOnAccent: '#25133e',
+  }
+  for (const work of [light, dark]) {
+    const palette = cardTheme({ list: '#00345a', ink: '#ffe0f2', accent: '#881369', onAccent: '#faeffc',
+      selection: '#8ce7f4', ...work })
+    assert.equal(palette.surface, work.surface)
+    assert.equal(palette.text, work.text)
+    assert.equal(palette.scrim, work.scrim)
+    assert.equal(palette.warning, work.warning)
+    const selected = cardButtonColors(palette, { selected: true })
+    assert.equal(selected.backgroundColor, work.contentSelection)
+    assert.equal(selected.pressedBackgroundColor, work.controlPressed)
+    assert.equal(selected.borderColor, work.link)
+    const primary = cardButtonColors(palette, { primary: true })
+    assert.equal(primary.backgroundColor, work.contentAccent)
+    assert.equal(primary.color, work.contentOnAccent)
+    const disabled = cardButtonColors(palette, { primary: true, disabled: true })
+    assert.equal(disabled.color, work.textMuted)
+    assert.equal(disabled.pressedBackgroundColor, work.controlSurface)
+    assert.equal(cardButtonColors(palette, { semantic: 'danger' }).color, work.danger)
+  }
+})
+
+test('older card palettes retain their configured base colors and avoid navigation selection', () => {
+  const palette = cardTheme({ list: '#151922', ink: '#edeaf7', muted: '#a1a0b8', accent: '#a69bef',
+    onAccent: '#151922', selection: '#e7c8b5' })
+  assert.equal(palette.surface, '#151922')
+  assert.equal(palette.text, '#edeaf7')
+  assert.equal(palette.textMuted, '#a1a0b8')
+  assert.equal(palette.contentSelection, '#151922')
+  const primary = cardButtonColors(palette, { primary: true })
+  assert.equal(primary.backgroundColor, '#a69bef')
+  assert.equal(primary.color, '#151922')
 })

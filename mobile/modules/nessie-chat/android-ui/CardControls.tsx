@@ -1,40 +1,46 @@
 import type { ReactNode } from 'react'
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
-import type { CardPalette } from './card-model'
+import { cardButtonColors, type CardSemanticColor, type CardTheme } from './card-theme'
 import { chatText } from './strings'
 
-export function CardPanel({ children, palette }: { children: ReactNode; palette: CardPalette }) {
-  return <View style={[cardStyles.panel, { borderColor: palette.muted ?? '#6b7280' }]}>{children}</View>
+export function CardPanel({ children, palette }: { children: ReactNode; palette: CardTheme }) {
+  return <View style={[cardStyles.panel, { borderColor: palette.divider, backgroundColor: palette.surface }]}>
+    {children}
+  </View>
 }
 
-export function CardText({ children, palette, tone = 'body' }: {
-  children: ReactNode; palette: CardPalette; tone?: 'body' | 'caption' | 'title'
+export function CardText({ children, palette, tone = 'body', semantic }: {
+  children: ReactNode; palette: CardTheme; tone?: 'body' | 'caption' | 'title'; semantic?: CardSemanticColor
 }) {
-  return <Text selectable style={[cardStyles[tone],
-    { color: tone === 'caption' ? palette.muted ?? palette.ink ?? '#202124' : palette.ink ?? '#202124' }]}
-  >{children}</Text>
+  const color = semantic ? palette[semantic] : tone === 'caption' ? palette.textMuted : palette.text
+  return <Text selectable selectionColor={palette.contentSelection} style={[cardStyles[tone], { color }]}>
+    {children}
+  </Text>
 }
 
-export function CardButton({ label, description, palette, onPress, disabled, selected, primary, role = 'button' }: {
-  label: string; description?: string; palette: CardPalette; onPress: () => void; disabled?: boolean;
-  selected?: boolean; primary?: boolean; role?: 'button' | 'radio' | 'checkbox' | 'link'
+export function CardButton({ label, description, palette, onPress, disabled, selected, primary, role = 'button',
+  semantic, expanded, accessibilityLabel }: {
+  label: string; description?: string; palette: CardTheme; onPress: () => void; disabled?: boolean;
+  selected?: boolean; primary?: boolean; role?: 'button' | 'radio' | 'checkbox' | 'link';
+  semantic?: CardSemanticColor; expanded?: boolean; accessibilityLabel?: string
 }) {
-  const accent = palette.accent ?? '#2458aa'
   const checked = role === 'radio' || role === 'checkbox' ? selected : undefined
-  return <Pressable accessibilityRole={role} accessibilityState={{ disabled, checked }}
-    disabled={disabled} onPress={onPress} style={({ pressed }) => [cardStyles.button,
-      { borderColor: accent, backgroundColor: primary || selected ? accent : undefined,
-        opacity: disabled ? 0.55 : pressed ? 0.75 : 1 }]}
+  const colors = cardButtonColors(palette, { disabled, selected, primary,
+    semantic: semantic ?? (role === 'link' ? 'link' : undefined) })
+  return <Pressable accessibilityRole={role} accessibilityLabel={accessibilityLabel}
+    accessibilityState={{ disabled, checked, expanded, selected: checked === undefined ? selected : undefined }}
+    disabled={disabled} onPress={onPress} style={({ pressed }) => [cardStyles.button, {
+      borderColor: colors.borderColor,
+      backgroundColor: pressed ? colors.pressedBackgroundColor : colors.backgroundColor,
+      transform: pressed && !disabled ? [{ scale: 0.97 }] : undefined,
+    }]}
   >
-    <Text style={{ color: primary || selected ? palette.onAccent ?? '#fff' : palette.ink ?? '#202124',
-      fontWeight: '600' }}>{label}</Text>
-    {description ? <Text style={{ color: primary || selected ? palette.onAccent ?? '#fff' : palette.muted ?? '#555' }}>
-      {description}
-    </Text> : null}
+    <Text style={{ color: colors.color, fontWeight: '600' }}>{label}</Text>
+    {description ? <Text style={{ color: colors.descriptionColor }}>{description}</Text> : null}
   </Pressable>
 }
 
-export function WebCardButton({ palette, open }: { palette: CardPalette; open?: () => void }) {
+export function WebCardButton({ palette, open }: { palette: CardTheme; open?: () => void }) {
   return open ? <CardButton label={chatText(palette, 'Open conversation')} palette={palette} onPress={open} /> : null
 }
 
