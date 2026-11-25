@@ -118,8 +118,8 @@ try {
     await see(tab, 'The Ship')
     assert.equal(await tab.locator('main').getByText('The Railway').count(), 0)
     await tab.getByRole('combobox', { name: 'All statuses' }).selectOption('scheduled')
+    await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
-    assert.equal(await tab.locator('main').getByText('The Crown & Anchor').count(), 0)
     for (const screen of SCREENS) {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
       await see(tab, screen.headline)
