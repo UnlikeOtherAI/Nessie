@@ -3,26 +3,49 @@ import assert from 'node:assert/strict'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { createSidebarMenuFixtures, reorderMailboxes } from './fixtures.mjs'
+import { createSidebarMenuFixtures, ids, reorderMailboxes } from './fixtures.mjs'
 
 const server = await startAdmin()
 const browser = await launchBrowser()
 try {
   const fixtures = createSidebarMenuFixtures({
-    mailboxes: reorderMailboxes, session: me => ({ ...me, user: { ...me.user, superAdmin: true } }),
+    mailboxes: reorderMailboxes, session: me => ({ ...me, user: { ...me.user, superAdmin: true },
+      memberships: [{ organizationId: ids.org, organizationName: 'Example Studio', projects: [{
+        projectId: ids.delivery,
+        teams: [{ teamId: ids.billingTeam, teamName: 'Billing' }, { teamId: ids.team, teamName: 'Product' }],
+      }] }],
+    }),
   })
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
   page.setDefaultNavigationTimeout(180_000)
-  await page.route('**/api/**', fixtures.respond)
+  const picture = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aB9sAAAAASUVORK5CYII='
+  const otherAccount = { ...fixtures.me(), slot: ids.maya,
+    user: { ...fixtures.me().user, id: ids.maya, email: 'work@example.test' } }
+  let otherSlotRefreshes = 0
+  await page.route('**/api/**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/auth/accounts') return route.fulfill({ json: { data: { accounts: [otherAccount] } } })
+    if (path === '/api/auth/refresh' && route.request().headers()['x-nessie-account-slot'] === ids.maya) {
+      otherSlotRefreshes++
+      return route.fulfill({ status: 401, json: { error: 'The fixture sign-in has ended' } })
+    }
+    if (path === '/api/teams/' + ids.billingTeam + '/avatar') {
+      assert.ok(route.request().headers().authorization)
+      return route.fulfill({ contentType: 'image/png', body: Buffer.from(picture, 'base64') })
+    }
+    return fixtures.respond(route)
+  })
   await page.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture')
     const formFactor = innerWidth > innerHeight ? 'large-phone-landscape' : 'phone'
-    window.__nessieNativeShell = { formFactor, platform: 'ios', menuColumns: 1, chatPreview: 2, chatApiOrigin: location.origin }
+    window.__nessieNativeShell = { formFactor, platform: 'ios', teamPicker: 1, menuColumns: 1, chatPreview: 2, chatApiOrigin: location.origin }
     if (sessionStorage.getItem('interface-fixture-admitted')) window.__nessieNativeChatEpoch = 1
+    window.__nessieTeamPickerEpoch = 7
     const columns = new Map()
     window.testColumns = columns
     window.ReactNativeWebView = { postMessage: raw => {
       const message = JSON.parse(raw)
+      if (message.type === 'nessie:team-picker') window.testPicker = message.picker ? message : null
       if (message.type === 'nessie:chat-preview') {
         if (message.destination) window.testDestination = message.destination
         if (message.token) window.testChat = { owner: message.owner, key: message.routeKey, path: message.path }
@@ -103,6 +126,56 @@ try {
     window.__nessieNativeChatEpoch = 1
     window.dispatchEvent(new Event('nessie:native-chat-ready'))
   })
+  await page.waitForFunction(() => typeof window.__nessieToggleTeamMenu === 'function')
+  const openPicker = async () => {
+    await page.evaluate(() => window.__nessieToggleTeamMenu())
+    const directory = await page.waitForFunction(() =>
+      window.testPicker?.picker?.teams.length === 4 && window.testPicker)
+    return directory.jsonValue()
+  }
+  const choose = (picker, id, overrides = {}) => send('team-picker-command', {
+    owner: picker.owner, epoch: picker.epoch, revision: picker.revision, id, ...overrides,
+  })
+  const firstPicker = await openPicker()
+  assert.deepEqual(firstPicker.picker.teams.map(row => [row.title, row.selected]),
+    [['Product', true], ['Billing', false], ['Billing', false], ['Product', false]])
+  assert.match(firstPicker.picker.teams[3].detail, /work@example\.test/)
+  assert.notEqual(firstPicker.picker.teams[0].id, firstPicker.picker.teams[3].id)
+  await page.waitForFunction(expected => window.testPicker?.picker.teams[1].image === expected,
+    'data:image/png;base64,' + picture)
+  assert.equal(await page.getByRole('menu', { name: 'Teams' }).count(), 0)
+  await choose(firstPicker, 'close')
+  await page.waitForFunction(() => window.testPicker === null)
+  const secondPicker = await openPicker()
+  const selectedId = secondPicker.picker.teams[0].id
+  await choose(firstPicker, selectedId)
+  await choose(secondPicker, selectedId, { epoch: -1 })
+  await choose(secondPicker, selectedId, { revision: 0 })
+  await choose(secondPicker, 'unknown-team')
+  assert.equal(await page.evaluate(() => window.testPicker?.owner), secondPicker.owner)
+  await choose(await page.evaluate(() => window.testPicker), selectedId)
+  await page.waitForFunction(() => window.testPicker === null)
+  const accountPicker = await openPicker()
+  const otherProduct = accountPicker.picker.teams.find(row => row.title === 'Product' && row.id !== selectedId)
+  await page.waitForFunction(expected => window.testPicker?.picker.teams[1].image === expected,
+    'data:image/png;base64,' + picture)
+  await page.evaluate(id => {
+    const { owner, epoch, revision } = window.testPicker
+    window.dispatchEvent(new CustomEvent('nessie:team-picker-command', { detail: { owner, epoch, revision, id } }))
+  }, otherProduct.id)
+  try {
+    await page.waitForFunction(() => window.testPicker?.picker.error?.includes('work@example.test'))
+  } catch (error) {
+    console.error('Cross-account selection', { otherSlotRefreshes }, await page.evaluate(() => ({
+      path: location.pathname, error: window.testPicker?.picker.error, open: Boolean(window.testPicker),
+      rows: window.testPicker?.picker.teams.map(row => row.title), text: document.body.innerText.slice(-350),
+    })))
+    throw error
+  }
+  assert.equal(otherSlotRefreshes, 1)
+  await choose(await page.evaluate(() => window.testPicker), 'close')
+  await page.waitForFunction(() => window.testPicker === null)
+  console.log('Team picker rejected stale selections and sent the duplicate team to its own account slot')
   const channels = await waitColumn('channels', 'Watercooler')
   const observation = await inspect()
   assert.equal(observation.status, 'dispatched')

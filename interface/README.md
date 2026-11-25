@@ -51,3 +51,5 @@ A Channels controller publishes a `ChannelPanel` with a layout and a list of typ
 The conversation picker uses the sections offered by that room or agent. Details, membership, notification and response switches, automations, webhooks, file tiles and dashboard metrics use the same mechanism. Text editors, the live browser, chart editing, secret fields and product card confirmations run in their existing presenters. File tiles use an in-memory thumbnail of a file the page has already loaded.
 
 Open Watercooler, tap Messages and select Automations. Open Members, choose Notifications from the Details picker, and mute the room. The same switch restores notifications. Run `pnpm --filter @nessie/admin test:e2e:channel-interface` for the selection and mutation checks.
+
+The iOS team picker uses the same ordered rows, invitation labels, account details and actions as the web popover. The shell presents a SwiftUI sheet over the current screen. Each open sheet belongs to one document and team context. A row selection returns to the mounted switcher, which checks the current directory and performs the usual team switch or invitation action.

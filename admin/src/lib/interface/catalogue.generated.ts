@@ -117,6 +117,31 @@ export type SectionDestination = {
   path: string
 }
 
+export type TeamPickerRow = {
+  id: string
+  title: string
+  detail?: string
+  image?: string
+  organizationMarker?: string
+  selected: boolean
+  busy: boolean
+}
+
+export type TeamPicker = {
+  title: string
+  loading: boolean
+  emptyLabel: string
+  closeLabel: string
+  teams: TeamPickerRow[]
+  invitationsTitle: string
+  invitations: TeamPickerRow[]
+  acceptLabel: string
+  acceptingLabel: string
+  addLabel?: string
+  error?: string
+  busy: boolean
+}
+
 export type UnreadMessageModel = {
   channelLabel: string
   preview: string

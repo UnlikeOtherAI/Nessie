@@ -2,7 +2,7 @@
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT } from '../navigation/lib/config.mjs'
-import { channels, createSidebarMenuFixtures, ids, reorderMailboxes } from './fixtures.mjs'
+import { channels, createSidebarMenuFixtures, ids, me, reorderMailboxes } from './fixtures.mjs'
 
 const channel = channels.find(room => room.id === ids.watercooler)
 const thread = channel.defaultThreadId
@@ -32,13 +32,24 @@ const approval = message('00000001-0000-4000-8000-000000000302', 'Publish the me
   'Approval', { approvalGate: gate }, '2026-11-25T10:01:00Z')
 const update = message('00000001-0000-4000-8000-000000000301', 'Project update',
   'IntegrationResults', { uiCards: [result] }, '2026-11-25T10:00:00Z')
-const fixture = createSidebarMenuFixtures({
+// Two real membership rows exercise the same session rotation used by a local installation.
+const teamNames = new Map([[ids.team, 'Product'], [ids.billingTeam, 'Billing']])
+const invite = { inviteId: 'design-invite', teamId: 'design', organizationId: ids.org,
+  interface: 'work', teamName: 'Design', orgName: 'Example Studio', invitedBy: 'Alex Example' }
+const session = (account, selectedTeam) => ({ ...account, user: { ...account.user, superAdmin: true },
+  context: { ...account.context, teamId: selectedTeam },
+  memberships: [{ organizationId: ids.org, organizationName: 'Example Studio', role: 'owner',
+    projects: [{ projectId: ids.delivery, projectName: 'Delivery',
+      teams: [...teamNames].map(([teamId, teamName]) => ({ teamId, teamName, interface: 'work' })) }] }],
+  uoaPendingInvites: [invite],
+})
+const fixtures = new Map([...teamNames.keys()].map(team => [team, createSidebarMenuFixtures({
   mailboxes: reorderMailboxes,
-  session: account => ({ ...account, user: { ...account.user, superAdmin: true } }),
+  session: account => session(account, team),
   unreadMessages: [{ channelId: channel.id, channelLabel: channel.label, unreadCount: 3,
     latestMessage: { content: update.content, createdAt: update.createdAt },
     href: '/channels/' + channel.id + '/threads/' + thread }],
-})
+})]))
 const server = await createServer({
   root: ADMIN_ROOT, configFile: resolve(ADMIN_ROOT, 'vite.config.ts'),
   cacheDir: resolve(ADMIN_ROOT, 'node_modules/.vite-interface-demo'),
@@ -47,7 +58,7 @@ const server = await createServer({
   plugins: [{
     name: 'native-interface-fixture', enforce: 'pre',
     transformIndexHtml: () => [{ tag: 'script', injectTo: 'head-prepend',
-      children: "localStorage.setItem('nessie.admin.token','sidebar-menus-fixture')" }],
+      children: "if (!localStorage.getItem('nessie.admin.token')) localStorage.setItem('nessie.admin.token','sidebar-menus-fixture')" }],
     configureServer(vite) {
       vite.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://127.0.0.1')
@@ -76,6 +87,18 @@ const server = await createServer({
         }
         let body = ''
         for await (const chunk of req) body += chunk
+        if (req.method === 'POST' && url.pathname === '/api/auth/switch-context') {
+          const target = JSON.parse(body)
+          if (!teamNames.has(target.teamId) || target.projectId !== ids.delivery || target.organizationId !== ids.org) {
+            return fulfill({ status: 403, json: { error: 'Unknown demo team' } })
+          }
+          return fulfill({ json: { data: { token: 'sidebar-menus-fixture/' + target.teamId, me: session(me, target.teamId) } } })
+        }
+        if (req.method === 'POST' && url.pathname === '/api/team/invitations/' + invite.inviteId + '/accept') {
+          return fulfill({ status: 409, json: { error: 'The demo invitation has expired.' } })
+        }
+        const selected = req.headers.authorization?.replace(/^Bearer sidebar-menus-fixture\//, '')
+        const fixture = fixtures.get(selected) ?? fixtures.get(ids.team)
         await fixture.respond({ request: () => ({
           url: () => url.href, method: () => req.method, postDataJSON: () => body ? JSON.parse(body) : undefined,
         }), fulfill }).catch(() => fulfill({ status: 500, json: { error: 'Fixture request failed.' } }))

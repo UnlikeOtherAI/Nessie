@@ -75,9 +75,10 @@ alerts, Focus and the account menu, on every tablet route. The hosted admin owns
 the existing SidebarRail and its creation menu; it hides its duplicate team,
 Focus and bottom-left account triggers and the web top bar. The account menu
 continues through the canonical hidden web anchor at the top right.
-The team menu uses its own hidden web anchor at the left coordinate supplied
-by the native team button and opens below the toolbar, aligned to that anchor's
-left edge. It shares the ordinary Teams popover and viewport bounds.
+On iOS, a shell advertising `teamPicker: 1` presents the team directory in a SwiftUI sheet.
+The installed shell issues a document epoch and accepts updates from the admin origin.
+The open switcher resolves a row against its current directory and retires the sheet when its team context ends.
+Other shells open the Teams popover below the toolbar at the native button’s left edge.
 Sidebar builds without `tabletToolbar` keep their web toolbar until updated.
 The native frame reserves the toolbar and safe area around the persistent WebView. Android reports `formFactor: tablet`
 when the physical display short edge is at least 600 dp; iPad keeps `ipad`.
@@ -187,11 +188,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   rotation or another header action. Android hardware Back dismisses an open
   web menu before navigating, including at a root and on tablets.
 
-- **Native account and team items open the canonical web menus.** Their
+- **Account and team items dispatch to the shell’s menu controller.** Their
   avatars and presence come from `nessie:account` and `nessie:team`, not a
-  second copy in the descriptor. Hidden fixed anchors retain the existing
-  placement inside the WebView. The team item carries its anchor through the
-  keyed action dispatcher.
+  second copy in the descriptor. The iOS team sheet uses the same directory and invitation actions as the web menu.
+  Web popovers use the fixed anchor supplied by the native item.
   A selected custom theme may supply a bounded canonical PNG data URI for the
   team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed

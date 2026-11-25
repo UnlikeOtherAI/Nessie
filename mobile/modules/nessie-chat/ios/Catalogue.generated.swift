@@ -141,6 +141,31 @@ struct SectionDestination: Codable, Hashable {
   let path: String
 }
 
+struct TeamPickerRow: Codable, Hashable {
+  let id: String
+  let title: String
+  let detail: String?
+  let image: String?
+  let organizationMarker: String?
+  let selected: Bool
+  let busy: Bool
+}
+
+struct TeamPicker: Codable, Hashable {
+  let title: String
+  let loading: Bool
+  let emptyLabel: String
+  let closeLabel: String
+  let teams: [TeamPickerRow]
+  let invitationsTitle: String
+  let invitations: [TeamPickerRow]
+  let acceptLabel: String
+  let acceptingLabel: String
+  let addLabel: String?
+  let error: String?
+  let busy: Bool
+}
+
 struct UnreadMessageModel: Codable, Hashable {
   let channelLabel: String
   let preview: String
