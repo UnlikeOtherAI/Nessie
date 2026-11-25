@@ -476,20 +476,18 @@ const Shell = (): React.JSX.Element => {
     })
   }
 
-  const onIndexChange = (next: number): void => {
-    applyNativeTabIndexChange({
-      tabs: navigationTabs,
-      closeSearchOverlay: nativeActions.closeSearchOverlay,
-      closeTransientMenus: nativeActions.closeTransientMenus,
-      dismissNativeMenus,
-      isIpad: IS_IPAD,
-      navigateTo,
-      next,
-      openSearchOverlay: nativeActions.openSearchOverlay,
-      runScript,
-      setIndex,
-    })
-  }
+  const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+    tabs: navigationTabs,
+    closeSearchOverlay: nativeActions.closeSearchOverlay,
+    closeTransientMenus: nativeActions.closeTransientMenus,
+    dismissNativeMenus,
+    isIpad: IS_IPAD,
+    navigateTo,
+    next,
+    openSearchOverlay: nativeActions.openSearchOverlay,
+    runScript,
+    setIndex,
+  })
 
   const linkNavigation = createWebViewLinkNavigation({
     adminUrl: ADMIN_URL,

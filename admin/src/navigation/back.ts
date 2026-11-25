@@ -1,6 +1,7 @@
 import type { LocalBackSnapshot } from './local-back-registry'
 import {
   currentPhoneHistoryEntry,
+  pathnameOf,
   type PhoneHistoryLedger,
   resolvePhoneLedgerBackAction,
 } from './phone-navigation-ledger'
@@ -91,7 +92,15 @@ export const resolveBack = ({ pathname, owners, ledger, state }: ResolveBackInpu
     }
   }
 
-  const action = ledger ? resolvePhoneLedgerBackAction(ledger) : null
+  // Native chat can open a reply or hand off to the web from a sibling in the
+  // same section. The sender key must match real adjacent history before Back
+  // can use that caller instead of the route's semantic parent.
+  const previous = ledger?.entries[ledger.index - 1]
+  const originKey = state && typeof state === 'object' && 'interfaceChatOriginKey' in state
+    ? state.interfaceChatOriginKey : null
+  const action = previous && previous.key === originKey
+    ? { mode: 'pop' as const, to: pathnameOf(previous.path) }
+    : ledger ? resolvePhoneLedgerBackAction(ledger) : null
   // A pop to somewhere other than the declared parent — an origin screen's
   // real predecessor, the section a push came from — has no registry label,
   // so the control says only "Back" rather than naming a screen it will not
