@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Añade un número de móvil",
+    "title": "Añadir un número de teléfono",
     "text": [
-      "Un propietario o administrador de la organización añade un número en <strong>Admin</strong> › <strong>Números de teléfono</strong> › <strong>Añadir número</strong>: elige la empresa y el país, envía la solicitud del país y espera la aprobación, y luego elige un número y págalo mensualmente. Elige el equipo que lo usa, y en <strong>¿Adónde deben ir los SMS entrantes?</strong> elige <strong>Bandeja de Clientes</strong> o un agente.",
-      "Cualquiera que pueda usar un número lo conecta después en Clientes."
+      "Un propietario o administrador de la organización añade un número en <strong>Admin</strong> › <strong>Números de teléfono</strong> › <strong>Añadir número</strong>. Elige el país donde quieres el número y la empresa que lo solicita. Si hay números para llamadas y SMS, esa opción aparece seleccionada. Según la oferta, también puedes elegir solo llamadas o solo SMS. Después elige uno de los tipos disponibles entre móvil, local, nacional y gratuito.",
+      "Comprueba qué dirección de la empresa y qué documentos exige el país para ese tipo de número. Una vez obtenida la aprobación, si hace falta, elige un número disponible y revisa el precio mensual de su tipo antes de confirmar.",
+      "Las llamadas empiezan desactivadas. Para usarlas, elige por separado quién atiende y autoriza los cargos por llamadas. Si el número recibe SMS, selecciona el equipo y, en <strong>¿Adónde deben ir los SMS entrantes?</strong>, elige <strong>Bandeja de Clientes</strong> o un agente."
     ],
     "steps": [
       "En <strong>Añadir canal</strong>, pulsa <strong>Conectar</strong> en <strong>SMS</strong>.",

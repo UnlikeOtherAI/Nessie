@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Lisää matkapuhelinnumero",
+    "title": "Puhelinnumeron lisääminen",
     "text": [
-      "Organisaation omistaja tai ylläpitäjä lisää numeron kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Lisää numero</strong>: valitse yritys ja maa, lähetä maan hakemus ja odota hyväksyntää, valitse sitten numero ja maksa se kuukausittain. Valitse tiimi, joka sitä käyttää, ja kohdassa <strong>Minne saapuvat tekstiviestit menevät?</strong> valitse <strong>Clients-postilaatikko</strong> tai agentti.",
-      "Kuka tahansa, jolla on oikeus käyttää numeroa, yhdistää sen sitten Clientsissa."
+      "Organisaation omistaja tai ylläpitäjä lisää numeron kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> › <strong>Lisää numero</strong>. Valitse maa, josta haluat numeron, sekä numeroa hakeva yritys. Puhelut ja tekstiviestit on valittu valmiiksi, jos niitä molempia tukeva numero on saatavilla. Tarjonnan mukaan voit valita myös pelkät puhelut tai tekstiviestit. Valitse sitten saatavilla olevista tyypeistä matkapuhelinnumero, paikallinen numero, valtakunnallinen numero tai maksuton numero.",
+      "Tarkista, mitä yrityksen osoitetta ja asiakirjoja maa edellyttää kyseiseltä numerotyypiltä. Kun mahdollinen hyväksyntä on saatu, valitse vapaa numero ja tarkista numerotyypin kuukausihinta ennen vahvistamista.",
+      "Puhelut ovat aluksi pois käytöstä. Jos haluat käyttää puheluita, valitse erikseen vastaaja ja hyväksy puheluiden laskutus. Jos numero vastaanottaa tekstiviestejä, valitse tiimi ja kohdassa <strong>Minne saapuvat tekstiviestit menevät?</strong> joko <strong>Clients-postilaatikko</strong> tai agentti."
     ],
     "steps": [
       "Paina kohdassa <strong>Lisää kanava</strong> <strong>SMS</strong>-kohdan <strong>Yhdistä</strong>-painiketta.",

@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Dodajte mobilno številko",
+    "title": "Dodajanje telefonske številke",
     "text": [
-      "Lastnik ali skrbnik organizacije doda številko pod <strong>Admin</strong> › <strong>Telefonske številke</strong> › <strong>Dodaj številko</strong>: izberite podjetje in državo, pošljite vlogo za državo in počakajte na odobritev, nato izberite številko in jo plačajte mesečno. Izberite ekipo, ki jo uporablja, in pod <strong>Kam naj gredo dohodna sporočila?</strong> izberite <strong>Nabiralnik Clients</strong> ali agenta.",
-      "Kdor sme uporabljati številko, jo nato poveže v Clients."
+      "Lastnik ali skrbnik organizacije doda številko pod <strong>Admin</strong> › <strong>Telefonske številke</strong> › <strong>Dodaj številko</strong>. Izberite državo, v kateri želite številko, in podjetje, ki vlaga zahtevek. Če so na voljo številke za klice in SMS, je ta možnost že izbrana. Glede na ponudbo lahko izberete tudi samo klice ali samo SMS. Nato med razpoložljivimi vrstami izberite mobilno, lokalno, nacionalno ali za klicatelja brezplačno številko.",
+      "Preverite, kateri poslovni naslov in dokumente zahteva država za to vrsto številke. Po odobritvi, če je potrebna, izberite prosto številko in pred potrditvijo preverite mesečno ceno za to vrsto.",
+      "Klici so sprva izklopljeni. Za uporabo klicev posebej izberite, kdo bo odgovarjal, in dovolite obračunavanje klicev. Če številka prejema SMS, izberite ekipo in pod <strong>Kam naj gredo dohodna sporočila?</strong> izberite <strong>Nabiralnik Clients</strong> ali agenta."
     ],
     "steps": [
       "V <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pri <strong>SMS</strong>.",

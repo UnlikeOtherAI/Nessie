@@ -33,7 +33,7 @@ export const SmsApplicationPage = () => {
     + new URLSearchParams({ country: application.country, business: application.businessId,
       application: application.id, step: 'chooseNumber' }).toString()} />
   return <SmsPage title={application
-    ? t('applicationTitle', { country: smsCountryName(application.country, i18n.resolvedLanguage) }) : t('application')}
+    ? [smsCountryName(application.country, i18n.resolvedLanguage), t(`rentalType.${application.numberType}`)].join(' · ') : t('application')}
     back="/admin/phone-numbers?tab=applications" help="help.wizard"
     actions={canManage && application && smsApplicationCancellable(application) ? [{ id: 'cancel-application',
       label: t('cancelApplication'), priority: 2, onSelect: () => setCancelling(true) }] : []}

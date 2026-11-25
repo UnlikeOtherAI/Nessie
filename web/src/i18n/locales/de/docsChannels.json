@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Eine Mobilnummer hinzufügen",
+    "title": "Eine Telefonnummer hinzufügen",
     "text": [
-      "Ein Organisationsinhaber oder Administrator fügt eine Nummer unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Nummer hinzufügen</strong> hinzu: Wählen Sie Unternehmen und Land, senden Sie den Antrag des Landes und warten Sie auf die Genehmigung, dann wählen Sie eine Nummer und bezahlen sie monatlich. Wählen Sie das Team, das sie nutzt, und wählen Sie unter <strong>Wohin sollen eingehende Textnachrichten?</strong> den <strong>Clients-Posteingang</strong> oder einen Agenten.",
-      "Wer eine Nummer verwenden darf, verbindet sie anschließend in Clients."
+      "Ein Organisationsinhaber oder Administrator fügt eine Nummer unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Nummer hinzufügen</strong> hinzu. Wählen Sie das Land, in dem Sie die Nummer benötigen, und das Unternehmen, das sie beantragt. Falls verfügbar, ist die Kombination aus Anrufen und SMS vorausgewählt. Je nach Angebot können Sie auch nur Anrufe oder nur SMS wählen. Wählen Sie dann einen verfügbaren Nummerntyp aus den Mobilfunk-, Ortsnetz-, nationalen und gebührenfreien Rufnummern.",
+      "Prüfen Sie, welche Geschäftsadresse und Nachweise das Land für diesen Nummerntyp verlangt. Wählen Sie nach einer gegebenenfalls erforderlichen Genehmigung eine verfügbare Nummer und prüfen Sie vor der Bestätigung den Monatspreis für diesen Typ.",
+      "Anrufe sind anfangs ausgeschaltet. Legen Sie für Anrufe gesondert fest, wer sie annimmt, und genehmigen Sie die Gesprächskosten. Kann die Nummer SMS empfangen, wählen Sie das Team und unter <strong>Wohin sollen eingehende Textnachrichten?</strong> den <strong>Clients-Posteingang</strong> oder einen Agenten."
     ],
     "steps": [
       "Drücken Sie in <strong>Kanal hinzufügen</strong> bei <strong>SMS</strong> auf <strong>Verbinden</strong>.",

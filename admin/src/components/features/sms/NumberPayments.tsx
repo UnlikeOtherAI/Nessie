@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { smsMoney } from '../../../facades/sms/display'
+import { useSmsDirectory } from '../../../facades/sms/hooks'
 import { useSmsPaymentsQuote } from '../../../facades/sms/payment'
 import { Section } from '../../shared/PageBody'
 import { RowList } from '../../shared/RowList'
@@ -31,6 +32,9 @@ export const NumberPayments = ({ operationIds, active = true, notice, onNumber, 
   const settle = useCallback((operationId: string, numberId: string | null) => setSettled((current) =>
     current[operationId] === numberId ? current : { ...current, [operationId]: numberId }), [])
   const quote = useSmsPaymentsQuote(operationIds)
+  const directory = useSmsDirectory()
+  const texts = directory.data?.numbers.some((row) => row.smsCapable && row.operation
+    && operationIds.includes(row.operation.id))
   const single = operationIds.length === 1
   const done = operationIds.every((id) => id in settled)
   const added = operationIds.map((id) => settled[id]).filter((id): id is string => Boolean(id))
@@ -39,7 +43,8 @@ export const NumberPayments = ({ operationIds, active = true, notice, onNumber, 
     <div className="grid min-w-0 gap-4">
       {notice}
       {quote && <p className="text-sm text-[color:var(--tx2)]">{t('payment.summary', { count: operationIds.length,
-        price: smsMoney(quote.amount, quote.currency, i18n.resolvedLanguage) })}</p>}
+        price: smsMoney(quote.amount, quote.currency, i18n.resolvedLanguage) })}
+        {texts && ' ' + t('payment.textFunding')}</p>}
       <RowList>
         {operationIds.map((id) => <NumberPayment key={id} operationId={id} active={active} begun={begun.has(id)}
           onSettled={settle} onOpen={single ? onNumber : undefined} />)}

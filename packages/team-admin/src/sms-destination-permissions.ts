@@ -24,6 +24,7 @@ export const setSmsDestinationPermission = async (deps: SmsDomainDeps, actor: Sm
   const input = Input.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
   const observed = await ownSmsNumber(deps.prisma, actor, input.numberId)
+  if (!observed.smsCapable) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   if (input.enabled && (observed.accountSid !== deps.provider.config.accountSid || !observed.serviceSid
     || !await deps.verifyDestinationReadiness?.({ numberId: observed.id, country: input.country,
       serviceSid: observed.serviceSid }))) throw new SmsDomainError('DESTINATION_PERMISSION_UNVERIFIED')

@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Pridajte mobilné číslo",
+    "title": "Pridanie telefónneho čísla",
     "text": [
-      "Vlastník alebo správca organizácie pridá číslo pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> › <strong>Pridať číslo</strong>: vyberte firmu a krajinu, odošlite žiadosť krajiny a počkajte na schválenie, potom vyberte číslo a platte za neho mesačne. Vyberte tím, ktorý ho používa, a pod <strong>Kam majú prichádzať prichádzajúce texty?</strong> vyberte <strong>Schránku Clients</strong> alebo agenta.",
-      "Ktokoľvek, kto číslo smie používať, ho potom pripojí v Clients."
+      "Vlastník alebo správca organizácie pridá číslo pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> › <strong>Pridať číslo</strong>. Vyberte krajinu, v ktorej chcete číslo, a firmu, ktorá oň žiada. Ak sú dostupné čísla na volania aj SMS, táto možnosť je predvolená. Podľa ponuky môžete zvoliť aj samotné volania alebo len SMS. Potom vyberte z dostupných typov mobilné, miestne, celoštátne alebo bezplatné číslo.",
+      "Skontrolujte, akú firemnú adresu a doklady daná krajina vyžaduje pre tento typ čísla. Po prípadnom schválení vyberte dostupné číslo a pred potvrdením skontrolujte mesačnú cenu pre jeho typ.",
+      "Volania sú spočiatku vypnuté. Ak ich chcete používať, samostatne vyberte, kto ich bude prijímať, a povoľte ich účtovanie. Ak číslo prijíma SMS, vyberte tím a v časti <strong>Kam majú prichádzať prichádzajúce texty?</strong> zvoľte <strong>Schránku Clients</strong> alebo agenta."
     ],
     "steps": [
       "V <strong>Pridať kanál</strong> stlačte <strong>Pripojiť</strong> pri <strong>SMS</strong>.",

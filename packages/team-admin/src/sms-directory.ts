@@ -51,7 +51,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       teamName: teams.find((team) => team.id === allocation?.endpoint.teamId)?.name ?? null,
       agentId: teamId ? agent?.id ?? null : null, agentName: teamId ? agent?.name ?? null : null,
       automaticReplies: Boolean(teamId) && allocation?.endpoint.agentAccess[0]?.mode === 'auto',
-      voiceCapable: number.voiceCapable,
+      smsCapable: number.smsCapable, voiceCapable: number.voiceCapable,
       voiceAllowed: number.voiceAllowed,
       personalOwnerSubject: allocation?.personalOwnerSub ?? null,
       personalOwnerName: null,
@@ -106,13 +106,13 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
   const visibleNumberIds = new Set(projectedNumbers.map(number => number.id))
   const applications = businesses.flatMap((business) => business.applications.map((application) => {
     const requirements = application.regulationSid ? smsRegulatoryRequirements(SmsRegulationSchema.parse({
-      sid: application.regulationSid, iso_country: application.country, number_type: 'mobile',
+      sid: application.regulationSid, iso_country: application.country, number_type: application.numberType,
       end_user_type: 'business', requirements: application.requirements,
     }), smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId, organizationId: actor.organizationId,
       businessDetails: business.details })).requirements : []
     return SmsApplicationSchema.parse({
       id: application.id, revision: application.revision, businessId: application.businessId,
-        country: application.country,
+        country: application.country, numberType: application.numberType,
       status: application.status, fields: application.fields, documentIds: application.documentIds, requirements,
       contactEmail: application.contactEmail,
       operation: application.operations[0] && application.operations[0].state !== 'succeeded' ? {

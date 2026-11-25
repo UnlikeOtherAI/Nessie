@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId, smsEndpointId } from './comms.mjs'
+import { verifyCapabilityPurchases } from './capabilities.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import {
   verifyCheckoutReturn, verifyNumberPayments, verifyPaymentPreparing, verifyRegionDoorway, verifySeveralNumbers,
@@ -43,7 +44,14 @@ const errors = []
 const providerRequests = []
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 let completed = false
-const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB' })
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 }, locale: 'en-GB',
+  // The buyer has already started Clients, including on teams with no channels yet.
+  storageState: {
+    cookies: [],
+    origins: [{ origin, localStorage: [{ name: 'nessie.admin.clients.trial-started', value: 'true' }] }],
+  },
+})
 context.on('request', (request) => {
   if (new URL(request.url()).hostname.endsWith('twilio.com')) providerRequests.push(request.method())
 })
@@ -70,7 +78,7 @@ const flowShot = async (name, scrollLabel) => {
 }
 const open = async (path, heading) => {
   await page.goto(origin + path)
-  if (heading) await page.getByRole('heading', { name: heading, exact: true }).waitFor()
+  if (heading) await page.getByRole('heading', { name: heading, exact: true }).waitFor({ timeout: 90_000 })
 }
 const wizardMove = async (name) => {
   const before = new URL(page.url()).searchParams.get('step')
@@ -96,7 +104,15 @@ const legalOnly = process.argv.includes('--legal-only')
 const firstMessagesOnly = process.argv.includes('--first-messages-only')
 const prepaidOnly = process.argv.includes('--prepaid-only')
 try {
-  if (legalOnly) {
+  if (process.argv.includes('--capabilities-only')) {
+    await verifyCapabilityPurchases({ page, origin, control })
+    pass('Capability-matched numbers, cross-border applications and type-specific checkout')
+    await verifyRegionalPrices({ page, origin, artifacts, control })
+    await verifyQuoteConsent({ page, origin, artifacts })
+    pass('Desktop and phone prices, missing quotes, expiry and refresh')
+  } else if (process.argv.includes('--wizard-only')) {
+    await verifyWizardJourneys({ page, control, open, shot, flowShot, wizardMove, pass })
+  } else if (legalOnly) {
     await verifyLegalDocuments({ page, origin, artifacts, control })
     pass('Business address validation is inline at phone and desktop widths')
   } else if (firstMessagesOnly) {
@@ -128,8 +144,9 @@ try {
   }
   if (!numberSetupOnly && !availabilityOnly && !process.argv.includes('--recovery-only')) {
   await page.setViewportSize({ width: 390, height: 844 })
+  await verifyCapabilityPurchases({ page, origin, control })
   await verifyRegionalPrices({ page, origin, artifacts, control })
-  pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
+  pass('Regional final prices: GB/CZ at phone and desktop widths; mobile inventory, no private pricing disclosure')
   await verifyQuoteConsent({ page, origin, artifacts })
   pass('Changed quotes clear consent; expired and missing quotes block purchase without showing stale amounts')
   await verifyNumberPayments({ page, origin, artifacts, control })

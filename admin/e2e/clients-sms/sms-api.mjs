@@ -1,4 +1,5 @@
 import { sampleQuote } from './quotes.mjs'
+import { sampleStock, stockNumbers } from './stock.mjs'
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
 import { eligibility } from './requirements.mjs'
@@ -53,7 +54,7 @@ export const createSmsApi = () => {
     return 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture'
   }
   const paymentResult = (number) => ({ id: number.id, operationId: number.operation.id,
-    phoneNumber: number.number, paymentQuote: sampleQuote(number.country, 'monthly', '5.50'),
+    phoneNumber: number.number, paymentQuote: number.monthlyQuote,
     state: payments.get(number.operation.id) === 'not_started' ? 'payment_not_started' : number.operation.state,
     paymentState: payments.get(number.operation.id) === 'not_started' ? undefined : payments.get(number.operation.id),
     checkoutUrl: checkoutUrl(number) })
@@ -72,6 +73,22 @@ export const createSmsApi = () => {
     if (!business) throw error('Business unavailable.', 404)
     return business
   }
+  const readInventory = (application, query = new URLSearchParams()) => {
+    if (application.status !== 'approved') throw error('Approval required.', 409)
+    const { country, numberType } = application
+    const stock = sampleStock.find((row) => row.country === country && row.numberType === numberType)
+    if (!stock) throw error('No quote available for this number type.', 409)
+    const numbers = stockNumbers(stock).filter((row) => !taken.has(row.number)
+      && !state.numbers.some((owned) => owned.number === row.number)
+      && (query.get('allowCalls') !== 'true' || row.voice)
+      && row.number.replace(/\D/g, '').includes(query.get('digits') ?? ''))
+    if (regionRequired && !billingRegion) return { numbers, monthlyQuote: null, messageQuotes: [],
+      quotation: 'unavailable', quotationIssue: 'BILLING_REGION_REQUIRED' }
+    return { numbers, monthlyQuote: sampleQuote(country, 'monthly', stock.monthly, numberType),
+      messageQuotes: stock.sms ? [sampleQuote(country, 'outbound', stock.segment, numberType),
+        sampleQuote(country, 'inbound', country === 'GB' ? '0.008' : '0.012', numberType)] : [],
+      quotation: 'available' }
+  }
   const handle = async ({ path, method, body = {}, teamId, role, origin, query = new URLSearchParams() }) => {
     calls.push({ path, method }) // Do not log evidence, QR URLs, tokens or session data.
     const parts = path.split('/').filter(Boolean)
@@ -83,7 +100,7 @@ export const createSmsApi = () => {
     if (!configured) throw Object.assign(error('SMS provider is not configured', 503), { code: 'SMS_NOT_CONFIGURED' })
     if (resource === 'teams') {
       if (id !== teamId) throw error('Select this team before opening its numbers.', 403)
-      if (parts[6] === 'agent-candidates') return { agents: [{ agentId, name: 'Alex · client assistant', visibility: 'team' }] }
+      if (parts[6] === 'agent-candidates') return { agents: [{ agentId, name: 'Alex Â· client assistant', visibility: 'team' }] }
       if (parts[6] === 'prepaid') {
         if (!['owner', 'admin'].includes(role)) throw error('Team management permission required.', 403)
         const number = numberById(parts[5])
@@ -119,7 +136,7 @@ export const createSmsApi = () => {
         }
         number.voiceAllowed = body.allowed
         number.voiceAgentId = body.agentId
-        number.voiceAgentName = body.agentId ? 'Alex · client assistant' : null
+        number.voiceAgentName = body.agentId ? 'Alex Â· client assistant' : null
         number.voiceRevision = body.agentId ? (number.voiceRevision ?? -1) + 1 : null
         number.revision += 1
         return { id: number.id }
@@ -137,7 +154,7 @@ export const createSmsApi = () => {
         return { id: number.id }
       }
       number.agentId = body.agentId
-      number.agentName = body.agentId ? 'Alex · client assistant' : null
+      number.agentName = body.agentId ? 'Alex Â· client assistant' : null
       number.automaticReplies = Boolean(body.mode === 'auto'
         && (body.agentId || number.personalOwnerSubject) && body.prepaidConsent)
       const funding = prepaid.get(number.id) ?? { incoming: 'unavailable', reservedCredits: null }
@@ -152,8 +169,14 @@ export const createSmsApi = () => {
     if (resource === 'registers') return { match: id === 'CZ' && operation === '00006947' ? {
       legalName: 'Ministerstvo financí', registrationNumber: '00006947', legalForm: 'company', address: { street: 'Letenská 525/15',
         city: 'Praha', region: 'Hlavní město Praha', postalCode: '118 00', country: 'CZ' } } : null }
+    if (resource === 'countries' && operation === 'numbers') {
+      const numbers = sampleStock.filter((stock) => stock.country === id).flatMap(stockNumbers)
+        .filter((row) => !taken.has(row.number) && !state.numbers.some((owned) => owned.number === row.number))
+      return { numbers, incomplete: id === 'FR' }
+    }
     if (resource === 'countries') return id
-      ? eligibility(undefined, []).find((row) => row.country === id) : eligibility(undefined, [])
+      ? eligibility(undefined, [], query.get('numberType') ?? 'mobile').find((row) => row.country === id)
+      : eligibility(undefined, [])
     if (resource === 'directory') {
       for (const application of state.applications) {
         if (application.verification.state === 'waiting' && Date.parse(application.verification.expiresAt) < Date.now()) {
@@ -214,10 +237,12 @@ export const createSmsApi = () => {
         const business = body.newBusiness ? { id: randomUUID(), revision: 1, name: '', country: '', registration: '',
           address: '', city: '', postalCode: '', website: '', representative: '', email: '',
           documents: [], addresses: [], archived: false, provisional: true } : businessById(body.businessId)
-        const choice = eligibility(business, state.applications).find((row) => row.country === body.country)
+        const choice = eligibility(business, state.applications, body.numberType)
+          .find((row) => row.country === body.country)
         if (choice.applicationId) return { id: choice.applicationId }
         if (body.newBusiness) state.businesses.push(business)
         const application = makeApplication(randomUUID(), business, body.country, 'draft', {})
+        application.numberType = body.numberType ?? 'mobile'
         state.applications.push(application)
         return { id: application.id }
       }
@@ -245,7 +270,7 @@ export const createSmsApi = () => {
           throw error('This document is not required by the application.')
         }
         if ((body.type && !['application/pdf', 'image/jpeg', 'image/png'].includes(body.type)) || body.size > 5_000_000) {
-          throw error('Choose a PDF, JPEG or PNG under the demo’s 5 MB limit.')
+          throw error('Choose a PDF, JPEG or PNG under the demoâ€™s 5 MB limit.')
         }
         const document = { id: randomUUID(), name: body.name, kind: body.kind, hasFile: Boolean(body.type),
           status: 'ready', attributes: body.attributes ?? {}, uploadedAt: new Date().toISOString(), reason: null }
@@ -257,54 +282,35 @@ export const createSmsApi = () => {
         application.revision += 1; business.revision += 1
         return { id: document.id }
       }
-      if (operation === 'inventory') {
-        if (application.status !== 'approved') throw error('Approval required.', 409)
-        // Final customer quotes vary by number country. These are illustrative, not live rates.
-        const quote = {
-          GB: { number: '+44 7700 900789', monthly: '5.50', segment: '0.046' },
-          CZ: { number: '+420 730 000 789', monthly: '8.50', segment: '0.069' },
-          DE: { number: '+49 151 0000 0789', monthly: '7.50', segment: '0.092' },
-        }[application.country]
-        if (!quote) throw error('No mobile number quote is available for this country.', 409)
-        if (regionRequired && !billingRegion) return { numbers: [quote.number].map((number) => ({ number,
-          country: application.country, mobile: true, sms: true, voice: true, addressRequirements: 'none' })),
-        monthlyQuote: null, messageQuotes: [], quotation: 'unavailable', quotationIssue: 'BILLING_REGION_REQUIRED' }
-        return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
-          .map((number) => ({ number, country: application.country, mobile: true, sms: true,
-            voice: true, addressRequirements: 'none' }))
-          // As the provider's Contains: the digits anywhere in the number.
-          .filter((candidate) => !query.get('digits')
-            || candidate.number.replace(/\D/g, '').includes(query.get('digits')))
-          .filter((candidate) => !taken.has(candidate.number)
-            && !state.numbers.some((owned) => owned.number === candidate.number)),
-          monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
-          messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment),
-            sampleQuote(application.country, 'inbound', application.country === 'GB' ? '0.008' : '0.012')],
-          quotation: 'available' }
-      }
+      if (operation === 'inventory') return readInventory(application, query)
       if (operation === 'purchase') {
         if (purchases.has(body.idempotencyKey)) {
-          const existing = numberById(purchases.get(body.idempotencyKey))
+          const previous = purchases.get(body.idempotencyKey)
+          if (previous.applicationId !== id || previous.signature !== JSON.stringify(body)) {
+            throw error('Purchase request changed.', 409, 'OPERATION_KEY_REUSED')
+          }
+          const existing = numberById(previous.numberId)
           return existing.operation && payments.has(existing.operation.id)
             ? paymentResult(existing) : { id: existing.id }
         }
         if (application.status !== 'approved') throw error('Approval required.', 409, 'APPROVAL_REQUIRED')
         if (taken.has(body.number)) throw error('Phone number operation unavailable', 409, 'NUMBER_UNAVAILABLE')
-        const inventory = await handle({ path: path.replace('/purchase', '/inventory'), method: 'GET', teamId, role, origin })
-        if (!inventory.numbers.some((row) => row.number === body.number)
-          || inventory.monthlyQuote.id !== body.quoteId) {
+        const inventory = readInventory(application)
+        const selected = inventory.numbers.find((row) => row.number === body.number)
+        if (!selected || (body.requireSms && !selected.sms)
+          || ((body.requireVoice || body.allowCalls) && !selected.voice)
+          || !inventory.monthlyQuote || inventory.monthlyQuote.id !== body.quoteId) {
           throw error('The number or quote is no longer available. Refresh the inventory.', 409)
         }
-        if (state.numbers.some((row) => row.number === body.number)) throw error('This number has already been added.', 409)
         if (!body.name?.trim() || !body.idempotencyKey) throw error('A name and purchase reference are required.')
         const number = makeNumber(randomUUID(), business, application, { number: body.number, name: body.name,
-          voiceAllowed: body.allowCalls === true,
+          smsCapable: selected.sms, voiceCapable: selected.voice, voiceAllowed: body.allowCalls === true,
           monthlyQuote: inventory.monthlyQuote,
           description: body.description, teamId: null, teamName: null, agentId: null, agentName: null,
           automaticReplies: false, status: 'setup', routingReady: false, registrationReady: false,
           serviceNumbers: [body.number], serviceName: body.name + ' messages' })
         state.numbers.push(number)
-        purchases.set(body.idempotencyKey, number.id)
+        purchases.set(body.idempotencyKey, { applicationId: id, numberId: number.id, signature: JSON.stringify(body) })
         if (requiresPayment) {
           number.operation = { id: randomUUID(), kind: 'acquire', state: 'awaiting_payment' }
           payments.set(number.operation.id, 'payment_required')
@@ -413,6 +419,14 @@ export const createSmsApi = () => {
       evaluationFeedback.clear()
       billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
+      if (scenario === 'capabilities') {
+        requiresPayment = true
+        const czech = state.businesses.find((row) => row.country === 'CZ')
+        state.applications.find((row) => row.country === 'CZ' && row.businessId === czech.id).status = 'approved'
+        for (const numberType of ['national', 'toll-free']) {
+          state.applications.push({ ...makeApplication(randomUUID(), czech, 'CZ', 'approved'), numberType })
+        }
+      }
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
       if (scenario === 'evaluation-feedback') {

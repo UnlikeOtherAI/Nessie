@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { smsKeys } from '../../../facades/sms/keys'
@@ -12,13 +12,14 @@ import { useSmsAction, useSmsDirectory, useSmsInventory } from '../../../facades
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { smsErrorMessage, type SmsErrorDetail } from '../../../facades/sms/error-message'
 import { smsMoney, smsPriceTimes } from '../../../facades/sms/display'
-import { smsTickedNumbers } from '../../../facades/sms/number-choice'
+import { numberUses, smsTickedNumbers, type NumberUse } from '../../../facades/sms/number-choice'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
 import { NumberPrices } from './NumberPrices'
 import { BusinessAddress } from './BusinessAddress'
 import { NumberChoice } from './NumberChoice'
+import { NumberUseChoice } from './NumberUseChoice'
 import { NumberPayments } from './NumberPayments'
 import { BillingRegionChoice } from '../billing/BillingRegionChoice'
 
@@ -35,8 +36,13 @@ type Failure = { number: string; detail: SmsErrorDetail | undefined }
  * Choose numbers, each with an optional name, and press the priced button; then pay for each. Choosing is the
  * wizard's `chooseNumber` step; payment is the `operation` parameter, one operation per number.
  */
-export const NumberPurchase = ({ application, business, onBack, active = true }: {
-  application: SmsApplication; business: SmsBusiness; onBack?: () => void; active?: boolean
+export const NumberPurchase = ({ application, business, onBack, requestedUse, offerSelector, active = true }: {
+  application: SmsApplication
+  business: SmsBusiness
+  onBack?: () => void
+  active?: boolean
+  requestedUse?: NumberUse
+  offerSelector?: ReactNode
 }) => {
   const { t, i18n } = useTranslation('sms')
   const locale = i18n.resolvedLanguage
@@ -53,7 +59,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
   const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length,
-    searched, true)
+    searched, false)
   const currentDraft = useRef(recovery.draft)
   currentDraft.current = recovery.draft
   const { numbers, names, addressId, attempts } = recovery.draft
@@ -89,8 +95,15 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const content = useTeamContentContext()
   // The payments this session began, and what their purchase answered, so the payment step starts from it.
   const [begun, setBegun] = useState<ReadonlySet<string>>(() => new Set())
-  const monthly = inventory.data?.monthlyQuote ?? null
-  const available = inventory.data?.numbers ?? []
+  const price = inventory.data?.monthlyQuote
+  const monthly = price?.direction === 'monthly' && price.country === application.country
+    && price.numberType === application.numberType ? price : null
+  const [preferredUse, setPreferredUse] = useState<NumberUse>()
+  const stock = (inventory.data?.numbers ?? []).filter((row) => row.country === application.country
+    && row.numberType === application.numberType)
+  const offered = numberUses(stock, requestedUse ?? preferredUse)
+  const { uses, use } = offered
+  const available = requestedUse && use !== requestedUse ? [] : offered.numbers
   const ticked = smsTickedNumbers(numbers, available)
   const tickedRows = available.filter((row) => ticked.includes(row.number))
   const needing = tickedRows.filter((row) => row.addressRequirements !== 'none')
@@ -102,8 +115,9 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         : row.country !== application.country)))
   const expired = Boolean(monthly && Date.parse(monthly.expiresAt) <= clock)
   const quoted = monthly && inventory.data?.quotation === 'available'
+  const canRefresh = inventory.data?.quotation === 'available'
+    || inventory.data?.quotationIssue === 'NUMBER_TYPE_PRICE_REQUIRED'
   const canChoose = ticked.length > 0 && addressReady && !inventory.isFetching
-    && tickedRows.every((row) => row.voice === true)
   useEffect(() => {
     const interval = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(interval)
@@ -115,7 +129,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   }
   const purchase = async () => {
     // Pressing the button that carries the price is the acceptance of that price for every ticked number.
-    if (!monthly || !canChoose || Date.parse(monthly.expiresAt) <= Date.now()) return
+    if (!quoted || !canChoose || Date.parse(monthly.expiresAt) <= Date.now()) return
     setFailure(null); setSubmitting(true)
     const operations: string[] = [], added: string[] = [], addedNumbers: string[] = []
     const sent: Record<string, string> = {}
@@ -123,7 +137,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     for (const row of tickedRows) {
       const body = { number: row.number, name: names[row.number]?.trim() || row.number, description: '',
         quoteId: monthly.id, addressId: row.addressRequirements !== 'none' ? addressId : null,
-        allowCalls: false }
+        allowCalls: false, requireSms: row.sms, requireVoice: use !== 'voiceTextsOnly' }
       const signature = JSON.stringify(body)
       sent[row.number] = body.name
       const prior = currentDraft.current.attempts[row.number]
@@ -170,7 +184,9 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const prices = regionNeeded ? <div className="grid gap-2" data-sms-region-doorway>
     <p className="font-medium">{t('regionNeeded')}</p>
     <BillingRegionChoice onSet={() => { setFailure(null); action.reset(); void inventory.refetch() }} />
-  </div> : <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
+  </div> : inventory.data?.quotationIssue === 'NUMBER_TYPE_PRICE_REQUIRED'
+    ? <p role="status">{t('numberTypePriceMissing')}</p>
+    : <NumberPrices monthly={monthly} sms={use !== 'voiceOnly'} expired={expired} quotation={inventory.data?.quotation} />
   const failureNotice = failure && <SmsError error={{ ...failure.detail, message: t('numberNotAdded', {
     number: failure.number, reason: failure.detail?.message ?? '' }) }} />
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
@@ -192,6 +208,11 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   return <Section title={t('chooseNumber')}>
     <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
       {failureNotice}
+      {offerSelector ?? <>
+        <p>{t(`rentalType.${application.numberType}`)}</p>
+        <NumberUseChoice use={use} uses={uses} unconfirmed={stock.some((row) => row.voice === null)}
+          onChoose={setPreferredUse} />
+      </>}
       <NumberChoice available={available} ticked={ticked} reading={inventory.isFetching} onShowOther={showOther}
         digits={digits} searched={searched} onDigits={setDigits} names={names}
         onTick={(next) => change((current) => ({ ...current, numbers: next }))}
@@ -205,7 +226,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
           disabled={!canChoose || submitting} onClick={() => { void purchase() }}>{t('addNumbersPrice', {
             count: ticked.length,
             price: smsMoney(smsPriceTimes(monthly.amount, ticked.length), monthly.currency, locale),
-          })}</button> : inventory.data?.quotation === 'available' && <button type="button"
+          })}</button> : canRefresh && <button type="button"
           className="admin-button admin-button-primary" disabled={inventory.isFetching}
           onClick={() => { void inventory.refetch() }}>{t('refreshPrices')}</button>}
       </WizardActions>

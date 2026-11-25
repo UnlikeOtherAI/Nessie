@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SmsFinalQuoteSchema } from '@nessie/schemas'
+import { SmsFinalQuoteSchema, type PhoneNumberType } from '@nessie/schemas'
 export { SmsFinalQuoteSchema } from '@nessie/schemas'
 import { SmsCountryCode, SmsProviderError, smsProviderRequest } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
@@ -26,26 +26,33 @@ export type SmsProviderCost = {
 }
 export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
+export const smsRateBasis = (direction: SmsFinalQuote['direction'], numberType: PhoneNumberType) => {
+  if (direction === 'monthly') return numberType === 'mobile' ? 'monthly_mobile' : 'monthly_number'
+  if (direction === 'inbound') return numberType === 'mobile' ? 'inbound_mobile' : 'inbound_number'
+  return numberType === 'mobile' ? 'maximum_mobile_carrier' : 'maximum_number_carrier'
+}
+
 /** UOA owns rating and FX. Absence of its supported SMS quotation contract fails closed. */
 export type SmsQuoteAuthority = {
-  quote(input: { organizationId: string; country: string }): Promise<SmsFinalQuote[]>
-  verify(input: { organizationId: string; quoteId: string; country: string;
+  quote(input: { organizationId: string; country: string; numberType?: PhoneNumberType }): Promise<SmsFinalQuote[]>
+  verify(input: { organizationId: string; quoteId: string; country: string; numberType?: PhoneNumberType;
     direction: 'monthly' | 'inbound' | 'outbound' }): Promise<SmsFinalQuote>
 }
 
-export const smsMonthlyCost = async (context: SmsProviderContext, country: string): Promise<SmsProviderCost> => {
+export const smsMonthlyCost = async (context: SmsProviderContext, country: string,
+  numberType: PhoneNumberType = 'mobile'): Promise<SmsProviderCost> => {
   SmsCountryCode.parse(country)
   const parsed = numberPrices.safeParse(await smsProviderRequest(context, 'pricing',
     `/v1/PhoneNumbers/Countries/${country}`))
   if (!parsed.success || parsed.data.iso_country !== country || !parsed.data.price_unit) {
     throw new SmsProviderError('QUOTE_UNAVAILABLE')
   }
-  const mobile = parsed.data.phone_number_prices?.filter((item) => item.number_type === 'mobile')
-  if (mobile?.length !== 1 || mobile[0]?.current_price === null) throw new SmsProviderError('QUOTE_UNAVAILABLE')
-  const selected = mobile[0]
+  const matching = parsed.data.phone_number_prices?.filter((item) => item.number_type === numberType)
+  if (matching?.length !== 1) throw new SmsProviderError('QUOTE_UNAVAILABLE')
+  const selected = matching[0]
   if (!selected?.current_price) throw new SmsProviderError('QUOTE_UNAVAILABLE')
   return { country, currency: parsed.data.price_unit.toUpperCase(), amount: selected.current_price,
-    numberType: 'mobile', direction: 'monthly', carrier: null, mcc: null, mnc: null }
+    numberType, direction: 'monthly', carrier: null, mcc: null, mnc: null }
 }
 
 /** Keep each carrier/type separate. No implicit domestic or international flat rate. */
@@ -75,16 +82,21 @@ export const smsMessageCosts = async (context: SmsProviderContext, country: stri
 }
 
 export const smsCustomerQuotes = async (input: {
-  organizationId: string; country: string; provider: SmsProviderContext; authority: SmsQuoteAuthority | null
+  organizationId: string; country: string; numberType?: PhoneNumberType
+  provider: SmsProviderContext; authority: SmsQuoteAuthority | null
 }): Promise<SmsFinalQuote[]> => {
   if (!input.authority) throw new SmsProviderError('QUOTE_AUTHORITY_UNAVAILABLE')
   SmsCountryCode.parse(input.country)
-  const quotes = await input.authority.quote({ organizationId: input.organizationId, country: input.country })
+  const quotes = await input.authority.quote({ organizationId: input.organizationId, country: input.country,
+    ...(input.numberType ? { numberType: input.numberType } : {}) })
   return quotes.map((quote) => {
     const parsed = SmsFinalQuoteSchema.parse(quote)
     if (parsed.organizationId !== input.organizationId || parsed.country !== input.country
+      || parsed.numberType !== (input.numberType ?? 'mobile')
       || new Date(parsed.expiresAt) <= new Date()) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
-    if (parsed.direction === 'outbound' || parsed.carrier !== null || parsed.mcc !== null
+    if (parsed.direction === 'outbound'
+      || (parsed.rateBasis && parsed.rateBasis !== smsRateBasis(parsed.direction, parsed.numberType))
+      || parsed.carrier !== null || parsed.mcc !== null
       || parsed.mnc !== null) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
     return parsed
   })

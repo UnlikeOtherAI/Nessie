@@ -3,8 +3,8 @@ import type { SmsFinalQuote } from '../../../facades/sms/contracts'
 import { smsMoney } from '../../../facades/sms/display'
 
 /** The billing authority's final monthly amount and how texts are charged; nothing Nessie computes. */
-export const NumberPrices = ({ monthly, expired, quotation }: {
-  monthly: SmsFinalQuote | null; expired: boolean; quotation: 'available' | 'unavailable' | undefined
+export const NumberPrices = ({ monthly, sms = true, expired, quotation }: {
+  monthly: SmsFinalQuote | null; sms?: boolean; expired: boolean; quotation: 'available' | 'unavailable' | undefined
 }) => {
   const { t, i18n } = useTranslation('sms')
   if (quotation === 'unavailable') return <p role="status">{t('quotationUnavailable')}</p>
@@ -14,6 +14,6 @@ export const NumberPrices = ({ monthly, expired, quotation }: {
     <p className="font-medium">{t('monthlyFinalPrice', {
       price: smsMoney(monthly.amount, monthly.currency, i18n.resolvedLanguage),
     })}</p>
-    <p className="text-sm text-[color:var(--tx2)]">{t('smsPerMessage')}</p>
+    {sms && <p className="text-sm text-[color:var(--tx2)]">{t('smsPerMessage')}</p>}
   </div>
 }

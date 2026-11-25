@@ -3,7 +3,9 @@ import { personalAssistantHomeKey } from '@nessie/schemas'
 
 /** A personal SMS allocation has its own private assistant reader, including after retirement. */
 export const sharedClientsEndpointWhere = {
-  smsAllocations: { none: { personalOwnerSub: { not: null }, messagingSharedAt: null } },
+  smsAllocations: { none: { OR: [
+    { number: { smsCapable: false } }, { personalOwnerSub: { not: null }, messagingSharedAt: null },
+  ] } },
 } satisfies Prisma.CommsEndpointWhereInput
 
 /** Compare the provider's creation instant,

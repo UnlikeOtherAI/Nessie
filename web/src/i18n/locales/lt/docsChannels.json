@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Pridėkite mobilųjį numerį",
+    "title": "Telefono numerio pridėjimas",
     "text": [
-      "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>: pasirenka verslą ir šalį, siunčia tos šalies paraišką ir laukia patvirtinimo, tada pasirenka numerį ir moka už jį kas mėnesį. Pasirinkite komandą, kuri juo naudojasi, ir skiltyje <strong>Kur turėtų eiti gaunamos SMS?</strong> pasirinkite <strong>Klientų gautuosius</strong> arba agentą.",
-      "Kas gali naudoti numerį, jį prijungia Klientuose."
+      "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>. Pasirinkite šalį, kurioje norite numerio, ir paraišką teikiančią įmonę. Jei yra numerių skambučiams ir SMS, ši parinktis jau pažymėta. Jei siūloma, galite rinktis tik skambučius arba tik SMS. Tada pasirinkite iš siūlomų mobiliojo ryšio, vietinių, nacionalinių arba skambinančiajam nemokamų numerių tipų.",
+      "Patikrinkite, kokio įmonės adreso ir kokių dokumentų šalis reikalauja šio tipo numeriui. Gavę patvirtinimą, jei jo reikia, pasirinkite laisvą numerį ir prieš patvirtindami peržiūrėkite šio tipo mėnesio kainą.",
+      "Iš pradžių skambučiai išjungti. Norėdami jais naudotis, atskirai pasirinkite, kas atsilieps, ir leiskite taikyti skambučių mokesčius. Jei numeriu galima gauti SMS, pasirinkite komandą ir skiltyje <strong>Kur turėtų eiti gaunamos SMS?</strong> nurodykite <strong>Klientų gautuosius</strong> arba agentą."
     ],
     "steps": [
       "Lange <strong>Pridėti kanalą</strong> spauskite <strong>Prijungti</strong> prie <strong>SMS</strong>.",

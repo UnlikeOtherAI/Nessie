@@ -56,7 +56,7 @@ export const configurePhoneVoiceGrants = async (input: {
   const voiceUrl = new URL('/api/voice/telephone/incoming', sms.publicInboundUrl).toString()
   if (!number.voiceAllowed) {
     await twilioSetVoiceWebhook(sms.provider, { sid: number.providerSid!, phoneNumber: number.number,
-      url: voiceUrl, enabled: false })
+      url: voiceUrl, enabled: false, voiceOnly: number.smsCapable === false })
     return
   }
   if (!agentId) throw new SmsDomainError('VOICE_DESTINATION_REQUIRED')
@@ -103,5 +103,5 @@ export const configurePhoneVoiceGrants = async (input: {
     }
   }
   await twilioSetVoiceWebhook(sms.provider, { sid: number.providerSid!, phoneNumber: number.number,
-    url: voiceUrl, enabled: true })
+    url: voiceUrl, enabled: true, voiceOnly: number.smsCapable === false })
 }

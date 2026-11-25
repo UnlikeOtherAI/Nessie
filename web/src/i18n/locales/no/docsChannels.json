@@ -75,10 +75,11 @@
     ]
   },
   "sms": {
-    "title": "Legg til et mobilnummer",
+    "title": "Legg til et telefonnummer",
     "text": [
-      "En eier eller administrator i organisasjonen legger til et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Legg til nummer</strong>: velg virksomheten og landet, send landets søknad og vent på godkjenning, velg deretter et nummer og betal for det månedlig. Velg teamet som bruker det, og under <strong>Hvor skal innkommende tekstmeldinger gå?</strong> velger du <strong>Clients-innboksen</strong> eller en agent.",
-      "Alle som kan bruke et nummer, kobler det deretter til i Clients."
+      "En eier eller administrator i organisasjonen legger til et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Legg til nummer</strong>. Velg landet der du vil ha nummeret, og virksomheten som søker om det. Hvis et nummer støtter både anrop og SMS, er dette alternativet forhåndsvalgt. Avhengig av tilbudet kan du også velge bare anrop eller bare SMS. Velg deretter blant tilgjengelige mobilnumre, lokale numre, nasjonale numre og grøntnummer.",
+      "Sjekk hvilken forretningsadresse og hvilke dokumenter landet krever for denne nummertypen. Etter eventuell godkjenning velger du et ledig nummer og sjekker månedsprisen for typen før du bekrefter.",
+      "Anrop er slått av i starten. For å bruke anrop må du velge særskilt hvem som svarer, og godkjenne betaling for anrop. Hvis nummeret mottar SMS, velger du teamet og deretter <strong>Clients-innboksen</strong> eller en agent under <strong>Hvor skal innkommende tekstmeldinger gå?</strong>."
     ],
     "steps": [
       "I <strong>Legg til kanal</strong> trykker du på <strong>Koble til</strong> under <strong>SMS</strong>.",

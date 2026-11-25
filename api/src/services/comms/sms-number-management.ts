@@ -6,7 +6,7 @@ import {
   SmsDomainError, lockSmsNumber, personalSmsOwnerHome,
   retireSmsPrepaidAuthority, createUoaSmsRuntime,
   recoverSmsInboundFinancialReceipt,
-  setPhoneVoiceAgent,
+  listPhoneVoiceAgentCandidates, setPhoneVoiceAgent,
   setPhoneNumberOwner, listTeamMembers, resolveUoaRosterTeam,
   withUoaRosterSubjectAssertion,
 } from '@nessie/team-admin'
@@ -34,7 +34,10 @@ export const readManagedSmsNumber = async (deps: RouteDeps, actor: AuthorizedAct
 type ManagedSmsNumber = NonNullable<Awaited<ReturnType<typeof readManagedSmsNumber>>>
 
 export const smsNumberGetAgentCandidates = (deps: RouteDeps, selected: ManagedSmsNumber) =>
-  listCommsEndpointAgentCandidates(deps.prisma, {
+  !selected.allocation.number.smsCapable ? listPhoneVoiceAgentCandidates(deps.prisma, {
+    organizationId: selected.actor.tenant.organizationId, teamId: selected.params.teamId,
+    userId: selected.actor.actor.actorId,
+  }) : listCommsEndpointAgentCandidates(deps.prisma, {
     organizationId: selected.actor.tenant.organizationId, endpointId: selected.allocation.endpointId,
     teamId: selected.params.teamId, viewerUserId: selected.actor.actor.actorId,
   })
@@ -125,6 +128,7 @@ export const smsNumberSetPrepaid = (deps: RouteDeps, selected: ManagedSmsNumber,
     selected.params.teamId, body, { assuranceResolver: deps.uoaAssuranceResolver })
 
 export const smsNumberGetPrepaid = async (deps: RouteDeps, selected: ManagedSmsNumber) => {
+  if (!selected.allocation.number.smsCapable) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   const acquisition = await deps.prisma.smsOperation.findFirst({ where: {
     numberId: selected.params.id, kind: 'acquire', state: 'succeeded',
   } })
@@ -154,6 +158,7 @@ export const smsNumberGetPrepaid = async (deps: RouteDeps, selected: ManagedSmsN
 }
 
 export const smsNumberReconcilePrepaid = async (deps: RouteDeps, selected: ManagedSmsNumber) => {
+  if (!selected.allocation.number.smsCapable) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   const receipts = await deps.prisma.smsReceipt.findMany({ where: {
     allocationId: selected.allocation.id, kind: 'inbound',
     id: { in: (await deps.prisma.smsOperation.findMany({ where: {
@@ -175,6 +180,7 @@ export const SmsNumberSetAgentInput = z.object({ revision: z.number().int().nonn
 export const smsNumberSetAgent = async (deps: RouteDeps, selected: ManagedSmsNumber,
   body: z.infer<typeof SmsNumberSetAgentInput>) => {
   const { actor, allocation, params } = selected
+  if (!allocation.number.smsCapable) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   // Consent is what lets the agent spend the team's prepaid credits. Without UOA's SMS authorities
   // it cannot be recorded, so nothing is written: never an agent made responsible without it.
   const personalHome = allocation.personalOwnerSub ? await personalSmsOwnerHome(deps.prisma, {

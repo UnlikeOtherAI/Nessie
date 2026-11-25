@@ -4,13 +4,17 @@ const Country = z.string().regex(/^[A-Z]{2}$/)
 const Id = z.string().uuid()
 const Timestamp = z.string().datetime()
 
+export const PhoneNumberType = z.enum(['mobile', 'local', 'national', 'toll-free'])
+export type PhoneNumberType = z.infer<typeof PhoneNumberType>
+
 /** Only UOA-authorized customer amounts belong in this public contract. */
 export const SmsFinalQuoteSchema = z.object({
   id: z.string().min(1), amount: z.string().regex(/^\d+(?:\.\d+)?$/), currency: z.string().regex(/^[A-Z]{3}$/),
-  expiresAt: Timestamp, organizationId: Id, country: Country, numberType: z.literal('mobile'),
+  expiresAt: Timestamp, organizationId: Id, country: Country, numberType: PhoneNumberType,
   direction: z.enum(['monthly', 'inbound', 'outbound']),
   carrier: z.string().nullable(), mcc: z.string().nullable(), mnc: z.string().nullable(),
-  rateBasis: z.enum(['monthly_mobile', 'inbound_mobile', 'maximum_mobile_carrier']).optional(),
+  rateBasis: z.enum(['monthly_mobile', 'monthly_number', 'inbound_mobile', 'inbound_number',
+    'maximum_mobile_carrier', 'maximum_number_carrier']).optional(),
 }).strict()
 export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
@@ -48,6 +52,8 @@ export const SmsBusinessSchema = z.object({
   addresses: z.array(SmsAddressSchema), archived: z.boolean(),
 })
 export const SmsEligibilitySchema = z.object({
+  numberType: PhoneNumberType.optional(),
+  addressPolicy: z.enum(['worldwide', 'domestic', 'locality', 'unknown']).default('unknown'),
   country: Country, name: z.string(), state: z.enum([
     'ready', 'application', 'missing', 'pending', 'action', 'unknown', 'unavailable',
   ]), reason: z.string(), source: z.string(), checkedAt: Timestamp,
@@ -59,7 +65,7 @@ export const SmsVerificationSchema = z.object({
   expiresAt: Timestamp.nullable(), provider: z.string(), detail: z.string(),
 })
 export const SmsApplicationSchema = z.object({
-  id: Id, revision: z.number().int(), businessId: Id, country: Country,
+  id: Id, revision: z.number().int(), businessId: Id, country: Country, numberType: PhoneNumberType.default('mobile'),
   status: z.enum(['draft', 'pending', 'reviewing', 'rejected', 'provisional', 'approved', 'expired', 'cancelled']),
   fields: z.record(z.string()), documentIds: z.array(Id), requirements: z.array(SmsRequirementSchema),
   contactEmail: z.string().email().nullable().default(null),
@@ -74,6 +80,7 @@ export const SmsNumberSchema = z.object({
   country: Country, businessId: Id, businessName: z.string(), applicationId: Id,
   teamId: Id.nullable(), teamName: z.string().nullable(), agentId: z.string().nullable(),
   agentName: z.string().nullable(), automaticReplies: z.boolean(),
+  smsCapable: z.boolean().default(true),
   voiceCapable: z.boolean().nullable().default(null), voiceAllowed: z.boolean().default(false),
   personalOwnerSubject: z.string().nullable().default(null),
   personalOwnerName: z.string().nullable().default(null),
@@ -94,14 +101,15 @@ export const SmsNumberSchema = z.object({
 })
 export const SmsInventorySchema = z.object({
   numbers: z.array(z.object({
-    number: z.string(), country: Country, mobile: z.literal(true), sms: z.literal(true),
+    number: z.string(), country: Country, numberType: PhoneNumberType.default('mobile'),
+    mobile: z.boolean(), sms: z.boolean(),
     /** Twilio's voice capability is independent of SMS; null means the inventory did not say. */
     voice: z.boolean().nullable(),
     addressRequirements: z.enum(['none', 'any', 'local', 'foreign']),
   })), monthlyQuote: SmsFinalQuoteSchema.nullable(), messageQuotes: z.array(SmsFinalQuoteSchema),
   quotation: z.enum(['available', 'unavailable']),
-  /** Why prices are unavailable when billing named a reason the person can act on: no billing region yet. */
-  quotationIssue: z.enum(['BILLING_REGION_REQUIRED']).nullable().optional(),
+  /** The billing authority's reason for withholding a quote, when known. */
+  quotationIssue: z.enum(['BILLING_REGION_REQUIRED', 'NUMBER_TYPE_PRICE_REQUIRED']).nullable().optional(),
 })
 export const SmsDirectorySchema = z.object({
   businesses: z.array(SmsBusinessSchema), numbers: z.array(SmsNumberSchema), applications: z.array(
