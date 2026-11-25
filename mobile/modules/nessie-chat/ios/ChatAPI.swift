@@ -87,6 +87,8 @@ final class ChatAPI: ObservableObject {
   let path: String
   let userID: String
   let teamID: String
+  private let organizationID: String
+  private let messageLinkEntry: URL?
   let generation: String
   let endpoint: URL
   let drafts: ChatDrafts
@@ -114,6 +116,8 @@ final class ChatAPI: ObservableObject {
       endpoint: origin, generation: generation, user: user, organization: organization, team: team)
     self.drafts = drafts.flatMap { $0.scope == scope ? $0 : nil } ?? ChatDrafts(scope: scope)
     self.generation = generation
+    self.organizationID = organization
+    self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
     let config = URLSessionConfiguration.ephemeral
@@ -121,6 +125,26 @@ final class ChatAPI: ObservableObject {
     config.urlCache = nil
     self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
   }
+  func messageLink(channelID: String, message: ChatValue) -> URL? {
+    let threadID = message["threadId"].text
+    let root = message["rootMessageId"].text
+    guard let entry = messageLinkEntry,
+      var target = URLComponents(url: entry, resolvingAgainstBaseURL: false),
+      target.scheme == "https" || target.scheme == "http",
+      target.host != nil, target.user == nil, target.password == nil, target.path.hasSuffix("/login"),
+      !organizationID.isEmpty, !teamID.isEmpty,
+      [channelID, threadID, message.id, root.isEmpty ? message.id : root].allSatisfy({ UUID(uuidString: $0) != nil })
+    else { return nil }
+    let room = "/channels/" + channelID + "/threads/" + threadID
+    let route = root.isEmpty ? room : room + "/replies/" + root
+    target.queryItems = [
+      .init(name: "org", value: organizationID),
+      .init(name: "team", value: teamID),
+      .init(name: "chat", value: route + "?message=" + message.id),
+    ]
+    return target.url
+  }
+
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
       grant["organizationId"] == drafts.scope.organization, grant["path"] == path,
