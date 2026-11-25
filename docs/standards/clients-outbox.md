@@ -154,6 +154,14 @@ to include the image. An unsigned plain-text message gains an HTML alternative o
 The public GET records the first image load for the message within 90 days. Any recipient, a mail proxy,
 a forwarded copy or the sender's own Sent folder can fetch the image. A structured mailbox delivery
 report can arrive independently and survives switching opens off.
+**Clients → Outbox → Sent → Email outcome** filters the team's readable sent
+email before pagination, including previously answered messages. Bounce reasons
+include invalid address, mailbox full, mail policy, retries ended and other.
+A linked contact's **Conversations** tab shows these same bounced messages.
+It matches the sent message's primary address to that contact in the selected
+team and links to the original Outbox item. The transport record is stored
+with the send and read when the CRM view opens.
+
 Recovery settles from the existing message. A replay whose pixel or origin has changed cannot replace
 a fingerprinted send or resend it on a guess.
 

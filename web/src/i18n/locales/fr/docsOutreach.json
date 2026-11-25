@@ -77,6 +77,7 @@
       "Appuyez sur <strong>Envoyer l’e-mail</strong> ou <strong>Envoyer le SMS</strong>, ou sur <strong>Planifier…</strong> pour l’envoyer plus tard. Le message suivant s’ouvre."
     ],
     "after": [
+      "Dans Boîte d’envoi → Envoyés, filtrez les e-mails par état. Les conversations du contact affichent les e-mails rejetés et le motif.",
       "Le suivi des ouvertures est activé par défaut. Désactivez-le à côté du titre du message pour un e-mail ou dans les paramètres Clients pour toute l’équipe. Les messages envoyés indiquent quand l’image a été chargée. La messagerie peut la charger automatiquement.",
       "Ce n’est pas juste ? <strong>Renvoyer à l’agent…</strong> demande une réécriture avec votre note, qui peut s’appliquer à tous les messages issus de la même demande. <strong>Ignorer</strong> en met un de côté ; <strong>Revérifier</strong> le fait revenir.",
       "Pour configurer un agent qui recherche une liste d’entreprises et prépare un message pour chacune, voir <salesAgent>Configurer un agent de recherche commerciale</salesAgent>.",

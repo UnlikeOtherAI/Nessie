@@ -77,6 +77,7 @@
       "Pulsa <strong>Enviar correo</strong> o <strong>Enviar texto</strong>, o <strong>Programar…</strong> para enviarlo más tarde. Se abre el siguiente mensaje."
     ],
     "after": [
+      "En Bandeja de salida → Enviados, filtra los correos por estado. Las conversaciones del contacto muestran los correos devueltos y el motivo.",
       "El seguimiento de aperturas está activado. Desactívalo junto al título del mensaje para un correo o en los ajustes de clientes para todo el equipo. En Enviados verás cuándo se cargó la imagen. Las aplicaciones de correo pueden cargarla automáticamente.",
       "¿No está bien? <strong>Devolver al agente…</strong> pide una nueva redacción con tu nota, que puede aplicarse a todos los mensajes de la misma solicitud. <strong>Omitir</strong> lo deja a un lado; <strong>Revisar de nuevo</strong> lo devuelve.",
       "Para configurar un agente que investiga una lista de empresas y prepara un mensaje para cada una, consulta <salesAgent>Configurar un agente de investigación de ventas</salesAgent>.",

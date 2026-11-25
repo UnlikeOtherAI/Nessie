@@ -75,6 +75,11 @@
     "older": "Versions précédentes"
   },
   "tracking": {
+    "emailBounced": "E-mail rejeté",
+    "otherBounce": "Autre motif de rejet",
+    "outcome": "État de l’e-mail",
+    "imageLoaded": "Image chargée",
+    "noMatches": "Aucun e-mail ne correspond à cet état.",
     "title": "Suivi des e-mails",
     "label": "Suivre les ouvertures",
     "policy": "Activé par défaut pour les e-mails à envoyer. La désactivation efface les ouvertures enregistrées et désactive les pixels existants. Les e-mails envoyés pendant ce temps ne contiennent aucun pixel.",

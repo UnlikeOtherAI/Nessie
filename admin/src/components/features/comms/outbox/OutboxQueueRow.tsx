@@ -1,3 +1,4 @@
+import { OUTBOX_BOUNCE_REASONS } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -30,6 +31,8 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, showStatus, 
   const edited = item.status === 'to_review' && messageEdited(item)
   const rewritten = item.status === 'to_review' && item.rewritten
   const failed = item.status === 'to_review' && Boolean(item.failure)
+  const bounce = item.status === 'sent'
+    ? OUTBOX_BOUNCE_REASONS.find(reason => reason === item.deliveryReport) : undefined
   // A scheduled row says when it goes; every other row when the agent prepared it.
   const when = item.status === 'scheduled' && item.scheduled ? item.scheduled.at : item.preparedAt
   return (
@@ -61,13 +64,15 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, showStatus, 
         <span className="block min-w-0 truncate text-[13px] leading-[18px] text-[color:var(--tx2)]">
           {item.recipient.business ? `${item.recipient.name} · ${preview}` : preview}
         </span>
-        {requestTitle || edited || rewritten || failed || showStatus ? (
+        {requestTitle || edited || rewritten || failed || bounce || showStatus ? (
           <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
             {requestTitle ? <span className="comms-topic-pill min-w-0 truncate">{requestTitle}</span> : null}
             {showStatus && <span className="shrink-0 text-xs text-[color:var(--tx3)]">
               {item.status === 'sending' ? t('notice.sending') : t(`views.${outboxViewOf(item)}`)}
             </span>}
-            {failed ? (
+            {bounce ? (
+              <span className="ml-auto min-w-0 truncate text-xs text-[color:var(--danger-text)]">{t(`tracking.${bounce}`)}</span>
+            ) : failed ? (
               <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-[color:var(--danger-text)]">
                 <Icon name="circleAlert" size="xs" />{t('row.notSent')}
               </span>

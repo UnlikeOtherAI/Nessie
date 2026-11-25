@@ -77,6 +77,7 @@
       "Pritisnite <strong>Pošalji e-mail</strong> ili <strong>Pošalji tekst</strong>, ili <strong>Zakaži…</strong> da je pošaljete kasnije. Otvara se sljedeća poruka."
     ],
     "after": [
+      "U Odlazno → Poslano filtrirajte e-poštu prema ishodu. Razgovori kontakta prikazuju vraćenu e-poštu i razlog.",
       "Praćenje otvaranja je uključeno. Isključite ga uz naslov poruke za jedan e-mail ili u postavkama klijenata za tim. U poslanim porukama vidite kada je slika učitana. Aplikacija je može učitati automatski.",
       "Nije u redu? <strong>Vrati agentu…</strong> traži ponovno pisanje s vašom napomenom, koje se može primijeniti na svaku poruku iz istog zahtjeva. <strong>Preskoči</strong> odlaže jednu na stranu; <strong>Pregledaj ponovo</strong> je vraća.",
       "Da podesite agenta koji istražuje spisak firmi i priprema poruku za svaku, pogledajte <salesAgent>Podesite agenta za prodajno istraživanje</salesAgent>.",

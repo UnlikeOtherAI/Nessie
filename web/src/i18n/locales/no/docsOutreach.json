@@ -77,6 +77,7 @@
       "Trykk på <strong>Send e-post</strong> eller <strong>Send tekst</strong>, eller <strong>Planlegg…</strong> for å sende den senere. Neste melding åpnes."
     ],
     "after": [
+      "Filtrer e-post etter utfall i Utboks → Sendt. Kontaktens samtaler viser e-post som kom i retur, og årsaken.",
       "Sporing av åpninger er på som standard. Slå den av ved meldingsoverskriften for én e-post eller i kundeinnstillingene for hele teamet. Under Sendt ser du når bildet ble lastet. E-postprogrammer kan laste det automatisk.",
       "Ikke riktig? <strong>Send tilbake til agent…</strong> ber om en omskriving med notatet ditt, som kan gjelde for hver melding fra samme forespørsel. <strong>Hopp over</strong> legger en til side; <strong>Gjennomgå igjen</strong> henter den tilbake.",
       "For å sette opp en agent som researcher en liste med selskaper og forbereder en melding til hvert, se <salesAgent>Sett opp en salgsresearch-agent</salesAgent>.",
