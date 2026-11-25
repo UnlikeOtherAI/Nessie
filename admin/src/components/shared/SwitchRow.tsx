@@ -1,3 +1,4 @@
+import { ChannelPanelHost } from '../primitives/ChannelPanelHost'
 import { Switch } from '../primitives/Switch'
 import { useId } from 'react'
 
@@ -40,8 +41,7 @@ export const SwitchRow = ({
     </span>
   const control = <Switch checked={checked} describedBy={description ? descriptionId : undefined} disabled={disabled}
     label={switchLabel ?? label} onChange={onChange} rowContent={clickableRow ? text : undefined} />
-  if (clickableRow) return control
-  return <div className="flex items-start justify-between gap-3">
+  const row = clickableRow ? control : <div className="flex items-start justify-between gap-3">
     {text}
     {/* The switch keeps its own width: a long description must wrap, never
         squeeze the track until its knob sits outside it. */}
@@ -49,4 +49,8 @@ export const SwitchRow = ({
       {control}
     </span>
   </div>
+  return <ChannelPanelHost id="switch" label={label} actions={[{
+    id: 'toggle', role: 'toggle', label: switchLabel ?? label, detail: description, selected: checked, disabled,
+    activate: () => onChange(!checked),
+  }]}>{row}</ChannelPanelHost>
 }

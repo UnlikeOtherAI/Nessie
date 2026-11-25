@@ -1,3 +1,4 @@
+import { ChannelPanelHost } from '../primitives/ChannelPanelHost'
 import type { ReactNode } from 'react'
 import i18n from '../../i18n/i18n'
 import { Skeleton, type SkeletonVariant } from '../primitives/Skeleton'
@@ -64,18 +65,25 @@ export const QueryState = ({
   }
 
   if (query.isError) {
-    return (
+    const retry = i18n.t('retry', { ns: 'common' })
+    return <ChannelPanelHost id="error" label={errorLabel} actions={[
+      { id: 'error', label: errorLabel, role: 'status' },
+      { id: 'retry', label: retry, role: 'retry', activate: () => void query.refetch() },
+    ]}>
       <div className={line('text-[color:var(--danger-text)]')}>
         {errorLabel}{' '}
         <button className="underline" onClick={() => void query.refetch()} type="button">
-          {i18n.t('retry', { ns: 'common' })}
+          {retry}
         </button>
       </div>
-    )
+    </ChannelPanelHost>
   }
 
   if (isEmpty && emptyLabel) {
-    return <div className={line('text-[color:var(--tx3)]')}>{emptyLabel}</div>
+    return <ChannelPanelHost id="empty" label={emptyLabel}
+      actions={[{ id: 'empty', label: emptyLabel, role: 'status' }]}>
+      <div className={line('text-[color:var(--tx3)]')}>{emptyLabel}</div>
+    </ChannelPanelHost>
   }
 
   return <>{children()}</>

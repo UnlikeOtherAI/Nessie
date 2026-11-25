@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { NativeCopy } from '../i18n/native'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { isDark } from '../lib/webview-inject'
+import { nativeReadableForeground } from '../lib/native-readable-foreground'
 
 type Props = {
   copy: NativeCopy['connection']
@@ -12,19 +13,30 @@ type Props = {
 
 /** Native UI stays available even when the hosted admin cannot load. */
 export const NativeConnectionRecovery = ({ copy, onRetry, presentation, retrying }: Props): React.JSX.Element => {
-  const dark = isDark(presentation.background)
-  const text = presentation.pageOwnsChrome ? presentation.phoneText : dark ? '#f4f4f5' : '#27231f'
-  const muted = presentation.pageOwnsChrome ? presentation.phoneTextMuted : dark ? '#b4b8c0' : '#74665b'
+  const android = Platform.OS === 'android'
+  const colors = android ? presentation.chatColors : undefined
+  const surface = colors?.surface ?? presentation.background
+  const dark = isDark(surface)
+  const defaultText = dark ? '#f4f4f5' : '#27231f'
+  const defaultMuted = dark ? '#b4b8c0' : '#74665b'
+  const chromeText = presentation.pageOwnsChrome ? presentation.phoneText : defaultText
+  const chromeMuted = presentation.pageOwnsChrome ? presentation.phoneTextMuted : defaultMuted
+  const text = android ? nativeReadableForeground(surface, colors?.text ?? chromeText, defaultText)
+    : chromeText
+  const muted = android
+    ? nativeReadableForeground(surface, colors?.textMuted ?? chromeMuted, defaultMuted) : chromeMuted
+  const onAccent = android
+    ? nativeReadableForeground(presentation.strongAccent, presentation.phoneOnAccent, text) : presentation.phoneOnAccent
   return (
-  <View style={[styles.screen, { backgroundColor: presentation.background }]}>
+  <View style={[styles.screen, { backgroundColor: surface }]}>
     <View style={styles.content}>
       <Text accessibilityRole="header" style={[styles.title, { color: text }]}>{copy.title}</Text>
       <Text style={[styles.description, { color: muted }]}>{copy.description}</Text>
       <Pressable accessibilityRole="button" accessibilityState={{ busy: retrying, disabled: retrying }}
         disabled={retrying} onPress={onRetry}
         style={[styles.button, { backgroundColor: presentation.strongAccent }]}>
-        {retrying ? <ActivityIndicator color={presentation.phoneOnAccent} /> : null}
-        <Text style={[styles.buttonText, { color: presentation.phoneOnAccent }]}>
+        {retrying ? <ActivityIndicator color={onAccent} /> : null}
+        <Text style={[styles.buttonText, { color: onAccent }]}>
           {retrying ? copy.retrying : copy.retry}
         </Text>
       </Pressable>

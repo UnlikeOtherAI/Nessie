@@ -73,7 +73,7 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
   // only its supported v parameter changes.
   assert.match(avatar, /return read\.useDirectoryImage \? directory \?\? relayed : relayed \?\? directory/)
   assert.match(tile, /const url = useTeamAvatarUrl\(/)
-  assert.match(menu, /imageUrl=\{team\.avatarImageUrl\}/)
+  assert.match(menu, /imageUrl: team\.avatarImageUrl, directoryImageFirst: true/)
   assert.ok(
     switcher.match(/imageUrl=\{active\?\.avatarImageUrl\}/g)?.length === 2,
     'both web team triggers must render the public avatar fallback',

@@ -256,9 +256,9 @@ the development client. Set `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` and
 `EXPO_PUBLIC_ADMIN_URL` to that admin's URL before starting Expo. Open Channels,
 choose a conversation and tap its reply count. Use the ellipsis beside a
 message to reply, edit or react. The account button opens the iOS account
-sheet. SwiftUI owns the navigation stack and URLSession sends requests to the
-admin origin’s API for the selected team. New labels use an English iOS string
-catalog. On the Channels menu, tap a section heading or a project to fold its
+sheet. Conversation links, Back and tab changes use the same navigation
+history as the web app. SwiftUI renders the selected screen and URLSession
+sends requests to the configured API for the selected team. Menu and chat labels use the app’s supported languages. On the Channels menu, tap a section heading or a project to fold its
 rows. Tap the moon to switch Focus mode on or off. The menu and the area
 behind the clock change color together. Use a test team for this preview.
 
@@ -560,7 +560,7 @@ verification limits are in [error reporting](../standards/error-reporting.md).
 - React Native Firebase 26 defaults to Swift Package Manager, which cannot
   share Firebase libraries across Expo's static iOS pod frameworks. The
   `with-firebase-cocoapods` Expo plugin selects CocoaPods before native pod
-  installation and raises older dependency pod targets to the app's iOS 16.4
+  installation and raises older dependency pod targets to the app's iOS 17.0
   minimum for Xcode 27; keep it when updating Firebase packages or Expo SDK.
 - Build a release, cause one test crash on a disposable installation, relaunch
   it, and confirm that the matching app and version appear in Firebase
@@ -794,3 +794,19 @@ The iOS EAS post-install hook and local Android build use Turbo to build
 `@nessie/schemas` and its workspace dependencies before Metro bundles the app.
 A manual Xcode candidate also needs that generated workspace output from its
 exact source revision; compiling schemas alone omits executor-protocol exports.
+
+### Shared menu and chat preview on iPhone
+
+The development build enables the [interface catalogue](../../interface/README.md) with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Use iOS 17 or later. Open Channels, switch sections from the tab bar or More, and select a menu group or conversation. Web-owned message cards open their conversation in the existing admin presenter.
+New messages appear while you have a conversation open. Opening a reply thread marks its visible replies as read as they arrive.
+Use **More actions → Open in web** on an iPhone chat screen for the full
+admin view. The iPhone account menu also offers **Open in web** for language
+and status settings. Native composer drafts return when you reopen the same
+channel, conversation or reply in the iPhone preview. They stay in the app's
+memory for the current account and team and clear when the web session reloads.
+
+Xcode asks for approval of the A2UI schema generator on first build. Review the generator at the revision in `mobile/modules/nessie-chat/a2ui-package.json` and trust that plug-in. The EAS iOS worker installs the same revision-specific approval. A package update requires reviewing the generator again.
+
+In a conversation, tap **Messages** to choose another section. A shared room can offer Files, Automations and Agents. Agent conversations offer the sections enabled for that agent. Open **Members** to reach Details, then use its picker to change notifications or manage the room. Webhook changes and membership removal use the room's existing permissions and confirmation steps.
+
+For a direct iPhone preview that runs without Metro, build the admin distribution from the matching revision. Set `NESSIE_DEVICE_ADMIN_DIST` to its absolute distribution directory, `EXPO_PUBLIC_RELEASE_CHANNEL=direct`, and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1` before Expo prebuild. Use the deployment's HTTPS admin and API origins when bundling the Release app. Prebuild verifies every referenced object and embeds the admin in the signed app. The preview uses the normal sign-in flow. Use the [identity-checked device installer](../testing/ios-device-updates.md). If the phone has the legacy app, it asks which bundle identity the owner wants to install.

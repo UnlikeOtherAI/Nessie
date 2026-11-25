@@ -100,6 +100,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
      * page resolves no agent and draws neither the column nor the home.
      */
     treeInClassic?: boolean
+    accessories?: SidebarMenuRow['accessories']
     trailing?: ReactNode
     unread: number | undefined
   }): SidebarMenuRow => {
@@ -129,6 +130,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
       selection: roomSelection(channelId),
       star: options.star,
+      accessories: options.accessories,
       trailing: options.trailing,
       unread: options.unread,
       ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
@@ -158,6 +160,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       id: `${prefix}user:${person.id}`,
       kind: 'row',
       label: person.label,
+      accessories: presence?.statusEmoji
+        ? [{ label: presence.statusLabel || presence.statusEmoji, text: presence.statusEmoji }]
+        : undefined,
       labelSuffix: (
         <UserStatusEmoji statusEmoji={presence?.statusEmoji} statusLabel={presence?.statusLabel} />
       ),
@@ -305,6 +310,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: agent ? star('agent', agent.id, assistantTitle, false) : undefined,
       // While the assistant is being set up the row says so, in the place its
       // count would stand.
+      accessories: input.personalAssistantBootstrapping
+        ? [{ label: t.common('loading'), progress: true }]
+        : undefined,
       trailing: input.personalAssistantBootstrapping ? (
         <span className="h-4 w-4 animate-spin rounded-full border border-[var(--overlay-strong)] border-t-[var(--on-accent)]" />
       ) : undefined,

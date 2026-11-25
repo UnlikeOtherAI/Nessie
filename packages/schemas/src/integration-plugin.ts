@@ -1,6 +1,9 @@
 import { z } from 'zod'
 
 import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitives'
+import { IntegrationUiCardKindSchema } from './integration-ui-card.js'
+
+export { IntegrationUiCardKindSchema } from './integration-ui-card.js'
 
 // Integration plugin manifest + product-surface schemas. Split out of
 // `integrations.ts` (the product/account/usage record schemas) along the
@@ -87,8 +90,6 @@ export const ProductSurfaceSchema = z.discriminatedUnion('type', [
   DocumentsSectionSurfaceSchema,
 ])
 export type ProductSurface = z.infer<typeof ProductSurfaceSchema>
-
-export const IntegrationUiCardKindSchema = z.enum(['integration', 'security_review', 'project_board'])
 
 const pluginCard = z.object({
   kind: IntegrationUiCardKindSchema,

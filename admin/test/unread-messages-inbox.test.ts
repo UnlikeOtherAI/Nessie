@@ -28,7 +28,9 @@ test('unread message rows open the destination supplied for their latest unread 
   const page = readSource('../src/pages/UnreadMessagesPage.tsx')
   const router = readSource('../src/router.tsx')
 
-  assert.match(page, /onClick=\{\(\) => void navigate\(item.href\)\}/)
+  const row = readSource('../src/components/shared/interface/UnreadMessageRow.tsx')
+  assert.match(row, /onClick=\{openConversation\}/)
+  assert.match(page, /openConversation=\{\(\) => void navigate\(item.href\)\}/)
   // Route-level code splitting (05-pages-routing.md F1): UnreadMessagesPage
   // is lazy-loaded, not statically imported, so the route wires the lazy
   // component through the shared `lazyElement` Suspense wrapper.

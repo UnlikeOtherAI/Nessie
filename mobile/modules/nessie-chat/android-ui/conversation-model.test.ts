@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { canComposeMessage, mergeTranscript, messageCommands, messageRoot, refreshesNativeTranscript,
+  transcriptPath } from './conversation-model'
+
+test('native realtime refreshes on reconnect or matching message events without read-event feedback', () => {
+  const message = { data: { channelId: 'channel', threadId: 'thread' } }
+  for (const event of ['message.new', 'message.reply', 'message.reply.meta']) {
+    assert.equal(refreshesNativeTranscript(event, message, 'channel', 'thread'), true)
+    assert.equal(refreshesNativeTranscript(event, message, 'channel', 'other'), false)
+    assert.equal(refreshesNativeTranscript(event, message, 'other', 'thread'), false)
+  }
+  assert.equal(refreshesNativeTranscript('realtime.gap', {}, 'channel', 'thread'), true)
+  assert.equal(refreshesNativeTranscript('connected', {}, 'channel', 'thread'), true)
+  assert.equal(refreshesNativeTranscript('thread.read', message, 'channel', 'thread'), false)
+})
+
+test('earlier transcript pages and refreshed messages overlap without duplicates', () => {
+  const oldest = { id: 'oldest', createdAt: '2026-11-23T00:00:00.000Z' }
+  const middle = { id: 'middle', createdAt: '2026-11-24T00:00:00.000Z' }
+  const newest = { id: 'newest', createdAt: '2026-11-25T00:00:00.000Z' }
+  assert.deepEqual(mergeTranscript([middle, oldest], [newest, middle], true), [oldest, middle, newest])
+  const edited = { ...middle, content: 'New text', editedAt: '2026-11-25T10:00:00.000Z' }
+  assert.deepEqual(mergeTranscript([newest, edited], [oldest, middle, newest]), [oldest, edited, newest])
+  assert.equal(transcriptPath('thread', 'parent', 'cursor+/='),
+    '/api/threads/thread/messages?rootMessageId=parent&before=cursor%2B%2F%3D')
+})
+
+test('unavailable content and read-only channels fence interaction', () => {
+  const writable = { viewerCanPost: true, viewerIsMember: true }
+  const own = { id: 'reply', rootMessageId: 'parent', userId: 'viewer', role: 'user', content: 'Text' }
+  assert.equal(messageCommands(own, writable, 'viewer', 'parent').edit, true)
+  assert.equal(messageCommands(own, writable, 'someone-else', 'parent').delete, false)
+  const restrictedParent = { ...own, restricted: true }
+  const restricted = messageCommands(restrictedParent, writable, 'viewer')
+  assert.equal(restricted.copyText, false)
+  assert.equal(restricted.markUnread, false)
+  assert.equal(canComposeMessage(writable, 'parent', restrictedParent), false)
+  assert.equal(canComposeMessage(writable, 'parent', { ...own, requiresConfirmation: true }), false)
+  assert.equal(canComposeMessage({ viewerCanPost: false }), false)
+  assert.equal(messageRoot(own), 'parent')
+})

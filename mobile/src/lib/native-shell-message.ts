@@ -55,6 +55,7 @@ export type NativeShellMessage = {
   id?: number
   left?: number
   /** `theme`: the navigation list the creation control floats over. */
+  chatColors?: Record<string, string>
   listSurface?: string
   listText?: string
   listTextMuted?: string
@@ -89,6 +90,7 @@ export type NativeShellMessage = {
   generation?: string
   voiceCall?: unknown
   muted?: boolean
+  nativePicker?: boolean
   teamAvatarUrl?: string
   /** `nessie:team`: the admin's avatar revision, bumped by an upload or removal. */
   teamAvatarRevision?: number

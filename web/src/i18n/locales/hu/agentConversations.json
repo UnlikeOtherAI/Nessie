@@ -7,6 +7,8 @@
   "where": {
     "title": "Hol találja",
     "items": [
+      "Az iPhone-os előzetes verzióban (iOS 17 vagy újabb) a jóváhagyást vagy engedélyt kérő kártyáról nyisd meg a beszélgetést a válaszadáshoz.",
+      "iPhone-on nyiss meg egy beszélgetést, és koppints az Üzenetek feliratra a többi rész, például a fájlok megtekintéséhez. A visszalépéshez koppintson a vissza gombra, vagy húzza jobbra az ujját a képernyő bal szélétől.",
       "Az üzenet menüjéből kimásolhatod a hivatkozást, amely a megfelelő csapat beszélgetésében nyitja meg az üzenetet, vagy olvasatlanként jelölheted meg magadnak.",
       "Nyissa meg az <strong>Olvasatlan üzenetek</strong> listát a <strong>Csatornák</strong> nézetben a fülön jelzett üzenetek megtekintéséhez. Csak azoknak a csatornáknak az olvasatlan üzenetei számítanak bele az összesítésbe, amelyeknek tagja vagy. Amikor csatlakozol egy csatornához, az olvasatlan üzenetek számlálója nulláról indul.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",

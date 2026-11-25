@@ -45,6 +45,7 @@ export const ProjectDocumentsMenuPublisher = ({
   ...shown
 }: ProjectDocumentsMenuPublisherProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: tContent } = useTranslation('knowledgeContent')
   const knowledge = useKnowledge()
   const expansion = useDocumentsTreeExpansion({
     createFolderColumnKey: shown.createFolderColumnKey,
@@ -70,6 +71,7 @@ export const ProjectDocumentsMenuPublisher = ({
     retryLabel: t('retry'),
     selectedPageId,
     selectedSpaceId,
+    sharedByLinkLabel: tContent('publicLinks.shared'),
     spaces,
     spacesState: knowledge.spacesLoadFailed ? 'failed' : knowledge.spacesLoaded ? 'ready' : 'loading',
     t,

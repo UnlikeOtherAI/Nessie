@@ -3,7 +3,8 @@ import {
   arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { ReactNode, RefObject } from 'react'
+import { useLayoutEffect, type ReactNode, type RefObject } from 'react'
+import { menuReorders } from '../interface/menu-entry'
 
 import { Icon } from '../../primitives/icons'
 import type { SidebarMenuItem, SidebarMenuReorder as Reorder, SidebarMenuRow } from './model'
@@ -25,6 +26,27 @@ const SidebarMenuReorder = ({
     reorder.onReorder(arrayMove(reorder.ids, from, to))
     return true
   }
+  const available = reorder.ids.filter((id) => !disabledIds.includes(id))
+  const describe = (rowId: string) => {
+    const current = available.indexOf(rowId)
+    const label = labels.get(rowId)
+    if (current < 0 || !label || !reorder.moveLabels) return undefined
+    const above = available[current - 1], below = available[current + 1]
+    return {
+      label: reorder.handleLabel(label),
+      position: announce(rowId),
+      actions: [
+        ...(above ? [{ label: reorder.moveLabels.up, target: above }] : []),
+        ...(below ? [{ label: reorder.moveLabels.down, target: below }] : []),
+      ],
+    }
+  }
+  useLayoutEffect(() => {
+    const list = root.current
+    if (!list) return
+    menuReorders.set(list, { describe, move })
+    return () => { menuReorders.delete(list) }
+  })
   useSidebarReorderSiteAgent(root, { reorder, labels, disabledIds, move })
   return (
     <DndContext

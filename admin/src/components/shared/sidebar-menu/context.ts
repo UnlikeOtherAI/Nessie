@@ -13,6 +13,7 @@ export type SidebarMenuContextValue = {
   setOpenMenuRowId: (rowId: string | null) => void
   /** Drawn inside the native shell, where a finger presses and marks are larger. */
   touch: boolean
+  unreadLabel: (count: number) => string
   starActionsInMenu?: boolean
 }
 

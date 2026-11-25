@@ -51,7 +51,7 @@ export const PAGES = [
   page('rates', 'spreadsheet', '2026', { status: 'draft' }),
   page('supplier.pdf', 'file', '2026'),
   page('diagram.png', 'file'),
-  page('notes', 'document', null, { status: 'draft' }),
+  page('notes', 'document', null, { status: 'draft', sharedByLink: true }),
   page('empty', 'folder'),
 ]
 
@@ -84,6 +84,7 @@ export const build = (overrides: Partial<DocumentsTreeInput> = {}, calls: Calls 
     rootState: 'ready',
     rowsIn: (parentPageId) => PAGES.filter((held) => held.parentPageId === parentPageId),
     selectedSpaceId: 'mine',
+    sharedByLinkLabel: 'Shared by link',
     t: i18n.getFixedT('en-GB', 'knowledgeFinder'),
     tables: false,
     token: null,

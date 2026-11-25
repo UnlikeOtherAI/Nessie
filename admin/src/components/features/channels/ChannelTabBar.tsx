@@ -46,15 +46,13 @@ const TRIGGERS_ICON = 'M12 7v5l3 2M21 12a9 9 0 11-9-9 9 9 0 019 9z'
 // for it: its header opens that agent's page.
 const AGENTS_ICON = 'M4 20c0-4 3.582-7 8-7s8 3 8 7'
 
-export const ChannelTabBar = ({
-  visibleActiveTab,
+export const useChannelTabItems = ({
   showConversationsTab,
   showAgentsTab,
   showAutomationsTab,
   showTriggersTab,
   showTodosTab,
-  onSelectTab,
-}: ChannelTabBarProps) => {
+}: Omit<ChannelTabBarProps, 'visibleActiveTab' | 'onSelectTab'>) => {
   const { t } = useTranslation('channels')
   const items: Array<TabBarItem<ChannelTab>> = [
     ...(showConversationsTab
@@ -110,6 +108,13 @@ export const ChannelTabBar = ({
       : []),
   ]
 
+  return items
+}
+
+export const ChannelTabBar = (props: ChannelTabBarProps) => {
+  const { t } = useTranslation('channels')
+  const items = useChannelTabItems(props)
+  const { onSelectTab, visibleActiveTab } = props
   return (
     <div className="flex items-center border-b border-[color:var(--sep)] px-3 py-1.5">
       <TabBar

@@ -1,3 +1,4 @@
+import { ChannelPresentation, useChannelPresentation } from '../../primitives/ChannelPanelHost'
 /**
  * The read/edit dashboard surface without page chrome.
  *
@@ -142,6 +143,7 @@ export const DashboardCanvas = ({
 }) => {
   const { t } = useTranslation('dashboards')
   const frozen = useIsProjectArchived(dashboard.projectId)
+  const inChannel = useChannelPresentation()
   const completeLayout = completeDashboardLayout(layout, dashboard.widgets, widgetKinds)
   const insights = dashboard.presentation.insights
   const executive = dashboard.presentation.style === 'executive'
@@ -188,6 +190,7 @@ export const DashboardCanvas = ({
           ))}
         </div>
       ) : null}
+      <ChannelPresentation.Provider value={editable ? null : inChannel}>
       <DashboardGrid
         editable={editable && !frozen}
         layout={completeLayout}
@@ -202,6 +205,7 @@ export const DashboardCanvas = ({
           </div>
         ))}
       </DashboardGrid>
+      </ChannelPresentation.Provider>
     </div>
   )
 }

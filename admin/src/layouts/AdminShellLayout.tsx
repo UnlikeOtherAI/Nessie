@@ -1,4 +1,5 @@
-import { NativeIphoneChat, isIphoneChatRoute } from './admin-shell/NativeIphoneChat'
+import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
+import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
@@ -15,16 +16,16 @@ import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { useTeamInterface } from '../facades/team/interface';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
 import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/ShellKnowledgeProvider';
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
-import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
+import { supportsNativeChat, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout,
@@ -182,6 +183,9 @@ export const AdminShellLayout = () => {
 // useAdminShell starts several API queries; mounting it while an expired access
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const webChatPath = useRef<string | null>(null);
   const billingAccess = useBillingAccess();
   const billingReminder = useBillingAccessReminder(billingAccess);
   const [noticeTarget, setNoticeTarget] = useState<HTMLElement | null>(null);
@@ -236,6 +240,12 @@ const AuthenticatedAdminShellLayout = () => {
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
+  const nativeChatRoute = phoneLayout && isNativePhoneChatRoute(shell.pathname);
+  const showNativeChat = nativeChatRoute
+    && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
+  useLayoutEffect(() => {
+    webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
+  }, [location.key, location.pathname, nativeChatRoute, showNativeChat]);
   const nativeShell = isReactNativeWebView();
   // The Tauri window takes the same chrome palette: it paints the empty frame a
   // reload leaves behind, and macOS draws its titlebar furniture in it.
@@ -384,7 +394,7 @@ const AuthenticatedAdminShellLayout = () => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
-    isIphoneChatRoute(shell.pathname) ? <NativeIphoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
+    showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
     <>
       {!phoneRootUsesListAsPage ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
@@ -438,6 +448,8 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                {supportsNativeChat() && <NativePhoneDestination
+                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}

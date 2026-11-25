@@ -137,6 +137,7 @@ export type ClientsMenuInput = {
   /** The team's lists, oldest first; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
   mailboxOrder?: readonly string[]
+  mailboxMoveLabels?: { up: string; down: string }
   /**
    * The Outbox section, above the Inbox: messages agents prepared for a person
    * to send (docs/standards/clients-outbox.md). Absent only where a caller draws no Outbox.
@@ -178,6 +179,7 @@ export const buildClientsMenuModel = ({
   lists,
   personalSms,
   mailboxes,
+  mailboxMoveLabels,
   mailboxOrder,
   outbox,
   onReorderMailboxes,
@@ -245,10 +247,12 @@ export const buildClientsMenuModel = ({
   const byMailbox = new Map(accounts.filter((account) => account.mailboxConnectionId)
     .map((account) => [account.mailboxConnectionId, account]))
   // A personal row carries a lock that says Only you; a team row needs no mark, the Inbox is the team's.
+  const onlyYouLabel = t.comms('menu.onlyYou')
+  const onlyYouAccessory = { icon: 'lock', label: onlyYouLabel }
   const onlyYou = (
-    <span className="text-[color:var(--tx3)]" title={t.comms('menu.onlyYou')}>
+    <span className="text-[color:var(--tx3)]" title={onlyYouLabel}>
       <Icon name="lock" size="sm" />
-      <span className="sr-only">{t.comms('menu.onlyYou')}</span>
+      <span className="sr-only">{onlyYouLabel}</span>
     </span>
   )
   const channelRow = (account: ClientsMenuAccount): SidebarMenuRow => ({
@@ -257,6 +261,7 @@ export const buildClientsMenuModel = ({
         <CommsProviderMark labelled provider={account.provider} size={16} />
       ), { endpoint: account.id, view: 'all' }),
     trailing: account.audience === 'personal' ? onlyYou : undefined,
+    accessories: account.audience === 'personal' ? [onlyYouAccessory] : undefined,
     badge: accountAttention?.[account.id] ? {
       count: accountAttention[account.id]!,
       label: t.comms('menu.attentionCount', { count: accountAttention[account.id] }),
@@ -282,6 +287,9 @@ export const buildClientsMenuModel = ({
       leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
       selection: pathname === to || pathname.startsWith(`${to}/`) ? 'current' : undefined,
       to,
+      accessories: mailbox.problem
+        ? [{ icon: 'circleAlert', label: mailbox.problem, warning: true }]
+        : mailbox.scope === 'personal' ? [onlyYouAccessory] : undefined,
       trailing: mailbox.problem ? (
         <span className="text-[color:var(--warning-text)]" title={mailbox.problem}>
           <Icon name="circleAlert" size="sm" />
@@ -298,7 +306,7 @@ export const buildClientsMenuModel = ({
     ...(personalSms ?? []).map((number): SidebarMenuRow => {
       const to = `/comms/accounts/${encodeURIComponent(number.endpointId)}`
       return { id: 'sms:' + number.endpointId, kind: 'row', label: number.address, to,
-        leading: <CommsProviderMark labelled provider="sms" size={16} />, trailing: onlyYou,
+        leading: <CommsProviderMark labelled provider="sms" size={16} />, trailing: onlyYou, accessories: [onlyYouAccessory],
         selection: pathname === to ? 'current' : undefined }
     }),
   ]
@@ -333,6 +341,7 @@ export const buildClientsMenuModel = ({
               ids: mailboxRows.map((row) => row.id),
               onReorder: onReorderMailboxes,
               handleLabel: (label: string) => t.comms('menu.reorderMailbox', { label }),
+              moveLabels: mailboxMoveLabels,
               instructions: t.comms('menu.reorderInstructions'),
               announcement: (label: string, position: number, count: number) =>
                 t.comms('menu.reorderPosition', { label, position, total: count }),

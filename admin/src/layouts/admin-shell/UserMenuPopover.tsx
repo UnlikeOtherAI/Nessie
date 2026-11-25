@@ -1,3 +1,5 @@
+import { ActionMenu } from '../../lib/interface/catalogue.generated'
+import { ScreenSlots } from '../../components/shared/interface/ScreenSlots'
 import { type RefObject, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, Bug, CircleHelp, Download, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
@@ -108,64 +110,75 @@ export const UserMenuPopover = ({
 
       <div className="admin-account-menu-divider" />
 
-      <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
-        <Bell aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.alerts')}</span>
-        {alertsBadge > 0 ? (
-          <span aria-hidden={unreadAlerts === 0 ? true : undefined} className="ml-auto"
-            aria-label={unreadAlerts > 0 ? t('overhaul.unreadAlerts', { count: unreadAlerts }) : undefined}>
-            <UnreadBadge muted={focusModeEnabled} value={alertsBadge} />
-          </span>
-        ) : null}
-      </Link>
-
-      {/* Installed native shells with the original five tabs reach Clients here. */}
-      <Link className="admin-account-menu-row" onClick={onClose} to="/comms">
-        <MessageSquare aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.comms')}</span>
-      </Link>
-
-      <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
-        <Newspaper aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.news')}</span>
-        {newsUnreadCount > 0 ? (
-          <span aria-label={t('overhaul.unreadNewsArticles', { count: newsUnreadCount })}
-            className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
-        ) : null}
-      </button>
-
-      {update.availableRelease ? <button
-        aria-haspopup="dialog"
-        className="admin-account-menu-row"
-        disabled={update.updating}
-        style={{ minHeight: 44 }}
-        onClick={() => { onClose(); showNativeAdminUpdate() }}
-        type="button"
-      >
-        <Download aria-hidden="true" strokeWidth={2} />
-        <span>{tNative('adminUpdate.menuAction')}</span>
-      </button> : null}
-
-      <DictationLauncher onClose={onClose} />
-
-      <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
-        <Settings aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.yourSettings')}</span>
-      </Link>
-      <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
-        <CircleHelp aria-hidden="true" strokeWidth={2} />
-        <span>{t('overhaul.sendFeedback')}</span>
-      </Link>
-      {user.superAdmin ? <button
-        aria-haspopup="dialog"
-        className="admin-account-menu-row"
-        onClick={() => { onClose(); onDebug() }}
-        type="button"
-      >
-        <Bug aria-hidden="true" strokeWidth={2} />
-        <span>{tCommon('sessionDebug.shortTitle')}</span>
-      </button> : null}
-
+      <ScreenSlots layout={ActionMenu}>{{
+        alerts: (
+          <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
+            <Bell aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.alerts')}</span>
+            {alertsBadge > 0 ? (
+              <span aria-hidden={unreadAlerts === 0 ? true : undefined} className="ml-auto"
+                aria-label={unreadAlerts > 0 ? t('overhaul.unreadAlerts', { count: unreadAlerts }) : undefined}>
+                <UnreadBadge muted={focusModeEnabled} value={alertsBadge} />
+              </span>
+            ) : null}
+          </Link>
+        ),
+        clients: (
+                <Link className="admin-account-menu-row" onClick={onClose} to="/comms">
+            <MessageSquare aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.comms')}</span>
+          </Link>
+        ),
+        news: (
+          <button className="admin-account-menu-row" onClick={() => { onClose(); onNews() }} type="button">
+            <Newspaper aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.news')}</span>
+            {newsUnreadCount > 0 ? (
+              <span aria-label={t('overhaul.unreadNewsArticles', { count: newsUnreadCount })}
+                className="news-unread-count ml-auto">{newsUnreadCount > 99 ? '99+' : newsUnreadCount}</span>
+            ) : null}
+          </button>
+        ),
+        update: (
+          update.availableRelease ? <button
+            aria-haspopup="dialog"
+            className="admin-account-menu-row"
+            disabled={update.updating}
+            style={{ minHeight: 44 }}
+            onClick={() => { onClose(); showNativeAdminUpdate() }}
+            type="button"
+          >
+            <Download aria-hidden="true" strokeWidth={2} />
+            <span>{tNative('adminUpdate.menuAction')}</span>
+          </button> : null
+        ),
+        dictation: (
+          <DictationLauncher onClose={onClose} />
+        ),
+        settings: (
+          <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
+            <Settings aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.yourSettings')}</span>
+          </Link>
+        ),
+        feedback: (
+          <Link className="admin-account-menu-row" onClick={onClose} to="/feedback">
+            <CircleHelp aria-hidden="true" strokeWidth={2} />
+            <span>{t('overhaul.sendFeedback')}</span>
+          </Link>
+        ),
+        debug: (
+          user.superAdmin ? <button
+            aria-haspopup="dialog"
+            className="admin-account-menu-row"
+            onClick={() => { onClose(); onDebug() }}
+            type="button"
+          >
+            <Bug aria-hidden="true" strokeWidth={2} />
+            <span>{tCommon('sessionDebug.shortTitle')}</span>
+          </button> : null
+        ),
+      }}</ScreenSlots>
       <div className="admin-account-menu-divider" />
 
       <button

@@ -74,6 +74,7 @@ export type DocumentsTreeInput = {
   selectedSpaceId?: string
   /** A private scoped tree reads its selected space, never the org root. */
   scopedSpaceId?: string
+  sharedByLinkLabel: string
   t: TFunction<'knowledgeFinder'>
   /** The Tables row, absent where the deployment has Tables off. */
   tables: boolean
@@ -92,6 +93,7 @@ export type DocumentsTreePagesInput = Pick<
   | 'onSubmitFolder'
   | 'onTogglePage'
   | 'rowsIn'
+  | 'sharedByLinkLabel'
   | 't'
 > & {
   /** The row on screen: the open document, else the deepest folder browsed to. */
@@ -161,6 +163,10 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
         }),
         selection: page.id === selectedPageId ? (page.kind === 'package' ? 'ancestor' : 'current') : undefined,
         // Published is the quiet default; a draft says so.
+        accessories: draft || page.sharedByLink ? [
+          ...(draft ? [{ label: t('draftNotPublished'), text: t('draft'), warning: true }] : []),
+          ...(page.sharedByLink ? [{ label: input.sharedByLinkLabel, text: input.sharedByLinkLabel }] : []),
+        ] : undefined,
         trailing: draft || page.sharedByLink ? (
           <span className="flex items-center gap-1">
             {draft ? <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>

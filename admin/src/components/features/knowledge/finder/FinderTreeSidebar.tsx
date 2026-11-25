@@ -49,6 +49,7 @@ export const FinderTreeSidebar = ({
   ...shown
 }: FinderTreeSidebarProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: tContent } = useTranslation('knowledgeContent')
   const { token } = useAuthSession()
   const tables = useTablesEnabled()
   const expansion = useDocumentsTreeExpansion({
@@ -76,6 +77,7 @@ export const FinderTreeSidebar = ({
         retryLabel: t('retry'),
         rootState: stateOf(rootQuery),
         selectedSpaceId,
+        sharedByLinkLabel: tContent('publicLinks.shared'),
         t,
         tables,
         token,

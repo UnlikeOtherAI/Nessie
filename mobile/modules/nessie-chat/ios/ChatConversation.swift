@@ -10,27 +10,74 @@ private struct NativeRun: Identifiable {
   var notes: [String] = []
 }
 private struct NamedSheet: Identifiable { let id: String }
+struct ChatTranscriptPage {
+  let thread: String
+  let root: String?
+  let messages: [ChatValue]
+  let parent: ChatValue?
+  let cursor: String?
+
+  static func read(_ api: ChatAPI, thread: String, root: String?, before: String? = nil) async throws -> Self {
+    let base = "/api/threads/" + thread + "/messages"
+    var components = URLComponents()
+    var query: [URLQueryItem] = []
+    if let root { query.append(.init(name: "rootMessageId", value: root)) }
+    if let before { query.append(.init(name: "before", value: before)) }
+    components.queryItems = query.isEmpty ? nil : query
+    let result = try await api.page(base + (components.string ?? ""))
+    var parent: ChatValue?
+    if let root, before == nil { parent = try await api.get(base + "/" + root)["message"] }
+    try Task.checkCancellation()
+    var ids = Set<String>()
+    let messages = result["data"].items.filter { ids.insert($0.id).inserted }.sorted {
+      ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id)
+    }
+    return Self(thread: thread, root: root, messages: messages, parent: parent,
+      cursor: result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil)
+  }
+}
+
 struct ChatConversation: View {
-  let api: ChatAPI
+  @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.scenePhase) private var scenePhase
+  @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let thread: String
   let root: String?
   let agents: [ChatValue]
   let navigate: (String) -> Void
-  var inline = false
+  let inline: Bool
+  @Bindable private var composerDraft: ChatComposerDraft
+
+  init(
+    api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
+    navigate: @escaping (String) -> Void, inline: Bool = false
+  ) {
+    self.api = api
+    self.channel = channel
+    self.thread = thread
+    self.root = root
+    self.agents = agents
+    self.navigate = navigate
+    self.inline = inline
+    composerDraft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+    if let page = api.preparedTranscript, page.thread == thread, page.root == root {
+      _rows = State(initialValue: page.messages)
+      _parent = State(initialValue: page.parent)
+      _cursor = State(initialValue: page.cursor)
+      _preparedOwner = State(initialValue: api.owner)
+    }
+  }
   @State private var rows: [ChatValue] = []
+  @State private var preparedOwner: String?
+  @State private var lastScrolledMessage: String?
+  @State private var lastAcknowledgedMessage: String?
+  @State private var transcriptRequest = 0
   @State private var parent: ChatValue?
   @State private var cursor: String?
   @State private var runs: [NativeRun] = []
   @State private var error: String?
-  @State private var draft = ""
   @FocusState private var composing: Bool
-  @State private var messageKey = UUID()
-  @State private var alsoSend = false
-  @State private var staged: [ChatValue] = []
-  @State private var mentions: [String: String] = [:]
-  @State private var sending = false
-  @State private var uploading = false
   @State private var showFiles = false
   @State private var showPhotos = false
   @State private var photo: PhotosPickerItem?
@@ -41,29 +88,35 @@ struct ChatConversation: View {
   @State private var edited = ""
   @State private var deleting: NamedSheet?
   @State private var eventID = ""
+  @State private var channelEventID = ""
   @State private var editingMessage = false
+  @State private var editError: String?
+  @State private var markingUnread: Set<String> = []
   @State private var recorder: AVAudioRecorder?
   @State private var sections = false
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
-  private var canPost: Bool { channel["viewerCanPost"] != .flag(false) }
+  private var canPost: Bool {
+    guard channel["viewerCanPost"] != .flag(false) else { return false }
+    guard root != nil else { return true }
+    guard let parent else { return false }
+    return parent["deletedAt"] == .null && !parent["requiresConfirmation"].yes
+  }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
   private var mentionPrefix: String? {
-    guard let word = draft.split(whereSeparator: \.isWhitespace).last, word.hasPrefix("@"),
-      draft.last?.isWhitespace != true
+    guard let word = composerDraft.text.split(whereSeparator: \.isWhitespace).last,
+      word.hasPrefix("@"),
+      composerDraft.text.last?.isWhitespace != true
     else { return nil }
     return String(word.dropFirst())
   }
   @MainActor private func refresh(older: Bool = false) async throws {
-    var components = URLComponents()
-    var query: [URLQueryItem] = []
-    if let root { query.append(.init(name: "rootMessageId", value: root)) }
-    if older, let cursor { query.append(.init(name: "before", value: cursor)) }
-    components.queryItems = query.isEmpty ? nil : query
-    let result = try await api.page(base + "/messages" + (components.string ?? ""))
-    var fetched = result["data"].items
-    if let root, !older { parent = try await api.get(base + "/messages/" + root)["message"] }
-    try Task.checkCancellation()
+    if !older { transcriptRequest += 1 }
+    let request = transcriptRequest
+    let page = try await ChatTranscriptPage.read(api, thread: thread, root: root, before: older ? cursor : nil)
+    guard older || request == transcriptRequest else { return }
+    var fetched = page.messages
+    if !older { parent = page.parent }
     let keep =
       older
       ? rows
@@ -74,20 +127,16 @@ struct ChatConversation: View {
     fetched = (fetched + keep).filter { ids.insert($0.id).inserted }
     rows = fetched.sorted { ($0["createdAt"].text, $0.id) < ($1["createdAt"].text, $1.id) }
     if older || keep.isEmpty {
-      cursor = result["meta"]["hasMore"].yes ? result["meta"]["nextCursor"].text : nil
+      cursor = page.cursor
     }
   }
   @MainActor private func observe() async {
+    guard api.isActive else { return }
     do {
-      try await refresh()
-      var read: [String: Any] = [:]
-      if let root {
-        read["rootMessageId"] = root
-        read["lastReadMessageId"] = rows.last?.id ?? root
-      }
-      try await api.get(base + "/read", "POST", read)
-    } catch  where !Task.isCancelled { self.error = error.localizedDescription } catch {}
-    while !Task.isCancelled {
+      if preparedOwner == api.owner { preparedOwner = nil } else { try await refresh() }
+      try await acknowledgeTranscript()
+    } catch where !Task.isCancelled && api.isActive { self.error = error.localizedDescription } catch {}
+    while !Task.isCancelled && api.isActive {
       do {
         let seed = try await api.get(base + "/thinking")["runs"].items
         runs = seed.map {
@@ -121,6 +170,49 @@ struct ChatConversation: View {
       } catch  where Task.isCancelled { return } catch {}
     }
   }
+  @MainActor private func acknowledgeTranscript() async throws {
+    try Task.checkCancellation()
+    guard api.isActive, channel["viewerIsMember"] != .flag(false),
+      let latest = rows.last(where: { !$0["requiresConfirmation"].yes })?.id ?? root,
+      latest != lastAcknowledgedMessage
+    else { return }
+    let read = root.map { ["rootMessageId": $0, "lastReadMessageId": latest] } ?? [:]
+    let previous = lastAcknowledgedMessage
+    lastAcknowledgedMessage = latest
+    do {
+      try await api.get(base + "/read", "POST", read)
+    } catch {
+      if lastAcknowledgedMessage == latest { lastAcknowledgedMessage = previous }
+      throw error
+    }
+  }
+  @MainActor private func observeChannelEvents() async {
+    @MainActor func refreshVisibleTranscript() async {
+      guard api.isActive, !Task.isCancelled else { return }
+      do {
+        try await refresh()
+        try await acknowledgeTranscript()
+      } catch where !Task.isCancelled && api.isActive {
+        self.error = error.localizedDescription
+      } catch {}
+    }
+    while api.isActive && !Task.isCancelled {
+      do {
+        try await api.channelEvents(after: channelEventID, connected: refreshVisibleTranscript) { name, id, envelope in
+          guard api.isActive, !Task.isCancelled else { return }
+          if !id.isEmpty { channelEventID = id }
+          let data = envelope["data"]
+          if name == "realtime.gap" || (
+            ["message.new", "message.reply", "message.reply.meta"].contains(name)
+              && data["channelId"].text == channel.id && data["threadId"].text == thread
+          ) {
+            await refreshVisibleTranscript()
+          }
+        }
+      } catch where Task.isCancelled { return } catch {}
+      do { try await Task.sleep(for: .milliseconds(1500)) } catch { return }
+    }
+  }
   private func work(_ op: @escaping @MainActor () async throws -> Void) {
     Task {
       do { try await op() } catch  where !Task.isCancelled {
@@ -129,45 +221,47 @@ struct ChatConversation: View {
     }
   }
   private func send() {
-    guard canPost, !sending, !uploading else { return }
-    sending = true
-    let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard canPost, !composerDraft.sending, !composerDraft.attachmentBusy else { return }
+    composerDraft.sending = true
+    let text = composerDraft.text.trimmingCharacters(in: .whitespacesAndNewlines)
+    let messageKey = composerDraft.messageKey
+    let attachmentIds = composerDraft.attachments.map(\.id)
+    var body: [String: Any] = [
+      "content": text, "clientMessageId": messageKey.uuidString, "attachmentIds": attachmentIds,
+    ]
+    if let root {
+      body["rootMessageId"] = root
+      body["alsoSendToChannel"] = composerDraft.alsoSend
+    }
+    body["agentMentions"] = composerDraft.mentions.filter { text.contains("@" + $0.value) }.keys.map
+    {
+      ["type": "agent", "agentId": $0]
+    }
     work {
-      defer { sending = false }
-      var body: [String: Any] = [
-        "content": text, "clientMessageId": messageKey.uuidString,
-        "attachmentIds": staged.map(\.id),
-      ]
-      if let root {
-        body["rootMessageId"] = root
-        body["alsoSendToChannel"] = alsoSend
-      }
-      body["agentMentions"] = mentions.filter { text.contains("@" + $0.value) }.keys.map {
-        ["type": "agent", "agentId": $0]
-      }
+      defer { composerDraft.sending = false }
       try await api.get(base + "/messages", "POST", body)
       composing = false
-      draft = ""
-      staged = []
-      mentions = [:]
-      messageKey = UUID()
+      if composerDraft.messageKey == messageKey {
+        composerDraft.clear()
+      } else {
+        composerDraft.attachments.removeAll { attachmentIds.contains($0.id) }
+      }
       try await refresh()
     }
   }
   private func upload(_ data: Data, name: String, mime: String) async throws {
     let result = try await api.upload(data, name: name, mime: mime)
-    staged.append(result)
-    messageKey = UUID()
+    composerDraft.attachments.append(result)
   }
   private func listen() {
     if let recorder {
       recorder.stop()
       self.recorder = nil
       try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-      uploading = true
+      composerDraft.attachmentBusy = true
       work {
         defer {
-          uploading = false
+          composerDraft.attachmentBusy = false
           try? FileManager.default.removeItem(at: recorder.url)
         }
         try await upload(Data(contentsOf: recorder.url), name: "voice.m4a", mime: "audio/mp4")
@@ -209,32 +303,76 @@ struct ChatConversation: View {
     if let agent = agents.first(where: { $0.id == message["agentId"].text }) { return agent.label }
     return L(message["role"].text == "assistant" ? "Assistant" : "Member")
   }
+  private func markUnread(_ m: ChatValue) {
+    guard markingUnread.insert(m.id).inserted else { return }
+    let origin = m["rootMessageId"].text
+    work {
+      defer { markingUnread.remove(m.id) }
+      try await api.get(base + "/read", "POST", [
+        "rootMessageId": origin.isEmpty ? m.id : origin,
+        "lastReadMessageId": m.id, "unread": true,
+      ])
+    }
+  }
+
+  private func workEventLabel(_ kind: String) -> String? {
+    switch kind {
+    case "woken": L("Work resumed")
+    case "stopped": L("Work stopped")
+    case "document_woken": L("Work resumed by a document change")
+    case "reminder_cancelled": L("Reminder cancelled")
+    default: nil
+    }
+  }
+
+  @ViewBuilder private func transcriptRow(_ m: ChatValue) -> some View {
+    if m["role"].text == "system" {
+      let event = m["metadata"]["ticketWorkEvent"]
+      if let label = workEventLabel(event["kind"].text), !event["summary"].text.isEmpty {
+        HStack(alignment: .top) {
+          VStack(alignment: .leading) {
+            Text(label).fontWeight(.semibold)
+            Text(event["summary"].text)
+          }
+          Spacer()
+          if let date = chatDate(m["createdAt"].text) { Text(date, style: .time) }
+        }.font(.caption).foregroundStyle(palette.textMuted).padding(.horizontal, 18).padding(.vertical, 4)
+      }
+    } else {
+      message(m)
+    }
+  }
+
   private func message(_ m: ChatValue) -> some View {
     let author = name(m)
     let reactions = m["reactions"].items
     let user = m["userId"].text == api.userID || m["author"].id == api.userID
     let thoughtID = m["metadata"]["postedByRunId"].text
+    let readable = !m["restricted"].yes && m["deletedAt"] == .null
+    let requiresConfirmation = m["requiresConfirmation"].yes
+    let readOnly = channel["viewerCanPost"] == .flag(false)
     return HStack(alignment: .top, spacing: 10) {
-      Text(author.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined())
-        .font(.headline).frame(width: 34, height: 34).background(
-          .tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 8))
+      ChatAvatar(name: author, photo: "", size: 34, background: palette.controlSurface, foreground: palette.text)
       VStack(alignment: .leading, spacing: 5) {
         HStack(alignment: .firstTextBaseline) {
-          Text(author).font(.subheadline.bold())
+          Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)
           if let date = chatDate(m["createdAt"].text) {
-            Text(date, style: .time).font(.caption).foregroundStyle(.secondary)
+            Text(date, style: .time).font(.caption).foregroundStyle(palette.textMuted)
+          }
+          if readable && m["editedAt"] != .null {
+            Text(L("(edited)")).font(.caption).foregroundStyle(palette.textMuted)
           }
         }
         if m["restricted"].yes {
-          Label(L("Restricted message"), systemImage: "lock")
+          Label(L("Restricted message"), systemImage: "lock").foregroundStyle(palette.textMuted)
         } else if m["deletedAt"] != .null {
-          Text(L("Message deleted")).foregroundStyle(.secondary)
+          Text(L("Message deleted")).foregroundStyle(palette.textMuted)
         } else {
           if !m["content"].text.isEmpty { ChatMarkdown(text: m["content"].text) }
-          ChatCards(api: api, message: m, navigate: navigate)
+          ChatCards(channel: channel, api: api, message: m, navigate: navigate)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
         }
-        if !reactions.isEmpty {
+        if !readOnly && !reactions.isEmpty {
           let glyphs = reactions.reduce(into: [String]()) { result, r in
             if !result.contains(r["emoji"].text) { result.append(r["emoji"].text) }
           }
@@ -246,52 +384,64 @@ struct ChatConversation: View {
                   react(m.id, glyph)
                 } label: {
                   Text(glyph + " " + String(matches.count)).font(.caption)
-                    .padding(.horizontal, 9).padding(.vertical, 4).background(
-                      .thinMaterial, in: Capsule())
+                    .foregroundStyle(palette.text)
+                    .padding(.horizontal, 9).padding(.vertical, 4)
+                    .background(palette.controlSurface, in: Capsule())
                 }.accessibilityLabel(L("Reaction") + " " + glyph)
               }
             }
           }
         }
-        if root == nil && m["replyCount"].count > 0 {
+        if root == nil && !requiresConfirmation && m["replyCount"].count > 0 {
           Button {
             navigate(roomPath + "/replies/" + m.id)
           } label: {
             Label(repliesLabel(m["replyCount"].count), systemImage: "bubble.left.and.bubble.right")
-              .font(.footnote.weight(.semibold))
+              .font(.footnote.weight(.semibold)).foregroundStyle(palette.text)
           }
         }
       }
       Spacer(minLength: 0)
-      Menu {
-        if root == nil { Button(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) } }
-        Button(L("Add reaction")) { emoji = .init(id: m.id) }
-        Button(L("Copy text")) { UIPasteboard.general.string = m["content"].text }
-        if !thoughtID.isEmpty { Button(L("Thought process")) { thought = .init(id: thoughtID) } }
-        if user && m["deletedAt"] == .null {
-          Button(L("Edit message")) {
-            edited = m["content"].text
-            edit = .init(id: m.id)
+      if readable {
+        Menu {
+          if root == nil && !requiresConfirmation && !readOnly {
+            Button(L("Reply in thread")) { navigate(roomPath + "/replies/" + m.id) }
           }
-          Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
-        }
-      } label: {
-        Image(systemName: "ellipsis").padding(5)
-      }.accessibilityLabel(L("Message actions"))
+          if !readOnly { Button(L("Add reaction")) { emoji = .init(id: m.id) } }
+          if !m["content"].text.isEmpty {
+            Button(L("Copy text")) { UIPasteboard.general.string = m["content"].text }
+          }
+          if let link = api.messageLink(channelID: channel.id, message: m) {
+            Button(L("Copy link to message")) { UIPasteboard.general.string = link.absoluteString }
+          }
+          if channel["viewerIsMember"] != .flag(false) {
+            Button(L("Mark as unread")) { markUnread(m) }.disabled(markingUnread.contains(m.id))
+          }
+          if !thoughtID.isEmpty { Button(L("Thought process")) { thought = .init(id: thoughtID) } }
+          if user && !readOnly && m["role"].text == "user" {
+            if !requiresConfirmation {
+              Button(L("Edit message")) {
+                edited = m["content"].text
+                editError = nil
+                edit = .init(id: m.id)
+              }
+            }
+            Button(L("Delete message"), role: .destructive) { deleting = .init(id: m.id) }
+          }
+        } label: {
+          Image(systemName: "ellipsis").foregroundStyle(palette.text).padding(5)
+        }.accessibilityLabel(L("Message actions"))
+      }
     }.padding(.horizontal, 14).padding(.vertical, 7)
   }
   private var composer: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      if let error {
-        HStack {
-          Text(error).font(.caption).foregroundStyle(.red)
-          Spacer()
-          Button(L("Dismiss")) { self.error = nil }
-        }
-      }
+    let placeholder = root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread")
+    return VStack(alignment: .leading, spacing: 6) {
       if root != nil {
-        Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $alsoSend).font(.caption)
-          .fixedSize()
+        Toggle(String(format: L("Also send to #%@"), channel.label), isOn: $composerDraft.alsoSend)
+          .font(.caption)
+          .foregroundStyle(palette.text).tint(palette.contentAccent)
+          .fixedSize().disabled(composerDraft.sending)
       }
       if let prefix = mentionPrefix {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -301,52 +451,64 @@ struct ChatConversation: View {
                 .prefix(8), id: \.id
             ) { agent in
               Button("@" + agent.label) {
-                draft = String(draft.dropLast(prefix.count + 1)) + "@" + agent.label + " "
-                mentions[agent.id] = agent.label
-              }
+                composerDraft.text =
+                  String(composerDraft.text.dropLast(prefix.count + 1)) + "@" + agent.label + " "
+                composerDraft.mentions[agent.id] = agent.label
+              }.tint(palette.link).disabled(composerDraft.sending)
             }
           }
         }
       }
-      ForEach(staged, id: \.id) { f in
+      ForEach(composerDraft.attachments, id: \.id) { f in
         HStack {
-          Label(f["filename"].text, systemImage: "paperclip").font(.footnote)
+          Label(f["filename"].text, systemImage: "paperclip").font(.footnote).foregroundStyle(palette.text)
           Button {
+            composerDraft.attachmentBusy = true
             work {
+              defer { composerDraft.attachmentBusy = false }
               try await api.get("/api/attachments/" + f.id, "DELETE")
-              staged.removeAll { $0.id == f.id }
-              messageKey = UUID()
+              composerDraft.attachments.removeAll { $0.id == f.id }
             }
           } label: {
-            Image(systemName: "xmark.circle")
+            Image(systemName: "xmark.circle").foregroundStyle(palette.text).frame(width: 44, height: 44)
           }.accessibilityLabel(L("Remove attachment"))
+            .disabled(composerDraft.sending || composerDraft.attachmentBusy)
         }
       }
       HStack(alignment: .bottom, spacing: 8) {
         Button {
           more = true
         } label: {
-          Image(systemName: "plus.circle").font(.title2)
+          Image(systemName: "plus.circle").font(.title2).foregroundStyle(palette.text).frame(width: 44, height: 44)
         }.accessibilityLabel(L("Add to message"))
+          .disabled(composerDraft.sending || composerDraft.attachmentBusy)
         TextField(
-          root == nil ? String(format: L("Message #%@"), channel.label) : L("Reply to thread"),
-          text: $draft, axis: .vertical
+          placeholder,
+          text: $composerDraft.text,
+          prompt: Text(placeholder).foregroundColor(palette.textMuted),
+          axis: .vertical
         )
-        .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(sending)
-        if uploading {
-          ProgressView()
-        } else if draft.isEmpty && staged.isEmpty {
+        .foregroundStyle(palette.text).tint(palette.link)
+        .focused($composing).lineLimit(1...6).padding(.vertical, 6).disabled(composerDraft.sending)
+        if composerDraft.attachmentBusy {
+          ProgressView().tint(palette.link).frame(width: 44, height: 44)
+        } else if composerDraft.text.isEmpty && composerDraft.attachments.isEmpty {
           Button {
             listen()
           } label: {
             Image(systemName: recorder == nil ? "mic" : "stop.circle.fill").font(.title2)
+              .foregroundStyle(recorder == nil ? palette.text : palette.danger)
+              .frame(width: 44, height: 44)
           }.accessibilityLabel(L(recorder == nil ? "Record voice message" : "Stop recording"))
         } else {
-          Button(action: send) { Image(systemName: "arrow.up.circle.fill").font(.title) }.disabled(
-            sending || !canPost
-          ).accessibilityLabel(L("Send message"))
+          Button(action: send) {
+            Image(systemName: "arrow.up").font(.headline).foregroundStyle(palette.contentOnAccent)
+              .frame(width: 36, height: 36).background(palette.contentAccent, in: Circle())
+              .frame(width: 44, height: 44).contentShape(Rectangle())
+          }
+          .disabled(composerDraft.sending || !canPost).accessibilityLabel(L("Send message"))
         }
-      }.padding(8).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+      }.padding(8).background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 20))
     }.padding(.horizontal, 12).padding(.vertical, 6)
       .confirmationDialog(L("Add to message"), isPresented: $more) {
         Button(L("Photos and videos")) { showPhotos = true }
@@ -355,30 +517,41 @@ struct ChatConversation: View {
       }
   }
   private var transcript: some View {
-    VStack(alignment: .leading, spacing: 0) {
+    let visible = displayRows.filter { m in
+      m["role"].text != "system" || (workEventLabel(m["metadata"]["ticketWorkEvent"]["kind"].text) != nil
+        && !m["metadata"]["ticketWorkEvent"]["summary"].text.isEmpty)
+    }
+    return VStack(alignment: .leading, spacing: 0) {
+      if let error {
+        HStack {
+          Text(error).font(.caption).foregroundStyle(palette.danger)
+          Spacer()
+          Button(L("Dismiss")) { self.error = nil }
+        }.padding(.horizontal, 12)
+      }
       if cursor != nil {
         Button(L("Earlier messages")) { work { try await refresh(older: true) } }.padding()
       }
-      ForEach(Array(displayRows.enumerated()), id: \.element.id) { i, m in
-        if i == 0 || !sameChatDay(displayRows[i - 1]["createdAt"].text, m["createdAt"].text) {
+      ForEach(Array(visible.enumerated()), id: \.element.id) { i, m in
+        if i == 0 || !sameChatDay(visible[i - 1]["createdAt"].text, m["createdAt"].text) {
           if let date = chatDate(m["createdAt"].text) {
-            Text(date, format: .dateTime.month().day()).font(.caption.bold()).frame(
+            Text(date, format: .dateTime.month().day()).font(.caption.bold()).foregroundStyle(palette.textMuted).frame(
               maxWidth: .infinity
             ).padding(8)
           }
         }
-        message(m).id(m.id)
+        transcriptRow(m).id(m.id)
       }
       ForEach(runs.filter { $0.root == (root ?? "") }) { run in
         VStack(alignment: .leading) {
           HStack {
-            ProgressView()
+            ProgressView().tint(palette.link)
             Button(L("Thinking…")) { thought = .init(id: run.id) }
           }
           if !run.text.isEmpty { ChatMarkdown(text: run.text) }
           Button(L("Stop")) {
             work { try await api.get("/api/runs/" + run.id + "/cancel", "POST", [:]) }
-          }
+          }.tint(palette.danger)
         }.padding()
       }
       Color.clear.frame(height: 1).id("end")
@@ -386,36 +559,40 @@ struct ChatConversation: View {
   }
   var body: some View {
     VStack(spacing: 0) {
-      if root == nil {
-        HStack {
-          Menu {
-            Label(L("Messages"), systemImage: "checkmark")
-            Button(L("Files")) { navigate("/channels/" + channel.id + "/files") }
-          } label: {
-            Label(L("Messages"), systemImage: "bubble.left").font(.subheadline.weight(.semibold))
+      ForEach(ConversationStackSlot.allCases, id: \.self) { slot in
+        switch slot {
+        case .tabs:
+          if root == nil {
+            ChatSectionsPicker(choices: inline ? nil : api.sections) {
+              navigate("/channels/" + channel.id + "?tab=files")
+            }
           }
-          Spacer()
-        }
-        .padding(.horizontal).padding(.vertical, 8)
-        Divider()
-      }
-      if inline {
-        transcript
-      } else {
-        ScrollViewReader { scroll in
-          ScrollView {
+        case .transcript:
+          if inline {
             transcript
+          } else {
+            ScrollViewReader { scroll in
+              ScrollView {
+                transcript
+              }
+              .task(id: rows.last?.id) {
+                guard root == nil, let last = rows.last?.id, last != lastScrolledMessage else { return }
+                await Task.yield()
+                if !Task.isCancelled {
+                  lastScrolledMessage = last
+                  scroll.scrollTo("end", anchor: .bottom)
+                }
+              }
+            }
           }
-          .task(id: rows.last?.id) {
-            guard root == nil, !rows.isEmpty else { return }
-            await Task.yield()
-            if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
-          }
+        case .composer:
+          if canPost { composer }
         }
       }
-      if canPost { composer }
     }
-    .task(id: thread + (root ?? "")) {
+    .foregroundStyle(palette.text).tint(palette.link)
+    .background(palette.surface)
+    .task(id: [api.owner, thread, root ?? ""]) {
       if inline {
         do { try await refresh() } catch  where !Task.isCancelled {
           self.error = error.localizedDescription
@@ -424,7 +601,10 @@ struct ChatConversation: View {
         await observe()
       }
     }
-    .onChange(of: draft) { _ in if !sending { messageKey = UUID() } }
+    .task(id: [api.owner, thread, root ?? "", scenePhase == .active ? "active" : "inactive"]) {
+      guard !inline, scenePhase == .active else { return }
+      await observeChannelEvents()
+    }
     .onDisappear {
       if let recorder {
         recorder.stop()
@@ -435,9 +615,9 @@ struct ChatConversation: View {
     }
     .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item]) { result in
       guard case .success(let url) = result else { return }
-      uploading = true
+      composerDraft.attachmentBusy = true
       work {
-        defer { uploading = false }
+        defer { composerDraft.attachmentBusy = false }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         try await upload(
@@ -451,10 +631,10 @@ struct ChatConversation: View {
     )
     .onChange(of: photo) { item in
       guard let item else { return }
-      uploading = true
+      composerDraft.attachmentBusy = true
       work {
         defer {
-          uploading = false
+          composerDraft.attachmentBusy = false
           photo = nil
         }
         guard let bytes = try await item.loadTransferable(type: Data.self) else {
@@ -468,24 +648,42 @@ struct ChatConversation: View {
     }
     .sheet(item: $emoji) { target in
       ChatEmojiSheet { glyph in
-        if target.id == "draft" { draft += glyph } else { react(target.id, glyph) }
+        if target.id == "draft" { composerDraft.text += glyph } else { react(target.id, glyph) }
         emoji = nil
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
     }
     .sheet(item: $thought) { run in ThoughtLog(api: api, thread: thread, run: run.id) }
     .sheet(item: $edit) { item in
       NavigationStack {
-        Form { TextEditor(text: $edited).frame(minHeight: 100) }
-          .navigationTitle(L("Edit message")).toolbar {
-            Button(L("Cancel")) { edit = nil }
-            Button(L("Save")) {
-              work {
-                try await api.get(base + "/messages/" + item.id, "PATCH", ["content": edited])
-                edit = nil
-                try await refresh()
-              }
-            }
+        Form {
+          TextEditor(text: $edited).frame(minHeight: 100).disabled(editingMessage)
+            .foregroundStyle(palette.text).scrollContentBackground(.hidden)
+            .listRowBackground(palette.controlSurface)
+          if let editError {
+            Text(editError).font(.caption).foregroundStyle(palette.danger).listRowBackground(palette.surface)
           }
+        }
+        .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
+        .interactiveDismissDisabled(editingMessage)
+        .navigationTitle(L("Edit message")).toolbar {
+          Button(L("Cancel")) { edit = nil }.disabled(editingMessage)
+          Button(L("Save")) {
+            guard !editingMessage else { return }
+            editingMessage = true
+            editError = nil
+            Task {
+              defer { editingMessage = false }
+              do {
+                try await api.get(base + "/messages/" + item.id, "PATCH", ["content": edited])
+              } catch {
+                editError = error.localizedDescription
+                return
+              }
+              edit = nil
+              work { try await refresh() }
+            }
+          }.disabled(editingMessage || edited.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
       }
     }
     .confirmationDialog(
@@ -509,17 +707,24 @@ private func sameChatDay(_ a: String, _ b: String) -> Bool {
   String(a.prefix(10)) == String(b.prefix(10))
 }
 struct ChatMarkdown: View {
+  @EnvironmentObject private var palette: ChatPalette
   let text: String
+  private var formatted: AttributedString {
+    var content = (try? AttributedString(
+      markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+      ?? AttributedString(text)
+    for run in content.runs where run.link != nil {
+      content[run.range].foregroundColor = palette.link
+    }
+    return content
+  }
   var body: some View {
-    Text(
-      (try? AttributedString(
-        markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-        ?? AttributedString(text)
-    )
-    .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+    Text(formatted).foregroundStyle(palette.text)
+      .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 struct ThoughtLog: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let thread: String
   let run: String
@@ -531,12 +736,15 @@ struct ThoughtLog: View {
   var body: some View {
     NavigationStack {
       List {
-        if let error { Text(error) }
-        ForEach(record["entries"].items, id: \.id) { item in Text(item["content"].text) }
+        if let error { Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface) }
+        ForEach(record["entries"].items, id: \.id) { item in
+          Text(item["content"].text).foregroundStyle(palette.text).listRowBackground(palette.surface)
+        }
         if record["steeringRequesterUserId"].text == api.userID
           && record["run"]["status"].text == "running"
         {
-          TextField(L("Add a thought"), text: $steer)
+          TextField(L("Add a thought"), text: $steer, prompt: Text(L("Add a thought")).foregroundColor(palette.textMuted))
+            .foregroundStyle(palette.text).listRowBackground(palette.controlSurface)
           Button(L("Send")) {
             Task {
               sending = true
@@ -548,9 +756,11 @@ struct ThoughtLog: View {
                 steer = ""
               } catch { self.error = error.localizedDescription }
             }
-          }.disabled(steer.isEmpty || sending)
+          }.disabled(steer.isEmpty || sending).listRowBackground(palette.surface)
         }
-      }.navigationTitle(L("Thought process")).toolbar { Button(L("Done")) { dismiss() } }
+      }
+      .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
+      .navigationTitle(L("Thought process")).toolbar { Button(L("Done")) { dismiss() } }
     }.task {
       while !Task.isCancelled {
         do {
@@ -562,6 +772,44 @@ struct ThoughtLog: View {
           return
         }
       }
+    }
+  }
+}
+
+struct ChatSectionsPicker: View {
+  @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.channelSectionAction) private var selectSection
+  let choices: ChannelPanel?
+  let openFiles: () -> Void
+
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack {
+        Menu {
+          if let choices, !choices.controls.isEmpty {
+            ForEach(choices.controls, id: \.id) { choice in
+              Button {
+                selectSection(choice.id)
+              } label: {
+                if choice.selected == true {
+                  Label(choice.label, systemImage: "checkmark")
+                } else {
+                  Text(choice.label)
+                }
+              }
+            }
+          } else {
+            Label(L("Messages"), systemImage: "checkmark")
+            Button(L("Files")) { openFiles() }
+          }
+        } label: {
+          Label(L("Messages"), systemImage: "bubble.left").font(
+            .subheadline.weight(.semibold)).foregroundStyle(palette.text)
+        }
+        Spacer()
+      }
+      .padding(.horizontal).padding(.vertical, 8)
+      Divider().overlay(palette.divider)
     }
   }
 }

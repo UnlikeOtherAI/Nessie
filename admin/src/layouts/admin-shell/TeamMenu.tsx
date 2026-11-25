@@ -4,6 +4,9 @@ import { faCheck, faPlus, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { UoaPendingTeamInvite } from '@nessie/schemas'
 
+import type { TeamPicker, TeamPickerRow } from '../../lib/interface/catalogue.generated'
+import { teamDirectoryImageUrl } from '../../lib/team-avatar'
+import { NativeTeamPicker } from './NativeTeamPicker'
 import type { PopoverPlacement } from '../../components/overlays/placePopover'
 import { Popover } from '../../components/overlays/Popover'
 import { TeamAvatar } from '../../components/shared/TeamAvatar'
@@ -20,6 +23,8 @@ import {
 type TeamMenuProps = {
   anchorRef: RefObject<HTMLElement | null>
   placement?: PopoverPlacement
+  loading?: boolean
+  nativePicker?: boolean
   nativeChrome?: boolean
   allowFamily?: boolean
   teams: Team[]
@@ -61,6 +66,8 @@ const panelClassName = [
 export const TeamMenu = ({
   anchorRef,
   placement = 'right',
+  loading = false,
+  nativePicker = false,
   nativeChrome = false,
   allowFamily = true,
   teams,
@@ -79,16 +86,61 @@ export const TeamMenu = ({
   onClose,
 }: TeamMenuProps) => {
   const { t } = useTranslation('shell')
+  const { t: tCommon } = useTranslation('common')
   const { brand } = useTheme()
   const orderedTeams = useMemo(
     () => orderTeamsWithActiveFirst(teams, activeTeamId),
     [activeTeamId, teams],
   )
+  const teamRows = (open ? orderedTeams : []).map(team => {
+    const id = teamKey(team)
+    const selected = !team.account && (team.active === true || team.teamId === activeTeamId)
+    const row: TeamPickerRow = {
+      id, title: team.label, selected, busy: id === busyTeamKey,
+      organizationMarker: team.organizationWide ? t('teams.organizationWideMarker') : undefined,
+      detail: [team.orgName?.trim(), team.account?.email].filter(Boolean).join(' · ') || undefined,
+      image: teamDirectoryImageUrl(team.avatarImageUrl, selected ? avatarRevision : 0) ?? undefined,
+    }
+    const avatar = {
+      token, imageUrl: team.avatarImageUrl, directoryImageFirst: true,
+      // The current-team relay owns active uploads. A team of another account has no relay here.
+      teamId: selected ? undefined : rowRelayTeamId(team),
+      themeLogo: selected ? brand?.logos?.team : undefined, revision: selected ? avatarRevision : 0,
+    }
+    return { row, team, avatar }
+  })
+  const inviteRows = (open ? invitations : []).map(invite => ({
+    invite, row: { id: 'invite/' + invite.inviteId, title: teamInvitationLabel(invite, { standalone: true }),
+      detail: invite.invitedBy ? t('teams.invitedBy', { name: invite.invitedBy }) : undefined,
+      busy: invite.inviteId === busyInviteId, selected: false },
+  }))
+  const model: TeamPicker = {
+    loading, emptyLabel: tCommon('pagination.empty'),
+    title: t('teams.title'), closeLabel: tCommon('close'),
+    teams: teamRows.map(({ row }) => row), invitations: inviteRows.map(({ row }) => row),
+    invitationsTitle: t('teams.invitations'), acceptLabel: t('teams.accept'), acceptingLabel: t('teams.accepting'),
+    addLabel: ssoProviderId ? t(allowFamily ? 'teams.addTeam' : 'teams.createTeamTitle') : undefined,
+    error: error ?? undefined, busy: busyTeamKey !== null || busyInviteId !== null,
+  }
+  if (nativePicker) {
+    const act = (id: string) => {
+      if (model.busy) return
+      if (id === 'add' && ssoProviderId) { onAddTeam(ssoProviderId); return }
+      const team = teamRows.find(({ row }) => row.id === id)?.team
+      if (team) { onSelect(team); return }
+      const invitation = inviteRows.find(({ row }) => row.id === id)?.invite
+      if (invitation) onAcceptInvitation(invitation)
+    }
+    if (!open) return null
+    const avatars = teamRows.filter(({ row }) => !row.image || (row.selected && (brand?.logos?.team || avatarRevision)))
+      .map(({ avatar, row }) => ({ id: row.id, source: avatar }))
+    return <NativeTeamPicker model={model} avatars={avatars} act={act} close={onClose} />
+  }
   return (
     <Popover
       anchorRef={anchorRef}
       className={panelClassName}
-      label={t('teams.title')}
+      label={model.title}
       layer={nativeChrome ? 'native' : undefined}
       onClose={onClose}
       open={open}
@@ -99,30 +151,23 @@ export const TeamMenu = ({
       {/* SectionLabel cannot express tracking-[0.18em] at text-xs (xs is 0.2em, 2xs is 11px). */}
       <div className="flex items-center justify-between gap-3 px-2 py-1">
         {brand?.logos?.organization ? <ThemeLogo theme={brand} /> : <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--tx3)]">
-          {t('teams.title')}
+          {model.title}
         </div>}
         {ssoProviderId ? (
           <button
             className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold text-[color:var(--accent)] transition-colors hover:bg-[color:var(--overlay-weak)] disabled:opacity-60"
-            disabled={busyTeamKey !== null || busyInviteId !== null}
+            disabled={model.busy}
             onClick={() => onAddTeam(ssoProviderId)}
             type="button"
           >
             <FontAwesomeIcon aria-hidden className="h-3 w-3" icon={faPlus} />
-            {allowFamily ? t('teams.addTeam') : t('teams.createTeamTitle')}
+            {model.addLabel}
           </button>
         ) : null}
       </div>
-      {orderedTeams.map((team) => {
-        const isActive = !team.account && (team.active || team.teamId === activeTeamId)
-        const key = teamKey(team)
-        const isBusy = key === busyTeamKey
-        const organizationName = team.orgName?.trim()
-        // A team of another account signed in on this device names that
-        // account: the same team name can exist in both.
-        const detail = [organizationName, team.account?.email].filter(Boolean).join(' · ')
-        const named = [team.label, team.organizationWide ? t('teams.organizationWideMarker') : null]
-          .filter(Boolean).join(', ')
+      {teamRows.map(({ avatar, team, row }) => {
+        const { selected: isActive, busy: isBusy, id: key, detail } = row
+        const named = [row.title, row.organizationMarker].filter(Boolean).join(', ')
         return (
           <button
             aria-busy={isBusy}
@@ -131,24 +176,12 @@ export const TeamMenu = ({
               'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors',
               'hover:bg-[color:var(--overlay-weak)] disabled:opacity-60',
             ].join(' ')}
-            disabled={busyTeamKey !== null || busyInviteId !== null}
+            disabled={model.busy}
             key={key}
             onClick={() => onSelect(team)}
             type="button"
           >
-            <TeamAvatar
-              themeLogo={isActive ? brand?.logos?.team : undefined}
-              directoryImageFirst
-              imageUrl={team.avatarImageUrl}
-              label={team.label}
-              revision={isActive ? avatarRevision : 0}
-              size={32}
-              // All rows share the versioned public picture. An explicit upload
-              // revision uses the current-team relay (no teamId). Another
-              // account's team has no relay this session may read.
-              {...(isActive ? {} : { teamId: rowRelayTeamId(team) })}
-              token={token}
-            />
+            <TeamAvatar {...avatar} label={row.title} size={32} />
             <span className="min-w-0 flex-1">
               <span className="flex min-w-0 items-center gap-2">
                 <span className="truncate text-sm text-[color:var(--tx)]">{team.label}</span>
@@ -170,30 +203,30 @@ export const TeamMenu = ({
       {invitations.length > 0 ? (
         <div className="mt-1 border-t border-[color:var(--sep)] pt-1">
           <div className="px-2 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--tx3)]">
-            {t('teams.invitations')}
+            {model.invitationsTitle}
           </div>
-          {invitations.map((invite) => {
-            const isBusy = invite.inviteId === busyInviteId
+          {inviteRows.map(({ invite, row }) => {
+            const isBusy = row.busy
             return (
               <div className="flex items-center gap-3 rounded-lg px-2 py-2" key={invite.inviteId}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-[color:var(--tx)]">
-                    {teamInvitationLabel(invite, { standalone: true })}
+                    {row.title}
                   </span>
-                  {invite.invitedBy ? (
+                  {row.detail ? (
                     <span className="block truncate text-xs text-[color:var(--tx3)]">
-                      {t('teams.invitedBy', { name: invite.invitedBy })}
+                      {row.detail}
                     </span>
                   ) : null}
                 </span>
                 <button
                   aria-busy={isBusy}
                   className="rounded-md bg-[color:var(--accent)] px-2 py-1 text-xs font-semibold text-[color:var(--on-accent)] disabled:opacity-60"
-                  disabled={busyTeamKey !== null || busyInviteId !== null}
+                  disabled={model.busy}
                   onClick={() => onAcceptInvitation(invite)}
                   type="button"
                 >
-                  {isBusy ? t('teams.accepting') : t('teams.accept')}
+                  {isBusy ? model.acceptingLabel : model.acceptLabel}
                 </button>
               </div>
             )

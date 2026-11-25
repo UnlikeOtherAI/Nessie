@@ -18,6 +18,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/channels/:channelId/info",
   "/channels/:channelId/info/members",
   "/channels/:channelId/info/members/add",
+  "/channels/:channelId/search",
   "/channels/:channelId",
   "/projects",
   "/projects/directory",

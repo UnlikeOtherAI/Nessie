@@ -7,6 +7,8 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "U probnoj verziji za iPhone (iOS 17 ili noviji) otvorite razgovor iz kartice za odobrenje ili dozvole da biste odgovorili.",
+      "Na iPhoneu otvorite razgovor i dodirnite Poruke da vidite dostupne odjeljke, uključujući datoteke. Za povratak dodirnite dugme za povratak ili prevucite prstom od lijeve ivice ekrana.",
       "U meniju poruke kopirajte njen link da je otvorite u odgovarajućem timu i razgovoru ili je označite kao nepročitanu za sebe.",
       "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da vidite poruke obuhvaćene brojem na kartici. Računaju se samo nepročitane poruke u kanalima čiji ste član. Kad se pridružite kanalu, broj nepročitanih poruka počinje od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",

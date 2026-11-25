@@ -1,0 +1,189 @@
+package works.nessie.chat
+
+import android.net.Uri
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import okio.BufferedSink
+import okio.source
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+/** Credentials and all network calls are owned by a single mounted route. */
+class NessieChatModule : Module() {
+    private class Grant(val origin: HttpUrl, val scope: List<String>, var token: String) {
+        val calls = mutableMapOf<String, Call>()
+        val files = mutableListOf<File>()
+    }
+    private val grants = mutableMapOf<String, Grant>()
+    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build()
+    private val streaming = client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
+    private val context get() = requireNotNull(appContext.reactContext)
+
+    override fun definition() = ModuleDefinition {
+        Name("NessieAndroidChat")
+        Events("onChatStream")
+        Function("admit") { data: Map<String, String>, origin: String ->
+            val url = origin.toHttpUrl()
+            require(url.encodedPath == "/" && url.query == null && url.fragment == null
+                && url.username.isEmpty() && url.password.isEmpty()
+                && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
+            val owner = data.getValue("owner")
+            UUID.fromString(owner)
+            val scope = listOf("generation", "userId", "teamId", "organizationId", "path").map { data.getValue(it) }
+            synchronized(grants) {
+                val existing = grants[owner]
+                if (existing == null) grants[owner] = Grant(url, scope, data.getValue("token"))
+                else if (existing.scope == scope && existing.origin == url) existing.token = data.getValue("token")
+            }
+        }
+        Function("retire") { owner: String -> synchronized(grants) {
+            if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
+        } }
+        Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
+        OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
+        AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
+            try { perform(owner, id, options, promise) }
+            catch (error: Exception) { promise.reject("ERR_CHAT_REQUEST", error.message, error) }
+        }
+    }
+
+    private fun retire(owner: String) {
+        val grant = grants.remove(owner) ?: return
+        grant.token = ""
+        grant.calls.values.forEach(Call::cancel)
+        grant.files.forEach(File::delete)
+    }
+
+    private fun perform(owner: String, id: String, options: Map<String, String>, promise: Promise) {
+        val kind = options.getValue("kind")
+        val path = options.getValue("path")
+        val method = options.getValue("method")
+        val grant: Grant
+        val call: Call
+        synchronized(grants) {
+            grant = requireNotNull(grants[owner])
+            require(path.startsWith("/api/") && !path.contains('\\'))
+            val target = requireNotNull(grant.origin.resolve(path))
+            require(sameOrigin(target, grant.origin) && target.encodedPath.startsWith("/api/"))
+            val builder = Request.Builder().url(target).header("Authorization", "Bearer ${grant.token}")
+            if (method != "GET") builder.header("Origin", grant.origin.toString().removeSuffix("/"))
+            if (kind == "stream") {
+                builder.header("Accept", "text/event-stream")
+                options["after"]?.takeIf { it.isNotEmpty() }?.let { builder.header("Last-Event-ID", it) }
+            }
+            val body = when {
+                kind == "upload" -> uploadBody(options)
+                method == "GET" -> null
+                else -> (options["body"] ?: "").toRequestBody("application/json".toMediaType())
+            }
+            call = (if (kind == "stream") streaming else client).newCall(builder.method(method, body).build())
+            grant.calls[id] = call
+        }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                synchronized(grants) { grant.calls.remove(id) }
+                promise.reject("ERR_CHAT_NETWORK", e.message, e)
+            }
+            override fun onResponse(call: Call, response: Response) {
+                try {
+                    var next = response
+                    var hops = 0
+                    while (next.isRedirect) {
+                        val redirected = next.use { previous ->
+                            val url = previous.header("Location")?.let { previous.request.url.resolve(it) }
+                            require(++hops <= 5 && method == "GET" && url != null
+                                && url.username.isEmpty() && url.password.isEmpty())
+                            val request = if (sameOrigin(url, previous.request.url)) previous.request.newBuilder().url(url)
+                                else {
+                                    require(kind == "download" && path.startsWith("/api/attachments/") && url.isHttps)
+                                    Request.Builder().url(url)
+                                }
+                            client.newCall(request.build())
+                        }
+                        synchronized(grants) {
+                            check(grants[owner] === grant && grant.calls[id]?.isCanceled() == false)
+                            grant.calls[id] = redirected
+                        }
+                        next = redirected.execute()
+                    }
+                    next.use { result ->
+                        if (!result.isSuccessful) {
+                            val message = runCatching { JSONObject(result.peekBody(65536).string()).getJSONObject("error").getString("message") }.getOrNull()
+                            promise.reject("HTTP_${result.code}", message ?: result.message, null)
+                            return@use
+                        }
+                        val body = requireNotNull(result.body)
+                        val value = when (kind) {
+                            "stream" -> {
+                                if (path == "/api/events/stream") {
+                                    sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to "connected",
+                                        "cursor" to "", "data" to "{}"))
+                                }
+                                var name = ""
+                                var eventId = ""
+                                val source = body.source()
+                                while (!source.exhausted()) {
+                                    val line = source.readUtf8Line() ?: break
+                                    when (line.substringBefore(':')) {
+                                        "event" -> name = line.substringAfter(':').trim()
+                                        "id" -> eventId = line.substringAfter(':').trim()
+                                        "data" -> {
+                                            sendEvent("onChatStream", mapOf("owner" to owner, "id" to id, "event" to name,
+                                                "cursor" to eventId, "data" to line.substringAfter(':')))
+                                            name = ""
+                                            eventId = ""
+                                        }
+                                    }
+                                }
+                                ""
+                            }
+                            "download" -> {
+                                val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }
+                                val file = File.createTempFile("chat-", suffix?.let { ".$it" } ?: ".bin", context.cacheDir)
+                                try {
+                                    file.outputStream().use { body.byteStream().copyTo(it) }
+                                    synchronized(grants) { check(grants[owner] === grant); grant.files.add(file) }
+                                } catch (error: Exception) { file.delete(); throw error }
+                                Uri.fromFile(file).toString()
+                            }
+                            else -> body.string()
+                        }
+                        synchronized(grants) { check(grants[owner] === grant) }
+                        promise.resolve(value)
+                    }
+                } catch (e: Exception) { promise.reject("ERR_CHAT_NETWORK", e.message, e) }
+                finally { synchronized(grants) { grant.calls.remove(id) } }
+            }
+        })
+    }
+
+    private fun sameOrigin(a: HttpUrl, b: HttpUrl) = a.scheme == b.scheme && a.host == b.host && a.port == b.port
+
+    private fun uploadBody(options: Map<String, String>): RequestBody {
+        val uri = Uri.parse(options.getValue("uri"))
+        require(uri.scheme in setOf("content", "file"))
+        val part = object : RequestBody() {
+            override fun contentType() = options.getValue("mimeType").toMediaType()
+            override fun writeTo(sink: BufferedSink) {
+                requireNotNull(context.contentResolver.openInputStream(uri)).source().use { sink.writeAll(it) }
+            }
+        }
+        return MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("file", options.getValue("name").replace(Regex("[\\r\\n\"\\\\]"), "_"), part).build()
+    }
+}

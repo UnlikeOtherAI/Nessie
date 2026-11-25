@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import type { ChannelRecord, PersonalAssistantPresenceParticipant } from '../../../../lib/api-client'
 import {
@@ -67,7 +68,7 @@ export const ChannelPersonalAssistantPresences = ({
         ))}
       </div>
       {canManage && !hasMine ? (
-        <button
+        <ChannelActionButton
           className="admin-button admin-button-secondary mt-3"
           disabled={addPersonalAssistant.isPending}
           onClick={() => {
@@ -76,7 +77,7 @@ export const ChannelPersonalAssistantPresences = ({
           type="button"
         >
           {addPersonalAssistant.isPending ? t('members.adding') : t('assistantPresences.addMine')}
-        </button>
+        </ChannelActionButton>
       ) : null}
     </article>
   )
