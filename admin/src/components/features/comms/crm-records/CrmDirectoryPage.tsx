@@ -54,7 +54,9 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const object = catalog.data?.objects.find((item) => item.id === route.objectId)
   const list = useCrmDirectory(kind, teamId, search, object?.id, {
     enabled: Boolean(teamFilter || !authorities.isPending) && (kind !== 'objects' || Boolean(role || object)),
-    scope: teamFilter ? undefined : teamId || undefined,
+    // An explicit-team link may predate `scope` and keeps its page; one that
+    // names another team's scope drops that team's cursor.
+    scope: teamFilter && !params.has('scope') ? undefined : teamId || undefined,
     role, recordState,
   })
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === me?.context.teamId)
