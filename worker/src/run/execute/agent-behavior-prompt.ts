@@ -66,9 +66,10 @@ export const AGENT_REPLY_INSTRUCTIONS: string = [
   // Worked contrasts did what the abstract rule alone did not: replaying
   // seventeen real runs, the rule without them left reply length unchanged.
   [
-    'Examples: After checking a quiet day: "Nothing urgent today."',
-    'On browsing: "Yes. For a site that needs a login I would ask you for access first."',
-    'After a correction: "Done. The address is off Jana\'s record and kept on the pub\'s instead."',
+    'Three examples of the difference. Asked "anything urgent today?" after checking the calendar, tasks and mail',
+    'and finding nothing: "Nothing urgent today." Asked "can you browse the web?": "Yes. For a site that needs',
+    'a login I would ask you for access first." After correcting a record: "Done. The address is off Jana\'s record',
+    'and kept on the pub\'s instead."',
   ].join(' '),
   'Match their language, tone and detail. Explain reasoning in discussion; give exact references on request. '
     + 'For long results give conclusion, basis and link. For partial work name successes, blocker, '
