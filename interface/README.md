@@ -1,6 +1,6 @@
 # Nessie interface catalogue
 
-Edit a screen in [screens](screens), run `node interface/compile.mjs`, and commit the generated Swift and TypeScript with the JSON. The navigation lint gate checks both copies. The catalogue ships with the clients. Changing a menu layout requires no API change or per-request screen generation.
+Edit a screen in [screens](screens), run `node interface/compile.mjs`, and commit the generated Swift and TypeScript with the JSON. The navigation lint gate checks the web, Swift and Android outputs. The catalogue ships with the clients. Changing a menu layout requires no API change or per-request screen generation.
 
 ## From a menu to a native control
 
@@ -52,4 +52,6 @@ The conversation picker uses the sections offered by that room or agent. Details
 
 Open Watercooler, tap Messages and select Automations. Open Members, choose Notifications from the Details picker, and mute the room. The same switch restores notifications. Run `pnpm --filter @nessie/admin test:e2e:channel-interface` for the selection and mutation checks.
 
-The iOS team picker uses the same ordered rows, invitation labels, account details and actions as the web popover. The shell presents a SwiftUI sheet over the current screen. Each open sheet belongs to one document and team context. A row selection returns to the mounted switcher, which checks the current directory and performs the usual team switch or invitation action.
+The iOS and Android team pickers use the same ordered rows, invitation labels, account details and actions as the web popover. The shell opens the picker over the current screen. Android Back or a drag on the sheet handle returns to that screen. Each open sheet belongs to one document and team context. A row selection returns to the mounted switcher, which checks the current directory and performs the usual team switch or invitation action.
+
+The Android chat renderer uses the same translated copy as iOS. After editing `mobile/modules/nessie-chat/ios/NativeChat.xcstrings`, run `node interface/compile.mjs` to update the Android strings, including reply plurals.
