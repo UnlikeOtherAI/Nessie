@@ -448,6 +448,11 @@
       "CRM_DELETE_RESTRICTED": "Linked records prevent deletion. Review the relationships before trying again.",
       "CRM_RESTORE_CONFLICT": "The record or its links conflict with current CRM data. Resolve the conflict before restoring."
     },
+    "memberErrors": {
+      "CRM_MODEL_UNCONFIGURED": "This team's CRM is not set up for this type of record yet. Ask a team owner or admin to open Clients; the setup then finishes automatically.",
+      "CRM_MAPPING_INVALID": "The record types or fields saved in this team's CRM setup do not match its live schema. A team owner or admin needs to review the setup.",
+      "CRM_MODEL_CONFLICT": "This team's CRM setup conflicts with its existing record types or fields. A team owner or admin needs to review the setup."
+    },
     "addValue": "Add value",
     "remove": "Remove",
     "removeValue": "Remove value {{number}}",
