@@ -1,9 +1,12 @@
 import { z } from 'zod'
+import { PhoneNumberType } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { stableStringify } from '@nessie/db'
 import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest,
   parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
+
+export { smsBusinessAddressPolicy, smsCountryGuidance } from './sms-application-address-policy.js'
 
 const root = '/v2/RegulatoryCompliance'
 const json: z.ZodType<Prisma.InputJsonValue | null> = z.lazy(() => z.union([
@@ -11,7 +14,7 @@ const json: z.ZodType<Prisma.InputJsonValue | null> = z.lazy(() => z.union([
 ]))
 const attributes = z.record(json)
 const Regulation = z.object({
-  sid: smsSid('RN'), iso_country: SmsCountryCode, number_type: z.literal('mobile'),
+  sid: smsSid('RN'), iso_country: SmsCountryCode, number_type: PhoneNumberType,
   end_user_type: z.literal('business'), requirements: attributes,
 })
 export const SmsRegulationSchema = Regulation
@@ -34,15 +37,18 @@ export const SmsProviderEvaluationSchema = z.object({ sid: smsSid('EL'), account
 export type SmsRegulation = z.infer<typeof Regulation>
 export type SmsProviderBundle = z.infer<typeof Bundle>
 
-export const smsRegulations = async (context: SmsProviderContext, country: string): Promise<SmsRegulation[]> => {
-  const query = new URLSearchParams({ IsoCountry: SmsCountryCode.parse(country), NumberType: 'mobile',
+export const smsRegulations = async (context: SmsProviderContext, country: string,
+  numberType = 'mobile'): Promise<SmsRegulation[]> => {
+  const query = new URLSearchParams({ IsoCountry: SmsCountryCode.parse(country),
+    NumberType: PhoneNumberType.parse(numberType),
     EndUserType: 'business', IncludeConstraints: 'true', PageSize: '50' })
   const response = z.object({ results: z.array(Regulation), meta: z.object({ next_page_url: z.string().nullable() }) })
     .parse(await smsProviderRequest(context, 'numbers', `${root}/Regulations?${query}`))
   // More than one page is ambiguous; do not infer that a missing regulation means no bundle.
   if (response.meta.next_page_url) throw new SmsProviderError('REGULATIONS_INCOMPLETE')
-  if (response.results.some((item) => item.iso_country !== country)) throw new SmsProviderError(
-    'REGULATION_COUNTRY_MISMATCH')
+  if (response.results.some((item) => item.iso_country !== country || item.number_type !== numberType)) {
+    throw new SmsProviderError('REGULATION_COUNTRY_MISMATCH')
+  }
   return response.results
 }
 
