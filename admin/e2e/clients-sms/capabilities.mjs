@@ -1,3 +1,4 @@
+import { selectNumberCountry } from './select-country.mjs'
 import assert from 'node:assert/strict'
 
 const czechBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'
@@ -13,7 +14,7 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   const choose = async (country, business = czechBusiness) => {
     await page.goto(origin + '/admin/phone-numbers')
     await page.getByRole('button', { name: 'Add number', exact: true }).click()
-    await label('Number country').selectOption(country)
+    await selectNumberCountry(page, country, { showAll: country === 'US' })
     await label('Legal business').selectOption(business)
   }
   const directory = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
@@ -33,11 +34,11 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   await choose('US')
   await messages('No matching numbers are available right now.').waitFor()
   assert.ok(await next.isDisabled())
-  await label('Number country').selectOption('FR')
+  await selectNumberCountry(page, 'FR', { showAll: true })
   await messages('Some number types could not be verified.').waitFor()
   assert.ok(await next.isDisabled())
 
-  await label('Number country').selectOption('DE')
+  await selectNumberCountry(page, 'DE', { showAll: true })
   await messages('A business address in Germany is required.').waitFor()
   await dialog.locator('summary').filter({ hasText: 'Requirements' }).click()
   await dialog.getByText('Commercial-register excerpt, trade licence or tax notification.', { exact: false }).waitFor()
@@ -60,20 +61,47 @@ export const verifyCapabilityPurchases = async ({ page, origin, control }) => {
   assert.equal(british[0].status, 'draft')
   await control({ applicationId: british[0].id, status: 'approved' })
 
-  // This company's mobile approval cannot be spent on a national number, even when the other company is approved.
+  // This company's mobile approval cannot be spent on a toll-free number, even when the other company is approved.
   await control({ applicationId: 'b4360372-a950-4de6-8d08-f0e2763777d6', status: 'approved' })
   await choose('CZ', britishBusiness)
   await next.click()
   await dialog.getByRole('checkbox', { name: '+420 730 000 789', exact: true }).waitFor()
   await use('Calls only').click()
+  await type.selectOption('toll-free')
+  await messages('+420 800 000 789').waitFor()
   await messages('Application needed').waitFor()
   assert.equal(await dialog.getByRole('button', { name: /^Add \d+ numbers? ·/ }).count(), 0)
   await next.click()
   await dialog.getByLabel(/^Legal business name/).waitFor()
   const voiceDrafts = (await directory()).applications.filter((row) =>
-    row.businessId === britishBusiness && row.country === 'CZ' && row.numberType === 'national')
+    row.businessId === britishBusiness && row.country === 'CZ' && row.numberType === 'toll-free')
   assert.equal(voiceDrafts.length, 1)
-  assert.equal(voiceDrafts[0].status, 'draft')
+  const [voiceDraft] = voiceDrafts
+  assert.equal(voiceDraft.status, 'draft')
+  assert.deepEqual(voiceDraft.requirements.map(({ key, required }) => [key, required]),
+    ['business_name', 'business_id', 'first_name', 'last_name'].map((key) => [key, true]))
+  assert.equal(await dialog.locator('input[type=file]').count(), 0)
+  const lastName = dialog.getByLabel(/^Representative’s last name/)
+  await lastName.fill('')
+  const save = () => page.waitForResponse((response) => response.url().endsWith('/' + voiceDraft.id + '/save'))
+  const [incomplete] = await Promise.all([save(), next.click()])
+  assert.equal(incomplete.status(), 400)
+  assert.ok(await lastName.isVisible())
+  await lastName.fill('Example')
+  const [saved] = await Promise.all([save(), next.click()])
+  assert.equal(saved.status(), 200)
+  assert.deepEqual(saved.request().postDataJSON().documentIds, [])
+  const contact = dialog.getByLabel(/^Application contact email/)
+  await contact.fill('approvals@example.com')
+  await dialog.getByRole('button', { name: /^Submit (?:sample )?application$/ }).click()
+  await dialog.getByText('The provider review is pending.', { exact: false }).waitFor()
+  const submitted = (await directory()).applications.find((row) => row.id === voiceDraft.id)
+  assert.deepEqual(submitted.fields, { business_name: 'UnlikeOtherAI Ltd', business_id: 'DEMO-UK-001',
+    first_name: 'Alex', last_name: 'Example' })
+  assert.deepEqual(submitted.documentIds, [])
+  assert.equal(submitted.status, 'pending')
+  assert.equal(submitted.contactEmail, 'approvals@example.com')
+  assert.equal((await control({})).calls.filter((row) => row.path.endsWith('/documents')).length, 0)
   assert.equal((await purchases()).length, 0)
 
   let expectedPurchases = 0

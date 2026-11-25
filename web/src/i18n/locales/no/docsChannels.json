@@ -77,8 +77,11 @@
   "sms": {
     "title": "Legg til et telefonnummer",
     "text": [
-      "En eier eller administrator i organisasjonen legger til et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Legg til nummer</strong>. Velg landet der du vil ha nummeret, og virksomheten som søker om det. Hvis et nummer støtter både anrop og SMS, er dette alternativet forhåndsvalgt. Avhengig av tilbudet kan du også velge bare anrop eller bare SMS. Velg deretter blant tilgjengelige mobilnumre, lokale numre, nasjonale numre og grøntnummer.",
-      "Sjekk hvilken forretningsadresse og hvilke dokumenter landet krever for denne nummertypen. Etter eventuell godkjenning velger du et ledig nummer og sjekker månedsprisen for typen før du bekrefter.",
+      "En eier eller administrator i organisasjonen legger til et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Legg til nummer</strong>. Velg landet der du vil ha nummeret, og virksomheten som søker om det.",
+      "Søk etter landet ved navn. Hvert treff viser flagget, nummertypene som tilbys, og ikoner med tekst for samtaler eller SMS. Som standard vises land som godtar virksomhetens nåværende adresse for minst én nummertype. Slå på <strong>Vis alle land</strong> over listen for også å se land som krever lokal adresse, eller der reglene ennå ikke er bekreftet.",
+      "Hvis et nummer støtter både anrop og SMS, er dette alternativet forhåndsvalgt. Avhengig av tilbudet kan du også velge bare anrop eller bare SMS. Velg deretter blant tilgjengelige mobilnumre, lokale numre, nasjonale numre og grøntnummer.",
+      "Sjekk hvilken forretningsadresse og hvilke dokumenter landet krever for denne nummertypen. Oppgi virksomhetens fysiske adresse. Hvis du blir bedt om dokumentasjon på adressen, legger du den ved som en egen fil. Du kan bruke et eksisterende registreringsdokument for samme virksomhet på nytt hvis det valgte landet godtar det.",
+      "Før godkjenning viser <strong>Forhåndsvisning av numre</strong> opptil tre eksempler. Forhåndsvisningen reserverer ingen numre. Etter eventuell godkjenning kan du velge blant alle ledige numre som passer når du kjøper. Sjekk månedsprisen før du bekrefter.",
       "Anrop er slått av i starten. For å bruke anrop må du velge særskilt hvem som svarer, og godkjenne betaling for anrop. Hvis nummeret mottar SMS, velger du teamet og deretter <strong>Clients-innboksen</strong> eller en agent under <strong>Hvor skal innkommende tekstmeldinger gå?</strong>."
     ],
     "steps": [

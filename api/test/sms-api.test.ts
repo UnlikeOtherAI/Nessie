@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { SmsDirectorySchema, SmsInventorySchema, SmsRegisterLookupSchema, SmsStatusSchema } from '@nessie/schemas'
+import { SmsCountryChoicesSchema, SmsDirectorySchema, SmsInventorySchema, SmsRegisterLookupSchema, SmsStatusSchema } from '@nessie/schemas'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 import { lockSmsNumber } from '@nessie/team-admin'
 
@@ -16,6 +16,15 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
       hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
     assert.equal((await fixture.app.inject({ url: '/api/sms/status' })).statusCode, 401)
     assert.equal((await fixture.app.inject({ url: '/api/sms/directory', headers: member })).statusCode, 403)
+    const choicesUrl = '/api/sms/countries/CZ/choices'
+    assert.equal((await fixture.app.inject({ url: choicesUrl, headers: member })).statusCode, 403)
+    assert.equal((await fixture.app.inject({ url: '/api/sms/countries/cz/choices', headers: owner })).statusCode, 400)
+    const choices = await fixture.app.inject({ url: choicesUrl, headers: owner })
+    assert.equal(choices.statusCode, 200)
+    assert.deepEqual(SmsCountryChoicesSchema.parse(choices.json().data), { country: 'CZ', incomplete: true, types: [
+      { numberType: 'mobile', addressPolicy: 'unknown', sms: true, voice: false },
+      { numberType: 'national', addressPolicy: 'unknown', sms: false, voice: true },
+    ] })
     const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers: owner })).json().data)
     assert.equal(directory.numbers[0]?.agentName, null)
     assert.equal(directory.applications[0]?.verification.state, 'not-required')

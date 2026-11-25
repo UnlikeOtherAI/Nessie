@@ -1,3 +1,4 @@
+import { selectNumberCountry } from './select-country.mjs'
 import assert from 'node:assert/strict'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -56,7 +57,7 @@ try {
       await page.getByRole('heading', { name: 'Phone numbers', exact: true }).waitFor()
       assert.equal(await page.getByText('Sample data', { exact: true }).count(), 0, 'Ordinary production rendering')
       await page.getByRole('button', { name: 'Add number', exact: true }).click()
-      await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+      await selectNumberCountry(page, 'GB')
       // One business with an approved application: nothing to choose, so the number step opens.
       await page.getByRole('dialog').getByRole('button', { name: 'Next', exact: true }).click()
       const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })

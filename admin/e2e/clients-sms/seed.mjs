@@ -16,15 +16,16 @@ const verification = () => ({ state: 'not-required', mode: 'manual', url: null, 
 export const businessFields = (business) => {
   const [first = '', ...rest] = business.representative.split(' ')
   return Object.fromEntries(Object.entries({ business_name: business.name,
-    business_registration_number: business.registration, business_website: business.website,
+    business_registration_number: business.registration, business_id: business.registration,
+    business_website: business.website,
     first_name: first, last_name: rest.join(' '), email: business.email }).filter(([, value]) => value))
 }
 /** A seeded application already carries its answers; a new one starts empty and is prefilled by the form. */
-export const makeApplication = (id, business, country, status = 'draft', fields = businessFields(business)) => ({
-  id, revision: 1, businessId: business.id, country, numberType: 'mobile', status,
-  fields: Object.fromEntries(Object.entries(fields).filter(([key]) => requirements(country)
+export const makeApplication = (id, business, country, status = 'draft', numberType = 'mobile', fields = businessFields(business)) => ({
+  id, revision: 1, businessId: business.id, country, numberType, status,
+  fields: Object.fromEntries(Object.entries(fields).filter(([key]) => requirements(country, numberType)
     .some((row) => row.key === key && row.type !== 'document'))),
-  documentIds: [], requirements: requirements(country), contactEmail: null, operation: null,
+  documentIds: [], requirements: requirements(country, numberType), contactEmail: null, operation: null,
   issues: [], submittedAt: status === 'draft' ? null : now, updatedAt: now, validUntil: null,
   numberId: null, verification: verification(), history: [{ at: now, status, detail: 'Sample application created.' }],
 })

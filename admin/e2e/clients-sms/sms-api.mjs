@@ -1,5 +1,5 @@
 import { sampleQuote } from './quotes.mjs'
-import { sampleStock, stockNumbers } from './stock.mjs'
+import { sampleStock, stockAddressPolicy, stockNumbers } from './stock.mjs'
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
 import { eligibility } from './requirements.mjs'
@@ -76,9 +76,10 @@ export const createSmsApi = () => {
   const readInventory = (application, query = new URLSearchParams()) => {
     if (application.status !== 'approved') throw error('Approval required.', 409)
     const { country, numberType } = application
-    const stock = sampleStock.find((row) => row.country === country && row.numberType === numberType)
+    const matches = sampleStock.filter((row) => row.country === country && row.numberType === numberType)
+    const stock = matches[0]
     if (!stock) throw error('No quote available for this number type.', 409)
-    const numbers = stockNumbers(stock).filter((row) => !taken.has(row.number)
+    const numbers = matches.flatMap(stockNumbers).filter((row) => !taken.has(row.number)
       && !state.numbers.some((owned) => owned.number === row.number)
       && (query.get('allowCalls') !== 'true' || row.voice)
       && row.number.replace(/\D/g, '').includes(query.get('digits') ?? ''))
@@ -174,6 +175,11 @@ export const createSmsApi = () => {
         .filter((row) => !taken.has(row.number) && !state.numbers.some((owned) => owned.number === row.number))
       return { numbers, incomplete: id === 'FR' }
     }
+    if (resource === 'countries' && operation === 'choices') {
+      return { country: id, incomplete: id === 'FR', types: sampleStock.filter((row) => row.country === id)
+        .map((row) => ({ numberType: row.numberType, sms: row.sms,
+          voice: row.voice === true, addressPolicy: stockAddressPolicy(row) })) }
+    }
     if (resource === 'countries') return id
       ? eligibility(undefined, [], query.get('numberType') ?? 'mobile').find((row) => row.country === id)
       : eligibility(undefined, [])
@@ -241,8 +247,7 @@ export const createSmsApi = () => {
           .find((row) => row.country === body.country)
         if (choice.applicationId) return { id: choice.applicationId }
         if (body.newBusiness) state.businesses.push(business)
-        const application = makeApplication(randomUUID(), business, body.country, 'draft', {})
-        application.numberType = body.numberType ?? 'mobile'
+        const application = makeApplication(randomUUID(), business, body.country, 'draft', body.numberType, {})
         state.applications.push(application)
         return { id: application.id }
       }
@@ -354,7 +359,7 @@ export const createSmsApi = () => {
         if (body.contactEmail !== undefined) application.contactEmail = body.contactEmail
         if (body.registeredCountry) business.country = body.registeredCountry
         if (business.provisional) Object.assign(business, { name: body.fields.business_name ?? '',
-          registration: body.fields.business_registration_number ?? '',
+          registration: body.fields.business_registration_number ?? body.fields.business_id ?? '',
           representative: [body.fields.first_name, body.fields.last_name].filter(Boolean).join(' '),
           website: body.fields.business_website ?? '', email: body.fields.email ?? '' })
       } else if (operation === 'submit') {
@@ -419,12 +424,20 @@ export const createSmsApi = () => {
       evaluationFeedback.clear()
       billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
+      if (scenario === 'country-picker') {
+        const [austrian, czech] = state.businesses
+        Object.assign(austrian, { name: 'Sample Vienna business', country: 'AT' })
+        const germanAddress = { ...czech.addresses[0], id: 'b1f0c2d3-1111-4aaa-8bbb-000000000003',
+          country: 'DE', city: 'Berlin', street: 'Beispielstraße 1', postalCode: '10115' }
+        czech.addresses.push(germanAddress)
+        austrian.addresses.push({ ...germanAddress, id: 'b1f0c2d3-1111-4aaa-8bbb-000000000004', state: 'dispatching' })
+      }
       if (scenario === 'capabilities') {
         requiresPayment = true
         const czech = state.businesses.find((row) => row.country === 'CZ')
         state.applications.find((row) => row.country === 'CZ' && row.businessId === czech.id).status = 'approved'
         for (const numberType of ['national', 'toll-free']) {
-          state.applications.push({ ...makeApplication(randomUUID(), czech, 'CZ', 'approved'), numberType })
+          state.applications.push(makeApplication(randomUUID(), czech, 'CZ', 'approved', numberType))
         }
       }
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)

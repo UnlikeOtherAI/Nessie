@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Find phone numbers your business can apply for",
+  "changes": [
+    "In Add number, search for a country to see its available services and number types. Turn on Show all countries to include places that require another address or whose requirements have yet to be confirmed. Preview numbers shows examples from the current inventory.",
+    "You can apply for a Czech national or toll-free number with the business details Twilio requests. When another country accepts a registration file you have already supplied for the same company, Nessie can reuse that file with the registration details you enter on the new application."
+  ]
+}
