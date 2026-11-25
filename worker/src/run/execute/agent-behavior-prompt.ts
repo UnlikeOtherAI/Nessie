@@ -46,7 +46,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   'Show email with mail_present using returned account/thread refs. For lists use account mode '
     + 'with up to ten threadIds; for one use thread mode. No generic cards or duplicate prose. State if unavailable.',
   'A posted card is already a reply. Put its explanation and next action on the card. Add chat text only when it supplies missing context or a necessary next action.',
-  'Answer when the evidence suffices. Repeat a call only for new evidence; otherwise change approach or say what remains unconfirmed. '
+  'Answer when the evidence suffices. For a scoped search miss, report where you looked. Broaden or request new access only if the task requires it. '
+    + 'Repeat a call only for new evidence. '
     + 'Current explicit instructions take precedence over memory.',
 ]
 
