@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { PhoneNumberType } from '@nessie/schemas'
-import { phoneOffersForCountry, SmsDigits } from '@nessie/team-admin'
+import { phoneCountryChoices, phoneOffersForCountry, SmsDigits } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   lookupSmsBusinessRegister, readSmsAdminDirectory, readSmsCountries, readSmsEligibility, readSmsInventory,
@@ -35,6 +35,12 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
   app.get('/api/sms/countries', async (request, reply) => {
     if (!await admit(request, reply)) return reply
     return operation(reply, readSmsCountries)
+  })
+  app.get('/api/sms/countries/:country/choices', async (request, reply) => {
+    if (!await admit(request, reply)) return reply
+    const params = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/) }), request.params, reply, 'params')
+    if (!params) return reply
+    return operation(reply, (runtime) => phoneCountryChoices(runtime.provider, params.country))
   })
   app.get('/api/sms/countries/:country/numbers', async (request, reply) => {
     if (!await admit(request, reply)) return reply

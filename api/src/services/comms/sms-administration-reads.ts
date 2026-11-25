@@ -1,7 +1,7 @@
 import { PhoneNumberType, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   readSmsDirectory, resolveSelectedTeamManagement, readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion,
-  phoneCountries, phoneDiscoveryContext, phoneInventory, smsBusinessAddressPolicy, smsCountryGuidance,
+  phoneCountries, phoneDiscoveryContext, phoneInventory, smsCountryAddressPolicyReader, smsCountryGuidance,
   smsCustomerQuotes, smsRegulations, smsRegulatoryRequirements,
   SmsDomainError, type SmsActor, type CommsSmsRuntime,
 } from '@nessie/team-admin'
@@ -83,13 +83,14 @@ export const readSmsEligibility = async (runtime: CommsSmsRuntime, countryCode: 
   const country = (await phoneCountries(provider)).find((item) => item.country === countryCode)
   if (!country) throw new SmsDomainError('NOT_FOUND', 404)
   let requirements: ReturnType<typeof smsRegulatoryRequirements>['requirements'] = []
-  let addressPolicy: Awaited<ReturnType<typeof smsBusinessAddressPolicy>> = 'unknown'
+  const readPolicy = smsCountryAddressPolicyReader(provider, country.country)
+  let addressPolicy: Awaited<ReturnType<typeof readPolicy>> = 'unknown'
   let state = 'unknown'
   try {
     const regulations = await smsRegulations(provider, country.country, numberType)
+    if (regulations.length <= 1) addressPolicy = await readPolicy(numberType, regulations[0] ?? null)
     if (regulations.length === 1) {
       requirements = smsRegulatoryRequirements(regulations[0]!).requirements
-      addressPolicy = await smsBusinessAddressPolicy(provider, regulations[0]!)
       state = 'application'
     } else if (!regulations.length && numberType === 'mobile' && await runtime.noBundleRequired(country.country)) {
       state = 'ready'

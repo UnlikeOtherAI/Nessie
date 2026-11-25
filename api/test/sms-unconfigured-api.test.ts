@@ -15,10 +15,11 @@ test('a server without the SMS provider says so before any administration check'
       hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
     assert.equal((await fixture.app.inject({ url: '/api/sms/status' })).statusCode, 401)
     assert.equal((await fixture.app.inject({ url: '/api/sms/directory' })).statusCode, 401)
+    assert.equal((await fixture.app.inject({ url: '/api/sms/countries/GB/choices' })).statusCode, 401)
     // A member is refused for the same reason as an owner: there is nothing to administer yet,
     // and the answer does not depend on who asked.
     for (const headers of [owner, member]) {
-      for (const url of ['/api/sms/directory', '/api/sms/countries', '/api/sms/countries/GB',
+      for (const url of ['/api/sms/directory', '/api/sms/countries', '/api/sms/countries/GB', '/api/sms/countries/GB/choices',
         `/api/sms/applications/${fixture.application.id}/inventory`, `/api/sms/teams/${fixture.team.id}`]) {
         const response = await fixture.app.inject({ url, headers })
         assert.equal(response.statusCode, 503, url)
