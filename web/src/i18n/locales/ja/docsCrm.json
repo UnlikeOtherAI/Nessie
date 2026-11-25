@@ -58,6 +58,7 @@
   "businesses": {
     "title": "法人と拠点",
     "text": [
+      "一覧の下にあるボタンを使うと、チームの他の企業や拠点を表示できます。",
       "<strong>企業</strong> › <strong>すべて</strong>に進み、<strong>企業を追加</strong>を押します。法人の記録には、<strong>詳細</strong>、<strong>次のステップ</strong>、<strong>関係</strong>があります。CRMに対応する記録の種類が設定されていれば、<strong>人</strong>と<strong>所在地</strong>にその法人の担当者と拠点が表示されます。<strong>所在地</strong>の下の<strong>所在地を追加</strong>で、店舗、オフィス、拠点を記録します。",
       "<strong>関係</strong>を開くと、既存の記録の表示またはリンクができます。各<strong>関係</strong>は1文で表示され、誰が誰と関係しているかがわかります。例：<strong>連絡先 → 勤務先 → Harbour Bakery</strong>。<strong>連絡先から選択</strong>を押して人を選び、<strong>レコードをリンク</strong>を押す前に<strong>これでリンクされます</strong>を確認します。<strong>変更</strong>を押すと検索をやり直せます。<strong>キャンセル</strong>を押すと、リンクを追加せずに閉じます。関係によっては、先に記録の種類を選べます。<strong>リンク解除</strong>は、リンクだけを削除し、記録は残します。関係の名前と記録の種類は、CRMから提供されます。同じ名前の定義があるとリンクは別々に管理されるため、下にリンクされた記録を確認してください。どの定義を使うべきか迷う場合は、CRMの管理者に確認してください。現在の種類のすべての記録を見るには、<strong>詳細</strong> → <strong>レコード一覧を開く</strong>を開きます。"
     ]

@@ -7,6 +7,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import { crmFieldsPath, useCrmDirectory, useCrmRecordSchemas } from '../../../../facades/comms-crm/records'
 import { crmObjectsPath, useCrmCatalog } from '../../../../facades/comms-crm/profiles'
+import { firstPageParams, pagedListParamNames } from '../../../../facades/pagination/cursor-trail'
 import { CreateCrmRecordDialog } from './CreateCrmRecordDialog'
 import { directoryColumns, directoryScopeKey, type DirectoryRecord } from './directory-columns'
 import { DataTable } from '../../../shared/DataTable'
@@ -40,6 +41,8 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const teams = (authorities.data?.teams ?? []).filter((team) =>
     authorities.data?.authorities.some((row) => row.teamId === team.id),
   )
+  // Paging requires a team even when the only available CRM has no picker.
+  const directoryTeamId = teamId || (teams.length === 1 ? teams[0]?.id ?? '' : '')
   const fixed = Boolean(route.teamId)
   const authority = authorities.data?.authorities.find(
     (row) =>
@@ -48,8 +51,10 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const authorityScope = authority ? { provider: authority.provider, teamId: authority.teamId } : null
   const catalog = useCrmCatalog(authorityScope)
   const object = catalog.data?.objects.find((item) => item.id === route.objectId)
-  const list = useCrmDirectory(kind, teamId, search, object?.id, {
-    enabled: kind !== 'objects' || Boolean(role || object),
+  const list = useCrmDirectory(kind, directoryTeamId, search, object?.id, {
+    enabled: Boolean(teamId || !authorities.isPending) && (kind !== 'objects' || Boolean(role || object)),
+    // Existing explicit-team links carry their team in the URL and may predate scope.
+    scope: teamId && !params.has('scope') ? undefined : directoryTeamId || undefined,
     role, recordState,
   })
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === me?.context.teamId)
@@ -79,10 +84,9 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const update = (key: string, value: string) =>
     setParams(
       (previous) => {
-        const next = new URLSearchParams(previous)
+        const next = firstPageParams(previous, pagedListParamNames(''))
         if (value) next.set(key, value)
         else next.delete(key)
-        for (const name of ['cursor', 'page', 'direction', 'trail']) next.delete(name)
         return next
       },
       { replace: true },
@@ -220,23 +224,27 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                   rows={list.items}
                 />
               )}
-              {!teamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
+              {!directoryTeamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
                 <p className="text-sm text-[color:var(--tx3)]">{t('fields.chooseTeamToContinue')}</p>
               ) : null}
             </>
           )}
         </div>
       </PageBody>
-      {!objectIndex && list.items.length > 0 ? <PageFooter><PaginationFooter
-                canNext={list.canNext}
-                canPrevious={list.canPrevious}
-                label={list.label}
-                onPageChange={list.onPageChange}
-                onPageSizeChange={list.onPageSizeChange}
-                page={list.page}
-                pageCount={list.pageCount}
-                pageSize={list.pageSize}
-              /></PageFooter> : null}
+      {!objectIndex && (list.items.length > 0 || list.canNext || list.canPrevious) ? (
+        <PageFooter>
+          <PaginationFooter
+            canNext={list.canNext}
+            canPrevious={list.canPrevious}
+            label={list.label}
+            onPageChange={list.onPageChange}
+            onPageSizeChange={list.onPageSizeChange}
+            page={list.page}
+            pageCount={list.pageCount}
+            pageSize={list.pageSize}
+          />
+        </PageFooter>
+      ) : null}
     </div>
   )
 }

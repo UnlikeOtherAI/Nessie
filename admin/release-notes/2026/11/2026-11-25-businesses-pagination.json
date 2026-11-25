@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Browse all businesses in your team's CRM",
+  "changes": ["Use Next and Previous below Businesses to browse beyond the first page of records."]
+}
