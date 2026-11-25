@@ -49,7 +49,7 @@ const record = (value: unknown): Record<string, unknown> =>
  * (see `services/tools.ts`); we mirror that here so MCP-emitted rows compose
  * with builtin/custom rows under the same unique constraint.
  */
-const toRegistryScopeKey = (
+export const toRegistryScopeKey = (
   organizationId: string,
   scopeType: McpServerScopeType,
   scopeId: string,

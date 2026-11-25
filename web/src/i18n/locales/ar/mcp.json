@@ -143,11 +143,13 @@
     "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Google وOdoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn وSlack وTwilio وWhatsApp Business وGoogle Ads.",
     "supported": {
       "heading": "كل تطبيق يدعمه Nessie",
-      "body": "افتح <strong>Apps</strong> واختر <strong>Verified by Nessie</strong>. تحت <strong>Every app Nessie supports</strong> يمكنك البحث في كل خدمة يتصل بها Nessie، ويعرض <strong>Load more</strong> بقية القائمة. تشير <strong>Made by Nessie</strong> إلى تطبيق يشغّله Nessie بنفسه، و<strong>Built into Nessie</strong> إلى أحد موصّلات Nessie الخاصة، و<strong>Reviewed by Nessie</strong> إلى موصّل المورّد نفسه: تحقّق Nessie من أن المورّد ينشره ومن طريقة تسجيل الدخول، لكنه لم يجرّبه بحساب حقيقي."
+      "body": "افتح <strong>Apps</strong> واختر <strong>Verified by Nessie</strong>. تحت <strong>Every app Nessie supports</strong> يمكنك البحث في كل خدمة يتصل بها Nessie، ويعرض <strong>Load more</strong> بقية القائمة. تشير <strong>Made by Nessie</strong> إلى تطبيق يشغّله Nessie بنفسه، و<strong>Built into Nessie</strong> إلى أحد موصّلات Nessie الخاصة، و<strong>Reviewed by Nessie</strong> إلى موصّل المورّد نفسه: تحقّق Nessie من أن المورّد ينشره ومن طريقة تسجيل الدخول، لكنه لم يجرّبه بحساب حقيقي.",
+      "audience": "عند ربط تطبيق، حدّد مَن يمكنه استخدام الحساب. اختر «مخصص» لإضافة أشخاص أو مشاريع أو جميع المشاريع. يمكنك تعديل الاختيار لاحقًا من تبويب حسابات التطبيق.",
+      "required": "يربط كل عضو حسابًا شخصيًا بكل تطبيق مطلوب. يمكن لمسؤول الفريق إلزام الفريق بربط تطبيق، ويمكن لمسؤول المؤسسة إلزام المؤسسة أو مشروع بأكمله. عند تسجيل الدخول أو تحديث الصفحة، اختر «ربط» بجانب كل تطبيق مطلوب. تظهر أرقام الأولوية الأصغر أولًا."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
+      "purpose": "يمكن للوكلاء قراءة سجلات Odoo وإنشاؤها وتعديلها وحذفها وفق صلاحيات حسابك. توافق أنت على كل تغيير.",
       "where": "افتح <strong>Apps</strong>، وابحث عن رف <strong>Verified by Nessie</strong>، ثم اختر <strong>Odoo</strong>. راجع التفاصيل واختر من يمكنه استخدام الاتصال، ثم أكّد <strong>Connect Odoo</strong>.",
       "before": "استخدم Odoo 19 أو إصداراً أحدث مع إتاحة الوصول إلى الواجهة البرمجية الخارجية. إذا كنت تستخدم Odoo Online، فتحتاج إلى خطة Custom. أنشئ مفتاح API من <strong>Preferences → Account Security → New API Key</strong>. راجع <odooApi>دليل Odoo لواجهة JSON-2 الخارجية</odooApi>. جهّز عنوان موقع Odoo عبر HTTPS. أضف اسم قاعدة البيانات فقط إذا كان خادمك يتطلبه.",
       "steps": [
@@ -155,7 +157,7 @@
         "في اتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في العمليات التي تتم نيابةً عنك. أدخل عنوان موقع Odoo عبر HTTPS واسم قاعدة البيانات الاختياري ومفتاح API، ثم اختر <strong>Save key</strong>.",
         "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
       ],
-      "goodToKnow": "أدخل مفتاح API في الحقل المقنّع فقط، ولا ترسله في محادثة. يمكن للوكلاء قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع وفق صلاحيات حساب Odoo، ولا يمكنهم تغيير سجلات Odoo. من <strong>Accounts</strong> يمكنك إعادة الاتصال أو تحديثه أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>."
+      "goodToKnow": "أدخل مفتاح API في الحقل المقنّع فقط، ولا ترسله في محادثة. من <strong>Accounts</strong> يمكنك إعادة الاتصال أو تحديثه أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: ‏Gmail وCalendar وDrive وDocs وSheets وSlides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "اربط Google Analytics 4 لكي يتمكن الوكيل من قراءة تفاصيل المواقع والتقارير والنشاط المباشر. تطلب Nessie صلاحية القراءة فقط.",
+      "purpose": "اقرأ تقارير GA4 وأدِر المواقع ومصادر البيانات والأحداث الرئيسية والتعريفات المخصّصة.",
       "where": "افتح <strong>Apps</strong>، وابحث عن رف <strong>Verified by Nessie</strong>، ثم اختر <strong>Google Analytics</strong>. راجع التفاصيل واختر من يمكنه استخدام الاتصال، ثم أكّد <strong>Connect Google Analytics</strong>.",
       "before": "سجّل الدخول بحساب Google لديه صلاحية قراءة مواقع GA4 المطلوبة. إذا لم يتوفر تسجيل الدخول، فاطلب من مسؤول Nessie إعداد اتصال Google Analytics.",
       "steps": [
-        "سجّل الدخول إلى Google ووافق على صلاحية القراءة فقط في Google Analytics.",
+        "سجّل الدخول إلى Google وراجع الأذونات. أعد ربط حساب القراءة فقط للسماح بالتعديل.",
         "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
       ],
-      "goodToKnow": "لا يمكن للاتصال تغيير إعدادات Analytics أو بياناته. من <strong>Accounts</strong> يمكنك تحديث الوصول أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>. لا يشارك اتصال المشروع أو القناة تسجيل الدخول إلى Google الخاص بك؛ يجب على كل شخص يستخدمه في عملياته ربط حساب Google الخاص به."
+      "goodToKnow": "من <strong>Accounts</strong> يمكنك تحديث الوصول أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>. لا يشارك اتصال المشروع أو القناة تسجيل الدخول إلى Google الخاص بك؛ يجب على كل شخص يستخدمه في عملياته ربط حساب Google الخاص به."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
       ],
       "goodToKnow": "لا يستطيع الوكلاء تغيير حملة أو عرض سعر أو ميزانية، وتطبّق Google أذونات الحساب الذي سجّل الدخول. اذكر التواريخ والحملات التي تقصدها، مثل النقرات والتكلفة لكل حملة خلال آخر 30 يومًا."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "افتح Stripe في التطبيقات وأدخل مفتاح Stripe مقيّدًا. حدّد أذونات القراءة والكتابة في Stripe. يطلب Nessie موافقتك على كل تغيير، بما في ذلك ردّ الأموال. مفاتيح الوضع الفعلي للقراءة فقط. استخدم مفتاح بيئة الاختبار لإجراء تغييرات."
     }
   }
 }

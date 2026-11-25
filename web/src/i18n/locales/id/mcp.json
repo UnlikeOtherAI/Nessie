@@ -143,11 +143,13 @@
     "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business, dan Google Ads.",
     "supported": {
       "heading": "Setiap aplikasi yang didukung Nessie",
-      "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan."
+      "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan.",
+      "audience": "Saat menghubungkan aplikasi, pilih siapa yang dapat menggunakan akun. Pilihan khusus memungkinkan Anda menambahkan orang, proyek, atau semua proyek. Akses dapat diubah nanti di tab akun aplikasi.",
+      "required": "Setiap anggota menghubungkan akun pribadi ke setiap aplikasi wajib. Admin tim dapat mewajibkan aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Setelah masuk atau memuat ulang halaman, pilih Hubungkan di samping setiap aplikasi wajib. Nomor prioritas yang lebih kecil ditampilkan lebih dahulu."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
+      "purpose": "Agen dapat membaca, membuat, mengubah, dan menghapus catatan Odoo sesuai izin akun Anda. Anda menyetujui setiap perubahan.",
       "where": "Buka <strong>Apps</strong>, cari rak <strong>Verified by Nessie</strong>, lalu pilih <strong>Odoo</strong>. Tinjau detailnya, pilih siapa yang boleh menggunakan koneksi, lalu konfirmasikan <strong>Connect Odoo</strong>.",
       "before": "Gunakan Odoo 19 atau yang lebih baru dengan akses API eksternal. Odoo Online memerlukan paket Custom. Buat kunci API dari <strong>Preferences → Account Security → New API Key</strong>. Lihat <odooApi>panduan Odoo untuk API JSON-2 eksternal</odooApi>. Siapkan alamat HTTPS situs Odoo Anda. Tambahkan nama database hanya jika server Anda memerlukannya.",
       "steps": [
@@ -155,7 +157,7 @@
         "Untuk koneksi proyek atau kanal, pilih <strong>Shared key</strong> agar agen yang diberi akses dapat menggunakannya. <strong>Personal key</strong> hanya berfungsi dalam proses atas nama Anda. Masukkan alamat HTTPS situs Odoo, nama database jika diperlukan, dan kunci API, lalu pilih <strong>Save key</strong>.",
         "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
       ],
-      "goodToKnow": "Masukkan kunci API hanya ke kolom bermasker, jangan pernah dalam percakapan. Agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan sesuai izin akun Odoo, tetapi tidak dapat mengubah catatan Odoo. Di <strong>Accounts</strong>, Anda dapat menyambungkan ulang, menyegarkan, atau memutus akun. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>."
+      "goodToKnow": "Masukkan kunci API hanya ke kolom bermasker, jangan pernah dalam percakapan. Di <strong>Accounts</strong>, Anda dapat menyambungkan ulang, menyegarkan, atau memutus akun. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, dan Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Hubungkan Google Analytics 4 agar agen dapat membaca detail properti, laporan, dan aktivitas waktu nyata. Nessie meminta akses hanya-baca.",
+      "purpose": "Baca laporan GA4 dan kelola properti, aliran data, peristiwa utama, dan definisi kustom.",
       "where": "Buka <strong>Apps</strong>, cari rak <strong>Verified by Nessie</strong>, lalu pilih <strong>Google Analytics</strong>. Tinjau detailnya, pilih siapa yang boleh menggunakan koneksi, lalu konfirmasikan <strong>Connect Google Analytics</strong>.",
       "before": "Masuk dengan akun Google yang dapat membaca properti GA4 yang Anda perlukan. Jika tidak dapat masuk, minta administrator Nessie mengonfigurasi koneksi Google Analytics.",
       "steps": [
-        "Masuk ke Google dan setujui akses hanya-baca ke Google Analytics.",
+        "Login ke Google dan tinjau izin. Hubungkan kembali akun hanya baca untuk mengizinkan perubahan.",
         "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
       ],
-      "goodToKnow": "Koneksi tidak dapat mengubah setelan atau data Analytics. Di <strong>Accounts</strong>, Anda dapat menyegarkan akses atau memutus koneksi. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>. Koneksi proyek atau kanal tidak membagikan login Google Anda; setiap orang yang prosesnya menggunakan koneksi ini harus menghubungkan akun Google mereka sendiri."
+      "goodToKnow": "Di <strong>Accounts</strong>, Anda dapat menyegarkan akses atau memutus koneksi. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>. Koneksi proyek atau kanal tidak membagikan login Google Anda; setiap orang yang prosesnya menggunakan koneksi ini harus menghubungkan akun Google mereka sendiri."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
       ],
       "goodToKnow": "Agen tidak dapat mengubah kampanye, bid, atau anggaran, dan Google menerapkan izin akun yang masuk. Sebutkan tanggal dan kampanye yang Anda maksud, misalnya klik dan biaya per kampanye selama 30 hari terakhir."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Di Aplikasi, buka Stripe dan masukkan kunci Stripe terbatas. Pilih izin baca dan tulis di Stripe. Nessie meminta persetujuan untuk setiap perubahan, termasuk pengembalian dana. Kunci produksi hanya dapat membaca data. Gunakan kunci sandbox untuk perubahan."
     }
   }
 }

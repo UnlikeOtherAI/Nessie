@@ -143,11 +143,13 @@
     "intro": "Nessie ponúka oficiálne konektory pre niektoré služby. Nájdete ich a môžete ich spravovať v <strong>Apps</strong>; tieto kroky opisujú Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business a Google Ads.",
     "supported": {
       "heading": "Všetky aplikácie, ktoré Nessie podporuje",
-      "body": "Otvorte <strong>Apps</strong> a vyberte <strong>Verified by Nessie</strong>. V časti <strong>Every app Nessie supports</strong> vyhľadáte každú službu, ktorú Nessie pripája; <strong>Load more</strong> zobrazí zvyšok zoznamu. <strong>Made by Nessie</strong> označuje aplikáciu, ktorú Nessie prevádzkuje sama, <strong>Built into Nessie</strong> jeden z vlastných konektorov Nessie a <strong>Reviewed by Nessie</strong> vlastný konektor dodávateľa: Nessie overila, že ho dodávateľ zverejňuje a ako sa prihlásite, ale so skutočným účtom ho nevyskúšala."
+      "body": "Otvorte <strong>Apps</strong> a vyberte <strong>Verified by Nessie</strong>. V časti <strong>Every app Nessie supports</strong> vyhľadáte každú službu, ktorú Nessie pripája; <strong>Load more</strong> zobrazí zvyšok zoznamu. <strong>Made by Nessie</strong> označuje aplikáciu, ktorú Nessie prevádzkuje sama, <strong>Built into Nessie</strong> jeden z vlastných konektorov Nessie a <strong>Reviewed by Nessie</strong> vlastný konektor dodávateľa: Nessie overila, že ho dodávateľ zverejňuje a ako sa prihlásite, ale so skutočným účtom ho nevyskúšala.",
+      "audience": "Pri pripájaní aplikácie vyberte, kto môže účet používať. Vlastný výber umožňuje pridať ľudí, projekty alebo všetky projekty. Prístup môžete neskôr zmeniť na karte účtov aplikácie.",
+      "required": "Každý člen si ku každej povinnej aplikácii pripojí vlastný účet. Správca tímu môže nastaviť aplikáciu ako povinnú pre tím. Správca organizácie ju môže vyžadovať aj pre celú organizáciu alebo projekt. Po prihlásení alebo obnovení stránky vyberte pri každej povinnej aplikácii možnosť Pripojiť. Nižšie čísla priority sa zobrazujú skôr."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Pripojte účet Odoo, aby agent mohol čítať záznamy, napríklad kontakty, produkty a predajné objednávky. Pripojenie je iba na čítanie a prístup sa riadi oprávneniami účtu Odoo.",
+      "purpose": "Agenti môžu podľa oprávnení vášho účtu čítať, vytvárať, meniť a mazať záznamy v Odoo. Každú zmenu schvaľujete vy.",
       "where": "Otvorte <strong>Apps</strong>, nájdite poličku <strong>Verified by Nessie</strong> a vyberte <strong>Odoo</strong>. Skontrolujte podrobnosti, vyberte, kto môže pripojenie používať, a potvrďte <strong>Connect Odoo</strong>.",
       "before": "Použite Odoo 19 alebo novšie s prístupom k externému API. Odoo Online vyžaduje plán Custom. Vytvorte kľúč API v časti <strong>Preferences → Account Security → New API Key</strong>. Pozrite si <odooApi>príručku Odoo k externému JSON-2 API</odooApi>. Pripravte si HTTPS adresu webu Odoo. Názov databázy pridajte iba vtedy, ak ho server vyžaduje.",
       "steps": [
@@ -155,7 +157,7 @@
         "Pri pripojení projektu alebo kanála vyberte <strong>Shared key</strong>, aby ho mohli používať agenti s udeleným prístupom. <strong>Personal key</strong> funguje iba pri spusteniach vo vašom mene. Zadajte HTTPS adresu webu Odoo, voliteľný názov databázy a kľúč API, potom vyberte <strong>Save key</strong>.",
         "Po overení pripojenia Nessie bude pripravené pre vybrané publikum."
       ],
-      "goodToKnow": "Kľúč API zadávajte iba do maskovaného poľa, nikdy do konverzácie. Agenti môžu čítať záznamy, napríklad kontakty, produkty a predajné objednávky podľa oprávnení účtu Odoo, ale záznamy meniť nemôžu. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>."
+      "goodToKnow": "Kľúč API zadávajte iba do maskovaného poľa, nikdy do konverzácie. V <strong>Accounts</strong> môžete účet znova pripojiť, obnoviť alebo odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets a Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Pripojte Google Analytics 4, aby agent mohol čítať podrobnosti o vlastníctvach, prehľady a aktivitu v reálnom čase. Nessie žiada iba prístup na čítanie.",
+      "purpose": "Čítajte prehľady GA4 a spravujte vlastníctva, streamy údajov, kľúčové udalosti a vlastné definície.",
       "where": "Otvorte <strong>Apps</strong>, nájdite poličku <strong>Verified by Nessie</strong> a vyberte <strong>Google Analytics</strong>. Skontrolujte podrobnosti, vyberte, kto môže pripojenie používať, a potvrďte <strong>Connect Google Analytics</strong>.",
       "before": "Prihláste sa účtom Google, ktorý môže čítať potrebné vlastníctva GA4. Ak prihlásenie nie je dostupné, požiadajte správcu Nessie o nastavenie pripojenia Google Analytics.",
       "steps": [
-        "Prihláste sa do Google a schváľte prístup Google Analytics iba na čítanie.",
+        "Prihláste sa do Googlu a skontrolujte povolenia. Ak chcete povoliť úpravy, znova pripojte účet iba na čítanie.",
         "Po overení pripojenia Nessie bude pripravené pre vybrané publikum."
       ],
-      "goodToKnow": "Pripojenie nemôže meniť nastavenia ani údaje Analytics. V <strong>Accounts</strong> môžete obnoviť prístup alebo pripojenie odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>. Pripojenie projektu alebo kanála nezdieľa vaše prihlásenie do Googlu; každý, koho spustenia ho používajú, musí pripojiť vlastný účet Google."
+      "goodToKnow": "V <strong>Accounts</strong> môžete obnoviť prístup alebo pripojenie odpojiť. Osobné pripojenie je dostupné agentom vo vašich spusteniach, pokiaľ im prístup neodmietnete. Pri pripojení projektu alebo kanála povoľte prístup jednotlivým agentom v časti <strong>Agents with access</strong>. Pripojenie projektu alebo kanála nezdieľa vaše prihlásenie do Googlu; každý, koho spustenia ho používajú, musí pripojiť vlastný účet Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "V okne, ktoré sa otvorí, sa prihláste a povoľte prístup. Keď sa vrátite do Nessie, pripojenie je pripravené."
       ],
       "goodToKnow": "Agenti nemôžu zmeniť kampaň, ponuku ani rozpočet a Google uplatní oprávnenia účtu, ktorý sa prihlásil. Povedzte, aké dátumy a kampane myslíte, napríklad kliknutia a náklady podľa kampaní za posledných 30 dní."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "V aplikáciách otvorte Stripe a zadajte obmedzený kľúč Stripe. Oprávnenia na čítanie a zápis vyberte v Stripe. Každú zmenu vrátane vrátenia platby schvaľujete v Nessie. Produkčné kľúče slúžia iba na čítanie. Na zmeny použite kľúč testovacieho prostredia."
     }
   }
 }

@@ -143,11 +143,13 @@
     "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business agus Google Ads.",
     "supported": {
       "heading": "Gach aip a dtacaíonn Nessie léi",
-      "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas."
+      "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas.",
+      "audience": "Agus aip á nascadh agat, roghnaigh cé atá in ann an cuntas a úsáid. Le rogha shaincheaptha is féidir leat daoine, tionscadail nó gach tionscadal a chur leis. Is féidir an rochtain a athrú níos déanaí ar chluaisín cuntas na haipe.",
+      "required": "Nascann gach ball cuntas pearsanta le gach aip éigeantach. Is féidir le riarthóirí foirne aip a dhéanamh éigeantach don fhoireann. Is féidir le riarthóirí eagraíochta í a éileamh don eagraíocht nó do thionscadal freisin. Tar éis duit síniú isteach nó an leathanach a athnuachan, roghnaigh Nasc in aice le gach aip éigeantach. Taispeántar na huimhreacha tosaíochta is ísle ar dtús."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",
+      "purpose": "Is féidir le gníomhairí taifid Odoo a léamh, a chruthú, a athrú agus a scriosadh de réir cheadanna do chuntais. Ceadaíonn tusa gach athrú.",
       "where": "Oscail <strong>Apps</strong>, aimsigh an tseilf <strong>Verified by Nessie</strong>, agus roghnaigh <strong>Odoo</strong>. Athbhreithnigh na sonraí, roghnaigh cé a fhéadfaidh an nasc a úsáid, agus deimhnigh <strong>Connect Odoo</strong>.",
       "before": "Úsáid Odoo 19 nó níos nuaí le rochtain ar an API seachtrach. Teastaíonn plean Custom le haghaidh Odoo Online. Cruthaigh eochair API in <strong>Preferences → Account Security → New API Key</strong>. Féach ar <odooApi>threoir Odoo don API seachtrach JSON-2</odooApi>. Bíodh seoladh HTTPS do shuíomh Odoo réidh agat. Cuir ainm an bhunachair sonraí leis ach amháin má theastaíonn sé ó do fhreastalaí.",
       "steps": [
@@ -155,7 +157,7 @@
         "I gcás nasc tionscadail nó cainéil, roghnaigh <strong>Shared key</strong> ionas gur féidir le gníomhairí a bhfuil rochtain acu é a úsáid. Ní oibríonn <strong>Personal key</strong> ach i rith ar do shon. Cuir isteach seoladh HTTPS do shuíomh Odoo, ainm roghnach an bhunachair sonraí agus an eochair API, ansin roghnaigh <strong>Save key</strong>.",
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
-      "goodToKnow": "Cuir an eochair API isteach sa réimse folaithe amháin, ní i gcomhrá riamh. Is féidir le gníomhairí taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh de réir cheadanna an chuntais Odoo, ach ní féidir leo taifid a athrú. In <strong>Accounts</strong> is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>."
+      "goodToKnow": "Cuir an eochair API isteach sa réimse folaithe amháin, ní i gcomhrá riamh. In <strong>Accounts</strong> is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets agus Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Ceangail Google Analytics 4 ionas gur féidir le gníomhaire sonraí faoi airíonna, tuarascálacha agus gníomhaíocht fhíorama a léamh. Iarrann Nessie rochtain inléite amháin.",
+      "purpose": "Léigh tuarascálacha GA4 agus bainistigh airíonna, sruthanna sonraí, príomhtheagmhais agus sainmhínithe saincheaptha.",
       "where": "Oscail <strong>Apps</strong>, aimsigh an tseilf <strong>Verified by Nessie</strong>, agus roghnaigh <strong>Google Analytics</strong>. Athbhreithnigh na sonraí, roghnaigh cé a fhéadfaidh an nasc a úsáid, agus deimhnigh <strong>Connect Google Analytics</strong>.",
       "before": "Sínigh isteach le cuntas Google atá in ann na hairíonna GA4 atá uait a léamh. Mura bhfuil síniú isteach ar fáil, iarr ar riarthóir Nessie an nasc Google Analytics a chumrú.",
       "steps": [
-        "Sínigh isteach in Google agus ceadaigh rochtain inléite amháin ar Google Analytics.",
+        "Sínigh isteach in Google agus seiceáil na ceadanna. Athcheangail cuntas inléite amháin chun eagarthóireacht a cheadú.",
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
-      "goodToKnow": "Ní féidir leis an nasc socruithe ná sonraí Analytics a athrú. In <strong>Accounts</strong> is féidir leat an rochtain a athnuachan nó an nasc a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>. Ní chomhroinneann nasc tionscadail nó cainéil do shíniú isteach Google; ní mór do gach duine a n-úsáideann a rith an nasc a chuntas Google féin a cheangal."
+      "goodToKnow": "In <strong>Accounts</strong> is féidir leat an rochtain a athnuachan nó an nasc a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>. Ní chomhroinneann nasc tionscadail nó cainéil do shíniú isteach Google; ní mór do gach duine a n-úsáideann a rith an nasc a chuntas Google féin a cheangal."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
       ],
       "goodToKnow": "Ní féidir le gníomhairí feachtas, tairiscint ná buiséad a athrú, agus cuireann Google ceadanna an chuntais a shínigh isteach i bhfeidhm. Abair cé na dátaí agus na feachtais atá i gceist agat, mar shampla cliceanna agus costas in aghaidh an fheachtais le 30 lá anuas."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Oscail Stripe sna haipeanna agus cuir isteach eochair shrianta Stripe. Roghnaigh ceadanna léitheoireachta agus scríbhneoireachta in Stripe. Iarrann Nessie ort gach athrú a cheadú, aisíocaíochtaí san áireamh. Is don léamh amháin iad eochracha beo. Úsáid eochair ón timpeallacht tástála le haghaidh athruithe."
     }
   }
 }

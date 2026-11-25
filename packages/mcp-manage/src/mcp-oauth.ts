@@ -1,3 +1,5 @@
+import { connectorAccountSlug } from '@nessie/schemas'
+import { analyticsFullScopes } from './providers/google-analytics-consent.js'
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
 import { readOwnOAuthClient, resolveFixedOAuthClient } from './fixed-oauth-client.js'
 import {
@@ -90,6 +92,7 @@ export type OAuthSecretInput = {
   /** A service account's token: renewed by the client-credentials grant, with `scope`, not a refresh token. */
   grant?: 'client_credentials'
   scope?: string
+  analyticsScopes?: string[]
 }
 export type SecretStore = {
   put: (input: OAuthSecretInput) => Promise<string>
@@ -257,6 +260,9 @@ export const startOAuth = async (
       clientResolution: input.clientResolution, secretStore: input.secretStore,
     })
 
+    const analytics = connectorAccountSlug(catalogEntry.id) === 'google-analytics'
+    const scopes = analytics && instance.fullToolset
+      ? [...new Set([...destination.scopes, ...analyticsFullScopes])] : destination.scopes
     const pkce = generatePkcePair()
     const resource = parsed.resourceIndicator === false ? undefined : staticResourceIndicator(instance, catalogEntry)
     const transport = resolveInstanceTransport(instance, catalogEntry)
@@ -270,6 +276,7 @@ export const startOAuth = async (
       ...authority,
       expiresAt: Date.now() + STATE_TTL_MS,
       mode: 'static',
+      ...(analytics ? { requestedAnalyticsScopes: scopes } : {}),
       clientId, clientSecretRef, tokenEndpoint: destination.tokenUrl,
       redirectUri: callbackUrl,
       codeVerifier: pkce.verifier,
@@ -290,8 +297,8 @@ export const startOAuth = async (
     if (resource) {
       authUrl.searchParams.set('resource', resource)
     }
-    if (destination.scopes.length > 0) {
-      authUrl.searchParams.set('scope', destination.scopes.join(' '))
+    if (scopes.length > 0) {
+      authUrl.searchParams.set('scope', scopes.join(' '))
     }
     // The reviewed definition's own parameters, last: they replace anything a stored address carries.
     for (const [name, value] of Object.entries(destination.authorizationParams)) authUrl.searchParams.set(name, value)

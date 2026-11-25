@@ -23,6 +23,7 @@ import { admitConnectionAddress, remoteAddressConfigOf } from '../remote-address
 import { captureConnectionCapabilities } from './app-capabilities.js'
 import { builtinIntegrationOf } from './app-builtin-integration.js'
 import { deriveConnectionStatus } from './app-connections.js'
+import { connectorAccountSlug } from '@nessie/schemas'
 import { canManageAppConnectionScope } from './app-connection-management.js'
 import {
   chooseConnectStep,
@@ -40,6 +41,7 @@ import {
 } from './app-connect-errors.js'
 import { getStoreApp } from './app-store-detail.js'
 
+export { setAppConnectionAudience } from './app-connection-audience.js'
 export * from './app-connect-contract.js'
 export * from './app-connect-errors.js'
 
@@ -312,13 +314,18 @@ export const resolveConnection = async (
   scopeType: McpServerScopeType,
   scopeId: string,
   entry?: { defaultTransportConfig: unknown },
+  accountLabel = '',
+  customAudience?: ConnectAppInput['customAudience'],
 ): Promise<McpInstanceRow> => {
+  if (accountLabel && !connectorAccountSlug(catalogEntryId)) {
+    forbidden('This app does not support named accounts')
+  }
   const remote = remoteAddressConfigOf(entry?.defaultTransportConfig)
   const organizationId = ctx.actorContext.tenant.organizationId
-  const existing = await ctx.prisma.mcpServerInstance.findFirst({
-    where: { organizationId, catalogEntryId, scopeType, scopeId },
+  const lookup = () => ctx.prisma.mcpServerInstance.findFirst({
+    where: { organizationId, catalogEntryId, scopeType, scopeId, accountLabel },
   })
-  if (existing) {
+  const admitExisting = async (existing: McpInstanceRow) => {
     const allowed = await canStartOAuthForInstance(
       ctx.prisma,
       organizationId,
@@ -326,7 +333,7 @@ export const resolveConnection = async (
       existing,
       selectedTeamIdOf(ctx.actorContext.tenant),
       mcpRoleFromRoles(ctx.actorContext.actor.roles),
-    ctx.actorContext,
+      ctx.actorContext,
     )
     if (!allowed) forbidden('You do not have access to this connected account')
     if (remote) {
@@ -335,7 +342,9 @@ export const resolveConnection = async (
     }
     return existing
   }
-  if (!(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
+  const existing = await lookup()
+  if (existing) return admitExisting(existing)
+  if (scopeType !== 'custom' && !(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
     forbidden('You do not have permission to connect apps at this scope')
   }
   try {
@@ -343,13 +352,20 @@ export const resolveConnection = async (
       catalogEntryId,
       scopeType,
       scopeId,
+      ...(customAudience ? { customAudience } : {}),
       // Installing an app is not letting an agent use it (INSTALL vs ASSIGN). Set
       // only on create: an existing connection keeps the open rows it had.
       requiresExplicitToolGrant: true,
+      ...(accountLabel ? { accountLabel } : {}),
       ...(remote
         ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
     })
   } catch (error) {
+    if (error instanceof McpInstanceError && error.code === MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE) {
+      // A concurrent install may have claimed this name with different connection fields.
+      const winner = await lookup()
+      if (winner) return admitExisting(winner)
+    }
     // The transport guard quotes the address it refused. Every other install
     // refusal (locked, duplicate scope, integration-managed) names a label or
     // a caller-supplied id and travels as it is.
@@ -389,7 +405,9 @@ export const connectApp = async (
       `${app.displayName} connects on its own page in Nessie.`)
   }
 
-  const instance = await resolveConnection(ctx, entry.id, input.scopeType, input.scopeId, entry)
+  const instance = await resolveConnection(
+    ctx, entry.id, input.scopeType, input.scopeId, entry, input.accountLabel, input.customAudience,
+  )
   return { app, outcome: await runConnectHandshake(ctx, entry, instance, {
     // Connect is an explicit request to sign in, including when the scoped
     // account already exists. Refresh capabilities owns the ordinary probe.
@@ -441,6 +459,18 @@ export const reconnectAppConnection = async (
  * write, and this is the call site they belong on — a failed probe included,
  * because "unavailable" is exactly the fact a card needs.
  */
+export const setAppConnectionToolset = async (ctx: AppConnectContext, connectionId: string, full: boolean) => {
+  const { instance, entry } = await loadConnection(ctx, connectionId)
+  if (!connectorAccountSlug(entry.id)
+    || !(await canManageAppConnectionScope(ctx, instance.scopeType, instance.scopeId))) {
+    forbidden('You do not have permission to change the tools for this connected account')
+  }
+  await ctx.prisma.mcpServerInstance.update({
+    where: { id: connectionId, organizationId: ctx.actorContext.tenant.organizationId }, data: { fullToolset: full },
+  })
+  return { connectionId, fullToolset: full }
+}
+
 export const refreshAppConnectionCapabilities = async (
   ctx: AppConnectContext,
   connectionId: string,
@@ -456,6 +486,7 @@ export const refreshAppConnectionCapabilities = async (
     {
       probeUserId: ctx.actorContext.actor.actorId,
       probeTeamId: ctx.actorContext.tenant.teamId,
+      sourceActor: ctx.actorContext,
       secretResolver: ctx.secretResolver,
       managerFactory: ctx.managerFactory,
     },

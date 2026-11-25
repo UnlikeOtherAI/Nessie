@@ -1,4 +1,5 @@
 import {
+  connectorToolInMode,
   mcpRegistryDescriptorName,
   mcpRegistryDescriptorFingerprint,
   isMcpRegistryRowExposed,
@@ -30,6 +31,9 @@ export type RegistryRow = {
   grants: Array<{ agentId: string | null; config: unknown; state: string }>
   mcpInstanceId: string | null
   mcpInstance: {
+    catalogEntryId?: string
+    fullToolset?: boolean
+    accountLabel?: string
     credentialRef: string | null
     scopeType: string
     scopeId: string
@@ -93,7 +97,8 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstanceId: true,
   mcpInstance: {
     select: {
-      credentialRef: true, scopeType: true, scopeId: true, transportConfig: true, catalogueRevision: true,
+      catalogEntryId: true, fullToolset: true, accountLabel: true, credentialRef: true,
+      scopeType: true, scopeId: true, transportConfig: true, catalogueRevision: true,
       catalogEntry: { select: { label: true, name: true, organizationId: true, visibility: true,
         purposeDescriptor: true,
         integratedProducts: { select: { slug: true } }, authMethod: true,
@@ -134,6 +139,7 @@ export const loadFreshRegistryRow = async (
     ? freshAgent.toolPolicy as Record<string, boolean> : null
   const instance = fresh?.mcpInstance
   const current = Boolean(fresh && instance && freshAgent
+    && connectorToolInMode(instance.catalogEntryId, instance.fullToolset === true, expected.tool)
     && extractOriginalToolName(fresh) === expected.tool
     && descriptorFingerprint(fresh, expected.tool) === expected.fingerprint)
   const exposed = Boolean(current && fresh && instance && isMcpRegistryRowExposed(freshPolicy, fresh.id,

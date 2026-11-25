@@ -143,11 +143,13 @@
     "intro": "Nessie udostępnia oficjalne konektory do niektórych usług. Znajdziesz je i zarządzisz nimi w <strong>Apps</strong>; te kroki dotyczą Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
     "supported": {
       "heading": "Każda aplikacja obsługiwana przez Nessie",
-      "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie."
+      "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie.",
+      "audience": "Podczas łączenia aplikacji wybierz, kto może korzystać z konta. Wybór niestandardowy pozwala dodać osoby, projekty lub wszystkie projekty. Dostęp można później zmienić na karcie kont aplikacji.",
+      "required": "Każdy członek łączy własne konto z każdą wymaganą aplikacją. Administratorzy zespołu mogą wymagać aplikacji od zespołu, a administratorzy organizacji także od całej organizacji lub uczestników projektu. Po zalogowaniu lub odświeżeniu strony wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu są wyświetlane wyżej."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Połącz konto Odoo, aby agent mógł odczytywać rekordy, takie jak kontakty, produkty i zamówienia sprzedaży. Połączenie działa tylko do odczytu, a dostęp zależy od uprawnień konta Odoo.",
+      "purpose": "Agenci mogą odczytywać, tworzyć, zmieniać i usuwać rekordy Odoo zgodnie z uprawnieniami Twojego konta. Zatwierdzasz każdą zmianę.",
       "where": "Otwórz <strong>Apps</strong>, znajdź półkę <strong>Verified by Nessie</strong> i wybierz <strong>Odoo</strong>. Sprawdź szczegóły, wybierz, kto może używać połączenia, i potwierdź <strong>Connect Odoo</strong>.",
       "before": "Używaj Odoo 19 lub nowszego z dostępem do zewnętrznego API. Odoo Online wymaga planu Custom. Utwórz klucz API w sekcji <strong>Preferences → Account Security → New API Key</strong>. Zobacz <odooApi>przewodnik Odoo po zewnętrznym API JSON-2</odooApi>. Przygotuj adres HTTPS swojej witryny Odoo. Nazwę bazy danych podaj tylko wtedy, gdy wymaga jej serwer.",
       "steps": [
@@ -155,7 +157,7 @@
         "W przypadku połączenia projektu lub kanału wybierz <strong>Shared key</strong>, aby agenci z przyznanym dostępem mogli używać klucza. <strong>Personal key</strong> działa tylko w uruchomieniach w Twoim imieniu. Wpisz adres HTTPS witryny Odoo, opcjonalną nazwę bazy danych i klucz API, a następnie wybierz <strong>Save key</strong>.",
         "Po sprawdzeniu połączenia przez Nessie będzie ono gotowe dla wybranego odbiorcy."
       ],
-      "goodToKnow": "Wpisz klucz API wyłącznie w zamaskowanym polu, nigdy w rozmowie. Agenci mogą odczytywać rekordy, takie jak kontakty, produkty i zamówienia sprzedaży, zgodnie z uprawnieniami konta Odoo; nie mogą ich zmieniać. W <strong>Accounts</strong> możesz ponownie połączyć konto, odświeżyć je lub odłączyć. Połączenie osobiste jest dostępne dla agentów w Twoich uruchomieniach, o ile nie odmówiono dostępu. W przypadku połączenia projektu lub kanału przyznaj dostęp każdemu agentowi w sekcji <strong>Agents with access</strong>."
+      "goodToKnow": "Wpisz klucz API wyłącznie w zamaskowanym polu, nigdy w rozmowie. W <strong>Accounts</strong> możesz ponownie połączyć konto, odświeżyć je lub odłączyć. Połączenie osobiste jest dostępne dla agentów w Twoich uruchomieniach, o ile nie odmówiono dostępu. W przypadku połączenia projektu lub kanału przyznaj dostęp każdemu agentowi w sekcji <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Połącz Google Analytics 4, aby agent mógł odczytywać szczegóły usług, raporty i dane w czasie rzeczywistym. Nessie prosi o dostęp tylko do odczytu.",
+      "purpose": "Czytaj raporty GA4 i zarządzaj usługami, strumieniami danych, kluczowymi zdarzeniami i definicjami niestandardowymi.",
       "where": "Otwórz <strong>Apps</strong>, znajdź półkę <strong>Verified by Nessie</strong> i wybierz <strong>Google Analytics</strong>. Sprawdź szczegóły, wybierz, kto może używać połączenia, i potwierdź <strong>Connect Google Analytics</strong>.",
       "before": "Zaloguj się na konto Google, które ma dostęp do odczytu potrzebnych usług GA4. Jeśli logowanie jest niedostępne, poproś administratora Nessie o skonfigurowanie połączenia Google Analytics.",
       "steps": [
-        "Zaloguj się w Google i zatwierdź dostęp Google Analytics tylko do odczytu.",
+        "Zaloguj się w Google i sprawdź uprawnienia. Aby zezwolić na zmiany, połącz ponownie konto z dostępem tylko do odczytu.",
         "Po sprawdzeniu połączenia przez Nessie będzie ono gotowe dla wybranego odbiorcy."
       ],
-      "goodToKnow": "Połączenie nie może zmieniać ustawień ani danych Analytics. W <strong>Accounts</strong> możesz odświeżyć dostęp lub rozłączyć konto. Połączenie osobiste jest dostępne dla agentów w Twoich uruchomieniach, o ile nie odmówiono dostępu. W przypadku połączenia projektu lub kanału przyznaj dostęp każdemu agentowi w sekcji <strong>Agents with access</strong>. Połączenie projektu lub kanału nie udostępnia Twojego logowania Google; każda osoba, której uruchomienia z niego korzystają, musi połączyć własne konto Google."
+      "goodToKnow": "W <strong>Accounts</strong> możesz odświeżyć dostęp lub rozłączyć konto. Połączenie osobiste jest dostępne dla agentów w Twoich uruchomieniach, o ile nie odmówiono dostępu. W przypadku połączenia projektu lub kanału przyznaj dostęp każdemu agentowi w sekcji <strong>Agents with access</strong>. Połączenie projektu lub kanału nie udostępnia Twojego logowania Google; każda osoba, której uruchomienia z niego korzystają, musi połączyć własne konto Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Zaloguj się w oknie, które się otworzy, i zezwól na dostęp. Gdy wrócisz do Nessie, połączenie jest gotowe."
       ],
       "goodToKnow": "Agenci nie mogą zmienić kampanii, stawki ani budżetu, a Google stosuje uprawnienia zalogowanego konta. Powiedz, o jakie daty i kampanie chodzi, na przykład kliknięcia i koszt według kampanii z ostatnich 30 dni."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "W aplikacjach otwórz Stripe i wpisz klucz Stripe z ograniczeniami. W Stripe wybierz uprawnienia do odczytu i zapisu. Nessie poprosi o zatwierdzenie każdej zmiany, w tym zwrotu środków. Klucze produkcyjne służą tylko do odczytu. Do zmian używaj klucza środowiska testowego."
     }
   }
 }

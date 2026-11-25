@@ -79,6 +79,7 @@ export const McpCatalogVisibilitySchema = z.enum(['private', 'public'])
 export type McpCatalogVisibility = z.infer<typeof McpCatalogVisibilitySchema>
 
 export const McpServerScopeTypeSchema = z.enum([
+  'custom',
   'system',
   'organization',
   'project',
@@ -245,7 +246,7 @@ export type McpWsTransportConfig = z.infer<typeof McpWsTransportConfigSchema>
  * `api` serves any reviewed API app definition (`@nessie/nessie-apps`), which
  * its transport carries; the others are hand-written providers.
  */
-export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics', 'api'])
+export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics', 'stripe', 'api'])
 export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
 /**
  * Catalogue ids code names directly. Each is also its row's `catalogId` in

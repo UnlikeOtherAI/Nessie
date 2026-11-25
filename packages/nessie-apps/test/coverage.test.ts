@@ -24,14 +24,14 @@ test('every supported service has exactly one manifest file, except the pending 
   for (const slug of PENDING) assert.ok(services.includes(slug), `${slug} is pending but not a supported service`)
 })
 
-test('the manifest kinds match the plan: 67 connectors, 17 API apps and the listed built-ins', () => {
+test('the original service list includes 66 vendor connectors and Stripe’s native connection', () => {
   const kinds = (kind: string) => MANIFEST.entries.filter((entry) => entry.kind === kind).map((entry) => entry.slug)
   const listed = new Set(services)
-  assert.equal(kinds('connector').filter((slug) => listed.has(slug)).length, 67)
+  assert.equal(kinds('connector').filter((slug) => listed.has(slug)).length, 66)
   assert.equal(kinds('api').length, 17)
   assert.deepEqual(kinds('builtin').sort(), ['gmail', 'google-calendar', 'google-docs', 'google-drive', 'google-meet',
     'google-sheets', 'google-slides', 'microsoft-excel', 'microsoft-teams', 'onedrive', 'outlook-calendar',
     'outlook-mail', 'sharepoint', 'slack'])
-  assert.deepEqual(kinds('first_party').sort(), ['google-analytics', 'odoo', 'xero'])
+  assert.deepEqual(kinds('first_party').sort(), ['google-analytics', 'odoo', 'stripe', 'xero'])
   assert.deepEqual(kinds('product').sort(), ['deep-crm', 'deep-water', 'deepsignal', 'deeptest'])
 })

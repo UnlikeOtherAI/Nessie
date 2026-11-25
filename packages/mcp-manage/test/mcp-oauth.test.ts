@@ -260,7 +260,7 @@ test('startOAuth uses the published client metadata document instead of register
   const registered: string[] = []
   const prisma = {
     ...localOAuthStanding(ORG_A, USER_A, TEAM_A),
-    mcpServerInstance: { findFirst: async () => baseInstance },
+    mcpServerInstance: { findMany: async () => [], findFirst: async () => baseInstance },
     mcpCatalogEntry: {
       findFirst: async () => ({
         ...oauthCatalogEntry,
@@ -1028,10 +1028,11 @@ test('operator client is available to fixed endpoint entries with no catalogue c
 
 test('Google Analytics uses the configured Google client with offline consent, PKCE and no resource', async () => {
   const store = createInMemoryStateStore()
-  const { prisma } = makePrismaStub({ catalogEntry: { ...oauthCatalogEntry,
+  const { prisma } = makePrismaStub({ instance: { ...baseInstance, catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006', fullToolset: true }, catalogEntry: { ...oauthCatalogEntry,
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006',
     authConfig: { method: 'oauth2',
       authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent',
-      tokenUrl: 'https://oauth2.googleapis.com/token', scopes: ['https://www.googleapis.com/auth/analytics.readonly'],
+      tokenUrl: 'https://oauth2.googleapis.com/token', scopes: ['https://www.googleapis.com/auth/analytics.readonly', 'https://www.googleapis.com/auth/analytics.edit'],
       clientSource: 'operator_or_instance', resourceIndicator: false },
     defaultTransportConfig: { transport: 'first_party', provider: 'google-analytics' },
   } })
@@ -1044,13 +1045,27 @@ test('Google Analytics uses the configured Google client with offline consent, P
   assert.equal(url.searchParams.get('client_id'), 'google-app')
   assert.equal(url.searchParams.get('access_type'), 'offline')
   assert.equal(url.searchParams.get('prompt'), 'consent')
-  assert.equal(url.searchParams.get('scope'), 'https://www.googleapis.com/auth/analytics.readonly')
+  const scopeNames = ['analytics.readonly', 'analytics.edit', 'analytics.manage.users', 'analytics.chatbot.read']
+  assert.deepEqual(url.searchParams.get('scope')?.split(' ').sort(),
+    scopeNames.map(name => 'https://www.googleapis.com/auth/' + name).sort())
   assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
   assert.equal(url.searchParams.has('resource'), false)
   assert.equal(url.searchParams.has('client_secret'), false)
   const state = await store.take(flow.state)
+  assert.deepEqual(state?.requestedAnalyticsScopes, url.searchParams.get('scope')?.split(' '))
+  assert.ok(state?.requestedAnalyticsScopes?.includes('https://www.googleapis.com/auth/analytics.manage.users'))
   assert.equal(state?.tokenEndpoint, 'https://oauth2.googleapis.com/token')
   assert.equal(JSON.stringify(state).includes('synthetic-client-secret'), false)
+  assert.ok(state)
+  await store.put(flow.state, state)
+  const secrets = makeSecretStore()
+  const readonly = 'https://www.googleapis.com/auth/analytics.readonly'
+  await completeOAuth({ prisma, store, state: flow.state, code: 'code',
+    callbackUrl: 'https://nessie.example/callback', resolveHost: publicResolver,
+    secretStore: secrets.store, managerFactory: offlineProbe(),
+    tokenExchange: stubTokenExchange({ accessToken: 'consented-token', scope: readonly }),
+  })
+  assert.deepEqual((secrets.lastInput as { analyticsScopes: string[] }).analyticsScopes, [readonly])
 })
 
 test('token endpoint invalid_client has a classified failure without reflecting provider text', async () => {

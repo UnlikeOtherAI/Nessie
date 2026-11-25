@@ -1,0 +1,46 @@
+{
+  "catalogId": "a752c238-2e4e-4ba4-9e12-90a5e288888b",
+  "slug": "fermentea",
+  "kind": "connector",
+  "name": "nessie-fermentea",
+  "metadata": {
+    "name": "fermentea",
+    "displayName": "Fermentea",
+    "description": "Search Fermentea recipes, ingredients and equipment, or work on editorial content with the Fermentea MCP tools.",
+    "vendor": "UnlikeOtherAI",
+    "websiteUrl": "https://fermentea.live",
+    "documentationUrl": "https://github.com/UnlikeOtherAI/Fermentea/blob/main/docs/content/MCP-TOOLS.md",
+    "repositoryUrl": "https://github.com/UnlikeOtherAI/Fermentea",
+    "categories": [
+      "files_documents",
+      "productivity"
+    ],
+    "tags": [
+      "fermentation",
+      "recipes"
+    ]
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://fermentea.live/mcp",
+      "auth": {
+        "method": "bearer",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Enter the MCP access token supplied by your Fermentea administrator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Connect the Fermentea editorial workspace using its MCP access token. Search the catalogue and read published pages. Editors can use the workflow tools to claim work and update content. Use a unique agent name for each active Fermentea session.",
+    "aliases": [
+      "fermentea",
+      "fermentation",
+      "recipes"
+    ]
+  }
+}

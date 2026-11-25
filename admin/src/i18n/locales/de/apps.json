@@ -66,6 +66,7 @@
     "needsReconnect": "Erneut verbinden",
     "connectionError": "Verbindungsfehler",
     "turnedOff": "Deaktiviert",
+    "memberReference": "Teammitglied {{id}}",
     "unavailable": "Nicht verfügbar",
     "unavailableNow": "Momentan nicht verfügbar",
     "connectingHelp": "Die Einrichtung ist noch nicht abgeschlossen. Öffne die App, um zu sehen, was noch fehlt.",
@@ -170,6 +171,8 @@
     "authentication": "Authentifizierung",
     "audience": "Wer kann sie nutzen?",
     "chooseAudience": "Wähle aus, für wen diese Verbindung ist",
+    "team": "Alle in diesem Team",
+    "teamScope": "Alle im ausgewählten Team können diese Verbindung über Agenten mit Zugriff nutzen.",
     "justYou": "Nur du",
     "channel": "Ein Kanal",
     "project": "Ein Projekt",
@@ -482,6 +485,7 @@
       "instance": "Nur die Instanzadministration kann sie für alle Organisationen entsperren.",
       "organization": "Nur ein Organisationsinhaber oder -admin kann sie für deine Organisation entsperren."
     },
+    "memberReference": "Teammitglied {{id}}",
     "unavailable": {
       "integration": "Das Produkt verwaltet die App; sie kann hier nicht gesperrt werden.",
       "organization": "Nur ein Organisationsinhaber oder -admin kann sie sperren."
@@ -562,7 +566,8 @@
       "needsChanges": "Prüfung: Änderungen erforderlich",
       "tooLarge": "Prüfung: Für eine vollständige Prüfung zu groß",
       "uncertain": "Prüfung: Inhalt konnte nicht bestätigt werden",
-      "unavailable": "Prüfung: Nicht verfügbar"
+      "memberReference": "Teammitglied {{id}}",
+    "unavailable": "Prüfung: Nicht verfügbar"
     },
     "incompleteHelp": "Dieser Editor benötigt vollständige öffentliche Werkzeug- und Ressourcenmetadaten ohne Kontozugriff oder ungelöste Prompt-Vorlagen. Bitten Sie den Anbieter um einen unterstützten öffentlichen Endpunkt in den Transporteinstellungen und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar; bei unverändertem Text kann die Einstufung geändert werden.",
     "unavailableHelp": "Die Prüfung konnte nicht ausgeführt werden. Stellen Sie den öffentlichen Metadatenendpunkt oder den Prüfdienst wieder her und speichern und prüfen Sie erneut. Gespeicherte Änderungen bleiben verfügbar."
@@ -571,7 +576,7 @@
     "setup": "Verwenden Sie Odoo 19 oder neuer mit Zugriff auf die externe API. Geben Sie Ihre Odoo-Webadresse und einen API-Schlüssel aus Ihrem Odoo-Konto ein. Ergänzen Sie den Datenbanknamen nur, wenn Ihr Server ihn benötigt. Teilen Sie den Schlüssel nicht in Unterhaltungen."
   },
   "googleAnalytics": {
-    "setup": "Melden Sie sich mit einem Google-Konto an, das Ihre Google Analytics 4-Properties lesen darf. Nessie fordert nur Lesezugriff auf Analytics an und kann Ihre Properties nicht ändern."
+    "setup": "Lesen Sie GA4-Berichte und verwalten Sie Properties, Datenstreams, Schlüsselereignisse und benutzerdefinierte Definitionen. Melden Sie sich bei Google an und prüfen Sie die Berechtigungen. Verbinden Sie ein Konto mit reinem Lesezugriff erneut, um Änderungen zu erlauben."
   },
   "fields": {
     "optional": "{{label}} (optional)",
@@ -665,5 +670,41 @@
     "secretNoteAgent": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
     "save": "Speichern und verbinden",
     "saving": "Wird gespeichert…"
+  },
+  "stripeApi": {
+    "setup": "Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Änderungen einen Sandbox-Schlüssel."
+  },
+  "mandatory": {
+    "personal": "Jedes Mitglied verbindet ein eigenes Konto mit der erforderlichen App.",
+    "team": "Für das gesamte Team verpflichtend",
+    "organization": "Für die gesamte Organisation verpflichtend",
+    "project": "Für ein Projekt verpflichtend",
+    "order": "Priorität",
+    "title": "Erforderliche Aktionen",
+    "sort": "Sortieren nach",
+    "name": "Name",
+    "saveError": "Die Anforderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "loadError": "Die App konnte nicht geöffnet werden. Wähle erneut „Verbinden“."
+  },
+  "nativeTools": {
+    "account": "Kontobezeichnung (optional)",
+    "tools": "Agentenwerkzeuge",
+    "basic": "Basiswerkzeuge",
+    "full": "Alle Werkzeuge",
+    "failed": "Die Auswahl konnte nicht gespeichert werden."
+  },
+  "audience": {
+    "custom": "Benutzerdefiniert",
+    "address": "Adresszeile",
+    "search": "Person oder Projekt suchen",
+    "allProjects": "Alle Projekte in diesem Team",
+    "projectName": "Projekt · {{name}}",
+    "memberReference": "Teammitglied {{id}}",
+    "unavailable": "Empfänger nicht verfügbar",
+    "loadError": "Personen oder Projekte des Teams konnten nicht geladen werden.",
+    "help": "Die Person, die das Konto verbunden hat, und die ausgewählten Empfänger können es nutzen. Die Projektmitgliedschaft wird bei jeder Nutzung geprüft.",
+    "edit": "Zugriff bearbeiten",
+    "save": "Zugriff speichern",
+    "failed": "Der Zugriff konnte nicht gespeichert werden."
   }
 }

@@ -16,6 +16,7 @@ export type McpRunScopeContext = {
   teamId: string | null
   projectId: string | null
   /** Live requester entitlements inside the selected run team. */
+  customScopeIds?: readonly string[]
   accessibleTeamIds?: readonly string[]
   accessibleProjectIds?: readonly string[]
   accessibleChannelIds?: readonly string[]
@@ -94,6 +95,7 @@ export const loadMcpRunScopeContext = async (
   const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
   return { ...base,
     authorizedOrganization: access.role !== null,
+    customScopeIds: inSelectedTeam ? access.customScopeIds : [],
     accessibleTeamIds: teams.filter(teamId => teamId === base.teamId),
     accessibleProjectIds: inSelectedTeam ? access.projectIds : [],
     accessibleChannelIds: inSelectedTeam ? access.channelIds : [],
@@ -107,6 +109,7 @@ const scopeMatchesRun = (
 ): boolean => {
   if (ctx.authorizedOrganization === false) return false
   switch (scopeType) {
+    case 'custom': return Boolean(ctx.effectiveUserId && ctx.customScopeIds?.includes(scopeId))
     case 'system':
     case 'organization':
       return true

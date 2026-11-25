@@ -76,6 +76,31 @@ databaseTest('GitHub CI uses the current selected team even for an organisation 
   } finally { await f.close() }
 })
 
+databaseTest('a disconnected team opens the Nessie-reviewed GitHub listing even when the public feed owns its slug', async () => {
+  const f = await seed()
+  const rollback = new Error('Roll back test catalogue')
+  try {
+    const actor = await f.actor(f.teams[1])
+    await assert.rejects(f.prisma.$transaction(async tx => {
+      // Keep this simulated public catalogue invisible to other suites sharing the database.
+      const existing = await tx.mcpCatalogEntry.findFirst({ where: {
+        organizationId: null, name: 'nessie-github', nessieAppKind: 'connector', nessieAppRetiredAt: null,
+      } })
+      const official = existing ?? await tx.mcpCatalogEntry.create({ data: {
+        organizationId: null, name: 'nessie-github', slug: null, label: 'GitHub', description: '',
+        protocol: 'http', authMethod: 'bearer', authConfig: { method: 'bearer' }, status: 'published',
+        moderationState: 'approved', visibility: 'public', nessieAppKind: 'connector', trustLevel: 'verified',
+        createdBy: f.id, defaultTransportConfig: { transport: 'http', url: 'https://api.githubcopilot.com/mcp/' },
+      } })
+      const result = await withGitHubCiConnection({ ...f, prisma: tx as PrismaClient, actor })
+      assert.equal(result.connection.status, 'disconnected')
+      assert.equal(result.connection.appPath, '/admin/apps/' + (official.slug ?? official.id) + '?connect=true')
+      assert.deepEqual(f.counts(), { opened: 0, called: 0, closed: 0 })
+      throw rollback
+    }, { timeout: 20_000 }), error => error === rollback)
+  } finally { await f.close() }
+})
+
 for (const change of ['connection', 'credential', 'membership'] as const) {
   databaseTest('GitHub CI discards in-flight results after a change to ' + change, async () => {
     const f = await seed(change === 'membership' ? 'member' : 'owner')

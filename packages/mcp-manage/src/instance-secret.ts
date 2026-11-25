@@ -111,14 +111,14 @@ export const storeInstanceSecret = async (
 
   if (input.instance.scopeType === 'user' && input.instance.scopeId === input.userId) {
     await prisma.mcpServerInstance.update({
-      where: { id: input.instance.id },
+      where: { id: input.instance.id, scopeType: input.instance.scopeType, scopeId: input.instance.scopeId },
       data: { credentialRef: ref },
     })
     return { placement: 'instance', credentialRef: ref }
   }
   if (input.shared && manageable) {
     await prisma.mcpServerInstance.update({
-      where: { id: input.instance.id },
+      where: { id: input.instance.id, scopeType: input.instance.scopeType, scopeId: input.instance.scopeId },
       data: { credentialRef: ref },
     })
     return { placement: 'shared_default', credentialRef: ref }

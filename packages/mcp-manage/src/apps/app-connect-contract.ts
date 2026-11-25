@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type {
   AppConnectionStatus,
+  AppCustomAudience,
   AppDetailRecord,
   AuthorizedActionContext,
   McpCatalogAuthMethod,
@@ -48,6 +49,8 @@ export type AppConnectContext = {
 }
 
 export type ConnectAppInput = {
+  customAudience?: AppCustomAudience
+  accountLabel?: string
   /** `/admin/apps/:slug`'s identifier — a slug, or an id for a slug-less row. */
   identifier: string
   scopeType: McpServerScopeType

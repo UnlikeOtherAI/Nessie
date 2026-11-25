@@ -1,3 +1,4 @@
+import { readNessieAppIcon } from '@nessie/nessie-apps/load'
 import { AppCategorySchema } from '@nessie/schemas'
 import {
   CATEGORY_PAGE_LIMIT,
@@ -190,11 +191,16 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     // and must not be able to make this server fetch on their behalf either.
     const entry = await prisma.mcpCatalogEntry.findFirst({
       where: { AND: [{ id: params.id }, storeCatalogWhere(actorContext)] },
-      select: { iconAttachmentId: true },
+      select: { iconAttachmentId: true, slug: true, name: true, nessieAppKind: true, appSource: true },
     })
     if (!entry) {
       sendApiError(reply, 404, 'APP_ICON_NOT_FOUND', 'This app has no cached icon')
       return reply
+    }
+
+    if (entry.nessieAppKind && entry.appSource === 'nessie') {
+      const icon = await readNessieAppIcon(entry.slug ?? entry.name.replace(/^nessie-/, ''))
+      if (icon) return reply.type('image/png').header('Cache-Control', 'private, max-age=3600').send(icon)
     }
 
     // Nothing cached yet: start resolving, but never make the browser wait for

@@ -16,6 +16,7 @@ import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MandatoryActionsDialog } from '../components/features/apps/MandatoryActionsDialog';
 import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
 import { useTeamInterface } from '../facades/team/interface';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
@@ -167,6 +168,7 @@ export const AdminShellLayout = () => {
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
           {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
+          {!family && <MandatoryActionsDialog />}
           {family ? <Outlet /> : <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>}
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>

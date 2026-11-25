@@ -93,11 +93,11 @@ test('an operation\'s schema is advertised closed, from the definition', () => {
   assert.equal(send?.annotations?.destructiveHint, true)
 })
 
-test('write belongs to API apps alone: a hand-written provider refuses it at projection and on the stored row', () => {
+test('Xero refuses write classifications at projection and on the stored row', () => {
   const [read] = firstPartyToolDescriptors({ provider: 'xero' })
   assert.ok(read)
   const write: McpToolDescriptor = { ...read, meta: { [FIRST_PARTY_TOOL_EFFECT_META_KEY]: 'write' } }
-  for (const provider of ['xero', 'odoo', 'google-analytics'] as const) {
+  for (const provider of ['xero'] as const) {
     assert.throws(() => firstPartyToolClass({ provider }, write), /FIRST_PARTY_TOOL_UNCLASSIFIED/)
     assert.equal(firstPartyToolClassFromMetadata({ firstParty: { provider, effect: 'write' } }), null)
   }

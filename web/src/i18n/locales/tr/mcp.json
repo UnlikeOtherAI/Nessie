@@ -143,11 +143,13 @@
     "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ve Google Ads’ı kapsar.",
     "supported": {
       "heading": "Nessie’nin desteklediği her uygulama",
-      "body": "<strong>Apps</strong> sayfasını açın ve <strong>Verified by Nessie</strong> seçeneğini belirleyin. <strong>Every app Nessie supports</strong> bölümünde Nessie’nin bağlandığı her hizmeti arayabilirsiniz; <strong>Load more</strong> listenin geri kalanını gösterir. <strong>Made by Nessie</strong>, Nessie’nin kendisinin çalıştırdığı bir uygulamayı, <strong>Built into Nessie</strong> Nessie’nin kendi bağlayıcılarından birini, <strong>Reviewed by Nessie</strong> ise bir sağlayıcının kendi bağlayıcısını belirtir: Nessie, sağlayıcının bunu yayımladığını ve nasıl oturum açacağınızı kontrol etti, ancak gerçek bir hesapla denemedi."
+      "body": "<strong>Apps</strong> sayfasını açın ve <strong>Verified by Nessie</strong> seçeneğini belirleyin. <strong>Every app Nessie supports</strong> bölümünde Nessie’nin bağlandığı her hizmeti arayabilirsiniz; <strong>Load more</strong> listenin geri kalanını gösterir. <strong>Made by Nessie</strong>, Nessie’nin kendisinin çalıştırdığı bir uygulamayı, <strong>Built into Nessie</strong> Nessie’nin kendi bağlayıcılarından birini, <strong>Reviewed by Nessie</strong> ise bir sağlayıcının kendi bağlayıcısını belirtir: Nessie, sağlayıcının bunu yayımladığını ve nasıl oturum açacağınızı kontrol etti, ancak gerçek bir hesapla denemedi.",
+      "audience": "Bir uygulamayı bağlarken hesabı kimlerin kullanabileceğini seçin. Özel seçimle kişileri, projeleri veya tüm projeleri ekleyebilirsiniz. Erişimi daha sonra uygulamanın hesaplar sekmesinden değiştirebilirsiniz.",
+      "required": "Her üye her zorunlu uygulamaya kendi hesabını bağlar. Takım yöneticileri uygulamayı takım için zorunlu kılabilir. Kuruluş yöneticileri bunu kuruluşun tamamı veya bir proje için de yapabilir. Oturum açtıktan veya sayfayı yeniledikten sonra her zorunlu uygulamanın yanındaki Bağlan düğmesini seçin. Küçük öncelik numaraları önce gösterilir."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
+      "purpose": "Aracılar, hesabınızın izinleriyle Odoo kayıtlarını okuyabilir, oluşturabilir, güncelleyebilir ve silebilir. Her değişikliği siz onaylarsınız.",
       "where": "<strong>Apps</strong> bölümünü açın, <strong>Verified by Nessie</strong> rafını bulun ve <strong>Odoo</strong>'yu seçin. Ayrıntıları inceleyin, bağlantıyı kimlerin kullanabileceğini seçin ve <strong>Connect Odoo</strong> işlemini onaylayın.",
       "before": "Harici API erişimi olan Odoo 19 veya daha yenisini kullanın. Odoo Online için Custom planı gerekir. <strong>Preferences → Account Security → New API Key</strong> bölümünden API anahtarı oluşturun. <odooApi>Odoo harici JSON-2 API kılavuzuna</odooApi> bakın. Odoo web sitenizin HTTPS adresini hazır bulundurun. Veritabanı adını yalnızca sunucunuz gerektiriyorsa ekleyin.",
       "steps": [
@@ -155,7 +157,7 @@
         "Proje veya kanal bağlantısı için erişim verilen ajanların kullanabilmesi amacıyla <strong>Shared key</strong> seçin. <strong>Personal key</strong> yalnızca sizin adınıza çalışan işlemlerde kullanılabilir. Odoo web sitenizin HTTPS adresini, isteğe bağlı veritabanı adını ve API anahtarını girin, ardından <strong>Save key</strong> seçeneğini seçin.",
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
-      "goodToKnow": "API anahtarını yalnızca maskeli alana girin; sohbete asla yazmayın. Ajanlar Odoo hesabının izinlerine göre kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilir, ancak Odoo kayıtlarını değiştiremez. <strong>Accounts</strong> bölümünden hesabı yeniden bağlayabilir, yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin."
+      "goodToKnow": "API anahtarını yalnızca maskeli alana girin; sohbete asla yazmayın. <strong>Accounts</strong> bölümünden hesabı yeniden bağlayabilir, yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ve Slides",
@@ -172,14 +174,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Bir ajanın mülk ayrıntılarını, raporları ve gerçek zamanlı etkinliği okuyabilmesi için Google Analytics 4'ü bağlayın. Nessie salt okunur erişim ister.",
+      "purpose": "GA4 raporlarını okuyun ve mülkleri, veri akışlarını, önemli etkinlikleri ve özel tanımları yönetin.",
       "where": "<strong>Apps</strong> bölümünü açın, <strong>Verified by Nessie</strong> rafını bulun ve <strong>Google Analytics</strong>'i seçin. Ayrıntıları inceleyin, bağlantıyı kimlerin kullanabileceğini seçin ve <strong>Connect Google Analytics</strong> işlemini onaylayın.",
       "before": "Gereken GA4 mülklerini okuyabilen bir Google hesabıyla oturum açın. Oturum açma kullanılamıyorsa Nessie yöneticinizden Google Analytics bağlantısını yapılandırmasını isteyin.",
       "steps": [
-        "Google'da oturum açın ve Google Analytics salt okunur erişimini onaylayın.",
+        "Google'da oturum açıp izinleri inceleyin. Düzenlemeye izin vermek için salt okunur hesabı yeniden bağlayın.",
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
-      "goodToKnow": "Bağlantı Analytics ayarlarını veya verilerini değiştiremez. <strong>Accounts</strong> bölümünden erişimi yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin. Proje veya kanal bağlantısı Google oturum açma bilgilerinizi paylaşmaz; bu bağlantıyı çalıştırmalarında kullanan herkes kendi Google hesabını bağlamalıdır."
+      "goodToKnow": "<strong>Accounts</strong> bölümünden erişimi yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin. Proje veya kanal bağlantısı Google oturum açma bilgilerinizi paylaşmaz; bu bağlantıyı çalıştırmalarında kullanan herkes kendi Google hesabını bağlamalıdır."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +392,10 @@
         "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
       ],
       "goodToKnow": "Ajanlar bir kampanyayı, teklifi veya bütçeyi değiştiremez ve Google, oturum açan hesabın izinlerini uygular. Hangi tarihleri ve kampanyaları kastettiğinizi söyleyin; örneğin son 30 gündeki kampanya başına tıklamalar ve maliyet."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Uygulamalarda Stripe'yi açıp kısıtlı bir Stripe anahtarı girin. Okuma ve yazma izinlerini Stripe'ta seçin. Nessie, para iadeleri dahil her değişiklik için onayınızı ister. Canlı ortam anahtarları salt okunurdur. Değişiklikler için test ortamı anahtarı kullanın."
     }
   }
 }

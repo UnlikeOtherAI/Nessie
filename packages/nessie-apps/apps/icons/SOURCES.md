@@ -112,14 +112,18 @@ The 99 PNGs preserve the publisher's artwork, including its original transparenc
 - `brave-search`. Brave lion displayed on the official Search API page. Brave uses this mark across products. The Search host returned HTTP 429 and its favicon path returned HTTP 404.
 - `mongodb-atlas`. MongoDB leaf published by the Atlas documentation itself. MongoDB also uses the leaf on other products.
 
-## Dedicated artwork unavailable
+## Other catalogue marks
 
-- `deep-agent-crawl`. The manifest website (https://deep.agent) did not resolve on Maxis.
-- `deep-crm`. The manifest website (https://deepcrm.live) did not resolve on Maxis.
-- `deep-water`. The manifest supplies no public product URL. No dedicated mark was verified on the publisher site (https://unlikeotherai.com/).
-- `deepsignal`. The manifest website (https://deepsignal.live) and its favicon returned HTTP 502.
-- `outlook-calendar`. The Outlook calendar page (https://outlook.live.com/calendar/) publishes shared Outlook artwork. Microsoft Learn also publishes the shared Office 365 Outlook mark (https://learn.microsoft.com/en-us/connectors/office365/). No dedicated Outlook Calendar mark was verified.
+| App | Artwork |
+| --- | --- |
+| Odoo | [Odoo 19 iOS icon](https://github.com/odoo/odoo/blob/19.0/addons/web/static/img/odoo-icon-ios.png) |
+| Google Analytics | [Google Analytics developer site product mark](https://developers.google.com/static/analytics/images/logo_google_analytics_color_1x_web_64dp.png) |
+| Stripe | [Stripe’s published Apple touch icon](https://images.stripeassets.com/fzn2n1nzq965/4vVgZi0ZMoEzOhkcv7EVwK/8cce6fdcf2733b2ec8e99548908847ed/favicon.png?w=180&h=180) |
+| Fermentea | [Fermentea’s app icon](https://github.com/UnlikeOtherAI/Fermentea/blob/main/apps/ios/Fermentea/Assets.xcassets/AppIcon.appiconset/AppIcon.png), with a rounded mask for the catalogue. |
+| Deep Water | [Deep Water’s published Apple touch icon](https://deepwater.live/apple-touch-icon.png) |
+| Outlook Calendar | Uses the Outlook mobile app artwork listed for Outlook Mail. Both capabilities are part of the same Microsoft app. |
+| DeepSignal | Reproduces the emerald dot in [the product’s navigation](https://github.com/UnlikeOtherAI/deepsignal.live/blob/main/console/src/app-nav.tsx). |
+| DeepCRM | Nessie directory artwork using the [Font Awesome Free address book](https://fontawesome.com/icons/address-book?f=classic&s=solid). |
+| deep.agent Crawl | Nessie directory artwork using the [Font Awesome Free spider](https://fontawesome.com/icons/spider?f=classic&s=solid). |
 
-## Integration owner handoff
-
-The integration owner is sourcing `odoo.png`, `google-analytics.png` (GA4), `stripe.png`, and `fermentea.png`. Fermentea had no manifest or plan entry in the revision reviewed here.
+The two Nessie directory illustrations use [Font Awesome Free's CC BY 4.0 icon licence](https://fontawesome.com/license/free).

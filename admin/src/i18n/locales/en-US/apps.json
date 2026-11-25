@@ -66,6 +66,7 @@
     "needsReconnect": "Needs reconnecting",
     "connectionError": "Connection error",
     "turnedOff": "Turned off",
+    "memberReference": "Team member {{id}}",
     "unavailable": "Unavailable",
     "unavailableNow": "Not available right now",
     "connectingHelp": "Setup has not finished. Open the app to see what it still needs.",
@@ -170,6 +171,8 @@
     "authentication": "Authentication",
     "audience": "Who can use it",
     "chooseAudience": "Choose who this app connection is for",
+    "team": "Everyone in this team",
+    "teamScope": "Everyone in the selected team can use this connection through agents that have access.",
     "justYou": "Just you",
     "channel": "A channel",
     "project": "A project",
@@ -482,6 +485,7 @@
       "instance": "Only the instance administrator can unlock it for every organization.",
       "organization": "Only an organization owner or admin can unlock it for your organization."
     },
+    "memberReference": "Team member {{id}}",
     "unavailable": {
       "integration": "Its product manages it, so it cannot be locked here.",
       "organization": "Only an organization owner or admin can lock it."
@@ -562,7 +566,8 @@
       "needsChanges": "Check: Needs changes",
       "tooLarge": "Check: Too large to check completely",
       "uncertain": "Check: Could not confirm this content",
-      "unavailable": "Check: Unavailable"
+      "memberReference": "Team member {{id}}",
+    "unavailable": "Check: Unavailable"
     },
     "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
@@ -571,7 +576,7 @@
     "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations."
   },
   "googleAnalytics": {
-    "setup": "Sign in with a Google account that can read your Google Analytics 4 properties. Nessie requests read-only access to Analytics; it cannot change your properties."
+    "setup": "Read GA4 reports and manage properties, data streams, key events and custom definitions. Sign in to Google and review the permissions. Reconnect an existing read-only account to allow edits."
   },
   "fields": {
     "optional": "{{label}} (optional)",
@@ -665,5 +670,41 @@
     "secretNoteAgent": "{{name}} never sees the secret and it is not kept in this chat.",
     "save": "Save and connect",
     "saving": "Saving…"
+  },
+  "stripeApi": {
+    "setup": "Live keys are read-only. Use a sandbox key for writes."
+  },
+  "mandatory": {
+    "personal": "Each member connects their own account for a required app.",
+    "team": "Mandatory for the whole team",
+    "organization": "Mandatory for the whole organisation",
+    "project": "Mandatory for a project",
+    "order": "Priority",
+    "title": "Required actions",
+    "sort": "Sort by",
+    "name": "Name",
+    "saveError": "Could not save this requirement. Try again.",
+    "loadError": "Could not open this app. Select Connect to try again."
+  },
+  "nativeTools": {
+    "account": "Account label (optional)",
+    "tools": "Agent tools",
+    "basic": "Basic tools",
+    "full": "Full toolset",
+    "failed": "Could not save this tool selection."
+  },
+  "audience": {
+    "custom": "Custom",
+    "address": "Address line",
+    "search": "Find a person or project",
+    "allProjects": "All projects in this team",
+    "projectName": "Project · {{name}}",
+    "memberReference": "Team member {{id}}",
+    "unavailable": "Unavailable recipient",
+    "loadError": "Could not load the team’s people or projects.",
+    "help": "The person who connected this account and the recipients you select can use it. Project membership is checked each time.",
+    "edit": "Edit audience",
+    "save": "Save audience",
+    "failed": "Could not save the audience."
   }
 }
