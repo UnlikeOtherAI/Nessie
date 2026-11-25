@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Nyisd meg a nyilvános csatornát, és válaszd a csatlakozást. A privát csatornát kereséssel találhatod meg, majd hozzáférést kérhetsz. A kérést a csatorna bármely tagja jóváhagyhatja. A beszélgetésben látható, ki kért hozzáférést és ki adta meg.",
     "title": "Ügynökök egy csatornában",
     "items": [
       "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",

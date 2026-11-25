@@ -2,6 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { changeChannelAccess } from '../src/services/channel-access-requests.js'
+import { addMemberToChannel } from '../src/services/channel-members.js'
+import { listThreadMessages } from '../src/services/message-read-model.js'
+import { softDeleteMessage, updateMessage } from '../src/services/message-edit.js'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import {
@@ -191,12 +196,12 @@ dbTest('a non-member of a protected room gets the limited overview and nothing e
     if (entry?.access !== 'limited') return
     assert.deepEqual(
       Object.keys(entry).sort(),
-      ['access', 'description', 'id', 'label', 'members', 'projectName', 'teamName', 'visibility'],
+      ['access', 'accessRequestState', 'description', 'id', 'label', 'members', 'projectName', 'teamName', 'visibility'],
     )
     assert.equal(entry.visibility, 'protected')
-    assert.equal(entry.description, 'Where the launch gets planned')
-    // The deactivated member is dropped: a name on a list is a disclosure.
-    assert.deepEqual(entry.members.map((member) => member.userId), [memberUserId])
+    assert.equal(entry.description, null)
+    assert.equal(entry.accessRequestState, 'available')
+    assert.deepEqual(entry.members, [])
   })
 })
 
@@ -214,18 +219,10 @@ dbTest('a non-member of a PUBLIC room gets the full record, not the limited shap
 /**
  * Management is not participation, on the wire.
  */
-dbTest('an admin outside a protected room gets the management record with no participation metadata', async () => {
+dbTest('an admin outside a protected room sees the same private doorway', async () => {
   await withDb(async (prisma) => {
-    const entry = await readChannelForViewer(
-      prisma,
-      viewer(adminUserId, true),
-      protectedChannelId,
-    )
-    assert.equal(entry?.access, 'full')
-    if (entry?.access !== 'full') return
-    assert.equal(entry.viewerIsMember, false, 'they never joined')
-    assert.equal(entry.channel.viewerCanManage, true, 'and they administer it')
-    assert.equal(entry.channel.viewerCanManageAgents, true, 'including placing an agent')
+    const entry = await readChannelForViewer(prisma, viewer(adminUserId, true), protectedChannelId)
+    assert.equal(entry?.access, 'limited')
     // Reading the room must not have made them a member of it.
     assert.equal(
       await prisma.channelMember.count({
@@ -267,20 +264,11 @@ dbTest('another organisation cannot read a channel at all', async () => {
 
 dbTest('the roster answers everybody who may see the room, and refuses everybody else', async () => {
   await withDb(async (prisma) => {
-    for (const who of [
-      viewer(memberUserId),
-      viewer(adminUserId, true),
-      // An ordinary organisation member: the limited overview carries the
-      // member list, because "whom do I ask to be let in" is its whole point.
-      viewer(outsiderUserId),
-    ]) {
-      const roster = await readChannelRoster(prisma, who, protectedChannelId)
-      assert.deepEqual(
-        roster?.map((member) => member.userId),
-        [memberUserId],
-        `roster for ${who.userId}`,
-      )
+    for (const outsider of [viewer(adminUserId, true), viewer(outsiderUserId)]) {
+      assert.equal(await readChannelRoster(prisma, outsider, protectedChannelId), null)
     }
+    const roster = await readChannelRoster(prisma, viewer(memberUserId), protectedChannelId)
+    assert.deepEqual(roster?.map(member => member.userId), [memberUserId])
   })
 })
 
@@ -347,6 +335,54 @@ dbTest('channel autocomplete discovers protected rooms but never private convers
       [],
       'search never crosses the organisation boundary',
     )
+  })
+})
+
+dbTest('members grant a private request once and leave both attributed events in the room', async () => {
+  await withDb(async prisma => {
+    const actor = (actorId: string) => AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId },
+      tenant: { organizationId: orgId, teamId }, actionContext: { requestId: 'channel-access-test' },
+    })
+    await prisma.channel.update({ where: { id: protectedChannelId }, data: { adminOnlyPosting: true } })
+    await prisma.channelMember.update({ where: { channelId_userId: { channelId: protectedChannelId, userId: memberUserId } },
+      data: { role: 'member' } })
+    const change = (id: string, requestId?: string) => changeChannelAccess(prisma, actor(id), protectedChannelId, requestId)
+    const requests = await Promise.all([change(outsiderUserId), change(outsiderUserId)])
+    const request = requests.find(result => result?.message)?.message
+    assert.ok(request)
+    assert.equal(requests.filter(result => result?.message).length, 1)
+    assert.equal(await change(outsiderUserId, request.id), null)
+    assert.equal(await change(adminUserId, request.id), null)
+    const door = await readChannelForViewer(prisma, viewer(outsiderUserId), protectedChannelId)
+    assert.equal(door?.access === 'limited' && door.accessRequestState, 'pending')
+    const grants = await Promise.all([change(memberUserId, request.id), change(memberUserId, request.id)])
+    assert.equal(grants.filter(result => result?.message).length, 1)
+    const history = await listThreadMessages(prisma, request.threadId, { organizationId: orgId, teamId,
+      viewerUserId: outsiderUserId, personDisplays: createLivePersonDisplayResolver() })
+    assert.deepEqual(history.data.map(row => [row.role, row.metadata?.channelAccess, row.author?.displayName]),
+      [['system', 'requestClosed', 'Channel visibility 1'], ['system', 'granted', 'Channel visibility 0']])
+    assert.equal(history.data[1]?.metadata?.requesterName, 'Channel visibility 1')
+    const joined = await readChannelForViewer(prisma, viewer(outsiderUserId), protectedChannelId)
+    assert.equal(joined?.access === 'full' && joined.viewerIsMember, true)
+    await prisma.channelMember.delete({ where: { channelId_userId: { channelId: protectedChannelId, userId: outsiderUserId } } })
+    await change(memberUserId, request.id)
+    assert.equal(await prisma.channelMember.count({ where: { channelId: protectedChannelId, userId: outsiderUserId } }), 0)
+    assert.ok((await change(outsiderUserId))?.message)
+    const invited = await addMemberToChannel(prisma, actor(memberUserId), {
+      channelId: protectedChannelId, userId: outsiderUserId,
+    })
+    assert.equal(invited.kind, 'changed')
+    const latest = await listThreadMessages(prisma, request.threadId, { organizationId: orgId, teamId,
+      viewerUserId: outsiderUserId, personDisplays: createLivePersonDisplayResolver() })
+    assert.deepEqual(latest.data.slice(-2).map(row => [row.metadata?.channelAccess, row.author?.id]),
+      [['requestClosed', outsiderUserId], ['granted', memberUserId]])
+    await prisma.channel.update({ where: { id: protectedChannelId }, data: { adminOnlyPosting: false } })
+    for (const notice of latest.data) {
+      const input = { messageId: notice.id, threadId: request.threadId, userId: notice.author!.id }
+      assert.equal((await updateMessage(prisma, { ...input, content: 'Changed' })).kind, 'forbidden')
+      assert.equal((await softDeleteMessage(prisma, input)).kind, 'forbidden')
+    }
   })
 })
 

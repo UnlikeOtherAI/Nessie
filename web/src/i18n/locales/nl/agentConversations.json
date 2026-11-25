@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Open een openbaar kanaal en kies Deelnemen. Zoek een privékanaal via de zoekfunctie en vraag toegang. Elk kanaallid kan toegang verlenen. In het gesprek staat wie toegang heeft gevraagd en wie die heeft verleend.",
     "title": "Agents in een kanaal",
     "items": [
       "Lijkt een kanaal leeg, open dan <strong>Ongelezen berichten</strong> vanuit het kanaal om gesprekken met ongelezen berichten te vinden.",

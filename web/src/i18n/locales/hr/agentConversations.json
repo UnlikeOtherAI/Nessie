@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Otvorite javni kanal i odaberite pridruživanje. Privatni kanal pronađite u pretraživanju i zatražite pristup. Svaki član kanala može odobriti pristup. U razgovoru ostaje zabilježeno tko je zatražio pristup i tko ga je odobrio.",
     "title": "Agenti u kanalu",
     "items": [
       "Ako kanal izgleda prazno, u njemu otvorite <strong>Nepročitane poruke</strong> kako biste pronašli razgovore s nepročitanim porukama.",

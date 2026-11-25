@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Ava avalik kanal ja vali liitumine. Leia privaatne kanal otsingu kaudu ja taotle juurdepääsu. Juurdepääsu saab anda iga kanali liige. Vestluses on näha, kes juurdepääsu taotles ja kes selle andis.",
     "title": "Agendid kanalis",
     "items": [
       "Kui kanal näib tühi, ava kanalis <strong>Lugemata sõnumid</strong>, et leida lugemata sõnumitega vestlused.",

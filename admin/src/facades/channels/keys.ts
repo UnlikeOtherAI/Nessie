@@ -9,6 +9,7 @@ export const channelKeys = {
   all: ['channels'] as const,
   agentNavigation: ['channels', 'agent-navigation'] as const,
   navigation: ['channels', 'navigation'] as const,
+  locked: ['channels', 'locked'] as const,
   detail: (id?: string) => ['channels', 'detail', id] as const,
   files: (channelId?: string) => ['channels', channelId, 'files'] as const,
   webhooks: (channelId?: string) => ['channels', channelId, 'webhooks'] as const,

@@ -4,6 +4,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import {
   ChannelRecordSchema,
   ChannelDirectoryEntrySchema,
+  LockedChannelDoorSchema,
   type ChannelDecisionPolicy,
   type SetChannelMuteRequest,
   type SetConversationStartBody,
@@ -14,7 +15,7 @@ import { userKeys } from '../users/keys'
 import { channelKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { upsertChannel } from './channel-cache'
-import { refreshDirectoryRecord } from '../navigation-directory/refresh'
+import { cacheDirectoryChannel, refreshDirectoryRecord } from '../navigation-directory/refresh'
 
 export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
@@ -28,6 +29,12 @@ export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) => {
   })
 }
 
+export const useLockedChannelDoors = () => {
+  const client = useApiClient()
+  return useQuery({ queryKey: channelKeys.locked, staleTime: 60_000,
+    queryFn: () => client.get('/api/channels/locked', LockedChannelDoorSchema.array()) })
+}
+
 /** Direct doorways may address an integrated channel omitted from the channel directory. */
 export const useChannelById = (id: string | undefined) => {
   const apiClient = useApiClient()
@@ -38,8 +45,10 @@ export const useChannelById = (id: string | undefined) => {
     placeholderData: (previous, query) => query?.queryKey[2] === id ? previous : undefined,
     queryFn: async () => {
       const entry = await apiClient.get(`/api/channels/${id}`, ChannelDirectoryEntrySchema)
-      return entry.access === 'full' ? entry.channel : null
+      return entry.access === 'full' ? entry.channel : entry
     },
+    refetchInterval: query => query.state.data && 'access' in query.state.data
+      && query.state.data.accessRequestState === 'pending' ? 5000 : false,
     retry: false,
   })
 }
@@ -235,7 +244,8 @@ export const useJoinChannel = () => {
         undefined,
         ChannelRecordSchema,
       ),
-    onSuccess: () => {
+    onSuccess: (channel) => {
+      cacheDirectoryChannel(queryClient, channel.id, channel)
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
   })

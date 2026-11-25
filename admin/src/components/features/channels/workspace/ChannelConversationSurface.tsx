@@ -356,6 +356,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               ) : visibleActiveTab === 'messages' ? (
                 <ChannelMessageFeed
                   readOnly={!roomControls.canPost}
+                  canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
+                    && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
                   channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel?.viewerCanConfigureAnnouncements}
                   channel={activeChannel}

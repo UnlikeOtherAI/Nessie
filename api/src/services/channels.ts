@@ -1,3 +1,4 @@
+import { isCurrentTeamParticipant, lockParticipationChannel } from './channel-participation.js'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -359,42 +360,28 @@ export const joinPublicChannel = async (
     /** The selected team: another team's public channel is not joinable from here. */
     teamId: string
     channelId: string
+    actorContext?: AuthorizedActionContext
     isOrganizationAdmin?: boolean
   },
 ): Promise<ChannelRecord | null> => {
-  const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId)] },
-    select: {
-      dashboardId: true, systemChannelType: true, organizationId: true,
-      visibility: true, archivedAt: true, deletedAt: true,
-    },
+  if (!await isCurrentTeamParticipant(prisma, input)) return null
+  const added = await prisma.$transaction(async tx => {
+    if (!await lockParticipationChannel(tx, input, 'public')) return false
+    await tx.channelMember.upsert({
+      where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
+      create: { channelId: input.channelId, userId: input.userId },
+      update: {},
+    })
+    return true
   })
-  if (!channel || channel.organizationId !== input.organizationId || channel.deletedAt) {
-    return null
-  }
-  if (channel.dashboardId || channel.systemChannelType === 'client_channel'
-    || channel.visibility !== 'public' || channel.archivedAt) {
-    return null
-  }
-
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: input.organizationId, userId: input.userId },
-  })
-  if (!isOrgMember) {
-    return null
-  }
-
-  await prisma.channelMember.upsert({
-    where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
-    create: { channelId: input.channelId, userId: input.userId },
-    update: {},
-  })
+  if (!added) return null
 
   const joined = await prisma.channel.findUniqueOrThrow({
     where: { id: input.channelId },
     include: channelTeamInclude,
   })
   return mapChannelRecord(prisma, joined, input.userId, {
+    actorContext: input.actorContext,
     isOrganizationAdmin: input.isOrganizationAdmin,
   })
 }

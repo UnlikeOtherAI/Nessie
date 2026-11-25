@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Obriu un canal públic i trieu l’opció per unir-vos-hi. Per a un canal privat, cerqueu-lo i demaneu-hi accés. Qualsevol membre del canal pot concedir-lo. La conversa mostra qui ha demanat accés i qui l’ha concedit.",
     "title": "Agents en un canal",
     "items": [
       "Si un canal sembla buit, obre <strong>Missatges no llegits</strong> des del canal per trobar les converses amb missatges no llegits.",

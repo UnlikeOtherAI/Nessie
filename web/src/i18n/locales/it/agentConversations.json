@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Apri un canale pubblico e scegli Unisciti. Per un canale privato, cercalo e scegli Richiedi accesso. Qualsiasi membro del canale può concedere l’accesso. La conversazione indica chi lo ha richiesto e chi lo ha concesso.",
     "title": "Agenti in un canale",
     "items": [
       "Se un canale sembra vuoto, apri <strong>Messaggi non letti</strong> dal canale per trovare le conversazioni con messaggi non letti.",

@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Atveriet publisku kanālu un izvēlieties pievienoties. Privātu kanālu atrodiet meklēšanā un pieprasiet piekļuvi. Piekļuvi var piešķirt jebkurš kanāla dalībnieks. Sarunā redzams, kurš pieprasīja piekļuvi un kurš to piešķīra.",
     "title": "Aģenti kanālā",
     "items": [
       "Ja kanāls izskatās tukšs, atveriet tajā <strong>Nelasītie ziņojumi</strong>, lai atrastu sarunas ar nelasītiem ziņojumiem.",

@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Otwórz kanał publiczny i wybierz opcję dołączenia. Kanał prywatny znajdź w wyszukiwarce i poproś o dostęp. Każdy członek kanału może go przyznać. W rozmowie widać, kto poprosił o dostęp i kto go przyznał.",
     "title": "Agenci na kanale",
     "items": [
       "Jeśli kanał wygląda na pusty, otwórz w nim <strong>Nieprzeczytane wiadomości</strong>, aby znaleźć rozmowy z nieprzeczytanymi wiadomościami.",

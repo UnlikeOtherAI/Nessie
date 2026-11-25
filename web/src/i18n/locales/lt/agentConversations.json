@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Atverkite viešą kanalą ir pasirinkite prisijungti. Privatų kanalą raskite paieškoje ir paprašykite prieigos. Prieigą gali suteikti bet kuris kanalo narys. Pokalbyje matyti, kas prašė prieigos ir kas ją suteikė.",
     "title": "Agentai kanale",
     "items": [
       "Jei kanalas atrodo tuščias, jame atverkite <strong>Neperskaityti pranešimai</strong> ir raskite pokalbius su neperskaitytais pranešimais.",

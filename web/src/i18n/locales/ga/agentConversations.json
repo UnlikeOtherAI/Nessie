@@ -32,6 +32,7 @@
     ]
   },
   "channels": {
+    "access": "Oscail cainéal poiblí agus roghnaigh an rogha chun dul isteach ann. Aimsigh cainéal príobháideach leis an gcuardach agus iarr rochtain. Is féidir le ball ar bith den chainéal rochtain a thabhairt. Léiríonn an comhrá cé a d’iarr rochtain agus cé a thug í.",
     "title": "Gníomhairí i gcainéal",
     "items": [
       "Má tá cuma fholamh ar chainéal, oscail <strong>Teachtaireachtaí neamhléite</strong> sa chainéal chun comhráite le teachtaireachtaí neamhléite a aimsiú.",
