@@ -137,5 +137,6 @@ func L(_ key: String) -> String {
   nativeStrings.localizedString(forKey: key, value: key, table: "NativeChat")
 }
 func repliesLabel(_ count: Int) -> String {
-  String.localizedStringWithFormat(L(count == 1 ? "%lld reply" : "%lld replies"), Int64(count))
+  let language = nativeStrings.preferredLocalizations.first ?? "en"
+  return String(format: L("%lld replies"), locale: Locale(identifier: language), Int64(count))
 }
