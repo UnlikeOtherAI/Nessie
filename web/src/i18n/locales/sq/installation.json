@@ -99,7 +99,7 @@
     "iphoneDuo": "Në iPhone Duo, hape dhe rrotulloje telefonin për ta përdorur Nessie në orientim vertikal ose horizontal. Ekrani i jashtëm mbetet në orientim vertikal. Në të dy ekranet, të gjitha seksionet e disponueshme shfaqen në shiritin anësor.",
     "switchHeading": "Ndërrimi i ekipit",
     "switchSteps": "Zgjidhni ikonën e ekipit në Nessie, pastaj zgjidhni një ekip nga lista. Kur ndërroni ekip, Nessie përdor sesionin aktual. Nëse ekipi kërkon hyrje të re, Nessie hap faqen e hyrjes.",
-    "switchRecovery": "Nëse shfaqet një gabim lidhjeje, prisni dhe provoni ta hapni sërish ekipin. Hyni sërish vetëm kur Nessie jua kërkon. Nëse ekipi nuk është i disponueshëm, kërkojini administratorit të organizatës të kontrollojë qasjen tuaj."
+    "switchRecovery": "Prisni derisa të zhduket shiriti i përparimit përpara se të hyni ose të provoni përsëri. Nëse shfaqet një gabim lidhjeje, prisni dhe provoni ta hapni sërish ekipin. Hyni sërish vetëm kur Nessie jua kërkon. Nëse ekipi nuk është i disponueshëm, kërkojini administratorit të organizatës të kontrollojë qasjen tuaj."
   },
   "domain": {
     "heading": "Vendosja pas një domain-i me TLS",

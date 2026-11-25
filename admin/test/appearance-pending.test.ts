@@ -8,7 +8,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../src/provide
 /**
  * Session restoration is waited for by the appearance boundary, before the
  * tenant gate exists. On a known tenant's address that wait must keep the
- * tenant's sign-in within reach once it has run long, but never while an
+ * tenant's sign-in within reach after its deadline, but never while an
  * arriving entry is still being redeemed, and it says nothing in words.
  */
 
@@ -77,7 +77,7 @@ const pendingDocument = async (hostname: string, host: unknown) => {
   }
 }
 
-test('a stalled restoration on a tenant address offers the tenant sign-in once it has run long', async () => {
+test('the tenant offers sign-in only after restoration times out, with no progress indicator', async () => {
   const page = await pendingDocument('acme.nessie.example', ORGANISATION)
   try {
     await page.render({})
@@ -87,7 +87,11 @@ test('a stalled restoration on a tenant address offers the tenant sign-in once i
     assert.doesNotMatch(card.textContent ?? '', /Opening your team|Sign in/)
     assert.equal(card.querySelector('button'), null, 'an ordinary wait shows no button')
     await page.wait()
-    assert.equal(card.querySelector('button')?.textContent, 'Sign in')
+    assert.ok(card.querySelector('.team-opening__progress'))
+    assert.equal(card.querySelector('button'), null)
+    await page.wait(22_000)
+    assert.equal(page.dom.window.document.querySelector('button')?.textContent, 'Sign in')
+    assert.equal(page.dom.window.document.querySelector('.team-opening__progress'), null)
   } finally { await page.close() }
 })
 
@@ -111,12 +115,12 @@ test('an arriving entry retries through its owner without abandoning its proof',
   } finally { await page.close() }
 })
 
-test('off a tenant address the wait offers a reload, and a failed appearance read is a refusal with a retry', async () => {
+test('off a tenant address a pending check shows progress and a failed check offers a retry', async () => {
   const page = await pendingDocument('nessie.example', { kind: null, signInOrigin: null })
   try {
     await page.render({})
     await page.wait()
-    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again', 'a reload, and no sign-in')
+    assert.equal(page.card()?.querySelector('button'), null)
 
     let retried = 0
     await page.render({}, { error: true, onRetry: () => { retried += 1 } })
@@ -157,12 +161,13 @@ test('shared browser startup can explicitly sign in, but never abandon an incomi
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
     await page.render({ startupSettled: false, restartSignIn })
     await page.wait()
-    const signIn = page.card()?.querySelector('button')
+    assert.equal(page.card()?.querySelector('button'), null)
+    await page.wait(30_000)
+    const signIn = page.dom.window.document.querySelector('button')
     assert.equal(signIn?.textContent, 'Sign in')
     signIn?.dispatchEvent(new page.dom.window.MouseEvent('click', { bubbles: true }))
     assert.equal(restarted, 1)
     await page.render({ startupSettled: true, restartSignIn })
-    await page.wait()
-    assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
+    assert.equal(page.dom.window.document.querySelector('button')?.textContent, 'Try again')
   } finally { await page.close() }
 })

@@ -99,7 +99,7 @@
     "iphoneDuo": "Avaa ja käännä iPhone Duo, kun haluat käyttää Nessietä pysty- tai vaaka-asennossa. Ulkonäyttö pysyy pystyasennossa. Kaikki käytettävissä olevat osiot näkyvät molemmilla näytöillä sivupalkissa.",
     "switchHeading": "Tiimin vaihtaminen",
     "switchSteps": "Valitse Nessien tiimikuvake ja valitse sitten tiimi luettelosta. Nessie käyttää nykyistä kirjautumistasi, kun vaihdat tiimiä. Jos tiimi vaatii uuden kirjautumisen, Nessie avaa kirjautumissivun.",
-    "switchRecovery": "Jos saat yhteysvirheen, odota hetki ja yritä avata tiimi uudelleen. Kirjaudu uudelleen sisään vain, kun Nessie pyytää sitä. Jos tiimi ei ole käytettävissä, pyydä organisaatiosi ylläpitäjää tarkistamaan käyttöoikeutesi."
+    "switchRecovery": "Odota, että edistymispalkki katoaa, ennen kuin kirjaudut sisään tai yrität uudelleen. Jos saat yhteysvirheen, odota hetki ja yritä avata tiimi uudelleen. Kirjaudu uudelleen sisään vain, kun Nessie pyytää sitä. Jos tiimi ei ole käytettävissä, pyydä organisaatiosi ylläpitäjää tarkistamaan käyttöoikeutesi."
   },
   "domain": {
     "heading": "Verkkotunnus ja TLS",

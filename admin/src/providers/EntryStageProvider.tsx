@@ -77,7 +77,8 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
         <div className="contents" ref={covered}>{children}</div>
       </EntryWayOutContext.Provider>
       <EntryStageSurface held={snapshot.held} identity={snapshot.identity} worded={snapshot.worded}
-        actions={snapshot.actions} departing={snapshot.departing} onRetry={store.retry}
+        hasDeadline={snapshot.hasDeadline} actions={snapshot.actions} departing={snapshot.departing}
+        onRetry={store.retry}
         onPendingRetry={session?.incomingEntry?.isPending() ? session.incomingEntry.retry : undefined}
         onSettled={store.settle} onWayOut={setWayOut} />
     </EntryStageContext.Provider>
@@ -88,17 +89,20 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
  * "Not ready yet." Rendered by a gate in place of what it guards; it draws
  * nothing itself. `identity` names the team being opened when this wait knows
  * it (`provisional`: the organisation, until the team is known), `wordless`
- * keeps the status line unfilled, and `actions` is the way out
+ * keeps the status line unfilled. Gates with a deadline own their timeout screen.
+ * For an unbounded wait, `actions` is the way out
  * the card offers once the wait has run long, in place of the reload it
  * offers a wait that has none.
  */
-export const EntryHold = ({ identity = null, provisional = false, wordless = false, actions }: HoldOptions) => {
+export const EntryHold = ({
+  identity = null, provisional = false, wordless = false, hasDeadline = false, actions,
+}: HoldOptions) => {
   const store = useContext(EntryStageContext)?.store
   const name = identity?.name ?? null
   const imageUrl = identity?.imageUrl ?? null
   const handle = useRef<EntryHoldHandle<ReactNode> | null>(null)
   const options = useRef<HoldOptions>({})
-  options.current = { identity: name === null ? null : { name, imageUrl }, provisional, wordless, actions }
+  options.current = { identity: name === null ? null : { name, imageUrl }, provisional, wordless, hasDeadline, actions }
   useLayoutEffect(() => {
     if (!store) return undefined
     const held = store.hold(options.current)
@@ -110,7 +114,7 @@ export const EntryHold = ({ identity = null, provisional = false, wordless = fal
   }, [store])
   useLayoutEffect(() => {
     handle.current?.update(options.current)
-  }, [actions, imageUrl, name, provisional, wordless])
+  }, [actions, hasDeadline, imageUrl, name, provisional, wordless])
   return null
 }
 

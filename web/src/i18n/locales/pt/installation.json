@@ -99,7 +99,7 @@
     "iphoneDuo": "No iPhone Duo, abra e rode o telemóvel para usar o Nessie na vertical ou na horizontal. O ecrã exterior mantém-se na vertical. A barra lateral mostra todas as secções disponíveis nos dois ecrãs.",
     "switchHeading": "Mudar de equipa",
     "switchSteps": "Selecione o ícone da equipa no Nessie e escolha uma equipa na lista. Ao mudar de equipa, o Nessie usa a sua sessão atual. Se a equipa exigir uma nova autenticação, o Nessie abre a página de início de sessão.",
-    "switchRecovery": "Se surgir um erro de ligação, aguarde e tente abrir a equipa novamente. Inicie sessão novamente apenas quando o Nessie o pedir. Se a equipa não estiver disponível, peça ao administrador da sua organização para verificar o seu acesso."
+    "switchRecovery": "Aguarde até que a barra de progresso desapareça antes de iniciar sessão ou tentar novamente. Se surgir um erro de ligação, aguarde e tente abrir a equipa novamente. Inicie sessão novamente apenas quando o Nessie o pedir. Se a equipa não estiver disponível, peça ao administrador da sua organização para verificar o seu acesso."
   },
   "domain": {
     "heading": "Colocar atrás de um domínio, com TLS",

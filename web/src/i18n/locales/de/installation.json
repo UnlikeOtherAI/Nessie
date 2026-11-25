@@ -99,7 +99,7 @@
     "iphoneDuo": "Öffne und drehe dein iPhone Duo, um Nessie im Hoch- oder Querformat zu nutzen. Das Außendisplay bleibt im Hochformat. Alle verfügbaren Bereiche erscheinen auf beiden Displays in der Seitenleiste.",
     "switchHeading": "Zwischen Teams wechseln",
     "switchSteps": "Wählen Sie in Nessie das Teamsymbol und dann ein Team aus der Liste. Beim Teamwechsel verwendet Nessie Ihre aktuelle Anmeldung. Wenn das Team eine neue Anmeldung verlangt, öffnet Nessie die Anmeldeseite.",
-    "switchRecovery": "Bei einem Verbindungsfehler warten Sie kurz und versuchen Sie erneut, das Team zu öffnen. Melden Sie sich nur dann erneut an, wenn Nessie Sie dazu auffordert. Ist das Team nicht verfügbar, bitten Sie die Administration Ihrer Organisation, Ihren Zugriff zu prüfen."
+    "switchRecovery": "Warten Sie, bis der Fortschrittsbalken verschwindet, bevor Sie sich anmelden oder es erneut versuchen. Bei einem Verbindungsfehler warten Sie kurz und versuchen Sie erneut, das Team zu öffnen. Melden Sie sich nur dann erneut an, wenn Nessie Sie dazu auffordert. Ist das Team nicht verfügbar, bitten Sie die Administration Ihrer Organisation, Ihren Zugriff zu prüfen."
   },
   "domain": {
     "heading": "Mit TLS hinter einer Domain betreiben",

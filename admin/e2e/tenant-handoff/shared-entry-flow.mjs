@@ -13,6 +13,8 @@ export const runSharedEntryFlow = async ({ page, scenario, width, shots, before,
   releaseCanonical, canonicalNavigations, renewalLookups }) => {
   await page.goto(`${APP}/login`)
   if (sharedStalled) {
+    await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+    assert.equal(await page.locator('.team-opening__progress').count(), 0)
     await page.getByRole('button', { name: 'Sign in', exact: true }).click()
     await page.getByRole('button', { name: 'Get in', exact: true }).waitFor()
     assert.equal(restorationAnswered(), false, 'explicit sign-in escapes the unanswered restore')
