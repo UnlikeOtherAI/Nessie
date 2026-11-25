@@ -59,6 +59,7 @@
     "title": "企业与地点",
     "text": [
       "进入<strong>企业</strong> › <strong>全部</strong>，然后按下<strong>添加企业</strong>。企业记录包含<strong>详情</strong>、<strong>下一步</strong>和<strong>人际关系</strong>。当你的 CRM 已设置相应的记录类型时，<strong>个人</strong>和<strong>地点</strong>会显示其员工和场所。在<strong>地点</strong>下，<strong>添加地点</strong>可记录一家店铺、办公室或场所。",
+      "如果<strong>地点</strong>提示团队的 CRM 尚未为其完成设置，请让团队所有者或管理员打开<strong>客户</strong>。之后设置会自动完成。",
       "使用列表下方的按钮浏览团队中的更多企业和地点。",
       "打开<strong>人际关系</strong>，可查看或关联现有记录。每条<strong>人际关系</strong>都以一句话的形式呈现，说明谁与谁相关：<strong>联系人 → 任职于 → Harbour Bakery</strong>。按下<strong>从联系人中选择</strong>，选择该人员，然后在按下<strong>关联记录</strong>之前，先检查<strong>将会关联</strong>的内容。<strong>更改</strong>会重新打开搜索；<strong>取消</strong>则关闭搜索，不添加任何关联。某些人际关系允许你先选择记录类型。<strong>解除关联</strong>只会移除该关联，并保留记录。人际关系的名称和记录类型都来自你的 CRM。名称相同的定义会各自保留独立的关联；请检查下方所关联的记录，如果你不确定应使用哪个定义，请询问 CRM 管理员。若要浏览当前类型的所有记录，请打开<strong>详情</strong> → <strong>打开记录目录</strong>。"
     ]

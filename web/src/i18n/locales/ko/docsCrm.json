@@ -59,6 +59,7 @@
     "title": "기업과 위치",
     "text": [
       "<strong>기업</strong> › <strong>전체</strong>로 가서 <strong>기업 추가</strong>를 누르세요. 기업 기록에는 <strong>세부 정보</strong>, <strong>다음 단계</strong>, <strong>관계</strong>가 있습니다. CRM에 해당하는 기록 유형이 설정되어 있으면, <strong>사람</strong>과 <strong>위치</strong>에 그 기업의 직원과 사이트가 나타납니다. <strong>위치</strong> 아래의 <strong>위치 추가</strong>는 매장, 사무실, 사이트를 기록합니다.",
+      "<strong>위치</strong>에 팀의 CRM이 아직 설정되지 않았다고 표시되면 팀 소유자나 관리자에게 <strong>Clients</strong>를 열어 달라고 요청하세요. 그러면 설정이 자동으로 완료됩니다.",
       "목록 아래의 버튼을 사용해 팀의 다른 기업과 지점을 찾아보세요.",
       "<strong>관계</strong>를 열면 기존 기록을 보거나 연결할 수 있습니다. 각 <strong>관계</strong>는 누가 누구와 연결되어 있는지 보여 주는 문장 하나로 읽힙니다. 예를 들어 <strong>연락처 → 근무함 → Harbour Bakery</strong>처럼 나타납니다. <strong>연락처에서 선택</strong>을 누르고 사람을 고른 다음, <strong>연결될 항목</strong>을 확인하고 <strong>기록 연결</strong>을 누르세요. <strong>변경</strong>은 검색을 다시 열고, <strong>취소</strong>는 연결을 추가하지 않고 닫습니다. 일부 관계는 먼저 기록 유형을 고르게 합니다. <strong>연결 해제</strong>는 연결만 제거하고 기록은 남깁니다. 관계 이름과 기록 유형은 CRM에서 가져옵니다. 이름이 같은 정의들은 각각 별도의 연결을 유지하므로, 아래에 연결된 기록을 확인하고 어떤 정의를 써야 할지 모르겠다면 CRM 관리자에게 물어보세요. 현재 유형의 모든 기록을 둘러보려면 <strong>세부 정보</strong> → <strong>기록 디렉터리 열기</strong>를 여세요."
     ]
