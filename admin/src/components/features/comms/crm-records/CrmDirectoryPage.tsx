@@ -20,6 +20,9 @@ import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Row, RowList } from '../../../shared/RowList'
 
+/** Setup a team's CRM administrator finishes; anyone else is told so rather than sent to the assistant. */
+const ADMIN_SETUP_FAILURES = new Set(['CRM_MODEL_UNCONFIGURED', 'CRM_MAPPING_INVALID', 'CRM_MODEL_CONFLICT'])
+
 /**
  * One directory serves businesses, locations and any other record type the
  * CRM keeps: a table that says the few things worth knowing about each
@@ -96,6 +99,11 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
         : (object?.label ?? t('profiles.objects'))
   const addLabel = t(kind === 'businesses' ? 'businesses.add' : role === 'location' ? 'profiles.addLocation' : 'profiles.createRecord')
   const failures = list.query.data?.data.scopes.filter((scope) => scope.status !== 'ready') ?? []
+  const failureCopy = (failure: { teamId: string; status: string }) =>
+    ADMIN_SETUP_FAILURES.has(failure.status)
+      && !authorities.data?.teams.find((team) => team.id === failure.teamId)?.canConfigure
+      ? t(`fields.memberErrors.${failure.status}`)
+      : t(`fields.errors.${failure.status}`, { defaultValue: t('fields.loadFailed') })
   const objectIndex = kind === 'objects' && !role && !route.objectId
   const columns = directoryColumns({
     locale: i18n.resolvedLanguage ?? i18n.language,
@@ -201,7 +209,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
               {failures.map((failure) => (
                 <Notice key={failure.teamId} tone="warning">
                   {teams.find((team) => team.id === failure.teamId)?.name}:{' '}
-                  {t(`fields.errors.${failure.status}`, { defaultValue: t('fields.loadFailed') })}
+                  {failureCopy(failure)}
                 </Notice>
               ))}
               {list.query.isError ? (

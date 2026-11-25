@@ -113,8 +113,10 @@ prerequisites and suites together:
 pnpm exec turbo run test:crm-profiles test:customer-imports test:hubspot-sync --filter=@nessie/api --concurrency=1
 ```
 
-These suites cover provider-native model setup and receipts, frozen DeepCRM
-confirmation, relationship recovery, schema administration, live human/team
+These suites cover provider-native model setup and receipts, automatic
+standard record-type provisioning (`client-profiles-auto-provision-db.test.ts`:
+member refusal, idempotent install, kept custom mappings, approval back-off and
+agent-run refusal), frozen DeepCRM confirmation, relationship recovery, schema administration, live human/team
 entitlements, scoped native IDs, existing contact/business records, import
 and sync. Some provider and record tests belong to more than one suite;
 their per-suite counts are not a unique-test total.

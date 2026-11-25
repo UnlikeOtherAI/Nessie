@@ -20,6 +20,7 @@ export const createProfileFixture = (provider) => {
   let revision = 1
   let schemaRevision = 1
   let otherIdentity = false
+  let canConfigure = true
   let partial = false
   let recovery = null
   let objectChallenge = null
@@ -110,6 +111,7 @@ export const createProfileFixture = (provider) => {
   }
   return { ...base, objects, fields, records, writes, mapping, add, schema,
     setPartial: (value) => { partial = value }, setOtherIdentity: (value) => { otherIdentity = value },
+    setCanConfigure: (value) => { canConfigure = value },
     async respond(route, request) {
       const url = new URL(request.url()), path = url.pathname, method = request.method()
       if (path === '/api/auth/me') return base.respond({ fulfill: (answer) => {
@@ -119,7 +121,7 @@ export const createProfileFixture = (provider) => {
         return route.fulfill({ ...answer, body: JSON.stringify(body) })
       } }, request)
       if (path === '/api/comms/crm-authorities') return send(route, { catalogEntryId: base.ids.endpoint,
-        teams: [{ id: otherIdentity ? base.ids.otherTeam : base.ids.team, name: 'Support', canConfigure: true,
+        teams: [{ id: otherIdentity ? base.ids.otherTeam : base.ids.team, name: 'Support', canConfigure,
           externalOrgId: 'org', externalTeamId: 'external-team' }],
         authorities: otherIdentity ? [] : [{ teamId: base.ids.team, provider, providerAccountId: '123',
           externalOrgId: 'org', externalTeamId: 'external-team', objectType: 'person',
