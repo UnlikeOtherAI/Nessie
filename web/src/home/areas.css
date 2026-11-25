@@ -124,9 +124,9 @@
   margin-top: 48px;
 }
 
-/* Each area's colour is confined to the stripe above its illustration. */
+/* The stripe, category and lead link share the area's accent. */
 .n-area-card {
-  --n-area-accent: var(--n-sea);
+  --n-area-accent: #0052d1;
   display: flex;
   grid-column: span 2;
   flex-direction: column;
@@ -139,7 +139,7 @@
 }
 
 .n-area-card[data-area="sales"] {
-  --n-area-accent: #b57b17;
+  --n-area-accent: #8a5a00;
 }
 
 .n-area-card[data-area="marketing"] {
@@ -167,13 +167,13 @@
   height: auto;
   margin: -24px -24px 6px;
   border-block-start: 4px solid var(--n-area-accent);
-  background: #f4f4f4;
+  background: #f7f8fa;
   aspect-ratio: 2 / 1;
 }
 
 .n-area-card h3 {
   margin: 6px 0 0;
-  color: var(--n-muted);
+  color: var(--n-area-accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -221,6 +221,7 @@
   display: inline-flex;
   gap: 8px;
   align-items: center;
+  color: var(--n-area-accent);
   font-size: 15px;
   font-weight: 700;
 }
