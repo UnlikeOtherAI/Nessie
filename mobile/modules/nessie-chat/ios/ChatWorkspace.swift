@@ -48,7 +48,7 @@ struct ChatWorkspace: View {
         }
         .frame(height: max(0, geometry.size.height - palette.clearance))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
+        .background(palette.surface.ignoresSafeArea(edges: .bottom))
       }
     }
   }
@@ -195,6 +195,10 @@ struct NativeChatPage: View {
               Text(L("Conversation unavailable"))
             }
           }
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .foregroundStyle(palette.text)
+          .tint(palette.link)
+          .background(palette.surface)
           .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
           .toolbarBackground(palette.rail, for: .navigationBar)
           .toolbarBackground(.visible, for: .navigationBar)
@@ -216,11 +220,14 @@ struct NativeChatPage: View {
                 }
                 Button(L("Open in web"), action: openInWeb)
               } label: {
-                Image(systemName: "ellipsis.circle").accessibilityLabel(L("More actions"))
+                Image(systemName: "ellipsis.circle").foregroundStyle(palette.railInk)
+                  .accessibilityLabel(L("More actions"))
               }
             }
           }
         }
+        .environment(\.colorScheme, palette.contentScheme)
+        .tint(palette.railInk)
         .accessibilityIdentifier("nessie.native.chat")
         .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
       }
@@ -254,6 +261,7 @@ struct NativeChatPage: View {
         },
         close: { account = false })
     }
+    .tint(palette.link)
   }
 }
 
@@ -263,6 +271,7 @@ private struct InboxRow: Identifiable {
 }
 
 struct ChatInbox: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let channels: [ChatValue]
   let agents: [ChatValue]
@@ -337,7 +346,7 @@ struct ChatInbox: View {
                 ProgressView()
               } else if items.isEmpty {
                 Text(L(unreadMessages ? "No unread messages" : "No thread activity yet"))
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(palette.textMuted)
               }
             case .items:
               ForEach(items.map { InboxRow(id: rowID($0), item: $0) }) { row in
@@ -356,7 +365,9 @@ struct ChatInbox: View {
                     } label: {
                       VStack(alignment: .leading, spacing: 4) {
                         Text(title.isEmpty ? channelLabel : title).font(.headline)
-                        if !title.isEmpty { Text(channelLabel).font(.caption).foregroundStyle(.secondary) }
+                        if !title.isEmpty {
+                          Text(channelLabel).font(.caption).foregroundStyle(palette.textMuted)
+                        }
                       }
                     }
                     HStack {
@@ -386,12 +397,18 @@ struct ChatInbox: View {
             Button(L("Load more")) { Task { await load(true) } }.disabled(loadingMore)
           }
         }
-      }
-    }.task(id: [api.owner, String(unread)]) { await load() }.refreshable { await load() }
+      }.listRowBackground(palette.surface)
+    }
+    .listStyle(.plain)
+    .listRowSeparatorTint(palette.divider)
+    .scrollContentBackground(.hidden)
+    .background(palette.surface)
+    .task(id: [api.owner, String(unread)]) { await load() }.refreshable { await load() }
   }
 }
 
 struct AgentChatHome: View {
+  @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let channel: ChatValue
   let agent: ChatValue
@@ -450,17 +467,22 @@ struct AgentChatHome: View {
         } else if cursor != nil {
           Button(L("Load more")) { Task { await load(true) } }
         } else if loaded && rows.isEmpty {
-          Text(L("No conversations yet")).foregroundStyle(.secondary)
+          Text(L("No conversations yet")).foregroundStyle(palette.textMuted)
         }
-      }
-    }.safeAreaInset(edge: .top, spacing: 0) {
+      }.listRowBackground(palette.surface)
+    }
+    .listStyle(.plain)
+    .listRowSeparatorTint(palette.divider)
+    .scrollContentBackground(.hidden)
+    .background(palette.surface)
+    .safeAreaInset(edge: .top, spacing: 0) {
       if let choices = api.sections, !choices.controls.isEmpty {
         ChatSectionsPicker(choices: choices) { navigate("/channels/" + channel.id + "?tab=files") }
-          .background(.bar)
+          .background(palette.controlSurface)
       }
     }.safeAreaInset(edge: .bottom) {
       VStack(alignment: .leading, spacing: 6) {
-        if let sendError { Text(sendError).font(.caption).foregroundStyle(.red) }
+        if let sendError { Text(sendError).font(.caption).foregroundStyle(palette.danger) }
         HStack {
           TextField(L("Start a conversation"), text: $composerDraft.text, axis: .vertical)
             .textFieldStyle(.roundedBorder).disabled(composerDraft.sending)
@@ -488,7 +510,7 @@ struct AgentChatHome: View {
           )
           .accessibilityLabel(L("Send message"))
         }
-      }.padding(.horizontal).padding(.vertical, 8).background(.bar)
+      }.padding(.horizontal).padding(.vertical, 8).background(palette.controlSurface)
     }.task(id: api.owner) { await load() }.refreshable { await load() }
   }
 }
@@ -527,6 +549,7 @@ private struct ChatCreationSheet: View {
 }
 
 struct ChatCreate: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let kind: ChatNewItem
   @State private var agents: [ChatValue] = []
@@ -556,7 +579,9 @@ struct ChatCreate: View {
       HStack {
         Text(row.label)
         Spacer()
-        if set.wrappedValue.contains(row.id) { Image(systemName: "checkmark") }
+        if set.wrappedValue.contains(row.id) {
+          Image(systemName: "checkmark").foregroundStyle(palette.link)
+        }
       }
     }
   }
@@ -587,61 +612,74 @@ struct ChatCreate: View {
     NavigationStack {
       Form {
         if kind == .message {
-          TextField(L("Search people and agents"), text: $query)
+          TextField(L("Search people and agents"), text: $query).listRowBackground(palette.surface)
           Section(L("People")) {
             ForEach(
               people.filter { query.isEmpty || $0.label.localizedCaseInsensitiveContains(query) },
               id: \.id
             ) { choose($0, $selectedPeople) }
-          }
+          }.listRowBackground(palette.surface)
           Section(L("Agents")) {
             ForEach(
               agents.filter { query.isEmpty || $0.label.localizedCaseInsensitiveContains(query) },
               id: \.id
             ) { choose($0, $selectedAgents) }
-          }
+          }.listRowBackground(palette.surface)
         } else {
-          TextField(L("Name"), text: $name)
+          TextField(L("Name"), text: $name).listRowBackground(palette.surface)
           if kind == .channel {
             Picker(L("Project"), selection: $project) {
               Text(L("Shared Channels")).tag("")
               ForEach(projects, id: \.id) { Text($0.label).tag($0.id) }
-            }
+            }.listRowBackground(palette.surface)
           }
           Picker(L("Visibility"), selection: $visibility) {
             Text(L("Public")).tag("public")
             Text(L("Protected")).tag("protected")
             if kind == .channel { Text(L("Private")).tag("private") }
+          }.listRowBackground(palette.surface)
+        }
+        if let problem {
+          Text(problem).foregroundStyle(palette.danger).listRowBackground(palette.surface)
+        }
+      }
+      .scrollContentBackground(.hidden)
+      .background { palette.groupedSurface }
+      .foregroundStyle(palette.text)
+      .listRowSeparatorTint(palette.divider)
+      .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+      .toolbarBackground(palette.surface, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel")) { dismiss() } }
+        ToolbarItem(placement: .confirmationAction) {
+          Button(L(kind == .message ? "Open" : "Create"), action: create)
+            .disabled(
+              busy
+                || (kind == .message
+                  ? selectedPeople.isEmpty && selectedAgents.isEmpty
+                  : name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            )
+        }
+      }.task {
+        if kind == .message {
+          do {
+            async let users = api.get("/api/users")
+            async let roster = api.get("/api/agents")
+            (people, agents) = try await (users.items, roster.items)
+          } catch {
+            problem = error.localizedDescription
+          }
+        } else if kind == .channel {
+          do { projects = try await api.get("/api/projects/directory").items } catch {
+            problem = error.localizedDescription
           }
         }
-        if let problem { Text(problem).foregroundStyle(.red) }
-      }.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-          ToolbarItem(placement: .cancellationAction) { Button(L("Cancel")) { dismiss() } }
-          ToolbarItem(placement: .confirmationAction) {
-            Button(L(kind == .message ? "Open" : "Create"), action: create)
-              .disabled(
-                busy
-                  || (kind == .message
-                    ? selectedPeople.isEmpty && selectedAgents.isEmpty
-                    : name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-              )
-          }
-        }.task {
-          if kind == .message {
-            do {
-              async let users = api.get("/api/users")
-              async let roster = api.get("/api/agents")
-              (people, agents) = try await (users.items, roster.items)
-            } catch {
-              problem = error.localizedDescription
-            }
-          } else if kind == .channel {
-            do { projects = try await api.get("/api/projects/directory").items } catch {
-              problem = error.localizedDescription
-            }
-          }
-        }
+      }
     }
+    .environment(\.colorScheme, palette.contentScheme)
+    .tint(palette.link)
+    .presentationBackground { palette.groupedSurface }
   }
 }

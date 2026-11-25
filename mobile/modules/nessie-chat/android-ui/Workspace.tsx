@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
-import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
 import { ConversationSummaryBindings, type ConversationSummaryModel } from '../catalogue.generated'
 import { AndroidConversation } from './Conversation'
@@ -13,7 +12,8 @@ import {
 } from './workspace-data'
 import { AndroidChannelDetails, AndroidInbox, ConversationAccessory } from './WorkspaceLists'
 import {
-  ChatButton, colors, WorkspaceInput, WorkspaceRow, WorkspaceSheet, WorkspaceStatus, workspaceStyles,
+  ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput, WorkspaceRow,
+  WorkspaceSheet, WorkspaceStatus, workspaceStyles,
 } from './WorkspacePrimitives'
 import { AndroidAccountSheet, AndroidCreationSheet } from './WorkspaceSheets'
 
@@ -28,22 +28,19 @@ function WorkspaceFrame({ palette, action, title, children, menu = [], showBack 
   const [more, setMore] = useState(false)
   return <View style={[workspaceStyles.fill, { backgroundColor: theme.surface }]} testID="nessie.native.chat">
     <View style={[styles.header, { backgroundColor: theme.rail }]}>
-      {showBack ? <Pressable accessibilityRole="button" accessibilityLabel={t('Back')}
-        style={styles.headerButton} android_ripple={{ color: '#8884', borderless: true }} onPress={() => action('back')}>
-        <MaterialIcons name="arrow-back" size={23} color={theme.railInk} />
-      </Pressable> : <View style={styles.headerSpacer} />}
+      {showBack ? <WorkspaceIconButton palette={palette} rail name="arrow-back" title={t('Back')}
+        onPress={() => action('back')} /> : <View style={styles.headerSpacer} />}
       <Text accessibilityRole="header" style={[styles.headerTitle, { color: theme.railInk }]}
         numberOfLines={1}>{title}</Text>
-      {menu.length ? <Pressable accessibilityRole="button" accessibilityLabel={t('More actions')}
-        style={styles.headerButton} android_ripple={{ color: '#8884', borderless: true }}
-        onPress={() => setMore(true)}>
-        <MaterialIcons name="more-vert" size={25} color={theme.railInk} />
-      </Pressable> : <View style={styles.headerSpacer} />}
+      {menu.length ? <WorkspaceIconButton palette={palette} rail name="more-vert" title={t('More actions')}
+        onPress={() => setMore(true)} /> : <View style={styles.headerSpacer} />}
     </View>
     <View style={workspaceStyles.fill}>{children}</View>
     {more && <WorkspaceSheet palette={palette} title={t('More actions')} onClose={() => setMore(false)}>
-      {menu.map(choice => <ChatButton key={choice.id} palette={palette} title={choice.label}
-        selected={choice.selected} onPress={() => { setMore(false); choice.run() }} />)}
+      <WorkspaceGroup palette={palette}>
+        {menu.map(choice => <ChatButton key={choice.id} palette={palette} title={choice.label}
+          selected={choice.selected} row onPress={() => { setMore(false); choice.run() }} />)}
+      </WorkspaceGroup>
     </WorkspaceSheet>}
   </View>
 }
@@ -152,8 +149,10 @@ function AndroidRoom(props: WorkspaceProps & RoomDirectory & { threadId?: string
         palette={palette} action={action} agents={directory.agents} openSections={choose} />
         : <WorkspaceStatus palette={palette} empty={t('Conversation unavailable')} />}
     {sections && <WorkspaceSheet palette={palette} title={t('Messages')} onClose={() => setSections(false)}>
-      {choices.map(choice => <ChatButton key={choice.id} palette={palette} title={choice.label}
-        selected={choice.selected} onPress={() => { setSections(false); choice.run() }} />)}
+      <WorkspaceGroup palette={palette}>
+        {choices.map(choice => <ChatButton key={choice.id} palette={palette} title={choice.label}
+          selected={choice.selected} row onPress={() => { setSections(false); choice.run() }} />)}
+      </WorkspaceGroup>
     </WorkspaceSheet>}
   </WorkspaceFrame>
 }
@@ -164,6 +163,7 @@ function AgentChatHome({ api, palette, action, channel, agent, draft, draftKey, 
 }) {
   const t = (key: string) => chatText(palette, key)
   const [composer, update] = draft
+  const theme = colors(palette)
   const [sendError, setSendError] = useState<unknown>()
   const endpoint = '/api/agents/' + urlId(agent.id) + '/conversations'
   const feed = useWorkspaceFeed(api, endpoint + '?channelId=' + urlId(channel.id), true, byId)
@@ -192,7 +192,7 @@ function AgentChatHome({ api, palette, action, channel, agent, draft, draftKey, 
   }
 
   return <View style={workspaceStyles.fill}>
-    {openSections && <View style={[workspaceStyles.pad, workspaceStyles.divider]}>
+    {openSections && <View style={[workspaceStyles.pad, workspaceDivider(palette)]}>
       <ChatButton palette={palette} title={t('Messages')} icon="expand-more" onPress={openSections} />
     </View>}
     <FlatList data={feed.rows} keyExtractor={byId} keyboardShouldPersistTaps="handled"
@@ -218,13 +218,14 @@ function AgentChatHome({ api, palette, action, channel, agent, draft, draftKey, 
             count={model[bindings.unreadBadge]} timestamp={item.lastActivityAt} />} onPress={() => go(byId(item))} />
       }} />
     <WorkspaceStatus palette={palette} problem={sendError} />
-    <View style={[workspaceStyles.pad, styles.composer]}>
+    <View style={[workspaceStyles.pad, styles.composer,
+      { backgroundColor: theme.controlSurface, borderTopColor: theme.divider }]}>
       <WorkspaceInput palette={palette} style={workspaceStyles.fill} multiline editable={!composer.sending}
         accessibilityLabel={t('Start a conversation')} placeholder={t('Start a conversation')}
         value={composer.text} onChangeText={value => update(current => ({
           ...current, text: value,
         }))} />
-      <ChatButton palette={palette} title={t('Send message')} emphasis icon="send"
+      <WorkspaceIconButton palette={palette} title={t('Send message')} emphasis name="arrow-upward"
         onPress={() => { void send() }} disabled={composer.sending || !composer.text.trim()} />
     </View>
   </View>
@@ -275,8 +276,7 @@ export function AndroidWorkspace(props: WorkspaceProps) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingHorizontal: 6 },
-  headerTitle: { flex: 1, fontSize: 19, fontWeight: '600', textAlign: 'center' },
-  headerButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  headerSpacer: { width: 48 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', textAlign: 'center' },
+  headerSpacer: { width: 44 },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
 })
