@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { ConversationStack } from '../catalogue.generated'
 import { AndroidChatCards } from './AndroidChatCards'
 import { messageCardTarget } from './card-model'
 import { ChatComposer } from './ChatComposer'
 import { chatMedia, composerDraftKey } from './ConversationDraft'
-import { ChatButton, ChatEmojiPicker, ChatSheet, type ConversationPalette, InlineChatMarkdown,
+import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette, InlineChatMarkdown,
   MessageAttachments } from './ConversationMedia'
 import { ThoughtLog } from './ThoughtLog'
 import { canComposeMessage, type ChatRecord, label, messageCommands, messageRoot, number, record, records,
@@ -117,8 +117,8 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
       const work = record(record(row.metadata).ticketWorkEvent)
       const event = workEventLabels[string(work.kind)]
       return event && work.summary ? <View style={styles.workEvent}>
-        <Text style={[styles.author, { color: palette.muted }]}>{chatText(palette, event)}</Text>
-        <Text style={{ color: palette.muted }}>{string(work.summary)}</Text>
+        <Text style={[styles.author, { color: palette.textMuted }]}>{chatText(palette, event)}</Text>
+        <Text style={{ color: palette.textMuted }}>{string(work.summary)}</Text>
       </View> : null
     }
     const agent = agents.find(candidate => candidate.id === row.agentId)
@@ -133,18 +133,19 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
     const replyCount = number(row.replyCount)
     const target = messageCardTarget(channel.id, row)
     return <View style={styles.message}>
-      <View accessible={false} style={[styles.avatar, { backgroundColor: palette.rail ?? '#282c3e' }]}>
-        <Text style={{ color: palette.railInk ?? palette.ink }}>{initial}</Text>
+      <View accessible={false} style={[styles.avatar, { backgroundColor: palette.controlSurface }]}>
+        <Text style={[styles.author, { color: palette.text }]}>{initial}</Text>
       </View>
       <View style={styles.content}>
         <View style={styles.messageHeader}>
-          <Text style={[styles.author, { color: palette.ink }]}>{author}</Text>
-          <Text style={[styles.time, { color: palette.muted }]}>{dateText(row.createdAt, true)}</Text>
+          <Text style={[styles.author, { color: palette.text }]}>{author}</Text>
+          <Text style={[styles.time, { color: palette.textMuted }]}>{dateText(row.createdAt, true)}</Text>
           {access.readable && row.editedAt != null ?
-            <Text style={[styles.time, { color: palette.muted }]}>{chatText(palette, '(edited)')}</Text> : null}
+            <Text style={[styles.time, { color: palette.textMuted }]}>{chatText(palette, '(edited)')}</Text> : null}
         </View>
-        {row.restricted === true ? <Text style={{ color: palette.muted }}>{chatText(palette, 'Restricted message')}</Text>
-          : row.deletedAt != null ? <Text style={{ color: palette.muted }}>{chatText(palette, 'Message deleted')}</Text>
+        {row.restricted === true ?
+          <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Restricted message')}</Text>
+          : row.deletedAt != null ? <Text style={{ color: palette.textMuted }}>{chatText(palette, 'Message deleted')}</Text>
             : <>
               {row.content ? <InlineChatMarkdown text={string(row.content)} palette={palette} /> : null}
               <AndroidChatCards session={api} channel={channel} message={row} palette={palette} navigate={navigate}
@@ -155,7 +156,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
             </>}
         {access.react && reactions.size ? <View style={styles.reactions}>
           {[...reactions].map(([emoji, count]) => <ChatButton key={emoji} palette={palette} label={`${emoji} ${count}`}
-            accessibilityLabel={`${chatText(palette, 'Reaction')} ${emoji} ${count}`} disabled={panelBusy}
+            accessibilityLabel={`${chatText(palette, 'Reaction')} ${emoji} ${count}`} disabled={panelBusy} tone="chip"
             onPress={() => react(id, emoji)} />)}
         </View> : null}
         {!rootId && access.readable && !row.requiresConfirmation && replyCount > 0 ?
@@ -169,30 +170,30 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
 
   const transcript = <>
     {error ? <View style={styles.status}>
-      <Text accessibilityRole="alert" style={{ color: palette.ink, flex: 1 }}>{error}</Text>
+      <Text accessibilityRole="alert" style={{ color: palette.danger, flex: 1 }}>{error}</Text>
       <ChatButton palette={palette} label={chatText(palette, loaded ? 'Dismiss' : 'Try again')}
         onPress={() => {
           setError('')
           if (!loaded) void refresh().catch(cause => setError(describeError(cause, fallback)))
         }} />
     </View> : null}
-    {!loaded && !error ? <ActivityIndicator style={styles.loading} color={palette.accent} /> : null}
+    {!loaded && !error ? <ActivityIndicator style={styles.loading} color={palette.link} /> : null}
     {cursor ? <ChatButton palette={palette} label={chatText(palette, 'Earlier messages')}
       disabled={loadingEarlier} onPress={() => { followLatest.current = false; void loadEarlier() }} /> : null}
     {displayed.map((row, index) => {
       const day = string(row.createdAt).slice(0, 10)
       return <View key={string(row.id)}>
         {day !== string(displayed[index - 1]?.createdAt).slice(0, 10) ? <Text accessibilityRole="header"
-          style={[styles.day, { color: palette.muted }]}>{dateText(row.createdAt, false)}</Text> : null}
+          style={[styles.day, { color: palette.textMuted }]}>{dateText(row.createdAt, false)}</Text> : null}
         {renderRow(row)}
       </View>
     })}
     {runs.filter(run => run.id && run.root === (rootId ?? '')).map(run => <View key={run.id} style={styles.run}>
       <View style={styles.status}>
-        <ActivityIndicator color={palette.accent} />
+        <ActivityIndicator color={palette.link} />
         <ChatButton palette={palette} label={chatText(palette, 'Thinking…')}
           onPress={() => setPanel({ kind: 'thought', id: run.id })} />
-        <ChatButton palette={palette} label={chatText(palette, 'Stop')} disabled={panelBusy} onPress={() => {
+        <ChatButton palette={palette} label={chatText(palette, 'Stop')} disabled={panelBusy} tone="danger" onPress={() => {
           void messageMutation(() => api.request(`/api/runs/${encodeURIComponent(run.id)}/cancel`, 'POST', {}))
         }} />
       </View>
@@ -201,7 +202,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
   </>
 
   const slots = {
-    tabs: rootId ? null : <View style={[styles.sections, { borderBottomColor: palette.muted ?? '#888' }]}>
+    tabs: rootId ? null : <View style={[styles.sections, { borderBottomColor: palette.divider }]}>
       <ChatButton palette={palette} label={chatText(palette, openSections ? 'Messages' : 'Files')}
         onPress={openSections ?? (() => navigate(`/channels/${channelId}?tab=files`))} />
     </View>,
@@ -219,7 +220,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
       focused={focused} report={setError} /> : null,
   }
   const messageLink = message && commands?.readable ? api.messageLink(channelId, message) : null
-  return <View style={inline ? undefined : styles.fill}>
+  return <View style={[inline ? undefined : styles.fill, { backgroundColor: palette.surface }]}>
     {ConversationStack.map(slot => <Fragment key={slot}>{slots[slot]}</Fragment>)}
     {panel?.kind === 'actions' && message && commands?.readable ? <ChatSheet palette={palette}
       title={chatText(palette, 'Message actions')} close={() => setPanel(null)}>
@@ -238,7 +239,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
           onPress={() => setPanel({ kind: 'thought', id: commands.thought })} /> : null}
         {commands.edit ? <ChatButton palette={palette} label={chatText(palette, 'Edit message')}
           onPress={() => { setEdit(string(message.content)); setPanel({ kind: 'edit', id: panel.id }) }} /> : null}
-        {commands.delete ? <ChatButton palette={palette} label={chatText(palette, 'Delete message')} danger
+        {commands.delete ? <ChatButton palette={palette} label={chatText(palette, 'Delete message')} tone="danger"
           onPress={() => setPanel({ kind: 'delete', id: panel.id })} /> : null}
       </ScrollView>
     </ChatSheet> : null}
@@ -247,18 +248,21 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
     {panel?.kind === 'thought' ? <ThoughtLog api={api} palette={palette} threadId={threadId} runId={panel.id}
       close={() => setPanel(null)} /> : null}
     {panel?.kind === 'edit' && commands?.edit ? <ChatSheet palette={palette} title={chatText(palette, 'Edit message')}
-      close={() => setPanel(null)} busy={panelBusy}>
-      <TextInput multiline style={[styles.editor, { color: palette.ink }]} value={edit} onChangeText={setEdit}
+      close={() => setPanel(null)} closeLabel={chatText(palette, 'Cancel')} busy={panelBusy}>
+      <ChatTextInput multiline palette={palette} style={[styles.editor, { backgroundColor: palette.controlSurface }]}
+        value={edit} onChangeText={setEdit}
         editable={!panelBusy} accessibilityLabel={chatText(palette, 'Edit message')} />
-      {panelError ? <Text accessibilityRole="alert" style={{ color: palette.ink }}>{panelError}</Text> : null}
-      <ChatButton palette={palette} label={chatText(palette, 'Save')} disabled={panelBusy || !edit.trim()} onPress={() => {
+      {panelError ? <Text accessibilityRole="alert" style={{ color: palette.danger }}>{panelError}</Text> : null}
+      <ChatButton palette={palette} label={chatText(palette, 'Save')} disabled={panelBusy || !edit.trim()}
+        tone="primary" onPress={() => {
         void messageMutation(() => api.request(`${path}/messages/${panel.id}`, 'PATCH', { content: edit }), true)
       }} />
     </ChatSheet> : null}
     {panel?.kind === 'delete' && commands?.delete ? <ChatSheet palette={palette} title={chatText(palette, 'Delete message?')}
-      close={() => setPanel(null)} busy={panelBusy}>
-      {panelError ? <Text accessibilityRole="alert" style={{ color: palette.ink }}>{panelError}</Text> : null}
-      <ChatButton palette={palette} label={chatText(palette, 'Delete message')} danger disabled={panelBusy} onPress={() => {
+      close={() => setPanel(null)} closeLabel={chatText(palette, 'Cancel')} busy={panelBusy}>
+      {panelError ? <Text accessibilityRole="alert" style={{ color: palette.danger }}>{panelError}</Text> : null}
+      <ChatButton palette={palette} label={chatText(palette, 'Delete message')} tone="danger"
+        disabled={panelBusy} onPress={() => {
         void messageMutation(() => api.request(`${path}/messages/${panel.id}`, 'DELETE'), true)
       }} />
     </ChatSheet> : null}
@@ -275,5 +279,5 @@ const styles = StyleSheet.create({
   author: { fontSize: 14, fontWeight: '700' }, time: { fontSize: 12 },
   workEvent: { paddingHorizontal: 18, paddingVertical: 4 }, reactions: { flexDirection: 'row', flexWrap: 'wrap' },
   run: { paddingHorizontal: 8, paddingVertical: 6 }, actions: { flexShrink: 1 },
-  editor: { minHeight: 100, maxHeight: 220, fontSize: 16, textAlignVertical: 'top', padding: 8 },
+  editor: { minHeight: 100, maxHeight: 220, fontSize: 16, textAlignVertical: 'top', padding: 8, borderRadius: 8 },
 })

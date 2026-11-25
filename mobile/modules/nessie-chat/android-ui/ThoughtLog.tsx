@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 import { type ChatRecord, record, records, string } from './conversation-model'
-import { ChatButton, ChatSheet, type ConversationPalette, InlineChatMarkdown } from './ConversationMedia'
+import { ChatButton, ChatSheet, ChatTextInput, type ConversationPalette, InlineChatMarkdown } from './ConversationMedia'
 import { newMessageKey } from './ConversationDraft'
 import { describeError, waitForChatRetry } from './useTranscript'
 
@@ -63,18 +63,19 @@ export function ThoughtLog({ api, threadId, runId, palette, close }: {
         <InlineChatMarkdown text={string(entry.content)} palette={palette} />
       </View>)}
     </ScrollView>
-    {error ? <Text accessibilityRole="alert" style={{ color: palette.ink }}>{error}</Text> : null}
+    {error ? <Text accessibilityRole="alert" style={{ color: palette.danger }}>{error}</Text> : null}
     {log.steeringRequesterUserId === api.userId && record(log.run).status === 'running' ? <View style={styles.composer}>
-      <TextInput value={text} editable={!busy} style={[styles.input, { color: palette.ink }]}
+      <ChatTextInput value={text} editable={!busy} palette={palette}
+        style={[styles.input, { backgroundColor: palette.controlSurface }]}
         accessibilityLabel={chatText(palette, 'Add a thought')} placeholder={chatText(palette, 'Add a thought')}
-        placeholderTextColor={palette.muted} onChangeText={next => { setText(next); attempt.current = '' }} />
+        onChangeText={next => { setText(next); attempt.current = '' }} />
       <ChatButton palette={palette} label={chatText(palette, 'Send')} onPress={() => { void send() }}
-        disabled={busy || !text.trim()} />
+        disabled={busy || !text.trim()} tone="primary" />
     </View> : null}
   </ChatSheet>
 }
 
 const styles = StyleSheet.create({
   log: { flexShrink: 1 }, entry: { paddingVertical: 5 }, composer: { flexDirection: 'row', alignItems: 'center' },
-  input: { flex: 1, minHeight: 44, paddingHorizontal: 7, fontSize: 16 },
+  input: { flex: 1, minHeight: 44, paddingHorizontal: 7, fontSize: 16, borderRadius: 8 },
 })
