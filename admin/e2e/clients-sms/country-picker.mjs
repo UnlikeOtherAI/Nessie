@@ -23,13 +23,16 @@ const verifyFeatures = async (row, expected) => {
 }
 
 const verifyIconLayout = async (option, code, expected) => {
-  const row = await option.boundingBox()
-  const flag = await option.locator('[data-country-flag="' + code + '"]').boundingBox()
+  // The popover can still be moving as the filtered option appears. Read all positions in the same frame.
+  const { row, flag, positions } = await option.evaluate((optionRow, country) => {
+    const flag = optionRow.querySelector('[data-country-flag="' + country + '"]')
+    const positions = [...optionRow.querySelectorAll('[data-country-feature]')].map((item) => {
+      const { x, y, width, height } = item.getBoundingClientRect()
+      return { x: x + width / 2, y: Math.round(y + height / 2) }
+    })
+    return { row: optionRow.getBoundingClientRect().toJSON(), flag: flag?.getBoundingClientRect().toJSON(), positions }
+  }, code)
   assert.ok(flag && flag.width > 0 && flag.x < row.x + row.width / 2, code + ' flag on the left')
-  const positions = await icons(option).evaluateAll((items) => items.map((item) => {
-    const { x, y, width, height } = item.getBoundingClientRect()
-    return { x: x + width / 2, y: Math.round(y + height / 2) }
-  }))
   const lines = Map.groupBy(positions, (entry) => entry.y)
   assert.deepEqual([...lines.values()].map((line) => line.length), expected, code + ' icon row lengths')
   for (const { x } of positions) assert.ok(x > row.x + row.width / 2, code + ' icons on the right')
