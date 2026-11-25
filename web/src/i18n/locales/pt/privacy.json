@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Dados com que os agentes se deparam no seu trabalho",
       "intro": "Esta é a parte que merece mais atenção, porque um agente chega mais longe do que uma aplicação de chat.",
+      "googleWorkspace": "O Nessie cumpre a <googlepolicy>Google API Services User Data Policy</googlepolicy>, incluindo os respetivos requisitos de utilização limitada, quando utiliza ou partilha dados das APIs do Google Workspace. A UnlikeOtherAI e os fornecedores de modelos configurados utilizam estes dados apenas para disponibilizar as funcionalidades que o utilizador autoriza. Nenhum deles os utiliza para treinar modelos de IA de uso geral.",
       "items": [
         "<strong>Caixas de correio ligadas.</strong> Um agente autorizado pode ler ou enviar correio em nome do utilizador. O Nessie lê as mensagens pessoais do Gmail a partir da Google quando o utilizador as abre ou pesquisa. Para reconhecer as novas chegadas, guarda os identificadores da caixa de correio, da mensagem e da conversa, o tipo de evento e a hora. Estes registos não contêm assunto, corpo da mensagem, lista de participantes nem anexos. Uma caixa de correio ligada à caixa de entrada de Clientes, como <code>sales@</code> ou <code>support@</code>, guarda também as conversas junto da ficha do cliente, incluindo uma quantidade limitada de correio anterior. Quando um agente trabalha numa mensagem, o respetivo conteúdo é enviado ao fornecedor de modelos configurado. Isto pode incluir correspondência de outras pessoas.",
         "<strong>Caixas de correio de agentes alojadas.</strong> Uma instalação pode, em alternativa, atribuir a um agente um endereço próprio. O correio enviado para esse endereço <em>é</em> guardado no Nessie: a mensagem é analisada, os anexos são guardados e o original em bruto é eliminado do contentor de entrada após um período configurável (30 dias, salvo se o operador o alterar).",
@@ -131,7 +132,7 @@
       "Uma concessão temporária de navegador privado expira após quinze minutos, no máximo.",
       "As caches de identidade são mantidas apenas em memória e expiram em segundos ou minutos; nunca constituem um armazenamento duradouro.",
       "A Firebase indica que o Crashlytics conserva os registos de falhas e os identificadores de instalação associados durante 90 dias antes de iniciar a sua remoção. A conservação de eventos do Sentry segue o plano configurado para a nossa organização na UE.",
-      "Desligar o Gmail interrompe a sincronização. Os registos de chegada permanecem no Nessie. Para os remover, abra a conta Google nas definições do Nessie e escolha <strong>Eliminar dados importados</strong>. As mensagens originais permanecem no Gmail. As conversas guardadas junto da ficha de um cliente na caixa de entrada de Clientes permanecem até serem eliminadas."
+      "Desligar o Gmail interrompe a sincronização. Os registos de chegada permanecem no Nessie. Para os remover, abra a conta Google nas definições do Nessie e escolha <strong>Eliminar dados importados (Delete imported data)</strong>. As mensagens originais permanecem no Gmail. As conversas guardadas junto da ficha de um cliente na caixa de entrada de Clientes permanecem até serem eliminadas."
     ]
   },
   "protection": {

@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Sonraí a gcasann do ghníomhairí orthu agus iad ag obair",
       "intro": "Is é seo an chuid is fiú an aird is mó a thabhairt air, mar sroicheann gníomhaire níos faide ná aip chomhrá.",
+      "googleWorkspace": "Leanann Nessie an <googlepolicy>Google API Services User Data Policy</googlepolicy>, lena n-áirítear a riachtanais maidir le húsáid theoranta, nuair a úsáidtear nó a roinntear sonraí ó APIanna Google Workspace. Úsáideann UnlikeOtherAI agus a soláthraithe múnla cumraithe na sonraí seo chun gnéithe a údaraíonn tú a sholáthar amháin. Ní úsáideann ceachtar acu iad chun múnlaí AI ginearálta a oiliúint.",
       "items": [
         "<strong>Boscaí ríomhphoist ceangailte.</strong> Is féidir le gníomhaire údaraithe ríomhphost a léamh nó a sheoladh ar do shon. Léann Nessie teachtaireachtaí pearsanta Gmail ó Google nuair a osclaíonn nó a chuardaíonn tú iad. Chun teachtaireachtaí nua a aithint, stórálann Nessie aitheantóirí an bhosca ríomhphoist, na teachtaireachta agus an snáithe, an cineál imeachta agus an t-am. Níl líne ábhair, corp teachtaireachta, liosta rannpháirtithe ná ceangaltáin sna taifid seo. Stórálann bosca ríomhphoist atá ceangailte le bosca isteach Clients, mar <code>sales@</code> nó <code>support@</code>, comhráite le taifead an chustaiméara freisin, lena n-áirítear méid teoranta de ríomhphost níos luaithe. Nuair a oibríonn gníomhaire ar theachtaireacht, seoltar a hábhar chuig an soláthraí múnla cumraithe. D’fhéadfadh comhfhreagras ó dhaoine eile a bheith ann.",
         "<strong>Boscaí ríomhphoist gníomhairí óstáilte.</strong> Is féidir le himlonnú seoladh dá chuid féin a thabhairt do ghníomhaire ina ionad. <em>Stóráiltear</em> ríomhphost chuig an seoladh sin i Nessie: parsálaítear an teachtaireacht, stóráiltear a hiatáin, agus scriostar an bunleagan amh as an mbuicéad isteach tar éis tréimhse inchumraithe (30 lá mura n-athraíonn an t-oibreoir é).",
@@ -131,7 +132,7 @@
       "Téann deonú sealadach brabhsálaí príobháidigh in éag tar éis cúig nóiméad déag ar a mhéad.",
       "Coinnítear taisce féiniúlachta sa chuimhne amháin agus téann siad in éag i gceann soicindí nó nóiméad; ní stór marthanach iad riamh.",
       "Deir Firebase go gcoinníonn Crashlytics rianta tuairte agus aitheantóirí suiteála gaolmhara ar feadh 90 lá sular tosaíonn sé á mbaint. Leanann coinneáil teagmhas Sentry an plean atá cumraithe dár n-eagraíocht AE.",
-      "Má dhícheanglaíonn tú Gmail, stopann an sioncrónú. Fanann na taifid theachta i Nessie. Chun iad a bhaint, oscail an cuntas Google i do shocruithe Nessie agus roghnaigh <strong>Scrios sonraí allmhairithe</strong>. Fágtar na teachtaireachtaí bunaidh i Gmail. Fanann na comhráite atá stóráilte le taifead custaiméara i mbosca isteach Clients go scriostar iad."
+      "Má dhícheanglaíonn tú Gmail, stopann an sioncrónú. Fanann na taifid theachta i Nessie. Chun iad a bhaint, oscail an cuntas Google i do shocruithe Nessie agus roghnaigh <strong>Scrios sonraí allmhairithe (Delete imported data)</strong>. Fágtar na teachtaireachtaí bunaidh i Gmail. Fanann na comhráite atá stóráilte le taifead custaiméara i mbosca isteach Clients go scriostar iad."
     ]
   },
   "protection": {

@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Duomenys, su kuriais agentai susiduria dirbdami",
       "intro": "Tai dalis, kuriai reikia daugiausia dėmesio, nes agentas pasiekia toliau nei pokalbių programa.",
+      "googleWorkspace": "Nessie laikosi <googlepolicy>Google API Services User Data Policy</googlepolicy>, įskaitant jos reikalavimus dėl ribotojo naudojimo, kai naudoja arba bendrina duomenis iš Google Workspace API. UnlikeOtherAI ir sukonfigūruoti modelių teikėjai šiuos duomenis naudoja tik jūsų leidžiamoms funkcijoms teikti. Nei vieni, nei kiti jų nenaudoja bendrosios paskirties dirbtinio intelekto modeliams mokyti.",
       "items": [
         "<strong>Prijungtos pašto dėžutės.</strong> Įgaliotas agentas gali skaityti arba siųsti paštą jūsų vardu. Nessie skaito asmenines Gmail žinutes iš Google, kai jas atidarote ar ieškote jose. Kad atpažintų naujai gautas žinutes, Nessie saugo pašto dėžutės, žinutės ir pokalbio identifikatorius, įvykio tipą ir laiką. Šiuose įrašuose nėra temos, žinutės teksto, dalyvių sąrašo ar priedų. Prie klientų skyriaus gautųjų prijungta pašto dėžutė, pavyzdžiui, <code>sales@</code> ar <code>support@</code>, taip pat saugo pokalbius prie kliento įrašo, įskaitant ribotą ankstesnio pašto kiekį. Kai agentas dirba su žinute, jos turinys siunčiamas sukonfigūruotam modelio teikėjui. Tai gali apimti kitų žmonių susirašinėjimą.",
         "<strong>Talpinamos agentų pašto dėžutės.</strong> Diegimas vietoj to gali suteikti agentui savo adresą. Laiškai į tą adresą <em>yra</em> saugomi Nessie: žinutė išanalizuojama, jos priedai išsaugomi, o neapdorotas originalas iš gaunamųjų saugyklos pašalinamas po konfigūruojamo laikotarpio (30 dienų, nebent operatorius jį pakeistų).",
@@ -131,7 +132,7 @@
       "Laikina privačios naršyklės teisė baigia galioti daugiausia po penkiolikos minučių.",
       "Tapatybės talpyklos laikomos tik atmintyje ir baigia galioti per sekundes ar minutes; jos niekada nėra ilgalaikė saugykla.",
       "Firebase nurodo, kad Crashlytics strigčių pėdsakus ir susijusius diegimo identifikatorius saugo 90 dienų, prieš pradėdama šalinti. Sentry įvykių saugojimas atitinka mūsų ES organizacijai sukonfigūruotą planą.",
-      "Atjungus Gmail, sinchronizavimas sustoja. Gavimo įrašai lieka Nessie. Kad juos pašalintumėte, atidarykite Google paskyrą Nessie nustatymuose ir pasirinkite <strong>Ištrinti importuotus duomenis</strong>. Originalios žinutės Gmail lieka nepaliestos. Klientų skyriaus gautuosiuose prie kliento įrašo saugomi pokalbiai lieka, kol bus ištrinti."
+      "Atjungus Gmail, sinchronizavimas sustoja. Gavimo įrašai lieka Nessie. Kad juos pašalintumėte, atidarykite Google paskyrą Nessie nustatymuose ir pasirinkite <strong>Ištrinti importuotus duomenis (Delete imported data)</strong>. Originalios žinutės Gmail lieka nepaliestos. Klientų skyriaus gautuosiuose prie kliento įrašo saugomi pokalbiai lieka, kol bus ištrinti."
     ]
   },
   "protection": {

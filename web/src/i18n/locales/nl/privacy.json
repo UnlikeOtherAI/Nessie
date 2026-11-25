@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Gegevens die je agents tegenkomen tijdens hun werk",
       "intro": "Dit is het onderdeel dat de meeste aandacht verdient, omdat een agent verder reikt dan een chat-app.",
+      "googleWorkspace": "Nessie volgt het <googlepolicy>Google API Services User Data Policy</googlepolicy>, inclusief de eisen voor beperkt gebruik, wanneer Nessie gegevens uit de API’s van Google Workspace gebruikt of deelt. UnlikeOtherAI en de geconfigureerde modelaanbieders gebruiken deze gegevens alleen om functies te leveren die je toestaat. Geen van beiden gebruikt ze om algemene AI-modellen te trainen.",
       "items": [
         "<strong>Gekoppelde mailboxen.</strong> Een geautoriseerde agent kan namens jou mail lezen of versturen. Nessie leest persoonlijke Gmail-berichten bij Google wanneer je ze opent of doorzoekt. Om nieuwe berichten te herkennen, slaat Nessie de id’s van mailbox, bericht en gesprek op, plus het type gebeurtenis en het tijdstip. Deze registraties bevatten geen onderwerp, berichttekst, deelnemerslijst of bijlagen. Een mailbox die aan de klantinbox is gekoppeld, zoals <code>sales@</code> of <code>support@</code>, slaat daarnaast gesprekken op bij het dossier van de klant, inclusief een beperkte hoeveelheid eerdere mail. Wanneer een agent aan een bericht werkt, gaat de inhoud naar de geconfigureerde modelaanbieder. Daar kan correspondentie van andere mensen bij zitten.",
         "<strong>Gehoste agentmailboxen.</strong> Een omgeving kan een agent ook een eigen adres geven. Mail naar dat adres wordt <em>wel</em> in Nessie opgeslagen: het bericht wordt verwerkt, de bijlagen worden opgeslagen en het ruwe origineel wordt na een instelbare periode (30 dagen, tenzij de beheerder dat wijzigt) uit de inkomende opslagbucket verwijderd.",
@@ -131,7 +132,7 @@
       "Een tijdelijke toekenning van een privébrowser verloopt na ten hoogste vijftien minuten.",
       "Identiteitscaches worden alleen in het geheugen bewaard en verlopen na seconden of minuten; ze zijn nooit een duurzame opslag.",
       "Firebase geeft aan dat Crashlytics crashtraces en bijbehorende installatie-identificaties 90 dagen bewaart voordat het begint met verwijderen. De bewaartermijn van gebeurtenissen bij Sentry volgt het abonnement dat voor onze EU-organisatie is ingesteld.",
-      "Als je Gmail loskoppelt, stopt de synchronisatie. De registraties van binnengekomen berichten blijven in Nessie staan. Om ze te verwijderen, open je het Google-account in je Nessie-instellingen en kies je <strong>Geïmporteerde gegevens verwijderen</strong>. De oorspronkelijke berichten blijven in Gmail staan. Gesprekken die bij het dossier van een klant in de klantinbox zijn opgeslagen, blijven staan totdat ze worden verwijderd."
+      "Als je Gmail loskoppelt, stopt de synchronisatie. De registraties van binnengekomen berichten blijven in Nessie staan. Om ze te verwijderen, open je het Google-account in je Nessie-instellingen en kies je <strong>Geïmporteerde gegevens verwijderen (Delete imported data)</strong>. De oorspronkelijke berichten blijven in Gmail staan. Gesprekken die bij het dossier van een klant in de klantinbox zijn opgeslagen, blijven staan totdat ze worden verwijderd."
     ]
   },
   "protection": {

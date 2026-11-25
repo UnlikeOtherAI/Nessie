@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Të dhënat që hasin agjentët tuaj gjatë punës",
       "intro": "Kjo është pjesa që meriton më shumë vëmendje, sepse një agjent arrin më larg se një aplikacion bisede.",
+      "googleWorkspace": "Nessie ndjek <googlepolicy>Google API Services User Data Policy</googlepolicy>, përfshirë kërkesat e saj për përdorim të kufizuar, kur përdor ose ndan të dhëna nga API-t e Google Workspace. UnlikeOtherAI dhe ofruesit e konfiguruar të modeleve i përdorin këto të dhëna vetëm për të ofruar veçoritë që autorizoni ju. Asnjëri prej tyre nuk i përdor për të trajnuar modele të IA-së me qëllim të përgjithshëm.",
       "items": [
         "<strong>Kutitë postare të lidhura.</strong> Një agjent i autorizuar mund të lexojë ose të dërgojë postë në emrin tuaj. Nessie lexon mesazhet personale të Gmail nga Google kur i hapni ose i kërkoni. Për të njohur mbërritjet e reja, Nessie ruan identifikuesit e kutisë postare, të mesazhit dhe të bisedës, llojin e ngjarjes dhe kohën. Këto regjistrime nuk përmbajnë subjekt, trup mesazhi, listë pjesëmarrësish ose bashkëngjitje. Një kuti postare e lidhur me kutinë hyrëse të Klientëve, si <code>sales@</code> ose <code>support@</code>, ruan gjithashtu biseda pranë regjistrit të klientit, përfshirë një sasi të kufizuar posta më të hershme. Kur një agjent punon me një mesazh, përmbajtja e tij i dërgohet ofruesit të modelit të konfiguruar. Kjo mund të përfshijë korrespondencë nga persona të tjerë.",
         "<strong>Kutitë postare të agjentëve të hostuar.</strong> Një instalim mund t’i japë në vend të kësaj një agjenti adresën e vet. Posta drejt kësaj adrese <em>ruhet</em> në Nessie: mesazhi analizohet, bashkëngjitjet ruhen, dhe origjinali i papërpunuar fshihet nga kova e hyrjes pas një periudhe të konfigurueshme (30 ditë, përveç nëse operatori e ndryshon).",
@@ -131,7 +132,7 @@
       "Një leje e përkohshme e shfletuesit privat skadon pas më së shumti pesëmbëdhjetë minutash.",
       "Cache-t e identitetit mbahen vetëm në memorie dhe skadojnë brenda sekondash ose minutash; nuk janë kurrë ruajtje e qëndrueshme.",
       "Firebase thotë se Crashlytics i mban gjurmët e rrëzimit dhe identifikuesit përkatës të instalimit për 90 ditë para se të fillojë heqja. Ruajtja e ngjarjeve të Sentry ndjek planin e konfiguruar për organizatën tonë në BE.",
-      "Shkëputja e Gmail ndalon sinkronizimin. Regjistrimet e mbërritjes mbeten në Nessie. Për t’i hequr, hapni llogarinë Google te cilësimet e Nessie dhe zgjidhni <strong>Fshi të dhënat e importuara</strong>. Mesazhet origjinale mbeten në Gmail. Bisedat e ruajtura pranë regjistrit të klientit në kutinë hyrëse të Klientëve mbeten derisa të fshihen."
+      "Shkëputja e Gmail ndalon sinkronizimin. Regjistrimet e mbërritjes mbeten në Nessie. Për t’i hequr, hapni llogarinë Google te cilësimet e Nessie dhe zgjidhni <strong>Fshi të dhënat e importuara (Delete imported data)</strong>. Mesazhet origjinale mbeten në Gmail. Bisedat e ruajtura pranë regjistrit të klientit në kutinë hyrëse të Klientëve mbeten derisa të fshihen."
     ]
   },
   "protection": {

@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "你的智能体在工作中接触到的数据",
       "intro": "这一部分最值得关注，因为智能体能触及的范围比聊天应用更广。",
+      "googleWorkspace": "Nessie 在使用或共享来自 Google Workspace API 的数据时，会遵守 <googlepolicy>Google API Services User Data Policy</googlepolicy>，包括其中的有限使用要求。UnlikeOtherAI 及其配置的模型服务商只会将这些数据用于提供你授权的功能，双方都不会用这些数据训练通用 AI 模型。",
       "items": [
         "<strong>已连接的邮箱。</strong>获授权的智能体可以代你读取或发送邮件。你打开或搜索个人 Gmail 邮件时，Nessie 会从 Google 读取这些邮件。为了识别新到达的邮件，Nessie 会保存邮箱、邮件和会话的标识符，以及事件类型和时间。这些记录不包含主题、邮件正文、参与者列表或附件。连接到 Clients 收件箱的邮箱（例如 <code>sales@</code> 或 <code>support@</code>）还会把对话与客户记录保存在一起，其中包括一定数量的更早邮件。智能体处理邮件时，邮件内容会发送给已配置的模型服务商。其中可能包含他人的往来邮件。",
         "<strong>托管的智能体邮箱。</strong>部署也可以改为给智能体分配其专属地址。发往该地址的邮件<em>会</em>存储在 Nessie 中：邮件会被解析，附件会被存储，而原始邮件会在一段可配置的时间（除非运营方更改，默认为 30 天）后从入站存储桶中删除。",
@@ -131,7 +132,7 @@
       "临时的私有浏览器授权最长在十五分钟后失效。",
       "身份缓存仅保存在内存中，在数秒或数分钟后过期；它们绝不是持久存储。",
       "Firebase 表示，Crashlytics 会将崩溃跟踪信息及相关安装标识符保留 90 天，之后开始清除。Sentry 的事件保留期取决于我们欧盟组织所配置的套餐。",
-      "断开 Gmail 会停止同步。到达记录仍保留在 Nessie 中。要删除这些记录，请在 Nessie 设置中打开 Google 账户，并选择<strong>删除已导入的数据</strong>。Gmail 中的原始邮件不受影响。与客户记录一起保存在 Clients 收件箱中的对话会一直保留，直到被删除。"
+      "断开 Gmail 会停止同步。到达记录仍保留在 Nessie 中。要删除这些记录，请在 Nessie 设置中打开 Google 账户，并选择<strong>删除已导入的数据（Delete imported data）</strong>。Gmail 中的原始邮件不受影响。与客户记录一起保存在 Clients 收件箱中的对话会一直保留，直到被删除。"
     ]
   },
   "protection": {

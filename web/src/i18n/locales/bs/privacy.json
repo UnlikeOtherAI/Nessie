@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Podaci na koje agenti nailaze dok rade",
       "intro": "Ovo je dio koji zaslužuje najviše pažnje, jer agent doseže dalje od chat aplikacije.",
+      "googleWorkspace": "Nessie poštuje <googlepolicy>Google API Services User Data Policy</googlepolicy>, uključujući njene zahtjeve o ograničenoj upotrebi, kada koristi ili dijeli podatke iz Google Workspace API-ja. UnlikeOtherAI i konfigurirani pružatelji modela koriste ove podatke samo za pružanje funkcija koje vi odobrite. Nijedan od njih ih ne koristi za treniranje AI modela opće namjene.",
       "items": [
         "<strong>Povezani e-mail sandučići.</strong> Ovlašteni agent može čitati ili slati poštu u vaše ime. Nessie čita lične Gmail poruke od Googlea kada ih otvorite ili pretražite. Da bi prepoznao nove poruke, pohranjuje identifikatore sandučića, poruke i razgovora, vrstu događaja i vrijeme. Ti zapisi ne sadrže naslov, tekst poruke, popis učesnika ni priloge. Sandučić povezan sa sandučićem Klijenata, kao što je <code>sales@</code> ili <code>support@</code>, takođe pohranjuje razgovore uz zapis kupca, uključujući ograničenu količinu ranije pošte. Kada agent radi na poruci, njen sadržaj odlazi konfiguriranom pružatelju modela. To može uključivati korespondenciju drugih osoba.",
         "<strong>Hostirani sandučići agenata.</strong> Instalacija umjesto toga može dati agentu vlastitu adresu. Pošta na tu adresu <em>jeste</em> pohranjena u Nessieju: poruka se raščlanjuje, prilozi se pohranjuju, a sirovi original briše se iz ulaznog bucketa nakon podesivog perioda (30 dana, osim ako operater to ne promijeni).",
@@ -131,7 +132,7 @@
       "Privremena dozvola za privatni preglednik ističe najkasnije nakon petnaest minuta.",
       "Keševi identiteta drže se samo u memoriji i ističu za nekoliko sekundi ili minuta; nikada nisu trajna pohrana.",
       "Firebase navodi da Crashlytics čuva tragove padova i pripadajuće identifikatore instalacije 90 dana prije nego što započne uklanjanje. Zadržavanje događaja u usluzi Sentry slijedi plan podešen za našu EU organizaciju.",
-      "Prekid veze s Gmailom zaustavlja sinhronizaciju. Zapisi o dolascima ostaju u Nessieju. Da biste ih uklonili, otvorite Google nalog u postavkama Nessieja i odaberite <strong>Izbriši uvezene podatke</strong>. Izvorne poruke u Gmailu ostaju netaknute. Razgovori pohranjeni uz zapis kupca u sandučiću Klijenata ostaju dok se ne izbrišu."
+      "Prekid veze s Gmailom zaustavlja sinhronizaciju. Zapisi o dolascima ostaju u Nessieju. Da biste ih uklonili, otvorite Google nalog u postavkama Nessieja i odaberite <strong>Izbriši uvezene podatke (Delete imported data)</strong>. Izvorne poruke u Gmailu ostaju netaknute. Razgovori pohranjeni uz zapis kupca u sandučiću Klijenata ostaju dok se ne izbrišu."
     ]
   },
   "protection": {

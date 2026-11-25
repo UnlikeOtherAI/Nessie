@@ -28,6 +28,7 @@
     "encountered": {
       "heading": "Podatki, na katere agenti naletijo pri delu",
       "intro": "To je del, ki si zasluži največ pozornosti, saj agent seže dlje kot aplikacija za klepet.",
+      "googleWorkspace": "Nessie upošteva <googlepolicy>Google API Services User Data Policy</googlepolicy>, vključno z njenimi zahtevami glede omejene uporabe, kadar uporablja ali deli podatke iz API-jev Google Workspace. UnlikeOtherAI in konfigurirani ponudniki modelov te podatke uporabljajo samo za zagotavljanje funkcij, ki jih odobrite. Nobeden od njiju jih ne uporablja za učenje splošnih modelov umetne inteligence.",
       "items": [
         "<strong>Povezani poštni predali.</strong> Pooblaščeni agent lahko v vašem imenu bere ali pošilja pošto. Nessie bere osebna sporočila Gmail pri Googlu, ko jih odprete ali iščete po njih. Da prepozna nova prispela sporočila, shrani identifikatorje predala, sporočila in pogovora, vrsto dogodka in čas. Ti zapisi ne vsebujejo zadeve, besedila sporočila, seznama udeležencev ali prilog. Poštni predal, povezan s predalom Strank, na primer <code>sales@</code> ali <code>support@</code>, shranjuje tudi pogovore ob zapisu stranke, vključno z omejeno količino starejše pošte. Ko agent dela na sporočilu, se njegova vsebina pošlje nastavljenemu ponudniku modela. To lahko vključuje dopisovanje drugih ljudi.",
         "<strong>Gostovani poštni predali agentov.</strong> Namestitev lahko agentu namesto tega dodeli lasten naslov. Pošta na ta naslov <em>je</em> shranjena v Nessie: sporočilo se razčleni, priponke se shranijo, surovi izvirnik pa se po nastavljivem obdobju izbriše iz vhodnega vedra (30 dni, razen če upravljavec namestitve to spremeni).",
@@ -131,7 +132,7 @@
       "Začasno zasebno dovoljenje za brskalnik poteče po največ petnajstih minutah.",
       "Predpomnilniki identitete se hranijo samo v pomnilniku in potečejo v sekundah ali minutah; nikoli niso trajna shramba.",
       "Firebase navaja, da Crashlytics hrani sledi sesutij in pripadajoče identifikatorje namestitev 90 dni, preden začne z odstranjevanjem. Hramba dogodkov v storitvi Sentry sledi načrtu, nastavljenemu za našo organizacijo v EU.",
-      "Prekinitev povezave z Gmailom ustavi sinhronizacijo. Zapisi o prihodu ostanejo v Nessie. Če jih želite odstraniti, odprite račun Google v nastavitvah Nessie in izberite <strong>Izbriši uvožene podatke</strong>. Izvirna sporočila ostanejo v Gmailu. Pogovori, shranjeni ob zapisu stranke v predalu Strank, ostanejo, dokler niso izbrisani."
+      "Prekinitev povezave z Gmailom ustavi sinhronizacijo. Zapisi o prihodu ostanejo v Nessie. Če jih želite odstraniti, odprite račun Google v nastavitvah Nessie in izberite <strong>Izbriši uvožene podatke (Delete imported data)</strong>. Izvirna sporočila ostanejo v Gmailu. Pogovori, shranjeni ob zapisu stranke v predalu Strank, ostanejo, dokler niso izbrisani."
     ]
   },
   "protection": {
