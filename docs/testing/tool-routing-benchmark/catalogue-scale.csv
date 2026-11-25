@@ -1,0 +1,9 @@
+date,revision,operations,query,matches,result_bytes,first_result,warmups,measured_searches,p50_ms,p95_ms,notes
+2026-11-25,241fc604f5b089bf710603fb3bc03df164645019,10003,tab_00037,1,408,tab_00037,10,60,8.796,12.816,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,e45c6009d85a3122a912ee1368b60e1d99b1686d,10003,tab_00037,1,408,tab_00037,10,60,8.519,13.446,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,241fc604f5b089bf710603fb3bc03df164645019,10003,tab_99999,0,215,,10,60,11.268,16.696,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,e45c6009d85a3122a912ee1368b60e1d99b1686d,10003,tab_99999,0,215,,10,60,11.011,17.152,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,241fc604f5b089bf710603fb3bc03df164645019,10003,open_tab,1,420,kelpie_open_tab,10,60,12.07,17.627,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,e45c6009d85a3122a912ee1368b60e1d99b1686d,10003,open_tab,1,420,kelpie_open_tab,10,60,12.762,16.764,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,241fc604f5b089bf710603fb3bc03df164645019,10003,open_tab close_tab page_text,10003,3783,kelpie_get_page_text,10,60,12.515,20.291,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
+2026-11-25,e45c6009d85a3122a912ee1368b60e1d99b1686d,10003,open_tab close_tab page_text,10003,3783,kelpie_get_page_text,10,60,13.165,21.043,Maxis CPU. Alternating revisions. Ordinary IDs. Includes result serialization.
