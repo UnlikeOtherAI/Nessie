@@ -6,6 +6,8 @@ The [November 25 base-prompt comparison](../testing/tool-routing-benchmark/base-
 
 Fable 5.2 reviewed revision `149b78e1d2` on dictator, with xhigh requested. Its main objections were that a worker hitting the cap killed its parent, the later reviewer accepted every nonempty invoice answer, and several apparently successful routes sought the same source again after access was refused. The plan below addresses those objections before testing model preferences.
 
+The [November 25 discovery and recovery plan](2026-11-25-tool-discovery-recovery.md) covers schedule state, skills admission, memory lookup failures and catalogue turns before any change to worker routing.
+
 ## 1. Freeze a fair comparison
 
 Use a versioned experiment protocol and append new rows and receipts to the [benchmark ledger](../testing/tool-routing-benchmark/README.md). Preserve version 1 for replay. Record the named decision owner, product revision, exact approved model and lane, permissions, prompts, pricing snapshot, task bank, scoring rules and budget before evaluating held-out tasks. Ondrej is the proposed decision owner. Approval of the thresholds below is still open.
