@@ -77,8 +77,11 @@
   "sms": {
     "title": "Lägg till ett telefonnummer",
     "text": [
-      "En ägare eller administratör i organisationen lägger till ett nummer under <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Lägg till nummer</strong>. Välj landet där du vill ha numret och företaget som ansöker. Om det finns nummer för både samtal och sms är det alternativet förvalt. Beroende på utbudet kan du också välja enbart samtal eller enbart sms. Välj sedan bland de typer som erbjuds — mobilnummer, lokala nummer, nationella nummer eller nummer som är gratis att ringa.",
-      "Kontrollera vilken företagsadress och vilka handlingar landet kräver för den typen av nummer. Efter ett eventuellt godkännande väljer du ett ledigt nummer och kontrollerar månadspriset för typen innan du bekräftar.",
+      "En ägare eller administratör i organisationen lägger till ett nummer under <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Lägg till nummer</strong>. Välj landet där du vill ha numret och företaget som ansöker.",
+      "Sök efter landet med dess namn. Varje träff visar flaggan, de nummertyper som erbjuds och ikoner med text för samtal eller sms. Från början visas länder som godtar företagets nuvarande adress för minst en nummertyp. Slå på <strong>Visa alla länder</strong> ovanför listan för att även se länder som kräver en lokal adress eller där reglerna ännu inte är bekräftade.",
+      "Om det finns nummer för både samtal och sms är det alternativet förvalt. Beroende på utbudet kan du också välja enbart samtal eller enbart sms. Välj sedan bland de typer som erbjuds — mobilnummer, lokala nummer, nationella nummer eller nummer som är gratis att ringa.",
+      "Kontrollera vilken företagsadress och vilka handlingar landet kräver för den typen av nummer. Ange företagets fysiska adress. Om ett adressintyg krävs bifogar du det som en separat fil. Du kan återanvända ett registreringsbevis för samma företag om det valda landet godtar det.",
+      "Före godkännandet visar <strong>Förhandsvisning av nummer</strong> upp till tre exempel. Förhandsvisningen reserverar inga nummer. Efter ett eventuellt godkännande kan du vid köpet välja bland alla lediga nummer som passar dina val. Kontrollera månadspriset innan du bekräftar.",
       "Samtal är avstängda från början. För att använda samtal väljer du separat vem som svarar och godkänner samtalsavgifterna. Om numret kan ta emot sms väljer du teamet och anger <strong>Clients-inkorgen</strong> eller en agent under <strong>Vart ska inkommande sms gå?</strong>."
     ],
     "steps": [

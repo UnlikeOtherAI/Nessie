@@ -8,6 +8,7 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId, smsEndpointId } from './comms.mjs'
 import { verifyCapabilityPurchases } from './capabilities.mjs'
+import { verifyCountryPicker } from './country-picker.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import {
   verifyCheckoutReturn, verifyNumberPayments, verifyPaymentPreparing, verifyRegionDoorway, verifySeveralNumbers,
@@ -104,7 +105,10 @@ const legalOnly = process.argv.includes('--legal-only')
 const firstMessagesOnly = process.argv.includes('--first-messages-only')
 const prepaidOnly = process.argv.includes('--prepaid-only')
 try {
-  if (process.argv.includes('--capabilities-only')) {
+  if (process.argv.includes('--country-picker-only')) {
+    await verifyCountryPicker({ page, origin, artifacts, control })
+    pass('Country selection, address and stock filters, preview counts, tooltips, touch, keyboard and read recovery')
+  } else if (process.argv.includes('--capabilities-only')) {
     await verifyCapabilityPurchases({ page, origin, control })
     pass('Capability-matched numbers, cross-border applications and type-specific checkout')
     await verifyRegionalPrices({ page, origin, artifacts, control })
@@ -144,6 +148,7 @@ try {
   }
   if (!numberSetupOnly && !availabilityOnly && !process.argv.includes('--recovery-only')) {
   await page.setViewportSize({ width: 390, height: 844 })
+  await verifyCountryPicker({ page, origin, artifacts, control })
   await verifyCapabilityPurchases({ page, origin, control })
   await verifyRegionalPrices({ page, origin, artifacts, control })
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile inventory, no private pricing disclosure')

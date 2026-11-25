@@ -77,8 +77,11 @@
   "sms": {
     "title": "Bæta við símanúmeri",
     "text": [
-      "Eigandi eða stjórnandi fyrirtækisins bætir við númeri undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong> › <strong>Bæta við númeri</strong>. Veldu landið þar sem þú vilt fá númer og fyrirtækið sem sækir um. Símtöl og SMS eru sjálfgefið valin saman ef slíkt númer er í boði. Þú getur líka valið eingöngu símtöl eða eingöngu SMS ef það er í boði. Veldu síðan tegund úr þeim farsímanúmerum, staðbundnu númerum, landsnúmerum og gjaldfrjálsu númerum sem eru í boði.",
-      "Athugaðu hvaða heimilisfang fyrirtækisins og hvaða gögn landið krefst fyrir þessa tegund númers. Þegar tilskilið samþykki liggur fyrir skaltu velja laust númer og athuga mánaðargjaldið fyrir tegundina áður en þú staðfestir.",
+      "Eigandi eða stjórnandi fyrirtækisins bætir við númeri undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong> › <strong>Bæta við númeri</strong>. Veldu landið þar sem þú vilt fá númer og fyrirtækið sem sækir um.",
+      "Leitaðu að landi eftir nafni. Hver niðurstaða sýnir fána landsins, þær tegundir númera sem eru í boði og tákn með skýringartexta fyrir símtöl eða SMS. Í upphafi birtast lönd sem samþykkja núverandi heimilisfang fyrirtækisins fyrir að minnsta kosti eina tegund númers. Kveiktu á <strong>Sýna öll lönd</strong> fyrir ofan listann til að sjá líka lönd sem krefjast heimilisfangs þar í landi eða þar sem reglurnar hafa ekki verið staðfestar.",
+      "Símtöl og SMS eru sjálfgefið valin saman ef slíkt númer er í boði. Þú getur líka valið eingöngu símtöl eða eingöngu SMS ef það er í boði. Veldu síðan tegund úr þeim farsímanúmerum, staðbundnu númerum, landsnúmerum og gjaldfrjálsu númerum sem eru í boði.",
+      "Athugaðu hvaða heimilisfang fyrirtækisins og hvaða gögn landið krefst fyrir þessa tegund númers. Gefðu upp heimilisfang starfsstöðvar fyrirtækisins. Ef krafist er sönnunar á heimilisfangi skaltu hengja hana við sem sérstaka skrá. Þú getur notað skráningarskjal sama fyrirtækis aftur ef valið land tekur það gilt.",
+      "Fyrir samþykki sýnir <strong>Forskoðun númera</strong> allt að þrjú dæmi. Forskoðunin tekur engin númer frá. Að fengnu samþykki, ef þess er krafist, geturðu valið úr öllum lausum númerum sem uppfylla skilyrðin við kaup. Athugaðu mánaðarverðið áður en þú staðfestir.",
       "Slökkt er á símtölum í upphafi. Til að nota þau þarftu að velja sérstaklega hver svarar og heimila gjaldtöku fyrir símtöl. Ef númerið tekur við SMS skaltu velja teymi og velja <strong>Pósthólf Viðskiptavina</strong> eða fulltrúa undir <strong>Hvert eiga innkomin textaskilaboð að fara?</strong>."
     ],
     "steps": [

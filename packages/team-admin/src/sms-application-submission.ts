@@ -9,7 +9,9 @@ import { smsRegulations, smsReadBundle, smsCreateEndUser, smsCreateDocument, sms
   smsAssignBundleItem, smsEvaluateBundle, smsSubmitBundle } from './sms-provider-regulatory.js'
 import { smsFindEndUser, smsFindDocument, smsFindBundle, smsListBundleItems,
   smsListBundleEvaluations, smsReadSupportingDocument } from './sms-provider-regulatory-recovery.js'
-import { smsApplicationFields, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicationFields, smsRegulatoryRequirements,
+  smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicationDocuments } from './sms-registration-evidence.js'
 import { smsApplicant } from './sms-applicant-fields.js'
 import { smsReadAddress } from './sms-provider-addresses.js'
 import { randomUUID } from 'node:crypto'
@@ -19,6 +21,7 @@ const Input = z.object({ applicationId: z.string().uuid(), revision: z.number().
   idempotencyKey: z.string().uuid(), contactEmail: z.string().email() }).strict()
 const Document = z.object({ id: z.string().uuid(), kind: z.string(), name: z.string(),
   attachmentId: z.string().uuid().nullable(),
+  applicationSpecific: z.literal(true).optional(),
   contentType: z.string(), attributes: z.record(z.unknown()), providerSid: z.string().nullable() })
 const State = z.object({ request: Input, organizationId: z.string().uuid(), accountSid: z.string(),
   // Persist the legal scope on new operations. Operations predating number classes were mobile only.
@@ -54,12 +57,13 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   const regulation = (await smsRegulations(deps.provider, application.country, application.numberType))
     .find((row) => row.sid === application.regulationSid)
   if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
-  const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: application.documentIds },
+  const selected = await deps.prisma.smsDocument.findMany({ where: { id: { in: application.documentIds },
     businessId: application.businessId, status: 'ready' } })
   const applicant = smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId,
     organizationId: actor.organizationId, businessDetails: application.business.details })
   const fields = smsApplicationFields(regulation, z.record(z.string()).parse(application.fields), applicant)
-  if (documents.length !== new Set(application.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
+  if (selected.length !== new Set(application.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
+  const documents = smsApplicationDocuments(smsRegulatoryRequirements(regulation).requirements, fields, selected)
   const issues = smsValidateApplicationEvidence(regulation, fields, documents, applicant)
   if (issues.length) throw new SmsDomainError('APPLICATION_EVIDENCE_REQUIRED', 400)
   for (const document of documents) {
@@ -269,8 +273,11 @@ export const resumeSmsApplicationSubmission = async (deps: SmsDomainDeps, actor:
           ...(patch.bundleSid ? { bundleSid: patch.bundleSid } : {}),
         },
       })
-      if (patch.documentSids) for (const [id, sid] of Object.entries(patch.documentSids)) {
-        await tx.smsDocument.updateMany({ where: { id, providerSid: null,
+      if (patch.documentSids) for (const document of claimed.state.documents) {
+        const sid = patch.documentSids[document.id]
+        // A registration prepared with different attributes belongs only to this submission and its bundle.
+        if (!sid || document.applicationSpecific || claimed.state.documentSids[document.id]) continue
+        await tx.smsDocument.updateMany({ where: { id: document.id, providerSid: null,
           business: { organizationId: actor.organizationId } }, data: { providerSid: sid } })
       }
     })

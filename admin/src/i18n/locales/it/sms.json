@@ -534,6 +534,23 @@
     "toll-free": "Gratuito"
   },
   "needDomesticAddress": "Serve un indirizzo aziendale nel Paese seguente: {{country}}.",
+  "worldwideBusinessAddress": "Puoi indicare un indirizzo aziendale in qualsiasi Paese.",
+  "previewNumbers": "Anteprima dei numeri",
+  "numberPreview": "{{shown}} su {{found}}. Potrai scegliere il numero dopo l’approvazione della domanda.",
+  "countryPicker": {
+    "showAll": "Mostra tutti i Paesi",
+    "search": "Cerca un Paese",
+    "empty": "Nessun Paese corrisponde alla ricerca.",
+    "checking": "Verifica della disponibilità dei numeri…",
+    "more": "Mostra altri Paesi",
+    "unconfirmed": "Disponibilità da confermare",
+    "local": "Numeri locali (geografici)",
+    "mobile": "Numeri mobili",
+    "national": "Numeri nazionali",
+    "tollFree": "Numeri verdi",
+    "sms": "SMS",
+    "calls": "Chiamate"
+  },
   "addressCountryAccepted": "Il Paese del tuo indirizzo aziendale ({{country}}) è ammesso.",
   "areaAddressRequired": "Serve un indirizzo aziendale nella zona coperta dal numero.",
   "pauseCalls": "Sospendi le chiamate",

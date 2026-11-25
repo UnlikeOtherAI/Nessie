@@ -77,8 +77,11 @@
   "sms": {
     "title": "Pridanie telefónneho čísla",
     "text": [
-      "Vlastník alebo správca organizácie pridá číslo pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> › <strong>Pridať číslo</strong>. Vyberte krajinu, v ktorej chcete číslo, a firmu, ktorá oň žiada. Ak sú dostupné čísla na volania aj SMS, táto možnosť je predvolená. Podľa ponuky môžete zvoliť aj samotné volania alebo len SMS. Potom vyberte z dostupných typov mobilné, miestne, celoštátne alebo bezplatné číslo.",
-      "Skontrolujte, akú firemnú adresu a doklady daná krajina vyžaduje pre tento typ čísla. Po prípadnom schválení vyberte dostupné číslo a pred potvrdením skontrolujte mesačnú cenu pre jeho typ.",
+      "Vlastník alebo správca organizácie pridá číslo pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> › <strong>Pridať číslo</strong>. Vyberte krajinu, v ktorej chcete číslo, a firmu, ktorá oň žiada.",
+      "Vyhľadajte krajinu podľa názvu. Pri každom výsledku uvidíte vlajku, ponúkané typy čísel a ikony s popismi pre hovory alebo SMS. Predvolene sa zobrazujú krajiny, ktoré akceptujú súčasnú adresu firmy aspoň pri jednom type čísla. Zapnite <strong>Zobraziť všetky krajiny</strong> nad zoznamom, ak chcete zahrnúť aj krajiny, ktoré vyžadujú miestnu adresu alebo ktorých pravidlá ešte neboli potvrdené.",
+      "Ak sú dostupné čísla na volania aj SMS, táto možnosť je predvolená. Podľa ponuky môžete zvoliť aj samotné volania alebo len SMS. Potom vyberte z dostupných typov mobilné, miestne, celoštátne alebo bezplatné číslo.",
+      "Skontrolujte, akú firemnú adresu a doklady daná krajina vyžaduje pre tento typ čísla. Uveďte fyzickú adresu firmy. Ak sa vyžaduje doklad o adrese, priložte ho ako samostatný súbor. Existujúci doklad o registrácii tej istej firmy môžete použiť znova, ak ho cieľová krajina akceptuje.",
+      "Pred schválením sa v časti <strong>Ukážka čísel</strong> zobrazia najviac tri príklady. Ukážka žiadne číslo nerezervuje. Po prípadnom schválení si pri nákupe vyberte zo všetkých dostupných čísel, ktoré zodpovedajú vášmu výberu, a pred potvrdením skontrolujte mesačnú cenu.",
       "Volania sú spočiatku vypnuté. Ak ich chcete používať, samostatne vyberte, kto ich bude prijímať, a povoľte ich účtovanie. Ak číslo prijíma SMS, vyberte tím a v časti <strong>Kam majú prichádzať prichádzajúce texty?</strong> zvoľte <strong>Schránku Clients</strong> alebo agenta."
     ],
     "steps": [

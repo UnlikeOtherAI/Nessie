@@ -35,6 +35,26 @@ test('documented regulatory groups retain alternatives and require detailed fiel
   assert.throws(() => smsRegulatoryRequirements({ ...regulation, requirements: {} }),
     { code: 'REGULATORY_METADATA_UNSUPPORTED' })
 })
+test('Czech national and toll-free applications require four business fields and no document', () => {
+  const fields = { business_name: 'Example s.r.o.', business_id: '12345678', first_name: 'Eva', last_name: 'Nováková' }
+  const keys = Object.keys(fields)
+  const endUser = [{ fields: keys, detailed_fields: keys.map((key) => ({
+    machine_name: key, friendly_name: key.replace('_', ' '), description: '',
+  })) }]
+  const applicant = { operator: false, registeredCountry: 'CZ' }
+  for (const numberType of ['national', 'toll-free'] as const) {
+    const cz = { ...regulation, iso_country: 'CZ', number_type: numberType,
+      requirements: { end_user: endUser, supporting_document: [[]] } }
+    const mapped = smsRegulatoryRequirements(cz, applicant).requirements
+    assert.deepEqual(mapped.map((entry) => [entry.key, entry.type, entry.required]),
+      keys.map((key) => [key, 'text', true]))
+    assert.deepEqual(smsValidateApplicationEvidence(cz, fields, [], applicant), [])
+    assert.deepEqual(smsValidateApplicationEvidence(cz, {}, [], applicant).map((issue) => issue.key), keys)
+  }
+  const mixed = { end_user: endUser, supporting_document: [[], ...regulation.requirements.supporting_document] }
+  assert.throws(() => smsRegulatoryRequirements({ ...regulation, requirements: mixed }),
+    { code: 'REGULATORY_METADATA_UNSUPPORTED' })
+})
 test('successful malformed or mismatched acquisition receipts are uncertain', async () => {
   for (const body of [{}, { sid: 'PN' + 'c'.repeat(32), account_sid: account, phone_number: '+420777123456' }]) {
     await assert.rejects(smsAcquireNumber(context(body), { number: '+447700900123', operationId: 'test-operation',

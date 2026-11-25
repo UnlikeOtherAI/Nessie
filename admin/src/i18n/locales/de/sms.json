@@ -534,6 +534,23 @@
     "toll-free": "Gebührenfrei"
   },
   "needDomesticAddress": "Eine Geschäftsadresse im Land {{country}} ist erforderlich.",
+  "worldwideBusinessAddress": "Sie können eine Geschäftsadresse in einem beliebigen Land angeben.",
+  "previewNumbers": "Nummernvorschau",
+  "numberPreview": "{{shown}} von {{found}} werden angezeigt. Nach der Genehmigung wählen Sie Ihre Nummer aus.",
+  "countryPicker": {
+    "showAll": "Alle Länder anzeigen",
+    "search": "Land suchen",
+    "empty": "Keine passenden Länder.",
+    "checking": "Nummernverfügbarkeit wird geprüft…",
+    "more": "Weitere Länder anzeigen",
+    "unconfirmed": "Verfügbarkeit unbestätigt",
+    "local": "Ortsnetznummern",
+    "mobile": "Mobilfunknummern",
+    "national": "Nationale Rufnummern",
+    "tollFree": "Gebührenfreie Rufnummern",
+    "sms": "SMS",
+    "calls": "Anrufe"
+  },
   "addressCountryAccepted": "Der Standort Ihrer Geschäftsadresse ({{country}}) erfüllt die Adressvorgabe.",
   "areaAddressRequired": "Eine Geschäftsadresse im Vorwahlgebiet der Nummer ist erforderlich.",
   "pauseCalls": "Anrufe pausieren",

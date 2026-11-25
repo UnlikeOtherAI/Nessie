@@ -77,8 +77,11 @@
   "sms": {
     "title": "Telefon numarası ekleme",
     "text": [
-      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altında bir numara ekler. Numarayı hangi ülkede istediğinizi ve başvuruyu yapan tüzel kişiyi seçin. Arama ve SMS birlikte sunuluyorsa bu seçenek önceden seçilidir. Sunulan seçeneklere göre yalnızca aramaları veya yalnızca SMS’i de seçebilirsiniz. Ardından sunulan türler arasından mobil, yerel, ulusal veya ücretsiz aranabilen bir numara türü seçin.",
-      "Ülkenin bu numara türü için hangi iş adresini ve belgeleri istediğini kontrol edin. Gerekiyorsa onay aldıktan sonra mevcut numaralardan birini seçin ve onaylamadan önce o türün aylık ücretini inceleyin.",
+      "Bir kuruluş sahibi ya da yöneticisi <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> › <strong>Numara ekle</strong> altında bir numara ekler. Numarayı hangi ülkede istediğinizi ve başvuruyu yapan tüzel kişiyi seçin.",
+      "Ülkeyi adıyla arayın. Her sonuçta bayrağı, sunulan numara türlerini ve arama veya SMS desteğini gösteren etiketli simgeleri görürsünüz. Başlangıçta, en az bir numara türü için işletmenizin mevcut adresini kabul eden ülkeler gösterilir. Yerel adres isteyen veya kuralları henüz doğrulanmamış ülkeleri de görmek için listenin üstündeki <strong>Tüm ülkeleri göster</strong> seçeneğini açın.",
+      "Arama ve SMS birlikte sunuluyorsa bu seçenek önceden seçilidir. Sunulan seçeneklere göre yalnızca aramaları veya yalnızca SMS’i de seçebilirsiniz. Ardından sunulan türler arasından mobil, yerel, ulusal veya ücretsiz aranabilen bir numara türü seçin.",
+      "Ülkenin bu numara türü için hangi iş adresini ve belgeleri istediğini kontrol edin. İşletmenin fiziksel adresini girin. Adres belgesi isteniyorsa ayrı bir dosya olarak ekleyin. Seçtiğiniz ülke kabul ediyorsa aynı tüzel kişiye ait mevcut tescil belgesini yeniden kullanabilirsiniz.",
+      "Onaydan önce <strong>Numara önizlemesi</strong> en fazla üç örnek gösterir. Önizleme numara ayırmaz. Gerekiyorsa onay aldıktan sonra satın alma sırasında ölçütlerinize uyan tüm kullanılabilir numaralar arasından seçim yapın ve işlemi doğrulamadan önce aylık ücreti kontrol edin.",
       "Başlangıçta aramalar kapalıdır. Aramalar için kimin yanıtlayacağını ayrıca seçin ve arama ücretlerinin tahsil edilmesine izin verin. Numara SMS alabiliyorsa ekibi seçin ve <strong>Gelen kısa mesajlar nereye gitmeli?</strong> altında <strong>Clients gelen kutusu</strong> veya bir ajan seçin."
     ],
     "steps": [

@@ -17,7 +17,7 @@ const evidence = (key, name, hint, types) => ({ ...text(key, name, hint, 'docume
 const representative = [text('first_name', 'Authorized Representative\'s First Name'),
   text('last_name', 'Authorized Representative\'s Last Name')]
 
-export const requirements = (country) => {
+export const requirements = (country, numberType = 'mobile') => {
   if (country === 'GB') return [text('business_name', 'Business Name'),
     internal('business_registration_identifier', 'Registration Authority'),
     text('business_registration_number', 'Business Registration Number',
@@ -33,6 +33,9 @@ export const requirements = (country) => {
       + ' information that might be useful for vetting your RC Bundle.'), required: false },
     evidence('proof_of_address', 'Proof of Address', 'The registered business address can be outside the United Kingdom.',
       [type('business_address', 'Business address', [address])]),
+  ]
+  if (country === 'CZ' && ['national', 'toll-free'].includes(numberType)) return [
+    text('business_name', 'Business Name'), text('business_id', 'Business ID'), ...representative,
   ]
   if (country === 'CZ') return [text('business_name', 'Business Name'),
     text('business_registration_number', 'Business ID', 'Identification number (IČO) of the business'),
@@ -62,7 +65,10 @@ export const requirements = (country) => {
   return []
 }
 
-export const eligibility = (business, applications, numberType = 'mobile') => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
+const countryNames = { GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States',
+  AT: 'Austria', NL: 'Netherlands', SE: 'Sweden', SK: 'Slovakia' }
+
+export const eligibility = (business, applications, numberType = 'mobile') => Object.keys(countryNames).map((country) => {
   const matches = applications.filter((row) => row.businessId === business?.id && row.country === country
     && row.numberType === numberType && row.status !== 'cancelled')
   const application = matches.find((row) => row.status === 'approved') ?? matches[0]
@@ -77,8 +83,8 @@ export const eligibility = (business, applications, numberType = 'mobile') => ['
     reason = state === 'ready' ? 'A matching approved business application is available for this country.'
       : state === 'pending' ? 'An application already exists and is awaiting review.' : 'Continue the existing application.'
   }
-  return { country, name: ({ GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States' })[country],
-    state, reason, numberType, addressPolicy: country === 'DE' ? 'domestic' : 'worldwide',
+  return { country, name: countryNames[country],
+    state, reason, numberType, addressPolicy: ['AT', 'DE'].includes(country) ? 'domestic' : 'worldwide',
     source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
-    checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country) }
+    checkedAt: '2026-10-08T10:00:00.000Z', applicationId: application?.id ?? null, requirements: requirements(country, numberType) }
 })

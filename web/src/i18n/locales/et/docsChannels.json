@@ -77,8 +77,11 @@
   "sms": {
     "title": "Telefoninumbri lisamine",
     "text": [
-      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>. Vali riik, kus numbrit vajad, ja taotluse esitav ettevõte. Kui saadaval on kõnesid ja SMS-e toetav number, on see valik vaikimisi määratud. Sõltuvalt pakkumisest saad valida ka ainult kõned või ainult SMS-id. Seejärel vali saadaolevate mobiili-, kohalike, üleriigiliste ja tasuta numbrite seast sobiv tüüp.",
-      "Kontrolli, millist ettevõtte aadressi ja milliseid dokumente riik selle numbritüübi puhul nõuab. Kui vajalik heakskiit on saadud, vali vaba number ja vaata enne kinnitamist üle selle tüübi kuutasu.",
+      "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>. Vali riik, kus numbrit vajad, ja taotluse esitav ettevõte.",
+      "Otsi riiki nime järgi. Iga tulemuse juures näed lippu, pakutavaid numbritüüpe ning kõnesid või SMS-e tähistavaid ikoone koos selgitusega. Vaikimisi kuvatakse riigid, kus ettevõtte praegune aadress sobib vähemalt ühe numbritüübi jaoks. Lülita loendi kohal sisse <strong>Näita kõiki riike</strong>, et näha ka riike, kus nõutakse kohalikku aadressi või mille nõuded on veel kinnitamata.",
+      "Kui saadaval on kõnesid ja SMS-e toetav number, on see valik vaikimisi määratud. Sõltuvalt pakkumisest saad valida ka ainult kõned või ainult SMS-id. Seejärel vali saadaolevate mobiili-, kohalike, üleriigiliste ja tasuta numbrite seast sobiv tüüp.",
+      "Kontrolli, millist ettevõtte aadressi ja milliseid dokumente riik selle numbritüübi puhul nõuab. Sisesta ettevõtte tegevuskoha aadress. Kui nõutakse aadressitõendit, lisa see eraldi failina. Sama ettevõtte registridokumenti saad uuesti kasutada, kui valitud riik seda aktsepteerib.",
+      "Enne heakskiitu näitab <strong>Numbrite eelvaade</strong> kuni kolme näidet. Eelvaade ei broneeri ühtegi numbrit. Pärast vajaliku heakskiidu saamist saad ostmisel valida kõigi sel hetkel saadaolevate sobivate numbrite seast. Enne kinnitamist kontrolli kuutasu.",
       "Kõned on alguses välja lülitatud. Kõnede kasutamiseks vali eraldi, kes vastab, ja luba kõnetasude arvestamine. Kui number võtab vastu SMS-e, vali meeskond ja jaotises <strong>Kuhu sissetulevad sõnumid peaksid minema?</strong> kas <strong>Klientide postkast</strong> või agent."
     ],
     "steps": [
