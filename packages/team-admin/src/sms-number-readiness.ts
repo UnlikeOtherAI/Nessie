@@ -9,7 +9,7 @@ export const refreshSmsNumberReadiness = async (deps: SmsDomainDeps, numberId: s
     application: { include: { business: true } }, allocations: { where: { endedAt: null } },
   } })
   const allocation = number.allocations[0]
-  if (!number.routingReady || !number.providerSid || !number.serviceSid || !allocation
+  if (!number.smsCapable || !number.routingReady || !number.providerSid || !number.serviceSid || !allocation
     || number.allocations.length !== 1 || number.accountSid !== deps.provider.config.accountSid
     || !['setup', 'active', 'paused'].includes(number.status)) return
   const application = number.application

@@ -28,6 +28,7 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
   const input = Input.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
   const number = await ownSmsNumber(deps.prisma, actor, input.numberId)
+  if (number.smsCapable === false) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   if (number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('NUMBER_PROVIDER_MISMATCH')
   await requireSmsAcquisitionApproval(deps, actor, number.applicationId)
   if (input.settings && number.serviceSid) {
@@ -112,6 +113,7 @@ export const resumeSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActo
   const number = operation?.number, allocation = number?.allocations[0]
   if (!operation || !number?.providerSid || !allocation) throw new SmsDomainError('NOT_FOUND', 404)
   await requireSmsNumberOperationTeam(deps.prisma, actor, operation)
+  if (number.smsCapable === false) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   if (number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('NUMBER_PROVIDER_MISMATCH')
   if (operation.state === 'succeeded') return { state: 'succeeded' }
   if (['released', 'suspended', 'unacquired'].includes(number.status)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
@@ -166,6 +168,7 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
   const number = operation?.number, allocation = number?.allocations[0]
   if (!operation || !number?.providerSid || !allocation) throw new SmsDomainError('NOT_FOUND', 404)
   await requireSmsNumberOperationTeam(deps.prisma, actor, operation)
+  if (number.smsCapable === false) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   if (number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('NUMBER_PROVIDER_MISMATCH')
   if (operation.state === 'succeeded') return { state: 'succeeded' }
   const services = await smsFindMessagingService(deps.provider, `Nessie ${operation.id}`)

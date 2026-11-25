@@ -42,7 +42,8 @@ export const telephoneLedgerHeaders = async (input: {
   return { origin: base.origin, headers }
 }
 
-export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) => {
+export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall,
+  readGrant: ReturnType<typeof uoaVoiceBilling>['grantRead'] = body => uoaVoiceBilling().grantRead(body)) => {
   const allocation = await prisma.smsAllocation.findFirst({ where: { id: call.allocationId,
     endedAt: null, number: { voiceAllowed: true, voiceCapable: true, status: { in: ['setup', 'active'] } },
     endpoint: { organizationId: call.organizationId, teamId: call.teamId } },
@@ -65,7 +66,7 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) =
     && item.ownerSubject === allocation.personalOwnerSub && item.direction === call.direction
     && (call.direction === 'inbound' || item.destinations.includes(call.toNumber)) && item.grantId)
   if (!stored?.grantId) throw new Error('Telephone grant unavailable')
-  const grant = await uoaVoiceBilling().grantRead({ product: 'nessie', grant_id: stored.grantId })
+  const grant = await readGrant({ product: 'nessie', grant_id: stored.grantId })
   if (grant.state !== 'active' || !grant.billing_origin || grant.delegate_id !== call.agentId
     || grant.number_id !== stored.resourceId || grant.allocation_id !== call.allocationId
     || grant.direction !== call.direction || grant.purpose !== 'agent_call'

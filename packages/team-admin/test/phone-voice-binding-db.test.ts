@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { setPhoneVoiceAgent } from '../src/phone-voice-binding.js'
+import { randomUUID } from 'node:crypto'
+import { pauseSmsNumber } from '../src/sms-number-lifecycle.js'
+import { configureSmsNumberRouting } from '../src/sms-number-routing.js'
+import { admitIncomingPhoneCall } from '../src/phone-call-incoming.js'
+import { listPhoneVoiceAgentCandidates, setPhoneVoiceAgent } from '../src/phone-voice-binding.js'
 import { setPhoneNumberOwner } from '../src/phone-number-owner.js'
 import { SmsDomainError } from '../src/sms-domain.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
@@ -9,7 +13,7 @@ import { withSmsNumber } from './sms-domain-support.js'
 
 if (!process.env.DATABASE_URL) throw new Error('Voice binding tests require DATABASE_URL')
 
-test('the selected call destination controls permission and binding in one revision', async () =>
+for (const smsCapable of [true, false]) test(`explicit voice binding and consent with SMS capability ${smsCapable}`, async () =>
   withSmsNumber(async (f) => {
     const teamId = f.teams[0]!.id
     const agent = await f.prisma.agent.create({ data: {
@@ -20,6 +24,9 @@ test('the selected call destination controls permission and binding in one revis
       projectId: f.teams[0]!.projectId, visibility: 'public',
     } })
     await f.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
+    if (!smsCapable) await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: {
+      smsCapable: false, routingReady: false, registrationReady: false, serviceSid: null,
+    } })
     let dialingEnabled = false
     let permissionWrites = 0
     const provider = { ...f.deps.provider, fetchImpl: async (url: string | URL | Request,
@@ -27,7 +34,7 @@ test('the selected call destination controls permission and binding in one revis
       const path = String(url)
       if (path.includes('/IncomingPhoneNumbers/')) return new Response(JSON.stringify({
         sid: f.number.providerSid, account_sid: f.number.accountSid,
-        phone_number: f.number.number, capabilities: { sms: true, voice: true },
+        phone_number: f.number.number, capabilities: { sms: smsCapable, voice: true },
       }))
       if (path.endsWith('/DialingPermissions/Countries/GB')) return new Response(JSON.stringify({
         iso_code: 'GB', low_risk_numbers_enabled: dialingEnabled,
@@ -42,7 +49,7 @@ test('the selected call destination controls permission and binding in one revis
       dialingEnabled = true
       return new Response(JSON.stringify({ update_count: 1 }), { status: 201 })
     } }
-    const deps = { ...f.deps, provider }
+    const deps = { ...f.deps, provider, noBundleRequired: async () => true }
     const revision = async () => (await f.prisma.smsNumber.findUniqueOrThrow({
       where: { id: f.number.id }, select: { revision: true },
     })).revision
@@ -66,6 +73,33 @@ test('the selected call destination controls permission and binding in one revis
         where: { allocationId: allocation.id },
       })).agentId, agent.id)
       assert.equal(permissionWrites, 1)
+      if (!smsCapable) {
+        const candidates = await listPhoneVoiceAgentCandidates(f.prisma, { organizationId: f.organizationId,
+          teamId, userId: f.actor.userId })
+        assert.ok(candidates.agents.some(item => item.agentId === agent.id))
+        await assert.rejects(configureSmsNumberRouting(deps, f.actor, { numberId: f.number.id,
+          revision: await revision(), idempotencyKey: randomUUID() }), { code: 'NUMBER_UNAVAILABLE' })
+        const boundRevision = await revision()
+        await choose(agent.id, true)
+        assert.equal(await revision(), boundRevision)
+        const incoming = () => admitIncomingPhoneCall(f.prisma, { accountSid: f.number.accountSid,
+          fields: { AccountSid: f.number.accountSid, CallSid: 'CA' + randomUUID().replaceAll('-', ''),
+            To: f.number.number, From: '+447700900456' } })
+        const pause = (paused: boolean, revision: number) => pauseSmsNumber(deps, f.actor, {
+          numberId: f.number.id, paused, revision })
+        assert.equal((await pause(true, await revision())).status, 'paused')
+        assert.equal(await incoming(), null)
+        const resumed = await pause(false, await revision())
+        assert.equal(resumed.status, 'active')
+        assert.equal(resumed.routingReady, false)
+        assert.equal(resumed.registrationReady, false)
+        assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: allocation.endpointId } })).status,
+          'disconnected')
+        const call = await incoming()
+        assert.equal(call?.teamId, teamId)
+        assert.equal(call?.agentId, agent.id)
+        await f.prisma.phoneCall.delete({ where: { id: call!.id } })
+      }
       await choose(null, false)
       assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } }))
         .voiceAllowed, false)
