@@ -76,6 +76,11 @@
     "older": "Versioni precedenti"
   },
   "tracking": {
+    "emailBounced": "Email respinta",
+    "otherBounce": "Altro motivo del rifiuto",
+    "outcome": "Stato dell’email",
+    "imageLoaded": "Immagine caricata",
+    "noMatches": "Nessuna email con questo stato.",
     "title": "Monitoraggio email",
     "label": "Registra aperture",
     "policy": "Attivo per impostazione predefinita per le email in uscita. Disattivandolo si cancellano le aperture registrate e si disattivano i pixel esistenti. Finché è disattivato, le email vengono inviate senza pixel.",

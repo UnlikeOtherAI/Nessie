@@ -77,6 +77,7 @@
       "Vajuta <strong>Saada e-kiri</strong> või <strong>Saada tekst</strong>, või <strong>Ajasta…</strong>, et saata hiljem. Avaneb järgmine sõnum."
     ],
     "after": [
+      "Vali Väljundkaust → Saadetud ja filtreeri kirju tulemuse järgi. Kontakti vestlustes kuvatakse tagastatud kirjad ja põhjus.",
       "Avamiste jälgimine on vaikimisi sisse lülitatud. Lülita see ühe kirja jaoks välja sõnumi pealkirja kõrval või kogu tiimi jaoks kliendiseadetes. Saadetud kirjade juures näed pildi laadimise aega. Meilirakendus võib pildi automaatselt laadida.",
       "Pole õige? <strong>Saada tagasi agendile…</strong> palub uut kirjutamist koos sinu märkusega, mis võib kehtida kõigile sama päringu sõnumitele. <strong>Jäta vahele</strong> paneb ühe kõrvale; <strong>Vaata uuesti üle</strong> toob selle tagasi.",
       "Agendi seadistamiseks, mis uurib ettevõtete nimekirja ja valmistab igale ette sõnumi, vaata <salesAgent>Müügi uurimisagendi seadistamine</salesAgent>.",

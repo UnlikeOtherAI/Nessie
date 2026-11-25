@@ -77,6 +77,7 @@
       "Pritisnite <strong>Pošlji e-pošto</strong> ali <strong>Pošlji SMS</strong> ali <strong>Načrtuj…</strong>, da pošljete pozneje. Odpre se naslednje sporočilo."
     ],
     "after": [
+      "V mapi Odpošlji → Poslano filtrirajte e-pošto po izidu. Pogovori stika prikazujejo vrnjena sporočila in razlog.",
       "Sledenje odpiranju je privzeto vklopljeno. Za eno e-pošto ga izklopite ob naslovu sporočila, za ekipo pa v nastavitvah strank. Med poslanimi sporočili vidite čas nalaganja slike. Poštna aplikacija jo lahko naloži samodejno.",
       "Ni prav? <strong>Pošlji nazaj agentu…</strong> zahteva ponovno pisanje z vašo opombo, ki se lahko uporabi za vsa sporočila iz iste zahteve. <strong>Preskoči</strong> ga odloži; <strong>Pregledaj znova</strong> ga vrne.",
       "Za nastavitev agenta, ki raziskuje seznam podjetij in pripravi sporočilo za vsakega, glejte <salesAgent>Nastavitev prodajnega raziskovalnega agenta</salesAgent>.",

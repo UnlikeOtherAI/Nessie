@@ -77,6 +77,7 @@
       "Apăsați <strong>Trimite e-mail</strong> sau <strong>Trimite mesaj text</strong>, sau <strong>Programați…</strong> ca să-l trimiteți mai târziu. Se deschide mesajul următor."
     ],
     "after": [
+      "În Mesaje de trimis → Trimise, filtrează e-mailurile după rezultat. Conversațiile contactului arată mesajele returnate și motivul.",
       "Urmărirea deschiderilor este activată implicit. Dezactivați-o lângă titlul mesajului pentru un e-mail sau în setările pentru clienți pentru întreaga echipă. În mesajele trimise apare ora încărcării imaginii. Aplicația de e-mail o poate încărca automat.",
       "Nu este bine? <strong>Trimiteți înapoi agentului…</strong> cere o rescriere cu nota dumneavoastră, care poate fi aplicată fiecărui mesaj din aceeași cerere. <strong>Omite</strong> pune deoparte unul; <strong>Revizuiți din nou</strong> îl readuce.",
       "Pentru a configura un agent care cercetează o listă de firme și pregătește un mesaj pentru fiecare, vedeți <salesAgent>Configurați un agent de cercetare pentru vânzări</salesAgent>.",

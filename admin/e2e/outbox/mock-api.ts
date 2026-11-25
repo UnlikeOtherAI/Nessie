@@ -105,6 +105,7 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
   options: { changed?: boolean; held?: boolean; unsaved?: boolean; readonly?: boolean; legacy?: boolean;
+    historicalBounce?: boolean;
     mediaRefusals?: (message: OutboxItem['message']) => EmailMediaRefusal[] } = {}): void => {
   let stages = DEFAULT_SALES_STAGES
   let version = 0
@@ -163,7 +164,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       return { enabled, canManage: true }
     } },
     { method: 'GET', pattern: /^\/summary$/, handle: () => ({
-      counts: countsOf(items),
+      counts: countsOf(options.historicalBounce ? [] : items),
       lifecycleReady: !options.legacy,
       lifecycle: options.legacy ? [] : stages.flatMap(stage => {
         const count = items.filter(item => item.lifecycle === stage.key && item.status !== 'skipped').length
@@ -177,6 +178,10 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     { method: 'GET', pattern: /^\/items$/, handle: (_match, _body, query) => {
       const conversationId = query.get('conversationId')
       const view = query.get('view') as OutboxView | null
+      if (options.historicalBounce) {
+        const delivery = query.get('delivery')
+        return { items: delivery === 'bounced' || delivery === 'failed_full' ? items : [], truncated: false }
+      }
       const request = query.get('request')
       const stage = query.get('lifecycle')
       const unsent = query.get('unsent') === 'true'

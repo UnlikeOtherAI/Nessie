@@ -77,6 +77,7 @@
       "Carregue em <strong>Enviar email</strong> ou <strong>Enviar texto</strong>, ou em <strong>Agendar…</strong> para enviar mais tarde. Abre-se a mensagem seguinte."
     ],
     "after": [
+      "Em Caixa de saída → Enviados, filtre os e-mails por resultado. As conversas do contacto mostram os e-mails devolvidos e o motivo.",
       "O acompanhamento de aberturas está ativo por predefinição. Desative-o junto ao título da mensagem para um email ou nas definições de clientes para toda a equipa. Nas mensagens enviadas vê quando a imagem foi carregada. A aplicação de email pode carregá-la automaticamente.",
       "Não está bem? <strong>Devolver ao agente…</strong> pede uma nova redação com a sua nota, que pode aplicar-se a todas as mensagens do mesmo pedido. <strong>Ignorar</strong> põe uma de parte; <strong>Rever de novo</strong> traz-a de volta.",
       "Para configurar um agente que pesquisa uma lista de empresas e prepara uma mensagem para cada uma, veja <salesAgent>Configurar um agente de pesquisa comercial</salesAgent>.",

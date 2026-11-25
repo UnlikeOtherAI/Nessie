@@ -77,6 +77,7 @@
       "Tekan <strong>Kirim email</strong> atau <strong>Kirim pesan teks</strong>, atau <strong>Jadwalkan…</strong> untuk mengirimnya nanti. Pesan berikutnya terbuka."
     ],
     "after": [
+      "Di Kotak keluar → Terkirim, filter email menurut hasilnya. Percakapan kontak menampilkan email yang ditolak dan alasannya.",
       "Pelacakan pembukaan aktif secara bawaan. Matikan di samping judul pesan untuk satu email atau di pengaturan klien untuk seluruh tim. Di pesan terkirim, Anda dapat melihat kapan gambar dimuat. Aplikasi email dapat memuat gambar secara otomatis.",
       "Tidak sesuai? <strong>Kirim kembali ke agen…</strong> meminta penulisan ulang dengan catatan Anda, yang dapat berlaku untuk setiap pesan dari permintaan yang sama. <strong>Lewati</strong> menyisihkan satu pesan; <strong>Tinjau lagi</strong> mengembalikannya.",
       "Untuk mengatur agen yang meneliti daftar perusahaan dan menyiapkan pesan untuk masing-masing, lihat <salesAgent>Atur agen riset penjualan</salesAgent>.",

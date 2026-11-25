@@ -76,6 +76,11 @@
     "older": "Older versions"
   },
   "tracking": {
+    "emailBounced": "Email bounced",
+    "otherBounce": "Other bounce reason",
+    "outcome": "Email outcome",
+    "imageLoaded": "Image loaded",
+    "noMatches": "No emails match this outcome.",
     "title": "Email tracking",
     "label": "Track opens",
     "policy": "On by default for Outbox email. Turning this off erases recorded opens and deactivates existing pixels. Emails sent while it is off carry no pixel.",

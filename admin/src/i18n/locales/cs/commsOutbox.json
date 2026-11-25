@@ -76,6 +76,11 @@
     "older": "Starší verze"
   },
   "tracking": {
+    "emailBounced": "Nedoručený e-mail",
+    "otherBounce": "Jiný důvod nedoručení",
+    "outcome": "Stav e-mailu",
+    "imageLoaded": "Obrázek načten",
+    "noMatches": "Tomuto stavu neodpovídá žádný e-mail.",
     "title": "Sledování e-mailů",
     "label": "Sledovat otevření",
     "policy": "Pro e-maily k odeslání je sledování standardně zapnuté. Vypnutím smažete záznamy o otevření a deaktivujete dosavadní pixely. Dokud je sledování vypnuté, e-maily se odesílají bez pixelu.",
