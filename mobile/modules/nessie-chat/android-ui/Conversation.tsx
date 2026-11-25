@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { ConversationStack } from '../catalogue.generated'
 import { AndroidChatCards } from './AndroidChatCards'
+import { messageCardTarget } from './card-model'
 import { ChatComposer } from './ChatComposer'
 import { chatMedia, composerDraftKey } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, type ConversationPalette, InlineChatMarkdown,
@@ -130,6 +131,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
       if (emoji) reactions.set(emoji, (reactions.get(emoji) ?? 0) + 1)
     }
     const replyCount = number(row.replyCount)
+    const target = messageCardTarget(channel.id, row)
     return <View style={styles.message}>
       <View accessible={false} style={[styles.avatar, { backgroundColor: palette.rail ?? '#282c3e' }]}>
         <Text style={{ color: palette.railInk ?? palette.ink }}>{initial}</Text>
@@ -148,7 +150,8 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents = 
               <AndroidChatCards session={api} channel={channel} message={row} palette={palette} navigate={navigate}
                 presentMessage={descriptor => action('present-message', descriptor)}
                 renderMarkdown={text => <InlineChatMarkdown text={text} palette={palette} />} />
-              {row.attachmentCount !== 0 ? <MessageAttachments api={api} messageId={id} palette={palette} /> : null}
+              {row.attachmentCount !== 0 ? <MessageAttachments api={api} messageId={id} palette={palette}
+                onOpenInWeb={target ? () => action('present-message', target) : undefined} /> : null}
             </>}
         {access.react && reactions.size ? <View style={styles.reactions}>
           {[...reactions].map(([emoji, count]) => <ChatButton key={emoji} palette={palette} label={`${emoji} ${count}`}

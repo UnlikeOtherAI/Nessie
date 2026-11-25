@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,11 +14,13 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.core.content.FileProvider
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.io.File
+import java.net.URLConnection
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -27,6 +30,8 @@ class NessieChatMediaModule : Module() {
     private val finished = mutableMapOf<String, Pair<String, File>>()
     private var picker: Promise? = null
     private val pickerRequest = 38421
+    private var previewGrant: Uri? = null
+    private val previewRequest = 38422
     private val recordingFolder = "nessie-chat-recordings"
 
     override fun definition() = ModuleDefinition {
@@ -68,6 +73,7 @@ class NessieChatMediaModule : Module() {
             }
         }.runOnQueue(Queues.MAIN)
         OnActivityResult { _, result ->
+            if (result.requestCode == previewRequest) closePreview()
             if (result.requestCode == pickerRequest) {
                 val pending = picker
                 picker = null
@@ -84,6 +90,9 @@ class NessieChatMediaModule : Module() {
                 } else pending?.resolve(null)
             }
         }
+        AsyncFunction("openPreview") { uri: String, mimeType: String ->
+            openPreview(uri, mimeType)
+        }.runOnQueue(Queues.MAIN)
         AsyncFunction("startRecording") { owner: String -> startRecording(owner) }.runOnQueue(Queues.MAIN)
         AsyncFunction("stopRecording") { owner: String -> stopRecording(owner) }.runOnQueue(Queues.MAIN)
         AsyncFunction("discardRecording") { owner: String, uri: String? ->
@@ -94,10 +103,47 @@ class NessieChatMediaModule : Module() {
         OnDestroy {
             picker?.resolve(null)
             picker = null
+            closePreview()
             cancelRecording()
             finished.values.forEach { it.second.delete() }
             finished.clear()
         }
+    }
+
+    private fun openPreview(fileUri: String, requestedMime: String): Boolean {
+        val activity = appContext.currentActivity ?: return false
+        if (previewGrant != null || !activity.hasWindowFocus()) return false
+        val parsed = Uri.parse(fileUri)
+        val path = parsed.path ?: return false
+        if (parsed.scheme != "file" || !parsed.authority.isNullOrEmpty() || parsed.query != null || parsed.fragment != null) return false
+        val file = File(path).canonicalFile
+        if (file.parentFile != activity.cacheDir.canonicalFile || !file.isFile
+            || !file.name.matches(Regex("chat--?[0-9]+\\.[A-Za-z0-9]{1,12}"))) return false
+        val mime = requestedMime.takeIf { it.matches(Regex("[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+")) }
+            ?: URLConnection.guessContentTypeFromName(file.name) ?: "application/octet-stream"
+        val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.FileSystemFileProvider", file)
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime.lowercase()).apply {
+            clipData = ClipData.newRawUri(null, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        previewGrant = uri
+        return try {
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(intent, previewRequest)
+            true
+        } catch (_: ActivityNotFoundException) {
+            closePreview()
+            false
+        } catch (_: SecurityException) {
+            closePreview()
+            false
+        }
+    }
+
+    private fun closePreview() {
+        val uri = previewGrant ?: return
+        previewGrant = null
+        appContext.reactContext?.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     private fun describe(context: Context, uri: Uri): Map<String, String> {
