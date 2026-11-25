@@ -6,7 +6,7 @@ import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest,
   parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
-export { smsBusinessAddressPolicy, smsCountryGuidance } from './sms-application-address-policy.js'
+export { smsBusinessAddressPolicy, smsCountryAddressPolicyReader, smsCountryGuidance } from './sms-application-address-policy.js'
 
 const root = '/v2/RegulatoryCompliance'
 const json: z.ZodType<Prisma.InputJsonValue | null> = z.lazy(() => z.union([
