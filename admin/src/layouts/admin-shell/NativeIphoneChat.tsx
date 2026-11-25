@@ -20,8 +20,13 @@ export function isIphoneChatRoute(path: string) {
 }
 
 const post = (data: object) => {
-  (window as Window & { ReactNativeWebView?: { postMessage(s: string): void } })
-    .ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:chat-preview', ...data }))
+  const shell = window as Window & {
+    __nessieNativeChatEpoch?: number
+    ReactNativeWebView?: { postMessage(s: string): void }
+  }
+  const epoch = shell.__nessieNativeChatEpoch
+  if (typeof epoch !== 'number' || !Number.isSafeInteger(epoch) || epoch < 1) return
+  shell.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:chat-preview', ...data, epoch }))
 }
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
@@ -39,10 +44,10 @@ export function NativeIphoneChat({ path, close, logout }: {
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress,
+  const current = useRef({ open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress, token,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress,
+    current.current = { open, close, logout, refreshAccessToken, navigation, routeKey, routeAddress, token,
       listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
@@ -129,8 +134,14 @@ export function NativeIphoneChat({ path, close, logout }: {
         userId, organizationId, teamId, apiOrigin,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label }) => ({ id, label }))) })
     }
+    const replay = () => {
+      const token = current.current.token
+      if (token) sendToken.current?.(token)
+    }
+    window.addEventListener('nessie:native-chat-ready', replay)
     return () => {
       sendToken.current = undefined
+      window.removeEventListener('nessie:native-chat-ready', replay)
       window.removeEventListener('nessie:native-chat-navigation', act)
       scope.signal.removeEventListener('abort', retire)
       retire()
