@@ -21,7 +21,7 @@ dbTest('personal receipt queues a private reply without Clients, CRM or attachme
     kind: 'inbound', allocationId: allocation.id, senderAdmissionStatus: 'admitted', senderSubject: 'guest',
     senderTokenVersion: 1, senderAccessScope: 'personal_guest', personalOwnerSub: 'owner', fields: {
       AccountSid: f.number.accountSid, MessageSid: sid, From: '+447700900456', To: f.number.number,
-      Body: 'Můžu se zeptat na schůzku?', NumMedia: '0', nessieOccurredAt: new Date().toISOString(),
+      Body: 'MÃ…Â¯Ã…Â¾u se zeptat na schÃ…Â¯zku?', NumMedia: '0', nessieOccurredAt: new Date().toISOString(),
     } } })
   try {
     await processSmsReceipt(f.prisma, { receiptId: receipt.id,
@@ -37,15 +37,19 @@ dbTest('private dispatcher requires a financial claim and never replays an uncer
   withSmsNumber(async f => {
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
       teamId: f.teams[0]!.id, name: 'Personal', description: '' })
-    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+      where: { numberId: f.number.id, endedAt: null } })
     await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
     await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
+    await f.prisma.smsApplication.update({ where: { id: f.number.applicationId }, data: { numberType: 'local' } })
     let sends = 0
     const order: string[] = []
     const dispatchId = randomUUID()
     const prepaid: SmsPrepaidAuthority = {
       grantScope: { grantId: 'grant', delegateId: 'delegate' },
-      reserve: async binding => { assert.equal(binding.grantId, 'grant'); order.push('reserve') },
+      reserve: async binding => {
+        assert.equal(binding.numberType, 'local'); assert.equal(binding.grantId, 'grant'); order.push('reserve')
+      },
       claim: async () => { order.push('claim'); return { dispatch_id: dispatchId, state: 'dispatching',
         dispatch_token: 'test-token', message_sid: null } },
       release: async () => { assert.fail('An uncertain send must retain its hold') },
@@ -60,5 +64,6 @@ dbTest('private dispatcher requires a financial claim and never replays an uncer
     await assert.rejects(sendPrivateSms(input))
     await assert.rejects(sendPrivateSms({ ...input, body: 'Changed body' }), error => error instanceof SmsDomainError && error.code === 'OPERATION_KEY_REUSED')
     assert.equal(sends, 1)
-    assert.equal(await f.prisma.commsMessage.count({ where: { conversation: { organizationId: f.organizationId } } }), 0)
+    assert.equal(await f.prisma.commsMessage.count({
+      where: { conversation: { organizationId: f.organizationId } } }), 0)
   }))

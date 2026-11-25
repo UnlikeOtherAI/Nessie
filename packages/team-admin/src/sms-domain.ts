@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { SmsProviderContext } from './sms-provider-request.js'
+import type { SmsMonthlyTerms } from './sms-purchase-terms.js'
 import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
 import type { SmsFinalQuote } from './sms-provider-pricing.js'
 import type { SmsBusinessRegisters } from './sms-business-registers.js'
@@ -45,7 +46,8 @@ export type SmsDomainDeps = {
   quoteAuthority: SmsQuoteAuthority | null
   /** The organisation that owns the provider account (`NESSIE_SMS_OPERATOR_ORGANIZATION_ID`); null names none. */
   operatorOrganizationId?: string | null
-  attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string }) => Promise<void>
+  attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string
+    terms: SmsMonthlyTerms; externalOrganizationId: string | null }) => Promise<void>
   endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
   cancelNumberPayment?: (resourceId: string) => Promise<{
     state: 'ending' | 'ended' | 'refund_required' | 'recovery_required'

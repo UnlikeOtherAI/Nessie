@@ -77,7 +77,7 @@ test('registered caller admission is call-scoped and never claims current SMS po
 
 test('call proof SMS reserve carries only the challenge-bound physical dispatch', async () => {
   const challengeId = '00000000-0000-4000-8000-000000000004'
-  const binding = { dispatchId: challengeId, fingerprint: 'a'.repeat(64),
+  const binding = { numberType: 'mobile' as const, dispatchId: challengeId, fingerprint: 'a'.repeat(64),
     resourceId: 'number-resource', allocationId: 'allocation-resource',
     accountSid: `AC${'b'.repeat(32)}`, from: '+447700900456', to: number,
     teamId, maxSegments: 1, grantId: null, delegateId: null }

@@ -21,7 +21,8 @@ import { loadOutreachBatch, outreachAudienceProgress, type OutreachBatchRow } fr
  */
 
 /** The SMS quote path the Clients screens use, as the API offers it; absent, no price is shown. */
-export type OutreachQuotePort = (input: { recipients: Array<{ address: string; segments: number }> }) => Promise<{
+export type OutreachQuotePort = (input: {
+  endpointId: string; recipients: Array<{ address: string; segments: number }> }) => Promise<{
   byCountry: OutreachEstimate['byCountry']
   credits: number | null
   currency: string | null
@@ -63,7 +64,8 @@ export const estimateOutreachBatch = async (
   const sms = batch.channel === 'sms'
   const priced = sms ? messages.map((entry) => ({ address: entry.address,
     segments: smsOutboundSegments(entry.body, false) })) : []
-  const quote = sms && deps.quote && priced.length > 0 ? await deps.quote({ recipients: priced }) : null
+  const quote = sms && deps.quote && priced.length > 0
+    ? await deps.quote({ endpointId: batch.endpointId, recipients: priced }) : null
   const estimate: OutreachEstimate = OutreachEstimateSchema.parse({
     byCountry: quote?.byCountry ?? [],
     credits: quote?.credits ?? null,

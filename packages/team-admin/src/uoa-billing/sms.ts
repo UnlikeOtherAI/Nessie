@@ -12,10 +12,10 @@ import {
   type BillingSmsReservationV1,
   type BillingSmsStandingHoldV1, type BillingSmsGrantV1,
 } from '@unlikeotherai/billing-statement-protocol'
-import type { SmsQuoteAuthority } from '../sms-provider-pricing.js'
+import { smsRateBasis, type SmsQuoteAuthority } from '../sms-provider-pricing.js'
 import type { SmsDispatchBinding } from '../sms-prepaid.js'
 import { createUoaBillingSubjectBody, type UoaBillingClient } from './client.js'
-import { invalidUoaBillingResponse } from './errors.js'
+import { invalidUoaBillingResponse, UoaBillingError } from './errors.js'
 
 const ajv = new Ajv2020.default({ allErrors: true, strict: true })
 addFormats.default(ajv)
@@ -29,20 +29,21 @@ const validateGrant = ajv.compile<BillingSmsGrantV1>(billingSmsGrantV1JsonSchema
 export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationId: string) => {
   const subject = createUoaBillingSubjectBody(client.subject)
   const quoteRequest = (country: string, direction: BillingSmsQuoteRequestV1['direction'],
-    destination: string | null = null) => ({ ...subject, country, direction, destination,
-    number_type: 'mobile' as const, carrier: null, mcc: null, mnc: null })
+    destination: string | null = null, numberType: BillingSmsQuoteRequestV1['number_type'] = 'mobile') => ({
+    ...subject, country, direction, destination,
+    number_type: numberType, carrier: null, mcc: null, mnc: null })
   const quote = async (country: string, direction: BillingSmsQuoteRequestV1['direction'],
-    destination: string | null = null, quoteId?: string) => {
-    const request = quoteRequest(country, direction, destination)
+    destination: string | null = null, quoteId?: string,
+    numberType: BillingSmsQuoteRequestV1['number_type'] = 'mobile') => {
+    const request = quoteRequest(country, direction, destination, numberType)
     const value = await client.post(quoteId ? BILLING_SMS_PATHS.verifyQuote : BILLING_SMS_PATHS.quote,
       { ...request, ...(quoteId ? { quote_id: quoteId } : {}) })
     if (!validateQuote(value) || value.scope.organisation_id !== client.subject.organizationId
       || value.scope.country !== country || value.scope.direction !== direction
-      || value.scope.destination !== destination || value.scope.number_type !== 'mobile'
+      || value.scope.destination !== destination || value.scope.number_type !== numberType
       || value.scope.carrier !== null || value.scope.mcc !== null || value.scope.mnc !== null
       || (quoteId && value.id !== quoteId)
-      || value.rate_basis !== (direction === 'monthly' ? 'monthly_mobile'
-        : direction === 'inbound' ? 'inbound_mobile' : 'maximum_mobile_carrier')
+      || value.rate_basis !== smsRateBasis(direction, numberType)
       || new Date(value.expires_at).getTime() <= Date.now()) {
       return invalidUoaBillingResponse('an invalid SMS quote')
     }
@@ -56,18 +57,25 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
     rateBasis: value.rate_basis,
   })
   const authority: SmsQuoteAuthority = {
-    quote: async ({ organizationId, country }) => {
+    quote: async ({ organizationId, country, numberType = 'mobile' }) => {
       if (organizationId !== localOrganizationId) return invalidUoaBillingResponse('a mismatched SMS organisation')
       // Outbound prices require the recipient. A domestic preview must not become
       // an international authorization or claim an unverified carrier price.
-      const values = await Promise.all([quote(country, 'monthly'), quote(country, 'inbound')])
-      return values.map(presentQuote)
+      const [monthly, inbound] = await Promise.all([
+        quote(country, 'monthly', null, undefined, numberType),
+        quote(country, 'inbound', null, undefined, numberType).catch((error: unknown) => {
+          if (error instanceof UoaBillingError && ['BILLING_SMS_QUOTE_UNAVAILABLE', 'BILLING_SMS_ROUTE_BOUND_REQUIRED',
+            'BILLING_SMS_PROVIDER_EVIDENCE_UNAVAILABLE'].includes(error.code)) return null
+          throw error
+        }),
+      ])
+      return inbound ? [presentQuote(monthly), presentQuote(inbound)] : [presentQuote(monthly)]
     },
-    verify: async ({ organizationId, country, direction, quoteId }) => {
+    verify: async ({ organizationId, country, direction, quoteId, numberType }) => {
       if (organizationId !== localOrganizationId || direction === 'outbound') {
         return invalidUoaBillingResponse('a mismatched SMS quotation scope')
       }
-      return presentQuote(await quote(country, direction, null, quoteId))
+      return presentQuote(await quote(country, direction, null, quoteId, numberType))
     },
   }
   const readNumber = async (path: string, resourceId: string, body: Record<string, unknown>,
@@ -76,7 +84,9 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
     if (!validateNumber(value) || value.resource_id !== resourceId
       || value.organisation_id !== client.subject.organizationId
       || value.quote.scope.organisation_id !== client.subject.organizationId
-      || value.quote.scope.direction !== 'monthly' || value.quote.rate_basis !== 'monthly_mobile'
+      || value.quote.scope.direction !== 'monthly'
+      || value.quote.rate_basis !== smsRateBasis('monthly', value.quote.scope.number_type)
+      || value.quote.scope.carrier !== null || value.quote.scope.mcc !== null || value.quote.scope.mnc !== null
       || value.quote.scope.destination !== null
       || (expectedPhone && value.phone_number !== expectedPhone)
       || (expectedQuoteId && value.quote.id !== expectedQuoteId)
@@ -118,7 +128,7 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
       return value
     },
     reserve: async (binding: SmsDispatchBinding, country: string) => {
-      const rated = await quote(country, 'outbound', binding.to)
+      const rated = await quote(country, 'outbound', binding.to, undefined, binding.numberType)
       const value = await client.post(BILLING_SMS_PATHS.reserve, { ...subject,
         dispatch_id: binding.dispatchId, request_fingerprint: binding.fingerprint,
         number_id: binding.resourceId, allocation_id: binding.allocationId, account_sid: binding.accountSid,
