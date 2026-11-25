@@ -10,7 +10,7 @@ import {
   type ChatRecord, type Directory, type WorkspaceProps,
 } from './workspace-data'
 import {
-  ChatButton, colors, WorkspaceInput, WorkspaceRow, WorkspaceStatus, WorkspaceText, workspaceStyles,
+  ChatButton, colors, WorkspaceInput, WorkspaceRow, WorkspaceStatus, WorkspaceText, workspaceDivider, workspaceStyles,
 } from './WorkspacePrimitives'
 
 const units: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
@@ -37,7 +37,7 @@ export function ConversationAccessory({ palette, timestamp, count }: {
   const time = recentTime(timestamp, palette.language)
   return <View style={styles.accessory}>
     {time ? <Text style={{ color: theme.muted, fontSize: 12 }}>{time}</Text> : null}
-    {count > 0 && <Text style={[styles.count, { color: theme.onAccent, backgroundColor: theme.accent }]}>
+    {count > 0 && <Text style={[styles.count, { color: theme.ink, backgroundColor: theme.selection }]}>
       {count.toLocaleString(palette.language || 'en')}
     </Text>}
   </View>
@@ -47,6 +47,7 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
   directory: Directory; unreadMessages: boolean
 }) {
   const t = (key: string) => chatText(palette, key)
+  const theme = colors(palette)
   const [unreadOnly, setUnreadOnly] = useState(false)
   const [markError, setMarkError] = useState<unknown>()
   const [marking, setMarking] = useState<ReadonlySet<string>>(new Set())
@@ -75,10 +76,11 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
   }
 
   return <View style={workspaceStyles.fill}>
-    {!unreadMessages && <View style={[workspaceStyles.pad, workspaceStyles.divider, styles.filter]}>
+    {!unreadMessages && <View style={[workspaceStyles.pad, workspaceDivider(palette), styles.filter]}>
       <WorkspaceText palette={palette}>{t('Only unread replies')}</WorkspaceText>
       <Switch accessibilityLabel={t('Only unread replies')} value={unreadOnly} onValueChange={setUnreadOnly}
-        trackColor={{ true: colors(palette).accent }} />
+        thumbColor={unreadOnly ? theme.accent : theme.muted}
+        trackColor={{ true: theme.selection, false: theme.divider }} />
     </View>}
     <FlatList data={feed.rows} keyExtractor={unreadMessages ? byChannel : byRoot}
       refreshControl={<RefreshControl refreshing={feed.pending && feed.loaded}
@@ -115,13 +117,13 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
         const conversation = roomThreadPath(urlId(item.channelId), urlId(item.threadId))
         const replies = conversation + '/replies/' + urlId(item.rootMessageId)
         const count = number(item.replyCount)
-        return <View style={[workspaceStyles.divider, styles.activity]}>
+        return <View style={[workspaceDivider(palette), styles.activity]}>
           <WorkspaceRow palette={palette} title={title || channelLabel} preview={title ? channelLabel : undefined} bold
             onPress={() => action('navigate', title ? conversation : replies)} />
           <View style={[styles.activityActions, workspaceStyles.pad]}>
             <ChatButton palette={palette} title={chatText(palette, count === 1 ? '%lld reply' : '%lld replies', count)}
-              onPress={() => action('navigate', replies)} icon="chat-bubble-outline" />
-            {item.unread === true && <ChatButton palette={palette} title={t('Mark read')}
+              onPress={() => action('navigate', replies)} icon="chat-bubble-outline" compact />
+            {item.unread === true && <ChatButton palette={palette} title={t('Mark read')} compact
               disabled={marking.has(byRoot(item))} onPress={() => { void markRead(item) }} />}
           </View>
           {channel ? <AndroidConversation api={api} channel={channel} threadId={text(item.threadId)}
@@ -204,7 +206,7 @@ export function AndroidChannelDetails({ api, channel, kind, palette, action }: W
 
 const styles = StyleSheet.create({
   accessory: { alignItems: 'flex-end', gap: 5 },
-  count: { minWidth: 22, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 12,
+  count: { minWidth: 22, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 12,
     overflow: 'hidden', textAlign: 'center', fontWeight: '600', fontSize: 12, fontVariant: ['tabular-nums'] },
   filter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   activity: { paddingBottom: 7 },
