@@ -537,6 +537,23 @@
     "toll-free": "Bezplatné"
   },
   "needDomesticAddress": "Je vyžadována firemní adresa v této zemi: {{country}}.",
+  "worldwideBusinessAddress": "Můžete použít firemní adresu v kterékoli zemi.",
+  "previewNumbers": "Ukázka čísel",
+  "numberPreview": "Zobrazeno {{shown}} z {{found}}. Číslo si vyberete po schválení žádosti.",
+  "countryPicker": {
+    "showAll": "Zobrazit všechny země",
+    "search": "Vyhledat zemi",
+    "empty": "Žádná země neodpovídá hledání.",
+    "checking": "Ověřuje se dostupnost čísel…",
+    "more": "Zobrazit další země",
+    "unconfirmed": "Dostupnost není potvrzena",
+    "local": "Místní (geografická) čísla",
+    "mobile": "Mobilní čísla",
+    "national": "Celostátní čísla",
+    "tollFree": "Bezplatné linky",
+    "sms": "SMS",
+    "calls": "Volání"
+  },
   "addressCountryAccepted": "Vaše firemní adresa splňuje podmínku země ({{country}}).",
   "areaAddressRequired": "Je vyžadována firemní adresa v oblasti, do níž číslo patří.",
   "pauseCalls": "Pozastavit volání",

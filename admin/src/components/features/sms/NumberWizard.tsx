@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
+import { Notice } from '../../primitives/Notice'
 import { Select } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { useCountryNumberOffers, useSmsAction, useSmsCountries, useSmsCountry, useSmsDirectory } from '../../../facades/sms/hooks'
@@ -131,9 +132,14 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
         {types.map((entry) => <option key={entry} value={entry}>{t(`rentalType.${entry}`)}</option>)}
       </Select></FormField> : <p>{t(`rentalType.${type}`)}</p>)}
   </>
-  const preview = type && <ul className="grid gap-1" aria-label={t('availableNumbers')}>
-    {choice.numbers.filter((row) => row.numberType === type).slice(0, 3)
-      .map((row) => <li key={row.number}>{row.number}</li>)}</ul>
+  const matching = choice.numbers.filter((row) => row.numberType === type)
+  const sample = matching.slice(0, 3)
+  const preview = sample.length > 0 && <Notice tone="info" size="sm" className="grid w-fit max-w-full gap-1">
+    <p className="font-semibold">{t('previewNumbers')}</p>
+    <ul className="grid gap-0.5 tabular-nums" aria-label={t('availableNumbers')}>
+      {sample.map((row) => <li key={row.number}>{row.number}</li>)}</ul>
+    <p>{t('numberPreview', { shown: sample.length, found: matching.length })}</p>
+  </Notice>
   const error = smsErrorMessage(action.error)
   return <Dialog open onClose={onClose} size="lg" title={t('addNumber')} dismissDisabled={action.isPending}
     footer={<div ref={setFooter} />}>
