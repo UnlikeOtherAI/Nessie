@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Skopijiet u għodod",
-      "intro": "L-iskopijiet huma kbar intenzjonalment — skop li ħadd ma jista’ jispjega huwa skop li ħadd ma jissettja sew. Konnessjoni li tilħaq aktar minn tim wieħed telenkahom b’<code>nessie_team_list</code>, u kull għodda oħra mbagħad isemmi <code>teamId</code> tagħha.",
+      "intro": "Żid tim minn Settings → Sigurtà → Nessie MCP. It-timijiet kollha tiegħi jinkludi wkoll timijiet li tingħaqad magħhom aktar tard. <code>nessie_team_list</code> jelenka t-timijiet u <code>nessie_team_target</code> jagħtik l-indirizz u l-<code>teamId</code> tat-tim magħżul.",
       "scopeHeader": "Skop",
       "reachesHeader": "Jilħaq",
       "rows": {

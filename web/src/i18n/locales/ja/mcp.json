@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "スコープとツール",
-      "intro": "スコープは意図的に粗く設定されています。誰も説明できないスコープは、誰も正しく設定できないためです。複数のチームに届く接続は、<code>nessie_team_list</code>でそれらを一覧表示します。その後、ほかのツールはすべて<code>teamId</code>を指定します。",
+      "intro": "「設定」→「セキュリティ」→「Nessie MCP」でチームを追加できます。「すべてのチーム」には今後参加するチームも含まれます。 <code>nessie_team_list</code>で一覧を表示し、<code>nessie_team_target</code>で対象チームのアドレスと<code>teamId</code>を取得します。",
       "scopeHeader": "スコープ",
       "reachesHeader": "届く範囲",
       "rows": {

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 
+import { registerMcpTeamAccessRoutes } from './mcp-agent-team-access.js'
 import { registerMcpAgentAuthRoutes } from './mcp-agent-auth.js'
 import { registerMcpAgentConsentRoutes } from './mcp-agent-consent.js'
 import { registerMcpAgentMailboxRoutes } from './mcp-agent-mailboxes.js'
@@ -14,6 +15,7 @@ import type { RouteDeps } from './types.js'
  * pairing flow; the MCP endpoint and discovery stay separate.
  */
 export const registerMcpAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerMcpTeamAccessRoutes(app, deps)
   registerMcpAgentAuthRoutes(app, deps)
   registerMcpAgentOAuthRoutes(app, deps)
   registerMcpAgentConsentRoutes(app, deps)

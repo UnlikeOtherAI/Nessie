@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Hatókörök és eszközök",
-      "intro": "A hatókörök szándékosan durvák — egy hatókört, amelyet senki sem tud megmagyarázni, senki sem állít helyesen. Egy több csapatot elérő kapcsolat a <code>nessie_team_list</code> eszközzel sorolja fel őket, és minden más eszköz ezután megnevezi a <code>teamId</code>-ját.",
+      "intro": "A Beállítások → Biztonság → Nessie MCP alatt adhat hozzá csapatot. Az összes csapatom azokat is tartalmazza, amelyekhez később csatlakozik. <code>nessie_team_list</code> felsorolja a csapatokat, <code>nessie_team_target</code> pedig megadja a kiválasztott csapat címét és <code>teamId</code> értékét.",
       "scopeHeader": "Hatókör",
       "reachesHeader": "Elér",
       "rows": {

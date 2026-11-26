@@ -23,8 +23,9 @@ export const createUoaAssuranceResolver = (
     where: { id: scope.assuranceCredentialId },
   })
   if (!row || row.id !== scope.assuranceCredentialId || row.revokedAt || row.expiresAt.getTime() <= Date.now()
-    || row.subject !== scope.subject || row.organizationId !== scope.organizationId
-    || row.teamId !== scope.teamId || row.tokenVersion !== scope.tokenVersion
+    || row.subject !== scope.subject || (!(row.kind === 'agent_grant' && row.allTeams)
+      && (row.organizationId !== scope.organizationId || row.teamId !== scope.teamId))
+        || row.tokenVersion !== scope.tokenVersion
     || (scope.clientDomain !== undefined && row.clientDomain !== scope.clientDomain)) {
     throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403, 'SSO_TEAM_REAUTH_REQUIRED')
   }

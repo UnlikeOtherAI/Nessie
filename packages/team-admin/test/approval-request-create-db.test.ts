@@ -107,6 +107,9 @@ runDatabaseTest('an existing pending Teams card shows the team from its frozen c
       resumeState: { args: { teamId: 'North', channelId: 'Design', text: 'Review the notes.' } },
     })
     const row = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+    const retiredCredentialId = randomUUID()
+    assert.equal(mapApprovalRequest({ ...row, agentId: null, agentAccessCredentialId: null,
+      retiredCredentialId, status: 'expired' }).agentAccessCredentialId, retiredCredentialId)
     assert.equal(mapApprovalRequest(row).context?.inputSummary, `Team: North\n${summary}`)
     assert.equal(mapApprovalRequest({ ...row, requiredApproverUserId: null }).context?.inputSummary, summary)
     assert.equal(mapApprovalRequest({ ...row, status: 'approved' }).context?.inputSummary, summary)

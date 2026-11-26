@@ -1,48 +1,19 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Team } from '../../../lib/teams'
-import { Checkbox } from '../../primitives/Checkbox'
+import { Notice } from '../../primitives/Notice'
+import { Switch } from '../../primitives/Switch'
 
-/**
- * Which teams the program works in. The current team is where the person is
- * standing and is always included; each other team of this organisation can
- * be added. The program acts in one team per call and never moves data from
- * one to another.
- */
-export const AuthorizeProgramTeams = ({
-  chosen,
-  currentTeam,
-  onChosenChange,
-  teams,
-}: {
-  chosen: string[]
-  currentTeam: string
-  onChosenChange: (next: string[]) => void
-  teams: Team[]
+export const AuthorizeProgramTeams = ({ all, currentTeam, onChange, selectedSummary }: {
+  all: boolean; currentTeam: string; selectedSummary?: string; onChange: (value: boolean) => void
 }) => {
   const { t } = useTranslation('settings')
-  return (
-    <div className="grid gap-2">
-      <p className="text-xs uppercase tracking-wide text-[color:var(--tx3)]">
-        {t('pairedAgents.teamsTitle')}
-      </p>
-      <Checkbox
-        checked
-        description={t('pairedAgents.currentTeam')}
-        disabled
-        label={currentTeam}
-        onChange={() => undefined}
-      />
-      {teams.map((team) => (
-        <Checkbox
-          checked={chosen.includes(team.teamId)}
-          key={team.teamId}
-          label={team.label}
-          onChange={(checked) => onChosenChange(checked
-            ? [...chosen, team.teamId]
-            : chosen.filter((teamId) => teamId !== team.teamId))}
-        />
-      ))}
-      <p className="text-xs text-[color:var(--tx3)]">{t('pairedAgents.teamsDetail')}</p>
+  const detail = useId()
+  const label = t('pairedAgents.allTeams')
+  return <div>
+    <Switch checked={all} describedBy={detail} label={label} onChange={onChange} rowContent={label} />
+    <div aria-live="polite" id={detail}>
+      {all ? <Notice size="sm" tone="warning">{t('pairedAgents.allTeamsWarning')}</Notice>
+        : <p className="text-sm text-[color:var(--tx2)]">{selectedSummary ?? t('pairedAgents.singleTeam', { team: currentTeam })}</p>}
     </div>
-  )
+  </div>
 }

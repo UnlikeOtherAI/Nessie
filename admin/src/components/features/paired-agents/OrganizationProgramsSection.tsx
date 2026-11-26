@@ -102,6 +102,7 @@ export const OrganizationProgramsSection = () => {
           </SettingsRow>
         </SettingsGroup>
         <FormError>{actionError}</FormError>
+        {credentials.data?.discoveryComplete === false && <FormError>{t('pairedAgents.discoveryIncomplete')}</FormError>}
 
         <PairedAgentsTable
           credentials={pageRows}

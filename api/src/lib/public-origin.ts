@@ -97,7 +97,7 @@ export const resolveOptionalPublicOrigin = (
 export const mcpResourceOrigins = (
   request: Pick<FastifyRequest, 'protocol' | 'hostname'>,
   config: Pick<AppConfig, 'mode' | 'api'>,
-): string[] => [resolvePublicOrigin(request, config), ...config.api.mcpAliasOrigins]
+): string[] => [resolvePublicOrigin(request, config), ...(config.api.mcpAliasOrigins ?? [])]
 
 /**
  * The origin a client reached the MCP endpoint through, which is the resource
@@ -113,6 +113,6 @@ export const resolveMcpResourceOrigin = (
   config: Pick<AppConfig, 'mode' | 'api'>,
 ): string => {
   const reached = toPublicOrigin(`${request.protocol}://${request.host}`)
-  if (reached && config.api.mcpAliasOrigins.includes(reached)) return reached
+  if (reached && config.api.mcpAliasOrigins?.includes(reached)) return reached
   return resolvePublicOrigin(request, config)
 }

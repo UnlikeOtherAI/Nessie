@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Cakupan dan alat",
-      "intro": "Cakupan dibuat kasar dengan sengaja — cakupan yang tidak dapat dijelaskan siapa pun tidak akan diatur dengan benar oleh siapa pun. Koneksi yang menjangkau lebih dari satu tim mencantumkannya dengan <code>nessie_team_list</code>, dan setiap alat lain kemudian menyebutkan <code>teamId</code>-nya.",
+      "intro": "Tambahkan tim di Pengaturan → Keamanan → Nessie MCP. Semua tim saya mencakup tim yang Anda ikuti nanti. <code>nessie_team_list</code> menampilkan daftar tim. <code>nessie_team_target</code> memberikan alamat dan <code>teamId</code> tim yang dipilih.",
       "scopeHeader": "Cakupan",
       "reachesHeader": "Menjangkau",
       "rows": {

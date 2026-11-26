@@ -1,3 +1,4 @@
+import { AGENT_GRANT_REFERENCE_PREFIX, isAgentGrantReference, renewUoaAgentGrant } from './uoa-agent-grant.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
@@ -50,8 +51,9 @@ const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
     teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles } }
     : { ...value.entitlements },
 })
-type LockedCustody = { id: string; subject: string; organizationId: string; teamId: string; tokenVersion: number;
-  clientDomain: string | null; revokedAt: Date | null; expiresAt: Date }
+type LockedCustody = { kind: string; allTeams: boolean; id: string; subject: string;
+  organizationId: string; teamId: string; tokenVersion: number; clientDomain: string | null;
+  revokedAt: Date | null; expiresAt: Date }
 
 
 /** App-owned bounded decisions. Every use still checks exact local custody and stable references.
@@ -114,8 +116,9 @@ export const createUoaHumanAdmission = (
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!settings) return { status: 'unavailable' }
     const resolver = deps.assuranceResolver ?? settings.assuranceResolver
+    let reference: string | undefined
     try {
-      await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
+      reference = await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
         clientDomain: settings.sourceDomain }, resolver)
     } catch (error) {
       if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
@@ -130,7 +133,8 @@ export const createUoaHumanAdmission = (
         { fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost, assuranceResolver: resolver }, held.orgMe)
     }
     const cached = decisions.allowed.get(key)
-    if (!options.fresh && cached && cached.deadline > clock()) {
+    const programGrant = reference && isAgentGrantReference(reference) ? reference : null
+    if (!programGrant && !options.fresh && cached && cached.deadline > clock()) {
       shareAnswer(cached)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
@@ -153,16 +157,38 @@ export const createUoaHumanAdmission = (
       // the proof alone, so a session UOA no longer accepts costs one call, not two.
       if (live.status !== 'allowed') return live.status === 'unavailable'
         ? live : { status: 'denied', interactionRequired: true }
-      const assurance = assuranceReportedByOrgMe(orgMe, identity)
-        ?? await validateUoaAssurance(settings, identity, deps)
-      if (assurance.status !== 'allowed') return assurance
+      let expiresAt: Date
+      let proofDeadline: Date
+      if (programGrant) {
+        const proof = await prisma.uoaAssuranceCredential.findUnique({ where: { id: identity.assuranceCredentialId },
+          select: { kind: true, allTeams: true, agentGrantRequestId: true, revokedAt: true } })
+        if (!proof?.agentGrantRequestId || proof.kind !== 'agent_grant' || proof.revokedAt) {
+          return { status: 'denied', interactionRequired: true }
+        }
+        try {
+          const renewed = await renewUoaAgentGrant(settings, { requestId: proof.agentGrantRequestId,
+            handle: programGrant.slice(AGENT_GRANT_REFERENCE_PREFIX.length), touch: false,
+            ...(proof.allTeams ? { target: identity } : {}) }, deps)
+          expiresAt = renewed.expiresAt
+          proofDeadline = renewed.expiresAt
+        } catch (error) {
+          if (error instanceof UoaOrgRequestRejectedError && error.statusCode < 500 && error.statusCode !== 408 && error.statusCode !== 429) return { status: 'denied', interactionRequired: true }
+          return { status: 'unavailable' }
+        }
+      } else {
+        const assurance = assuranceReportedByOrgMe(orgMe, identity)
+          ?? await validateUoaAssurance(settings, identity, deps)
+        if (assurance.status !== 'allowed') return assurance
+        expiresAt = assurance.expiresAt
+        proofDeadline = assurance.recheckBy
+      }
       if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
         || !['owner', 'admin', 'member'].includes(live.entitlements.organizationRole)
         || !['owner', 'admin', 'member'].includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
         return { status: 'denied', interactionRequired: true }
       }
-      const recheckBy = new Date(Math.min(assurance.recheckBy.getTime(),
-        assurance.expiresAt.getTime(), startedAt + UOA_DECISION_MAX_AGE_MS))
+      const recheckBy = new Date(Math.min(proofDeadline.getTime(),
+        expiresAt.getTime(), startedAt + UOA_DECISION_MAX_AGE_MS))
       if (recheckBy.getTime() <= clock()) return { status: 'unavailable' }
       // The remote read can race a locally consumed revocation; custody wins.
       try {
@@ -228,15 +254,16 @@ export const createUoaHumanAdmission = (
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!settings) return { status: 'unavailable' }
     const rows = await db.$queryRaw<LockedCustody[]>(Prisma.sql`
-      SELECT id, subject, organization_id AS "organizationId", team_id AS "teamId",
+      SELECT id, subject, kind, all_teams AS "allTeams", organization_id AS "organizationId", team_id AS "teamId",
         token_version AS "tokenVersion", client_domain AS "clientDomain",
         revoked_at AS "revokedAt", expires_at AS "expiresAt"
       FROM uoa_assurance_credentials WHERE id = ${identity.assuranceCredentialId}::uuid FOR SHARE
     `)
     const custody = rows[0]
     if (!custody || custody.id !== identity.assuranceCredentialId
-      || custody.subject !== identity.subject || custody.organizationId !== identity.organizationId
-      || custody.teamId !== identity.teamId || custody.tokenVersion !== identity.tokenVersion
+      || custody.subject !== identity.subject || custody.tokenVersion !== identity.tokenVersion
+      || (!(custody.kind === 'agent_grant' && custody.allTeams)
+        && (custody.organizationId !== identity.organizationId || custody.teamId !== identity.teamId))
       || custody.clientDomain !== settings.sourceDomain || custody.revokedAt
       || custody.expiresAt.getTime() <= clock()) {
       return { status: 'denied', interactionRequired: true }

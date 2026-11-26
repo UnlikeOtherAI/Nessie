@@ -16,6 +16,9 @@ import {
  * there the answer is always "you".
  */
 export type PairedAgentRow = {
+  resourceTeamId?: string | null
+  allTeams?: boolean
+  homeTeamId?: string | null
   createdAt: string
   expiresAt: string
   id: string

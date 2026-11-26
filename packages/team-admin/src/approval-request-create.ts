@@ -224,6 +224,7 @@ export const mapApprovalRequest = (approval: {
   runId: string | null
   agentId: string | null
   agentAccessCredentialId: string | null
+  retiredCredentialId?: string | null
   requesterId: string
   action: string
   reason: string
@@ -250,7 +251,7 @@ export const mapApprovalRequest = (approval: {
   taskId: approval.taskId,
   runId: approval.runId,
   agentId: approval.agentId,
-  agentAccessCredentialId: approval.agentAccessCredentialId,
+  agentAccessCredentialId: approval.agentAccessCredentialId ?? approval.retiredCredentialId ?? null,
   requesterId: approval.requesterId,
   action: approval.action,
   reason: approval.reason,

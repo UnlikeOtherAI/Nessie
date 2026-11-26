@@ -11,7 +11,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
-import { otherTeamsInOrganization } from './authorization-team-steps'
+import { otherAccessibleTeams, pendingTeamLabel } from './authorization-team-steps'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
 import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
@@ -55,8 +55,7 @@ export const AuthorizeProgramDialog = ({
     [pending.data?.requestedScopes],
   )
   const [granted, setGranted] = useGrantedScopes(requested)
-  const otherTeams = useMemo(() => otherTeamsInOrganization(me), [me])
-  const [chosenTeams, setChosenTeams] = useState<string[]>([])
+  const [allTeams, setAllTeams] = useState(false)
   // Each team the approval reaches gets its own choice, including this one.
   const [mailboxes, setMailboxes] = useMailboxSelection(requestId)
 
@@ -68,11 +67,9 @@ export const AuthorizeProgramDialog = ({
     setActionError(null)
     decide.mutate(
       {
-        additionalTeams: approve
-          ? otherTeams
-            .filter((team) => chosenTeams.includes(team.teamId))
-            .map((team) => ({ label: team.label, teamRef: team.teamId }))
-          : [],
+        allTeams: approve && allTeams,
+        additionalTeams: approve && allTeams && granted.includes('mail_read')
+          ? otherAccessibleTeams(me).map(team => ({ organizationRef: team.organizationId, teamRef: team.teamId })) : [],
         approve,
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
         requestId,
@@ -164,14 +161,7 @@ export const AuthorizeProgramDialog = ({
             onGrantedChange={setGranted}
             requested={requested}
           >
-            {otherTeams.length > 0 && currentTeam ? (
-              <AuthorizeProgramTeams
-                chosen={chosenTeams}
-                currentTeam={currentTeam}
-                onChosenChange={setChosenTeams}
-                teams={otherTeams}
-              />
-            ) : null}
+            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={setAllTeams} />}
           </PairingDecision>
         ) : null}
 
@@ -209,7 +199,7 @@ export const AuthorizeProgramDialog = ({
                   }}
                   type="button"
                 >
-                  {t('pairedAgents.continueWithout', { team: steps.state.pending.label })}
+                  {t(pending.data?.allTeams || allTeams ? 'pairedAgents.skipTeamMail' : 'pairedAgents.continueWithout', { team: pendingTeamLabel(me, steps.state.pending) })}
                 </button>
               </>
             ) : null

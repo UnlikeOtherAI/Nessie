@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Scope-uri și instrumente",
-      "intro": "Scope-urile sunt intenționat grosiere — un scope pe care nimeni nu îl poate explica este un scope pe care nimeni nu îl setează corect. O conexiune care ajunge la mai mult de o echipă le listează cu <code>nessie_team_list</code>, iar fiecare alt instrument numește apoi <code>teamId</code>-ul său.",
+      "intro": "Adaugă o echipă din Setări → Securitate → Nessie MCP. Toate echipele mele include și echipele în care vei intra ulterior. <code>nessie_team_list</code> afișează echipele, iar <code>nessie_team_target</code> returnează adresa și <code>teamId</code> pentru echipa selectată.",
       "scopeHeader": "Scope",
       "reachesHeader": "Ajunge la",
       "rows": {

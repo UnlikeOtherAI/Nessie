@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Àmbits i eines",
-      "intro": "Els àmbits són gruixuts a propòsit: un àmbit que ningú no sap explicar és un àmbit que ningú no configura bé. Una connexió que arriba a més d'un equip els enumera amb <code>nessie_team_list</code>, i després cada altra eina indica el seu <code>teamId</code>.",
+      "intro": "Afegiu un equip a Configuració → Seguretat → Nessie MCP. Tots els meus equips inclou els equips als quals us uniu més endavant. <code>nessie_team_list</code> mostra els equips i <code>nessie_team_target</code> retorna l’adreça i el <code>teamId</code> de l’equip triat.",
       "scopeHeader": "Àmbit",
       "reachesHeader": "Arriba a",
       "rows": {

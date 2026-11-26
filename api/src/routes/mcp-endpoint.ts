@@ -1,6 +1,7 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
+import { standingTeams, standingPathTeam, admitStandingTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
 import { createMailRuntime } from '../mcp/mail-runtime.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
@@ -14,12 +15,12 @@ import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-tel
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
-import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
 import { commsAdminBaseUrl } from './comms/oauth-config.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
-import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
+import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
 import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { getTask } from '../services/tasks.js'
@@ -120,7 +121,8 @@ export const registerMcpEndpointRoutes = (
   // end, so the Streamable HTTP spec's answer to both is 405. Declared, and
   // behind the same credential gate, so a client gets that answer rather than
   // a 404 it would read as "no MCP server here".
-  for (const method of ['GET', 'DELETE'] as const) {
+  const endpoints = ['/mcp', '/mcp/teams/:teamId']
+  for (const url of endpoints) for (const method of ['GET', 'DELETE'] as const) {
     app.route({
       config: { agentCredential: true },
       handler: async (_request, reply) =>
@@ -130,12 +132,12 @@ export const registerMcpEndpointRoutes = (
           jsonrpc: '2.0',
         }),
       method,
-      url: '/mcp',
+      url,
     })
   }
 
-  app.post(
-    '/mcp',
+  for (const url of endpoints) app.post<{ Params: { teamId?: string } }>(
+    url,
     // The scope, enforced by the global hook: an agent credential reaches this
     // route and nothing else. The body limit is the largest file a tool takes
     // inline, base64-encoded, with room for the JSON-RPC around it: Fastify's
@@ -172,6 +174,15 @@ export const registerMcpEndpointRoutes = (
           const authority = agentGrantDeps(deps)
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
           if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
+          if (current.credential.allTeams) {
+            const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
+            if (!id) return null
+            for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
+              const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
+              if (admitted) return admitted
+            }
+            return null
+          }
           const teams = await agentConnectionTeams(prisma, current.credential)
           const team = teams.find(row => row.teamId === teamActor.tenant.teamId)
           if (!team) return null
@@ -222,17 +233,80 @@ export const registerMcpEndpointRoutes = (
         teamData: deps.teamData,
         taskEventOrigin: taskEventOriginFor(request),
       })
+      const targetId = request.params.teamId
+      const authority = agentGrantDeps(deps)
+      let pathContext: AuthorizedActionContext | null = null
+      let connected: AgentConnectionTeam[]
+      try {
+        const rpc = request.body as {
+          method?: string; params?: { name?: string; arguments?: { teamId?: unknown } }
+        } | null
+        const call = rpc?.method === 'tools/call' ? rpc.params : undefined
+        const directoryTool = call?.name === 'nessie_team_list' || call?.name === 'nessie_team_target'
+        const runnerTarget = !directoryTool && typeof call?.arguments?.teamId === 'string'
+          ? call.arguments.teamId : undefined
+        const exactTarget = targetId ?? runnerTarget
+        if (credential.allTeams && exactTarget) {
+          connected = []
+          for (const candidate of await standingPathTeam(prisma, credential, authority, exactTarget)) {
+            pathContext = await admitStandingTeam(deps, authority, actorContext, candidate)
+            if (pathContext) {
+              connected.push(candidate)
+              break
+            }
+          }
+        } else if (credential.allTeams) {
+          connected = directoryTool ? await standingTeams(prisma, credential, authority) : []
+        } else {
+          connected = await agentConnectionTeams(prisma, credential, call?.name === 'nessie_team_list')
+        }
+      } catch (error) {
+        if (!(error instanceof TeamDirectoryError)) throw error
+        return sendApiError(reply, error.retryable ? 503 : 403, error.retryable ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_GRANT_REVOKED',
+          error.retryable ? 'Team access could not be verified. Retry the request.' : 'The program grant has ended.')
+      }
+      const target = connected.find(team => (team.publicId ?? team.teamId) === targetId || team.teamId === targetId)
+      if (targetId && !target) {
+        return sendApiError(reply, 403, 'TEAM_NOT_CONNECTED', 'This connection does not include that team.')
+      }
       const server = buildNessieMcpServer({
+        resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
+        requireTeamId: !target && credential.allTeams,
+        ...(target ? { pathTeamId: targetId } : {}),
         contextIn: async (team) => {
+          if (team && pathContext && team === connected[0]) return { context: contextFor(pathContext) }
           // A connection approved with no team runs as it always has.
-          if (!team) return { context: contextFor(actorContext) }
+          if (credential.allTeams) {
+            let admitted
+            try {
+              admitted = team && await admitStandingTeam(deps, agentGrantDeps(deps), actorContext, team)
+            } catch (error) {
+              if (!(error instanceof TeamDirectoryError)) throw error
+              return { code: 'UOA_AUTHORIZATION_UNAVAILABLE', error: 'Retry the call when team access can be verified.' }
+            }
+            return admitted ? { context: contextFor(admitted) } : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
+          }
+          if (!team) return { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
           const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
             agentGrantDeps(deps))
           return admitted.ok
             ? { context: contextFor(admitted.actorContext) }
             : { code: admitted.code, error: admitted.message }
         },
-        teams: await agentConnectionTeams(prisma, credential),
+        listTeams: async () => {
+          const visible = []
+          for (const team of target ? [target] : connected) {
+            if (team.standing || (pathContext && team === target)) {
+              visible.push(team)
+              continue
+            }
+            const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa, authority)
+            if (admitted.ok) visible.push(team)
+            else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') throw new TeamDirectoryError(true)
+          }
+          return visible
+        },
+        teams: target ? [target] : connected,
         // A context built without the team databases (a partial test of other tools) has no Tables.
         tablesEnabled: deps.teamData?.settings.enabled === true,
       }, codingSessions, codingSessionServices)

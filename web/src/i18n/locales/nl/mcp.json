@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Bereiken en tools",
-      "intro": "Bereiken zijn bewust grof — een bereik dat niemand kan uitleggen, zet niemand correct. Een verbinding die meer dan één team bereikt, somt ze op met <code>nessie_team_list</code>, en elke andere tool noemt dan zijn <code>teamId</code>.",
+      "intro": "Voeg een team toe onder Instellingen → Beveiliging → Nessie MCP. Al mijn teams omvat ook teams waar je later lid van wordt. <code>nessie_team_list</code> toont de teams en <code>nessie_team_target</code> geeft het adres en de <code>teamId</code> van het gekozen team.",
       "scopeHeader": "Bereik",
       "reachesHeader": "Bereikt",
       "rows": {

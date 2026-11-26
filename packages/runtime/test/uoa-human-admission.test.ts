@@ -15,7 +15,7 @@ const identity = { subject: 'original-person', organizationId: 'external-org', t
   tokenVersion: 3, assuranceCredentialId: 'original-proof' }
 const scope = { organizationId: 'local-org', teamId: 'local-team', userId: 'local-person', uoaIdentity: identity }
 
-const fixture = () => {
+const fixture = (standing = false) => {
   let now = Date.now()
   let revoked = false
   let unavailable = false
@@ -24,10 +24,11 @@ const fixture = () => {
   const paths: string[] = []
   let custodyReads = 0
   const prisma = {
-    uoaAssuranceCredential: {},
+    uoaAssuranceCredential: { findUnique: async () => ({ kind: 'agent_grant', allTeams: true,
+      agentGrantRequestId: 'request-id', revokedAt: revoked ? new Date() : null }) },
     $queryRaw: async () => [{ id: identity.assuranceCredentialId,
-      subject: identity.subject, organizationId: identity.organizationId,
-      teamId: identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
+      subject: identity.subject, organizationId: standing ? 'home-org' : identity.organizationId,
+      kind: standing ? 'agent_grant' : 'session', allTeams: standing, teamId: standing ? 'home-team' : identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
       revokedAt: revoked ? new Date() : null, expiresAt: new Date(now + 600_000) }],
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     user: { findUnique: async () => ({ uoaSub: principal }) },
@@ -39,9 +40,16 @@ const fixture = () => {
     assuranceResolver: async () => {
       custodyReads += 1
       if (revoked) throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403)
-      return 'confidential-original-reference'
-    }, fetchImpl: async (url: URL) => {
+      return standing ? 'agent_grant:test-handle' : 'confidential-original-reference'
+    }, fetchImpl: async (url: URL, init?: RequestInit) => {
       paths.push(url.pathname)
+      if (url.pathname === '/auth/agent-grants/test-handle/renew') {
+        assert.deepEqual(JSON.parse(String(init?.body)), { request_id: 'request-id', touch: false,
+          target: { org_id: identity.organizationId, team_id: identity.teamId } })
+        const deadline = new Date(now + 25_000).toISOString()
+        return new Response(JSON.stringify({ expires_at: deadline, idle_expires_at: deadline,
+          org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId] } }))
+      }
       if (unavailable) return new Response('{}', { status: 503 })
       return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
         ok: true, active: true, assurance_id: 'original-assurance', policy_generation: 1, method: 'sso',
@@ -271,4 +279,16 @@ test('app admission retains only its own immutable resolver and never serializes
   assert.equal(Object.getOwnPropertyDescriptor(one, 'assuranceResolver')?.configurable, false)
   assert.throws(() => Object.defineProperty(one, 'assuranceResolver', { value: second }))
   assert.equal(JSON.stringify({ admission: one }), '{}')
+})
+
+test('queued work admits a standing grant for its exact target without extending its idle deadline', async () => {
+  const f = fixture(true)
+  const admission = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const run = await admission.prepare(scope)
+  assert.equal(run.decision.status, 'allowed')
+  assert.ok(run.receipt)
+  assert.equal((await admission.consume(f.prisma, scope, run.receipt)).status, 'allowed')
+  assert.deepEqual(f.paths, ['/org/me', '/auth/agent-grants/test-handle/renew'])
+  f.revoke()
+  assert.equal((await admission.consume(f.prisma, scope, run.receipt)).status, 'denied')
 })

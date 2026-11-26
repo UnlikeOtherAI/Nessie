@@ -60,6 +60,7 @@ export const registerWellKnownMcpResourceRoutes = (
     const origin = originOrRefuse(request, reply, config)
     if (!origin) return reply
 
+    const teamId = (request.params as { teamId?: string })?.teamId
     return reply
       .header('cache-control', 'public, max-age=3600')
       // The document differs by the host it was asked on (an alias names
@@ -70,7 +71,7 @@ export const registerWellKnownMcpResourceRoutes = (
         bearer_methods_supported: ['header'],
         // The address the client was given, alias or not (RFC 9728 §3.3):
         // a client refuses metadata naming any other.
-        resource: `${resolveMcpResourceOrigin(request, config)}/mcp`,
+        resource: `${resolveMcpResourceOrigin(request, config)}/mcp${teamId ? `/teams/${encodeURIComponent(teamId)}` : ''}`,
         // How a person connects a client, on the public site: what a
         // client shows someone who has just been sent here.
         resource_documentation: NESSIE_MCP_SERVER.websiteUrl,
@@ -90,6 +91,7 @@ export const registerWellKnownMcpResourceRoutes = (
   for (const path of [
     '/.well-known/oauth-protected-resource',
     '/.well-known/oauth-protected-resource/mcp',
+    '/.well-known/oauth-protected-resource/mcp/teams/:teamId',
   ]) {
     app.get(path, { config: { cors: OAUTH_ANY_SITE, public: true } }, protectedResource)
   }

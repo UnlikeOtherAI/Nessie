@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Âmbitos e ferramentas",
-      "intro": "Os âmbitos são deliberadamente grosseiros — um âmbito que ninguém consegue explicar é um âmbito que ninguém define corretamente. Uma ligação que chega a mais do que uma equipa lista-os com <code>nessie_team_list</code>, e cada outra ferramenta indica depois o seu <code>teamId</code>.",
+      "intro": "Adicione uma equipa em Definições → Segurança → Nessie MCP. Todas as minhas equipas inclui as equipas a que aderir mais tarde. <code>nessie_team_list</code> lista as equipas e <code>nessie_team_target</code> devolve o endereço e o <code>teamId</code> da equipa selecionada.",
       "scopeHeader": "Âmbito",
       "reachesHeader": "Alcança",
       "rows": {

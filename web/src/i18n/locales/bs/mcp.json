@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Obimi i alati",
-      "intro": "Obimi su namjerno grubi — obim koji niko ne može objasniti niko ne postavlja ispravno. Veza koja dopire do više timova navodi ih s <code>nessie_team_list</code>, a svaki drugi alat tada imenuje svoj <code>teamId</code>.",
+      "intro": "Dodajte tim u Postavke → Sigurnost → Nessie MCP. Svi moji timovi uključuje i timove kojima se pridružite kasnije. <code>nessie_team_list</code> prikazuje timove, a <code>nessie_team_target</code> vraća adresu i <code>teamId</code> odabranog tima.",
       "scopeHeader": "Obim",
       "reachesHeader": "Dopire do",
       "rows": {

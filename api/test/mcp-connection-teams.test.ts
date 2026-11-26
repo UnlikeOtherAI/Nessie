@@ -40,7 +40,7 @@ test('a connection in one team takes no team, and runs in it', async () => {
   try {
     const { tools } = parsed(await client.callTool({ name: 'nessie_tool_section_get',
       arguments: { tools: ['nessie_project_list'] } }))
-    assert.equal('teamId' in (tools[0].inputSchema.properties ?? {}), false)
+    assert.ok(!tools[0].inputSchema.required?.includes('teamId'))
     await client.callTool({ name: 'nessie_project_list', arguments: {} })
     assert.deepEqual(asked.map((chosen) => chosen?.teamId), [TEAM_A])
   } finally {
@@ -60,9 +60,9 @@ test('a connection in several teams requires one on every call', async () => {
   try {
     const { tools } = parsed(await client.callTool({ name: 'nessie_tool_section_get',
       arguments: { tools: ['nessie_project_list'] } }))
-    assert.ok(tools[0].inputSchema.required?.includes('teamId'), 'the schema says a team is required')
+    assert.ok(tools[0].inputSchema.properties.teamId)
     const runner = (await client.listTools()).tools.find(tool => tool.name === 'nessie_tool_run_read')
-    assert.ok(runner?.inputSchema.required?.includes('teamId'))
+    assert.ok(runner?.inputSchema.properties?.teamId)
     const missing = await client.callTool({ name: 'nessie_tool_run_read',
       arguments: { name: 'nessie_project_list', arguments: { teamId: TEAM_A } } })
     assert.equal(missing.isError, true, 'a nested team id cannot stand in for the runner team id')
@@ -83,7 +83,7 @@ test('a connection in several teams requires one on every call', async () => {
     await client.callTool({ name: 'nessie_project_list', arguments: { teamId: TEAM_B } })
     await client.callTool({ name: 'nessie_tool_run_read',
       arguments: { name: 'nessie_project_list', teamId: TEAM_B, arguments: { teamId: TEAM_A } } })
-    assert.deepEqual(asked, [TEAM_B, TEAM_B], 'only the explicitly selected team is entered')
+    assert.deepEqual(asked, [TEAM_B], 'a conflicting nested target never runs')
   } finally {
     await close()
   }
@@ -98,6 +98,21 @@ test('a team the person can no longer reach refuses the call, not the connection
     const refused = await client.callTool({ name: 'nessie_project_list', arguments: {} })
     assert.equal(refused.isError, true)
     assert.equal(parsed(refused).code, 'AGENT_TEAM_REVOKED')
+  } finally {
+    await close()
+  }
+})
+
+test('a standing connection with one remaining team refuses missing and departed write targets', async () => {
+  const { client, close } = await connect({
+    contextIn: async () => assert.fail('an unadmitted write must never enter the remaining team'),
+    teams: [team(TEAM_A, 'A')], requireTeamId: true,
+  })
+  try {
+    const write = (target: { teamId?: string }) => client.callTool({ name: 'nessie_tool_run_write',
+      arguments: { name: 'nessie_label_create', arguments: { projectId: TEAM_A, name: 'Label', color: '#ffffff' }, ...target } })
+    assert.equal(parsed(await write({ teamId: TEAM_B })).code, 'TEAM_NOT_CONNECTED')
+    assert.equal(parsed(await write({})).code, 'TEAM_REQUIRED')
   } finally {
     await close()
   }

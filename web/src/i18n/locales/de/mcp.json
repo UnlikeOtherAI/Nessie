@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Scopes und Werkzeuge",
-      "intro": "Scopes sind mit Absicht grob gehalten – ein Scope, den niemand erklären kann, setzt auch niemand richtig. Eine Verbindung, die mehr als ein Team erreicht, listet sie mit <code>nessie_team_list</code> auf, und jedes andere Werkzeug nennt dann seine <code>teamId</code>.",
+      "intro": "Unter Einstellungen → Sicherheit → Nessie MCP können Sie das aktuelle Team zu einer Verbindung hinzufügen. Alle meine Teams schließt später beigetretene Teams ein. <code>nessie_team_list</code> listet die verbundenen Teams auf. <code>nessie_team_target</code> liefert die Team-URL und die <code>teamId</code> für Aufrufe.",
       "scopeHeader": "Scope",
       "reachesHeader": "Erreicht",
       "rows": {

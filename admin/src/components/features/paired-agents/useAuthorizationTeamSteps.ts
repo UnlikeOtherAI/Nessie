@@ -89,7 +89,7 @@ export const useAuthorizationTeamSteps = ({ progress, requestId }: {
       leave(done.redirectTo)
       return
     }
-    setState({ kind: 'working', team: step.pending.label })
+    setState({ kind: 'working', team: step.team.label })
     attemptedSwitches.add(switchAttemptKey(requestId, step.pending.teamRef))
     try {
       await switchTo(step.team)
