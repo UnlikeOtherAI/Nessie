@@ -47,7 +47,9 @@ const fixture = async (input: {
     { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1', actorId: 'agent-1', runId: 'run-1' },
     {
       secretResolver: { resolve: async (ref) => { resolvedRefs.push(ref); return 'test-app-key' } },
-      consumedSources: sink,
+      consumedSources: input.failDisclosure
+        ? { ...sink, add: () => { throw new Error('disclosure unavailable') } }
+        : sink,
       ledgerIdentity: {
         requestHeaders: input.sign ?? (async (_attribution, options) => {
           signedIds.push(options?.toolCallId ?? '')
@@ -61,7 +63,6 @@ const fixture = async (input: {
       deepWaterRunBinder: binder,
     },
   )
-  if (input.failDisclosure) sink.add = () => { throw new Error('disclosure unavailable') }
   return { events, signedIds, resolvedRefs, dispatches: () => dispatches,
     call: (signal?: AbortSignal) => toolset.dispatch(`mcp_${toolName}`, {}, 'logical-call', signal) }
 }
