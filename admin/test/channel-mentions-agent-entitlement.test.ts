@@ -91,7 +91,7 @@ test('an agent mention opens its direct-message conversation rather than the age
   const source = readSource('../src/components/features/channels/workspace/useChannelMentions.tsx')
 
   assert.match(source, /useNavigateToAgentDm/)
-  assert.match(source, /navigateToAgentDm\(entity\.id\)/)
-  assert.match(source, /title=\{t\('channels\.messageRecipient', \{ recipient: entity\.name \}\)\}/)
-  assert.doesNotMatch(source, /to=\{`\/agents\/designer\/\$\{entity\.id\}`\}/)
+  assert.match(source, /if \(target\.kind === 'user'\) navigateToDm\(target\.id\)\s+else navigateToAgentDm\(target\.id\)/)
+  assert.match(source, /t\('channels\.messageRecipient', \{ recipient: target\.name \}\)/)
+  assert.doesNotMatch(source, /\/agents\/designer\//)
 })
