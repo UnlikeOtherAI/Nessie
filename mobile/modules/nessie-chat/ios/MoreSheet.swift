@@ -126,6 +126,7 @@ struct MoreSheet: View {
     // Every tile wobbles while one moves, alternating direction like the home screen.
     .rotationEffect(.degrees(wobble ? (index.isMultiple(of: 2) ? 2.5 : -2.5) : 0))
     .contentShape(Rectangle())
+    .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 16, style: .continuous))
     .onTapGesture {
       send(["type": "select", "id": section.id])
       close()

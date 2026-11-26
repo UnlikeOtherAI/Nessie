@@ -39,7 +39,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
       void preferences?.setPreferencesAsync({ showFloatingActionButton: false }).catch(() => undefined)
     }
   }, [])
-  const [screens, setScreens] = useState<Admission[]>([])
+  const [admissions, setScreens] = useState<Admission[]>([])
   const [destination, setDestination] = useState<Destination | null>(null)
   const [columns, setColumns] = useState<Column[]>([])
   const [webMenuOpen, setWebMenuOpen] = useState(false)
@@ -129,18 +129,36 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
       const grant = nativeChatGrant(data)
       if (!grant) return
-      if (!presentsSheet(data.path)) drawnScope.current = data.generation
+      if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
       const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
+  const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
+  const screens = admissions.filter(item => item.path !== '/channels-home')
+  const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
+    && !webMenuOpen && !screens.some(item => presentsSheet(item.path)))
   const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
   const preparingMenu = destination?.kind === 'menu' && drawnScope.current === destination.generation
     && !unavailableMenus.current.has(destination.key)
   const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
+  const sendAction = (event: NativeChatAction) => {
+    runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
+  }
+  const renderHome = (theme: NativeShellPresentation, bottom: number) => {
+    if (!Screen || !home) return null
+    return <Screen key={home.owner} owner={home.owner} palette={nativeChatPalette(theme, bottom, locale)}
+      style={StyleSheet.absoluteFill} onAction={({ nativeEvent }) => {
+        if (nativeEvent.owner !== home.owner) return
+        if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
+        else if (nativeEvent.id === 'create' && ['project', 'channel', 'message'].includes(nativeEvent.value)) {
+          runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
+        } else if (nativeEvent.id !== 'status-ink') sendAction(nativeEvent)
+      }} />
+  }
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (!Screen) return null
     const palette = nativeChatPalette(theme, bottom, locale)
@@ -157,7 +175,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
         const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
         runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
       } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
-        runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(nativeEvent)}}))`)
+        if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
+        else sendAction(nativeEvent)
       }
     }
     if (stackLayer && destination) {
@@ -190,7 +209,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   }
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, stableFrame: Boolean(destination), coversWeb,
+  return { receiveColumn, documentReady, active, homeShowing, renderHome, stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }
 /** The colours, pictures and language every native chat surface draws with. */

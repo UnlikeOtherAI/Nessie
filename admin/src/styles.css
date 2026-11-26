@@ -1996,7 +1996,7 @@ html:has([data-phone-navigation-layout="single"]) body {
 .mobile-web-home-team {
   display: flex;
   min-width: 0;
-  max-width: 62%;
+  max-width: 100%;
   align-items: center;
   gap: 9px;
   border-radius: 22px;
@@ -2007,6 +2007,14 @@ html:has([data-phone-navigation-layout="single"]) body {
   text-align: left;
   transition: background-color 120ms ease;
 }
+
+.page-header-leading:has(.mobile-web-home-team) {
+  max-width: 52%;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.mobile-web-home-team > svg { flex-shrink: 0; }
 
 .mobile-web-home-team:hover,
 .mobile-web-home-team:focus-visible {

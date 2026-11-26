@@ -277,6 +277,7 @@ struct ChatAvatar: View {
   let name: String
   let photo: String
   var glyph = ""
+  var teamMark = false
   let size: CGFloat
   let background: Color
   var foreground: Color? = nil
@@ -296,16 +297,19 @@ struct ChatAvatar: View {
       String($0).uppercased()
     }.joined()
   }
+  private var fallback: some View {
+      Group {
+        if teamMark { Image(systemName: "person.3.fill") }
+        else { Text(glyph.isEmpty ? initials : glyph) }
+      }.font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(initialsColor)
+  }
   var body: some View {
     ZStack {
       RoundedRectangle(cornerRadius: corner).fill(background)
-      Text(glyph.isEmpty ? initials : glyph).font(.system(size: size * 0.42, weight: .bold))
-        .foregroundStyle(initialsColor)
       if let url = URL(string: photo), url.scheme == "https", url.user == nil, url.password == nil {
-        AsyncImage(url: url) { image in
-          image.resizable().scaledToFill()
-        } placeholder: {
-          Color.clear
+        AsyncImage(url: url) { phase in
+          if let image = phase.image { image.resizable().scaledToFill() }
+          else { fallback }
         }
       } else if photo.hasPrefix("data:image/"), let comma = photo.firstIndex(of: ","),
         photo.count <= 1_500_000,
@@ -313,7 +317,7 @@ struct ChatAvatar: View {
         let ui = UIImage(data: bytes)
       {
         Image(uiImage: ui).resizable().scaledToFill()
-      }
+      } else { fallback }
     }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
       .overlay(alignment: .bottomTrailing) {
         if let presence {

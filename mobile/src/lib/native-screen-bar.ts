@@ -1,3 +1,4 @@
+import { isAuthGateRoute } from './native-shell-layout'
 import type { ScreenBarItem, ScreenBarLeading } from '@nessie/screen-bar'
 import type { IpadTopChromeMode } from './ipad-native-chrome'
 
@@ -44,5 +45,6 @@ export const partitionNativeScreenBarItems = (
     overflow: items.filter((item) => collapsed.has(item)) }
 }
 
-/** Full team labels belong only to the Channels menu page on every form factor. */
-export const nativeTeamNameVisible = (pathname: string | null): boolean => pathname === '/channels'
+/** Team identity is available throughout the authenticated shell. */
+export const nativeTeamNameVisible = (pathname: string | null): boolean =>
+  pathname !== null && !isAuthGateRoute(pathname)

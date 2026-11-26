@@ -7,9 +7,9 @@ type ChatModule = {
   retire(owner: string): void
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
-  configureNativeHome?(apiOrigin: string, callbackUrl: string): void
+  sharedChannelsHomeVersion?: number
+  prepareSharedSession?(site: string, origin: string): Promise<void>
   presentMore?(request: string, palette: Record<string, string>): void
-  openNativeHome?(path: string): void
   addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
 }
 export type NativeMoreEvent = { type: 'select'; id: string } | { type: 'order'; ids: string[] }

@@ -29,6 +29,7 @@ type NativePhoneWindow = Window & {
   __nessieNativeBack?: () => void
   __nessieScreenBarAction?: (layerKey: string, id: string, itemId?: string) => void
   __nessieScreenBarBack?: (layerKey: string) => void
+  __nessiePendingTab?: string
   __nessieSelectTab?: (path: string) => void
 }
 
@@ -170,6 +171,11 @@ export const NativePhoneNavigationBridge = () => {
       if (typeof path === 'string' && path.startsWith('/')) {
         navigation?.selectTab(nativeTabRoot(path))
       }
+    }
+    if (navigation && target.__nessiePendingTab) {
+      const path = target.__nessiePendingTab
+      delete target.__nessiePendingTab
+      target.__nessieSelectTab(path)
     }
     return () => {
       delete target.__nessieNativeBack

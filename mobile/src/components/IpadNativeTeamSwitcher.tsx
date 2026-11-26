@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { IpadNativeChromeSurface } from './IpadNativeChromeSurface'
-import { NativeTeamAvatar } from './NativeTeamAvatar'
+import { NativeTeamAvatar, NativeTeamName } from './NativeTeamAvatar'
 import { type IpadNativeChromeTheme } from '../lib/ipad-native-chrome'
 import { useNativeCopy } from '../i18n/native'
 
@@ -51,9 +51,8 @@ export const IpadNativeTeamSwitcher = ({
           size={28}
           textColor={theme.activeTintColor}
         />
-        {showName ? <Text numberOfLines={1} style={[styles.name, { color: theme.inactiveTintColor }]}>
-          {name}
-        </Text> : null}
+        {showName && <NativeTeamName name={name} width={maxWidth - 80}
+          style={{ ...styles.name, color: theme.inactiveTintColor }} />}
         <MaterialIcons color={theme.inactiveTintColor} name="keyboard-arrow-down" size={20} />
       </Pressable>
     </IpadNativeChromeSurface>

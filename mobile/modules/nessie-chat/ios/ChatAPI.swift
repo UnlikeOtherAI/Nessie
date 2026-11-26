@@ -13,7 +13,11 @@ final class ChatAPI: ObservableObject {
     return !token.isEmpty
   }
   var preparationProblem: String?
+  var cachedHome: ChannelsHomeData?
+  @Published private(set) var credentialRevision = 0
+  private let children = NSHashTable<ChatAPI>.weakObjects()
   let teams: [ChatValue]
+  private let teamDirectoryJSON: String
   let owner: String
   let path: String
   let userID: String
@@ -38,8 +42,9 @@ final class ChatAPI: ObservableObject {
       let token = grant["token"], !token.isEmpty
     else { return nil }
     self.sections = Self.sectionModel(grant)
+    teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =
-      (try? JSONDecoder().decode([ChatValue].self, from: Data((grant["teams"] ?? "[]").utf8))) ?? []
+      (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
     self.owner = owner
     self.path = path
     self.userID = user
@@ -92,9 +97,28 @@ final class ChatAPI: ObservableObject {
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
     credentialLock.lock()
-    defer { credentialLock.unlock() }
-    if !token.isEmpty { token = replacement }
+    let changed = !token.isEmpty && token != replacement
+    if changed { token = replacement }
+    credentialLock.unlock()
+    if changed {
+      for child in children.allObjects { child.replaceToken(replacement) }
+      credentialRevision += 1
+    }
   }
+  /// All pages admitted by the home follow the same renewal and retirement.
+  func childPage(_ path: String) -> ChatAPI? {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    guard !token.isEmpty else { return nil }
+    let grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
+      "teamId": teamID, "organizationId": organizationID, "token": token,
+      "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
+    page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
+    children.add(page)
+    return page
+  }
+
   /// A page opened from the native session takes each renewed access token directly.
   func replaceToken(_ replacement: String) {
     credentialLock.lock()
@@ -120,6 +144,9 @@ final class ChatAPI: ObservableObject {
 
   func retire() {
     preparation?.cancel()
+    for page in children.allObjects { page.retire() }
+    children.removeAllObjects()
+    cachedHome = nil
     credentialLock.lock()
     token = ""
     credentialLock.unlock()

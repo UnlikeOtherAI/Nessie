@@ -228,7 +228,11 @@ export const NativeShellFrame = ({
         <View pointerEvents="none" style={{ height: insets.top, backgroundColor: phoneHeaderSurface }} />
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
-        {renderNativeHome ? renderNativeHome(focusedPresentation) : children}
+        <View style={styles.fill} pointerEvents={nativeHome ? 'none' : 'auto'}
+          accessibilityElementsHidden={nativeHome} importantForAccessibility={nativeHome ? 'no-hide-descendants' : 'auto'}>
+          {children}
+        </View>
+        {renderNativeHome?.(focusedPresentation)}
         {!nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
@@ -290,7 +294,7 @@ export const NativeShellFrame = ({
           dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
           onAccentColor={IS_ANDROID ? androidOnAccent : undefined}
           dangerColor={IS_ANDROID ? focusedPresentation.chatColors?.danger : undefined}
-          landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
+          landscape={largePhoneLandscape} onTeam={() => runScript('window.__nessieToggleTeamMenu?.(16)')} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
           insetLeft={contentLeft} insetRight={contentRight}
