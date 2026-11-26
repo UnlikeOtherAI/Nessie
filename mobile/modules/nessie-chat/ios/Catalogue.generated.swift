@@ -84,6 +84,10 @@ struct FinanceFormField: Codable, Hashable {
   let label: String
   let control: FinanceFormControl
   let value: String
+  let minDate: String?
+  let currency: String?
+  let decimalPlaces: Int?
+  let maximumAmount: String?
   let required: Bool
   let hint: String?
   let source: String?
