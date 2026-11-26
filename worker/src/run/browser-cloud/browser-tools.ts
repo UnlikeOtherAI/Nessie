@@ -429,7 +429,8 @@ export const cloudBrowserTool = (
     (deps ? scrubVerbOutput(deps, context, text) : Promise.resolve(text))
   const settle = async (): Promise<AgenticToolResult> => {
     try {
-      if (toolName === BROWSER_OPEN_TOOL_ID && context.run.interactive && args.requestedCloud !== true) {
+      if (toolName === BROWSER_OPEN_TOOL_ID && context.run.interactive && context.run.messageId
+        && args.requestedCloud !== true) {
         const { actor, actionContext } = context.actorContext
         const person = actor.actorType === 'user' ? actor.actorId : actionContext.effectiveUserId
         if (person && await kelpieSendingBrowser(context.prisma, context.run, person)) {
