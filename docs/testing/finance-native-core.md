@@ -1,5 +1,14 @@
 # Native Finance transaction kernel and legal evidence
 
+The ledger kernel accepts separate preparation and finalization commands. `invoice.prepare` and `credit.prepare` commit the complete reviewed intent and allocate the document's number. `invoice.issue` and `credit.issue` require the full finalization contract, their own key and the original preparation. Each operation has one event and one immutable effect. [Invoice preparation](finance-native-issue.md) · [Credit preparation](finance-native-credit.md) · [Legal finalization](finance-native-legal.md)
+
+PostgreSQL joins finalization by the original document and preparation operation before admitting allocations, credit refunds, disputes or subsequent corrections. Creating, rendering or inspecting a numbered preparation leaves financial capacity unchanged. Exact original-key replay runs before current commercial and file reads, with the original action grant checked again.
+
+<details>
+<summary>Archived qualification of the original source package</summary>
+
+The following notes describe the source package before integration of the numbered document lifecycle.
+
 This tranche is machine-only infrastructure. It implements issuer configuration,
 series creation, scoped reads and original receipt recovery, plus the transaction
 and evidence helpers for later invoice, credit and settlement writers. It adds no
@@ -253,3 +262,5 @@ All authored package/DB tests and candidate execution remain pending parent Maxi
 verification. The base installed Prisma client has no native models; it cannot
 validate this new API datamodel. ChatterBox tools are unavailable and no board
 result is claimed. No PR or merge belongs to this worker.
+
+</details>

@@ -43,7 +43,7 @@ export const prepareFinanceNativeIssueEvidence = async (context: FinanceNativeTr
   documentId: string, raw: unknown): Promise<FinanceNativeDocumentEvidence> => {
   const input = FinanceNativeIssueRuleInputSchema.parse(raw)
   const command = FinanceNativeInvoiceCommitSchema.parse(context.command)
-  if (context.action !== 'invoice.issue' || command.ledgerId !== context.ledgerId
+  if (context.action !== 'invoice.prepare' || command.ledgerId !== context.ledgerId
     || !same(command.facts, input.facts) || !same(command.issuer, input.issuer.reference)
     || command.seriesId !== input.numbering.seriesId || command.issuer.issuerId !== input.numbering.issuerId)
     return refuse('evidence_mismatch')
@@ -79,14 +79,15 @@ const amount = (value: bigint, precision: number): string => {
 export const readFinanceNativeCorrectionState = async (context: FinanceNativeTransaction, originalInvoiceId: string)
 : Promise<FinanceNativeCorrectionRuleInput['priorCredits']> => {
   const original = await context.tx.financeNativeDocument.findFirst({
-    where: { ledgerId: context.ledgerId, id: originalInvoiceId, kind: 'invoice' },
+    where: { ledgerId: context.ledgerId, id: originalInvoiceId, kind: 'invoice', legalFinalization: { isNot: null } },
   })
   if (!original) return refuse('scope_not_found')
   const components = await context.tx.financeNativeDocumentComponent.findMany({
     where: { ledgerId: context.ledgerId, documentId: original.id },
   })
   const credited = await context.tx.financeNativeDocumentComponent.findMany({
-    where: { ledgerId: context.ledgerId, document: { ledgerId: context.ledgerId, originalInvoiceId: original.id } },
+    where: { ledgerId: context.ledgerId, document: { ledgerId: context.ledgerId, originalInvoiceId: original.id,
+      legalFinalization: { isNot: null } } },
   })
   const precision = FINANCE_CURRENCY_PRECISION[original.currency as keyof typeof FINANCE_CURRENCY_PRECISION]
   if (precision === undefined) return refuse('evidence_mismatch')
@@ -104,7 +105,7 @@ export const prepareFinanceNativeCorrectionEvidence = async (context: FinanceNat
   documentId: string, raw: unknown): Promise<FinanceNativeDocumentEvidence> => {
   const input = FinanceNativeCorrectionRuleInputSchema.parse(raw)
   const command = FinanceNativeCreditCommitSchema.parse(context.command)
-  if (context.action !== 'credit.issue' || command.ledgerId !== context.ledgerId
+  if (context.action !== 'credit.prepare' || command.ledgerId !== context.ledgerId
     || command.originalInvoiceId !== input.originalDocument.id || command.reason !== input.reason
     || command.issueDate !== input.issueDate || !same(command.lines, input.lines)
     || command.seriesId !== input.numbering.seriesId || command.issuer.issuerId !== input.numbering.issuerId
@@ -113,13 +114,13 @@ export const prepareFinanceNativeCorrectionEvidence = async (context: FinanceNat
   await requireFinanceNativeIssuerVersion(context, command.issuer)
   const lastCorrection = await context.tx.financeNativeEvent.findFirst({
     where: { ledgerId: context.ledgerId, kind: 'credit.issue',
-      operation: { document: { originalInvoiceId: command.originalInvoiceId } } }, orderBy: { sequence: 'desc' },
+      operation: { legalFinalization: { document: { originalInvoiceId: command.originalInvoiceId } } } }, orderBy: { sequence: 'desc' },
     select: { sequence: true },
   })
   if ((lastCorrection?.sequence.toString() ?? '0') !== command.expectedCorrectionSequence) return refuse('stale_correction')
   if (!same(input.context, financeNativeRuleContext(context))) return refuse('evidence_mismatch')
   const original = await context.tx.financeNativeDocument.findFirst({
-    where: { ledgerId: context.ledgerId, id: input.originalDocument.id, kind: 'invoice' },
+    where: { ledgerId: context.ledgerId, id: input.originalDocument.id, kind: 'invoice', legalFinalization: { isNot: null } },
     include: { legalEvidence: true },
   })
   if (!original?.legalEvidence) return refuse('scope_not_found')

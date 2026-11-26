@@ -1,5 +1,14 @@
 # Original-linked native credit writer
 
+Review a finalized invoice to obtain its retained commercial facts, remaining net and tax components, and the sequence of its last finalized credit. `prepareNumberedFinanceCredit(db, actor, command, { crm, files, authority })` checks those facts against the original bill-to and evaluates the proposed correction. It then numbers and freezes that credit under a `credit.prepare` receipt.
+
+Other prepared credits do not consume the invoice's correction capacity. Finalization compares the original reviewed sequence with the latest finalized credit and checks every affected effective-date balance. A concurrent change to that sequence refuses finalization. The earlier preparation, frozen evidence and number remain available for inspection. A successful `credit.issue` event opens the credit for allocation or refund. [Legal finalization](finance-native-legal.md)
+
+<details>
+<summary>Archived qualification of the original source package</summary>
+
+The following notes describe the source package before integration of the numbered document lifecycle.
+
 Native credit source implementation is present; legal issue remains unavailable.
 The public service refuses a new effect with
 `FinanceNativeCreditLegalAdmissionError` until the canonical legal lifecycle
@@ -176,3 +185,5 @@ PDF/native/manual user flows and release checks. The parent must exercise those
 at the integrated revision on Maxis and report what happened before enabling
 native issue. No heavy job, SSH workload, live financial effect, PR, merge,
 deployment or cleanup was performed by this worker.
+
+</details>

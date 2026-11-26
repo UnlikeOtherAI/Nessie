@@ -1,3 +1,4 @@
+import type { FileService } from '@nessie/runtime'
 import { z } from 'zod'
 import { FinanceDraftContentSchema, FinanceNativeCalculationSchema, FinanceNativeSeriesSchema } from '@nessie/schemas'
 import { FinanceNativeInvoiceCommitSchema, FinanceNativeIssuerStateSchema } from '@nessie/schemas/finance-native-operations'
@@ -5,7 +6,7 @@ import type { CrmProfileDeps } from '../comms/crm-records/access.js'
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
 
 /** Trusted application composition only. Never parse services or authority from a transport DTO. */
-export type FinanceNativeIssueRuntime = { crm?: CrmProfileDeps; authority?: FinanceNativeRuntime }
+export type FinanceNativeIssueRuntime = { crm?: CrmProfileDeps; files?: FileService; authority?: FinanceNativeRuntime }
 export const FINANCE_NATIVE_ISSUE_BLOCKERS = Object.freeze([
   'actual_correction_service_required', 'legal_lifecycle_admission_required',
   'durable_retention_admission_required', 'source_commit_fence_required',

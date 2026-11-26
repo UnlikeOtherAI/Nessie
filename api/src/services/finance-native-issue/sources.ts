@@ -34,7 +34,8 @@ export const translateFinanceNativeIssueSourceError = (error: unknown): never =>
 }
 /** Canonical viewer resolution only, outside every native/draft/namespace transaction lock. */
 export const prepareFinanceNativeInvoiceSources = async (db: PrismaClient, actor: AuthorizedActionContext,
-  snapshot: FinanceNativeIssueSnapshot, deps: CrmProfileDeps) => {
+  snapshot: { saved: Pick<FinanceNativeIssueSnapshot['saved'], 'content' | 'referenceObservations'> },
+  deps: CrmProfileDeps) => {
   if (deps.prisma !== db) return refuse('sources_unavailable')
   const clients = createFinanceClientService(deps), endpoint = canonicalFinanceCrmEndpoint(deps.deepCrm.mcpUrl)
   const resolutions = new Map<string, FinanceClientResolution>()

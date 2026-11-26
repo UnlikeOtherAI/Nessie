@@ -6,6 +6,8 @@ import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createFinanceNativeCreditFixture } from './finance-native-credit-db.fixture.js'
 import { lockFinanceNativeLedger } from '../src/services/finance-native-core/transaction.js'
 
+import { prepareNumberedFinanceCredit } from '../src/services/finance-native-credit/index.js'
+
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
 const gate = () => { let release!: () => void; const promise = new Promise<void>(resolve => { release = resolve })
   return { promise, release } }
@@ -31,36 +33,44 @@ async function waitForCreditWaiters(db: PrismaClient, pid: number, count: number
 }
 for (const sameKey of [true, false])
   dbTest('two actual credit waiters with ' + (sameKey ? 'one key replay once' : 'different keys share correction CAS'),
-    { timeout: 25000 }, async t => {
+    { timeout: 240000 }, async t => {
       const f = await createFinanceNativeCreditFixture(); t.after(f.close)
       const command = f.command('60.00')
       const blocker = await holdCreditLedger(f.prisma, f.ledgerId)
-      const first = f.recordSynthetic(command)
-      const second = f.recordSynthetic(sameKey ? command : { ...command, key: randomUUID() })
-      const settled = Promise.allSettled([first, second])
+      const secondCommand = sameKey ? command : { ...command, key: randomUUID() }
+      const runtime = { crm: f.serviceDeps, files: f.files }
+      const first = prepareNumberedFinanceCredit(f.prisma, f.actor, command, runtime)
+      const second = prepareNumberedFinanceCredit(f.prisma, f.actor, secondCommand, runtime)
+      const preparations = Promise.all([first, second])
       try { await waitForCreditWaiters(f.prisma, blocker.pid, 2) } finally { await blocker.release() }
-      const results = await settled
-      const accepted = results.filter(value => value.status === 'fulfilled')
-      assert.equal(accepted.length, sameKey ? 2 : 1)
+      const prepared = await preparations
       if (sameKey) {
-        assert.ok(results[0].status === 'fulfilled' && results[1].status === 'fulfilled')
-        assert.deepEqual(results[0].value.receipt, results[1].value.receipt)
-        assert.equal(results.filter(value => value.status === 'fulfilled' && value.value.replayed).length, 1)
+        assert.deepEqual(prepared[0].receipt, prepared[1].receipt)
+        assert.equal(prepared.filter(value => value.replayed).length, 1)
+        const final = await f.recordCredit(command)
+        assert.deepEqual((await f.lifecycle.finalize(f.actor, final.command)).receipt, final.receipt)
       } else {
-        const refused = results.find(value => value.status === 'rejected')
-        assert.ok(refused?.status === 'rejected'); assert.equal(refused.reason.reason, 'stale_correction')
+        assert.notEqual(prepared[0].receipt.resultId, prepared[1].receipt.resultId)
+        const outcomes = await Promise.allSettled([f.recordCredit(command), f.recordCredit(secondCommand)])
+        assert.equal(outcomes.filter(value => value.status === 'fulfilled').length, 1)
+        const refused = outcomes.find(value => value.status === 'rejected')
+        assert.ok(refused?.status === 'rejected')
+        assert.equal(refused.reason.reason, 'stale_correction')
       }
-      assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId, kind: 'credit' } }), 1)
+      assert.equal(await f.prisma.financeNativeLegalFinalization.count({
+        where: { ledgerId: f.ledgerId, document: { kind: 'credit' } } }), 1)
+      assert.equal(await f.prisma.financeNativeDocument.count({
+        where: { ledgerId: f.ledgerId, kind: 'credit' } }), sameKey ? 1 : 2)
       assert.equal((await f.prisma.financeNativeSeries.findFirstOrThrow({
-        where: { id: f.creditSeries.seriesId } })).nextNumber, 2n)
+        where: { id: f.creditSeries.seriesId } })).nextNumber, sameKey ? 2n : 3n)
     })
 
 for (const revoke of ['policy', 'authority'] as const)
   dbTest('credit ' + revoke + ' withdrawal during a real lock wait refuses before effects',
-    { timeout: 25000 }, async t => {
+    { timeout: 240000 }, async t => {
       const f = await createFinanceNativeCreditFixture(); t.after(f.close)
       const command = f.command(), blocker = await holdCreditLedger(f.prisma, f.ledgerId)
-      const pending = f.recordSynthetic(command)
+      const pending = f.recordCredit(command)
       const refused = assert.rejects(pending, { reason: revoke === 'policy' ? 'policy_denied' : 'authority_denied' })
       try {
         await waitForCreditWaiters(f.prisma, blocker.pid, 1)

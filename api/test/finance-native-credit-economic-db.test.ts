@@ -14,7 +14,7 @@ dbTest('allocation, full reversal and refund never replenish issued correction c
   const f = await createFinanceNativeCreditFixture(); t.after(f.close)
   for (const action of ['create', 'link', 'revoke'] as const)
     await f.grant({ resourceType: 'finance_settlement', action })
-  const credit = await f.recordSynthetic(f.command('10.00'))
+  const credit = await f.recordCredit(f.command('10.00'))
   const allocationId = randomUUID()
   const allocated = await executeFinanceNativeMutation(f.prisma, f.actor, { contractVersion: 1,
     ledgerId: f.ledgerId, key: randomUUID(), allocationId, source: { kind: 'credit', creditId: credit.receipt.resultId },
@@ -59,9 +59,9 @@ dbTest('allocation, full reversal and refund never replenish issued correction c
   const review = await readFinanceNativeCreditReview(f.prisma, f.actor, query)
   assert.equal(review.priorCredits[0]?.netAmount, '10.00')
   assert.equal(review.expectedCorrectionSequence, credit.receipt.sequence, 'money events do not advance correction CAS')
-  await assert.rejects(f.recordSynthetic({ ...f.command('100.00'),
+  await assert.rejects(f.recordCredit({ ...f.command('100.00'),
     expectedCorrectionSequence: review.expectedCorrectionSequence }), { reason: 'rules_refused' })
-  const final = await f.recordSynthetic({ ...f.command('90.00'),
+  const final = await f.recordCredit({ ...f.command('90.00'),
     expectedCorrectionSequence: review.expectedCorrectionSequence })
   assert.equal(final.replayed, false)
   assert.equal((await readFinanceNativeCreditReview(f.prisma, f.actor, query)).priorCredits[0]?.netAmount, '100.00')
@@ -87,7 +87,7 @@ dbTest('reviewed association and later draft names never transfer the original e
       content: { ...f.draft.request.content, billTo: { ...f.draft.request.content.billTo,
         commercial: { ...f.draft.request.content.billTo.commercial,
           legalName: { value: 'Later draft name', source: { kind: 'entered' } } } } } })
-    const credit = await f.recordSynthetic(f.command())
+    const credit = await f.recordCredit(f.command())
     const row = await f.prisma.financeNativeDocument.findFirstOrThrow({ where: { id: credit.receipt.resultId },
       include: { associations: true } })
     assert.deepEqual(row.economicDebtor, f.reference)
@@ -100,15 +100,15 @@ dbTest('backdating a supported current correction refuses an invalid earlier tax
   const f = await createFinanceNativeCreditFixture('GB', '0.07'); t.after(f.close)
   const first = f.command('0.02')
   first.issueDate = '2026-11-10'; first.correction.eventDate = '2026-11-10'
-  const prior = await f.recordSynthetic(first)
+  const prior = await f.recordCredit(first)
   const command = { ...f.command('0.03'), expectedCorrectionSequence: prior.receipt.sequence }
   const saved = structuredClone(command)
-  await assert.rejects(f.recordSynthetic(command), { reason: 'rules_refused' })
+  await assert.rejects(f.recordCredit(command), { reason: 'rules_refused' })
   assert.deepEqual(command, saved)
   assert.equal((await f.prisma.financeNativeSeries.findFirstOrThrow({
     where: { id: f.creditSeries.seriesId } })).nextNumber, 2n)
   assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId, key: command.key } }), 0)
   const sameDay = { ...command, issueDate: '2026-11-10',
     correction: { ...command.correction, eventDate: '2026-11-10' } }
-  assert.equal((await f.recordSynthetic(sameDay)).replayed, false)
+  assert.equal((await f.recordCredit(sameDay)).replayed, false)
 })
