@@ -28,10 +28,26 @@ const chatModule = (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'dire
   && APP_VARIANT.id === 'nessie' && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1' ? getChatModule() : null
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
-const presentsSheet = (path: string) => path === '/account-menu' || path === '/channels/new' || path.startsWith('/compose/')
+const presentsCreation = (path: string) => path === '/channels/new' || path === '/compose/channel' || path === '/compose/project'
+const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null
+const hasCreationPresenter = Boolean(chatModule?.presentCreation && chatModule.addListener)
+
+function NativeCreationPresentation({ owner, palette }: { owner: string; palette: Record<string, string> }) {
+  useEffect(() => { chatModule?.presentCreation?.(owner, palette) }, [owner, palette])
+  return null
+}
+
 // Keep the credential out of view props, navigation state, logs and persistent storage.
 export function useNativeChatPreview(runScript: (script: string) => void, locale: NativeLocale) {
+  const sendAction = useCallback((event: NativeChatAction) => {
+    runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
+  }, [runScript])
+  useEffect(() => {
+    if (!hasCreationPresenter) return
+    const subscription = chatModule?.addListener?.('onCreation', sendAction)
+    return () => subscription?.remove()
+  }, [sendAction])
   useEffect(() => {
     if (chatPreviewEnabled) {
       type Preferences = { setPreferencesAsync(v: object): Promise<void> }
@@ -151,19 +167,16 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const preparingMenu = destination?.kind === 'menu' && drawnScope.current === destination.generation
     && !unavailableMenus.current.has(destination.key)
   const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
-  const sendAction = (event: NativeChatAction) => {
-    runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
-  }
   const renderSheets = (theme: NativeShellPresentation) => {
     if (!Screen) return null
     const palette = nativeChatPalette(theme, 0, locale)
     // Keep sheet owners mounted across content changes, so their dismissal can
     // reach the web handler even when a transient menu or the native home shows.
-    return sheets.map(({ owner }) => (
-      <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={({ nativeEvent }) => {
+    return sheets.map(({ owner, path }) => hasCreationPresenter && presentsCreation(path)
+      ? <NativeCreationPresentation key={owner} owner={owner} palette={palette} />
+      : <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={({ nativeEvent }) => {
         if (nativeEvent.owner === owner) sendAction(nativeEvent)
-      }} />
-    ))
+      }} />)
   }
   const renderHome = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
     if (!Screen || !home) return null

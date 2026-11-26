@@ -77,8 +77,10 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
   const navigation = usePhoneNavigation()
   const location = useLocation()
   const home = path === '/channels-home'
-  const routeKey = home ? path : location.key
   const isRoute = location.pathname === path
+  // A sheet opened over the current route keeps its grant across changes to
+  // the underlying location. Its own close handler still owns dismissal.
+  const routeKey = !home && isRoute ? location.key : path
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })

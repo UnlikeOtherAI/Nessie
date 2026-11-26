@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { Platform } from 'react-native'
-import { loadNativeChatView } from './index'
+import { loadNativeChatView, type NativeChatAction } from './index'
 
 type ChatModule = {
   admit(grant: Record<string, string>, origin: string): void
@@ -10,7 +10,9 @@ type ChatModule = {
   sharedChannelsHomeVersion?: number
   prepareSharedSession?(site: string, origin: string): Promise<void>
   presentMore?(request: string, palette: Record<string, string>): void
+  presentCreation?(owner: string, palette: Record<string, string>): void
   addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
+  addListener?(event: 'onCreation', listener: (event: NativeChatAction) => void): { remove(): void }
 }
 export type NativeMoreEvent =
   | { type: 'select'; id: string }
