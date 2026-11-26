@@ -39,7 +39,9 @@ function NativeCreationPresentation({ owner, palette }: { owner: string; palette
 }
 
 // Keep the credential out of view props, navigation state, logs and persistent storage.
-export function useNativeChatPreview(runScript: (script: string) => void, locale: NativeLocale) {
+export function useNativeChatPreview(
+  runScript: (script: string) => void, locale: NativeLocale, refreshStatusInk: () => void,
+) {
   const sendAction = useCallback((event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
   }, [runScript])
@@ -48,6 +50,10 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     const subscription = chatModule?.addListener?.('onCreation', sendAction)
     return () => subscription?.remove()
   }, [sendAction])
+  useEffect(() => {
+    const subscription = chatModule?.addListener?.('onStatusInk', refreshStatusInk)
+    return () => subscription?.remove()
+  }, [refreshStatusInk])
   useEffect(() => {
     if (chatPreviewEnabled) {
       type Preferences = { setPreferencesAsync(v: object): Promise<void> }
@@ -190,7 +196,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
         } else if (nativeEvent.id === 'creation-available') {
           if (nativeEvent.value === 'true') setCreationOwner(home.owner)
           else setCreationOwner(current => current === home.owner ? null : current)
-        } else if (nativeEvent.id !== 'status-ink') sendAction(nativeEvent)
+        } else if (nativeEvent.id === 'status-ink') refreshStatusInk()
+        else sendAction(nativeEvent)
       }} />
   }
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {

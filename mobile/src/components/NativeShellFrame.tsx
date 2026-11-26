@@ -72,6 +72,7 @@ type Props = PropsWithChildren<{
   presentation: NativeShellPresentation
   runScript: (script: string) => void
   screenBarState: NativeScreenBarState
+  statusInkRevision: number
 }>
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
@@ -82,7 +83,7 @@ export const NativeShellFrame = ({
   dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
-  presentation, runScript, screenBarState, navigationTabs,
+  presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
@@ -233,7 +234,9 @@ export const NativeShellFrame = ({
       cancelAnimationFrame(frame)
       subscription.remove()
     }
-  }, [barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome])
+  }, [
+    barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome, statusInkRevision,
+  ])
 
   return (
     <NativeCopyProvider value={nativeCopy}>

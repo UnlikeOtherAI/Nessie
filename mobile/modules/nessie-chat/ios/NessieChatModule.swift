@@ -69,7 +69,7 @@ public final class NessieChatModule: Module {
         ChatCreationPresenter.dismissIfRetired()
       }
     }
-    Events("onMore", "onCreation")
+    Events("onMore", "onCreation", "onStatusInk")
     Function("presentCreation") { (owner: String, palette: [String: String]) in
       DispatchQueue.main.async { [weak self] in
         guard let self, let api = ChatSessions.shared.sessions[owner], let kind = ChatNewItem(path: api.path) else { return }
@@ -82,6 +82,7 @@ public final class NessieChatModule: Module {
     OnCreate {
       let module = self
       Task { @MainActor in
+        NativeChatStatusInk.refresh = { [weak module] in module?.sendEvent("onStatusInk", [:]) }
         MoreSheetPresenter.send = { [weak module] event in
           module?.sendEvent("onMore", event)
           if event["type"] as? String == "order", let ids = event["ids"] as? [String],
@@ -246,6 +247,7 @@ private struct PhoneNavigationView: View {
           .offset(x: rect.left, y: route.header + rect.top)
         }
       }
+      .background(NativeChatStatusInkObserver())
       .toolbar(.hidden, for: .navigationBar)
       .navigationDestination(for: String.self) { key in
         if let api = pages[key] {
@@ -295,6 +297,44 @@ private struct LocalizedChatRoot<Content: View>: View {
   }
 }
 
+@MainActor
+enum NativeChatStatusInk {
+  static var refresh: (() -> Void)?
+}
+
+/// Follow UIKit's appearance callbacks, including a completed or cancelled edge swipe.
+struct NativeChatStatusInkObserver: UIViewControllerRepresentable {
+  func makeUIViewController(context: Context) -> UIViewController {
+    let observer = Observer()
+    observer.view.isUserInteractionEnabled = false
+    observer.view.accessibilityElementsHidden = true
+    return observer
+  }
+
+  func updateUIViewController(_ controller: UIViewController, context: Context) {}
+
+  private final class Observer: UIViewController {
+    override func viewDidAppear(_ animated: Bool) {
+      super.viewDidAppear(animated)
+      NativeChatStatusInk.refresh?()
+    }
+  }
+}
+
+/// UIKit can change the status-bar ink while presenting or dismissing a sheet.
+/// Tell the shell when it can reassert the ink for the surface behind it.
+final class NativeChatSheetController<Content: View>: UIHostingController<Content> {
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    NativeChatStatusInk.refresh?()
+  }
+
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    NativeChatStatusInk.refresh?()
+  }
+}
+
 /// The admitted creation session owns the sheet even when its underlying React view changes.
 @MainActor
 private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationControllerDelegate {
@@ -330,7 +370,7 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     let form = ChatCreate(api: api, kind: kind, cancel: { [weak sheet] in sheet?.dismiss() }) { [weak sheet] path in
       sheet?.dismiss(destination: path)
     }
-    let host = UIHostingController(rootView: LocalizedChatRoot(palette: sheet.palette, content: form))
+    let host = NativeChatSheetController(rootView: LocalizedChatRoot(palette: sheet.palette, content: form))
     host.modalPresentationStyle = .pageSheet
     host.presentationController?.delegate = sheet
     sheet.host = host
@@ -405,6 +445,7 @@ final class ChatSurfaceView: ExpoView {
     super.layoutSubviews()
     if host.view.frame != bounds { host.view.frame = bounds }
   }
+
   func setNavigation(_ json: String?) {
     guard json != navigationJSON else { return }
     navigationJSON = json

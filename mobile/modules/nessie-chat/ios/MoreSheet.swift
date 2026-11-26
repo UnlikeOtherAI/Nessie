@@ -37,7 +37,7 @@ enum MoreSheetPresenter {
     palette.values = values
     activePalette = palette
     let sheet = MoreSheet(request: request, send: { send?($0) }, close: dismiss)
-    let host = UIHostingController(rootView: AnyView(sheet.environmentObject(palette)))
+    let host = NativeChatSheetController(rootView: AnyView(sheet.environmentObject(palette)))
     if let controller = host.sheetPresentationController {
       controller.detents = [.medium(), .large()]
       controller.prefersGrabberVisible = true
@@ -111,7 +111,7 @@ struct MoreSheet: View {
       .toolbar { Button(L("Done"), action: close) }
     }
     .presentationBackground(palette.list)
-    .preferredColorScheme(palette.listScheme)
+    .environment(\.colorScheme, palette.listScheme)
     .tint(palette.ink)
     .onChange(of: dragging) { _, now in
       guard !reduceMotion else { return }
