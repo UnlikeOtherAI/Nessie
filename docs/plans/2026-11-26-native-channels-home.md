@@ -41,6 +41,13 @@ tab bar follows, and the order is saved with `PATCH /api/auth/me/navigation-sect
    The `nessie_refresh` cookie value is kept in the Keychain and presented as a
    `Cookie` header to `POST /api/auth/refresh`, which rotates it. The access token
    lives in memory only. Requests send `x-nessie-session-client: native-ios`.
+   While Channels is active it renews before expiry. A temporary admission failure
+   can include a rotated refresh cookie, which the app saves before retrying.
+   On launch without a native credential, the presence of a web session cookie
+   routes recovery to the regular login page. That page owns account selection
+   and refresh. A fresh install opens system sign-in directly. Cancelling system
+   sign-in also opens the regular login page. The web shell owns navigation for
+   the rest of that launch when it handles recovery.
    The redirect is the app's registered `nessie://auth/callback`.
 2. **Data** (`ChannelsHome.swift`). The home reads the same endpoints the web
    menu reads and applies the same rules (sources below).
