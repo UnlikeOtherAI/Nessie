@@ -43,6 +43,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const [destination, setDestination] = useState<Destination | null>(null)
   const [columns, setColumns] = useState<Column[]>([])
   const [webMenuOpen, setWebMenuOpen] = useState(false)
+  const [creationOwner, setCreationOwner] = useState<string | null>(null)
   // The outgoing native scene remains mounted while the next menu obtains its command owner.
   const drawnScope = useRef<string | undefined>(undefined)
   const unavailableMenus = useRef(new Set<string>())
@@ -61,6 +62,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
     revisions.current.clear()
     drawnScope.current = undefined
     unavailableMenus.current.clear()
+    setCreationOwner(null)
     chatModule?.retire(''); setScreens([]); setColumns([]); setDestination(null); setWebMenuOpen(false)
   }, [])
   const receiveColumn = (raw: unknown, source: string) => {
@@ -137,8 +139,10 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   }
   const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
   const screens = admissions.filter(item => item.path !== '/channels-home')
+  const overlayOpen = webMenuOpen || screens.some(item => presentsSheet(item.path))
   const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
-    && !webMenuOpen && !screens.some(item => presentsSheet(item.path)))
+    && !overlayOpen)
+  const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
   const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
@@ -148,14 +152,18 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const sendAction = (event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
   }
-  const renderHome = (theme: NativeShellPresentation, bottom: number) => {
+  const renderHome = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
     if (!Screen || !home) return null
-    return <Screen key={home.owner} owner={home.owner} palette={nativeChatPalette(theme, bottom, locale)}
+    return <Screen key={home.owner} owner={home.owner}
+      palette={{ ...nativeChatPalette(theme, bottom, locale), creationClearance: String(creationClearance) }}
       style={StyleSheet.absoluteFill} onAction={({ nativeEvent }) => {
         if (nativeEvent.owner !== home.owner) return
         if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
         else if (nativeEvent.id === 'create' && ['project', 'channel', 'message'].includes(nativeEvent.value)) {
           runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
+        } else if (nativeEvent.id === 'creation-available') {
+          if (nativeEvent.value === 'true') setCreationOwner(home.owner)
+          else setCreationOwner(current => current === home.owner ? null : current)
         } else if (nativeEvent.id !== 'status-ink') sendAction(nativeEvent)
       }} />
   }
@@ -209,7 +217,8 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   }
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, homeShowing, renderHome, stableFrame: Boolean(destination), coversWeb,
+  return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, overlayOpen, renderHome,
+    stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }
 /** The colours, pictures and language every native chat surface draws with. */

@@ -224,6 +224,7 @@ struct ChannelsHomeView: View {
 
   private var teamName: String { bar.teamName.isEmpty ? api.teams.first(where: { $0["id"].text == api.teamID })?["label"].text ?? "" : bar.teamName }
   private var teamPhoto: String { bar.teamPhoto }
+  private var creationAvailable: Bool { api.isActive && store.menu != nil && path.isEmpty && !account }
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -262,7 +263,13 @@ struct ChannelsHomeView: View {
     .onChange(of: api.credentialRevision) { _, _ in
       if store.problem != nil { store.scheduleReload(after: .zero) }
     }
-    .onDisappear { store.stop() }
+    .onChange(of: creationAvailable, initial: true) { _, available in
+      action("creation-available", available ? "true" : "false")
+    }
+    .onDisappear {
+      action("creation-available", "false")
+      store.stop()
+    }
     .task {
       let monitor = NWPathMonitor()
       let (updates, continuation) = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
@@ -301,7 +308,8 @@ struct ChannelsHomeView: View {
 
   @ViewBuilder private var sessionContent: some View {
       if let menu = store.menu {
-        MenuColumnView(state: store.column) { _, id, _ in press(id, in: menu) }
+        let creationClearance = CGFloat(Double(palette.values["creationClearance"] ?? "") ?? 0)
+        MenuColumnView(state: store.column, additionalBottomClearance: creationClearance) { _, id, _ in press(id, in: menu) }
           .environment(\.menuDisclosureInline, true)
           .tint(palette.accent)
           .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)

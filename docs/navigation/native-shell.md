@@ -280,6 +280,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `NATIVE_CREATION_LANE_CLEARANCE`) to the iPhone tab-bar or Android dock
   clearance, so the final row can pass above the floating button. Other
   contextual lists clear the bottom tab bar or dock without that extra space.
+  The native iPhone Channels home reports when its menu is ready and its
+  navigation stack is at the root. The shell shows the same creation control
+  there and gives the native list the same extra scroll clearance. Native and
+  web sheets hide the control until the user returns to the menu.
   The hosted admin stylesheet also supplies this value and suppresses the
   iPhone page-level spacer on contextual roots for already-installed app
   versions; a native update is not required for this scroll fix to reach them.

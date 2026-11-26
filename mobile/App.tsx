@@ -158,6 +158,7 @@ const Shell = (): React.JSX.Element => {
     (version: number) => version + 1,
     0,
   )
+  const [nativeMoreOpen, setNativeMoreOpen] = useState(false)
   const currentPathRef = useRef<string | null>(null)
   const loadingUrl = useRef<string | null>(null)
   const pushSurfaceClientId = useRef(createNativePushSurfaceClientId())
@@ -533,7 +534,8 @@ const Shell = (): React.JSX.Element => {
   }
   useEffect(() => onNativeMore(event => {
     if (event.type === 'select') moreActions.current?.select(event.id)
-    else moreActions.current?.order(event.ids)
+    else if (event.type === 'order') moreActions.current?.order(event.ids)
+    else setNativeMoreOpen(event.visible)
   }), [])
 
   const onIndexChange = (next: number): void => applyNativeTabIndexChange({
@@ -564,8 +566,10 @@ const Shell = (): React.JSX.Element => {
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, nativeChatPalette(presentation, 0, nativeLocale),
       ) : undefined}
       renderNativeHome={chatPreview.homeShowing && !presentation.creationSuspended && !connectionRecoveryVisible
-        && navigationTabs[index]?.key === 'channels' ? (theme) => chatPreview.renderHome(theme,
-        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)) : null}
+        && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
+        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), creationClearance) : null}
+      nativeChannelsRoot={chatPreview.nativeChannelsRoot}
+      creationOverlayOpen={nativeMoreOpen || teamPicker.open || chatPreview.overlayOpen}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen ? 0 : Platform.OS === 'android'
           ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance

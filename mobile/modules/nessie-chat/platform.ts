@@ -12,7 +12,10 @@ type ChatModule = {
   presentMore?(request: string, palette: Record<string, string>): void
   addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
 }
-export type NativeMoreEvent = { type: 'select'; id: string } | { type: 'order'; ids: string[] }
+export type NativeMoreEvent =
+  | { type: 'select'; id: string }
+  | { type: 'order'; ids: string[] }
+  | { type: 'visibility'; visible: boolean }
 export const getChatModule = () => Platform.OS === 'ios' && !Platform.isPad
   ? requireOptionalNativeModule<ChatModule>('NessieChat') : null
 export const getChatScreen = loadNativeChatView

@@ -98,7 +98,11 @@ struct MoreSheet: View {
         withAnimation(.easeOut(duration: 0.15)) { wobble = false }
       }
     }
-    .onDisappear { if dragging != nil { finishDrag() } }
+    .onAppear { send(["type": "visibility", "visible": true]) }
+    .onDisappear {
+      if dragging != nil { finishDrag() }
+      send(["type": "visibility", "visible": false])
+    }
   }
 
   private func group(_ title: String, _ items: [MoreSection]) -> some View {
