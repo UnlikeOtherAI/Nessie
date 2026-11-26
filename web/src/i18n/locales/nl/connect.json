@@ -70,7 +70,7 @@
     "heading": "Als er iets misgaat",
     "items": [
       "<strong>“Verbind Nessie opnieuw.”</strong> De app heeft de verbinding 90 dagen niet gebruikt, de verbinding is ingetrokken, of je hebt overal afgemeld. Verwijder Nessie uit de app en voeg het opnieuw toe.",
-      "<strong>„Dit koppelingsverzoek is verlopen of al beantwoord.”</strong> Het goedkeuringsscherm wacht tien minuten. Begin het koppelen opnieuw vanuit de app.",
+      "<strong>„Dit koppelingsverzoek is verlopen of al beantwoord.”</strong> Het goedkeuringsscherm wacht tien minuten. Begin het koppelen opnieuw vanuit de app. Sluit de melding om terug te gaan naar de beveiligingsinstellingen in Nessie.",
       "<strong>Een tool zegt dat een recht ontbreekt.</strong> Je hebt het niet aangevinkt toen je de app toestond. Trek de verbinding in en verbind opnieuw, met het vinkje aan.",
       "<strong>„Deze verbinding kan het team niet meer bereiken…”</strong> Je hebt dat team verlaten. De andere teams van de verbinding blijven werken; verbind opnieuw om het weer toe te voegen.",
       "Als het aanmelden na goedkeuring mislukt, begin dan opnieuw met verbinden vanuit dezelfde app. Rond voor Claude Code het aanmelden af op de computer waarop Claude Code draait."

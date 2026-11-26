@@ -70,7 +70,7 @@
     "heading": "Om något går fel",
     "items": [
       "<strong>”Anslut Nessie igen.”</strong> Appen har gått 90 dagar utan att använda anslutningen, anslutningen återkallades, eller så loggade du ut överallt. Ta bort Nessie från appen och lägg till det igen.",
-      "<strong>”Den här anslutningsbegäran har gått ut eller besvarats redan.”</strong> Godkännandeskärmen väntar i tio minuter. Börja ansluta igen från appen.",
+      "<strong>”Den här anslutningsbegäran har gått ut eller besvarats redan.”</strong> Godkännandeskärmen väntar i tio minuter. Börja ansluta igen från appen. Stäng meddelandet för att återgå till säkerhetsinställningarna i Nessie.",
       "<strong>Ett verktyg säger att en behörighet saknas.</strong> Du bockade inte i den när du tillät appen. Återkalla anslutningen och anslut igen, och bocka i den.",
       "<strong>”Den här anslutningen kan inte längre nå teamet…”</strong> Du lämnade det teamet. Anslutningens övriga team fortsätter att fungera; anslut igen för att lägga till det tillbaka.",
       "Om inloggningen misslyckas efter godkännandet, börja ansluta igen från samma app. För Claude Code ska du slutföra inloggningen på datorn där Claude Code körs."

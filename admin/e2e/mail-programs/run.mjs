@@ -96,7 +96,23 @@ try {
     await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
     await page.getByText('Returned to the program').waitFor()
 
-    // A further team: its own mailboxes, none ticked, and a choice to add it without mail.
+    // The linked request expires while the server's earlier resume lookup still lists it.
+    // Dismissal stays final even if that lookup settles after the dialog closes.
+    for (const button of ['Done', 'Close']) {
+      await open(page, 'oauth-expired')
+      await dialog.getByText(/This connection request has expired or was already answered/).waitFor()
+      assert.equal(await page.getByTestId('location').textContent(), '/settings/security?tab=programs')
+      await dialog.getByRole('button', { name: button, exact: true }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      await page.evaluate(() => window.mailPrograms.releaseResume())
+      assert.equal((await calls(page, '/api/mcp/agent-access/authorization/in-progress')).length, 0,
+        'an explicit approval link takes precedence over automatic resume')
+      if (button === 'Done') await capture(page, 'expired-request-dismissed', width)
+      await page.getByRole('button', { name: 'Pair an agent', exact: true }).click()
+      await page.getByRole('dialog', { name: 'Pair an agent' }).waitFor()
+    }
+
+    // A team switch resumes from the server without the original link.
     await open(page, 'oauth-team')
     const desk = page.getByRole('checkbox', { name: 'Support desk', exact: true })
     await desk.waitFor()

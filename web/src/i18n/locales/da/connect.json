@@ -70,7 +70,7 @@
     "heading": "Hvis noget går galt",
     "items": [
       "<strong>„Forbind Nessie igen.“</strong> Appen har ikke brugt forbindelsen i 90 dage, forbindelsen blev tilbagekaldt, eller du logget ud overalt. Fjern Nessie fra appen, og tilføj den igen.",
-      "<strong>„Denne forbindelsesanmodning er udløbet eller allerede besvaret.“</strong> Godkendelsesskærmen venter ti minutter. Start forbindelsen igen fra appen.",
+      "<strong>„Denne forbindelsesanmodning er udløbet eller allerede besvaret.“</strong> Godkendelsesskærmen venter ti minutter. Start forbindelsen igen fra appen. Luk beskeden for at vende tilbage til sikkerhedsindstillingerne i Nessie.",
       "<strong>Et værktøj siger, at en tilladelse mangler.</strong> Du satte ikke flueben ved den, da du tillod appen. Tilbagekald forbindelsen, og forbind igen med flueben.",
       "<strong>„Denne forbindelse kan ikke længere nå teamet…“</strong> Du forlod det team. Forbindelsens andre teams fortsætter med at virke; forbind igen for at tilføje det tilbage.",
       "Hvis login mislykkes efter godkendelsen, skal du starte forbindelsen igen fra samme app. For Claude Code skal du fuldføre login på den computer, hvor Claude Code kører."

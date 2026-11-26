@@ -70,7 +70,7 @@
     "heading": "Hvis noe går galt",
     "items": [
       "<strong>«Connect Nessie again.»</strong> Appen har ikke brukt koblingen på 90 dager, koblingen ble tilbakekalt, eller du logget av overalt. Fjern Nessie fra appen og legg den til igjen.",
-      "<strong>«This connection request has expired or was already answered.»</strong> Godkjenningsskjermen venter i ti minutter. Start tilkoblingen på nytt fra appen.",
+      "<strong>«This connection request has expired or was already answered.»</strong> Godkjenningsskjermen venter i ti minutter. Start tilkoblingen på nytt fra appen. Lukk meldingen for å gå tilbake til sikkerhetsinnstillingene i Nessie.",
       "<strong>Et verktøy sier at en tillatelse mangler.</strong> Du huket den ikke av da du godkjente appen. Tilbakekall koblingen og koble til på nytt, og hak av den.",
       "<strong>«This connection can no longer reach the team…»</strong> Du har forlatt teamet. Koblingens andre team fungerer fortsatt; koble til på nytt for å legge det til igjen.",
       "Hvis innloggingen mislykkes etter godkjenningen, start tilkoblingen på nytt fra samme app. For Claude Code fullfører du innloggingen på datamaskinen der Claude Code kjører."

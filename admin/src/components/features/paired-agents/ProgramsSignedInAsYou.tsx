@@ -43,13 +43,14 @@ const pairedAgentsListStore = createListPageStore()
  * never type anything, because the program prints a link that carries the code.
  */
 export const ProgramsSignedInAsYou = ({
-  actions, authorize, detailPath, host, linked, onAuthorizeOffered, onLinkedOffered, organisation,
+  actions, authorize, detailPath, hasAuthorizationLink, host, linked, onAuthorizeOffered, onLinkedOffered, organisation,
 }: {
   actions?: PageHeaderAction[]
   /** `?authorize=`, a program signing in through OAuth (ChatGPT, Claude). */
   authorize: IntentValue
   /** Where one of the person's own credentials opens; absent, its page in Your settings. */
   detailPath?: (credentialId: string) => string
+  hasAuthorizationLink: boolean
   host: SettingsTabHostProps
   /** What the organisation's administrators see under their own programs: everybody's. */
   organisation?: ReactNode
@@ -90,16 +91,18 @@ export const ProgramsSignedInAsYou = ({
 
   // An approval adding further teams switches into each, which remounts the
   // admin; the server's record of it is what reopens the screen, once.
-  const inProgress = useAgentAuthorizationInProgress(true)
+  // A linked request already owns this visit, even after the link was
+  // consumed. A late resume response could otherwise reopen it after Done.
+  const inProgress = useAgentAuthorizationInProgress(!hasAuthorizationLink)
   const resumed = useRef(false)
   useEffect(() => {
     // Only this mount's own answer: a cached one from the team just left can
     // name an approval that has since finished.
     const requestId = inProgress.isFetchedAfterMount ? inProgress.data?.requestId : null
-    if (!requestId || resumed.current || authorize.value) return
+    if (!requestId || resumed.current || hasAuthorizationLink) return
     resumed.current = true
     setAuthorizeRequest(requestId)
-  }, [authorize.value, inProgress.data?.requestId, inProgress.isFetchedAfterMount])
+  }, [hasAuthorizationLink, inProgress.data?.requestId, inProgress.isFetchedAfterMount])
 
   const rows = credentials.data?.credentials ?? []
 

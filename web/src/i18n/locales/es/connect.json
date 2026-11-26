@@ -70,7 +70,7 @@
     "heading": "Si algo sale mal",
     "items": [
       "<strong>«Vuelve a conectar Nessie».</strong> La aplicación pasó 90 días sin usar la conexión, la conexión fue revocada o cerraste sesión en todas partes. Quita Nessie de la aplicación y añádelo de nuevo.",
-      "<strong>«Esta solicitud de conexión ha caducado o ya fue respondida».</strong> La pantalla de aprobación espera diez minutos. Empieza de nuevo la conexión desde la aplicación.",
+      "<strong>«Esta solicitud de conexión ha caducado o ya fue respondida».</strong> La pantalla de aprobación espera diez minutos. Empieza de nuevo la conexión desde la aplicación. Cierra el mensaje para volver a los ajustes de seguridad de Nessie.",
       "<strong>Una herramienta dice que falta un permiso.</strong> No lo marcaste al permitir la aplicación. Revoca la conexión y vuelve a conectar, marcándolo.",
       "<strong>«Esta conexión ya no puede llegar al equipo…».</strong> Saliste de ese equipo. Los demás equipos de la conexión siguen funcionando; vuelve a conectar para añadirlo de nuevo.",
       "Si el inicio de sesión falla después de aprobar el acceso, vuelve a iniciar la conexión desde la misma aplicación. Para Claude Code, completa el inicio de sesión en el ordenador donde se ejecuta Claude Code."

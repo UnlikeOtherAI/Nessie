@@ -70,7 +70,7 @@
     "heading": "Ak sa niečo pokazí",
     "items": [
       "<strong>„Znova pripojte Nessie.“</strong> Aplikácia pripojenie 90 dní nepoužila, pripojenie bolo odvolané, alebo ste sa odhlásili všade. Odstráňte Nessie z aplikácie a pridajte ju znova.",
-      "<strong>„Táto žiadosť o pripojenie vypršala alebo už bola zodpovedaná.“</strong> Obrazovka schválenia čaká desať minút. Začnite pripájanie znova z aplikácie.",
+      "<strong>„Táto žiadosť o pripojenie vypršala alebo už bola zodpovedaná.“</strong> Obrazovka schválenia čaká desať minút. Začnite pripájanie znova z aplikácie. Zatvorte správu a vrátite sa do nastavení zabezpečenia v Nessie.",
       "<strong>Nástroj hovorí, že oprávnenie chýba.</strong> Pri povolení aplikácie ste ho nezaškrtli. Odvolajte pripojenie a pripojte sa znova so zaškrtnutým oprávnením.",
       "<strong>„Toto pripojenie už nemá prístup k tímu…“</strong> Z tohto tímu ste odišli. Ostatné tímy pripojenia fungujú ďalej; pripojte sa znova, aby ste ho pridali späť.",
       "Ak prihlásenie po schválení zlyhá, spustite pripojenie znova z rovnakej aplikácie. Pri Claude Code dokončite prihlásenie na počítači, na ktorom Claude Code beží."

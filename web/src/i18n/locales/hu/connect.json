@@ -70,7 +70,7 @@
     "heading": "Ha valami hibásan működik",
     "items": [
       "<strong>„Csatlakoztassa újra a Nessie-t.”</strong> Az alkalmazás 90 napig nem használta a kapcsolatot, a kapcsolatot visszavonták, vagy mindenhol kijelentkezett. Távolítsa el a Nessie-t az alkalmazásból, és adja hozzá újra.",
-      "<strong>„Ez a csatlakozási kérés lejárt, vagy már megválaszolták.”</strong> Az engedélyezési képernyő tíz percig vár. Kezdje újra a csatlakozást az alkalmazásból.",
+      "<strong>„Ez a csatlakozási kérés lejárt, vagy már megválaszolták.”</strong> Az engedélyezési képernyő tíz percig vár. Kezdje újra a csatlakozást az alkalmazásból. Zárja be az üzenetet, hogy visszatérjen a Nessie biztonsági beállításaihoz.",
       "<strong>Egy eszköz szerint egy jogosultság hiányzik.</strong> Az alkalmazás engedélyezésekor nem jelölte be. Vonja vissza a kapcsolatot, és csatlakozzon újra, bejelölve.",
       "<strong>„Ez a kapcsolat már nem éri el a csapatot…”</strong> Kilépett abból a csapatból. A kapcsolat többi csapata továbbra is működik; csatlakozzon újra, hogy visszaadja.",
       "Ha a bejelentkezés a jóváhagyás után sikertelen, indítsa újra a csatlakozást ugyanabból az alkalmazásból. A Claude Code esetén azon a számítógépen fejezze be a bejelentkezést, amelyen a Claude Code fut."
