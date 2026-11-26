@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Tiimin kassakirjan ylläpito",
+    "text": [
+      "Valitse tiimi ja avaa Talous → Tilit. Lisää tili, aseta valuutta ja alkusaldo ja kirjaa tulot ja menot tapahtumiin.",
+      "Liitä alkuperäiset tiedostot tositteisiin. Tuo tiliote pankkitilin täsmäytykseen ja yhdistä sen rivit kirjattuihin tapahtumiin. Raportit näyttävät summat valuutoittain."
+    ]
+  },
   "purpose": {
     "title": "Mihin se on tarkoitettu",
     "text": [

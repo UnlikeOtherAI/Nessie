@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "A csapat pénztárkönyvének vezetése",
+    "text": [
+      "Válassza ki a csapatot, majd nyissa meg a Pénzügyek → Számlák menüt. Adjon hozzá számlát pénznemmel és nyitóegyenleggel, majd rögzítse a bevételeket és kiadásokat a tranzakcióknál.",
+      "Csatolja az eredeti fájlokat a bizonylatokhoz. A banki egyeztetésnél importálja a kivonatot, és párosítsa a sorait a rögzített tranzakciókkal. A jelentések pénznemenként összesítenek."
+    ]
+  },
   "purpose": {
     "title": "Mire való",
     "text": [

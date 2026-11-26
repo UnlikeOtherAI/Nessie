@@ -1,6 +1,6 @@
 import type { AgentContextStrategy, AgentThinking } from '@nessie/schemas'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { findModelOption } from './model-options'
 import { completeToolSelection, type DesignerToolOption } from '../../../../facades/designer/tool-catalog'

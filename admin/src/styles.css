@@ -10279,6 +10279,15 @@ select.admin-input:disabled {
     opacity 120ms ease;
 }
 
+/* Body actions keep their full label at narrow widths and enlarged text. */
+.admin-button.admin-button-wrap {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
 .admin-button-primary {
   border: 1px solid transparent;
 }

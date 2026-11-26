@@ -33,6 +33,8 @@ export const commsCrmKeys = {
     [...recordDetail(...scope), includeDeleted] as const,
   recordDirectory: (identity: string | undefined, kind: CrmRecordKind) =>
     ['comms-crm', 'directory', identity, kind] as const,
+  recordDirectoryScope: (identity: string | undefined, kind: CrmRecordKind, scope: string) =>
+    [...commsCrmKeys.recordDirectory(identity, kind), scope] as const,
   assignmentBusinesses: (identity: string | undefined, teamId: string, query: string) =>
     ['comms-crm', 'directory', identity, 'businesses', 'assignment', teamId, query] as const,
   assignmentLocations: (identity: string | undefined, teamId: string, objectId: string,

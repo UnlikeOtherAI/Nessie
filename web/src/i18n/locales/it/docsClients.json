@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Tenere il libro di cassa del team",
+    "text": [
+      "Seleziona il team e apri Finanze → Conti. Aggiungi un conto con valuta e saldo iniziale, poi registra entrate e uscite in Transazioni.",
+      "Allega i file originali ai giustificativi. In Riconciliazione bancaria importa un estratto conto e abbina le righe ai movimenti registrati. I report mostrano i totali per valuta."
+    ]
+  },
   "purpose": {
     "title": "A cosa serve",
     "text": [

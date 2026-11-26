@@ -46,6 +46,77 @@ export const ConversationAccessories = ["UnreadBadge"] as const
 
 export const ConversationStack = ["tabs","transcript","composer"] as const
 
+export type FinanceFactGroup = {
+  id: string
+  title: string
+  facts: FinanceFact[]
+}
+
+export type FinanceFact = {
+  label: string
+  value: string
+}
+
+export type FinanceFormControl = "text" | "decimal" | "calendar" | "integer" | "choice" | "record" | "attachment" | "statement"
+
+export type FinanceFormField = {
+  id: string
+  label: string
+  control: FinanceFormControl
+  value: string
+  required: boolean
+  hint?: string
+  source?: string
+  options: FinanceOption[]
+}
+
+export type FinanceFormModel = {
+  title: string
+  submitLabel: string
+  fields: FinanceFormField[]
+}
+
+export type FinanceOption = {
+  id: string
+  label: string
+}
+
+export type FinanceSummaryModel = {
+  balances: FinanceTableModel
+  coverage: string
+  asOf: string
+  scheduleTitle: string
+  scheduleBasis: string
+  disputeNotice?: string
+  scheduleNotice?: string
+  groups: FinanceFactGroup[]
+}
+
+export type FinanceTableColumn = {
+  id: string
+  label: string
+  numeric: boolean
+}
+
+export type FinanceTableModel = {
+  title: string
+  columns: FinanceTableColumn[]
+  rows: FinanceTableRow[]
+  emptyLabel: string
+}
+
+export type FinanceTableRow = {
+  id: string
+  cells: string[]
+  openLabel?: string
+}
+
+export type FinanceWorkspaceModel = {
+  title: string
+  actions: FinanceOption[]
+  table: FinanceTableModel
+}
+
 export const ActivityList = ["filter","list","pagination"] as const
 
 export type MenuAccessory = {

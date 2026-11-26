@@ -307,6 +307,8 @@
     }
   },
   "policy": {
+    "financeBooksScope": "Si applica al team selezionato. La configurazione richiede Visualizza, Amministra e accesso separato alle app.",
+    "financeDraftScope": "Si applica al team selezionato. Ogni azione sulle bozze richiede il permesso Visualizza; Revoca consente di eliminare le bozze. Per impostazione predefinita non viene concesso alcun permesso.",
     "title": "Regole dei criteri",
     "createTitle": "Crea regola",
     "resourceType": "Tipo di risorsa",
@@ -341,7 +343,15 @@
       "tool": "Strumento",
       "session": "Sessione",
       "task": "Attività",
-      "admin": "Amministrazione"
+      "admin": "Amministrazione",
+      "finance_draft": "Bozze finanziarie",
+      "finance_books": "Contabilità Finance",
+      "finance_issuer": "Finanza: emittenti",
+      "finance_invoice": "Finanza: fatture",
+      "finance_credit": "Finanza: note di credito",
+      "finance_settlement": "Finanza: regolamenti",
+      "finance_forecast": "Finanza: previsioni",
+      "finance_cash": "Libro di cassa del team"
     },
     "action": {
       "view": "Visualizza",
@@ -350,7 +360,10 @@
       "edit": "Modifica",
       "bind": "Associa",
       "admin": "Amministra",
-      "approve": "Approva"
+      "approve": "Approva",
+      "revoke": "Revoca",
+      "assign": "Assegna",
+      "link": "Collega"
     },
     "role": {
       "all": "Tutti i ruoli",
@@ -375,7 +388,8 @@
     "scopeNamed": "{{scope}} {{id}}",
     "ruleApplies": "Si applica a {{roles}} in {{scope}} · priorità {{priority}}",
     "protectedDeleteBody": "Ogni organizzazione conserva questa regola, che verrà ripristinata al prossimo aggiornamento.",
-    "ruleDeleteBody": "La regola {{resource}}.{{action}} per {{roles}} smetterà di applicarsi immediatamente."
+    "ruleDeleteBody": "La regola {{resource}}.{{action}} per {{roles}} smetterà di applicarsi immediatamente.",
+    "financeNativeScope": "Si applica al team selezionato. Ogni azione ha un permesso indipendente; il permesso Visualizza non è necessario per le altre azioni. Per impostazione predefinita non viene concesso alcun permesso."
   },
   "rootPages": {
     "advanced": "Avanzate",

@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Mbani librin e arkës së ekipit",
+    "text": [
+      "Zgjidhni ekipin dhe hapni Financat → Llogaritë. Shtoni një llogari me monedhën dhe gjendjen fillestare, pastaj regjistroni të ardhurat dhe shpenzimet te transaksionet.",
+      "Bashkëngjitni skedarët origjinalë te dëftesat. Gjatë rakordimit bankar importoni një pasqyrë dhe lidhni zërat e saj me transaksionet e regjistruara. Raportet tregojnë totalet sipas monedhës."
+    ]
+  },
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [

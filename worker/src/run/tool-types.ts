@@ -201,6 +201,8 @@ export type BuiltinToolRuntimeContext = {
   /** Internal provider transport seam; exact mailbox/UID authority still runs before reading. */
   commsMailboxRead?: import('@nessie/team-admin').ConnectedMailDeps['readMailboxMessage']
   commsSmsRuntime?: import('@nessie/team-admin').CommsSmsRuntime | null
+  /** API-owned native adapter; absent keeps native tools unavailable. Never serialized. */
+  financeNativeAgent?: import('@nessie/runtime/finance-native-agent').FinanceNativeAgentAdapter
   /** The authenticated API-owned Contacts operation; never a model-provided URL. */
   clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
   ledgerIdentity: LedgerIdentityService | null

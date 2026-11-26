@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Komandos kasos knygos tvarkymas",
+    "text": [
+      "Pasirinkite komandą ir atverkite Finansai → Sąskaitos. Pridėkite sąskaitą, nurodykite valiutą bei pradinį likutį ir operacijų skiltyje įrašykite pajamas ir išlaidas.",
+      "Prie kvitų pridėkite originalius failus. Importuokite banko išrašą ir susiekite jo eilutes su įrašytomis operacijomis. Ataskaitose sumos rodomos pagal valiutą."
+    ]
+  },
   "purpose": {
     "title": "Kam tai skirta",
     "text": [

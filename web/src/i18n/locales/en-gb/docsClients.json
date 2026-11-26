@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Keep the team cash book",
+    "text": [
+      "Select your team and open Finance → Accounts. Add an account with its currency and opening balance, then record income and expenses in Transactions.",
+      "Attach original files in Receipts. In Bank reconciliation, import a statement and match its lines to recorded transactions. Reports shows totals for each currency."
+    ]
+  },
   "purpose": {
     "title": "What it is for",
     "text": [

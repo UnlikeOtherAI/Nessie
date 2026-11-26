@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Haldið sjóðbók teymisins",
+    "text": [
+      "Veljið teymi og opnið Fjármál → Reikningar. Bætið við reikningi með gjaldmiðli og upphafsstöðu og skráið tekjur og gjöld undir Færslur.",
+      "Hengið frumgögn við kvittanir. Flytjið inn bankayfirlit í bankaafstemmingu og parið línurnar við skráðar færslur. Skýrslur sýna samtölur fyrir hvern gjaldmiðil."
+    ]
+  },
   "purpose": {
     "title": "Til hvers þetta er",
     "text": [

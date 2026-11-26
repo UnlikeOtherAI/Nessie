@@ -5,7 +5,7 @@ import type {
   SavePageInput,
 } from '../../../facades/knowledge/hooks'
 import { toFormErrors } from '../../../facades/forms/form-errors'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../hooks/useDraft'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { FormError } from '../../shared/FormActions'
 import { KnowledgePane } from './KnowledgePane'

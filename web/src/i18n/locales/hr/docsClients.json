@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Vođenje blagajničke knjige tima",
+    "text": [
+      "Odaberite tim i otvorite Financije → Računi. Dodajte račun s valutom i početnim stanjem te zabilježite prihode i rashode u transakcijama.",
+      "Priložite izvorne datoteke uz potvrde. U usklađivanju banke uvezite izvod i povežite njegove stavke sa zabilježenim transakcijama. Izvješća prikazuju ukupne iznose po valutama."
+    ]
+  },
   "purpose": {
     "title": "Čemu služi",
     "text": [

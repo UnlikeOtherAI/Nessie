@@ -567,7 +567,7 @@
       "tooLarge": "Vérification : Trop volumineux pour une vérification complète",
       "uncertain": "Vérification : Contenu non confirmé",
       "memberReference": "Membre de l’équipe {{id}}",
-    "unavailable": "Vérification : Indisponible"
+      "unavailable": "Vérification : Indisponible"
     },
     "incompleteHelp": "Cet éditeur exige des métadonnées publiques complètes sur les outils et ressources, sans accès à un compte ni modèles de prompt non résolus. Demandez à l’éditeur un point d’accès public pris en charge dans les paramètres de transport, puis vérifiez à nouveau. Les modifications enregistrées restent disponibles ; le classement peut changer si le texte reste identique.",
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
@@ -707,5 +707,54 @@
     "edit": "Modifier l’accès",
     "save": "Enregistrer l’accès",
     "failed": "Impossible d’enregistrer l’accès."
+  },
+  "books": {
+    "title": "Propriété de la comptabilité",
+    "explanation": "Réservez cette comptabilité Xero aux données de vente de l’équipe sélectionnée.",
+    "connectFirst": "Connectez un compte Xero, puis revenez ici pour examiner sa comptabilité.",
+    "connection": "Connexion",
+    "teamLoading": "Vérification de l’équipe sélectionnée…",
+    "checking": "Vérification de la comptabilité et des accès…",
+    "checkAgain": "Vérifier à nouveau",
+    "accessRules": "Règles d’accès",
+    "configured": "Déclaration de propriété enregistrée.",
+    "retired": "Cette déclaration n’est plus active. Examinez la comptabilité actuelle avant de confirmer à nouveau son appartenance.",
+    "notConfigured": "Aucune déclaration de propriété enregistrée.",
+    "noFinancialReads": "Cette déclaration lie uniquement la comptabilité Xero. Elle ne permet ni de lire ni de modifier les enregistrements de ventes Xero.",
+    "retire": "Retirer la déclaration",
+    "retireTitle": "Retirer la propriété de la comptabilité ?",
+    "retireBody": "Retirer la déclaration pour {{books}} et {{team}} ? L’historique est conservé. Une nouvelle déclaration sera nécessaire pour réutiliser cette comptabilité.",
+    "review": "Vérifier la propriété",
+    "declaration": "Je confirme que tous les enregistrements de ventes concernés dans cette comptabilité Xero appartiennent à cette équipe Nessie.",
+    "save": "Enregistrer la déclaration",
+    "cancel": "Annuler",
+    "confirmTitle": "Confirmer que cette comptabilité Xero appartient à cette équipe",
+    "errors": {
+      "viewDenied": "Vous devez disposer de l’accès Afficher à la comptabilité Finance pour cette équipe. Un administrateur peut l’accorder dans les règles d’accès.",
+      "adminDenied": "La configuration exige Administrer et Afficher la comptabilité Finance de cette équipe, ainsi qu’un accès actuel distinct aux applications.",
+      "authorityDenied": "Votre accès actuel à l’équipe n’a pas pu être confirmé. Reconnectez-vous ou contactez un administrateur.",
+      "authorityUnavailable": "La vérification des droits actuels de l’équipe est temporairement indisponible. Réessayez.",
+      "pilotDenied": "La configuration de la comptabilité n’est pas activée pour ce compte.",
+      "connectionMissing": "Cette connexion ne vous est pas accessible. Choisissez une connexion Xero accessible ou ouvrez les comptes Xero.",
+      "connectionInactive": "Cette connexion est inactive. Reconnectez-la depuis Comptes.",
+      "providerUnsupported": "Cette connexion ne permet pas de configurer la comptabilité Xero.",
+      "booksMissing": "Aucune organisation Xero valide n’est sélectionnée. Terminez la connexion.",
+      "credentialMissing": "Connectez-vous à cette connexion Xero avec votre propre compte, puis vérifiez à nouveau.",
+      "credentialRejected": "Xero a refusé votre connexion. Reconnectez-vous depuis Comptes.",
+      "providerDenied": "Xero a refusé l’accès aux organisations connectées. Vérifiez les autorisations de votre compte Xero, puis réessayez.",
+      "booksNotAuthorized": "Votre connexion Xero n’autorise plus cette comptabilité. Reconnectez-vous et sélectionnez la bonne organisation.",
+      "sourceUnproven": "Xero n’a pas fourni assez d’informations d’identité de connexion. Réessayez ou contactez l’assistance.",
+      "booksClaimed": "Cette comptabilité appartient déjà à une équipe active dans cette installation. Retirez sa déclaration avant qu’une autre équipe la revendique.",
+      "preparationExpired": "Cette vérification a expiré. Vérifiez à nouveau la comptabilité actuelle.",
+      "bindingChanged": "La connexion ou la déclaration a changé. Vérifiez à nouveau la comptabilité actuelle.",
+      "unavailable": "La configuration de la comptabilité n’a pas pu être vérifiée. Réessayez."
+    },
+    "team": "Équipe",
+    "xeroBooks": "Comptabilité Xero",
+    "identifiers": "Identifiants",
+    "openAccounts": "Ouvrir les comptes Xero",
+    "nativeIndependent": "Les fonctions Finance natives ne nécessitent pas de connexion Xero.",
+    "exclusive": "Une seule équipe Nessie peut être liée à cette comptabilité Xero dans cette installation.",
+    "confirmOwnership": "Confirmer l’appartenance"
   }
 }

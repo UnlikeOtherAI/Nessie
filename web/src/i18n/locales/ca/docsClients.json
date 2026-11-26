@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Portar el llibre de caixa de l’equip",
+    "text": [
+      "Trieu l’equip i obriu Finances → Comptes. Afegiu un compte amb la moneda i el saldo inicial i registreu els ingressos i les despeses a Transaccions.",
+      "Adjunteu els fitxers originals als justificants. A Conciliació bancària, importeu un extracte i vinculeu-ne les línies amb les transaccions registrades. Els informes mostren els totals per moneda."
+    ]
+  },
   "purpose": {
     "title": "Per a què serveix",
     "text": [

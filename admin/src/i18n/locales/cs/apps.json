@@ -570,7 +570,7 @@
       "tooLarge": "Kontrola: Příliš velké pro úplnou kontrolu",
       "uncertain": "Kontrola: Obsah se nepodařilo potvrdit",
       "memberReference": "Člen týmu {{id}}",
-    "unavailable": "Kontrola: Nedostupná"
+      "unavailable": "Kontrola: Nedostupná"
     },
     "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
@@ -710,5 +710,54 @@
     "edit": "Upravit přístup",
     "save": "Uložit přístup",
     "failed": "Přístup se nepodařilo uložit."
+  },
+  "books": {
+    "title": "Vlastnictví účetnictví",
+    "explanation": "Vyhraďte toto účetnictví Xero pro prodejní záznamy vybraného týmu.",
+    "connectFirst": "Připojte účet Xero a poté se sem vraťte zkontrolovat jeho účetnictví.",
+    "connection": "Připojení",
+    "teamLoading": "Ověřujeme vybraný tým…",
+    "checking": "Ověřujeme účetnictví a přístup…",
+    "checkAgain": "Znovu ověřit",
+    "accessRules": "Pravidla přístupu",
+    "configured": "Prohlášení o vlastnictví je uložené.",
+    "retired": "Toto prohlášení již není aktivní. Před dalším potvrzením vlastnictví zkontrolujte aktuální účetnictví.",
+    "notConfigured": "Není uložené prohlášení o vlastnictví.",
+    "noFinancialReads": "Toto prohlášení pouze propojuje účetnictví v Xeru. Neumožňuje čtení ani změny záznamů o prodeji v Xeru.",
+    "retire": "Vyřadit prohlášení",
+    "retireTitle": "Vyřadit vlastnictví účetnictví?",
+    "retireBody": "Vyřadit prohlášení pro {{books}} a {{team}}? Historie zůstane zachovaná. Další použití vyžaduje nové prohlášení.",
+    "review": "Ověřit vlastnictví",
+    "declaration": "Potvrzuji, že všechny příslušné záznamy o prodeji v tomto účetnictví v Xeru patří tomuto týmu Nessie.",
+    "save": "Uložit prohlášení",
+    "cancel": "Zrušit",
+    "confirmTitle": "Potvrdit, že toto účetnictví v Xeru patří týmu",
+    "errors": {
+      "viewDenied": "Potřebujete oprávnění Zobrazení účetnictví Finance pro tento tým. Správce ho může nastavit v Pravidlech přístupu.",
+      "adminDenied": "Nastavení vyžaduje Správu a Zobrazení účetnictví Finance pro tento tým a samostatný aktuální přístup k aplikacím.",
+      "authorityDenied": "Aktuální přístup k týmu se nepodařilo potvrdit. Přihlaste se znovu nebo požádejte správce.",
+      "authorityUnavailable": "Ověření aktuálního přístupu k týmu je dočasně nedostupné. Zkuste to znovu.",
+      "pilotDenied": "Nastavení účetnictví není pro tento účet zapnuté.",
+      "connectionMissing": "Toto připojení vám není dostupné. Vyberte dostupné připojení k Xeru nebo otevřete účty Xero.",
+      "connectionInactive": "Připojení není aktivní. Obnovte ho v Účtech.",
+      "providerUnsupported": "Připojení nepodporuje nastavení účetnictví Xero.",
+      "booksMissing": "Není vybraná platná organizace Xero. Dokončete připojení.",
+      "credentialMissing": "Přihlaste se k tomuto připojení Xero vlastním účtem a poté kontrolu zopakujte.",
+      "credentialRejected": "Xero odmítlo přihlášení. Obnovte připojení v Účtech.",
+      "providerDenied": "Xero odmítlo přístup k připojeným organizacím. Zkontrolujte oprávnění svého účtu Xero a poté kontrolu zopakujte.",
+      "booksNotAuthorized": "Vaše přihlášení Xero už neopravňuje k tomuto účetnictví. Obnovte připojení a vyberte správnou organizaci.",
+      "sourceUnproven": "Xero neposkytlo dostatek údajů o identitě připojení. Zkuste to znovu nebo kontaktujte podporu.",
+      "booksClaimed": "Toto účetnictví už má v instalaci aktivního vlastníka z řad týmů. Před převzetím jiným týmem vyřaďte původní prohlášení.",
+      "preparationExpired": "Platnost ověření vypršela. Znovu ověřte aktuální účetnictví.",
+      "bindingChanged": "Připojení nebo prohlášení se změnilo. Znovu ověřte aktuální účetnictví.",
+      "unavailable": "Nastavení účetnictví se nepodařilo ověřit. Zkuste to znovu."
+    },
+    "team": "Tým",
+    "xeroBooks": "Účetnictví v Xeru",
+    "identifiers": "Identifikátory",
+    "openAccounts": "Otevřít účty Xero",
+    "nativeIndependent": "Nativní Finance nevyžadují připojení k Xeru.",
+    "exclusive": "V této instalaci může být s tímto účetnictvím v Xeru propojen pouze jeden tým Nessie.",
+    "confirmOwnership": "Potvrdit vlastnictví"
   }
 }

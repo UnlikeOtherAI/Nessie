@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Gerir o livro de caixa da equipa",
+    "text": [
+      "Selecione a equipa e abra Finanças → Contas. Adicione uma conta com a moeda e o saldo inicial e registe as receitas e despesas em Transações.",
+      "Anexe os ficheiros originais aos comprovativos. Na reconciliação bancária, importe um extrato e associe as suas linhas às transações registadas. Os relatórios mostram os totais por moeda."
+    ]
+  },
   "purpose": {
     "title": "Para que serve",
     "text": [

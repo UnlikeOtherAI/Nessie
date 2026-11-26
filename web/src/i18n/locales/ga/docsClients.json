@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Coinnigh leabhar airgid na foirne",
+    "text": [
+      "Roghnaigh d’fhoireann agus oscail Airgeadas → Cuntais. Cuir cuntas leis, socraigh an t-airgeadra agus an t-iarmhéid tosaigh, agus taifead ioncam agus caiteachas faoi Idirbhearta.",
+      "Ceangail na comhaid bhunaidh leis na hadmhálacha. Iompórtáil ráiteas bainc agus meaitseáil a línte leis na hidirbhearta taifeadta. Taispeánann na tuarascálacha iomláin de réir airgeadra."
+    ]
+  },
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
     "text": [

@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Llevar el libro de caja del equipo",
+    "text": [
+      "Seleccione su equipo y abra Finanzas → Cuentas. Añada una cuenta con su moneda y saldo inicial. Registre los ingresos y gastos en Transacciones.",
+      "Adjunte los archivos originales en Justificantes. En Conciliación bancaria, importe un extracto y concilie sus líneas con los movimientos registrados. Los informes muestran los totales por moneda."
+    ]
+  },
   "purpose": {
     "title": "Para qué sirve",
     "text": [

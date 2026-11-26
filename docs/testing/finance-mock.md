@@ -1,11 +1,8 @@
 # Finance mock workspace
 
-Finance is a mock-only section in Nessie's main navigation, immediately after
-Clients. Its owning home is `/finance`. Each named prototype screen has a stable
-`/finance/:screen` address, reachable through the ordinary Finance menu, its
-in-context actions. The product does not expose the wireframe review catalog,
-reset controls, sample-data banners or prototype-state shortcuts. On phones the section root is the
-shared contextual menu; Overview opens the compact overview screen.
+Finance opens the selected team's live records. Choose **Demo with example records**
+to open the preview described here. Each example has a stable `/finance/:screen`
+address and links to other examples. The phone section menu opens the live overview.
 Finance menu rows sit at the top level, without a repeated Finance group
 heading. Every row uses a shared icon, including
 the Clients return row in restricted scenarios.

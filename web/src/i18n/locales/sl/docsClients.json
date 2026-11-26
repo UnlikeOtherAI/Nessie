@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Vodenje blagajniške knjige ekipe",
+    "text": [
+      "Izberite ekipo in odprite Finance → Računi. Dodajte račun z valuto in začetnim stanjem ter med transakcije vnesite prihodke in odhodke.",
+      "Potrdilom priložite izvirne datoteke. Pri bančnem usklajevanju uvozite izpisek in povežite njegove postavke z evidentiranimi transakcijami. Poročila prikazujejo seštevke po valutah."
+    ]
+  },
   "purpose": {
     "title": "Čemu služi",
     "text": [

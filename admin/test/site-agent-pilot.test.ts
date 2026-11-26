@@ -251,3 +251,12 @@ test('publication retains exactly the sent current-page context, independent of 
   assert.equal(JSON.stringify(next).includes('Private current-page'), false)
   assert.equal(JSON.stringify(next).includes('Private semantic'), false)
 })
+
+test('specific Finance procedures outrank its refusal splat without exposing route values', () => {
+  assert.equal(siteAgentRouteTemplate('/finance/live/clients'), '/finance/live/clients')
+  assert.equal(siteAgentRouteTemplate('/finance/live/clients/deepcrm/team/binding/object/record'),
+    '/finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId')
+  assert.equal(siteAgentRouteTemplate('/finance/live/unknown'), '/finance/live/*')
+  assert.equal(siteAgentRouteTemplate('/finance/overview'), '/finance/:screen')
+  assert.equal(siteAgentRouteTemplate('/admin/site-agents/new'), '/admin/site-agents/new')
+})

@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Mengelola buku kas tim",
+    "text": [
+      "Pilih tim lalu buka Keuangan → Akun. Tambahkan akun dengan mata uang dan saldo awal, lalu catat pemasukan dan pengeluaran di Transaksi.",
+      "Lampirkan berkas asli pada bukti transaksi. Di Rekonsiliasi bank, impor rekening koran dan cocokkan barisnya dengan transaksi yang telah dicatat. Laporan menampilkan total per mata uang."
+    ]
+  },
   "purpose": {
     "title": "Untuk apa ini",
     "text": [

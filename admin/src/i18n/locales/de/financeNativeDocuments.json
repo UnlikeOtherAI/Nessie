@@ -1,0 +1,106 @@
+{
+  "invoice": {
+    "inventory": "Rechnungen",
+    "detail": "Rechnung",
+    "title": "Rechnung {{number}}",
+    "gross": "Erfasster Bruttobetrag",
+    "balance": "Erfasster Rechnungssaldo",
+    "payments": "Zugeordnete erfasste Zahlungseingänge",
+    "credits": "Zugeordnete Gutschriften",
+    "due": "Offen",
+    "balanceNote": "Nur erfasste native Zuordnungen mindern diesen Saldo. Eine nicht zugeordnete Gutschrift begleicht keine Rechnung."
+  },
+  "credit": {
+    "inventory": "Gutschriften",
+    "detail": "Gutschrift",
+    "title": "Gutschrift {{number}}",
+    "gross": "Bruttominderung",
+    "balance": "Erfasste Gutschriftnutzung",
+    "allocated": "Rechnungen zugeordnet",
+    "refunds": "Erfasste Erstattungen",
+    "available": "Zur Zuordnung verfügbar",
+    "balanceNote": "Dies ist nutzbares Guthaben, kein Geldeingang. Eine erfasste Erstattung verbraucht Guthaben, ohne den Rechnungsrest erneut zu mindern.",
+    "correction": "Korrektur",
+    "original": "Ursprüngliche Rechnung öffnen",
+    "lineNote": "Dies sind die angenommenen Minderungsbeträge. Ursprüngliche Mengen sind keine neu verkauften Mengen."
+  },
+  "filters": {
+    "all": "Alle erlaubten Dokumente im ausgewählten Team",
+    "reviewed_association": "Gewählter Kunde · geprüfte Zuordnung",
+    "economic_debtor": "Gewählter Kunde · ursprünglicher wirtschaftlicher Schuldner",
+    "clear": "Alle erlaubten Dokumente anzeigen"
+  },
+  "coverage": {
+    "recorded": "Nur native Aufzeichnungen. Externe Bücher und nicht erfasste Vorgänge werden nicht beurteilt.",
+    "point": "Bekannt bis {{known}}; wirksam bis {{effective}} (UTC).",
+    "page": "Diese begrenzte Seite ist weder eine Finanzsumme noch ein Nachweis vollständiger externer Aufzeichnungen."
+  },
+  "states": {
+    "pending": "Erfasste Informationen werden geladen…",
+    "denied": "Sie dürfen diese Informationen nicht lesen. Bitten Sie um den entsprechenden Finanzzugriff in diesem Team.",
+    "notFound": "Dieser Eintrag ist im ausgewählten Team zu diesem historischen Zeitpunkt nicht verfügbar.",
+    "invalidRoute": "Dieser Seitenverweis oder Filter ist nicht mehr gültig. Beginnen Sie die Liste erneut.",
+    "history": "Der erfasste Verlauf ließ sich nicht abstimmen. Versuchen Sie es erneut oder bitten Sie die Finanzverwaltung um Prüfung.",
+    "limit": "Dieser Verlauf überschreitet die unterstützte Lesegrenze. Wählen Sie einen früheren Stichtag oder bitten Sie um Hilfe.",
+    "unavailable": "Diese Informationen konnten nicht gelesen werden. Versuchen Sie es erneut, wenn die Quelle verfügbar ist."
+  },
+  "empty": {
+    "invoice": "In dieser Ansicht sind keine Rechnungen erfasst.",
+    "credit": "In dieser Ansicht sind keine Gutschriften erfasst.",
+    "filtered": "Keine erfassten Dokumente entsprechen diesem exakten Kundenfilter."
+  },
+  "retry": "Erneut lesen",
+  "openDocument": "{{number}} öffnen",
+  "document": "Dokument und damaliger Kunde",
+  "documentDate": "Dokumentdatum",
+  "dueDate": "Fälligkeitsdatum",
+  "missingDate": "Nicht erfasst",
+  "missingName": "Name nicht erfasst",
+  "missingDescription": "Beschreibung nicht erfasst",
+  "onPage": "Zeilen auf dieser Seite: {{count}}",
+  "page": "Seite {{page}}",
+  "commercial": "Historische Geschäftsdaten",
+  "historical": "Dies sind die aufbewahrten Dokumentdaten. Aktuelle CRM-Namen und Adressen können abweichen.",
+  "issuer": "Aussteller",
+  "customer": "Ursprünglicher Kunde",
+  "registration": "Registrierung: {{value}}",
+  "taxIdentifier": "Steuerkennung: {{value}}",
+  "documentPayer": "Im Dokument genannter Zahler",
+  "payerNote": "Dies belegt keinen Geldeingang von diesem Zahler.",
+  "associationChanged": "Die geprüfte Kundenzuordnung weicht vom ursprünglichen Schuldner ab. Die ursprüngliche Verpflichtung wurde nicht übertragen.",
+  "lines": "Erfasste Positionen",
+  "description": "Beschreibung",
+  "net": "Netto",
+  "tax": "Steuer",
+  "noTax": "Keine Steuerkomponente erfasst",
+  "totals": {
+    "netAmount": "Nettosumme",
+    "taxAmount": "Steuersumme",
+    "grossAmount": "Bruttosumme"
+  },
+  "artifacts": {
+    "title": "Unveränderliches Dokument",
+    "pdf": "PDF herunterladen",
+    "html": "Private Druckkopie öffnen",
+    "unavailable": "Ein unveränderliches Dokument ist in dieser Ansicht nicht verfügbar.",
+    "pending": "Aufbewahrtes Dokument wird geöffnet…",
+    "failed": "Das Dokument konnte nicht geöffnet werden. Ihr Finanzeintrag ist unverändert; versuchen Sie es erneut.",
+    "note": "Das Öffnen oder Herunterladen einer Ausstellerkopie belegt weder die Verfügbarkeit für den Kunden noch die Zustellung."
+  },
+  "recovery": {
+    "title": "Erfasstes Ergebnis",
+    "check": "Ursprünglichen Beleg prüfen",
+    "committed": "Für den ursprünglichen Vorgang liegt in diesem Verlauf ein verbindlich gespeicherter Beleg vor.",
+    "unknown": "Bis zu diesem Stichtag ist kein gespeicherter Beleg sichtbar. Der Vorgang kann noch abgeschlossen werden; bewahren Sie den ursprünglichen Versuch auf.",
+    "readOnly": "Dies prüft nur den ursprünglichen Vorgang. Es wiederholt keine Finanzaktion und ersetzt keinen Beleg."
+  },
+  "help": {
+    "title": "Native Dokumente lesen",
+    "history": "Dokumentnamen, Adressen und angenommene Beträge sind historische Nachweise. Diese Ansicht lädt keine aktuellen CRM-Profile.",
+    "invoice": "Offen bedeutet erfasster Bruttobetrag abzüglich aktiver Zahlungseingangs- und Gutschriftzuordnungen. Rückgängig gemachte Zuordnungen sind am gewählten Stichtag ausgeschlossen.",
+    "credit": "Eine Gutschrift korrigiert eine ursprüngliche Rechnung. Ausstellen, Zuordnen und Erfassen einer Erstattung sind getrennte Schritte.",
+    "association": "Die geprüfte Zuordnung ändert den Listenplatz eines Dokuments. Sie überträgt weder die ursprüngliche Schuld noch nutzbaren Wert auf einen anderen Kunden.",
+    "delivery": "Vorbereitung, Ausstellerdownload und Kundenverfügbarkeit sind unterschiedliche Tatsachen. Diese Lesevorgänge belegen weder rechtliche Zustellung noch steuerliche Anerkennung.",
+    "recovery": "Ein fehlender oder verweigerter Belegabruf hebt einen gespeicherten Vorgang nicht auf. Behalten Sie den ursprünglichen Schlüssel und nutzen Sie die unterstützte Wiederherstellung."
+  }
+}

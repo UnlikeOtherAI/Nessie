@@ -4,6 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./consumed-source-sink": {
+      "types": "./src/consumed-source-sink.ts",
+      "default": "./dist/consumed-source-sink.js"
+    },
+    "./finance-native-source": {
+      "types": "./src/finance-native-source.ts",
+      "default": "./dist/finance-native-source.js"
+    },
     "./kelpie": {
       "types": "./src/kelpie.ts",
       "default": "./dist/kelpie.js"
@@ -27,6 +35,10 @@
     "./url-safety": {
       "types": "./src/url-safety.ts",
       "default": "./dist/url-safety.js"
+    },
+    "./finance-native-agent": {
+      "types": "./src/finance-native-agent.ts",
+      "default": "./dist/finance-native-agent.js"
     }
   },
   "scripts": {
@@ -84,7 +96,9 @@
     "test:provider-arguments": "node --test --test-concurrency=1 --import tsx test/provider-argument-conformance.test.ts test/provider-protocol-capture.test.ts test/provider-protocol-capture-security.test.ts test/chat-stream-tool-deltas.test.ts test/fullsend-provider-compatibility-wire.test.ts test/reasoning-dialect-wire.test.ts test/mistral-dialect-wire.test.ts test/provider-continuation-wire.test.ts test/chat-stream-completion.test.ts test/usage-cache.test.ts test/provider-utf8.test.ts",
     "test:tool-groups": "node --test --test-concurrency=1 --import tsx test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts test/tool-catalog-navigation.test.ts test/builtin-communication-scope.test.ts test/builtin-tool-categories.test.ts test/personal-assistant-toolset.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/standing-agent-attribution.test.ts test/model-ledger-attribution.test.ts test/ledger-identity.test.ts",
-    "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/ledger-claude-wire.test.ts test/reasoning-effort-ceiling.test.ts test/ledger-openai-responses.test.ts test/reasoning-dialect-wire.test.ts test/mistral-dialect-wire.test.ts test/kimi-continuation-wire.test.ts test/kimi-tool-protocol.test.ts test/anthropic-cache.test.ts test/usage-cache.test.ts test/provider-wire.test.ts test/product-awareness-wire.test.ts test/fullsend-provider-compatibility-wire.test.ts"
+    "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/ledger-claude-wire.test.ts test/reasoning-effort-ceiling.test.ts test/ledger-openai-responses.test.ts test/reasoning-dialect-wire.test.ts test/mistral-dialect-wire.test.ts test/kimi-continuation-wire.test.ts test/kimi-tool-protocol.test.ts test/anthropic-cache.test.ts test/usage-cache.test.ts test/provider-wire.test.ts test/product-awareness-wire.test.ts test/fullsend-provider-compatibility-wire.test.ts",
+    "test:finance-native-disclosure": "node --test --test-concurrency=1 --import tsx test/finance-native-source-evidence.test.ts test/disclosure-reply-basis.test.ts",
+    "test:finance-native-agent": "node --test --test-concurrency=1 --import tsx test/finance-native-operation-source.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",

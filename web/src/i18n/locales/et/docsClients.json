@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Meeskonna kassaraamatu pidamine",
+    "text": [
+      "Valige meeskond ja avage Rahandus → Kontod. Lisage konto, määrake valuuta ja algsaldo ning sisestage tehingute alla tulud ja kulud.",
+      "Lisage kviitungitele originaalfailid. Pangaandmete võrdlemiseks importige väljavõte ja siduge selle read kirjendatud tehingutega. Aruanded näitavad summasid valuutade kaupa."
+    ]
+  },
   "purpose": {
     "title": "Milleks see on",
     "text": [

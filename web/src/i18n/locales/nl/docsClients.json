@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Het kasboek van het team bijhouden",
+    "text": [
+      "Selecteer je team en open Financiën → Rekeningen. Voeg een rekening toe met de valuta en het beginsaldo en boek inkomsten en uitgaven onder Transacties.",
+      "Voeg originele bestanden toe aan de bonnen. Importeer bij Bankafstemming een afschrift en koppel de regels aan geboekte transacties. De rapporten tonen totalen per valuta."
+    ]
+  },
   "purpose": {
     "title": "Waarvoor het dient",
     "text": [

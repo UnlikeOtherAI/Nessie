@@ -259,6 +259,7 @@ export * from './hubspot-sync.js'
 
 export { buildNessieResourcePath } from './resource-links.js'
 export * from './comms-crm-records.js'
+export * from './finance-clients.js'
 
 export * from './comms-customer-imports.js'
 export * from './comms-saved-reply-import.js'
@@ -388,3 +389,22 @@ export * from './internal-events/board-issue-arrived.js'
 export * from './billing-access.js'
 export * from './chat-surface.js'
 export * from './chat-component-refs.js'
+
+export * from './finance-issuer.js'
+export * from './finance-capabilities.js'
+export * from './finance-money.js'
+
+export * from './finance-schedule.js'
+
+export * from './finance-drafts.js'
+
+export * from './finance-forecast-admission.js'
+
+export * from './finance-draft-evidence.js'
+export * from './finance-books.js'
+
+export * from './finance-native-ledger.js'
+export * from './finance-native-ledger-documents.js'
+export * from './finance-native-ledger-settlements.js'
+export * from './finance-native-rules.js'
+export * from './finance-native-operations.js'

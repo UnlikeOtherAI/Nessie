@@ -14,7 +14,7 @@ import {
   composerAttachmentIdsMatch, composerDraftIsEmpty, emptyComposerDraft,
   reviveComposerDraft, storableComposerAttachments, type ComposerDraft,
 } from '../../channels/composer-draft'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 
 type TaskCommentComposerProps = {

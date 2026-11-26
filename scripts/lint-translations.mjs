@@ -112,7 +112,11 @@ function staticTranslationCalls(source) {
   for (const [translator, namespace] of namespacesByTranslator) {
     const escaped = translator.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const call = new RegExp(`\\b${escaped}\\(\\s*(['"])([^'"]+)\\1`, 'g');
-    for (const match of source.matchAll(call)) calls.push({ namespace, key: match[2] });
+    for (const match of source.matchAll(call)) {
+      // Concatenated keys name a catalog subtree, not a literal leaf ending in a dot.
+      const suffix = source.slice(match.index + match[0].length);
+      calls.push({ namespace, key: match[2], dynamicPrefix: /^\s*\+/.test(suffix) && match[2].endsWith('.') });
+    }
   }
   // Presentation helpers also translate outside React. Require a literal
   // namespace there so CI can check the key against the same catalogs.
@@ -302,11 +306,15 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
   if (sourceRoot) {
     for (const file of await sourceFiles(sourceRoot)) {
       const source = await readFile(file, 'utf8');
-      for (const { namespace, key } of staticTranslationCalls(source)) {
+      for (const { namespace, key, dynamicPrefix } of staticTranslationCalls(source)) {
         const namespaceCatalog = sourceCatalogs.get(namespace);
         const relativeFile = relative(sourceRoot, file);
         if (!namespaceCatalog) errors.push(`${relativeFile}: useTranslation references unknown namespace ${namespace}`);
-        else if (!namespaceCatalog.has(key)
+        else if (dynamicPrefix) {
+          if (![...namespaceCatalog.keys()].some((leaf) => leaf.startsWith(key))) {
+            errors.push(`${relativeFile}: missing translation prefix ${namespace}.${key}`);
+          }
+        } else if (!namespaceCatalog.has(key)
           && !(namespaceCatalog.has(`${key}_one`) && namespaceCatalog.has(`${key}_other`))) {
           errors.push(`${relativeFile}: missing translation key ${namespace}.${key}`);
         }

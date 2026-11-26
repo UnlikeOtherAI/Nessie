@@ -773,6 +773,14 @@ enum PolicyResourceType {
   secret
   knowledge_space
   knowledge_page
+  finance_draft
+  finance_books
+  finance_issuer
+  finance_invoice
+  finance_credit
+  finance_settlement
+  finance_forecast
+  finance_cash
 }
 
 enum PolicyAction {
@@ -1797,6 +1805,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  financeCashBooks FinanceCashBook[]
   mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
@@ -1806,6 +1815,11 @@ model Organization {
   sessionSecretSaveClaims SessionSecretSaveClaim[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
+  financeNativeLedgers FinanceNativeLedger[]
+  financeDrafts FinanceDraft[]
+  financeBooksBindings FinanceBooksBinding[]
+  financeBooksPreparations FinanceBooksPreparation[]
+  financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
@@ -3123,6 +3137,7 @@ model ProjectMember {
 }
 
 model Team {
+  financeCashBooks FinanceCashBook[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
   outboxMutations OutboxAgentMutation[]
@@ -3139,6 +3154,11 @@ model Team {
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
+  financeNativeLedgers FinanceNativeLedger[]
+  financeDrafts FinanceDraft[]
+  financeBooksBindings FinanceBooksBinding[]
+  financeBooksPreparations FinanceBooksPreparation[]
+  financeClientBindings FinanceClientBinding[]
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   phoneCalls PhoneCall[]
@@ -7671,6 +7691,7 @@ model McpServerInstance {
   transportConfig           Json                    @default("{}") @map("transport_config")
   discoveredTools           Json                    @default("[]") @map("discovered_tools")
   catalogueRevision         String?                 @map("catalogue_revision")
+  financeBooksVersion       String                  @default(uuid()) @map("finance_books_version") @db.Uuid
   /// This connection's tools are default-OFF and need an explicit per-agent
   /// grant (`worker` `isExposed`). Set when the App Store creates the
   /// connection, because installing an app and letting an agent use it are two
@@ -11145,6 +11166,9 @@ model McpOAuthClient {
 // is created; integrity is enforced at the application layer.
 model Attachment {
   personalAssistantPortrait PersonalAssistantPortrait?
+  nativeLegalRecords FinanceNativeLegalRecord[]
+  financeNativeArtifactOutput FinanceNativeArtifactOutput?
+  financeNativeArtifactSourceFiles FinanceNativeArtifactSourceFile[]
   documentExtractions DocumentExtraction[]
   emailSignatureImages EmailSignatureImage[]
   emailBodyImageSources EmailBodyImage[] @relation("EmailBodyImageSource")
@@ -16231,6 +16255,28 @@ model CommsMessageScreening {
 
 // One selected customer authority for the exact UOA organisation/team pair.
 // Unbound local installs keep their local ids and null external bindings.
+
+/// Immutable reference metadata only. Authority deletion retires history through a trigger, never an FK cascade.
+model FinanceClientBinding {
+  nativeDocuments FinanceNativeDocument[]
+  nativeSettlements FinanceNativeSettlement[]
+  nativeAssociations FinanceNativeAssociation[]
+  id                  String    @id @default(uuid()) @db.Uuid
+  organizationId      String    @map("organization_id") @db.Uuid
+  teamId              String    @map("team_id") @db.Uuid
+  authorityId         String    @map("authority_id") @db.Uuid
+  endpointNamespaceId String    @map("endpoint_namespace_id") @db.Uuid
+  namespaceHash       String    @map("namespace_hash")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  retiredAt           DateTime? @map("retired_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, map: "finance_client_bindings_org_fk")
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade, map: "finance_client_bindings_team_fk")
+  // One active generation per org/team is a partial unique index in the binding migration.
+  @@index([authorityId])
+  @@map("finance_client_bindings")
+}
+
 model CommsCrmAuthority {
   crmRecordWatches CommsCrmRecordWatch[]
   id                String           @id @default(uuid()) @db.Uuid
@@ -18859,4 +18905,761 @@ model NessieCalendarEvent {
   @@index([teamId, startsAt])
   @@index([calendarId, startsAt])
   @@map("nessie_calendar_events")
+}
+
+/// Retained commercial document intent. No CRM directory, UOA profile or issued effect.
+model FinanceDraft {
+  id String @id @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  authorityBindingId String @map("authority_binding_id") @db.Uuid
+  nativeObjectId String @map("native_object_id")
+  nativeRecordId String @map("native_record_id")
+  revision Int
+  content Json
+  preview Json?
+  validation Json
+  referenceObservations Json @map("reference_observations")
+  lastReceiptId String @unique @map("last_receipt_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  savedAt DateTime @default(now()) @map("saved_at")
+  deletedAt DateTime? @map("deleted_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operations FinanceDraftOperation[] @relation("FinanceDraftOperations")
+  lastReceipt FinanceDraftOperation @relation("FinanceDraftLastReceipt", fields: [lastReceiptId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "finance_draft_last_receipt_fk")
+  events FinanceDraftEvent[]
+  @@index([organizationId, teamId, id])
+  @@index([organizationId, teamId, authorityBindingId, nativeObjectId, nativeRecordId, id], map: "finance_draft_client_idx")
+  @@map("finance_drafts")
+}
+
+/// Exact-key barrier. Native writes and committed receipts share one database transaction.
+model FinanceDraftOperation {
+  id String @id @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  actorSubject String? @map("actor_subject")
+  key String @db.Uuid
+  contractVersion Int @map("contract_version")
+  inputHash String @map("input_hash")
+  draftId String @map("draft_id") @db.Uuid
+  action String
+  outcome String
+  revision Int
+  committedAt DateTime @default(now()) @map("committed_at")
+  draft FinanceDraft @relation("FinanceDraftOperations", fields: [draftId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lastSavedFor FinanceDraft? @relation("FinanceDraftLastReceipt")
+  event FinanceDraftEvent?
+  @@unique([organizationId, teamId, actorId, key], map: "finance_draft_operation_key")
+  @@index([draftId, outcome])
+  @@map("finance_draft_operations")
+}
+
+/// Versioned native draft event, never an invoice, receivable or cash event.
+model FinanceDraftEvent {
+  legalRecords FinanceNativeLegalRecord[]
+  nativeDocuments FinanceNativeDocument[]
+  sequence BigInt @id @default(autoincrement())
+  id String @unique @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  draftId String @map("draft_id") @db.Uuid
+  operationId String @unique @map("operation_id") @db.Uuid
+  contractVersion Int @map("contract_version")
+  kind String
+  revision Int
+  content Json
+  contentHash String @map("content_hash")
+  effectiveAt DateTime @default(now()) @map("effective_at")
+  knownAt DateTime @default(now()) @map("known_at")
+  draft FinanceDraft @relation(fields: [draftId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceDraftOperation @relation(fields: [operationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([draftId, revision])
+  @@index([organizationId, teamId, sequence])
+  @@map("finance_draft_events")
+}
+
+/// Immutable human declaration and source pins. No credential or UOA profile copies.
+model FinanceBooksBinding {
+  id                    String    @id @default(uuid()) @db.Uuid
+  organizationId        String    @map("organization_id") @db.Uuid
+  teamId                String    @map("team_id") @db.Uuid
+  provider              String    @default("xero")
+  nativeBooksId         String    @map("native_books_id") @db.Uuid
+  connectionId          String    @map("connection_id") @db.Uuid
+  connectionVersion     String    @map("connection_version") @db.Uuid
+  sourceIdentity        String    @map("source_identity")
+  credentialHash        String    @map("credential_hash")
+  preparationId         String    @unique @map("preparation_id") @db.Uuid
+  key                   String    @db.Uuid
+  actorId               String    @map("actor_id") @db.Uuid
+  actorSubject          String?   @map("actor_subject")
+  declarationVersion    Int       @default(1) @map("declaration_version")
+  acceptedAt            DateTime  @default(now()) @map("accepted_at")
+  retiredAt             DateTime? @map("retired_at")
+  retirementReason      String?   @map("retirement_reason")
+  retiredBy             String?   @map("retired_by") @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  preparation FinanceBooksPreparation @relation(fields: [preparationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@unique([organizationId, teamId, actorId, key])
+  @@index([connectionId, retiredAt], map: "finance_books_connection_history")
+  @@map("finance_books_bindings")
+}
+
+/// Short-lived observed source, bound to the original person and selected team. Never a grant.
+model FinanceBooksPreparation {
+  id                String   @id @default(uuid()) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  teamId            String   @map("team_id") @db.Uuid
+  actorId           String   @map("actor_id") @db.Uuid
+  actorSubject      String?  @map("actor_subject")
+  connectionId      String   @map("connection_id") @db.Uuid
+  connectionVersion String   @map("connection_version") @db.Uuid
+  nativeBooksId     String   @map("native_books_id") @db.Uuid
+  sourceIdentity    String   @map("source_identity")
+  credentialHash    String   @map("credential_hash")
+  expectedGenerationId String? @map("expected_generation_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+  expiresAt         DateTime @map("expires_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  binding FinanceBooksBinding?
+  @@index([organizationId, teamId, actorId], map: "finance_books_preparations_scope_idx")
+  @@index([connectionId], map: "finance_books_preparations_connection_idx")
+  @@map("finance_books_preparations")
+}
+
+
+/// Cash accounts and associated expense evidence belong to the selected team.
+model FinanceCashBook {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  currency       String? @db.VarChar(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  accounts       FinanceCashAccount[]
+  suppliers      FinanceCashSupplier[]
+  receipts       FinanceCashReceipt[]
+  operations     FinanceCashMutation[]
+  @@unique([organizationId, teamId])
+  @@map("finance_cash_books")
+}
+
+model FinanceCashMutation {
+  bookId    String @map("book_id") @db.Uuid
+  key       String @db.Uuid
+  actorId   String @map("actor_id") @db.Uuid
+  inputHash String @map("input_hash")
+  resultId  String @map("result_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@id([bookId, key])
+  @@map("finance_cash_mutations")
+}
+
+model FinanceCashAccount {
+  id        String @id @default(uuid()) @db.Uuid
+  bookId    String @map("book_id") @db.Uuid
+  name      String
+  currency  String @db.VarChar(3)
+  openedOn  DateTime @map("opened_on") @db.Date
+  opening   Decimal @db.Decimal(21, 3)
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  entries   FinanceCashEntry[]
+  lines     FinanceCashStatementLine[]
+  schedules FinanceCashSchedule[]
+  @@unique([bookId, id])
+  @@map("finance_cash_accounts")
+}
+
+model FinanceCashSupplier {
+  id        String @id @default(uuid()) @db.Uuid
+  bookId    String @map("book_id") @db.Uuid
+  name      String
+  reference String
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  receipts  FinanceCashReceipt[]
+  entries   FinanceCashEntry[]
+  @@unique([bookId, id])
+  @@map("finance_cash_suppliers")
+}
+
+model FinanceCashReceipt {
+  id         String @id @default(uuid()) @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  supplierId String? @map("supplier_id") @db.Uuid
+  label      String
+  issuedOn   DateTime @map("issued_on") @db.Date
+  currency   String @db.VarChar(3)
+  amount     Decimal @db.Decimal(21, 3)
+  filename   String
+  mime       String
+  original   Bytes
+  book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
+  entries    FinanceCashEntry[]
+  @@unique([bookId, id])
+  @@index([bookId, issuedOn, id])
+  @@map("finance_cash_receipts")
+}
+
+model FinanceCashEntry {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  accountId   String @map("account_id") @db.Uuid
+  supplierId  String? @map("supplier_id") @db.Uuid
+  receiptId   String? @map("receipt_id") @db.Uuid
+  scheduleId  String? @map("schedule_id") @db.Uuid
+  transferKey String? @map("transfer_key") @db.Uuid
+  bookedOn    DateTime @map("booked_on") @db.Date
+  description String
+  amount      Decimal @db.Decimal(21, 3)
+  account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  supplier    FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
+  receipt     FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
+  schedule    FinanceCashSchedule? @relation(fields: [accountId, scheduleId], references: [accountId, id], onDelete: Restrict)
+  matchedLine FinanceCashStatementLine?
+  @@unique([accountId, id])
+  @@unique([bookId, receiptId])
+  @@unique([scheduleId, bookedOn])
+  @@index([bookId, bookedOn, id])
+  @@map("finance_cash_entries")
+}
+
+model FinanceCashStatementLine {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  accountId   String @map("account_id") @db.Uuid
+  externalId  String @map("external_id")
+  bookedOn    DateTime @map("booked_on") @db.Date
+  description String
+  amount      Decimal @db.Decimal(21, 3)
+  entryId     String? @map("entry_id") @db.Uuid
+  account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
+  @@unique([accountId, externalId])
+  @@unique([accountId, entryId])
+  @@index([bookId, bookedOn, id])
+  @@map("finance_cash_statement_lines")
+}
+
+model FinanceCashSchedule {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  accountId   String @map("account_id") @db.Uuid
+  description String
+  amount      Decimal @db.Decimal(21, 3)
+  startsOn    DateTime @map("starts_on") @db.Date
+  nextOn      DateTime? @map("next_on") @db.Date
+  endsOn      DateTime? @map("ends_on") @db.Date
+  remaining   Int?
+  interval    Int
+  unit        String
+  account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  entries     FinanceCashEntry[]
+  @@unique([accountId, id])
+  @@index([bookId, nextOn, id])
+  @@map("finance_cash_schedules")
+}
+
+/// Selected-team native economic namespace. No provider credential or human profile ownership.
+model FinanceNativeLedger {
+  legalRecords FinanceNativeLegalRecord[]
+  id String @id @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  lastSequence BigInt @default(0) @map("last_sequence")
+  createdAt DateTime @default(now()) @map("created_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  issuer FinanceNativeIssuer?
+  operations FinanceNativeOperation[]
+  events FinanceNativeEvent[]
+  @@unique([organizationId, teamId])
+  @@map("finance_native_ledgers")
+}
+
+model FinanceNativeIssuer {
+  id String @id @db.Uuid
+  ledgerId String @unique @map("ledger_id") @db.Uuid
+  ledger FinanceNativeLedger @relation(fields: [ledgerId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  versions FinanceNativeIssuerVersion[]
+  series FinanceNativeSeries[]
+  settlements FinanceNativeSettlement[]
+  @@unique([ledgerId, id])
+  @@map("finance_native_issuers")
+}
+
+/// Append-only commercial configuration; JSON parses as FinanceIssuerConfiguration.
+model FinanceNativeIssuerVersion {
+  ledgerId String @map("ledger_id") @db.Uuid
+  issuerId String @map("issuer_id") @db.Uuid
+  version Int
+  configuration Json
+  configurationHash String @map("configuration_hash")
+  commercialProfile Json? @map("commercial_profile")
+  operationId String @map("operation_id") @db.Uuid
+  issuer FinanceNativeIssuer @relation(fields: [ledgerId, issuerId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  documents FinanceNativeDocument[]
+  settlements FinanceNativeSettlement[]
+  @@id([ledgerId, issuerId, version])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_issuer_versions")
+}
+
+/// Only nextNumber advances; the candidate's deferred check forbids unexplained gaps.
+model FinanceNativeSeries {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  issuerId String @map("issuer_id") @db.Uuid
+  kind String
+  prefix String
+  firstNumber BigInt @map("first_number")
+  nextNumber BigInt @map("next_number")
+  numberingPolicy Json @map("numbering_policy")
+  operationId String @map("operation_id") @db.Uuid
+  issuer FinanceNativeIssuer @relation(fields: [ledgerId, issuerId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  documents FinanceNativeDocument[]
+  @@unique([ledgerId, id])
+  @@unique([ledgerId, issuerId, prefix])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_series")
+}
+
+/// Committed effects only. Native acceptance, receipt and event are one transaction.
+model FinanceNativeOperation {
+  dispute FinanceNativeDispute?
+  disputeResolution FinanceNativeDisputeResolution?
+  legalRecord FinanceNativeLegalRecord?
+  legalPreparation FinanceNativeDocumentPreparation?
+  legalFinalization FinanceNativeLegalFinalization?
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  key String @db.Uuid
+  contractVersion Int @map("contract_version")
+  inputHash String @map("input_hash")
+  writerTransactionId String @default(dbgenerated("(pg_current_xact_id())::text")) @map("writer_transaction_id")
+  humanSubject String @map("human_subject")
+  agentId String? @map("agent_id") @db.Uuid
+  action String
+  resultId String @map("result_id") @db.Uuid
+  ledger FinanceNativeLedger @relation(fields: [ledgerId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  event FinanceNativeEvent?
+  issuerVersion FinanceNativeIssuerVersion?
+  series FinanceNativeSeries?
+  document FinanceNativeDocument?
+  documentEvidence FinanceNativeDocumentEvidence?
+  association FinanceNativeAssociation?
+  settlement FinanceNativeSettlement?
+  allocation FinanceNativeAllocation?
+  reversal FinanceNativeAllocationReversal?
+  refund FinanceNativeRefund?
+  @@unique([ledgerId, id])
+  @@unique([ledgerId, key])
+  @@unique([ledgerId, writerTransactionId])
+  @@map("finance_native_operations")
+}
+
+/// Immutable invoice or credit evidence, never mutable settlement/lifecycle status.
+model FinanceNativeDocument {
+  disputes FinanceNativeDispute[]
+  legalRecords FinanceNativeLegalRecord[]
+  legalPreparation FinanceNativeDocumentPreparation?
+  legalFinalization FinanceNativeLegalFinalization?
+  artifacts FinanceNativeArtifact[]
+  artifactSourceFiles FinanceNativeArtifactSourceFile[]
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  issuerId String @map("issuer_id") @db.Uuid
+  issuerVersion Int @map("issuer_version")
+  kind String
+  seriesId String @map("series_id") @db.Uuid
+  seriesNumber BigInt @default(0) @map("series_number")
+  number String @default("")
+  sourceDraftId String? @unique(map: "finance_native_documents_source_draft_id_key") @map("source_draft_id") @db.Uuid
+  sourceDraftRevision Int? @map("source_draft_revision")
+  originalInvoiceId String? @map("original_invoice_id") @db.Uuid
+  reason String?
+  debtorBindingId String @map("debtor_binding_id") @db.Uuid
+  economicDebtor Json @map("economic_debtor")
+  issueDate DateTime @map("issue_date") @db.Date
+  dueDate DateTime? @map("due_date") @db.Date
+  currency String
+  netAmount Decimal @map("net_amount") @db.Decimal(21, 3)
+  taxAmount Decimal @map("tax_amount") @db.Decimal(21, 3)
+  grossAmount Decimal @map("gross_amount") @db.Decimal(21, 3)
+  content Json
+  calculation Json
+  policies Json
+  evidenceHash String @map("evidence_hash")
+  operationId String @map("operation_id") @db.Uuid
+  issuerConfiguration FinanceNativeIssuerVersion @relation(fields: [ledgerId, issuerId, issuerVersion], references: [ledgerId, issuerId, version], onDelete: Restrict, onUpdate: NoAction)
+  series FinanceNativeSeries @relation(fields: [ledgerId, seriesId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  sourceDraftEvent FinanceDraftEvent? @relation(fields: [sourceDraftId, sourceDraftRevision], references: [draftId, revision], onDelete: Restrict, onUpdate: NoAction)
+  originalInvoice FinanceNativeDocument? @relation("FinanceNativeCorrections", fields: [ledgerId, originalInvoiceId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  credits FinanceNativeDocument[] @relation("FinanceNativeCorrections")
+  debtorBinding FinanceClientBinding @relation(fields: [debtorBindingId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  components FinanceNativeDocumentComponent[]
+  legalEvidence FinanceNativeDocumentEvidence?
+  associations FinanceNativeAssociation[]
+  allocatedCredits FinanceNativeAllocation[] @relation("FinanceNativeCreditSource")
+  receivedAllocations FinanceNativeAllocation[] @relation("FinanceNativeInvoiceDestination")
+  refunds FinanceNativeRefund[]
+  @@unique([ledgerId, id])
+  @@unique([seriesId, seriesNumber])
+  @@unique([ledgerId, issuerId, number])
+  @@index([ledgerId, kind, id])
+  @@index([ledgerId, originalInvoiceId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_documents")
+}
+
+/// Accepted post-discount net and individual tax components. Credit capacity remains cumulative.
+model FinanceNativeDocumentComponent {
+  disputes FinanceNativeDisputeComponent[]
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  lineId String @map("line_id")
+  kind String
+  componentId String @map("component_id")
+  amount Decimal @db.Decimal(21, 3)
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([documentId, lineId, kind, componentId])
+  @@map("finance_native_document_components")
+}
+
+/// Reviewed display association history; it never changes the immutable economic debtor.
+model FinanceNativeAssociation {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  revision Int
+  bindingId String @map("binding_id") @db.Uuid
+  client Json
+  reason String
+  operationId String @map("operation_id") @db.Uuid
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  binding FinanceClientBinding @relation(fields: [bindingId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([documentId, revision])
+  @@index([ledgerId, bindingId, documentId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_associations")
+}
+
+/// Observed money received. Payer evidence is distinct from beneficiary/debtor attribution.
+model FinanceNativeSettlement {
+  issuerVersion Int @map("issuer_version")
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  issuerId String @map("issuer_id") @db.Uuid
+  debtorBindingId String @map("debtor_binding_id") @db.Uuid
+  economicDebtor Json @map("economic_debtor")
+  payer Json
+  currency String
+  amount Decimal @db.Decimal(21, 3)
+  receivedDate DateTime @map("received_date") @db.Date
+  sourceKey String @map("source_key") @db.Uuid
+  evidence Json
+  operationId String @map("operation_id") @db.Uuid
+  issuer FinanceNativeIssuer @relation(fields: [ledgerId, issuerId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  debtorBinding FinanceClientBinding @relation(fields: [debtorBindingId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  issuerConfiguration FinanceNativeIssuerVersion @relation(fields: [ledgerId, issuerId, issuerVersion], references: [ledgerId, issuerId, version], onDelete: Restrict, onUpdate: NoAction)
+  allocations FinanceNativeAllocation[]
+  refunds FinanceNativeRefund[]
+  @@unique([ledgerId, id])
+  @@unique([ledgerId, sourceKey])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_settlements")
+}
+
+model FinanceNativeAllocation {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  settlementId String? @map("settlement_id") @db.Uuid
+  creditId String? @map("credit_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  currency String
+  amount Decimal @db.Decimal(21, 3)
+  disputedAmount Decimal? @map("disputed_amount") @db.Decimal(21, 3)
+  effectiveDate DateTime @map("effective_date") @db.Date
+  operationId String @map("operation_id") @db.Uuid
+  settlement FinanceNativeSettlement? @relation(fields: [ledgerId, settlementId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  credit FinanceNativeDocument? @relation("FinanceNativeCreditSource", fields: [ledgerId, creditId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  invoice FinanceNativeDocument @relation("FinanceNativeInvoiceDestination", fields: [ledgerId, invoiceId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  reversal FinanceNativeAllocationReversal?
+  @@unique([ledgerId, id])
+  @@index([ledgerId, invoiceId])
+  @@index([ledgerId, settlementId])
+  @@index([ledgerId, creditId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_allocations")
+}
+
+/// Exact full reversal only; the allocation amount and its evidence are retained.
+model FinanceNativeAllocationReversal {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  allocationId String @map("allocation_id") @db.Uuid
+  effectiveDate DateTime @map("effective_date") @db.Date
+  reason String
+  operationId String @map("operation_id") @db.Uuid
+  allocation FinanceNativeAllocation @relation(fields: [ledgerId, allocationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([ledgerId, operationId])
+  @@unique([ledgerId, allocationId])
+  @@map("finance_native_allocation_reversals")
+}
+
+/// Recorded outflow evidence, never bank execution and never another invoice reduction.
+model FinanceNativeRefund {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  settlementId String? @map("settlement_id") @db.Uuid
+  creditId String? @map("credit_id") @db.Uuid
+  currency String
+  amount Decimal @db.Decimal(21, 3)
+  refundedDate DateTime @map("refunded_date") @db.Date
+  sourceKey String @map("source_key") @db.Uuid
+  evidence Json
+  operationId String @map("operation_id") @db.Uuid
+  settlement FinanceNativeSettlement? @relation(fields: [ledgerId, settlementId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  credit FinanceNativeDocument? @relation(fields: [ledgerId, creditId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([ledgerId, sourceKey])
+  @@index([ledgerId, settlementId])
+  @@index([ledgerId, creditId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_refunds")
+}
+
+/// Per-ledger commit order is allocated while holding the ledger lock; effective time may be backdated.
+model FinanceNativeEvent {
+  ledgerId String @map("ledger_id") @db.Uuid
+  sequence BigInt
+  operationId String @map("operation_id") @db.Uuid
+  kind String
+  entityId String @map("entity_id") @db.Uuid
+  knownAt DateTime @default(now()) @map("known_at")
+  effectiveAt DateTime @map("effective_at")
+  ledger FinanceNativeLedger @relation(fields: [ledgerId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([ledgerId, sequence])
+  @@index([ledgerId, knownAt, sequence])
+  @@index([ledgerId, effectiveAt, sequence])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_events")
+}
+
+/// Full immutable country input/result and minimum retention floor. No customer delivery is asserted.
+model FinanceNativeDocumentEvidence {
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  rules Json
+  evidenceHash String @map("evidence_hash")
+  minimumRetainThrough DateTime @map("minimum_retain_through") @db.Date
+  legalHold Boolean @map("legal_hold")
+  preparation Json
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([ledgerId, documentId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_document_evidence")
+}
+
+/// Installed recorded-native dispute protocol. This never covers external or unrecorded disputes.
+model FinanceNativeDisputeProtocol {
+  singleton Boolean @id @default(true)
+  version String
+  scope String
+  origin String
+  installedAt DateTime @default(now()) @map("installed_at")
+  @@map("finance_native_dispute_protocol")
+}
+
+/// Immutable original-component dispute statement; full resolution is another receipt/event.
+model FinanceNativeDispute {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  invoiceEvidenceHash String @map("invoice_evidence_hash")
+  currency String
+  reviewedThroughSequence BigInt @map("reviewed_through_sequence")
+  effectiveDate DateTime @map("effective_date") @db.Date
+  reason String
+  evidence Json
+  operationId String @map("operation_id") @db.Uuid
+  invoice FinanceNativeDocument @relation(fields: [ledgerId, invoiceId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  components FinanceNativeDisputeComponent[]
+  resolution FinanceNativeDisputeResolution?
+  @@unique([ledgerId, id])
+  @@unique([ledgerId, id, invoiceId])
+  @@unique([ledgerId, operationId])
+  @@index([ledgerId, invoiceId])
+  @@map("finance_native_disputes")
+}
+
+model FinanceNativeDisputeComponent {
+  ledgerId String @map("ledger_id") @db.Uuid
+  disputeId String @map("dispute_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  lineId String @map("line_id")
+  kind String
+  componentId String @map("component_id")
+  amount Decimal @db.Decimal(21, 3)
+  dispute FinanceNativeDispute @relation(fields: [ledgerId, disputeId, invoiceId], references: [ledgerId, id, invoiceId], onDelete: Restrict, onUpdate: NoAction)
+  originalComponent FinanceNativeDocumentComponent @relation(fields: [invoiceId, lineId, kind, componentId], references: [documentId, lineId, kind, componentId], onDelete: Restrict, onUpdate: NoAction)
+  @@id([disputeId, lineId, kind, componentId])
+  @@map("finance_native_dispute_components")
+}
+
+/// One full resolution, with original dispute/components and immutable invoice evidence retained.
+model FinanceNativeDisputeResolution {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  disputeId String @map("dispute_id") @db.Uuid
+  invoiceId String @map("invoice_id") @db.Uuid
+  invoiceEvidenceHash String @map("invoice_evidence_hash")
+  reviewedThroughSequence BigInt @map("reviewed_through_sequence")
+  effectiveDate DateTime @map("effective_date") @db.Date
+  reason String
+  evidence Json
+  operationId String @map("operation_id") @db.Uuid
+  dispute FinanceNativeDispute @relation(fields: [ledgerId, disputeId, invoiceId], references: [ledgerId, id, invoiceId], onDelete: Restrict, onUpdate: NoAction)
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  @@unique([ledgerId, disputeId, invoiceId])
+  @@unique([ledgerId, operationId])
+  @@map("finance_native_dispute_resolutions")
+}
+
+/// Append-only authenticated legal observations. Backrelations are integrated by the parent.
+model FinanceNativeLegalRecord {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String? @map("document_id") @db.Uuid
+  draftId String? @map("draft_id") @db.Uuid
+  draftRevision Int? @map("draft_revision")
+  targetHash String @map("target_hash")
+  recordKind String @map("record_kind")
+  attemptId String? @map("attempt_id") @db.Uuid
+  attemptRevision Int @map("attempt_revision")
+  statement Json
+  source Json
+  sourceAttachmentId String @map("source_attachment_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  knownAt DateTime @default(now()) @map("known_at") @db.Timestamp(3)
+  ledger FinanceNativeLedger @relation(fields: [ledgerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_ledger_fk")
+  document FinanceNativeDocument? @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_document_fk")
+  draftEvent FinanceDraftEvent? @relation(fields: [draftId, draftRevision], references: [draftId, revision], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_draft_event_fk")
+  sourceAttachment Attachment @relation(fields: [sourceAttachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_source_fk")
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_legal_operation_fk")
+  @@unique([ledgerId, operationId])
+  @@unique([ledgerId, attemptId, attemptRevision], map: "native_legal_attempt_revision_key")
+  @@index([ledgerId, targetHash, id])
+  @@map("finance_native_legal_records")
+}
+
+/// Durable full preparation intent, before any artifact or external-availability observation.
+model FinanceNativeDocumentPreparation {
+  documentId String @id @map("document_id") @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  command Json
+  inputHash String @map("input_hash")
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_preparation_document_fk")
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_preparation_operation_fk")
+  finalization FinanceNativeLegalFinalization?
+  @@unique([ledgerId, documentId], map: "native_preparation_document_key")
+  @@unique([ledgerId, operationId], map: "native_preparation_operation_key")
+  @@unique([ledgerId, documentId, operationId], map: "native_preparation_document_operation_key")
+  @@map("finance_native_document_preparations")
+}
+
+/// Single append-only legal issue of an existing preparation; allocates no document or number.
+model FinanceNativeLegalFinalization {
+  documentId String @id @map("document_id") @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  preparationOperationId String @map("preparation_operation_id") @db.Uuid
+  operationId String @map("operation_id") @db.Uuid
+  artifact Json
+  selection Json
+  issueOccurredAt DateTime @map("issue_occurred_at") @db.Timestamp(3)
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_document_fk")
+  preparation FinanceNativeDocumentPreparation @relation(fields: [ledgerId, documentId, preparationOperationId], references: [ledgerId, documentId, operationId], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_preparation_fk")
+  operation FinanceNativeOperation @relation(fields: [ledgerId, operationId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction, map: "native_finalization_operation_fk")
+  @@unique([ledgerId, documentId], map: "native_finalization_document_key")
+  @@unique([ledgerId, operationId], map: "native_finalization_operation_key")
+  @@unique([ledgerId, documentId, preparationOperationId], map: "native_finalization_preparation_key")
+  @@map("finance_native_legal_finalizations")
+}
+
+/// Frozen render input, independent of issuance and immutable after preparation.
+model FinanceNativeArtifact {
+  id String @id @db.Uuid
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  documentVersion Int @map("document_version")
+  renderVersion String @map("render_version")
+  locale String
+  inputHash String @map("input_hash")
+  input Json
+  createdAt DateTime @default(now()) @map("created_at")
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  outputs FinanceNativeArtifactOutput[]
+  renderEvents FinanceNativeArtifactRenderEvent[]
+  @@unique([ledgerId, documentId, documentVersion, renderVersion, locale], map: "finance_native_artifacts_identity_key")
+  @@map("finance_native_artifacts")
+}
+
+/// Exact retained bytes, linked atomically by FileService with accounting.
+model FinanceNativeArtifactOutput {
+  artifactId String @map("artifact_id") @db.Uuid
+  format String
+  attachmentId String @unique @map("attachment_id") @db.Uuid
+  sha256 String
+  byteLength Int @map("byte_length")
+  pageCount Int? @map("page_count")
+  storedAt DateTime @default(now()) @map("stored_at")
+  artifact FinanceNativeArtifact @relation(fields: [artifactId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([artifactId, format])
+  @@map("finance_native_artifact_outputs")
+}
+
+/// Failures remain alongside successful same-artifact recovery; no legal delivery is inferred.
+model FinanceNativeArtifactRenderEvent {
+  id String @id @db.Uuid
+  artifactId String @map("artifact_id") @db.Uuid
+  format String
+  outcome String
+  code String?
+  recordedAt DateTime @default(now()) @map("recorded_at")
+  artifact FinanceNativeArtifact @relation(fields: [artifactId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@index([artifactId, recordedAt])
+  @@map("finance_native_artifact_render_events")
+}
+
+/// Original source holder and byte identity captured in the native document transaction.
+model FinanceNativeArtifactSourceFile {
+  ledgerId String @map("ledger_id") @db.Uuid
+  documentId String @map("document_id") @db.Uuid
+  attachmentId String @map("attachment_id") @db.Uuid
+  source Json
+  storageKey String @map("storage_key")
+  sizeBytes BigInt @map("size_bytes")
+  document FinanceNativeDocument @relation(fields: [ledgerId, documentId], references: [ledgerId, id], onDelete: Restrict, onUpdate: NoAction)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([ledgerId, documentId, attachmentId])
+  @@map("finance_native_artifact_source_files")
 }

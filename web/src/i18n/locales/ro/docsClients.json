@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Țineți registrul de casă al echipei",
+    "text": [
+      "Selectați echipa și deschideți Finanțe → Conturi. Adăugați un cont cu moneda și soldul inițial, apoi înregistrați veniturile și cheltuielile la Tranzacții.",
+      "Atașați fișierele originale la chitanțe. La reconcilierea bancară, importați un extras și asociați liniile lui cu tranzacțiile înregistrate. Rapoartele afișează totalurile pe monede."
+    ]
+  },
   "purpose": {
     "title": "La ce servește",
     "text": [

@@ -348,7 +348,7 @@ for unsaved changes. An existing agent's Instructions and Settings save as they
 change (docs/standards/design-system.md → "Settings save as they change") and
 retain their existing edit/save contract.
 Leaving a screen is safe because the draft is already persisted. One
-primitive, `admin/src/navigation/useDraft.ts`, is the only way a surface holds
+primitive, `admin/src/hooks/useDraft.ts`, is the only way a surface holds
 unsent state.
 
 ```ts

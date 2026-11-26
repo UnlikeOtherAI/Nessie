@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Tenir le livre de trésorerie de l’équipe",
+    "text": [
+      "Sélectionnez votre équipe et ouvrez Finances → Comptes. Ajoutez un compte avec sa devise et son solde initial. Saisissez les entrées et les sorties dans Opérations.",
+      "Joignez les fichiers originaux aux justificatifs. Dans Rapprochement bancaire, importez un relevé et associez ses lignes aux opérations enregistrées. Les rapports donnent les totaux par devise."
+    ]
+  },
   "purpose": {
     "title": "À quoi cela sert",
     "text": [
