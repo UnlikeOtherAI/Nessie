@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Közvetlen beszélgetés megnyitásához kattints vagy koppints a csapattársad kiemelt @nevére a csatornában.",
     "title": "Még nem csatlakozott csapattag megemlítése",
     "intro": "A csatornára írt bejegyzésben vagy egy szálra adott válaszban írja be a @ jelet, válassza ki a csapattagot, majd kattintson a Küldés gombra. Ha az illető nem tagja a csatornának, a Nessie egy csak Ön által látható kártyát jelenít meg, nyilvános csatornán is. Bármelyik lehetőséget választja, az eredeti üzenet ott jelenik meg, ahová írta.",
     "choices": [

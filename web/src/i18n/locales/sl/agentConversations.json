@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "V kanalu kliknite ali tapnite označeno @ime člana ekipe, da odprete neposreden pogovor.",
     "title": "Omenite sodelavca, ki ni član kanala",
     "intro": "V objavo na kanalu ali odgovor v niti vpišite @, izberite osebo in pritisnite Pošlji. Če ni član kanala, Nessie prikaže kartico samo vam, tudi v javnem kanalu. Pri vsaki izbiri se prvotno sporočilo objavi tam, kjer ste ga napisali.",
     "choices": [

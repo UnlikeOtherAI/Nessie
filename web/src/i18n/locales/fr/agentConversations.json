@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Dans un canal, cliquez ou appuyez sur le @nom mis en évidence d’un membre de l’équipe pour ouvrir une conversation privée avec cette personne.",
     "title": "Mentionner une personne de l’équipe qui n’a pas rejoint le canal",
     "intro": "Dans un message du canal ou une réponse dans un fil, tapez @, sélectionnez la personne et appuyez sur Envoyer. Si elle n’est pas membre du canal, Nessie affiche une carte que vous seul voyez, même dans un canal public. Quel que soit votre choix, le message d’origine est publié là où vous l’avez écrit.",
     "choices": [

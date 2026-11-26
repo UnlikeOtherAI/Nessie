@@ -1,19 +1,20 @@
+import { chatMentionIds, createChatMentionMatcher } from '@nessie/schemas/chat-mentions'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import { getAgentGlyph } from '../../../shared/AgentAvatar'
-import { useNavigateToAgentDm } from '../../../../providers/useDirectConversationNavigation'
+import { useNavigateToAgentDm, useNavigateToDm } from '../../../../providers/useDirectConversationNavigation'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { personalAssistantDisplayName } from '../personal-assistant-presence'
 import { useComposerPolicy } from '../composer-policy'
 import { useFamilyAssistantName } from '../../../shared/assistant-name'
-import { isUserDmChannel } from '../../../../facades/personal-assistant/hooks'
 import type {
   AgentRecord,
   ChannelRecord,
   PersonalAssistantPresenceParticipant,
+  ThreadMessageRecord,
   UserRecord,
 } from '../../../../lib/api-client'
 import {
@@ -27,7 +28,7 @@ interface UseChannelMentionsParams {
   agents: AgentRecord[]
   channels: ChannelRecord[]
   /**
-   * Every active person in the organisation (`mentionableUsers`), not the
+   * Every active person in the selected team (`mentionableUsers`), not the
    * room's participants: anyone can be addressed, and the composer asks before
    * sending to somebody who cannot read a private room.
    */
@@ -37,7 +38,7 @@ interface UseChannelMentionsParams {
 
 interface UseChannelMentionsResult {
   mentionEntities: MentionEntity[]
-  renderContent: (text: string) => ReactNode
+  renderContent: (text: string, message?: ThreadMessageRecord) => ReactNode
 }
 
 const tokenBoundaryAfter = /[\s.,!?;:()[\]{}\u00A0]/
@@ -152,6 +153,7 @@ export const useChannelMentions = ({
   const { me } = useAuthSession()
   const viewerUserId = me?.user.id
   const navigateToAgentDm = useNavigateToAgentDm()
+  const navigateToDm = useNavigateToDm()
   const channelMentionTargets = useMemo(
     () => buildChannelMentionTargets(channels, t('channels.scope')),
     [channels, t],
@@ -180,14 +182,14 @@ export const useChannelMentions = ({
       viewerUserId],
   )
 
-  const mentionEntityMap = useMemo(
-    () =>
-      new Map(
-        mentionEntities
-          .filter((entity) => entity.trigger === '@' && !entity.principalUserId)
-          .map((entity) => [entity.name, entity]),
-      ),
-    [mentionEntities],
+  const matchMention = useMemo(
+    () => createChatMentionMatcher([
+      ...mentionUsers.map(user => ({ id: user.id, name: user.displayName ?? '', kind: 'user' as const })),
+      ...mentionEntities.flatMap(entity => entity.type === 'agent' && !entity.principalUserId
+        ? [{ id: entity.id, name: entity.name, kind: 'agent' as const }]
+        : []),
+    ]),
+    [mentionEntities, mentionUsers],
   )
   const channelCandidates = useMemo(
     () =>
@@ -214,30 +216,6 @@ export const useChannelMentions = ({
     }
     return [...byLabel.values()].sort((left, right) => right.name.length - left.name.length)
   }, [channelMentionTargets])
-  const dmChannelByUserId = useMemo(
-    () =>
-      new Map(
-        mentionUsers
-          .map((user): [string, ChannelRecord | undefined] => [
-            user.id,
-            channels.find(
-              (channel) =>
-                isUserDmChannel(channel) && user.channelIds.includes(channel.id),
-            ),
-          ])
-          .filter(
-            (entry): entry is [string, ChannelRecord] => entry[1] !== undefined,
-          ),
-      ),
-    [channels, mentionUsers],
-  )
-  const sortedMentionNames = useMemo(
-    () =>
-      [...mentionEntityMap.keys()].sort(
-        (left, right) => right.length - left.length,
-      ),
-    [mentionEntityMap],
-  )
   const presenceMentionMap = useMemo(
     () =>
       new Map(
@@ -261,8 +239,8 @@ export const useChannelMentions = ({
   )
 
   const renderContent = useCallback(
-    (text: string): ReactNode => {
-      if (!mentionEntityMap.size && !channelCandidates.length) return text
+    (text: string, message?: ThreadMessageRecord): ReactNode => {
+      const ids = chatMentionIds(message)
       const parts: ReactNode[] = []
       let cursor = 0
 
@@ -273,7 +251,7 @@ export const useChannelMentions = ({
           break
         }
 
-        if (!hasTokenBoundaryBefore(text, trigger.index)) {
+        if (trigger.marker === '#' && !hasTokenBoundaryBefore(text, trigger.index)) {
           parts.push(text.slice(cursor, trigger.index + 1))
           cursor = trigger.index + 1
           continue
@@ -366,11 +344,9 @@ export const useChannelMentions = ({
           continue
         }
 
-        const presenceMentionName = findTokenName(
-          text,
-          trigger.index + 1,
-          sortedPresenceMentionNames,
-        )
+        const presenceMentionName = hasTokenBoundaryBefore(text, trigger.index)
+          ? findTokenName(text, trigger.index + 1, sortedPresenceMentionNames)
+          : undefined
         if (presenceMentionName) {
           if (trigger.index > cursor) {
             parts.push(text.slice(cursor, trigger.index))
@@ -387,54 +363,32 @@ export const useChannelMentions = ({
           continue
         }
 
-        const entityName = findTokenName(
-          text,
-          trigger.index + 1,
-          sortedMentionNames,
-        )
-
-        if (!entityName) {
-          parts.push(text.slice(cursor, trigger.index + 1))
-          cursor = trigger.index + 1
-          continue
-        }
-
-        const entity = mentionEntityMap.get(entityName)
-        if (entity) {
-          if (trigger.index > cursor) {
-            parts.push(text.slice(cursor, trigger.index))
+        const mention = matchMention(text, trigger.index, ids)
+        if (mention) {
+          parts.push(text.slice(cursor, trigger.index))
+          const { label, target } = mention
+          if (target) {
+            parts.push(
+              <button
+                className="mention-tag mention-tag-link"
+                key={`${target.id}:${trigger.index}`}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  if (target.kind === 'user') navigateToDm(target.id)
+                  else navigateToAgentDm(target.id)
+                }}
+                title={target.kind === 'user'
+                  ? t('channels.openChatWith', { person: target.name })
+                  : t('channels.messageRecipient', { recipient: target.name })}
+                type="button"
+              >
+                {label}
+              </button>,
+            )
+          } else {
+            parts.push(label)
           }
-          const dmChannel = entity.type === 'user'
-            ? dmChannelByUserId.get(entity.id)
-            : undefined
-          parts.push(entity.type === 'agent' ? (
-            <button
-              className="mention-tag mention-tag-link"
-              key={`${entity.id}:${trigger.index}`}
-              onClick={(event) => {
-                event.stopPropagation()
-                navigateToAgentDm(entity.id)
-              }}
-              title={t('channels.messageRecipient', { recipient: entity.name })}
-              type="button"
-            >
-              @{entityName}
-            </button>
-          ) : (
-            <Link
-              className="mention-tag mention-tag-link"
-              key={`${entity.id}:${trigger.index}`}
-              title={
-                dmChannel
-                  ? t('channels.openChatWith', { person: entity.name })
-                  : t('channels.openInTeamUsers', { person: entity.name })
-              }
-              to={dmChannel ? `/channels/${dmChannel.id}` : '/admin/people'}
-            >
-              @{entityName}
-            </Link>
-          ))
-          cursor = trigger.index + 1 + entityName.length
+          cursor = trigger.index + label.length
           continue
         }
 
@@ -448,12 +402,11 @@ export const useChannelMentions = ({
     [
       channelCandidates,
       channelLabelCandidates,
-      dmChannelByUserId,
-      mentionEntityMap,
+      matchMention,
       navigateToAgentDm,
+      navigateToDm,
       presenceMentionMap,
       activeChannel,
-      sortedMentionNames,
       sortedPresenceMentionNames,
       t,
     ],

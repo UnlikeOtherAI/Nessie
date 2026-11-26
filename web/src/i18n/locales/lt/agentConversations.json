@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Kanale spustelėkite arba bakstelėkite paryškintą komandos nario @vardą, kad atidarytumėte tiesioginį pokalbį.",
     "title": "Paminėkite komandos narį, kuris nėra prisijungęs prie kanalo",
     "intro": "Kanalo žinutėje arba atsakyme gijoje įrašykite @, pasirinkite žmogų ir paspauskite siuntimo mygtuką. Jei jis nėra kanalo narys, „Nessie“ tik jums parodo kortelę, net jei kanalas viešas. Pasirinkus bet kurį veiksmą pradinė žinutė paskelbiama ten, kur ją rašėte.",
     "choices": [

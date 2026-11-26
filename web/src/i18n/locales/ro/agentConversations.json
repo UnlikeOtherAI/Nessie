@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "În canal, dă clic sau atinge @numele evidențiat al unui coleg pentru a deschide o conversație directă cu el.",
     "title": "Menționați un coleg care nu s-a alăturat canalului",
     "intro": "Într-o postare pe canal sau într-un răspuns pe fir, tastați @, selectați persoana și apăsați Trimitere. Dacă nu este membră a canalului, Nessie afișează un card pe care îl vedeți numai dvs., chiar și pe un canal public. Fiecare opțiune publică mesajul inițial acolo unde l-ați scris.",
     "choices": [
