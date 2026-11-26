@@ -145,6 +145,7 @@
       "heading": "Nessie が対応しているすべてのアプリ",
       "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。",
       "audience": "アプリを接続するときに、アカウントを使えるユーザーを選びます。カスタムを選ぶと、個人、プロジェクト、またはすべてのプロジェクトを追加できます。後からアプリのアカウントタブで変更できます。",
+      "accounts": "Odoo、Google Analytics、Stripe、Fermentea は、それぞれ1つのチームに名前付きアカウントを複数持てます。接続するときにアカウントのラベル（サンドボックス、本番など）を入力します。各アカウントには <strong>Accounts</strong> に <strong>Basic tools</strong> と <strong>Full toolset</strong> の切り替えがあります。Basic はエージェントに日常的なツールを提供し、Full はサービスが公開しているすべての操作を追加します。",
       "required": "各メンバーが必須アプリごとに自分のアカウントを接続します。チーム管理者はチーム全体に、組織管理者は組織全体やプロジェクトにもアプリの接続を必須にできます。サインイン時やページの再読み込み後に、必須アプリごとの「接続」を選んでください。優先順位の番号が小さいものから表示されます。"
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "アプリで Stripe を開き、Stripe の制限付きキーを入力します。読み取りと書き込みの権限は Stripe で設定します。返金を含め、変更のたびに Nessie が承認を求めます。 本番環境のキーは読み取り専用です。変更にはサンドボックスのキーを使います。"
+      "body": "アプリで Stripe を開き、制限付きキーを追加します。Stripe で作成するには、<strong>Developers → API keys → Create secret key</strong> を開き、<strong>Sharing with a third-party service</strong> を選んで権限を設定します。返金を含め、変更のたびに Nessie が承認を求めます。Nessie は本番環境のキーでは読み取りのみ行うため、変更にはサンドボックスのキーを使います。"
     }
   }
 }

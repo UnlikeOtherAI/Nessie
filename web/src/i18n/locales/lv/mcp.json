@@ -145,6 +145,7 @@
       "heading": "Visas lietotnes, ko atbalsta Nessie",
       "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu.",
       "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē.",
+      "accounts": "Odoo, Google Analytics, Stripe un Fermentea katrā var būt vairāki nosaukti konti vienā komandā. Pievienojot ievadiet konta nosaukumu, piemēram, Tests vai Ražošana. Katram kontam sadaļā <strong>Accounts</strong> ir pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
       "required": "Katrs dalībnieks katrai obligātajai lietotnei pievieno savu kontu. Komandas administratori var noteikt lietotni par obligātu komandai, bet organizācijas administratori arī visai organizācijai vai projektam. Pēc pierakstīšanās vai lapas atsvaidzināšanas pie katras obligātās lietotnes izvēlieties Savienot. Vispirms parādās mazākie prioritātes skaitļi."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Lietotnēs atveriet Stripe un ievadiet ierobežotu Stripe atslēgu. Izvēlieties lasīšanas un rakstīšanas tiesības pakalpojumā Stripe. Nessie prasa apstiprināt katru izmaiņu, arī naudas atmaksu. Ražošanas vides atslēgas ļauj tikai lasīt. Izmaiņām lietojiet testa vides atslēgu."
+      "body": "Lietotnēs atveriet Stripe un pievienojiet ierobežotu atslēgu. Lai to izveidotu pakalpojumā Stripe, atveriet <strong>Developers → API keys → Create secret key</strong>, izvēlieties <strong>Sharing with a third-party service</strong> un iestatiet tās tiesības. Nessie prasa apstiprināt katru izmaiņu, arī naudas atmaksu. Ar ražošanas vides atslēgu Nessie tikai lasa, tāpēc izmaiņām lietojiet testa vides atslēgu."
     }
   }
 }

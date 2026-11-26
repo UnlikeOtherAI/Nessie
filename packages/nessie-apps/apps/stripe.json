@@ -14,7 +14,7 @@
     "displayName": "Stripe",
     "vendor": "Stripe",
     "shortDescription": "Read live Stripe data and approve sandbox changes to customers, products, invoices, subscriptions, payments and refunds.",
-    "longDescription": "Create a restricted key in Stripe with Account read access for the connection check. For live data, grant read access only. Nessie blocks all live changes. For a sandbox, grant write access to the resources you want to change. Each change requires approval in Nessie.",
+    "longDescription": "In Stripe, open Developers → API keys → Create secret key and choose Sharing with a third-party service. Grant Account read access for the connection check. For live data, grant read access only: Nessie blocks all live changes. For a sandbox, grant write access to what you want to change. Each change needs your approval in Nessie.",
     "websiteUrl": "https://stripe.com",
     "primaryCategory": "finance",
     "secondaryCategories": [

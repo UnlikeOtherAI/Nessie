@@ -145,6 +145,7 @@
       "heading": "Nessie가 지원하는 모든 앱",
       "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다.",
       "audience": "앱을 연결할 때 계정을 사용할 사람을 선택하세요. 사용자 지정으로 사람, 프로젝트 또는 모든 프로젝트를 추가할 수 있습니다. 나중에 앱의 계정 탭에서 변경할 수 있습니다.",
+      "accounts": "Odoo, Google Analytics, Stripe, Fermentea는 각각 한 팀에 이름이 있는 계정을 여러 개 둘 수 있습니다. 연결할 때 샌드박스나 라이브 같은 계정 레이블을 입력하세요. 각 계정에는 <strong>Accounts</strong>에 <strong>Basic tools</strong>와 <strong>Full toolset</strong> 스위치가 있습니다. Basic은 에이전트에게 일상적인 도구를 제공하고, Full은 서비스가 문서화한 모든 작업을 추가합니다.",
       "required": "각 구성원은 필수 앱마다 자신의 계정을 연결합니다. 팀 관리자는 팀 전체에 앱 연결을 요구할 수 있으며, 조직 관리자는 조직 전체나 프로젝트에도 요구할 수 있습니다. 로그인하거나 페이지를 새로 고친 후 각 필수 앱 옆의 연결을 선택하세요. 우선순위 숫자가 작을수록 먼저 표시됩니다."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "앱에서 Stripe를 열고 제한된 Stripe 키를 입력하세요. 읽기 및 쓰기 권한은 Stripe에서 설정합니다. 환불을 포함한 모든 변경에 대해 Nessie가 승인을 요청합니다. 라이브 키는 읽기 전용입니다. 변경하려면 샌드박스 키를 사용하세요."
+      "body": "앱에서 Stripe를 열고 제한된 키를 추가하세요. Stripe에서 만들려면 <strong>Developers → API keys → Create secret key</strong>를 열고 <strong>Sharing with a third-party service</strong>를 선택한 다음 권한을 설정합니다. 환불을 포함한 모든 변경에 대해 Nessie가 승인을 요청합니다. Nessie는 라이브 키로는 읽기만 하므로 변경하려면 샌드박스 키를 사용하세요."
     }
   }
 }

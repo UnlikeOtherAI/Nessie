@@ -672,7 +672,7 @@
     "saving": "Salvataggio…"
   },
   "stripeApi": {
-    "setup": "Le chiavi di produzione consentono solo la lettura. Per le modifiche usa una chiave sandbox."
+    "setup": "In Stripe, scegli Create secret key, poi Sharing with a third-party service. Le chiavi di produzione consentono solo la lettura. Per le scritture usa una chiave sandbox."
   },
   "mandatory": {
     "intro": "Il tuo team chiede a tutti di collegare queste app. Ognuna usa il tuo account personale.",

@@ -145,6 +145,7 @@
       "heading": "Totes les aplicacions que Nessie admet",
       "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real.",
       "audience": "Quan connecteu una aplicació, trieu qui pot utilitzar el compte. L’opció personalitzada permet afegir persones, projectes o tots els projectes. Podeu canviar l’accés més endavant a la pestanya de comptes de l’aplicació.",
+      "accounts": "Odoo, Google Analytics, Stripe i Fermentea poden tenir cadascun diversos comptes amb nom en un mateix equip. Quan connecteu, introduïu una etiqueta de compte, com Proves o Producció. Cada compte té un interruptor <strong>Basic tools</strong> i <strong>Full toolset</strong> a <strong>Accounts</strong>: Basic dona als agents les eines habituals, i Full hi afegeix totes les operacions que documenta el servei.",
       "required": "Cada membre connecta un compte personal a cada aplicació obligatòria. Els administradors de l’equip poden fer obligatòria una aplicació per a l’equip, i els de l’organització també per a l’organització o un projecte. En iniciar la sessió o actualitzar la pàgina, trieu Connecta al costat de cada aplicació obligatòria. Els números de prioritat més baixos apareixen primer."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "A Aplicacions, obre Stripe i introdueix una clau restringida de Stripe. Tria els permisos de lectura i escriptura a Stripe. Nessie et demana que aprovis cada canvi, inclosos els reemborsaments. Les claus de producció només permeten llegir. Per fer canvis, utilitza una clau de l’entorn de proves."
+      "body": "A Aplicacions, obre Stripe i afegeix una clau restringida. Per crear-la a Stripe, obre <strong>Developers → API keys → Create secret key</strong>, tria <strong>Sharing with a third-party service</strong> i defineix-ne els permisos. Nessie et demana que aprovis cada canvi, inclosos els reemborsaments. Amb una clau de producció Nessie només llegeix; per fer canvis, utilitza una clau de l’entorn de proves."
     }
   }
 }

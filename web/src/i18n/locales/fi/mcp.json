@@ -145,6 +145,7 @@
       "heading": "Kaikki sovellukset, joita Nessie tukee",
       "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä.",
       "audience": "Kun yhdistät sovelluksen, valitse, ketkä voivat käyttää tiliä. Mukautetulla valinnalla voit lisätä henkilöitä, projekteja tai kaikki projektit. Voit muuttaa käyttöoikeuksia myöhemmin sovelluksen tilivälilehdellä.",
+      "accounts": "Odoo, Google Analytics, Stripe ja Fermentea voivat kukin sisältää useita nimettyjä tilejä yhdessä tiimissä. Anna yhdistäessäsi tilin nimi, esimerkiksi Testi tai Tuotanto. Jokaisella tilillä on <strong>Accounts</strong>-kohdassa kytkin <strong>Basic tools</strong> ja <strong>Full toolset</strong>: Basic antaa agenteille arkipäivän työkalut ja Full lisää kaikki palvelun dokumentoimat toiminnot.",
       "required": "Jokainen jäsen yhdistää oman tilinsä kuhunkin pakolliseen sovellukseen. Tiimin ylläpitäjä voi määrätä sovelluksen tiimille pakolliseksi. Organisaation ylläpitäjä voi tehdä saman myös koko organisaatiolle tai projektille. Valitse kirjautumisen tai sivun päivityksen jälkeen kunkin pakollisen sovelluksen vierestä Yhdistä. Pienemmät prioriteettinumerot näkyvät ensin."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Avaa sovelluksista Stripe ja anna rajoitettu Stripe-avain. Valitse luku- ja kirjoitusoikeudet Stripessä. Nessie pyytää hyväksyntäsi jokaiselle muutokselle, myös maksunpalautuksille. Tuotantoavaimilla voi vain lukea tietoja. Tee muutokset testiympäristön avaimella."
+      "body": "Avaa sovelluksista Stripe ja lisää rajoitettu avain. Luo avain Stripessä avaamalla <strong>Developers → API keys → Create secret key</strong>, valitsemalla <strong>Sharing with a third-party service</strong> ja asettamalla avaimen oikeudet. Nessie pyytää hyväksyntäsi jokaiselle muutokselle, myös maksunpalautuksille. Tuotantoavaimella Nessie vain lukee, joten tee muutokset testiympäristön avaimella."
     }
   }
 }

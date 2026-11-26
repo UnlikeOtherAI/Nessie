@@ -145,6 +145,7 @@
       "heading": "Alle apps, Nessie understøtter",
       "body": "Åbn <strong>Apps</strong>, og vælg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søge i alle tjenester, Nessie forbinder til; <strong>Load more</strong> viser resten af listen. <strong>Made by Nessie</strong> markerer en app, Nessie selv kører, <strong>Built into Nessie</strong> en af Nessies egne connectorer, og <strong>Reviewed by Nessie</strong> en leverandørs egen connector: Nessie har kontrolleret, at leverandøren udgiver den, og hvordan du logger ind, men har ikke prøvet den med en rigtig konto.",
       "audience": "Når du forbinder en app, vælger du, hvem der kan bruge kontoen. Vælg en brugerdefineret målgruppe for at tilføje personer, projekter eller alle projekter. Du kan ændre adgangen senere under appens konti.",
+      "accounts": "Odoo, Google Analytics, Stripe og Fermentea kan hver have flere navngivne konti i ét team. Angiv en kontoetiket, når du forbinder, fx Sandkasse eller Live. Hver konto har en kontakt mellem <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic giver agenterne de daglige værktøjer, og Full tilføjer alle handlinger, som tjenesten dokumenterer.",
       "required": "Hvert medlem forbinder sin egen konto til hver obligatorisk app. Teamadministratorer kan gøre en app obligatorisk for teamet. Organisationsadministratorer kan også kræve den for organisationen eller et projekt. Når du logger ind eller genindlæser siden, skal du vælge Forbind ud for hver obligatorisk app. De laveste prioritetstal vises først."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Åbn Stripe under Apps, og indtast en begrænset Stripe-nøgle. Vælg læse- og skriverettigheder i Stripe. Nessie beder dig godkende hver ændring, også tilbagebetalinger. Nøgler til produktionsmiljøet giver kun læseadgang. Brug en sandkassenøgle til ændringer."
+      "body": "Åbn Stripe under Apps, og tilføj en begrænset nøgle. Hvis du vil oprette en i Stripe, skal du åbne <strong>Developers → API keys → Create secret key</strong>, vælge <strong>Sharing with a third-party service</strong> og angive nøglens rettigheder. Nessie beder dig godkende hver ændring, også tilbagebetalinger. Med en nøgle til produktionsmiljøet kan Nessie kun læse, så brug en sandkassenøgle til ændringer."
     }
   }
 }

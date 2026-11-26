@@ -145,6 +145,7 @@
       "heading": "Alle Apps, die Nessie unterstützt",
       "body": "Öffnen Sie <strong>Apps</strong> und wählen Sie <strong>Von Nessie verifiziert</strong>. Unter <strong>Alle Apps, die Nessie unterstützt</strong> durchsuchen Sie jeden Dienst, den Nessie verbindet; <strong>Mehr laden</strong> zeigt den Rest der Liste. <strong>Von Nessie entwickelt</strong> kennzeichnet eine App, die Nessie selbst ausführt, <strong>In Nessie integriert</strong> einen von Nessies eigenen Konnektoren und <strong>Von Nessie geprüft</strong> den eigenen Konnektor eines Anbieters: Nessie hat geprüft, dass der Anbieter ihn veröffentlicht und wie Sie sich anmelden, ihn aber nicht mit einem echten Konto ausprobiert.",
       "audience": "Wähle beim Verbinden einer App, wer das Konto verwenden darf. Mit der benutzerdefinierten Auswahl kannst du Personen, Projekte oder alle Projekte hinzufügen. Den Zugriff kannst du später im Tab „Konten“ der App ändern.",
+      "accounts": "Odoo, Google Analytics, Stripe und Fermentea können jeweils mehrere benannte Konten in einem Team haben. Gib beim Verbinden eine Kontobezeichnung ein, zum Beispiel Sandbox oder Live. Jedes Konto hat unter <strong>Konten</strong> einen Schalter für <strong>Basiswerkzeuge</strong> und <strong>Alle Werkzeuge</strong>: Basiswerkzeuge geben Agenten die alltäglichen Werkzeuge, Alle Werkzeuge ergänzt jede Operation, die der Dienst dokumentiert.",
       "required": "Jedes Mitglied verbindet für jede erforderliche App ein eigenes Konto. Teamadmins können eine App für das Team vorschreiben, Organisationsadmins auch für die Organisation oder ein Projekt. Wähle nach dem Anmelden oder Neuladen neben jeder erforderlichen App „Verbinden“. Kleinere Prioritätszahlen stehen weiter oben."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Öffnen Sie Stripe unter Apps und geben Sie einen eingeschränkten Stripe-Schlüssel ein. Legen Sie die Lese- und Schreibrechte in Stripe fest. Jede Änderung, auch eine Rückerstattung, erfordert Ihre Freigabe in Nessie. Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Änderungen einen Sandbox-Schlüssel."
+      "body": "Öffne unter Apps Stripe und füge einen eingeschränkten Schlüssel hinzu. Um ihn in Stripe zu erstellen, öffne <strong>Developers → API keys → Create secret key</strong>, wähle <strong>Sharing with a third-party service</strong> und lege die Berechtigungen fest. Jede Änderung, auch eine Rückerstattung, erfordert deine Freigabe in Nessie. Mit einem Live-Schlüssel liest Nessie nur, verwende daher für Änderungen einen Sandbox-Schlüssel."
     }
   }
 }
