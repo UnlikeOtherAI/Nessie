@@ -554,6 +554,7 @@ struct AgentChatHome: View {
 enum ChatNewItem: String, Identifiable {
   case project, channel, message
   var id: String { rawValue }
+  var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
     switch path {
     case "/channels/new": self = .message
@@ -575,10 +576,10 @@ private struct ChatCreationSheet: View {
       isPresented: $presented,
       onDismiss: {
         if let destination { action("navigate", destination) }
-        else { action(kind == .message ? "back" : "close", "") }
+        else { action(kind.cancelAction, "") }
       }
     ) {
-      ChatCreate(api: api, kind: kind) { path in
+      ChatCreate(api: api, kind: kind, cancel: { presented = false }) { path in
         destination = path
         presented = false
       }
@@ -592,8 +593,8 @@ struct ChatCreate: View {
   let kind: ChatNewItem
   @State private var agents: [ChatValue] = []
   @State private var projects: [ChatValue] = []
+  let cancel: () -> Void
   let open: (String) -> Void
-  @Environment(\.dismiss) private var dismiss
   @State private var people: [ChatValue] = []
   @State private var selectedPeople: Set<String> = []
   @State private var selectedAgents: Set<String> = []
@@ -690,7 +691,7 @@ struct ChatCreate: View {
       .toolbarBackground(.visible, for: .navigationBar)
       .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel")) { dismiss() } }
+        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel) }
         ToolbarItem(placement: .confirmationAction) {
           Button(L(kind == .message ? "Open" : "Create"), action: create)
             .disabled(
