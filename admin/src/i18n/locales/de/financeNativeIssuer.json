@@ -1,0 +1,161 @@
+{
+  "title": "Aussteller und Nummerierung",
+  "intro": "Legen Sie die Firmendaten für eigene Rechnungen und Gutschriften fest.",
+  "issuanceUnavailable": "Die Ausstellung von Belegen ist derzeit nicht verfügbar. Das Speichern dieser Angaben schaltet sie nicht frei.",
+  "identity": "Unternehmensdaten",
+  "commercial": "Kontakt und Registerangaben",
+  "countryAndRules": "Land, Währung und Regeln",
+  "countryHint": "Geben Sie zweistellige Ländercodes und einen dreistelligen Währungscode ein. Fehlende Angaben bleiben offen.",
+  "supportedBounds": "Die Regeln für 2026 decken abgeschlossene inländische Geschäftsumsätze britischer Private-Limited-Gesellschaften in Großbritannien und tschechischer s.r.o. im normalen Verfahren ohne Umsatzsteuerregistrierung oder mit Standardsatz ab. Andere Fälle werden nicht unterstützt.",
+  "vat": "Zeitlich gültiger Umsatzsteuerstatus",
+  "datedHint": "Erfassen Sie die tatsächliche Gültigkeit. Ein unbekanntes Enddatum bedeutet nicht unbegrenzte Gültigkeit. Verwenden Sie JJJJ-MM-TT.",
+  "ukTaxPoint": "Britischer Umsatzsteuerzeitpunkt",
+  "ukHint": "Der Standardsatz erfordert eine belegte, datierte Regel für die Rechnungsstellung binnen 14 Tagen. Ein gewählter grundlegender Steuerzeitpunkt wird nicht unterstützt.",
+  "evidenceRetained": "Die gespeicherte Regel verweist auf einen aufbewahrten Nachweis. Bei der Ausstellung muss dieser noch geprüft werden.",
+  "evidenceMissing": "Es ist kein Nachweis erfasst. Diese Seite kann keine rechtlichen Nachweise hinzufügen; britische Umsatzsteuer zum Standardsatz bleibt nicht verfügbar.",
+  "missing": "Nicht erfasst",
+  "retainedUnsupported": "Gespeicherter Wert (nicht unterstützt)",
+  "invalidField": "Prüfen Sie diesen Wert und das erforderliche Format.",
+  "remove": "Entfernen",
+  "registration": {
+    "scheme": "Registrierung {{number}} — Art",
+    "value": "Registrierung {{number}} — Nummer",
+    "remove": "Registrierung {{number}} entfernen",
+    "add": "Registrierung hinzufügen"
+  },
+  "fields": {
+    "legalName": "Rechtlicher Firmenname",
+    "legalForm": "Rechtsform",
+    "address1": "Adresszeile 1",
+    "address2": "Adresszeile 2",
+    "address3": "Adresszeile 3",
+    "address4": "Adresszeile 4",
+    "locality": "Ort oder Stadt",
+    "region": "Region",
+    "postalCode": "Postleitzahl",
+    "addressCountry": "Ländercode der Adresse",
+    "country": "Ländercode der Ausstellung",
+    "currency": "Code der Standardwährung",
+    "establishedCountry": "Ländercode des Unternehmenssitzes",
+    "rules": "Belegregeln",
+    "registrations": "Unternehmensregistrierungen",
+    "taxRegistrations": "Steuerregistrierungen",
+    "territory": "Steuergebiet",
+    "regime": "Steuerverfahren",
+    "vatStatus": "Umsatzsteuerregistrierung",
+    "vatFrom": "Umsatzsteuerstatus gültig ab",
+    "vatUntil": "Umsatzsteuerstatus gültig bis",
+    "vatEnd": "Enddatum des Umsatzsteuerstatus",
+    "contact": "Kontaktdaten des Ausstellers",
+    "registerEntry": "Eintrag im tschechischen Handelsregister",
+    "ukMethod": "Regel zum britischen Steuerzeitpunkt",
+    "ukFrom": "Regel gültig ab",
+    "ukUntil": "Regel gültig bis",
+    "ukEnd": "Enddatum der Regel",
+    "kind": "Belegart",
+    "prefix": "Nummernpräfix",
+    "firstNumber": "Erste Nummer"
+  },
+  "options": {
+    "legalForm": {
+      "uk_private_limited": "Britische Private Limited Company",
+      "cz_sro": "Tschechische s.r.o.",
+      "other": "Andere (nicht unterstützt)"
+    },
+    "rules": {
+      "GB": "Britische inländische Geschäftsbelege — 2026",
+      "CZ": "Tschechische inländische Geschäftsbelege — 2026",
+      "retained": "Gespeicherte Regeln beibehalten (nicht unterstützt)"
+    },
+    "territory": {
+      "great_britain": "Großbritannien",
+      "czech_republic": "Tschechische Republik",
+      "northern_ireland": "Nordirland (nicht unterstützt)",
+      "other": "Andere (nicht unterstützt)"
+    },
+    "regime": {
+      "ordinary": "Normal",
+      "cash_accounting": "Istversteuerung (nicht unterstützt)",
+      "flat_rate": "Pauschalverfahren (nicht unterstützt)",
+      "margin": "Differenzbesteuerung (nicht unterstützt)",
+      "vat_group": "Umsatzsteuergruppe (nicht unterstützt)",
+      "self_billing": "Selbstfakturierung (nicht unterstützt)",
+      "other": "Andere (nicht unterstützt)"
+    },
+    "vatStatus": {
+      "non_registered": "Nicht umsatzsteuerregistriert",
+      "registered": "Umsatzsteuerregistriert",
+      "identified_person": "Identifizierte Person (nicht unterstützt)",
+      "unknown": "Unbekannt"
+    },
+    "vatEnd": {
+      "open": "Kein Enddatum",
+      "dated": "Bekanntes Enddatum"
+    },
+    "ukEnd": {
+      "open": "Kein Enddatum",
+      "dated": "Bekanntes Enddatum"
+    },
+    "ukMethod": {
+      "invoice_within_14_days": "Rechnung binnen 14 Tagen nach Leistung",
+      "elected_basic": "Gewählter grundlegender Steuerzeitpunkt (nicht unterstützt)"
+    },
+    "kind": {
+      "invoice": "Rechnung",
+      "credit": "Gutschrift"
+    }
+  },
+  "seriesTitle": "Nummernserien",
+  "seriesCoverage": "Von Finance gelieferte Serien. Dieses begrenzte Ergebnis belegt nicht, dass es keine weiteren Serien gibt.",
+  "nextNumber": "Nächste unbenutzte Nummer",
+  "noSeries": "Keine Serien in diesem Ergebnis.",
+  "noPrefix": "Kein Präfix",
+  "createSeries": "Nummernserie erstellen",
+  "seriesHint": "Wählen Sie Rechnung oder Gutschrift, ein Präfix aus A–Z, 0–9, / oder - und die erste positive ganze Zahl. Nummern werden nie erneut verwendet.",
+  "seriesDenied": "Zum Erstellen einer Serie ist eine aktuelle Berechtigung zur Ausstellerverwaltung erforderlich.",
+  "configureFirst": "Speichern Sie zuerst die Ausstellerdaten.",
+  "loading": "Ausstellerdaten werden geladen…",
+  "unavailable": "Die Ausstellerdaten sind nicht verfügbar. Versuchen Sie, sie erneut zu laden.",
+  "refresh": "Aktuelle Daten laden",
+  "check": "Ursprüngliches Ergebnis prüfen",
+  "retryExact": "Dieselbe Anfrage wiederholen",
+  "retryStorage": "Speichern auf diesem Gerät wiederholen",
+  "pendingHint": "Die ursprüngliche Anfrage ist aufbewahrt. Prüfen Sie ihr Ergebnis oder wiederholen Sie genau diese Anfrage, bevor Sie eine neue starten.",
+  "viewOnly": "Sie können diese Daten lesen. Zum Bearbeiten ist eine separate Berechtigung erforderlich.",
+  "readDenied": "Sie haben derzeit keinen Lesezugriff auf die Ausstellerdaten. Aufbewahrte Anfragen bleiben auf diesem Gerät.",
+  "changedTitle": "Aktuelle Daten prüfen",
+  "changedHint": "Ihre Änderungen sind noch vorhanden. Prüfen Sie sie anhand der neuesten gespeicherten Daten, bevor Sie erneut speichern.",
+  "reviewLatest": "Meine Änderungen auf neuester Version prüfen",
+  "showErrors": "Zu prüfende Felder anzeigen",
+  "save": "Ausstellerdaten speichern",
+  "localHint": "Noch nicht übermittelte Änderungen bleiben auf diesem Gerät. Mit Ausstellerdaten speichern erfassen Sie sie in Finance.",
+  "previousAttempts": "Letzte Anfragen auf diesem Gerät",
+  "savedIssuer": "Anfrage zu Ausstellerdaten",
+  "savedSeries": "Anfrage zu Nummernserie",
+  "historyAccepted": "Von Finance erfasst.",
+  "historyRefused": "Wegen eines Konflikts mit gespeicherten Daten oder Nummern abgelehnt. Ursprüngliche Anfrage aufbewahrt.",
+  "tabs": {
+    "identity": "Firmendaten",
+    "tax": "Steuern und Regeln",
+    "series": "Nummerierung"
+  },
+  "status": {
+    "local": "Ihre Änderungen bleiben auf diesem Gerät.",
+    "working": "Ihre Anfrage wird geprüft und erfasst…",
+    "accepted": "Finance hat die ursprüngliche Anfrage erfasst. Aktuelle Daten müssen noch geladen werden.",
+    "saved": "Von Finance erfasst.",
+    "retry": "Kein erfasstes Ergebnis gefunden. Mit aktueller Berechtigung können Sie dieselbe Anfrage wiederholen.",
+    "conflict": "Die gespeicherte Version oder Serie wurde geändert. Prüfen Sie das ursprüngliche Ergebnis und dann die aktuellen Daten.",
+    "collision": "Die Anfragereferenz gehört zu anderem Inhalt. Die ursprüngliche Anfrage bleibt erhalten; wiederholen Sie sie nicht unter einer neuen Referenz.",
+    "storage": "Dieses Gerät konnte die Anfrage nicht sicher aufbewahren. Wiederholen Sie das lokale Speichern vor dem Senden.",
+    "unavailable": "Das Ergebnis konnte nicht bestätigt werden. Ihre ursprüngliche Anfrage und spätere Änderungen bleiben erhalten.",
+    "denied": "Die aktuelle Berechtigung erlaubt diese Aktion nicht. Die ursprüngliche Anfrage bleibt zur Ergebnisprüfung erhalten.",
+    "invalid": "Prüfen Sie die markierten Felder. Fehlende Angaben können offenbleiben.",
+    "review": "Prüfen Sie Ihre aufbewahrten Änderungen anhand der neuesten Version, bevor Sie speichern."
+  },
+  "help": {
+    "identity": "Verwenden Sie die rechtlichen Firmendaten, nicht das Profil des Benutzers oder den Teamnamen. Unvollständige Angaben dürfen gespeichert werden. Eine gespeicherte Konfiguration erteilt niemals eine Ausstellungsberechtigung.",
+    "series": "Rechnungen und Gutschriften verwenden getrennte Serien. Geben Sie die erste unbenutzte Nummer genau an. Das Erstellen einer Serie stellt keinen Beleg aus und verwendet keine frühere Nummer erneut.",
+    "recovery": "Geht eine Antwort verloren, behalten Sie die ursprüngliche Anfrage. Lesen Sie ihr Ergebnis mit aktueller Leseberechtigung oder wiederholen Sie genau dieselbe Anfrage mit aktueller Verwaltungsberechtigung. Dabei wird nichts an Kunden gesendet."
+  }
+}

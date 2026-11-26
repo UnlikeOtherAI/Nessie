@@ -1,0 +1,13 @@
+{
+  "component": "FinanceFormField",
+  "fields": {
+    "id": "string",
+    "label": "string",
+    "control": "FinanceFormControl",
+    "value": "string",
+    "required": "boolean",
+    "hint": "string?",
+    "source": "string?",
+    "options": "FinanceOption[]"
+  }
+}

@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Ekibin kasa defterini tutma",
+    "text": [
+      "Ekibinizi seçip Finans → Hesaplar bölümünü açın. Para birimi ve açılış bakiyesiyle bir hesap ekleyin, ardından gelir ve giderleri İşlemler bölümüne kaydedin.",
+      "Makbuzlara özgün dosyaları ekleyin. Banka mutabakatında bir hesap ekstresi içe aktarın ve satırları kayıtlı işlemlerle eşleştirin. Raporlar her para biriminin toplamını ayrı gösterir."
+    ]
+  },
   "purpose": {
     "title": "Ne için",
     "text": [

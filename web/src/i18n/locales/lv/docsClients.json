@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Komandas kases grāmatas kārtošana",
+    "text": [
+      "Atlasiet komandu un atveriet Finanses → Konti. Pievienojiet kontu, norādiet valūtu un sākuma atlikumu, pēc tam darījumu sadaļā ierakstiet ieņēmumus un izdevumus.",
+      "Pievienojiet čekiem oriģinālos failus. Importējiet bankas izrakstu un sasaistiet tā rindas ar reģistrētajiem darījumiem. Pārskatos kopsummas redzamas katrai valūtai atsevišķi."
+    ]
+  },
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [

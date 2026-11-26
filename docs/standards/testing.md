@@ -29,6 +29,8 @@ The Site Agent route catalog and chat contract in
 `packages/schemas/src/landing-teams.ts` belongs to the API and public website.
 `packages/schemas/src/{clients-profile-model,crm-journal,crm-record-watch,github-ci,comms-saved-reply-import}.ts` belong to the API
 and admin. Changes limited to exports of these audited browser contracts in
+`packages/schemas/src/{clients-profile-model,crm-journal,crm-record-watch}.ts` and the Finance issuer, capability, money, client-reference, books, draft, draft-evidence, native-ledger (including documents and settlements), native-operations, schedule and frozen forecast-assessment contracts belong to the API
+and admin. The audited `@nessie/schemas/finance-money` and `@nessie/schemas/finance-schedule` subpaths follow the same boundary. Changes limited to exports of these audited browser contracts in
 the schema barrel also skip native packaging. Other barrel changes remain
 native inputs.
 These browser-only contracts skip native packaging and edge publication. The native-input
@@ -90,6 +92,8 @@ Record the revision, environment, prompt, and observed result in the PR. Name
 any external service replaced by a fixture. Automated checks and fixtures
 supplement the live conversation. If the conversation cannot be tested or the
 response is wrong, report the blocker or failure and leave the PR in draft.
+
+Admin test selection follows local fixture imports transitively. Moving a component renderer into a helper never turns its callers into CI unit tests. An explicitly selected run with no files fails before invoking Node, so it cannot fall back to broad discovery. The selector regressions run in the admin’s machine-only script tests.
 
 ## How tests are invoked
 

@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Vedenie tímovej pokladničnej knihy",
+    "text": [
+      "Vyberte tím a otvorte Financie → Účty. Pridajte účet s menou a počiatočným zostatkom. Príjmy a výdavky zapisujte do transakcií.",
+      "K dokladom priložte pôvodné súbory. Pri párovaní importujte bankový výpis a priraďte jeho riadky k zaznamenaným transakciám. Prehľady uvádzajú súčty za jednotlivé meny."
+    ]
+  },
   "purpose": {
     "title": "Na čo slúži",
     "text": [

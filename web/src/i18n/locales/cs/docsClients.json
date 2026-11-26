@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Vedení týmové pokladní knihy",
+    "text": [
+      "Vyberte tým a otevřete Finance → Účty. Přidejte účet s měnou a počátečním zůstatkem. Příjmy a výdaje zapisujte do transakcí.",
+      "Originály souborů přiložte k dokladům. V části Párování výpisu importujte výpis a spárujte jeho řádky se zapsanými transakcemi. V přehledech najdete součty za jednotlivé měny."
+    ]
+  },
   "purpose": {
     "title": "K čemu to slouží",
     "text": [

@@ -1,0 +1,8 @@
+{
+  "component": "FinanceFormModel",
+  "fields": {
+    "title": "string",
+    "submitLabel": "string",
+    "fields": "FinanceFormField[]"
+  }
+}

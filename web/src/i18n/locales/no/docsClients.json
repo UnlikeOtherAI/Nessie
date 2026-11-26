@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Før teamets kassabok",
+    "text": [
+      "Velg teamet ditt og åpne Økonomi → Kontoer. Legg til en konto med valuta og inngående saldo, og registrer inntekter og utgifter under Transaksjoner.",
+      "Legg ved originalfiler under Bilag. Importer en kontoutskrift under Bankavstemming og koble linjene til registrerte transaksjoner. Rapportene viser summer per valuta."
+    ]
+  },
   "purpose": {
     "title": "Hva det er til for",
     "text": [

@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { hostname } from 'node:os'
+import { chromium } from 'playwright-core'
+
+// Local-only. Parent owns the flagged Vite process and its dependency closure; this runner never starts a server.
+const repo = resolve(import.meta.dirname, '../../..')
+const target = process.env.FINANCE_NATIVE_ISSUER_SHOTS_DIR
+const base = process.env.FINANCE_NATIVE_ISSUER_BASE_URL
+const relation = target ? relative(repo, resolve(target)) : ''
+if (!target || !isAbsolute(target) || !(relation === '..' || relation.startsWith('..' + sep) || isAbsolute(relation)))
+  throw new Error('Set FINANCE_NATIVE_ISSUER_SHOTS_DIR to an absolute external evidence directory')
+if (!base || !['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname))
+  throw new Error('Set FINANCE_NATIVE_ISSUER_BASE_URL to the reserved local flagged Vite origin')
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim()
+const evidence = []; const failures = []; let completed = false
+await mkdir(target, { recursive: true })
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+try {
+  for (const width of [1280, 390]) for (const state of ['first', 'returning', 'viewOnly', 'denied']) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage(); const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
+    const take = async name => {
+      await page.screenshot({ path: resolve(target, width + '-' + state + '-' + name + '.png'), fullPage: true })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      evidence.push({ width, state, name, url: page.url() })
+    }
+    try {
+      await page.goto(base + '/e2e/finance-native-issuer/index.html?state=' + state)
+      if (state === 'denied') { await page.getByText(/do not have current access/).waitFor(); await take('denied'); continue }
+      const legal = page.getByRole('textbox', { name: 'Legal business name', exact: true }); await legal.waitFor()
+      assert.equal(await legal.isDisabled(), state === 'viewOnly')
+      await take('identity')
+      await page.getByRole('tab', { name: 'Tax and rules', exact: true }).click()
+      await page.getByText('Country, currency and rules', { exact: true }).waitFor(); await take('tax')
+      await page.getByRole('tab', { name: 'Numbering', exact: true }).click(); await take('series')
+      if (state === 'viewOnly') {
+        assert.equal(await page.getByRole('button', { name: 'Create numbering series', exact: true }).count(), 0)
+        continue
+      }
+      await page.getByRole('tab', { name: 'Business details', exact: true }).click()
+      await legal.fill('Fixture saved business')
+      await page.evaluate(() => window.__issuerFixture.loseResponse())
+      await page.getByRole('button', { name: 'Save issuer details', exact: true }).click()
+      await page.getByText(/outcome could not be confirmed/).waitFor(); await take('lost-response')
+      await page.evaluate(() => window.__issuerFixture.actions({ configure: false, createSeries: false }))
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+      await page.getByRole('button', { name: 'Save issuer details', exact: true }).waitFor({ state: 'detached' })
+      await page.getByRole('button', { name: 'Check original outcome', exact: true }).click()
+      await page.getByText('Recorded by Finance.', { exact: true }).first().waitFor(); await take('recovered-view-only')
+      assert.equal(await page.evaluate(() => window.__issuerFixture.receipts.size), 1)
+      assert.equal(await page.evaluate(() => window.__issuerFixture.writes.length), 1)
+      assert.deepEqual(errors, [])
+    } catch (error) { failures.push({ width, state, message: String(error) }); throw error }
+    finally { await context.close() }
+  }
+  for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
+    const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales', locale, 'financeNativeIssuer.json'), 'utf8'))
+    const context = await browser.newContext({ viewport: { width: 390, height: 900 } })
+    const page = await context.newPage()
+    try {
+      await page.goto(base + '/e2e/finance-native-issuer/index.html?locale=' + locale)
+      const input = page.getByRole('textbox', { name: copy.fields.legalName, exact: true }); await input.waitFor()
+      await page.evaluate(() => { document.documentElement.style.zoom = '2' })
+      await input.focus(); await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+      assert.equal((await page.locator('body').innerText()).includes('financeNativeIssuer:'), false)
+      await page.screenshot({ path: resolve(target, '390-zoom-' + locale + '.png'), fullPage: true })
+      evidence.push({ locale, name: 'phone-zoom-keyboard', url: page.url() })
+    } finally { await context.close() }
+  }
+  completed = true
+} finally {
+  await browser.close()
+  await writeFile(resolve(target, 'evidence.json'), JSON.stringify({ revision, host: hostname(),
+    fixture: 'synthetic-native-issuer-local-v1', completed, evidence, failures }, null, 2))
+}

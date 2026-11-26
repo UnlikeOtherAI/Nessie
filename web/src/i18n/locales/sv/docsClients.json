@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "För teamets kassabok",
+    "text": [
+      "Välj ditt team och öppna Ekonomi → Konton. Lägg till ett konto med valuta och ingående saldo och registrera inkomster och utgifter under Transaktioner.",
+      "Bifoga originalfiler till kvittona. Importera ett kontoutdrag under Bankavstämning och matcha raderna mot registrerade transaktioner. Rapporter visar summan för varje valuta."
+    ]
+  },
   "purpose": {
     "title": "Vad det är till för",
     "text": [

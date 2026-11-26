@@ -40,7 +40,7 @@ test('a stored agent-designer draft is restored on mount, not wiped by the mount
     const { act, createElement: h } = React
     const { createRoot } = await import('react-dom/client')
     const { useAgentDesigner } = await import('../src/components/features/agents/designer/useAgentDesigner')
-    const { draftKey } = await import('../src/navigation/useDraft')
+    const { draftKey } = await import('../src/hooks/useDraft')
 
     activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
     const key = draftKey('agent-designer', 'new') as string
@@ -113,7 +113,7 @@ test('the Designer restores its conversation and input without restoring live fl
     const { AuthSessionContext } = await import('../src/providers/auth-session-context')
     const { useDesignerChat } = await import('../src/facades/designer/hooks')
     const { useDesignerChatDraft } = await import('../src/components/features/agents/page/useDesignerChatDraft')
-    const { draftKey } = await import('../src/navigation/useDraft')
+    const { draftKey } = await import('../src/hooks/useDraft')
 
     activateTeamContent({ apiOrigin: 'https://api.test', userId: 'user', organizationId: 'org', teamId: 'A' })
     const key = draftKey('agent-designer-chat', 'new') as string

@@ -1,0 +1,106 @@
+{
+  "invoice": {
+    "inventory": "Facturas",
+    "detail": "Factura",
+    "title": "Factura {{number}}",
+    "gross": "Bruto registrado",
+    "balance": "Saldo de factura registrado",
+    "payments": "Cobros registrados asignados",
+    "credits": "Abonos asignados",
+    "due": "Pendiente",
+    "balanceNote": "Solo las asignaciones nativas registradas reducen este saldo. Un abono sin asignar no paga una factura."
+  },
+  "credit": {
+    "inventory": "Notas de abono",
+    "detail": "Nota de abono",
+    "title": "Nota de abono {{number}}",
+    "gross": "Reducción bruta",
+    "balance": "Uso registrado del abono",
+    "allocated": "Asignado a facturas",
+    "refunds": "Reembolsos registrados",
+    "available": "Disponible para asignar",
+    "balanceNote": "Es crédito reutilizable, no dinero recibido. Un reembolso registrado consume crédito sin volver a reducir el importe pendiente de la factura.",
+    "correction": "Corrección",
+    "original": "Abrir la factura original",
+    "lineNote": "Estas son las reducciones aceptadas. Las cantidades originales no son nuevas cantidades vendidas."
+  },
+  "filters": {
+    "all": "Todos los documentos permitidos del equipo seleccionado",
+    "reviewed_association": "Cliente elegido · agrupación revisada",
+    "economic_debtor": "Cliente elegido · deudor económico original",
+    "clear": "Mostrar todos los documentos permitidos"
+  },
+  "coverage": {
+    "recorded": "Solo registros nativos. No se evalúan la contabilidad externa ni la actividad no registrada.",
+    "point": "Conocido hasta {{known}}; efectivo hasta {{effective}} (UTC).",
+    "page": "Esta página limitada no es un total financiero ni prueba de registros externos completos."
+  },
+  "states": {
+    "pending": "Cargando información registrada…",
+    "denied": "No puedes leer esta información. Solicita el acceso financiero correspondiente en este equipo.",
+    "notFound": "Este registro no está disponible en el equipo seleccionado en este momento del historial.",
+    "invalidRoute": "Esta referencia de página o filtro ya no es válida. Vuelve al inicio de la lista.",
+    "history": "No se pudo conciliar el historial registrado. Reinténtalo o solicita una revisión al administrador financiero.",
+    "limit": "Este historial supera el límite de lectura admitido. Elige una fecha límite anterior o solicita ayuda.",
+    "unavailable": "No se pudo leer esta información. Reinténtalo cuando la fuente esté disponible."
+  },
+  "empty": {
+    "invoice": "No hay facturas registradas en esta vista.",
+    "credit": "No hay notas de abono registradas en esta vista.",
+    "filtered": "Ningún documento registrado coincide con este filtro exacto de cliente."
+  },
+  "retry": "Volver a leer",
+  "openDocument": "Abrir {{number}}",
+  "document": "Documento y cliente histórico",
+  "documentDate": "Fecha del documento",
+  "dueDate": "Fecha de vencimiento",
+  "missingDate": "No registrado",
+  "missingName": "Nombre no registrado",
+  "missingDescription": "Descripción no registrada",
+  "onPage": "Filas en esta página: {{count}}",
+  "page": "Página {{page}}",
+  "commercial": "Datos comerciales históricos",
+  "historical": "Estos son los datos conservados del documento. Los nombres y direcciones actuales del CRM pueden ser distintos.",
+  "issuer": "Emisor",
+  "customer": "Cliente original",
+  "registration": "Registro: {{value}}",
+  "taxIdentifier": "Identificación fiscal: {{value}}",
+  "documentPayer": "Pagador indicado en el documento",
+  "payerNote": "Esto no demuestra que se haya recibido dinero de este pagador.",
+  "associationChanged": "La agrupación revisada del cliente difiere del deudor original. La obligación original no se ha transferido.",
+  "lines": "Líneas registradas",
+  "description": "Descripción",
+  "net": "Neto",
+  "tax": "Impuesto",
+  "noTax": "No hay componente fiscal registrado",
+  "totals": {
+    "netAmount": "Total neto",
+    "taxAmount": "Total de impuestos",
+    "grossAmount": "Total bruto"
+  },
+  "artifacts": {
+    "title": "Documento inmutable",
+    "pdf": "Descargar PDF",
+    "html": "Abrir copia privada imprimible",
+    "unavailable": "No hay un documento inmutable disponible en esta vista.",
+    "pending": "Abriendo el documento conservado…",
+    "failed": "No se pudo abrir el documento. El registro financiero no ha cambiado; puedes reintentarlo.",
+    "note": "Abrir o descargar una copia para el emisor no acredita su disponibilidad para el cliente ni su entrega."
+  },
+  "recovery": {
+    "title": "Resultado registrado",
+    "check": "Consultar el recibo original",
+    "committed": "La operación original tiene un recibo confirmado en este historial.",
+    "unknown": "No hay un recibo confirmado visible en esta fecha límite. La operación aún podría confirmarse; conserva el intento original.",
+    "readOnly": "Solo se consulta la operación original. No se repite una acción financiera ni se sustituye su recibo."
+  },
+  "help": {
+    "title": "Leer documentos nativos",
+    "history": "Los nombres, direcciones e importes aceptados del documento son datos históricos. Esta vista no carga perfiles actuales del CRM.",
+    "invoice": "El pendiente es el bruto registrado menos las asignaciones activas de cobros y abonos. Las asignaciones revertidas quedan excluidas en la fecha límite elegida.",
+    "credit": "Un abono corrige una factura original. Emitirlo, asignarlo y registrar un reembolso son pasos distintos.",
+    "association": "La agrupación revisada cambia dónde aparece el documento. Nunca transfiere la deuda original ni el valor reutilizable a otro cliente.",
+    "delivery": "La preparación, la descarga del emisor y la disponibilidad para el cliente son hechos distintos. Estas lecturas no acreditan entrega legal ni reconocimiento fiscal.",
+    "recovery": "La lectura ausente o denegada de un recibo no deshace una operación confirmada. Conserva la clave original y usa la recuperación admitida."
+  }
+}

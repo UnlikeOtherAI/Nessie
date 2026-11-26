@@ -5,7 +5,7 @@ import type { EditTaskChecklistBody, TaskChecklistRecord } from '@nessie/schemas
 import { useCreateTaskChecklist, useEditTaskChecklist, useTaskChecklist } from '../../../../facades/tasks/checklists'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAutosave } from '../../../../hooks/useAutosave'
-import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { Notice } from '../../../primitives/Notice'
 import { EmptyState } from '../../../shared/EmptyState'
 import { FormField } from '../../../shared/FormField'

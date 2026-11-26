@@ -1,0 +1,106 @@
+{
+  "invoice": {
+    "inventory": "Factures",
+    "detail": "Facture",
+    "title": "Facture {{number}}",
+    "gross": "Montant brut enregistré",
+    "balance": "Solde de facture enregistré",
+    "payments": "Encaissements enregistrés affectés",
+    "credits": "Avoirs affectés",
+    "due": "Reste à payer",
+    "balanceNote": "Seules les affectations natives enregistrées réduisent ce solde. Un avoir non affecté ne règle pas une facture."
+  },
+  "credit": {
+    "inventory": "Avoirs",
+    "detail": "Avoir",
+    "title": "Avoir {{number}}",
+    "gross": "Réduction brute",
+    "balance": "Utilisation enregistrée de l’avoir",
+    "allocated": "Affecté aux factures",
+    "refunds": "Remboursements enregistrés",
+    "available": "Disponible à affecter",
+    "balanceNote": "Il s’agit d’un avoir utilisable, pas d’argent reçu. Un remboursement enregistré consomme l’avoir sans réduire à nouveau le montant dû de la facture.",
+    "correction": "Correction",
+    "original": "Ouvrir la facture d’origine",
+    "lineNote": "Ce sont les réductions acceptées. Les quantités d’origine ne sont pas de nouvelles quantités vendues."
+  },
+  "filters": {
+    "all": "Tous les documents autorisés de l’équipe sélectionnée",
+    "reviewed_association": "Client choisi · regroupement vérifié",
+    "economic_debtor": "Client choisi · débiteur économique d’origine",
+    "clear": "Afficher tous les documents autorisés"
+  },
+  "coverage": {
+    "recorded": "Enregistrements natifs uniquement. Les comptes externes et les opérations non enregistrées ne sont pas évalués.",
+    "point": "Connu jusqu’au {{known}} ; effectif jusqu’au {{effective}} (UTC).",
+    "page": "Cette page limitée n’est ni un total financier ni une preuve d’exhaustivité des données externes."
+  },
+  "states": {
+    "pending": "Chargement des informations enregistrées…",
+    "denied": "Vous ne pouvez pas lire ces informations. Demandez l’accès Finance approprié dans cette équipe.",
+    "notFound": "Cet enregistrement n’est pas disponible dans l’équipe sélectionnée à ce moment de l’historique.",
+    "invalidRoute": "Cette référence de page ou ce filtre n’est plus valide. Reprenez la liste depuis le début.",
+    "history": "L’historique enregistré n’a pas pu être rapproché. Réessayez ou demandez une vérification au responsable financier.",
+    "limit": "Cet historique dépasse la limite de lecture prise en charge. Choisissez une date limite antérieure ou demandez de l’aide.",
+    "unavailable": "Ces informations n’ont pas pu être lues. Réessayez lorsque la source sera disponible."
+  },
+  "empty": {
+    "invoice": "Aucune facture n’est enregistrée dans cette vue.",
+    "credit": "Aucun avoir n’est enregistré dans cette vue.",
+    "filtered": "Aucun document enregistré ne correspond à ce filtre client exact."
+  },
+  "retry": "Relire",
+  "openDocument": "Ouvrir {{number}}",
+  "document": "Document et client historique",
+  "documentDate": "Date du document",
+  "dueDate": "Date d’échéance",
+  "missingDate": "Non enregistré",
+  "missingName": "Nom non enregistré",
+  "missingDescription": "Description non enregistrée",
+  "onPage": "Lignes sur cette page : {{count}}",
+  "page": "Page {{page}}",
+  "commercial": "Données commerciales historiques",
+  "historical": "Il s’agit des données conservées du document. Les noms et adresses actuels du CRM peuvent différer.",
+  "issuer": "Émetteur",
+  "customer": "Client d’origine",
+  "registration": "Immatriculation : {{value}}",
+  "taxIdentifier": "Identifiant fiscal : {{value}}",
+  "documentPayer": "Payeur nommé sur le document",
+  "payerNote": "Cela ne prouve pas qu’un paiement a été reçu de ce payeur.",
+  "associationChanged": "Le regroupement client vérifié diffère du débiteur d’origine. L’obligation d’origine n’a pas été transférée.",
+  "lines": "Lignes enregistrées",
+  "description": "Description",
+  "net": "Net",
+  "tax": "Taxe",
+  "noTax": "Aucune composante fiscale enregistrée",
+  "totals": {
+    "netAmount": "Total net",
+    "taxAmount": "Total des taxes",
+    "grossAmount": "Total brut"
+  },
+  "artifacts": {
+    "title": "Document figé",
+    "pdf": "Télécharger le PDF",
+    "html": "Ouvrir la copie privée imprimable",
+    "unavailable": "Aucun document figé n’est disponible dans cette vue.",
+    "pending": "Ouverture du document conservé…",
+    "failed": "Le document n’a pas pu être ouvert. Votre enregistrement financier est inchangé ; vous pouvez réessayer.",
+    "note": "Ouvrir ou télécharger une copie pour l’émetteur ne prouve pas sa mise à disposition du client ni sa remise."
+  },
+  "recovery": {
+    "title": "Résultat enregistré",
+    "check": "Vérifier le reçu d’origine",
+    "committed": "L’opération d’origine dispose d’un reçu validé dans cet historique.",
+    "unknown": "Aucun reçu validé n’est visible à cette date limite. L’opération peut encore être validée ; conservez la tentative d’origine.",
+    "readOnly": "Seule l’opération d’origine est vérifiée. Aucune action financière n’est répétée et aucun reçu n’est remplacé."
+  },
+  "help": {
+    "title": "Lire les documents natifs",
+    "history": "Les noms, adresses et montants acceptés du document sont des données historiques. Cette vue ne charge pas les profils CRM actuels.",
+    "invoice": "Le reste à payer est le brut enregistré moins les affectations actives d’encaissements et d’avoirs. Les affectations annulées sont exclues à la date limite choisie.",
+    "credit": "Un avoir corrige une facture d’origine. Émettre un avoir, l’affecter et enregistrer un remboursement sont des étapes distinctes.",
+    "association": "Le regroupement vérifié modifie l’emplacement du document dans la liste. Il ne transfère jamais la dette d’origine ni la valeur utilisable à un autre client.",
+    "delivery": "La préparation, le téléchargement par l’émetteur et la mise à disposition du client sont des faits distincts. Ces lectures ne prouvent ni remise légale ni reconnaissance fiscale.",
+    "recovery": "Une lecture de reçu absente ou refusée n’annule pas une opération validée. Conservez la clé d’origine et utilisez la procédure de récupération prise en charge."
+  }
+}

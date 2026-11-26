@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Żomm il-ktieb tal-flus tat-tim",
+    "text": [
+      "Agħżel it-tim tiegħek u iftaħ Finanzi → Kontijiet. Żid kont bil-munita u l-bilanċ tal-bidu, imbagħad irreġistra d-dħul u l-ħruġ fit-tranżazzjonijiet.",
+      "Ehmeż il-fajls oriġinali mal-irċevuti. Fir-rikonċiljazzjoni bankarja, importa rendikont u qabbel il-linji tiegħu mat-tranżazzjonijiet irreġistrati. Ir-rapporti juru t-totali għal kull munita."
+    ]
+  },
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [

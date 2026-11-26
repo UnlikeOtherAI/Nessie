@@ -314,3 +314,9 @@ Automated-review transport and format failures carry structural fallback reason
 keys. Conversation notices translate those application-authored reasons; genuine
 model-review reasons remain authored text. Approval-request card reasons are a
 separate presentation contract recorded in the conversation notice audit.
+
+Literal concatenated translation keys such as t('states.' + state) are checked as
+catalog subtrees. The literal prefix must have translated descendant leaves; missing
+prefixes still fail. A bare literal t('states.') is not a leaf and fails. Dynamic
+suffixes remain the caller's typed responsibility, while every locale must retain
+the complete leaf set and required interpolation tokens.

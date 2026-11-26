@@ -110,3 +110,9 @@ proves the player flow, not compatibility with an unavailable original recording
 `AUDIO_PREVIEW_BASELINE=1` captures the same states on the base revision.
 The runtime `test:document-recovery` Turbo gate checks media signing below the
 ordinary threshold and the existing isolation and signer-failure behavior.
+
+## Private source previews
+
+ViewableAttachment.privateContent optionally marks the entire portalled panel, including its filename and controls, with the existing data-nessie-private exclusion. Its overlay Back registration uses the translated generic Close preview label, so the filename does not escape through navigation. Ordinary callers retain their existing visibility. This is a browser observation/screenshot boundary, not a new server file grant or a sharing rule. Owners must retire the viewer when their current source authority/lease is lost; the marker does not extend it.
+
+Finance previews use the authenticated draft downloadPath plus freshly authorized metadata. Run the local headless test:e2e:attachment-privacy alias with ATTACHMENT_PRIVATE_EVIDENCE_DIR set to an absolute external directory. It checks actual page_inspect on ordinary/private portal states, filename/body exclusion, generic Back labels and focus restoration at1280/390. It captures only the private new state. The ordinary state is a positive observation control; no unchanged ordinary-screen screenshot is captured. The suite is authored and unexecuted until root records the reserved run.

@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { FinanceNativeTransportContextSchema, FinanceNativeTransportDocumentsSchema,
+  FinanceNativeMutationResultSchema, FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-transport'
+import { registerFinanceNativeRoutes, type FinanceNativeRouteOptions } from '../src/routes/finance-native.js'
+import { createFinanceNativeTransportServices } from '../src/services/finance-native-transport/services.js'
+import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
+import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
+import type { RouteDeps } from '../src/routes/types.js'
+
+const dbTest = financeNamespaceDbAvailable ? test : test.skip
+const appFor = (f: Awaited<ReturnType<typeof createFinanceNativeCoreFixture>>, options?: FinanceNativeRouteOptions) => {
+  const app = Fastify()
+  registerFinanceNativeRoutes(app, { prisma: f.prisma, requireActorContext: () => f.state.actor,
+    requireUserActor: () => true, allowedCorsOrigins: new Set(['https://nessie.test']),
+    config: { mode: 'local' }, parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
+    isJsonContentType: () => true } as unknown as RouteDeps, options)
+  return app
+}
+const headers = { origin: 'https://nessie.test', 'content-type': 'application/json' }
+
+dbTest('signed UOA current member discovers independent actions and configures without a view grant', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  const app = appFor(f); t.after(() => app.close())
+  const beforeRequests = f.human.state.signedRequests
+  const response = await app.inject('/api/finance/native/context')
+  assert.equal(response.statusCode, 200)
+  const context = FinanceNativeTransportContextSchema.parse(response.json().data)
+  assert.equal(context.teamId, f.team.id); assert.equal(context.ledger, null)
+  assert.ok(context.admittedActions.some(pair => pair.resourceType === 'finance_issuer' && pair.action === 'admin'))
+  assert.ok(!context.admittedActions.some(pair => pair.resourceType === 'finance_issuer' && pair.action === 'view'))
+  assert.equal(context.effects, 'unavailable')
+  // The shared authority fixture validates the real RSA-signed UOA assertions, original assurance and active team.
+  assert.ok(f.human.state.signedRequests > 0)
+  const configured = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  assert.equal(configured.statusCode, 200)
+  assert.ok(f.human.state.signedRequests > beforeRequests, 'writes prepare fresh signed UOA authority')
+  const first = FinanceNativeMutationResultSchema.parse(configured.json().data)
+  const replay = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  assert.deepEqual(replay.json().data, { receipt: first.receipt, replayed: true })
+  assert.equal((await app.inject('/api/finance/native/issuer?ledgerId=' + f.ledgerId)).statusCode, 403)
+  const after = FinanceNativeTransportContextSchema.parse((await app.inject('/api/finance/native/context')).json().data)
+  assert.deepEqual(after.ledger, { id: f.ledgerId })
+  assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.org.id } }), 0)
+})
+
+dbTest('strict original payload and selected-team snapshot are enforced through actual API registration', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.configure()
+  await f.grant({ resourceType: 'finance_invoice', action: 'view' })
+  const app = appFor(f); t.after(() => app.close())
+  const invalid = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers,
+    payload: { ...f.setup, authority: true } })
+  assert.equal(invalid.statusCode, 400); assert.equal(invalid.json().error.code, 'FINANCE_NATIVE_INVALID_REQUEST')
+  assert.doesNotMatch(invalid.body, /authority|Fixture/)
+  const read = await app.inject({ method: 'POST', url: '/api/finance/native/invoices/query', headers,
+    payload: { snapshot: { ledgerId: f.ledgerId } } })
+  assert.equal(read.statusCode, 200)
+  const documents = FinanceNativeTransportDocumentsSchema.parse(read.json().data)
+  assert.deepEqual(documents.page.documents, []); assert.equal(documents.coverage.disputes, 'unavailable')
+  assert.equal(documents.filter, null); assert.equal(documents.snapshot.teamId, f.team.id)
+  const hidden = await app.inject({ method: 'POST', url: '/api/finance/native/invoices/query', headers,
+    payload: { snapshot: { ledgerId: randomUUID() } } })
+  assert.equal(hidden.statusCode, 404)
+  const stale = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers,
+    payload: { ...f.setup, key: randomUUID() } })
+  assert.equal(stale.statusCode, 409); assert.equal(stale.json().error.code, 'FINANCE_NATIVE_STALE_ISSUER')
+})
+
+dbTest('response loss preserves committed receipt; recovery is read-only and requires only current resource view', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  const services = createFinanceNativeTransportServices(f.prisma)
+  const app = appFor(f, { services: { ...services, configureFinanceNativeIssuer: async (...args) => {
+    await services.configureFinanceNativeIssuer(...args)
+    throw Error('Lost response containing private source diagnostics')
+  } } }); t.after(() => app.close())
+  const lost = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  assert.equal(lost.statusCode, 503); assert.doesNotMatch(lost.body, /Lost response|private source/)
+  assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), 1)
+  const recoveryUrl = '/api/finance/native/operations/' + f.setup.key + '?ledgerId=' + f.ledgerId + '&action=issuer.configure'
+  assert.equal((await app.inject(recoveryUrl)).statusCode, 403)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const recovered = await app.inject(recoveryUrl)
+  assert.equal(recovered.statusCode, 200)
+  const result = FinanceNativeRecoveredOperationSchema.parse(recovered.json().data)
+  assert.equal(result.receipt?.key, f.setup.key); assert.equal(result.customerAvailability, 'not_asserted')
+  assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), 1)
+  const missing = await app.inject('/api/finance/native/operations/' + randomUUID()
+    + '?ledgerId=' + f.ledgerId + '&action=issuer.configure')
+  assert.equal(missing.json().data.receipt, null)
+})
+
+dbTest('current original revocation withholds a held service result', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.configure()
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const services = createFinanceNativeTransportServices(f.prisma)
+  const app = appFor(f, { services: { ...services, readFinanceNativeIssuer: async (...args) => {
+    const result = await services.readFinanceNativeIssuer(...args)
+    await f.prisma.uoaAssuranceCredential.update({ where: { id: f.human.identity.assuranceCredentialId },
+      data: { revokedAt: new Date() } })
+    return result
+  } } }); t.after(() => app.close())
+  const held = await app.inject('/api/finance/native/issuer?ledgerId=' + f.ledgerId)
+  assert.equal(held.statusCode, 403); assert.doesNotMatch(held.body, /Fixture|commercialProfile|accounts@/)
+  assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), 1)
+})
+
+dbTest('admitted create policy with absent writer remains unavailable and writes no obligation', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
+  await f.grant({ resourceType: 'finance_invoice', action: 'create' })
+  const { command } = await f.saveDraft()
+  const app = appFor(f); t.after(() => app.close())
+  const before = await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } })
+  const response = await app.inject({ method: 'POST', url: '/api/finance/native/invoices', headers, payload: command })
+  assert.equal(response.statusCode, 503); assert.equal(response.json().error.code, 'FINANCE_NATIVE_UNAVAILABLE')
+  assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } }), before)
+  assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 0)
+})
+
+dbTest('current pilot refusal and approval-required policy stay distinct from native availability', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
+  await f.grant({ resourceType: 'finance_invoice', action: 'create' }, f.actor.actor.actorId,
+    { requiresApproval: true })
+  const { command } = await f.saveDraft()
+  const app = appFor(f); t.after(() => app.close())
+  const approval = await app.inject({ method: 'POST', url: '/api/finance/native/invoices', headers, payload: command })
+  assert.equal(approval.statusCode, 403); assert.equal(approval.json().error.code, 'FINANCE_NATIVE_APPROVAL_REQUIRED')
+  await f.prisma.user.update({ where: { id: f.actor.actor.actorId }, data: { superAdmin: false } })
+  const pilot = await app.inject('/api/finance/native/context')
+  assert.equal(pilot.statusCode, 403); assert.equal(pilot.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
+})
+
+dbTest('operation-id read uses its own action view and preserves exact snapshot absence, never key substitution', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  const accepted = await f.configure()
+  const app = appFor(f); t.after(() => app.close())
+  const path = '/api/finance/native/operation-ids/' + accepted.receipt.id + '?ledgerId=' + f.ledgerId
+  assert.equal((await app.inject(path)).statusCode, 403)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const current = await app.inject(path)
+  assert.equal(current.statusCode, 200)
+  assert.deepEqual(current.json().data.receipt, accepted.receipt)
+  assert.equal(current.json().data.absence, null)
+  const before = await app.inject(path + '&throughSequence=0')
+  assert.equal(before.statusCode, 200)
+  assert.equal(before.json().data.receipt, null)
+  assert.equal(before.json().data.absence, 'no_committed_receipt_in_snapshot')
+  const wrongIdentity = await app.inject('/api/finance/native/operation-ids/' + f.setup.key + '?ledgerId=' + f.ledgerId)
+  assert.equal(wrongIdentity.statusCode, 404, 'an attempt key is not an operation id')
+})
+
+dbTest('canonical bounded series inventory uses current issuer view independently of configuration authority', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
+  const app = appFor(f); t.after(() => app.close())
+  const path = '/api/finance/native/series?ledgerId=' + f.ledgerId
+  assert.equal((await app.inject(path)).statusCode, 403)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const read = await app.inject(path)
+  assert.equal(read.statusCode, 200)
+  assert.equal(read.json().data.length, 1)
+  assert.equal(read.json().data[0].id, f.series.seriesId)
+  assert.equal(read.json().data[0].nextNumber, '1')
+})
+
+dbTest('UUID spelling cannot lose a committed response or change the original exact command hash', async t => {
+  const f = await createFinanceNativeCoreFixture(); t.after(f.close)
+  const app = appFor(f); t.after(() => app.close())
+  const command = { ...f.setup, ledgerId: f.setup.ledgerId.toUpperCase(), key: f.setup.key.toUpperCase() }
+  const response = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: command })
+  assert.equal(response.statusCode, 200)
+  const accepted = FinanceNativeMutationResultSchema.parse(response.json().data)
+  assert.equal(accepted.receipt.ledgerId, f.ledgerId)
+  assert.equal(accepted.receipt.key, f.setup.key)
+  assert.equal((await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: command }))
+    .json().data.replayed, true)
+  await f.grant({ resourceType: 'finance_issuer', action: 'view' })
+  const recovered = await app.inject('/api/finance/native/operations/' + command.key
+    + '?ledgerId=' + command.ledgerId + '&action=issuer.configure')
+  assert.equal(recovered.statusCode, 200)
+  assert.deepEqual(recovered.json().data.receipt, accepted.receipt)
+  const changed = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
+  assert.equal(changed.statusCode, 409)
+  assert.equal(changed.json().error.code, 'FINANCE_NATIVE_OPERATION_COLLISION')
+})

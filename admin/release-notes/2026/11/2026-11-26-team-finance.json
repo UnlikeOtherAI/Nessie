@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Work with saved team finances",
+  "changes": [
+    "Open Finance to work with the selected team’s invoice drafts and client references.",
+    "Add cash accounts in the selected team, record transactions and transfers, and keep the original expense receipt.",
+    "Match bank statement lines to recorded transactions, post recurring entries and view income and spending by currency."
+  ]
+}

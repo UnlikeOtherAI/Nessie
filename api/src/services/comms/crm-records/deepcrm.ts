@@ -13,7 +13,7 @@ import { z } from 'zod'
 import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
 import { CrmRecordError, schemaFingerprint, type CrmRecordProvider } from './provider.js'
 
-import { deepCrmPayload as payload, deepCrmMutation } from './deepcrm-transport.js'
+import { deepCrmPayload as payload, deepCrmMutation, deepCrmCreateAdmission } from './deepcrm-transport.js'
 import { clientOpeningHoursJsonSchema, openingHoursJsonSchemaMatches } from './profile-definitions.js'
 import { CustomerProviderError } from '@nessie/team-admin'
 
@@ -87,7 +87,6 @@ export const createDeepCrmRecordProvider = (input: {
   const mutate = deepCrmMutation(input.call)
   const loadSchema = async () => {
     const result = await input.call('crm_schema_get', { object_type: input.objectType })
-    if (result.isError) throw new CrmRecordError(503, 'CRM_SCHEMA_UNAVAILABLE')
     const object = ObjectSchema.parse(payload(result))
     if (
       object.slug !== input.objectType ||
@@ -219,7 +218,7 @@ export const createDeepCrmRecordProvider = (input: {
     for (const key of redactedKeys) delete values[key]
     return CrmRecordSchema.parse({
       id: parsed.id,
-      displayName: parsed.display_name,
+      displayName: redactedKeys.includes(current.nameField) ? parsed.id : parsed.display_name,
       version: String(parsed.version),
       values,
       redactedKeys,
@@ -312,8 +311,16 @@ export const createDeepCrmRecordProvider = (input: {
   }
   return {
     schema,
+    createAdmission: () => deepCrmCreateAdmission(input.call, input.objectType),
     async list({ query, cursor, limit, recordState }) {
-      await schema()
+      const current = await schema()
+      const primary = current.attributes.find((attribute) => attribute.slug === current.nameField)
+      if (query && (!primary || primary.is_multi || !['text', 'personal_name'].includes(primary.type)))
+        throw new CrmRecordError(409, 'CRM_SEARCH_UNSUPPORTED')
+      // Explicit attributes participate in native policy admission and row membership.
+      // The global text index can contain names that this viewer cannot read.
+      const filter = query ? { attribute: current.nameField, op: 'contains',
+        value: primary?.type === 'personal_name' ? { full: query } : query } : undefined
       const page = Page.parse(
         payload(
           await input.call('crm_records_query', {
@@ -321,7 +328,7 @@ export const createDeepCrmRecordProvider = (input: {
             record_state: recordState ?? 'active',
             limit,
             ...(cursor ? { cursor } : {}),
-            ...(query ? { filter: { text: query } } : {}),
+            ...(filter ? { filter } : {}),
           }),
         ),
       )

@@ -11,6 +11,7 @@ import { useViewport } from '../hooks/useViewport'
 import { useHelpRailMode, useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { siteAgentOffersRoute, siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { nativeChromeOverlayOwner } from '../navigation/full-bleed-layers'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import { createSiteAgentRailStore } from './site-agent-rail-store'
@@ -47,6 +48,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const [initialMode] = useState(routeMode)
   const { mode, setMode: rememberMode } = useHelpRailMode(initialMode, location.pathname)
   const [chatOpen, setChatOpen] = useState(false)
+  const [overlayRequest, setOverlayRequest] = useState<{ owner: symbol | null } | null>(null)
   const [actionHidden, setActionHidden] = useState(false)
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
@@ -68,6 +70,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
+    setOverlayRequest({ owner: nativeChromeOverlayOwner() })
     latest.current.setMode(next)
     const rail = currentRail()
     if (rail) rail.show()
@@ -133,10 +136,11 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     // Dismissal belongs to the host even when admission has not created an SDK handle.
     setChatOpen(false)
     setActionHidden(false)
+    setOverlayRequest(null)
     handle.current?.close()
   }
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, globalRail: true,
+    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, overlayRequest, globalRail: true,
     railStore: store,
     // Admission, then the SDK: Chat shows one wait until both have arrived, and Retry asks for whichever failed.
     connection: !admitted ? { loading: pilot.isFetching, retry: () => { void pilot.refetch() } }

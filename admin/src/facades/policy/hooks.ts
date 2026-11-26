@@ -8,13 +8,12 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useIsSuperAdmin } from '../auth/hooks'
 import { usePagedList } from '../pagination/usePagedList'
 import { policyKeys } from './keys'
+import { policyRuleBody, type CreateRuleInput } from './form'
 
 export const PolicyDirectoryRuleSchema = PolicyRuleResponseSchema.extend({
   defaultRule: z.enum(['protected', 'restored']).nullable(),
 })
 export type PolicyRule = z.infer<typeof PolicyDirectoryRuleSchema>
-type CreateRuleInput = { resourceType: string; action: string; effect: string;
-  bindings: Array<{ actorType: string; actorId: string }> }
 
 export const usePolicyRules = () => usePagedList<PolicyRule>({
   preferenceKey: 'policy-rules', enabled: useIsSuperAdmin(),
@@ -28,9 +27,7 @@ export const useCreatePolicyRule = () => {
   return useMutation({
     mutationFn: (input: CreateRuleInput) => {
       if (!permitted || !me) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
-      return api.post('/api/policy/rules', {
-        scope: 'organization', scopeId: me.context.organizationId, ...input, priority: 100,
-      })
+      return api.post('/api/policy/rules', policyRuleBody(input, me.context))
     },
     onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },
   })

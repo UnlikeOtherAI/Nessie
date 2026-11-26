@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Das Kassenbuch des Teams führen",
+    "text": [
+      "Wählen Sie Ihr Team und öffnen Sie Finanzen → Konten. Legen Sie ein Konto mit Währung und Anfangssaldo an. Erfassen Sie unter Transaktionen Einnahmen und Ausgaben.",
+      "Hängen Sie unter Belege die Originaldateien an. Importieren Sie im Bankabgleich einen Auszug und ordnen Sie seine Zeilen den Buchungen zu. Berichte zeigen die Summen je Währung."
+    ]
+  },
   "purpose": {
     "title": "Wofür es da ist",
     "text": [

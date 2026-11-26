@@ -16,10 +16,11 @@ import { taskKeys } from './keys'
 /** How many of an epic's tickets one page shows before *Show more tickets*. */
 export const EPIC_TICKETS_PAGE_SIZE = 25
 
-/** The search a picker runs: a board's epics, or its tickets in no epic. */
+/** Explicit search filters. Omitted board/type includes all entitled tickets in the selected team. */
 export type TicketSearch = {
-  boardId: string
-  isEpic: boolean
+  boardId?: string
+  isEpic?: boolean
+  includeArchived?: boolean
   /** `none`: only tickets that are in no epic (*Add existing…*). */
   parentTaskId?: 'none'
 }
@@ -58,7 +59,8 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
   const path = search
     ? searchPath({
         boardId: search.boardId,
-        isEpic: String(search.isEpic),
+        includeArchived: search.includeArchived === undefined ? undefined : String(search.includeArchived),
+        isEpic: search.isEpic === undefined ? undefined : String(search.isEpic),
         parentTaskId: search.parentTaskId,
         query,
         limit: String(EPIC_TICKETS_PAGE_SIZE),

@@ -1,0 +1,254 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { nativeReadDbAvailable, nativeReadFixture } from './finance-native-read.fixture.js'
+import { verifyFinanceNativeDocumentEvidence } from '../src/services/finance-native-core/evidence.js'
+import { createIntlFinanceScheduleCalendar } from '../src/services/finance-schedule/index.js'
+
+const dbTest = nativeReadDbAvailable ? test : test.skip
+const amounts = (value: { amount: string }) => value.amount
+
+dbTest('selected team readers need no Xero or CRM lookup and ignore ambient project narrowing', async t => {
+  const n = await nativeReadFixture(t), other = await nativeReadFixture(t)
+  const a = await n.invoice(), foreign = await other.invoice()
+  const siblingLedgerId = randomUUID()
+  await n.client.query('INSERT INTO finance_native_ledgers(id,organization_id,team_id) VALUES($1,$2,$3)',
+    [siblingLedgerId, n.f.org.id, n.f.sibling.id])
+  const actor = { ...n.actor, tenant: { ...n.actor.tenant, projectId: randomUUID() } }
+  const page = await n.reads.listDocuments(actor, { snapshot: n.snapshot, kind: 'invoice' })
+  assert.deepEqual(page.page.documents.map(value => value.id), [a.id])
+  assert.equal(page.labels, 'historical_document_evidence')
+  assert.equal(page.coverage.basis, 'native_recorded_only')
+  assert.equal(page.coverage.externalBooks, 'not_assessed')
+  assert.equal(page.page.coverage, 'exhausted')
+  await assert.rejects(n.reads.getDocument(actor, { snapshot: n.snapshot, kind: 'invoice', documentId: foreign.id }),
+    { code: 'not_found' })
+  await assert.rejects(n.reads.listDocuments(actor, { snapshot: other.snapshot, kind: 'invoice' }), { code: 'not_found' })
+  await assert.rejects(n.reads.listDocuments(actor, { snapshot: n.snapshot, kind: 'invoice', filter: {
+    basis: 'reviewed_association', client: other.f.reference } }), { code: 'invalid_request' })
+  await assert.rejects(n.reads.listDocuments(actor, { snapshot: { ledgerId: siblingLedgerId }, kind: 'invoice' }),
+    { code: 'not_found' })
+  const foreignSettlement = await other.settlement()
+  await assert.rejects(n.reads.getSourceCapacity(actor, { snapshot: n.snapshot,
+    source: { kind: 'settlement', settlementId: foreignSettlement.id } }), { code: 'not_found' })
+  assert.equal(await n.f.prisma.financeBooksBinding.count({ where: { teamId: n.f.team.id } }), 0)
+})
+
+dbTest('exact invoice balance includes active allocations once and excludes future reversal at every pinned boundary', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), payment = await n.settlement()
+  const paid = await n.allocate(a.id, payment.id, '50.00')
+  const credit = await n.credit(a, ['16.67', '3.33', '20.00'])
+  let balance = await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id })
+  assert.equal(amounts(balance.balance.outstanding), '70.00', 'unallocated credit does not reduce due')
+  await n.allocate(a.id, credit.id, '20.00', 'credit')
+  const before = await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id })
+  assert.equal(amounts(before.balance.outstanding), '50.00')
+  await n.reverse(paid.id)
+  balance = await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id })
+  assert.equal(amounts(balance.balance.outstanding), '100.00')
+  assert.equal(balance.allocations.length, 2, 'original allocation evidence remains present')
+  const atSequence = await n.reads.getInvoiceBalance(n.actor, {
+    snapshot: before.coverage.point, invoiceId: a.id })
+  assert.deepEqual(atSequence.balance, before.balance)
+  const atEffective = await n.reads.getInvoiceBalance(n.actor, { snapshot: { ...n.snapshot,
+    effectiveThrough: '2026-01-06T23:59:59.999Z' }, invoiceId: a.id })
+  assert.equal(amounts(atEffective.balance.outstanding), '50.00', 'a future-effective reversal cannot subtract past payment')
+})
+
+dbTest('full credit, paid cash, reusable credit and observed refund remain separate once across reversal', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), payment = await n.settlement('50.00')
+  await n.allocate(a.id, payment.id, '50.00')
+  const credit = await n.credit(a, ['100.00', '20.00', '120.00'])
+  const allocation = await n.allocate(a.id, credit.id, '70.00', 'credit')
+  const source = { kind: 'credit' as const, creditId: credit.id }
+  const beforeRefund = await n.reads.getSourceCapacity(n.actor, { snapshot: n.snapshot, source })
+  assert.equal(amounts(beforeRefund.capacity.available), '50.00')
+  await n.refund(credit.id, '50.00', 'credit')
+  const capacity = await n.reads.getSourceCapacity(n.actor, { snapshot: n.snapshot, source })
+  assert.equal(amounts(capacity.capacity.original), '120.00')
+  assert.equal(amounts(capacity.capacity.activeAllocated), '70.00')
+  assert.equal(amounts(capacity.capacity.recordedRefunds), '50.00')
+  assert.equal(amounts(capacity.capacity.available), '0.00')
+  const balance = await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id })
+  assert.equal(amounts(balance.balance.outstanding), '0.00')
+  assert.equal(amounts(balance.balance.activePayments), '50.00')
+  assert.equal(amounts(balance.balance.activeCredits), '70.00')
+  assert.equal((await n.reads.getSourceCapacity(n.actor, { snapshot: beforeRefund.coverage.point, source }))
+    .capacity.available.amount, '50.00', 'later refund cannot change the original point')
+  await n.reverse(allocation.id)
+  const reversed = await n.reads.getSourceCapacity(n.actor, { snapshot: n.snapshot, source })
+  assert.equal(amounts(reversed.capacity.available), '70.00')
+  assert.equal(amounts(reversed.capacity.recordedRefunds), '50.00')
+  assert.equal((await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id }))
+    .balance.outstanding.amount, '70.00')
+})
+
+dbTest('reusable cash capacity counts allocations/refunds once and does not treat third-party payer as debtor', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), payment = await n.settlement()
+  const allocation = await n.allocate(a.id, payment.id, '120.00')
+  await n.refund(payment.id, '30.00')
+  const source = { kind: 'settlement' as const, settlementId: payment.id }
+  const used = await n.reads.getSourceCapacity(n.actor, { snapshot: n.snapshot, source })
+  assert.equal(used.capacity.available.amount, '0.00')
+  assert.deepEqual(used.compatibility.economicDebtor, n.f.reference)
+  assert.ok('payer' in used.record.value && used.record.value.payer.reference === null)
+  await n.reverse(allocation.id)
+  const reversed = await n.reads.getSourceCapacity(n.actor, { snapshot: n.snapshot, source })
+  assert.equal(reversed.capacity.available.amount, '120.00')
+  assert.equal(reversed.capacity.recordedRefunds.amount, '30.00')
+  const past = await n.reads.getSourceCapacity(n.actor, { snapshot: { ...n.snapshot,
+    effectiveThrough: '2026-01-05T23:59:59.999Z' }, source })
+  assert.equal(past.capacity.available.amount, '30.00', 'future reversal/refund are absent from this effective cut')
+})
+
+dbTest('known-late reversal is absent even when its effective date and sequence are inside the requested point', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), payment = await n.settlement()
+  const allocation = await n.allocate(a.id, payment.id, '50.00')
+  // Immutable knownAt is server-owned. Cross a real clock boundary instead of rewriting its evidence.
+  await n.client.query('SELECT pg_sleep(0.01)')
+  const reversal = await n.reverse(allocation.id)
+  assert.ok(reversal.knownAt > allocation.receipt.knownAt)
+  const past = await n.reads.getInvoiceBalance(n.actor, { snapshot: { ...n.snapshot,
+    throughSequence: reversal.sequence, knownThrough: allocation.receipt.knownAt }, invoiceId: a.id })
+  assert.equal(past.balance.outstanding.amount, '70.00')
+  assert.equal(past.allocations[0]?.reversal, null)
+  assert.equal((await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id }))
+    .balance.outstanding.amount, '120.00')
+})
+
+dbTest('inconsistent historical capacity refuses instead of clamping a backdated replay', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), payment = await n.settlement()
+  const original = await n.allocate(a.id, payment.id, '120.00')
+  await n.reverse(original.id)
+  // Raw seed deliberately bypasses a future writer's historical-admission guard, while current totals still conserve.
+  await n.allocate(a.id, payment.id, '120.00')
+  const snapshot = { ...n.snapshot, effectiveThrough: '2026-01-05T23:59:59.999Z' }
+  await assert.rejects(n.reads.getInvoiceBalance(n.actor, { snapshot, invoiceId: a.id }), { code: 'invalid_history' })
+  await assert.rejects(n.reads.getSourceCapacity(n.actor, { snapshot,
+    source: { kind: 'settlement', settlementId: payment.id } }), { code: 'invalid_history' })
+})
+
+dbTest('reviewed remap changes explicit grouping only; debtor, due and source compatibility remain immutable', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), b = await n.invoice(undefined, 'record-2')
+  const credit = await n.credit(a, ['16.67', '3.33', '20.00'])
+  const before = await n.reads.getDocument(n.actor, { snapshot: n.snapshot, kind: 'invoice', documentId: a.id })
+  await n.remap(a.id, 'record-2')
+  const clientB = { ...n.f.reference, nativeRecordId: 'record-2' }
+  const grouped = await n.reads.listDocuments(n.actor, { snapshot: n.snapshot, kind: 'invoice', filter: {
+    basis: 'reviewed_association', client: clientB } })
+  assert.deepEqual(grouped.page.documents.map(value => value.id).sort(), [a.id, b.id].sort())
+  const economic = await n.reads.listDocuments(n.actor, { snapshot: n.snapshot, kind: 'invoice', filter: {
+    basis: 'economic_debtor', client: clientB } })
+  assert.deepEqual(economic.page.documents.map(value => value.id), [b.id])
+  const detail = await n.reads.getDocument(n.actor, { snapshot: n.snapshot, kind: 'invoice', documentId: a.id })
+  assert.deepEqual(detail.document.value.economicDebtor, n.f.reference)
+  assert.deepEqual(detail.document.value.association.client, clientB)
+  assert.equal(detail.document.value.content.billTo.commercial.legalName?.value, 'Accepted document name')
+  assert.equal((await n.reads.getDocument(n.actor, { snapshot: before.coverage.point,
+    kind: 'invoice', documentId: a.id })).document.value.association.revision, 1)
+  const capacity = await n.reads.getSourceCapacity(n.actor, { snapshot: n.snapshot,
+    source: { kind: 'credit', creditId: credit.id } })
+  assert.deepEqual(capacity.compatibility.economicDebtor, n.f.reference)
+  assert.equal(capacity.capacity.available.amount, '20.00')
+  assert.equal((await n.reads.getInvoiceBalance(n.actor, { snapshot: n.snapshot, invoiceId: a.id }))
+    .balance.outstanding.amount, '120.00')
+})
+
+dbTest('document cursor pins exact source, filters, page size and sequence across a later commit', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice(), b = await n.invoice()
+  const query = { snapshot: n.snapshot, kind: 'invoice' as const, limit: 1 }
+  const first = await n.reads.listDocuments(n.actor, query)
+  assert.ok(first.nextCursor)
+  const late = await n.invoice()
+  const second = await n.reads.listDocuments(n.actor, { ...query, cursor: first.nextCursor })
+  assert.equal(second.nextCursor, null)
+  assert.deepEqual([first.page.documents[0]!.id, second.page.documents[0]!.id], [a.id, b.id].sort())
+  assert.equal(second.snapshot.throughSequence, first.snapshot.throughSequence)
+  assert.ok(!second.page.documents.some(value => value.id === late.id))
+  for (const changed of [{ limit: 2 }, { kind: 'credit' as const }, { filter: {
+    basis: 'economic_debtor' as const, client: n.f.reference } }, { snapshot: { ...n.snapshot, throughSequence: '1' } }])
+    await assert.rejects(n.reads.listDocuments(n.actor, { ...query, ...changed, cursor: first.nextCursor }),
+      { code: 'invalid_cursor' })
+})
+
+dbTest('committed receipts, operation readback and event pages retain original IDs and bounded native coverage', async t => {
+  const n = await nativeReadFixture(t), a = await n.invoice()
+  const receipt = await n.reads.getReceipt(n.actor, { snapshot: n.snapshot, key: a.receipt.key })
+  assert.ok(receipt.receipt)
+  assert.equal(receipt.receipt.id, a.receipt.id)
+  assert.equal(receipt.receipt.inputHash, a.receipt.inputHash)
+  assert.equal(receipt.receipt.resultId, a.id)
+  const operation = await n.reads.getOperation(n.actor, { snapshot: n.snapshot, operationId: a.receipt.id })
+  assert.deepEqual(operation.receipt, receipt.receipt)
+  assert.equal((await n.reads.getReceipt(n.actor, { snapshot: { ...n.snapshot,
+    throughSequence: (BigInt(a.receipt.sequence) - 1n).toString() }, key: a.receipt.key })).receipt, null)
+  const first = await n.reads.listEvents(n.actor, { snapshot: n.snapshot, limit: 2 })
+  assert.equal(first.page.coverage, 'page'); assert.ok(first.nextCursor)
+  const second = await n.reads.listEvents(n.actor, { snapshot: n.snapshot, limit: 2, cursor: first.nextCursor })
+  assert.equal(second.page.coverage, 'exhausted')
+  assert.deepEqual([...first.page.events, ...second.page.events].map(event => event.sequence), ['1', '2', '3', '4'])
+  assert.equal(second.page.events.at(-1)?.operationId, a.receipt.id)
+  const zero = await n.reads.listEvents(n.actor, { snapshot: { ...n.snapshot, throughSequence: '0' } })
+  assert.deepEqual(zero.page.events, [])
+  await assert.rejects(n.reads.listEvents(n.actor, { snapshot: { ...n.snapshot,
+    throughSequence: '9223372036854775807' } }), { code: 'invalid_boundary' })
+})
+
+dbTest('schedule adapter reuses recorded history and exact currencies but withholds missing dispute coverage', async t => {
+  const n = await nativeReadFixture(t, false), a = await n.invoice(), payment = await n.settlement()
+  const allocation = await n.allocate(a.id, payment.id, '50.00')
+  await n.invoice(['100.00', '0.00', '100.00'], 'record-2', 'EUR')
+  await n.refund(payment.id, '30.00')
+  const calendar = createIntlFinanceScheduleCalendar()
+  const cutoff = new Date().toISOString(), date = cutoff.slice(0, 10)
+  const next = new Date(Date.parse(date + 'T00:00:00.000Z') + 86400000).toISOString().slice(0, 10)
+  const request = { snapshot: n.snapshot, scheduleAsOfInstant: cutoff,
+    calendar: { timeZone: 'UTC', tzdbVersion: calendar.tzdbVersion, ruleVersion: 'iso8601-calendar-v1' as const },
+    buckets: [{ id: 'today', start: date, end: next }] }
+  const read = await n.reads.getSchedule(n.actor, request, calendar)
+  const replay = await n.reads.getSchedule(n.actor, { ...request, snapshot: read.coverage.point }, calendar)
+  assert.equal(read.output.inputDigest, replay.output.inputDigest)
+  assert.equal(read.input.events.filter(event => event.kind === 'payment').length, 1)
+  assert.equal(read.input.events.some(event => event.eventId.startsWith(allocation.receipt.id)), true)
+  assert.equal(read.input.events.some(event => event.kind === 'dispute'), false)
+  assert.equal(read.input.sources[0]?.components.dispute.state, 'unavailable')
+  assert.deepEqual(read.input.events.filter(event => event.kind === 'principal').map(event => event.gross.currency).sort(),
+    ['EUR', 'GBP'])
+  assert.equal(read.output.reconciliation.state, 'incomplete')
+  assert.equal(read.output.reconciliation.currencies, null)
+  assert.equal(read.output.state, 'unavailable')
+  assert.deepEqual(read.unavailableComponents, ['native_dispute_history'])
+  assert.ok(read.output.contributions.every(value => value.outstanding === null))
+  await assert.rejects(n.reads.getSchedule(n.actor, { ...request,
+    calendar: { ...request.calendar, tzdbVersion: 'unavailable-fixture-version' } }, calendar),
+  { code: 'source_unavailable' })
+  await assert.rejects(n.reads.getSchedule(n.actor, { ...request,
+    snapshot: { ...n.snapshot, knownThrough: '2026-01-01T00:00:00.000Z' } }, calendar), { code: 'invalid_boundary' })
+})
+
+
+dbTest('stored full evidence preserves supported facts, immutable issuer profile, hold and non-delivery state', async t => {
+  const n = await nativeReadFixture(t), invoice = await n.invoice()
+  const credit = await n.credit(invoice, ['16.67', '3.33', '20.00'])
+  for (const document of [invoice, credit]) {
+    const row = (await n.client.query('SELECT e.*,v.commercial_profile FROM finance_native_document_evidence e ' +
+      'JOIN finance_native_documents d ON d.ledger_id=e.ledger_id AND d.id=e.document_id ' +
+      'JOIN finance_native_issuer_versions v ON v.ledger_id=d.ledger_id AND v.issuer_id=d.issuer_id ' +
+      'AND v.version=d.issuer_version WHERE e.ledger_id=$1 AND e.document_id=$2', [n.ledgerId, document.id])).rows[0]
+    assert.deepEqual(row.rules, document.evidence.rules)
+    assert.deepEqual(row.commercial_profile, document.issuer.commercialProfile)
+    assert.deepEqual(verifyFinanceNativeDocumentEvidence({ documentId: row.document_id, operationId: row.operation_id,
+      rules: row.rules, evidenceHash: row.evidence_hash,
+      minimumRetainThrough: row.minimum_retain_through.toISOString().slice(0, 10),
+      legalHold: row.legal_hold, preparation: row.preparation }), document.evidence)
+    assert.equal(row.legal_hold, true)
+    assert.equal(row.preparation.customerAvailability, 'not_evidenced')
+    for (const statement of ['UPDATE finance_native_document_evidence SET legal_hold=false WHERE document_id=$1',
+      'DELETE FROM finance_native_document_evidence WHERE document_id=$1'])
+      await assert.rejects(n.client.query(statement, [document.id]), error => error instanceof Error
+        && 'code' in error && error.code === 'P0001')
+    const recovered = await n.reads.getReceipt(n.actor, { snapshot: n.snapshot, key: document.receipt.key })
+    assert.equal(recovered.receipt?.id, document.receipt.id)
+    assert.equal(recovered.receipt?.inputHash, document.receipt.inputHash)
+  }
+})

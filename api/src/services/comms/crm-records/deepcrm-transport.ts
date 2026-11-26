@@ -1,12 +1,14 @@
 import type { McpToolResult } from '@nessie/mcp-client'
 import { z } from 'zod'
 import type { DeepCrmHumanCall } from '@nessie/mcp-manage'
-import { CrmRecordError, type CrmProviderMutation } from './provider.js'
+import { CrmRecordError, type CrmProviderMutation, type CrmProviderCreateAdmission } from './provider.js'
 
-export const deepCrmPayload = (result: McpToolResult): unknown => {
+export const deepCrmPayload = (result: McpToolResult, createAdmission = false): unknown => {
   if (result.isError) {
     const parsed = z.object({ code: z.string() }).safeParse(result.structuredContent)
     const code = parsed.success ? parsed.data.code : ''
+    if (createAdmission && ['TOOL_NOT_FOUND', 'UNKNOWN_TOOL', 'METHOD_NOT_FOUND'].includes(code))
+      throw new CrmRecordError(409, 'CRM_CREATE_ADMISSION_UNSUPPORTED')
     if (code === 'DUPLICATE_FOUND') throw new CrmRecordError(409, 'CRM_DUPLICATE_FOUND')
     if (code === 'DELETE_RESTRICTED') throw new CrmRecordError(409, 'CRM_DELETE_RESTRICTED')
     if (code === 'RESTORE_CONFLICT') throw new CrmRecordError(409, 'CRM_RESTORE_CONFLICT')
@@ -19,6 +21,25 @@ export const deepCrmPayload = (result: McpToolResult): unknown => {
         : status === 400 ? 'CRM_FIELD_VALUE_INVALID' : 'CRM_UPSTREAM_ERROR')
   }
   return result.structuredContent
+}
+
+const CreateAdmission = z.object({
+  object_type_id: z.string().uuid(),
+  schema_version: z.number().int().nonnegative(),
+  create: z.enum(['allowed', 'approval_required', 'denied']),
+  observed_at: z.string().datetime({ offset: true }),
+}).strict()
+
+/** Uses the same signed human call and payload classifier as all canonical CRM reads.
+ * Approval/elicitation errors cannot stand in for a complete object-bound policy observation.
+ */
+export const deepCrmCreateAdmission = async (call: DeepCrmHumanCall,
+  objectType: string): Promise<CrmProviderCreateAdmission> => {
+  const result = await call('crm_record_create_admission', { object_type: objectType })
+  if (result.resultType === 'input_required') throw new CrmRecordError(503, 'CRM_CREATE_ADMISSION_UNAVAILABLE')
+  const value = CreateAdmission.parse(deepCrmPayload(result, true))
+  return { objectId: value.object_type_id, schemaVersion: value.schema_version,
+    create: value.create, observedAt: value.observed_at }
 }
 
 /** One native result/approval boundary for record, definition and relation writes. */

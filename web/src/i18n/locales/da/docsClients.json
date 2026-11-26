@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Før teamets kassebog",
+    "text": [
+      "Vælg dit team, og åbn Økonomi → Konti. Tilføj en konto med valuta og startsaldo, og registrer indtægter og udgifter under Transaktioner.",
+      "Vedhæft originalfiler under Bilag. Importér et kontoudtog under Bankafstemning, og knyt linjerne til de registrerede posteringer. Rapporterne viser totaler pr. valuta."
+    ]
+  },
   "purpose": {
     "title": "Hvad det er til",
     "text": [

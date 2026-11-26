@@ -1,0 +1,200 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, agentWorkingInTeamWhere } from '@nessie/db'
+import { matchesActorAuthorityReference, AgentIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { consumeActorHumanAuthority, isExplicitToolGranted, prepareDerivedActorHumanAuthority,
+  prepareSavedActorHumanAuthority } from '@nessie/runtime'
+import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsumedFinanceNativeSourceDelivery,
+  recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, matchesConsumedFinanceNativeSourceSelection,
+  type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
+import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
+import { checkPolicy } from './policy.js'
+import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
+import { financePolicyActor, requireFinanceHumanAccess, type FinanceAuthorityReject } from './finance-authority.js'
+
+type Db = PrismaClient | Prisma.TransactionClient
+export type FinanceNativeRequirement =
+  | { resourceType: 'finance_issuer'; action: 'view' | 'admin' }
+  | { resourceType: 'finance_invoice'; action: 'view' | 'create' | 'assign' | 'edit' }
+  | { resourceType: 'finance_credit'; action: 'view' | 'create' }
+  | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
+  | { resourceType: 'finance_forecast'; action: 'view' | 'create' }
+  | { resourceType: 'finance_cash'; action: 'view' | 'create' | 'link' }
+
+const actions = {
+  finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
+  finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
+  finance_forecast: ['view', 'create'], finance_cash: ['view', 'create', 'link'],
+} as const
+export type FinanceNativeAccessReason = 'scope_not_found' | 'authority_denied' | 'authority_unavailable'
+  | 'pilot_denied' | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'
+  | 'disclosure_unrepresentable'
+
+/** Structural refusal only: never a document name, hidden count or provider diagnostic. */
+export class FinanceNativeAccessError extends Error {
+  readonly status: 'not_found' | 'denied' | 'unavailable'
+  readonly statusCode: 403 | 404 | 503
+  constructor(readonly reason: FinanceNativeAccessReason) {
+    super('FINANCE_NATIVE_' + reason.toUpperCase())
+    this.name = 'FinanceNativeAccessError'
+    this.status = reason === 'scope_not_found' ? 'not_found'
+      : reason === 'authority_unavailable' || reason === 'disclosure_unrepresentable' ? 'unavailable' : 'denied'
+    this.statusCode = this.status === 'not_found' ? 404 : this.status === 'unavailable' ? 503 : 403
+  }
+}
+const fail = (reason: FinanceNativeAccessReason): never => { throw new FinanceNativeAccessError(reason) }
+const reject: FinanceAuthorityReject = failure => fail(failure === 'not_found' ? 'scope_not_found'
+  : failure === 'unavailable' ? 'authority_unavailable' : failure === 'pilot_denied' ? failure : 'authority_denied')
+const scope = (actor: AuthorizedActionContext) => {
+  const teamId = actor.tenant.teamId
+  const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
+  if (!teamId || !userId || actor.actor.actorType === 'service'
+    || actor.actionContext.teamId && actor.actionContext.teamId !== teamId
+    || actor.actor.actorType === 'user' && actor.actionContext.effectiveUserId
+      && actor.actionContext.effectiveUserId !== userId) return fail('scope_not_found')
+  return { organizationId: actor.tenant.organizationId, teamId, userId }
+}
+
+/** Structured output requires the supported canonical source receipt already consumed by the real sink. */
+export const requireFinanceNativeSourceDelivery = (actor: AuthorizedActionContext,
+  delivery?: FinanceNativeSourceDelivery): void => {
+  if (actor.actor.actorType !== 'user' || actor.actionContext.agentId || actor.actionContext.toolId
+    || actor.actionContext.agentCredentialId)
+    if (!hasConsumedFinanceNativeSourceDelivery(delivery, actor)) fail('disclosure_unrepresentable')
+}
+
+/** Runtime IDs are comparisons against a live persisted run, never authorization by themselves. */
+export type FinanceNativeRuntime = { runId: string; sourceDelivery?: FinanceNativeSourceDelivery }
+export type PreparedFinanceNativeAccess = {
+  readonly requirement: Readonly<FinanceNativeRequirement>
+  readonly organizationId: string
+  readonly teamId: string
+  readonly sponsorUserId: string
+  /** Hold policy/run/tool/reference fences until transaction settlement; then consume the same original. */
+  lockForCommit(tx: Prisma.TransactionClient): Promise<void>
+  /** Consume after owning locks and immediately before effects, then before commit. No network refresh. */
+  consume(db: Db): Promise<AuthorizedActionContext>
+  /** Recheck protected success/error delivery. Agent sources require an exact consumed original. */
+  recheckDelivery(db: Db, delivery?: FinanceNativeSourceDelivery): Promise<void>
+}
+
+/** Prepare the same original through its carried app factory before source I/O or transaction locks.
+ * Native actions are independent. This adds no view prerequisite, default policy or Xero dependency.
+ * The returned closure retains authority; JSON and caller-supplied actor objects cannot recreate it.
+ */
+export const prepareFinanceNativeAccess = async (db: PrismaClient, source: AuthorizedActionContext,
+  input: FinanceNativeRequirement, runtime?: FinanceNativeRuntime): Promise<PreparedFinanceNativeAccess> => {
+  source = { ...source, actor: { ...source.actor }, tenant: { ...source.tenant },
+    actionContext: { ...source.actionContext,
+      ...(source.actionContext.uoaIdentity ? { uoaIdentity: { ...source.actionContext.uoaIdentity } } : {}) } }
+  const selected = scope(source)
+  if (!Object.hasOwn(actions, input.resourceType)
+    || !(actions[input.resourceType] as readonly string[]).includes(input.action)) return fail('policy_denied')
+  const requirement = Object.freeze({
+    resourceType: input.resourceType, action: input.action,
+  }) as FinanceNativeRequirement
+  const agentId = source.actionContext.agentId
+    ?? (source.actor.actorType === 'agent' ? source.actor.actorId : undefined)
+  if (source.actor.actorType === 'agent' && source.actionContext.agentId
+    && source.actionContext.agentId !== source.actor.actorId) return fail('delegation_denied')
+  if (source.actionContext.agentCredentialId) return fail('disclosure_unrepresentable')
+  if (agentId && (!runtime?.runId || !source.actionContext.threadId || !source.actionContext.channelId
+    || !source.actionContext.toolId)) return fail('delegation_denied')
+  const runId = runtime?.runId
+  const prepared = await prepareSavedActorHumanAuthority(source, source, { fresh: requirement.action !== 'view' })
+  if (prepared.decision.status === 'unavailable') return fail('authority_unavailable')
+  if (!prepared.actorContext) return fail('authority_denied')
+  const original = prepared.actorContext
+  const human = original.actor.actorType === 'user' ? original : (await prepareDerivedActorHumanAuthority(original,
+    { ...original, actor: { actorType: 'user', actorId: selected.userId } })).actorContext
+  if (!human) return fail('authority_denied')
+
+  const consume = async (client: Db): Promise<AuthorizedActionContext> => {
+    const current = await consumeActorHumanAuthority(client, original)
+    if (current.status === 'expired' || current.status === 'unavailable') return fail('authority_unavailable')
+    if (current.status !== 'allowed') return fail('authority_denied')
+    // The existing shared guard supplies canonical roles, live selected-team membership and platform rollout.
+    const sponsor = await requireFinanceHumanAccess(client, human, reject)
+    const decision = await checkPolicy(client, financePolicyActor(sponsor),
+      requirement.resourceType, requirement.action)
+    if (!decision.allowed) return fail(decision.requiresApproval ? 'approval_required' : 'policy_denied')
+    if (agentId) {
+      const run = await client.run.findFirst({ where: { id: runId, agentId, status: 'running',
+        cancelRequestedAt: null, pauseRequestedAt: null, authorityCapturePending: false,
+        threadId: original.actionContext.threadId, thread: { channelId: original.actionContext.channelId,
+          channel: { organizationId: selected.organizationId, deletedAt: null,
+            AND: [channelInTeamWhere(selected.teamId)] } },
+        agent: { organizationId: selected.organizationId, deletedAt: null,
+          AND: [agentWorkingInTeamWhere(selected.teamId)] } },
+      select: { authorizationOrigin: true, agent: { select: { toolPolicy: true } } } })
+      if (!run || !matchesActorAuthorityReference(run.authorizationOrigin, original)
+        || original.tenant.channelId && original.tenant.channelId !== original.actionContext.channelId)
+        return fail('delegation_denied')
+      if (!isExplicitToolGranted(run.agent.toolPolicy, original.actionContext.toolId!)) return fail('tool_grant_denied')
+      // Policy-only projection. Never returned or consumed as a human/agent authority carrier.
+      const agentPolicy = financePolicyActor(original)
+      agentPolicy.actor = { actorType: 'agent', actorId: agentId, roles: [] }
+      agentPolicy.actionContext = { ...agentPolicy.actionContext, agentId: AgentIdSchema.parse(agentId) }
+      const grant = await checkPolicy(client, agentPolicy, requirement.resourceType, requirement.action)
+      if (!grant.allowed) return fail(grant.requiresApproval ? 'approval_required' : 'policy_denied')
+    }
+    return { ...original, actor: { ...original.actor,
+      roles: original.actor.actorType === 'user' ? sponsor.actor.roles : [] },
+    actionContext: { ...original.actionContext, uoaTeamRoles: sponsor.actionContext.uoaTeamRoles } }
+  }
+  await consume(db)
+  return Object.freeze({ requirement, ...selected, sponsorUserId: selected.userId, consume,
+    lockForCommit: (tx: Prisma.TransactionClient) => lockFinanceNativeCommitAuthority(tx, original,
+      { ...selected, sponsorUserId: selected.userId, requirement }, runId),
+    recheckDelivery: async (client: Db, delivery = runtime?.sourceDelivery) => {
+      try {
+        if (!delivery) {
+          await consume(client)
+          requireFinanceNativeSourceDelivery(original)
+          return
+        }
+        if (requirement.resourceType === 'finance_cash') return fail('disclosure_unrepresentable')
+        requireFinanceNativeSourceDelivery(original, delivery)
+        await recheckFinanceNativeSourceDelivery(client, delivery,
+          financeNativeSourceBinding(original, runId!), requirement)
+      } catch (error) {
+        if (delivery) retireFinanceNativeSourceDelivery(delivery)
+        throw error
+      }
+    } })
+}
+
+/** Agent reads need both current admission and the actual immutable selector in their consumed source. */
+export const requireFinanceNativeReadSelection = (actor: AuthorizedActionContext,
+  runtime?: FinanceNativeRuntime, selection?: FinanceNativeSourceSelection): void => {
+  const needsSource = actor.actor.actorType !== 'user' || actor.actionContext.agentId
+    || actor.actionContext.toolId || actor.actionContext.agentCredentialId
+  if (!needsSource && !runtime?.sourceDelivery) return
+  if (!selection || !matchesConsumedFinanceNativeSourceSelection(runtime?.sourceDelivery, actor, selection))
+    return fail('disclosure_unrepresentable')
+}
+
+/** Human protected reads recheck success AND failure delivery; held receipts never renew themselves. */
+export const withFinanceNativeRead = async <T>(db: PrismaClient, source: AuthorizedActionContext,
+  resourceType: FinanceNativeRequirement['resourceType'], work: (actor: AuthorizedActionContext) => Promise<T>,
+  runtime?: FinanceNativeRuntime, selection?: FinanceNativeSourceSelection): Promise<T> => {
+  requireFinanceNativeReadSelection(source, runtime, selection)
+  const access = await prepareFinanceNativeAccess(db, source, { resourceType, action: 'view' }, runtime)
+  await access.recheckDelivery(db)
+  let result: T
+  try { result = await work(await access.consume(db)) }
+  catch (error) { await access.recheckDelivery(db); throw error }
+  await access.recheckDelivery(db)
+  return result
+}
+
+/** Machine-only source preparation. No tool/reader is enabled here. Consume delivery in the run sink before reading. */
+export const prepareFinanceNativeSourceRead = async (db: PrismaClient, actor: AuthorizedActionContext,
+  resourceType: 'finance_invoice' | 'finance_credit' | 'finance_issuer' | 'finance_forecast',
+  selection: FinanceNativeSourceSelection, runtime: FinanceNativeRuntime) => {
+  const requirement = { resourceType, action: 'view' as const }
+  const access = await prepareFinanceNativeAccess(db, actor, requirement, runtime)
+  const binding = financeNativeSourceBinding(actor, runtime.runId)
+  const delivery = await createFinanceNativeSourceDelivery(db, { binding, requirement, selection,
+    consumeAuthority: client => access.consume(client) })
+  return { access, delivery }
+}

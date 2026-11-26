@@ -1,0 +1,161 @@
+{
+  "title": "Emittente e numerazione",
+  "intro": "Imposta i dati aziendali per le fatture e le note di credito native.",
+  "issuanceUnavailable": "L’emissione dei documenti non è attualmente disponibile. Salvare questi dati non la abilita.",
+  "identity": "Identità aziendale",
+  "commercial": "Contatti e iscrizione al registro",
+  "countryAndRules": "Paese, valuta e regole",
+  "countryHint": "Inserisci codici paese di due lettere e un codice valuta di tre lettere. Le informazioni mancanti restano tali.",
+  "supportedBounds": "Le regole del 2026 coprono le forniture nazionali completate tra imprese da società britanniche private limited in Gran Bretagna e s.r.o. ceche, nel regime ordinario senza registrazione IVA o con IVA ordinaria. Gli altri casi non sono supportati.",
+  "vat": "Stato IVA con validità temporale",
+  "datedHint": "Indica le date effettive di validità. Una scadenza sconosciuta è diversa dall’assenza di scadenza. Usa AAAA-MM-GG.",
+  "ukTaxPoint": "Momento impositivo IVA britannico",
+  "ukHint": "L’IVA ordinaria richiede una regola documentata e datata per la fatturazione entro 14 giorni. L’opzione per il momento impositivo di base non è supportata.",
+  "evidenceRetained": "La regola salvata contiene un riferimento a una prova conservata. L’emissione deve comunque verificarla.",
+  "evidenceMissing": "Non è registrata alcuna prova per la regola. Questa pagina non può aggiungere prove legali; l’IVA britannica ordinaria resta indisponibile.",
+  "missing": "Non registrato",
+  "retainedUnsupported": "Valore salvato (non supportato)",
+  "invalidField": "Controlla il valore e il formato richiesto.",
+  "remove": "Rimuovi",
+  "registration": {
+    "scheme": "Registrazione {{number}} — tipo",
+    "value": "Registrazione {{number}} — numero",
+    "remove": "Rimuovi registrazione {{number}}",
+    "add": "Aggiungi registrazione"
+  },
+  "fields": {
+    "legalName": "Denominazione legale",
+    "legalForm": "Forma giuridica",
+    "address1": "Indirizzo, riga 1",
+    "address2": "Indirizzo, riga 2",
+    "address3": "Indirizzo, riga 3",
+    "address4": "Indirizzo, riga 4",
+    "locality": "Comune o città",
+    "region": "Regione",
+    "postalCode": "Codice postale",
+    "addressCountry": "Codice paese dell’indirizzo",
+    "country": "Codice del paese di emissione",
+    "currency": "Codice valuta predefinita",
+    "establishedCountry": "Codice paese di stabilimento",
+    "rules": "Regole dei documenti",
+    "registrations": "Registrazioni aziendali",
+    "taxRegistrations": "Registrazioni fiscali",
+    "territory": "Territorio fiscale",
+    "regime": "Regime fiscale",
+    "vatStatus": "Registrazione IVA",
+    "vatFrom": "Stato IVA valido dal",
+    "vatUntil": "Stato IVA valido fino al",
+    "vatEnd": "Scadenza dello stato IVA",
+    "contact": "Recapiti dell’emittente",
+    "registerEntry": "Iscrizione al registro delle imprese ceco",
+    "ukMethod": "Regola del momento impositivo britannico",
+    "ukFrom": "Regola valida dal",
+    "ukUntil": "Regola valida fino al",
+    "ukEnd": "Scadenza della regola",
+    "kind": "Tipo di documento",
+    "prefix": "Prefisso del numero",
+    "firstNumber": "Primo numero"
+  },
+  "options": {
+    "legalForm": {
+      "uk_private_limited": "Società britannica private limited",
+      "cz_sro": "s.r.o. ceca",
+      "other": "Altra (non supportata)"
+    },
+    "rules": {
+      "GB": "Documenti commerciali nazionali britannici — 2026",
+      "CZ": "Documenti commerciali nazionali cechi — 2026",
+      "retained": "Mantieni le regole salvate (non supportate)"
+    },
+    "territory": {
+      "great_britain": "Gran Bretagna",
+      "czech_republic": "Repubblica Ceca",
+      "northern_ireland": "Irlanda del Nord (non supportata)",
+      "other": "Altro (non supportato)"
+    },
+    "regime": {
+      "ordinary": "Ordinario",
+      "cash_accounting": "IVA per cassa (non supportata)",
+      "flat_rate": "Forfettario (non supportato)",
+      "margin": "Regime del margine (non supportato)",
+      "vat_group": "Gruppo IVA (non supportato)",
+      "self_billing": "Autofatturazione (non supportata)",
+      "other": "Altro (non supportato)"
+    },
+    "vatStatus": {
+      "non_registered": "Non registrato ai fini IVA",
+      "registered": "Registrato ai fini IVA",
+      "identified_person": "Persona identificata (non supportata)",
+      "unknown": "Sconosciuto"
+    },
+    "vatEnd": {
+      "open": "Senza scadenza",
+      "dated": "Scadenza nota"
+    },
+    "ukEnd": {
+      "open": "Senza scadenza",
+      "dated": "Scadenza nota"
+    },
+    "ukMethod": {
+      "invoice_within_14_days": "Fattura entro 14 giorni dalla fornitura",
+      "elected_basic": "Momento impositivo di base scelto (non supportato)"
+    },
+    "kind": {
+      "invoice": "Fattura",
+      "credit": "Nota di credito"
+    }
+  },
+  "seriesTitle": "Serie di numerazione",
+  "seriesCoverage": "Serie restituite da Finance. Questo risultato limitato non dimostra che non esistano altre serie.",
+  "nextNumber": "Prossimo numero inutilizzato",
+  "noSeries": "Nessuna serie in questo risultato.",
+  "noPrefix": "Senza prefisso",
+  "createSeries": "Crea serie di numerazione",
+  "seriesHint": "Scegli fattura o nota di credito, un prefisso con A–Z, 0–9, / o -, e il primo numero intero positivo. I numeri non vengono mai riutilizzati.",
+  "seriesDenied": "Per creare una serie serve il permesso attuale di amministrare l’emittente.",
+  "configureFirst": "Salva prima i dati dell’emittente.",
+  "loading": "Caricamento dei dati dell’emittente…",
+  "unavailable": "I dati dell’emittente non sono disponibili. Prova a ricaricarli.",
+  "refresh": "Carica dati attuali",
+  "check": "Verifica esito originale",
+  "retryExact": "Riprova la stessa richiesta",
+  "retryStorage": "Riprova il salvataggio sul dispositivo",
+  "pendingHint": "La richiesta originale è conservata. Verifica l’esito o ripeti la stessa richiesta prima di avviarne un’altra.",
+  "viewOnly": "Puoi leggere questi dati. Per modificarli serve un permesso separato.",
+  "readDenied": "Non hai accesso attuale alla lettura dei dati dell’emittente. Le richieste conservate restano sul dispositivo.",
+  "changedTitle": "Controlla i dati attuali",
+  "changedHint": "Le tue modifiche sono conservate. Confrontale con gli ultimi dati salvati prima di salvare di nuovo.",
+  "reviewLatest": "Rivedi le mie modifiche sulla versione più recente",
+  "showErrors": "Mostra campi da controllare",
+  "save": "Salva dati dell’emittente",
+  "localHint": "Le modifiche non inviate restano sul dispositivo. Usa Salva dati dell’emittente per registrarle in Finance.",
+  "previousAttempts": "Richieste recenti su questo dispositivo",
+  "savedIssuer": "Richiesta dati dell’emittente",
+  "savedSeries": "Richiesta serie di numerazione",
+  "historyAccepted": "Registrato da Finance.",
+  "historyRefused": "Rifiutata per un conflitto con i dati o la numerazione salvati. Richiesta originale conservata.",
+  "tabs": {
+    "identity": "Dati aziendali",
+    "tax": "Imposte e regole",
+    "series": "Numerazione"
+  },
+  "status": {
+    "local": "Le tue modifiche sono conservate sul dispositivo.",
+    "working": "Verifica e registrazione della richiesta…",
+    "accepted": "Finance ha registrato la richiesta originale. Occorre ancora caricare i dati attuali.",
+    "saved": "Registrato da Finance.",
+    "retry": "Non è stato trovato un esito registrato. Puoi riprovare la stessa richiesta con il permesso attuale.",
+    "conflict": "La versione o la serie salvata è cambiata. Verifica l’esito originale, poi i dati attuali.",
+    "collision": "Il riferimento della richiesta appartiene a contenuti diversi. La richiesta originale è conservata; non ripeterla con un nuovo riferimento.",
+    "storage": "Il dispositivo non ha potuto conservare la richiesta in sicurezza. Riprova il salvataggio locale prima dell’invio.",
+    "unavailable": "Non è stato possibile confermare l’esito. La richiesta originale e le modifiche successive sono conservate.",
+    "denied": "Il permesso attuale non consente questa azione. La richiesta originale resta disponibile per recuperarne l’esito.",
+    "invalid": "Controlla i campi evidenziati. I dati mancanti possono restare non registrati.",
+    "review": "Confronta le modifiche conservate con l’ultima versione prima di salvare."
+  },
+  "help": {
+    "identity": "Usa i dati legali dell’azienda, non il profilo dell’operatore o il nome del team. È consentito salvare dati incompleti. La configurazione salvata non concede mai il permesso di emettere.",
+    "series": "Fatture e note di credito usano serie separate. Inserisci con precisione il primo numero inutilizzato. Creare una serie non emette un documento né riutilizza un numero precedente.",
+    "recovery": "Se una risposta va persa, conserva la richiesta originale. Leggi l’esito con il permesso attuale di lettura o ripeti esattamente la stessa richiesta con il permesso attuale di amministrazione. Nessuna delle due azioni invia nulla al cliente."
+  }
+}

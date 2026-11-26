@@ -1,4 +1,11 @@
 {
+  "teamFinance": {
+    "title": "Prowadzenie książki kasowej zespołu",
+    "text": [
+      "Wybierz zespół i otwórz Finanse → Konta. Dodaj konto z walutą i saldem początkowym, a następnie wpisuj przychody i wydatki w transakcjach.",
+      "Dołącz oryginalne pliki do dowodów płatności. W trakcie uzgadniania zaimportuj wyciąg bankowy i powiąż jego pozycje z zapisanymi transakcjami. Raporty podają sumy dla poszczególnych walut."
+    ]
+  },
   "purpose": {
     "title": "Do czego to służy",
     "text": [

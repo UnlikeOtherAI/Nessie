@@ -1,0 +1,8 @@
+{
+  "component": "FinanceTableRow",
+  "fields": {
+    "id": "string",
+    "cells": "string[]",
+    "openLabel": "string?"
+  }
+}

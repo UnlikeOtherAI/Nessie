@@ -1,0 +1,67 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { act } from 'react'
+import { retireTeamContent } from '../src/lib/team-content-context'
+import { mountNativeAction } from './finance-native-actions-ui-fixture'
+
+test('actual source-only preparation cannot enable an injected effect port', async () => {
+  const f = await mountNativeAction()
+  try {
+    await act(async () => f.action.prepare())
+    assert.equal(f.action.review?.issueReadiness, 'unavailable'); assert.equal(f.action.canSubmit, false)
+    const review = f.action.review
+    assert.ok(review?.kind === 'invoice')
+    assert.equal(review.preparation.countryEvaluation, 'requires_native_operation')
+    await act(async () => f.action.submit()); assert.equal(f.writes.length, 0)
+    assert.equal(f.action.draft.readDraft().attempt, null)
+  } finally { await f.close() }
+})
+test('an original uncertain outcome recovers after source view is lost without invoking a writer', async () => {
+  const f = await mountNativeAction()
+  try {
+    await act(async () => { await f.action.prepare() })
+    await act(async () => f.retainPending())
+    const original = structuredClone(f.action.draft.readDraft().attempt)
+    f.denySource(); await act(async () => f.action.source.refetch())
+    await f.waitFor(() => f.action.source.isError)
+    await act(async () => f.action.check())
+    assert.equal(f.action.draft.readDraft().attempt?.receipt?.key, original?.reviewed.command.key)
+    assert.equal(f.writes.length, 0)
+  } finally { await f.close() }
+})
+test('late recovery preserves newer local entries', async () => {
+  const f = await mountNativeAction()
+  try {
+    await act(async () => f.action.prepare()); await act(async () => f.retainPending()); f.hold()
+    let pending!: Promise<void>
+    await act(async () => { pending = f.action.check(); await new Promise(done => setTimeout(done, 0)) })
+    await act(async () => f.action.update(current => ({ ...current,
+      fields: { ...current.fields, supplyDate: 'unfinished newer date' } })))
+    await act(async () => { f.release(); await pending })
+    assert.equal(f.action.draft.readDraft().fields.supplyDate, 'unfinished newer date')
+    assert.ok(f.action.draft.readDraft().attempt?.receipt)
+  } finally { await f.close() }
+})
+test('blocked durable storage retains the pending attempt and cannot invoke a writer', async () => {
+  const f = await mountNativeAction()
+  try {
+    await act(async () => f.action.prepare()); await act(async () => f.retainPending(false))
+    const original = f.dom.window.Storage.prototype.setItem
+    f.dom.window.Storage.prototype.setItem = () => { throw new Error('quota') }
+    try { await act(async () => f.action.check()) } finally { f.dom.window.Storage.prototype.setItem = original }
+    assert.equal(f.writes.length, 0); assert.equal(f.action.state, 'storage')
+    assert.ok(f.action.draft.readDraft().attempt)
+  } finally { await f.close() }
+})
+test('retired selected-team recovery responses cannot publish a receipt', async () => {
+  const f = await mountNativeAction()
+  try {
+    await act(async () => f.action.prepare()); await act(async () => f.retainPending()); f.hold()
+    let pending!: Promise<void>
+    await act(async () => { pending = f.action.check(); await new Promise(done => setTimeout(done, 0)) })
+    retireTeamContent()
+    await act(async () => { f.release(); await pending })
+    assert.equal(f.action.draft.readDraft().attempt?.receipt, null)
+    assert.equal(f.writes.length, 0)
+  } finally { await f.close() }
+})

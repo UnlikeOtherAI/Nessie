@@ -12,8 +12,8 @@
 // — `node scripts/run-tests.mjs ui test/<file>` — gets the app's words and the
 // React global that the whole suite would have given it.
 import { spawn } from 'node:child_process'
-import { globSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { globSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -22,13 +22,27 @@ const CATALOG_SETUP = './test/support/catalog-setup.ts'
 const UI_MARKERS = /from '(jsdom|react-dom\/server|react-dom\/client)'/
 const UI_HARNESSES = /support\/phone-navigation-viewport-harness|deep-water-render-fixture/
 
-export const isUiTest = (source) => UI_MARKERS.test(source) || UI_HARNESSES.test(source)
+// Rendering through an imported fixture is still a UI test. Follow local source
+// imports so moving a renderer into a helper cannot put it back into CI.
+export const isUiTest = (source, filename, seen = new Set()) => {
+  if (UI_MARKERS.test(source) || UI_HARNESSES.test(source)) return true
+  if (!filename || seen.has(filename)) return false
+  seen.add(filename)
+  for (const match of source.matchAll(/\b(?:from\s*|import\s*(?:\(\s*)?)['"](\.\.?\/[^'"]+)['"]/g)) {
+    const imported = resolve(dirname(filename), match[1])
+    const stem = imported.replace(/\.[cm]?jsx?$/, '')
+    const candidates = [imported, ...['.ts', '.tsx', '.js', '.mjs', '/index.ts', '/index.tsx'].map(ext => stem + ext)]
+    const local = candidates.find(path => { try { return statSync(path).isFile() } catch { return false } })
+    if (local && !seen.has(local) && isUiTest(readFileSync(local, 'utf8'), local, seen)) return true
+  }
+  return false
+}
 
 export function selectTests(kind, globs) {
   if (kind !== 'unit' && kind !== 'ui') throw new Error(`Unknown test kind "${kind}"; use unit or ui`)
   if (!globs.length) throw new Error('Name the test globs to select from')
   const files = [...new Set(globs.flatMap((glob) => globSync(glob, { cwd: root })))].sort()
-  return files.filter((file) => isUiTest(readFileSync(join(root, file), 'utf8')) === (kind === 'ui'))
+  return files.filter((file) => isUiTest(readFileSync(join(root, file), 'utf8'), join(root, file)) === (kind === 'ui'))
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

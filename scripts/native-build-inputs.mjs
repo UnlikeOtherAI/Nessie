@@ -23,7 +23,16 @@ const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
   'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/github-ci.ts',
   'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts',
-  'packages/schemas/src/comms-saved-reply-import.ts'];
+  'packages/schemas/src/comms-saved-reply-import.ts',
+
+  'packages/schemas/src/finance-issuer.ts',
+  'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts',
+  'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts',
+  'packages/schemas/src/finance-books.ts', 'packages/schemas/src/finance-drafts.ts', 'packages/schemas/src/finance-draft-evidence.ts',
+  'packages/schemas/src/finance-forecast-admission.ts', 'packages/schemas/src/finance-native-ledger.ts',
+  'packages/schemas/src/finance-native-ledger-documents.ts', 'packages/schemas/src/finance-native-ledger-settlements.ts',
+  'packages/schemas/src/finance-native-rules.ts', 'packages/schemas/src/finance-native-operations.ts'];
+const SERVER_ADMIN_SCHEMA_SUBPATHS = new Set(['./finance-money', './finance-schedule', './finance-native-rules', './finance-native-operations']);
 
 const normalized = (text) => text.split(/\r?\n/).filter((line) => line.trim()
   && !line.trimStart().startsWith('#')).join('\n');
@@ -66,6 +75,11 @@ function packageBuildFields(source, file, platform) {
     'imports', 'bin', 'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies',
     'peerDependenciesMeta', 'engines', 'os', 'cpu'].filter((name) => name in manifest)
     .map((name) => [name, manifest[name]]));
+  if (file === 'packages/schemas/package.json' && fields.exports
+    && typeof fields.exports === 'object' && !Array.isArray(fields.exports)) {
+    fields.exports = Object.fromEntries(Object.entries(fields.exports)
+      .filter(([name]) => !SERVER_ADMIN_SCHEMA_SUBPATHS.has(name)));
+  }
   if (file === 'executor/package.json' && fields.devDependencies) {
     fields.devDependencies = Object.fromEntries(Object.entries(fields.devDependencies)
       .filter(([name]) => !EXECUTOR_DEVELOPMENT_ONLY_DEPENDENCIES.includes(name)));

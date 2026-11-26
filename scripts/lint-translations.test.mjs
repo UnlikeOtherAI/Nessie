@@ -417,3 +417,28 @@ test('reads the website language list from its registry', async () => {
   assert.ok(codes.includes('ar') && codes.includes('zh') && codes.includes('en-us'));
   assert.equal(new Set(codes).size, codes.length);
 });
+
+test('checks concatenated literal prefixes against a real catalog subtree', async (t) => {
+  const paths = await fixture(t, { catalogs: { default: { states: { pending: 'Pending', denied: 'Denied' } } },
+    source: "const { t } = useTranslation('accountMenu'); t('states.' + state);" });
+  assert.deepEqual(await checkTranslations(paths.i18n, paths.sourceRoot), []);
+  await writeFile(join(paths.sourceRoot, 'page.tsx'),
+    "const { t } = useTranslation('accountMenu'); t('state.' + state);");
+  assert.ok((await checkTranslations(paths.i18n, paths.sourceRoot))
+    .some((error) => error.includes('missing translation prefix accountMenu.state.')));
+});
+
+test('a literal trailing dot and a dynamic prefix without children remain missing', async (t) => {
+  const paths = await fixture(t, { catalogs: { default: { states: { pending: 'Pending' } } },
+    source: "const { t } = useTranslation('accountMenu'); t('states.'); t('states.pending.' + detail);" });
+  const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
+  assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.states.')));
+  assert.ok(errors.some((error) => error.includes('missing translation prefix accountMenu.states.pending.')));
+});
+
+test('dynamic prefix admission never permits missing locale leaves', async (t) => {
+  const paths = await fixture(t, { catalogs: { default: { states: { pending: 'Pending' } }, cs: { states: {} } },
+    source: "const { t } = useTranslation('accountMenu'); t('states.' + state);" });
+  assert.ok((await checkTranslations(paths.i18n, paths.sourceRoot))
+    .some((error) => error.includes('cs/accountMenu.json: missing key states.pending')));
+});
