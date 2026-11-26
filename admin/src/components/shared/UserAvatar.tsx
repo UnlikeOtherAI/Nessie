@@ -127,7 +127,7 @@ export const UserAvatar = ({
     <IdentityTile
       background="color-mix(in srgb, currentColor 10%, transparent)"
       className={className}
-      color="var(--on-accent)"
+      color="inherit"
       fallback={{ kind: 'initials', text: userAvatarInitials(label) }}
       imageUrl={url}
       label={label}
