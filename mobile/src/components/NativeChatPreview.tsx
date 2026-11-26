@@ -139,9 +139,11 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   }
   const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
   const screens = admissions.filter(item => item.path !== '/channels-home')
-  const overlayOpen = webMenuOpen || screens.some(item => presentsSheet(item.path))
+  const sheets = screens.filter(item => presentsSheet(item.path))
+  const nativeSheetOpen = sheets.length > 0
+  const overlayOpen = webMenuOpen || nativeSheetOpen
   const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
-    && !overlayOpen)
+    && !webMenuOpen)
   const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
   const active = destination ? destination.kind === 'chat' : screens.some(screen => !presentsSheet(screen.path))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
@@ -151,6 +153,17 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
   const sendAction = (event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
+  }
+  const renderSheets = (theme: NativeShellPresentation) => {
+    if (!Screen) return null
+    const palette = nativeChatPalette(theme, 0, locale)
+    // Keep sheet owners mounted across content changes, so their dismissal can
+    // reach the web handler even when a transient menu or the native home shows.
+    return sheets.map(({ owner }) => (
+      <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={({ nativeEvent }) => {
+        if (nativeEvent.owner === owner) sendAction(nativeEvent)
+      }} />
+    ))
   }
   const renderHome = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
     if (!Screen || !home) return null
@@ -195,9 +208,6 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
           pointerEvents={coversWeb ? 'auto' : 'none'} accessibilityElementsHidden={!coversWeb} importantForAccessibility={coversWeb ? 'auto' : 'no-hide-descendants'}
           style={[StyleSheet.absoluteFill, !coversWeb && styles.covered]}
           onAction={send} />
-        {screens.filter(item => presentsSheet(item.path)).map(({ owner }) => (
-          <Screen key={owner} owner={owner} palette={palette} style={styles.account} onAction={send} />
-        ))}
       </>
     }
     if (stackLayer) return null
@@ -207,17 +217,18 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
           {...(column.kind === 'panel' ? { panel: column.json } : { column: column.json })}
           palette={palette} style={{ position: 'absolute', ...column.bounds }} onAction={send} />
       ))}
-      {!destination && screens.map(({ owner, path }) => (
+      {!destination && screens.filter(item => !presentsSheet(item.path)).map(({ owner }) => (
         <Screen key={owner} owner={owner} palette={palette}
           accessibilityElementsHidden={webMenuOpen} pointerEvents={webMenuOpen ? 'none' : 'auto'}
-          style={[presentsSheet(path) ? styles.account : StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
+          style={[StyleSheet.absoluteFill, webMenuOpen && styles.covered]}
           onAction={send} />
       ))}
     </>
   }
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
-  return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, overlayOpen, renderHome,
+  return { receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,
+    overlayOpen, renderHome, renderSheets,
     stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
 }

@@ -565,7 +565,8 @@ const Shell = (): React.JSX.Element => {
       onMore={nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, nativeChatPalette(presentation, 0, nativeLocale),
       ) : undefined}
-      renderNativeHome={chatPreview.homeShowing && !presentation.creationSuspended && !connectionRecoveryVisible
+      renderNativeHome={chatPreview.homeShowing && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
+        && !connectionRecoveryVisible
         && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
         display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), creationClearance) : null}
       nativeChannelsRoot={chatPreview.nativeChannelsRoot}
@@ -575,6 +576,7 @@ const Shell = (): React.JSX.Element => {
           ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
           : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
       )}
+      renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}

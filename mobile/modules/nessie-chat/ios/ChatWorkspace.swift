@@ -574,7 +574,8 @@ private struct ChatCreationSheet: View {
     Color.clear.onAppear { presented = true }.sheet(
       isPresented: $presented,
       onDismiss: {
-        if let destination { action("navigate", destination) } else { action("close", "") }
+        if let destination { action("navigate", destination) }
+        else { action(kind == .message ? "back" : "close", "") }
       }
     ) {
       ChatCreate(api: api, kind: kind) { path in
