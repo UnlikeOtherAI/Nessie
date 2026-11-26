@@ -546,6 +546,7 @@
     "test:ui:finance-native-policy": "node scripts/run-tests.mjs ui test/finance-native-policy-ui.test.tsx",
     "test:ui:finance-drafts": "node scripts/run-tests.mjs ui test/finance-drafts-ui.test.tsx test/finance-draft-evidence-ui.test.tsx test/finance-drafts-validation-ui.test.tsx test/finance-draft-preview-ui.test.tsx",
     "test:e2e:finance-drafts": "node e2e/finance-drafts/run.mjs",
+    "test:e2e:finance-journey": "node e2e/finance-journey/run.mjs",
     "test:e2e:clients-finance": "node e2e/clients-finance/run.mjs",
     "test:e2e:attachment-privacy": "node e2e/attachment-viewer/private-run.mjs",
     "test:ui:finance-books": "node scripts/run-tests.mjs ui test/finance-books-ui.test.tsx",
