@@ -11,6 +11,7 @@
     "difference": "Difference",
     "unmatchedEntries": "Unmatched transactions",
     "closed": "Closed",
+    "reopened": "Reopened",
     "open": "Open",
     "corrected": "Details corrected",
     "pasted": "Pasted CSV",
