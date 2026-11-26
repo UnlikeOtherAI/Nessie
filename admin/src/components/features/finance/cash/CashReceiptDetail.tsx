@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { FINANCE_RECEIPT_HISTORY_PAGE_SIZE, type FinanceCashReceiptDetail } from '@nessie/schemas/finance-cash'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
+import { payablePath } from '../../../../facades/finance-payables/model'
 import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import {
   cashReceiptActions, cashReceiptFacts, cashReceiptHistory, cashReceiptOriginalPath, useCashReceipt, type ReceiptAction,
@@ -91,6 +92,11 @@ export function CashReceiptDetail({ id }: { id: string }) {
           if (page > 1) setParams({}, { replace: true })
         }} /> : null}
       {detail && !editor ? <>
+        {detail.payableBill ? <button type="button" className="admin-button admin-button-secondary self-start"
+          onClick={() => {
+            const bill = detail.payableBill
+            if (query.canUse() && bill) void open(payablePath(bill.supplierId, bill.id))
+          }}>{t('payables.openBill')}</button> : null}
         <Section title={t('cash.receiptDetails')}>
           <ReceiptFacts facts={[{ label: t('cash.status'), value: t('cash.' + detail.status) }, ...facts]} />
         </Section>

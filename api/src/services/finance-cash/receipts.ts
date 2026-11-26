@@ -16,6 +16,7 @@ type ReceiptAction = Extract<FinanceCashCommand, { action: 'receipt' | 'editRece
 const receiptFacts = {
   id: true, label: true, supplierId: true, currency: true, amount: true, issuedOn: true,
   filename: true, receiptNumber: true, revision: true, voidedAt: true, supplier: { select: { name: true } },
+  payableBill: { select: { id: true, supplierId: true } },
   entries: { select: { id: true, accountId: true, description: true, bookedOn: true,
     account: { select: { name: true } }, matchedLine: { select: { id: true } },
     reversedBy: { select: { id: true, bookedOn: true } } }, take: 1 },
@@ -76,7 +77,7 @@ async function recordReceiptChange(tx: Tx, receipt: ReceiptRecord, content: Omit
 
 async function postReceipt(tx: Tx, bookId: string, receipt: ReceiptRecord,
   accountId: string, date: string, legacy?: CashEntryCommand) {
-  if (receipt.voidedAt || receipt.entries.length) throw new FinanceCashError('conflict')
+  if (receipt.voidedAt || receipt.entries.length || receipt.payableBill) throw new FinanceCashError('conflict')
   const account = await loadActiveCashAccount(tx, bookId, accountId)
   if (account.currency !== receipt.currency) throw new FinanceCashError(legacy ? 'conflict' : 'receipt_currency')
   const bookedOn = cashDate(date)
@@ -105,7 +106,7 @@ export async function postLegacyReceipt(tx: Tx, bookId: string, receiptId: strin
 export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptAction, key: string) {
   if (command.action === 'receipt') return saveReceiptOriginal(tx, bookId, command)
   const receipt = await currentReceipt(tx, bookId, command.receiptId)
-  if (receipt.revision !== command.expectedRevision || receipt.voidedAt) throw new FinanceCashError('conflict')
+  if (receipt.revision !== command.expectedRevision || receipt.voidedAt || receipt.payableBill) throw new FinanceCashError('conflict')
   if (command.action === 'postReceipt') {
     await postReceipt(tx, bookId, receipt, command.accountId, command.date)
     return receipt.id
@@ -146,6 +147,7 @@ export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
     const movement = receipt.entries[0]
     return FinanceCashReceiptDetailSchema.parse({ ...scope, id: receipt.id, ...snapshot(receipt), write,
       revision: receipt.revision, filename: receipt.filename, status: receipt.voidedAt ? 'voided' : movement ? 'posted' : 'unposted',
+      ...(receipt.payableBill && { payableBill: receipt.payableBill }),
       movement: movement ? { id: movement.id, account: movement.account.name, date: dayString(movement.bookedOn),
         matched: Boolean(movement.matchedLine),
         reversal: movement.reversedBy

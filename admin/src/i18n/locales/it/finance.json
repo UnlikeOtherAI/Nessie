@@ -1395,5 +1395,29 @@
       "correct": "Aggiorna la data di chiusura o il saldo finale della banca. Il CSV originale resta disponibile."
     },
     "help": "Importa un estratto conto per un conto di questo team. Riconcilia ogni riga con un movimento registrato e chiudi l’estratto conto quando il saldo finale coincide con il registro di cassa."
+  },
+  "payables": {
+    "actions": "Azioni",
+    "bills": "Fatture fornitori",
+    "billDetailsLabel": "Fattura fornitore",
+    "billDetails": "Dettagli della fattura",
+    "issuedOn": "Data di emissione",
+    "dueOn": "Data di scadenza",
+    "outstanding": "Da pagare",
+    "activity": "Storico della fattura",
+    "bill": "Salva fattura",
+    "credit": "Registra una nota di credito del fornitore",
+    "payment": "Registra un pagamento già effettuato",
+    "reversal": "Storna la registrazione del pagamento",
+    "reversalReason": "Motivo dello storno",
+    "paymentHelp": "Registra un pagamento già addebitato sul conto selezionato. Il salvataggio aggiunge un’uscita di cassa.",
+    "openMovement": "Apri il movimento di cassa",
+    "source": "Giustificativo originale",
+    "openBill": "Apri la fattura del fornitore",
+    "kind": {
+      "credit": "Nota di credito del fornitore",
+      "payment": "Pagamento",
+      "reversal": "Storno del pagamento"
+    }
   }
 }

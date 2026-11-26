@@ -38,6 +38,7 @@ export const FinanceCashReceiptDetailSchema = z.object({
   filename: label,
   status: FinanceCashReceiptStatusSchema,
   movement: movement.nullable(),
+  payableBill: z.object({ id, supplierId: id }).strict().optional(),
   historyPage: z.number().int().positive(),
   historyTotal: z.number().int().nonnegative(),
   history: z.array(z.discriminatedUnion('kind', [

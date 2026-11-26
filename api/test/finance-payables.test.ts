@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { FinanceCashQuerySchema, type FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import type { FinancePayableCommand } from '@nessie/schemas/finance-payables'
+import { readFinanceCash, saveFinanceCash } from '../src/services/finance-cash/service.js'
+import { readCashReceipt, readCashReceiptOriginal } from '../src/services/finance-cash/receipts.js'
+import { readCashReportPayables, readFinancePayables, saveFinancePayable } from '../src/services/finance-payables/service.js'
+import { createPolicyRule } from '../src/services/policy-rules.js'
+import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+
+test('supplier bills retain their originals and settle once against selected-team cash', {
+  skip: !process.env.DATABASE_URL,
+}, async () => {
+  const db = new PrismaClient()
+  try {
+    const user = await db.user.create({ data: { superAdmin: true } })
+    const org = await db.organization.create({ data: {} })
+    const project = await db.project.create({ data: { organizationId: org.id, name: 'Payables' } })
+    await db.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
+    const actorForTeam = async () => {
+      const team = await db.team.create({ data: { projectId: project.id } })
+      await db.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+      for (const action of ['view', 'create', 'link'] as const) {
+        await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: team.id, action,
+          resourceType: 'finance_cash', effect: 'allow', createdBy: user.id,
+          bindings: [{ actorType: 'user', actorId: user.id }] })
+      }
+      return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
+        tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }))
+    }
+    const actor = await actorForTeam()
+    const other = await actorForTeam()
+    const teamId = actor.tenant.teamId!
+    const viewer = await db.user.create({ data: { superAdmin: true } })
+    await db.organizationMember.create({ data: { organizationId: org.id, userId: viewer.id, role: 'member' } })
+    await db.teamMember.create({ data: { teamId, userId: viewer.id } })
+    for (const action of ['view', 'create'] as const) {
+      await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: teamId, action,
+        resourceType: 'finance_cash', effect: action === 'view' ? 'allow' : 'deny', createdBy: user.id,
+        bindings: [{ actorType: 'user', actorId: viewer.id }] })
+    }
+    const observer = await admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: viewer.id }, tenant: { organizationId: org.id, teamId },
+      actionContext: { requestId: randomUUID() },
+    }))
+    const cash = (command: FinanceCashCommand) => saveFinanceCash(db, actor, randomUUID(), command)
+    const write = (command: FinancePayableCommand, key = randomUUID()) => saveFinancePayable(db, actor, key, command)
+    const supplierId = (await cash({ action: 'supplier', name: 'Paper shop', reference: 'SUP-5' })).resultId
+    const account = { action: 'account', name: 'Till', date: '2026-01-01', opening: { amount: '50', currency: 'GBP' } } as const
+    const accountId = (await cash(account)).resultId
+    await saveFinanceCash(db, other, randomUUID(), account)
+    const money = { amount: '10.50', currency: 'GBP' } as const
+    const original = Buffer.from('%PDF-1.4\noriginal received')
+    const date = '2026-01-02'
+    const receiptId = (await cash({ action: 'receipt', label: 'Paper bill', supplierId, date, money,
+      filename: 'paper.pdf', mime: 'application/pdf', original: original.toString('base64') })).resultId
+    const bill = { action: 'bill', supplierId, reference: 'B1', issuedOn: date, dueOn: '2026-02-02',
+      money, sourceReceiptId: receiptId } as const
+    const billId = (await write(bill)).resultId
+    await assert.rejects(write(bill), { code: 'conflict' })
+    await assert.rejects(write({ ...bill, reference: 'B1 again' }), { code: 'conflict' })
+    await assert.rejects(saveFinancePayable(db, other, randomUUID(), bill), { code: 'not_found' })
+    await assert.rejects(saveFinancePayable(db, observer, randomUUID(), bill), { reason: 'policy_denied' })
+    assert.equal((await readFinancePayables(db, observer, { supplierId, billId, page: 1 })).write, false)
+    await assert.rejects(readFinancePayables(db, other, { supplierId, billId, page: 1 }), { code: 'not_found' })
+    await assert.rejects(cash({ action: 'postReceipt', receiptId, expectedRevision: 1, accountId, date }), { code: 'conflict' })
+    const scope = { organizationId: org.id, teamId: actor.tenant.teamId! }
+    assert.deepEqual(Buffer.from((await readCashReceiptOriginal(db, scope, receiptId)).original), original)
+    assert.deepEqual((await readCashReceipt(db, scope, receiptId, 1, true)).payableBill, { id: billId, supplierId })
+    const read = () => readFinancePayables(db, actor, { supplierId, billId, page: 1 })
+    const detail = async () => (await read()).selectedBill!
+    const cashBalance = async () => (await readFinanceCash(db, actor, FinanceCashQuerySchema.parse({ area: 'accounts' })))
+      .rows.find(row => row.id === accountId)?.amount
+    assert.equal((await detail()).due.amount, '10.50')
+    assert.equal(await cashBalance(), '50.00')
+    await write({ ...bill, reference: 'B2', money: { amount: '1', currency: 'KWD' }, sourceReceiptId: undefined })
+    await write({ action: 'credit', billId, expectedRevision: 1, reference: 'C1', amount: '2.25', date })
+    assert.equal((await detail()).due.amount, '8.25')
+    assert.equal(await cashBalance(), '50.00')
+    const payment = { action: 'payment', billId, expectedRevision: 2, reference: 'P1', amount: '3.10', accountId, date } as const
+    const key = randomUUID()
+    const [paid, repeated] = await Promise.all([write(payment, key), write(payment, key)])
+    assert.deepEqual(paid, repeated)
+    await assert.rejects(write({ ...payment, reference: 'P2' }), { code: 'conflict' })
+    await assert.rejects(write({ ...payment, expectedRevision: 3 }), { code: 'conflict' })
+    await assert.rejects(write({ ...payment, expectedRevision: 3, reference: 'Too high', amount: '5.16' }), { code: 'conflict' })
+    assert.equal(await cashBalance(), '46.90')
+    const settled = await detail()
+    assert.equal(settled.due.amount, '5.15')
+    assert.deepEqual((await read()).balances, [{ currency: 'GBP', amount: '5.15' }, { currency: 'KWD', amount: '1.000' }])
+    const item = settled.adjustments.find(row => row.kind === 'payment')!
+    assert.ok(item.entryId)
+    await assert.rejects(cash({ action: 'reverseEntry', entryId: item.entryId, date, description: 'Cash reversal' }),
+      { code: 'conflict' })
+    const reverse = { action: 'reversal', billId, adjustmentId: item.id, expectedRevision: 3,
+      reference: 'Correction', date: '2026-01-03' } as const
+    await cash({ action: 'archiveAccount', accountId })
+    await assert.rejects(write(reverse), { code: 'account_archived' })
+    await cash({ action: 'reactivateAccount', accountId })
+    await write(reverse)
+    assert.equal(await cashBalance(), '50.00')
+    assert.equal((await detail()).due.amount, '8.25')
+    assert.deepEqual((await detail()).adjustments.map(row => row.kind), ['reversal', 'payment', 'credit'])
+    await assert.rejects(write({ ...reverse, expectedRevision: 4 }), { code: 'reversed_entry' })
+    const book = await db.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: scope } })
+    const exportRows = await db.$transaction(tx => readCashReportPayables(tx, book.id, date))
+    const exported = exportRows.find(row => row.id === billId)
+    assert.equal(exported?.supplierId, supplierId)
+    assert.equal(exported?.outstanding, '5.15')
+    await assert.rejects(write({ action: 'credit', billId, expectedRevision: 4, reference: 'Historical excess',
+      amount: '6.00', date }), { code: 'conflict' })
+    const endOn = new Date('2026-01-31')
+    const statement = Buffer.from('date,reference,description,amount\n')
+    await db.financeCashStatement.create({ data: { bookId: book.id, accountId,
+      contentHash: createHash('sha256').update(statement).digest('hex'), closingAmount: '50', endOn, closed: true,
+      importedBy: user.id, original: statement, filename: 'january.csv' } })
+    await assert.rejects(write({ ...payment, expectedRevision: 4, reference: 'P2' }), { code: 'closed_period' })
+    assert.equal(await cashBalance(), '50.00')
+    assert.equal((await detail()).due.amount, '8.25')
+  } finally { await db.$disconnect() }
+})

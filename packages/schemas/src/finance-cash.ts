@@ -76,6 +76,7 @@ export const FINANCE_CASH_PAGE_SIZE = 25
 // The stable row shape is also consumed by the interface catalogue presenter.
 // A record's currency travels with its exact decimal, including zero-decimal currencies.
 const row = z.object({ id: z.string(), title: z.string(), account: z.string().optional(),
+  payableBill: z.object({ id, supplierId: id }).strict().optional(),
   accountId: id.optional(), reference: z.string().optional(), date: date.optional(),
   currency: FinanceCurrencySchema.optional(), amount: z.string().optional(),
   incoming: z.string().optional(), outgoing: z.string().optional(), matched: z.boolean().optional(),

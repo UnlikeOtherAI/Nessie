@@ -1395,5 +1395,29 @@
       "correct": "Modifiez la date de fin ou le solde de clôture bancaire. Le CSV original reste disponible."
     },
     "help": "Importez un relevé pour un compte de cette équipe. Rapprochez chaque ligne d’une écriture et clôturez le relevé lorsque son solde correspond au livre de caisse."
+  },
+  "payables": {
+    "actions": "Actions",
+    "bills": "Factures fournisseurs",
+    "billDetailsLabel": "Facture fournisseur",
+    "billDetails": "Détails de la facture",
+    "issuedOn": "Date de facturation",
+    "dueOn": "Date d’échéance",
+    "outstanding": "Reste à payer",
+    "activity": "Historique de la facture",
+    "bill": "Enregistrer la facture",
+    "credit": "Enregistrer un avoir fournisseur",
+    "payment": "Enregistrer un paiement déjà effectué",
+    "reversal": "Contrepasser le paiement enregistré",
+    "reversalReason": "Motif de la contrepassation",
+    "paymentHelp": "Enregistrez un paiement déjà débité du compte sélectionné. L’enregistrement ajoute une sortie de trésorerie.",
+    "openMovement": "Ouvrir le mouvement de trésorerie",
+    "source": "Pièce justificative d’origine",
+    "openBill": "Ouvrir la facture fournisseur",
+    "kind": {
+      "credit": "Avoir fournisseur",
+      "payment": "Paiement",
+      "reversal": "Contrepassation de paiement"
+    }
   }
 }

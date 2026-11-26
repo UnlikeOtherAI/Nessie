@@ -1395,5 +1395,29 @@
       "correct": "Actualiza la fecha de cierre o el saldo final del banco. El CSV original sigue disponible."
     },
     "help": "Importa un extracto para una cuenta de este equipo. Concilia cada línea con una transacción registrada y cierra el extracto cuando su saldo final coincida con el libro de caja."
+  },
+  "payables": {
+    "actions": "Acciones",
+    "bills": "Facturas de proveedores",
+    "billDetailsLabel": "Factura de proveedor",
+    "billDetails": "Detalles de la factura",
+    "issuedOn": "Fecha de emisión",
+    "dueOn": "Fecha de vencimiento",
+    "outstanding": "Pendiente",
+    "activity": "Historial de la factura",
+    "bill": "Guardar factura",
+    "credit": "Registrar un abono del proveedor",
+    "payment": "Registrar un pago ya realizado",
+    "reversal": "Revertir el registro del pago",
+    "reversalReason": "Motivo de la reversión",
+    "paymentHelp": "Registra un pago que ya haya salido de la cuenta seleccionada. Al guardar se añade una salida de dinero.",
+    "openMovement": "Abrir el movimiento de tesorería",
+    "source": "Justificante original",
+    "openBill": "Abrir la factura de proveedor",
+    "kind": {
+      "credit": "Abono del proveedor",
+      "payment": "Pago",
+      "reversal": "Reversión del pago"
+    }
   }
 }
