@@ -167,6 +167,7 @@ const Shell = (): React.JSX.Element => {
     0,
   )
   const [nativeMoreOpen, setNativeMoreOpen] = useState(false)
+  const [statusInkRevision, refreshStatusInk] = useReducer((revision: number) => revision + 1, 0)
   const currentPathRef = useRef<string | null>(null)
   const loadingUrl = useRef<string | null>(null)
   const pushSurfaceClientId = useRef(createNativePushSurfaceClientId())
@@ -184,7 +185,7 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
   }, [morePalette])
-  const chatPreview = useNativeChatPreview(runScript, nativeLocale)
+  const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk)
   useEffect(() => {
     if (!nativeChannelsHomeEnabled) return
     let active = true
@@ -585,6 +586,7 @@ const Shell = (): React.JSX.Element => {
         && navigationTabs[index]?.key === 'channels' ? (theme, creationClearance) => chatPreview.renderHome(theme,
         display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), creationClearance) : null}
       nativeChannelsRoot={chatPreview.nativeChannelsRoot}
+      statusInkRevision={statusInkRevision}
       creationOverlayOpen={nativeMoreOpen || teamPicker.open || chatPreview.overlayOpen}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen ? 0 : Platform.OS === 'android'

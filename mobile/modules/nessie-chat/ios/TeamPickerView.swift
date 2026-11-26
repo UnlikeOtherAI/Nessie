@@ -23,8 +23,9 @@ struct TeamPickerHost: View {
   }
 
   var body: some View {
-    Color.clear.sheet(item: presentation) { item in
+    Color.clear.sheet(item: presentation, onDismiss: { NativeChatStatusInk.refresh?() }) { item in
       TeamPickerSheet(state: state, owner: item.id, send: send)
+        .background(NativeChatStatusInkObserver())
         .presentationDragIndicator(.visible)
         .presentationDetents([.medium, .large])
     }
