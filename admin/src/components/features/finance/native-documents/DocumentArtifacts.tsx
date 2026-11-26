@@ -26,7 +26,7 @@ export const DocumentArtifacts = ({ artifacts, detail, canUse }: { artifacts?: F
   }
   return <Section title={t('artifacts.title')}>
     {artifacts ? <div className="flex min-w-0 flex-wrap gap-3">
-      {(['pdf', 'html'] as const).map(format => <button type="button" key={format}
+      {(artifacts.formats ?? ['pdf', 'html'] as const).map(format => <button type="button" key={format}
         className="admin-button admin-button-secondary admin-button-wrap min-h-11"
         disabled={!canUse() || current === 'pending'} onClick={() => { void open(format) }}>{t('artifacts.' + format)}</button>)}
     </div> : <p>{t('artifacts.unavailable')}</p>}

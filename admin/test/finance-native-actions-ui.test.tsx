@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { act } from 'react'
 import { retireTeamContent } from '../src/lib/team-content-context'
+import { readNativeActionJournal } from '../src/facades/finance-native-actions/journal'
 import { mountNativeAction } from './finance-native-actions-ui-fixture'
 
 test('actual source-only preparation cannot enable an injected effect port', async () => {
@@ -59,9 +60,9 @@ test('retired selected-team recovery responses cannot publish a receipt', async 
     await act(async () => f.action.prepare()); await act(async () => f.retainPending()); f.hold()
     let pending!: Promise<void>
     await act(async () => { pending = f.action.check(); await new Promise(done => setTimeout(done, 0)) })
-    retireTeamContent()
-    await act(async () => { f.release(); await pending })
-    assert.equal(f.action.draft.readDraft().attempt?.receipt, null)
+    await act(async () => { retireTeamContent(); f.release(); await pending })
+    assert.equal(f.action.draft.readDraft().attempt, null)
+    assert.equal(readNativeActionJournal(f.journalKey).active?.receipt, null)
     assert.equal(f.writes.length, 0)
   } finally { await f.close() }
 })

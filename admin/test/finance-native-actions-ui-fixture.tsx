@@ -58,14 +58,14 @@ export const mountNativeAction = async (effects = true) => {
   }
   await render(); await waitFor(() => Boolean(action?.source.data))
   await act(async () => action.update(current => ({ ...current, fields: data.fields })))
-  return { dom, me, data, writes, receipts, gateway, render, waitFor, flush,
+  const journalKey = nativeActionJournalKey('invoice', data.invoice.ledgerId, nativeActionId(8))!
+  return { dom, me, data, writes, receipts, gateway, render, waitFor, flush, journalKey,
     get action() { return action! },
     retainPending: async (committed = true) => {
       assert.ok(review)
       const attempt = { reviewed: structuredClone(review), receipt: null }
       if (committed) receipts.set(review.command.key, nativeFixtureReceipt(review))
-      const key = nativeActionJournalKey('invoice', data.invoice.ledgerId, nativeActionId(8))!
-      await writeNativeActionJournal(key, attempt)
+      await writeNativeActionJournal(journalKey, attempt)
       action.draft.setDraft(current => ({ ...current, attempt }))
       await action.draft.flush({ requireLocal: true })
     },

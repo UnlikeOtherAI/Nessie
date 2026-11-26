@@ -1,19 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import type { FinanceNativeReceipt } from '@nessie/schemas'
-import { readNativeActionJournal, writeNativeActionJournal } from './journal'
+import { readNativeActionJournal, releaseNativeActionJournal, writeNativeActionJournal } from './journal'
 import { useDraft, draftKey } from '../../hooks/useDraft'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 import { isCurrentTeamContent, readTeamContentContext, runInTeamContent } from '../../lib/team-content-context'
 import { NativeActionContextSchema, NativeActionReviewSchema, parseNativeRecovery,
   type FinanceNativeActionGateway, type NativeActionKind, type NativeActionReview,
   type NativeActionAttempt } from './contracts'
-import { actionName, buildNativeActionCommand, emptyNativeActionBuffer, nativeContextMatches,
+import { receiptAction, buildNativeActionCommand, emptyNativeActionBuffer, nativeContextMatches,
   receiptMatches, reviveNativeActionBuffer } from './model'
 
 export const nativeActionStorageKey = (kind: NativeActionKind, ledgerId: string, targetId: string) =>
   draftKey('finance-native-' + kind, ledgerId + ':' + targetId)
 export const nativeActionJournalKey = (kind: NativeActionKind, ledgerId: string, targetId: string) =>
   draftKey('finance-native-operation', kind + ':' + ledgerId + ':' + targetId)
+const PREPARATION_REFUSALS = new Set([
+  'FINANCE_NATIVE_INVALID_REQUEST', 'FINANCE_NATIVE_STALE_ISSUER', 'FINANCE_NATIVE_STALE_DRAFT',
+  'FINANCE_NATIVE_STALE_CORRECTION', 'FINANCE_NATIVE_ISSUER_MISMATCH', 'FINANCE_NATIVE_SERIES_CONFLICT',
+  'FINANCE_NATIVE_UNSUPPORTED_NUMBERING', 'FINANCE_NATIVE_INCOMPLETE_ISSUER_PROFILE', 'FINANCE_NATIVE_RULES_REFUSED',
+  'FINANCE_NATIVE_ISSUE_SOURCE_CHANGED', 'FINANCE_NATIVE_ISSUE_DRAFT_ALREADY_ISSUED',
+])
 export type NativeActionState = 'idle' | 'invalid' | 'unavailable' | 'reviewing' | 'reviewed' | 'refused'
   | 'pending' | 'retry' | 'committed' | 'storage' | 'mismatch' | 'failed'
 
@@ -121,14 +128,17 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
     await draft.flush({ requireLocal: true })
     if (current()) setState('committed')
   }
+  const canPrepare = (kind === 'invoice' ? Boolean(gateway?.prepareInvoice) : Boolean(gateway?.prepareCredit))
+  const canSubmit = Boolean(review?.preparationHash && canPrepare && source.canUse())
   const perform = async (mode: 'submit' | 'check' | 'retry') => {
     if (lock.current || corrupt || !gateway) return
     const guard = guardFor()
     if (!guard.current()) return
     lock.current = true; setBusy(true)
     try {
-      const attempt = draft.readDraft().attempt
-      // Current service reviews are source/preparation only. No new operation is dispatched.
+      const buffer = draft.readDraft()
+      const fresh = mode === 'submit' && review && canSubmit && source.canUse() ? { reviewed: review, receipt: null } : null
+      const attempt = buffer.attempt ?? fresh
       if (!attempt) { setState('unavailable'); return }
       try {
         if (!journalKey) throw new Error('FINANCE_NATIVE_ACTION_STORAGE')
@@ -142,22 +152,39 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
         }
         setState('storage'); return
       }
-      // Verify the whole exact original attempt in durable storage before recovery and every effect dispatch.
+      if (!guard.current()) return
+      if (!buffer.attempt) draft.setDraft(current => ({ ...current, attempt }))
+      // Verify the exact original attempt in durable storage before dispatch.
       try { await draft.flush({ requireLocal: true }) } catch { setState('storage'); return }
       if (!guard.current()) return
       const original = attempt
       setState('pending')
-      const recovered = parseNativeRecovery(await runInTeamContent(guard.content, () => gateway.recover({
-        ledgerId: original.reviewed.command.ledgerId, key: original.reviewed.command.key,
-        action: actionName(original.reviewed.kind),
-      })))
-      if (!guard.current()) return
-      if (recovered.receipt) { await settle(original, recovered.receipt, guard.current); return }
-      // Missing readback does not erase an accepted receipt or establish a failed financial operation.
-      if (original.receipt) { setState('mismatch'); return }
-      if (mode === 'check') { setState('retry'); return }
-      // A null receipt is not proof of non-commit. These source reviews cannot admit an exact retry either.
-      setState('unavailable')
+      if (mode !== 'submit' || buffer.attempt) {
+        const recovered = parseNativeRecovery(await runInTeamContent(guard.content, () => gateway.recover({
+          ledgerId: original.reviewed.command.ledgerId, key: original.reviewed.command.key,
+          action: receiptAction(original.reviewed),
+        })))
+        if (!guard.current()) return
+        if (recovered.receipt) { await settle(original, recovered.receipt, guard.current); return }
+        if (original.receipt) { setState('mismatch'); return }
+        if (mode === 'check') { setState('retry'); return }
+      }
+      if (!original.reviewed.preparationHash || !canPrepare || !source.canUse()) { setState('unavailable'); return }
+      const reviewed = original.reviewed
+      try {
+        const result = await runInTeamContent(guard.content, () => reviewed.kind === 'invoice'
+          ? gateway.prepareInvoice!(reviewed.command) : gateway.prepareCredit!(reviewed.command))
+        await settle(original, result.receipt, guard.current)
+      } catch (error) {
+        // Transport failures keep the original intent. A definite refusal allows a new review.
+        if (!guard.current() || !journalKey || !(error instanceof ApiClientError)
+          || !error.code || !PREPARATION_REFUSALS.has(error.code)) throw error
+        await releaseNativeActionJournal(journalKey, original)
+        if (!guard.current()) return
+        draft.setDraft(current => ({ ...current, attempt: null }))
+        await draft.flush({ requireLocal: true })
+        setReview(null); setState('refused'); source.refetch()
+      }
     } catch { if (guard.current()) setState('pending') }
     finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
@@ -168,11 +195,12 @@ export const useNativeAction = (kind: NativeActionKind, ledgerId: string, target
     try {
       if (!journalKey) throw new Error('FINANCE_NATIVE_ACTION_STORAGE')
       await writeNativeActionJournal(journalKey, buffer.attempt, true)
-      draft.setDraft({ ...draft.readDraft(), attempt: null, history: [...buffer.history, buffer.attempt] })
+      draft.setDraft({ ...draft.readDraft(), fields: {}, lines: [], attempt: null,
+        history: [...buffer.history, buffer.attempt] })
       await draft.flush({ requireLocal: true }); setReview(null); setState('idle'); source.refetch() }
     catch { setState('storage') }
   }
   return { admission, source, draft, review, state, busy, corrupt, update, prepare, nextCredit,
-    canSubmit: false as const,
+    canSubmit, canRetry: canPrepare && Boolean(draft.draft.attempt?.reviewed.preparationHash),
     check: () => perform('check'), retry: () => perform('retry'), submit: () => perform('submit') }
 }

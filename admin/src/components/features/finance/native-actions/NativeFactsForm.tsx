@@ -4,6 +4,7 @@ import { invoiceFieldGroups, creditFieldGroups } from '../../../../facades/finan
 import type { NativeActionBuffer } from '../../../../facades/finance-native-actions/model'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
+import { FinanceCatalogueField } from '../FinanceCatalogue'
 import { Section } from '../../../shared/PageBody'
 
 type Props = { context: NativeActionContext; buffer: NativeActionBuffer; step: number; disabled: boolean
@@ -28,14 +29,12 @@ export const NativeFactsForm = ({ context, buffer, step, disabled, change }: Pro
       </FormField>
     </> : null}
     <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-      {fields.map(field => <FormField key={field.key} label={t('fields.' + field.key)} required={!field.optional}>
-        {field.options ? <Select className="min-h-11" disabled={disabled} value={buffer.fields[field.key] ?? ''}
-          onChange={event => edit(field.key, event.target.value)}>
-          <option value="">{field.optional ? t('notRecorded') : t('choose')}</option>
-          {field.options.map(value => <option key={value} value={value}>{t('options.' + value)}</option>)}
-        </Select> : <Input className="min-h-11" type="text" disabled={disabled} maxLength={field.key === 'reason' ? 500 : 4000}
-          value={buffer.fields[field.key] ?? ''} onChange={event => edit(field.key, event.target.value)} />}
-      </FormField>)}
+      {fields.map(field => <FinanceCatalogueField key={field.key} disabled={disabled}
+        field={{ id: field.key, label: t('fields.' + field.key), value: buffer.fields[field.key] ?? '',
+          control: field.options ? 'choice' : 'text', required: !field.optional,
+          options: field.options?.map(id => ({ id, label: t('options.' + id) })) ?? [] }}
+        choose={field.optional ? t('notRecorded') : t('choose')} maxLength={field.key === 'reason' ? 500 : 4000}
+        onChange={value => edit(field.key, value)} />)}
     </div>
     <p className="text-sm text-[color:var(--tx3)]">{t('rawInputHint')}</p>
     {context.kind === 'credit' && step === 0 ? <Section title={t('reductionLines')} description={t('reductionHint')}>

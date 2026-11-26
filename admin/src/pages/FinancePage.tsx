@@ -32,7 +32,8 @@ const FinancePageContent = () => {
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
   if (cash.success) return <CashWorkspace key={admission.identity + cash.data} area={cash.data} />
-  if (/^\/finance\/live\/(?:issuer|(?:invoices|credits|settlements)(?:\/[^/]+)?)$/.test(pathname))
+  const nativeDocuments = /^\/finance\/live\/(?:invoices|credits)(?:\/preparations(?:\/[^/]+)?|\/[^/]+)?$/
+  if (nativeDocuments.test(pathname) || /^\/finance\/live\/(?:issuer|settlements(?:\/[^/]+)?)$/.test(pathname))
     return <FinanceNativeRoute />
   const draftInventory = pathname === '/finance/live/drafts'
   const draftDetail = pathname.startsWith('/finance/live/drafts/') && pathname.split('/').length === 5
