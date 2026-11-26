@@ -9,12 +9,25 @@ use std::ptr::null;
 use tauri::{Manager, WebviewWindow};
 use windows_sys::Win32::Foundation::HINSTANCE;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, WM_SETICON,
 };
 
 // tauri-build embeds the configured bundle ICO under this resource identifier.
 const APP_ICON_RESOURCE: *const u16 = 32512usize as *const u16;
+
+/// Use the installed shortcut's taskbar group even when the app is opened directly.
+pub fn set_taskbar_identity(identifier: &str) -> io::Result<()> {
+    let identifier: Vec<u16> = identifier.encode_utf16().chain(Some(0)).collect();
+    let status = unsafe { SetCurrentProcessExplicitAppUserModelID(identifier.as_ptr()) };
+    if status < 0 {
+        return Err(io::Error::other(format!(
+            "Set taskbar identity failed ({status:#x})"
+        )));
+    }
+    Ok(())
+}
 
 pub struct WindowIcons {
     // Win32 icon handles are process-wide, not thread-affine. Store their values

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/providers/notifications.css'
-import { useNativeKelpieAvailable } from '../../src/components/features/kelpie/useNativeKelpieAvailable'
+import { useNativeKelpieAvailable } from '../../src/hooks/useNativeKelpieAvailable'
 import { useNativeKelpiePresentation } from '../../src/components/features/kelpie/useNativeKelpiePresentation'
 import { nativeKelpieClientId } from '../../src/lib/native-kelpie'
 import { NativeKelpieBridge } from '../../src/bridges/NativeKelpieBridge'
@@ -35,7 +35,11 @@ export const KelpieNativeFixtureProvider = ({ children }: { children: ReactNode 
       presentationEnabled: !new URLSearchParams(location.search).has('hold-presentation'),
       acknowledgements: [], acknowledged: false }
   }, [scenario])
-  const auth = { token: assistant ? 'synthetic-fixture-token' : undefined, me: person ? { user: { id: person }, auth: { uoaSubject: localBrowser ? person + '-uoa' : undefined }, context: { organizationId: 'fixture-org', teamId: team } } : null,
+  const auth = { token: assistant ? 'synthetic-fixture-token' : undefined, me: person ? {
+    user: { id: person, displayName: person === 'fixture-person' ? 'Alex' : 'Robin' },
+    auth: { uoaSubject: localBrowser ? person + '-uoa' : undefined },
+    context: { organizationId: 'fixture-org', teamId: team },
+  } : null,
     readCurrentAccountSlot: () => 'fixture-slot', logout: async () => {
       if (window.__kelpieFixture.logoutFails) throw new Error('Fixture logout unavailable')
       setPerson(null)

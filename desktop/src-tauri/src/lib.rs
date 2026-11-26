@@ -132,6 +132,8 @@ pub fn run() {
             direct_updater::desktop_direct_update_remind,
         ])
         .setup(move |app| {
+            #[cfg(windows)]
+            window_icons::set_taskbar_identity(&app.config().identifier)?;
             #[cfg(target_os = "macos")]
             {
                 app.manage(app_menu::MenuLanguage::default());

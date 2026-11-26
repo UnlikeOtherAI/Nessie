@@ -10,6 +10,7 @@ final class NessieKelpieSession {
     private(set) var grant: NessieKelpieGrant?
     let subject: String
     let localBinding: String?
+    private let accountLabel: String?
     var sessionID: String { localBinding ?? grant?.session ?? "" }
     private var retired = false
     private var epoch = UUID()
@@ -21,6 +22,7 @@ final class NessieKelpieSession {
 
     lazy var uoaSession = KelpieUOASession(
         subject: grant?.subject,
+        accountLabel: accountLabel ?? "UnlikeOtherAI",
         request: { [weak self] path, method, body, version in
             guard let self else { throw KelpieUOASession.Failure(status: 401) }
             return try await self.request(path, method: method, body: body, version: version)
@@ -39,12 +41,15 @@ final class NessieKelpieSession {
         self.grant = grant
         subject = grant.subject
         localBinding = nil
+        accountLabel = nil
         self.requestHost = requestHost
     }
 
-    init(subject: String, binding: String, transport: any NessieKelpieAccountTransport, requestHost: @escaping HostRequest) {
+    init(subject: String, binding: String, accountLabel: String? = nil,
+         transport: any NessieKelpieAccountTransport, requestHost: @escaping HostRequest) {
         self.subject = subject
         localBinding = binding
+        self.accountLabel = accountLabel
         self.transport = transport
         self.requestHost = requestHost
     }

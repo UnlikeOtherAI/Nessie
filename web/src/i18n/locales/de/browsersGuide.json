@@ -1,5 +1,9 @@
 {
   "intro": "Wenn ein Agent einen Browser nutzt – um auf einer Website zu buchen, zu bestellen, zu veröffentlichen oder etwas nachzuschlagen –, können Sie jeden Schritt aus der Unterhaltung heraus verfolgen, den Browser in einem eigenen Fenster behalten, während Sie etwas anderes tun, und jederzeit übernehmen. Der Agent wartet, solange Sie die Kontrolle haben, und macht weiter, sobald Sie sie zurückgeben.",
+  "desktop": {
+    "title": "Kelpie auf deinem Computer",
+    "text": "Lass Nessie auf deinem Mac oder Windows-PC geöffnet und bleib angemeldet. Wenn du einen Agenten bittest, auf diesem Computer zu surfen, öffnet sich Kelpie in einem Nessie-Fenster. Nenne auf dem Handy den Computer in deiner Nachricht oder wähle ihn in der Browserauswahl der Unterhaltung aus. Auf dem Mac kannst du auch Fenster → Browser öffnen wählen. Der integrierte Kelpie-Browser verwendet dasselbe UnlikeOtherAI-Konto wie Nessie."
+  },
   "where": {
     "title": "Wo Sie ihn finden",
     "items": [

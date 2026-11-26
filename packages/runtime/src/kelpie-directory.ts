@@ -5,7 +5,7 @@ import { KELPIE_LIVENESS_MS, KelpieAccountDeviceSchema, KelpieHelloSchema,
 import { kelpieNotFound, type KelpieStore } from './kelpie-records.js'
 
 type DeviceRecord = { id: string; installation_id: string; label: string; platform: string;
-  capabilities: string[]; lifecycle: 'ready' | 'paused' | 'signed_out'; model_ready: boolean;
+  capabilities: string[]; lifecycle: KelpieHello['lifecycle']; model_ready: boolean;
   last_seen_at: Date; revoked_at: Date | null; generation: string;
   model_installed: boolean; model_capabilities: string[] }
 const deviceView = (row: DeviceRecord, now: Date): KelpieAccountDevice => KelpieAccountDeviceSchema.parse({

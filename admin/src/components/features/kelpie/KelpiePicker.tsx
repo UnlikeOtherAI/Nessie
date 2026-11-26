@@ -1,5 +1,5 @@
 import { OpenNativeKelpie } from './OpenNativeKelpie'
-import { useNativeKelpieAvailable } from './useNativeKelpieAvailable'
+import { useNativeKelpieAvailable } from '../../../hooks/useNativeKelpieAvailable'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { KelpieAccountDevice, KelpieJobSummary } from '@nessie/schemas'

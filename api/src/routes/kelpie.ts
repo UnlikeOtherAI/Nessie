@@ -21,8 +21,9 @@ const sendKelpieError = (reply: Parameters<typeof sendApiError>[0], error: unkno
 }
 export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
   onTerminal: KelpieTerminalHook, policyAllows: KelpieToolPolicyGate,
-  entitlementDeps: ResolveLiveEntitlementsDeps = {}): void => {
-  registerKelpieHostRoutes(app, deps)
+  entitlementOverrides: ResolveLiveEntitlementsDeps = {}): void => {
+  const entitlementDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...entitlementOverrides }
+  registerKelpieHostRoutes(app, deps, entitlementDeps)
   const sockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
   app.get('/api/kelpie/connect', { websocket: true, config: { public: true } }, (socket, request) => {
     if (request.url.includes('?') || !process.env.KELPIE_CONNECT_RESOURCE?.trim() || sockets.size >= 256) {
@@ -31,7 +32,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
     sockets.add(socket)
     socket.on('close', () => sockets.delete(socket))
     attachKelpieSocket(socket, { prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing, onTerminal,
-      authorizeDispatch: jobId => authorizeKelpieDispatch(deps.prisma, jobId, policyAllows) })
+      authorizeDispatch: jobId => authorizeKelpieDispatch(deps.prisma, jobId, policyAllows, entitlementDeps) })
   })
   app.addHook('onClose', async () => { for (const socket of sockets) socket.close(1001, 'Server restarting.') })
   app.get('/api/kelpie/devices', async (request, reply) => {

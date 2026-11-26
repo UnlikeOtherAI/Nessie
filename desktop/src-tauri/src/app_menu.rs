@@ -1,7 +1,7 @@
-//! Preserve macOS's standard application menus and add Nessie > Tools > Dictation.
+//! Nessie commands in the standard macOS application and Window menus.
 #[cfg(target_os = "macos")]
 use tauri::{
-    menu::{Menu, MenuItem, Submenu},
+    menu::{Menu, MenuItem, Submenu, WINDOW_SUBMENU_ID},
     Manager,
 };
 
@@ -16,8 +16,32 @@ pub fn install(app: &tauri::AppHandle) -> tauri::Result<()> {
         .and_then(|item| item.as_submenu())
         .ok_or_else(|| std::io::Error::other("missing macOS application menu"))?;
     application.insert(&tools, 2)?;
+    let browser = MenuItem::with_id(
+        app,
+        "nessie-open-browser",
+        crate::native_i18n::text("en-GB", "openBrowser"),
+        true,
+        None::<&str>,
+    )?;
+    menu.get(WINDOW_SUBMENU_ID)
+        .and_then(|item| item.as_submenu().cloned())
+        .ok_or_else(|| std::io::Error::other("missing macOS Window menu"))?
+        .prepend(&browser)?;
     app.set_menu(menu)?;
     app.on_menu_event(|app, event| {
+        if event.id().as_ref() == "nessie-open-browser" {
+            let language = app.state::<MenuLanguage>().0.lock().unwrap().clone();
+            let failure = crate::native_i18n::text(&language, "openBrowserFailed");
+            if crate::kelpie::open_from_menu(app, &failure).is_err() {
+                use tauri_plugin_dialog::DialogExt;
+                app.dialog()
+                    .message(failure)
+                    .title("Nessie")
+                    .kind(tauri_plugin_dialog::MessageDialogKind::Error)
+                    .show(|_| {});
+            }
+            return;
+        }
         if event.id().as_ref() != "nessie-dictation" {
             return;
         }
@@ -49,6 +73,12 @@ pub fn desktop_set_menu_language(
     #[cfg(target_os = "macos")]
     {
         let menu = app.menu().ok_or("menu")?;
+        menu.get(WINDOW_SUBMENU_ID)
+            .and_then(|item| item.as_submenu()?.get("nessie-open-browser"))
+            .and_then(|item| item.as_menuitem().cloned())
+            .ok_or("menu")?
+            .set_text(crate::native_i18n::text(&language, "openBrowser"))
+            .map_err(|_| "menu")?;
         let application = menu
             .items()
             .map_err(|_| "menu")?

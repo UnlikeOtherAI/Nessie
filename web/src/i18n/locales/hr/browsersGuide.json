@@ -1,5 +1,9 @@
 {
   "intro": "Kad agent koristi preglednik — za rezervaciju, narudžbu, objavu ili pretragu nečega na web-stranici — svaki korak možete pratiti iz razgovora, držati preglednik u vlastitom prozoru dok radite nešto drugo i preuzeti upravljanje u bilo kojem trenutku. Agent čeka dok vi imate kontrolu i nastavlja kad mu je vratite.",
+  "desktop": {
+    "title": "Kelpie na vašem računalu",
+    "text": "Ostavite Nessie otvoren na Macu ili računalu sa sustavom Windows i ostanite prijavljeni. Kad zamolite agenta da pregledava web na tom računalu, Kelpie se otvara u prozoru aplikacije Nessie. Na telefonu napišite naziv računala u poruci ili ga odaberite s popisa preglednika u razgovoru. Na Macu možete otvoriti preglednik i iz izbornika prozora. Ugrađeni Kelpie koristi isti UnlikeOtherAI račun kao Nessie."
+  },
   "where": {
     "title": "Gdje ga pronaći",
     "items": [

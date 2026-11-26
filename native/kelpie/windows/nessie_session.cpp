@@ -35,8 +35,10 @@ Grant Grant::Decode(const Json& value) {
 }
 HostSession::HostSession(Grant grant, std::shared_ptr<Pipe> pipe, std::string nonce)
     : subject_(grant.subject), grant_(std::move(grant)), pipe_(std::move(pipe)), nonce_(std::move(nonce)) {}
-HostSession::HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce)
-    : subject_(std::move(subject)), local_binding_(std::move(binding)), pipe_(std::move(pipe)), nonce_(std::move(nonce)) {}
+HostSession::HostSession(std::string subject, std::string binding, std::shared_ptr<Pipe> pipe, std::string nonce,
+                         std::string account_label)
+    : subject_(std::move(subject)), local_binding_(std::move(binding)), account_label_(std::move(account_label)),
+      pipe_(std::move(pipe)), nonce_(std::move(nonce)) {}
 void HostSession::VerifyOwner(const Grant& grant) {
   ::kelpie::account::AccountTransport transport;
   const auto response = transport.Request("/embedded/kelpie/me", "GET", grant.token);

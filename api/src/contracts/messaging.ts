@@ -285,6 +285,7 @@ export const CreateThreadMessageBodySchema = z
     /** Exact account-owned browser selected in the composer. */
     kelpieDeviceId: z.string().uuid().optional(),
     nativeBrowserClientId: z.string().uuid().optional(),
+    nativeBrowserInstallationId: z.string().uuid().optional(),
     investigation: InvestigationSelectionSchema.optional(),
     pagedEvidence: PagedSearchEvidenceSchema.optional(),
     ticketReference: TicketReferenceIntentSchema.optional(),

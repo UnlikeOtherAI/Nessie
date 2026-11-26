@@ -1,5 +1,9 @@
 {
   "intro": "Wanneer een agent een browser gebruikt — om te boeken, te bestellen, te plaatsen of iets op een website op te zoeken — kun je elke stap in het gesprek volgen, de browser in een eigen venster laten staan terwijl je iets anders doet, en op elk moment de controle overnemen. De agent wacht terwijl jij de controle hebt en gaat verder wanneer je hem teruggeeft.",
+  "desktop": {
+    "title": "Kelpie gebruiken op je computer",
+    "text": "Laat Nessie open op je Mac of Windows-pc en blijf ingelogd. Als je een agent vraagt om op die computer te browsen, opent Kelpie in een venster van Nessie. Noem op je telefoon de computer bij naam in je bericht of kies hem uit de browserlijst in het gesprek. Op de Mac kun je de browser ook openen via het venstermenu. De ingebouwde Kelpie-browser gebruikt hetzelfde UnlikeOtherAI-account als Nessie."
+  },
   "where": {
     "title": "Waar je het vindt",
     "items": [

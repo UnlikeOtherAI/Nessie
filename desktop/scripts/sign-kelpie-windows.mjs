@@ -7,4 +7,6 @@ const files = (await readdir(directory)).filter(name => /\.(exe|dll)$/i.test(nam
 if (!files.includes('nessie_kelpie.exe') || !files.includes('nessie_kelpie.dll') || !files.includes('chrome_elf.dll')) {
   throw new Error('The complete Kelpie Windows runtime must be staged before signing')
 }
-await signWindowsArtifacts(files.map(name => resolve(directory, name)))
+const preserveCompiler = process.argv[3] === '--microsoft-compiler-catalog'
+await signWindowsArtifacts(files.filter(name => !(preserveCompiler && name === 'd3dcompiler_47.dll'))
+  .map(name => resolve(directory, name)))

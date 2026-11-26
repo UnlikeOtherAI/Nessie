@@ -69,6 +69,12 @@ work iOS App ID and the two desktop distribution App IDs, then refresh their
 profiles before packaging builds with [native links](../navigation/native-shell.md#native-links-and-account-consent).
 The direct Mac release workflow decodes the protected
 `MACOS_DESKTOP_ICLOUD_PROFILE_BASE64` secret into a runner-only profile.
+On dictator, set `NESSIE_DESKTOP_ICLOUD_PROFILE` to
+`$HOME/.config/unlikeotherai/signing/nessie/Nessie-Desktop-Developer-ID.provisionprofile`.
+Apple lists it as **Nessie Desktop Developer ID** under `com.unlikeotherai.nessie.desktop`.
+When renewing it, use the existing Developer ID Application certificate and
+`iCloud.com.unlikeotherai.dictation` container. Update the local copy and the
+`direct-download-release` environment secret after the profile passes preflight.
 The desktop passes its own entitlements to the shared inside-out signer;
 executor helpers retain their narrower entitlements. Final bundle signing must
 not replace the desktop's iCloud or microphone capabilities with helper policy.

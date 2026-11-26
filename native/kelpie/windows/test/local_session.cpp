@@ -4,9 +4,10 @@
 int main() {
   using nessie::kelpie::HostSession;
   auto local = std::make_shared<HostSession>("local-profile", std::string(64, 'b'), nullptr,
-      "10000000-0000-4000-8000-000000000001");
+      "10000000-0000-4000-8000-000000000001", "Person A");
   const auto provider = local->Provider();
   assert(local->subject() == "local-profile" && !local->authorized());
+  assert(local->account_label() == "Person A");
   assert(provider->state().subject.empty() && provider->state().epoch.empty());
   try {
     provider->request("/oauth/me", "GET", "", "");

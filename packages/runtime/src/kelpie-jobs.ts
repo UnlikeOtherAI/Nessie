@@ -7,6 +7,7 @@ import { KelpieCommandSchema, KelpieOwnerSchema, KELPIE_LIVENESS_MS,
 import { kelpieJobView, kelpieNotFound, kelpieOwnerMatches, kelpieTerminal, kelpieUnavailable,
   sealKelpie, openKelpie, type KelpieJobRecord, type KelpieStore, type KelpieTerminalHook } from './kelpie-records.js'
 import type { EncryptionKeyRingInput } from './secret-crypto.js'
+import { kelpieOperationCapability } from './kelpie-policy.js'
 
 export type CreateKelpieJobInput = {
   owner: KelpieOwner; requesterUserId: string; deviceId: string; organizationId: string; teamId: string;
@@ -58,10 +59,10 @@ export const createKelpieJob = async (
     if (!requester || !binding) kelpieNotFound()
     const device = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM kelpie_devices
       WHERE id = ${input.deviceId}::uuid AND owner_issuer = ${input.owner.issuer}
-        AND owner_subject = ${input.owner.subject} AND revoked_at IS NULL AND lifecycle = 'ready'
+        AND owner_subject = ${input.owner.subject} AND revoked_at IS NULL
+        AND (lifecycle = 'ready' OR (lifecycle = 'standby' AND ${input.operation === 'present'}))
         AND last_seen_at > now() - (${KELPIE_LIVENESS_MS} * interval '1 millisecond')
-        AND ${input.operation === 'extract' ? 'page.extract' : input.operation === 'control'
-          ? 'browser.control.v1' : 'browser.control'} = ANY(capabilities)
+        AND ${kelpieOperationCapability(input.operation)} = ANY(capabilities)
         AND (${input.operation !== 'extract'} OR model_ready = true) FOR UPDATE`)
     if (!device.length) kelpieUnavailable()
     const active = await tx.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`SELECT count(*) FROM kelpie_jobs

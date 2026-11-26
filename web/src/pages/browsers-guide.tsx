@@ -21,6 +21,9 @@ export const BrowsersGuidePage = () => {
         {copy.where.items.map((item) => <li key={item}><Rich text={item} /></li>)}
       </ul>
 
+      <h2 id="desktop">{copy.desktop.title}</h2>
+      <p>{copy.desktop.text}</p>
+
       <h2 id="before">{copy.before.title}</h2>
       <ol>
         {copy.before.steps.map((step) => (
