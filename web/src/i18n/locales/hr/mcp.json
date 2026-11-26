@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Opsezi i alati",
-      "intro": "Opsezi su namjerno grubi — opseg koji nitko ne može objasniti nitko ne postavlja ispravno. Veza koja doseže više od jednog tima popisuje ih s <code>nessie_team_list</code>, a svaki drugi alat tada imenuje svoj <code>teamId</code>.",
+      "intro": "Dodajte tim u Postavke → Sigurnost → Nessie MCP. Svi moji timovi uključuje i timove kojima se pridružite poslije. <code>nessie_team_list</code> prikazuje timove, a <code>nessie_team_target</code> vraća adresu i <code>teamId</code> odabranog tima.",
       "scopeHeader": "Opseg",
       "reachesHeader": "Doseže",
       "rows": {

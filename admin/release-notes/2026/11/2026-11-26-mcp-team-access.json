@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Choose which teams a connected program can use",
+  "changes": [
+    "Connect one team or include all current and future teams. Add another team later under Settings → Security → Nessie MCP.",
+    "Reconnect existing programs to choose which teams they can use.",
+    "Use nessie_team_target to get the MCP endpoint for a connected team."
+  ]
+}

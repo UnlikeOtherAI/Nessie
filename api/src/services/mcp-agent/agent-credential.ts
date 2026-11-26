@@ -13,7 +13,7 @@ import {
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { DelegatedCredentialAuthorityError, readDelegatedCredentialAuthority,
   type DelegatedCredentialAuthorityDb } from '../uoa-delegated-credential-authority.js'
-import { issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
+import { agentGrantRequestId, issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 
 /**
  * The credential an agent presents to the MCP endpoint.
@@ -89,6 +89,9 @@ export type MintedAgentCredential = {
 export const mintAgentAccessCredential = async (
   prisma: DelegatedCredentialAuthorityDb & Pick<PrismaClient, 'agentAccessCredential'>,
   input: {
+    resourceOrigin?: string | null
+    resourceTeamId?: string | null
+    allTeams?: boolean
     label: string
     /**
      * The OAuth client a credential from the authorization-code grant is
@@ -121,19 +124,21 @@ export const mintAgentAccessCredential = async (
   const token = generateAgentCredentialToken()
   const refreshes = Boolean(input.oauthClientId || input.refreshable)
   const refreshToken = refreshes ? generateAgentRefreshToken() : undefined
-  const credentialId = randomUUID()
+  const credentialId = input.grant ? agentGrantRequestId(input.grant.approvalId, 'mcp-credential') : randomUUID()
   // A refreshing connection lives on a UOA grant that only its own use keeps alive; anything else
   // stays bound to the approver's sign-in deadline.
-  const granted = refreshes && input.grant && authority.identity
+  const granted = (refreshes || input.allTeams) && input.grant && authority.identity
     ? await issueAgentConnectionGrant(prisma, input.grant.deps, { identity: authority.identity,
-      approvalId: input.grant.approvalId, connectionId: credentialId })
+      approvalId: input.grant.approvalId, connectionId: credentialId, allTeams: input.allTeams })
     : null
+  if (input.allTeams && authority.identity && !granted) throw new DelegatedCredentialAuthorityError('UOA_AUTHORIZATION_UNAVAILABLE')
   const uoaIdentity = granted?.identity ?? authority.identity
   const expiresAt = granted?.expiresAt ?? new Date(Math.min(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS),
     authority.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY))
   const credential = await prisma.agentAccessCredential.create({
     data: {
-      id: credentialId,
+      id: credentialId, resourceTeamId: input.resourceTeamId ?? null, resourceOrigin: input.resourceOrigin ?? null,
+      allTeams: input.allTeams === true,
       expiresAt,
       label: input.label,
       organizationId: input.organizationId,
@@ -172,6 +177,22 @@ export const replayableUoaIdentity = (
   return parsed.success ? parsed.data : undefined
 }
 
+/** Independently approved team proofs can establish liveness for a session-bound device. */
+export function connectionAuthorityOptions(prisma: PrismaClient, credential: AgentAccessCredential & {
+  _count?: { teams: number }
+}) {
+  const expanded = (credential._count?.teams ?? 0) > 0
+  return {
+    connectionOnly: credential.allTeams || expanded,
+    readAdditionalGrantIds: expanded && !credential.allTeams ? async () => {
+      const rows = await prisma.agentAccessCredentialTeam.findMany({
+        where: { credentialId: credential.id }, select: { uoaIdentity: true },
+      })
+      return rows.flatMap(row => replayableUoaIdentity(row.uoaIdentity)?.assuranceCredentialId ?? [])
+    } : undefined,
+  }
+}
+
 export type AgentCredentialRejection =
   | 'AGENT_CREDENTIAL_INVALID'
   | 'AGENT_CREDENTIAL_EXPIRED'
@@ -202,7 +223,7 @@ export const verifyAgentAccessCredential = async (
 ): Promise<AgentCredentialVerification> => {
   const presented = hashAgentCredential(token)
   const credential = await prisma.agentAccessCredential.findUnique({
-    where: { tokenHash: presented },
+    where: { tokenHash: presented }, include: { _count: { select: { teams: true } } },
   })
   if (!credential) {
     return {
@@ -250,6 +271,7 @@ export const verifyAgentAccessCredential = async (
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
+    ...connectionAuthorityOptions(prisma, credential),
     ...(grantDeps ? { grant: { deps: grantDeps, touch: true } } : {}),
   }, authorize)
   if (authority.status !== 'allowed') {
@@ -292,7 +314,7 @@ export const verifyAgentAccessCredential = async (
         actorType: 'user',
         // Live membership, never anything the credential carries, so a
         // demotion takes effect on the next call.
-        roles: [role],
+        roles: role ? [role] : [],
       },
       tenant: {
         organizationId: credential.organizationId,

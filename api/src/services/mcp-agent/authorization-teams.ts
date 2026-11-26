@@ -22,7 +22,7 @@ import { stagedMailboxRows, type StagedMailboxSelection } from './mailbox-select
  * driven by anybody else's link.
  */
 
-const PendingTeamsSchema = z.array(z.object({ label: z.string(), teamRef: z.string() }))
+const PendingTeamsSchema = z.array(z.object({ organizationRef: z.string(), teamRef: z.string() }))
 
 export const pendingTeamsOf = (stored: unknown): PendingTeam[] => {
   const parsed = PendingTeamsSchema.safeParse(stored)
@@ -134,7 +134,6 @@ export const recordAuthorizationTeam = async (
       select: { approvedScopes: true, approvedTeamId: true, pendingTeams: true },
       where: {
         approvedByUserId: actorContext.actor.actorId,
-        approvedOrganizationId: actorContext.tenant.organizationId,
         expiresAt: { gt: new Date() },
         grant: 'authorization_code',
         id: input.requestId,
@@ -143,7 +142,9 @@ export const recordAuthorizationTeam = async (
     })
     if (!request) return { kind: 'not_pending' as const }
     const pending = pendingTeamsOf(request.pendingTeams)
-    const match = pending.find((team) => refs.has(team.teamRef))
+    const match = pending.find((team) => team.organizationRef ===
+      (actorContext.actionContext.uoaIdentity?.organizationId ?? actorContext.tenant.organizationId)
+      && refs.has(team.teamRef))
     if (!match || request.approvedTeamId === teamId) return { kind: 'not_chosen' as const }
 
     const remaining = pending.filter((team) => team !== match)

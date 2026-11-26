@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Rozsahy a nástroje",
-      "intro": "Rozsahy jsou záměrně hrubé — rozsah, který nikdo nedokáže vysvětlit, nikdo nenastaví správně. Připojení, které dosahuje na více než jeden tým, je vypíše pomocí <code>nessie_team_list</code> a každý další nástroj pak jmenuje své <code>teamId</code>.",
+      "intro": "V Nastavení → Zabezpečení → Nessie MCP můžete k připojení přidat aktuální tým. Volba Všechny moje týmy zahrnuje i týmy, ke kterým se připojíte později. Připojené týmy vypíše <code>nessie_team_list</code>. Adresu týmu a <code>teamId</code> pro volání nástrojů získáte pomocí <code>nessie_team_target</code>.",
       "scopeHeader": "Rozsah",
       "reachesHeader": "Dosáhne na",
       "rows": {

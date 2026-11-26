@@ -1,3 +1,4 @@
+import { isThisResource, mcpResourceTeam } from '../services/mcp-agent/resource.js'
 import type { FastifyCorsOptions } from '@fastify/cors'
 import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -129,8 +130,14 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
           if (typeof body.refresh_token !== 'string' || body.refresh_token.length === 0) {
             return oauthError(reply, 400, 'invalid_request', 'refresh_token is required.')
           }
+          if (body.resource !== undefined && (typeof body.resource !== 'string'
+            || !isThisResource(body.resource, mcpResourceOrigins(request, config)))) {
+            return oauthError(reply, 400, 'invalid_target', 'The resource must name this MCP server.')
+          }
           const refreshed = await refreshAgentAccessCredential(prisma, {
             client,
+            resourceOrigin: typeof body.resource === 'string' ? new URL(body.resource).origin : undefined,
+            resourceTeamId: typeof body.resource === 'string' ? mcpResourceTeam(body.resource) : undefined,
             refreshToken: body.refresh_token,
             scope: body.scope,
           }, authorizeUoa, agentGrantDeps(deps))

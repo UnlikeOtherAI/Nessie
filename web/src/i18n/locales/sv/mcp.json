@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Omfattningar och verktyg",
-      "intro": "Omfattningarna är grova med avsikt — en omfattning ingen kan förklara är en omfattning ingen sätter rätt. En anslutning som når fler än ett team listar dem med <code>nessie_team_list</code>, och varje annat verktyg anger sedan sitt <code>teamId</code>.",
+      "intro": "Lägg till ett team under Inställningar → Säkerhet → Nessie MCP. Alla mina team omfattar även team som du går med i senare. <code>nessie_team_list</code> visar teamen och <code>nessie_team_target</code> ger adressen och <code>teamId</code> för det valda teamet.",
       "scopeHeader": "Omfattning",
       "reachesHeader": "Når",
       "rows": {

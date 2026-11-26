@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Omfang og verktøy",
-      "intro": "Omfang er grove med vilje – et omfang ingen kan forklare, er et omfang ingen setter riktig. En tilkobling som når mer enn ett team, lister dem med <code>nessie_team_list</code>, og hvert annet verktøy navngir deretter sin <code>teamId</code>.",
+      "intro": "Legg til et team under Innstillinger → Sikkerhet → Nessie MCP. Alle teamene mine omfatter også team du blir med i senere. <code>nessie_team_list</code> viser teamene, og <code>nessie_team_target</code> gir adressen og <code>teamId</code> til det valgte teamet.",
       "scopeHeader": "Omfang",
       "reachesHeader": "Når",
       "rows": {

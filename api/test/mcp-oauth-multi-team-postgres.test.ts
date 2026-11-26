@@ -1,3 +1,5 @@
+import { registerMcpTeamAccessRoutes } from '../src/routes/mcp-agent-team-access.js'
+import { standingTeams } from '../src/services/mcp-agent/standing-teams.js'
 import assert from 'node:assert/strict'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -9,6 +11,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { registerMcpAgentConsentRoutes } from '../src/routes/mcp-agent-consent.js'
 import { registerMcpAgentOAuthRoutes } from '../src/routes/mcp-agent-oauth.js'
 import { verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { registerMcpAgentAuthRoutes } from '../src/routes/mcp-agent-auth.js'
 import { admitAgentTeam, agentConnectionTeams } from '../src/services/mcp-agent/agent-teams.js'
 
 // One approval, several teams: each further team is recorded from a session in
@@ -62,12 +65,16 @@ const buildApp = async (prisma: PrismaClient, session: { actor: AuthorizedAction
   process.env.NESSIE_ADMIN_PUBLIC_URL = ADMIN
   const app = Fastify()
   const deps = {
-    config: { api: { mcpAliasOrigins: [], publicUrl: ISSUER }, mode: 'selfHosted' },
+    config: { api: { mcpAliasOrigins: ['https://alias.example.test'], publicUrl: ISSUER }, mode: 'selfHosted' },
     prisma,
     requireActorContext: () => session.actor,
+    requireOrgAdmin: (actor: AuthorizedActionContext) => actor.actor.roles.includes('owner'),
+    personDisplays: { resolve: async () => [] },
   } as never
+  registerMcpAgentAuthRoutes(app, deps)
   registerMcpAgentOAuthRoutes(app, deps)
   registerMcpAgentConsentRoutes(app, deps)
+  registerMcpTeamAccessRoutes(app, deps)
   await app.ready()
   return app
 }
@@ -78,7 +85,7 @@ const form = (fields: Record<string, string>) => ({
 })
 
 /** Register a client and send its sign-in to the consent screen. */
-const startSignIn = async (app: FastifyInstance) => {
+const startSignIn = async (app: FastifyInstance, resource?: string) => {
   const registered = (await app.inject({
     method: 'POST',
     payload: { client_name: 'Claude', redirect_uris: [REDIRECT], token_endpoint_auth_method: 'none' },
@@ -93,6 +100,7 @@ const startSignIn = async (app: FastifyInstance) => {
       code_challenge_method: 'S256',
       redirect_uri: REDIRECT,
       response_type: 'code',
+      ...(resource ? { resource } : {}),
       scope: 'boards_read',
       state: 's',
     })}`,
@@ -116,8 +124,8 @@ dbTest('an approval adds each chosen team from a session in it, then connects th
     const { clientId, requestId, verifier } = await startSignIn(app)
     clientIds.push(clientId)
     const chosen = [
-      { label: 'Team 1', teamRef: s.teams[1]!.teamId },
-      { label: 'Team 2', teamRef: s.teams[2]!.teamId },
+      { organizationRef: s.organizationId, teamRef: s.teams[1]!.teamId },
+      { organizationRef: s.organizationId, teamRef: s.teams[2]!.teamId },
     ]
     const decided = await post(app, '/decide', {
       additionalTeams: chosen, approve: true, requestId, scopes: ['boards_read'],
@@ -216,7 +224,7 @@ dbTest('cancelling part-way tells the program no and mints nothing', async () =>
     const { clientId, requestId } = await startSignIn(app)
     clientIds.push(clientId)
     await post(app, '/decide', {
-      additionalTeams: [{ label: 'Team 1', teamRef: s.teams[1]!.teamId }],
+      additionalTeams: [{ organizationRef: s.organizationId, teamRef: s.teams[1]!.teamId }],
       approve: true,
       requestId,
       scopes: ['boards_read'],
@@ -285,6 +293,136 @@ dbTest('a team bound to UnlikeOtherAI is admitted only on UOA’s live word, as 
   } finally {
     await prisma.organization.delete({ where: { id: s.organizationId } }).catch(() => undefined)
     await prisma.user.delete({ where: { id: s.userId } }).catch(() => undefined)
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('the same program expands from one team out of ten to two, then follows membership after promotion', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, 10)
+  const session = { actor: actorIn(s, 0) }
+  const app = await buildApp(prisma, session)
+  const clientIds: string[] = []
+  try {
+    const { requestId, clientId, verifier } = await startSignIn(app)
+    clientIds.push(clientId)
+    const decision = await post(app, '/decide', { approve: true, requestId, scopes: ['boards_read'] })
+    const code = new URL(decision.body.data.redirectTo).searchParams.get('code')!
+    const tokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code',
+    }) })).json()
+    const verify = async () => {
+      const result = await verifyAgentAccessCredential(prisma, tokens.access_token)
+      assert.ok(result.ok)
+      return result.credential
+    }
+    const credential = await verify()
+    const list = async () => {
+      const current = await verify()
+      const teams = current.allTeams ? await standingTeams(prisma, current, {} as never)
+        : await agentConnectionTeams(prisma, current)
+      return teams.map(team => team.teamId).sort()
+    }
+    assert.deepEqual(await list(), [s.teams[0]!.teamId])
+    const expand = async (mode: string, index: number) => {
+      session.actor = actorIn(s, index)
+      const response = await app.inject({ method: 'POST', url: `/api/mcp/agent-access/credentials/${credential.id}/teams`,
+        payload: { mode, teamId: s.teams[index]!.teamId } })
+      assert.equal(response.statusCode, 200, response.body)
+    }
+    await expand('current', 7)
+    await expand('current', 7)
+    assert.deepEqual(await list(), [s.teams[0]!.teamId, s.teams[7]!.teamId].sort())
+    const home = { teamId: s.teams[0]!.teamId, userId: s.userId }
+    await prisma.teamMember.delete({ where: { teamId_userId: home } })
+    const selected = await verifyAgentAccessCredential(prisma, tokens.access_token)
+    assert.ok(selected.ok)
+    const remaining = (await agentConnectionTeams(prisma, selected.credential)).find(team => !team.home)!
+    assert.ok((await admitAgentTeam(prisma, { base: selected.actorContext, team: remaining })).ok)
+    await prisma.teamMember.create({ data: home })
+    await expand('all', 0)
+    assert.equal((await list()).length, 10)
+    await prisma.teamMember.delete({ where: { teamId_userId: { teamId: s.teams[0]!.teamId, userId: s.userId } } })
+    assert.deepEqual(await list(), s.teams.slice(1).map(team => team.teamId).sort())
+    const renewed = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: clientId, refresh_token: tokens.refresh_token, grant_type: 'refresh_token',
+    }) })
+    assert.equal(renewed.statusCode, 200, renewed.body)
+    // The member joins another organisation. Its owner can list and revoke the incoming grant before its first use.
+    const target = await seed(prisma, 1)
+    try {
+      await prisma.organizationMember.create({ data: { organizationId: target.organizationId, userId: s.userId, role: 'member' } })
+      await prisma.teamMember.create({ data: { teamId: target.teams[0]!.teamId, userId: s.userId } })
+      await prisma.projectMember.create({ data: { projectId: target.teams[0]!.projectId, userId: s.userId } })
+      session.actor = actorIn(target, 0)
+      session.actor.actor.roles = ['owner']
+      const directory = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
+      assert.equal(directory.statusCode, 200, directory.body)
+      assert.ok(directory.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
+      const unknown = await prisma.agentAccessCredential.create({ data: {
+        label: 'Undiscovered program', allTeams: true, tokenHash: randomBytes(32).toString('hex'),
+        tokenPrefix: 'nag1_test', tokenVersion: credential.tokenVersion, organizationId: s.organizationId,
+        userId: s.userId, projectId: s.teams[0]!.projectId, teamId: s.teams[0]!.teamId,
+        expiresAt: credential.expiresAt, scopes: credential.scopes,
+      } })
+      try {
+        await prisma.organization.update({ where: { id: target.organizationId },
+          data: { externalOrgId: randomUUID() } })
+        const partial = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
+        assert.equal(partial.statusCode, 200, partial.body)
+        assert.equal(partial.json().data.discoveryComplete, false)
+        assert.ok(partial.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
+      } finally {
+        await prisma.agentAccessCredential.delete({ where: { id: unknown.id } })
+        await prisma.organization.update({ where: { id: target.organizationId }, data: { externalOrgId: null } })
+      }
+      const revoked = await app.inject({ method: 'POST', url: `/api/mcp/agent-access/credentials/${credential.id}/revoke` })
+      assert.equal(revoked.json().data.revoked, true)
+      const fresh = await verifyAgentAccessCredential(prisma, renewed.json().access_token)
+      assert.ok(fresh.ok)
+      const afterRevoke = await standingTeams(prisma, fresh.credential, {} as never)
+      assert.ok(!afterRevoke.some(row => row.teamId === target.teams[0]!.teamId))
+    } finally { await cleanup(prisma, target, []) }
+  } finally {
+    await app.close()
+    await cleanup(prisma, s, clientIds)
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('team URL authorization binds the code and rotating refresh to that team', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, 2)
+  const session = { actor: actorIn(s, 0) }
+  const app = await buildApp(prisma, session)
+  const clients: string[] = []
+  try {
+    const resource = `${ISSUER}/mcp/teams/${s.teams[1]!.teamId}`
+    const { clientId, requestId, verifier } = await startSignIn(app, resource)
+    clients.push(clientId)
+    const approval = { approve: true, requestId, scopes: ['boards_read'] }
+    assert.equal((await post(app, '/decide', approval)).status, 409)
+    session.actor = actorIn(s, 1)
+    const decision = await post(app, '/decide', approval)
+    const code = new URL(decision.body.data.redirectTo).searchParams.get('code')!
+    const exchange = async (fields: Record<string, string>) => app.inject({
+      method: 'POST', url: '/mcp/oauth/token', ...form({ client_id: clientId, ...fields }),
+    })
+    const grant = { grant_type: 'authorization_code', code, code_verifier: verifier }
+    assert.equal((await exchange({ ...grant, resource: ISSUER })).json().error, 'invalid_target')
+    const otherOrigin = resource.replace(ISSUER, 'https://alias.example.test')
+    assert.equal((await exchange({ ...grant, resource: otherOrigin })).json().error, 'invalid_target')
+    const tokens = (await exchange({ ...grant, resource })).json()
+    const result = await verifyAgentAccessCredential(prisma, tokens.access_token)
+    assert.ok(result.ok)
+    assert.equal(result.credential.resourceTeamId, s.teams[1]!.teamId)
+    const refresh = { grant_type: 'refresh_token', refresh_token: tokens.refresh_token }
+    assert.equal((await exchange({ ...refresh, resource: ISSUER })).json().error, 'invalid_target')
+    assert.equal((await exchange({ ...refresh, resource: otherOrigin })).json().error, 'invalid_target')
+    assert.equal((await exchange({ ...refresh, resource })).statusCode, 200)
+  } finally {
+    await app.close()
+    await cleanup(prisma, s, clients)
     await prisma.$disconnect()
   }
 })

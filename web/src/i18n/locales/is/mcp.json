@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Umfang og verkfæri",
-      "intro": "Umfang er gróft af ásettu ráði — umfang sem enginn getur útskýrt er umfang sem enginn stillir rétt. Tenging sem nær til fleiri en eins teymis telur þau upp með <code>nessie_team_list</code>, og sérhvert annað verkfæri nefnir síðan <code>teamId</code> sitt.",
+      "intro": "Bættu við teymi í Stillingar → Öryggi → Nessie MCP. Öll teymin mín nær einnig til teyma sem þú gengur síðar í. <code>nessie_team_list</code> sýnir teymin og <code>nessie_team_target</code> skilar vistfangi og <code>teamId</code> fyrir valið teymi.",
       "scopeHeader": "Umfang",
       "reachesHeader": "Nær til",
       "rows": {

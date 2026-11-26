@@ -46,11 +46,16 @@ export const answerRetiredRefreshToken = async (
   deps: AgentGrantDeps | undefined,
   presentedHash: string,
   clientId: string | null,
+  resourceTeamId?: string | null, resourceOrigin?: string,
 ): Promise<{ kind: 'issued'; credential: MintedAgentCredential } | { kind: 'invalid_grant' }> => {
   const retired = await prisma.agentRefreshTokenRetirement.findUnique({ where: { hash: presentedHash },
     include: { credential: true } })
   if (!retired || retired.credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
   const credential = retired.credential
+  if (credential.resourceOrigin && resourceOrigin && credential.resourceOrigin !== resourceOrigin) {
+    return { kind: 'invalid_grant' }
+  }
+  if (resourceTeamId !== undefined && (credential.resourceTeamId ?? null) !== resourceTeamId) return { kind: 'invalid_grant' }
   if (credential.revokedAt) return { kind: 'invalid_grant' }
   const successor = Date.now() - retired.retiredAt.getTime() <= REFRESH_REUSE_LEEWAY_MS
     ? openSuccessor(deps, retired) : null

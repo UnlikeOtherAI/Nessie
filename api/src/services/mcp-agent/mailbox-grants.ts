@@ -105,16 +105,15 @@ export const listGrantedMailboxes = async (
   const mailActor = mailActorOf(actor)
   if (!credentialId || !mailActor) return []
   const credential = await prisma.agentAccessCredential.findFirst({
-    select: { scopes: true, teamId: true, teams: { select: { teamId: true } } },
+    select: { allTeams: true, scopes: true, teamId: true, teams: { select: { teamId: true } } },
     where: {
       expiresAt: { gt: new Date() },
       id: credentialId,
-      organizationId: mailActor.organizationId,
       revokedAt: null,
       userId: mailActor.userId,
     },
   })
-  if (!credential?.scopes.includes('mail_read') || !credentialReaches(credential, mailActor.teamId)) return []
+  if (!credential?.scopes.includes('mail_read') || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
   return liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId })
 }
 
@@ -130,12 +129,13 @@ export const listCredentialMailboxesForOwner = async (
 ): Promise<Omit<GrantedMailbox, 'grantId'>[] | null> => {
   const mailActor = mailActorOf(actor)
   const credential = await prisma.agentAccessCredential.findFirst({
-    select: { expiresAt: true, revokedAt: true, scopes: true, teamId: true, teams: { select: { teamId: true } } },
-    where: { id: credentialId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
+    select: { allTeams: true, expiresAt: true, revokedAt: true, scopes: true, teamId: true,
+      teams: { select: { teamId: true } } },
+    where: { id: credentialId, userId: actor.actor.actorId },
   })
   if (!credential) return null
   if (!mailActor || credential.revokedAt || credential.expiresAt.getTime() <= Date.now()
-    || !credential.scopes.includes('mail_read') || !credentialReaches(credential, mailActor.teamId)) return []
+    || !credential.scopes.includes('mail_read') || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
   return (await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }))
     .map(({ grantId: _grantId, ...mailbox }) => mailbox)
 }

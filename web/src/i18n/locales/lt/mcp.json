@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Apimtys ir įrankiai",
-      "intro": "Apimtys tyčia bendros — apimtis, kurios niekas negali paaiškinti, niekas nenustato teisingai. Jungtis, pasiekianti daugiau nei vieną komandą, jas išvardija su <code>nessie_team_list</code>, o kiekvienas kitas įrankis tuomet nurodo savo <code>teamId</code>.",
+      "intro": "Komandą pridėkite skiltyje Nustatymai → Sauga → Nessie MCP. Visos mano komandos apima ir tas, prie kurių prisijungsite vėliau. <code>nessie_team_list</code> pateikia komandų sąrašą, o <code>nessie_team_target</code> grąžina pasirinktos komandos adresą ir <code>teamId</code>.",
       "scopeHeader": "Apimtis",
       "reachesHeader": "Pasiekia",
       "rows": {

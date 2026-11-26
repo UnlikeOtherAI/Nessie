@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Scóipeanna agus uirlisí",
-      "intro": "Tá scóipeanna garbh d’aon ghnó — is scóip nach féidir le duine ar bith a mhíniú í scóip nach socraíonn duine ar bith i gceart. Liostálann nasc a shroicheann níos mó ná foireann amháin iad le <code>nessie_team_list</code>, agus ansin ainmníonn gach uirlis eile a <code>teamId</code>.",
+      "intro": "Cuir foireann leis faoi Socruithe → Slándáil → Nessie MCP. Cuimsíonn Mo chuid foirne ar fad foirne a rachaidh tú isteach iontu níos déanaí. Liostaíonn <code>nessie_team_list</code> na foirne agus tugann <code>nessie_team_target</code> seoladh agus <code>teamId</code> na foirne roghnaithe duit.",
       "scopeHeader": "Scóip",
       "reachesHeader": "Sroicheann",
       "rows": {

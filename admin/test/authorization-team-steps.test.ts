@@ -5,7 +5,7 @@ import type { MeResponse } from '@nessie/schemas'
 import {
   homeTeamToReturnTo,
   nextAuthorizationTeamStep,
-  otherTeamsInOrganization,
+  otherAccessibleTeams,
   switchAttemptKey,
 } from '../src/components/features/paired-agents/authorization-team-steps.js'
 
@@ -29,11 +29,11 @@ const meIn = (activeTeamId: string, localTeamId: string) => ({
   user: { displayName: 'Person', email: 'p@example.com', id: 'user', roleIds: [], superAdmin: false },
 }) as unknown as MeResponse
 
-const pendingB = { label: 'B', teamRef: 'team-b' }
-const pendingC = { label: 'C', teamRef: 'team-c' }
+const pendingB = { organizationRef: 'org-1', teamRef: 'team-b' }
+const pendingC = { organizationRef: 'org-1', teamRef: 'team-c' }
 
-test('the screen offers the other teams of this organisation only', () => {
-  assert.deepEqual(otherTeamsInOrganization(meIn('team-a', 'local-a')).map((team) => team.teamId), ['team-b', 'team-c'])
+test('the screen offers the other teams of the signed-in account', () => {
+  assert.deepEqual(otherAccessibleTeams(meIn('team-a', 'local-a')).map((team) => team.teamId), ['team-b', 'team-c', 'team-x'])
 })
 
 test('in a chosen team, it is added; otherwise the next one is switched into', () => {
@@ -61,7 +61,7 @@ test('a switch already tried, or a team no longer listed, is offered to skip ins
     }),
     { kind: 'blocked', pending: pendingB },
   )
-  const gone = { label: 'Gone', teamRef: 'team-gone' }
+  const gone = { organizationRef: 'org-1', teamRef: 'team-gone' }
   assert.deepEqual(
     nextAuthorizationTeamStep({ attempted: new Set(), me: meIn('team-a', 'local-a'), remaining: [gone], requestId: 'r' }),
     { kind: 'blocked', pending: gone },

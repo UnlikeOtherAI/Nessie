@@ -7,6 +7,7 @@ import { decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing } from '@ne
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { issueAgentConnectionGrant } from '../src/services/mcp-agent/agent-connection-grant.js'
+import { hashAgentCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { admitAgentTeam } from '../src/services/mcp-agent/agent-teams.js'
 
 // A connection's further team holds its own UOA grant. Calls in that team must renew it as the
@@ -41,6 +42,7 @@ test('a call in a further team renews that team\'s grant and slides its deadline
   const slid: unknown[] = []
   const bodies: Record<string, unknown>[] = []
   const prisma = {
+    scopedSetting: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     team: {
       findUnique: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'uoa-team-b',
@@ -73,6 +75,7 @@ test('a call in a further team renews that team\'s grant and slides its deadline
 
 test('without grant settings a grant-backed team is refused, not admitted on the session roster', async () => {
   const prisma = {
+    scopedSetting: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     team: { findUnique: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'uoa-team-b',
       project: { deletedAt: null, organizationId: ORG } }) },
@@ -107,4 +110,40 @@ test('an issued grant keeps its handle only sealed, never in a plain column', as
   assert.equal(decryptWithKeyRing(toEncryptionKeyRing(KEY), 'uoa.assurance', {
     ciphertext: String(created!.ciphertext), iv: String(created!.iv), authTag: String(created!.authTag),
   }).plaintext, 'secret-grant-handle')
+})
+
+test('a session-bound device can still reach its separately approved team after losing its original team', async () => {
+  const token = 'device-bearer'
+  const expiresAt = new Date(Date.now() + 60_000)
+  const home = { ...identity, teamId: 'removed-team', assuranceCredentialId: randomUUID() }
+  const credential = { id: randomUUID(), organizationId: ORG, userId: USER, projectId: randomUUID(),
+    teamId: null, tokenHash: hashAgentCredential(token), tokenVersion: 3, expiresAt,
+    uoaIdentity: home, scopes: ['boards_read'], allTeams: false, _count: { teams: 1 } }
+  const proof = { ...custody, kind: 'session', teamId: home.teamId, expiresAt }
+  let allow = true
+  const prisma = {
+    agentAccessCredential: { findUnique: async () => credential },
+    agentAccessCredentialTeam: { findMany: async () => [{ uoaIdentity: identity }] },
+    organization: { findUnique: async () => ({ externalOrgId: home.organizationId }) },
+    user: { findUnique: async () => ({ tokenVersion: 3, uoaSub: home.subject }) },
+    uoaAssuranceCredential: { findUnique: async () => proof, updateMany: async () => ({ count: 0 }),
+      findMany: async ({ where }: { where: unknown }) => {
+        assert.deepEqual(where, { id: { in: [custodyId] }, kind: 'agent_grant', revokedAt: null,
+          subject: home.subject, tokenVersion: home.tokenVersion })
+        return [custody]
+      } },
+  } as unknown as PrismaClient
+  const check = () => verifyAgentAccessCredential(prisma, token, async () => ({ status: 'forbidden' }), {
+    encryptionKeyRing: KEY, assuranceResolver: async () => 'unused', apiPublicUrl: 'https://api.nessie.example', settings,
+    request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (_url, init) => {
+      assert.deepEqual(JSON.parse(String(init?.body)), { request_id: requestId, touch: false, connection_only: true })
+      const answer = { expires_at: expiresAt.toISOString(), idle_expires_at: expiresAt.toISOString() }
+      return new Response(JSON.stringify(answer), { status: allow ? 200 : 403 })
+    } },
+  })
+  const live = await check()
+  assert.ok(live.ok)
+  assert.deepEqual(live.actorContext.actor.roles, [])
+  allow = false
+  assert.equal((await check()).ok, false)
 })

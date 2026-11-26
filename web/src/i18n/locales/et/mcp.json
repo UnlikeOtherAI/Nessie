@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Ulatused ja tööriistad",
-      "intro": "Ulatused on tahtlikult üldised — ulatus, mida keegi ei oska selgitada, ei ole keegi, kes seda õigesti seab. Ühendus, mis ulatub rohkem kui ühte meeskonda, loetleb need käsuga <code>nessie_team_list</code>, ja iga teine tööriist nimetab siis oma <code>teamId</code>.",
+      "intro": "Lisa tiim jaotises Seaded → Turvalisus → Nessie MCP. Kõik minu tiimid hõlmab ka neid, millega liitud hiljem. <code>nessie_team_list</code> loetleb tiimid ning <code>nessie_team_target</code> annab valitud tiimi aadressi ja <code>teamId</code> väärtuse.",
       "scopeHeader": "Ulatus",
       "reachesHeader": "Ulatub",
       "rows": {

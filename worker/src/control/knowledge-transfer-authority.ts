@@ -1,3 +1,4 @@
+import { programMayWriteDocuments } from './program-document-access.js'
 import { isDeepStrictEqual } from 'node:util'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
@@ -117,13 +118,8 @@ export const admitTransferBatch = async (
     if (!origin && await tx.policyRule.count({ where: { organizationId, resourceType: 'knowledge_page', action,
       scope: { in: ['channel', 'project', 'tool', 'agent'] } } })) refuse()
     if (!(await checkPolicy(tx, context, 'knowledge_page', action)).allowed) refuse()
-    if (origin?.actionContext.agentCredentialId) {
-      const credential = await tx.agentAccessCredential.findFirst({ where: {
-        id: origin.actionContext.agentCredentialId, organizationId, userId: userId ?? '', revokedAt: null,
-        expiresAt: { gt: new Date() }, OR: [{ teamId }, { teams: { some: { teamId } } }],
-      }, select: { tokenVersion: true, user: { select: { tokenVersion: true } } } })
-      if (!credential || credential.tokenVersion !== credential.user.tokenVersion) refuse()
-    }
+    if (origin?.actionContext.agentCredentialId && !await programMayWriteDocuments(tx,
+      origin.actionContext.agentCredentialId, organizationId, teamId, userId)) refuse()
     if (payload.target.taskId) {
       if (!userId || payload.operation !== 'copy' || payload.target.parentPageId !== null) return refuse()
       const person = { organizationId, teamId, userId, isOrganizationAdmin: isAdminRole(viewer.organizationRole) }

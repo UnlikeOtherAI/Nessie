@@ -51,6 +51,8 @@ export type PendingAgentAuthorization = {
  * as the consent screen shows it.
  */
 export type PendingAgentOAuthAuthorization = PendingAgentAuthorization & {
+  allTeams?: boolean
+  resourceTeamId?: string | null
   /** Present while an approval this person started is adding its further teams. */
   progress?: AgentAuthorizationProgress
   /**
@@ -61,7 +63,7 @@ export type PendingAgentOAuthAuthorization = PendingAgentAuthorization & {
 }
 
 /** A further team chosen on the approval screen, by the id the team picker knows it by. */
-export type AuthorizationPendingTeam = { label: string; teamRef: string }
+export type AuthorizationPendingTeam = { organizationRef: string; teamRef: string }
 
 export type AgentAuthorizationProgress = {
   /** The approving team, by either id the team picker may know it by. */
@@ -115,6 +117,9 @@ export type OrgAgentAccessCredentialRecord = {
 }
 
 export type AgentAccessCredentialRecord = {
+  resourceTeamId?: string | null
+  allTeams?: boolean
+  homeTeamId?: string | null
   createdAt: string
   expiresAt: string
   id: string
@@ -180,6 +185,7 @@ export const useDecideAgentOAuthAuthorization = () => {
 
   return useMutation({
     mutationFn: (input: {
+      allTeams?: boolean
       additionalTeams?: AuthorizationPendingTeam[]
       approve: boolean
       mailboxSelections: string[]
@@ -272,7 +278,7 @@ export const useOrgAgentAccessCredentials = (enabled: boolean) => {
   return useQuery({
     enabled,
     queryFn: () =>
-      apiClient.get<{ credentials: OrgAgentAccessCredentialRecord[] }>(
+      apiClient.get<{ credentials: OrgAgentAccessCredentialRecord[]; discoveryComplete?: boolean }>(
         '/api/mcp/agent-access/org-credentials',
       ),
     queryKey: agentAccessKeys.orgCredentials,
@@ -285,6 +291,7 @@ export const useDecideAgentAuthorization = () => {
 
   return useMutation({
     mutationFn: (input: {
+      allTeams?: boolean
       approve: boolean
       mailboxSelections: string[]
       scopes: AgentAccessScope[]
@@ -355,5 +362,18 @@ export const useAgentAccessCredentialMailboxes = (input: {
       `/api/mcp/agent-access/credentials/${encodeURIComponent(input.credentialId)}/mailboxes`,
     ),
     queryKey: agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId ?? ''),
+  })
+}
+
+export const useExpandProgramTeams = () => {
+  const api = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: ({ credentialId, ...body }: { credentialId: string; mode: 'current' | 'all'; teamId: string; mailboxSelections?: string[] }) =>
+      api.post(`/api/mcp/agent-access/credentials/${credentialId}/teams`, body),
+    onSuccess: (_, input) => Promise.all([
+      cache.invalidateQueries({ queryKey: agentAccessKeys.credentials }),
+      cache.invalidateQueries({ queryKey: agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId) }),
+    ]),
   })
 }

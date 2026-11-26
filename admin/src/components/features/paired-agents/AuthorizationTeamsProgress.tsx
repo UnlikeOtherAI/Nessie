@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { AgentAuthorizationProgress } from '../../../facades/agent-access/hooks'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { pendingTeamLabel } from './authorization-team-steps'
 import { FormError } from '../../shared/FormActions'
 import type { AuthorizationTeamsState } from './useAuthorizationTeamSteps'
 
@@ -16,6 +18,7 @@ export const AuthorizationTeamsProgress = ({
   progress: AgentAuthorizationProgress
   state: AuthorizationTeamsState
 }) => {
+  const { me } = useAuthSession()
   const { t } = useTranslation('settings')
   return (
     <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
@@ -33,7 +36,7 @@ export const AuthorizationTeamsProgress = ({
         {progress.remaining.map((team) => (
           <li className="flex items-center gap-2 text-[color:var(--tx3)]" key={team.teamRef}>
             <span aria-hidden>·</span>
-            {team.label}
+            {pendingTeamLabel(me, team)}
             <span className="sr-only">{t('pairedAgents.teamWaiting')}</span>
           </li>
         ))}
@@ -44,7 +47,7 @@ export const AuthorizationTeamsProgress = ({
         </p>
       ) : null}
       {state.kind === 'blocked' ? (
-        <FormError>{state.message ?? t('pairedAgents.teamBlocked', { team: state.pending.label })}</FormError>
+        <FormError>{state.message ?? t('pairedAgents.teamBlocked', { team: pendingTeamLabel(me, state.pending) })}</FormError>
       ) : null}
     </div>
   )

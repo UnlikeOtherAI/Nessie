@@ -1713,6 +1713,7 @@ model UoaSessionCredential {
 /// Confidential UOA-issued assurance custody; no profile or membership authority.
 /// Immutable records keep queued work bound to its original proof across refreshes.
 model UoaAssuranceCredential {
+  allTeams Boolean @default(false) @map("all_teams")
   id             String    @id @db.Uuid
   assuranceId    String    @map("assurance_id")
   clientDomain   String?   @map("client_domain")
@@ -9628,16 +9629,15 @@ model ApprovalRequest {
   channelId               String?                @map("channel_id") @db.Uuid
   taskId                  String?                @map("task_id") @db.Uuid
   runId                   String?                @map("run_id") @db.Uuid
-  /// The agent that asked. Null exactly when `agentAccessCredentialId` is set:
-  /// a request from a paired MCP agent has no `Agent` row to point at, because
-  /// the thing holding the credential is a program on somebody's machine and
-  /// not a configured agent in this organisation. Exactly one of the two is
-  /// always set — see the CHECK in the migration.
+  /// Exactly one requester reference is present: a configured agent, a connected
+  /// program, or the historical ID of a retired program.
   agentId                 String?                @map("agent_id") @db.Uuid
   /// The paired credential that asked, for a request opened through the MCP
   /// endpoint. Its owner is the `requiredApproverUserId`: the person who lent
   /// their account is the only person who may answer for it.
   agentAccessCredentialId String?                @map("agent_access_credential_id") @db.Uuid
+  /// Preserves the requester after retirement; its outstanding actions expire.
+  retiredCredentialId       String?                @map("retired_credential_id") @db.Uuid
   /// Who asked, for the self-approval check. An agent request carries the agent
   /// id; a credential request carries the credential id, never the human it
   /// acts as — otherwise the one person allowed to answer would be refused as
@@ -14353,6 +14353,7 @@ model AgentOAuthClient {
 /// creates access from nothing: the credential inherits the approving person's
 /// entitlements, so a person has to choose to lend them.
 model AgentAuthorizationRequest {
+  allTeams Boolean @default(false) @map("all_teams")
   id String @id @default(uuid()) @db.Uuid
 
   grant AgentAuthorizationGrant @default(device_code)
@@ -14420,7 +14421,7 @@ model AgentAuthorizationRequest {
   mailboxes      AgentAuthorizationMailbox[]
 
   /// Further teams the approver chose and the approval has not recorded yet,
-  /// as `[{ teamRef, label }]` — `teamRef` is the id the team picker showed
+  /// as `[{ organizationRef, teamRef }]` — `teamRef` is the id the team picker showed
   /// (a UOA team id for an UnlikeOtherAI team). Each is recorded only from a
   /// real session in that team; see `AgentAuthorizationTeam`.
   pendingTeams Json? @map("pending_teams")
@@ -14480,6 +14481,12 @@ model AgentRefreshTokenRetirement {
 /// It is never an identity of its own: it names a human, and every tool call
 /// runs as that human against the same service functions the HTTP routes call.
 model AgentAccessCredential {
+  /// Product access records. Current UOA membership is always checked separately.
+  reachedOrgIds String[] @default([]) @map("reached_org_ids") @db.Uuid
+  blockedOrgIds String[] @default([]) @map("blocked_org_ids") @db.Uuid
+  resourceTeamId String? @map("resource_team_id")
+  resourceOrigin String? @map("resource_origin")
+  allTeams Boolean @default(false) @map("all_teams")
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   /// The human this credential acts as. Their entitlements are the ceiling.

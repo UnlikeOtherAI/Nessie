@@ -169,7 +169,7 @@ dbTest('OAuth decide and the extra team step each take their own team\'s selecti
 
   const homeList = await picker(f)
   const decided = await f.app.inject({ method: 'POST', url: '/api/mcp/agent-access/authorization/decide', payload: {
-    additionalTeams: [{ label: 'Second team', teamRef: f.secondTeam.id }], approve: true,
+    additionalTeams: [{ organizationRef: f.organization.id, teamRef: f.secondTeam.id }], approve: true,
     mailboxSelections: [tokenFor(homeList, f.shared.id)], requestId, scopes: ['mail_read'] } })
   assert.equal(decided.statusCode, 200)
   const progress = await f.app.inject({ method: 'GET', url: `/api/mcp/agent-access/authorization?request=${requestId}` })

@@ -48,13 +48,15 @@ const bearerToken = (header: string | undefined): string | null => {
  * pointing nowhere is worse than none, because a client would follow it.
  */
 const agentResourceMetadataUrl = (
-  request: Parameters<typeof resolveMcpResourceOrigin>[0],
+  request: FastifyRequest,
   config: Parameters<typeof resolveMcpResourceOrigin>[1],
 ): string | null => {
   try {
     // On the origin the client came through, whose document names that
     // origin as the resource.
-    return `${resolveMcpResourceOrigin(request, config)}/.well-known/oauth-protected-resource`
+    const teamId = (request.params as { teamId?: string })?.teamId
+    const suffix = teamId ? `/mcp/teams/${encodeURIComponent(teamId)}` : ''
+    return `${resolveMcpResourceOrigin(request, config)}/.well-known/oauth-protected-resource${suffix}`
   } catch {
     return null
   }
@@ -178,6 +180,12 @@ export const registerGlobalAuthHook = (
         return
       }
       request.actorContext = verified.actorContext
+      const { resourceOrigin, resourceTeamId } = verified.credential
+      if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, config))
+        || (resourceTeamId && resourceTeamId !== (request.params as { teamId?: string })?.teamId)) {
+        sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the team endpoint authorized for this credential.')
+        return
+      }
       request.agentCredential = verified.credential
       // Best-effort: an operator looking at the credential list wants to know
       // which agents are actually live, and a failed bookkeeping write must
