@@ -19,6 +19,9 @@ The home keeps today's layout, drawn as a system `UINavigationBar` (layout "B"):
   with presence (account menu).
 - Body: the Channels menu list on the lighter list surface.
 
+The toolbar appears with the loaded menu. Opening Channels without a network
+connection shows its offline state. Reconnecting retries the home or session read.
+
 A pushed conversation uses the same navigation bar, so nothing is swapped mid-push.
 
 Rows are single tap targets: a conversation row opens it, a project row and a
