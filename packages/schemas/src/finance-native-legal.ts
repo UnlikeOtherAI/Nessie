@@ -17,7 +17,8 @@ export const FinanceNativeLegalTargetSchema = z.discriminatedUnion('kind', [
 export const FinanceNativeLegalArtifactSchema = z.object({ id: FinanceNativeIdSchema,
   version: FinanceNativeVersionSchema, sha256: FinanceNativeHashSchema }).strict()
 export const FinanceNativeLegalSourceSchema = z.object({ attachmentId: FinanceNativeIdSchema,
-  source: FinanceDraftEvidenceSourceSchema, sha256: FinanceNativeHashSchema }).strict()
+  source: z.union([FinanceDraftEvidenceSourceSchema,
+    z.object({ kind: z.literal('smtp_receipt'), id: FinanceNativeIdSchema }).strict()]), sha256: FinanceNativeHashSchema }).strict()
 const Availability = z.object({ kind: z.literal('availability'),
   target: FinanceNativeLegalTargetSchema.options[0], artifact: FinanceNativeLegalArtifactSchema,
   attemptId: FinanceNativeIdSchema,
@@ -114,3 +115,29 @@ export const FinanceNativeLegalFinalizeSchema = z.union([
   FinanceNativeInvoiceFinalizeSchema, FinanceNativeCreditFinalizeSchema,
 ])
 export type FinanceNativeLegalFinalize = z.infer<typeof FinanceNativeLegalFinalizeSchema>
+
+const MailId = FinanceNativeIdSchema.transform(value => value.toLowerCase())
+export const FinanceMailSelectionSchema = z.object({
+  ledgerId: MailId, documentId: MailId, artifactId: MailId,
+  documentKind: z.enum(['invoice', 'credit']),
+}).strict()
+const MailAddress = z.string().email().max(320)
+const MailSubject = z.string().min(1).max(500).refine(value => !/[\r\n]/.test(value))
+const MailBody = z.string().trim().min(1).max(4000)
+export const FinanceMailSendSchema = z.object({
+  senderId: MailId, sender: MailAddress, recipient: MailAddress,
+  subject: MailSubject, body: MailBody, pdfSha256: FinanceNativeHashSchema,
+}).strict()
+export const FinanceMailStatusSchema = FinanceMailSelectionSchema.omit({ documentKind: true }).extend({
+  recipient: MailAddress.nullable(), number: MailSubject, filename: z.string().min(1).max(150),
+  blocked: z.enum(['recipient_missing', 'recipient_changed', 'issue_date', 'existing_delivery', 'other_pdf']).nullable(),
+  senders: z.array(z.object({ id: MailId, address: MailAddress }).strict()).max(100),
+  attempt: z.object({
+    from: MailAddress, to: MailAddress, senderId: MailId, subject: MailSubject, body: MailBody,
+    state: z.enum(['ready', 'sending', 'unknown', 'accepted', 'recorded']),
+    canRetry: z.boolean(), observedAt: FinanceNativeTimeSchema.nullable(),
+  }).strict().nullable(),
+}).strict()
+export type FinanceMailSelection = z.infer<typeof FinanceMailSelectionSchema>
+export type FinanceMailSend = z.infer<typeof FinanceMailSendSchema>
+export type FinanceMailStatus = z.infer<typeof FinanceMailStatusSchema>

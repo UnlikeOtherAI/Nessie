@@ -83,12 +83,16 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
   }) }
 }
 export const actionName = (kind: NativeActionKind) => kind === 'invoice' ? 'invoice.issue' as const : 'credit.issue' as const
+export const preparationAction = (kind: NativeActionKind) =>
+  kind === 'invoice' ? 'invoice.prepare' as const : 'credit.prepare' as const
+export const receiptAction = (review: NativeActionReview) =>
+  review.preparationHash ? preparationAction(review.kind) : actionName(review.kind)
 export const sameReviewedCommand = (input: NativeActionCommand, review: NativeActionReview): boolean =>
   input.kind === review.kind
   && JSON.stringify(input.command) === JSON.stringify(review.command)
 export const receiptMatches = (review: NativeActionReview, receipt: FinanceNativeReceipt): boolean =>
-  receipt.action === actionName(review.kind) && receipt.key === review.command.key
-  && receipt.ledgerId === review.command.ledgerId && receipt.inputHash === review.inputHash
+  receipt.action === receiptAction(review) && receipt.key === review.command.key
+  && receipt.ledgerId === review.command.ledgerId && receipt.inputHash === (review.preparationHash ?? review.inputHash)
 export const nativeContextMatches = (context: NativeActionContext, kind: NativeActionKind,
   ledgerId: string, targetId: string, organizationId: string, teamId: string): boolean => {
   const issuer = context.issuer.configuration.reference

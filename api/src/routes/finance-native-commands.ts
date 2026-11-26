@@ -17,6 +17,16 @@ import type { RouteDeps } from './types.js'
 
 const Empty = z.object({}).strict()
 type Command = { key: string; ledgerId: string; contractVersion: 1 }
+export function verifiedFinanceMutation(action: FinanceNativeAction, command: Command, value: unknown) {
+  const result = output(FinanceNativeMutationResultSchema, value)
+  if (!sameFinanceNativeId(result.receipt.ledgerId, command.ledgerId)
+    || !sameFinanceNativeId(result.receipt.key, command.key)
+    || result.receipt.action !== action
+    || result.receipt.inputHash !== financeNativeInputCommitment(action, command))
+    throw new FinanceNativeTransportUnavailable()
+  return result
+}
+
 export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: RouteDeps,
   services: FinanceNativeTransportServices, commands: Partial<FinanceNativeTransportCommands> = {}) => {
   const boundary = createFinanceNativeRouteBoundary(deps)
@@ -30,13 +40,7 @@ export const registerFinanceNativeCommandRoutes = (app: FastifyInstance, deps: R
       if (!command) return undefined
       return protect([financeNativeRequirement(action)], async () => {
         if (!invoke) throw new FinanceNativeTransportUnavailable()
-        const result = output(FinanceNativeMutationResultSchema, await invoke(actor, command))
-        if (!sameFinanceNativeId(result.receipt.ledgerId, command.ledgerId)
-          || !sameFinanceNativeId(result.receipt.key, command.key)
-          || result.receipt.action !== action
-          || result.receipt.inputHash !== financeNativeInputCommitment(action, command))
-          throw new FinanceNativeTransportUnavailable()
-        return result
+        return verifiedFinanceMutation(action, command, await invoke(actor, command))
       })
     }) })
   }

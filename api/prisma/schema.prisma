@@ -11165,6 +11165,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  financeRetainedFile FinanceRetainedFile?
   personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
   financeNativeArtifactOutput FinanceNativeArtifactOutput?
@@ -19045,8 +19046,34 @@ model FinanceCashBook {
   suppliers      FinanceCashSupplier[]
   receipts       FinanceCashReceipt[]
   operations     FinanceCashMutation[]
+  reportingTimezone String @default("UTC") @map("reporting_timezone") @db.VarChar(30)
+  financialYearMonth Int   @default(1) @map("financial_year_month")
+  financialYearDay   Int   @default(1) @map("financial_year_day")
+  preferencesRevision Int  @default(0) @map("preferences_revision")
+  exchangeRates  FinanceExchangeRate[]
+  labels         FinanceCashLabel[]
   @@unique([organizationId, teamId])
   @@map("finance_cash_books")
+}
+
+model FinanceExchangeRate {
+  id           String @id @default(uuid()) @db.Uuid
+  bookId       String @map("book_id") @db.Uuid
+  fromCurrency String @map("from_currency") @db.VarChar(3)
+  toCurrency   String @map("to_currency") @db.VarChar(3)
+  effectiveOn  DateTime @map("effective_on") @db.Date
+  rate         Decimal @db.Decimal(22, 12)
+  source       String @db.VarChar(240)
+  revision     Int
+  supersedesId String? @unique @map("supersedes_id") @db.Uuid
+  recordedAt   DateTime @default(now()) @map("recorded_at")
+  book         FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  supersedes   FinanceExchangeRate? @relation("FinanceExchangeRateHistory", fields: [supersedesId, bookId, fromCurrency, toCurrency, effectiveOn], references: [id, bookId, fromCurrency, toCurrency, effectiveOn], onDelete: Restrict, map: "finance_exchange_rates_supersedes_fkey")
+  supersededBy FinanceExchangeRate[] @relation("FinanceExchangeRateHistory")
+  @@unique([bookId, fromCurrency, toCurrency, effectiveOn, revision], map: "finance_exchange_rate_position")
+  @@unique([id, bookId, fromCurrency, toCurrency, effectiveOn], map: "finance_exchange_rate_scoped_identity")
+  @@index([bookId, effectiveOn(sort: Desc)], map: "finance_exchange_rates_book_date_idx")
+  @@map("finance_exchange_rates")
 }
 
 model FinanceCashMutation {
@@ -19068,10 +19095,12 @@ model FinanceCashAccount {
   currency  String @db.VarChar(3)
   openedOn  DateTime @map("opened_on") @db.Date
   opening   Decimal @db.Decimal(21, 3)
+  archivedAt DateTime? @map("archived_at")
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   entries   FinanceCashEntry[]
   lines     FinanceCashStatementLine[]
   schedules FinanceCashSchedule[]
+  statements FinanceCashStatement[]
   @@unique([bookId, id])
   @@map("finance_cash_accounts")
 }
@@ -19099,12 +19128,31 @@ model FinanceCashReceipt {
   filename   String
   mime       String
   original   Bytes
+  originalSha256 String @default("") @map("original_sha256") @db.VarChar(64)
+  receiptNumber String @default("") @map("receipt_number")
+  revision   Int @default(1)
+  voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
+  changes    FinanceCashReceiptChange[]
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
   entries    FinanceCashEntry[]
   @@unique([bookId, id])
   @@index([bookId, issuedOn, id])
+  @@index([bookId, originalSha256])
   @@map("finance_cash_receipts")
+}
+
+model FinanceCashReceiptChange {
+  bookId     String @map("book_id") @db.Uuid
+  receiptId  String @map("receipt_id") @db.Uuid
+  revision   Int
+  kind       String
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  previous   Json?
+  reason     String?
+  receipt    FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
+  @@id([bookId, receiptId, revision])
+  @@map("finance_cash_receipt_changes")
 }
 
 model FinanceCashEntry {
@@ -19115,6 +19163,7 @@ model FinanceCashEntry {
   receiptId   String? @map("receipt_id") @db.Uuid
   scheduleId  String? @map("schedule_id") @db.Uuid
   transferKey String? @map("transfer_key") @db.Uuid
+  reversesId  String? @map("reverses_id") @db.Uuid
   bookedOn    DateTime @map("booked_on") @db.Date
   description String
   amount      Decimal @db.Decimal(21, 3)
@@ -19123,11 +19172,57 @@ model FinanceCashEntry {
   receipt     FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   schedule    FinanceCashSchedule? @relation(fields: [accountId, scheduleId], references: [accountId, id], onDelete: Restrict)
   matchedLine FinanceCashStatementLine?
+  reverses    FinanceCashEntry? @relation("CashEntryReversal", fields: [accountId, reversesId], references: [accountId, id], onDelete: Restrict, onUpdate: NoAction)
+  reversedBy  FinanceCashEntry? @relation("CashEntryReversal")
+  classification FinanceCashClassification?
+  @@unique([bookId, id])
   @@unique([accountId, id])
+  @@unique([accountId, reversesId])
+  @@index([bookId, accountId, bookedOn, id])
+  @@index([bookId, transferKey])
   @@unique([bookId, receiptId])
   @@unique([scheduleId, bookedOn])
   @@index([bookId, bookedOn, id])
   @@map("finance_cash_entries")
+}
+
+model FinanceCashLabel {
+  id        String @id @default(uuid()) @db.Uuid
+  bookId    String @map("book_id") @db.Uuid
+  group     String @map("label_group")
+  kind      String?
+  name      String
+  nameKey   String @map("name_key")
+  revision  Int @default(1)
+  archived  Boolean @default(false)
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@unique([bookId, group, nameKey])
+  @@map("finance_cash_labels")
+}
+
+model FinanceCashClassification {
+  bookId      String @map("book_id") @db.Uuid
+  entryId     String @map("entry_id") @db.Uuid
+  revision    Int
+  categoryIds String[] @map("category_ids") @db.Uuid
+  tagIds      String[] @map("tag_ids") @db.Uuid
+  entry       FinanceCashEntry @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  history     FinanceCashClassificationRevision[]
+  @@id([bookId, entryId])
+  @@index([categoryIds], type: Gin)
+  @@index([tagIds], type: Gin)
+  @@map("finance_cash_classifications")
+}
+
+model FinanceCashClassificationRevision {
+  bookId   String @map("book_id") @db.Uuid
+  entryId  String @map("entry_id") @db.Uuid
+  revision Int
+  snapshot Json
+  savedAt  DateTime @default(now()) @map("saved_at")
+  classification FinanceCashClassification @relation(fields: [bookId, entryId], references: [bookId, entryId], onDelete: Restrict)
+  @@id([bookId, entryId, revision])
+  @@map("finance_cash_classification_revisions")
 }
 
 model FinanceCashStatementLine {
@@ -19139,12 +19234,56 @@ model FinanceCashStatementLine {
   description String
   amount      Decimal @db.Decimal(21, 3)
   entryId     String? @map("entry_id") @db.Uuid
+  statementId String? @map("statement_id") @db.Uuid
+  sourceRow   Int? @map("source_row")
+  statement   FinanceCashStatement? @relation(fields: [bookId, accountId, statementId], references: [bookId, accountId, id], onDelete: Restrict, map: "finance_cash_statement_lines_statement_scope_fkey")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
   @@unique([accountId, externalId])
   @@unique([accountId, entryId])
   @@index([bookId, bookedOn, id])
+  @@index([statementId])
   @@map("finance_cash_statement_lines")
+}
+
+model FinanceCashStatement {
+  id             String @id @default(uuid()) @db.Uuid
+  bookId         String @map("book_id") @db.Uuid
+  accountId      String @map("account_id") @db.Uuid
+  endOn          DateTime @map("end_on") @db.Date
+  closingAmount  Decimal @map("closing_amount") @db.Decimal(21, 3)
+  contentHash    String @map("content_hash") @db.Char(64)
+  filename       String?
+  original       Bytes
+  importedAt     DateTime @default(now()) @map("imported_at")
+  importedBy     String @map("imported_by") @db.Uuid
+  revision       Int @default(1)
+  closed         Boolean @default(false)
+  account        FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  lines          FinanceCashStatementLine[]
+  events         FinanceCashStatementEvent[]
+  @@unique([bookId, accountId, id], map: "finance_cash_statements_scope_key")
+  @@unique([accountId, contentHash])
+  @@index([bookId, accountId, closed, endOn], map: "finance_cash_statements_period_idx")
+  @@index([bookId, endOn, id])
+  @@map("finance_cash_statements")
+}
+
+model FinanceCashStatementEvent {
+  statementId     String @map("statement_id") @db.Uuid
+  sequence        Int
+  action          String
+  reason          String?
+  endOn           DateTime @map("end_on") @db.Date
+  closingAmount   Decimal @map("closing_amount") @db.Decimal(21, 3)
+  previousEndOn   DateTime? @map("previous_end_on") @db.Date
+  previousClosingAmount Decimal? @map("previous_closing_amount") @db.Decimal(21, 3)
+  recordedBalance Decimal @map("recorded_balance") @db.Decimal(30, 3)
+  recordedAt      DateTime @default(now()) @map("recorded_at")
+  actorId         String @map("actor_id") @db.Uuid
+  statement       FinanceCashStatement @relation(fields: [statementId], references: [id], onDelete: Restrict)
+  @@id([statementId, sequence])
+  @@map("finance_cash_statement_events")
 }
 
 model FinanceCashSchedule {
@@ -19159,11 +19298,26 @@ model FinanceCashSchedule {
   remaining   Int?
   interval    Int
   unit        String
+  state       String @default("active")
+  revision    Int @default(0)
+  shortMonth  String @default("lastDay") @map("short_month")
+  timeZone    String @default("UTC") @map("time_zone")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   entries     FinanceCashEntry[]
+  skips       FinanceCashScheduleSkip[]
   @@unique([accountId, id])
   @@index([bookId, nextOn, id])
   @@map("finance_cash_schedules")
+}
+
+model FinanceCashScheduleSkip {
+  scheduleId  String @map("schedule_id") @db.Uuid
+  date        DateTime @db.Date
+  description String
+  amount      Decimal @db.Decimal(21, 3)
+  schedule    FinanceCashSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  @@id([scheduleId, date])
+  @@map("finance_cash_schedule_skips")
 }
 
 /// Selected-team native economic namespace. No provider credential or human profile ownership.
@@ -19268,6 +19422,7 @@ model FinanceNativeOperation {
 
 /// Immutable invoice or credit evidence, never mutable settlement/lifecycle status.
 model FinanceNativeDocument {
+  retainedCustody FinanceRetainedDocumentCustody?
   disputes FinanceNativeDispute[]
   legalRecords FinanceNativeLegalRecord[]
   legalPreparation FinanceNativeDocumentPreparation?
@@ -19662,4 +19817,31 @@ model FinanceNativeArtifactSourceFile {
   attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   @@id([ledgerId, documentId, attachmentId])
   @@map("finance_native_artifact_source_files")
+}
+
+
+/// Exact original bytes retained alongside the legal records in database backups.
+model FinanceRetainedFile {
+  attachmentId String @id @map("attachment_id") @db.Uuid
+  kind String
+  holderId String @map("holder_id") @db.Uuid
+  storageKey String @map("storage_key")
+  sha256 String
+  bytes Bytes
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  documents FinanceRetainedDocumentCustody[]
+  @@map("finance_retained_files")
+}
+
+/// Admission at issuance. Later holds and extensions remain in the append-only legal record.
+model FinanceRetainedDocumentCustody {
+  documentId String @id @map("document_id") @db.Uuid
+  artifactAttachmentId String @map("artifact_attachment_id") @db.Uuid
+  minimumRetainThrough DateTime @map("minimum_retain_through") @db.Date
+  legalHold Boolean @map("legal_hold")
+  unresolvedClaims Json @map("unresolved_claims")
+  legalRecordIds String[] @map("legal_record_ids") @db.Uuid
+  document FinanceNativeDocument @relation(fields: [documentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  artifact FinanceRetainedFile @relation(fields: [artifactAttachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
+  @@map("finance_retained_document_custody")
 }

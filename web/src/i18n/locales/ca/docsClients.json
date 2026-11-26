@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Portar el llibre de caixa de l’equip",
+    "title": "Treballar amb les finances de l’equip",
     "text": [
-      "Trieu l’equip i obriu Finances → Comptes. Afegiu un compte amb la moneda i el saldo inicial i registreu els ingressos i les despeses a Transaccions.",
-      "Adjunteu els fitxers originals als justificants. A Conciliació bancària, importeu un extracte i vinculeu-ne les línies amb les transaccions registrades. Els informes mostren els totals per moneda."
+      "Seleccioneu l’equip i obriu <strong>Finances</strong> a la navegació principal. Cada equip té els seus propis registres. El vostre accés en aquest equip determina què podeu veure i modificar.",
+      "La <strong>Demostració amb registres d’exemple</strong> és un recorregut de 547 pantalles amb dades fictícies. Al llibre de caixa de l’equip registreu els diners que ja s’han mogut. Fins i tot un assentament de transferència només registra el moviment als vostres llibres."
+    ],
+    "items": [
+      "<financeAccounts>Revisa els comptes i corregeix les transaccions</financeAccounts>",
+      "<financeCategories>Categoritzar i etiquetar transaccions</financeCategories>",
+      "<financeReceipts>Arxiva i comptabilitza un justificant de despesa</financeReceipts>",
+      "<financeBank>Concilia un extracte bancari</financeBank>",
+      "<financeSchedules>Programa un assentament recurrent</financeSchedules>",
+      "<financeReporting>Revisar totals i definir preferències d’informes</financeReporting>",
+      "<financeInvoices>Prepara i emet una factura o una nota de crèdit</financeInvoices>",
+      "<financePayments>Aplicar cobraments i fer seguiment de factures en disputa</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Revisa els comptes i corregeix les transaccions",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Comptes</strong> i trieu <strong>Afegeix compte</strong>. Introduïu-ne el nom, la moneda, la data d’obertura i el saldo inicial. Utilitzeu un compte actiu per als nous assentaments.",
+      "Obriu un compte per revisar-ne les transaccions. Definiu <strong>Fins a</strong> per veure’n el saldo a la data de registre indicada. Trieu <strong>Gestiona el compte</strong> per canviar-ne el nom, arxivar-lo o reactivar-lo. Abans d’arxivar-lo, finalitzeu les programacions que li queden. El compte conserva el seu historial i el seu saldo.",
+      "Des del compte o des de <strong>Transaccions</strong>, obriu l’assentament que voleu corregir. Primer elimineu qualsevol vinculació amb l’extracte bancari i, si es tracta d’una transferència, comproveu els dos comptes. Trieu <strong>Revertir transacció</strong> o <strong>Revertir transferència</strong> i introduïu la data i el motiu. Una reversió de transferència compensa els dos assentaments. Si la transacció procedeix d’un justificant, obriu el justificant per corregir-lo."
+    ]
+  },
+  "financeCategories": {
+    "title": "Categoritzar i etiquetar transaccions",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Preferències</strong> per afegir, canviar el nom, arxivar o restaurar una categoria o etiqueta. Els elements arxivats es mantenen a les transaccions existents i no estan disponibles per a noves assignacions. Obriu una categoria o etiqueta per veure les transaccions corresponents.",
+      "A <strong>Transaccions</strong>, obriu una entrada per assignar-li categories i etiquetes. Per repartir-la entre categories, introduïu imports que sumin l’import original amb signe de la transacció, en la moneda de la transacció. L’entrada conserva un historial d’aquests canvis."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Arxiva i comptabilitza un justificant de despesa",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Justificants</strong>. Si cal, afegiu el proveïdor. Després trieu <strong>Afegeix justificant</strong> i adjunteu el PDF, JPEG o PNG original, de fins a 5 MiB. Introduïu l’import i la moneda que apareixen al justificant.",
+      "Obriu el justificant desat i trieu <strong>Registra la despesa</strong>. Seleccioneu un compte actiu en la moneda del justificant i introduïu la data real del pagament. Podeu descarregar l’original des del justificant.",
+      "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Concilia un extracte bancari",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Conciliació bancària</strong> › <strong>Importa l’extracte</strong>. Trieu el compte, introduïu la data de final de l’extracte i el saldo de tancament del banc, i adjunteu el CSV original en UTF-8.",
+      "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
+      "Trieu <strong>Revisa la importació</strong> i comproveu les files no vàlides, duplicades o en conflicte. Corregiu els errors del CSV i torneu a provar la importació. Obriu una línia sense vincular i trieu <strong>Vincula la transacció</strong> per a un assentament del mateix compte amb el mateix import i el mateix signe.",
+      "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Programa un assentament recurrent",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Assentaments programats</strong> › <strong>Nova programació</strong>. Trieu un compte actiu i introduïu un import positiu per als ingressos o un import negatiu per a les despeses.",
+      "Definiu la freqüència i la primera data. Podeu finalitzar la programació en una data o després d’un nombre d’ocurrències. Comproveu <strong>Properes ocurrències</strong> abans de desar.",
+      "Quan un assentament toqui, trieu <strong>Registra l’assentament</strong> i confirmeu l’import i la descripció reals per comptabilitzar-lo, o trieu <strong>Omet l’assentament</strong>. Utilitzeu els controls de la programació per editar els assentaments futurs, pausar, reprendre o cancel·lar la programació. En reprendre-la, trieu si voleu revisar o ometre les dates perdudes."
+    ]
+  },
+  "financeReporting": {
+    "title": "Revisar totals i definir preferències d’informes",
+    "steps": [
+      "Obriu <strong>Finances</strong> › <strong>Informes</strong> per revisar els moviments de caixa registrats per moneda. A <strong>Preferències</strong>, podeu definir una moneda d’informes, una zona horària i l’inici de l’exercici fiscal.",
+      "Per desar un tipus de canvi, trieu <strong>Afegir tipus de canvi</strong> a <strong>Preferències</strong>. Introduïu les monedes d’origen i de destinació, la data del tipus, el tipus i la font. Utilitzeu <strong>Corregir tipus</strong> per substituir un valor desat. Les versions anteriors es mantenen a l’historial.",
+      "Utilitzeu <strong>Previsualitzar conversió</strong> per comprovar un parell de monedes, una data i un import. Nessie només converteix quan hi ha un tipus desat que coincideix amb aquesta direcció i data. L’import original i la moneda es mantenen tal com es van registrar."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Prepara i emet una factura o una nota de crèdit",
+    "steps": [
+      "Configureu <strong>Emissor i numeració</strong> a <strong>Finances</strong>. Obriu <strong>Esborranys de factures</strong>, trieu un client de l’equip desat per facturar-li, ompliu el document i deseu-lo. Per preparar una nota de crèdit, obriu la factura emesa i trieu <strong>Revisa la nota de crèdit</strong>.",
+      "Obriu l’esborrany desat i trieu <strong>Revisa la factura</strong>. Comproveu les dades i trieu <strong>Prepara el document numerat</strong>. Utilitzeu <strong>Obre la preparació numerada</strong> o cerqueu-la a <strong>Documents preparats</strong>, i després trieu <strong>Descarrega el PDF definitiu</strong>.",
+      "A la preparació, trieu <strong>Enllaça la prova original</strong> i seleccioneu el JSON original d’un ticket de l’equip que pugueu llegir. Comproveu que registra quan es va enviar al destinatari el PDF exacte o quan hi va poder accedir. Reviseu les dades i trieu <strong>Registra aquesta prova</strong>.",
+      "Per als documents txecs que requereixen declaracions, cada persona responsable pot utilitzar <strong>Descarrega la meva declaració</strong> i, després, adjuntar el seu JSON original a un ticket de l’equip i registrar la seva pròpia acceptació. Els dos rols cobreixen responsabilitats diferents: la transacció i l’assentament comptable.",
+      "Quan la prova requerida estigui registrada, trieu <strong>Finalitza l’emissió</strong> i <strong>Confirma l’emissió</strong>. Utilitzeu <strong>Obre el document emès</strong> per comprovar-ne el resultat. La preparació numerada es considera emesa després que confirmeu i Nessie registri l’emissió."
+    ],
+    "after": [
+      "Per enviar per correu electrònic el PDF definitiu de la preparació numerada, trieu <strong>Enviar el PDF per correu electrònic</strong> en la data d’emissió del document (UTC). Seleccioneu una bústia de Mail compartida amb l’equip i comproveu el destinatari desat, el PDF i el missatge. Trieu <strong>Revisar el correu electrònic</strong> i després <strong>Enviar el correu electrònic</strong>. Si el resultat no és clar, trieu <strong>Comprovar l’estat de l’enviament</strong>. L’acceptació del servidor de correu registra l’evidència de la transmissió. Torneu a la preparació per confirmar l’emissió."
+    ]
+  },
+  "financePayments": {
+    "title": "Aplicar cobraments i fer seguiment de factures en disputa",
+    "steps": [
+      "A <strong>Finances</strong> › <strong>Cobraments i reemborsaments registrats</strong>, trieu <strong>Registrar diners rebuts</strong> per als diners que ja s’han cobrat. Introduïu el deutor original, l’import, la moneda i la data, i identifiqueu l’extracte o el rebut original. Reviseu el registre i confirmeu-lo.",
+      "Obriu el rebut i trieu <strong>Assignar a una factura</strong>. Seleccioneu la factura emesa i l’import. Per corregir una assignació, trieu <strong>Revertir l’assignació completa</strong> i, si cal, feu una nova assignació. Utilitzeu <strong>Registrar un reemborsament observat</strong> per als diners retornats anteriorment, a partir de l’import no aplicat.",
+      "Obriu una factura emesa a <strong>Factures</strong>. Trieu <strong>Registrar disputa</strong> i indiqueu l’import, la data, el motiu i la font. Quan la disputa estigui resolta, trieu <strong>Resoldre disputa</strong> i registreu la data, el motiu i la font de la resolució.",
+      "El <strong>Calendari contractual</strong> de <strong>Finances</strong> utilitza les dates de venciment registrades, les assignacions i les disputes per mostrar què és pendent de pagament. Mostra les dates i els imports acordats."
     ]
   },
   "purpose": {

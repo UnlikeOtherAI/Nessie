@@ -1,0 +1,41 @@
+# Bank reconciliation
+
+The selected team’s Finance screen links to **Bank reconciliation**. The
+workspace offers **Unmatched lines**, **Matched lines** and **Statements**.
+A statement opens the two line views in context. A matched line links to its
+cash transaction. The account and currency come from the saved team cash book.
+
+## Verification
+
+- Set `DATABASE_URL` to an exclusive migrated PostgreSQL database whose name
+  includes `clients_finance`, set `TZ=UTC`, then run
+  `pnpm exec turbo run test:finance-cash --filter=@nessie/api --concurrency=2`.
+  The database regression exercises source validation, exact JPY precision,
+  no writes from a partially valid import, cross-team refusal, deduplication,
+  line provenance, candidate eligibility, balance correction, closure and
+  reopening with retained history.
+- Run `pnpm --filter @nessie/admin test:e2e:finance-bank` locally. It renders
+  the live router and its real UI at 1280 and 390 pixels using synthetic team
+  records and explicit API responses. It covers the CSV upload form, a bad
+  row, retry after an unavailable save, a match, close and reopen, an original
+  download, match removal and a read-only view. Set `FINANCE_BANK_SHOTS_DIR` to
+  retain local screenshots, and allocate dedicated `NAV_E2E_ADMIN_PORT` and
+  `NAV_E2E_API_PORT` values when another suite is running.
+
+## Decisions recorded by the service
+
+The review and commit parse the same bounded UTF-8 source. The commit rechecks
+current access and the source under the team cash-book write lock. The team
+and account bind a statement to its original bytes. An identical source opens
+the saved statement. An existing bank reference can be skipped when the amount,
+date and description match. A changed row under the same reference requires
+review. A failed import saves no lines. A row presents its original statement and
+logical CSV row number. Older pasted records retain their existing match state.
+
+A match uses one unmatched cash transaction from the same account with the same
+signed amount. A statement closes at its saved end date when the recorded
+balance equals the bank closing balance and all lines and transactions through
+that date are matched. Ledger postings and match changes through the closing
+date require reopening. Reopen the latest closed statement first. Closing,
+reopening and corrections keep append-only history with the recorded balance.
+Editing statement details leaves the original source bytes intact.

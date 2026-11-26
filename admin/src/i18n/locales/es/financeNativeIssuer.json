@@ -1,7 +1,6 @@
 {
   "title": "Emisor y numeración",
   "intro": "Configura los datos de la empresa para las facturas y notas de crédito nativas.",
-  "issuanceUnavailable": "La emisión de documentos no está disponible actualmente. Guardar estos datos no la habilita.",
   "identity": "Identidad de la empresa",
   "commercial": "Contacto e inscripción registral",
   "countryAndRules": "País, moneda y reglas",

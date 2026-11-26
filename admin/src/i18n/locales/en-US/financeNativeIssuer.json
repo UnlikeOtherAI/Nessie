@@ -1,7 +1,6 @@
 {
   "title": "Issuer and numbering",
   "intro": "Set the business details that appear on native invoices and credit notes.",
-  "issuanceUnavailable": "Issuing documents is currently unavailable. Saving these details does not enable it.",
   "identity": "Business identity",
   "commercial": "Contact and register details",
   "countryAndRules": "Country, currency and rules",

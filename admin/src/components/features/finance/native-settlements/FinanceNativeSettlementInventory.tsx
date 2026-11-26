@@ -3,14 +3,15 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
 import { useSettlementBinding, useSettlementContext } from '../../../../facades/finance-native-settlements/provider'
-import { readSettlementInventory, settlementPath, readSettlementInventoryLocation,
+import { readSettlementInventory, readSettlementInventoryLocation,
   writeSettlementInventoryLocation } from '../../../../facades/finance-native-settlements/boundary'
 import type { SettlementContext, SettlementFilter } from '../../../../facades/finance-native-settlements/contracts'
 import { useSettlementJournal } from '../../../../facades/finance-native-settlements/useSettlementJournal'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
-import { DataTable } from '../../../shared/DataTable'
+import { FinanceDataTable } from '../FinanceDataTable'
+import { settlementInventoryPresentation, settlementPageSize } from '../../../../facades/finance-native-settlements/presentation'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Icon } from '../../../primitives/icons'
 import { FinanceHelpLayout } from '../FinanceHelpLayout'
@@ -39,7 +40,7 @@ export const FinanceNativeSettlementInventory = ({ filter = null }: { filter?: S
 const Inventory = ({ context, filter, canUse }: { context: SettlementContext; filter: SettlementFilter | null;
   canUse: () => boolean
 }) => {
-  const { t } = useTranslation('financeNativeSettlements')
+  const { t, i18n } = useTranslation('financeNativeSettlements')
   const binding = useSettlementBinding()!; const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const route = readSettlementInventoryLocation(params, context.ledgerId)
@@ -48,46 +49,51 @@ const Inventory = ({ context, filter, canUse }: { context: SettlementContext; fi
   const point = route?.snapshot ?? { ledgerId: context.ledgerId }
   const query = useFinancePageRead(['native-settlements', context.ledgerId, filter, trail, point], async () =>
     readSettlementInventory(await binding.adapter.listSettlements({ snapshot: point,
-      filter, cursor: trail.at(-1), limit: 25 }), context, filter), canUse() && Boolean(route))
+      filter, cursor: trail.at(-1), limit: settlementPageSize }), context, filter), canUse() && Boolean(route))
   const journal = useSettlementJournal(context.ledgerId, binding.adapter, canUse,
     action => context.effects === 'admitted' && context.actions.includes(action))
   const canRecord = context.issuer && context.effects === 'admitted' && context.actions.includes('settlement.record')
     && binding.selectors.clientPicker && binding.selectors.evidencePicker
   const refresh = () => { setParams(writeSettlementInventoryLocation(params, [])); query.refetch() }
+  const active = () => query.canUse() && canUse()
+  const model = settlementInventoryPresentation({
+    page: query.data, pageIndex: trail.length, active: canUse(), filtered: Boolean(filter),
+    canRecord: Boolean(canRecord),
+    effectsUnavailable: context.effects === 'unavailable', recording,
+  }, i18n.language, t)
+  const inventory = model.inventory
+  const state = !route ? 'invalid' : query.isError ? 'unavailable' : !inventory ? 'pending' : null
   return <>
     <PageBody className="[overflow-wrap:anywhere]">
-      <p>{t(context.effects === 'unavailable' ? 'readOnlyIntro' : 'inventoryIntro')}</p>
+      <p>{model.intro}</p>
       {context.effects === 'unavailable' ? <SettlementState state="effectsUnavailable" /> : null}
-      {filter ? <p>{t('filtered')}</p> : null}
+      {model.filterNotice ? <p>{model.filterNotice}</p> : null}
       <div className="flex flex-wrap gap-3">
-        {canRecord ? <button type="button" className="admin-button admin-button-primary min-h-11"
-          disabled={!canUse()} onClick={() => setRecording(value => !value)}>{t('actions.settlement.record')}</button> : null}
+        {model.record ? <button type="button" className="admin-button admin-button-primary min-h-11"
+          disabled={model.record.disabled} onClick={() => setRecording(value => !value)}>
+          {model.record.label}</button> : null}
         <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={refresh}>
-          {t('refresh')}</button>
+          {model.refresh.label}</button>
       </div>
       <SettlementOutcome journal={journal} />
-      {recording && canRecord ? <SettlementActionForm mode="settlement.record" context={context}
+      {model.recording ? <SettlementActionForm mode="settlement.record" context={context}
         journal={journal} canUse={canUse} /> : null}
-      {!route ? <SettlementState state="invalid" retry={refresh} /> : query.isError ? <SettlementState state="unavailable" retry={query.refetch} /> : !query.data
-        ? <SettlementState state="pending" /> : <div data-nessie-private>
-          <DataTable expandable={false} label={t('title')} stackBelowSm layout="fixed"
-            rows={query.data.settlements} rowKey={row => row.value.id} empty={t('empty')}
-            onRowClick={row => { if (query.canUse() && canUse()) void open(settlementPath(row.value.id)) }}
-            rowActionLabel={() => t('open')} columns={[
-              { key: 'reference', header: t('fields.evidence'), render: row => row.value.evidence.reference },
-              { key: 'debtor', header: t('fields.debtor'), render: row =>
-                <SettlementDebtor reference={row.value.economicDebtor} canUse={() => query.canUse() && canUse()} /> },
-              { key: 'received', header: t('received'), render: row => row.value.receivedDate },
-              { key: 'payer', header: t('fields.payer'), render: row => row.value.payer.description },
-              { key: 'money', header: t('recordedCash'), render: row => row.value.money.amount + ' ' + row.value.money.currency },
-            ]} />
-          <p className="mt-3 text-sm text-[color:var(--tx2)]">{t(query.data.pageCoverage === 'page' ? 'pageCoverage' : 'coverage')}</p>
-        </div>}
+      {state ? <SettlementState state={state}
+        retry={state === 'invalid' ? refresh : state === 'unavailable' ? query.refetch : undefined} />
+        : inventory ? <div data-nessie-private>
+          <FinanceDataTable model={inventory.table} expandable={false} onOpen={id => {
+            const row = inventory.rows.find(row => row.id === id)
+            if (row && active()) void open(row.open.path)
+          }} renderCell={(row, column) => {
+            if (column !== 'debtor') return undefined
+            const presentation = inventory.rows.find(item => item.id === row.id)
+            return presentation ? <SettlementDebtor destination={presentation.debtor} canUse={active} /> : undefined
+          }} />
+          <p className="mt-3 text-sm text-[color:var(--tx2)]">{inventory.coverage}</p>
+        </div> : null}
     </PageBody>
-    {query.data ? <PageFooter><PaginationFooter canNext={Boolean(query.data.nextCursor)}
-      canPrevious={trail.length > 0} label="" positionLabel={t('page', { page: trail.length + 1 })}
-      page={trail.length} pageCount={trail.length + (query.data.nextCursor ? 2 : 1)}
-      pageSize={25} showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {
+    {query.data && inventory ? <PageFooter><PaginationFooter {...inventory.pagination}
+      label="" showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {
         if (!query.canUse()) return
         const walk = next < trail.length ? trail.slice(0, -1)
           : query.data!.nextCursor ? [...trail, query.data!.nextCursor!] : trail

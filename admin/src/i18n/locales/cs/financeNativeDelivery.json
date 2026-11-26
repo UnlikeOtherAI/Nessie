@@ -1,0 +1,39 @@
+{
+  "open": "Odeslat PDF e-mailem",
+  "title": "Odeslat PDF e-mailem",
+  "close": "Zavřít",
+  "back": "Zpět",
+  "retry": "Zkusit odeslat znovu",
+  "send": "Odeslat e-mail",
+  "record": "Zaznamenat odeslání",
+  "check": "Zkontrolovat stav odeslání",
+  "review": "Zkontrolovat e-mail",
+  "failed": "Krok se nepodařilo dokončit. Před dalším pokusem zkontrolujte stav odeslání.",
+  "working": "Kontrolujeme stav odeslání…",
+  "noMailboxes": "Pro odeslání PDF připojte v Poště schránku sdílenou s tímto týmem.",
+  "from": "Od",
+  "to": "Komu",
+  "subject": "Předmět",
+  "attachment": "Příloha",
+  "message": "Zpráva",
+  "acceptedAt": "Čas přijetí serverem",
+  "chooseMailbox": "Vyberte týmovou schránku",
+  "retryUnavailable": "Odeslání může zopakovat původní odesílatel, pokud má přístup ke schránce.",
+  "defaultBody": "V příloze posílám PDF k dokladu {{number}}.",
+  "state": {
+    "ready": "Server e-mail nepřijal. Stejný e-mail můžete odeslat znovu.",
+    "sending": "Čekáme na odpověď poštovního serveru.",
+    "unknown": "Poštovní server mohl e-mail přijmout. Před odesláním další kopie zkontrolujte záznamy v poště.",
+    "accepted": "Poštovní server e-mail přijal. Můžete uložit záznam o odeslání.",
+    "recorded": "Poštovní server e-mail přijal a Finance uložily záznam o odeslání."
+  },
+  "blocked": {
+    "recipient_missing": "Tento doklad nemá uložený e-mail kontaktní osoby pro doručení. Pokud ho odešlete jinak, můžete zaznamenat nezávislý doklad.",
+    "issue_date": "E-mail můžete odeslat v den vystavení uvedený v PDF, podle času UTC.",
+    "existing_delivery": "Finance už mají záznam o doručení nebo pokus o doručení s neznámým výsledkem.",
+    "other_pdf": "U jiné uložené verze PDF tohoto dokladu už proběhl pokus o odeslání.",
+    "recipient_changed": "E-mail na dokladu se v Klientech změnil. Před odesláním ověřte aktuální adresu."
+  },
+  "openMail": "Otevřít Poštu",
+  "sendingEmail": "Odesílání e-mailu…"
+}

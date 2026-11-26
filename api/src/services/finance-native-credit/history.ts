@@ -5,7 +5,7 @@ import type { FinanceNativeDocumentEvidence } from '@nessie/schemas/finance-nati
 import { evaluateFinanceNativeCorrectionRules } from '../finance-native-rules/index.js'
 import { amountString, minorAmount, roundHalfUp } from '../finance-money/exact.js'
 import { refuseFinanceNativeCore as refuse } from '../finance-native-core/errors.js'
-import { checkCreditComponents, creditDay, creditDocumentInclude, retainedCreditEvidence,
+import { checkCreditComponents, finalizedCreditSequence, creditDay, creditDocumentInclude, retainedCreditEvidence,
   sameCreditFact, type FinanceNativeCreditOriginal } from './original.js'
 import { financeNativeCreditContent } from './document.js'
 
@@ -94,22 +94,22 @@ export const creditCalculation = (original: FinanceNativeCalculation, evidence: 
 export async function loadFinanceNativeCreditHistory(tx: Prisma.TransactionClient,
   original: FinanceNativeCreditOriginal) {
   const rows = await tx.financeNativeDocument.findMany({ where: { ledgerId: original.document.ledgerId,
-    originalInvoiceId: original.document.id, kind: 'credit' }, include: creditDocumentInclude,
+    originalInvoiceId: original.document.id, kind: 'credit', legalFinalization: { isNot: null } }, include: creditDocumentInclude,
     take: FINANCE_NATIVE_CREDIT_HISTORY_LIMIT + 1 })
   if (rows.length > FINANCE_NATIVE_CREDIT_HISTORY_LIMIT) return refuse('rules_refused')
   rows.sort((a, b) => {
-    const left = a.operation.event?.sequence ?? 0n, right = b.operation.event?.sequence ?? 0n
+    const left = finalizedCreditSequence(a), right = finalizedCreditSequence(b)
     return left < right ? -1 : left > right ? 1 : 0
   })
   let state = emptyCreditState(original.input.calculation)
-  let sequence = original.document.operation.event!.sequence
+  let sequence = finalizedCreditSequence(original.document)
   let watermark = '0'
   const history: CreditHistoryItem[] = []
   for (const row of rows) {
     const retained = retainedCreditEvidence(row)
     if (retained.rules.kind !== 'credit') return refuse('evidence_mismatch')
     const input = retained.rules.input
-    const currentSequence = row.operation.event!.sequence
+    const currentSequence = finalizedCreditSequence(row)
     if (currentSequence <= sequence || !sameCreditFact(input.original, original.input)
       || input.originalDocument.id !== original.document.id || input.originalDocument.revision !== 1
       || input.originalDocument.number !== original.document.number

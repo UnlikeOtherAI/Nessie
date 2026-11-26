@@ -1,7 +1,6 @@
 {
   "title": "Émetteur et numérotation",
   "intro": "Définissez les coordonnées de l’entreprise figurant sur les factures et avoirs natifs.",
-  "issuanceUnavailable": "L’émission de documents est actuellement indisponible. Enregistrer ces données ne l’active pas.",
   "identity": "Identité de l’entreprise",
   "commercial": "Contact et immatriculation",
   "countryAndRules": "Pays, devise et règles",

@@ -1,3 +1,4 @@
+import { issuerFormPresentation, issuerPagePresentation } from '../src/facades/finance-native-issuer/presentation'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash, randomUUID } from 'node:crypto'
@@ -153,4 +154,23 @@ test('setup rebase requires an exact authoritative rejection and retains the ori
   for (const patch of [{ key: randomUUID() }, { ledgerId: randomUUID() }, { inputHash: 'a'.repeat(64) }])
     await assert.rejects(validateIssuerSetupRejection(attempt, { ...proof, original: { ...proof.original, ...patch } },
       canonical.ledgerId, state))
+})
+
+test('issuer presentation keeps dated controls and excludes unverified command material', () => {
+  const form = { ...issuerForm(null), country: 'GB', legalForm: 'retained-unknown', vatEnd: 'dated' as const }
+  const display = issuerFormPresentation(form, { vatUntil: true }, false, false, key => key)
+  assert.equal(display.identity.fields.find(field => field.id === 'legalForm')?.options.at(-1)?.id, 'retained-unknown')
+  assert.equal(display.tax.flatMap(section => section.fields).find(field => field.id === 'vatUntil')?.error, 'invalidField')
+  assert.equal(display.tax.flatMap(section => section.fields).find(field => field.id === 'ukMethod')?.disabled, true)
+
+  const buffer = { ...emptyIssuerBuffer(issuerIds), initialized: true,
+    attempt: { action: 'issuer.configure' as const, command: issuerSetup(issuerIds, null, issuerForm(null), key) } }
+  const page = issuerPagePresentation({
+    buffer, tab: 'identity', history: false, state: 'collision', active: true, failed: false,
+    canDisplay: true, canConfigure: true, canRebase: false, canView: true, canRetry: true,
+    receiptVerified: false, conflict: false, absent: false, busy: true, errors: {}, currentName: undefined,
+  }, key => key)
+  assert.deepEqual(page.pending?.actions, [{ id: 'check', label: 'check', disabled: true }])
+  assert.ok(page.current?.submit?.disabled)
+  assert.equal(JSON.stringify(page).includes(key), false)
 })

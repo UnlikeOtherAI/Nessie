@@ -24,20 +24,16 @@ change does not by itself require a Windows MSI compiler or another app build.
 Root JavaScript checks run with `node --test`; the Turbo requirement below
 applies to package tests and their workspace dependencies.
 
-The Site Agent route catalog and chat contract in
-`packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
-`packages/schemas/src/landing-teams.ts` belongs to the API and public website.
-`packages/schemas/src/{clients-profile-model,crm-journal,crm-record-watch,github-ci,comms-saved-reply-import}.ts` belong to the API
-and admin. Changes limited to exports of these audited browser contracts in
-`packages/schemas/src/{clients-profile-model,crm-journal,crm-record-watch}.ts` and the Finance issuer, capability, money, client-reference, books, draft, draft-evidence, native-ledger (including documents and settlements), native-operations, schedule and frozen forecast-assessment contracts belong to the API
-and admin. The audited `@nessie/schemas/finance-money` and `@nessie/schemas/finance-schedule` subpaths follow the same boundary. Changes limited to exports of these audited browser contracts in
-the schema barrel also skip native packaging. Other barrel changes remain
-native inputs.
-These browser-only contracts skip native packaging and edge publication. The native-input
-regression gate checks their actual exported identifiers and import paths in
-native sources and runtime dependencies. A consumer of those contracts requires
-removing its exclusion. Backend helper names alone do not imply a dependency on
-the browser contracts.
+The audited server and browser contracts in
+[`scripts/native-build-inputs.mjs`](../../scripts/native-build-inputs.mjs) skip
+desktop packaging and Windows edge publication. The Finance REST, ledger,
+disclosure, and cash contracts follow this boundary. An audited schema subpath
+skips packaging only when it points to the matching source and built module.
+The regression gate checks for native imports, schema modules that could expose
+Finance transitively, and imports or re-exports of the server-only Finance and
+disclosure runtime subpaths. By importing specific schema subpaths, native
+clients keep the server contracts outside their module graph. The generated
+Finance catalogue is a separate mobile input and follows the mobile checks.
 
 Native CI and automatic Windows releases share `scripts/native-build-inputs.mjs`.
 The Turbo comparison accepts its commented JSON syntax and compares only build

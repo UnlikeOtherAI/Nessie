@@ -15,7 +15,7 @@ import { financeNativeCreditContent } from './document.js'
 /** Trusted internal preparation under the kernel's ledger lock; never a transport/runtime callback. */
 export async function prepareFinanceNativeCredit(context: FinanceNativeTransaction,
   command: FinanceNativeCreditCommit) {
-  if (context.action !== 'credit.issue' || !sameCreditFact(context.command, command)
+  if (context.action !== 'credit.prepare' || !sameCreditFact(context.command, command)
     || context.ledgerId !== command.ledgerId) return refuse('evidence_mismatch')
   const version = await requireFinanceNativeIssuerVersion(context, command.issuer)
   const configuration = FinanceIssuerConfigurationSchema.parse(version.configuration)

@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Tenere il libro di cassa del team",
+    "title": "Lavorare con le finanze del team",
     "text": [
-      "Seleziona il team e apri Finanze → Conti. Aggiungi un conto con valuta e saldo iniziale, poi registra entrate e uscite in Transazioni.",
-      "Allega i file originali ai giustificativi. In Riconciliazione bancaria importa un estratto conto e abbina le righe ai movimenti registrati. I report mostrano i totali per valuta."
+      "Seleziona il tuo team e apri <strong>Finanze</strong> nella navigazione principale. Ogni team ha i propri registri. I tuoi permessi nel team determinano cosa puoi vedere e modificare.",
+      "La <strong>Demo con dati di esempio</strong> è un percorso guidato di 547 schermate con dati fittizi. Nel libro di cassa del team registri il denaro già movimentato. Anche una registrazione di trasferimento documenta solo il movimento nei tuoi registri."
+    ],
+    "items": [
+      "<financeAccounts>Verifica conti e correggi i movimenti</financeAccounts>",
+      "<financeCategories>Classificare le transazioni e assegnare tag</financeCategories>",
+      "<financeReceipts>Archivia e registra un giustificativo di spesa</financeReceipts>",
+      "<financeBank>Riconcilia un estratto conto bancario</financeBank>",
+      "<financeSchedules>Pianifica una registrazione ricorrente</financeSchedules>",
+      "<financeReporting>Verificare i totali e impostare le preferenze di reporting</financeReporting>",
+      "<financeInvoices>Prepara ed emetti una fattura o una nota di credito</financeInvoices>",
+      "<financePayments>Applicare i pagamenti e monitorare le fatture contestate</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Verifica conti e correggi i movimenti",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Conti</strong> e scegli <strong>Aggiungi conto</strong>. Inserisci nome, valuta, data di apertura e saldo iniziale. Usa un conto attivo per le nuove registrazioni.",
+      "Apri un conto per verificarne i movimenti. Imposta <strong>Al</strong> per vedere il saldo alla data di registrazione indicata. Scegli <strong>Gestisci conto</strong> per rinominarlo, archiviarlo o riattivarlo. Termina le pianificazioni residue prima di archiviarlo. Il conto conserva la cronologia e il saldo.",
+      "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo."
+    ]
+  },
+  "financeCategories": {
+    "title": "Classificare le transazioni e assegnare tag",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Preferenze</strong> per aggiungere, rinominare, archiviare o ripristinare una categoria o un tag. Gli elementi archiviati restano nelle transazioni esistenti e non sono disponibili per nuove assegnazioni. Apri una categoria o un tag per visualizzare le transazioni corrispondenti.",
+      "In <strong>Transazioni</strong>, apri una voce per assegnare categorie e tag. Per suddividerla tra più categorie, inserisci importi la cui somma corrisponda all’importo originale con segno, nella valuta della transazione. La voce conserva una cronologia di queste modifiche."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Archivia e registra un giustificativo di spesa",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in PDF, JPEG o PNG, fino a 5 MiB. Inserisci importo e valuta indicati sul giustificativo.",
+      "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
+      "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Riconcilia un estratto conto bancario",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8.",
+      "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
+      "Scegli <strong>Verifica importazione</strong> e controlla eventuali righe non valide, duplicate o in conflitto. Correggi gli errori nel CSV e ripeti l'importazione. Apri una riga non abbinata e scegli <strong>Abbina movimento</strong> per un movimento dello stesso conto con lo stesso importo con segno.",
+      "Scegli <strong>Chiudi estratto conto</strong> quando tutte le righe e i movimenti fino alla data di chiusura sono abbinati e i saldi coincidono. Per apportare una correzione, usa <strong>Riapri estratto conto</strong> sull'ultimo estratto chiuso e inserisci un motivo. Puoi consultarne la cronologia e scaricare l'originale conservato."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Pianifica una registrazione ricorrente",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Registrazioni pianificate</strong> › <strong>Nuova pianificazione</strong>. Scegli un conto attivo e inserisci un importo positivo per le entrate o negativo per le uscite.",
+      "Imposta la frequenza e la data di inizio. Puoi terminare la pianificazione a una data o dopo un certo numero di occorrenze. Verifica <strong>Prossime scadenze</strong> prima di salvare.",
+      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate."
+    ]
+  },
+  "financeReporting": {
+    "title": "Verificare i totali e impostare le preferenze di reporting",
+    "steps": [
+      "Apri <strong>Finanze</strong> › <strong>Report</strong> per verificare i movimenti di cassa registrati per valuta. In <strong>Preferenze</strong> puoi impostare la valuta di reporting, il fuso orario e l’inizio dell’esercizio finanziario.",
+      "Per salvare un tasso di cambio, scegli <strong>Aggiungi tasso di cambio</strong> in <strong>Preferenze</strong>. Inserisci la valuta di origine e quella di destinazione, la data del tasso, il tasso e la fonte. Usa <strong>Correggi tasso</strong> per sostituire un valore salvato. Le versioni precedenti restano nella cronologia.",
+      "Usa <strong>Mostra anteprima della conversione</strong> per verificare una coppia di valute, una data e un importo. Nessie converte solo quando un tasso salvato corrisponde a quella direzione e a quella data. L’importo e la valuta originali restano come registrati."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Prepara ed emetti una fattura o una nota di credito",
+    "steps": [
+      "Configura <strong>Emittente e numerazione</strong> in <strong>Finanze</strong>. Apri <strong>Bozze di fattura</strong>, scegli un cliente del team salvato a cui fatturare, compila il documento e salvalo. Per preparare una nota di credito, apri la fattura emessa e scegli <strong>Verifica la nota di credito</strong>.",
+      "Apri la bozza salvata e scegli <strong>Verifica fattura</strong>. Controlla i dati e scegli <strong>Prepara documento numerato</strong>. Usa <strong>Apri preparazione numerata</strong> oppure trovala in <strong>Documenti preparati</strong>, quindi scegli <strong>Scarica PDF definitivo</strong>.",
+      "Nella preparazione, scegli <strong>Collega prova originale</strong> e seleziona il JSON originale da un ticket del team che puoi leggere. Verifica che registri quando il destinatario ha ricevuto esattamente il PDF o ha potuto accedervi. Controlla i dati e scegli <strong>Registra questa prova</strong>.",
+      "Per i documenti cechi che richiedono dichiarazioni, ogni persona responsabile può usare <strong>Scarica la mia dichiarazione</strong>, poi allegare il proprio JSON originale a un ticket del team e registrare la propria accettazione. Le due responsabilità sono distinte: una copre l'operazione, l'altra la registrazione contabile.",
+      "Quando le prove richieste sono registrate, scegli <strong>Completa emissione</strong> e <strong>Conferma emissione</strong>. Usa <strong>Apri documento emesso</strong> per verificare il risultato. La preparazione numerata risulta emessa dopo la conferma, quando Nessie registra l'emissione."
+    ],
+    "after": [
+      "Per inviare via email il PDF bloccato dalla preparazione numerata, scegli <strong>Invia il PDF per email</strong> nella data di emissione del documento (UTC). Seleziona una casella Mail condivisa con il team e verifica il destinatario salvato, il PDF e il messaggio. Scegli <strong>Rivedi l’email</strong>, quindi <strong>Invia email</strong>. Se l'esito non è chiaro, scegli <strong>Controlla lo stato dell’invio</strong>. L'accettazione da parte del server di posta registra la prova di trasmissione. Torna alla preparazione per confermare l'emissione."
+    ]
+  },
+  "financePayments": {
+    "title": "Applicare i pagamenti e monitorare le fatture contestate",
+    "steps": [
+      "In <strong>Finanze</strong> › <strong>Incassi e rimborsi registrati</strong>, scegli <strong>Registra denaro ricevuto</strong> per le somme già incassate. Inserisci il debitore originale, l’importo, la valuta e la data, e indica l’estratto conto o la ricevuta originale. Verifica e conferma la registrazione.",
+      "Apri la ricevuta e scegli <strong>Alloca a una fattura</strong>. Seleziona la fattura emessa e l’importo. Per correggere un’allocazione, scegli <strong>Storna l’intera allocazione</strong> e, se necessario, crea una nuova allocazione. Usa <strong>Registra un rimborso osservato</strong> per il denaro già restituito, a valere sull’importo non allocato.",
+      "Apri una fattura emessa in <strong>Fatture</strong>. Scegli <strong>Registra contestazione</strong> e indica importo, data, motivo e fonte. Quando la contestazione è chiusa, scegli <strong>Risolvi contestazione</strong> e registra la data, il motivo e la fonte della risoluzione.",
+      "Le <strong>Scadenze contrattuali</strong> in <strong>Finanze</strong> usano le date di scadenza registrate, le allocazioni e le contestazioni per mostrare cosa è dovuto. Mostra date e importi concordati."
     ]
   },
   "purpose": {

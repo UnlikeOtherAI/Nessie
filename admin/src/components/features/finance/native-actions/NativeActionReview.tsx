@@ -40,7 +40,7 @@ const NativeActionSession = ({ kind, ledgerId, targetId, gateway, beforeOpen, on
   const state = action.corrupt ? 'corrupt' : !gateway ? 'unavailable' : action.state
   const stateKey = { idle: '', invalid: 'invalid', unavailable: 'unavailable', reviewing: 'reviewing',
     reviewed: 'sourceReviewed', refused: 'refused', pending: 'pending', retry: 'retryReady',
-    committed: 'committed', storage: 'storage', mismatch: 'mismatch', failed: 'failed', corrupt: 'corrupt' }[state]
+    committed: receipt && attempt?.reviewed.preparationHash ? 'preparation.numbered' : 'committed', storage: 'storage', mismatch: 'mismatch', failed: 'failed', corrupt: 'corrupt' }[state]
   return <>
     <button type="button" className={button} disabled={!active} onClick={() => { void trigger() }}>
       {t(attempt ? 'resumeReview' : kind === 'invoice' ? 'reviewInvoice' : 'reviewCredit')}</button>
@@ -51,8 +51,10 @@ const NativeActionSession = ({ kind, ledgerId, targetId, gateway, beforeOpen, on
         {!attempt && context && !action.corrupt ? <>
           {step > 0 ? <button type="button" className={button} disabled={action.busy}
             onClick={() => setStep(value => value - 1)}>{t('back')}</button> : null}
-          {reviewed ? <button type="button" className={button} disabled={action.busy}
+          {reviewed ? <><button type="button" className={button} disabled={action.busy}
             onClick={() => { action.update(current => ({ ...current })); setStep(0) }}>{t('editFacts')}</button>
+            {action.canSubmit ? <button type="button" className="admin-button admin-button-primary min-h-11"
+              disabled={action.busy} onClick={() => { void action.submit() }}>{t('preparation.prepare')}</button> : null}</>
             : step < groupCount - 1 ? <button type="button" className={button} disabled={action.busy}
               onClick={() => setStep(value => value + 1)}>{t('next')}</button>
               : <button type="button" className={button} disabled={action.busy || !source.canUse()}
@@ -67,15 +69,18 @@ const NativeActionSession = ({ kind, ledgerId, targetId, gateway, beforeOpen, on
         {source.isError && !attempt ? <div className="grid gap-3"><p role="alert">{t('sourceUnavailable')}</p>
           <button type="button" className={button} onClick={source.refetch}>{t('reload')}</button></div> : null}
         {attempt && !action.corrupt ? <>
-          {receipt ? <><p>{t('recordedAvailabilityUnknown')}</p>
+          {receipt ? <>{state !== 'committed' || !attempt.reviewed.preparationHash
+            ? <p>{t(attempt.reviewed.preparationHash ? 'preparation.numbered' : 'recordedAvailabilityUnknown')}</p> : null}
             {onRecorded ? <button type="button" className={button} onClick={() => onRecorded(receipt.resultId)}>
-              {t('openDocument')}</button> : null}
+              {t(attempt.reviewed.preparationHash ? 'preparation.resume' : 'openDocument')}</button> : null}
             {kind === 'credit' ? <button type="button" className={button}
               disabled={action.busy || !source.canUse()}
               onClick={() => { void action.nextCredit(); setStep(0) }}>{t('newCreditReview')}</button> : null}</>
             : <><p>{t('pendingExplanation')}</p><div className="flex flex-wrap gap-2">
               <button type="button" className={button} disabled={action.busy}
                 onClick={() => { void action.check() }}>{t('checkOutcome')}</button>
+              {state === 'retry' && action.canRetry ? <button type="button" className={button} disabled={action.busy}
+                onClick={() => { void action.retry() }}>{t('preparation.retry')}</button> : null}
             </div></>}
         </> : !action.corrupt && context ? <>
           {review ? <NativeReviewSummary context={context} review={review} buffer={draft.draft} /> : <>
@@ -84,7 +89,7 @@ const NativeActionSession = ({ kind, ledgerId, targetId, gateway, beforeOpen, on
             <NativeFactsForm context={context} buffer={draft.draft} step={step} disabled={!source.canUse()}
               change={action.update} />
           </>}
-          {reviewed && !action.canSubmit ? <p>{t('unavailable')}</p> : null}
+          {reviewed ? <p>{t(action.canSubmit ? 'preparation.reviewed' : 'unavailable')}</p> : null}
           {onConfigureIssuer ? <button type="button" className={button} onClick={() => {
             void cover().then(() => { setOpen(false); onConfigureIssuer() })
               .catch(() => setOpeningFailed(true))

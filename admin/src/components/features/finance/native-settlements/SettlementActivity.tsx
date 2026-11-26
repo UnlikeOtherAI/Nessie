@@ -9,7 +9,8 @@ import { readSettlementInvoice, snapshotOfPoint } from '../../../../facades/fina
 import { SettlementState } from './SettlementState'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Section } from '../../../shared/PageBody'
-import { DataTable } from '../../../shared/DataTable'
+import { FinanceDataTable } from '../FinanceDataTable'
+import { settlementActivityPresentation } from '../../../../facades/finance-native-settlements/presentation'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { SettlementActionForm } from './SettlementActionForm'
 
@@ -17,53 +18,41 @@ export const SettlementActivity = ({ context, source, current, journal, canUse }
   context: SettlementContext; source: FinanceNativeAllocationSource; current: SettlementSourceRead;
   journal: ReturnType<typeof useSettlementJournal>; canUse: () => boolean
 }) => {
-  const { t } = useTranslation('financeNativeSettlements'); const open = useOpenRoute()
+  const { t, i18n } = useTranslation('financeNativeSettlements'); const open = useOpenRoute()
   const [page, setPage] = useState(0)
+  const [refundPage, setRefundPage] = useState(0)
   const [reversing, setReversing] = useState<string | null>(null)
   const allocation = current.allocations.find(item => item.value.id === reversing && !item.reversal)
-  const count = Math.ceil(current.allocations.length / 25)
+  const model = settlementActivityPresentation(current, page, refundPage,
+    context.effects === 'admitted' && context.actions.includes('allocation.reverse'), canUse(), i18n.language, t)
+  const { allocations, refunds } = model
   return <>
-    <Section title={t('allocations')}>
-      <div data-nessie-private><DataTable expandable={false} label={t('allocations')} stackBelowSm
-        rows={current.allocations.slice(page * 25, page * 25 + 25)} rowKey={row => row.value.id} empty={t('noAllocations')}
-        columns={[
-          { key: 'amount', header: t('fields.amount'), render: row => row.value.money.amount + ' ' + row.value.money.currency },
-          { key: 'date', header: t('effectiveDate'), render: row => row.value.effectiveDate },
-          { key: 'state', header: t('status'), render: row => row.reversal
-            ? t('reversedOn', { date: row.reversal.value.effectiveDate }) : t('activeAllocation') },
-          { key: 'actions', header: t('invoice'), render: row => <div className="flex flex-wrap gap-2">
-            <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
-              if (canUse()) void open('/finance/live/invoices/' + encodeURIComponent(row.value.invoiceId))
-            }}>{t('viewInvoice')}</button>
-            {!row.reversal && context.effects === 'admitted' && context.actions.includes('allocation.reverse') ? <button type="button"
-              className="admin-button admin-button-secondary min-h-11" disabled={!canUse()}
-              onClick={() => setReversing(row.value.id)}>{t('actions.allocation.reverse')}</button> : null}
-          </div> },
-        ]} /></div>
-      {count > 1 ? <PaginationFooter canNext={page + 1 < count} canPrevious={page > 0} label="" page={page}
-        pageCount={count} pageSize={25} showPageSize={false} onPageSizeChange={() => undefined}
-        onPageChange={setPage} /> : null}
+    <Section title={allocations.table.title}>
+      <div data-nessie-private><FinanceDataTable model={allocations.table} expandable={false}
+        renderCell={(row, column) => {
+        if (column !== 'actions') return undefined
+        const actions = allocations.actions.find(item => item.id === row.id)
+        return actions ? <div className="flex flex-wrap gap-2">
+          <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
+            if (canUse()) void open(actions.invoice.path)
+          }}>{actions.invoice.label}</button>
+          {actions.reverse ? <button type="button" className="admin-button admin-button-secondary min-h-11"
+            disabled={actions.reverse.disabled} onClick={() => setReversing(row.id)}>
+            {actions.reverse.label}</button> : null}
+        </div> : undefined
+      }} /></div>
+      {allocations.pagination.pageCount > 1 ? <PaginationFooter {...allocations.pagination} label=""
+        showPageSize={false} onPageSizeChange={() => undefined} onPageChange={setPage} /> : null}
       {allocation ? <ReversalReview key={allocation.value.id} context={context} current={current}
         source={source} allocation={allocation} journal={journal} canUse={canUse} /> : null}
     </Section>
-    <RefundHistory current={current} />
+    <Section title={refunds.table.title}>
+      <p>{refunds.meaning}</p>
+      <div data-nessie-private><FinanceDataTable model={refunds.table} expandable={false} /></div>
+      {refunds.pagination.pageCount > 1 ? <PaginationFooter {...refunds.pagination} label=""
+        showPageSize={false} onPageSizeChange={() => undefined} onPageChange={setRefundPage} /> : null}
+    </Section>
   </>
-}
-const RefundHistory = ({ current }: { current: SettlementSourceRead }) => {
-  const { t } = useTranslation('financeNativeSettlements'); const [page, setPage] = useState(0)
-  const count = Math.ceil(current.refunds.length / 25)
-  return <Section title={t('refunds')}>
-    <p>{t('refundMeaning')}</p>
-    <div data-nessie-private><DataTable expandable={false} label={t('refunds')} stackBelowSm
-      rows={current.refunds.slice(page * 25, page * 25 + 25)} rowKey={row => row.value.id} empty={t('noRefunds')} columns={[
-        { key: 'amount', header: t('fields.amount'), render: row => row.value.money.amount + ' ' + row.value.money.currency },
-        { key: 'date', header: t('refundDate'), render: row => row.value.refundedDate },
-        { key: 'evidence', header: t('fields.evidence'), render: row => row.value.evidence.reference },
-      ]} /></div>
-    {count > 1 ? <PaginationFooter canNext={page + 1 < count} canPrevious={page > 0} label="" page={page}
-      pageCount={count} pageSize={25} showPageSize={false} onPageSizeChange={() => undefined}
-      onPageChange={setPage} /> : null}
-  </Section>
 }
 
 const ReversalReview = ({ context, current, source, allocation, journal, canUse }: {

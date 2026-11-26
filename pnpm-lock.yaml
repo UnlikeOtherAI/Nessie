@@ -415,6 +415,9 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
+      '@nessie/spreadsheet':
+        specifier: workspace:*
+        version: link:../packages/spreadsheet
       '@nessie/site-agent-browser':
         specifier: workspace:*
         version: link:../packages/site-agent-browser

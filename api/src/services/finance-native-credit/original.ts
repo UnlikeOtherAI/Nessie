@@ -8,6 +8,7 @@ import { refuseFinanceNativeCore as refuse } from '../finance-native-core/errors
 import { minorAmount } from '../finance-money/exact.js'
 
 export const creditDocumentInclude = { legalEvidence: true, components: true,
+  legalFinalization: { include: { operation: { include: { event: true } } } },
   operation: { include: { event: true } } } as const
 export type CreditDocumentRow = Prisma.FinanceNativeDocumentGetPayload<{ include: typeof creditDocumentInclude }>
 export type CreditScope = { ledgerId: string; organizationId: string; teamId: string }
@@ -20,14 +21,25 @@ export function retainedCreditEvidence(row: CreditDocumentRow): FinanceNativeDoc
     || legal.ledgerId !== row.ledgerId || legal.documentId !== row.id)
     return refuse('evidence_mismatch')
   const event = row.operation.event
-  if (row.operation.id !== row.operationId || row.operation.resultId !== row.id || row.operation.action !== row.kind + '.issue'
-    || row.operation.ledgerId !== row.ledgerId || !event || event.kind !== row.kind + '.issue'
+  if (row.operation.id !== row.operationId || row.operation.resultId !== row.id || row.operation.action !== row.kind + '.prepare'
+    || row.operation.ledgerId !== row.ledgerId || !event || event.kind !== row.kind + '.prepare'
     || event.operationId !== row.operationId
     || event.entityId !== row.id || event.ledgerId !== row.ledgerId || event.sequence <= 0n
     || event.effectiveAt.toISOString() !== row.issueDate.toISOString()) return refuse('evidence_mismatch')
   return verifyFinanceNativeDocumentEvidence({ documentId: row.id, operationId: row.operationId,
     rules: legal.rules, evidenceHash: legal.evidenceHash, minimumRetainThrough: creditDay(legal.minimumRetainThrough),
     legalHold: legal.legalHold, preparation: legal.preparation })
+}
+export function finalizedCreditSequence(row: CreditDocumentRow): bigint {
+  const final = row.legalFinalization
+  const event = final?.operation.event
+  if (!final || !event || final.preparationOperationId !== row.operationId
+    || final.ledgerId !== row.ledgerId || final.documentId !== row.id
+    || final.operation.action !== row.kind + '.issue' || final.operation.resultId !== row.id
+    || event.kind !== final.operation.action || event.entityId !== row.id || event.operationId !== final.operationId
+    || event.effectiveAt.getTime() !== final.issueOccurredAt.getTime()
+    || event.sequence <= (row.operation.event?.sequence ?? 0n)) return refuse('evidence_mismatch')
+  return event.sequence
 }
 export function checkCreditComponents(row: CreditDocumentRow): void {
   const calculation = FinanceNativeCalculationSchema.parse(row.calculation)
@@ -57,7 +69,8 @@ export function checkCreditComponents(row: CreditDocumentRow): void {
 export async function loadFinanceNativeCreditOriginal(tx: Prisma.TransactionClient, scope: CreditScope, id: string) {
   const document = await tx.financeNativeDocument.findFirst({ where: { ledgerId: scope.ledgerId, id, kind: 'invoice' },
     include: creditDocumentInclude })
-  if (!document) return refuse('scope_not_found')
+  if (!document?.legalFinalization) return refuse('scope_not_found')
+  finalizedCreditSequence(document)
   const evidence = retainedCreditEvidence(document)
   if (evidence.rules.kind !== 'invoice') return refuse('evidence_mismatch')
   const input = evidence.rules.input

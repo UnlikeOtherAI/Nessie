@@ -1,3 +1,5 @@
+import { FinanceNativeArtifactError } from '../services/finance-native-artifacts/contract.js'
+import { FinanceDraftError } from '../services/finance-drafts/errors.js'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -33,10 +35,17 @@ export const financeNativeTransportOutput = <S extends z.ZodTypeAny>(schema: S, 
   return parsed.data
 }
 export const sendFinanceNativeTransportError = (reply: FastifyReply, error: unknown) => {
+  if (error instanceof FinanceDraftError) return sendApiError(reply, error.status, error.code, error.code)
+  if (error instanceof FinanceNativeArtifactError) {
+    const status = error.code === 'not_found' ? 404 : error.code === 'invalid_request' ? 400
+      : error.code === 'input_collision' ? 409 : error.code === 'range_not_satisfiable' ? 416 : 503
+    const code = 'FINANCE_NATIVE_ARTIFACT_' + error.code.toUpperCase()
+    return sendApiError(reply, status, code, code)
+  }
   if (error instanceof FinanceCashError || error instanceof FinanceMoneyError) {
     const reason = error instanceof FinanceCashError ? error.code : 'invalid'
     const code = 'FINANCE_CASH_' + reason.toUpperCase()
-    return sendApiError(reply, reason === 'conflict' ? 409 : reason === 'not_found' ? 404 : 400, code, code)
+    return sendApiError(reply, reason === 'invalid' || reason === 'receipt_currency' ? 400 : reason === 'not_found' ? 404 : 409, code, code)
   }
   const owned = error instanceof FinanceNativeIssueError ? 'ISSUE_' + error.issueReason.toUpperCase()
     : error instanceof FinanceNativeSettlementError ? 'SETTLEMENT_' + error.code.toUpperCase()

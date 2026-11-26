@@ -10,7 +10,7 @@ import { writeStored } from '../../../../lib/draft-storage'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { FinanceDataTable } from '../FinanceDataTable'
-import { financeDraftTable } from '../../../../facades/finance-drafts/inventory-presentation'
+import { draftInventoryPresentation } from '../../../../facades/finance-drafts/inventory-presentation'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Icon } from '../../../primitives/icons'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -53,30 +53,34 @@ export const FinanceDraftInventory = () => {
     : capabilities.isError ? draftFailure(capabilities.error) : !capabilities.data ? 'pending'
       : query.isError ? draftFailure(query.error) : !query.data ? 'pending' : null
   const page = query.data
+  const model = draftInventoryPresentation({
+    page, state, filter: filtered, invalid: !parsed.success || !validTrail, active: capabilities.canUse(),
+    canCreate: Boolean(capabilities.data?.actions.create), pageIndex: trail.length,
+    hasPrevious: Boolean(parsed.success && parsed.data.afterId),
+  }, i18n.language, t)
+  const inventory = model.inventory
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-drafts>
-    <ScreenHeader title={t('drafts.title')} leading={<Icon name="fileText" size="lg" />} wrapTitle
-      onBack={() => { void open('/finance') }} actions={parsed.success && validTrail && capabilities.data?.actions.create && capabilities.canUse()
-        ? [{ id: 'new-finance-draft', label: t('drafts.new'), priority: 100, primary: true, onSelect: newDraft }] : []} />
+    <ScreenHeader title={model.title} leading={<Icon name="fileText" size="lg" />} wrapTitle
+      onBack={() => { void open(model.back.path) }} actions={model.create
+        ? [{ id: model.create.id, label: model.create.label, priority: 100,
+          primary: true, onSelect: newDraft }] : []} />
     <PageBody className="[overflow-wrap:anywhere]">
-      <p>{t('drafts.inventoryIntro')}</p>
+      <p>{model.intro}</p>
       {reference ? <FinanceDraftClientFilter reference={reference} /> : null}
-      {filtered || !parsed.success || !validTrail ? <div className="flex min-w-0 flex-wrap gap-3">
-        <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
-          onClick={() => { void open('/finance/live/drafts', { replace: true }) }}>{t('drafts.all')}</button>
-        <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
-          onClick={() => { void open('/finance/live/clients') }}>{t('live.chooseAgain')}</button>
+      {model.filterActions.length ? <div className="flex min-w-0 flex-wrap gap-3">
+        {model.filterActions.map(action => <button key={action.id}
+          className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
+          onClick={() => { void open(action.path, { replace: action.id === 'clear' }) }}>{action.label}</button>)}
       </div> : null}
       {storageFailed ? <FinanceDraftState state="storage" /> : null}
-      {state ? <FinanceDraftState state={state} retry={state === 'invalidRoute' ? undefined : capabilities.refetch} />
-        : <div data-nessie-private><FinanceDataTable model={financeDraftTable(page?.drafts ?? [],
-          t(filtered ? 'drafts.emptyFiltered' : capabilities.data?.actions.create ? 'drafts.empty' : 'drafts.emptyReadOnly'),
-          i18n.language, t)} openLabel={t('drafts.resume')}
-          onOpen={id => { if (query.canUse() && capabilities.canUse()) void open(draftPath(id)) }} /></div>}
+      {model.state ? <FinanceDraftState state={model.state} retry={model.retry ? capabilities.refetch : undefined} />
+        : inventory ? <div data-nessie-private><FinanceDataTable model={inventory.table} onOpen={id => {
+          const row = inventory.rows.find(row => row.id === id)
+          if (row && query.canUse() && capabilities.canUse()) void open(row.open.path)
+        }} /></div> : null}
     </PageBody>
-    {!state && page ? <PageFooter><PaginationFooter canNext={Boolean(page.nextAfterId)}
-      canPrevious={Boolean(parsed.success && parsed.data.afterId)} label="" positionLabel={t('live.pageLabel', { page: trail.length + 1 })}
-      page={trail.length} pageCount={trail.length + (page.nextAfterId ? 2 : 1)}
-      pageSize={25} showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {
+    {inventory && page ? <PageFooter><PaginationFooter {...inventory.pagination}
+      label="" showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {
         if (!query.canUse()) return
         setParams(current => { const result = new URLSearchParams(current)
           const nextTrail = next < trail.length ? trail.slice(0, -1)

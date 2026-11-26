@@ -3,12 +3,10 @@ import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import type { FileService } from '@nessie/runtime'
-import { FinanceNativeInvoicePrepareSchema } from '@nessie/schemas/finance-native-legal'
-import { executeFinanceNativeMutation, type FinanceNativeTransaction } from '../src/services/finance-native-core/index.js'
 import type { FinanceNativeLegalRecordCommand } from '@nessie/schemas/finance-native-legal'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
-import { recordFinanceNativeLegalEvidence, readFinanceNativeLegalEvidence, persistFinanceNativeLegalPreparation,
+import { recordFinanceNativeLegalEvidence, readFinanceNativeLegalEvidence,
   finalizeFinanceNativeLegalDocument, type FinanceNativeLegalFinalizationDependencies,
   type FinanceNativeLegalDependencies } from '../src/services/finance-native-legal/index.js'
 
@@ -25,6 +23,7 @@ async function fixture() {
   const saved = await f.saveDraft()
   const target = { kind: 'draft' as const, draftId: saved.command.draftId,
     revision: saved.command.expectedDraftRevision, contentHash: saved.command.expectedDraftHash }
+  const ticket = await f.prisma.task.create({data:{organizationId:f.org.id,teamId:f.team.id,title:'Original evidence'}})
   const payloads = new Map<string, Buffer>()
   const files = { openStream: async (id: string, organizationId: string) => {
     const attachment = await f.prisma.attachment.findFirst({ where: { id, organizationId } })
@@ -44,11 +43,11 @@ async function fixture() {
       declaration: 'accepted' as const, statement: 'Přijímám odpovědnost za přesně uvedenou účetní operaci.' }
     const linked = await f.linkedFile(), bytes = Buffer.from(JSON.stringify(statement))
     const attachment = await f.prisma.attachment.update({ where: { id: linked.attachment.id },
-      data: { mime: 'application/json', sizeBytes: BigInt(bytes.length) } })
+      data: {messageId:null, taskId:ticket.id, mime: 'application/json', sizeBytes: BigInt(bytes.length) } })
     payloads.set(attachment.id, bytes)
     const input: FinanceNativeLegalRecordCommand = { contractVersion: 1, key: randomUUID(), ledgerId: f.ledgerId,
       statement, expectedAttemptRevision: 0, evidence: { attachmentId: attachment.id,
-        source: { kind: 'message', id: attachment.messageId! }, sha256: createHash('sha256').update(bytes).digest('hex') } }
+        source: { kind: 'ticket', id: ticket.id }, sha256: createHash('sha256').update(bytes).digest('hex') } }
     return { input, attachment }
   }
   const record = (input: unknown, deps = dependencies) =>
@@ -64,7 +63,7 @@ dbTest('two authenticated Czech roles retain exact structured evidence; replay s
   const read = await readFinanceNativeLegalEvidence(f.prisma, f.actor, { ledgerId: f.ledgerId, target: f.target })
   assert.equal(read.records.length, 2)
   assert.equal(read.customerAvailability.status, 'not_evidenced')
-  await f.prisma.attachment.update({ where: { id: a.attachment.id }, data: { messageId: null } })
+  await f.prisma.attachment.update({ where: { id: a.attachment.id }, data: { removedAt: new Date() } })
   assert.deepEqual(await f.record(a.input), { receipt: first.receipt, replayed: true })
   await assert.rejects(readFinanceNativeLegalEvidence(f.prisma, f.actor,
     { ledgerId: f.ledgerId, target: f.target }), { code: 'source_unavailable' })
@@ -116,16 +115,7 @@ dbTest('competing role records serialize once and exact failed key remains unacc
 dbTest('durable preparation owns one document/number; absent finalization custody cannot create issued principal', async t => {
   const f = await fixture(); t.after(f.close)
   const saved = await f.saveDraft()
-  const writer = { action: 'invoice.prepare' as const, schema: FinanceNativeInvoicePrepareSchema,
-    prepare: async (context: FinanceNativeTransaction,
-      command: ReturnType<typeof FinanceNativeInvoicePrepareSchema.parse>) => {
-      const effect = await f.writer.prepare(context, command)
-      return { resultId: effect.resultId, apply: async () => {
-        await effect.apply()
-        await persistFinanceNativeLegalPreparation(context, effect.resultId)
-      } }
-    } }
-  const prepare = (input: unknown) => executeFinanceNativeMutation(f.prisma, f.actor, input, writer)
+  const prepare = f.prepare
   const accepted = await prepare(saved.command)
   const document = await f.prisma.financeNativeDocument.findFirstOrThrow({ where: {
     ledgerId: f.ledgerId, id: accepted.receipt.resultId } })

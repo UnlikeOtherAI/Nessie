@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { FinanceNativeLegalStatementSchema, FinanceNativeLegalSourceSchema, type FinanceNativeLegalTarget } from '@nessie/schemas/finance-native-legal'
+import { FinanceNativeInvoicePrepareSchema, FinanceNativeLegalStatementSchema, FinanceNativeLegalSourceSchema, type FinanceNativeLegalTarget } from '@nessie/schemas/finance-native-legal'
 import { financeNativeHash, verifyFinanceNativeDocumentEvidence } from '../finance-native-core/index.js'
 import type { FinanceNativeTransaction } from '../finance-native-core/index.js'
 import { refuseLegal as refuse } from './errors.js'
@@ -64,4 +64,17 @@ export async function loadLegalAttemptFacts(tx: Prisma.TransactionClient, ledger
     source: FinanceNativeLegalSourceSchema.parse(row.source),
     knownAt: row.operation.event?.knownAt.toISOString() ?? refuse('history_incomplete'),
     effectiveAt: row.operation.event?.effectiveAt.toISOString() ?? refuse('history_incomplete') }))
+}
+
+
+export async function loadOriginalInvoiceHistory(tx: Prisma.TransactionClient, ledgerId: string, documentId: string) {
+  const original = await tx.financeNativeDocument.findFirst({ where: { ledgerId, id: documentId, kind: 'invoice' },
+    include: { legalPreparation: true, legalFinalization: true, legalEvidence: true } })
+  if (!original?.legalPreparation || !original.legalFinalization || !original.legalEvidence) return refuse('history_incomplete')
+  const command = FinanceNativeInvoicePrepareSchema.parse(original.legalPreparation.command)
+  const facts = await loadLegalFacts(tx, ledgerId, { kind:'document', documentKind:'invoice',
+    documentId, version:1, evidenceHash:original.evidenceHash })
+  const draft = await loadLegalFacts(tx, ledgerId, { kind:'draft', draftId:command.draftId,
+    revision:command.expectedDraftRevision, contentHash:command.expectedDraftHash })
+  return { facts:[...facts,...draft], evidence:storedLegalDocumentEvidence(original.legalEvidence) }
 }

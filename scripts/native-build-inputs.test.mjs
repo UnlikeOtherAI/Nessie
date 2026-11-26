@@ -3,52 +3,82 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { filterNativeInputs, nativeConfigurationChanged, nativeLockfileChanged } from './native-build-inputs.mjs';
+import { filterNativeInputs, isTestInput, nativeConfigurationChanged, nativeLockfileChanged,
+  SERVER_ADMIN_SCHEMA_MODULES } from './native-build-inputs.mjs';
 
 const root = new URL('../', import.meta.url);
-const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
-  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
-  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
-  'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/github-ci.ts',
-  'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts',
-  'packages/schemas/src/comms-saved-reply-import.ts',
+const schemaFile = (name) => `packages/schemas/src/${name}.ts`;
+const schemaBarrel = schemaFile('index');
+const browserContracts = [...SERVER_ADMIN_SCHEMA_MODULES].map(schemaFile);
+const serverRuntimeModules = ['consumed-source-sink', 'finance-native-agent',
+  'finance-native-source', 'finance-native-source-evidence'];
+const serverRuntimeFiles = new Set(serverRuntimeModules.map(name => `packages/runtime/src/${name}.ts`));
+const financeModules = [...SERVER_ADMIN_SCHEMA_MODULES].filter(name => name.startsWith('finance-'));
+const literal = "['\"\\x60]";
+const moduleUse = names => `${literal}[^'"\\x60\\n]*/(?:${names.join('|')})(?:\\.[cm]?[jt]s)?${literal}`;
+const financeContractUse = new RegExp(moduleUse(financeModules));
+const serverRuntimeUse = new RegExp(moduleUse(serverRuntimeModules));
 
-  'packages/schemas/src/finance-issuer.ts',
-  'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts',
-  'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts',
-  'packages/schemas/src/finance-books.ts', 'packages/schemas/src/finance-drafts.ts', 'packages/schemas/src/finance-draft-evidence.ts',
-  'packages/schemas/src/finance-forecast-admission.ts', 'packages/schemas/src/finance-native-ledger.ts',
-  'packages/schemas/src/finance-native-ledger-documents.ts', 'packages/schemas/src/finance-native-ledger-settlements.ts',
-  'packages/schemas/src/finance-native-rules.ts', 'packages/schemas/src/finance-native-operations.ts'];
-const contractNames = browserContracts.flatMap(file => {
+function exportedNames(file) {
   const source = readFileSync(new URL(file, root), 'utf8');
-  const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
-    .map(match => match[1]);
-  assert.equal(names.length, [...source.matchAll(/^export /gm)].length,
+  const declarations = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)];
+  const reexports = [...source.matchAll(/^export (?:type )?\{([^}]+)\} from/gm)];
+  assert.equal(declarations.length + reexports.length, [...source.matchAll(/^export /gm)].length,
     `${file}: model this export form before changing the native boundary`);
-  return names;
-});
-// Inspect the actual excluded contracts, rather than treating every server
-// helper containing "SiteAgent" as a dependency on browser schemas.
-const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
-  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams|clients-profile-model|crm-journal|crm-record-watch`
-  + `|github-ci|sentry-webhooks|billing-access|comms-saved-reply-import|finance-(?:issuer|capabilities|money|clients|books|schedule|drafts|draft-evidence|forecast-admission|native-rules|native-operations|native-ledger(?:-documents|-settlements)?))(?:\\.[jt]s)?['"]`);
+  return [...declarations.map(match => match[1]), ...reexports.flatMap(([, bindings]) =>
+    bindings.split(',').map(binding => binding.trim().split(/\s+as\s+/).at(-1)).filter(Boolean))];
+}
+
+// Match exact names and subpaths, including renamed imports.
+const contractNames = [...new Set(browserContracts.flatMap(exportedNames))];
+const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b|${moduleUse([...SERVER_ADMIN_SCHEMA_MODULES])}`);
+const schemaBarrelUse = new RegExp(`${literal}(?:@nessie/schemas|[^'"\\x60\\n]*`
+  + `(?:@nessie/schemas/|packages/schemas/(?:src|dist)/)index(?:\\.[cm]?[jt]s)?)${literal}`);
+
+function trackedSources(directories, checkout = '.') {
+  return execFileSync('git', ['-C', checkout, 'ls-files', '-z', '--', ...directories], { cwd: root, encoding: 'utf8' })
+    .split('\0').filter(file => /\.(?:[cm]?[jt]s|[jt]sx)$/.test(file) && !isTestInput(file))
+    .map(file => checkout === '.' ? file : `${checkout}/${file}`);
+}
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
     assert.deepEqual(filterNativeInputs([...browserContracts, 'executor/packages/protocol/src/executor.ts'], () => null, () => null, platform, release),
-    ['executor/packages/protocol/src/executor.ts']);
+      ['executor/packages/protocol/src/executor.ts']);
   }
-  const privateFiles = execFileSync('git', ['ls-files', '--', 'desktop', 'executor/packages/executor-console',
-    'packages/db', 'packages/runtime', 'executor/packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
-    .split(/\r?\n/).filter(Boolean);
-  const publicFiles = execFileSync('git', ['-C', 'executor', 'ls-files'], { cwd: root, encoding: 'utf8' })
-    .split(/\r?\n/).filter(Boolean).map(file => `executor/${file}`);
-  const files = [...privateFiles, ...publicFiles].filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
-      && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
-  for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
-    browserContractUse,
-    `${file}: a native consumer requires removing the browser contract scope exclusion`);
+  const nativeFiles = new Set([...trackedSources(['desktop', 'macos', 'mobile', 'native', 'packages/screen-bar']),
+    ...trackedSources([], 'executor')]);
+  const sharedSources = trackedSources(['packages/db', 'packages/runtime'])
+    .filter(file => !serverRuntimeFiles.has(file));
+  for (const file of [...nativeFiles, ...sharedSources]) {
+    const source = readFileSync(new URL(file, root), 'utf8');
+    assert.doesNotMatch(source, browserContractUse,
+      `${file}: a shared or native consumer requires reviewing the browser contract scope exclusion`);
+    assert.doesNotMatch(source, serverRuntimeUse,
+      `${file}: the Finance and disclosure runtime modules are server-only subpaths`);
+    // The umbrella barrel can bring Finance into a native bundle without a
+    // single Finance identifier in the caller.
+    if (nativeFiles.has(file)) assert.doesNotMatch(source, schemaBarrelUse,
+      `${file}: native clients must import the schema subpath they consume`);
+  }
+  for (const file of trackedSources(['packages/schemas/src'])) {
+    if (file === schemaBarrel || browserContracts.includes(file)) continue;
+    assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'), financeContractUse,
+      `${file}: this schema could expose a Finance contract transitively`);
+  }
+});
+
+test('server-only runtime exports cannot enter the runtime barrel or gain aliases', () => {
+  const { exports } = JSON.parse(readFileSync(new URL('packages/runtime/package.json', root), 'utf8'));
+  for (const [path, conditions] of Object.entries(exports)) {
+    assert.ok(!path.includes('*'), 'audit wildcard runtime exports before relying on the server-only boundary');
+    const source = JSON.stringify(conditions);
+    if (serverRuntimeUse.test(source)) {
+      assert.equal(conditions.types, `./src/${path.slice(2)}.ts`, path);
+      assert.equal(conditions.default, `./dist/${path.slice(2)}.js`, path);
+      assert.ok(serverRuntimeModules.includes(path.slice(2)), path);
+    }
+  }
 });
 
 test('native contract detection catches real exports and aliases without matching server helpers', () => {
@@ -57,6 +87,13 @@ test('native contract detection catches real exports and aliases without matchin
   assert.match('import * as page from "@nessie/schemas/site-agent-chat"', browserContractUse);
   assert.match('const page: SiteAgentPage = input', browserContractUse);
   assert.match('import { FinanceNativeDocumentSchema as Document } from "@nessie/schemas"', browserContractUse);
+  assert.match('export * from "./finance-native-agent.js"', serverRuntimeUse);
+  assert.match('export type { R } from "@nessie/runtime/finance-native-source"', serverRuntimeUse);
+  assert.match('import("@nessie/schemas")', schemaBarrelUse);
+  assert.match('require("../../packages/schemas/dist/index.js")', schemaBarrelUse);
+  assert.match('import(`@nessie/schemas`)', schemaBarrelUse);
+  assert.match('export * from "./finance-cash.js"', financeContractUse);
+  assert.match('import(`@nessie/schemas/finance-cash`)', financeContractUse);
   assert.doesNotMatch('const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })',
     browserContractUse);
 });
@@ -272,6 +309,10 @@ test('audited Finance subpaths retain native artifacts while unknown exports sel
     assert.equal(nativeConfigurationChanged(file, before, finance, platform), false);
     assert.equal(nativeConfigurationChanged(file, finance, before, platform), false);
     assert.equal(nativeConfigurationChanged(file, before, unknown, platform), true);
+    const cash = finance.replaceAll('finance-schedule', 'finance-cash');
+    assert.equal(nativeConfigurationChanged(file, finance, cash, platform), false);
+    const redirected = cash.replace('./dist/finance-cash.js', './dist/native.js');
+    assert.equal(nativeConfigurationChanged(file, cash, redirected, platform), true);
   }
   assert.match('import { FinanceMoneySchema as Money } from "@nessie/schemas/finance-money"', browserContractUse);
   assert.match('import { FinanceScheduleInputSchema as Schedule } from "@nessie/schemas/finance-schedule"', browserContractUse);

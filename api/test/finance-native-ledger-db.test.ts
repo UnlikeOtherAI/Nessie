@@ -2,14 +2,13 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { Client } from 'pg'
-import type { FinanceDraftContent } from '@nessie/schemas'
-import { createFinanceDraftFixture, draftEntered } from './finance-drafts-fixture.js'
+import { FinanceNativeCoreError } from '../src/services/finance-native-core/index.js'
+import { nativeReadFixture } from './finance-native-read.fixture.js'
+import { draftEntered } from './finance-drafts-fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
-import { nativeReadIssuer, nativeReadCommercialContent, nativeReadIssueEvidence, nativeReadCorrectionInput,
-  nativeReadCreditEvidence, persistNativeReadEvidence, assertNativeReadAmounts } from './finance-native-read-evidence.fixture.js'
-import type { FinanceNativeDocumentEvidence } from '@nessie/schemas/finance-native-operations'
+import { nativeReadCorrectionInput, nativeReadCreditEvidence, persistNativeReadEvidence } from './finance-native-read-evidence.fixture.js'
 
-// Raw DML below probes storage invariants only. It is not an authenticated Finance writer.
+// Documents used as financial principal complete the normal issuance path. Raw SQL only probes database constraints.
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const state = (code: string) => (error: unknown) => error instanceof Error && 'code' in error && error.code === code
@@ -34,22 +33,12 @@ const expectTransactionRefusal = async (t: TestContext, client: Client, ledgerId
     && /one native action per ledger transaction/.test(refusal.message), 'the transaction guard must refuse at INSERT')
 }
 const fixture = async (t: TestContext) => {
-  const f = await createFinanceDraftFixture(); t.after(f.close)
-  const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
-  await client.connect(); t.after(async () => { await client.query('ROLLBACK'); await client.end() })
+  const { f, client, ledgerId, issuerId, invoiceSeries, creditSeries, invoice, credit, policies } = await nativeReadFixture(t)
   await client.query("SET timezone='UTC'; SET lock_timeout='3s'; SET statement_timeout='8s'")
-  const ledgerId = randomUUID(); const issuerId = randomUUID()
-  const issuer = nativeReadIssuer({ organizationId: f.org.id, teamId: f.team.id, issuerId, configurationVersion: 1 })
-  const { configuration, commercialProfile, policies } = issuer
-  await tx(client, async () => {
-    await client.query('INSERT INTO finance_native_ledgers(id,organization_id,team_id) VALUES($1,$2,$3)',
-      [ledgerId, f.org.id, f.team.id])
-    await client.query('INSERT INTO finance_native_issuers(id,ledger_id) VALUES($1,$2)', [issuerId, ledgerId])
-  })
   const writeAction = async (name: string, resultId: string, work: (operationId: string) => Promise<void>,
     key = randomUUID(), inputHash = hash({ name, resultId })) => {
     // All callers lock before rows; issue additionally takes the pre-existing draft-team lock first.
-    if (name === 'invoice.issue') await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
+    if (name === 'invoice.prepare') await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
       ['finance-drafts:' + f.org.id + ':' + f.team.id])
     await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', ['finance-native:' + ledgerId])
     const id = randomUUID()
@@ -62,76 +51,44 @@ const fixture = async (t: TestContext) => {
     return { id, key, inputHash }
   }
   const action: typeof writeAction = (...args) => tx(client, () => writeAction(...args))
-  await action('issuer.configure', issuerId, async operationId => {
-    await client.query('INSERT INTO finance_native_issuer_versions(ledger_id,issuer_id,version,configuration,' +
-      'configuration_hash,commercial_profile,operation_id) VALUES($1,$2,1,$3,$4,$5,$6)',
-    [ledgerId, issuerId, configuration, hash({ configuration, commercialProfile }), commercialProfile, operationId])
-  })
-  const createSeries = async (kind: string) => {
+  const duplicateInvoice = (draftId: string, revision: number) => {
     const id = randomUUID()
-    await action('series.create', id, async operationId => {
-      await client.query('INSERT INTO finance_native_series(id,ledger_id,issuer_id,kind,prefix,first_number,' +
-        'next_number,numbering_policy,operation_id) VALUES($1,$2,$3,$4,$5,1,1,$6,$7)',
-      [id, ledgerId, issuerId, kind, kind === 'invoice' ? 'I/' : 'C/', policies.numbering, operationId])
-    }); return id
+    return action('invoice.prepare', id, async op => {
+      await client.query(`INSERT INTO finance_native_documents(id,ledger_id,issuer_id,issuer_version,kind,series_id,
+        source_draft_id,source_draft_revision,debtor_binding_id,economic_debtor,issue_date,due_date,currency,
+        net_amount,tax_amount,gross_amount,content,calculation,policies,evidence_hash,operation_id)
+        SELECT $1,ledger_id,issuer_id,issuer_version,kind,series_id,source_draft_id,$2,debtor_binding_id,
+          economic_debtor,issue_date,due_date,currency,net_amount,tax_amount,gross_amount,content,calculation,
+          policies,evidence_hash,$3 FROM finance_native_documents WHERE ledger_id=$4 AND source_draft_id=$5`,
+      [id, revision, op, ledgerId, draftId])
+    })
   }
-  const invoiceSeries = await createSeries('invoice'); const creditSeries = await createSeries('credit')
-  const content = (price = '100', recordId = 'record-1') =>
-    nativeReadCommercialContent(f.content(recordId, price), '2026-11-08')
-  const draft = async (price = '100', recordId = 'record-1') => {
-    const request = { ...f.request(recordId, price), content: content(price, recordId) }
-    await f.drafts.save(f.state.actor, request); return request
-  }
-  const document = async (kind: 'invoice' | 'credit', input: FinanceDraftContent,
-    amounts: [string, string, string], source: { draftId: string; revision: number } | { invoiceId: string },
-    key = randomUUID(), original?: { id: string; evidence: FinanceNativeDocumentEvidence },
-    storageNegative = false) => {
-    const id = randomUUID(); const [netAmount, taxAmount, grossAmount] = amounts
-    let evidence!: FinanceNativeDocumentEvidence
-    const receipt = await action(kind + '.issue', id, async operationId => {
-      const calculation = storageNegative ? { policyVersion: 'finance-line-half-up-v1',
-        currencyCatalogueVersion: 'finance-currencies-v1', currency: 'GBP', precision: 2, netAmount, taxAmount, grossAmount,
-        lines: [{ lineId: 'line-1', netAmount, grossAmount, taxComponents: [{ componentId: 'tax', amount: taxAmount }] }] }
-        : assertNativeReadAmounts(evidence = original ? nativeReadCreditEvidence(await nativeReadCorrectionInput(client,
-          ledgerId, original, operationId, f.state.actor.actor.actorId, creditSeries, netAmount),
-        id, original.evidence)
-          : nativeReadIssueEvidence(issuer, input, id, operationId, f.state.actor.actor.actorId, invoiceSeries),
-        amounts)
-      await client.query('INSERT INTO finance_native_documents(id,ledger_id,issuer_id,issuer_version,kind,series_id,' +
-        'source_draft_id,source_draft_revision,original_invoice_id,reason,debtor_binding_id,economic_debtor,issue_date,' +
-        'due_date,currency,net_amount,tax_amount,gross_amount,content,calculation,policies,evidence_hash,operation_id)' +
-        ' VALUES($1,$2,$3,1,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,\'GBP\',$14,$15,$16,$17,$18,$19,$20,$21)',
-      [id, ledgerId, issuerId, kind, kind === 'invoice' ? invoiceSeries : creditSeries,
-        'draftId' in source ? source.draftId : null, 'revision' in source ? source.revision : null,
-        'invoiceId' in source ? source.invoiceId : null, kind === 'credit' ? 'Recorded correction' : null,
-        input.billTo.reference.authorityBindingId, input.billTo.reference, input.issueDate!.value,
-        input.dueDate?.value ?? null, netAmount, taxAmount, grossAmount, input, calculation, policies,
-        storageNegative ? hash({ input, calculation }) : evidence.evidenceHash, operationId])
-      for (const [part, component, amount] of [['net', '', netAmount], ['tax', 'tax', taxAmount]])
-        await client.query('INSERT INTO finance_native_document_components(ledger_id,document_id,line_id,kind,' +
-          'component_id,amount) VALUES($1,$2,\'line-1\',$3,$4,$5)', [ledgerId, id, part, component, amount])
-      await client.query('INSERT INTO finance_native_associations(id,ledger_id,document_id,revision,binding_id,' +
-        'client,reason,operation_id) VALUES($1,$2,$3,1,$4,$5,\'Issued association\',$6)',
-      [randomUUID(), ledgerId, id, input.billTo.reference.authorityBindingId, input.billTo.reference, operationId])
-      if (storageNegative) {
-        // A deliberately invalid low-level probe gets no fabricated accepted country result or legal evidence.
-        await client.query('SELECT finance_native_validate_capacity($1)', [ledgerId])
-        assert.fail('Invalid raw correction unexpectedly passed the storage capacity/rounding guard')
+  // Submit correctly evaluated country evidence alongside deliberately different amounts.
+  // The database must reject this before the purported credit can obtain an issued balance.
+  const malformedCredit = (original: Awaited<ReturnType<typeof invoice>>, net: string, tax: string, gross: string) => {
+    const id = randomUUID()
+    return action('credit.prepare', id, async op => {
+      const evidence = nativeReadCreditEvidence(await nativeReadCorrectionInput(client, ledgerId,
+        original, op, f.state.actor.actor.actorId, creditSeries, net), id, original.evidence)
+      const result = evidence.rules
+      assert.equal(result.kind, 'credit')
+      if (result.kind !== 'credit') throw Error('Expected credit evidence')
+      const calculation = { ...result.input.original.calculation, netAmount: net, taxAmount: tax, grossAmount: gross,
+        lines: [{ lineId: 'line-1', netAmount: net, grossAmount: gross, taxComponents: [{ componentId: 'tax', amount: tax }] }] }
+      await client.query(`INSERT INTO finance_native_documents(id,ledger_id,issuer_id,issuer_version,kind,series_id,
+        original_invoice_id,reason,debtor_binding_id,economic_debtor,issue_date,due_date,currency,net_amount,
+        tax_amount,gross_amount,content,calculation,policies,evidence_hash,operation_id)
+        SELECT $1,ledger_id,issuer_id,issuer_version,'credit',$2,id,$3,debtor_binding_id,economic_debtor,
+          issue_date,NULL,currency,$4,$5,$6,content,$7,policies,$8,$9 FROM finance_native_documents WHERE id=$10`,
+      [id, creditSeries, result.input.reason, net, tax, gross, calculation, evidence.evidenceHash, op, original.id])
+      for (const [part, component, amount] of [['net', '', net], ['tax', 'tax', tax]]) {
+        await client.query(`INSERT INTO finance_native_document_components(ledger_id,document_id,line_id,kind,component_id,amount)
+          VALUES($1,$2,'line-1',$3,$4,$5)`, [ledgerId, id, part, component, amount])
       }
       await persistNativeReadEvidence(client, ledgerId, evidence)
-    }, key)
-    return { id, receipt, content: input, evidence }
+      assert.fail('Mismatched correction amounts were admitted with valid country evidence')
+    })
   }
-  const invoice = async (amounts: [string, string, string] = ['100.00', '20.00', '120.00'], recordId = 'record-1') => {
-    const request = await draft(amounts[0], recordId)
-    return { ...await document('invoice', request.content, amounts, { draftId: request.draftId, revision: 1 }), request }
-  }
-  const credit = (original: Awaited<ReturnType<typeof invoice>>, amounts: [string, string, string]) =>
-    document('credit', { ...original.content, lines: content(amounts[0]).lines }, amounts,
-      { invoiceId: original.id }, randomUUID(), original)
-  const invalidCredit = (original: Awaited<ReturnType<typeof invoice>>, amounts: [string, string, string]) =>
-    document('credit', { ...original.content, lines: content(amounts[0]).lines }, amounts,
-      { invoiceId: original.id }, randomUUID(), original, true)
   const writeSettlement = async (amount = '150', recordId = 'record-1') => {
     const id = randomUUID(); const sourceKey = randomUUID()
     await writeAction('settlement.record', id, async op => {
@@ -174,8 +131,8 @@ const fixture = async (t: TestContext) => {
     'SELECT (d.gross_amount-coalesce(sum(a.amount),0))::text due FROM finance_native_documents d LEFT JOIN ' +
     'finance_native_allocations a ON a.invoice_id=d.id AND NOT EXISTS(SELECT 1 FROM ' +
     'finance_native_allocation_reversals r WHERE r.allocation_id=a.id) WHERE d.id=$1 GROUP BY d.id', [id])).rows[0]!.due
-  return { f, client, ledgerId, issuerId, invoiceSeries, action, writeAction, draft, document, invoice, credit,
-    settlement, writeSettlement, allocate, reverse, refund, outstanding, invalidCredit, policies }
+  return { f, client, ledgerId, issuerId, invoiceSeries, action, writeAction, duplicateInvoice, invoice, credit,
+    settlement, writeSettlement, allocate, reverse, refund, outstanding, malformedCredit, policies }
 }
 
 dbTest('native namespace and composite FKs refuse foreign scope and missing sources', async t => {
@@ -221,13 +178,11 @@ dbTest('document/number/component history is immutable and repeat draft issue ac
     'UPDATE finance_native_document_components SET amount=amount WHERE document_id=$1',
     'DELETE FROM finance_native_associations WHERE document_id=$1'])
     await assert.rejects(n.client.query(sql, [original.id]), state('P0001'))
-  await assert.rejects(n.document('invoice', original.content, ['100', '20', '120'],
-    { draftId: original.request.draftId, revision: 1 }), state('23505'))
+  await assert.rejects(n.duplicateInvoice(original.request.draftId, 1), state('23505'))
   const changedContent = { ...original.content, terms: draftEntered('Changed after original issue') }
   await n.f.drafts.save(n.f.state.actor, { ...original.request, key: randomUUID(), expectedRevision: 1,
     content: changedContent })
-  await assert.rejects(n.document('invoice', changedContent, ['100', '20', '120'],
-    { draftId: original.request.draftId, revision: 2 }), state('23505'))
+  await assert.rejects(n.duplicateInvoice(original.request.draftId, 2), state('23505'))
   await assert.rejects(n.client.query('UPDATE finance_native_series SET next_number=next_number+1 WHERE id=$1',
     [n.invoiceSeries]), state('23514'))
   assert.deepEqual((await n.client.query('SELECT * FROM finance_native_series WHERE id=$1', [n.invoiceSeries])).rows, before)
@@ -258,20 +213,19 @@ dbTest('linked full credit keeps paid cash and refund separate; allocation rever
   const allocated = await n.allocate(invoice.id, credit.id, '70', 'credit')
   await n.refund(credit.id, '50', 'credit')
   assert.equal(await n.outstanding(invoice.id), '0.000')
-  await assert.rejects(n.invalidCredit(invoice, ['0.01', '0', '0.01']), state('23514'))
+  await assert.rejects(n.credit(invoice, ['0.01', '0', '0.01']), FinanceNativeCoreError)
   await n.reverse(allocated.id); assert.equal(await n.outstanding(invoice.id), '70.000')
-  await assert.rejects(n.invalidCredit(invoice, ['0.01', '0', '0.01']), state('23514'))
+  await assert.rejects(n.credit(invoice, ['0.01', '0', '0.01']), FinanceNativeCoreError)
   await n.allocate(invoice.id, credit.id, '70', 'credit')
 })
 
 dbTest('cumulative original-line tax rounding rejects drift and consumes exact supported remaining components', async t => {
   const n = await fixture(t); const invoice = await n.invoice(['0.15', '0.03', '0.18'])
   await n.credit(invoice, ['0.05', '0.01', '0.06'])
-  await assert.rejects(n.invalidCredit(invoice, ['0.05', '0.00', '0.05']), error =>
-    state('23514')(error) && error instanceof Error && /cumulative credit rounding conservation/.test(error.message))
+  await assert.rejects(n.malformedCredit(invoice, '0.05', '0.00', '0.05'), state('23514'))
   await n.credit(invoice, ['0.05', '0.01', '0.06'])
   await n.credit(invoice, ['0.05', '0.01', '0.06'])
-  await assert.rejects(n.invalidCredit(invoice, ['0.01', '0.00', '0.01']), state('23514'))
+  await assert.rejects(n.credit(invoice, ['0.01', '0.00', '0.01']), FinanceNativeCoreError)
   assert.equal((await n.client.query('SELECT sum(gross_amount)::text total FROM finance_native_documents ' +
     'WHERE original_invoice_id=$1', [invoice.id])).rows[0].total, '0.180')
 })
@@ -295,9 +249,12 @@ dbTest('ledger watermark is ordered, server-known time differs from backdated ef
   const n = await fixture(t); await n.invoice()
   const events = (await n.client.query('SELECT * FROM finance_native_events WHERE ledger_id=$1 ORDER BY sequence',
     [n.ledgerId])).rows
-  assert.deepEqual(events.map(row => row.sequence), ['1', '2', '3', '4'])
-  assert.equal(events[3].effective_at.toISOString(), '2026-11-08T00:00:00.000Z')
-  assert.ok(events[3].known_at.getTime() >= events[0].known_at.getTime())
+  assert.deepEqual(events.map(row => row.kind), ['issuer.configure', 'series.create', 'series.create',
+    'invoice.prepare', 'invoice.availability.record', 'invoice.issue'])
+  assert.deepEqual(events.map(row => row.sequence), events.map((_, index) => String(index + 1)))
+  const issued = events.at(-1)!
+  assert.equal(issued.effective_at.toISOString(), '2026-01-05T00:00:00.000Z')
+  assert.ok(issued.known_at.getTime() >= events[0].known_at.getTime())
   for (const sql of ['UPDATE finance_native_events SET entity_id=entity_id WHERE ledger_id=$1',
     'DELETE FROM finance_native_operations WHERE ledger_id=$1'])
     await assert.rejects(n.client.query(sql, [n.ledgerId]), state('P0001'))

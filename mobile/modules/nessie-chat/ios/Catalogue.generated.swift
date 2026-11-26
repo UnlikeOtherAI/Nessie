@@ -88,12 +88,18 @@ struct FinanceFormField: Codable, Hashable {
   let hint: String?
   let source: String?
   let options: [FinanceOption]
+  let disabled: Bool?
+  let error: String?
+  let maxLength: Int?
+  let input: String?
 }
 
 struct FinanceFormModel: Codable, Hashable {
   let title: String
   let submitLabel: String
   let fields: [FinanceFormField]
+  let context: String?
+  let notice: String?
 }
 
 struct FinanceOption: Codable, Hashable {

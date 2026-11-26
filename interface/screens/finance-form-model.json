@@ -3,6 +3,8 @@
   "fields": {
     "title": "string",
     "submitLabel": "string",
-    "fields": "FinanceFormField[]"
+    "fields": "FinanceFormField[]",
+    "context": "string?",
+    "notice": "string?"
   }
 }

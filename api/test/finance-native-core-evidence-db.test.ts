@@ -19,9 +19,9 @@ const retained = (row: Prisma.FinanceNativeDocumentEvidenceGetPayload<Record<str
 for (const country of ['GB', 'CZ'] as const) dbTest(country + ' full original legal facts and hold reach a typed render source', async t => {
   const f = await createFinanceNativeCoreFixture(country); t.after(f.close); await f.initialize()
   await f.grant({ resourceType: 'finance_invoice', action: 'create' })
-  const draft = await f.saveDraft(); const issued = await f.issue(draft.command)
+  const draft = await f.saveDraft(); const issued = await f.prepare(draft.command)
   assert.equal(issued.replayed, false, 'no independent invoice view grant is required for create receipt')
-  await assert.rejects(f.issue({ ...draft.command, facts: { ...draft.command.facts, legalHold: false } }),
+  await assert.rejects(f.prepare({ ...draft.command, facts: { ...draft.command.facts, legalHold: false } }),
     { reason: 'operation_collision' })
   const document = await f.prisma.financeNativeDocument.findFirstOrThrow({
     where: { ledgerId: f.ledgerId, id: issued.receipt.resultId },
@@ -54,17 +54,17 @@ for (const country of ['GB', 'CZ'] as const) dbTest(country + ' full original le
     await assert.rejects(f.prisma.$executeRawUnsafe(sql, document.id))
   await assert.rejects(f.prisma.$executeRawUnsafe('UPDATE finance_native_issuer_versions '
     + "SET commercial_profile='{}'::jsonb WHERE ledger_id=$1::uuid", f.ledgerId))
-  const replay = await f.issue(draft.command)
+  const replay = await f.prepare(draft.command)
   assert.deepEqual(replay.receipt, issued.receipt); assert.equal(replay.replayed, true)
   const changed = { ...draft.request, key: randomUUID(), expectedRevision: 1,
     content: { ...draft.request.content, terms: { value: 'Changed later', source: { kind: 'entered' as const } } } }
   await f.drafts.save(f.actor, changed)
   const later = await f.prisma.financeDraftEvent.findFirstOrThrow({ where: { draftId: draft.command.draftId,
     organizationId: f.org.id, teamId: f.team.id, revision: 2 } })
-  await assert.rejects(f.issue({ ...draft.command, key: randomUUID(), expectedDraftRevision: 2,
-    expectedDraftHash: later.contentHash }), { reason: 'transaction_failed' })
+  await assert.rejects(f.prepare({ ...draft.command, key: randomUUID(), expectedDraftRevision: 2,
+    expectedDraftHash: later.contentHash }), { issueReason: 'draft_already_prepared' })
   assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 1)
-  assert.deepEqual((await f.issue(draft.command)).receipt, issued.receipt, 'replay precedes current draft revision')
+  assert.deepEqual((await f.prepare(draft.command)).receipt, issued.receipt, 'replay precedes current draft revision')
   assert.equal((await f.prisma.financeNativeSeries.findFirstOrThrow({ where: { ledgerId: f.ledgerId,
     id: f.series.seriesId } })).nextNumber, 2n)
 })
@@ -96,7 +96,7 @@ for (const fault of ['missing', 'short_retention', 'drop_hold', 'false_availabil
     assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 0)
     assert.equal((await f.prisma.financeNativeSeries.findFirstOrThrow({
       where: { ledgerId: f.ledgerId, id: f.series.seriesId } })).nextNumber, 1n)
-    assert.equal((await f.issue(draft.command)).replayed, false, 'a supported retry recovers without deleting failed work')
+    assert.equal((await f.prepare(draft.command)).replayed, false, 'a supported retry recovers without deleting failed work')
   })
 
 for (const phase of ['before_effect', 'before_commit'] as const)
@@ -118,14 +118,14 @@ for (const phase of ['before_effect', 'before_commit'] as const)
     assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId,
       key: draft.command.key } }), 0)
     f.human.state.now = null
-    assert.equal((await f.issue(draft.command)).replayed, false)
+    assert.equal((await f.prepare(draft.command)).replayed, false)
   })
 
 dbTest('dated issuer facts cannot be silently replaced by current input or a copied human profile', async t => {
   const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
   await f.grant({ resourceType: 'finance_invoice', action: 'create' }); const draft = await f.saveDraft()
   const changed = { ...draft.command, facts: { ...draft.command.facts, issuerContact: 'different@fixture.invalid' } }
-  await assert.rejects(f.issue(changed), { reason: 'evidence_mismatch' })
+  await assert.rejects(f.prepare(changed), { reason: 'evidence_mismatch' })
   assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 0)
   assert.equal((await f.prisma.financeNativeIssuerVersion.findFirstOrThrow({
     where: { ledgerId: f.ledgerId, issuerId: f.issuerId } })).commercialProfile !== null, true)

@@ -1,3 +1,4 @@
+import { retainBytes } from '../finance-native-legal/custody.js'
 import { Readable } from 'node:stream'
 import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -8,7 +9,7 @@ import { FinanceNativeRenderInputSchema } from '../finance-native-render/contrac
 import { financeNativeRenderLayout } from '../finance-native-render/source.js'
 import { findArtifact, findOutput, freezeArtifact, lockArtifact, persistOutput, recordRenderFailure,
   findCurrentArtifact } from './persistence.js'
-import { loadArtifactInput, recheckArtifactSources, artifactInputHash, type ArtifactSourceDeps } from './source.js'
+import { loadArtifactInput, recheckArtifactSources, fenceArtifactTicketSources, artifactInputHash, type ArtifactSourceDeps } from './source.js'
 import { FinanceNativeArtifactPrepareSchema, FinanceNativeArtifactReadSchema, FinanceNativeArtifactStoredInputSchema,
   FinanceNativeArtifactReceiptSchema, FinanceNativeArtifactError, parseArtifact, refuseArtifact,
   type ArtifactRow, type ArtifactOutputRow, type FinanceNativeArtifactPrepare, type FinanceNativeArtifactRead } from './contract.js'
@@ -54,12 +55,16 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         if (!artifact) {
           const input = await loadArtifactInput(deps, actor, query)
           financeNativeRenderLayout(input.render)
-          await recheckArtifactSources(deps, actor, input)
+          await recheckArtifactSources(deps, actor, input, runtime)
+          artifact = await db.$transaction(async tx => {
+            await access.lockForCommit(tx)
+            await fenceArtifactTicketSources(tx, await access.consume(tx), input)
+            return freezeArtifact(tx, query.ledgerId, input)
+          }, { timeout: 15_000 })
           actor = await access.consume(db)
-          artifact = await freezeArtifact(db, query.ledgerId, input)
         }
         const input = storedInput(artifact, query.kind)
-        await recheckArtifactSources(deps, actor, input)
+        await recheckArtifactSources(deps, actor, input, runtime)
         let output = await findOutput(db, artifact.id, query.format)
         if (!output) {
           // Never relabel a retired template or refresh the stored commercial source.
@@ -70,7 +75,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
             : { ...renderFinanceNativePrintable(renderInput).printable, pageCount: null }
           const pageCount = bytes.pageCount
           actor = await access.consume(db)
-          await recheckArtifactSources(deps, actor, input)
+          await recheckArtifactSources(deps, actor, input, runtime)
           const named = financeNativeArtifactFilename(input.render.legalSource.document.number, query.format)
           const filename = named.filename
           const artifactId = artifact.id
@@ -82,12 +87,14 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
               filename, mime: bytes.contentType, body: Readable.from([bytes.bytes]), computeDigest: true,
               onStored: async (tx, attachment, written) => {
                 await lockArtifact(tx, artifactId)
-                await access.consume(tx)
+                await access.lockForCommit(tx)
+                await fenceArtifactTicketSources(tx, await access.consume(tx), input)
                 if (await findOutput(tx, artifactId, query.format)) return refuseArtifact('input_collision')
                 if (written.contentDigest !== 'sha256:' + bytes.sha256
                   || attachment.sizeBytes !== BigInt(bytes.bytes.length)) return refuseArtifact('integrity_failed')
                 await persistOutput(tx, { artifactId, format: query.format, attachmentId: attachment.id,
                   sha256: bytes.sha256, byteLength: bytes.bytes.length, pageCount })
+                await retainBytes(tx, attachment.id, 'artifact', artifactId, bytes.sha256, bytes.bytes)
                 await access.consume(tx)
               } })
           } catch (error) {
@@ -98,7 +105,8 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
           output = output ?? await findOutput(db, artifactId, query.format)
         }
         if (!output) return refuseArtifact('storage_unavailable')
-        await recheckArtifactSources(deps, await access.consume(db), input)
+        await readFrozenArtifactBytes(deps.fileService, access.organizationId, output)
+        await recheckArtifactSources(deps, await access.consume(db), input, runtime)
         await access.recheckDelivery(db)
         return receipt(artifact, output)
       } catch (error) {
@@ -109,7 +117,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         await access.recheckDelivery(db)
         if (error instanceof FinanceNativeRenderError) throw new FinanceNativeArtifactError('render_failed')
         if (error instanceof FinanceNativeArtifactError || error instanceof FinanceNativeAccessError) throw error
-        return refuseArtifact('storage_unavailable')
+        throw new FinanceNativeArtifactError('storage_unavailable', error)
       }
     },
     async open(source: AuthorizedActionContext, raw: FinanceNativeArtifactRead,
@@ -126,7 +134,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
         const input = storedInput(artifact, query.kind)
         const check = async () => {
           try {
-            await recheckArtifactSources(deps, await access.consume(db), input)
+            await recheckArtifactSources(deps, await access.consume(db), input, runtime)
             await access.recheckDelivery(db)
           } catch (error) {
             await access.recheckDelivery(db)
@@ -166,7 +174,7 @@ export function createFinanceNativeArtifactService(deps: FinanceNativeArtifactDe
       } catch (error) {
         await access.recheckDelivery(db)
         if (error instanceof FinanceNativeArtifactError || error instanceof FinanceNativeAccessError) throw error
-        return refuseArtifact('storage_unavailable')
+        throw new FinanceNativeArtifactError('storage_unavailable', error)
       }
     },
   })

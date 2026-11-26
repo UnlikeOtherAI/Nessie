@@ -8,6 +8,7 @@ import { NativeDocumentSnapshotSchema, NativeDocumentFilterSchema, type FinanceN
   '../../../../facades/finance-native-documents/contracts'
 import { nativeDocumentPath, nativeDocumentFailure } from
   '../../../../facades/finance-native-documents/model'
+import { preparationInventoryPath } from '../../../../facades/finance-native-preparations/api'
 import { usePageSizePreference } from '../../../../facades/pagination/usePageSizePreference'
 import { validPageSize } from '../../../../facades/pagination/page-size-preference'
 import { firstPageParams, pagedListParamNames, trailForwardParams, trailBackwardParams } from
@@ -24,11 +25,13 @@ import { DocumentCoverage, DocumentHelp } from './DocumentCoverage'
 import { DocumentState } from './DocumentState'
 
 export type FinanceNativeDocumentInventoryProps = { reader: FinanceNativeDocumentsReader; kind: NativeDocumentKind;
-  snapshot: NativeDocumentSnapshot; filter?: NativeDocumentFilter | null; filterContext?: ReactNode }
+  snapshot: NativeDocumentSnapshot; filter?: NativeDocumentFilter | null; filterContext?: ReactNode;
+  preparations?: boolean }
 const names = pagedListParamNames('')
 export const FinanceNativeDocumentInventory = ({ reader, kind, snapshot,
-  filter = null, filterContext }: FinanceNativeDocumentInventoryProps) => {
+  filter = null, filterContext, preparations }: FinanceNativeDocumentInventoryProps) => {
   const { t, i18n } = useTranslation('financeNativeDocuments')
+  const { t: actions } = useTranslation('financeNativeActions')
   const admission = useFinancePageAdmission(); const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const [preferredSize, saveSize] = usePageSizePreference('finance-native-documents-' + kind, { maxPageSize: 100 })
@@ -52,7 +55,10 @@ export const FinanceNativeDocumentInventory = ({ reader, kind, snapshot,
   return <FinanceHelpLayout screenId={'native-' + kind + '-inventory'} help={<DocumentHelp kind={kind} />}>
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-native-inventory={kind}>
       <ScreenHeader title={t(kind + '.inventory')} leading={<Icon name="fileText" size="lg" />} wrapTitle
-        onBack={() => { void open('/finance') }} />
+        onBack={() => { void open('/finance') }} actions={preparations && query.canUse() ? [
+          { id: 'preparations', label: actions('preparation.inventory'), priority: 10,
+            onSelect: () => { if (query.canUse()) void open(preparationInventoryPath(kind)) } },
+        ] : []} />
       <PageBody className="[overflow-wrap:anywhere]">
         {filter ? filterContext : null}
         <p>{t(filter ? 'filters.' + filter.basis : 'filters.all')}</p>

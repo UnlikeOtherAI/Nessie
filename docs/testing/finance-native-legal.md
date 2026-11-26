@@ -1,11 +1,10 @@
 # Native legal evidence and retention
 
-This is machine-only infrastructure for the Finance invoice/credit document
-surface and the saved-draft Issue doorway. It records existing evidence; it does
-not transmit a document, execute a payment, determine a VAT reporting period,
-grant issue permission or add a sharing channel. Routes, UI, policy fencing,
-artifact custody and final release admission belong to the integrating parent.
-Native issue remains unavailable.
+A prepared invoice or credit can be finalized against its existing number once Finance verifies the original availability evidence, current source access, financial capacity and retained bytes. The ticket workflow accepts a JSON statement uploaded to a ticket in the selected team. Both Czech responsibility roles must be recorded for Czech documents.
+
+[The lifecycle service](../../api/src/services/finance-native-legal/lifecycle.ts) binds the preparation, legal history and private HTML or PDF to the same document. Recording requires the exact original uploaded bytes. The database retains those bytes, their SHA-256 digest, the rendered output and its digest, and the legal records supporting the applicable retention floor and holds. A database backup includes the bytes. A person who loses access to an original source loses access to the retained document through Finance. New source ownership types need their own commit fence and disclosure check.
+
+The focused PostgreSQL case in `api/test/finance-native-legal-custody-db.test.ts` prepares a GB invoice, renders it, records a recipient observation on a ticket, finalizes it and recovers the same receipt on retry. It also exercises missing and mismatched evidence, source withdrawal and immutable custody. The sections below record the original service contracts and their integration history.
 
 ## Contracts and service exports
 

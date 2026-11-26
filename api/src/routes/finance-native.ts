@@ -16,7 +16,10 @@ import { createFinanceNativeTransportServices, type FinanceNativeTransportServic
   type FinanceNativeTransportSettlementReaders } from '../services/finance-native-transport/services.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse,
   financeNativeTransportOutput as output, FinanceNativeTransportUnavailable } from './finance-native-boundary.js'
+import { registerFinanceNativeDeliveryRoutes } from './finance-native-delivery.js'
+import { registerFinanceDocumentLifecycleRoutes, type DocumentLifecycleOperations } from './finance-document-lifecycle.js'
 import { registerFinanceNativeCommandRoutes } from './finance-native-commands.js'
+import { registerFinanceNativeDisputeRoutes } from './finance-native-disputes.js'
 import { registerFinanceNativeReadRoutes } from './finance-native-reads.js'
 import type { RouteDeps } from './types.js'
 
@@ -26,6 +29,9 @@ const IssuerQuery = z.object({ ledgerId: Id,
   version: z.string().regex(/^[1-9][0-9]{0,9}$/).transform(Number)
     .pipe(z.number().int().max(2147483647)).optional() }).strict()
 export type FinanceNativeRouteOptions = {
+  reviewed?: () => Pick<ReturnType<typeof createFinanceNativeReviewedServices>, 'settlements' | 'lifecycle'>
+  delivery?: () => ReturnType<typeof createFinanceNativeReviewedServices>['delivery']
+  lifecycle?: DocumentLifecycleOperations
   services?: FinanceNativeTransportServices
   commands?: Partial<FinanceNativeTransportCommands>
   settlements?: FinanceNativeTransportSettlementReaders
@@ -36,9 +42,11 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
   const services = options.services ?? createFinanceNativeTransportServices(deps.prisma)
   const boundary = createFinanceNativeRouteBoundary(deps)
   let reviewedServices: ReturnType<typeof createFinanceNativeReviewedServices> | undefined
-  const reviewed = () => reviewedServices ??= createFinanceNativeReviewedServices(deps)
+  const defaults = () => reviewedServices ??= createFinanceNativeReviewedServices(deps)
+  const reviewed = options.reviewed ?? defaults
   const commands: Partial<FinanceNativeTransportCommands> = options.commands ?? {
-    recordFinanceNativeSettlement: (_db, actor, input) => reviewed().settlements.recordFinanceNativeSettlement(actor, input),
+    recordFinanceNativeSettlement: (_db, actor, input) =>
+      reviewed().settlements.recordFinanceNativeSettlement(actor, input),
     allocateFinanceNativeSource, reverseFinanceNativeAllocation, recordFinanceNativeRefund,
   }
   app.get(Base + '/settlements/capabilities', (request, reply) => boundary(request, reply, false, async actor => {
@@ -119,6 +127,9 @@ export const registerFinanceNativeRoutes = (app: FastifyInstance, deps: RouteDep
       output(FinanceNativeSettlementReviewSchema,
         await reviewed().settlements.reviewFinanceNativeSettlement(actor, command)))
   }))
+  registerFinanceNativeDisputeRoutes(app, deps)
+  registerFinanceNativeDeliveryRoutes(app, deps, options.delivery ?? (() => defaults().delivery))
+  registerFinanceDocumentLifecycleRoutes(app, deps, () => options.lifecycle ?? reviewed().lifecycle)
   registerFinanceNativeCommandRoutes(app, deps, services, commands)
   registerFinanceNativeReadRoutes(app, deps, services.readers, options.settlements ?? services.settlements)
 }
