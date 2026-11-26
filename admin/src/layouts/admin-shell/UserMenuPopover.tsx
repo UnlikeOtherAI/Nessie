@@ -1,6 +1,6 @@
 import { ActionMenu } from '../../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../../components/shared/interface/ScreenSlots'
-import { type RefObject, useSyncExternalStore } from 'react'
+import { type RefObject, Suspense, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, Bug, CircleHelp, Download, LogOut, MessageSquare, Newspaper, Settings } from 'lucide-react'
 import type { MeUser } from '@nessie/schemas'
@@ -17,12 +17,17 @@ import { AccountsSection } from './user-menu/AccountsSection'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
 import { DictationLauncher } from './user-menu/DictationLauncher'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { isDesktopApp } from '../../lib/desktop'
 import { LanguageSelect } from '../../components/shared/LanguageSelect'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { useTranslation } from 'react-i18next'
 import { isReactNativeWebView } from '../../lib/native-shell'
 
 import { nativeAdminUpdateSnapshot, showNativeAdminUpdate, subscribeNativeAdminUpdate } from '../../lib/native-admin-cache'
+
+const OpenNativeKelpie = lazyDoorway(() =>
+  import('../../components/features/kelpie/OpenNativeKelpie').then((module) => module.OpenNativeKelpie))
 
 export type UserMenuPopoverPlacement = 'rail' | 'topbar'
 
@@ -155,6 +160,9 @@ export const UserMenuPopover = ({
         dictation: (
           <DictationLauncher onClose={onClose} />
         ),
+        browser: isDesktopApp() ? (
+          <Suspense fallback={null}><OpenNativeKelpie onMenuClose={onClose} /></Suspense>
+        ) : null,
         settings: (
           <Link className="admin-account-menu-row" onClick={onClose} to="/settings">
             <Settings aria-hidden="true" strokeWidth={2} />

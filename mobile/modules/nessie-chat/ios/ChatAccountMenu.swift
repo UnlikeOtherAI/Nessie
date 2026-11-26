@@ -147,7 +147,7 @@ struct ChatAccountMenu: View {
             case .debug:
               if user["superAdmin"].yes { entry("Debug", "ladybug", "/admin/advanced/debug") }
             case .update: EmptyView()
-            case .dictation: EmptyView()
+            case .dictation, .browser: EmptyView()
             }
           }
           Button(role: .destructive) {

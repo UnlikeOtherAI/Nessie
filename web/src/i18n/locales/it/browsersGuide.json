@@ -2,7 +2,7 @@
   "intro": "Quando un agente usa un browser — per prenotare, ordinare, pubblicare o cercare qualcosa su un sito web — puoi seguire ogni passaggio dalla conversazione, tenere il browser in una finestra a parte mentre fai altro e prendere il controllo in qualsiasi momento. L’agente attende mentre hai il controllo e riprende quando glielo restituisci.",
   "desktop": {
     "title": "Usare Kelpie sul computer",
-    "text": "Lascia Nessie aperta sul Mac o sul PC Windows e mantieni l’accesso. Quando chiedi a un agente di navigare su quel computer, Kelpie si apre in una finestra di Nessie. Dal telefono, indica il nome del computer nel messaggio o selezionalo dal menu dei browser della conversazione. Sul Mac puoi anche scegliere Finestra → Apri il browser. Kelpie usa l’account UnlikeOtherAI con cui hai effettuato l’accesso a Nessie."
+    "text": "Lascia Nessie aperta sul Mac o sul PC Windows e mantieni l’accesso. Quando chiedi a un agente di navigare su quel computer, Kelpie si apre in una finestra di Nessie. Dal telefono, indica il nome del computer nel messaggio o selezionalo dal menu dei browser della conversazione. Sul Mac puoi anche scegliere Finestra → Apri il browser. Kelpie usa l’account UnlikeOtherAI con cui hai effettuato l’accesso a Nessie. Nel menu dell’account dell’app desktop, Apri il browser su questo dispositivo è accanto a Dettatura. Su Mac, entrambi i comandi sono disponibili anche in Nessie → Strumenti."
   },
   "where": {
     "title": "Dove trovarlo",
