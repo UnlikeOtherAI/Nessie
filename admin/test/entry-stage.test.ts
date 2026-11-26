@@ -203,6 +203,9 @@ test('a way out appears only once the wait has run long, and only while it is st
     assert.equal(page.card()?.querySelector('button'), null)
     await page.advance(1)
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Sign in')
+    assert.equal(page.card()?.querySelector('.team-opening__progress, .team-opening__pending'), null)
+    assert.equal(page.card()?.querySelector('[role="status"]')?.textContent, '')
+    assert.doesNotMatch(page.card()?.textContent ?? '', /Opening your team/)
     // A wait with no way out of its own is still not a dead end: it offers a reload.
     await render(h(EntryHold))
     assert.equal(page.card()?.querySelector('button')?.textContent, 'Try again')
@@ -211,6 +214,23 @@ test('a way out appears only once the wait has run long, and only while it is st
     // A fresh wait starts its own clock.
     await render(h(EntryHold, { actions: signIn }))
     assert.equal(page.card()?.querySelector('button'), null)
+  } finally { await page.close() }
+})
+
+test('a team check owns its deadline and yields directly to the sign-in screen', async () => {
+  const page = await stageDocument()
+  const { h, render, stage, surface } = page
+  try {
+    for (const elapsed of [100, surface.ENTRY_STAGE_SLOW_MS + 1]) {
+      await render(h(stage.EntryHold, { identity: DESIGN, hasDeadline: true }))
+      await page.advance(elapsed)
+      assert.ok(page.card()?.querySelector('.team-opening__progress'))
+      assert.equal(page.card()?.querySelector('button'), null)
+      await render(h('button', { type: 'button' }, 'Sign in'))
+      assert.equal(page.card(), null, 'the loading card never fades over sign-in')
+      assert.equal(page.dom.window.document.querySelector('button')?.closest('[inert]'), null)
+      await page.advance(1_000)
+    }
   } finally { await page.close() }
 })
 

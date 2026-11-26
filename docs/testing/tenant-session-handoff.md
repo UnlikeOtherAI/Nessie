@@ -275,7 +275,7 @@ cases in the headless Chromium runner; `NESSIE_TENANT_HANDOFF_WIDTHS=1280` or
 
 The `entry-stalled` case opens an organisation root with a pending `/me`;
 `entry-throttled` opens a team project link with a `429` renewal and a ten-minute
-`Retry-After`. Both expose Sign in once the wait has run eight seconds and after the 30-second timeout,
+`Retry-After`. Both keep progress visible during the check, offer Sign in on the 30-second timeout screen,
 keep the previous team unmounted, and finish canonical sign-in with the same
 organisation and destination. Reloading the destination and reopening the
 tenant root then need no further sign-in. The same before-mode flag captures

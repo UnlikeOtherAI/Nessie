@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { EntryCard, EntryCardActions } from '../primitives/EntryCard'
 import { EntryRetryButton } from '../primitives/EntryRetryButton'
 import { TeamOpeningCard } from '../primitives/TeamOpeningCard'
 import type { EntryIdentity } from '../../lib/entry-stage-store'
@@ -8,7 +9,7 @@ import type { EntryIdentity } from '../../lib/entry-stage-store'
 /** A gate handing over to the next one may take a commit; the stage does not blink for it. */
 export const ENTRY_STAGE_GRACE_MS = 120
 export const ENTRY_STAGE_FADE_MS = 200
-/** A wait this long shows its way out. */
+/** When the stage owns recovery, this is when it offers the action. */
 export const ENTRY_STAGE_SLOW_MS = 8_000
 
 type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
@@ -19,10 +20,9 @@ type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
  * stays opaque through a short grace so one gate handing over to the next
  * never lowers it, then fades off the app beneath.
  *
- * No wait is a dead end. One that has run long always offers a way out: the
- * wait's own when it has one, leaving again when the document was told to
- * leave and has not gone, and otherwise a reload. A request that never
- * answers has no deadline of its own, and this is what bounds it.
+ * A gate with a deadline supplies the screen that follows its wait. For an
+ * unbounded wait, a stalled departure or an incoming handoff, the stage
+ * replaces progress with the appropriate recovery action after the slow timer.
  *
  * It is drawn in place rather than portalled, at the top of the layer scale:
  * it sits above the router, where an overlay's Back and focus ownership have
@@ -31,7 +31,7 @@ type Phase = 'hidden' | 'shown' | 'grace' | 'fade'
  * focus for it (layouts/admin-shell/TeamOpeningOverlay.tsx).
  */
 export const EntryStageSurface = ({
-  held, identity, worded, actions, departing, onRetry, onPendingRetry, onSettled, onWayOut,
+  held, identity, worded, actions, hasDeadline, departing, onRetry, onPendingRetry, onSettled, onWayOut,
 }: {
   held: boolean
   identity: EntryIdentity | null
@@ -39,6 +39,8 @@ export const EntryStageSurface = ({
   worded: boolean
   /** The current wait's own way out, shown once it has run long. Without one the card offers a reload. */
   actions: ReactNode
+  /** This gate replaces the wait with its own timeout screen. */
+  hasDeadline: boolean
   /**
    * The document was told to leave. If it has not gone once the wait has run
    * long, the card offers Try again in place of any wait's own way out, for
@@ -97,20 +99,25 @@ export const EntryStageSurface = ({
     return () => document.documentElement.removeAttribute('data-entry-stage')
   }, [visible])
 
-  const offered = slow && phase === 'shown'
+  const offered = slow && phase === 'shown' && (departing || Boolean(onPendingRetry) || !hasDeadline)
   useEffect(() => {
     onWayOut(offered)
   }, [offered, onWayOut])
 
-  if (!visible) return null
-  const message = worded ? t('tenantPortal.openingTeam') : null
+  // A resolved check gives way to its sign-in or recovery screen in this paint.
+  if (!visible || (!held && (slow || hasDeadline))) return null
+  const message = !offered && worded ? t('tenantPortal.openingTeam') : null
   const wayOut = !offered ? null
     : departing ? <EntryRetryButton retry={onRetry} />
       : onPendingRetry ? <EntryRetryButton retry={onPendingRetry} />
         : actions ?? <EntryRetryButton retry={() => window.location.reload()} />
   return (
     <div className="entry-stage" data-leaving={phase === 'fade' ? 'true' : undefined}>
-      <TeamOpeningCard identity={identity} message={message}>{wayOut}</TeamOpeningCard>
+      {offered ? (
+        <EntryCard identity={identity ?? undefined} landmark={false}>
+          <EntryCardActions>{wayOut}</EntryCardActions>
+        </EntryCard>
+      ) : <TeamOpeningCard identity={identity} message={message} />}
       <p className="sr-only" role="status" aria-live="polite">{announced ? message : null}</p>
     </div>
   )

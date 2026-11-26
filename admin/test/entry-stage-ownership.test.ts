@@ -80,10 +80,10 @@ test('a document that is leaving neither mounts the shell nor pulls its session 
 
 test('waits above the appearance boundary say nothing in words', () => {
   // The visitor may be signed out, and their language is still being resolved.
-  assert.match(source('providers/AppProvider.tsx'), /if \(host\.isLoading\) return <EntryHold wordless \/>/)
+  assert.match(source('providers/AppProvider.tsx'), /if \(host\.isLoading\) return <EntryHold wordless hasDeadline \/>/)
   // A sign-in finishing on a team's address names whose it is, still without words.
   assert.match(source('layouts/AppearancePending.tsx'),
-    /<EntryHold wordless identity=\{team \?\? organisation\} provisional=\{!team\} actions=\{signIn\} \/>/)
+    /<EntryHold wordless identity=\{team \?\? organisation\} provisional=\{!team\} hasDeadline \/>/)
 })
 
 test('the stage is on the layer scale, above every overlay, and paints its own background', () => {

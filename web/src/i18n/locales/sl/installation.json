@@ -99,7 +99,7 @@
     "iphoneDuo": "Odprite in zavrtite iPhone Duo, da boste lahko Nessie uporabljali v pokončnem ali ležečem položaju. Zunanji zaslon ostane v pokončnem položaju. Vsi razpoložljivi razdelki so na obeh zaslonih v stranski vrstici.",
     "switchHeading": "Preklapljanje med ekipami",
     "switchSteps": "V Nessie izberite ikono ekipe in nato ekipo s seznama. Ko zamenjate ekipo, Nessie uporabi vašo trenutno prijavo. Če ekipa zahteva novo prijavo, Nessie odpre stran za prijavo.",
-    "switchRecovery": "Če se pojavi napaka povezave, počakajte in poskusite znova odpreti ekipo. Znova se prijavite le, ko vas Nessie k temu pozove. Če ekipa ni na voljo, prosite skrbnika organizacije, naj preveri vaš dostop."
+    "switchRecovery": "Pred prijavo ali ponovnim poskusom počakajte, da vrstica napredka izgine. Če se pojavi napaka povezave, počakajte in poskusite znova odpreti ekipo. Znova se prijavite le, ko vas Nessie k temu pozove. Če ekipa ni na voljo, prosite skrbnika organizacije, naj preveri vaš dostop."
   },
   "domain": {
     "heading": "Postavitev za domeno, s TLS",

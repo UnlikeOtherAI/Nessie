@@ -99,7 +99,7 @@
     "iphoneDuo": "Išskleiskite ir pasukite „iPhone Duo“, jei norite naudoti „Nessie“ vertikaliai arba horizontaliai. Išorinis ekranas išlieka vertikalus. Visos pasiekiamos skiltys rodomos abiejų ekranų šoninėje juostoje.",
     "switchHeading": "Komandos keitimas",
     "switchSteps": "Nessie pasirinkite komandos piktogramą, tada sąraše pasirinkite komandą. Kai pakeičiate komandą, „Nessie“ naudoja esamą prisijungimo seansą. Jei komanda reikalauja prisijungti iš naujo, „Nessie“ atidaro prisijungimo puslapį.",
-    "switchRecovery": "Jei rodoma ryšio klaida, palaukite ir bandykite komandą atverti dar kartą. Prisijunkite iš naujo tik tada, kai Nessie to paprašo. Jei komanda nepasiekiama, paprašykite organizacijos administratoriaus patikrinti jūsų prieigą."
+    "switchRecovery": "Prieš prisijungdami ar bandydami dar kartą palaukite, kol išnyks eigos juosta. Jei rodoma ryšio klaida, palaukite ir bandykite komandą atverti dar kartą. Prisijunkite iš naujo tik tada, kai Nessie to paprašo. Jei komanda nepasiekiama, paprašykite organizacijos administratoriaus patikrinti jūsų prieigą."
   },
   "domain": {
     "heading": "Domeno ir TLS nustatymas",

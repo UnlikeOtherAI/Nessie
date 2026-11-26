@@ -99,7 +99,7 @@
     "iphoneDuo": "Pe iPhone Duo, deschide și rotește telefonul pentru a folosi Nessie în modul portret sau peisaj. Ecranul exterior rămâne în modul portret. Bara laterală afișează toate secțiunile disponibile pe ambele ecrane.",
     "switchHeading": "Schimbarea echipei",
     "switchSteps": "Selectează pictograma echipei în Nessie, apoi alege o echipă din listă. Când schimbați echipa, Nessie folosește sesiunea curentă. Dacă echipa cere o nouă autentificare, Nessie deschide pagina de autentificare.",
-    "switchRecovery": "Dacă apare o eroare de conexiune, așteaptă și încearcă să deschizi din nou echipa. Autentifică-te din nou doar când Nessie îți cere acest lucru. Dacă echipa nu este disponibilă, roagă administratorul organizației să îți verifice accesul."
+    "switchRecovery": "Așteptați să dispară bara de progres înainte de a vă conecta sau de a încerca din nou. Dacă apare o eroare de conexiune, așteaptă și încearcă să deschizi din nou echipa. Autentifică-te din nou doar când Nessie îți cere acest lucru. Dacă echipa nu este disponibilă, roagă administratorul organizației să îți verifice accesul."
   },
   "domain": {
     "heading": "Punerea pe un domeniu, cu TLS",

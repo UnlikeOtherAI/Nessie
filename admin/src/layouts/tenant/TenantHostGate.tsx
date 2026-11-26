@@ -14,7 +14,7 @@ import { useTheme } from '../../providers/ThemeProvider'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
-import { TenantSignInButton, useTenantWaitSignIn } from './tenant-brand'
+import { TenantSignInButton } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { tenantHostRender } from './tenant-host-render'
 import { tenantTeamSwitchNeeded } from '../../lib/tenant-team-switch'
@@ -38,7 +38,7 @@ import { EntryHold, useEntryDeparting, useEntryDeparture } from '../../providers
  *
  * While it waits it holds the entry stage (providers/EntryStageProvider.tsx):
  * the one waiting card, which names the team when this person's own directory
- * does and offers the tenant's sign-in only when the wait has run long.
+ * does. A timed-out lookup has its own recovery screen.
  */
 export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   // Re-evaluate at session retirement, before team admission can replace the
@@ -50,7 +50,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
 
 const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const { data, isLoading, isError: hostFailed } = useTenantHost()
-  const { incomingEntry, me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
+  const { me, readCurrentAccountSlot, readCurrentUserId, sessionState, switchUoaTeam, token }
     = useAuthSession()
   const { signInTheme } = useTheme()
   const switched = useRef<string | null>(null)
@@ -60,10 +60,6 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const [addressFailed, setAddressFailed] = useState(false)
   const depart = useEntryDeparture()
   const departing = useEntryDeparting()
-  // Read from the session provider, not the address: the handoff fragment is
-  // consumed before this gate mounts. While the entry is being redeemed the
-  // wait offers no Sign in door; once it has failed, the door is the way in.
-  const arrivingWithHandoff = Boolean(incomingEntry?.isPending())
   const teamPrefix = currentTeamPath()
 
   useEffect(() => {
@@ -211,10 +207,6 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
   const opening = team
     ? openingTeamIdentity({ me, target: { organizationId: team.externalOrgId, teamId: team.externalTeamId } })
     : null
-  // A known tenant keeps its sign-in within reach of a wait that has run
-  // long, except while an arriving entry is still being redeemed.
-  const signIn = useTenantWaitSignIn(data?.kind ? data.signInOrigin : undefined, arrivingWithHandoff)
-
   const waiting = render === 'resolving' || render === 'waiting'
   useEffect(() => {
     if (!waiting) { setWaitExpired(false); return }
@@ -229,7 +221,7 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     />
   )
   if (render === 'recovering') return null
-  if (render === 'resolving') return <EntryHold wordless />
+  if (render === 'resolving') return <EntryHold wordless hasDeadline />
   if (render === 'unavailable' && !data?.kind) return <HostResolutionUnavailable />
   if (render === 'portal' && data?.kind === 'organisation') {
     return <OrgPortal organisation={data.organisation} signInOrigin={data.signInOrigin} />
@@ -249,12 +241,12 @@ const ActiveTenantHostGate = ({ children }: { children: ReactNode }) => {
     }
     // The app mounts only once the session is on this address's team; until
     // then nothing of the team the session came from is drawn.
-    if (render === 'waiting') return <EntryHold identity={opening} actions={signIn} />
+    if (render === 'waiting') return <EntryHold identity={opening} hasDeadline />
     return <>{children}</>
   }
 
   // Off a tenant host there is nothing that would render the wrong team underneath.
-  if (render === 'waiting') return <EntryHold />
+  if (render === 'waiting') return <EntryHold hasDeadline />
   return <>{children}</>
 }
 
