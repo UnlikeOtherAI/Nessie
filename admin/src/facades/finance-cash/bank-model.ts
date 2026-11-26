@@ -95,10 +95,11 @@ export function bankStatementModel(row: FinanceCashRow, locale: string, t: BankT
     ].map(([label, value]) => ({ label: t(label!), value: value! })),
   }
   const events = statement.history ?? []
+  const eventLabels = { closed: t('bank.closed'), reopened: t('bank.reopened'), corrected: t('bank.corrected') }
   const history = table(t('bank.history'), t('bank.empty.history'),
     [['status', t('cash.status')], ['when', t('cash.date')], ['closing', t('bank.closingAmount'), true],
       ['recorded', t('bank.recordedBalance'), true], ['reason', t('bank.reason')]],
-    events.map(event => ({ id: String(event.sequence), cells: [t('bank.' + event.action), bankInstant(event.at, locale),
+    events.map(event => ({ id: String(event.sequence), cells: [eventLabels[event.action], bankInstant(event.at, locale),
       event.previousEndDate && event.previousClosingAmount
         ? [showDate(event.previousEndDate) + ' · ' + money(event.previousClosingAmount),
           showDate(event.endDate) + ' · ' + money(event.closingAmount)].join(' → ')

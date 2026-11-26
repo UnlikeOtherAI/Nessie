@@ -11,6 +11,7 @@
     "difference": "Diferencia",
     "unmatchedEntries": "Transacciones sin conciliar",
     "closed": "Cerrado",
+    "reopened": "Reabierto",
     "open": "Abierto",
     "corrected": "Datos corregidos",
     "pasted": "CSV pegado",
