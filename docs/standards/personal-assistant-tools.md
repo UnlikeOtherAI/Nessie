@@ -733,7 +733,12 @@ owning surface.
 model, with optional capability and group filters. It returns a compact,
 byte-bounded index of exact operation IDs, individual schema costs and active
 state; it never searches the person's message or chooses/activates tools for
-them. An omitted query pages the compact index. Full descriptions and exact
+them. A single underscore-separated identifier returns its exact authorized
+operation when present. Otherwise search matches complete name segments or a
+literal mention in metadata. For reviewed computer programs, those segments
+can come from the original program tool name even when the callable ID was
+shortened. The result gives the exact ID to load. Separate keywords support multi-operation
+discovery. An omitted query pages the compact index. Full descriptions and exact
 schemas enter context only after `load`; references remain available through
 `open`. Search result metadata records the same connector disclosure sources
 as an opened guide. This is a machine-only improvement to the existing chat

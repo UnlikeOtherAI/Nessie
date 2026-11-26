@@ -1,0 +1,11 @@
+{
+  "id": "populated",
+  "prompt": "Read our released instructions for labelling an inspected crate. Which seal goes on it after it passes?",
+  "family": "published-skill-read",
+  "target": "lilypad",
+  "published": [
+    "Parcel seals",
+    "Shelf count",
+    "Parcel returns"
+  ]
+}

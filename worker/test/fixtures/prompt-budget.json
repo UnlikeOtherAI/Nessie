@@ -1,5 +1,5 @@
 {
-  "_comment": "Prompt-size gate ceilings (worker/src/run/execute/prompt-budget.test.ts): estimated tokens per adapter (length / 4, +4 per message) for four representative prompts through the real builders. Each ceiling is the value measured on 2026-11-03 + 5 %, rounded up. Raise one only in the change that grows it. Anchor: the 2026-09-28 prompt audit baseline (docs/plans/2026-11-03-agent-learning/overview.md) measured 40.9k fixed chars per call for a team agent and 67.2k for the Personal Assistant; these fixtures carry no AGENTS.md, personality or skill index, so prompt_system here is the platform share of that baseline. On 2026-11-04 the gate was aligned with the actual initial loop schemas: existing context_view and system_tool_feedback add 321 previously uncounted estimated tokens; a nonempty procedure index preloads memory_read, adding 126. Measured schemas are 2498 without a procedure and 2624 with one; only their tool_schemas ceilings were reset to measured +5%. Other ceilings and the 240/480/900 memory budgets are unchanged. Routing facts include the merged public-web capability, and memory_read instructions are measured. On 2026-11-10 the reply guidance moved to close the anchor as its own section with worked examples, the access line gained a reading note, and the tool_catalog and schedule_task descriptions changed wording: prompt_system and tool_schemas ceilings were reset to the values measured then +5%; the others are unchanged.",
+  "_comment": "Prompt-size gate ceilings (worker/src/run/execute/prompt-budget.test.ts): estimated tokens per adapter (length / 4, +4 per message) for four representative prompts through the real builders. Each ceiling is the value measured on 2026-11-03 + 5 %, rounded up. Raise one only in the change that grows it. Anchor: the 2026-09-28 prompt audit baseline (docs/plans/2026-11-03-agent-learning/overview.md) measured 40.9k fixed chars per call for a team agent and 67.2k for the Personal Assistant; these fixtures carry no AGENTS.md, personality or skill index, so prompt_system here is the platform share of that baseline. On 2026-11-04 the gate was aligned with the actual initial loop schemas: existing context_view and system_tool_feedback add 321 previously uncounted estimated tokens; a nonempty procedure index preloads memory_read, adding 126. Measured schemas are 2498 without a procedure and 2624 with one; only their tool_schemas ceilings were reset to measured +5%. Other ceilings and the 240/480/900 memory budgets are unchanged. Routing facts include the merged public-web capability, and memory_read instructions are measured. On 2026-11-10 the reply guidance moved to close the anchor as its own section with worked examples, the access line gained a reading note, and the tool_catalog and schedule_task descriptions changed wording: prompt_system and tool_schemas ceilings were reset to the values measured then +5%; the others are unchanged. On 2026-11-25 prompt_system and tool_schemas were measured again after prompt compression. These estimates complement the full Strata request measurements in docs/testing/tool-routing-benchmark.",
   "scenarios": {
     "team_room": {
       "windowTokens": 128000,
@@ -11,9 +11,9 @@
         "memory_learned": 77,
         "memory_procedures": 84,
         "memory_thoughts": 171,
-        "prompt_system": 4518,
+        "prompt_system": 2669,
         "todo_facts": 177,
-        "tool_schemas": 2904
+        "tool_schemas": 1644
       }
     },
     "personal_assistant_dm": {
@@ -25,9 +25,9 @@
         "memory_learned": 77,
         "memory_procedures": 84,
         "memory_thoughts": 171,
-        "prompt_system": 6521,
+        "prompt_system": 3700,
         "todo_facts": 177,
-        "tool_schemas": 2904
+        "tool_schemas": 1644
       }
     },
     "local_8k": {
@@ -39,16 +39,16 @@
         "memory_learned": 77,
         "memory_procedures": 84,
         "memory_thoughts": 57,
-        "prompt_system": 4473,
-        "tool_schemas": 2904
+        "prompt_system": 2580,
+        "tool_schemas": 1644
       }
     },
     "generic_worker": {
       "windowTokens": 64000,
       "ceilings": {
         "direct_prompt": 18,
-        "prompt_system": 4022,
-        "tool_schemas": 2771
+        "prompt_system": 2320,
+        "tool_schemas": 1511
       }
     }
   }

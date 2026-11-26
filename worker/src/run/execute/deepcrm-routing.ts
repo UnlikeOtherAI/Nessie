@@ -41,17 +41,11 @@ export const deepCrmRoutingFacts = (toolset: {
 const clientsRouting = (tools: readonly string[]) => {
   const lines: string[] = []
   if (tools.length === 0) return lines
-  lines.push('- For Clients record work and typed fields, including opening hours, load the held product actions:'
-    + ` ${TOOL_CATALOG_NAME} with action "load", capabilityId "clients", operationIds ${JSON.stringify(tools)}.`)
-  if (tools.includes('clients_crm_read')) lines.push('- Use clients_crm_read catalogue/schema/list/get to resolve'
-    + ' the live object, record ids and revisions before writing. Never guess ids.')
-  if (tools.includes('clients_crm_record_write')) lines.push('- Save typed record values with clients_crm_record_write;'
-    + ' read the exact saved record back to confirm the change. Preserve fields outside the requested change.')
-  if (tools.includes('clients_crm_schema_write')) lines.push('- Use clients_crm_schema_write for a typed custom field'
-    + ' so its Clients presentation matches native data. The exact schema change requires human approval.'
-    + ' A single custom field does not justify installing an entire advanced profile.')
-  lines.push('- A private request may use these product actions only through their exact own-source authorization.'
-    + ' Unknown or other private authors remain blocked; no general sharing permission is granted.')
+  lines.push(`- Clients (including opening hours): load directly with ${TOOL_CATALOG_NAME}, capabilityId "clients", operationIds ${JSON.stringify(tools)}.`)
+  if (tools.includes('clients_crm_read')) lines.push('clients_crm_read catalogue/schema/list/get resolves live ids and revisions.')
+  if (tools.includes('clients_crm_record_write')) lines.push('clients_crm_record_write saves typed values. Preserve other fields; read back the saved record.')
+  if (tools.includes('clients_crm_schema_write')) lines.push('Use clients_crm_schema_write for a single typed field. The exact schema change requires human approval.')
+  lines.push('Private input requires exact own-source authorization. Unknown or other private authors remain blocked.')
   return lines
 }
 
