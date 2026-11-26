@@ -1,3 +1,4 @@
+import { isSmtpLegalSource } from './smtp-receipt.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
 import { FinanceNativeLegalFinalizeSchema, type FinanceNativeLegalTarget } from '@nessie/schemas/finance-native-legal'
@@ -5,7 +6,7 @@ import { executeFinanceNativeMutation, financeNativeHash, type FinanceNativeTran
 import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import { canReadLegalSourceFile } from './source-access.js'
 import { financeDraftFileSource } from '../finance-drafts/files.js'
-import { loadLegalFacts } from './storage.js'
+import { loadOriginalInvoiceHistory, loadLegalFacts } from './storage.js'
 import { legalResponsibility, legalRetention, requireLegalAvailabilityForFinalization, type LegalFact, type LegalRetention } from './state.js'
 import { requireFinanceNativePreparedDocument, type FinanceNativePreparedCommand } from './preparation.js'
 import type { FinanceNativeLegalDependencies } from './record.js'
@@ -67,6 +68,10 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
       // Every failed/unknown/planned observation and signature remains part of retained legal history.
       const retained = all
       for (const fact of retained) {
+        if (isSmtpLegalSource(fact.source)) {
+          await (dependencies.smtp ?? refuse('unsupported')).fenceSmtpReceiptEvidence(context, fact.source, fact.statement)
+          continue
+        }
         if (!dependencies.fenceOriginalSource) return refuse('source_unavailable')
         await dependencies.fenceOriginalSource(context, fact.source)
         const file = await context.tx.attachment.findFirst({ where: { id: fact.source.attachmentId,
@@ -78,14 +83,11 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
       }
       if (!dependencies.requireFrozenArtifact) return refuse('artifact_unavailable')
       await dependencies.requireFrozenArtifact(context, target.documentId, current.artifact)
-      let inherited: LegalFact[] = []
-      if (original.row.originalInvoiceId) {
-        const parent = await context.tx.financeNativeDocument.findFirstOrThrow({ where: {
-          ledgerId: context.ledgerId, id: original.row.originalInvoiceId } })
-        inherited = await loadLegalFacts(context.tx, context.ledgerId, { kind: 'document', documentKind: 'invoice',
-          documentId: parent.id, version: 1, evidenceHash: parent.evidenceHash })
-      }
-      const retention = legalRetention(original.evidence.minimumRetainThrough, original.evidence.legalHold,
+      const parent = original.row.originalInvoiceId
+        ? await loadOriginalInvoiceHistory(context.tx, context.ledgerId, original.row.originalInvoiceId) : null
+      const inherited = parent?.facts ?? []
+      const floor = [original.evidence.minimumRetainThrough, parent?.evidence.minimumRetainThrough ?? ''].sort()[1]!
+      const retention = legalRetention(floor, original.evidence.legalHold || Boolean(parent?.evidence.legalHold),
         [...inherited, ...all])
       await dependencies.consumeRetainedLegalCustody(context, target.documentId, retention, [...inherited, ...retained])
       return { resultId: target.documentId, apply: async () => {

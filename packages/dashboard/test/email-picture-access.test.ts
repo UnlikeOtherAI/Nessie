@@ -14,6 +14,7 @@ test('an agent cannot reuse a private upload or a rendition from another team', 
     } as Attachment) },
     toolImageAttachment: { count: async () => 0 },
     personalAssistantPortrait: { count: async () => 0 },
+    financeNativeArtifactOutput: { count: async () => 0 },
     dashboardDataset: { count: async () => 0 },
     dashboardSourceMaterial: { count: async () => 0 },
     storageUsageEvent: { findFirst: async ({ where }: { where: { teamId: string } }) =>

@@ -2,14 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { mkdtemp } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { createFileService, getStorage, type FileService } from '@nessie/runtime'
+import type { FileService } from '@nessie/runtime'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
-import { executeFinanceNativeMutation } from '../src/services/finance-native-core/index.js'
-import { createFinanceNativeArtifactService, persistFinanceNativeArtifactSources } from '../src/services/finance-native-artifacts/index.js'
+import { prepareNumberedFinanceInvoice } from '../src/services/finance-native-issue/index.js'
+import { createFinanceNativeArtifactService } from '../src/services/finance-native-artifacts/index.js'
 import { financeNativeArtifactRange, financeNativeArtifactFilename, readFrozenArtifactBytes,
   artifactSha256 } from '../src/services/finance-native-artifacts/bytes.js'
 
@@ -39,7 +36,12 @@ async function fixture(withFile = false) {
   await f.grant({ resourceType: 'finance_invoice', action: 'create' })
   await f.grant({ resourceType: 'finance_invoice', action: 'view' })
   const draft = await f.saveDraft()
-  const linked = withFile ? await f.linkedFile() : null
+  const files = f.files
+  const ticket=withFile && await f.prisma.task.create({data:{organizationId:f.org.id,teamId:f.team.id,title:'Source'}})
+  const linked=ticket ? await files.store({organizationId:f.org.id,uploaderId:f.actor.actor.actorId,
+    attribution:{organizationId:f.org.id,teamId:f.team.id,actorId:f.actor.actor.actorId,actorType:'user',userId:f.actor.actor.actorId},
+    scope:{teamId:f.team.id},filename:'order.txt',mime:'text/plain',body:Readable.from(['Purchase order']),
+    onStored:async(tx,file)=>{await tx.attachment.update({where:{id:file.id},data:{taskId:ticket.id}})}}) : null
   if (linked) {
     const next = { ...draft.request, key: randomUUID(), expectedRevision: 1,
       content: { ...draft.request.content, evidence: [{ attachmentId: linked.attachment.id, purpose: 'supporting' as const }] } }
@@ -49,24 +51,14 @@ async function fixture(withFile = false) {
     draft.command.expectedDraftRevision = 2
     draft.command.expectedDraftHash = event.contentHash
   }
-  const issued = await executeFinanceNativeMutation(f.prisma, f.actor, draft.command, {
-    ...f.writer, prepare: async (context, command) => {
-      const effect = await f.writer.prepare(context, command)
-      return { ...effect, apply: async () => {
-        await effect.apply()
-        await persistFinanceNativeArtifactSources(f.prisma, context, effect.resultId)
-      } }
-    } })
-  const directory = await mkdtemp(join(tmpdir(), 'nessie-native-artifact-'))
-  const files = createFileService({ prisma: f.prisma,
-    storage: getStorage({ provider: 'filesystem', localPath: directory }), maxUploadBytes: 16 * 1024 * 1024 })
+  const issued = await prepareNumberedFinanceInvoice(f.prisma, f.actor, draft.command, {crm:f.serviceDeps,files})
   const service = createFinanceNativeArtifactService({ prisma: f.prisma, fileService: files, clients: f.service })
   const query = { ledgerId: f.ledgerId, documentId: issued.receipt.resultId,
     kind: 'invoice' as const, locale: 'en-GB' as const, format: 'html' as const }
-  return { ...f, files, artifacts: service, query, issued, directory, linked }
+  return { ...f, files, artifacts: service, query, issued, linked }
 }
 dbTest('frozen HTML reopens exact bytes, named preview and ranges; download asserts no customer availability', async t => {
-  const f = await fixture(); t.after(f.close); t.diagnostic('Retained file fixture: ' + f.directory)
+  const f = await fixture(); t.after(f.close)
   const saved = await f.artifacts.prepare(f.actor, f.query)
   const open = { ledgerId: f.ledgerId, documentId: f.query.documentId, artifactId: saved.artifactId,
     kind: 'invoice' as const, format: 'html' as const }
@@ -94,7 +86,7 @@ dbTest('frozen HTML reopens exact bytes, named preview and ranges; download asse
   assert.equal(counts?.count, 1n)
 })
 dbTest('failed storage and lost accepted response recover the same artifact without another invoice', async t => {
-  const f = await fixture(); t.after(f.close); t.diagnostic('Retained file fixture: ' + f.directory)
+  const f = await fixture(); t.after(f.close)
   let failure = true
   const wrapped: FileService = { ...f.files, store: async input => {
     if (failure) { failure = false; throw Error('synthetic storage failure') }
@@ -140,7 +132,7 @@ dbTest('original file ACL withdrawal closes retained preview and retry without r
   const input = { ledgerId: f.ledgerId, documentId: f.query.documentId, artifactId: saved.artifactId,
     kind: 'invoice' as const, format: 'html' as const }
   assert.ok(f.linked)
-  await f.prisma.channel.update({ where: { id: f.linked.channel.id }, data: { deletedAt: new Date() } })
+  await f.prisma.attachment.update({ where: { id: f.linked.attachment.id }, data: { removedAt: new Date() } })
   await assert.rejects(f.artifacts.open(f.actor, input))
   await assert.rejects(f.artifacts.prepare(f.actor, f.query))
   const [row] = await f.prisma.$queryRawUnsafe<Array<{ count: bigint }>>(

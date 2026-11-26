@@ -9,7 +9,8 @@ export async function readFrozenArtifactBytes(files: FileService, organizationId
   if (!opened) return refuseArtifact('storage_unavailable')
   try {
     const mime = row.format === 'pdf' ? 'application/pdf' : 'text/html; charset=utf-8'
-    if (opened.attachment.sizeBytes !== BigInt(row.byteLength) || opened.attachment.mime !== mime)
+    if (opened.attachment.id !== row.attachmentId || opened.attachment.organizationId !== organizationId
+      || opened.attachment.sizeBytes !== BigInt(row.byteLength) || opened.attachment.mime !== mime)
       return refuseArtifact('integrity_failed')
     const parts: Buffer[] = []; let length = 0
     for await (const part of opened.stream) {

@@ -12,6 +12,7 @@ import { refuseLegal as refuse } from './errors.js'
 const MAX_STATEMENT_BYTES = 32768
 export type PreparedLegalEvidence = {
   statement: FinanceNativeLegalStatement
+  bytes: Buffer
   consume(tx: Prisma.TransactionClient, actor: AuthorizedActionContext): Promise<void>
 }
 /** Retain the strict structured statement, not just a source UUID or claimed digest.
@@ -33,7 +34,10 @@ export async function prepareLegalEvidence(db: PrismaClient, files: FileService,
   if (!opened) return refuse('source_unavailable')
   let bytes: Buffer
   try {
-    if (opened.attachment.storageKey !== original.storageKey || opened.attachment.sizeBytes !== original.sizeBytes)
+    if (opened.attachment.id !== original.id || opened.attachment.organizationId !== original.organizationId
+      || opened.attachment.mime !== original.mime || opened.attachment.taskId !== original.taskId
+      || opened.attachment.removedAt || opened.attachment.storageKey !== original.storageKey
+      || opened.attachment.sizeBytes !== original.sizeBytes)
       return refuse('source_unavailable')
     const chunks: Buffer[] = []
     let size = 0
@@ -51,7 +55,7 @@ export async function prepareLegalEvidence(db: PrismaClient, files: FileService,
   try { statement = FinanceNativeLegalStatementSchema.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))) }
   catch { return refuse('evidence_mismatch') }
   if (financeNativeHash(statement) !== financeNativeHash(expected)) return refuse('evidence_mismatch')
-  return { statement, consume: async (tx, current) => {
+  return { statement, bytes, consume: async (tx, current) => {
     await tx.$queryRaw`SELECT id FROM attachments WHERE id=${original.id}::uuid FOR SHARE`
     const file = await tx.attachment.findFirst({ where: { id: original.id,
       organizationId: actor.tenant.organizationId } })
