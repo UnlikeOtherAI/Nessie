@@ -298,6 +298,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/drafts', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/cash/:cashArea', element: lazyElement(FinancePage, 'list') },
+      { path: '/finance/live/cash/:cashArea/:cashRecordId', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/drafts/:draftId', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/issuer', element: lazyElement(FinancePage, 'detail') },

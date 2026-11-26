@@ -8,16 +8,17 @@ import { readTeamContentContext, runInAdmittedTeamContent, scopedContentStorageK
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 
-export function useCashPage(area: FinanceCashArea, page = 1, search = '', filters: Record<string, string> = {}) {
+export function useCashPage(area: FinanceCashArea, page = 1, search = '', filters: Record<string, string> = {}, enabled = true) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
   const params = new URLSearchParams({ ...filters, area, page: String(page), search }).toString()
   return useFinancePageRead(['cash', params], async () => {
     const result = FinanceCashPageSchema.parse(await api.get('/api/finance/cash?' + params))
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId ||
-      result.area !== area || result.page !== page) throw new Error('Cash book scope mismatch')
+      result.area !== area || result.page !== page || (area === 'schedules' && filters.scheduleId
+        && (result.rows.length !== 1 || result.rows[0]?.id !== filters.scheduleId))) throw new Error('Cash book scope mismatch')
     return result
-  }, true)
+  }, enabled)
 }
 
 /** A lost response can be retried after reload. Only the command digest and an opaque key live on the device. */

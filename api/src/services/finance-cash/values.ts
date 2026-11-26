@@ -5,8 +5,7 @@ import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-m
 export class FinanceCashError extends Error {
   constructor(readonly code: 'invalid' | 'not_found' | 'conflict') { super(code) }
 }
-export const cashDate = (value: string) => new Date(value + 'T00:00:00.000Z')
-export const dayString = (value: Date) => value.toISOString().slice(0, 10)
+export { cashDate, dayString, nextCashDate } from '@nessie/schemas/finance-cash'
 export const cashCurrency = (value: string) => FinanceCurrencySchema.parse(value)
 export const cashAmount = (currency: FinanceCurrency, value: { toFixed(places: number): string }) =>
   value.toFixed(getFinanceCurrencyPrecision(currency))
@@ -14,20 +13,6 @@ export const entryAmount = (currency: string, amount: string) => {
   const normalized = normalizeFinanceMoney({ currency: cashCurrency(currency), amount })
   if (!/[1-9]/.test(normalized.amount)) throw new FinanceCashError('invalid')
   return normalized.amount
-}
-/** Anchor monthly and yearly repetitions to the first date across short months and leap years. */
-export function nextCashDate(current: Date, startsOn: Date, unit: string, interval: number): Date {
-  const next = new Date(current)
-  if (unit === 'day' || unit === 'week') {
-    next.setUTCDate(next.getUTCDate() + interval * (unit === 'week' ? 7 : 1))
-  } else {
-    next.setUTCDate(1)
-    next.setUTCMonth(next.getUTCMonth() + interval * (unit === 'year' ? 12 : 1))
-    const lastDay = new Date(next)
-    lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0)
-    next.setUTCDate(Math.min(startsOn.getUTCDate(), lastDay.getUTCDate()))
-  }
-  return next
 }
 export function receiptBytes(command: Extract<FinanceCashCommand, { action: 'receipt' }>) {
   const bytes = Buffer.from(command.original, 'base64')

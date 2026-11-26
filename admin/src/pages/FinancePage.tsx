@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
+import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
 import { ConnectedFinanceNativeProvider } from '../components/features/finance/native-summary/ConnectedFinanceNativeProvider'
 import { FinanceDraftInventory } from '../components/features/finance/drafts/FinanceDraftInventory'
 import { FinanceDraftEditor } from '../components/features/finance/drafts/FinanceDraftEditor'
@@ -31,6 +32,8 @@ const FinancePageContent = () => {
   const drafts = useFinanceDraftCapabilities(pathname === '/finance/live/drafts')
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
+  if (cash.success && cash.data === 'schedules') return <CashSchedules
+    key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
   if (cash.success) return <CashWorkspace key={admission.identity + cash.data} area={cash.data} />
   if (/^\/finance\/live\/(?:issuer|(?:invoices|credits|settlements)(?:\/[^/]+)?)$/.test(pathname))
     return <FinanceNativeRoute />

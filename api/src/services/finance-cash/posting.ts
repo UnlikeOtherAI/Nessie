@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
-import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError, nextCashDate } from './values.js'
+import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
 
 type Posting = Extract<FinanceCashCommand, { action: 'entry' | 'schedule' | 'transfer' | 'import' }>
 export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: string, command: Posting, key: string) {
@@ -17,8 +17,8 @@ export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: st
       const prior = await tx.financeCashStatementLine.findUnique({
         where: { accountId_externalId: { accountId, externalId: line.externalId } } })
       if (prior) {
-        if (!prior.amount.equals(amount) || dayString(prior.bookedOn) !== line.date || prior.description !== line.description)
-          throw new FinanceCashError('conflict')
+        if (!prior.amount.equals(amount) || dayString(prior.bookedOn) !== line.date
+          || prior.description !== line.description) throw new FinanceCashError('conflict')
       } else {
         await tx.financeCashStatementLine.create({ data: { accountId, bookId, amount, bookedOn: cashDate(line.date),
           description: line.description, externalId: line.externalId } })
@@ -44,7 +44,8 @@ export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: st
       throw new FinanceCashError('invalid')
     return (await tx.financeCashSchedule.create({ data: { bookId, accountId, amount, description,
       startsOn: bookedOn, nextOn: bookedOn, endsOn: command.endsOn ? cashDate(command.endsOn) : null,
-      remaining: command.count, interval: command.interval, unit: command.unit } })).id
+      remaining: command.count, interval: command.interval, unit: command.unit,
+      timeZone: command.timeZone, shortMonth: command.shortMonth } })).id
   }
   let { supplierId } = command
   if (command.receiptId) {
@@ -56,29 +57,12 @@ export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: st
       || (supplierId && receipt.supplierId && receipt.supplierId !== supplierId)) throw new FinanceCashError('conflict')
     supplierId ??= receipt.supplierId
   }
-  if (supplierId && !await tx.financeCashSupplier.findFirst({ where: { id: supplierId, bookId }, select: { id: true } }))
-    throw new FinanceCashError('not_found')
+  if (supplierId) {
+    const supplier = await tx.financeCashSupplier.findFirst({ where: { id: supplierId, bookId }, select: { id: true } })
+    if (!supplier) throw new FinanceCashError('not_found')
+  }
   return (await tx.financeCashEntry.create({ data: { bookId, accountId, amount, description, bookedOn,
     receiptId: command.receiptId, supplierId } })).id
-}
-
-export async function changeCashSchedule(tx: Prisma.TransactionClient, bookId: string,
-  command: Extract<FinanceCashCommand, { action: 'postScheduled' | 'stopSchedule' }>, today: string) {
-  const schedule = await tx.financeCashSchedule.findFirst({ where: { id: command.scheduleId, bookId } })
-  if (!schedule) throw new FinanceCashError('not_found')
-  if (!schedule.nextOn || dayString(schedule.nextOn) !== command.expectedDate) throw new FinanceCashError('conflict')
-  if (command.action === 'stopSchedule') {
-    await tx.financeCashSchedule.update({ where: { id: schedule.id }, data: { nextOn: null } })
-    return schedule.id
-  }
-  if (command.expectedDate > today) throw new FinanceCashError('invalid')
-  const entry = await tx.financeCashEntry.create({ data: { scheduleId: schedule.id, bookedOn: schedule.nextOn,
-    bookId, accountId: schedule.accountId, amount: schedule.amount, description: schedule.description } })
-  const remaining = schedule.remaining === null ? null : schedule.remaining - 1
-  const next = nextCashDate(schedule.nextOn, schedule.startsOn, schedule.unit, schedule.interval)
-  await tx.financeCashSchedule.update({ where: { id: schedule.id }, data: { remaining,
-    nextOn: remaining === 0 || (schedule.endsOn && next > schedule.endsOn) || next.getUTCFullYear() > 9999 ? null : next } })
-  return entry.id
 }
 
 export async function matchCashLine(tx: Prisma.TransactionClient, bookId: string,

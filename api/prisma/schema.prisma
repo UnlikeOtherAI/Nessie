@@ -19159,11 +19159,26 @@ model FinanceCashSchedule {
   remaining   Int?
   interval    Int
   unit        String
+  state       String @default("active")
+  revision    Int @default(0)
+  shortMonth  String @default("lastDay") @map("short_month")
+  timeZone    String @default("UTC") @map("time_zone")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   entries     FinanceCashEntry[]
+  skips       FinanceCashScheduleSkip[]
   @@unique([accountId, id])
   @@index([bookId, nextOn, id])
   @@map("finance_cash_schedules")
+}
+
+model FinanceCashScheduleSkip {
+  scheduleId  String @map("schedule_id") @db.Uuid
+  date        DateTime @db.Date
+  description String
+  amount      Decimal @db.Decimal(21, 3)
+  schedule    FinanceCashSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  @@id([scheduleId, date])
+  @@map("finance_cash_schedule_skips")
 }
 
 /// Selected-team native economic namespace. No provider credential or human profile ownership.
