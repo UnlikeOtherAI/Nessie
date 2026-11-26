@@ -70,7 +70,7 @@
     "heading": "Jos jokin menee pieleen",
     "items": [
       "<strong>”Yhdistä Nessie uudelleen.”</strong> Sovellus on ollut 90 päivää käyttämättä yhteyttä, yhteys on peruttu tai kirjauduit ulos kaikkialta. Poista Nessie sovelluksesta ja lisää se uudelleen.",
-      "<strong>”Tämä yhteyspyyntö on vanhentunut tai siihen on jo vastattu.”</strong> Hyväksyntänäyttö odottaa kymmenen minuuttia. Aloita yhdistäminen uudelleen sovelluksesta.",
+      "<strong>”Tämä yhteyspyyntö on vanhentunut tai siihen on jo vastattu.”</strong> Hyväksyntänäyttö odottaa kymmenen minuuttia. Aloita yhdistäminen uudelleen sovelluksesta. Palaa Nessien suojausasetuksiin sulkemalla viesti.",
       "<strong>Työkalu sanoo, että oikeus puuttuu.</strong> Et valinnut sitä, kun salli sovelluksen. Peruuta yhteys ja yhdistä uudelleen valitsemalla se.",
       "<strong>”Tämä yhteys ei enää yllä tiimiin…”</strong> Olet poistunut siitä tiimistä. Yhteyden muut tiimit toimivat yhä; yhdistä uudelleen lisätäksesi se takaisin.",
       "Jos kirjautuminen epäonnistuu hyväksymisen jälkeen, aloita yhdistäminen uudelleen samasta sovelluksesta. Viimeistele Claude Coden kirjautuminen tietokoneella, jolla Claude Code on käynnissä."

@@ -70,7 +70,7 @@
     "heading": "Ef eitthvað fer úrskeiðis",
     "items": [
       "<strong>„Tengdu Nessie aftur.“</strong> Forritið hefur ekki notað tenginguna í 90 daga, tengingin var afturkölluð, eða þú skráðir þig út alls staðar. Fjarlægðu Nessie úr forritinu og bættu því við aftur.",
-      "<strong>„Þessi tengibeiðni er útrunnin eða var þegar svarað.“</strong> Samþykkjaskjárinn bíður í tíu mínútur. Byrjaðu að tengja aftur úr forritinu.",
+      "<strong>„Þessi tengibeiðni er útrunnin eða var þegar svarað.“</strong> Samþykkjaskjárinn bíður í tíu mínútur. Byrjaðu að tengja aftur úr forritinu. Lokaðu skilaboðunum til að fara aftur í öryggisstillingar Nessie.",
       "<strong>Verkfæri segir að heimild vanti.</strong> Þú hakaðir ekki við hana þegar þú leyfðir forritinu. Afturkallaðu tengingunni og tengdu aftur, og hakaðu við hana.",
       "<strong>„Þessi tenging nær ekki lengur til teymisins…“</strong> Þú yfirgafst það teymi. Hin teymi tengingarinnar halda áfram að virka; tengdu aftur til að bæta því við.",
       "Ef innskráning mistekst eftir samþykki skaltu hefja tenginguna aftur úr sama forriti. Fyrir Claude Code skaltu ljúka innskráningu á tölvunni sem keyrir Claude Code."

@@ -70,7 +70,7 @@
     "heading": "Ako nešto pođe po zlu",
     "items": [
       "<strong>„Ponovo povežite Nessie.“</strong> Aplikacija 90 dana nije koristila vezu, veza je opozvana ili ste se odjavili svuda. Uklonite Nessie iz aplikacije i dodajte ga ponovo.",
-      "<strong>„Ovaj zahtev za povezivanje je istekao ili je već odgovoreno.“</strong> Ekran za odobrenje čeka deset minuta. Ponovo počnite povezivanje iz aplikacije.",
+      "<strong>„Ovaj zahtev za povezivanje je istekao ili je već odgovoreno.“</strong> Ekran za odobrenje čeka deset minuta. Ponovo počnite povezivanje iz aplikacije. Zatvorite poruku da biste se vratili na bezbednosna podešavanja u Nessieju.",
       "<strong>Alat kaže da dozvola nedostaje.</strong> Niste je označili kada ste aplikaciji dozvolili pristup. Opozovite vezu i povežite se ponovo, označivši je.",
       "<strong>„Ova veza više ne može da dođe do tima…“</strong> Napustili ste taj tim. Ostali timovi u vezi i dalje rade; povežite se ponovo da ga vratite.",
       "Ako prijava nakon odobrenja ne uspe, ponovo pokrenite povezivanje iz iste aplikacije. Za Claude Code dovršite prijavu na računaru na kojem je pokrenut Claude Code."

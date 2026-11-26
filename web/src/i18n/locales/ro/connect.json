@@ -70,7 +70,7 @@
     "heading": "Dacă ceva nu merge",
     "items": [
       "<strong>„Conectați Nessie din nou.”</strong> Aplicația nu a folosit conexiunea timp de 90 de zile, conexiunea a fost revocată sau v-ați deconectat peste tot. Eliminați Nessie din aplicație și adăugați-l din nou.",
-      "<strong>„Această cerere de conexiune a expirat sau a fost deja răspunsă.”</strong> Ecranul de aprobare așteaptă zece minute. Începeți din nou conectarea din aplicație.",
+      "<strong>„Această cerere de conexiune a expirat sau a fost deja răspunsă.”</strong> Ecranul de aprobare așteaptă zece minute. Începeți din nou conectarea din aplicație. Închideți mesajul pentru a reveni la setările de securitate din Nessie.",
       "<strong>Un instrument spune că lipsește o permisiune.</strong> Nu ați bifat-o când ați permis aplicației. Revocați conexiunea și conectați-vă din nou, bifând-o.",
       "<strong>„This connection can no longer reach the team…”</strong> Ați părăsit acea echipă. Celelalte echipe ale conexiunii continuă să funcționeze; conectați din nou ca să o adăugați înapoi.",
       "Dacă autentificarea eșuează după aprobare, începeți din nou conectarea din aceeași aplicație. Pentru Claude Code, finalizați autentificarea pe computerul pe care rulează Claude Code."

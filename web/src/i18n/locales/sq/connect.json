@@ -70,7 +70,7 @@
     "heading": "Nëse diçka shkon keq",
     "items": [
       "<strong>“Lidheni sërish Nessie.”</strong> Aplikacioni nuk e ka përdorur lidhjen për 90 ditë, lidhja u shfuqizua, ose keni dalë kudo. Hiqeni Nessie nga aplikacioni dhe shtojeni sërish.",
-      "<strong>“Kjo kërkesë lidhjeje ka skaduar ose është përgjigjur tashmë.”</strong> Ekrani i miratimit pret dhjetë minuta. Nisni lidhjen sërish nga aplikacioni.",
+      "<strong>“Kjo kërkesë lidhjeje ka skaduar ose është përgjigjur tashmë.”</strong> Ekrani i miratimit pret dhjetë minuta. Nisni lidhjen sërish nga aplikacioni. Mbylleni mesazhin për t’u kthyer te cilësimet e sigurisë në Nessie.",
       "<strong>Një mjet thotë se mungon një leje.</strong> Nuk e shënuat kur e lejuat aplikacionin. Shfuqizoni lidhjen dhe lidheni sërish, duke e shënuar.",
       "<strong>“Kjo lidhje nuk mund të arrijë më ekipin…”</strong> E keni lënë atë ekip. Ekipet e tjera të lidhjes vazhdojnë të punojnë; lidheni sërish për ta shtuar përsëri.",
       "Nëse hyrja dështon pas miratimit, nisni përsëri lidhjen nga i njëjti aplikacion. Për Claude Code, përfundoni hyrjen në kompjuterin ku po ekzekutohet Claude Code."

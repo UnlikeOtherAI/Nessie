@@ -70,7 +70,7 @@
     "heading": "Si alguna cosa va malament",
     "items": [
       "<strong>«Torna a connectar Nessie.»</strong> L'aplicació ha passat 90 dies sense usar la connexió, s'ha revocat la connexió, o has tancat la sessió a tot arreu. Treu Nessie de l'aplicació i afegeix-lo de nou.",
-      "<strong>«Aquesta sol·licitud de connexió ha caducat o ja s'ha respost.»</strong> La pantalla d'aprovació espera deu minuts. Torna a començar la connexió des de l'aplicació.",
+      "<strong>«Aquesta sol·licitud de connexió ha caducat o ja s'ha respost.»</strong> La pantalla d'aprovació espera deu minuts. Torna a començar la connexió des de l'aplicació. Tanca el missatge per tornar a la configuració de seguretat de Nessie.",
       "<strong>Una eina diu que falta un permís.</strong> No el vas marcar quan vas permetre l'aplicació. Revoca la connexió i torna a connectar, marcant-lo.",
       "<strong>«Aquesta connexió ja no pot arribar a l'equip…»</strong> Vas deixar aquest equip. Les altres connexions de l'equip continuen funcionant; torna a connectar per afegir-lo de nou.",
       "Si l’inici de sessió falla després de l’aprovació, torna a iniciar la connexió des de la mateixa aplicació. Per a Claude Code, completa l’inici de sessió a l’ordinador on s’executa Claude Code."

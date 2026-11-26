@@ -136,17 +136,19 @@ type SelectTab = (next: 'programs') => void
 const useProgramsArrival = (name: 'authorize' | 'code', tab: string, selectTab: SelectTab) => {
   const location = useLocation()
   const linked = useConsumedIntent(name)
+  const stripPending = stripIntentParams(location.search, [name]) !== location.search
   const arrival = useRef(0)
   const [offeredSerial, setOfferedSerial] = useState(0)
   useEffect(() => {
     if (!linked.value || linked.serial === arrival.current) return
     // The intent's replacing strip settles before the tab writes its own URL state.
-    if (stripIntentParams(location.search, [name]) !== location.search) return
+    if (stripPending) return
     arrival.current = linked.serial
     if (tab !== 'programs') selectTab('programs')
-  }, [linked.serial, linked.value, location.search, name, selectTab, tab])
+  }, [linked.serial, linked.value, selectTab, stripPending, tab])
   return {
-    linked: offeredSerial === linked.serial ? { serial: linked.serial, value: null } : linked,
+    hasLink: stripPending || linked.serial > 0,
+    linked: stripPending || offeredSerial === linked.serial ? { serial: linked.serial, value: null } : linked,
     onOffered: setOfferedSerial,
   }
 }
@@ -216,7 +218,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
     <SessionDocumentPublicLinkSettings />
   </SettingsPanel>
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} host={host}
+    {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} hasAuthorizationLink={authorizing.hasLink} host={host}
       linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
       onLinkedOffered={pairing.onOffered}
       // Inside Admin a credential opens beside the page it came from, not in Your settings.

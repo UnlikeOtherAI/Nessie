@@ -70,7 +70,7 @@
     "heading": "Kui midagi läheb valesti",
     "items": [
       "<strong>„Ühenda Nessie uuesti.“</strong> Rakendus ei kasutanud ühendust 90 päeva, ühendus tühistati või logisid kõikjalt välja. Eemalda Nessie rakendusest ja lisa see uuesti.",
-      "<strong>„See ühendustaotlus on aegunud või juba vastatud.“</strong> Kinnitusekraan ootab kümme minutit. Alusta ühendamist uuesti rakendusest.",
+      "<strong>„See ühendustaotlus on aegunud või juba vastatud.“</strong> Kinnitusekraan ootab kümme minutit. Alusta ühendamist uuesti rakendusest. Nessie turvaseadete juurde naasmiseks sulgege teade.",
       "<strong>Tööriist ütleb, et luba puudub.</strong> Sa ei märkinud seda, kui lubasid rakenduse. Tühista ühendus ja ühenda uuesti, märkides selle.",
       "<strong>„See ühendus ei saa enam meeskonnani jõuda…“</strong> Lahkusid sellest meeskonnast. Ühenduse teised meeskonnad töötavad edasi; lisa see tagasi, ühendades uuesti.",
       "Kui sisselogimine pärast kinnitamist ebaõnnestub, alustage ühendamist uuesti samast rakendusest. Claude Code’i puhul lõpetage sisselogimine arvutis, kus Claude Code töötab."

@@ -70,7 +70,7 @@
     "heading": "Se qualcosa va storto",
     "items": [
       "<strong>«Ricollega Nessie.»</strong> L’app non ha usato il collegamento per 90 giorni, il collegamento è stato revocato, oppure hai effettuato l’uscita ovunque. Rimuovi Nessie dall’app e aggiungilo di nuovo.",
-      "<strong>«Questa richiesta di collegamento è scaduta o è già stata risposta.»</strong> La schermata di approvazione attende dieci minuti. Ricomincia il collegamento dall’app.",
+      "<strong>«Questa richiesta di collegamento è scaduta o è già stata risposta.»</strong> La schermata di approvazione attende dieci minuti. Ricomincia il collegamento dall’app. Chiudi il messaggio per tornare alle impostazioni di sicurezza di Nessie.",
       "<strong>Uno strumento dice che manca un permesso.</strong> Non lo hai selezionato quando hai consentito l’app. Revoca il collegamento e ricollegati, selezionandolo.",
       "<strong>«Questo collegamento non può più raggiungere il team…»</strong> Hai lasciato quel team. Gli altri team del collegamento continuano a funzionare; ricollegati per aggiungerlo di nuovo.",
       "Se l’accesso non riesce dopo l’approvazione, avvia di nuovo la connessione dalla stessa app. Per Claude Code, completa l’accesso sul computer su cui è in esecuzione Claude Code."

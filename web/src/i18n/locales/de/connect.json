@@ -70,7 +70,7 @@
     "heading": "Wenn etwas schiefgeht",
     "items": [
       "<strong>„Verbinden Sie Nessie erneut.“</strong> Die App hat die Verbindung 90 Tage lang nicht genutzt, die Verbindung wurde widerrufen, oder Sie haben sich überall abgemeldet. Entfernen Sie Nessie in der App und fügen Sie es erneut hinzu.",
-      "<strong>„Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet.“</strong> Der Zustimmungsbildschirm wartet zehn Minuten. Starten Sie das Verbinden in der App erneut.",
+      "<strong>„Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet.“</strong> Der Zustimmungsbildschirm wartet zehn Minuten. Starten Sie das Verbinden in der App erneut. Schließen Sie die Meldung, um zu den Sicherheitseinstellungen in Nessie zurückzukehren.",
       "<strong>Ein Werkzeug meldet, dass eine Berechtigung fehlt.</strong> Sie haben sie beim Zulassen der App nicht angekreuzt. Widerrufen Sie die Verbindung und verbinden Sie erneut, diesmal mit dem Häkchen.",
       "<strong>„Diese Verbindung kann das Team nicht mehr erreichen …“</strong> Sie haben dieses Team verlassen. Die übrigen Teams der Verbindung funktionieren weiter; verbinden Sie erneut, um es wieder aufzunehmen.",
       "Wenn die Anmeldung nach der Genehmigung fehlschlägt, starten Sie die Verbindung erneut in derselben App. Schließen Sie bei Claude Code die Anmeldung auf dem Computer ab, auf dem Claude Code läuft."

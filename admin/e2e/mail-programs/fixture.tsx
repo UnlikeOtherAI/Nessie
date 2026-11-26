@@ -31,7 +31,11 @@ const SUPPORT = id(4)
 const CREDENTIAL = id(5)
 const stamp = '2026-11-20T10:00:00Z'
 const inFurtherTeam = surface === 'oauth-team'
+const expired = surface === 'oauth-expired'
+const oauthRequest = id(6)
 const calls: { path: string; body?: unknown; method: string }[] = []
+let releaseResume!: () => void
+const resumeReady = new Promise<void>((resolve) => { releaseResume = resolve })
 
 const choices = (team: string) => team === SALES ? [
   { source: 'gmail', accountId: id(11), label: 'Work', address: 'dana@northwind.example', scope: 'personal',
@@ -56,7 +60,10 @@ const credentialScopes = ['boards_read', 'clients_read', 'mail_read']
 const client = {
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/mcp/agent-access/authorization/in-progress') return { requestId: null }
+    if (path === '/api/mcp/agent-access/authorization/in-progress') {
+      if (expired) await resumeReady
+      return { requestId: expired || inFurtherTeam ? oauthRequest : null }
+    }
     if (path === '/api/mcp/agent-access/credentials') return { credentials: [credential(credentialScopes)] }
     if (path === '/api/mcp/agent-access/org-credentials') {
       return { discoveryComplete: !params.has('incomplete'), credentials: [{ ...credential(credentialScopes), user: { displayName: 'Dana Novak', id: id(9) } }] }
@@ -71,6 +78,7 @@ const client = {
         requestedScopes: ['boards_read', 'clients_read', 'mail_read'] }
     }
     if (path.startsWith('/api/mcp/agent-access/authorization?')) {
+      if (expired) throw new ApiClientError('Expired request', 'AUTHORIZATION_REQUEST_INVALID', 404)
       return { clientName: 'Claude', credentialExpiresAt: '2027-02-20T10:00:00Z', lastsWhileUsed: true,
         redirectHost: 'claude.ai', requestedScopes: ['boards_read', 'clients_read', 'mail_read'],
         ...(inFurtherTeam ? { progress: { homeTeamRefs: [SALES], mailRead: true,
@@ -123,7 +131,7 @@ const session = {
   switchUoaTeam: async (target: unknown) => { switches.push(target) },
   token: null,
 } as unknown as AuthSessionContextValue
-Object.assign(window, { mailPrograms: { calls, switches } })
+Object.assign(window, { mailPrograms: { calls, releaseResume, switches } })
 
 const Probe = () => {
   useTrackLocationKey()
@@ -137,8 +145,9 @@ const entry = {
   'org-credential': `/admin/security/programs/${CREDENTIAL}`,
   device: '/settings/security?tab=programs&code=MAIL2345',
   mail: '/mail',
-  oauth: '/settings/security?tab=programs&authorize=request-mail',
-  'oauth-team': '/settings/security?tab=programs&authorize=request-mail',
+  oauth: `/settings/security?authorize=${oauthRequest}`,
+  'oauth-expired': `/settings/security?tab=programs&authorize=${oauthRequest}`,
+  'oauth-team': '/settings/security?tab=programs',
 }[surface] ?? '/'
 
 const Surface = () => {

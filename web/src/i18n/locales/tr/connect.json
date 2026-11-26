@@ -70,7 +70,7 @@
     "heading": "Bir şey ters giderse",
     "items": [
       "<strong>“Nessie’yi yeniden bağlayın.”</strong> Uygulama bağlantıyı 90 gün kullanmadı, bağlantı iptal edildi ya da her yerden oturumunuzu kapattınız. Uygulamadan Nessie’yi kaldırın ve yeniden ekleyin.",
-      "<strong>“Bu bağlantı isteğinin süresi doldu ya da zaten yanıtlandı.”</strong> Onay ekranı on dakika bekler. Uygulamadan yeniden bağlanmaya başlayın.",
+      "<strong>“Bu bağlantı isteğinin süresi doldu ya da zaten yanıtlandı.”</strong> Onay ekranı on dakika bekler. Uygulamadan yeniden bağlanmaya başlayın. Nessie’deki güvenlik ayarlarına dönmek için mesajı kapatın.",
       "<strong>Bir araç bir iznin eksik olduğunu söyler.</strong> Uygulamaya izin verdiğinizde onu işaretlemediniz. Bağlantıyı iptal edin ve onu işaretleyerek yeniden bağlanın.",
       "<strong>“Bu bağlantı artık ekibe ulaşamıyor…”</strong> O ekipten ayrıldınız. Bağlantının diğer ekipleri çalışmaya devam eder; geri eklemek için yeniden bağlanın.",
       "Onaydan sonra oturum açma başarısız olursa aynı uygulamadan bağlantıyı yeniden başlatın. Claude Code için oturum açmayı Claude Code’un çalıştığı bilgisayarda tamamlayın."

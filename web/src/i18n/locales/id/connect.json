@@ -70,7 +70,7 @@
     "heading": "Jika ada yang salah",
     "items": [
       "<strong>“Hubungkan Nessie lagi.”</strong> Aplikasi tidak menggunakan koneksi selama 90 hari, koneksinya dicabut, atau Anda keluar di semua tempat. Hapus Nessie dari aplikasi dan tambahkan lagi.",
-      "<strong>“Permintaan koneksi ini sudah kedaluwarsa atau sudah dijawab.”</strong> Layar persetujuan menunggu sepuluh menit. Mulai menghubungkan lagi dari aplikasi.",
+      "<strong>“Permintaan koneksi ini sudah kedaluwarsa atau sudah dijawab.”</strong> Layar persetujuan menunggu sepuluh menit. Mulai menghubungkan lagi dari aplikasi. Tutup pesan untuk kembali ke pengaturan keamanan di Nessie.",
       "<strong>Sebuah alat menyebutkan izin tidak ada.</strong> Anda tidak mencentangnya saat mengizinkan aplikasi. Cabut koneksi dan hubungkan lagi, dengan mencentangnya.",
       "<strong>“Koneksi ini tidak lagi dapat menjangkau tim…”</strong> Anda sudah keluar dari tim itu. Tim lain dalam koneksi tetap berfungsi; hubungkan lagi untuk menambahkannya kembali.",
       "Jika proses masuk gagal setelah persetujuan, mulai koneksi lagi dari aplikasi yang sama. Untuk Claude Code, selesaikan proses masuk di komputer yang menjalankan Claude Code."
