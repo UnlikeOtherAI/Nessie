@@ -1,6 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { FinanceClientRef, FinanceNativeDocument, FinanceMoney } from '@nessie/schemas'
-import { FINANCE_CURRENCY_PRECISION } from '@nessie/schemas'
+import type { FinanceClientRef, FinanceNativeDocument } from '@nessie/schemas'
+export { formatFinanceDisplayMoney as nativeDocumentMoney } from '../finance-display-money'
 import { NativeDocumentSnapshotSchema, type NativeDocumentSnapshot, type NativeDocumentKind,
   type NativeDocumentPoint } from './contracts'
 
@@ -15,15 +15,6 @@ export const nativeDocumentFailure = (error: unknown): NativeDocumentFailure => 
   if (error.code && ['FINANCE_NATIVE_READ_INVALID_REQUEST', 'FINANCE_NATIVE_READ_INVALID_CURSOR',
     'FINANCE_NATIVE_READ_INVALID_BOUNDARY'].includes(error.code)) return 'invalidRoute'
   return 'unavailable'
-}
-/** Exact decimal formatting: no financial amount is converted to a JavaScript number. */
-export const nativeDocumentMoney = (money: FinanceMoney, locale: string): string => {
-  const [whole = '0', fraction = ''] = money.amount.split('.')
-  const precision = FINANCE_CURRENCY_PRECISION[money.currency]
-  const parts = new Intl.NumberFormat(locale, { minimumFractionDigits: 1 }).formatToParts(1.1)
-  const decimal = parts.find(part => part.type === 'decimal')?.value ?? '.'
-  return new Intl.NumberFormat(locale).format(BigInt(whole))
-    + (precision ? decimal + fraction.padEnd(precision, '0') : '') + ' ' + money.currency
 }
 export const nativeDocumentDate = (value: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value))

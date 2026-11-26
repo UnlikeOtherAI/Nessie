@@ -10,7 +10,8 @@ import { SettlementAttemptSchema, type SettlementAttempt } from '../../../../fac
 import type { useSettlementJournal } from '../../../../facades/finance-native-settlements/useSettlementJournal'
 import { useSettlementBinding } from '../../../../facades/finance-native-settlements/provider'
 import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
+import { FinanceFieldControl } from '../FinanceFieldControl'
+import { settlementFormPresentation, settlementReviewPresentation } from '../../../../facades/finance-native-settlements/presentation'
 import { Dialog } from '../../../shared/Dialog'
 import { Section } from '../../../shared/PageBody'
 import { SettlementState } from './SettlementState'
@@ -51,14 +52,16 @@ export const SettlementActionForm = ({ mode, context, current, source, invoiceId
     else { setProblem(null); setReady(true) }
   }
   const active = () => canUse() && context.effects === 'admitted' && context.actions.includes(mode)
-  const field = (name: 'amount' | 'currency' | 'date' | 'payerDescription' | 'reason' | 'disputedAmount',
-    type: 'text' | 'date' = 'text') => <FormField label={t('fields.' + name)}>
-    <Input value={buffer[name]} type={type} inputMode={name === 'amount' || name === 'disputedAmount' ? 'decimal' : undefined}
-      maxLength={name === 'currency' ? 3 : name === 'amount' || name === 'disputedAmount' ? 100 : 500}
-      onChange={event => edit({ [name]: event.target.value })} />
-  </FormField>
-  const title = t('actions.' + mode)
-  return <Section title={title}>
+  const currency = current?.capacity.available.currency
+  const model = settlementFormPresentation(mode, buffer, { active: active(), ready,
+    blocked: Boolean(journal.pending) || journal.busy || reviewing,
+    clientPicker: Boolean(binding?.selectors.clientPicker),
+    evidencePicker: Boolean(binding?.selectors.evidencePicker), currency, problem,
+  }, t)
+  const confirmation = review && active() ? settlementReviewPresentation(mode, review.words, currency,
+    destinationLabel, journal.busy, t) : null
+  const changeField = (id: string, value: string) => edit({ [id]: value })
+  return <Section title={model.title}>
     <form className="grid min-w-0 gap-4" data-nessie-private onSubmit={event => {
       event.preventDefault()
       if (!active() || !ready || journal.pending || journal.busy || reviewing) return
@@ -86,39 +89,44 @@ export const SettlementActionForm = ({ mode, context, current, source, invoiceId
         finally { if (unchanged()) setReviewing(false) }
       })()
     }}>
-      {mode === 'settlement.record' ? <>
-        <FormField label={t('fields.debtor')}><div className="flex flex-wrap items-center gap-3">
-          <span>{buffer.debtor?.label ?? t('missingDebtor')}</span>
+      {model.parties ? <>
+        <FormField label={model.parties.debtor.label}><div className="flex flex-wrap items-center gap-3">
+          <span>{model.parties.debtor.value}</span>
           <button type="button" className="admin-button admin-button-secondary min-h-11"
-            disabled={!binding?.selectors.clientPicker || !active()} onClick={() => setPicker('debtor')}>
-            {t('chooseDebtor')}</button>
+            disabled={model.parties.debtor.choose.disabled} onClick={() => setPicker('debtor')}>
+            {model.parties.debtor.choose.label}</button>
         </div></FormField>
-        <FormField label={t('fields.payer')}><div className="flex flex-wrap items-center gap-3">
-          <span>{buffer.payer?.label ?? t('unlinkedPayer')}</span>
-          {binding?.selectors.clientPicker ? <button type="button" className="admin-button admin-button-secondary min-h-11"
-            disabled={!active()} onClick={() => setPicker('payer')}>{t('choosePayer')}</button> : null}
-          {buffer.payer ? <button type="button" className="admin-button admin-button-secondary min-h-11"
-            onClick={() => edit({ payer: null })}>{t('unlinkPayer')}</button> : null}
+        <FormField label={model.parties.payer.label}><div className="flex flex-wrap items-center gap-3">
+          <span>{model.parties.payer.value}</span>
+          {model.parties.payer.choose ? <button type="button" className="admin-button admin-button-secondary min-h-11"
+            disabled={model.parties.payer.choose.disabled} onClick={() => setPicker('payer')}>
+            {model.parties.payer.choose.label}</button> : null}
+          {model.parties.payer.unlink ? <button type="button" className="admin-button admin-button-secondary min-h-11"
+            onClick={() => edit({ payer: null })}>{model.parties.payer.unlink.label}</button> : null}
         </div></FormField>
-        {field('payerDescription')}
+        <FinanceFieldControl field={model.parties.description} change={changeField} />
       </> : null}
-      {mode !== 'allocation.reverse' ? <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        {field('amount')}{mode === 'settlement.record' ? field('currency')
-          : <p className="self-end py-2">{current?.capacity.available.currency}</p>}
+      {model.amount ? <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <FinanceFieldControl field={model.amount.value} change={changeField} />
+        {typeof model.amount.currency === 'object' ? <FinanceFieldControl field={model.amount.currency}
+          change={changeField} />
+          : <p className="self-end py-2">{model.amount.currency}</p>}
       </div> : null}
-      {field('date', 'date')}
-      {mode === 'allocation.reverse' ? <>{field('reason')}<p>{t('fullReversal')}</p></> : null}
-      {mode === 'allocation.create' ? <>{field('disputedAmount')}<p>{t('unknownDispute')}</p></> : null}
-      {mode === 'settlement.record' || mode === 'refund.record' ? <FormField label={t('fields.evidence')}>
-        <div className="flex flex-wrap items-center gap-3"><span>{buffer.evidence?.label ?? t('missingEvidence')}</span>
+      <FinanceFieldControl field={model.date} change={changeField} />
+      {model.reason ? <><FinanceFieldControl field={model.reason.field} change={changeField} />
+        <p>{model.reason.notice}</p></> : null}
+      {model.dispute ? <><FinanceFieldControl field={model.dispute.field} change={changeField} />
+        <p>{model.dispute.notice}</p></> : null}
+      {model.evidence ? <FormField label={model.evidence.label}>
+        <div className="flex flex-wrap items-center gap-3"><span>{model.evidence.value}</span>
           <button type="button" className="admin-button admin-button-secondary min-h-11"
-            disabled={!binding?.selectors.evidencePicker || !active()} onClick={() => setPicker('evidence')}>
-            {t('chooseEvidence')}</button>
+            disabled={model.evidence.choose.disabled} onClick={() => setPicker('evidence')}>
+            {model.evidence.choose.label}</button>
         </div>
       </FormField> : null}
-      {problem ? <SettlementState state={problem} /> : null}
+      {model.problem ? <SettlementState state={model.problem} /> : null}
       <button type="submit" className="admin-button admin-button-primary min-h-11 justify-self-start"
-        disabled={!ready || !active() || Boolean(journal.pending) || journal.busy || reviewing}>{t('review')}</button>
+        disabled={model.review.disabled}>{model.review.label}</button>
     </form>
     {picker === 'evidence' ? binding?.selectors.evidencePicker?.({ onClose: () => setPicker(null),
       onSelect: selection => { if (active()) { edit({ evidence: selection }); setPicker(null) } } }) : null}
@@ -128,25 +136,17 @@ export const SettlementActionForm = ({ mode, context, current, source, invoiceId
           || selection.reference.teamId !== context.teamId) return
         edit({ [picker]: selection }); setPicker(null)
       } }) : null}
-    {review && active() ? <Dialog open title={t('reviewTitle')} onClose={() => setReview(null)}>
+    {confirmation && review ? <Dialog open title={confirmation.title} onClose={() => setReview(null)}>
       <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-nessie-private>
-        <p>{title}</p>
-        {destinationLabel ? <p>{t('destination')}: {destinationLabel}</p> : null}
-        {mode === 'settlement.record' ? <><p>{t('fields.debtor')}: {review.words.debtor?.label}</p>
-          <p>{t('fields.payer')}: {review.words.payerDescription}</p></> : null}
-        {mode !== 'allocation.reverse' ? <p>{review.words.amount} {mode === 'settlement.record'
-          ? review.words.currency : current?.capacity.available.currency}</p> : <p>{t('fullReversal')}</p>}
-        <p>{t('fields.date')}: {review.words.date}</p>
-        {mode === 'allocation.reverse' ? <p>{review.words.reason}</p> : null}
-        {mode === 'allocation.create' ? <p>{t('fields.disputedAmount')}: {review.words.disputedAmount === ''
-          ? t('notKnown') : review.words.disputedAmount + ' ' + current?.capacity.available.currency}</p> : null}
-        {review.words.evidence && (mode === 'settlement.record' || mode === 'refund.record')
-          ? <p>{t('fields.evidence')}: {review.words.evidence.label} · {review.words.evidence.evidence.reference}</p> : null}
-        <p>{t(mode === 'allocation.create' ? 'allocationMeaning' : mode === 'allocation.reverse'
-          ? 'reversalMeaning' : mode === 'refund.record' ? 'refundMeaning' : 'recordMeaning')}</p>
-        <button type="button" className="admin-button admin-button-primary min-h-11" disabled={journal.busy}
+        <p>{confirmation.action}</p>
+        {confirmation.facts.map(fact => <p key={fact.label}>{fact.label}: {fact.value}</p>)}
+        <p>{confirmation.amount}</p>
+        {confirmation.reason ? <p>{confirmation.reason}</p> : null}
+        {confirmation.details.map(fact => <p key={fact.label}>{fact.label}: {fact.value}</p>)}
+        <p>{confirmation.meaning}</p>
+        <button type="button" className="admin-button admin-button-primary min-h-11" disabled={confirmation.confirm.disabled}
           onClick={() => { if (!active()) return
-            void journal.submit(review.attempt).then(() => setReview(null)) }}>{t('confirm')}</button>
+            void journal.submit(review.attempt).then(() => setReview(null)) }}>{confirmation.confirm.label}</button>
       </div>
     </Dialog> : null}
   </Section>

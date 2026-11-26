@@ -132,6 +132,13 @@ test('a held response cannot publish acceptance into a retired team context', as
     f.release(); await act(async () => task!)
     assert.equal(f.editor.draft.draft.receipt, null)
     assert.equal(f.editor.active, false)
+    await act(async () => f.editor.refresh())
+    await f.flush()
+    assert.equal(f.editor.discovery.data, undefined)
+    await act(async () => f.readmit())
+    await f.waitFor(() => f.editor.active)
+    assert.equal(f.editor.draft.draft.receipt, null)
+    assert.equal(f.writes.length, 1)
   } finally { await f.close() }
 })
 

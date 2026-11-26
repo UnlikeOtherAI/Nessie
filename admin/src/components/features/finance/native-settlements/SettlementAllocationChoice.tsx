@@ -7,8 +7,8 @@ import { readSettlementDocuments, readSettlementInvoice, snapshotOfPoint } from 
 import type { SettlementContext, SettlementSourceRead } from '../../../../facades/finance-native-settlements/contracts'
 import type { useSettlementJournal } from '../../../../facades/finance-native-settlements/useSettlementJournal'
 import { Section } from '../../../shared/PageBody'
-import { FormField } from '../../../shared/FormField'
-import { Select } from '../../../shared/FormControls'
+import { FinanceFieldControl } from '../FinanceFieldControl'
+import { settlementInvoiceChoicePresentation } from '../../../../facades/finance-native-settlements/presentation'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { SettlementActionForm } from './SettlementActionForm'
 import { SettlementState } from './SettlementState'
@@ -17,7 +17,7 @@ export const SettlementAllocationChoice = ({ context, source, current, journal, 
   context: SettlementContext; source: FinanceNativeAllocationSource; current: SettlementSourceRead;
   journal: ReturnType<typeof useSettlementJournal>; canUse: () => boolean
 }) => {
-  const { t } = useTranslation('financeNativeSettlements'); const binding = useSettlementBinding()!
+  const { t, i18n } = useTranslation('financeNativeSettlements'); const binding = useSettlementBinding()!
   const [trail, setTrail] = useState<string[]>([])
   const [invoiceId, setInvoiceId] = useState('')
   const snapshot = snapshotOfPoint(current.coverage.point)
@@ -28,20 +28,13 @@ export const SettlementAllocationChoice = ({ context, source, current, journal, 
   const invoice = useFinancePageRead(['native-allocation-invoice', snapshot, invoiceId], async () =>
     readSettlementInvoice(await binding.adapter.getInvoiceBalance({ snapshot, invoiceId }),
       context, invoiceId, current), Boolean(invoiceId) && page.canUse() && canUse())
-  const choices = page.data?.documents.filter(document => document.kind === 'invoice'
-    && document.calculation.currency === current.compatibility.currency
-    && document.authority.issuer.issuerId === current.compatibility.authority.issuer.issuerId) ?? []
-  return <Section title={t('chooseInvoice')}>
-    <p>{t('allocationChoice')}</p>
+  const model = settlementInvoiceChoicePresentation(page.data?.documents ?? [], current, invoiceId, i18n.language, t)
+  return <Section title={model.title}>
+    <p>{model.description}</p>
     {page.isError ? <SettlementState state="unavailable" retry={page.refetch} /> : !page.data
       ? <SettlementState state="pending" /> : <>
-        <FormField label={t('invoice')}><Select value={invoiceId} onChange={event => setInvoiceId(event.target.value)}>
-          <option value="">{t('chooseInvoice')}</option>
-          {choices.map(document => <option key={document.id} value={document.id}>
-            {document.number} · {document.calculation.grossAmount} {document.calculation.currency}
-          </option>)}
-        </Select></FormField>
-        {!choices.length ? <p>{t('noInvoices')}</p> : null}
+        <FinanceFieldControl field={model.field} change={(_, id) => setInvoiceId(id)} />
+        {model.empty ? <p>{model.empty}</p> : null}
         <PaginationFooter canNext={Boolean(page.data.nextCursor)} canPrevious={trail.length > 0}
           label="" page={trail.length} pageCount={trail.length + (page.data.nextCursor ? 2 : 1)}
           pageSize={25} showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {

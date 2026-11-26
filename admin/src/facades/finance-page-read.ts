@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
-import { readTeamContentContext, subscribeTeamContent, runInTeamContent, isCurrentTeamContent } from '../lib/team-content-context'
+import { readTeamContentContext, subscribeTeamContent, runInAdmittedTeamContent, isCurrentTeamContent } from '../lib/team-content-context'
 import { financeClientKeys } from './finance-clients/keys'
 import { FINANCE_CLIENT_LEASE_MS, financeLeaseValid } from './finance-clients/model'
 
@@ -44,26 +44,27 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
       window.removeEventListener('focus', retire)
     }
   }, [])
+  const admitted = admission.enabled && enabled && visible && !covered && content.key !== null
   const query = useQuery({
     queryKey: financeClientKeys.page(admission.identity, key, boundary, cycle),
-    enabled: admission.enabled && enabled && visible && !covered,
+    enabled: admitted,
     gcTime: 0, staleTime: 0, retry: false, placeholderData: undefined,
     refetchOnWindowFocus: false, refetchOnReconnect: true,
     queryFn: async ({ signal }) => {
       const started = generation.current.value
       const requestedAt = Date.now()
-      const value = await runInTeamContent(content, load)
+      const value = await runInAdmittedTeamContent(content, load)
       if (signal.aborted || started !== generation.current.value || document.visibilityState === 'hidden'
         || !financeLeaseValid(requestedAt, Date.now(), requestedAt))
         throw new DOMException('Retired Finance read', 'AbortError')
       return { value, receivedAt: requestedAt }
     },
   })
-  const data = admission.enabled && enabled && visible && !covered && !query.isError
+  const data = admitted && !query.isError
     && financeLeaseValid(query.data?.receivedAt ?? 0, Date.now(), minimum.current)
     ? query.data?.value : undefined
   const readGeneration = generation.current.value
-  const canUse = () => Boolean(data && lifetime.current.mounted && admission.enabled && enabled && !covered && visible
+  const canUse = () => Boolean(data && lifetime.current.mounted && admitted
     && document.visibilityState !== 'hidden' && generation.current.value === readGeneration
     && isCurrentTeamContent(content)
     && financeLeaseValid(query.data?.receivedAt ?? 0, Date.now(), minimum.current))

@@ -1,3 +1,4 @@
+import { settlementFormPresentation, settlementReviewPresentation } from '../src/facades/finance-native-settlements/presentation'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { ApiClient } from '@nessie/client-core'
@@ -157,4 +158,19 @@ test('actual transport grants never enable effects while canonical context says 
   assert.deepEqual(paths, ['/api/finance/native/context'])
   await assert.rejects(async () => adapter.reviewFinanceNativeSettlement(buildSettlementRecord(f.buffer, f.context)))
   assert.deepEqual(paths, ['/api/finance/native/context'], 'No invented review endpoint or raw-record fallback')
+})
+
+test('settlement review exposes selected facts and action state without serializing the attempt', async () => {
+  const f = await setup()
+  const model = settlementFormPresentation('settlement.record', f.buffer, {
+    active: false, ready: true, blocked: false, clientPicker: true, evidencePicker: true, problem: null,
+  }, key => key)
+  assert.equal(model.review.disabled, true)
+  assert.equal(model.parties?.debtor.choose.disabled, true)
+  assert.equal(model.evidence?.choose.disabled, true)
+  assert.equal(model.amount?.value.value, '10.00')
+  const review = settlementReviewPresentation('settlement.record', f.buffer, undefined, undefined, true, key => key)
+  assert.equal(review.confirm.disabled, true)
+  assert.equal(review.amount, '10.00 GBP')
+  assert.equal(JSON.stringify(review).includes(f.buffer.evidence.evidence.sourceKey), false)
 })
