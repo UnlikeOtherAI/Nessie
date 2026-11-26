@@ -34,40 +34,58 @@ export async function readCashAccounts(db: Prisma.TransactionClient, bookId: str
   return { total: await db.financeCashAccount.count({ where }), rows }
 }
 
-const movementLinks = {
-  account: { select: { name: true, currency: true } },
+const movementLinkState = {
   matchedLine: { select: { id: true } },
+  reversedBy: { select: { id: true } },
+} as const
+const linkedLeg = {
+  id: true, scheduleId: true, transferKey: true, account: { select: { name: true } },
+  reverses: { select: { scheduleId: true } }, ...movementLinkState,
+} as const
+const movementLinks = {
+  ...movementLinkState,
+  transferFeeFor: { select: linkedLeg },
+  account: { select: { name: true, currency: true } },
   supplier: { select: { name: true } },
   reverses: { select: { receiptId: true, scheduleId: true } },
-  reversedBy: { select: { id: true } },
 } as const
 
 async function movementRows(db: Prisma.TransactionClient, bookId: string,
   rows: Prisma.FinanceCashEntryGetPayload<{ include: typeof movementLinks }>[]): Promise<FinanceCashRow[]> {
-  const keys = [...new Set(rows.flatMap(row => row.transferKey ? [row.transferKey] : []))]
+  const keys = [...new Set(rows.flatMap(row => {
+    const key = row.transferKey ?? row.transferFeeFor?.transferKey
+    return key ? [key] : []
+  }))]
   const pairedRows = keys.length ? await db.financeCashEntry.findMany({
     where: { bookId, transferKey: { in: keys } },
-    select: { id: true, transferKey: true, account: { select: { name: true } },
-      matchedLine: { select: { id: true } }, reversedBy: { select: { id: true } } },
+    select: { ...linkedLeg, transferFee: { select: { id: true, ...movementLinkState } } },
   }) : []
   const pairs = new Map<string, typeof pairedRows>()
   for (const row of pairedRows) {
     if (row.transferKey) pairs.set(row.transferKey, [...pairs.get(row.transferKey) ?? [], row])
   }
   return rows.map(row => {
-    const other = row.transferKey ? pairs.get(row.transferKey)?.find(leg => leg.id !== row.id) : undefined
+    const key = row.transferKey ?? row.transferFeeFor?.transferKey
+    const group = key ? pairs.get(key) : undefined
+    const other = row.transferKey ? group?.find(leg => leg.id !== row.id) : row.transferFeeFor
+    const fee = group?.find(leg => leg.transferFee)?.transferFee
+    const scheduled = group?.find(leg => leg.scheduleId || leg.reverses?.scheduleId)
     const receiptId = row.receiptId ?? row.reverses?.receiptId
-    const kind = row.reversesId ? 'reversal' : row.reversedBy ? 'reversed' : row.transferKey ? 'transfer' : 'entry'
+    const kind = row.reversesId ? 'reversal' : row.reversedBy ? 'reversed' : row.transferKey ? 'transfer' : row.transferFeeForId ? 'transferFee' : 'entry'
     return {
       id: row.id, title: row.description, date: dayString(row.bookedOn),
       account: row.account.name, accountId: row.accountId, reference: row.supplier?.name,
       matched: Boolean(row.matchedLine), statementLineId: row.matchedLine?.id,
       ...amountWithCurrency(row.account.currency, row.amount),
-      kind, receiptId: receiptId ?? undefined, scheduleId: row.scheduleId ?? row.reverses?.scheduleId ?? undefined,
-      transferAccount: other?.account.name, transferEntryId: other?.id,
+      kind, receiptId: receiptId ?? undefined, scheduleId: row.scheduleId ?? row.reverses?.scheduleId
+        ?? scheduled?.scheduleId ?? scheduled?.reverses?.scheduleId ?? undefined,
+      transferAccount: row.transferKey ? other?.account.name : undefined,
+      transferEntryId: row.transferKey ? other?.id : undefined,
+      transferFeeId: row.transferKey ? fee?.id : undefined, transferFeeForId: row.transferFeeForId ?? undefined,
       reversesId: row.reversesId ?? undefined, reversedById: row.reversedBy?.id,
       canReverse: !receiptId && !row.reversesId && !row.reversedBy && !row.matchedLine
-        && (!row.transferKey || Boolean(other && !other.matchedLine && !other.reversedBy)),
+        && (!key || Boolean(group?.length === 2 && other
+          && !group.some(leg => leg.matchedLine || leg.reversedBy) && !fee?.matchedLine && !fee?.reversedBy)),
     }
   })
 }

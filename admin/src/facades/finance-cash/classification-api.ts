@@ -8,7 +8,7 @@ import { submitCashOperation } from './api'
 const labelsPath = '/api/finance/cash/labels'
 const classificationPath = (entryId: string) => '/api/finance/cash/transactions/' + encodeURIComponent(entryId) + '/classification'
 
-export function useCashLabels() {
+export function useCashLabels(enabled = true) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
   return useFinancePageRead(['cash-labels'], async () => {
@@ -16,7 +16,7 @@ export function useCashLabels() {
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId)
       throw new Error('Cash labels scope mismatch')
     return result
-  }, true)
+  }, enabled)
 }
 
 export function useCashClassification(entryId: string, before?: number) {

@@ -5,6 +5,7 @@ import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery }
 import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashRows } from './read.js'
+import { changeCashTemplate } from './cash-templates.js'
 import { changeCashAccount } from './accounts.js'
 import { reverseCashEntry } from './reversal.js'
 import { postToCashAccount } from './posting.js'
@@ -23,6 +24,7 @@ async function apply(
       opening: normalizeFinanceMoney(command.opening).amount, openedOn: cashDate(command.date),
     } })).id
     case 'renameAccount': case 'archiveAccount': case 'reactivateAccount': return changeCashAccount(tx, bookId, command)
+    case 'createTemplate': case 'editTemplate': case 'archiveTemplate': return changeCashTemplate(tx, bookId, command)
     case 'reverseEntry': return reverseCashEntry(tx, bookId, command, key, { allowReceipt: false })
     case 'supplier': return (await tx.financeCashSupplier.create({
       data: { bookId, name: command.name, reference: command.reference },
@@ -30,11 +32,12 @@ async function apply(
     case 'receipt': case 'editReceipt': case 'postReceipt': case 'voidReceipt':
       return applyCashReceipt(tx, bookId, command, key)
     case 'entry':
+      if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')
       if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
       return postToCashAccount(tx, bookId, command, key)
     case 'transfer': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
-    case 'skipSchedule': return changeCashSchedule(tx, bookId, command, new Date())
+    case 'skipSchedule': return changeCashSchedule(tx, bookId, command, new Date(), key)
     case 'import': return importLegacyBankLines(tx, bookId, command)
     case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
@@ -86,7 +89,7 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
     ])
     return await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
-      if (!book && (query.entryId || (query.area === 'transactions' && query.accountId))) throw new FinanceCashError('not_found')
+      if (!book && (query.templateId || query.entryId || (query.area === 'transactions' && query.accountId))) throw new FinanceCashError('not_found')
       if (!book && query.area === 'schedules' && query.scheduleId) throw new FinanceCashError('not_found')
       const result = book ? await cashRows(tx, book.id, query) : { total: 0, rows: [] }
       return FinanceCashPageSchema.parse({ ...result, organizationId, teamId, area: query.area, read: true,

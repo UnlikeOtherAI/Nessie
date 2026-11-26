@@ -50,6 +50,25 @@
     "manage": "Kategorien und Schlagwörter verwalten"
   },
   "cash": {
+    "templateKind": "Transaktionsart",
+    "scheduleKind": "Art der geplanten Transaktion",
+    "receivedAmount": "Empfangener Betrag",
+    "feeAmount": "Umbuchungsgebühr",
+    "openTransferFee": "Umbuchungsgebühr öffnen",
+    "category": "Kategorie",
+    "receivedAmountHelp": "Geben Sie den tatsächlich auf dem Zielkonto eingegangenen Betrag ein.",
+    "reverseFeeHelp": "Dabei wird auch eine bereits gebuchte Umbuchungsgebühr storniert.",
+    "template": {
+      "use": "Vorlage verwenden",
+      "income": "Einnahme",
+      "expense": "Ausgabe",
+      "transfer": "Umbuchung",
+      "entry": "Transaktion",
+      "empty": "Speichern Sie eine Vorlage, um ihre Transaktionsdaten erneut zu verwenden.",
+      "archived": "Archivierte Vorlage",
+      "unavailableDefaults": "Ein Konto oder eine Kategorie wurde archiviert. Bearbeiten Sie die Vorlage, um sie weiter zu verwenden.",
+      "archiveHelp": "Die Vorlage wird aus der Liste ausgeblendet. Gebuchte Transaktionen bleiben im Kassenbuch."
+    },
     "openStatementLine": "Kontoauszugszeile öffnen",
     "ledger": "Kontobuch",
     "movement": "Buchung",
@@ -73,6 +92,7 @@
     "openReceipt": "Beleg öffnen",
     "openSchedule": "Geplante Buchung öffnen",
     "kind": {
+      "transferFee": "Umbuchungsgebühr",
       "entry": "Buchung",
       "transfer": "Umbuchung",
       "reversal": "Stornobuchung",
@@ -133,6 +153,9 @@
     "unavailable": "Das Kassenbuch ist nicht erreichbar. Versuchen Sie es erneut.",
     "download": "Original herunterladen",
     "action": {
+      "createTemplate": "Neue Vorlage",
+      "editTemplate": "Vorlage bearbeiten",
+      "archiveTemplate": "Vorlage archivieren",
       "renameAccount": "Konto umbenennen",
       "archiveAccount": "Konto archivieren",
       "reactivateAccount": "Konto reaktivieren",
@@ -272,6 +295,7 @@
   "loading": "Seite wird geladen…",
   "notFound": "Diese Seite existiert nicht.",
   "menu": {
+    "templates": "Transaktionsvorlagen",
     "overview": "Übersicht",
     "receipts": "Belege",
     "transactions": "Transaktionen",

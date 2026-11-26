@@ -50,6 +50,25 @@
     "manage": "Gestionar categorías y etiquetas"
   },
   "cash": {
+    "templateKind": "Tipo de transacción",
+    "scheduleKind": "Tipo de transacción programada",
+    "receivedAmount": "Importe recibido",
+    "feeAmount": "Comisión de transferencia",
+    "openTransferFee": "Abrir comisión de transferencia",
+    "category": "Categoría",
+    "receivedAmountHelp": "Introduce el importe real recibido en la cuenta de destino.",
+    "reverseFeeHelp": "Esto también revierte cualquier comisión de transferencia registrada.",
+    "template": {
+      "use": "Usar plantilla",
+      "income": "Ingreso",
+      "expense": "Gasto",
+      "transfer": "Transferencia",
+      "entry": "Transacción",
+      "empty": "Guarda una plantilla para reutilizar los datos de la transacción.",
+      "archived": "Plantilla archivada",
+      "unavailableDefaults": "Se ha archivado una cuenta o categoría. Edita la plantilla para volver a usarla.",
+      "archiveHelp": "La plantilla se oculta de la lista. Las transacciones registradas permanecen en el libro de caja."
+    },
     "openStatementLine": "Abrir línea del extracto",
     "ledger": "Libro de la cuenta",
     "movement": "Movimiento",
@@ -73,6 +92,7 @@
     "openReceipt": "Abrir recibo",
     "openSchedule": "Abrir programación",
     "kind": {
+      "transferFee": "Comisión de transferencia",
       "entry": "Movimiento",
       "transfer": "Transferencia",
       "reversal": "Anulación",
@@ -133,6 +153,9 @@
     "unavailable": "No se pudo acceder al libro de caja. Vuelva a intentarlo.",
     "download": "Descargar original",
     "action": {
+      "createTemplate": "Nueva plantilla",
+      "editTemplate": "Editar plantilla",
+      "archiveTemplate": "Archivar plantilla",
       "renameAccount": "Cambiar nombre de la cuenta",
       "archiveAccount": "Archivar cuenta",
       "reactivateAccount": "Reactivar cuenta",
@@ -272,6 +295,7 @@
   "loading": "Cargando página…",
   "notFound": "Esta página no existe.",
   "menu": {
+    "templates": "Plantillas de transacciones",
     "overview": "Resumen",
     "receipts": "Recibos",
     "transactions": "Transacciones",

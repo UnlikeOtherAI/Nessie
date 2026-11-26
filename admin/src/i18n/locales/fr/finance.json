@@ -50,6 +50,25 @@
     "manage": "Gérer les catégories et étiquettes"
   },
   "cash": {
+    "templateKind": "Type de transaction",
+    "scheduleKind": "Type de transaction planifiée",
+    "receivedAmount": "Montant reçu",
+    "feeAmount": "Frais de virement",
+    "openTransferFee": "Ouvrir les frais de virement",
+    "category": "Catégorie",
+    "receivedAmountHelp": "Saisissez le montant effectivement reçu sur le compte de destination.",
+    "reverseFeeHelp": "Cette opération contre-passe aussi les éventuels frais de virement enregistrés.",
+    "template": {
+      "use": "Utiliser le modèle",
+      "income": "Recette",
+      "expense": "Dépense",
+      "transfer": "Virement",
+      "entry": "Transaction",
+      "empty": "Enregistrez un modèle pour réutiliser les détails de la transaction.",
+      "archived": "Modèle archivé",
+      "unavailableDefaults": "Un compte ou une catégorie a été archivé. Modifiez le modèle pour le réutiliser.",
+      "archiveHelp": "Le modèle disparaît de la liste. Les transactions enregistrées restent dans le livre de caisse."
+    },
     "openStatementLine": "Ouvrir la ligne de relevé",
     "ledger": "Journal du compte",
     "movement": "Mouvement",
@@ -73,6 +92,7 @@
     "openReceipt": "Ouvrir le reçu",
     "openSchedule": "Ouvrir la programmation",
     "kind": {
+      "transferFee": "Frais de virement",
       "entry": "Mouvement",
       "transfer": "Virement",
       "reversal": "Annulation",
@@ -133,6 +153,9 @@
     "unavailable": "Le livre de trésorerie est inaccessible. Réessayez.",
     "download": "Télécharger l’original",
     "action": {
+      "createTemplate": "Nouveau modèle",
+      "editTemplate": "Modifier le modèle",
+      "archiveTemplate": "Archiver le modèle",
       "renameAccount": "Renommer le compte",
       "archiveAccount": "Archiver le compte",
       "reactivateAccount": "Réactiver le compte",
@@ -272,6 +295,7 @@
   "loading": "Chargement de la page…",
   "notFound": "Cette page n’existe pas.",
   "menu": {
+    "templates": "Modèles de transactions",
     "overview": "Vue d’ensemble",
     "receipts": "Reçus",
     "transactions": "Transactions",

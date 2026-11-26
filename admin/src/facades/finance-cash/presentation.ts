@@ -3,12 +3,13 @@ import type { FinanceFactGroup, FinanceOption, FinanceWorkspaceModel } from '../
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
 
 export type CashText = (key: string) => string
-export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'reports', 'preferences'] as const
+export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'templates', 'reports', 'preferences'] as const
 const columns: Record<FinanceCashArea, (keyof FinanceCashRow)[]> = {
   accounts: ['title', 'date', 'amount', 'archived'],
   transactions: ['title', 'date', 'account', 'transferAccount', 'amount', 'kind', 'matched'],
   receipts: ['title', 'date', 'reference', 'amount', 'matched'], suppliers: ['title', 'reference'],
   reconciliation: ['title', 'reference', 'date', 'account', 'amount', 'matched'],
+  templates: ['title', 'account', 'transferAccount', 'amount'],
   schedules: ['title', 'account', 'nextDate', 'amount'], reports: ['currency', 'incoming', 'outgoing', 'amount'], preferences: [],
 }
 export const cashPagePath = (area: FinanceCashArea) => '/finance/live/cash/' + area
@@ -21,7 +22,7 @@ export const cashAreaLabel = (area: FinanceCashArea, t: CashText) =>
   t(area === 'reconciliation' ? 'cash.reconciliation' : 'menu.' + area)
 const actionFor: Record<FinanceCashArea, string[]> = { accounts: ['account'], transactions: ['entry', 'transfer'],
   receipts: ['receipt'], suppliers: ['supplier'], reconciliation: ['import'], schedules: ['schedule'],
-  reports: [], preferences: ['preferences'] }
+  templates: ['createTemplate'], reports: [], preferences: ['preferences'] }
 
 export function cashWorkspaceModel(page: FinanceCashPage, locale: string, t: CashText): FinanceWorkspaceModel {
   const title = page.selectedAccount ? t('cash.ledger') : cashAreaLabel(page.area, t)
@@ -70,6 +71,8 @@ export function cashMovementModel(row: FinanceCashRow, write: boolean, locale: s
   const links: FinanceOption[] = []
   if (row.accountId) links.push({ id: cashRecordPath('accounts', row.accountId), label: row.account ?? t('cash.account') })
   if (row.transferEntryId) links.push({ id: cashRecordPath('transactions', row.transferEntryId), label: t('cash.openTransferLeg') })
+  if (row.transferFeeId) links.push({ id: cashRecordPath('transactions', row.transferFeeId), label: t('cash.openTransferFee') })
+  if (row.transferFeeForId) links.push({ id: cashRecordPath('transactions', row.transferFeeForId), label: t('cash.openTransferLeg') })
   if (row.reversesId) links.push({ id: cashRecordPath('transactions', row.reversesId), label: t('cash.openOriginal') })
   if (row.reversedById) links.push({ id: cashRecordPath('transactions', row.reversedById), label: t('cash.openReversal') })
   if (row.receiptId) links.push({ id: cashRecordPath('receipts', row.receiptId), label: t('cash.openReceipt') })
@@ -77,5 +80,5 @@ export function cashMovementModel(row: FinanceCashRow, write: boolean, locale: s
   if (row.statementLineId) links.push({ id: cashRecordPath('reconciliation', row.statementLineId) + '?tab=matched',
     label: t('cash.openStatementLine') })
   return { title: row.title, facts, links, actions: write && row.canReverse
-    ? [{ id: 'reverseEntry', label: t(row.transferEntryId ? 'cash.action.reverseTransfer' : 'cash.action.reverseEntry') }] : [] }
+    ? [{ id: 'reverseEntry', label: t(row.transferEntryId || row.transferFeeForId ? 'cash.action.reverseTransfer' : 'cash.action.reverseEntry') }] : [] }
 }
