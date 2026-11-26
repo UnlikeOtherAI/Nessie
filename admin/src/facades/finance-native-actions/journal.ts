@@ -32,3 +32,16 @@ export const writeNativeActionJournal = async (key: string, attempt: NativeActio
     if (!writeStored(key, JournalSchema.parse(next))) throw new Error('FINANCE_NATIVE_ACTION_STORAGE')
   })
 }
+
+/** A definite server refusal can release this exact, uncommitted review for editing. */
+export const releaseNativeActionJournal = async (key: string, attempt: NativeActionAttempt): Promise<void> => {
+  if (!navigator.locks) throw new Error('FINANCE_NATIVE_ACTION_STORAGE')
+  await navigator.locks.request(key, { mode: 'exclusive' }, () => {
+    const journal = readNativeActionJournal(key)
+    if (!journal.active || journal.active.receipt
+      || canonicalExecutorJson(journal.active.reviewed) !== canonicalExecutorJson(attempt.reviewed))
+      throw new Error('FINANCE_NATIVE_ACTION_COMPETING_ATTEMPT')
+    if (!writeStored(key, JournalSchema.parse({ ...journal, active: null })))
+      throw new Error('FINANCE_NATIVE_ACTION_STORAGE')
+  })
+}
