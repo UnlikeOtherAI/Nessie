@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılması gereken işletim sistemi hesabı altına kurun. Node.js ya da bir kaynak kod kopyasına ihtiyacınız yoktur.",
+  "intro": "Nessie Computer, kontrol ettiğiniz bir bilgisayarı Nessie’ye bağlar. Dosyalarının ve programlarının kullanılması gereken işletim sistemi hesabı altına kurun.",
   "downloads": "İndirmeler",
   "guide": "Nessie Computer kurulumu",
   "macos": {
+    "intelCli": "Kaynak koddan komut satırı",
     "heading": "macOS",
     "body": "Apple silicon ve macOS 15 veya üzeri gerekir. DMG dosyasını açın, Nessie Computer’ı Uygulamalar’a sürükleyin ve açın. İstendiğinde Sistem Ayarları’ndan arka plan yardımcı hizmetine izin verin."
   },

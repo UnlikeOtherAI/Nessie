@@ -26,6 +26,7 @@
         "Llegeix què significa permetre-ho i després prem <strong>Permet la sincronització en aquest ordinador</strong>. Comença la primera còpia; la pàgina mostra <strong>Iniciant</strong>, després <strong>Sincronitzant</strong>, i després <strong>Al dia</strong>."
       ],
       "after": [
+        "Des de la sol·licitud situada sobre les pestanyes podeu veure la carpeta de l’equip, obrir la pàgina d’aprovació a Nessie o rebutjar la sol·licitud per desactivar la sincronització d’aquest equip en aquest ordinador.",
         "Permetre-ho fa que la sincronització actuï com tu: copia cada document que puguis llegir en aquest equip, també els sensibles i els restringits, i escriu els teus canvis de tornada amb el teu accés. Les còpies de l'ordinador no estan xifrades, de manera que qualsevol persona que pugui fer servir aquell compte d'ordinador les pot llegir."
       ]
     },

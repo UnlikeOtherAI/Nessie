@@ -26,6 +26,7 @@
         "Læs hvad tilladelse betyder, og tryk derefter på <strong>Tillad synkronisering på denne computer</strong>. Den første kopi starter; siden viser <strong>Starter</strong>, derefter <strong>Synkroniserer</strong>, derefter <strong>Opdateret</strong>."
       ],
       "after": [
+        "I anmodningen over fanerne kan du se teamets mappe, åbne godkendelsen i Nessie eller afslå og slå synkronisering fra for dette team på computeren.",
         "Tilladelse lader synkronisering handle som dig: den kopierer hvert dokument, du kan læse i dette team, også følsomme og fortrolige, og skriver dine ændringer tilbage med din adgang. Kopierne på computeren er ikke krypteret, så enhver, der kan bruge den computerkonto, kan læse dem."
       ]
     },

@@ -26,6 +26,7 @@
         "Leggi cosa significa consentire, poi premi <strong>Consenti la sincronizzazione su questo computer</strong>. Parte la prima copia; la pagina mostra <strong>Avvio</strong>, poi <strong>Sincronizzazione</strong>, poi <strong>Aggiornato</strong>."
       ],
       "after": [
+        "Nella richiesta sopra le schede, Dettagli mostra la cartella del team, Consenti apre la conferma in Nessie e Rifiuta disattiva la sincronizzazione del team su questo computer.",
         "Consentire permette alla sincronizzazione di agire come te: copia ogni documento che puoi leggere in questo team, anche quelli riservati e con restrizioni, e riscrive le tue modifiche con il tuo accesso. Le copie sul computer non sono cifrate, quindi chiunque possa usare quell’account del computer può leggerle."
       ]
     },

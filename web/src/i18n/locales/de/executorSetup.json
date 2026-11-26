@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, auf dessen Dateien und Programme es zugreifen soll. Node.js oder einen Quellcode-Checkout benötigen Sie nicht.",
+  "intro": "Nessie Computer verbindet einen Computer, den Sie kontrollieren, mit Nessie. Installieren Sie es unter dem Betriebssystemkonto, auf dessen Dateien und Programme es zugreifen soll.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installieren",
   "macos": {
+    "intelCli": "Befehlszeile aus dem Quellcode",
     "heading": "macOS",
     "body": "Erfordert Apple silicon und macOS 15 oder neuer. Öffnen Sie die DMG-Datei, ziehen Sie Nessie Computer in Programme und öffnen Sie die App. Erlauben Sie bei Aufforderung den Hintergrunddienst in den Systemeinstellungen."
   },

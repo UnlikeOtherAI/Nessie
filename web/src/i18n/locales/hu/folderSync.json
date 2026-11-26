@@ -26,6 +26,7 @@
         "Olvassa el, mit jelent az engedélyezés, majd nyomja meg a <strong>Szinkronizálás engedélyezése ezen a számítógépen</strong> gombot. Az első másolat elindul; az oldal először az <strong>Indul</strong>, majd a <strong>Szinkronizálás</strong>, végül a <strong>Naprakész</strong> feliratot mutatja."
       ],
       "after": [
+        "A lapok feletti kérésnél megtekintheti a csapat mappáját, megnyithatja a jóváhagyási oldalt a Nessie-ben, vagy elutasíthatja a kérést, amivel kikapcsolja a csapat szinkronizálását ezen a számítógépen.",
         "Az engedélyezés azt jelenti, hogy a szinkronizálás az Ön nevében működik: minden dokumentumot másol, amelyet ebben a csapatban olvashat, beleértve a bizalmasakat és a korlátozottakat is, és a módosításait az Ön hozzáférésével írja vissza. A számítógépen lévő másolatok nincsenek titkosítva, így bárki, aki használhatja azt a számítógépes fiókot, olvashatja őket."
       ]
     },

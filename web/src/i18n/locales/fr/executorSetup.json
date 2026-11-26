@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer relie à Nessie un ordinateur que vous contrôlez. Installez-le sous le compte du système d’exploitation dont il doit utiliser les fichiers et les programmes. Vous n’avez besoin ni de Node.js ni d’une copie des sources.",
+  "intro": "Nessie Computer relie à Nessie un ordinateur que vous contrôlez. Installez-le sous le compte du système d’exploitation dont il doit utiliser les fichiers et les programmes.",
   "downloads": "Téléchargements",
   "guide": "Installer Nessie Computer",
   "macos": {
+    "intelCli": "Ligne de commande à partir du code source",
     "heading": "macOS",
     "body": "Nécessite une puce Apple et macOS 15 ou ultérieur. Ouvrez le DMG, glissez Nessie Computer dans Applications, puis ouvrez l’application. Autorisez le service en arrière-plan dans Réglages Système si cela vous est demandé."
   },

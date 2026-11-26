@@ -27,6 +27,7 @@ export const ExecutorSetupPage = () => {
       <h2 id="macos">{copy.macos.heading}</h2>
       <p>{copy.macos.body}</p>
       <p><a href={`${releases}/latest/download/Nessie-Computer-macOS-Apple-Silicon.dmg`}>{copy.downloads} (.dmg)</a></p>
+      <p><a href={`${repository}/blob/main/CONTRIBUTING.md#intel-mac-command-line`}>{copy.macos.intelCli} (Intel, macOS 12+)</a></p>
 
       <h2 id="windows">{copy.windows.heading}</h2>
       <p>{copy.windows.body}</p>

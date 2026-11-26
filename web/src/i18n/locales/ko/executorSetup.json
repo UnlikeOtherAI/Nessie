@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer는 여러분이 관리하는 컴퓨터를 Nessie에 연결합니다. 그 컴퓨터가 사용해야 할 파일과 프로그램이 있는 OS 계정 아래에 설치하세요. Node.js나 소스 체크아웃은 필요하지 않습니다.",
+  "intro": "Nessie Computer는 여러분이 관리하는 컴퓨터를 Nessie에 연결합니다. 그 컴퓨터가 사용해야 할 파일과 프로그램이 있는 OS 계정 아래에 설치하세요.",
   "downloads": "다운로드",
   "guide": "Nessie Computer 설치",
   "macos": {
+    "intelCli": "소스에서 명령줄 도구 빌드",
     "heading": "macOS",
     "body": "Apple silicon 및 macOS 15 이상이 필요합니다. DMG를 열고 Nessie Computer를 응용 프로그램으로 드래그한 다음 실행하세요. 요청이 표시되면 시스템 설정에서 백그라운드 보조 서비스를 허용하세요."
   },

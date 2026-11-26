@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer connecta a Nessie un ordinador que controles. Instal·la'l amb el compte del sistema operatiu les fitxers i programes del qual ha de fer servir. No cal Node.js ni una còpia del codi font.",
+  "intro": "Nessie Computer connecta a Nessie un ordinador que controles. Instal·la'l amb el compte del sistema operatiu les fitxers i programes del qual ha de fer servir.",
   "downloads": "Baixades",
   "guide": "Instal·lar Nessie Computer",
   "macos": {
+    "intelCli": "Línia d’ordres des del codi font",
     "heading": "macOS",
     "body": "Cal Apple silicon i macOS 15 o posterior. Obriu el DMG, arrossegueu Nessie Computer a Aplicacions i obriu-lo. Quan se us demani, permeteu el servei auxiliar en segon pla a Configuració del Sistema."
   },
