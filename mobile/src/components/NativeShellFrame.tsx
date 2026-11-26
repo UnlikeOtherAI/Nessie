@@ -55,6 +55,7 @@ type Props = PropsWithChildren<{
   /** Opens the native More sheet instead of the page's tab menu. */
   onMore?: () => void
   renderNativeChat: (presentation: NativeShellPresentation, stack: boolean, header: number) => React.ReactNode
+  renderNativeSheets: (presentation: NativeShellPresentation) => React.ReactNode
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
   currentPath: string | null
@@ -75,7 +76,8 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, nativeChannelsRoot, creationOverlayOpen,
+  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
+  creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
@@ -108,8 +110,7 @@ export const NativeShellFrame = ({
   } = focusedPresentation
   const creationSheet = nativeCreationSheetPalette(focusedPresentation)
   const androidOnAccent = IS_ANDROID ? nativeReadableForeground(accent, phoneOnAccent, phoneHeaderText) : phoneOnAccent
-  const creationOnAccent = IS_ANDROID
-    ? nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text) : phoneOnAccent
+  const creationOnAccent = nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text)
   useEffect(() => {
     if (IS_IPAD || Platform.OS !== 'ios') return
     runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
@@ -354,6 +355,7 @@ export const NativeShellFrame = ({
           sheetText={creationSheet.text}
         />
       ) : null}
+      {!connectionRecoveryVisible && renderNativeSheets(focusedPresentation)}
       <NativeLaunchArtwork pending={initialLoadPending && !nativeHome} />
     </View>
     </NativeCopyProvider>
