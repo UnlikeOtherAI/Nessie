@@ -188,7 +188,7 @@ async function openTeammateMentions(browser, token, room) {
         json.data.user.preferences = { ...json.data.user.preferences, theme }
         await route.fulfill({ response, json })
       })
-      await page.goto(ADMIN_URL + roomPath(room), { waitUntil: 'domcontentloaded' })
+      await page.goto(ADMIN_URL + '/channels/' + room.id, { waitUntil: 'domcontentloaded' })
       await page.locator(`html[data-theme="${theme}"]`).waitFor()
       const message = page.locator(`article[data-message-id="${row.id}"]`)
       const target = message.getByRole('button', { name: '@' + person.displayName, exact: true })
@@ -205,7 +205,7 @@ async function openTeammateMentions(browser, token, room) {
       ])
       assert.ok(response.ok())
       const resolved = (await response.json()).data
-      await page.waitForURL(ADMIN_URL + roomPath(resolved))
+      await page.waitForURL(ADMIN_URL + '/channels/' + resolved.id)
       assert.equal(resolved.dmUserId, person.id)
       const { user } = await call('/api/auth/me', { token })
       assert.equal((await dmsWith(wrong, user.id)).length, 0)
