@@ -258,6 +258,9 @@ protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the
 protected frame, retained DOM identity without `moveBefore`, and a late answer
 from a retired team. Evidence paths and viewport sizes are the same.
+Run `pnpm --filter @nessie/admin test:e2e:site-agent-frame --finance-only` to
+build the same global and protected frame entries and check the private Finance
+Help conversation at 1280 and 390 px. The standard command also runs that case.
 The Help action regression holds the final model response while Help is visible,
 requires the same page epoch plus `help_show/dispatched`, and waits for an attached
 Send button and detached Stop button inside the hidden iframe before returning

@@ -19,13 +19,14 @@ import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway
 import { verifyAdmissionDismissal } from './admission-dismissal.mjs'
 import { financePrivacyPath, verifyFinancePrivacy } from './finance-privacy.mjs'
 
+const financeOnly = process.argv.includes('--finance-only')
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
 const relativePath = relative(REPO_ROOT, resolve(directory))
 if (!relativePath || (!relativePath.startsWith('..') && !isAbsolute(relativePath))) throw new Error('Unsafe evidence path')
 await mkdir(directory, { recursive: true })
 const publicId = '78000000-0000-4000-8000-000000000011'
-const admin = await startSiteAgentFixture()
+const admin = await startSiteAgentFixture(financeOnly ? { entries: ['global', 'frame'] } : undefined)
 let browser
 let activePage
 const errors = []
@@ -43,14 +44,19 @@ const openChat = (page) => openChatDoorway(page, {
   hasHelp: new URL(page.url()).pathname === '/admin/site-agents',
 })
 const closeChat = (page) => closeChatRail(page, { hasHelp: false })
+const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
+  'Protected Chat frame did not load')
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
   assert.equal(health.status, 200)
   const globalDocument = await health.text()
   assert.ok(globalDocument.includes('type="module"'))
-  const documentWindowHealth = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/document-window.html`)
-  assert.equal(documentWindowHealth.status, 200)
-  const documentWindowDocument = await documentWindowHealth.text()
+  let documentWindowDocument
+  if (!financeOnly) {
+    const documentWindowHealth = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/document-window.html`)
+    assert.equal(documentWindowHealth.status, 200)
+    documentWindowDocument = await documentWindowHealth.text()
+  }
   // Reuse the actual production HTML/module transform for these source entries.
   const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
   assert.equal(entry.status, 200)
@@ -88,17 +94,19 @@ try {
     }
     const documentSpaceId = '78000000-0000-4000-8000-000000000031'
     const documentPageId = '78000000-0000-4000-8000-000000000032'
-    await context.route(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}**`, (route) =>
-      route.request().resourceType() === 'document'
-        ? route.fulfill({ contentType: 'text/html', body: documentWindowDocument }) : route.fallback())
-    const documentApi = `${ADMIN_URL}/api/knowledge-base/pages/${documentPageId}`
-    await context.route(`${documentApi}/live?*`, (route) =>
-      route.fulfill({ contentType: 'text/event-stream', body: '' }))
-    await context.route(`${documentApi}/presence**`, (route) => {
-      const method = route.request().method()
-      assert.ok(method === 'POST' || method === 'DELETE')
-      return route.fulfill({ json: { data: method === 'POST' ? { published: true } : { left: true } } })
-    })
+    if (!financeOnly) {
+      await context.route(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}**`, (route) =>
+        route.request().resourceType() === 'document'
+          ? route.fulfill({ contentType: 'text/html', body: documentWindowDocument }) : route.fallback())
+      const documentApi = `${ADMIN_URL}/api/knowledge-base/pages/${documentPageId}`
+      await context.route(`${documentApi}/live?*`, (route) =>
+        route.fulfill({ contentType: 'text/event-stream', body: '' }))
+      await context.route(`${documentApi}/presence**`, (route) => {
+        const method = route.request().method()
+        assert.ok(method === 'POST' || method === 'DELETE')
+        return route.fulfill({ json: { data: method === 'POST' ? { published: true } : { left: true } } })
+      })
+    }
     await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
@@ -151,6 +159,12 @@ try {
     })
     const page = await context.newPage()
     activePage = page
+    if (financeOnly) {
+      await verifyFinancePrivacy({ page, frameForPage, origin: ADMIN_URL, queue, requests })
+      await context.close()
+      activePage = null
+      continue
+    }
     await verifyAdmissionDismissal({ page, directory, origin: ADMIN_URL, width })
     const login = await context.newPage()
     activePage = login
@@ -171,8 +185,6 @@ try {
     assert.equal(issued, issuedBeforeChat, 'No session handoff before Chat is opened')
     await openChat(page)
     await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
-    const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
-      'Protected Chat frame did not load')
     let frame = await frameForPage(page)
     assert.equal(await frame.evaluate(() => window.frameElement !== null
       && 'host' in window.frameElement.getRootNode()), true)
@@ -501,14 +513,18 @@ try {
     await context.close()
     activePage = null
   }
-  for (const width of [1280, 390]) await verifyExternalFrame({
-    browser, directory, frameDocument, origin: ADMIN_URL, publicId, width,
-  })
-  for (const width of [1280, 390]) await verifyWorkbookFlow({ browser, directory, width, origin: ADMIN_URL })
-  for (const width of [1280, 390]) await verifyNewsletterFlow({ browser, directory, width, origin: ADMIN_URL })
-  for (const width of [1280, 390]) await verifyMessageActionsFlow({ browser, directory, width, origin: ADMIN_URL })
+  if (!financeOnly) {
+    for (const width of [1280, 390]) await verifyExternalFrame({
+      browser, directory, frameDocument, origin: ADMIN_URL, publicId, width,
+    })
+    for (const width of [1280, 390]) await verifyWorkbookFlow({ browser, directory, width, origin: ADMIN_URL })
+    for (const width of [1280, 390]) await verifyNewsletterFlow({ browser, directory, width, origin: ADMIN_URL })
+    for (const width of [1280, 390]) await verifyMessageActionsFlow({ browser, directory, width, origin: ADMIN_URL })
+  }
   assert.deepEqual(errors, [])
-  console.log(`Actual EmbedPage and shared-SDK rail passed with controlled upstream auth/model HTTP. Evidence: ${directory}`)
+  const journey = financeOnly ? 'Finance Help and the protected frame at 1280 and 390 px'
+    : 'Actual EmbedPage and shared-SDK rail'
+  console.log(`${journey} passed with controlled upstream auth/model HTTP. Evidence: ${directory}`)
 } catch (error) {
   if (activePage && !activePage.isClosed()) await activePage.screenshot({
     path: resolve(directory, 'global-failure.png'), animations: 'disabled',
