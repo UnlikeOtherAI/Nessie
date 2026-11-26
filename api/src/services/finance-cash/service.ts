@@ -11,7 +11,8 @@ import { cashDate, dayString, entryAmount, FinanceCashError, receiptBytes } from
 async function apply(tx: Prisma.TransactionClient, bookId: string, command: FinanceCashCommand, key: string) {
   switch (command.action) {
     case 'account': return (await tx.financeCashAccount.create({ data: { bookId, name: command.name,
-      currency: command.opening.currency, opening: normalizeFinanceMoney(command.opening).amount, openedOn: cashDate(command.date) } })).id
+      currency: command.opening.currency, opening: normalizeFinanceMoney(command.opening).amount,
+      openedOn: cashDate(command.date) } })).id
     case 'supplier': return (await tx.financeCashSupplier.create({ data: { bookId, name: command.name, reference: command.reference } })).id
     case 'receipt': {
       const amount = entryAmount(command.money.currency, command.money.amount)
@@ -25,11 +26,13 @@ async function apply(tx: Prisma.TransactionClient, bookId: string, command: Fina
     case 'transfer': case 'import': case 'entry': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'postScheduled': case 'stopSchedule': return changeCashSchedule(tx, bookId, command, dayString(new Date()))
     case 'match': return matchCashLine(tx, bookId, command)
-    case 'preferences': return (await tx.financeCashBook.update({ where: { id: bookId }, data: { currency: command.currency } })).id
+    case 'preferences': return (await tx.financeCashBook.update({ where: { id: bookId },
+      data: { currency: command.currency, preferencesRevision: { increment: 1 } } })).id
   }
 }
 
-export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand) {
+export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext,
+  key: string, command: FinanceCashCommand) {
   const action = command.action === 'import' || command.action === 'match' ? 'link' : 'create'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
   const { organizationId, teamId, sponsorUserId: actorId } = access
@@ -45,7 +48,9 @@ export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionC
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
       if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
       const resultId = existing?.resultId ?? await apply(tx, book.id, command, key)
-      if (!existing) await tx.financeCashMutation.create({ data: { bookId: book.id, key, actorId, inputHash, resultId } })
+      if (!existing) {
+        await tx.financeCashMutation.create({ data: { bookId: book.id, key, actorId, inputHash, resultId } })
+      }
       await access.consume(tx)
       return { key, resultId }
     }, { timeout: 30000 })

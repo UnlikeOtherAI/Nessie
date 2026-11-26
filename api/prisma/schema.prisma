@@ -19045,8 +19045,33 @@ model FinanceCashBook {
   suppliers      FinanceCashSupplier[]
   receipts       FinanceCashReceipt[]
   operations     FinanceCashMutation[]
+  reportingTimezone String @default("UTC") @map("reporting_timezone") @db.VarChar(30)
+  financialYearMonth Int   @default(1) @map("financial_year_month")
+  financialYearDay   Int   @default(1) @map("financial_year_day")
+  preferencesRevision Int  @default(0) @map("preferences_revision")
+  exchangeRates  FinanceExchangeRate[]
   @@unique([organizationId, teamId])
   @@map("finance_cash_books")
+}
+
+model FinanceExchangeRate {
+  id           String @id @default(uuid()) @db.Uuid
+  bookId       String @map("book_id") @db.Uuid
+  fromCurrency String @map("from_currency") @db.VarChar(3)
+  toCurrency   String @map("to_currency") @db.VarChar(3)
+  effectiveOn  DateTime @map("effective_on") @db.Date
+  rate         Decimal @db.Decimal(22, 12)
+  source       String @db.VarChar(240)
+  revision     Int
+  supersedesId String? @unique @map("supersedes_id") @db.Uuid
+  recordedAt   DateTime @default(now()) @map("recorded_at")
+  book         FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  supersedes   FinanceExchangeRate? @relation("FinanceExchangeRateHistory", fields: [supersedesId, bookId, fromCurrency, toCurrency, effectiveOn], references: [id, bookId, fromCurrency, toCurrency, effectiveOn], onDelete: Restrict, map: "finance_exchange_rates_supersedes_fkey")
+  supersededBy FinanceExchangeRate[] @relation("FinanceExchangeRateHistory")
+  @@unique([bookId, fromCurrency, toCurrency, effectiveOn, revision], map: "finance_exchange_rate_position")
+  @@unique([id, bookId, fromCurrency, toCurrency, effectiveOn], map: "finance_exchange_rate_scoped_identity")
+  @@index([bookId, effectiveOn(sort: Desc)], map: "finance_exchange_rates_book_date_idx")
+  @@map("finance_exchange_rates")
 }
 
 model FinanceCashMutation {

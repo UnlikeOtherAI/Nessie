@@ -4,11 +4,13 @@ import { FinanceCashQuerySchema, FinanceCashRequestSchema, FinanceCashResultSche
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { readFinanceCash, saveFinanceCash } from '../services/finance-cash/service.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
+import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import type { RouteDeps } from './types.js'
 
 const base = '/api/finance/cash'
 const empty = z.object({}).strict()
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps) {
+  registerFinanceReportingRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
     const query = parse(FinanceCashQuerySchema, request.query, reply)
