@@ -50,6 +50,25 @@
     "manage": "Spravovat kategorie a štítky"
   },
   "cash": {
+    "templateKind": "Typ transakce",
+    "scheduleKind": "Typ naplánované transakce",
+    "receivedAmount": "Přijatá částka",
+    "feeAmount": "Poplatek za převod",
+    "openTransferFee": "Otevřít poplatek za převod",
+    "category": "Kategorie",
+    "receivedAmountHelp": "Zadejte skutečnou částku přijatou na cílový účet.",
+    "reverseFeeHelp": "Tím se stornuje také případný poplatek za převod.",
+    "template": {
+      "use": "Použít šablonu",
+      "income": "Příjem",
+      "expense": "Výdaj",
+      "transfer": "Převod",
+      "entry": "Transakce",
+      "empty": "Uložte šablonu, abyste mohli znovu použít údaje transakce.",
+      "archived": "Archivovaná šablona",
+      "unavailableDefaults": "Účet nebo kategorie byly archivovány. Upravte šablonu, abyste ji mohli znovu použít.",
+      "archiveHelp": "Šablona zmizí ze seznamu. Zaúčtované transakce zůstanou v peněžním deníku."
+    },
     "openStatementLine": "Otevřít řádek výpisu",
     "ledger": "Účetní kniha účtu",
     "movement": "Pohyb",
@@ -73,6 +92,7 @@
     "openReceipt": "Otevřít účtenku",
     "openSchedule": "Otevřít opakování",
     "kind": {
+      "transferFee": "Poplatek za převod",
       "entry": "Pohyb",
       "transfer": "Převod",
       "reversal": "Storno",
@@ -133,6 +153,9 @@
     "unavailable": "Pokladní kniha není dostupná. Zkuste to znovu.",
     "download": "Stáhnout originál",
     "action": {
+      "createTemplate": "Nová šablona",
+      "editTemplate": "Upravit šablonu",
+      "archiveTemplate": "Archivovat šablonu",
       "renameAccount": "Přejmenovat účet",
       "archiveAccount": "Archivovat účet",
       "reactivateAccount": "Znovu aktivovat účet",
@@ -272,6 +295,7 @@
   "loading": "Načítání stránky…",
   "notFound": "Tato stránka neexistuje.",
   "menu": {
+    "templates": "Šablony transakcí",
     "overview": "Přehled",
     "receipts": "Účtenky",
     "transactions": "Transakce",

@@ -50,6 +50,25 @@
     "manage": "Gestisci categorie ed etichette"
   },
   "cash": {
+    "templateKind": "Tipo di transazione",
+    "scheduleKind": "Tipo di transazione pianificata",
+    "receivedAmount": "Importo ricevuto",
+    "feeAmount": "Commissione di trasferimento",
+    "openTransferFee": "Apri commissione di trasferimento",
+    "category": "Categoria",
+    "receivedAmountHelp": "Inserisci l’importo effettivamente ricevuto sul conto di destinazione.",
+    "reverseFeeHelp": "Vengono stornate anche le eventuali commissioni di trasferimento registrate.",
+    "template": {
+      "use": "Usa modello",
+      "income": "Entrata",
+      "expense": "Uscita",
+      "transfer": "Trasferimento",
+      "entry": "Transazione",
+      "empty": "Salva un modello per riutilizzare i dati della transazione.",
+      "archived": "Modello archiviato",
+      "unavailableDefaults": "Un conto o una categoria è stato archiviato. Modifica il modello per usarlo di nuovo.",
+      "archiveHelp": "Il modello scompare dall’elenco. Le transazioni registrate restano nel registro di cassa."
+    },
     "openStatementLine": "Apri riga dell’estratto conto",
     "ledger": "Registro del conto",
     "movement": "Movimento",
@@ -73,6 +92,7 @@
     "openReceipt": "Apri ricevuta",
     "openSchedule": "Apri programmazione",
     "kind": {
+      "transferFee": "Commissione di trasferimento",
       "entry": "Movimento",
       "transfer": "Trasferimento",
       "reversal": "Storno",
@@ -133,6 +153,9 @@
     "unavailable": "Il libro di cassa non è raggiungibile. Riprova.",
     "download": "Scarica originale",
     "action": {
+      "createTemplate": "Nuovo modello",
+      "editTemplate": "Modifica modello",
+      "archiveTemplate": "Archivia modello",
       "renameAccount": "Rinomina conto",
       "archiveAccount": "Archivia conto",
       "reactivateAccount": "Riattiva conto",
@@ -272,6 +295,7 @@
   "loading": "Caricamento della pagina…",
   "notFound": "Questa pagina non esiste.",
   "menu": {
+    "templates": "Modelli di transazione",
     "overview": "Panoramica",
     "receipts": "Ricevute",
     "transactions": "Transazioni",

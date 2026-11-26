@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next'
 import type { FinanceCashReceiptDetail, FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
+import { cashTemplateValues } from '../../../../facades/finance-cash/template-presentation'
 import { cashCommand } from '../../../../facades/finance-cash/commands'
 import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
+import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
 import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
@@ -12,28 +14,45 @@ import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
 import { CashRecordPicker } from './CashRecordPicker'
 
-export function CashForm({ action, selection, receipt, preferredCurrency, visible = true, suspended, canUse,
+export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended, canUse,
   onSaved, onCancel, onConflict }: {
   action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail; preferredCurrency: string | null
-  visible?: boolean; suspended?: boolean; canUse: () => boolean; onSaved: (resultId: string) => void; onCancel: () => void
+  template?: FinanceCashRow; visible?: boolean; suspended?: boolean; canUse: () => boolean
+  onSaved: (resultId: string) => void; onCancel: () => void
   onConflict?: () => void
 }) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const api = useApiClient()
   const fixedAccount = action === 'entry' || action === 'transfer' ? selection : undefined
-  const [account, setAccount] = useState<FinanceCashRow | undefined>(fixedAccount)
+  const defaults = template ?? (action === 'editTemplate' ? selection : undefined)
+  const templateEditor = action === 'createTemplate' || action === 'editTemplate'
+  const labels = useCashLabels(templateEditor || Boolean(template))
+  const categories = labels.data?.labels.filter(label => label.group === 'category' && !label.archived)
+    .map(label => ({ id: label.id, label: label.name }))
+  const initialAccount = defaults?.accountId
+    ? { id: defaults.accountId, title: defaults.account ?? '', currency: defaults.currency } : fixedAccount
+  const [account, setAccount] = useState<FinanceCashRow | undefined>(initialAccount)
+  const [destination, setDestination] = useState<FinanceCashRow | undefined>(defaults?.destinationId
+    ? { id: defaults.destinationId, title: defaults.transferAccount ?? '', currency: defaults.destinationCurrency } : undefined)
+  const [supplier, setSupplier] = useState<FinanceCashRow | undefined>(defaults?.template?.supplierId
+    ? { id: defaults.template.supplierId, title: defaults.template.supplier ?? '' } : undefined)
   const [values, setValues] = useState<CashValues>(() => {
     const initial = cashFormDefaults(action, preferredCurrency, receipt)
-    return { ...initial, date: action === 'reverseEntry' && selection?.date && selection.date > initial.date
+    return { ...initial, templateKind: 'expense', date: action === 'reverseEntry' && selection?.date && selection.date > initial.date
       ? selection.date : initial.date, account: fixedAccount?.id ?? '', name: action === 'renameAccount' ? selection?.title ?? '' : '',
-      ...scheduleFormValues(action, selection) }
+      ...scheduleFormValues(action, selection),
+      ...cashTemplateValues(defaults) }
   })
   const [file, setFile] = useState<File>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
-  const model = cashFormModel(action, values, t, selection, receipt)
+  const model = cashFormModel(action, values, t, selection, receipt, {
+    sourceCurrency: account?.currency ?? selection?.currency,
+    destinationCurrency: destination?.currency ?? selection?.destinationCurrency,
+    categories, fromTemplate: Boolean(template),
+  })
   const context = scheduleFormContext(action, i18n.language, t, selection)
   const preview = scheduleFormPreview(action, values, i18n.language, t, selection)
   const change = (key: string, value: string) => { setValues(v => ({ ...v, [key]: value })); setError('') }
@@ -58,6 +77,7 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
     const amount = formatNativeSummaryAmount(receipt.money.amount, i18n.language) + ' ' + receipt.money.currency
     description = t('cash.postReceiptHelp', { amount })
   }
+  const option = (row?: FinanceCashRow) => row ? { id: row.id, label: row.title } : undefined
   const receiptSupplier = receipt?.supplierId && receipt.supplier
     ? { id: receipt.supplierId, label: receipt.supplier } : undefined
   return <Section title={model.title} description={description}>
@@ -66,11 +86,16 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
         {model.fields.map(f => f.control === 'record' ? <CashRecordPicker key={f.id === 'destination' ? f.id + (account?.id ?? '') : f.id} field={f}
           accountId={f.id === 'entry' ? selection?.accountId : undefined}
-          currency={f.id === 'destination' ? account?.currency : action === 'postReceipt' ? receipt?.money.currency : undefined}
-          selectedOption={f.id === 'supplier' ? receiptSupplier : undefined}
+          currency={action === 'postReceipt' ? receipt?.money.currency : undefined}
+          selectedOption={f.id === 'supplier' ? receiptSupplier ?? option(supplier)
+            : f.id === 'account' ? option(account) : f.id === 'destination' ? option(destination) : undefined}
           excludeId={f.id === 'destination' ? account?.id : undefined} disabled={f.id === 'destination' && !account}
           onChange={(value, row) => {
-            if (f.id === 'account') { setAccount(row); change('destination', '') }
+            if (f.id === 'account') {
+              setAccount(row); setDestination(undefined); change('destination', ''); change('receivedAmount', '')
+            }
+            if (f.id === 'destination') { setDestination(row); change('receivedAmount', '') }
+            if (f.id === 'supplier') setSupplier(row)
             change(f.id, value)
           }} /> :
           <FormField key={f.id} label={f.label} help={f.hint} required={f.required}>
@@ -87,6 +112,8 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
         {context?.help ? <p>{context.help}</p> : null}
         {preview ? <div><strong>{preview.title}</strong>
           {preview.facts.map(f => <p key={f.label}>{f.value} · {f.label}</p>)}</div> : null}
+        {labels.isError && model.fields.some(field => field.id === 'category') ?
+          <p role="alert">{t('cash.' + cashErrorKey(labels.error))}</p> : null}
         {error ? <p role="alert">{t('cash.' + error)}</p> : null}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="admin-button admin-button-primary" disabled={!canUse()}>{model.submitLabel}</button>

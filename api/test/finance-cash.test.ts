@@ -8,6 +8,8 @@ import { inspectBankSource } from '../src/services/finance-cash/bank-import.js'
 import { saveFinanceCash, readFinanceCash } from '../src/services/finance-cash/service.js'
 import { dayString, cashDate, nextCashDate } from '../src/services/finance-cash/values.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
+import { backendPid, fenceGate, fenceTransactionBoundary, waitForFenceBlocker, waitForFenceEntry }
+  from './finance-native-commit-fence.fixture.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 
 test('monthly and yearly entries return to their original day after a short month', () => {
@@ -64,7 +66,8 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write(entry), { code: 'conflict' })
     await assert.rejects(write({ action: 'reverseEntry', entryId: movement.resultId, date: entry.date,
       description: 'Receipt-linked expense' }), { code: 'conflict' })
-    assert.deepEqual(Buffer.from((await db.financeCashReceipt.findUniqueOrThrow({ where: { id: receipt.resultId } })).original), original)
+    const storedOriginal = await db.financeCashReceipt.findUniqueOrThrow({ where: { id: receipt.resultId } })
+    assert.deepEqual(Buffer.from(storedOriginal.original), original)
     const transfer = await write({ action: 'transfer', accountId, destinationId: reserve, date: entry.date,
       description: 'Float', amount: '2.00' })
     const statement = { action: 'import', accountId, lines: [{ externalId: 'EXT-1', date: entry.date,
@@ -77,13 +80,13 @@ test('team cash book persists movements, matches and originals exactly once and 
     await write(match)
     await assert.rejects(write(match), { code: 'conflict' })
     assert.equal((await inventory('reconciliation')).rows[0]?.matched, true)
-    const schedule = await write({ action: 'schedule', accountId, description: 'Monthly fee', amount: '-1',
-      date: '2024-01-31', interval: 1, unit: 'month', count: 2, endsOn: null })
+    const rule = { action: 'schedule', accountId, description: 'Monthly fee', amount: '-1',
+      date: '2024-01-31', interval: 1, unit: 'month', count: 2, endsOn: null } as const
+    const schedule = await write(rule)
     await write({ action: 'postScheduled', scheduleId: schedule.resultId, expectedDate: '2024-01-31' })
     assert.equal((await inventory('schedules')).rows[0]?.nextDate, '2024-02-29')
     assert.equal((await inventory('accounts')).rows.find(r => r.id === accountId)?.amount, '15.95')
     assert.deepEqual((await inventory('reports')).rows.map(r => [r.currency, r.incoming, r.outgoing]), [['GBP', '0.00', '2.05']])
-    await checkScheduleLifecycle(db, actor, other, accountId, schedule.resultId)
     assert.deepEqual((await inventory('transactions', other)).rows, [])
 
     const ledger = await inventory('transactions', actor, { accountId, until: '2024-01-15' })
@@ -155,7 +158,8 @@ test('team cash book persists movements, matches and originals exactly once and 
     await write(rename)
     await assert.rejects(write({ action: 'renameAccount', accountId, expectedName: 'Till', name: 'Stale name' }), { code: 'conflict' })
     await assert.rejects(write({ action: 'archiveAccount', accountId }), { code: 'account_has_schedules' })
-    await write({ action: 'stopSchedule', scheduleId: schedule.resultId, expectedDate: '2024-02-29' })
+    await write({ action: 'stopSchedule', scheduleId: schedule.resultId,
+      expectedDate: '2024-02-29', expectedRevision: 1 })
     await write({ action: 'archiveAccount', accountId })
     assert.equal((await inventory('accounts', actor, { activeOnly: 'true' })).rows.some(r => r.id === accountId), false)
     const archived = (await inventory('transactions', actor, { accountId })).selectedAccount
@@ -183,7 +187,8 @@ test('team cash book persists movements, matches and originals exactly once and 
     const review = (input: typeof source) => inspectBankSource(db, yenBook.bookId, input)
     assert.deepEqual((await review(invalid)).review.issues, [{ code: 'rowAmount', row: 3 }])
     await assert.rejects(write({ action: 'statementImport', source: invalid }), { code: 'invalid' })
-    assert.equal((await inventory('reconciliation')).total, 1, 'The valid prefix of a bad CSV is never committed')
+    const yenLines = await inventory('reconciliation', actor, { accountId: yen })
+    assert.equal(yenLines.total, 0, 'The valid prefix of a bad CSV is never committed')
     assert.deepEqual((await review({ ...source,
       original: raw('2024-02-15,J-1,"Unfinished quote,-5'),
     })).review.issues, [{ code: 'syntax' }])
@@ -225,6 +230,7 @@ test('team cash book persists movements, matches and originals exactly once and 
     await assert.rejects(write(undoMatch), { code: 'closed_period' })
     await assert.rejects(write(yenEntry), { code: 'closed_period' })
     await assert.rejects(write({ ...close, expectedRevision: 3 }), { code: 'conflict' })
+    await checkTemplatesAndTransfers(db, actor, other, accountId, yen, source.endDate)
     await write({ action: 'statementReopen', statementId, expectedRevision: 3, reason: 'Review the payment' })
     assert.equal((await statementView())?.closed, false)
     const history = (await statementView())?.history
@@ -233,6 +239,10 @@ test('team cash book persists movements, matches and originals exactly once and 
     ])
     await write(undoMatch)
     assert.equal((await read({ statementView: 'unmatched', statementId })).total, 1)
+    const lifecycle = await write(rule)
+    await write({ action: 'postScheduled', scheduleId: lifecycle.resultId, expectedDate: rule.date })
+    await checkScheduleLifecycle(db, actor, other, accountId, lifecycle.resultId)
+    await checkCashWritePolicyFence(db, actor, accountId)
     await db.teamMember.deleteMany({ where: { teamId: actor.tenant.teamId, userId: user.id } })
     await assert.rejects(inventory('receipts'), { statusCode: 404 })
   } finally {
@@ -244,8 +254,13 @@ test('team cash book persists movements, matches and originals exactly once and 
       await db.financeCashStatementLine.deleteMany({ where: byBook })
       await db.financeCashStatementEvent.deleteMany({ where: { statement: byBook } })
       await db.financeCashStatement.deleteMany({ where: byBook })
+      await db.financeCashEntry.deleteMany({
+        where: { ...byBook, reversesId: { not: null }, transferFeeForId: { not: null } },
+      })
       await db.financeCashEntry.deleteMany({ where: { ...byBook, reversesId: { not: null } } })
+      await db.financeCashEntry.deleteMany({ where: { ...byBook, transferFeeForId: { not: null } } })
       await db.financeCashEntry.deleteMany({ where: byBook })
+      await db.financeCashTemplate.deleteMany({ where: byBook })
       await db.financeCashSchedule.deleteMany({ where: byBook })
       await db.financeCashReceiptChange.deleteMany({ where: byBook })
       await db.financeCashReceipt.deleteMany({ where: byBook })
@@ -314,4 +329,95 @@ async function checkScheduleLifecycle(db: PrismaClient, actor: Parameters<typeof
   assert.equal(skipped.rows[0]?.schedule?.state, 'completed')
   assert.deepEqual(skipped.scheduleHistory?.rows.map(row => [row.date, row.status, row.entryId]),
     [['2024-04-01', 'skipped', null], ['2024-03-01', 'skipped', null]])
+}
+
+async function checkTemplatesAndTransfers(db: PrismaClient, actor: Parameters<typeof saveFinanceCash>[1],
+  other: Parameters<typeof saveFinanceCash>[1], accountId: string, destinationId: string, closedDate: string) {
+  const write = (command: FinanceCashCommand, key = randomUUID()) => saveFinanceCash(db, actor, key, command)
+  const read = (area: FinanceCashArea, filters = {}, viewer = actor) =>
+    readFinanceCash(db, viewer, FinanceCashQuerySchema.parse({ area, ...filters }))
+  const draft = { name: 'Yen transfer', description: 'Monthly allocation', kind: 'transfer' as const,
+    accountId, destinationId }
+  const created = await write({ action: 'createTemplate', ...draft })
+  const templateId = created.resultId
+  const [saved] = (await read('templates', { templateId })).rows
+  assert.equal(saved?.amount, undefined)
+  assert.equal(saved?.destinationCurrency, 'JPY')
+  await assert.rejects(read('templates', { templateId }, other), { code: 'not_found' })
+  await write({ action: 'editTemplate', ...draft, name: 'Account top-up', amount: '10', templateId, expectedRevision: 1 })
+  await assert.rejects(write({ action: 'archiveTemplate', templateId, expectedRevision: 1 }), { code: 'conflict' })
+  assert.deepEqual((await read('templates', { search: 'top-up' })).rows.map(row => row.title), ['Account top-up'])
+
+  // A destination's closed period blocks every leg and leaves the occurrence due.
+  const recurring = { action: 'schedule' as const, accountId, destinationId, description: draft.description,
+    amount: '10', receivedAmount: '1500', feeAmount: '1.25', interval: 1, unit: 'day' as const, count: 1, endsOn: null }
+  await assert.rejects(write({ ...recurring, receivedAmount: undefined, date: closedDate }), { code: 'invalid' })
+  const blocked = await write({ ...recurring, date: closedDate })
+  await assert.rejects(write({ action: 'postScheduled', scheduleId: blocked.resultId, expectedDate: closedDate }),
+    { code: 'closed_period' })
+  const due = await read('schedules', { scheduleId: blocked.resultId })
+  assert.equal(due.scheduleHistory?.total, 0)
+  assert.equal(due.rows[0]?.nextDate, closedDate)
+  await write({ action: 'stopSchedule', scheduleId: blocked.resultId, expectedDate: closedDate })
+
+  const date = '2024-08-15'
+  const scheduleId = (await write({ ...recurring, date })).resultId
+  await assert.rejects(write({ action: 'archiveAccount', accountId: destinationId }), { code: 'account_has_schedules' })
+  const post = { action: 'postScheduled' as const, scheduleId, expectedDate: date,
+    correction: { amount: '10.50', receivedAmount: '1600', feeAmount: '1.50', description: draft.description } }
+  const key = randomUUID()
+  const [first, again] = await Promise.all([write(post, key), write(post, key)])
+  assert.equal(first.resultId, again.resultId)
+  const readMovement = async (entryId: string) => (await read('transactions', { entryId })).selectedEntry!
+  const source = await readMovement(first.resultId)
+  const target = await readMovement(source.transferEntryId!)
+  const fee = await readMovement(source.transferFeeId!)
+  assert.deepEqual([source.amount, target.amount, fee.amount], ['-10.50', '1600', '-1.50'])
+  assert.deepEqual([source.scheduleId, target.scheduleId, fee.scheduleId], [scheduleId, scheduleId, scheduleId])
+  const detail = await read('schedules', { scheduleId })
+  assert.equal(detail.scheduleHistory?.total, 1)
+  assert.equal(detail.scheduleHistory?.rows[0]?.entryId, source.id)
+  assert.equal(fee.transferFeeForId, source.id)
+  const report = async () => (await read('reports', { since: date })).rows.find(row => row.currency === 'GBP')
+  assert.equal((await report())?.outgoing, '1.50')
+  const undo = await write({ action: 'reverseEntry', entryId: target.id, date, description: 'Wrong transfer' })
+  assert.equal((await readMovement(undo.resultId)).amount, '-1600')
+  assert.equal((await readMovement((await readMovement(fee.id)).reversedById!)).amount, '1.50')
+  assert.equal((await report())?.outgoing, '0.00')
+  await write({ action: 'archiveTemplate', templateId, expectedRevision: 2 })
+  assert.deepEqual((await read('templates')).rows, [])
+  assert.equal((await read('templates', { templateId })).rows[0]?.archived, true)
+}
+
+async function checkCashWritePolicyFence(db: PrismaClient, actor: Parameters<typeof saveFinanceCash>[1],
+  accountId: string) {
+  const { organizationId, teamId } = actor.tenant
+  assert.ok(teamId)
+  const key = randomUUID()
+  const ready = fenceGate(), resume = fenceGate(), changed = fenceGate()
+  let pid = 0
+  const fenced = fenceTransactionBoundary(db, {
+    afterRead: async tx => {
+      pid = await backendPid(tx)
+      ready.release()
+      await resume.promise
+    },
+    afterCommit: async () => { await changed.promise },
+  })
+  const pending = saveFinanceCash(fenced, actor, key, { action: 'createTemplate', name: 'Cash policy fence',
+    kind: 'expense', accountId, description: 'Test policy revocation' })
+  const refused = assert.rejects(pending, { reason: 'policy_denied' })
+  await waitForFenceEntry(ready, pending)
+  const actorId = actor.actor.actorId
+  const deny = createPolicyRule(db, {
+    organizationId, scope: 'team', scopeId: teamId, action: 'create', resourceType: 'finance_cash',
+    effect: 'deny', createdBy: actorId, bindings: [{ actorType: 'user', actorId }],
+  }).finally(changed.release)
+  try { await waitForFenceBlocker(db, pid) } finally { resume.release() }
+  await deny
+  await refused
+  const book = await db.financeCashBook.findUniqueOrThrow({
+    where: { organizationId_teamId: { organizationId, teamId } },
+  })
+  assert.equal(await db.financeCashMutation.count({ where: { bookId: book.id, key } }), 1)
 }

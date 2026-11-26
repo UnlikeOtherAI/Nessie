@@ -50,6 +50,25 @@
     "manage": "Manage categories and tags"
   },
   "cash": {
+    "templateKind": "Transaction type",
+    "scheduleKind": "Scheduled transaction type",
+    "receivedAmount": "Amount received",
+    "feeAmount": "Transfer fee",
+    "openTransferFee": "Open transfer fee",
+    "category": "Category",
+    "receivedAmountHelp": "Enter the actual amount received in the destination account.",
+    "reverseFeeHelp": "This also reverses any recorded transfer fee.",
+    "template": {
+      "use": "Use template",
+      "income": "Income",
+      "expense": "Expense",
+      "transfer": "Transfer",
+      "entry": "Transaction",
+      "empty": "Save a template to reuse its transaction details.",
+      "archived": "Archived template",
+      "unavailableDefaults": "An account or category has been archived. Edit the template to use it again.",
+      "archiveHelp": "This hides the template from the list. Recorded transactions stay in the cash book."
+    },
     "openStatementLine": "Open statement line",
     "ledger": "Account ledger",
     "movement": "Transaction",
@@ -73,6 +92,7 @@
     "openReceipt": "Open receipt",
     "openSchedule": "Open schedule",
     "kind": {
+      "transferFee": "Transfer fee",
       "entry": "Entry",
       "transfer": "Transfer",
       "reversal": "Reversal",
@@ -133,6 +153,9 @@
     "unavailable": "The cash book could not be reached. Try again.",
     "download": "Download original",
     "action": {
+      "createTemplate": "New template",
+      "editTemplate": "Edit template",
+      "archiveTemplate": "Archive template",
       "renameAccount": "Rename account",
       "archiveAccount": "Archive account",
       "reactivateAccount": "Reactivate account",
@@ -272,6 +295,7 @@
   "loading": "Loading page…",
   "notFound": "This page does not exist.",
   "menu": {
+    "templates": "Transaction templates",
     "overview": "Overview",
     "receipts": "Receipts",
     "transactions": "Transactions",

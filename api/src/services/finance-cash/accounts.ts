@@ -28,7 +28,8 @@ export async function changeCashAccount(tx: Prisma.TransactionClient, bookId: st
     const archive = command.action === 'archiveAccount'
     if (archive === Boolean(account.archivedAt)) throw new FinanceCashError('conflict')
     if (archive && await tx.financeCashSchedule.findFirst({
-      where: { bookId, accountId: account.id, nextOn: { not: null } }, select: { id: true },
+      where: { bookId, OR: [{ accountId: account.id }, { destinationId: account.id }], nextOn: { not: null } },
+      select: { id: true },
     })) throw new FinanceCashError('account_has_schedules')
     await tx.financeCashAccount.update({ where: { id: account.id }, data: { archivedAt: archive ? new Date() : null } })
   }

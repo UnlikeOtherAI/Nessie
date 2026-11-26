@@ -5,6 +5,7 @@ import { amountWithCurrency, cashAmount, cashCurrency, cashDate, dayString } fro
 import { readCashAccounts, readCashMovements, type CashRowsResult } from './account-read.js'
 import { readBankReconciliation } from './bank-statements.js'
 
+import { readCashTemplates } from './cash-templates.js'
 import { readCashSchedules } from './schedules.js'
 type Db = Prisma.TransactionClient
 
@@ -13,6 +14,7 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
   const text = q.search ? { contains: q.search, mode: 'insensitive' as const } : undefined
   const dates = q.since || q.until ? { gte: q.since ? cashDate(q.since) : undefined,
     lte: q.until ? cashDate(q.until) : undefined } : undefined
+  if (q.area === 'templates') return readCashTemplates(db, bookId, q, page)
   if (q.area === 'accounts') return readCashAccounts(db, bookId, q, text)
   if (q.area === 'suppliers') {
     const where = { bookId, name: text }

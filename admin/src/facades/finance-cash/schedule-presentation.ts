@@ -54,6 +54,11 @@ export function scheduleDetailModel(page: FinanceCashPage, locale: string, t: Ca
     { label: t('cash.status'), value: t('cash.schedule.' + scheduleStatus(row)) },
     { label: t('cash.account'), value: row.account ?? '' },
     { label: t('cash.amount'), value: row.amount && row.currency ? money(row.amount, row.currency, locale) : '' },
+    ...(row.transferAccount ? [{ label: t('cash.destination'), value: row.transferAccount }] : []),
+    ...(row.receivedAmount && row.destinationCurrency ? [
+      { label: t('cash.receivedAmount'), value: money(row.receivedAmount, row.destinationCurrency, locale) },
+    ] : []),
+    ...(row.feeAmount && row.currency ? [{ label: t('cash.feeAmount'), value: money(row.feeAmount, row.currency, locale) }] : []),
     { label: t('cash.schedule.timeZone'), value: row.schedule.timeZone },
     ...(row.schedule.nextDates.length ? [{ label: t('cash.schedule.occurrences'), value: row.schedule.nextDates.map(date).join(' · ') }] : []),
     ...(row.schedule.endsOn ? [{ label: t('cash.endsOn'), value: date(row.schedule.endsOn) }] : []),
@@ -66,16 +71,18 @@ export function scheduleDetailModel(page: FinanceCashPage, locale: string, t: Ca
 
 export function scheduleFormValues(action: CashAction, selection?: FinanceCashRow): CashValues {
   const details = selection?.schedule
-  if (action === 'schedule') return { shortMonth: 'lastDay', timeZone: 'UTC', endRule: 'never' }
+  if (action === 'schedule') return { scheduleKind: 'entry', shortMonth: 'lastDay', timeZone: 'UTC', endRule: 'never' }
   if (!selection || !details) return {}
   if (action === 'editSchedule') return {
     date: selection.nextDate ?? '', description: selection.title, amount: selection.amount ?? '',
     unit: selection.unit ?? 'month', interval: String(selection.interval ?? 1),
     count: details.remaining ? String(details.remaining) : '', endsOn: details.endsOn ?? '',
     endRule: details.endsOn ? 'date' : details.remaining ? 'count' : 'never',
+    receivedAmount: selection.receivedAmount ?? '', feeAmount: selection.feeAmount ?? '',
     account: selection.accountId ?? '', timeZone: details.timeZone, shortMonth: details.shortMonth,
   }
-  if (action === 'postScheduled') return { description: selection.title, amount: selection.amount ?? '' }
+  if (action === 'postScheduled') return { description: selection.title, amount: selection.amount ?? '',
+    receivedAmount: selection.receivedAmount ?? '', feeAmount: selection.feeAmount ?? '' }
   return { missed: 'review' }
 }
 
