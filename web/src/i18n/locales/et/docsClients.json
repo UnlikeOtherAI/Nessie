@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Meeskonna kassaraamatu pidamine",
+    "title": "Meeskonna rahanduse haldamine",
     "text": [
-      "Valige meeskond ja avage Rahandus → Kontod. Lisage konto, määrake valuuta ja algsaldo ning sisestage tehingute alla tulud ja kulud.",
-      "Lisage kviitungitele originaalfailid. Pangaandmete võrdlemiseks importige väljavõte ja siduge selle read kirjendatud tehingutega. Aruanded näitavad summasid valuutade kaupa."
+      "Valige oma meeskond ja avage peamenüüs <strong>Rahandus</strong>. Igal meeskonnal on oma kirjed. Teie juurdepääs selles meeskonnas määrab, mida saate näha ja muuta.",
+      "<strong>Demo näidiskirjetega</strong> on 547 ekraani pikkune tutvustus väljamõeldud andmetega. Meeskonna kassaraamatus kandke raha, mis on juba liikunud. Isegi ülekande kanne kajastab liikumist ainult teie raamatutes."
+    ],
+    "items": [
+      "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
+      "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",
+      "<financeReceipts>Kulukviitungi lisamine ja kandmine</financeReceipts>",
+      "<financeBank>Pangaväljavõtte võrdlemine</financeBank>",
+      "<financeSchedules>Korduva kande ajastamine</financeSchedules>",
+      "<financeReporting>Vaata kokkuvõtteid ja seadista aruandluse eelistusi</financeReporting>",
+      "<financeInvoices>Arve või kreeditarve koostamine ja väljastamine</financeInvoices>",
+      "<financePayments>Rakenda makseid ja jälgi vaidlustatud arveid</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Kontode ülevaatamine ja tehingute parandamine",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Kontod</strong> ja valige <strong>Lisa konto</strong>. Sisestage konto nimi, valuuta, algkuupäev ja algsaldo. Uute kannete jaoks kasutage aktiivset kontot.",
+      "Avage konto, et vaadata selle tehinguid. Määrake <strong>Kuni</strong>, et näha saldot selle kandekuupäeva seisuga. Konto nime muutmiseks, arhiveerimiseks või uuesti aktiveerimiseks valige <strong>Halda kontot</strong>. Enne arhiveerimist lõpetage selle alles jäänud ajastused. Konto säilitab oma ajaloo ja saldo.",
+      "Kontolt või jaotisest <strong>Tehingud</strong> avage kanne, mida soovite parandada. Eemaldage esmalt kõik pangaväljavõtte seosed, kontrollides ülekande puhul mõlemat kontot. Valige <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong> ning sisestage kuupäev ja põhjus. Ülekande storno kompenseerib mõlemad kanded. Kui tehing pärineb kviitungist, parandage see kviitungi avamisega."
+    ]
+  },
+  "financeCategories": {
+    "title": "Tehingute kategoriseerimine ja märgendamine",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Eelistused</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
+      "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Kulukviitungi lisamine ja kandmine",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal PDF-, JPEG- või PNG-failina, kuni 5 MiB. Sisestage kviitungil näidatud summa ja valuuta.",
+      "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
+      "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Pangaväljavõtte võrdlemine",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail.",
+      "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
+      "Valige <strong>Vaata impordi üle</strong> ning kontrollige kehtetuid, kahekordseid või vastuolulisi ridu. Parandage vead CSV-failis ja proovige import uuesti. Avage seostamata rida ning valige <strong>Seosta tehinguga</strong> sama konto kanne, millel on sama märgiga summa.",
+      "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Korduva kande ajastamine",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Ajastatud kanded</strong> › <strong>Uus ajastus</strong>. Valige aktiivne konto ja sisestage sissetuleva raha jaoks positiivne summa või väljamineva raha jaoks negatiivne summa.",
+      "Määrake sagedus ja esimene kuupäev. Ajastuse saate lõpetada kindla kuupäeva või kordade arvu järel. Enne salvestamist kontrollige <strong>Järgmised kuupäevad</strong>.",
+      "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad."
+    ]
+  },
+  "financeReporting": {
+    "title": "Vaata kokkuvõtteid ja seadista aruandluse eelistusi",
+    "steps": [
+      "Ava <strong>Rahandus</strong> › <strong>Aruanded</strong>, et vaadata registreeritud rahavoogusid valuutade kaupa. Jaotises <strong>Eelistused</strong> saad määrata aruandlusvaluuta, ajavööndi ja majandusaasta alguse.",
+      "Vahetuskursi salvestamiseks vali jaotises <strong>Eelistused</strong> <strong>Lisa vahetuskurss</strong>. Sisesta lähte- ja sihtvaluuta, kursi kuupäev, kurss ja allikas. Salvestatud väärtuse asendamiseks kasuta nuppu <strong>Paranda kurssi</strong>. Varasemad versioonid jäävad ajalukku.",
+      "Valuutapaari, kuupäeva ja summa kontrollimiseks kasuta nuppu <strong>Eelvaata teisendust</strong>. Nessie teisendab ainult siis, kui salvestatud kurss vastab sellele suunale ja kuupäevale. Algne summa ja valuuta jäävad salvestatud kujul alles."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Arve või kreeditarve koostamine ja väljastamine",
+    "steps": [
+      "Seadistage <strong>Väljastaja ja numbrid</strong> jaotises <strong>Rahandus</strong>. Avage <strong>Arvete mustandid</strong>, valige arveldatav salvestatud meeskonnaklient, täitke dokument ja salvestage see. Kreeditarve koostamiseks avage väljastatud arve ja valige <strong>Vaata kreeditarve üle</strong>.",
+      "Avage salvestatud mustand ja valige <strong>Vaata arve üle</strong>. Kontrollige andmeid ja valige <strong>Koosta nummerdatud dokument</strong>. Kasutage nuppu <strong>Ava nummerdatud koostamine</strong> või leidke see jaotisest <strong>Koostatud dokumendid</strong> ning valige <strong>Laadi alla fikseeritud PDF</strong>.",
+      "Koostamisel valige <strong>Seosta originaaltõend</strong> ja valige originaal-JSON meeskonna tiketilt, mida saate lugeda. Kontrollige, et see salvestab, millal saaja sai täpse PDF-i kätte või sai sellele juurdepääsu. Vaadake andmed üle ja valige <strong>Salvesta see tõend</strong>.",
+      "Tšehhi dokumentide puhul, mis nõuavad deklaratsioone, saab iga vastutav isik kasutada nuppu <strong>Laadi alla minu deklaratsioon</strong>, seejärel lisada oma originaal-JSON meeskonna tiketile ja salvestada oma kinnituse. Need kaks rolli hõlmavad eraldi vastutust nii tehingu kui ka raamatupidamiskande eest.",
+      "Kui vajalik tõend on salvestatud, valige <strong>Viimistle väljastamine</strong> ja <strong>Kinnita väljastamine</strong>. Tulemuse kontrollimiseks kasutage nuppu <strong>Ava väljastatud dokument</strong>. Nummerdatud koostamine loetakse väljastatuks pärast kinnitamist ja Nessie salvestab väljastamise."
+    ],
+    "after": [
+      "Fikseeritud PDF-i saatmiseks nummerdatud koostamisest valige dokumendi väljastamiskuupäeval (UTC) <strong>Saada PDF e-kirjaga</strong>. Valige meeskonnaga jagatud Mail-postkast ja kontrollige salvestatud adressaati, PDF-i ja sõnumit. Valige <strong>Vaata e-kirja üle</strong> ja seejärel <strong>Saada e-kiri</strong>. Kui tulemus on ebaselge, valige <strong>Kontrolli saatmise olekut</strong>. Postiserveri vastuvõtt salvestab edastustõendi. Väljastamise kinnitamiseks naaske koostamise juurde."
+    ]
+  },
+  "financePayments": {
+    "title": "Rakenda makseid ja jälgi vaidlustatud arveid",
+    "steps": [
+      "Jaotises <strong>Rahandus</strong> › <strong>Registreeritud laekumised ja tagasimaksed</strong> vali <strong>Registreeri saadud raha</strong>, et lisada juba laekunud raha. Sisesta algne võlgnik, summa, valuuta ja kuupäev ning märgi algne väljavõte või kviitung. Vaata kirje üle ja kinnita see.",
+      "Ava kviitung ja vali <strong>Jaota arvele</strong>. Vali väljastatud arve ja summa. Jaotuse parandamiseks vali <strong>Tühista kogu jaotus</strong> ja vajadusel tee uus jaotus. Varem tagastatud raha jaotamata summast registreeri nupuga <strong>Registreeri tuvastatud tagasimakse</strong>.",
+      "Ava väljastatud arve jaotises <strong>Arved</strong>. Vali <strong>Registreeri vaidlus</strong> ja sisesta summa, kuupäev, põhjus ja allikas. Kui vaidlus on lahendatud, vali <strong>Lahenda vaidlus</strong> ja registreeri lahendamise kuupäev, põhjus ja allikas.",
+      "Jaotises <strong>Rahandus</strong> näitab <strong>Lepinguline graafik</strong> registreeritud tähtaegade, jaotuste ja vaidluste põhjal, mis on tasumisele kuuluv. See kuvab kokkulepitud kuupäevad ja summad."
     ]
   },
   "purpose": {

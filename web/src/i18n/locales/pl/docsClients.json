@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Prowadzenie książki kasowej zespołu",
+    "title": "Praca z finansami zespołu",
     "text": [
-      "Wybierz zespół i otwórz Finanse → Konta. Dodaj konto z walutą i saldem początkowym, a następnie wpisuj przychody i wydatki w transakcjach.",
-      "Dołącz oryginalne pliki do dowodów płatności. W trakcie uzgadniania zaimportuj wyciąg bankowy i powiąż jego pozycje z zapisanymi transakcjami. Raporty podają sumy dla poszczególnych walut."
+      "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić.",
+      "<strong>Demo z przykładowymi rekordami</strong> to przewodnik składający się z 547 ekranów z fikcyjnymi danymi. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach."
+    ],
+    "items": [
+      "<financeAccounts>Przeglądanie kont i korygowanie transakcji</financeAccounts>",
+      "<financeCategories>Kategoryzuj i oznaczaj transakcje</financeCategories>",
+      "<financeReceipts>Rejestrowanie i księgowanie rachunku za wydatek</financeReceipts>",
+      "<financeBank>Uzgadnianie wyciągu bankowego</financeBank>",
+      "<financeSchedules>Planowanie powtarzającego się wpisu</financeSchedules>",
+      "<financeReporting>Przeglądaj sumy i ustaw preferencje raportowania</financeReporting>",
+      "<financeInvoices>Przygotowanie i wystawienie faktury lub faktury korygującej</financeInvoices>",
+      "<financePayments>Stosuj wpłaty i śledź sporne faktury</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Przeglądanie kont i korygowanie transakcji",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
+      "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
+      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić."
+    ]
+  },
+  "financeCategories": {
+    "title": "Kategoryzuj i oznaczaj transakcje",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Preferencje</strong>, aby dodać, zmienić nazwę, zarchiwizować lub przywrócić kategorię albo tag. Zarchiwizowane pozycje pozostają w istniejących transakcjach i nie są dostępne przy nowych przypisaniach. Otwórz kategorię lub tag, aby zobaczyć pasujące transakcje.",
+      "W sekcji <strong>Transakcje</strong> otwórz wpis, aby przypisać kategorie i tagi. Aby podzielić go między kategorie, wpisz kwoty, których suma równa się pierwotnej kwocie ze znakiem w walucie transakcji. Wpis zachowuje historię tych zmian."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Rejestrowanie i księgowanie rachunku za wydatek",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik PDF, JPEG lub PNG o wielkości do 5 MiB. Wpisz kwotę i walutę podane na rachunku.",
+      "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
+      "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Uzgadnianie wyciągu bankowego",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8.",
+      "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
+      "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
+      "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Planowanie powtarzającego się wpisu",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong>. Wybierz aktywne konto i wpisz dodatnią kwotę dla wpływu lub ujemną kwotę dla wypływu.",
+      "Ustaw częstotliwość i pierwszą datę. Harmonogram możesz zakończyć w określonym dniu lub po określonej liczbie wystąpień. Przed zapisaniem sprawdź <strong>Najbliższe wystąpienia</strong>.",
+      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć."
+    ]
+  },
+  "financeReporting": {
+    "title": "Przeglądaj sumy i ustaw preferencje raportowania",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Raporty</strong>, aby sprawdzić zarejestrowane przepływy środków w podziale na waluty. W sekcji <strong>Preferencje</strong> możesz ustawić walutę raportowania, strefę czasową oraz początek roku finansowego.",
+      "Aby zapisać kurs przeliczeniowy, wybierz <strong>Dodaj kurs wymiany</strong> w sekcji <strong>Preferencje</strong>. Wpisz walutę źródłową i docelową, datę kursu, kurs oraz źródło. Użyj <strong>Skoryguj kurs</strong>, aby zastąpić zapisaną wartość. Jej wcześniejsze wersje pozostają w historii.",
+      "Użyj <strong>Podgląd przeliczenia</strong>, aby sprawdzić parę walut, datę i kwotę. Nessie przelicza wyłącznie wtedy, gdy zapisany kurs pasuje do tego kierunku i daty. Pierwotna kwota i waluta pozostają takie, jak zarejestrowano."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Przygotowanie i wystawienie faktury lub faktury korygującej",
+    "steps": [
+      "Skonfiguruj <strong>Wystawca i numeracja</strong> w <strong>Finanse</strong>. Otwórz <strong>Szkice faktur</strong>, wybierz zapisanego klienta zespołu, któremu wystawiasz fakturę, uzupełnij dokument i zapisz go. Aby przygotować fakturę korygującą, otwórz wystawioną fakturę i wybierz <strong>Przejrzyj fakturę korygującą</strong>.",
+      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
+      "W przygotowaniu wybierz <strong>Dołącz oryginalny dowód</strong> i wskaż oryginalny JSON z wpisu zgłoszeniowego zespołu, który możesz odczytać. Sprawdź, czy zapisano, kiedy odbiorcy wysłano dokładny plik PDF lub kiedy mógł on uzyskać do niego dostęp. Przejrzyj dane i wybierz <strong>Zarejestruj ten dowód</strong>.",
+      "W przypadku dokumentów czeskich wymagających oświadczeń każda odpowiedzialna osoba może wybrać <strong>Pobierz moje oświadczenie</strong>, a następnie dołączyć swój oryginalny JSON do zgłoszenia zespołu i zarejestrować własną akceptację. Obie role to dwa odrębne obowiązki: odpowiedzialność za transakcję oraz odpowiedzialność za zapis księgowy.",
+      "Gdy wymagane dowody są zarejestrowane, wybierz <strong>Zakończ wystawienie</strong>, a następnie <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik. Przygotowanie z numeracją uznaje się za wystawione po potwierdzeniu, a Nessie rejestruje wystawienie."
+    ],
+    "after": [
+      "Aby wysłać ustalony plik PDF z numerowanego przygotowania e-mailem, wybierz <strong>Wyślij PDF e-mailem</strong> w dniu wystawienia dokumentu (UTC). Wybierz skrzynkę Mail udostępnioną zespołowi i sprawdź zapisanego odbiorcę, plik PDF oraz treść wiadomości. Wybierz <strong>Przejrzyj wiadomość</strong>, a następnie <strong>Wyślij wiadomość</strong>. Jeśli wynik jest niejasny, wybierz <strong>Sprawdź status wysyłki</strong>. Przyjęcie wiadomości przez serwer Mail zapisuje dowód przesłania. Wróć do przygotowania, aby potwierdzić wystawienie."
+    ]
+  },
+  "financePayments": {
+    "title": "Stosuj wpłaty i śledź sporne faktury",
+    "steps": [
+      "W sekcji <strong>Finanse</strong> › <strong>Zarejestrowane wpływy i zwroty</strong> wybierz <strong>Zarejestruj otrzymane środki</strong>, aby zarejestrować środki już otrzymane. Wpisz pierwotnego dłużnika, kwotę, walutę i datę oraz wskaż pierwotne zestawienie lub pokwitowanie. Sprawdź i potwierdź zapis.",
+      "Otwórz pokwitowanie i wybierz <strong>Przypisz do faktury</strong>. Wybierz wystawioną fakturę i kwotę. Aby skorygować przypisanie, wybierz <strong>Storno całego przypisania</strong>, a następnie w razie potrzeby utwórz nowe przypisanie. Użyj <strong>Zarejestruj stwierdzony zwrot</strong>, aby zarejestrować wcześniej zwrócone środki z kwoty nieprzypisanej.",
+      "Otwórz wystawioną fakturę w sekcji <strong>Faktury</strong>. Wybierz <strong>Zarejestruj spór</strong> i podaj kwotę, datę, przyczynę oraz źródło. Gdy spór zostanie rozstrzygnięty, wybierz <strong>Zakończ spór</strong> i zarejestruj datę rozstrzygnięcia, przyczynę oraz źródło.",
+      "<strong>Harmonogram umowny</strong> w sekcji <strong>Finanse</strong> wykorzystuje zarejestrowane terminy płatności, przypisania i spory, aby pokazać, co jest należne. Prezentuje uzgodnione daty i kwoty."
     ]
   },
   "purpose": {
