@@ -234,6 +234,7 @@
       "Un iPhone no pot ser un teclat Bluetooth, així que escriu per Wi‑Fi. A l’ordinador, obriu l’app de dictat de Nessie i comenceu a vincular un telèfon. A l’iPhone, obriu Computer keyboard i trieu Scan pairing code o Enter code by hand: trieu l’ordinador, comproveu que l’empremta coincideix i escriviu-ne el codi de 6 xifres. Manteniu premuda la tecla gran per parlar, o toqueu per començar i torneu a tocar per acabar; el text va directament a l’app en primer pla de l’ordinador. Forget computer elimina la vinculació."
     ]
   },
+  "dictationAppearance": "Al Windows i al Mac, trieu un tema a La vostra configuració → Aparença → Colors. La finestra de dictat i la barra d’enregistrament s’actualitzen mentre són obertes. El dictat també fa servir el mateix tema quan l’obriu des de Nessie a iOS o Android.",
   "dictationLibrary": {
     "title": "Notes, diccionari i models",
     "text": [

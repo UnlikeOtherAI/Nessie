@@ -234,6 +234,7 @@
       "iPhone nevar būt Bluetooth tastatūra, tāpēc tas raksta pa Wi‑Fi. Datorā atveriet Nessie diktēšanas lietotni un sāciet tālruņa savienošanu pārī. iPhone atveriet Computer keyboard un izvēlieties Scan pairing code vai Enter code by hand: izvēlieties datoru, pārbaudiet, vai pirkstu nospiedums sakrīt, un ievadiet tā 6 ciparu kodu. Turiet lielo taustiņu, lai runātu, vai pieskarieties, lai sāktu, un vēlreiz, lai beigtu; teksts nonāk tieši datora priekšplānā esošajā lietotnē. Forget computer noņem savienojumu pārī."
     ]
   },
+  "dictationAppearance": "Windows un Mac datoros izvēlieties motīvu sadaļā Jūsu iestatījumi → Izskats → Krāsas. Diktēšanas logs un ierakstīšanas josla atjauninās arī tad, ja tie ir atvērti. Arī iOS vai Android lietotnē Nessie atvērtā diktēšana izmanto to pašu motīvu.",
   "dictationLibrary": {
     "title": "Piezīmes, vārdnīca un modeļi",
     "text": [

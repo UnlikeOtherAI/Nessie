@@ -234,6 +234,7 @@
       "iPhone ne može biti Bluetooth tastatura, pa umjesto toga tipka preko Wi‑Fi mreže. Na računaru otvorite Nessie aplikaciju za diktiranje i započnite uparivanje telefona. Na iPhoneu otvorite Computer keyboard i odaberite Scan pairing code ili Enter code by hand: odaberite računar, provjerite da se otisak podudara i unesite njegov 6-cifreni kod. Držite veliku tipku da govorite ili dodirnite za početak i ponovo za kraj; tekst ide direktno u aplikaciju u prvom planu na računaru. Forget computer uklanja uparivanje."
     ]
   },
+  "dictationAppearance": "Na Windowsu i Macu odaberite temu u Vaše postavke → Izgled → Boje. Prozor za diktiranje i traka za snimanje ažuriraju se dok su otvoreni. Diktiranje otvoreno iz aplikacije Nessie na iOS-u ili Androidu također koristi istu temu.",
   "dictationLibrary": {
     "title": "Bilješke, rječnik i modeli",
     "text": [

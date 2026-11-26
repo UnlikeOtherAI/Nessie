@@ -234,6 +234,7 @@
       "iPhoneはBluetoothキーボードになれないため、代わりにWi‑Fi経由で入力します。コンピュータでNessieの音声入力アプリを開き、電話のペアリングを開始します。iPhoneでComputer keyboardを開き、Scan pairing codeまたはEnter code by handを選びます。コンピュータを選び、フィンガープリントが一致することを確認して、6桁のコードを入力します。大きなキーを押し続けて話すか、タップで開始してもう一度タップで終了します。テキストはコンピュータの最前面のアプリに直接入力されます。Forget computerでペアリングを解除します。"
     ]
   },
+  "dictationAppearance": "Windows と Mac では「個人設定 → 外観 → 色」でテーマを選びます。音声入力ウィンドウと録音バーは、開いたまま新しい配色に切り替わります。iOS や Android でも、Nessie から開いた音声入力画面に同じテーマが適用されます。",
   "dictationLibrary": {
     "title": "ノート、辞書、モデル",
     "text": [

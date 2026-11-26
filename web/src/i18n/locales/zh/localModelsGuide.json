@@ -234,6 +234,7 @@
       "iPhone 无法作为蓝牙键盘，因此改为通过 Wi‑Fi 输入。在电脑上打开 Nessie 听写应用，开始配对手机。在 iPhone 上打开 Computer keyboard，选择 Scan pairing code 或 Enter code by hand：选择电脑，确认指纹一致，然后输入它的 6 位代码。按住大键说话，或轻点开始、再次轻点结束；文字会直接输入到电脑最前面的应用中。Forget computer 会移除配对。"
     ]
   },
+  "dictationAppearance": "在 Windows 和 Mac 上，前往「你的设置 → 外观 → 颜色」选择主题。听写窗口和录音栏在打开时也会立即更新。在 iOS 或 Android 上从 Nessie 打开的听写界面也会使用相同的主题。",
   "dictationLibrary": {
     "title": "笔记、词典和模型",
     "text": [

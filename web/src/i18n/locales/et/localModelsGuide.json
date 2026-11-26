@@ -234,6 +234,7 @@
       "iPhone ei saa olla Bluetooth-klaviatuur, seega kirjutab see hoopis Wi‑Fi kaudu. Avage arvutis Nessie dikteerimisrakendus ja alustage telefoni sidumist. Avage iPhone’is Computer keyboard ja valige Scan pairing code või Enter code by hand: valige arvuti, kontrollige, et sõrmejälg ühtib, ja sisestage selle 6-kohaline kood. Rääkimiseks hoidke suurt klahvi all või puudutage alustamiseks ja lõpetamiseks uuesti; tekst läheb otse arvuti esiplaanil olevasse rakendusse. Forget computer eemaldab sidumise."
     ]
   },
+  "dictationAppearance": "Vali Windowsis või Macis teema jaotises Sinu seaded → Välimus → Värvid. Dikteerimisaken ja salvestusriba uuenevad ka siis, kui need on avatud. Nessiest iOS-is või Androidis avatud dikteerimine kasutab samuti sama teemat.",
   "dictationLibrary": {
     "title": "Märkmed, sõnastik ja mudelid",
     "text": [

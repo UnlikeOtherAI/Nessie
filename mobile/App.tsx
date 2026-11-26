@@ -1,4 +1,5 @@
 import { NativeDictation } from './src/components/NativeDictation'
+import { DictationPaletteProvider } from './src/components/DictationSurface'
 import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
 import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
 import { reportShellFailure } from './src/lib/error-reporting'
@@ -706,6 +707,9 @@ const Shell = (): React.JSX.Element => {
         ) : null}
     </NativeShellFrame>
     {teamPicker.render(presentation, nativeLocale)}
+    <DictationPaletteProvider palette={presentation.chatColors}>
+      <NativeDictation />
+    </DictationPaletteProvider>
     </>
   )
 }
@@ -714,7 +718,6 @@ export default function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <Shell />
-      <NativeDictation />
     </SafeAreaProvider>
   )
 }

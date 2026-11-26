@@ -234,6 +234,7 @@
       "Un iPhone no puede ser un teclado Bluetooth, así que escribe por Wi‑Fi. En el ordenador, abre la app de dictado de Nessie y empieza a vincular un teléfono. En el iPhone, abre Teclado para ordenador y elige Escanear código de vinculación o Introducir el código a mano: elige el ordenador, comprueba que la huella coincide y escribe su código de 6 dígitos. Mantén pulsada la tecla grande para hablar, o toca para empezar y otra vez para terminar; el texto va directamente a la app en primer plano del ordenador. Olvidar ordenador elimina la vinculación."
     ]
   },
+  "dictationAppearance": "En Windows y Mac, elige un tema en Tus ajustes → Apariencia → Colores. La ventana de dictado y la barra de grabación se actualizan aunque estén abiertas. El dictado también usa el mismo tema al abrirlo desde Nessie en iOS o Android.",
   "dictationLibrary": {
     "title": "Notas, diccionario y modelos",
     "text": [
