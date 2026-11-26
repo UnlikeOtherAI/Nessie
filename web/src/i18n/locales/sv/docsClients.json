@@ -115,6 +115,7 @@
     "after": [
       "Om utkastet säger att skickandet delar ett dokument eller en video från <strong>Dokument</strong>, skapar skickandet eller schemaläggningen en länk som vem som helst kan öppna. För att stänga den länken öppnar du <publicDocument>dokumentets delningsinställningar</publicDocument> och stänger av <strong>Vem som helst med länken kan visa</strong>.",
       "En ägare eller administratör i organisationen ställer in sidfoten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Företagssignatur</strong>. Börja från en design eller använd <strong>Ändra design</strong> och välj sedan layout, logotyp, accentfärg, avdelare, länkad banner och småtryck. Markera en bild i signaturuppgifterna för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>. Slå på <strong>Använd på alla e-postadresser</strong> för att göra den till företagets standard. Varje adress kan göra sitt eget val under <strong>Använd företagets signatur</strong>.",
+      "Använd om möjligt signaturbilder under 100 KB. Uppladdningsgränsen är 500 KB per bild.",
       "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>."
     ]
   },

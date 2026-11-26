@@ -115,6 +115,7 @@
     "after": [
       "Si el borrador indica que al enviar se compartirá un documento o un vídeo de <strong>Documentos</strong>, al enviar o programar se crea un enlace que cualquiera puede abrir. Para que ese enlace deje de funcionar, abre <publicDocument>los controles de uso compartido del documento</publicDocument> y desactiva <strong>Cualquiera con el enlace puede ver el documento</strong>.",
       "Un propietario o administrador de la organización configura el pie en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firma de la empresa</strong>. Parte de un diseño o usa <strong>Cambiar el diseño</strong>, y luego elige una disposición, un logotipo, un color de acento, un separador, un banner enlazado y la letra pequeña. Selecciona una imagen en los datos de la firma para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>. Activa <strong>Usar en todas las direcciones de correo</strong> para que sea la firma predeterminada de la empresa. Cada dirección puede elegir lo suyo en <strong>Usar la firma de la empresa</strong>.",
+      "Usa imágenes de firma de menos de 100 KB siempre que puedas. El límite de subida es de 500 KB por imagen.",
       "Rellena tus propios datos de firma en <strong>Tus ajustes</strong> › <strong>Perfil</strong>."
     ]
   },

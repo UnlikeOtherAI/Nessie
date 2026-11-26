@@ -115,6 +115,7 @@
     "after": [
       "Nëse drafti thotë se dërgimi do të ndajë një dokument ose video nga <strong>Dokumentet</strong>, dërgimi ose planifikimi krijon një lidhje që mund ta hapë kushdo. Për ta hequr atë lidhje, hapni <publicDocument>kontrollet e ndarjes së dokumentit</publicDocument> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
       "Një pronar ose administrator i organizatës e cakton footer-in te <strong>Admin</strong> › <strong>Adresat e email-it</strong> › <strong>Nënshkrimi i kompanisë</strong>. Filloni nga një dizajn ose përdorni <strong>Ndrysho dizajnin</strong>, pastaj zgjidhni një paraqitje, logo, ngjyrë theksi, ndarës, banderolë me lidhje dhe tekst të vogël. Zgjidhni një figurë te të dhënat e nënshkrimit për të përdorur <strong>Shto lidhje</strong> ose <strong>Përshkruaj figurën</strong>. Aktivizoni <strong>Përdor në çdo adresë email-i</strong> për ta bërë atë parazgjedhjen e kompanisë. Çdo adresë mund të bëjë zgjedhjen e vet te <strong>Përdor nënshkrimin e kompanisë</strong>.",
+      "Kur të jetë e mundur, përdorni imazhe nën 100 KB për nënshkrimin. Kufiri i ngarkimit është 500 KB për imazh.",
       "Plotësoni të dhënat tuaja të nënshkrimit te <strong>Cilësimet tuaja</strong> › <strong>Profili</strong>."
     ]
   },

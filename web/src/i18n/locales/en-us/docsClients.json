@@ -115,6 +115,7 @@
     "after": [
       "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
       "An organization owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent color, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
+      "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
       "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>."
     ]
   },

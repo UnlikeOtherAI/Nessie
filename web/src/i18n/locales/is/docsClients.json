@@ -115,6 +115,7 @@
     "after": [
       "Ef drögin segja að sending deili skjali eða myndbandi úr <strong>Skjöl</strong>, býr sending eða tímasetning til tengil sem hver sem er getur opnað. Til að tengillinn hætti að virka, opnaðu <publicDocument>deilistýringar skjalsins</publicDocument> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
       "Eigandi eða stjórnandi fyrirtækisins stillir undirskriftina í <strong>Stjórnun</strong> › <strong>Netföng</strong> › <strong>Undirskrift fyrirtækis</strong>. Byrjaðu á hönnun eða notaðu <strong>Breyta hönnun</strong>, veldu síðan útlit, merki, áherslulit, skilju, borða með tengli og smáletur. Veldu mynd í undirskriftarupplýsingunum til að nota <strong>Bæta við tengli</strong> eða <strong>Lýsa myndinni</strong>. Kveiktu á <strong>Nota á öllum netföngum</strong> til að gera hana að sjálfgefinni undirskrift fyrirtækisins. Hvert netfang getur valið sína eigin undir <strong>Nota undirskrift fyrirtækisins</strong>.",
+      "Notaðu myndir undir 100 KB í undirskriftinni ef hægt er. Hámarksstærð til upphleðslu er 500 KB á mynd.",
       "Fylltu út þínar eigin upplýsingar fyrir undirskrift í <strong>Stillingarnar þínar</strong> › <strong>Prófíll</strong>."
     ]
   },

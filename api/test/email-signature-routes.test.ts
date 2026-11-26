@@ -6,7 +6,8 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
-import { DEFAULT_SIGNATURE_DESIGN, MailboxSignatureSettingsSchema, SignatureOverviewSchema } from '@nessie/schemas'
+import { DEFAULT_SIGNATURE_DESIGN, MailboxSignatureSettingsSchema,
+  SIGNATURE_PICTURE_UPLOAD_MAX_BYTES, SignatureOverviewSchema } from '@nessie/schemas'
 
 import { registerEmailSignatureRoutes } from '../src/routes/email-signature.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
@@ -98,6 +99,14 @@ databaseTest('signature template, fields, values and published pictures', async 
   const banner = await store(h.ids.organizationId)
   await prisma.attachment.update({ where: { id: banner.id }, data: { width: 900, height: 300 } })
   const theirs = await store(foreign.id)
+  const oversized = await store(h.ids.organizationId)
+  await prisma.attachment.update({ where: { id: oversized.id },
+    data: { sizeBytes: BigInt(SIGNATURE_PICTURE_UPLOAD_MAX_BYTES + 1) } })
+  const rejected = await call('PUT', '/api/email-signature/template', {
+    bodyMarkdown: `![Large logo](/api/attachments/${oversized.id})`, design: null, applyToAll: false,
+  })
+  assert.equal(rejected.statusCode, 413)
+  assert.equal(rejected.json().error.code, 'SIGNATURE_PICTURE_TOO_LARGE')
   const withLogo = `![Logo](/api/attachments/${logo.id})\n{FULL_NAME}`
   assert.equal((await call('PUT', '/api/email-signature/template',
     { bodyMarkdown: '', applyToAll: true, design: { ...DEFAULT_SIGNATURE_DESIGN,

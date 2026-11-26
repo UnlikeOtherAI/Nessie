@@ -115,6 +115,7 @@
     "after": [
       "Jeśli szkic mówi, że wysłanie udostępni dokument lub wideo z <strong>Dokumentów</strong>, wysłanie lub zaplanowanie utworzy link, który może otworzyć każdy. Aby go wyłączyć, otwórz <publicDocument>ustawienia udostępniania dokumentu</publicDocument> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>.",
       "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpis firmowy</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
+      "W miarę możliwości używaj w podpisie obrazów mniejszych niż 100 KB. Limit przesyłania wynosi 500 KB na obraz.",
       "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>."
     ]
   },

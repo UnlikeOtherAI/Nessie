@@ -126,6 +126,7 @@
     "uploadPicture": "Nahrát obrázek ({{picture}})",
     "replacePicture": "Nahradit obrázek ({{picture}})",
     "removePicture": "Odebrat obrázek ({{picture}})",
+    "pictureTooLarge": "Vyberte obrázek o velikosti nejvýše {{max}} KB.",
     "uploadError": "Obrázek se nepodařilo nahrát. Zkuste to znovu.",
     "useOnEveryAddress": "Používat u všech e-mailových adres",
     "coverage": "Zapnuto u {{signing}} z {{addresses}} adres",

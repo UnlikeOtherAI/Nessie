@@ -115,6 +115,7 @@
     "after": [
       "Si l’esborrany indica que en enviar es compartirà un document o un vídeo de <strong>Documents</strong>, en enviar o programar es crea un enllaç que qualsevol persona pot obrir. Per aturar que aquest enllaç funcioni, obre <publicDocument>els controls de compartició del document</publicDocument> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
       "Un propietari o administrador de l’organització configura el peu a <strong>Admin</strong> › <strong>Adreces de correu</strong> › <strong>Signatura de l’empresa</strong>. Parteix d’un disseny o fes servir <strong>Canvia el disseny</strong>, i després tria una disposició, un logotip, un color d’accent, un separador, un bàner amb enllaç i la lletra petita. Selecciona una imatge als detalls de la signatura per fer servir <strong>Afegeix un enllaç</strong> o <strong>Descriu la imatge</strong>. Activa <strong>Fes servir a totes les adreces de correu</strong> per fer-la la predeterminada de l’empresa. Cada adreça pot fer la seva pròpia elecció a <strong>Fes servir la signatura de l’empresa</strong>.",
+      "Si és possible, fes servir imatges de menys de 100 KB per a la signatura. El límit de pujada és de 500 KB per imatge.",
       "Omple els teus propis detalls de la signatura a <strong>La teva configuració</strong> › <strong>Perfil</strong>."
     ]
   },

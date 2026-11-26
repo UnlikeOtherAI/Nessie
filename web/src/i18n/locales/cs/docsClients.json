@@ -115,6 +115,7 @@
     "after": [
       "Pokud koncept říká, že odesláním se sdílí dokument nebo video z <strong>Dokumenty</strong>, odesláním nebo naplánováním vznikne odkaz, který může otevřít kdokoli. Aby tento odkaz přestal fungovat, otevřete <publicDocument>nastavení sdílení dokumentu</publicDocument> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
       "Vlastník nebo správce organizace nastaví patičku v <strong>Správa</strong> › <strong>E-mailové adresy</strong> › <strong>Firemní podpis</strong>. Začněte z návrhu nebo použijte <strong>Změnit návrh</strong>, pak zvolte rozložení, logo, barvu zvýraznění, oddělovač, banner s odkazem a drobný text. V údajích podpisu vyberte obrázek a použijte <strong>Přidat odkaz</strong> nebo <strong>Popsat obrázek</strong>. Zapněte <strong>Používat u všech e-mailových adres</strong>, aby se stal výchozím firemním podpisem. Každá adresa si to může nastavit sama v <strong>Používat firemní podpis</strong>.",
+      "Pokud je to možné, používejte v podpisu obrázky menší než 100 KB. Maximální velikost nahrávaného obrázku je 500 KB.",
       "Údaje svého podpisu vyplňte v <strong>Vaše nastavení</strong> › <strong>Profil</strong>."
     ]
   },

@@ -115,6 +115,7 @@
     "after": [
       "Si le brouillon indique que l’envoi partagera un document ou une vidéo depuis <strong>Documents</strong>, l’envoi ou la programmation crée un lien que n’importe qui peut ouvrir. Pour que ce lien ne fonctionne plus, ouvrez <publicDocument>les paramètres de partage du document</publicDocument> et désactivez <strong>Toute personne disposant du lien peut consulter le document</strong>.",
       "Un propriétaire ou un administrateur de l’organisation configure le pied de page dans <strong>Admin</strong> › <strong>Adresses e-mail</strong> › <strong>Signature d'entreprise</strong>. Partez d’un modèle ou utilisez <strong>Changer de modèle</strong>, puis choisissez une mise en page, un logo, une couleur d’accent, un séparateur, une bannière liée et les mentions légères. Sélectionnez une image dans les détails de la signature pour utiliser <strong>Ajouter un lien</strong> ou <strong>Décrire l’image</strong>. Activez <strong>Utiliser pour toutes les adresses e-mail</strong> pour en faire la signature par défaut de l’entreprise. Chaque adresse peut faire son propre choix sous <strong>Utiliser la signature d'entreprise</strong>.",
+      "Privilégiez les images de signature de moins de 100 Ko. La limite d’importation est de 500 Ko par image.",
       "Renseignez vos propres coordonnées dans <strong>Vos paramètres</strong> › <strong>Profil</strong>."
     ]
   },
