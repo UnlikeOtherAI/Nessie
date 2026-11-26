@@ -2,6 +2,7 @@
   "extends": ["//"],
   "tasks": {
     "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
+    "test:ui:finance-page-read": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
     "test:ui:retained-import": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false }
   }
 }
