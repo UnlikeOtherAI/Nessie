@@ -27,8 +27,9 @@ async function apply(
     case 'supplier': return (await tx.financeCashSupplier.create({
       data: { bookId, name: command.name, reference: command.reference },
     })).id
-    case 'receipt': case 'editReceipt': case 'postReceipt': case 'voidReceipt':
-      return applyCashReceipt(tx, bookId, command, key)
+    case 'receipt': case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
+    case 'matchReceipt': case 'detachReceipt':
+      return applyCashReceipt(tx, bookId, command, key, actorId)
     case 'entry':
       if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
       return postToCashAccount(tx, bookId, command, key)
@@ -46,7 +47,7 @@ async function apply(
 }
 
 const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
-  'import', 'match', 'statementImport', 'statementClose', 'statementReopen', 'statementCorrect',
+  'import', 'match', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen', 'statementCorrect',
 ])
 
 export async function saveFinanceCash(

@@ -19132,6 +19132,9 @@ model FinanceCashReceipt {
   receiptNumber String @default("") @map("receipt_number")
   revision   Int @default(1)
   voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
+  matchedExisting Boolean @default(false) @map("matched_existing")
+  lineEvidence Json? @map("line_evidence")
+  lineTotal  Decimal? @map("line_total") @db.Decimal(21, 3)
   changes    FinanceCashReceiptChange[]
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
@@ -19150,6 +19153,8 @@ model FinanceCashReceiptChange {
   recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
   previous   Json?
   reason     String?
+  movementLink Json? @map("movement_link")
+  actorId    String? @map("actor_id") @db.Uuid
   receipt    FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   @@id([bookId, receiptId, revision])
   @@map("finance_cash_receipt_changes")

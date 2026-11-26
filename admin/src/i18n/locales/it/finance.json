@@ -212,7 +212,42 @@
     "voidDraftHelp": "L’annullamento conserva l’originale e la cronologia. La ricevuta non può più essere registrata come spesa.",
     "openExpense": "Apri spesa",
     "openCorrection": "Apri rettifica",
+    "receiptLineTotal": "La somma delle voci deve corrispondere all’importo della ricevuta per poter registrare o collegare la spesa.",
+    "receiptLines": {
+      "title": "Voci della ricevuta",
+      "edit": "Modifica voci",
+      "add": "Aggiungi voce",
+      "remove": "Rimuovi voce",
+      "quantity": "Quantità",
+      "unitPrice": "Prezzo unitario al netto delle imposte",
+      "taxTreatment": "Trattamento fiscale",
+      "rate": "Aliquota (%)",
+      "total": "Totale delle voci {{amount}}",
+      "openKept": "Apri la ricevuta conservata",
+      "tax": {
+        "standard": "IVA ordinaria",
+        "zero": "Aliquota zero",
+        "exempt": "Esente",
+        "reverse": "Inversione contabile",
+        "unknown": "Sconosciuto"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Cerca una spesa registrata",
+      "findReceipt": "Cerca una ricevuta",
+      "attach": "Collega ricevuta",
+      "detach": "Scollega ricevuta",
+      "eligibility": "Scegli una registrazione con lo stesso importo e la stessa valuta, un fornitore compatibile e un periodo di cassa aperto.",
+      "empty": "Nessuna corrispondenza idonea.",
+      "effect": "La ricevuta verrà collegata a questa spesa. I saldi e la riconciliazione bancaria restano invariati.",
+      "detachEffect": "La spesa resta registrata. Dopo aver scollegato la ricevuta, puoi collegarla a un’altra spesa.",
+      "linked": "Collegata a una spesa registrata.",
+      "locked": "Questa spesa appartiene a un periodo di cassa chiuso. Riapri il periodo per scollegare la ricevuta."
+    },
     "receiptHistory": {
+      "lines": "Voci modificate",
+      "matched": "Collegamento a una spesa registrata",
+      "detached": "Rimozione del collegamento a una spesa registrata",
       "title": "Cronologia della ricevuta",
       "saved": "Originale salvato",
       "edited": "Dati precedenti",

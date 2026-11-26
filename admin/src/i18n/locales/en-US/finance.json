@@ -212,7 +212,42 @@
     "voidDraftHelp": "Voiding keeps the original and its history. The receipt can no longer be recorded as an expense.",
     "openExpense": "Open expense",
     "openCorrection": "Open correction",
+    "receiptLineTotal": "The lines must add up to the receipt amount before you can record or link the expense.",
+    "receiptLines": {
+      "title": "Line items",
+      "edit": "Edit lines",
+      "add": "Add receipt line",
+      "remove": "Remove line",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price before tax",
+      "taxTreatment": "Tax treatment",
+      "rate": "Tax rate (%)",
+      "total": "Line total {{amount}}",
+      "openKept": "Open kept receipt",
+      "tax": {
+        "standard": "Standard VAT",
+        "zero": "Zero-rated",
+        "exempt": "Exempt",
+        "reverse": "Reverse charge",
+        "unknown": "Unknown"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Find an existing expense",
+      "findReceipt": "Find a receipt",
+      "attach": "Link receipt",
+      "detach": "Unlink receipt",
+      "eligibility": "Choose a record with the same amount and currency, a compatible supplier and an open cash period.",
+      "empty": "No eligible matches.",
+      "effect": "The receipt will be linked to this expense. Balances and bank reconciliation stay the same.",
+      "detachEffect": "The expense stays recorded. You can link this receipt to a different expense after unlinking.",
+      "linked": "Linked to an existing expense.",
+      "locked": "This expense is in a closed cash period. Reopen the period to unlink the receipt."
+    },
     "receiptHistory": {
+      "lines": "Line items edited",
+      "matched": "Linked to an existing expense",
+      "detached": "Unlinked from an existing expense",
       "title": "Receipt history",
       "saved": "Original saved",
       "edited": "Previous details",
