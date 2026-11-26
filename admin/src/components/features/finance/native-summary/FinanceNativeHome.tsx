@@ -28,6 +28,9 @@ export const FinanceNativeHome = () => {
             {cash.data && cash.canUse() ? <Row title={cashAreaLabel('accounts', finance)} wrapTitle
               onClick={() => { if (cash.canUse()) void open(cashPagePath('accounts')) }}
               trailing={<Icon name="chevronRight" size="sm" />} /> : null}
+            {cash.data && cash.canUse() ? <Row title={cashAreaLabel('reconciliation', finance)} wrapTitle
+              onClick={() => { if (cash.canUse()) void open(cashPagePath('reconciliation')) }}
+              trailing={<Icon name="chevronRight" size="sm" />} /> : null}
             {drafts.data && drafts.canUse() ? <Row title={t('drafts')} wrapTitle
               onClick={() => { if (drafts.canUse()) void open('/finance/live/drafts') }}
               trailing={<Icon name="chevronRight" size="sm" />} /> : null}
