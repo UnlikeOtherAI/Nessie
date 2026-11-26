@@ -47,7 +47,7 @@ const fixture = async () => {
     teamMember: { findMany: async () => { localReads += 1; throw new Error('No local membership authority') } },
     projectMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
     thread: { findFirst: async () => ({ id: request.threadId }) },
-    mcpServerInstance: { findFirst: async () => { instanceReads += 1; return instance },
+    mcpServerInstance: { findMany: async () => [], findFirst: async () => { instanceReads += 1; return instance },
       findUnique: async () => instance },
     mcpServerCredentialOverride: { findUnique: async (args: { where: {
       instanceId_principalType_principalId: { principalType: string; principalId: string }

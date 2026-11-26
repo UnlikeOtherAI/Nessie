@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { parseOrganizationId, parseProjectId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
+import { CONNECTOR_ACCOUNT_IDS, parseOrganizationId, parseProjectId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
+import { FIRST_PARTY_TOOL_METADATA_KEY } from '@nessie/mcp-manage'
+import { buildMcpToolset } from '../mcp-toolset.js'
+import { makeMcpPrisma, mcpActorContext, type RowSeed } from '../mcp-toolset-fixtures.js'
 import { hashJsonValue } from '../tool-util.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { authorizeToolExecution } from './tool-authorization.js'
@@ -88,6 +91,7 @@ const fakePrisma = (input: FakeInput) => {
 }
 
 const authorize = async (input: {
+  requestedArgs?: Record<string, unknown>
   approvedArgs: Record<string, unknown>
   firstPartyWrite?: boolean
   rule: Record<string, unknown>
@@ -100,7 +104,7 @@ const authorize = async (input: {
     actor(),
     context(),
     input.toolName,
-    ARGS,
+    input.requestedArgs ?? ARGS,
     'tool-call',
     {
       agentKind: 'shared',
@@ -144,6 +148,42 @@ for (const [label, scenario] of [
     assert.ok(result.approval.proofConsumedAt instanceof Date)
   })
 }
+
+test('approved Stripe write uses the current key and refuses a live override before sending', async () => {
+  const row: RowSeed = {
+    id: 'stripe-customer', toolName: 'customers_create', catalogEntryId: CONNECTOR_ACCOUNT_IDS.stripe,
+    catalogName: 'stripe', scopeType: 'user', scopeId: 'user-1', authMethod: 'api_key',
+    authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
+    defaultTransportConfig: { transport: 'first_party', provider: 'stripe' },
+    metadata: { [FIRST_PARTY_TOOL_METADATA_KEY]: { provider: 'stripe', effect: 'write' } },
+  }
+  let key = 'rk_test_fixture'
+  const sent: Array<{ method: string; url: string }> = []
+  const toolset = await buildMcpToolset(makeMcpPrisma([row], { credentialOverrideRef: 'secret_user' }),
+    'org-1', null, mcpActorContext(), { agentId: 'agent-1', agentKind: 'shared', channelId: 'channel-1' },
+    { organizationId: 'org-1', actorId: 'agent-1' }, {
+      secretResolver: { resolve: async () => key },
+      firstParty: { http: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (url, init) => {
+        sent.push({ method: String(init.method), url: String(url) })
+        return Response.json({ id: 'cus_test' })
+      } } },
+    })
+  const [entry] = toolset.entries
+  assert.ok(entry)
+  assert.equal(entry.firstPartyWrite, true)
+  const args = { idempotencyKey: 'customer-001', values: { description: 'sandbox verification' } }
+  for (const [currentKey, expected] of [['rk_test_fixture', true], ['rk_live_fixture', false]] as const) {
+    key = currentKey
+    const auth = await authorize({ approvedArgs: args, requestedArgs: args,
+      toolName: entry.exposedName, rule: autoReviewRule(entry.exposedName), firstPartyWrite: entry.firstPartyWrite })
+    assert.equal(auth.decision.decision, 'allow')
+    assert.ok(auth.approval.proofConsumedAt)
+    const outcome = await toolset.dispatch(entry.exposedName, args, 'approved-stripe-call')
+    assert.equal(outcome.success, expected, outcome.output)
+    if (!expected) assert.match(outcome.output, /live connections have read-only access/)
+  }
+  assert.deepEqual(sent, [{ method: 'POST', url: 'https://api.stripe.com/v1/customers' }])
+})
 
 test('a proof for other arguments leaves the call to auto review and is not consumed', async () => {
   const result = await authorize({

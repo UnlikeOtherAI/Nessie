@@ -14,9 +14,12 @@ export type McpToolGrantSeed = {
 }
 
 export type RowSeed = {
+  accountLabel?: string
   annotations?: Record<string, unknown>
   authConfig?: unknown
   authMethod?: 'api_key' | 'bearer' | 'basic' | 'oauth2' | 'none'
+  catalogEntryId?: string
+  fullToolset?: boolean
   catalogName?: string
   catalogVisibility?: string
   credentialRef?: string | null
@@ -123,6 +126,9 @@ export const makeMcpPrisma = (
             })),
           mcpInstanceId: `inst-${row.id}`,
           mcpInstance: {
+            accountLabel: row.accountLabel ?? null,
+            catalogEntryId: row.catalogEntryId,
+            fullToolset: row.fullToolset ?? false,
             credentialRef: row.credentialRef ?? null,
             scopeType: row.scopeType,
             scopeId: row.scopeId,
@@ -147,6 +153,7 @@ export const makeMcpPrisma = (
     },
     agent: { findUnique: async () => ({ toolPolicy: options.agentPolicy?.() ?? null }) },
     mcpServerInstance: {
+      findMany: async () => [],
       findUnique: async ({ where }: { where: { id: string } }) => {
         options.onCredentialInstanceLookup?.()
         const row = rows.find((candidate) => `inst-${candidate.id}` === where.id)

@@ -143,11 +143,14 @@
     "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business a Google Ads.",
     "supported": {
       "heading": "Všechny aplikace, které Nessie podporuje",
-      "body": "Otevřete <strong>Apps</strong> a zvolte <strong>Ověřeno týmem Nessie</strong>. V části <strong>Všechny aplikace, které Nessie podporuje</strong> vyhledáte každou službu, kterou Nessie připojuje; <strong>Načíst další</strong> zobrazí zbytek seznamu. <strong>Vytvořila Nessie</strong> označuje aplikaci, kterou Nessie provozuje sama, <strong>Součást Nessie</strong> jeden z vlastních konektorů Nessie a <strong>Zkontrolováno Nessie</strong> vlastní konektor dodavatele: Nessie ověřila, že ho dodavatel zveřejňuje a jak se přihlásíte, ale se skutečným účtem ho nevyzkoušela."
+      "body": "Otevřete <strong>Apps</strong> a zvolte <strong>Ověřeno týmem Nessie</strong>. V části <strong>Všechny aplikace, které Nessie podporuje</strong> vyhledáte každou službu, kterou Nessie připojuje; <strong>Načíst další</strong> zobrazí zbytek seznamu. <strong>Vytvořila Nessie</strong> označuje aplikaci, kterou Nessie provozuje sama, <strong>Součást Nessie</strong> jeden z vlastních konektorů Nessie a <strong>Zkontrolováno Nessie</strong> vlastní konektor dodavatele: Nessie ověřila, že ho dodavatel zveřejňuje a jak se přihlásíte, ale se skutečným účtem ho nevyzkoušela.",
+      "audience": "Při připojování aplikace vyberte, kdo může účet používat. Volba Vlastní umožňuje přidat lidi, projekty nebo všechny projekty. Přístup můžete později upravit na kartě Účty dané aplikace.",
+      "accounts": "Odoo, Google Analytics, Stripe a Fermentea mohou mít v jednom týmu několik pojmenovaných účtů. Při připojení zadejte označení účtu, například Testovací nebo Živý. Každý účet má v části <strong>Účty</strong> přepínač <strong>Základní nástroje</strong> a <strong>Všechny nástroje</strong>: první dává agentům běžné nástroje a druhý přidává každou operaci, kterou služba dokumentuje.",
+      "required": "Každý člen si ke každé povinné aplikaci připojí vlastní účet. Správce týmu může aplikaci nastavit jako povinnou pro tým. Správce organizace ji může vyžadovat také v celé organizaci nebo v projektu. Po přihlášení nebo obnovení stránky klikněte u každé povinné aplikace na Připojit. Nižší číslo priority řadí aplikaci výše."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Připojte účet Odoo, aby agent mohl číst záznamy, například kontakty, produkty a prodejní objednávky. Připojení je pouze pro čtení a přístup se řídí oprávněními účtu Odoo.",
+      "purpose": "Agenti mohou podle oprávnění vašeho účtu číst, vytvářet, měnit a mazat záznamy v Odoo. Každou změnu schvalujete vy.",
       "where": "Otevřete <strong>Apps</strong>, najděte poličku <strong>Ověřeno týmem Nessie</strong> a vyberte <strong>Odoo</strong>. Prohlédněte si podrobnosti, zvolte, kdo smí připojení používat, a potvrďte <strong>Připojit Odoo</strong>.",
       "before": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Odoo Online vyžaduje tarif Custom. Vytvořte klíč API v nabídce <strong>Preferences → Account Security → New API Key</strong>. Viz <odooApi>průvodce Odoo pro externí JSON-2 API</odooApi>. Připravte si HTTPS adresu webu Odoo. Název databáze přidejte jen tehdy, pokud ho váš server vyžaduje.",
       "steps": [
@@ -155,7 +158,7 @@
         "U připojení projektu nebo kanálu vyberte <strong>Sdílený klíč</strong>, aby ho mohli používat agenti s uděleným přístupem. <strong>Osobní klíč</strong> funguje pouze v bězích vaším jménem. Zadejte HTTPS adresu webu Odoo, případný název databáze a klíč API, potom vyberte <strong>Uložit klíč</strong>.",
         "Až Nessie připojení ověří, bude připravené pro zvolené publikum."
       ],
-      "goodToKnow": "Klíč API zadávejte pouze do maskovaného pole, nikdy do konverzace. Agenti mohou číst záznamy, například kontakty, produkty a prodejní objednávky, podle oprávnění účtu Odoo; záznamy měnit nemohou. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>."
+      "goodToKnow": "Klíč API zadávejte pouze do maskovaného pole, nikdy do konverzace. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Kalendář, Disk, Dokumenty, Tabulky a Prezentace",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Připojte Google Analytics 4, aby agent mohl číst podrobnosti o službě, přehledy a aktivitu v reálném čase. Nessie žádá pouze o přístup pro čtení.",
+      "purpose": "Čtěte přehledy GA4 a spravujte služby, datové streamy, klíčové události a vlastní definice.",
       "where": "Otevřete <strong>Apps</strong>, najděte poličku <strong>Ověřeno týmem Nessie</strong> a vyberte <strong>Google Analytics</strong>. Prohlédněte si podrobnosti, zvolte, kdo smí připojení používat, a potvrďte <strong>Připojit Google Analytics</strong>.",
       "before": "Přihlaste se účtem Google, který může číst potřebné služby GA4. Pokud přihlášení není dostupné, požádejte správce Nessie o nastavení připojení Google Analytics.",
       "steps": [
-        "Přihlaste se ke Googlu a schvalte přístup Google Analytics pouze pro čtení.",
+        "Přihlaste se ke Googlu a zkontrolujte oprávnění. Pro úpravy znovu připojte účet, který měl přístup jen pro čtení.",
         "Až Nessie připojení ověří, bude připravené pro zvolené publikum."
       ],
-      "goodToKnow": "Připojení nemůže měnit nastavení ani data Analytics. V <strong>Účty</strong> můžete obnovit přístup nebo ho odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>. Připojení projektu nebo kanálu nesdílí vaše přihlášení ke Googlu; každý, jehož běhy ho používají, musí připojit vlastní účet Google."
+      "goodToKnow": "V <strong>Účty</strong> můžete obnovit přístup nebo ho odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>. Připojení projektu nebo kanálu nesdílí vaše přihlášení ke Googlu; každý, jehož běhy ho používají, musí připojit vlastní účet Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
       ],
       "goodToKnow": "Agenti nemohou změnit kampaň, nabídku ani rozpočet a Google uplatní oprávnění účtu, který se přihlásil. Řekněte, jaká data a kampaně myslíte, například kliknutí a náklady po kampaních za posledních 30 dní."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "V aplikacích otevřete Stripe a přidejte omezený klíč. Chcete-li ho ve Stripe vytvořit, otevřete <strong>Developers → API keys → Create secret key</strong>, vyberte <strong>Sharing with a third-party service</strong> a nastavte jeho oprávnění. Každou změnu včetně vrácení platby schvalujete v Nessie. Se živým klíčem Nessie pouze čte, proto pro změny použijte klíč testovacího prostředí."
     }
   }
 }

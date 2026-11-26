@@ -1,19 +1,18 @@
-# Odoo and Google Analytics
+# Odoo, Google Analytics and Stripe API
 
-Nessie's Odoo and Google Analytics connectors use the existing App Store,
+The three connectors use the existing App Store,
 encrypted connector store, tool projection and per-agent grants. Their owning
-surfaces are `/admin/apps/odoo` and `/admin/apps/google-analytics`; the
+surfaces are `/admin/apps/odoo`, `/admin/apps/google-analytics` and `/admin/apps/stripe`; the
 Connections shelf and conversational app cards link there. They are catalogue
 apps, not integrated products or a second connector subsystem.
 
-Their manifest entries (`packages/nessie-apps/apps/odoo.json` and
-`google-analytics.json`, kind `first_party`) become the public entries at
-deploy (`sync:apps`), with the existing `nessie` trust level. Stable catalogue
-IDs live in `@nessie/schemas`. Only that sync may write their `first_party`
+Their manifest entries (`packages/nessie-apps/apps/odoo.json`,
+`google-analytics.json` and `stripe.json`, kind `first_party`) become the public entries at
+deploy (`sync:apps`), with the existing `nessie` trust level. The manifest keeps each catalogue ID stable. Only that sync may write their `first_party`
 transports. People cannot provide a replacement transport,
 header map or tool handler. `@nessie/mcp-manage` owns the manifests and handlers
 under `src/providers/`; the worker uses its unchanged first-party dispatcher.
-Every operation is read-only. Shared connections require a current explicit
+Every write uses the first-party write class and requires approval of the exact call. Shared connections require a current explicit
 agent grant. A personal connection follows the existing rule: agents may use
 it only in runs its owner requested, unless the agent has an explicit denial.
 The selected team and live scope checks still apply. Connecting a shared
@@ -54,9 +53,10 @@ The `server_url` kind accepts an HTTPS origin, including a custom port,
 without a URL username, password, path, query or fragment, and stores the
 origin. The secure write checks the shared URL guard. The envelope is the one
 Odoo always stored, so existing Odoo credentials open without a migration. Every call resolves and pins vetted public DNS
-addresses again, refuses redirects, and sends only to
-`/json/2/<model>/<fixed-method>`. Model names and inputs are strictly validated;
-there is no arbitrary method, URL, header, Python expression or context input.
+addresses again and refuses redirects. Record operations use
+`/json/2/<model>/<fixed-method>`. Full mode reads method signatures from the
+database's own `/doc-bearer/<model>.json` endpoint. Callers can select authorised
+companies and include archived records through the validated context fields.
 The database, when supplied, goes in `X-Odoo-Database`.
 
 | Operation | Provider method | Bound |
@@ -64,9 +64,14 @@ The database, when supplied, goes in `X-Odoo-Database`.
 | `connection_info` | `res.users/context_get` | Current user's context; also the probe |
 | `models_list` | `ir.model/search_read` | 100 model names per offset page; requires metadata access |
 | `fields_get` | Selected model's `fields_get` | Selected field names or all fields, with a fixed attribute list |
+| `methods_list` | Selected model's API documentation | Up to 100 public method signatures per page, with optional exact name. Requires the API documentation group. |
 | `records_search` | Selected model's `search_read` | Explicit fields, structured domain, at most 100 records, offset and validated order |
 | `records_read` | Selected model's `read` | At most 100 IDs and 100 explicit fields |
 | `records_count` | Selected model's `search_count` | Structured domain |
+| `records_create` | Selected model’s `create` | Up to 100 records in one transaction |
+| `records_update` | Selected model’s `write` | Explicit IDs and field values |
+| `records_delete` | Selected model’s `unlink` | Up to 100 explicit IDs |
+| `sale_order_confirm`, `purchase_order_confirm`, `purchase_order_approve` | Sales and purchase workflows | Explicit order IDs, subject to the active modules and the Odoo user's permissions |
 
 Odoo enforces account permissions, record rules and field access. A connection
 probe proves the key can read its user context, not permission to every model.
@@ -94,13 +99,16 @@ creates, changes or deletes the shared seeded Odoo entry.
 ## Google Analytics connection and calls
 
 Google Analytics uses Google's OAuth authorization-code flow with PKCE,
-`access_type=offline`, `prompt=consent` and only
-`https://www.googleapis.com/auth/analytics.readonly`. The authorization endpoint
+`access_type=offline`, `prompt=consent` and the
+`analytics.readonly` and `analytics.edit` scopes under `https://www.googleapis.com/auth/`. The authorization endpoint
 is `https://accounts.google.com/o/oauth2/v2/auth` and the token endpoint is
 `https://oauth2.googleapis.com/token`. These are conventional Google APIs, so
 the MCP `resource` indicator is omitted. The existing encrypted OAuth store
 persists and refreshes the person's token; it never becomes a shared default.
-The connector needs no Xero-style tenant selection.
+In Full mode a new authorization also asks for `analytics.manage.users` and `analytics.chatbot.read`.
+Nessie records the scopes Google actually grants in the encrypted credential. Discovery and execution both
+apply those scopes to the selected account. Google checks the person's role on the target property for
+each call. A missing scope, a disabled API and a property access refusal have different recovery messages.
 
 An operator must configure a Google Cloud **Web application** OAuth client and
 enable both the Google Analytics Data API (`analyticsdata.googleapis.com`) and
@@ -139,13 +147,37 @@ such as `customEvent:campaign`. Results retain Google's `rowCount`, quota,
 thresholding and other response metadata so an agent can assess incomplete
 results. A report is a provider read even though Google uses HTTP POST.
 Property access, dimension/metric compatibility and quotas remain Google's
-authority. No Analytics configuration, property, event or account is written.
+authority. The Admin API also supports property creation, editing and trashing. Agents can list, read, create, update and delete key events and streams, and archive custom dimensions and metrics. New streams are web streams. Updates derive their field mask from the supplied changes. Reconnect a read-only grant to request edit access. Historical report rows remain read-only.
+
+Full mode also exposes the published v1alpha and v1beta operations from the Analytics Data and Admin APIs,
+including batch, pivot and funnel reports, compatibility checks and access bindings. Tool names identify
+the API and version. Each operation uses its published resource paths, query fields and request schema.
+Nessie asks for approval for changes and omits Measurement Protocol secret values from responses.
+Regenerate the checked-in contracts with `python packages/mcp-manage/scripts/update-google-analytics.py`
+and review the discovery revisions before shipping.
 
 Reference: [Google web OAuth](https://developers.google.com/identity/protocols/oauth2/web-server),
 [account summaries](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/accountSummaries/list),
 [metadata](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/getMetadata),
 [reports](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport),
 [realtime reports](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runRealtimeReport).
+
+## Stripe API
+
+Open Apps → Stripe and add a restricted Stripe key. The native connector retains the
+existing Stripe catalogue ID and address. An existing OAuth installation needs a restricted key. The probe calls
+`GET /v1/account`. Give the key access to read the account and the resources needed.
+The handler checks the resolved key before every request. A restricted live key
+can only read. A restricted test key can also use approved writes. Unsupported
+key types fail closed. Stripe checks its own resource permissions on each call.
+
+The tools list and retrieve customers, products, prices, invoices, invoice items,
+subscriptions, payment intents, refunds, charges and payouts. Sandbox writes can
+manage customers and products, set prices, prepare, send, pay or void invoices,
+create subscriptions or schedule their cancellation, confirm or capture payments
+and issue refunds. Supply the same idempotency key and parameters when retrying
+a Stripe write. The sender sets that header on POST and projects response fields
+to omit client secrets and signed invoice links.
 
 ## Shared limits and verification
 

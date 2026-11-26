@@ -110,6 +110,7 @@ const makePrisma = (seeds: RowSeed[]): PrismaClient => ({
     findUnique: async () => null,
   },
   mcpServerInstance: {
+    findMany: async () => [],
     findUnique: async ({ where }: { where: { id: string } }) => ({
       credentialRef: null,
       id: where.id,

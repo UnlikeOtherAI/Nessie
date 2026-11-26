@@ -143,11 +143,14 @@
     "intro": "Nessie nudi zvanične konektore za neke usluge. Možete da ih pronađete i upravljate njima u <strong>Apps</strong>; ovi koraci obuhvataju Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
     "supported": {
       "heading": "Svaka aplikacija koju Nessie podržava",
-      "body": "Otvorite <strong>Apps</strong> i izaberite <strong>Verified by Nessie</strong>. U odeljku <strong>Every app Nessie supports</strong> možete da pretražite svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih sopstvenih konektora, a <strong>Reviewed by Nessie</strong> sopstveni konektor dobavljača: Nessie je proverio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa pravim nalogom."
+      "body": "Otvorite <strong>Apps</strong> i izaberite <strong>Verified by Nessie</strong>. U odeljku <strong>Every app Nessie supports</strong> možete da pretražite svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih sopstvenih konektora, a <strong>Reviewed by Nessie</strong> sopstveni konektor dobavljača: Nessie je proverio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa pravim nalogom.",
+      "audience": "Када повезујете апликацију, изаберите ко може да користи налог. Прилагођени избор омогућава да додате људе, пројекте или све пројекте. Приступ касније можете променити на картици са налозима апликације.",
+      "accounts": "Odoo, Google Analytics, Stripe и Fermentea могу да имају по неколико именованих налога у једном тиму. Приликом повезивања унесите ознаку налога, на пример Тест или Продукција. Сваки налог има прекидач <strong>Basic tools</strong> и <strong>Full toolset</strong> под <strong>Accounts</strong>: Basic даје агентима свакодневне алате, а Full додаје сваку операцију коју услуга документује.",
+      "required": "Сваки члан повезује сопствени налог са сваком обавезном апликацијом. Администратори тима могу да поставе апликацију као обавезну за тим, а администратори организације и за целу организацију или пројекат. После пријаве или освежавања странице изаберите Повежи поред сваке обавезне апликације. Мањи бројеви приоритета приказују се први."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Povežite Odoo nalog kako bi agent mogao da čita zapise kao što su kontakti, proizvodi i prodajni nalozi. Veza je samo za čitanje, a pristup prati dozvole Odoo naloga.",
+      "purpose": "Агенти могу да читају, праве, мењају и бришу Odoo записе у складу са дозволама вашег налога. Ви одобравате сваку промену.",
       "where": "Otvorite <strong>Apps</strong>, pronađite policu <strong>Verified by Nessie</strong> i izaberite <strong>Odoo</strong>. Pregledajte detalje, izaberite ko može da koristi vezu i potvrdite <strong>Connect Odoo</strong>.",
       "before": "Koristite Odoo 19 ili noviji uz pristup spoljašnjem API-ju. Za Odoo Online potreban je Custom plan. Napravite API ključ u <strong>Preferences → Account Security → New API Key</strong>. Pogledajte <odooApi>Odoo vodič za spoljašnji JSON-2 API</odooApi>. Pripremite HTTPS adresu Odoo sajta. Naziv baze podataka dodajte samo ako ga server zahteva.",
       "steps": [
@@ -155,7 +158,7 @@
         "Za vezu projekta ili kanala izaberite <strong>Shared key</strong> kako bi je agenti kojima je odobren pristup mogli koristiti. <strong>Personal key</strong> radi samo u pokretanjima u vaše ime. Unesite HTTPS adresu Odoo sajta, opciono ime baze podataka i API ključ, pa izaberite <strong>Save key</strong>.",
         "Kada Nessie proveri vezu, biće spremna za publiku koju ste izabrali."
       ],
-      "goodToKnow": "API ključ unesite samo u maskirano polje, nikada u razgovor. Agenti mogu da čitaju zapise kao što su kontakti, proizvodi i prodajni nalozi u skladu sa dozvolama Odoo naloga, ali ne mogu da menjaju Odoo zapise. U <strong>Accounts</strong> možete ponovo povezati, osvežiti ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>."
+      "goodToKnow": "API ključ unesite samo u maskirano polje, nikada u razgovor. U <strong>Accounts</strong> možete ponovo povezati, osvežiti ili prekinuti vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Povežite Google Analytics 4 kako bi agent mogao da čita detalje o svojstvima, izveštaje i aktivnosti u realnom vremenu. Nessie traži pristup samo za čitanje.",
+      "purpose": "Читајте GA4 извештаје и управљајте производима, токовима података, кључним догађајима и прилагођеним дефиницијама.",
       "where": "Otvorite <strong>Apps</strong>, pronađite policu <strong>Verified by Nessie</strong> i izaberite <strong>Google Analytics</strong>. Pregledajte detalje, izaberite ko može da koristi vezu i potvrdite <strong>Connect Google Analytics</strong>.",
       "before": "Prijavite se Google nalogom koji može da čita potrebna GA4 svojstva. Ako prijava nije dostupna, zamolite Nessie administratora da podesi Google Analytics vezu.",
       "steps": [
-        "Prijavite se na Google i odobrite pristup Google Analyticsu samo za čitanje.",
+        "Пријавите се на Google и проверите дозволе. Поново повежите налог само за читање да бисте дозволили измене.",
         "Kada Nessie proveri vezu, biće spremna za publiku koju ste izabrali."
       ],
-      "goodToKnow": "Veza ne može da menja Analytics podešavanja ni podatke. U <strong>Accounts</strong> možete da osvežite pristup ili prekinete vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>. Veza projekta ili kanala ne deli vašu Google prijavu; svaka osoba čija pokretanja je koriste mora da poveže svoj Google nalog."
+      "goodToKnow": "U <strong>Accounts</strong> možete da osvežite pristup ili prekinete vezu. Lična veza dostupna je agentima u vašim pokretanjima osim ako im se pristup ne odbije. Za vezu projekta ili kanala dodelite pristup svakom agentu u odeljku <strong>Agents with access</strong>. Veza projekta ili kanala ne deli vašu Google prijavu; svaka osoba čija pokretanja je koriste mora da poveže svoj Google nalog."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Prijavite se u prozoru koji se otvori i dozvolite pristup. Kada se vratite u Nessie, veza je spremna."
       ],
       "goodToKnow": "Agenti ne mogu da promene kampanju, ponudu ni budžet, a Google primenjuje dozvole naloga koji se prijavio. Navedite datume i kampanje koje mislite, npr. klikove i trošak po kampanji u poslednjih 30 dana."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "У апликацијама отворите Stripe и додајте ограничени кључ. Да бисте га направили у Stripe-у, отворите <strong>Developers → API keys → Create secret key</strong>, изаберите <strong>Sharing with a third-party service</strong> и подесите његове дозволе. Nessie тражи одобрење за сваку промену, укључујући повраћај новца. Са продукцијским кључем Nessie само чита, па за измене користите кључ тестног окружења."
     }
   }
 }

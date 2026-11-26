@@ -14,6 +14,7 @@ const PRODUCT_ASSETS = [
   /^admin\/public\//,
   /^admin\/src\//,
   /^assets\//,
+  /^packages\/nessie-apps\/apps\/icons\/[a-z0-9-]+\.png$/,
   // Portraits a Nessie recruit ships with, copied into a hiring team's storage.
   /^packages\/team-admin\/assets\/recruit-portraits\//,
   /^desktop\/src-tauri\/icons\//,

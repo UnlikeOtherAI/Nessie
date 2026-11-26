@@ -143,11 +143,14 @@
     "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business și Google Ads.",
     "supported": {
       "heading": "Fiecare aplicație acceptată de Nessie",
-      "body": "Deschideți <strong>Apps</strong> și alegeți <strong>Verified by Nessie</strong>. În <strong>Every app Nessie supports</strong> puteți căuta orice serviciu pe care îl conectează Nessie; <strong>Load more</strong> afișează restul listei. <strong>Made by Nessie</strong> marchează o aplicație pe care Nessie o rulează singur, <strong>Built into Nessie</strong> unul dintre conectorii proprii Nessie, iar <strong>Reviewed by Nessie</strong> conectorul propriu al unui furnizor: Nessie a verificat că furnizorul îl publică și cum vă conectați, dar nu l-a încercat cu un cont real."
+      "body": "Deschideți <strong>Apps</strong> și alegeți <strong>Verified by Nessie</strong>. În <strong>Every app Nessie supports</strong> puteți căuta orice serviciu pe care îl conectează Nessie; <strong>Load more</strong> afișează restul listei. <strong>Made by Nessie</strong> marchează o aplicație pe care Nessie o rulează singur, <strong>Built into Nessie</strong> unul dintre conectorii proprii Nessie, iar <strong>Reviewed by Nessie</strong> conectorul propriu al unui furnizor: Nessie a verificat că furnizorul îl publică și cum vă conectați, dar nu l-a încercat cu un cont real.",
+      "audience": "Când conectezi o aplicație, alege cine poate folosi contul. Selecția personalizată îți permite să adaugi persoane, proiecte sau toate proiectele. Poți modifica ulterior accesul în fila de conturi a aplicației.",
+      "accounts": "Odoo, Google Analytics, Stripe și Fermentea pot avea fiecare mai multe conturi cu nume într-o echipă. Când conectezi, introdu o etichetă pentru cont, de exemplu Test sau Producție. Fiecare cont are un comutator <strong>Basic tools</strong> și <strong>Full toolset</strong> în <strong>Accounts</strong>: Basic oferă agenților instrumentele de zi cu zi, iar Full adaugă fiecare operațiune documentată de serviciu.",
+      "required": "Fiecare membru conectează un cont personal la fiecare aplicație obligatorie. Administratorii echipei pot impune o aplicație echipei, iar administratorii organizației o pot impune și întregii organizații sau unui proiect. După autentificare sau reîncărcarea paginii, alege Conectează lângă fiecare aplicație obligatorie. Numerele de prioritate mai mici apar primele."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Conectează un cont Odoo pentru ca un agent să poată citi înregistrări precum contacte, produse și comenzi de vânzare. Conexiunea este doar pentru citire, iar accesul respectă permisiunile contului Odoo.",
+      "purpose": "Agenții pot citi, crea, modifica și șterge înregistrări Odoo cu permisiunile contului tău. Tu aprobi fiecare modificare.",
       "where": "Deschide <strong>Apps</strong>, găsește raftul <strong>Verified by Nessie</strong> și selectează <strong>Odoo</strong>. Verifică detaliile, alege cine poate folosi conexiunea și confirmă <strong>Connect Odoo</strong>.",
       "before": "Folosește Odoo 19 sau o versiune mai nouă, cu acces la API-ul extern. Odoo Online necesită planul Custom. Creează o cheie API în <strong>Preferences → Account Security → New API Key</strong>. Consultă <odooApi>ghidul Odoo pentru API-ul JSON-2 extern</odooApi>. Pregătește adresa HTTPS a site-ului Odoo. Adaugă numele bazei de date numai dacă serverul îl solicită.",
       "steps": [
@@ -155,7 +158,7 @@
         "Pentru o conexiune de proiect sau canal, selectează <strong>Shared key</strong> pentru ca agenții cu acces acordat să o poată folosi. <strong>Personal key</strong> funcționează doar în rulări în numele tău. Introdu adresa HTTPS a site-ului Odoo, numele opțional al bazei de date și cheia API, apoi selectează <strong>Save key</strong>.",
         "După ce Nessie verifică conexiunea, aceasta este pregătită pentru publicul ales."
       ],
-      "goodToKnow": "Introdu cheia API doar în câmpul mascat, niciodată într-o conversație. Agenții pot citi înregistrări precum contacte, produse și comenzi de vânzare conform permisiunilor contului Odoo, dar nu pot modifica înregistrări. În <strong>Accounts</strong> poți reconecta, reîmprospăta sau deconecta contul. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>."
+      "goodToKnow": "Introdu cheia API doar în câmpul mascat, niciodată într-o conversație. În <strong>Accounts</strong> poți reconecta, reîmprospăta sau deconecta contul. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets și Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Conectează Google Analytics 4 pentru ca un agent să poată citi detalii despre proprietăți, rapoarte și activitate în timp real. Nessie solicită acces doar pentru citire.",
+      "purpose": "Citește rapoarte GA4 și gestionează proprietăți, fluxuri de date, evenimente cheie și definiții personalizate.",
       "where": "Deschide <strong>Apps</strong>, găsește raftul <strong>Verified by Nessie</strong> și selectează <strong>Google Analytics</strong>. Verifică detaliile, alege cine poate folosi conexiunea și confirmă <strong>Connect Google Analytics</strong>.",
       "before": "Conectează-te cu un cont Google care poate citi proprietățile GA4 necesare. Dacă autentificarea nu este disponibilă, cere administratorului Nessie să configureze conexiunea Google Analytics.",
       "steps": [
-        "Conectează-te la Google și aprobă accesul Google Analytics doar pentru citire.",
+        "Conectează-te la Google și verifică permisiunile. Reconectează un cont cu acces doar la citire pentru a permite modificări.",
         "După ce Nessie verifică conexiunea, aceasta este pregătită pentru publicul ales."
       ],
-      "goodToKnow": "Conexiunea nu poate modifica setările sau datele Analytics. În <strong>Accounts</strong> poți reîmprospăta accesul sau o poți deconecta. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>. O conexiune de proiect sau canal nu partajează autentificarea ta Google; fiecare persoană ale cărei rulări o folosesc trebuie să-și conecteze propriul cont Google."
+      "goodToKnow": "În <strong>Accounts</strong> poți reîmprospăta accesul sau o poți deconecta. O conexiune personală este disponibilă agenților din rulările tale, dacă accesul nu este refuzat. Pentru o conexiune de proiect sau canal, acordă acces fiecărui agent în <strong>Agents with access</strong>. O conexiune de proiect sau canal nu partajează autentificarea ta Google; fiecare persoană ale cărei rulări o folosesc trebuie să-și conecteze propriul cont Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
       ],
       "goodToKnow": "Agenții nu pot schimba o campanie, o licitație sau un buget, iar Google aplică permisiunile contului conectat. Spuneți ce date și campanii aveți în vedere, de exemplu clicuri și cost pe campanie în ultimele 30 de zile."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "În aplicații, deschide Stripe și adaugă o cheie restricționată. Pentru a o crea în Stripe, deschide <strong>Developers → API keys → Create secret key</strong>, alege <strong>Sharing with a third-party service</strong> și setează permisiunile ei. Nessie îți cere aprobarea pentru fiecare modificare, inclusiv pentru rambursări. Cu o cheie de producție, Nessie doar citește, așa că pentru modificări folosește o cheie din mediul de testare."
     }
   }
 }

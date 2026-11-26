@@ -1,0 +1,32 @@
+import type { AppConnectionSummaryRecord } from '@nessie/schemas'
+import { useState } from 'react'
+import { useSetAppAudience } from '../../../facades/apps/connection-hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { appText } from '../../../i18n/apps'
+import { Dialog } from '../../shared/Dialog'
+import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
+
+export function AppAudienceDialog({ connection, onClose }: {
+  connection: AppConnectionSummaryRecord; onClose: () => void
+}) {
+  const [draft, setDraft] = useState(() => audienceDraft(
+    connection.scopeType === 'system' || connection.scopeType === 'organization' ? 'user' : connection.scopeType,
+    connection.scopeId, connection.customAudience,
+  ))
+  const save = useSetAppAudience()
+  return <Dialog title={appText('audience.edit')} open onClose={onClose} dismissDisabled={save.isPending}>
+    <div className="grid gap-4">
+      <AppAudienceField value={draft} onChange={setDraft} />
+      {save.isError && <p role="alert">{formErrorMessage(save.error, appText('audience.failed'))}</p>}
+      <div className="flex justify-end gap-2">
+        <button className="admin-button admin-button-secondary" type="button"
+          disabled={save.isPending} onClick={onClose}>{appText('connect.cancel')}</button>
+        <button className="admin-button admin-button-primary" type="button" disabled={!audienceReady(draft) || save.isPending}
+          onClick={() => save.mutate({ id: connection.id, scopeType: draft.choice,
+            ...((draft.choice === 'project' || draft.choice === 'channel') ? { scopeId: draft.scopeId } : {}),
+            ...(draft.choice === 'custom' ? { customAudience: draft.recipients } : {}),
+          }, { onSuccess: onClose })}>{appText('audience.save')}</button>
+      </div>
+    </div>
+  </Dialog>
+}

@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifyMandatoryApps } from './mandatory.mjs'
 
 const screenshotDirectory = 'e2e/screenshots/project-usability/app-connect-scope'
 const screenshots = resolve(REPO_ROOT, screenshotDirectory)
@@ -13,7 +14,7 @@ const projectScreenshotPath = resolve(screenshots, 'project-audience-compact-pro
 const reviewScreenshotPath = resolve(screenshots, 'mixed-pending-review-doorway.png')
 const recoveryScreenshotPath = resolve(screenshots, 'account-recovery-actions.png')
 const recoveryFailureScreenshotPath = resolve(screenshots, 'account-recovery-failure.png')
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 let page
 try {
@@ -26,6 +27,20 @@ try {
   await audience.click()
   const menu = page.getByRole('listbox', { name: 'Choose who this app connection is for' })
   await menu.waitFor()
+  await menu.getByRole('option', { name: 'Everyone in this team' }).click()
+  await page.getByText('Everyone in the selected team can use this connection through agents that have access.').waitFor()
+  assert.equal(await page.getByTestId('app-connect-confirm').isEnabled(), true)
+  await audience.click()
+  await menu.getByRole('option', { name: 'Custom', exact: true }).click()
+  assert.equal(await page.getByTestId('app-connect-confirm').isEnabled(), false)
+  const address = page.getByRole('combobox', { name: 'Address line' })
+  for (const label of ['Morgan Rivers', 'Project · Fixture project', 'All projects in this team']) {
+    await address.fill(label)
+    await page.getByRole('option', { name: label, exact: true }).click()
+  }
+  assert.equal(await page.getByTestId('app-connect-confirm').isEnabled(), true)
+  await address.press('Escape')
+  await audience.click()
   const project = menu.getByRole('option', { name: 'A project' })
   await project.waitFor()
   await menu.evaluate(async (element) => {
@@ -108,16 +123,48 @@ try {
   assert.equal(await refreshStatus.getAttribute('role'), 'status')
   await page.evaluate(() => { window.__appConnectScopeFixture.refreshFailure = 'probe' })
   await recovery.getByRole('button', { name: 'Refresh capabilities' }).click()
-  await recovery.getByText('Capabilities could not be refreshed. Reconnect this account to repair it.').waitFor()
+  await recovery.getByText('Reconnect this account to refresh its capabilities.').waitFor()
   await recovery.getByRole('button', { name: 'Reconnect' }).waitFor()
   await page.evaluate(() => { window.__appConnectScopeFixture.refreshFailure = 'request' })
   await recovery.getByRole('button', { name: 'Refresh capabilities' }).click()
-  await recovery.getByText("We couldn't refresh capabilities. Try again.").waitFor()
+  await recovery.getByText("We couldn’t refresh capabilities. Try again.").waitFor()
   await page.screenshot({ fullPage: true, path: recoveryFailureScreenshotPath })
   assert.ok(
     (await page.evaluate(() => window.__appConnectScopeFixture.calls))
       .some((call) => call.path.endsWith('/refresh-capabilities')),
   )
+  await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=connect&connector=asana`)
+  await page.getByRole('heading', { name: 'Review connection to Asana' }).waitFor()
+  await audience.click()
+  await menu.getByRole('option', { name: 'Everyone in this team' }).click()
+  await page.getByRole('button', { name: 'Connect Asana' }).click()
+  await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some(call =>
+    call.path === '/api/apps/asana/connect' && call.body?.scopeType === 'team' && !call.body.scopeId))
+  await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=edit-audience&connector=asana`)
+  const editAudience = page.getByRole('button', { name: 'Edit audience' })
+  const saveAudience = page.getByRole('button', { name: 'Save audience' })
+  await editAudience.click()
+  await audience.click()
+  await menu.getByRole('option', { name: 'Custom', exact: true }).click()
+  assert.equal(await saveAudience.isEnabled(), false)
+  await address.fill('Morgan')
+  await page.getByRole('option', { name: 'Morgan Rivers' }).click()
+  await address.press('Escape')
+  await saveAudience.click()
+  await saveAudience.waitFor({ state: 'hidden' })
+  await editAudience.click()
+  await page.getByRole('dialog', { name: 'Edit audience' }).getByText('Morgan Rivers', { exact: true }).waitFor()
+  assert.equal(await saveAudience.isEnabled(), true)
+  await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=account-modes&connector=stripe`)
+  const shop = page.getByRole('listitem').filter({ hasText: 'Shop' })
+  const events = page.getByRole('listitem').filter({ hasText: 'Events' })
+  await shop.getByRole('radio', { name: 'Basic', checked: true }).waitFor()
+  await events.getByRole('radio', { name: 'Full' }).click()
+  await events.getByRole('radio', { name: 'Full', checked: true }).waitFor()
+  assert.equal(await shop.getByRole('radio', { name: 'Basic' }).isChecked(), true)
+  await events.getByRole('radio', { name: 'Basic' }).click()
+  await events.getByRole('radio', { name: 'Basic', checked: true }).waitFor()
+  await verifyMandatoryApps(page, ADMIN_URL)
   await context.close()
   console.log(`App connection scope proofs passed: ${menuScreenshotPath}, ${projectScreenshotPath}, ${reviewScreenshotPath}, ${recoveryScreenshotPath}, ${recoveryFailureScreenshotPath}`)
 } finally {

@@ -161,6 +161,7 @@ test('scope discovery uses the owning team of the PA home instead of its system 
     teamMember: { findMany: async () => { reads.push('team'); return [{ teamId: 'team-1' }] } },
     projectMember: { findMany: async () => { reads.push('project'); return [{ projectId: 'project-1' }] } },
     channelMember: { findMany: async () => { reads.push('channel'); return [{ channelId: 'channel-1' }] } },
+    mcpServerInstance: { findMany: async () => [] },
   }
   const actorContext = { actor: { actorType: 'user', actorId: CREATOR },
     tenant: { organizationId: 'org-1', teamId: 'system-team', projectId: 'channel-root' },

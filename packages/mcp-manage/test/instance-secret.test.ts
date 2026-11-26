@@ -61,7 +61,8 @@ test('Odoo stores the server, database and key together for the existing credent
   assert.deepEqual(JSON.parse((stored as { accessToken: string }).accessToken), {
     baseUrl: 'https://odoo.example.com', database: 'CaseSensitiveDB', apiKey: 'synthetic-key',
   })
-  assert.deepEqual(writes, [{ where: { id: 'odoo' }, data: { credentialRef: 'secret_odoo' } }])
+  assert.deepEqual(writes, [{ where: { id: 'odoo', scopeType: 'user', scopeId: 'person' },
+    data: { credentialRef: 'secret_odoo' } }])
 })
 
 test('Odoo secret-only cards and unsafe destinations cannot replace a sealed connection', async () => {
@@ -109,7 +110,7 @@ test('an authorized manager may deliberately share an API key', async () => {
   assert.equal(result.placement, 'shared_default')
   assert.deepEqual(writes, [{
     data: { credentialRef: 'secret_shared_key' },
-    where: { id: 'instance-1' },
+    where: instance,
   }])
 })
 

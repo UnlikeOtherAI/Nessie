@@ -143,11 +143,14 @@
     "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business un Google Ads.",
     "supported": {
       "heading": "Visas lietotnes, ko atbalsta Nessie",
-      "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu."
+      "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu.",
+      "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē.",
+      "accounts": "Odoo, Google Analytics, Stripe un Fermentea katrā var būt vairāki nosaukti konti vienā komandā. Pievienojot ievadiet konta nosaukumu, piemēram, Tests vai Ražošana. Katram kontam sadaļā <strong>Accounts</strong> ir pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
+      "required": "Katrs dalībnieks katrai obligātajai lietotnei pievieno savu kontu. Komandas administratori var noteikt lietotni par obligātu komandai, bet organizācijas administratori arī visai organizācijai vai projektam. Pēc pierakstīšanās vai lapas atsvaidzināšanas pie katras obligātās lietotnes izvēlieties Savienot. Vispirms parādās mazākie prioritātes skaitļi."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
+      "purpose": "Aģenti var lasīt, izveidot, mainīt un dzēst Odoo ierakstus atbilstoši jūsu konta tiesībām. Jūs apstiprināt katru izmaiņu.",
       "where": "Atveriet <strong>Apps</strong>, atrodiet plauktu <strong>Verified by Nessie</strong> un izvēlieties <strong>Odoo</strong>. Pārskatiet informāciju, izvēlieties, kas drīkst izmantot savienojumu, un apstipriniet <strong>Connect Odoo</strong>.",
       "before": "Izmantojiet Odoo 19 vai jaunāku versiju ar ārējā API piekļuvi. Odoo Online nepieciešams Custom plāns. Izveidojiet API atslēgu sadaļā <strong>Preferences → Account Security → New API Key</strong>. Skatiet <odooApi>Odoo ārējā JSON-2 API ceļvedi</odooApi>. Sagatavojiet Odoo vietnes HTTPS adresi. Datu bāzes nosaukumu pievienojiet tikai tad, ja to pieprasa serveris.",
       "steps": [
@@ -155,7 +158,7 @@
         "Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti, kuriem piešķirta piekļuve. <strong>Personal key</strong> darbojas tikai izpildēs jūsu vārdā. Ievadiet Odoo vietnes HTTPS adresi, neobligāto datu bāzes nosaukumu un API atslēgu, pēc tam izvēlieties <strong>Save key</strong>.",
         "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
       ],
-      "goodToKnow": "API atslēgu ievadiet tikai maskētajā laukā, nekad sarunā. Aģenti var lasīt kontaktpersonas, produktus un pārdošanas pasūtījumus atbilstoši Odoo konta atļaujām, bet nevar mainīt Odoo ierakstus. Sadaļā <strong>Accounts</strong> varat atjaunot savienojumu, atsvaidzināt vai pārtraukt konta savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
+      "goodToKnow": "API atslēgu ievadiet tikai maskētajā laukā, nekad sarunā. Sadaļā <strong>Accounts</strong> varat atjaunot savienojumu, atsvaidzināt vai pārtraukt konta savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets un Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Savienojiet Google Analytics 4, lai aģents varētu lasīt īpašumu informāciju, pārskatus un reāllaika darbības. Nessie pieprasa tikai lasīšanas piekļuvi.",
+      "purpose": "Lasiet GA4 pārskatus un pārvaldiet īpašumus, datu straumes, galvenos notikumus un pielāgotās definīcijas.",
       "where": "Atveriet <strong>Apps</strong>, atrodiet plauktu <strong>Verified by Nessie</strong> un izvēlieties <strong>Google Analytics</strong>. Pārskatiet informāciju, izvēlieties, kas drīkst izmantot savienojumu, un apstipriniet <strong>Connect Google Analytics</strong>.",
       "before": "Pierakstieties Google kontā, kas var lasīt vajadzīgos GA4 īpašumus. Ja pierakstīšanās nav pieejama, lūdziet Nessie administratoram konfigurēt Google Analytics savienojumu.",
       "steps": [
-        "Pierakstieties Google un apstipriniet tikai lasāmu piekļuvi Google Analytics.",
+        "Pierakstieties Google kontā un pārskatiet atļaujas. Lai atļautu izmaiņas, atkārtoti pievienojiet tikai lasāmu kontu.",
         "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
       ],
-      "goodToKnow": "Savienojums nevar mainīt Analytics iestatījumus vai datus. Sadaļā <strong>Accounts</strong> varat atsvaidzināt piekļuvi vai pārtraukt savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>. Projekta vai kanāla savienojums nekopīgo jūsu Google pieteikšanās datus; katrai personai, kuras izpildēs tas tiek izmantots, jāpievieno savs Google konts."
+      "goodToKnow": "Sadaļā <strong>Accounts</strong> varat atsvaidzināt piekļuvi vai pārtraukt savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>. Projekta vai kanāla savienojums nekopīgo jūsu Google pieteikšanās datus; katrai personai, kuras izpildēs tas tiek izmantots, jāpievieno savs Google konts."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
       ],
       "goodToKnow": "Aģenti nevar mainīt kampaņu, likmi vai budžetu, un Google piemēro pierakstījušās konta atļaujas. Pasakiet, kuri datumi un kampaņas jums domātas, piemēram, klikšķi un izmaksas pa kampaņām pēdējās 30 dienās."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Lietotnēs atveriet Stripe un pievienojiet ierobežotu atslēgu. Lai to izveidotu pakalpojumā Stripe, atveriet <strong>Developers → API keys → Create secret key</strong>, izvēlieties <strong>Sharing with a third-party service</strong> un iestatiet tās tiesības. Nessie prasa apstiprināt katru izmaiņu, arī naudas atmaksu. Ar ražošanas vides atslēgu Nessie tikai lasa, tāpēc izmaiņām lietojiet testa vides atslēgu."
     }
   }
 }

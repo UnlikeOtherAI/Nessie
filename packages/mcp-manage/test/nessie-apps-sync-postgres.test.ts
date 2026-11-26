@@ -102,6 +102,50 @@ databaseTest('a second sync writes nothing, and a changed entry is the only row 
   })
 })
 
+databaseTest('a remote Stripe account keeps its identity and requires a restricted key after the native upgrade', async () => {
+  await withPrisma(async (prisma, cleanup) => {
+    const stripe = SHIPPED.entries.find(entry => entry.slug === 'stripe')
+    assert.ok(stripe?.kind === 'first_party')
+    const previous = fixtureConnector('stripe-upgrade')
+    assert.ok(previous.kind === 'connector')
+    const remote = { ...previous, remotes: previous.remotes.map(remote => ({
+      ...remote, auth: { ...remote.auth, method: 'oauth2' as const },
+    })) }
+    const native = { ...stripe, catalogId: previous.catalogId, slug: previous.slug,
+      listing: { ...stripe.listing, name: previous.name } }
+    cleanup.push(previous.catalogId)
+    const person = await member(prisma)
+    try {
+      await syncNessieApps(prisma, manifestWith(remote), CONTEXT)
+      const instance = await person.connect(previous.catalogId)
+      const oldTool = await prisma.toolRegistryEntry.create({ data: {
+        scopeKey: instance.id, organizationId: instance.organizationId, mcpInstanceId: instance.id,
+        toolId: 'fixture-old-stripe', label: 'Old Stripe tool', description: 'Read a customer.',
+        overview: 'Read a customer.', handlerKind: 'mcp', source: 'mcp_remote',
+      } })
+      await prisma.mcpServerCredentialOverride.create({ data: {
+        instanceId: instance.id, principalId: instance.scopeId, principalType: 'user', credentialRef: 'secret_fixture_old',
+      } })
+      const synced = await syncNessieApps(prisma, manifestWith(native), CONTEXT)
+      assert.deepEqual(synced.updated, [native.slug])
+      const account = await prisma.mcpServerInstance.findUniqueOrThrow({ where: { id: instance.id },
+        include: { catalogEntry: true, credentialOverrides: true } })
+      assert.equal(account.catalogEntryId, previous.catalogId)
+      assert.equal(account.catalogEntry.slug, previous.slug)
+      assert.equal(account.catalogEntry.authMethod, 'api_key')
+      assert.equal(account.lifecycleState, 'error')
+      assert.equal(account.credentialRef, null)
+      assert.deepEqual(account.credentialOverrides, [])
+      const row = await prisma.toolRegistryEntry.findUniqueOrThrow({ where: { id: oldTool.id } })
+      assert.equal(row.enabled, false)
+      assert.equal(row.status, 'pending_review')
+      await prisma.mcpServerInstance.update({ where: { id: instance.id }, data: { lifecycleState: 'active' } })
+      await syncNessieApps(prisma, manifestWith(native), CONTEXT)
+      assert.equal((await prisma.mcpServerInstance.findUniqueOrThrow({ where: { id: instance.id } })).lifecycleState, 'active')
+    } finally { await person.remove() }
+  })
+})
+
 databaseTest('two syncs at once write the new row once, and neither fails', async () => {
   await withPrisma(async (prisma, cleanup) => {
     const added = fixtureConnector('concurrent')

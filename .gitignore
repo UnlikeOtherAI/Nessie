@@ -12,6 +12,8 @@ macos/.build/
 macos/**/xcshareddata/
 .playwright-mcp/
 *.png
+# The app catalogue serves these product icons by manifest slug.
+!packages/nessie-apps/apps/icons/*.png
 # EAS uses this ignore file when creating its upload archive. The mobile icons
 # are release inputs and must reach Expo Prebuild.
 !mobile/assets/*.png

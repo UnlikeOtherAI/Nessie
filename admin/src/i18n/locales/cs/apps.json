@@ -66,6 +66,7 @@
     "needsReconnect": "Je nutné znovu připojit",
     "connectionError": "Chyba připojení",
     "turnedOff": "Vypnuto",
+    "memberReference": "Člen týmu {{id}}",
     "unavailable": "Nedostupné",
     "unavailableNow": "Právě není dostupné",
     "connectingHelp": "Nastavení není dokončeno. Otevřete aplikaci a zjistěte, co ještě potřebuje.",
@@ -170,6 +171,8 @@
     "authentication": "Ověření",
     "audience": "Kdo ji může používat",
     "chooseAudience": "Vyberte, pro koho je toto připojení určeno",
+    "team": "Všichni v tomto týmu",
+    "teamScope": "Všichni ve vybraném týmu mohou toto připojení používat prostřednictvím agentů, kteří k němu mají přístup.",
     "justYou": "Jen vy",
     "channel": "Kanál",
     "project": "Projekt",
@@ -442,11 +445,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Čtěte kontakty, produkty a prodejní objednávky z Odoo."
+        "description": "Vyhledávejte a upravujte záznamy Odoo a potvrzujte objednávky podle svých oprávnění v Odoo."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Čtěte služby, návštěvnost a přehledy Google Analytics 4."
+        "description": "Spouštějte přehledy GA4 a spravujte služby, datové streamy a klíčové události."
       }
     },
     "footerLead": "Hledáte něco jiného?",
@@ -484,6 +487,7 @@
       "instance": "Zámek pro všechny organizace může odemknout pouze správce instance.",
       "organization": "Zámek pro vaši organizaci může odemknout pouze její vlastník nebo správce."
     },
+    "memberReference": "Člen týmu {{id}}",
     "unavailable": {
       "integration": "Aplikaci spravuje její produkt, proto ji zde nelze zamknout.",
       "organization": "Zamknout ji může pouze vlastník nebo správce organizace."
@@ -565,16 +569,17 @@
       "needsChanges": "Kontrola: Vyžaduje změny",
       "tooLarge": "Kontrola: Příliš velké pro úplnou kontrolu",
       "uncertain": "Kontrola: Obsah se nepodařilo potvrdit",
-      "unavailable": "Kontrola: Nedostupná"
+      "memberReference": "Člen týmu {{id}}",
+    "unavailable": "Kontrola: Nedostupná"
     },
     "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   },
   "odoo": {
-    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací."
+    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Odoo Online vyžaduje tarif Custom. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíče API v Odoo vyprší, proto se po odmítnutí starého klíče znovu připojte s novým. Klíč nevkládejte do konverzací."
   },
   "googleAnalytics": {
-    "setup": "Přihlaste se účtem Google, který má přístup ke čtení vašich služeb Google Analytics 4. Nessie požaduje přístup k Analytics pouze pro čtení; vaše služby nemůže měnit."
+    "setup": "Čtěte přehledy GA4 a spravujte služby, datové streamy, klíčové události a vlastní definice. Přihlaste se ke Googlu a zkontrolujte oprávnění. Pro úpravy znovu připojte účet, který měl přístup jen pro čtení."
   },
   "fields": {
     "optional": "{{label}} (nepovinné)",
@@ -668,5 +673,42 @@
     "secretNoteAgent": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
     "save": "Uložit a připojit",
     "saving": "Ukládá se…"
+  },
+  "stripeApi": {
+    "setup": "Ve Stripe zvolte Create secret key a poté Sharing with a third-party service. Živé klíče slouží pouze ke čtení. Pro zápis použijte klíč testovacího prostředí."
+  },
+  "mandatory": {
+    "intro": "Tým žádá všechny, aby si připojili tyto aplikace. Každá používá váš vlastní účet.",
+    "personal": "Každý člen si k povinné aplikaci připojí vlastní účet.",
+    "team": "Povinné pro celý tým",
+    "organization": "Povinné pro celou organizaci",
+    "project": "Povinné pro projekt",
+    "order": "Priorita",
+    "title": "Povinné úkoly",
+    "sort": "Řadit podle",
+    "name": "Název",
+    "saveError": "Požadavek se nepodařilo uložit. Zkuste to znovu.",
+    "loadError": "Aplikaci se nepodařilo otevřít. Zkuste znovu zvolit Připojit."
+  },
+  "nativeTools": {
+    "account": "Označení účtu (nepovinné)",
+    "tools": "Nástroje agentů",
+    "basic": "Základní nástroje",
+    "full": "Všechny nástroje",
+    "failed": "Výběr nástrojů se nepodařilo uložit."
+  },
+  "audience": {
+    "custom": "Vlastní",
+    "address": "Adresní řádek",
+    "search": "Najít osobu nebo projekt",
+    "allProjects": "Všechny projekty tohoto týmu",
+    "projectName": "Projekt · {{name}}",
+    "memberReference": "Člen týmu {{id}}",
+    "unavailable": "Nedostupný příjemce",
+    "loadError": "Osoby nebo projekty týmu se nepodařilo načíst.",
+    "help": "Účet může používat osoba, která jej připojila, a vybraní příjemci. Členství v projektu se ověřuje při každém použití.",
+    "edit": "Upravit přístup",
+    "save": "Uložit přístup",
+    "failed": "Přístup se nepodařilo uložit."
   }
 }

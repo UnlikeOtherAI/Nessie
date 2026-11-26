@@ -28,6 +28,7 @@ export type OAuthStateRecord = {
   /** epoch ms when this state token expires */
   expiresAt: number
   mode: 'static' | 'dynamic'
+  requestedAnalyticsScopes?: string[]
   redirectUri: string
   /**
    * PKCE verifier. Written in BOTH modes — an authorization-code flow without
