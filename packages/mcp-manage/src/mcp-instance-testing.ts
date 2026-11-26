@@ -212,6 +212,14 @@ export const refreshInstance = async (
  * Probe a freshly-installed instance, persist its lifecycle state, and project
  * successful `tools/list` descriptors into the tool registry.
  */
+/**
+ * Capability capture writes one registry row per tool. A full connector
+ * catalogue (Stripe, Google Analytics) has hundreds, which outlasted Prisma's
+ * default five-second interactive transaction, so the limit grows with the count.
+ */
+export const capabilityCaptureTransaction = (toolCount: number) =>
+  ({ maxWait: 10_000, timeout: Math.min(180_000, 15_000 + toolCount * 100) })
+
 export const testInstance = async (
   prisma: PrismaClient,
   organizationId: string,
@@ -329,7 +337,7 @@ export const testInstance = async (
       descriptors: probe.descriptors ?? [], resources: null, prompts: null,
     })
     return result
-  })
+  }, capabilityCaptureTransaction(probe.descriptors?.length ?? 0))
   if (!probe.ok) {
     if (probe.authStatusCode === 401) {
       throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED,

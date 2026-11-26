@@ -15,6 +15,11 @@ import type {
  */
 
 export type AppConnectionInstance = {
+  audienceUserIds?: string[]
+  audienceProjectIds?: string[]
+  audienceAllProjects?: boolean
+  accountLabel?: string
+  fullToolset?: boolean
   id: string
   scopeType: McpServerScopeType
   scopeId: string
@@ -28,6 +33,7 @@ export type AppConnectionInstance = {
  * actually distinguishes two accounts of the same app today.
  */
 const SCOPE_LABELS: Record<McpServerScopeType, string> = {
+  custom: 'Selected people and projects',
   system: 'Everyone on this instance',
   organization: 'Everyone in the organisation',
   project: 'This project',
@@ -93,8 +99,13 @@ export const presentAppConnection = (
   const status = deriveConnectionStatus(instance.lifecycleState)
   return {
     ...controls,
+    ...(controls.canDisconnect && instance.scopeType === 'custom' ? { customAudience: {
+      userIds: instance.audienceUserIds ?? [], projectIds: instance.audienceProjectIds ?? [],
+      allProjects: instance.audienceAllProjects === true,
+    } } : {}),
     id: instance.id,
-    displayName: SCOPE_LABELS[instance.scopeType],
+    displayName: [instance.accountLabel, SCOPE_LABELS[instance.scopeType]].filter(Boolean).join(' · '),
+    ...(instance.fullToolset !== undefined ? { fullToolset: instance.fullToolset } : {}),
     scopeType: instance.scopeType,
     scopeId: instance.scopeId,
     status,

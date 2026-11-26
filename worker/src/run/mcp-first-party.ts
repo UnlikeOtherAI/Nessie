@@ -1,6 +1,7 @@
 import {
   callFirstPartyTool,
   firstPartySourceOf,
+  firstPartyOperationEffect,
   firstPartyToolClassFromMetadata,
   readFirstPartyTenant,
   sameFirstPartySource,
@@ -10,7 +11,7 @@ import {
 } from '@nessie/mcp-manage'
 import { McpFirstPartyTransportConfigSchema, type FirstPartyToolEffect } from '@nessie/schemas'
 
-import type { RegistryRow } from './mcp-registry-row.js'
+import { extractOriginalToolName, type RegistryRow } from './mcp-registry-row.js'
 import type { ToolDispatchResult } from './tool-dispatch.js'
 
 /**
@@ -49,7 +50,9 @@ export const admitFirstPartyRow = (row: RegistryRow): FirstPartyRowAdmission => 
     return McpFirstPartyTransportConfigSchema.safeParse(transport).success ? { kind: 'malformed' } : { kind: 'remote' }
   }
   const stored = firstPartyToolClassFromMetadata(row.metadata)
-  return stored && sameFirstPartySource(stored, source)
+  const tool = extractOriginalToolName(row)
+  return tool && stored && sameFirstPartySource(stored, source)
+    && firstPartyOperationEffect(source, tool) === stored.effect
     ? { kind: 'first_party', source, effect: stored.effect } : { kind: 'malformed' }
 }
 

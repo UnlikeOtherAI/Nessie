@@ -66,6 +66,7 @@
     "needsReconnect": "Riconnessione necessaria",
     "connectionError": "Errore di connessione",
     "turnedOff": "Disattivato",
+    "memberReference": "Membro del team {{id}}",
     "unavailable": "Non disponibile",
     "unavailableNow": "Non disponibile al momento",
     "connectingHelp": "La configurazione non è completa. Apri l’app per vedere cosa manca.",
@@ -170,6 +171,8 @@
     "authentication": "Autenticazione",
     "audience": "Chi può usarla",
     "chooseAudience": "Scegli per chi è questa connessione",
+    "team": "Tutto il team",
+    "teamScope": "Tutti i membri del team selezionato possono usare questa connessione tramite gli agenti che hanno accesso.",
     "justYou": "Solo tu",
     "channel": "Un canale",
     "project": "Un progetto",
@@ -440,11 +443,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Consulta contatti, prodotti e ordini di vendita di Odoo."
+        "description": "Cerca e aggiorna i record di Odoo e conferma gli ordini con i tuoi permessi Odoo."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Consulta proprietà, traffico e report di Google Analytics 4."
+        "description": "Esegui report GA4 e gestisci proprietà, stream di dati ed eventi chiave."
       }
     },
     "footerLead": "Cerchi qualcos’altro?",
@@ -482,6 +485,7 @@
       "instance": "Solo l’amministratore dell’istanza può sbloccarla per tutte le organizzazioni.",
       "organization": "Solo il proprietario o un amministratore dell’organizzazione può sbloccarla."
     },
+    "memberReference": "Membro del team {{id}}",
     "unavailable": {
       "integration": "Il prodotto gestisce l’app, quindi qui non è possibile bloccarla.",
       "organization": "Solo il proprietario o un amministratore dell’organizzazione può bloccarla."
@@ -562,16 +566,17 @@
       "needsChanges": "Verifica: Modifiche necessarie",
       "tooLarge": "Verifica: Troppo grande per una verifica completa",
       "uncertain": "Verifica: Contenuto non confermato",
-      "unavailable": "Verifica: Non disponibile"
+      "memberReference": "Membro del team {{id}}",
+    "unavailable": "Verifica: Non disponibile"
     },
     "incompleteHelp": "Questo editor richiede metadati pubblici completi di strumenti e risorse, senza accesso a un account o modelli di prompt irrisolti. Chiedi all’editore un endpoint pubblico supportato nelle impostazioni di trasporto, poi verifica di nuovo. Le modifiche salvate restano disponibili; la classificazione può cambiare se il testo resta invariato.",
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
   },
   "odoo": {
-    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Non condividere la chiave nelle conversazioni."
+    "setup": "Usa Odoo 19 o successivo con accesso all’API esterna. Odoo Online richiede il piano Custom. Inserisci l’indirizzo del tuo sito Odoo e una chiave API del tuo account Odoo. Aggiungi il nome del database solo se il server lo richiede. Le chiavi API di Odoo scadono: quando Odoo rifiuta quella vecchia, ricollegati con una nuova chiave. Non condividere la chiave nelle conversazioni."
   },
   "googleAnalytics": {
-    "setup": "Accedi con un account Google che possa leggere le tue proprietà di Google Analytics 4. Nessie richiede l’accesso in sola lettura ad Analytics; non può modificare le tue proprietà."
+    "setup": "Consulta i report GA4 e gestisci proprietà, stream di dati, eventi chiave e definizioni personalizzate. Accedi a Google e controlla le autorizzazioni. Ricollega un account di sola lettura per consentire le modifiche."
   },
   "fields": {
     "optional": "{{label}} (facoltativo)",
@@ -665,5 +670,42 @@
     "secretNoteAgent": "{{name}} non vede mai il segreto e non viene conservato in questa chat.",
     "save": "Salva e connetti",
     "saving": "Salvataggio…"
+  },
+  "stripeApi": {
+    "setup": "In Stripe, scegli Create secret key, poi Sharing with a third-party service. Le chiavi di produzione consentono solo la lettura. Per le scritture usa una chiave sandbox."
+  },
+  "mandatory": {
+    "intro": "Il tuo team chiede a tutti di collegare queste app. Ognuna usa il tuo account personale.",
+    "personal": "Ogni membro collega il proprio account all’app obbligatoria.",
+    "team": "Obbligatoria per tutto il team",
+    "organization": "Obbligatoria per tutta l’organizzazione",
+    "project": "Obbligatoria per un progetto",
+    "order": "Priorità",
+    "title": "Azioni richieste",
+    "sort": "Ordina per",
+    "name": "Nome",
+    "saveError": "Impossibile salvare il requisito. Riprova.",
+    "loadError": "Impossibile aprire l’app. Seleziona di nuovo Connetti."
+  },
+  "nativeTools": {
+    "account": "Etichetta account (facoltativa)",
+    "tools": "Strumenti degli agenti",
+    "basic": "Strumenti di base",
+    "full": "Tutti gli strumenti",
+    "failed": "Impossibile salvare la selezione."
+  },
+  "audience": {
+    "custom": "Personalizzato",
+    "address": "Destinatari",
+    "search": "Cerca una persona o un progetto",
+    "allProjects": "Tutti i progetti di questo team",
+    "projectName": "Progetto · {{name}}",
+    "memberReference": "Membro del team {{id}}",
+    "unavailable": "Destinatario non disponibile",
+    "loadError": "Impossibile caricare le persone o i progetti del team.",
+    "help": "La persona che ha collegato l’account e i destinatari selezionati possono usarlo. L’appartenenza al progetto viene verificata a ogni utilizzo.",
+    "edit": "Modifica accesso",
+    "save": "Salva accesso",
+    "failed": "Impossibile salvare l’accesso."
   }
 }

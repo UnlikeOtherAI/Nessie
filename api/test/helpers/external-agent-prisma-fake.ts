@@ -249,6 +249,7 @@ export const makeExternalAgentPrismaFake = (
         if (!existing) channelMembers.push({ ...args.create })
         return {}
       },
+      findMany: async () => [],
       deleteMany: async (args: {
         where: { channelId: string; userId: { not: string } }
       }) => {
@@ -352,6 +353,7 @@ export const makeExternalAgentPrismaFake = (
       findMany: async () => [],
     },
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async (args: {
         where: {
           organizationId: string
@@ -446,10 +448,15 @@ export const makeExternalAgentPrismaFake = (
       }) => {
         const key = args.where.organizationId_userId
         return key.organizationId === seed.organizationId
-          ? { id: `${key.organizationId}:${key.userId}` }
+          ? { id: `${key.organizationId}:${key.userId}`, role: 'member', deactivatedAt: null }
           : null
       },
     },
+    // An unbound local organisation: personal scopes are checked against the local member resolver.
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     toolRegistryEntry: {
       deleteMany: async (args: { where: { mcpInstanceId: string } }) => {
         for (let i = toolRegistryEntries.length - 1; i >= 0; i -= 1) {

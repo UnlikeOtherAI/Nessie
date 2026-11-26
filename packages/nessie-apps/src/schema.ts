@@ -104,7 +104,7 @@ const FirstPartyEntrySchema = z.object({
   slug,
   kind: z.literal('first_party'),
   /** The hand-written provider in `@nessie/mcp-manage` that serves this row's tools. */
-  provider: z.enum(['xero', 'odoo', 'google-analytics']),
+  provider: z.enum(['xero', 'odoo', 'google-analytics', 'stripe']),
   /** The vendor API documentation the provider was written against. */
   sourceUrl: httpsUrl,
   auth: z.discriminatedUnion('method', [

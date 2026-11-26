@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schemas'
 import { isAdminRole } from '@nessie/schemas'
-import { isSelectedTeam } from '@nessie/db'
+import { isSelectedTeam, listCustomConnectorScopes } from '@nessie/db'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
@@ -14,6 +14,9 @@ export type McpUserAccess = {
   selectedTeamId?: string | null
   /** False when a bound caller supplied no current human authority. */
   organizationAuthorized?: boolean
+  managesSelectedTeam?: boolean
+  customScopeIds?: string[]
+  managedCustomScopeIds?: string[]
 }
 
 export const mcpRoleFromRoles = (roles: readonly string[] | undefined): McpUserAccess['role'] => {
@@ -46,6 +49,7 @@ export const resolveMcpUserAccess = async (
   let role: McpUserAccess['role'] = principal?.uoaSub === null && membership && !membership.deactivatedAt
     ? membership.role : null
   let canonicalTeams: string[] = []
+  let managesSelectedTeam = false
   if (bound && sourceActor && isSelectedTeam(selectedTeamId)
     && sourceActor.tenant.organizationId === organizationId
     && (sourceActor.tenant.teamId ?? sourceActor.actionContext.teamId) === selectedTeamId
@@ -62,6 +66,7 @@ export const resolveMcpUserAccess = async (
       && decision.entitlements.teamIds.includes(selectedTeamId)) {
       role = mcpRoleFromRoles([decision.entitlements.organizationRole])
       canonicalTeams = [selectedTeamId]
+      managesSelectedTeam = isAdminRole(mcpRoleFromRoles([decision.entitlements.teamRoles[selectedTeamId] ?? '']))
     }
   }
   if (!organization || role === null) {
@@ -69,10 +74,10 @@ export const resolveMcpUserAccess = async (
       selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
   }
   const [teams, channels, projects] = await Promise.all([
-    bound ? Promise.resolve(canonicalTeams.map(teamId => ({ teamId }))) : prisma.teamMember.findMany({
+    bound ? Promise.resolve(canonicalTeams.map(teamId => ({ teamId, role: null }))) : prisma.teamMember.findMany({
       where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
-      select: { teamId: true },
+      select: { teamId: true, role: true },
     }),
     prisma.channelMember.findMany({
       where: { userId, channel: { organizationId,
@@ -81,10 +86,15 @@ export const resolveMcpUserAccess = async (
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId,
-        ...projectInTeamWhere(selectedTeamId || '') } },
+        deletedAt: null, ...projectInTeamWhere(selectedTeamId || '') } },
       select: { projectId: true },
     }),
   ])
+  managesSelectedTeam ||= teams.some(team => team.teamId === selectedTeamId && isAdminRole(team.role))
+  const custom = isSelectedTeam(selectedTeamId) && teams.some(t => t.teamId === selectedTeamId)
+    ? await listCustomConnectorScopes(prisma, { organizationId, teamId: selectedTeamId, userId,
+      memberProjectIds: projects.map(p => p.projectId), manageTeam: managesSelectedTeam || isAdminRole(role) })
+    : {}
   if (isAdminRole(role) && isSelectedTeam(selectedTeamId)) {
     const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([
       prisma.team.findMany({
@@ -97,11 +107,14 @@ export const resolveMcpUserAccess = async (
         where: { organizationId, ...channelInTeamWhere(selectedTeamId) }, select: { id: true },
       }),
     ])
-    return { role, selectedTeamId, organizationAuthorized: true, teamIds: ownedTeams.map((row) => row.id),
+    return { role, ...custom, selectedTeamId, organizationAuthorized: true, managesSelectedTeam: true,
+      teamIds: ownedTeams.map((row) => row.id),
       projectIds: ownedProjects.map((row) => row.id), channelIds: ownedChannels.map((row) => row.id) }
   }
   return {
     role,
+    ...custom,
+    managesSelectedTeam,
     teamIds: teams.map((t) => t.teamId),
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
@@ -121,8 +134,10 @@ export const canManageInstanceScope = (
   scopeId: string,
 ): boolean => {
   if (access.organizationAuthorized === false) return false
+  if (scopeType === 'custom') return access.managedCustomScopeIds?.includes(scopeId) ?? false
   if (!canAccessInstanceScope(access, userId, scopeType, scopeId)) return false
   if (isAdminRole(access.role)) return true
+  if (scopeType === 'team' && access.managesSelectedTeam && access.selectedTeamId === scopeId) return true
   return scopeType === 'user' && scopeId === userId
 }
 
@@ -134,6 +149,7 @@ export const canAccessInstanceScope = (
 ): boolean => {
   if (access.organizationAuthorized === false) return false
   switch (scopeType) {
+    case 'custom': return access.customScopeIds?.includes(scopeId) ?? false
     case 'user': return scopeId === userId
     case 'organization':
     case 'system': return true

@@ -210,7 +210,9 @@ export const getStoreApp = async (
     agentsWithAccess: await listAgentsWithAppAccess(
       prisma,
       actorContext,
-      instances,
+      instances.map(instance => instance.scopeType === 'custom'
+        ? { ...instance, customAudienceAdmitted: access.customScopeIds?.includes(instance.scopeId) === true }
+        : instance),
       projections,
     ),
   })

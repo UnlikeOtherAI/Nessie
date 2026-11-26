@@ -143,11 +143,14 @@
     "intro": "O Nessie oferece conectores oficiais para alguns serviços. Pode encontrá-los e geri-los em <strong>Apps</strong>; estes passos abrangem o Google, Odoo, o Google Analytics, o Brave Search, o Discord, o Freshdesk, o Zendesk, o Telegram, o WordPress.com, o WooCommerce, o Shopify, o Square, o QuickBooks Online, o Mailchimp, o Vercel, o BambooHR, o LinkedIn, o Slack, o Twilio, o WhatsApp Business e o Google Ads.",
     "supported": {
       "heading": "Todas as aplicações que o Nessie suporta",
-      "body": "Abra <strong>Apps</strong> e escolha <strong>Verified by Nessie</strong>. Em <strong>Every app Nessie supports</strong> pode pesquisar todos os serviços que o Nessie liga; <strong>Load more</strong> mostra o resto da lista. <strong>Made by Nessie</strong> assinala uma aplicação que o Nessie executa, <strong>Built into Nessie</strong> um dos conectores do próprio Nessie e <strong>Reviewed by Nessie</strong> o conector do próprio fornecedor: o Nessie verificou que o fornecedor o publica e como inicia sessão, mas não o experimentou com uma conta real."
+      "body": "Abra <strong>Apps</strong> e escolha <strong>Verified by Nessie</strong>. Em <strong>Every app Nessie supports</strong> pode pesquisar todos os serviços que o Nessie liga; <strong>Load more</strong> mostra o resto da lista. <strong>Made by Nessie</strong> assinala uma aplicação que o Nessie executa, <strong>Built into Nessie</strong> um dos conectores do próprio Nessie e <strong>Reviewed by Nessie</strong> o conector do próprio fornecedor: o Nessie verificou que o fornecedor o publica e como inicia sessão, mas não o experimentou com uma conta real.",
+      "audience": "Ao ligar uma aplicação, escolha quem pode usar a conta. A seleção personalizada permite adicionar pessoas, projetos ou todos os projetos. Pode alterar o acesso mais tarde no separador de contas da aplicação.",
+      "accounts": "O Odoo, o Google Analytics, a Stripe e a Fermentea podem ter, cada um, várias contas com nome numa equipa. Ao ligar, introduza uma etiqueta para a conta, como Teste ou Produção. Cada conta tem um interruptor <strong>Basic tools</strong> e <strong>Full toolset</strong> em <strong>Accounts</strong>: Basic dá aos agentes as ferramentas do dia a dia e Full acrescenta todas as operações que o serviço documenta.",
+      "required": "Cada membro liga uma conta pessoal a cada aplicação obrigatória. Os administradores da equipa podem tornar uma aplicação obrigatória para a equipa. Os da organização também o podem fazer para a organização ou para um projeto. Ao iniciar sessão ou atualizar a página, selecione Ligar ao lado de cada aplicação obrigatória. Os números de prioridade mais baixos aparecem primeiro."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Ligue uma conta Odoo para que um agente possa ler registos como contactos, produtos e encomendas de venda. A ligação é só de leitura e o acesso segue as permissões da conta Odoo.",
+      "purpose": "Os agentes podem ler, criar, alterar e eliminar registos do Odoo de acordo com as permissões da sua conta. Cada alteração requer a sua aprovação.",
       "where": "Abra <strong>Apps</strong>, encontre a prateleira <strong>Verified by Nessie</strong> e selecione <strong>Odoo</strong>. Reveja os detalhes, escolha quem pode utilizar a ligação e confirme <strong>Connect Odoo</strong>.",
       "before": "Utilize Odoo 19 ou posterior com acesso à API externa. O Odoo Online requer um plano Custom. Crie uma chave API em <strong>Preferences → Account Security → New API Key</strong>. Consulte o <odooApi>guia da Odoo para a API JSON-2 externa</odooApi>. Tenha à mão o endereço HTTPS do seu site Odoo. Indique o nome da base de dados apenas se o servidor o exigir.",
       "steps": [
@@ -155,7 +158,7 @@
         "Numa ligação de projeto ou canal, escolha <strong>Shared key</strong> para que os agentes com acesso concedido possam utilizá-la. Uma <strong>Personal key</strong> só funciona em execuções em seu nome. Introduza o endereço HTTPS do site Odoo, o nome opcional da base de dados e a chave API; depois, selecione <strong>Save key</strong>.",
         "Depois de a Nessie verificar a ligação, esta fica pronta para o público que selecionou."
       ],
-      "goodToKnow": "Introduza a chave API apenas no campo mascarado, nunca numa conversa. Os agentes podem ler registos como contactos, produtos e encomendas de venda conforme as permissões da conta Odoo, mas não podem alterar registos. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>."
+      "goodToKnow": "Introduza a chave API apenas no campo mascarado, nunca numa conversa. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets e Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Ligue o Google Analytics 4 para que um agente possa ler detalhes das propriedades, relatórios e atividade em tempo real. A Nessie solicita acesso só de leitura.",
+      "purpose": "Consulte relatórios do GA4 e faça a gestão de propriedades, fluxos de dados, eventos principais e definições personalizadas.",
       "where": "Abra <strong>Apps</strong>, encontre a prateleira <strong>Verified by Nessie</strong> e selecione <strong>Google Analytics</strong>. Reveja os detalhes, escolha quem pode utilizar a ligação e confirme <strong>Connect Google Analytics</strong>.",
       "before": "Inicie sessão com uma conta Google que possa ler as propriedades GA4 necessárias. Se não conseguir iniciar sessão, peça ao administrador da Nessie para configurar a ligação ao Google Analytics.",
       "steps": [
-        "Inicie sessão na Google e autorize o acesso só de leitura ao Google Analytics.",
+        "Inicie sessão no Google e reveja as permissões. Volte a ligar uma conta só de leitura para permitir alterações.",
         "Depois de a Nessie verificar a ligação, esta fica pronta para o público que selecionou."
       ],
-      "goodToKnow": "A ligação não pode alterar as definições nem os dados do Analytics. Em <strong>Accounts</strong>, pode atualizar o acesso ou desligá-la. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>. Uma ligação de projeto ou canal não partilha a sua sessão Google; cada pessoa cujas execuções a utilizem tem de ligar a sua própria conta Google."
+      "goodToKnow": "Em <strong>Accounts</strong>, pode atualizar o acesso ou desligá-la. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>. Uma ligação de projeto ou canal não partilha a sua sessão Google; cada pessoa cujas execuções a utilizem tem de ligar a sua própria conta Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
       ],
       "goodToKnow": "Os agentes não podem alterar uma campanha, uma licitação nem um orçamento, e a Google aplica as permissões da conta que iniciou sessão. Diga que datas e campanhas pretende, por exemplo cliques e custo por campanha nos últimos 30 dias."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Nas aplicações, abra a Stripe e adicione uma chave restrita. Para a criar na Stripe, abra <strong>Developers → API keys → Create secret key</strong>, escolha <strong>Sharing with a third-party service</strong> e defina as respetivas permissões. O Nessie pede aprovação para cada alteração, incluindo reembolsos. Com uma chave de produção, o Nessie apenas lê; para alterações, utilize uma chave do ambiente de testes."
     }
   }
 }

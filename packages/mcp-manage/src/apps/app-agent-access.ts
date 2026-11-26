@@ -35,6 +35,8 @@ export type AppAccessInstance = {
   id: string
   scopeType: McpServerScopeType
   scopeId: string
+  /** True only when the requesting person currently belongs to the custom audience. */
+  customAudienceAdmitted?: boolean
 }
 
 export type AppAccessRegistryRow = {
@@ -80,6 +82,8 @@ const scopeReachesAgent = (
   effectiveUserId: string,
 ): boolean => {
   switch (instance.scopeType) {
+    case 'custom':
+      return instance.customAudienceAdmitted === true
     case 'system':
     case 'organization':
       return true

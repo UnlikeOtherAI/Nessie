@@ -13,8 +13,8 @@
     "name": "odoo",
     "displayName": "Odoo",
     "vendor": "Odoo",
-    "shortDescription": "Let your agents search and read Odoo business records with your account permissions.",
-    "longDescription": "Connect Odoo 19 or later with a server address and API key. Your agents can find models, inspect fields, search and count records, and read selected records. Odoo applies your account permissions. This connection reads data; it does not create or change records.",
+    "shortDescription": "Find, create, update and delete Odoo records with your account permissions.",
+    "longDescription": "Connect Odoo 19 or later with its server address and an API key. Agents can inspect fields and search records. Approve a change to create, update or delete records your Odoo account can edit.",
     "websiteUrl": "https://www.odoo.com",
     "primaryCategory": "crm_sales",
     "secondaryCategories": [

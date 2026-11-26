@@ -21,6 +21,11 @@ export const appKeys = {
   locked: [...appsRoot, 'locked'] as const,
   // Apps › Verified by Nessie's paged group, one walk per search.
   nessie: (query: string) => [...appsRoot, 'nessie', query] as const,
+  // Required apps, under the root so connecting any app also refreshes what is
+  // still outstanding: the signed-in person's pending list, and one app's rules.
+  mandatory: [...appsRoot, 'mandatory'] as const,
+  mandatoryPending: [...appsRoot, 'mandatory', 'pending'] as const,
+  mandatorySettings: (id: string) => [...appsRoot, 'mandatory', 'settings', id] as const,
   // The facade normalises before it calls this, so each field is spelled one
   // way by the time it reaches the key. The defaults restate that normal form
   // rather than inventing a second one: an absent query is the empty search,
