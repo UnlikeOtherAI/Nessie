@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer verbindt een computer die jij beheert met Nessie. Installeer het onder het besturingssysteemaccount dat toegang moet hebben tot de bestanden en programma's. Node.js of een checkout van de broncode is niet nodig.",
+  "intro": "Nessie Computer verbindt een computer die jij beheert met Nessie. Installeer het onder het besturingssysteemaccount dat toegang moet hebben tot de bestanden en programma's.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installeren",
   "macos": {
+    "intelCli": "Opdrachtregelversie uit de broncode",
     "heading": "macOS",
     "body": "Vereist Apple silicon en macOS 15 of nieuwer. Open de DMG, sleep Nessie Computer naar Apps en open de app. Sta de achtergrondhulp toe in Systeeminstellingen wanneer daarom wordt gevraagd."
   },

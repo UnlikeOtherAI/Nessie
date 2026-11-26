@@ -16,6 +16,7 @@ import {
 } from '@nessie/executor-protocol/executor-platform'
 
 const accepted: Array<[string, unknown]> = [
+  ['macOS Monterey on Intel', { architecture: 'x64', os: 'macos', osMajorVersion: 12 }],
   ['macOS 15 on Apple Silicon', { architecture: 'arm64', os: 'macos', osMajorVersion: 15 }],
   ['macOS 26 on Apple Silicon', { architecture: 'arm64', os: 'macos', osMajorVersion: 26 }],
   ['Linux kernel 5 on x86_64', { architecture: 'x64', os: 'linux', osMajorVersion: 5 }],
@@ -25,6 +26,7 @@ const accepted: Array<[string, unknown]> = [
 ]
 
 const rejected: Array<[string, unknown]> = [
+  ['macOS 11 on Intel', { architecture: 'x64', os: 'macos', osMajorVersion: 11 }],
   ['macOS 14', { architecture: 'arm64', os: 'macos', osMajorVersion: 14 }],
   ['Linux kernel 4', { architecture: 'x64', os: 'linux', osMajorVersion: 4 }],
   ['Windows 10 21H2', { architecture: 'x64', os: 'windows', osMajorVersion: 19044 }],
@@ -58,7 +60,7 @@ test('a below-minimum version names the requirement rather than failing generica
   assert.equal(parsed.success, false)
   assert.match(
     parsed.success ? '' : parsed.error.issues[0]?.message ?? '',
-    /macOS 15\+, Linux kernel 5\+, or Windows build 19045\+/,
+    /macOS 12\+ on Intel, macOS 15\+ on Apple Silicon, Linux kernel 5\+, or Windows build 19045\+/,
   )
 })
 

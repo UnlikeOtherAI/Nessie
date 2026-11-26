@@ -26,6 +26,7 @@
         "Perskaitykite, ką reiškia leidimas, tada paspauskite <strong>Leisti sinchronizavimą šiame kompiuteryje</strong>. Pirmoji kopija prasideda; puslapyje rodoma <strong>Pradedama</strong>, tada <strong>Sinchronizuojama</strong>, tada <strong>Atnaujinta</strong>."
       ],
       "after": [
+        "Virš kortelių rodomoje užklausoje galite peržiūrėti komandos aplanką, atverti patvirtinimo puslapį „Nessie“ arba atmesti užklausą ir išjungti šios komandos sinchronizavimą kompiuteryje.",
         "Leidimas leidžia sinchronizavimui veikti jūsų vardu: jis kopijuoja kiekvieną dokumentą, kurį galite skaityti šioje komandoje, įskaitant neskelbtinus ir apribotus, ir įrašo jūsų pakeitimus atgal jūsų prieiga. Kopijos kompiuteryje nėra šifruotos, todėl ją gali perskaityti kiekvienas, galintis naudoti tą kompiuterio paskyrą."
       ]
     },

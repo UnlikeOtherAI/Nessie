@@ -26,6 +26,7 @@
         "Loe, mida luba tähendab, ja vajuta seejärel <strong>Luba sünkroonimine selles arvutis</strong>. Esimene koopia algab; lehel näidatakse <strong>Alustamine</strong>, siis <strong>Sünkroonimine</strong> ja siis <strong>Ajakohane</strong>."
       ],
       "after": [
+        "Vahekaartide kohal olevast taotlusest saad vaadata meeskonna kausta, avada Nessies kinnitamise lehe või keelduda ja lülitada selle meeskonna sünkroonimise arvutis välja.",
         "Luba laseb sünkroonimisel tegutseda sinu nimel: see kopeerib iga dokumendi, mida sa selles meeskonnas loed, sealhulgas tundlikud ja piiratud, ning kirjutab sinu muudatused tagasi sinu ligipääsuga. Koopiad arvutis ei ole krüpteeritud, seega keegi, kes saab seda arvutikontot kasutada, saab neid lugeda."
       ]
     },

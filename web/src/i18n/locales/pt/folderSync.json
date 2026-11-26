@@ -26,6 +26,7 @@
         "Leia o que significa permitir e depois carregue em <strong>Permitir a sincronização neste computador</strong>. A primeira cópia começa; a página mostra <strong>A iniciar</strong>, depois <strong>A sincronizar</strong>, depois <strong>Atualizado</strong>."
       ],
       "after": [
+        "No pedido acima dos separadores, pode ver a pasta da equipa, abrir a página de aprovação no Nessie ou recusar o pedido para desativar a sincronização dessa equipa neste computador.",
         "Permitir faz com que a sincronização atue em seu nome: copia todos os documentos que pode ler nesta equipa, incluindo os sensíveis e os restritos, e escreve as suas alterações de volta com o seu acesso. As cópias no computador não estão encriptadas, por isso qualquer pessoa que consiga usar essa conta do computador as pode ler."
       ]
     },

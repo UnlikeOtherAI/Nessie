@@ -26,6 +26,7 @@
         "Przeczytaj, co oznacza zezwolenie, a potem naciśnij <strong>Zezwól na synchronizację na tym komputerze</strong>. Pierwsza kopia się zaczyna; strona pokazuje <strong>Uruchamianie</strong>, potem <strong>Synchronizacja</strong>, a na końcu <strong>Aktualne</strong>."
       ],
       "after": [
+        "W prośbie nad kartami możesz sprawdzić folder zespołu, otworzyć stronę zatwierdzania w Nessie lub odrzucić prośbę i wyłączyć synchronizację tego zespołu na komputerze.",
         "Zezwolenie pozwala synchronizacji działać w twoim imieniu: kopiuje każdy dokument, który możesz czytać w tym zespole, łącznie z poufnymi i ograniczonymi, i zapisuje twoje zmiany z twoim dostępem. Kopie na komputerze nie są szyfrowane, więc każdy, kto może używać tego konta systemowego, może je czytać."
       ]
     },
