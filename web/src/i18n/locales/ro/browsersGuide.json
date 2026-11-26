@@ -2,7 +2,7 @@
   "intro": "Când un agent folosește un browser — pentru a rezerva, comanda, posta sau căuta ceva pe un site web —, puteți urmări fiecare pas din conversație, puteți ține browserul într-o fereastră proprie cât faceți altceva și puteți prelua controlul în orice moment. Agentul așteaptă cât timp aveți controlul și continuă când i-l predați înapoi.",
   "desktop": {
     "title": "Folosește Kelpie pe computerul tău",
-    "text": "Lasă Nessie deschis pe Mac sau pe computerul cu Windows și rămâi conectat. Când îi ceri unui agent să navigheze pe acel computer, Kelpie se deschide într-o fereastră Nessie. De pe telefon, scrie numele computerului în mesaj sau alege-l din lista de browsere a conversației. Pe Mac poți deschide browserul și din meniul ferestrelor. Kelpie folosește contul UnlikeOtherAI cu care te-ai conectat la Nessie."
+    "text": "Lasă Nessie deschis pe Mac sau pe computerul cu Windows și rămâi conectat. Când îi ceri unui agent să navigheze pe acel computer, Kelpie se deschide într-o fereastră Nessie. De pe telefon, scrie numele computerului în mesaj sau alege-l din lista de browsere a conversației. Pe Mac poți deschide browserul și din meniul ferestrelor. Kelpie folosește contul UnlikeOtherAI cu care te-ai conectat la Nessie. În meniul contului din aplicația desktop, opțiunea de deschidere a browserului se află lângă dictare. Pe Mac, ambele sunt și în Nessie → Instrumente."
   },
   "where": {
     "title": "Unde îl găsiți",

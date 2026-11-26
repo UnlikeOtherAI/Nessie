@@ -2,7 +2,7 @@
   "intro": "Kur një agjent përdor një shfletues — për të rezervuar, porositur, postuar ose kërkuar diçka në një faqe interneti — mund të shikoni çdo hap nga biseda, ta mbani shfletuesin në një dritare të vetën ndërsa bëni diçka tjetër, dhe të merrni drejtimin në çdo moment. Agjenti pret ndërsa e keni ju kontrollin dhe vazhdon kur ia ktheni.",
   "desktop": {
     "title": "Përdorni Kelpie në kompjuterin tuaj",
-    "text": "Lëreni Nessie të hapur në Mac ose në kompjuterin me Windows dhe qëndroni të identifikuar. Kur i kërkoni agjentit të shfletojë në atë kompjuter, Kelpie hapet në një dritare të Nessie. Nga telefoni, shkruani emrin e kompjuterit në mesazh ose zgjidheni nga lista e shfletuesve në bisedë. Në Mac mund ta hapni shfletuesin edhe nga menyja e dritareve. Kelpie i integruar përdor të njëjtën llogari UnlikeOtherAI me të cilën u identifikuat në Nessie."
+    "text": "Lëreni Nessie të hapur në Mac ose në kompjuterin me Windows dhe qëndroni të identifikuar. Kur i kërkoni agjentit të shfletojë në atë kompjuter, Kelpie hapet në një dritare të Nessie. Nga telefoni, shkruani emrin e kompjuterit në mesazh ose zgjidheni nga lista e shfletuesve në bisedë. Në Mac mund ta hapni shfletuesin edhe nga menyja e dritareve. Kelpie i integruar përdor të njëjtën llogari UnlikeOtherAI me të cilën u identifikuat në Nessie. Në menunë e llogarisë së aplikacionit për kompjuter, hapja e shfletuesit gjendet pranë diktimit. Në Mac, të dyja gjenden edhe te Nessie → Veglat."
   },
   "where": {
     "title": "Ku e gjeni",

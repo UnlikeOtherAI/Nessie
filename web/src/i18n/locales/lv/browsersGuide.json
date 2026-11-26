@@ -2,7 +2,7 @@
   "intro": "Kad aģents izmanto pārlūkprogrammu — lai rezervētu, pasūtītu, publicētu vai meklētu kaut ko tīmekļa vietnē —, jūs varat vērot katru soli no sarunas, turēt pārlūkprogrammu atsevišķā logā, kamēr darāt ko citu, un jebkurā brīdī pārņemt vadību. Aģents gaida, kamēr jūs vadāt, un turpina, kad atdodat vadību atpakaļ.",
   "desktop": {
     "title": "Lietojiet Kelpie savā datorā",
-    "text": "Atstājiet Nessie atvērtu savā Mac vai Windows datorā un palieciet pierakstījies. Kad lūgsiet aģentu pārlūkot tīmekli šajā datorā, Kelpie atvērsies Nessie logā. Tālrunī ierakstiet ziņojumā datora nosaukumu vai izvēlieties to sarunas pārlūku sarakstā. Mac datorā pārlūku var atvērt arī no logu izvēlnes. Iebūvētais Kelpie izmanto to pašu UnlikeOtherAI kontu, ar kuru pierakstījāties Nessie."
+    "text": "Atstājiet Nessie atvērtu savā Mac vai Windows datorā un palieciet pierakstījies. Kad lūgsiet aģentu pārlūkot tīmekli šajā datorā, Kelpie atvērsies Nessie logā. Tālrunī ierakstiet ziņojumā datora nosaukumu vai izvēlieties to sarunas pārlūku sarakstā. Mac datorā pārlūku var atvērt arī no logu izvēlnes. Iebūvētais Kelpie izmanto to pašu UnlikeOtherAI kontu, ar kuru pierakstījāties Nessie. Datora lietotnes konta izvēlnē pārlūka atvēršanas komanda ir blakus diktēšanai. Mac datorā abas komandas ir arī izvēlnē Nessie → Rīki."
   },
   "where": {
     "title": "Kur to atrast",

@@ -2,7 +2,7 @@
   "intro": "Ko agent uporabi brskalnik – da rezervira, naroči, objavi ali poišče nekaj na spletnem mestu –, lahko vsak korak spremljate iz pogovora, brskalnik držite v lastnem oknu, medtem ko delate kaj drugega, in kadar koli prevzamete nadzor. Agent čaka, medtem ko imate nadzor, in nadaljuje, ko ga vrnete.",
   "desktop": {
     "title": "Uporaba brskalnika Kelpie v vašem računalniku",
-    "text": "Pustite Nessie odprt v računalniku Mac ali Windows in ostanite prijavljeni. Ko agenta prosite, naj v tem računalniku brska po spletu, se Kelpie odpre v oknu aplikacije Nessie. V telefonu v sporočilo napišite ime računalnika ali ga izberite s seznama brskalnikov v pogovoru. V Macu lahko brskalnik odprete tudi v meniju za okna. Vgrajeni Kelpie uporablja isti račun UnlikeOtherAI kot Nessie."
+    "text": "Pustite Nessie odprt v računalniku Mac ali Windows in ostanite prijavljeni. Ko agenta prosite, naj v tem računalniku brska po spletu, se Kelpie odpre v oknu aplikacije Nessie. V telefonu v sporočilo napišite ime računalnika ali ga izberite s seznama brskalnikov v pogovoru. V Macu lahko brskalnik odprete tudi v meniju za okna. Vgrajeni Kelpie uporablja isti račun UnlikeOtherAI kot Nessie. V meniju računa v namizni aplikaciji je možnost za odpiranje brskalnika poleg narekovanja. Na Macu sta obe možnosti tudi v meniju Nessie → Orodja."
   },
   "where": {
     "title": "Kje ga najdete",
