@@ -41,7 +41,7 @@ test('empty and unreadable are distinct; a failed balance never paints a partial
       else ui.state[mode] = true
       await ui.render()
       await ui.waitFor(() => ui.text().includes(mode === 'empty' ? 'No invoices are recorded in Nessie'
-        : mode === 'noLedger' ? 'have not been set up' : 'not available with your current access'))
+        : mode === 'noLedger' ? 'Set up the issuer and numbering' : 'not available with your current access'))
       assert.equal(ui.text().includes('90.00'), false)
       assert.equal(ui.text().includes('0.00'), false)
       if (mode === 'noLedger') assert.equal(ui.calls.some(path => path.includes('/invoices/query')), false)
@@ -54,7 +54,7 @@ test('only a fully admitted schedule presents dated amounts', async () => {
   try {
     ui.state.complete = true; await ui.render(); await ui.waitFor(() => ui.text().includes('Overdue'))
     assert.equal(ui.text().includes('schedule is unavailable'), false)
-    assert.match(ui.text(), /do not predict cash receipts/)
+    assert.match(ui.text(), /The dates show when invoices are due/)
   } finally { await ui.close() }
 })
 
@@ -66,7 +66,7 @@ test('held responses cannot repaint balances after hidden-tab or principal retir
       ui.state.hold = true; await ui.cycle(); await ui.flush()
       if (change === 'hidden') await ui.visibility('hidden')
       else { ui.state.denied = true; await ui.render(ui.otherPrincipal) }
-      ui.release(); await ui.flush(); await ui.flush()
+      await ui.release(); await ui.flush(); await ui.flush()
       assert.equal(ui.text().includes('90.00'), false)
       assert.equal(ui.dom.window.document.querySelector('[data-native-summary-result]'), null)
     } finally { await ui.close() }
@@ -76,4 +76,41 @@ test('held responses cannot repaint balances after hidden-tab or principal retir
 test('formatting retains every exact decimal digit in English and Czech', () => {
   assert.equal(formatNativeSummaryAmount('999999999999999999.99', 'en-GB'), '999,999,999,999,999,999.99')
   assert.equal(formatNativeSummaryAmount('0.001', 'cs').replaceAll('\u00a0', ' '), '0,001')
+})
+
+test('receipt recovers across a rotated context lease with one scoped context reader', async () => {
+  const ui = await mountNativeSummary(false, true)
+  const count = (suffix: string) => ui.calls.filter(path => path.endsWith(suffix)).length
+  try {
+    ui.state.holdPath = '/settlements/capabilities'
+    await ui.render()
+    await ui.waitFor(() => count('/settlements/capabilities') === 1)
+    assert.equal(count('/context'), 1)
+    assert.equal(ui.text().includes('Synthetic receipt evidence'), false)
+    await ui.cycle()
+    await ui.waitFor(() => count('/settlements/capabilities') === 2)
+    await ui.release()
+    await ui.waitFor(() => ui.text().includes('Synthetic third-party payer'))
+    assert.equal(count('/context'), 2)
+    assert.match(ui.text(), /150.00 GBP/)
+  } finally { await ui.close() }
+})
+
+test('late receipt history cannot repaint after authority or selected-team retirement', async () => {
+  for (const withdrawal of ['permission', 'team'] as const) {
+    const ui = await mountNativeSummary(false, true)
+    try {
+      ui.state.holdPath = '/allocations/query'
+      await ui.render()
+      await ui.waitFor(() => ui.calls.some(path => path.endsWith('/allocations/query')))
+      ui.state.denied = withdrawal === 'permission'
+      if (withdrawal === 'team') await ui.render(undefined, ui.otherTeam)
+      else await ui.cycle()
+      await ui.release()
+      await ui.flush()
+      await ui.flush()
+      assert.equal(ui.text().includes('Synthetic receipt evidence'), false)
+      assert.equal(ui.text().includes('150.00 GBP'), false)
+    } finally { await ui.close() }
+  }
 })
