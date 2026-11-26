@@ -92,6 +92,10 @@
       "types": "./src/finance-native-source.ts",
       "default": "./dist/finance-native-source.js"
     },
+    "./finance-reporting": {
+      "types": "./src/finance-reporting.ts",
+      "default": "./dist/finance-reporting.js"
+    },
     "./finance-cash": {
       "types": "./src/finance-cash.ts",
       "default": "./dist/finance-cash.js"

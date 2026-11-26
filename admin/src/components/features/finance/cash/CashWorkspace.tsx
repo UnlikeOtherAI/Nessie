@@ -15,9 +15,23 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashForm } from './CashForm'
+import { CashReportingPreferences } from './CashReportingPreferences'
 
 type Editor = { action: CashAction; selection?: FinanceCashRow }
 export function CashWorkspace({ area }: { area: FinanceCashArea }) {
+  return area === 'preferences' ? <CashPreferencesWorkspace /> : <CashInventoryWorkspace area={area} />
+}
+
+function CashPreferencesWorkspace() {
+  const { t } = useTranslation('finance')
+  const open = useOpenRoute()
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
+    <ScreenHeader title={cashAreaLabel('preferences', t)} onBack={() => { void open('/finance') }} />
+    <PageBody><CashReportingPreferences /></PageBody>
+  </div>
+}
+
+function CashInventoryWorkspace({ area }: { area: Exclude<FinanceCashArea, 'preferences'> }) {
   const { t, i18n } = useTranslation('finance')
   const [params, setParams] = useSearchParams()
   const rawPage = Number(params.get('page') ?? '1')
@@ -48,7 +62,8 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
     (editor.action === 'import' || editor.action === 'match' ? data?.reconcile : data?.write))
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={cashAreaLabel(area, t)} onBack={() => { void open('/finance') }}
-      actions={!editor ? model?.actions.map((a, index) => ({ id: a.id, label: a.label, priority: 100 - index, primary: index === 0,
+      actions={!editor ? model?.actions.map((a, index) => ({
+        id: a.id, label: a.label, priority: 100 - index, primary: index === 0,
         onSelect: () => start(a.id as CashAction) })) : []} />
     <PageBody>
       {editor && !query.isError ? <CashForm key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
@@ -59,15 +74,14 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
               onChange={e => update('since', e.target.value)} /></FormField>
             <FormField label={t('cash.to')}><Input type="date" value={until} min={since || undefined}
               onChange={e => update('until', e.target.value)} /></FormField>
-          </div> : area !== 'preferences' ? <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
-            value={search} onChange={e => update('search', e.target.value)} /> : null)}
+          </div> : <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
+            value={search} onChange={e => update('search', e.target.value)} />)}
       {query.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
         <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !data || !model ? <p role="status">{t('cash.loading')}</p> : !editor ? <>
-          {area === 'preferences' ? <p>{t('cash.preferred')}: {data.preferredCurrency || t('cash.none')}</p>
-            : <FinanceDataTable model={model.table} onOpen={rowActions ? id => {
-              if (query.canUse()) { setSelectedId(id); setStatus('') }
-            } : undefined} />}
+          <FinanceDataTable model={model.table} onOpen={rowActions ? id => {
+            if (query.canUse()) { setSelectedId(id); setStatus('') }
+          } : undefined} />
           {selected ? <div className="grid justify-items-start gap-2"><strong>{selected.title}</strong>
             {area === 'receipts' && selected.filename ? <button type="button" className="admin-button admin-button-secondary"
               onClick={() => { if (query.canUse()) void downloadAuthedPath('/api/finance/cash/receipts/' + selected.id + '/original',

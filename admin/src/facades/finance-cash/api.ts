@@ -21,17 +21,21 @@ export function useCashPage(area: FinanceCashArea, page = 1, search = '', filter
 }
 
 /** A lost response can be retried after reload. Only the command digest and an opaque key live on the device. */
-export async function submitCash(api: ApiClient, command: FinanceCashCommand, canUse: () => boolean) {
+export const submitCash = (api: ApiClient, command: FinanceCashCommand, canUse: () => boolean) =>
+  submitCashOperation(api, '/api/finance/cash', 'cash', command, canUse)
+
+export async function submitCashOperation(api: ApiClient, path: string, operation: string,
+  command: object, canUse: () => boolean) {
   const scope = readTeamContentContext()
   return runInAdmittedTeamContent(scope, async () => {
     const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(command)))
     const digest = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2, '0')).join('')
-    const slot = scopedContentStorageKey('finance:cash:' + digest, scope)
+    const slot = scopedContentStorageKey('finance:' + operation + ':' + digest, scope)
     if (!slot || !canUse()) throw new Error('unavailable')
     const saved = z.string().uuid().safeParse(readStored(slot))
     const key = saved.success ? saved.data : crypto.randomUUID()
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
-    const result = FinanceCashResultSchema.parse(await api.post('/api/finance/cash', { key, command }))
+    const result = FinanceCashResultSchema.parse(await api.post(path, { key, command }))
     if (result.key !== key) throw new Error('unavailable')
     removeStored(slot)
   })
