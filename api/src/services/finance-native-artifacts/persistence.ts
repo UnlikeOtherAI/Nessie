@@ -14,7 +14,7 @@ export async function findArtifact(db: Db, ledgerId: string, documentId: string,
     WHERE ledger_id=${ledgerId}::uuid AND document_id=${documentId}::uuid AND id=${id}::uuid`)
   return rows[0] ?? null
 }
-export async function freezeArtifact(db: PrismaClient, ledgerId: string, input: FinanceNativeArtifactInput) {
+export async function freezeArtifact(db: Db, ledgerId: string, input: FinanceNativeArtifactInput) {
   const d = input.render.legalSource.document
   const inputHash = artifactInputHash(input)
   const rows = await db.$queryRaw<ArtifactRow[]>(Prisma.sql`INSERT INTO finance_native_artifacts

@@ -10,6 +10,8 @@ import { prepareFinanceNativeAccess, type FinanceNativeRuntime } from '../financ
 import { prepareLegalEvidence, type PreparedLegalEvidence } from './evidence.js'
 import { assertLegalTarget, loadLegalFacts, loadLegalAttemptFacts } from './storage.js'
 import { requireFinanceNativePreparedDocument } from './preparation.js'
+import { isSmtpLegalSource, type FinanceSmtpReceiptEvidence } from './smtp-receipt.js'
+import { retainBytes } from './custody.js'
 import { validateLegalAttempt } from './state.js'
 import { refuseLegal as refuse } from './errors.js'
 
@@ -18,8 +20,10 @@ import { refuseLegal as refuse } from './errors.js'
  * Missing custody/fence implementations refuse; repeated ACL reads are not such a fence.
  */
 export type FinanceNativeLegalDependencies = {
+  smtp?: FinanceSmtpReceiptEvidence
   files: FileService
   fenceOriginalSource(context: FinanceNativeTransaction, source: FinanceNativeLegalSource): Promise<void>
+  recheckDocumentSources?(context: FinanceNativeTransaction, command: import('./preparation.js').FinanceNativePreparedCommand): Promise<void>
   requireFrozenArtifact(context: FinanceNativeTransaction, documentId: string,
     artifact: FinanceNativeLegalArtifact): Promise<void>
 }
@@ -52,16 +56,23 @@ export async function recordFinanceNativeLegalEvidence(db: PrismaClient, actor: 
       return Boolean(await tx.financeNativeOperation.findFirst({ where: { ledgerId: command.ledgerId,
         key: command.key } }))
     })
-    if (!exists) prepared = await prepareLegalEvidence(db, dependencies.files, await access.consume(db),
-      command.evidence, command.statement)
+    if (!exists) {
+      const actor = await access.consume(db)
+      prepared = isSmtpLegalSource(command.evidence)
+        ? await (dependencies.smtp ?? refuse('unsupported')).prepareSmtpReceiptEvidence(db, actor, command.evidence, command.statement)
+        : await prepareLegalEvidence(db, dependencies.files, actor, command.evidence, command.statement)
+    }
     return await executeFinanceNativeMutation(db, actor, command, {
       schema: FinanceNativeLegalRecordCommandSchema, action,
       prepare: async (context, current) => {
         if (!prepared || !dependencies.fenceOriginalSource) return refuse('source_unavailable')
         const statement = current.statement, target = statement.target
-        const document = target.kind === 'document' ? await requireFinanceNativePreparedDocument(context, target)
-          : await assertLegalTarget(context, target)
-        await dependencies.fenceOriginalSource(context, current.evidence)
+        const preparedDocument = target.kind === 'document' ? await requireFinanceNativePreparedDocument(context, target) : null
+        const document = preparedDocument ?? await assertLegalTarget(context, target)
+        if (preparedDocument) await dependencies.recheckDocumentSources?.(context, preparedDocument.preparedCommand)
+        if (isSmtpLegalSource(current.evidence)) {
+          await (dependencies.smtp ?? refuse('unsupported')).fenceSmtpReceiptEvidence(context, current.evidence, current.statement)
+        } else await dependencies.fenceOriginalSource(context, current.evidence)
         await prepared.consume(context.tx, context.actor)
         const previous = await loadLegalFacts(context.tx, context.ledgerId, target)
         const attempts = statement.kind === 'availability'
@@ -103,6 +114,8 @@ export async function recordFinanceNativeLegalEvidence(db: PrismaClient, actor: 
         const id = randomUUID()
         return { resultId: id, apply: async () => {
           await prepared!.consume(context.tx, context.actor)
+          if (!isSmtpLegalSource(current.evidence)) await retainBytes(context.tx, current.evidence.attachmentId, 'ticket', current.evidence.source.id,
+            current.evidence.sha256, prepared!.bytes)
           await context.tx.financeNativeLegalRecord.create({ data: { id, ledgerId: context.ledgerId,
             documentId: target.kind === 'document' ? target.documentId : target.kind === 'credit_preparation' ? target.originalInvoiceId : null,
             draftId: target.kind === 'draft' ? target.draftId : null,

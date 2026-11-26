@@ -1,6 +1,8 @@
 # Frozen native Finance artifacts and protected delivery
 
-The owning surface is the native Finance document detail, reached from Finance inventory and the client's Finance section. Owner 10 supplies that view; owner 13 supplies its doorways; owner 14 registers authenticated transport. Section 08 supplies storage, source pinning and byte-delivery handlers. Source code alone does not make this capability available.
+Open a prepared invoice or credit in Finance to render a private PDF or printable HTML. Each format has a stable receipt tied to the document, version and SHA-256 digest. Downloads use the person's current Finance, CRM and original-source access, including while a response is streaming.
+
+The numbered preparation supplies the frozen content and its first client association. The database retains the exact rendered bytes alongside the FileService original and records their matching digest. Generic attachment download and relinking are disabled for Finance outputs. See [legal evidence and retention](finance-native-legal.md) for issuance and recovery.
 
 ## Exact service seams
 
@@ -12,7 +14,7 @@ Import from api/src/services/finance-native-artifacts/index.ts.
 | service.prepare(actor, input, runtime?) | Strict input: ledgerId, documentId, kind (invoice or credit), explicit locale (en-GB or cs-CZ), format (pdf or html). Returns a frozen-format receipt. Uses current independent Finance view authority; it creates no financial effect or new issue operation. |
 | service.open(actor, input, headers?, runtime?) | Strict input: ledgerId, documentId, artifactId, kind, format and disposition (download or preview; default download). headers has range and ifRange only. Returns statusCode, protected headers, guarded stream, receipt and customerAvailability: not_asserted. |
 | sendFinanceNativeArtifact(service, reply, actor, input, headers?, runtime?) | Sends the authenticated stream through Fastify. Owner 14 supplies its real selected-team actor and error mapping. It never redirects to storage or mints a public/signed URL. |
-| persistFinanceNativeArtifactSources(db, context, documentId) | Trusted writer-only helper. Call after document and legal evidence insertion, before the closing native event, within the existing executeFinanceNativeMutation transaction. No caller source facts or authority boolean. |
+| persistFinanceNativeArtifactSources(db, context, documentId, files) | Trusted writer-only helper. Call after document and legal evidence insertion, before the closing native event, within the existing executeFinanceNativeMutation transaction. No caller source facts or authority boolean. |
 
 FinanceNativeArtifactPrepareSchema, FinanceNativeArtifactReadSchema, FinanceNativeArtifactReceiptSchema, FinanceNativeArtifactError and corresponding input/service types are exported. Structural artifact codes are invalid_request, not_found, source_unavailable, input_collision, render_failed, storage_unavailable, integrity_failed and range_not_satisfiable. Current native authority errors retain their existing structural type. Provider/database details are withheld.
 

@@ -11165,6 +11165,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  financeRetainedFile FinanceRetainedFile?
   personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
   financeNativeArtifactOutput FinanceNativeArtifactOutput?
@@ -19268,6 +19269,7 @@ model FinanceNativeOperation {
 
 /// Immutable invoice or credit evidence, never mutable settlement/lifecycle status.
 model FinanceNativeDocument {
+  retainedCustody FinanceRetainedDocumentCustody?
   disputes FinanceNativeDispute[]
   legalRecords FinanceNativeLegalRecord[]
   legalPreparation FinanceNativeDocumentPreparation?
@@ -19662,4 +19664,31 @@ model FinanceNativeArtifactSourceFile {
   attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   @@id([ledgerId, documentId, attachmentId])
   @@map("finance_native_artifact_source_files")
+}
+
+
+/// Exact original bytes retained alongside the legal records in database backups.
+model FinanceRetainedFile {
+  attachmentId String @id @map("attachment_id") @db.Uuid
+  kind String
+  holderId String @map("holder_id") @db.Uuid
+  storageKey String @map("storage_key")
+  sha256 String
+  bytes Bytes
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  documents FinanceRetainedDocumentCustody[]
+  @@map("finance_retained_files")
+}
+
+/// Admission at issuance. Later holds and extensions remain in the append-only legal record.
+model FinanceRetainedDocumentCustody {
+  documentId String @id @map("document_id") @db.Uuid
+  artifactAttachmentId String @map("artifact_attachment_id") @db.Uuid
+  minimumRetainThrough DateTime @map("minimum_retain_through") @db.Date
+  legalHold Boolean @map("legal_hold")
+  unresolvedClaims Json @map("unresolved_claims")
+  legalRecordIds String[] @map("legal_record_ids") @db.Uuid
+  document FinanceNativeDocument @relation(fields: [documentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  artifact FinanceRetainedFile @relation(fields: [artifactAttachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
+  @@map("finance_retained_document_custody")
 }
