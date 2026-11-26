@@ -115,6 +115,7 @@
     "after": [
       "Dacă ciorna spune că trimiterea va partaja un document sau un videoclip din <strong>Documente</strong>, trimiterea sau programarea creează un link pe care îl poate deschide oricine. Ca să dezactivați acest link, deschideți <publicDocument>setările de partajare ale documentului</publicDocument> și dezactivați <strong>Oricine are linkul poate vedea</strong>.",
       "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnătura companiei</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
+      "Folosește imagini de semnătură sub 100 KB, dacă este posibil. Limita de încărcare este de 500 KB pentru fiecare imagine.",
       "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>."
     ]
   },

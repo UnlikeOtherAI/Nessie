@@ -115,6 +115,7 @@
     "after": [
       "Jos luonnoksessa lukee, että lähettäminen jakaa dokumentin tai videon kohdasta <strong>Dokumentit</strong>, lähettäminen tai ajastaminen luo linkin, jonka kuka tahansa voi avata. Voit estää linkin toimimisen avaamalla <publicDocument>dokumentin jakoasetukset</publicDocument> ja poistamalla käytöstä kohdan <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
       "Organisaation omistaja tai ylläpitäjä määrittää alatunnisteen kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Yrityksen allekirjoitus</strong>. Aloita mallista tai valitse <strong>Vaihda malli</strong>, valitse sitten asettelu, logo, korostusväri, erotin, linkitetty banneri ja pienellä kirjoitettu osa. Valitse allekirjoituksen tiedoissa kuva, jotta voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>. Ota käyttöön <strong>Käytä kaikissa sähköpostiosoitteissa</strong>, jolloin siitä tulee yrityksen oletus. Jokainen osoite voi tehdä oman valintansa kohdassa <strong>Käytä yrityksen allekirjoitusta</strong>.",
+      "Käytä mahdollisuuksien mukaan alle 100 kt:n allekirjoituskuvia. Latausraja on 500 kt kuvaa kohti.",
       "Täytä omat allekirjoitustietosi kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>."
     ]
   },

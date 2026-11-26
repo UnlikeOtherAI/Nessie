@@ -115,6 +115,7 @@
     "after": [
       "Wenn der Entwurf angibt, dass das Senden ein Dokument oder Video aus <strong>Dokumente</strong> teilt, erstellt das Senden oder Planen einen Link, den jede Person öffnen kann. Damit dieser Link nicht mehr funktioniert, öffnen Sie <publicDocument>die Teilen-Einstellungen des Dokuments</publicDocument> und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus.",
       "Ein Inhaber oder Admin der Organisation richtet die Fußzeile unter <strong>Verwaltung</strong> › <strong>E-Mail-Adressen</strong> › <strong>Firmensignatur</strong> ein. Beginnen Sie mit einem Design oder verwenden Sie <strong>Design ändern</strong>, dann wählen Sie Layout, Logo, Akzentfarbe, Trennlinie, verlinktes Banner und Kleingedrucktes. Wählen Sie in den Signaturangaben ein Bild aus, um <strong>Link hinzufügen</strong> oder <strong>Bild beschreiben</strong> zu verwenden. Schalten Sie <strong>Für alle E-Mail-Adressen verwenden</strong> ein, damit sie zur Firmenvorgabe wird. Jede Adresse kann unter <strong>Firmensignatur verwenden</strong> eine eigene Wahl treffen.",
+      "Verwende möglichst Signaturbilder unter 100 KB. Pro Bild kannst du höchstens 500 KB hochladen.",
       "Tragen Sie Ihre eigenen Signaturangaben unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein."
     ]
   },

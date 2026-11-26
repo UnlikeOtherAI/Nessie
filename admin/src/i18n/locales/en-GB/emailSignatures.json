@@ -126,6 +126,7 @@
     "uploadPicture": "Upload {{picture}}",
     "replacePicture": "Replace {{picture}}",
     "removePicture": "Remove {{picture}}",
+    "pictureTooLarge": "Choose a picture that is {{max}} KB or smaller.",
     "uploadError": "The picture could not be uploaded. Try again.",
     "useOnEveryAddress": "Use on every email address",
     "coverage": "On for {{signing}} of {{addresses}} addresses",

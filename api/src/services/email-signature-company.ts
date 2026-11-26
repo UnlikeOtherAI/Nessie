@@ -1,7 +1,8 @@
 import { canAccessAttachment } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
 import { attributionFromActorContext, readRasterDimensions, type FileService } from '@nessie/runtime'
-import { isAdminActor, SignatureFieldSchema, SignatureOverviewSchema, SignatureTemplateSchema, SignatureValuesSchema,
+import { isAdminActor, SignatureFieldSchema, SignatureOverviewSchema,
+  SIGNATURE_PICTURE_UPLOAD_MAX_BYTES, SIGNATURE_PICTURE_UPLOAD_MAX_KB, SignatureTemplateSchema, SignatureValuesSchema,
   type AuthorizedActionContext, type CreateSignatureFieldBody, type UpdateSignatureFieldBody,
   type UpdateSignatureTemplateBody, type UpdateSignatureValuesBody } from '@nessie/schemas'
 import {
@@ -124,6 +125,18 @@ export const createCompanySignatureService = (
           'A picture in the signature is not an image you can share. Upload it again.', { unavailable })
       }
       const organizationId = actor.tenant.organizationId
+      const oversized = attachments.filter(({ sizeBytes }) => Number(sizeBytes) > SIGNATURE_PICTURE_UPLOAD_MAX_BYTES)
+      if (oversized.length) {
+        const published = await prisma.emailSignatureImage.findMany({
+          where: { organizationId, attachmentId: { in: oversized.map(({ id }) => id) } },
+          select: { attachmentId: true },
+        })
+        const existing = new Set(published.map(({ attachmentId }) => attachmentId))
+        if (oversized.some(({ id }) => !existing.has(id))) {
+          throw new SignatureActionError(413, 'SIGNATURE_PICTURE_TOO_LARGE',
+            `Signature pictures must be ${SIGNATURE_PICTURE_UPLOAD_MAX_KB} KB or smaller.`)
+        }
+      }
       const attribution = attributionFromActorContext(actor)
       const dimensions = new Map<string, { width: number; height: number }>()
       for (const attachment of attachments) {

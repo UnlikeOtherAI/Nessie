@@ -24,6 +24,9 @@ export {
  * subtitle, EMAIL → the sending address, and every per-person field empty.
  */
 
+export const SIGNATURE_PICTURE_UPLOAD_MAX_KB = 500
+export const SIGNATURE_PICTURE_UPLOAD_MAX_BYTES = SIGNATURE_PICTURE_UPLOAD_MAX_KB * 1000
+
 /** `{MOBILE_PHONE}`-style key: ASCII caps, digits and underscores, starting with a letter. */
 export const SignatureFieldKeySchema = z
   .string()

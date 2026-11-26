@@ -115,6 +115,7 @@
     "after": [
       "Taslakta, gönderimin <strong>Belgeler</strong> içinden bir belgeyi ya da videoyu paylaşacağı yazıyorsa, gönderme ya da planlama herkesin açabileceği bir bağlantı oluşturur. Bu bağlantıyı kaldırmak için <publicDocument>belgenin paylaşım denetimlerini</publicDocument> açın ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın.",
       "Kuruluşun sahibi ya da yöneticisi, alt bilgiyi <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>Şirket imzası</strong> bölümünde ayarlar. Bir tasarımla başlayın ya da <strong>Tasarımı değiştir</strong> seçeneğini kullanın; ardından düzeni, logoyu, vurgu rengini, ayırıcıyı, bağlantılı afişi ve küçük yazıyı seçin. İmza ayrıntılarında bir resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın. Şirket varsayılanı yapmak için <strong>Tüm e-posta adreslerinde kullan</strong> seçeneğini açın. Her adres, <strong>Şirket imzasını kullan</strong> altında kendi seçimini yapabilir.",
+      "Mümkünse imza görsellerini 100 KB altında tutun. Yükleme sınırı görsel başına 500 KB’dir.",
       "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun."
     ]
   },
