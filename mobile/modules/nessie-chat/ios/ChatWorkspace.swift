@@ -108,6 +108,7 @@ struct NativeChatPage: View {
   @State private var accountExit: (id: String, value: String)?
   @State private var problem: String?
   @State private var loadedOwner: String?
+  @State private var favorites: [ChatValue] = []
   init(api: ChatAPI, path: String, action: @escaping ChatAction) {
     self.api = api
     self.path = path
@@ -149,20 +150,42 @@ struct NativeChatPage: View {
       updatedMe = nil
       loadedOwner = api.owner
       problem = nil
+      favorites = (try? await api.get("/api/favorites"))?.items ?? []
     } catch where !Task.isCancelled && api.isActive { problem = error.localizedDescription } catch {}
   }
   private var starred: [ChatValue] { me["user"]["preferences"]["starred"].items }
-  private func isStarred(_ id: String) -> Bool { starred.contains { $0.id == id } }
-  private func star(_ id: String, type: String) {
+  /// What starring this conversation stars, as the Channels menu lists it: the person of a DM,
+  /// the agent of an agent's room, otherwise the room itself.
+  private var starTarget: (type: String, id: String)? {
+    guard let channel else { return nil }
+    let person = channel["dmUserId"].text
+    if channel["type"].text == "dm", !person.isEmpty, channel["systemChannelType"].text.isEmpty {
+      return ("user", person)
+    }
+    if let agent = roomAgent, !agent.id.isEmpty, channel["type"].text == "dm" { return ("agent", agent.id) }
+    return ("channel", channel.id)
+  }
+  private func isStarred(_ target: (type: String, id: String)) -> Bool {
+    starred.contains { $0["type"].text == target.type && $0.id == target.id }
+      || favorites.contains { $0["targetType"].text == target.type && $0["targetId"].text == target.id }
+      || (target.type != "channel" && channel.map { room in starred.contains { $0.id == room.id } } == true)
+  }
+  /// Favourites, as the web stars them; an older preference entry for the same item is cleared on unstar.
+  private func toggleStar() {
+    guard let target = starTarget else { return }
+    let on = !isStarred(target)
     Task {
-      var values = starred.map { ["type": $0["type"].text, "id": $0.id] }
-      if isStarred(id) {
-        values.removeAll { $0["id"] == id }
-      } else {
-        values.append(["id": id, "type": type])
-      }
-      do { updatedMe = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": values]) } catch
-      { problem = error.localizedDescription }
+      do {
+        let roomID = channel?.id ?? ""
+        let inPreferences = starred.contains { ($0["type"].text == target.type && $0.id == target.id) || $0.id == roomID }
+        if !on && inPreferences {
+          let kept = starred.filter { !(($0["type"].text == target.type && $0.id == target.id) || $0.id == roomID) }
+            .map { ["type": $0["type"].text, "id": $0.id] }
+          updatedMe = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
+        }
+        _ = try? await api.page("/api/favorites/" + target.type + "/" + target.id, on ? "PUT" : "DELETE")
+        favorites = (try? await api.get("/api/favorites"))?.items ?? favorites
+      } catch { problem = error.localizedDescription }
     }
   }
   var body: some View {
@@ -204,12 +227,19 @@ struct NativeChatPage: View {
           .toolbarBackground(.visible, for: .navigationBar)
           .toolbarColorScheme(palette.railScheme, for: .navigationBar)
           .toolbar {
+            if let target = starTarget {
+              ToolbarItem(placement: .navigationBarTrailing) {
+                let on = isStarred(target)
+                Button(action: toggleStar) {
+                  Image(systemName: on ? "star.fill" : "star").foregroundStyle(palette.railInk)
+                }
+                .accessibilityLabel(L(on ? "Remove from Starred" : "Add to Starred"))
+                .accessibilityIdentifier("nessie.native.chat.star")
+              }
+            }
             ToolbarItem(placement: .navigationBarTrailing) {
               Menu {
                 if let channel {
-                  Button(L(isStarred(channel.id) ? "Remove from Starred" : "Add to Starred")) {
-                    star(channel.id, type: "channel")
-                  }
                   Button(L("Search messages")) { go("/channels/" + channel.id + "/search") }
                   if assistant["channel"].id != channel.id && channel["scope"].text != "clients" {
                     Button(L("Channel information")) {

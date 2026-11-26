@@ -175,6 +175,12 @@ final class ChatAPI: ObservableObject {
     defer { credentialLock.unlock() }
     if !token.isEmpty { token = replacement }
   }
+  /// A page opened from the native session takes each renewed access token directly.
+  func replaceToken(_ replacement: String) {
+    credentialLock.lock()
+    defer { credentialLock.unlock() }
+    if !token.isEmpty && !replacement.isEmpty { token = replacement }
+  }
   @MainActor func preparePage() async throws -> ChatDirectory {
     if let preparedDirectory { return preparedDirectory }
     if let preparation { return try await preparation.value }
