@@ -18,19 +18,19 @@ export const createFinanceNativeSettlementApiAdapter = (api: ApiClient,
     const context = FinanceNativeTransportContextSchema.parse(await api.get(Base + '/context'))
     if (!context.ledger) return unavailable()
     const canViewIssuer = context.admittedActions.some(pair => pair.resourceType === 'finance_issuer' && pair.action === 'view')
-    const issuer = canViewIssuer ? FinanceNativeIssuerStateSchema.nullable().parse(await api.get(Base + '/issuer?'
-      + params({ ledgerId: context.ledger.id })))?.configuration.reference ?? null : null
-    let actions: Array<'settlement.record' | 'refund.record' | 'allocation.create' | 'allocation.reverse'> = []
-    if (readCapabilities) {
-      try {
-        const available = FinanceSettlementCapabilitiesSchema.parse(await readCapabilities())
-        if (available.organizationId !== context.organizationId || available.teamId !== context.teamId
-          || available.ledgerId !== context.ledger.id) return unavailable()
-        actions = available.actions
-      } catch (error) {
-        if (!(error instanceof ApiClientError && error.status === 404)) throw error
-      }
-    }
+    const issuerRead = canViewIssuer
+      ? api.get(Base + '/issuer?' + params({ ledgerId: context.ledger.id })).then(value =>
+        FinanceNativeIssuerStateSchema.nullable().parse(value)?.configuration.reference ?? null)
+      : Promise.resolve(null)
+    const capabilitiesRead = readCapabilities?.().then(value => FinanceSettlementCapabilitiesSchema.parse(value))
+      .catch(error => {
+        if (error instanceof ApiClientError && error.status === 404) return null
+        throw error
+      })
+    const [issuer, available] = await Promise.all([issuerRead, capabilitiesRead])
+    if (available && (available.organizationId !== context.organizationId || available.teamId !== context.teamId
+      || available.ledgerId !== context.ledger.id)) return unavailable()
+    const actions = available?.actions ?? []
     return SettlementContextSchema.parse({ organizationId: context.organizationId, teamId: context.teamId,
       ledgerId: context.ledger.id, issuer, effects: actions.length ? 'admitted' : 'unavailable', actions })
   },

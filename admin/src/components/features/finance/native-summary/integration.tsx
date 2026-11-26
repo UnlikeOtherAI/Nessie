@@ -15,9 +15,9 @@ export type FinanceNativeIntegrationPorts = {
   documentOperation?: FinanceNativeDocumentsReader['getOperation']
   documentArtifacts?: FinanceNativeDocumentArtifacts
   schedule?: NativeSummaryTransport['getSchedule']
-  settlementInventory?: (input: { ledgerId: string; filter: SettlementFilter | null }) =>
+  settlementInventory?: (input: { filter: SettlementFilter | null }) =>
     ComponentProps<typeof FinanceNativeSettlementInventory>
-  settlementPage?: (input: { ledgerId: string; settlementId: string }) =>
+  settlementPage?: (input: { settlementId: string }) =>
     ComponentProps<typeof FinanceNativeSettlementPage>
 }
 const Context = createContext<FinanceNativeIntegrationPorts>({})
