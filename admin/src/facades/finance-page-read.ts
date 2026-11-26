@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
 import { readTeamContentContext, subscribeTeamContent, runInAdmittedTeamContent, isCurrentTeamContent } from '../lib/team-content-context'
@@ -12,6 +12,8 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
   const admission = useFinancePageAdmission()
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
   const { covered } = admission
+  // Each mount owns its request start, retirement, and freshness lease.
+  const owner = useId()
   const [cycle, setCycle] = useState(0)
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
   const generation = useRef({ value: 0 })
@@ -46,7 +48,7 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
   }, [])
   const admitted = admission.enabled && enabled && visible && !covered && content.key !== null
   const query = useQuery({
-    queryKey: financeClientKeys.page(admission.identity, key, boundary, cycle),
+    queryKey: financeClientKeys.page(admission.identity, key, boundary, owner, cycle),
     enabled: admitted,
     gcTime: 0, staleTime: 0, retry: false, placeholderData: undefined,
     refetchOnWindowFocus: false, refetchOnReconnect: true,

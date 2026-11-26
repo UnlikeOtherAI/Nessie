@@ -563,7 +563,8 @@
     "test:e2e:finance-native-settlements": "node e2e/finance-native-settlements/run.mjs",
     "test:finance-native-summary": "node scripts/run-tests.mjs unit \"test/finance-native-summary*.test.ts\"",
     "test:ui:finance-native-summary": "node scripts/run-tests.mjs ui test/finance-native-summary-ui.test.tsx",
-    "test:e2e:finance-native-summary": "node e2e/finance-native-summary/run.mjs"
+    "test:e2e:finance-native-summary": "node e2e/finance-native-summary/run.mjs",
+    "test:ui:finance-page-read": "node scripts/run-tests.mjs ui test/finance-page-read-ui.test.tsx"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",
