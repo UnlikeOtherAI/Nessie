@@ -110,6 +110,20 @@ private struct MenuEntryContents: View {
   }
 }
 
+/// Opening and closing a group uses one duration for the rows and the chevron.
+private let disclosureAnimation = Animation.easeInOut(duration: 0.22)
+
+/// One chevron that turns, so expanding reads as the same control changing state.
+private struct DisclosureChevron: View {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  let expanded: Bool
+  var body: some View {
+    Image(systemName: "chevron.right")
+      .rotationEffect(.degrees(expanded ? 90 : 0))
+      .animation(reduceMotion ? nil : disclosureAnimation, value: expanded)
+  }
+}
+
 private struct MenuColumnEntry: View {
   let entry: MenuEntry
   let press: (String) -> Void
@@ -128,7 +142,7 @@ private struct MenuColumnEntry: View {
   private var heading: Bool { entry.kind == "heading" || entry.kind == "header" }
   private func mark(_ role: String) -> String {
     switch role {
-    case "disclosure": return entry.expanded == true ? "chevron.down" : "chevron.right"
+    case "disclosure": return "chevron.right"
     case "star": return entry.starred == true ? "star.fill" : "star"
     case "menu": return "ellipsis.circle"
     default: return "plus.circle"
@@ -142,7 +156,7 @@ private struct MenuColumnEntry: View {
         } label: {
           HStack {
             MenuEntryContents(entry: entry)
-            if primary.role == "disclosure" { Image(systemName: mark("disclosure")) }
+            if primary.role == "disclosure" { DisclosureChevron(expanded: entry.expanded == true) }
           }.frame(minHeight: rowHeight).contentShape(Rectangle())
         }
         .disabled(primary.disabled)
@@ -163,6 +177,8 @@ private struct MenuColumnEntry: View {
         } label: {
           if entry.kind == "note" || entry.kind == "error" {
             Text(command.label)
+          } else if command.role == "disclosure" {
+            DisclosureChevron(expanded: entry.expanded == true).frame(minWidth: 44, minHeight: rowHeight)
           } else {
             Image(systemName: mark(command.role)).frame(minWidth: 44, minHeight: rowHeight)
           }
@@ -190,6 +206,7 @@ private struct MenuColumnEntry: View {
 struct MenuColumnView: View {
   @ObservedObject var state: MenuColumnState
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var pendingMove: (id: String, position: String)?
   let command: (Int, String, String) -> Void
   var body: some View {
@@ -226,7 +243,11 @@ struct MenuColumnView: View {
           Color.clear.frame(height: palette.clearance).listRowBackground(Color.clear)
             .listRowSeparator(.hidden).accessibilityHidden(true)
         }
-      }.listStyle(.plain).scrollContentBackground(.hidden)
+      }
+      // Expanding or collapsing a group adds or removes rows. Keyed on the row
+      // ids so selection and badge updates stay instant.
+      .animation(reduceMotion ? nil : disclosureAnimation, value: snapshot.model.entries.map(\.id))
+      .listStyle(.plain).scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 38)
         .listRowSpacing(2)
         .foregroundStyle(palette.ink).background(palette.list)
