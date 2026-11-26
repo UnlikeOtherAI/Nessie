@@ -1,3 +1,4 @@
+import { draftLinesPresentation } from '../src/facades/finance-drafts/editor-presentation'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { draftFieldIssues, draftFieldTab } from '../src/facades/finance-drafts/validation'
@@ -139,4 +140,20 @@ test('a rejected second address line is associated with its actual input even wh
   buffer.edits = { 'serviceLocation.address.line1': '', 'serviceLocation.address.line2': 'x'.repeat(501),
     'serviceLocation.address.countryCode': 'CZ' }
   assert.deepEqual(draftFieldIssues(buffer), [{ path: 'serviceLocation.address.line2', kind: 'text' }])
+})
+
+test('draft line presentation preserves invalid text and error paths across platforms', () => {
+  const buffer = seed()
+  buffer.lines = [{ ...newLine(), mode: 'inclusive', unitPrice: '123456789012345678.12345678',
+    components: [{ id: 'component', rate: '1.' }] }]
+  const model = draftLinesPresentation({
+    buffer, disabled: false, errors: { 'lines.0.components.0.rate': 'Invalid rate' },
+  }, key => key)
+  const line = model.rows[0]
+  assert.ok(line)
+  assert.equal(line.fields.find(field => field.id === 'unitPrice')?.value, '123456789012345678.12345678')
+  assert.equal(line.tax?.components[0]?.field.error, 'Invalid rate')
+  assert.equal(line.tax?.add, null)
+  assert.ok(model.add)
+  assert.equal(JSON.stringify(model).includes(reference.nativeRecordId), false)
 })

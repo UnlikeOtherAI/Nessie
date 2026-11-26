@@ -1,7 +1,6 @@
 {
   "title": "Aussteller und Nummerierung",
   "intro": "Legen Sie die Firmendaten für eigene Rechnungen und Gutschriften fest.",
-  "issuanceUnavailable": "Die Ausstellung von Belegen ist derzeit nicht verfügbar. Das Speichern dieser Angaben schaltet sie nicht frei.",
   "identity": "Unternehmensdaten",
   "commercial": "Kontakt und Registerangaben",
   "countryAndRules": "Land, Währung und Regeln",

@@ -1,0 +1,158 @@
+import type { FinanceNativeSeries } from '@nessie/schemas'
+import type { FinanceTableModel } from '../../lib/interface/catalogue.generated'
+import { financeAction, financeDestination, financeField, type FinanceField, type FinanceText } from '../finance-presentation'
+import type { SeriesForm } from './attempts'
+import type { IssuerBuffer } from './buffer'
+import type { IssuerForm } from './model'
+
+export const issuerTabs = ['identity', 'tax', 'series'] as const
+type IssuerTab = typeof issuerTabs[number]
+type RegistrationKind = 'registrations' | 'taxRegistrations'
+type IssuerTextField = Exclude<keyof IssuerForm, RegistrationKind>
+type Section = { title: string; description?: string; notice?: string; fields: FinanceField<IssuerTextField>[] }
+
+export function issuerFormPresentation(form: IssuerForm, errors: Record<string, boolean>, canConfigure: boolean,
+  hasPolicyEvidence: boolean, t: FinanceText) {
+  const field = (id: IssuerTextField, control: FinanceField['control'] = 'text') =>
+    financeField(id, t('fields.' + id), form[id], { control, disabled: !canConfigure,
+      error: errors[id] ? t('invalidField') : undefined })
+  const choice = (id: IssuerTextField, options: readonly string[], disabled = false) => {
+    const model = field(id, 'choice')
+    return { ...model, disabled: model.disabled || disabled, options: [
+      { id: '', label: t('missing') },
+      ...options.map(option => ({ id: option, label: t('options.' + id + '.' + option) })),
+      ...(model.value && !options.includes(model.value) ? [{ id: model.value, label: t('retainedUnsupported') }] : []),
+    ] }
+  }
+  const identity = { title: t('identity'), fields: [
+    field('legalName'), choice('legalForm', ['uk_private_limited', 'cz_sro', 'other']),
+    ...(['address1', 'address2', 'address3', 'address4', 'locality', 'region', 'postalCode', 'addressCountry'] as const)
+      .map(id => field(id)),
+  ] }
+  const commercial = { title: t('commercial'), fields: [field('contact'), field('registerEntry')] }
+  const registration = (id: RegistrationKind) => ({
+    id, title: t('fields.' + id),
+    rows: form[id].map((row, index) => ({ index,
+      fields: (['scheme', 'value'] as const).map(part => financeField(part,
+        t('registration.' + part, { number: index + 1 }), row[part], {
+          disabled: !canConfigure, error: errors[id] ? t('invalidField') : undefined,
+        })),
+      remove: { ...financeAction('remove', t('remove'), !canConfigure),
+        accessibleLabel: t('registration.remove', { number: index + 1 }) },
+    })),
+    add: canConfigure && form[id].length < 20 ? financeAction('add', t('registration.add')) : null,
+  })
+  const tax: Section[] = [{
+    title: t('countryAndRules'), description: t('countryHint'), notice: t('supportedBounds'),
+    fields: [
+      field('country'), field('currency'), field('establishedCountry'),
+      choice('territory', ['great_britain', 'czech_republic', 'northern_ireland', 'other']),
+      choice('rules', form.rules === 'retained' ? ['GB', 'CZ', 'retained'] : ['GB', 'CZ']),
+      choice('regime', ['ordinary', 'cash_accounting', 'flat_rate', 'margin', 'vat_group', 'self_billing', 'other']),
+    ],
+  }, {
+    title: t('vat'), description: t('datedHint'),
+    fields: [
+      choice('vatStatus', ['non_registered', 'registered', 'identified_person', 'unknown']),
+      field('vatFrom', 'calendar'), choice('vatEnd', ['open', 'dated']),
+      ...(form.vatEnd === 'dated' ? [field('vatUntil', 'calendar')] : []),
+    ],
+  }]
+  if (form.country === 'GB' || form.ukMethod) tax.push({
+    title: t('ukTaxPoint'), description: t('ukHint'), notice: t(hasPolicyEvidence ? 'evidenceRetained' : 'evidenceMissing'),
+    fields: [
+      choice('ukMethod', ['invoice_within_14_days', 'elected_basic'], !hasPolicyEvidence),
+      ...(form.ukMethod ? [field('ukFrom', 'calendar'), choice('ukEnd', ['open', 'dated'])] : []),
+      ...(form.ukMethod && form.ukEnd === 'dated' ? [field('ukUntil', 'calendar')] : []),
+    ],
+  })
+  return { identity, registrations: [registration('registrations'), registration('taxRegistrations')], commercial, tax }
+}
+
+export function issuerSeriesPresentation(input: {
+  values: SeriesForm; rows: FinanceNativeSeries[]; canRead: boolean; canCreate: boolean; configured: boolean
+  loading: boolean; readError: boolean; busy: boolean; pending: boolean; conflict: boolean
+  errors: Record<string, boolean>
+}, t: FinanceText) {
+  const { values, rows, busy, pending, conflict, errors } = input
+  const table: FinanceTableModel = {
+    title: t('seriesTitle'), emptyLabel: t('noSeries'),
+    columns: ['kind', 'prefix', 'nextNumber'].map(id => ({
+      id, label: t(id === 'nextNumber' ? id : 'fields.' + id), numeric: id === 'nextNumber',
+    })),
+    rows: rows.map(row => ({ id: row.id,
+      cells: [t('options.kind.' + row.kind), row.prefix || t('noPrefix'), row.nextNumber],
+    })),
+  }
+  const fields = (['kind', 'prefix', 'firstNumber'] as const).map(id =>
+    financeField(id, t('fields.' + id), values[id], {
+      control: id === 'kind' ? 'choice' : id === 'firstNumber' ? 'integer' : 'text',
+      disabled: busy || pending, error: errors[id] ? t('invalidField') : undefined,
+      options: id === 'kind' ? [{ id: '', label: t('missing') },
+        ...['invoice', 'credit'].map(id => ({ id, label: t('options.kind.' + id) }))] : [],
+    }))
+  const submit = financeAction('series', t('createSeries'), busy || pending || conflict)
+  return {
+    inventory: input.canRead ? { table, description: t('seriesCoverage'), loading: input.loading,
+      error: input.readError ? t('unavailable') : null } : null,
+    create: input.canCreate ? { title: submit.label, description: t('seriesHint'), fields, submit } : null,
+    notice: input.canCreate ? null : t(input.configured ? 'seriesDenied' : 'configureFirst'),
+  }
+}
+
+export function issuerPagePresentation(input: {
+  buffer: IssuerBuffer; tab: IssuerTab; history: boolean; state: string; active: boolean; failed: boolean
+  canDisplay: boolean; canConfigure: boolean; canRebase: boolean; canView: boolean; canRetry: boolean
+  receiptVerified: boolean; conflict: boolean; absent: boolean; busy: boolean; errors: Record<string, boolean>
+  currentName: string | undefined
+}, t: FinanceText) {
+  const { buffer, state, busy, conflict, errors } = input
+  const pending = Boolean(buffer.attempt)
+  const status = buffer.receipt ? input.receiptVerified ? 'accepted' : 'unavailable'
+    : !pending && buffer.touched.length && ['saved', 'local'].includes(state) ? 'local' : state
+  const showCurrent = input.canDisplay && buffer.initialized
+  const invalidTabs = ['legalName', 'legalForm', 'contact', 'registerEntry', 'registrations', 'taxRegistrations',
+    'address1', 'address2', 'address3', 'address4', 'locality', 'region', 'postalCode', 'addressCountry']
+  const showConflict = conflict || (pending && ['conflict', 'invalid'].includes(state))
+  const refresh = financeAction('refresh', t('refresh'))
+  const rebase = financeAction('reviewLatest', t('reviewLatest'), busy)
+  const errorTabs = Object.keys(errors)
+  const readNotice = !input.active ? { message: t(input.failed ? 'unavailable' : 'loading'), alert: input.failed }
+    : !showCurrent ? { message: t(input.canView ? 'unavailable' : 'readDenied'), alert: false } : null
+  return {
+    title: t('title'), back: financeDestination('back', t('title'), '/finance/live'),
+    intro: input.active ? t('intro') : null,
+    status: status ? { message: t('status.' + status),
+      alert: ['invalid', 'conflict', 'collision', 'storage', 'unavailable', 'denied'].includes(status) } : null,
+    readNotice, refresh,
+    pending: pending ? { hint: t('pendingHint'),
+      actions: [
+        ...(input.canView ? [financeAction('check', t('check'), busy)] : []),
+        ...(input.canRetry && !input.receiptVerified && status !== 'collision'
+          ? [financeAction('retry', t('retryExact'), busy)] : []),
+        ...(buffer.receipt ? [refresh] : []),
+      ] } : null,
+    retryStorage: status === 'storage' ? financeAction('retryStorage', t('retryStorage'), busy) : null,
+    rebase: input.canRebase ? { title: t('changedTitle'), description: t('changedHint'), action: rebase } : null,
+    current: showCurrent ? {
+      notice: input.canConfigure ? null : t('viewOnly'),
+      tabs: issuerTabs.map(value => ({ value, label: t('tabs.' + value) })),
+      tab: input.tab,
+      conflict: showConflict ? { title: t('changedTitle'), description: t('changedHint'),
+        name: input.currentName || t('missing'),
+        action: !pending || input.absent && ['conflict', 'invalid'].includes(state) ? rebase : null } : null,
+      formError: errors[''] ? t('invalidField') : null,
+      showErrors: errorTabs.length ? { label: t('showErrors'),
+        tab: errorTabs.some(id => invalidTabs.includes(id)) ? 'identity' as const : 'tax' as const } : null,
+      submit: input.canConfigure ? financeAction('configure', t('save'), busy || pending || conflict) : null,
+      localHint: input.canConfigure ? t('localHint') : null,
+    } : null,
+    history: showCurrent && buffer.history.length ? { title: t('previousAttempts'), expanded: input.history,
+      rows: input.history ? buffer.history.map((row, index) => ({
+        id: index, label: t(row.attempt.action === 'issuer.configure' ? 'savedIssuer' : 'savedSeries'),
+        value: row.attempt.action === 'issuer.configure'
+          ? row.attempt.command.configuration.business.legalName || t('missing') : row.attempt.command.prefix || t('noPrefix'),
+        status: t(row.receipt ? 'historyAccepted' : 'historyRefused'),
+      })) : [] } : null,
+  }
+}

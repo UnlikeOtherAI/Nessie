@@ -1,7 +1,6 @@
 {
   "title": "Emittente e numerazione",
   "intro": "Imposta i dati aziendali per le fatture e le note di credito native.",
-  "issuanceUnavailable": "L’emissione dei documenti non è attualmente disponibile. Salvare questi dati non la abilita.",
   "identity": "Identità aziendale",
   "commercial": "Contatti e iscrizione al registro",
   "countryAndRules": "Paese, valuta e regole",

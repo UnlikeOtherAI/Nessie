@@ -6,8 +6,8 @@ import { useSettlementBinding } from '../../../../facades/finance-native-settlem
 import { readSettlementSource } from '../../../../facades/finance-native-settlements/boundary'
 import type { SettlementContext } from '../../../../facades/finance-native-settlements/contracts'
 import { Section } from '../../../shared/PageBody'
-import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
+import { FinanceFieldControl } from '../FinanceFieldControl'
+import { settlementHistoryPresentation } from '../../../../facades/finance-native-settlements/presentation'
 import { SettlementCapacity } from './SettlementCapacity'
 import { SettlementState } from './SettlementState'
 
@@ -25,8 +25,9 @@ export const SettlementHistory = ({ context, source, canUse }: {
       || data.coverage.point.effectiveThrough !== request?.effectiveThrough) throw new Error('Historical boundary mismatch')
     return data
   }, Boolean(request) && canUse())
-  return <Section title={t('history')}>
-    <p>{t('historyHint')}</p>
+  const model = settlementHistoryPresentation(known, effective, canUse(), t)
+  return <Section title={model.title}>
+    <p>{model.hint}</p>
     <form className="grid min-w-0 gap-4 sm:grid-cols-2" onSubmit={event => {
       event.preventDefault()
       const knownThrough = known + ':00.000Z', effectiveThrough = effective + ':00.000Z'
@@ -35,12 +36,10 @@ export const SettlementHistory = ({ context, source, canUse }: {
       if (!canUse()) return
       setInvalid(false); setRequest({ knownThrough, effectiveThrough })
     }}>
-      <FormField label={t('knownByUtc')}><Input type="datetime-local" value={known}
-        onChange={event => setKnown(event.target.value)} /></FormField>
-      <FormField label={t('effectiveByUtc')}><Input type="datetime-local" value={effective}
-        onChange={event => setEffective(event.target.value)} /></FormField>
+      {model.fields.map(field => <FinanceFieldControl key={field.id} field={field}
+        change={(id, value) => id === 'known' ? setKnown(value) : setEffective(value)} />)}
       <button type="submit" className="admin-button admin-button-secondary min-h-11 justify-self-start"
-        disabled={!canUse()}>{t('readHistory')}</button>
+        disabled={model.read.disabled}>{model.read.label}</button>
     </form>
     {invalid ? <SettlementState state="invalid" /> : null}
     {request ? query.isError ? <SettlementState state="historical" retry={query.refetch} /> : query.data

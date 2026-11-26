@@ -26,8 +26,9 @@ export const mountIssuerEditor = async (first = false) => {
     intervals.add(callback); return intervals.size
   }) as typeof dom.window.setInterval
   dom.window.clearInterval = () => undefined
-  activateTeamContent({ apiOrigin: 'http://localhost', userId: me.user.id,
+  const readmit = () => activateTeamContent({ apiOrigin: 'http://localhost', userId: me.user.id,
     organizationId: issuerIds.organizationId, teamId: issuerIds.teamId })
+  readmit()
   const fixture = createIssuerFixture(first)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   const root = createRoot(dom.window.document.getElementById('root')!)
@@ -41,7 +42,7 @@ export const mountIssuerEditor = async (first = false) => {
     assert.ok(condition(), 'Expected native issuer editor state did not arrive')
   }
   await waitFor(() => Boolean(editor?.draft.draft.initialized))
-  return { ...fixture, dom, get editor() { return editor! }, waitFor, flush,
+  return { ...fixture, dom, get editor() { return editor! }, waitFor, flush, readmit,
     cycle: async () => act(async () => { for (const callback of intervals) callback() }),
     close: async () => {
       fixture.release()
