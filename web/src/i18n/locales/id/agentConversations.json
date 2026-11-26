@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Di kanal, klik atau ketuk @nama rekan tim yang disorot untuk membuka percakapan langsung dengannya.",
     "title": "Menyebut rekan tim yang belum bergabung di kanal",
     "intro": "Dalam postingan kanal atau balasan utas, ketik @, pilih rekan tim, lalu tekan Kirim. Jika ia bukan anggota kanal, Nessie menampilkan kartu yang hanya dapat Anda lihat, bahkan di kanal publik. Setiap pilihan memposting pesan asli di tempat Anda menulisnya.",
     "choices": [

@@ -161,6 +161,58 @@ async function directReply(page, room, token, senderId, member, recipient) {
   return dm.defaultThreadId
 }
 
+async function openTeammateMentions(browser, token, room) {
+  const alex = await createPerson(token, 'Alex Example', room.id)
+  const matej = await createPerson(token, 'Matěj Machač', room.id)
+  const duplicate = await createPerson(token, 'Alex Example', room.id)
+  const { message: row } = await post(token, history(room.defaultThreadId), {
+    content: 'Hi @Alex Example and @Matěj Machač. Email alex@example.test, code `@Alex Example`, '
+      + '[**@Matěj Machač**](https://example.test), and @Unknown Person.',
+    channelMentionUserIds: [alex.id, matej.id],
+  })
+  const { message: ambiguous } = await post(token, history(room.defaultThreadId), {
+    content: 'A plain mention of @Alex Example', channelMentionUserIds: [],
+  })
+  const expected = [
+    ['desktop', 'daylight', alex, duplicate],
+    ['phone', 'midnight', matej, duplicate],
+  ]
+  for (const [viewport, theme, person, wrong] of expected) {
+    const context = await openViewportContext(browser, { name: viewport, token })
+    try {
+      const { page } = await context.newPage()
+      await page.route(url => url.pathname === '/api/auth/me', async route => {
+        if (route.request().method() !== 'GET') return route.continue()
+        const response = await route.fetch()
+        const json = await response.json()
+        json.data.user.preferences = { ...json.data.user.preferences, theme }
+        await route.fulfill({ response, json })
+      })
+      await page.goto(ADMIN_URL + roomPath(room), { waitUntil: 'domcontentloaded' })
+      await page.locator(`html[data-theme="${theme}"]`).waitFor()
+      const message = page.locator(`article[data-message-id="${row.id}"]`)
+      const target = message.getByRole('button', { name: '@' + person.displayName, exact: true })
+      await target.waitFor()
+      assert.equal(await message.locator('button.mention-tag').count(), 2)
+      const existingLink = message.getByRole('link', { name: '@Matěj Machač', exact: true })
+      assert.equal(await existingLink.getAttribute('href'), 'https://example.test')
+      assert.equal(await existingLink.locator('button').count(), 0)
+      const plain = page.locator(`article[data-message-id="${ambiguous.id}"]`)
+      await plain.getByText('A plain mention of @Alex Example', { exact: true }).waitFor()
+      assert.equal(await plain.locator('.mention-tag').count(), 0)
+      const [response] = await Promise.all([
+        page.waitForResponse(isPost('/api/dm/' + person.id)), target.click(),
+      ])
+      assert.ok(response.ok())
+      const resolved = (await response.json()).data
+      await page.waitForURL(ADMIN_URL + roomPath(resolved))
+      assert.equal(resolved.dmUserId, person.id)
+      const { user } = await call('/api/auth/me', { token })
+      assert.equal((await dmsWith(wrong, user.id)).length, 0)
+    } finally { await context.close() }
+  }
+}
+
 export async function exerciseMentionDelivery(browser, prisma, seed) {
   const { token } = seed
   const published = await fetch(API_URL + chatCatalogPaths.agentCard, { headers: { authorization: 'Bearer ' + token } })
@@ -185,4 +237,6 @@ export async function exerciseMentionDelivery(browser, prisma, seed) {
   } finally {
     await context.close()
   }
+  await openTeammateMentions(browser, token, publicRoom)
+  console.log('Teammate mentions opened the exact direct conversation on desktop and phone')
 }

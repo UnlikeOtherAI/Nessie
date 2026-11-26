@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Fil-kanal, ikklikkja jew tektek l-@isem enfasizzat ta’ membru tat-tim biex tiftaħ konverżazzjoni diretta miegħu.",
     "title": "Semmi lil xi ħadd mit-tim li għadu ma ngħaqadx mal-kanal",
     "intro": "F’post fil-kanal jew fi tweġiba f’ħajta, ittajpja @, agħżel il-persuna u agħfas Ibgħat. Jekk mhix membru tal-kanal, Nessie jurik karta li tara biss int, anke f’kanal pubbliku. Kull għażla tippubblika l-messaġġ oriġinali fejn ktibtu.",
     "choices": [

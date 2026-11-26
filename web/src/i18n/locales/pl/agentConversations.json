@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Kliknij lub stuknij wyróżnioną @nazwę członka zespołu w kanale, aby otworzyć z nim bezpośrednią rozmowę.",
     "title": "Wspomnij osobę z zespołu, która nie należy do kanału",
     "intro": "W poście na kanale lub odpowiedzi w wątku wpisz @, wybierz osobę i naciśnij Wyślij. Jeśli nie należy do kanału, Nessie pokaże kartę widoczną tylko dla Ciebie, także na kanale publicznym. Każda opcja publikuje pierwotną wiadomość tam, gdzie została napisana.",
     "choices": [

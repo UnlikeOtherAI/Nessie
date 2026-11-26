@@ -11,6 +11,7 @@ import { ProposedTeamDiagram } from './TeamDiagram'
 
 const MarkdownStreamingContext = createContext(false)
 const MarkdownDiagramsContext = createContext(true)
+const MarkdownLinkContext = createContext(false)
 
 // Stable component identity keeps the last complete diagram while streaming
 // changes the code text or switches the message's pending state.
@@ -60,8 +61,13 @@ const renderTextChildren = (
   renderInlineText: MessageMarkdownProps['renderInlineText'],
 ): ReactNode =>
   React.Children.map(children, (child) =>
-    typeof child === 'string' ? renderInlineText(child) : child,
+    typeof child === 'string' ? <MarkdownInlineText text={child} render={renderInlineText} /> : child,
   )
+
+function MarkdownInlineText({ text, render }: { text: string; render: MessageMarkdownProps['renderInlineText'] }) {
+  const inLink = useContext(MarkdownLinkContext)
+  return inLink ? text : render(text)
+}
 
 // Channel content is stored as Markdown for both humans and agents. Text nodes
 // still pass through the channel mention renderer, while literal code stays
@@ -107,9 +113,13 @@ export const MessageMarkdown = ({
         }
         return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
       },
-      a: ({ children: linkChildren, node: _node, ...props }) => renderLink ? renderLink({
-        href: props.href, children: linkChildren,
-      }) : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>,
+      a: ({ children: linkChildren, node: _node, ...props }) => (
+        <MarkdownLinkContext.Provider value>
+          {renderLink
+            ? renderLink({ href: props.href, children: linkChildren })
+            : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>}
+        </MarkdownLinkContext.Provider>
+      ),
       code: MarkdownCode,
       del: ({ children: delChildren, node: _node, ...props }) => (
         <del {...props}>{renderTextChildren(delChildren, renderInlineText)}</del>

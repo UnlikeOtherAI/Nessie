@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Klikk eller trykk på det fremhevede @navnet til en lagkamerat i kanalen for å åpne en direktesamtale.",
     "title": "Nevn en kollega som ikke er medlem av kanalen",
     "intro": "Skriv @ i et kanalinnlegg eller et svar i en tråd, velg personen og trykk Send. Hvis personen ikke er medlem av kanalen, viser Nessie et kort som bare du kan se, også i en offentlig kanal. Alle valgene publiserer den opprinnelige meldingen der du skrev den.",
     "choices": [

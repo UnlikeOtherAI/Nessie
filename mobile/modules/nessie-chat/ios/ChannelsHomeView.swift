@@ -178,9 +178,9 @@ final class ChannelsHomeStore: ObservableObject {
   /// Open a person's conversation, creating the DM the first time.
   func directMessage(with user: String) async -> String? {
     guard api.isActive else { return nil }
-    guard let room = try? await api.get("/api/dm/" + user, "POST", [:]) else { return nil }
+    guard let path = try? await api.directMessagePath(for: user) else { return nil }
     scheduleReload(after: .zero)
-    return room.id.isEmpty ? nil : "/channels/" + room.id
+    return path
   }
 
   func assistantRoom() async -> String? {

@@ -57,6 +57,7 @@ struct ChatDirectory {
   let me: ChatValue
   let channels, agents: [ChatValue]
   let assistant: ChatValue
+  let mentions: ChatMentions
 
   func agent(for channel: ChatValue) -> ChatValue? {
     if assistant["channel"].id == channel.id { return assistant["agent"] }
@@ -80,15 +81,18 @@ struct ChatDirectory {
     async let rooms = api.get("/api/channels")
     async let roster = api.get("/api/agents")
     async let personal = api.get("/api/personal-assistant")
+    async let directory = try? api.get("/api/users")
     let (me, channels, agents, assistant) = try await (identity, rooms, roster, personal)
+    let people = await directory?.items ?? []
     try Task.checkCancellation()
     guard me["user"].id == api.userID, me["context"]["teamId"].text == api.teamID else {
       throw ChatFailure(message: L("Your team changed. Reopen Channels."))
     }
-    var people = agents.items
+    var availableAgents = agents.items
     let agent = assistant["agent"]
-    if !agent.id.isEmpty && !people.contains(where: { $0.id == agent.id }) { people.append(agent) }
-    return Self(me: me, channels: channels.items, agents: people, assistant: assistant)
+    if !agent.id.isEmpty && !availableAgents.contains(where: { $0.id == agent.id }) { availableAgents.append(agent) }
+    return Self(me: me, channels: channels.items, agents: availableAgents, assistant: assistant,
+      mentions: ChatMentions(people: people, agents: availableAgents))
   }
 }
 
@@ -201,20 +205,21 @@ struct NativeChatPage: View {
                 Text(problem)
                 Button(L("Try again")) { Task { await load() } }
               }
-            } else if directory == nil {
-              ProgressView()
-            } else if path == "/threads" || path == "/unread-messages" {
+            } else if let directory, path == "/threads" || path == "/unread-messages" {
               ChatInbox(
-                api: api, channels: channels, agents: agents,
+                api: api, channels: channels, agents: agents, mentions: directory.mentions,
                 unreadMessages: path == "/unread-messages", navigate: go)
             } else if let channel, parts.count == 3 {
               ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
             } else if let channel, let agent = roomAgent, parts.count == 2 {
               AgentChatHome(api: api, channel: channel, agent: agent, navigate: go)
-            } else if let channel, !thread.isEmpty {
+            } else if let directory, let channel, !thread.isEmpty {
               ChatConversation(
-                api: api, channel: channel, thread: thread, root: root, agents: agents, navigate: go
+                api: api, channel: channel, thread: thread, root: root, agents: agents,
+                mentions: directory.mentions, navigate: go
               )
+            } else if directory == nil {
+              ProgressView()
             } else {
               Text(L("Conversation unavailable"))
             }
@@ -312,6 +317,7 @@ struct ChatInbox: View {
   let api: ChatAPI
   let channels: [ChatValue]
   let agents: [ChatValue]
+  let mentions: ChatMentions
   let unreadMessages: Bool
   let navigate: (String) -> Void
   @State private var items: [ChatValue] = []
@@ -419,7 +425,7 @@ struct ChatInbox: View {
                       ChatConversation(
                         api: api, channel: channel, thread: item["threadId"].text,
                         root: item["rootMessageId"].text,
-                        agents: agents, navigate: navigate, inline: true)
+                        agents: agents, mentions: mentions, navigate: navigate, inline: true)
                     } else {
                       ChatMarkdown(text: item["root"]["content"].text)
                       ChatMarkdown(text: item["latestReply"]["content"].text)

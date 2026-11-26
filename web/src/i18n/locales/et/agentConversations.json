@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Otsevestluse avamiseks klõpsa või puuduta kanalis tiimikaaslase esiletõstetud @nime.",
     "title": "Maini tiimikaaslast, kes pole kanaliga liitunud",
     "intro": "Kirjuta kanalipostitusse või lõime vastusesse @, vali tiimikaaslane ja vajuta saatmisnuppu. Kui ta pole kanali liige, näitab Nessie ainult sulle kaarti. See kehtib ka avalikes kanalites. Iga valik postitab algse sõnumi sinna, kuhu selle kirjutasid.",
     "choices": [
