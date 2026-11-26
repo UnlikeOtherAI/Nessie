@@ -99,7 +99,8 @@
       "W sekcji <strong>Eksport dla księgowego</strong> wybierz <strong>Zamroź eksport</strong>, tworząc zamrożoną kopię danych dla księgowego. Obok zapisanego znacznika czasu pobierz plik CSV lub JSON. Aby pobrać te same dane później, otwórz ponownie ten sam okres i skorzystaj z zapisanego eksportu. Eksport obejmuje zapisy kasowe za wybrany okres."
     ],
     "after": [
-      "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów."
+      "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
+      "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Przygotowanie i wystawienie faktury lub faktury korygującej",
     "steps": [
       "Skonfiguruj <strong>Wystawca i numeracja</strong> w <strong>Finanse</strong>. Otwórz <strong>Szkice faktur</strong>, wybierz zapisanego klienta zespołu, któremu wystawiasz fakturę, uzupełnij dokument i zapisz go. Aby przygotować fakturę korygującą, otwórz wystawioną fakturę i wybierz <strong>Przejrzyj fakturę korygującą</strong>.",
-      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
+      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj zapisaną fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
       "W przygotowaniu wybierz <strong>Dołącz oryginalny dowód</strong> i wskaż oryginalny JSON z wpisu zgłoszeniowego zespołu, który możesz odczytać. Sprawdź, czy zapisano, kiedy odbiorcy wysłano dokładny plik PDF lub kiedy mógł on uzyskać do niego dostęp. Przejrzyj dane i wybierz <strong>Zarejestruj ten dowód</strong>.",
       "W przypadku dokumentów czeskich wymagających oświadczeń każda odpowiedzialna osoba może wybrać <strong>Pobierz moje oświadczenie</strong>, a następnie dołączyć swój oryginalny JSON do zgłoszenia zespołu i zarejestrować własną akceptację. Obie role to dwa odrębne obowiązki: odpowiedzialność za transakcję oraz odpowiedzialność za zapis księgowy.",
       "Gdy wymagane dowody są zarejestrowane, wybierz <strong>Zakończ wystawienie</strong>, a następnie <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik. Przygotowanie z numeracją uznaje się za wystawione po potwierdzeniu, a Nessie rejestruje wystawienie."

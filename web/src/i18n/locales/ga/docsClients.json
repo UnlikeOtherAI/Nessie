@@ -99,7 +99,8 @@
       "Faoi <strong>Easpórtáil chuntasóra</strong>, roghnaigh <strong>Reoigh an easpórtáil</strong>. Íoslódáil CSV nó JSON in aice leis an stampa ama sábháilte. Chun na sonraí céanna a íoslódáil ar ball, athoscail an tréimhse chéanna agus úsáid an easpórtáil shábháilte. Clúdaíonn an easpórtáil taifid airgid don tréimhse roghnaithe."
     ],
     "after": [
-      "Cuimsíonn an t-easpórt sonraí ráitis bhainc a chríochnaíonn laistigh den tréimhse roghnaithe, agus naisc chuig a mbunchóipeanna. Cuimsíonn sé fáltais agus billí soláthraithe suas go dtí an dáta deiridh, nuair a bhíonn siad ar fáil. Liostaíonn an t-easpórt aon roinn nach raibh sé in ann a chur san áireamh. Chun easpórt sábháilte ina bhfuil fáltais a íoslódáil, ní mór duit rochtain ar na taifeadtaí sin."
+      "Cuimsíonn an t-easpórt sonraí ráitis bhainc a chríochnaíonn laistigh den tréimhse roghnaithe, agus naisc chuig a mbunchóipeanna. Cuimsíonn sé fáltais agus billí soláthraithe suas go dtí an dáta deiridh, nuair a bhíonn siad ar fáil. Liostaíonn an t-easpórt aon roinn nach raibh sé in ann a chur san áireamh. Chun easpórt sábháilte ina bhfuil fáltais a íoslódáil, ní mór duit rochtain ar na taifeadtaí sin.",
+      "Má tá cuntais infhaighte taifeadta ag d’fhoireann, is féidir leat cóip sheasta den easpórtáil a shábháil sula gcuireann tú cuntas airgid leis. Teastaíonn cead uait chun taifid airgid a fheiceáil agus a chruthú, agus chun cuntais infhaighte na foirne a léamh."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Ullmhaigh agus eisigh sonraisc nó nóta creidmheasa",
     "steps": [
       "Socraigh <strong>Eisitheoir agus uimhrithe</strong> in <strong>Airgeadas</strong>. Oscail <strong>Dréachtsonraisc</strong>, roghnaigh cliant sábháilte foirne le bille a thabhairt dó, líon isteach an doiciméad agus sábháil é. Chun nóta creidmheasa a ullmhú, oscail an sonraisc eisithe agus roghnaigh <strong>Athbhreithnigh nóta creidmheasa</strong>.",
-      "Oscail an dréacht shábháilte agus roghnaigh <strong>Athbhreithnigh sonraisc</strong>. Seiceáil na fíricí agus roghnaigh <strong>Ullmhaigh doiciméad uimhrithe</strong>. Úsáid <strong>Oscail ullmhúchán uimhrithe</strong> nó faigh é faoi <strong>Doiciméid ullmhaithe</strong>, agus roghnaigh <strong>Íosluchtaigh PDF seasta</strong>.",
+      "Oscail an dréacht shábháilte agus roghnaigh <strong>Athbhreithnigh an sonrasc sábháilte</strong>. Seiceáil na fíricí agus roghnaigh <strong>Ullmhaigh doiciméad uimhrithe</strong>. Úsáid <strong>Oscail ullmhúchán uimhrithe</strong> nó faigh é faoi <strong>Doiciméid ullmhaithe</strong>, agus roghnaigh <strong>Íosluchtaigh PDF seasta</strong>.",
       "Sa ullmhúchán, roghnaigh <strong>Nasc an fhianaise bhunaidh</strong> agus roghnaigh an JSON bunaidh ó thicead foirne ar féidir leat a léamh. Seiceáil go dtaifeann sé nuair a seoladh an PDF beacht chuig an bhfaighteoir, nó nuair a bhí rochtain aige air. Athbhreithnigh na fíricí agus roghnaigh <strong>Taifead an fhianaise seo</strong>.",
       "Do dhoiciméid Seiceacha a éilíonn dearbhuithe, is féidir le gach duine atá freagrach <strong>Íosluchtaigh mo dhearbhú</strong> a úsáid, ansin ceangail a JSON bunaidh le ticead foirne agus taifead a nglacadh féin. Clúdaíonn an dá ról freagracht as an idirbheart agus as an iontráil chuntasaíochta.",
       "Nuair a bheidh an fhianaise riachtanach taifeadta, roghnaigh <strong>Críochnaigh an eisiúint</strong> agus <strong>Deimhnigh an eisiúint</strong>. Úsáid <strong>Oscail an doiciméad eisithe</strong> chun an toradh a sheiceáil. Meastar go bhfuil an ullmhúchán uimhrithe eisithe tar éis duit a dheimhniú agus nuair a thaifeadann Nessie an eisiúint."

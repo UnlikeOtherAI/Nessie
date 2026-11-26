@@ -99,7 +99,8 @@
       "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>. Izvoz je zamrznjena kopija. Ob shranjenem časovnem žigu prenesite CSV ali JSON. Če iste podatke prenesete pozneje, ponovno odprite isto obdobje in uporabite shranjeni izvoz. Izvoz zajema denarne zapise za izbrano obdobje."
     ],
     "after": [
-      "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov."
+      "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",
+      "Za ekipo z zabeleženimi terjatvami lahko izvoz zamrznete, preden dodate denarni račun. Potrebujete dovoljenje za ogled in ustvarjanje denarnih zapisov ter za branje terjatev ekipe."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Priprava in izdaja računa ali dobropisa",
     "steps": [
       "V <strong>Finance</strong> nastavite <strong>Izdajatelj in oštevilčenje</strong>. Odprite <strong>Osnutki računov</strong>, izberite shranjenega odjemalca ekipe, ki mu boste izstavili račun, izpolnite dokument in ga shranite. Za pripravo dobropisa odprite izdani račun in izberite <strong>Pregled dobropisa</strong>.",
-      "Odprite shranjeni osnutek in izberite <strong>Pregled računa</strong>. Preverite dejstva in izberite <strong>Pripravi oštevilčen dokument</strong>. Uporabite <strong>Odpri oštevilčeno pripravo</strong> ali jo poiščite pod <strong>Pripravljeni dokumenti</strong>, nato izberite <strong>Prenesi fiksni PDF</strong>.",
+      "Odprite shranjeni osnutek in izberite <strong>Pregled shranjenega računa</strong>. Preverite dejstva in izberite <strong>Pripravi oštevilčen dokument</strong>. Uporabite <strong>Odpri oštevilčeno pripravo</strong> ali jo poiščite pod <strong>Pripravljeni dokumenti</strong>, nato izberite <strong>Prenesi fiksni PDF</strong>.",
       "V pripravi izberite <strong>Poveži izvirni dokaz</strong> in izberite izvirni JSON iz ekipnega ticketa, ki ga lahko preberete. Preverite, ali beleži, kdaj je bil prejemniku poslan točno ta PDF oziroma kdaj mu je bil omogočen dostop do njega. Preglejte dejstva in izberite <strong>Zabeleži ta dokaz</strong>.",
       "Pri čeških dokumentih, ki zahtevajo izjave, lahko vsaka odgovorna oseba uporabi <strong>Prenesi mojo izjavo</strong>, nato pa priloži svoj izvirni JSON k ekipnemu ticketu in zabeleži lastno sprejetje. Ti dve vlogi zajemata dve ločeni odgovornosti: za transakcijo in za knjiženje.",
       "Ko je zahtevani dokaz zabeležen, izberite <strong>Zaključi izdajo</strong> in <strong>Potrdi izdajo</strong>. Za preverbo rezultata uporabite <strong>Odpri izdani dokument</strong>. Oštevilčena priprava velja za izdano, ko potrdite izdajo in Nessie zabeleži izdajo."

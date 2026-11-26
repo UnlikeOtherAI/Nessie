@@ -99,7 +99,8 @@
       "Under <strong>Revisoreksport</strong> velger du <strong>Lås eksport</strong>. Eksporten er da en låst kopi. Last ned CSV eller JSON ved siden av det lagrede tidsstempelet. For å laste ned de samme dataene senere, åpner du samme periode på nytt og bruker den lagrede eksporten. Eksporten dekker kontantpostene for den valgte perioden."
     ],
     "after": [
-      "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene."
+      "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene.",
+      "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Klargjør og utsted en faktura eller kreditnota",
     "steps": [
       "Sett opp <strong>Utsteder og nummerering</strong> i <strong>Økonomi</strong>. Åpne <strong>Fakturautkast</strong>, velg en lagret teamkunde å fakturere, fyll ut dokumentet og lagre det. For å klargjøre en kreditnota åpner du den utstedte fakturaen og velger <strong>Gjennomgå kreditnota</strong>.",
-      "Åpne det lagrede utkastet og velg <strong>Gjennomgå faktura</strong>. Kontroller opplysningene og velg <strong>Klargjør nummerert dokument</strong>. Bruk <strong>Åpne nummerert klargjøring</strong> eller finn den under <strong>Klargjorte dokumenter</strong>, og velg deretter <strong>Last ned fast PDF</strong>.",
+      "Åpne det lagrede utkastet og velg <strong>Gjennomgå lagret faktura</strong>. Kontroller opplysningene og velg <strong>Klargjør nummerert dokument</strong>. Bruk <strong>Åpne nummerert klargjøring</strong> eller finn den under <strong>Klargjorte dokumenter</strong>, og velg deretter <strong>Last ned fast PDF</strong>.",
       "I klargjøringen velger du <strong>Koble til originalbevis</strong> og velger den originale JSON-filen fra en teamsak du kan lese. Kontroller at den registrerer når mottakeren fikk tilsendt den nøyaktige PDF-filen, eller når mottakeren fikk tilgang til den. Gå gjennom opplysningene og velg <strong>Registrer dette beviset</strong>.",
       "For tsjekkiske dokumenter som krever erklæringer, kan hver ansvarlige person bruke <strong>Last ned min erklæring</strong>. Deretter legger personen ved sin originale JSON-fil i en teamsak og registrerer sin egen aksept. De to rollene dekker to ulike ansvar: for transaksjonen og for regnskapsføringen.",
       "Når nødvendig bevis er registrert, velger du <strong>Fullfør utstedelse</strong> og <strong>Bekreft utstedelse</strong>. Bruk <strong>Åpne utstedt dokument</strong> for å kontrollere resultatet. Den nummererte klargjøringen regnes som utstedt når du har bekreftet, og Nessie registrerer utstedelsen."

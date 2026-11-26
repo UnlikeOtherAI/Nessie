@@ -99,7 +99,8 @@
       "U odjeljku <strong>Izvoz za računovođu</strong> odaberite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON uz spremljenu vremensku oznaku. Zamrznuti izvoz je nepromjenjiva kopija. Da kasnije preuzmete iste podatke, ponovno otvorite isto razdoblje i upotrijebite spremljeni izvoz. Izvoz obuhvaća zapise o gotovini za odabrano razdoblje."
     ],
     "after": [
-      "Izvoz uključuje pojedinosti izvoda banke koji završavaju u odabranom razdoblju te poveznice na njihove izvornike. Uključuje potraživanja i račune dobavljača do datuma završetka, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje spremljenog izvoza s potraživanjima potreban vam je pristup tim zapisima."
+      "Izvoz uključuje pojedinosti izvoda banke koji završavaju u odabranom razdoblju te poveznice na njihove izvornike. Uključuje potraživanja i račune dobavljača do datuma završetka, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje spremljenog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
+      "Za tim s evidentiranim potraživanjima možete zamrznuti izvoz prije dodavanja gotovinskog računa. Potrebno vam je dopuštenje za pregled i izradu gotovinskih zapisa te za čitanje potraživanja tima."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Pripremite i izdajte račun ili ispravak računa",
     "steps": [
       "Postavite <strong>Izdavatelj i numeracija</strong> u <strong>Financije</strong>. Otvorite <strong>Nacrti računa</strong>, odaberite spremljenog klijenta tima kojem se izdaje račun, ispunite dokument i spremite ga. Za pripremu ispravka računa otvorite izdani račun i odaberite <strong>Pregledaj ispravak računa</strong>.",
-      "Otvorite spremljeni nacrt i odaberite <strong>Pregledaj račun</strong>. Provjerite činjenice i odaberite <strong>Pripremi numerirani dokument</strong>. Upotrijebite <strong>Otvori numeriranu pripremu</strong> ili je pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim odaberite <strong>Preuzmi fiksni PDF</strong>.",
+      "Otvorite spremljeni nacrt i odaberite <strong>Pregledaj spremljeni račun</strong>. Provjerite činjenice i odaberite <strong>Pripremi numerirani dokument</strong>. Upotrijebite <strong>Otvori numeriranu pripremu</strong> ili je pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim odaberite <strong>Preuzmi fiksni PDF</strong>.",
       "U pripremi odaberite <strong>Poveži izvorni dokaz</strong> i odaberite izvorni JSON iz timskog tiketa kojem imate pristup. Provjerite bilježi li kada je primatelj dobio točan PDF ili mu je omogućen pristup. Pregledajte činjenice i odaberite <strong>Evidentiraj ovaj dokaz</strong>.",
       "Za češke dokumente koji zahtijevaju izjave, svaka odgovorna osoba može odabrati <strong>Preuzmi moju izjavu</strong>, zatim priložiti svoj izvorni JSON timskom tiketu i evidentirati vlastito prihvaćanje. Ta dva zasebna zaduženja obuhvaćaju odgovornost za transakciju i odgovornost za knjiženje.",
       "Kada je potrebni dokaz evidentiran, odaberite <strong>Dovrši izdavanje</strong> i <strong>Potvrdi izdavanje</strong>. Pomoću <strong>Otvori izdani dokument</strong> provjerite rezultat. Numerirana priprema smatra se izdanom nakon što potvrdite i Nessie evidentira izdavanje."

@@ -99,7 +99,8 @@
       "Valitse kohdasta <strong>Kirjanpitäjän vienti</strong> <strong>Lukitse vienti</strong>. Lataa CSV- tai JSON-tiedosto tallennetun aikaleiman vierestä. Saadaksesi saman datan myöhemmin, avaa sama jakso uudelleen ja käytä tallennettua vientiä. Vienti kattaa valitun jakson kassatietueet."
     ],
     "after": [
-      "Vienti sisältää valitulla jaksolla päättyvien pankkitiliotteiden tiedot ja linkit niiden alkuperäiskappaleisiin. Se sisältää saatavat ja toimittajalaskut loppupäivään asti, jos ne ovat saatavilla. Vienti luettelee kaikki osiot, joita se ei voinut sisällyttää. Tallennetun viennin lataaminen, joka sisältää saatavat, edellyttää pääsyä näihin tietueisiin."
+      "Vienti sisältää valitulla jaksolla päättyvien pankkitiliotteiden tiedot ja linkit niiden alkuperäiskappaleisiin. Se sisältää saatavat ja toimittajalaskut loppupäivään asti, jos ne ovat saatavilla. Vienti luettelee kaikki osiot, joita se ei voinut sisällyttää. Tallennetun viennin lataaminen, joka sisältää saatavat, edellyttää pääsyä näihin tietueisiin.",
+      "Tiimille, jolla on kirjattuja saatavia, voi jäädyttää viennin ennen kassatilin lisäämistä. Tarvitaan oikeus nähdä ja luoda kassakirjauksia sekä lukea tiimin saatavat."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Valmistele ja anna lasku tai hyvityslasku",
     "steps": [
       "Määritä <strong>Laskuttaja ja numerointi</strong> kohdassa <strong>Talous</strong>. Avaa <strong>Laskuluonnokset</strong>, valitse laskutettava tallennettu tiimin asiakas, täytä asiakirja ja tallenna se. Hyvityslaskun valmistelemiseksi avaa annettu lasku ja valitse <strong>Tarkista hyvityslasku</strong>.",
-      "Avaa tallennettu luonnos ja valitse <strong>Tarkista lasku</strong>. Tarkista tiedot ja valitse <strong>Valmistele numeroitu asiakirja</strong>. Avaa se kohdasta <strong>Avaa numeroitu valmistelu</strong> tai etsi se kohdasta <strong>Valmistellut asiakirjat</strong> ja valitse sitten <strong>Lataa kiinteä PDF</strong>.",
+      "Avaa tallennettu luonnos ja valitse <strong>Tarkista tallennettu lasku</strong>. Tarkista tiedot ja valitse <strong>Valmistele numeroitu asiakirja</strong>. Avaa se kohdasta <strong>Avaa numeroitu valmistelu</strong> tai etsi se kohdasta <strong>Valmistellut asiakirjat</strong> ja valitse sitten <strong>Lataa kiinteä PDF</strong>.",
       "Valmistelussa valitse <strong>Liitä alkuperäinen todiste</strong> ja valitse tiimin tiketistä, jonka voit lukea, alkuperäinen JSON-tiedosto. Tarkista, että se tallentaa ajankohdan, jolloin vastaanottajalle lähetettiin tarkka PDF tai jolloin hän pääsi siihen käsiksi. Tarkista tiedot ja valitse <strong>Kirjaa tämä todiste</strong>.",
       "Tšekin kirjanpitovelvoitteita koskevien asiakirjojen osalta kukin vastuuhenkilö voi valita <strong>Lataa oma vakuutus</strong>, liittää oman alkuperäisen JSON-tiedostonsa tiimin tiketiin ja kirjata oman hyväksyntänsä. Kaksi roolia kattavat kaksi erillistä vastuuta: liiketapahtumasta ja kirjanpitokirjauksesta.",
       "Kun vaadittu todiste on kirjattu, valitse <strong>Viimeistele antaminen</strong> ja <strong>Vahvista antaminen</strong>. Tarkista tulos valitsemalla <strong>Avaa annettu asiakirja</strong>. Numeroitu valmistelu katsotaan annetuksi, kun vahvistat sen ja Nessie kirjaa antamisen."

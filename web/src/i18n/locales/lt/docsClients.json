@@ -99,7 +99,8 @@
       "Skiltyje <strong>Buhalterio eksportas</strong> spustelėkite <strong>Įšaldyti eksportą</strong>. Eksportas yra įšaldyta kopija. Šalia išsaugotos laiko žymos atsisiųskite CSV arba JSON formatą. Norėdami vėliau atsisiųsti tuos pačius duomenis, iš naujo atidarykite tą patį laikotarpį ir naudokite išsaugotą eksportą. Eksportas apima pasirinkto laikotarpio pinigų įrašus."
     ],
     "after": [
-      "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų."
+      "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
+      "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Paruošti ir išrašyti sąskaitą faktūrą arba kreditinę sąskaitą",
     "steps": [
       "Nustatykite <strong>Išdavėją ir numeravimą</strong> skiltyje <strong>Finansai</strong>. Atidarykite <strong>Sąskaitų juodraščiai</strong>, pasirinkite išsaugotą komandos klientą, kuriam norite išrašyti sąskaitą, užpildykite dokumentą ir jį išsaugokite. Norėdami paruošti kreditinę sąskaitą, atidarykite išrašytą sąskaitą faktūrą ir pasirinkite <strong>Peržiūrėti kreditinę sąskaitą</strong>.",
-      "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
+      "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
       "Paruošime pasirinkite <strong>Susieti originalius įrodymus</strong> ir iš komandos bilieto, kurį galite skaityti, pasirinkite originalų JSON. Patikrinkite, ar jame įrašyta, kada gavėjui buvo išsiųstas tikslus PDF arba kada jis galėjo su juo susipažinti. Peržiūrėkite faktus ir pasirinkite <strong>Įrašyti šiuos įrodymus</strong>.",
       "Čekijos dokumentams, kuriems reikia deklaracijų, kiekvienas atsakingas asmuo gali pasirinkti <strong>Atsisiųsti mano deklaraciją</strong>, tada prie komandos bilieto prikabinti savo originalų JSON ir įrašyti savo patvirtinimą. Abi rolės apima dvi atskiras atsakomybes – už operaciją ir už apskaitos įrašą.",
       "Kai reikalingi įrodymai įrašyti, pasirinkite <strong>Baigti išrašymą</strong> ir <strong>Patvirtinti išrašymą</strong>. Rezultatui patikrinti naudokite <strong>Atidaryti išrašytą dokumentą</strong>. Numeruotas paruošimas laikomas išrašytu, kai patvirtinate ir Nessie įrašo išrašymą."

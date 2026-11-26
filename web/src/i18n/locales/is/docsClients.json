@@ -99,7 +99,8 @@
       "Undir <strong>Útflutningur fyrir bókara</strong> veljið <strong>Frysta útflutning</strong>. Þetta er frosið afrit. Sækið CSV eða JSON við vistaða tímastimpilinn. Til að sækja sömu gögn síðar, opnið sama tímabil aftur og notið vistaða útflutninginn. Útflutningurinn nær yfir sjóðsfærslur fyrir valið tímabil."
     ],
     "after": [
-      "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum."
+      "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum.",
+      "Fyrir teymi með skráðar kröfur er hægt að frysta útflutning áður en peningareikningi er bætt við. Til þess þarf heimild til að skoða og búa til kassafærslur og til að lesa kröfur teymisins."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Undirbúa og gefa út reikning eða kreditreikning",
     "steps": [
       "Setjið upp <strong>Útgefandi og númerun</strong> í <strong>Fjármál</strong>. Opnið <strong>Reikningsdrög</strong>, veljið vistaðan viðskiptavin teymisins sem á að rukka, fyllið út skjalið og vistið það. Til að undirbúa kreditreikning skal opna útgefinn reikning og velja <strong>Yfirfara kreditreikning</strong>.",
-      "Opnið vistuðu drögin og veljið <strong>Yfirfara reikning</strong>. Athugið staðreyndirnar og veljið <strong>Undirbúa númerað skjal</strong>. Notið <strong>Opna númerað undirbúningsskjal</strong> eða finnið það undir <strong>Undirbúin skjöl</strong> og veljið síðan <strong>Sækja fast PDF</strong>.",
+      "Opnið vistuðu drögin og veljið <strong>Yfirfara vistaðan reikning</strong>. Athugið staðreyndirnar og veljið <strong>Undirbúa númerað skjal</strong>. Notið <strong>Opna númerað undirbúningsskjal</strong> eða finnið það undir <strong>Undirbúin skjöl</strong> og veljið síðan <strong>Sækja fast PDF</strong>.",
       "Í undirbúningnum veljið þið <strong>Tengja upprunaleg sönnunargögn</strong> og veljið upprunalegu JSON-skrána úr teymisbeiðni sem þið getið lesið. Gakktu úr skugga um að hún skrái hvenær viðtakandanum var send nákvæmlega þessi PDF-skrá eða hvenær hann gat nálgast hana. Yfirfarið staðreyndirnar og veljið <strong>Skrá þessi gögn</strong>.",
       "Fyrir tékknesk skjöl sem krefjast yfirlýsinga getur hver ábyrgðaraðili valið <strong>Sækja yfirlýsingu mína</strong>, hengt upprunalegu JSON-skrána sína við teymisbeiðni og skráð eigið samþykki. Þetta eru tvær aðskildar skyldur: önnur nær til ábyrgðar á viðskiptunum, hin til ábyrgðar á bókhaldsfærslunni.",
       "Þegar nauðsynleg gögn hafa verið skráð veljið <strong>Ljúka útgáfu</strong> og <strong>Staðfesta útgáfu</strong>. Notið <strong>Opna útgefið skjal</strong> til að athuga niðurstöðuna. Númeraði undirbúningurinn telst útgefinn þegar þið staðfestið og Nessie skráir útgáfuna."

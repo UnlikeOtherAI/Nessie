@@ -99,7 +99,8 @@
       "<strong>Muhasebeci dışa aktarımı</strong> altında <strong>Dışa aktarımı dondur</strong> seçeneğini seçin. Kaydedilmiş zaman damgasının yanındaki CSV veya JSON dosyasını indirin. Aynı verileri daha sonra indirmek için aynı dönemi yeniden açın ve kaydedilmiş dışa aktarımı kullanın. Dışa aktarım, seçili dönemin nakit kayıtlarını içerir."
     ],
     "after": [
-      "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir."
+      "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir.",
+      "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Bir fatura veya kredi notu hazırlayın ve düzenleyin",
     "steps": [
       "<strong>Finans</strong> bölümünde <strong>Düzenleyen ve numaralandırma</strong> ayarlarını yapın. <strong>Fatura taslakları</strong> bölümünü açın, faturalandırılacak kayıtlı bir ekip müşterisi seçin, belgeyi doldurun ve kaydedin. Kredi notu hazırlamak için düzenlenmiş faturayı açın ve <strong>Kredi notunu gözden geçir</strong> seçeneğini seçin.",
-      "Kaydedilmiş taslağı açın ve <strong>Faturayı gözden geçir</strong> seçeneğini seçin. Bilgileri kontrol edin ve <strong>Numaralı belge hazırla</strong> seçeneğini seçin. <strong>Numaralı hazırlığı aç</strong> seçeneğini kullanın veya <strong>Hazırlanan belgeler</strong> altında bulun, ardından <strong>Sabit PDF'i indir</strong> seçeneğini seçin.",
+      "Kaydedilmiş taslağı açın ve <strong>Kaydedilmiş faturayı gözden geçir</strong> seçeneğini seçin. Bilgileri kontrol edin ve <strong>Numaralı belge hazırla</strong> seçeneğini seçin. <strong>Numaralı hazırlığı aç</strong> seçeneğini kullanın veya <strong>Hazırlanan belgeler</strong> altında bulun, ardından <strong>Sabit PDF'i indir</strong> seçeneğini seçin.",
       "Hazırlama ekranında <strong>Özgün kanıtı bağla</strong> seçeneğini seçin ve okuyabildiğiniz bir ekip biletinden özgün JSON dosyasını seçin. Alıcının tam PDF'i ne zaman aldığını veya ne zaman erişebildiğini kaydettiğini kontrol edin. Bilgileri gözden geçirin ve <strong>Bu kanıtı kaydet</strong> seçeneğini seçin.",
       "Beyan gerektiren Çek belgeleri için her sorumlu kişi <strong>Beyanımı indir</strong> seçeneğini kullanabilir, ardından özgün JSON dosyasını bir ekip biletine ekleyip kendi onayını kaydedebilir. Bu iki rol, işlemden ve muhasebe kaydından doğan sorumluluğu ayrı ayrı karşılar.",
       "Gerekli kanıt kaydedildiğinde <strong>Düzenlemeyi tamamla</strong> ve <strong>Düzenlemeyi onayla</strong> seçeneklerini seçin. Sonucu kontrol etmek için <strong>Düzenlenmiş belgeyi aç</strong> seçeneğini kullanın. Onayladıktan ve Nessie düzenlemeyi kaydettikten sonra numaralı hazırlık düzenlenmiş sayılır."

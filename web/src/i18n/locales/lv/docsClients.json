@@ -99,7 +99,8 @@
       "Sadaļā <strong>Grāmatveža eksports</strong> izvēlieties <strong>Iesaldēt eksportu</strong>. Iesaldētais eksports ir saglabāta kopija. Blakus saglabātajam laikspiedolam lejupielādējiet CSV vai JSON. Lai vēlāk lejupielādētu tos pašus datus, atkārtoti atveriet to pašu periodu un izmantojiet saglabāto eksportu. Eksports aptver izvēlētajam periodam atbilstošos naudas ierakstus."
     ],
     "after": [
-      "Eksportā ir informācija par bankas izrakstiem, kas beidzas izvēlētajā periodā, un saites uz to oriģinālajiem ierakstiem. Ja tie ir pieejami, eksportā iekļauti debitoru parādi un piegādātāju rēķini līdz beigu datumam. Eksportā norādītas visas sadaļas, kuras nevarēja iekļaut. Lai lejupielādētu saglabātu eksportu ar debitoru parādiem, jums nepieciešama piekļuve šiem ierakstiem."
+      "Eksportā ir informācija par bankas izrakstiem, kas beidzas izvēlētajā periodā, un saites uz to oriģinālajiem ierakstiem. Ja tie ir pieejami, eksportā iekļauti debitoru parādi un piegādātāju rēķini līdz beigu datumam. Eksportā norādītas visas sadaļas, kuras nevarēja iekļaut. Lai lejupielādētu saglabātu eksportu ar debitoru parādiem, jums nepieciešama piekļuve šiem ierakstiem.",
+      "Komandai, kurai ir reģistrēti debitoru parādi, pirms naudas konta pievienošanas var iesaldēt eksportu. Nepieciešama atļauja skatīt un izveidot kases ierakstus un lasīt komandas debitoru parādus."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Sagatavot un izrakstīt rēķinu vai kredītrēķinu",
     "steps": [
       "Sadaļā <strong>Finanses</strong> iestatiet <strong>Izdevējs un numurēšana</strong>. Atveriet <strong>Rēķinu melnraksti</strong>, izvēlieties saglabātu komandas klientu, kuram izrakstīt rēķinu, aizpildiet dokumentu un saglabājiet to. Lai sagatavotu kredītrēķinu, atveriet izrakstīto rēķinu un izvēlieties <strong>Pārskatīt kredītrēķinu</strong>.",
-      "Atveriet saglabāto melnrakstu un izvēlieties <strong>Pārskatīt rēķinu</strong>. Pārbaudiet datus un izvēlieties <strong>Sagatavot numurētu dokumentu</strong>. Izmantojiet <strong>Atvērt numurēto sagatavi</strong> vai atrodiet to sadaļā <strong>Sagatavotie dokumenti</strong>, pēc tam izvēlieties <strong>Lejupielādēt fiksēto PDF</strong>.",
+      "Atveriet saglabāto melnrakstu un izvēlieties <strong>Pārskatīt saglabāto rēķinu</strong>. Pārbaudiet datus un izvēlieties <strong>Sagatavot numurētu dokumentu</strong>. Izmantojiet <strong>Atvērt numurēto sagatavi</strong> vai atrodiet to sadaļā <strong>Sagatavotie dokumenti</strong>, pēc tam izvēlieties <strong>Lejupielādēt fiksēto PDF</strong>.",
       "Sagatavē izvēlieties <strong>Saistīt oriģinālo pierādījumu</strong> un izvēlieties oriģinālo JSON no komandas biļetes, ko varat lasīt. Pārbaudiet, vai tajā ir norādīts, kad saņēmējam tieši šis PDF ir nosūtīts vai kad viņam tas bija pieejams. Pārskatiet datus un izvēlieties <strong>Reģistrēt šo pierādījumu</strong>.",
       "Čehijas dokumentiem, kuriem nepieciešamas deklarācijas, katra atbildīgā persona var izmantot <strong>Lejupielādēt manu deklarāciju</strong>, pēc tam pievienot savu oriģinālo JSON komandas biļetei un reģistrēt savu akceptu. Abas lomas aptver divus atsevišķus pienākumus: atbildību par darījumu un atbildību par grāmatvedības ierakstu.",
       "Kad nepieciešamais pierādījums ir reģistrēts, izvēlieties <strong>Pabeigt izrakstīšanu</strong> un <strong>Apstiprināt izrakstīšanu</strong>. Rezultāta pārbaudei izmantojiet <strong>Atvērt izrakstīto dokumentu</strong>. Numurētā sagatave tiek uzskatīta par izrakstītu pēc apstiprināšanas un tad, kad Nessie reģistrē izrakstīšanu."
