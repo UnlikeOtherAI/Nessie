@@ -916,7 +916,7 @@
     "subtitle": "Team: {{team}}",
     "tabs": {
       "addresses": "Adressen",
-      "signature": "Firmensignatur"
+      "signature": "E-Mail-Signaturen"
     },
     "add": "Adresse hinzufügen",
     "connectPersonal": "Persönliches Postfach verbinden",

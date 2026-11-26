@@ -116,8 +116,9 @@
     ],
     "after": [
       "Jei juodraštyje nurodyta, kad siunčiant bus bendrinamas dokumentas ar vaizdo įrašas iš <strong>Dokumentai</strong>, siuntimas ar planavimas sukuria nuorodą, kurią gali atidaryti bet kas. Norėdami nutraukti tos nuorodos veikimą, atidarykite <publicDocument>dokumento bendrinimo valdymą</publicDocument> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
-      "Organizacijos savininkas ar administratorius nustato poraštę skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>Įmonės parašas</strong>. Pradėkite nuo dizaino arba naudokite <strong>Keisti dizainą</strong>, tada pasirinkite išdėstymą, logotipą, akcento spalvą, skyriklį, susietą banerį ir smulkų tekstą. Parašo duomenyse pasirinkite paveikslėlį, kad galėtumėte naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>. Įjunkite <strong>Naudoti visuose el. pašto adresuose</strong>, kad tai taptų įmonės numatytuoju parašu. Kiekvienas adresas gali pasirinkti savo variantą skiltyje <strong>Naudoti įmonės parašą</strong>.",
-      "Savo parašo duomenis įrašykite skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>."
+      "Organizacijos savininkas ar administratorius nustato poraštę skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>El. pašto parašai</strong>. Pradėkite nuo dizaino arba naudokite <strong>Keisti dizainą</strong>, tada pasirinkite išdėstymą, logotipą, akcento spalvą, skyriklį, susietą banerį ir smulkų tekstą. Parašo duomenyse pasirinkite paveikslėlį, kad galėtumėte naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>. Įjunkite <strong>Naudoti visuose el. pašto adresuose</strong>, kad tai taptų įmonės numatytuoju parašu. Kiekvienas adresas gali pasirinkti savo variantą skiltyje <strong>Naudoti įmonės parašą</strong>.",
+      "Savo parašo duomenis įrašykite skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
+      "Organizacijos administratoriai gali pridėti parašus visiems, o komandos administratoriai – savo komandai. Šiai komandai skirtą parašą pasirinkite savo profilyje arba rašydami laišką."
     ]
   },
   "translate": {

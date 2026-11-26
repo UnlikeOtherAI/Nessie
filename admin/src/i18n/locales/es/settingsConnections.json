@@ -916,7 +916,7 @@
     "subtitle": "Equipo: {{team}}",
     "tabs": {
       "addresses": "Direcciones",
-      "signature": "Firma de la empresa"
+      "signature": "Firmas de correo"
     },
     "add": "Añadir dirección",
     "connectPersonal": "Conectar correo personal",

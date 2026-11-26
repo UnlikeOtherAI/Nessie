@@ -1411,6 +1411,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  emailSignatureChoices EmailSignatureChoice[]
   agentEmailSubscriptions AgentEmailSubscription[]
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
   nessieCalendars NessieCalendar[]
@@ -1807,6 +1808,7 @@ model Organization {
   commsCrmCreateAttempts CommsCrmCreateAttempt[]
   crmRecordWatches CommsCrmRecordWatch[]
   emailSignatureTemplate EmailSignatureTemplate?
+  namedEmailSignatures NamedEmailSignature[]
   emailSignatureFields EmailSignatureField[]
   emailSignatureValues EmailSignatureValue[]
   emailSignatureImages EmailSignatureImage[]
@@ -3121,6 +3123,8 @@ model ProjectMember {
 }
 
 model Team {
+  namedEmailSignatures NamedEmailSignature[]
+  emailSignatureChoices EmailSignatureChoice[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
   outboxMutations OutboxAgentMutation[]
@@ -18348,8 +18352,43 @@ model PhoneCallTransfer {
   @@map("phone_call_transfers")
 }
 
-/// The organisation's one company email signature: Markdown with `{KEY}` merge
-/// fields, rendered at send time (docs/standards/email-signatures.md).
+/// An optional signature available to the whole organisation or one team.
+model NamedEmailSignature {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String?  @map("team_id") @db.Uuid
+  name           String
+  bodyMarkdown   String   @map("body_markdown")
+  design         Json?    @db.JsonB
+  attachmentIds  String[] @default([]) @map("attachment_ids") @db.Uuid
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team?                  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  choices      EmailSignatureChoice[]
+
+  @@index([organizationId, teamId])
+  @@index([teamId])
+  @@map("named_email_signatures")
+}
+
+/// A person's template choice in a team. Deleting the template restores the company default.
+model EmailSignatureChoice {
+  teamId      String @map("team_id") @db.Uuid
+  userId      String @map("user_id") @db.Uuid
+  signatureId String @map("signature_id") @db.Uuid
+
+  team      Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  signature NamedEmailSignature @relation(fields: [signatureId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([signatureId])
+  @@index([userId])
+  @@map("email_signature_choices")
+}
+
+/// The organisation default and the signature setting inherited by its email addresses.
 model EmailSignatureTemplate {
   organizationId String   @id @map("organization_id") @db.Uuid
   bodyMarkdown   String   @default("") @map("body_markdown")

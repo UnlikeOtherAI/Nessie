@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "Firmas de correo",
+    "default": "Firma predeterminada de la empresa",
+    "organization": "Firmas de la organización",
+    "team": "Firmas del equipo",
+    "add": "Añadir una firma",
+    "name": "Nombre de la firma",
+    "myChoice": "Mi firma para este equipo",
+    "choiceError": "No se pudo guardar la firma elegida.",
+    "manage": "Gestionar firmas de correo",
+    "delete": "Eliminar firma",
+    "deleteTitle": "¿Eliminar {{name}}?",
+    "deleteBody": "Quienes usen esta firma volverán a la firma predeterminada de la empresa.",
+    "deleteError": "No se pudo eliminar la firma.",
+    "examplePreview": "Vista previa con datos de ejemplo",
+    "examplePosition": "Responsable de marketing"
+  },
   "panel": {
     "loading": "Cargando la firma de la empresa…",
     "loadError": "No se pudo cargar la firma de la empresa.",

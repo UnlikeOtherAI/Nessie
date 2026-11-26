@@ -116,8 +116,9 @@
     ],
     "after": [
       "Se la bozza indica che l’invio condividerà un documento o un video da <strong>Documenti</strong>, inviando o programmando si crea un link che chiunque può aprire. Per far smettere di funzionare quel link, apri <publicDocument>i controlli di condivisione del documento</publicDocument> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
-      "Un proprietario o amministratore dell’organizzazione configura il piè di pagina in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firma aziendale</strong>. Parti da un modello o usa <strong>Cambia modello</strong>, poi scegli impaginazione, logo, colore di accento, separatore, banner con link e note in piccolo. Seleziona un’immagine nei dati della firma per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>. Attiva <strong>Usa per tutti gli indirizzi e-mail</strong> per renderla la firma predefinita dell’azienda. Ogni indirizzo può fare una scelta propria in <strong>Usa la firma aziendale</strong>.",
-      "Compila i tuoi dati nella firma in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>."
+      "Un proprietario o amministratore dell’organizzazione configura il piè di pagina in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firme email</strong>. Parti da un modello o usa <strong>Cambia modello</strong>, poi scegli impaginazione, logo, colore di accento, separatore, banner con link e note in piccolo. Seleziona un’immagine nei dati della firma per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>. Attiva <strong>Usa per tutti gli indirizzi e-mail</strong> per renderla la firma predefinita dell’azienda. Ogni indirizzo può fare una scelta propria in <strong>Usa la firma aziendale</strong>.",
+      "Compila i tuoi dati nella firma in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
+      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email."
     ]
   },
   "translate": {

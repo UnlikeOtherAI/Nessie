@@ -17,7 +17,7 @@ import '../../src/styles.css'
 // Every state is an API response supplied by the headless journey, never a
 // parallel implementation of the signature surfaces.
 const Signature = () => <div className="flex h-full flex-col">
-  <ScreenHeader title="Email addresses — Company signature" />
+  <ScreenHeader title="Email addresses — Email signatures" />
   <PageBody><CompanySignaturePanel /></PageBody>
 </div>
 const Mailbox = () => <div className="flex h-full flex-col">
