@@ -200,7 +200,8 @@ export const readSignatureCatalog = async (prisma: PrismaClient, writer: Writer,
   return {
     templates: rows.map(toNamedSignature),
     signatureId: choice && rows.some(({ id }) => id === choice.signatureId) ? choice.signatureId : null,
-    images: await readSignatureImages(prisma, writer.organizationId, rows.flatMap(row => row.attachmentIds), publicAssetUrl),
+    images: await readSignatureImages(prisma, writer.organizationId,
+      rows.flatMap(row => row.attachmentIds), publicAssetUrl),
   }
 }
 
@@ -248,13 +249,16 @@ export const saveNamedSignature = (prisma: PrismaClient, writer: Writer, target:
 export const deleteNamedSignature = (prisma: PrismaClient, writer: Writer, id: string, teamId: string | null) =>
   prisma.$transaction(async tx => {
     await lockSignatureWrites(tx, writer.organizationId)
-    const { count } = await tx.namedEmailSignature.deleteMany({ where: { id, teamId, organizationId: writer.organizationId } })
+    const { count } = await tx.namedEmailSignature.deleteMany({
+      where: { id, teamId, organizationId: writer.organizationId },
+    })
     if (!count) throw new EmailSignatureError('SIGNATURE_NOT_FOUND')
     await syncSignatureImages(tx, writer.organizationId, await defaultSignaturePictures(tx, writer.organizationId))
     await signatureAudit(tx, writer, 'email.signature.named.deleted', 'named_email_signature', id, { teamId })
   })
 
-export const chooseEmailSignature = (prisma: PrismaClient, writer: Writer & { teamId: string }, signatureId: string | null) =>
+export const chooseEmailSignature = (prisma: PrismaClient, writer: Writer & { teamId: string },
+  signatureId: string | null) =>
   prisma.$transaction(async tx => {
     await lockSignatureWrites(tx, writer.organizationId)
     const { teamId, userId } = writer

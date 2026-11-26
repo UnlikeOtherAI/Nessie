@@ -1,7 +1,8 @@
 import { canAccessAttachment } from '@nessie/dashboard'
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { attributionFromActorContext, readRasterDimensions, type FileService } from '@nessie/runtime'
-import { isAdminActor, isAdminRole, SignatureFieldSchema, SignatureOverviewSchema, SignatureTemplateSchema, SignatureValuesSchema,
+import { isAdminActor, isAdminRole, SignatureFieldSchema, SignatureOverviewSchema, SignatureTemplateSchema,
+  SignatureValuesSchema,
   type AuthorizedActionContext, type NamedSignatureBody, type CreateSignatureFieldBody, type UpdateSignatureFieldBody,
   type UpdateSignatureTemplateBody, type UpdateSignatureValuesBody } from '@nessie/schemas'
 import {
@@ -99,7 +100,8 @@ export const createCompanySignatureService = (
     const { organizationId, teamId, userId } = writer(actor)
     const canManageOrganization = isAdminActor(actor)
     const team = isSelectedTeam(teamId) ? await prisma.team.findFirst({
-      where: { id: teamId, project: { organizationId }, systemManaged: false }, select: { id: true, externalTeamId: true },
+      where: { id: teamId, project: { organizationId }, systemManaged: false },
+      select: { id: true, externalTeamId: true },
     }) : null
     const teamRole = team?.externalTeamId
       ? actor.actionContext.uoaTeamRoles?.[team.externalTeamId]
@@ -138,7 +140,8 @@ export const createCompanySignatureService = (
     const unavailable: string[] = []
     for (const id of ids) {
       const attachment = attachments.find((row) => row.id === id)
-      if (!attachment || !isSignatureImageMime(attachment.mime) || (!retainedIds.includes(id) && !await canAccessAttachment(prisma, attachment, {
+      if (!attachment || !isSignatureImageMime(attachment.mime)
+        || (!retainedIds.includes(id) && !await canAccessAttachment(prisma, attachment, {
         organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
         userId: actor.actor.actorId, isOrganizationAdmin: isAdminActor(actor),
         uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,
@@ -225,19 +228,22 @@ export const createCompanySignatureService = (
     async catalog(actor: AuthorizedActionContext) {
       const access = await permission(actor)
       return { ...await readSignatureCatalog(prisma, { ...writer(actor), teamId: access.teamId }, publicAssetUrl),
-        canManageOrganization: access.canManageOrganization, canManageTeam: access.canManageTeam, canChoose: access.canChoose }
+        canManageOrganization: access.canManageOrganization, canManageTeam: access.canManageTeam,
+        canChoose: access.canChoose }
     },
     async createNamed(actor: AuthorizedActionContext, scope: 'organization' | 'team', body: NamedSignatureBody, log = logger) {
       const teamId = managedTeam(await permission(actor), scope)
       const pictures = await preparePictures(actor, body, log)
-      const saved = await signatureCall(() => saveNamedSignature(prisma, writer(actor), { teamId }, { ...body, ...pictures }))
+      const saved = await signatureCall(() => saveNamedSignature(prisma, writer(actor),
+        { teamId }, { ...body, ...pictures }))
       await cleanup(actor, pictures.previousKeys, log)
       return saved
     },
     async updateNamed(actor: AuthorizedActionContext, id: string, body: NamedSignatureBody, log = logger) {
       const target = await managedTarget(actor, id)
       const pictures = await preparePictures(actor, body, log, target.attachmentIds)
-      const saved = await signatureCall(() => saveNamedSignature(prisma, writer(actor), target, { ...body, ...pictures }))
+      const saved = await signatureCall(() => saveNamedSignature(prisma, writer(actor),
+        target, { ...body, ...pictures }))
       await cleanup(actor, pictures.previousKeys, log)
       return saved
     },

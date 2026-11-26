@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_SIGNATURE_DESIGN, hasSignatureContent, NamedSignatureBodySchema, normalizeSignatureTokens, SignatureDesignSchema,
+import { DEFAULT_SIGNATURE_DESIGN, hasSignatureContent, NamedSignatureBodySchema,
+  normalizeSignatureTokens, SignatureDesignSchema,
   type NamedSignature, type SignatureCatalog, type SignatureOverview, type UpdateSignatureTemplateBody } from '@nessie/schemas'
 
 import { useDeleteNamedSignature, useSaveNamedSignature, useSignatureCatalog, useSignatureOverview, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'

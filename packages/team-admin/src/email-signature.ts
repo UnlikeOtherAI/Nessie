@@ -247,7 +247,8 @@ const senderValues = async (
   }
 }
 
-export const availableNamedSignatures = (organizationId: string, teamId?: string | null): Prisma.NamedEmailSignatureWhereInput =>
+export const availableNamedSignatures = (organizationId: string,
+  teamId?: string | null): Prisma.NamedEmailSignatureWhereInput =>
   ({ organizationId, OR: [{ teamId: null }, ...(teamId ? [{ teamId }] : [])] })
 
 /**
@@ -307,7 +308,8 @@ export const resolveEmailSignature = async (
  */
 export const resolveMailboxSendSignature = async (
   db: Db,
-  input: { organizationId: string; teamId?: string | null; kind: SignatureMailboxKind; mailboxId: string; address: string;
+  input: { organizationId: string; teamId?: string | null; kind: SignatureMailboxKind;
+    mailboxId: string; address: string;
     author: { kind: 'person'; userId: string; include?: boolean }
       | { kind: 'agent'; agentId: string; displayName?: string } },
 ): Promise<RenderedEmailSignature | null> => {
