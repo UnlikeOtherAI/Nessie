@@ -19045,6 +19045,7 @@ model FinanceCashBook {
   suppliers      FinanceCashSupplier[]
   receipts       FinanceCashReceipt[]
   operations     FinanceCashMutation[]
+  labels         FinanceCashLabel[]
   @@unique([organizationId, teamId])
   @@map("finance_cash_books")
 }
@@ -19123,11 +19124,52 @@ model FinanceCashEntry {
   receipt     FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   schedule    FinanceCashSchedule? @relation(fields: [accountId, scheduleId], references: [accountId, id], onDelete: Restrict)
   matchedLine FinanceCashStatementLine?
+  classification FinanceCashClassification?
   @@unique([accountId, id])
+  @@unique([bookId, id])
   @@unique([bookId, receiptId])
   @@unique([scheduleId, bookedOn])
   @@index([bookId, bookedOn, id])
   @@map("finance_cash_entries")
+}
+
+model FinanceCashLabel {
+  id        String @id @default(uuid()) @db.Uuid
+  bookId    String @map("book_id") @db.Uuid
+  group     String @map("label_group")
+  kind      String?
+  name      String
+  nameKey   String @map("name_key")
+  revision  Int @default(1)
+  archived  Boolean @default(false)
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@unique([bookId, group, nameKey])
+  @@map("finance_cash_labels")
+}
+
+model FinanceCashClassification {
+  bookId      String @map("book_id") @db.Uuid
+  entryId     String @map("entry_id") @db.Uuid
+  revision    Int
+  categoryIds String[] @map("category_ids") @db.Uuid
+  tagIds      String[] @map("tag_ids") @db.Uuid
+  entry       FinanceCashEntry @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  history     FinanceCashClassificationRevision[]
+  @@id([bookId, entryId])
+  @@index([categoryIds], type: Gin)
+  @@index([tagIds], type: Gin)
+  @@map("finance_cash_classifications")
+}
+
+model FinanceCashClassificationRevision {
+  bookId   String @map("book_id") @db.Uuid
+  entryId  String @map("entry_id") @db.Uuid
+  revision Int
+  snapshot Json
+  savedAt  DateTime @default(now()) @map("saved_at")
+  classification FinanceCashClassification @relation(fields: [bookId, entryId], references: [bookId, entryId], onDelete: Restrict)
+  @@id([bookId, entryId, revision])
+  @@map("finance_cash_classification_revisions")
 }
 
 model FinanceCashStatementLine {

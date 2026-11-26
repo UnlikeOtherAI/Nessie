@@ -21,7 +21,8 @@ export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
   account.extend({ action: z.literal('import'), lines: z.array(statementLine).min(1).max(1000) }).strict(),
   z.object({ action: z.literal('match'), lineId: id, entryId: optionalId, expectedEntryId: optionalId }).strict(),
   occurrence.extend({ action: z.literal('schedule'), unit: z.enum(['day', 'week', 'month', 'year']),
-    interval: z.number().int().min(1).max(365), endsOn: date.nullable(), count: z.number().int().min(1).max(10000).nullable() }).strict(),
+    interval: z.number().int().min(1).max(365), endsOn: date.nullable(),
+    count: z.number().int().min(1).max(10000).nullable() }).strict(),
   z.object({ action: z.literal('postScheduled'), scheduleId: id, expectedDate: date }).strict(),
   z.object({ action: z.literal('stopSchedule'), scheduleId: id, expectedDate: date }).strict(),
   z.object({ action: z.literal('preferences'), currency: FinanceCurrencySchema.nullable() }).strict(),
@@ -35,7 +36,9 @@ export type FinanceCashArea = z.infer<typeof FinanceCashAreaSchema>
 export const FinanceCashQuerySchema = z.object({ area: FinanceCashAreaSchema,
   page: z.coerce.number().int().min(1).max(1000000).default(1),
   search: z.string().trim().max(160).default(''), accountId: id.optional(), since: date.optional(),
-  until: date.optional() }).strict().refine(q => !q.since || !q.until || q.since <= q.until)
+  until: date.optional(), categoryId: id.optional(), tagId: id.optional(),
+}).strict().refine(q => (!q.since || !q.until || q.since <= q.until)
+  && (q.area === 'transactions' || (!q.categoryId && !q.tagId)))
 export type FinanceCashQuery = z.infer<typeof FinanceCashQuerySchema>
 export const FINANCE_CASH_PAGE_SIZE = 25
 
@@ -49,6 +52,8 @@ const row = z.object({ id: z.string(), title: z.string(), account: z.string().op
   unit: z.string().optional(), interval: z.number().int().optional() }).strict()
 export type FinanceCashRow = z.infer<typeof row>
 export const FinanceCashPageSchema = z.object({ organizationId: id, teamId: id, area: FinanceCashAreaSchema,
-  read: z.literal(true), write: z.boolean(), reconcile: z.boolean(), preferredCurrency: FinanceCurrencySchema.nullable(),
-  page: z.number().int().positive(), total: z.number().int().nonnegative(), rows: z.array(row).max(FINANCE_CASH_PAGE_SIZE) }).strict()
+  read: z.literal(true), write: z.boolean(), reconcile: z.boolean(),
+  preferredCurrency: FinanceCurrencySchema.nullable(),
+  page: z.number().int().positive(), total: z.number().int().nonnegative(),
+  rows: z.array(row).max(FINANCE_CASH_PAGE_SIZE) }).strict()
 export type FinanceCashPage = z.infer<typeof FinanceCashPageSchema>
