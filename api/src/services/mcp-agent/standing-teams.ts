@@ -11,6 +11,11 @@ export class TeamDirectoryError extends Error {
   constructor(readonly retryable: boolean) { super('Team directory unavailable') }
 }
 
+async function pairingAllowed(prisma: PrismaClient, userId: string, organizationId: string, teamId?: string) {
+  const setting = await resolveScopedSetting(prisma, { organizationId, teamId, userId }, AGENT_PAIRING_SETTING_KEY)
+  return agentPairingAllowed(setting.value)
+}
+
 async function recordReach(prisma: PrismaClient, credential: AgentAccessCredential, orgIds: string[]) {
   for (const orgId of new Set(orgIds)) {
     if (orgId !== credential.organizationId && !credential.reachedOrgIds.includes(orgId)) {
@@ -44,6 +49,7 @@ export const standingTeams = async (prisma: PrismaClient, credential: AgentAcces
     const byTeam = new Map(localTeams.map(row => [row.externalTeamId, row]))
     const byOrg = new Map(orgs.map(org => [org.externalOrgId, org.id]))
     const blocked = new Set(orgs.filter(org => credential.blockedOrgIds.includes(org.id)).map(org => org.externalOrgId))
+    const reached: string[] = []
     const dynamic: AgentConnectionTeam[] = []
     for (const team of eligible) {
       if (blocked.has(team.organizationId)) continue
@@ -51,15 +57,14 @@ export const standingTeams = async (prisma: PrismaClient, credential: AgentAcces
       if (row && (row.externalOrgId !== team.organizationId || row.project.deletedAt)) continue
       const organizationId = byOrg.get(team.organizationId)
       if (organizationId) {
-        const pairing = await resolveScopedSetting(prisma, { organizationId, teamId: row?.id,
-          userId: credential.userId }, AGENT_PAIRING_SETTING_KEY)
-        if (!agentPairingAllowed(pairing.value)) continue
+        if (!await pairingAllowed(prisma, credential.userId, organizationId, row?.id)) continue
+        reached.push(organizationId)
       }
       dynamic.push({ standing: true, name: team.name, teamId: team.teamId, projectId: '',
         home: team.teamId === identity.teamId && team.organizationId === identity.organizationId,
         uoaIdentity: { ...identity, organizationId: team.organizationId, teamId: team.teamId } })
     }
-    await recordReach(prisma, credential, orgs.map(org => org.id))
+    await recordReach(prisma, credential, reached)
     const explicit = (await agentConnectionTeams(prisma, credential, false)).filter(team =>
       !team.home && team.uoaIdentity
       && !blocked.has(team.uoaIdentity.organizationId) && !dynamic.some(row => row.teamId === team.publicId))
@@ -74,9 +79,17 @@ export const standingTeams = async (prisma: PrismaClient, credential: AgentAcces
           members: { some: { userId: credential.userId, deactivatedAt: null } } } } },
     select: { id: true, projectId: true, name: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' },
   })
-  await recordReach(prisma, credential, rows.map(row => row.project.organizationId))
-  return rows.map(team => ({ home: team.id === credential.teamId, projectId: team.projectId,
-    teamId: team.id, name: team.name ?? team.id }))
+  const teams: AgentConnectionTeam[] = []
+  const reached: string[] = []
+  for (const team of rows) {
+    const organizationId = team.project.organizationId
+    if (!await pairingAllowed(prisma, credential.userId, organizationId, team.id)) continue
+    reached.push(organizationId)
+    teams.push({ home: team.id === credential.teamId, projectId: team.projectId,
+      teamId: team.id, name: team.name ?? team.id })
+  }
+  await recordReach(prisma, credential, reached)
+  return teams
 }
 
 /** Materialised URLs need only an exact-target decision. A first visit can resolve a new team from UOA's directory. */

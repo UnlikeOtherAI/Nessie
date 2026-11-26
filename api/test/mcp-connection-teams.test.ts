@@ -117,3 +117,22 @@ test('a standing connection with one remaining team refuses missing and departed
     await close()
   }
 })
+
+
+test('discovery on a team path returns the id bound to that path', async () => {
+  const { client, close } = await connect({
+    contextIn: async () => ({ context: { scopes: [] } as unknown as McpToolContext }),
+    pathTeamId: TEAM_A,
+    resourceOrigin: 'https://example.test',
+    teams: [{ ...team(TEAM_A, 'A', true), publicId: 'uoa-team-a' }],
+  })
+  try {
+    const listing = parsed(await client.callTool({ name: 'nessie_team_list', arguments: {} }))
+    assert.deepEqual(listing.teams, [{ home: true, id: TEAM_A, name: 'A' }])
+    const target = parsed(await client.callTool({ name: 'nessie_team_target', arguments: { teamId: TEAM_A } }))
+    assert.equal(target.endpoint, `https://example.test/mcp/teams/${TEAM_A}`)
+    assert.deepEqual(target.runnerArguments, { teamId: TEAM_A })
+  } finally {
+    await close()
+  }
+})

@@ -146,20 +146,28 @@ export const buildNessieMcpServer = (
     listed.push({ name: tool.name, registered: registerTool(server, tool, run) })
   }
 
+  const visibleTeams = async () => {
+    const teams = await connection.listTeams?.() ?? connection.teams
+    return connection.pathTeamId
+      ? teams.map(team => ({ ...team, publicId: connection.pathTeamId }))
+      : teams
+  }
+
   listTool({
     name: 'nessie_team_target', title: 'Target a team', effect: 'read',
     description: 'Get the MCP endpoint for a connected team. On a client with a fixed URL, use the returned runner arguments.',
     inputSchema: { teamId: z.string().min(1).max(256).describe('An id from nessie_team_list.') },
   }, async ({ teamId }) => {
-    const selected = selectConnectionTeam(await connection.listTeams?.() ?? connection.teams, teamId)
+    const selected = selectConnectionTeam(await visibleTeams(), teamId)
     if ('error' in selected) return toolResult(selected, true)
-    const path = `/mcp/teams/${encodeURIComponent(String(teamId))}`
+    const targetId = connection.pathTeamId ?? String(teamId)
+    const path = `/mcp/teams/${encodeURIComponent(targetId)}`
     return toolResult({ path, endpoint: `${connection.resourceOrigin ?? ''}${path}`,
-      runnerArguments: { teamId },
+      runnerArguments: { teamId: targetId },
       instructions: 'Send MCP requests to the team endpoint, or include runnerArguments beside name and arguments on this connection.' })
   })
   const teamList = teamListTool(connection.teams)
-  listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await connection.listTeams?.() ?? connection.teams).run()))
+  listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await visibleTeams()).run()))
   listTool({
     name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read', inputSchema: {},
     description: 'List Nessie tool sections and the names and titles of their tools. Use nessie_tool_section_get for the schemas you need.',

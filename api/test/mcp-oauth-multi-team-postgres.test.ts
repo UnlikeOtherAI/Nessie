@@ -5,7 +5,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { AGENT_PAIRING_SETTING_KEY, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { registerMcpAgentConsentRoutes } from '../src/routes/mcp-agent-consent.js'
@@ -356,6 +356,14 @@ dbTest('the same program expands from one team out of ten to two, then follows m
       await prisma.projectMember.create({ data: { projectId: target.teams[0]!.projectId, userId: s.userId } })
       session.actor = actorIn(target, 0)
       session.actor.actor.roles = ['owner']
+      const policy = await prisma.scopedSetting.create({ data: {
+        key: AGENT_PAIRING_SETTING_KEY, organizationId: target.organizationId,
+        scope: 'organization', locked: true, updatedByUserId: target.userId, value: { allowed: false },
+      } })
+      const disabled = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
+      assert.equal(disabled.statusCode, 200, disabled.body)
+      assert.ok(!disabled.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
+      await prisma.scopedSetting.delete({ where: { id: policy.id } })
       const directory = await app.inject({ method: 'GET', url: '/api/mcp/agent-access/org-credentials' })
       assert.equal(directory.statusCode, 200, directory.body)
       assert.ok(directory.json().data.credentials.some((row: { id: string }) => row.id === credential.id))
