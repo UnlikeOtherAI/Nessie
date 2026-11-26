@@ -188,10 +188,15 @@ for (const failure of ['retired_binding', 'authority_changed', 'policy', 'custod
   dbTest('held remap rechecks ' + failure + ' after the ledger wait', { timeout: 180000 }, async t => {
     const f = await createFinanceNativeAssociationFixture(); t.after(f.close)
     const command = await f.command()
-    const blocker = await holdFinanceNativeAssociationLedger(f.prisma, f.ledgerId)
+    const observed = associationGate(), proceed = associationGate()
+    f.hooks.beforeProviderCall = async tool => {
+      if (tool === 'crm_record_get') { observed.release(); await proceed.promise }
+    }
     const pending = f.remap(command)
     const refused = assert.rejects(pending, failure === 'policy' ? { reason: 'policy_denied' }
       : failure === 'custody' ? { reason: 'authority_denied' } : { associationReason: 'target_changed' })
+    await Promise.race([observed.promise, pending])
+    const blocker = await holdFinanceNativeAssociationLedger(f.prisma, f.ledgerId).finally(proceed.release)
     try {
       await waitForFinanceNativeAssociationWaiters(f.prisma, blocker.pid, 1)
       if (failure === 'retired_binding') await f.prisma.financeClientBinding.update({

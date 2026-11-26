@@ -82,12 +82,12 @@ export const holdFinanceNativeAssociationLedger = async (db: PrismaClient, ledge
     await lockFinanceNativeLedger(tx, ledgerId)
     pid = (await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`)[0]!.pid
     entered.release(); await resume.promise
-  }, { timeout: 15000 })
+  }, { timeout: 30000 })
   await entered.promise
   return { pid, release: async () => { resume.release(); await done } }
 }
 export const waitForFinanceNativeAssociationWaiters = async (db: PrismaClient, holder: number, expected: number) => {
-  const deadline = Date.now() + 5000
+  const deadline = Date.now() + 20000
   while (Date.now() < deadline) {
     const rows = await db.$queryRaw<Array<{ count: bigint }>>`SELECT count(*) FROM pg_stat_activity
       WHERE ${holder}::integer = ANY(pg_blocking_pids(pid)) AND wait_event_type = 'Lock'`
