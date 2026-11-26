@@ -20,9 +20,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
 import { Icon } from '../../primitives/icons'
 import { PageBody, Section } from '../../shared/PageBody'
-import type { IntegrationSlug } from '@nessie/schemas'
+import { CONNECTOR_ACCOUNT_IDS, type IntegrationSlug } from '@nessie/schemas'
 import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
 import { VouchedAppsSection } from './VouchedAppsSection'
+import { AppIcon } from './AppIcon'
 import { appText } from '../../../i18n/apps'
 import { useSlackPostingEnabled } from '../../../facades/connections/hooks'
 
@@ -46,6 +47,11 @@ const ICONS: Record<IntegrationSlug, IconDefinition> = {
   'microsoft-365': faMicrosoft,
   slack: faSlack,
   trello: faTrello,
+}
+
+const connectorShelfIcons: Partial<Record<IntegrationSlug, string>> = {
+  odoo: `/api/apps/${CONNECTOR_ACCOUNT_IDS['odoo']}/icon`,
+  'google-analytics': `/api/apps/${CONNECTOR_ACCOUNT_IDS['google-analytics']}/icon`,
 }
 
 const cardClass = [
@@ -84,11 +90,14 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => {
             {group.items.map((item) => (
               <li key={item.slug}>
                 <Link className={cardClass} data-testid={`integration-${item.slug}`} to={integrationPath(item.slug)}>
-                  <FontAwesomeIcon
+                  {connectorShelfIcons[item.slug] ? (
+                    <AppIcon displayName={integrationName(item.slug)}
+                      iconUrl={connectorShelfIcons[item.slug] ?? null} size={24} />
+                  ) : <FontAwesomeIcon
                     aria-hidden="true"
                     className="mt-0.5 h-5 w-5 flex-shrink-0 text-[color:var(--tx2)]"
                     icon={ICONS[item.slug]}
-                  />
+                  />}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--tx)]">
                       <span className="min-w-0 truncate">{integrationName(item.slug)}</span>

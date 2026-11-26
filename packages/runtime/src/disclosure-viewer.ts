@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
+import { agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
@@ -22,6 +22,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'channel'
   | 'channelMember'
   | 'disclosureGrant'
+  | 'mcpServerInstance'
   | 'organization'
   | 'organizationMember'
   | 'user'
@@ -173,6 +174,10 @@ const userScopes = async (
       }
     }
   }
+  const custom = teamId && teams.length && requiredScopes.some(scope => scope.scopeType === 'custom')
+    ? await listCustomConnectorScopes(prisma, { organizationId, teamId, userId,
+      memberProjectIds: projects.map(p => p.projectId) })
+    : null
   const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
     organizationId, userId, teamId, entitlements,
     requiredScopes: requiredScopes.filter((scope) => scope.scopeType !== 'channel'
@@ -184,6 +189,7 @@ const userScopes = async (
     scopes: [
       { scopeId: userId, scopeType: 'user' },
       ...mailScopes,
+      ...(custom?.customScopeIds ?? []).map(scopeId => ({ scopeType: 'custom', scopeId })),
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),
       ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
       ...[...projectIds].map((scopeId) => ({ scopeId, scopeType: 'project' })),

@@ -143,11 +143,14 @@
     "intro": "Nessie ponuja uradne povezovalnike za nekatere storitve. Najdete jih in upravljate v <strong>Apps</strong>; ti koraki zajemajo Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business in Google Ads.",
     "supported": {
       "heading": "Vse aplikacije, ki jih Nessie podpira",
-      "body": "Odprite <strong>Apps</strong> in izberite <strong>Verified by Nessie</strong>. V razdelku <strong>Every app Nessie supports</strong> lahko poiščete vsako storitev, ki jo Nessie poveže; <strong>Load more</strong> prikaže preostanek seznama. <strong>Made by Nessie</strong> označuje aplikacijo, ki jo Nessie izvaja sam, <strong>Built into Nessie</strong> enega od Nessiejevih lastnih priključkov, <strong>Reviewed by Nessie</strong> pa ponudnikov lastni priključek: Nessie je preveril, da ga ponudnik objavlja in kako se prijavite, vendar ga ni preizkusil s pravim računom."
+      "body": "Odprite <strong>Apps</strong> in izberite <strong>Verified by Nessie</strong>. V razdelku <strong>Every app Nessie supports</strong> lahko poiščete vsako storitev, ki jo Nessie poveže; <strong>Load more</strong> prikaže preostanek seznama. <strong>Made by Nessie</strong> označuje aplikacijo, ki jo Nessie izvaja sam, <strong>Built into Nessie</strong> enega od Nessiejevih lastnih priključkov, <strong>Reviewed by Nessie</strong> pa ponudnikov lastni priključek: Nessie je preveril, da ga ponudnik objavlja in kako se prijavite, vendar ga ni preizkusil s pravim računom.",
+      "audience": "Ob povezovanju aplikacije izberite, kdo lahko uporablja račun. Z izbiro po meri lahko dodate osebe, projekte ali vse projekte. Dostop lahko pozneje spremenite na zavihku z računi aplikacije.",
+      "accounts": "Odoo, Google Analytics, Stripe in Fermentea imajo lahko vsak po več poimenovanih računov v eni ekipi. Ob povezovanju vnesite oznako računa, na primer Preizkusni ali Produkcijski. Vsak račun ima pod <strong>Accounts</strong> stikalo <strong>Basic tools</strong> in <strong>Full toolset</strong>: Basic agentom da vsakodnevna orodja, Full pa doda vsako operacijo, ki jo storitev dokumentira.",
+      "required": "Vsak član z vsako obvezno aplikacijo poveže svoj račun. Skrbniki ekipe lahko zahtevajo aplikacijo za ekipo, skrbniki organizacije pa tudi za celotno organizacijo ali projekt. Po prijavi ali osvežitvi strani ob vsaki obvezni aplikaciji izberite Poveži. Nižje številke prednosti so prikazane najprej."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Povežite račun Odoo, da lahko agent bere zapise, kot so stiki, izdelki in prodajna naročila. Povezava omogoča samo branje, dostop pa sledi dovoljenjem računa Odoo.",
+      "purpose": "Agenti lahko berejo, ustvarjajo, spreminjajo in brišejo zapise Odoo v okviru dovoljenj vašega računa. Vsako spremembo odobrite vi.",
       "where": "Odprite <strong>Apps</strong>, poiščite polico <strong>Verified by Nessie</strong> in izberite <strong>Odoo</strong>. Preglejte podrobnosti, izberite, kdo lahko uporablja povezavo, in potrdite <strong>Connect Odoo</strong>.",
       "before": "Uporabite Odoo 19 ali novejši s dostopom do zunanjega API-ja. Odoo Online zahteva paket Custom. Ustvarite ključ API v razdelku <strong>Preferences → Account Security → New API Key</strong>. Oglejte si <odooApi>vodnik Odoo za zunanji API JSON-2</odooApi>. Pripravite HTTPS-naslov svojega mesta Odoo. Ime zbirke podatkov dodajte le, če ga zahteva strežnik.",
       "steps": [
@@ -155,7 +158,7 @@
         "Za povezavo projekta ali kanala izberite <strong>Shared key</strong>, da jo lahko uporabljajo agenti z odobrenim dostopom. <strong>Personal key</strong> deluje samo pri izvajanjih v vašem imenu. Vnesite HTTPS-naslov mesta Odoo, izbirno ime zbirke podatkov in ključ API, nato izberite <strong>Save key</strong>.",
         "Ko Nessie preveri povezavo, bo pripravljena za izbrano občinstvo."
       ],
-      "goodToKnow": "Ključ API vnesite samo v maskirano polje, nikoli v pogovor. Agenti lahko berejo zapise, kot so stiki, izdelki in prodajna naročila, glede na dovoljenja računa Odoo, ne morejo pa jih spreminjati. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>."
+      "goodToKnow": "Ključ API vnesite samo v maskirano polje, nikoli v pogovor. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets in Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Povežite Google Analytics 4, da lahko agent bere podrobnosti lastnosti, poročila in dejavnost v realnem času. Nessie zahteva samo dostop za branje.",
+      "purpose": "Berite poročila GA4 in upravljajte znamke, podatkovne tokove, ključne dogodke in definicije po meri.",
       "where": "Odprite <strong>Apps</strong>, poiščite polico <strong>Verified by Nessie</strong> in izberite <strong>Google Analytics</strong>. Preglejte podrobnosti, izberite, kdo lahko uporablja povezavo, in potrdite <strong>Connect Google Analytics</strong>.",
       "before": "Prijavite se z Google Računom, ki lahko bere potrebne lastnosti GA4. Če prijava ni na voljo, prosite skrbnika Nessie, naj nastavi povezavo Google Analytics.",
       "steps": [
-        "Prijavite se v Google in odobrite dostop Google Analytics samo za branje.",
+        "Prijavite se v Google in preglejte dovoljenja. Če želite dovoliti spremembe, znova povežite račun samo za branje.",
         "Ko Nessie preveri povezavo, bo pripravljena za izbrano občinstvo."
       ],
-      "goodToKnow": "Povezava ne more spreminjati nastavitev ali podatkov Analytics. V <strong>Accounts</strong> lahko osvežite dostop ali jo odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>. Povezava projekta ali kanala ne deli vaše prijave v Google; vsak, čigar izvajanja jo uporabljajo, mora povezati svoj Google Račun."
+      "goodToKnow": "V <strong>Accounts</strong> lahko osvežite dostop ali jo odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>. Povezava projekta ali kanala ne deli vaše prijave v Google; vsak, čigar izvajanja jo uporabljajo, mora povezati svoj Google Račun."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Prijavite se v oknu, ki se odpre, in dovolite dostop. Ko se vrnete v Nessie, je povezava pripravljena."
       ],
       "goodToKnow": "Agenti ne morejo spremeniti kampanje, ponudbe ali proračuna, Google pa uporabi dovoljenja prijavljenega računa. Povejte, katere datume in kampanje mislite, na primer klike in strošek po kampanjah v zadnjih 30 dneh."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "V aplikacijah odprite Stripe in dodajte omejeni ključ. Če ga želite ustvariti v storitvi Stripe, odprite <strong>Developers → API keys → Create secret key</strong>, izberite <strong>Sharing with a third-party service</strong> in določite njegova dovoljenja. Nessie zahteva odobritev vsake spremembe, tudi vračila denarja. Z produkcijskim ključem Nessie samo bere, zato za spremembe uporabite ključ preizkusnega okolja."
     }
   }
 }

@@ -9,7 +9,8 @@
     "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
     "tokenUrl": "https://oauth2.googleapis.com/token",
     "scopes": [
-      "https://www.googleapis.com/auth/analytics.readonly"
+      "https://www.googleapis.com/auth/analytics.readonly",
+      "https://www.googleapis.com/auth/analytics.edit"
     ],
     "resourceIndicator": false,
     "clientSource": "operator_or_instance"
@@ -18,8 +19,8 @@
     "name": "google-analytics",
     "displayName": "Google Analytics",
     "vendor": "Google",
-    "shortDescription": "Let your agents report on GA4 traffic, events and realtime activity.",
-    "longDescription": "Connect your Google account to list accessible Analytics accounts and properties, inspect available dimensions and metrics, and run historical or realtime GA4 reports. Your agents can compare traffic and events without changing property configuration.",
+    "shortDescription": "Run GA4 reports and manage properties, data streams, key events and custom definitions.",
+    "longDescription": "Connect Google Analytics to read historical and realtime reports. Approve changes to property settings, data streams, key events, custom dimensions and metrics. Google checks your permissions on each property.",
     "websiteUrl": "https://analytics.google.com",
     "primaryCategory": "analytics",
     "secondaryCategories": [

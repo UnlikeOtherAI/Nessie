@@ -10,9 +10,9 @@ export class FirstPartyAuthError extends Error {
 const MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 
 /** Read incrementally: neither a dishonest Content-Length nor a huge JSON body escapes the budget. */
-const boundedJson = async (response: Response): Promise<unknown> => {
+const boundedBytes = async (response: Response): Promise<Buffer> => {
   const reader = response.body?.getReader()
-  if (!reader) return null
+  if (!reader) return Buffer.alloc(0)
   let bytes = 0
   const chunks: Uint8Array[] = []
   try {
@@ -24,7 +24,11 @@ const boundedJson = async (response: Response): Promise<unknown> => {
       chunks.push(next.value)
     }
   } finally { await reader.cancel().catch(() => undefined) }
-  const text = Buffer.concat(chunks).toString('utf8')
+  return Buffer.concat(chunks)
+}
+
+const boundedJson = async (response: Response): Promise<unknown> => {
+  const text = (await boundedBytes(response)).toString('utf8')
   // A vendor may confirm a write with an empty body (LinkedIn's 201 for a new post); that is a success, not a failure.
   return text.trim() === '' ? null : JSON.parse(text) as unknown
 }
@@ -36,6 +40,19 @@ const boundedJson = async (response: Response): Promise<unknown> => {
  */
 export type ProviderCredentialHeader = { name: string; prefix: string }
 const BEARER: ProviderCredentialHeader = { name: 'Authorization', prefix: 'Bearer ' }
+
+/** Google's ErrorInfo reason is machine-readable. Never reflect a provider message or its metadata. */
+async function analyticsPermissionError(response: Response): Promise<string> {
+  const body: unknown = await boundedJson(response).catch(() => null)
+  const error = body && typeof body === 'object' && 'error' in body ? body.error : null
+  const details = error && typeof error === 'object' && 'details' in error && Array.isArray(error.details) ? error.details : []
+  for (const detail of details) {
+    if (detail?.['@type'] !== 'type.googleapis.com/google.rpc.ErrorInfo') continue
+    if (detail.reason === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT') return 'needs additional OAuth permission. Reconnect the account'
+    if (detail.reason === 'SERVICE_DISABLED') return 'requires the API to be enabled in the OAuth client’s Google Cloud project'
+  }
+  return 'refused access to this resource. Check the connected user’s Analytics role on the account or property'
+}
 
 /** A flat body as form fields; the definition schema keeps a form body to top-level scalars. */
 const formBody = (body: unknown): string => {
@@ -57,6 +74,10 @@ export const readProviderJson = async (input: {
   body?: unknown
   /** JSON by default; `form` sends a flat body as `application/x-www-form-urlencoded` (Twilio). */
   bodyFormat?: 'json' | 'form'
+  /** Multipart bodies supply their own boundary through fetch. */
+  multipart?: FormData
+  /** A bounded slice of a binary PDF for a tool that explicitly requests its content. */
+  pdfSlice?: { offset: number; length: number }
   headers?: Record<string, string>
   http?: XeroHttpOptions
 }): Promise<{ success: boolean; output: string; authStatusCode?: 403 }> => {
@@ -66,14 +87,15 @@ export const readProviderJson = async (input: {
   const credential = input.credentialHeader === undefined ? BEARER : input.credentialHeader
   const form = input.bodyFormat === 'form'
   try {
-    const body = input.body === undefined ? undefined : form ? formBody(input.body) : JSON.stringify(input.body)
+    const body = input.multipart ?? (input.body === undefined ? undefined
+      : form ? formBody(input.body) : JSON.stringify(input.body))
     const response = await pinnedFetch(input.url, {
       method: input.method ?? 'GET',
       redirect: 'manual',
       signal: AbortSignal.timeout(30_000),
       headers: {
-        Accept: 'application/json',
-        ...(body === undefined ? {} : { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }),
+        Accept: input.pdfSlice ? 'application/pdf' : 'application/json',
+        ...(body === undefined || input.multipart ? {} : { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }),
         ...input.headers,
         // Last, so no fixed header can displace the connection's own credential.
         ...(credential ? { [credential.name]: `${credential.prefix}${input.accessToken}` } : {}),
@@ -85,11 +107,24 @@ export const readProviderJson = async (input: {
       throw new FirstPartyAuthError(input.provider)
     }
     if (!response.ok) {
+      if (response.status === 403 && input.provider === 'Google Analytics') {
+        const detail = await analyticsPermissionError(response)
+        return { success: false, output: 'Google Analytics ' + detail + '.', authStatusCode: 403 }
+      }
       await response.body?.cancel()
       const detail = response.status === 403 ? 'refused access. Check the account permissions'
         : response.status === 429 ? 'is rate limited. Try again later'
           : `could not complete this request (HTTP ${response.status})`
       return { success: false, output: `${input.provider} ${detail}.`, ...(response.status === 403 ? { authStatusCode: 403 as const } : {}) }
+    }
+    if (input.pdfSlice) {
+      const bytes = await boundedBytes(response)
+      if (bytes.subarray(0, 5).toString() !== '%PDF-') throw new Error('Expected a PDF')
+      const { offset, length } = input.pdfSlice
+      const chunk = bytes.subarray(offset, offset + length)
+      return { success: true, output: JSON.stringify({ mimeType: 'application/pdf', byteLength: bytes.length,
+        offset, nextOffset: offset + chunk.length < bytes.length ? offset + chunk.length : null,
+        content: chunk.toString('base64') }) }
     }
     if (response.status === 204) return { success: true, output: 'null' }
     return { success: true, output: JSON.stringify(await boundedJson(response)) }

@@ -12,11 +12,14 @@ import type { ApiClient } from '@nessie/client-core'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
 import { nessieAppsPage } from './nessie-apps-fixture'
+import { mandatoryFixture } from './mandatory-fixture'
+import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
 import { IntegrationsShelf } from '../../src/components/features/apps/IntegrationsShelf'
 import { AppDetailHero } from '../../src/components/features/apps/AppDetailHero'
 import { AppConnectTab } from '../../src/components/features/apps/AppConnectTab'
+import { useApp } from '../../src/facades/apps/hooks'
 import type { AppConnectScopeChoice } from '../../src/components/features/apps/app-connect-scope'
 import { ChannelMessageBody } from '../../src/components/features/channels/ChannelMessageBody'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -90,9 +93,9 @@ const recoveryApp: AppDetailRecord = {
 }
 
 const params = new URLSearchParams(window.location.search)
-type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
+type FixtureConnector = 'asana' | 'stripe' | 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
   | 'servicenow' | 'n8n' | 'mongodb-atlas' | 'twilio' | 'whatsapp-business' | 'google-ads'
-const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
+const connector: FixtureConnector = (['asana', 'stripe', 'google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
   'servicenow', 'n8n', 'mongodb-atlas', 'twilio', 'whatsapp-business', 'google-ads'] as const)
   .find((slug) => slug === params.get('connector')) ?? 'odoo'
 // Remote MCP servers at the person's own address, as the owned catalogue declares them.
@@ -104,6 +107,10 @@ const subdomainField: ConnectionField = {
 }
 const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMethod' | 'displayName' | 'id'
   | 'primaryCategory' | 'fieldsBeforeConnect'> & { connectionFields: readonly ConnectionField[] }> = {
+  asana: { authMethod: 'oauth2', displayName: 'Asana', id: '13869605-daf2-4d35-8271-fa4459cb90c7',
+    primaryCategory: 'project_management', connectionFields: [] },
+  'stripe': { authMethod: 'api_key', displayName: 'Stripe', id: '85f03a95-58ce-48db-848d-c8728e24ec85',
+    primaryCategory: 'finance', connectionFields: [] },
   odoo: { authMethod: 'api_key', displayName: 'Odoo', id: ODOO_CATALOG_ID, primaryCategory: 'commerce',
     connectionFields: ODOO_CONNECTION_FIELDS },
   'google-analytics': { authMethod: 'oauth2', displayName: 'Google Analytics', id: GOOGLE_ANALYTICS_CATALOG_ID,
@@ -155,8 +162,13 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
     ] },
 }
 const connectorView = params.get('view')
-// Match the read-only provider manifests; unrelated KiloTalk capabilities stay above.
+// Representative tools from each provider's manifest.
 const newAppTools: Partial<Record<FixtureConnector, Array<{ name: string; description: string }>>> = {
+  asana: [],
+  'stripe': [
+    { name: 'customers_list', description: 'List Stripe customers.' },
+    { name: 'refunds_create', description: 'Issue a sandbox refund.' },
+  ],
   twilio: [
     { name: 'messages_list', description: 'List the SMS and MMS messages on the account.' },
     { name: 'message_send', description: 'Send an SMS from one of the account\'s numbers.' },
@@ -180,10 +192,12 @@ const connectorTools = remoteAddress ? [] : newAppTools[connector]
   { name: 'fields_get', description: 'Read Odoo field labels, types, relations and selection values.' },
   { name: 'records_search', description: 'Search one Odoo model with a structured domain and explicit fields.' },
   { name: 'records_read', description: 'Read known Odoo records with explicit fields.' },
+  { name: 'records_create', description: 'Create Odoo records.' },
   { name: 'records_count', description: 'Count records matching a structured domain in one Odoo model.' },
 ] : [
   { name: 'accounts_list', description: 'List GA4 accounts and properties available to this Google account.' },
   { name: 'metadata_get', description: 'Read supported GA4 dimensions and metrics.' },
+  { name: 'property_update', description: 'Update GA4 property settings.' },
   { name: 'report_run', description: 'Read a GA4 report with metrics, dimensions, dates and a filter.' },
   { name: 'realtime_report_run', description: 'Read activity in the last 30 minutes.' },
 ])
@@ -194,7 +208,7 @@ const connectorApp: AppDetailRecord = {
   ...fixtureConnectors[connector], connectionFields: [...fixtureConnectors[connector].connectionFields],
   longDescription: null, name: connector, slug: connector, state: 'available',
   // A customer-address remote is the vendor's server, listed by Nessie's manifest as a connector it reviewed.
-  ...(remoteAddress
+  ...(remoteAddress || connector === 'asana'
     ? { trustLevel: 'verified' as const, madeByNessie: false, nessieApp: 'connector' as const,
       vendor: fixtureConnectors[connector].displayName }
     : { trustLevel: 'nessie' as const, madeByNessie: true }),
@@ -258,7 +272,21 @@ const builtinCard: AppSetupCardPresenter = {
   }],
 }
 
+let editableAccount: AppConnectionSummaryRecord = {
+  ...recoveryConnection, canDisconnect: true, status: 'connected', errorMessage: null,
+}
+const stripeAccounts = ['Shop', 'Events'].map((name, index): AppConnectionSummaryRecord => ({
+  ...editableAccount, id: `44444444-4444-4444-8444-44444444444${index}`,
+  scopeType: 'team', displayName: name, fullToolset: false, canRefreshCapabilities: true,
+}))
+function EditableAccounts() {
+  const detail = useApp(connector)
+  return detail.data
+    ? <AppConnectionsList app={detail.data} onConnectAnother={() => {}} onReconnect={() => {}} /> : null
+}
+
 const calls: Array<{ body: unknown; path: string }> = []
+const mandatory = mandatoryFixture(connectorApp, params.get('role'))
 let secretSaved = false
 const policyCalls: string[] = []
 declare global {
@@ -275,6 +303,10 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    if (path.endsWith('/mandatory-actions') || connectorView === 'mandatory') {
+      const response = mandatory.get(path)
+      if (response !== undefined) return response
+    }
     // `&slackPosting=1` is an installation whose operator has enabled Slack posting.
     if (path === '/api/comms/providers') {
       return { providers: [{ provider: 'slack', available: true }], slackPosting: params.get('slackPosting') === '1' }
@@ -294,9 +326,16 @@ const apiClient = {
               ? { ...connectorCard, status: 'needs_client', redirectUri: OWN_CLIENT_REDIRECT_URI }
               : connectorCard
     }
+    if (connectorView === 'edit-audience' && path === `/api/apps/${connector}`) {
+      return { ...connectorApp, connections: [editableAccount] }
+    }
+    if (connectorView === 'account-modes' && path === '/api/apps/stripe') {
+      return { ...connectorApp, connections: stripeAccounts.map(account => ({ ...account })) }
+    }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
     ] : [] }
+    if (path === '/api/users') return [{ id: '99999999-9999-4999-8999-999999999999', displayName: 'Morgan Rivers' }]
     if (path === '/api/projects') return [{ id: '22222222-2222-2222-2222-222222222222', name: 'Fixture project' }]
     if (path === '/api/mcp/tools') return [
       { enabled: true, id: 'tool-active-a', mcpInstanceId: '33333333-3333-3333-8333-333333333333', policyKey: 'tool-active-a', requiresExplicitGrant: true, status: 'active' },
@@ -318,6 +357,13 @@ const apiClient = {
   },
   post: async (path: string, body: unknown) => {
     calls.push({ body, path })
+    if (connectorView === 'account-modes' && path.endsWith('/toolset')) {
+      const account = stripeAccounts.find(row => path === '/api/app-connections/' + row.id + '/toolset')
+      if (!account || typeof (body as { full?: unknown })?.full !== 'boolean') throw new Error('Invalid toolset')
+      account.fullToolset = (body as { full: boolean }).full
+      return { connectionId: account.id, fullToolset: account.fullToolset }
+    }
+    if (connectorView === 'mandatory' && path.endsWith('/connect')) return mandatory.connect(path)
     if (path.endsWith('/secret')) {
       if (params.get('failSecret') === '1') throw new Error('The key could not be saved. Check the details and try again.')
       // The server's refusal of an address that resolves to a private network, by field and never by value.
@@ -353,6 +399,10 @@ const apiClient = {
       return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
     }
     if (connectorView && secretSaved) return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'connected' }
+    if (connectorView && connector === 'asana') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize', authorizationUrl: 'https://app.asana.com/-/oauth_authorize?fixture=1',
+    }
     if (connectorView && connector === 'google-analytics') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?fixture=1',
@@ -385,7 +435,15 @@ const apiClient = {
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },
-  put: async () => undefined,
+  put: async (path: string, body: Pick<AppConnectionSummaryRecord, 'scopeType' | 'customAudience'> & { scopeId?: string }) => {
+    calls.push({ path, body })
+    if (path.endsWith('/mandatory-actions')) return mandatory.put(body as unknown as Parameters<typeof mandatory.put>[0])
+    if (path === `/api/app-connections/${editableAccount.id}/audience`) {
+      editableAccount = { ...editableAccount, scopeType: body.scopeType, scopeId: body.scopeId ?? editableAccount.id,
+        customAudience: body.customAudience }
+    }
+    return {}
+  },
 } as unknown as ApiClient
 
 Object.assign(window, {
@@ -430,6 +488,8 @@ const Fixture = () => {
           onCancelEdit={() => undefined} onAddReaction={() => undefined} onConfirmDelete={() => undefined}
           resolveReactorName={() => 'Fixture owner'}
         /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} />
+          : connectorView === 'mandatory' ? <MandatoryActionsDialog />
+          : connectorView === 'edit-audience' || connectorView === 'account-modes' ? <EditableAccounts />
           : connectorView === 'slack-page' ? <Routes>
             <Route path="/admin/apps/integrations/:slug" element={<IntegrationPage />} />
           </Routes> : connectorView ? (

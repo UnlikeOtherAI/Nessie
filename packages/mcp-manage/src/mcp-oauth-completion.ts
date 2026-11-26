@@ -52,6 +52,7 @@ export type TokenExchangeFn = (input: {
   refreshToken?: string
   expiresIn?: number
   tokenType?: string
+  scope?: string
 }>
 
 /**
@@ -128,6 +129,7 @@ export const defaultTokenExchange: TokenExchangeFn = async ({
     accessToken,
     refreshToken: typeof refresh === 'string' ? refresh : undefined,
     expiresIn: typeof expires === 'number' ? expires : undefined,
+    ...(typeof payload['scope'] === 'string' ? { scope: payload['scope'] } : {}),
     tokenType: typeof tokenType === 'string' ? tokenType : undefined,
   }
 }
@@ -279,11 +281,12 @@ export const completeOAuth = async (
       'This first-party connector no longer accepts per-user OAuth credentials.',
     )
   }
+  const currentCatalog = await getCatalogEntry(input.prisma, record.organizationId, instance.catalogEntryId)
+  if (currentCatalog?.authMethod !== 'oauth2') {
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.NOT_OAUTH2, 'This app no longer accepts OAuth sign-in.')
+  }
   if (record.transportUrl) {
-    const currentCatalog = await getCatalogEntry(
-      input.prisma, record.organizationId, instance.catalogEntryId,
-    )
-    const transport = currentCatalog ? resolveInstanceTransport(instance, currentCatalog) : null
+    const transport = resolveInstanceTransport(instance, currentCatalog)
     if (!transport || (transport.transport !== 'http' && transport.transport !== 'sse')
       || transport.url !== record.transportUrl) {
       throw new McpOAuthError(
@@ -379,6 +382,8 @@ export const completeOAuth = async (
     refreshToken: tokens.refreshToken,
     expiresIn: tokens.expiresIn,
     tokenType: tokens.tokenType,
+    ...(record.requestedAnalyticsScopes ? { analyticsScopes: typeof tokens.scope === 'string'
+      ? tokens.scope.split(/\s+/).filter(Boolean) : record.requestedAnalyticsScopes } : {}),
     tokenEndpoint: exchangeParams.tokenUrl,
     clientId: exchangeParams.clientId,
     clientSecret: exchangeParams.clientSecret,

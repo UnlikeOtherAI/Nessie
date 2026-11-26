@@ -18,6 +18,7 @@ import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePendingMandatoryActions } from '../facades/apps/mandatory-actions';
 import { Navigate, Outlet, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { useTeamInterface } from '../facades/team/interface';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
@@ -108,6 +109,21 @@ const DevSessionNotificationBridge = lazyDoorway(() =>
   import('../components/features/dev/DevSessionNotificationBridge').then((module) => module.DevSessionNotificationBridge));
 const BillingAttentionRefresh = lazyDoorway(() =>
   import('../components/features/billing/BillingAttentionRefresh').then((module) => module.BillingAttentionRefresh));
+const MandatoryActionsDialog = lazyDoorway(() =>
+  import('../components/features/apps/MandatoryActionsDialog').then((module) => module.MandatoryActionsDialog));
+
+/**
+ * The required-actions popup loads its code only once the signed-in person has
+ * something outstanding. It then stays mounted, so finishing the last
+ * connection never closes the connect dialog mid-flow; it hides itself.
+ */
+function MandatoryActionsDoorway() {
+  const pending = usePendingMandatoryActions();
+  const [opened, setOpened] = useState(false);
+  const outstanding = (pending.data?.length ?? 0) > 0;
+  useEffect(() => { if (outstanding) setOpened(true); }, [outstanding]);
+  return opened || outstanding ? <Suspense fallback={null}><MandatoryActionsDialog /></Suspense> : null;
+}
 
 // A phone has room for one primary decision at a time. Its tab root therefore
 // renders the tab's existing contextual navigation as the page, while tablet
@@ -169,6 +185,7 @@ export const AdminShellLayout = () => {
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
           {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
+          {!family && <MandatoryActionsDoorway />}
           {family ? <Outlet /> : <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>}
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>

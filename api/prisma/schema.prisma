@@ -1076,6 +1076,7 @@ enum McpCatalogVisibility {
 }
 
 enum McpServerScopeType {
+  custom
   system
   organization
   project
@@ -1796,6 +1797,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
   personalAssistantPortraits PersonalAssistantPortrait[]
   mailboxShareRequests MailboxShareRequest[]
@@ -7096,6 +7098,7 @@ model ToolRegistryEntry {
 }
 
 model McpCatalogEntry {
+  mandatoryActions MandatoryActionRequirement[]
   contentCapabilitySnapshot Json? @map("content_capability_snapshot")
   contentOrigin         String?  @map("content_origin")
   endorsedDigest        String?  @map("endorsed_digest")
@@ -7633,7 +7636,32 @@ model AgentListingInstall {
   @@map("agent_listing_installs")
 }
 
+/// A policy for an action members must take. Completion is evaluated from its owning service.
+model MandatoryActionRequirement {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  kind           String   @db.VarChar(40)
+  targetId       String   @map("target_id") @db.Uuid
+  catalogEntryId String?  @map("catalog_entry_id") @db.Uuid
+  scopeType      String   @map("scope_type") @db.VarChar(24)
+  scopeId        String   @map("scope_id") @db.Uuid
+  sortOrder      Int      @default(100) @map("sort_order")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  catalogEntry McpCatalogEntry? @relation(fields: [catalogEntryId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, kind, targetId, scopeType, scopeId], map: "mandatory_action_policy_key")
+  @@index([organizationId, scopeType, scopeId], map: "mandatory_action_audience_idx")
+  @@map("mandatory_action_requirements")
+}
+
 model McpServerInstance {
+  audienceTeamId            String?  @map("audience_team_id") @db.Uuid
+  audienceUserIds           String[] @default([]) @map("audience_user_ids") @db.Uuid
+  audienceProjectIds        String[] @default([]) @map("audience_project_ids") @db.Uuid
+  audienceAllProjects       Boolean  @default(false) @map("audience_all_projects")
+  accountLabel              String                  @default("") @map("account_label") @db.VarChar(80)
+  fullToolset               Boolean                 @default(false) @map("full_toolset")
   id                        String                  @id @default(uuid()) @db.Uuid
   catalogEntryId            String                  @map("catalog_entry_id") @db.Uuid
   organizationId            String                  @map("organization_id") @db.Uuid
@@ -7667,7 +7695,8 @@ model McpServerInstance {
   credentialFailures     McpCredentialFailure[]
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@unique([catalogEntryId, scopeType, scopeId])
+  @@index([organizationId, audienceTeamId], map: "mcp_instance_custom_team_idx")
+  @@unique([catalogEntryId, scopeType, scopeId, accountLabel], map: "mcp_server_instance_scope_account_key")
   @@index([organizationId, scopeType, scopeId])
   @@index([organizationId, lifecycleState])
   @@map("mcp_server_instances")

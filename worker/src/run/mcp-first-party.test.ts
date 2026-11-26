@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { CONNECTOR_ACCOUNT_IDS } from '@nessie/schemas'
 import { FIRST_PARTY_TOOL_METADATA_KEY } from '@nessie/mcp-manage'
 import type { PinnedFetch } from '@nessie/runtime'
 
@@ -101,6 +102,62 @@ test('a first-party call runs in-process with the connection\'s credential and o
   assert.deepEqual(xero.seen.map((request) => request.url), ['https://api.xero.com/api.xro/2.0/Organisation'])
   assert.equal(xero.seen[0]?.headers.authorization, 'Bearer xero-access-token')
   assert.equal(xero.seen[0]?.headers['xero-tenant-id'], TENANT)
+})
+
+test('two Stripe accounts in one team expose distinct labels and dispatch with their own keys', async () => {
+  const rows = ['Shop', 'Events'].map((accountLabel): RowSeed => ({
+    id: accountLabel, accountLabel, toolName: 'account_get', catalogEntryId: CONNECTOR_ACCOUNT_IDS.stripe,
+    catalogName: 'Stripe', scopeType: 'team', scopeId: 'team-1', authMethod: 'api_key',
+    authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
+    credentialRef: 'secret_' + accountLabel, defaultTransportConfig: { transport: 'first_party', provider: 'stripe' },
+    metadata: { [FIRST_PARTY_TOOL_METADATA_KEY]: { provider: 'stripe', effect: 'read' } },
+  }))
+  const provider = scriptedXero(rows.map(row => ({ status: 200, json: { id: 'acct_' + row.id } })))
+  const toolset = await buildMcpToolset(makeMcpPrisma(rows), 'org-1', null, mcpActorContext(),
+    { agentId: 'agent-1', agentKind: 'shared', channelId: 'channel-1' }, { organizationId: 'org-1', actorId: 'agent-1' },
+    { firstParty: { http: provider.http }, secretResolver: { resolve: async ref =>
+      rows.some(row => row.credentialRef === ref) ? 'rk_test_fixture' + ref.slice('secret_'.length) : null } })
+  assert.equal(new Set(toolset.entries.map(entry => entry.exposedName)).size, 2)
+  for (const row of rows) {
+    const entry = toolset.entries.find(item => item.description.startsWith('[' + row.id + ']'))
+    assert.ok(entry)
+    const response = await toolset.dispatch(entry.exposedName, {})
+    assert.equal(response.success, true, response.output)
+    assert.equal(JSON.parse(response.output).id, 'acct_' + row.id)
+    assert.equal(provider.seen.at(-1)?.headers.authorization, 'Bearer rk_test_fixture' + row.id)
+  }
+})
+
+test('GA4 discovery honors account mode and consent, with a fresh check before dispatch', async () => {
+  const row: RowSeed = {
+    id: 'ga4', toolName: 'admin_beta_properties_patch', catalogEntryId: CONNECTOR_ACCOUNT_IDS['google-analytics'],
+    catalogName: 'google-analytics', scopeType: 'user', scopeId: 'user-1', authMethod: 'oauth2',
+    authConfig: { method: 'oauth2' }, defaultTransportConfig: { transport: 'first_party', provider: 'google-analytics' },
+    metadata: { [FIRST_PARTY_TOOL_METADATA_KEY]: { provider: 'google-analytics', effect: 'write' } },
+  }
+  const vendor = scriptedXero([{ status: 200, json: { name: 'properties/1' } }])
+  let scope = 'analytics.edit'
+  const discover = () => buildMcpToolset(makeMcpPrisma([row], { credentialOverrideRef: 'secret_user' }),
+    'org-1', null, mcpActorContext(), { agentId: 'agent-1', agentKind: 'shared', channelId: 'channel-1' },
+    { organizationId: 'org-1', actorId: 'agent-1' }, { firstParty: { http: vendor.http },
+      secretResolver: { resolve: async () => JSON.stringify({
+        token: 'fixture', analyticsScopes: ['https://www.googleapis.com/auth/' + scope],
+      }) },
+    })
+  assert.deepEqual((await discover()).entries, [])
+  row.fullToolset = true
+  const toolset = await discover()
+  const [entry] = toolset.entries
+  assert.ok(entry?.firstPartyWrite)
+  const args = { name: 'properties/1', updateMask: 'displayName', body: { displayName: 'Updated' } }
+  assert.equal((await toolset.dispatch(entry.exposedName, args)).success, true)
+  scope = 'analytics.readonly'
+  assert.deepEqual((await discover()).entries, [])
+  assert.equal((await toolset.dispatch(entry.exposedName, args)).success, false)
+  scope = 'analytics.edit'
+  row.fullToolset = false
+  assert.equal((await toolset.dispatch(entry.exposedName, args)).success, false)
+  assert.equal(vendor.seen.length, 1)
 })
 
 test('a grant withdrawn after the run started stops the call before anything is sent', async () => {

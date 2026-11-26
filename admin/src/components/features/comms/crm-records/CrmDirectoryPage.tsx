@@ -7,6 +7,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import { crmFieldsPath, useCrmDirectory, useCrmRecordSchemas } from '../../../../facades/comms-crm/records'
 import { crmObjectsPath, useCrmCatalog } from '../../../../facades/comms-crm/profiles'
+import { firstPageParams, pagedListParamNames } from '../../../../facades/pagination/cursor-trail'
 import { CreateCrmRecordDialog } from './CreateCrmRecordDialog'
 import { directoryColumns, directoryScopeKey, type DirectoryRecord } from './directory-columns'
 import { DataTable } from '../../../shared/DataTable'
@@ -19,6 +20,9 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Row, RowList } from '../../../shared/RowList'
+
+/** Setup a team's CRM administrator finishes; anyone else is told so rather than sent to the assistant. */
+const ADMIN_SETUP_FAILURES = new Set(['CRM_MODEL_UNCONFIGURED', 'CRM_MAPPING_INVALID', 'CRM_MODEL_CONFLICT'])
 
 /**
  * One directory serves businesses, locations and any other record type the
@@ -33,13 +37,16 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const route = useParams()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
-  const teamId = route.teamId ?? params.get('team') ?? ''
+  const teamFilter = route.teamId ?? params.get('team') ?? ''
   const search = params.get('q') ?? ''
   const recordState = params.get('state') === 'deleted' ? 'deleted' : 'active'
   const authorities = useCustomerAuthorities()
   const teams = (authorities.data?.teams ?? []).filter((team) =>
     authorities.data?.authorities.some((row) => row.teamId === team.id),
   )
+  // The directory cursor belongs to one CRM. The API exposes only the selected
+  // team's authority, even when the picker has nothing to show.
+  const teamId = teamFilter || (teams.length === 1 ? teams[0]?.id ?? '' : '')
   const fixed = Boolean(route.teamId)
   const authority = authorities.data?.authorities.find(
     (row) =>
@@ -49,7 +56,10 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const catalog = useCrmCatalog(authorityScope)
   const object = catalog.data?.objects.find((item) => item.id === route.objectId)
   const list = useCrmDirectory(kind, teamId, search, object?.id, {
-    enabled: kind !== 'objects' || Boolean(role || object),
+    enabled: Boolean(teamFilter || !authorities.isPending) && (kind !== 'objects' || Boolean(role || object)),
+    // An explicit-team link may predate `scope` and keeps its page; one that
+    // names another team's scope drops that team's cursor.
+    scope: teamFilter && !params.has('scope') ? undefined : teamId || undefined,
     role, recordState,
   })
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === me?.context.teamId)
@@ -79,10 +89,9 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
   const update = (key: string, value: string) =>
     setParams(
       (previous) => {
-        const next = new URLSearchParams(previous)
+        const next = firstPageParams(previous, pagedListParamNames(''))
         if (value) next.set(key, value)
         else next.delete(key)
-        for (const name of ['cursor', 'page', 'direction', 'trail']) next.delete(name)
         return next
       },
       { replace: true },
@@ -96,6 +105,11 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
         : (object?.label ?? t('profiles.objects'))
   const addLabel = t(kind === 'businesses' ? 'businesses.add' : role === 'location' ? 'profiles.addLocation' : 'profiles.createRecord')
   const failures = list.query.data?.data.scopes.filter((scope) => scope.status !== 'ready') ?? []
+  const failureCopy = (failure: { teamId: string; status: string }) =>
+    ADMIN_SETUP_FAILURES.has(failure.status)
+      && !authorities.data?.teams.find((team) => team.id === failure.teamId)?.canConfigure
+      ? t(`fields.memberErrors.${failure.status}`)
+      : t(`fields.errors.${failure.status}`, { defaultValue: t('fields.loadFailed') })
   const objectIndex = kind === 'objects' && !role && !route.objectId
   const columns = directoryColumns({
     locale: i18n.resolvedLanguage ?? i18n.language,
@@ -145,7 +159,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                 {
                   id: 'record-fields',
                   kind: 'link' as const,
-                  href: crmFieldsPath(kind, teamId, object?.id),
+                  href: crmFieldsPath(kind, teamFilter, object?.id),
                   label: t('fields.title'),
                   priority: 60,
                 },
@@ -191,7 +205,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                   {/* One team is the whole directory: a select of one chooses nothing. */}
                   {!fixed && teams.length > 1 ? (
                     <Select aria-label={t('settings.team')} onChange={(event) => update('team', event.target.value)}
-                      size="compact" value={teamId}>
+                      size="compact" value={teamFilter}>
                       <option value="">{t('contacts.allTeams')}</option>
                       {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
                     </Select>
@@ -201,7 +215,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
               {failures.map((failure) => (
                 <Notice key={failure.teamId} tone="warning">
                   {teams.find((team) => team.id === failure.teamId)?.name}:{' '}
-                  {t(`fields.errors.${failure.status}`, { defaultValue: t('fields.loadFailed') })}
+                  {failureCopy(failure)}
                 </Notice>
               ))}
               {list.query.isError ? (
@@ -227,16 +241,20 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
           )}
         </div>
       </PageBody>
-      {!objectIndex && list.items.length > 0 ? <PageFooter><PaginationFooter
-                canNext={list.canNext}
-                canPrevious={list.canPrevious}
-                label={list.label}
-                onPageChange={list.onPageChange}
-                onPageSizeChange={list.onPageSizeChange}
-                page={list.page}
-                pageCount={list.pageCount}
-                pageSize={list.pageSize}
-              /></PageFooter> : null}
+      {!objectIndex && (list.items.length > 0 || list.canNext || list.canPrevious) ? (
+        <PageFooter>
+          <PaginationFooter
+            canNext={list.canNext}
+            canPrevious={list.canPrevious}
+            label={list.label}
+            onPageChange={list.onPageChange}
+            onPageSizeChange={list.onPageSizeChange}
+            page={list.page}
+            pageCount={list.pageCount}
+            pageSize={list.pageSize}
+          />
+        </PageFooter>
+      ) : null}
     </div>
   )
 }

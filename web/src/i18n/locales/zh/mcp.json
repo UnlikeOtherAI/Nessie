@@ -143,11 +143,14 @@
     "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business 和 Google Ads。",
     "supported": {
       "heading": "Nessie 支持的所有应用",
-      "body": "打开 <strong>Apps</strong>，选择 <strong>Verified by Nessie</strong>。在 <strong>Every app Nessie supports</strong> 中可以搜索 Nessie 连接的每一项服务；<strong>Load more</strong> 会显示列表的其余部分。<strong>Made by Nessie</strong> 表示由 Nessie 自己运行的应用，<strong>Built into Nessie</strong> 表示 Nessie 自带的连接器，<strong>Reviewed by Nessie</strong> 表示供应商自己的连接器：Nessie 已核实供应商公开发布了它以及登录方式，但尚未用真实账户试用。"
+      "body": "打开 <strong>Apps</strong>，选择 <strong>Verified by Nessie</strong>。在 <strong>Every app Nessie supports</strong> 中可以搜索 Nessie 连接的每一项服务；<strong>Load more</strong> 会显示列表的其余部分。<strong>Made by Nessie</strong> 表示由 Nessie 自己运行的应用，<strong>Built into Nessie</strong> 表示 Nessie 自带的连接器，<strong>Reviewed by Nessie</strong> 表示供应商自己的连接器：Nessie 已核实供应商公开发布了它以及登录方式，但尚未用真实账户试用。",
+      "audience": "连接应用时，选择谁可以使用该账号。选择“自定义”可添加人员、项目或所有项目。之后可以在应用的“账号”选项卡中修改访问权限。",
+      "accounts": "Odoo、Google Analytics、Stripe 和 Fermentea 都可以在一个团队中保存多个具名账号。连接时输入账号标签，例如“沙盒”或“正式”。每个账号在 <strong>Accounts</strong> 下都有 <strong>Basic tools</strong> 和 <strong>Full toolset</strong> 开关：Basic 为代理提供日常工具，Full 则加入服务文档中列出的所有操作。",
+      "required": "每位成员都要为每个必连应用连接自己的账号。团队管理员可以要求整个团队连接某个应用，组织管理员还可以对整个组织或某个项目提出此要求。登录或刷新页面后，点击每个必连应用旁的“连接”。优先级数字较小的排在前面。"
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
+      "purpose": "代理可以按你的账户权限读取、创建、更新和删除 Odoo 记录。每项更改都需要你批准。",
       "where": "打开 <strong>Apps</strong>，找到 <strong>Verified by Nessie</strong> 货架并选择 <strong>Odoo</strong>。查看详情，选择谁可以使用此连接，然后确认 <strong>Connect Odoo</strong>。",
       "before": "请使用具有外部 API 访问权限的 Odoo 19 或更高版本。Odoo Online 需要 Custom 套餐。在 <strong>Preferences → Account Security → New API Key</strong> 中创建 API 密钥。请参阅 <odooApi>Odoo 外部 JSON-2 API 指南</odooApi>。准备好 Odoo 网站的 HTTPS 地址。仅当服务器需要时才填写数据库名称。",
       "steps": [
@@ -155,7 +158,7 @@
         "对于项目或频道连接，请选择 <strong>Shared key</strong>，这样获得访问权限的代理才能使用。<strong>Personal key</strong> 仅适用于代表你运行的任务。输入 Odoo 网站的 HTTPS 地址、可选的数据库名称和 API 密钥，然后选择 <strong>Save key</strong>。",
         "Nessie 检查连接后，即可供你选择的对象使用。"
       ],
-      "goodToKnow": "只能在已遮蔽的输入框中填写 API 密钥，切勿在对话中发送。代理可根据 Odoo 账号的权限读取联系人、产品和销售订单等记录，但不能更改 Odoo 记录。在 <strong>Accounts</strong> 中可以重新连接、刷新或断开账号。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。"
+      "goodToKnow": "只能在已遮蔽的输入框中填写 API 密钥，切勿在对话中发送。在 <strong>Accounts</strong> 中可以重新连接、刷新或断开账号。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。"
     },
     "google": {
       "heading": "Google：Gmail、Calendar、Drive、Docs、Sheets 和 Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "连接 Google Analytics 4 后，代理可以读取媒体资源详情、报告和实时活动。Nessie 仅请求只读权限。",
+      "purpose": "读取 GA4 报告并管理媒体资源、数据流、关键事件和自定义定义。",
       "where": "打开 <strong>Apps</strong>，找到 <strong>Verified by Nessie</strong> 货架并选择 <strong>Google Analytics</strong>。查看详情，选择谁可以使用此连接，然后确认 <strong>Connect Google Analytics</strong>。",
       "before": "使用有权读取所需 GA4 媒体资源的 Google 账号登录。如果无法登录，请联系 Nessie 管理员配置 Google Analytics 连接。",
       "steps": [
-        "登录 Google 并批准 Google Analytics 只读访问权限。",
+        "登录 Google 并检查权限。如需编辑，请重新连接原有的只读账户。",
         "Nessie 检查连接后，即可供你选择的对象使用。"
       ],
-      "goodToKnow": "此连接不能更改 Analytics 设置或数据。在 <strong>Accounts</strong> 中可以刷新访问权限或断开连接。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。 项目或频道连接不会共享你的 Google 登录信息；每位在运行中使用该连接的人都必须连接自己的 Google 账号。"
+      "goodToKnow": "在 <strong>Accounts</strong> 中可以刷新访问权限或断开连接。 除非拒绝访问，否则个人连接可供你运行中的代理使用。对于项目或频道连接，请在 <strong>Agents with access</strong> 中向每个代理授予访问权限。 项目或频道连接不会共享你的 Google 登录信息；每位在运行中使用该连接的人都必须连接自己的 Google 账号。"
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
       ],
       "goodToKnow": "代理无法更改广告系列、出价或预算，Google 会应用登录帐号的权限。说明你想看的日期和广告系列，例如过去 30 天每个广告系列的点击次数和费用。"
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "在应用中打开 Stripe，添加受限密钥。要在 Stripe 中创建，请打开 <strong>Developers → API keys → Create secret key</strong>，选择 <strong>Sharing with a third-party service</strong> 并设置其权限。每次更改（包括退款）都需要你在 Nessie 中批准。Nessie 使用正式环境密钥时只读，因此请使用沙盒密钥进行更改。"
     }
   }
 }

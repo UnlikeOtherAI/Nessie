@@ -28,7 +28,7 @@ const fixture = async (admittedTeamId: string) => {
   const secretRefs: string[] = []
   let transactions = 0
   const connectorModels = {
-    mcpServerInstance: { findFirst: async () => instance, findUnique: async () => instance },
+    mcpServerInstance: { findMany: async () => [], findFirst: async () => instance, findUnique: async () => instance },
     mcpCatalogEntry: { findFirst: async () => catalog },
     mcpServerCredentialOverride: { findUnique: async (args: { where: {
       instanceId_principalType_principalId: { instanceId: string; principalType: string; principalId: string }

@@ -143,11 +143,14 @@
     "intro": "Nessie ofrece conectores oficiales para algunos servicios. Puedes encontrarlos y gestionarlos en <strong>Apps</strong>; estos pasos cubren Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business y Google Ads.",
     "supported": {
       "heading": "Todas las aplicaciones que admite Nessie",
-      "body": "Abre <strong>Apps</strong> y elige <strong>Verificada por Nessie</strong>. En <strong>Todas las aplicaciones que admite Nessie</strong> puedes buscar cualquier servicio que conecta Nessie; <strong>Cargar más</strong> muestra el resto de la lista. <strong>Creada por Nessie</strong> indica una aplicación que Nessie ejecuta por sí mismo, <strong>Integrada en Nessie</strong> uno de los conectores propios de Nessie y <strong>Revisada por Nessie</strong> el conector propio de un proveedor: Nessie comprobó que el proveedor lo publica y cómo se inicia sesión, pero no lo ha probado con una cuenta real."
+      "body": "Abre <strong>Apps</strong> y elige <strong>Verificada por Nessie</strong>. En <strong>Todas las aplicaciones que admite Nessie</strong> puedes buscar cualquier servicio que conecta Nessie; <strong>Cargar más</strong> muestra el resto de la lista. <strong>Creada por Nessie</strong> indica una aplicación que Nessie ejecuta por sí mismo, <strong>Integrada en Nessie</strong> uno de los conectores propios de Nessie y <strong>Revisada por Nessie</strong> el conector propio de un proveedor: Nessie comprobó que el proveedor lo publica y cómo se inicia sesión, pero no lo ha probado con una cuenta real.",
+      "audience": "Al conectar una aplicación, elige quién puede usar la cuenta. La opción personalizada permite añadir personas, proyectos o todos los proyectos. Puedes cambiar el acceso más adelante en la pestaña de cuentas de la aplicación.",
+      "accounts": "Odoo, Google Analytics, Stripe y Fermentea pueden tener varias cuentas con nombre en un mismo equipo. Al conectar, introduce una etiqueta de cuenta, como Pruebas o Producción. Cada cuenta tiene un interruptor <strong>Herramientas básicas</strong> y <strong>Todas las herramientas</strong> en <strong>Cuentas</strong>: la primera da a los agentes las herramientas del día a día y la segunda añade todas las operaciones que documenta el servicio.",
+      "required": "Cada miembro conecta una cuenta personal a cada aplicación obligatoria. Los administradores del equipo pueden exigir una aplicación al equipo. Los de la organización también pueden exigirla a toda la organización o a un proyecto. Al iniciar sesión o actualizar la página, selecciona Conectar junto a cada aplicación obligatoria. Los números de prioridad más bajos aparecen primero."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Conecta una cuenta de Odoo para que un agente pueda leer registros como contactos, productos y pedidos de venta. La conexión es de solo lectura y el acceso depende de los permisos de la cuenta de Odoo.",
+      "purpose": "Los agentes pueden leer, crear, modificar y eliminar registros de Odoo con los permisos de tu cuenta. Tú apruebas cada cambio.",
       "where": "Abre <strong>Apps</strong>, busca la sección <strong>Verificada por Nessie</strong> y selecciona <strong>Odoo</strong>. Revisa los detalles, elige quién puede usar la conexión y confirma <strong>Conectar Odoo</strong>.",
       "before": "Usa Odoo 19 o posterior con acceso a la API externa. Odoo Online requiere un plan Custom. Crea una clave de API en <strong>Preferences → Account Security → New API Key</strong>. Consulta la <odooApi>guía de Odoo para la API JSON-2 externa</odooApi>. Ten a mano la dirección HTTPS de tu sitio de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere.",
       "steps": [
@@ -155,7 +158,7 @@
         "Para una conexión de proyecto o canal, elige <strong>Clave compartida</strong> para que puedan usarla los agentes con acceso concedido. Una <strong>Clave personal</strong> solo funciona en ejecuciones en tu nombre. Introduce la dirección HTTPS de tu sitio de Odoo, el nombre opcional de la base de datos y la clave de API; después, selecciona <strong>Guardar clave</strong>.",
         "Cuando Nessie compruebe la conexión, estará lista para el público que hayas elegido."
       ],
-      "goodToKnow": "Introduce la clave de API solo en el campo enmascarado, nunca en una conversación. Los agentes pueden leer registros como contactos, productos y pedidos de venta según los permisos de la cuenta de Odoo, pero no pueden cambiar registros. En <strong>Cuentas</strong> puedes volver a conectar, actualizar o desconectar la cuenta. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>."
+      "goodToKnow": "Introduce la clave de API solo en el campo enmascarado, nunca en una conversación. En <strong>Cuentas</strong> puedes volver a conectar, actualizar o desconectar la cuenta. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Documentos, Hojas de cálculo y Presentaciones",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Conecta Google Analytics 4 para que un agente pueda leer detalles de propiedades, informes y actividad en tiempo real. Nessie solicita acceso de solo lectura.",
+      "purpose": "Consulta informes de GA4 y administra propiedades, flujos de datos, eventos clave y definiciones personalizadas.",
       "where": "Abre <strong>Apps</strong>, busca la sección <strong>Verificada por Nessie</strong> y selecciona <strong>Google Analytics</strong>. Revisa los detalles, elige quién puede usar la conexión y confirma <strong>Conectar Google Analytics</strong>.",
       "before": "Inicia sesión con una cuenta de Google que pueda leer las propiedades de GA4 que necesitas. Si no está disponible el inicio de sesión, pide al administrador de Nessie que configure la conexión de Google Analytics.",
       "steps": [
-        "Inicia sesión en Google y aprueba el acceso de solo lectura a Google Analytics.",
+        "Inicia sesión en Google y revisa los permisos. Vuelve a conectar una cuenta de solo lectura para permitir cambios.",
         "Cuando Nessie compruebe la conexión, estará lista para el público que hayas elegido."
       ],
-      "goodToKnow": "La conexión no puede cambiar la configuración ni los datos de Analytics. En <strong>Cuentas</strong> puedes actualizar el acceso o desconectarla. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>. Una conexión de proyecto o canal no comparte tu inicio de sesión de Google; cada persona cuyas ejecuciones la utilicen debe conectar su propia cuenta de Google."
+      "goodToKnow": "En <strong>Cuentas</strong> puedes actualizar el acceso o desconectarla. Una conexión personal está disponible para los agentes de tus ejecuciones, salvo que se les deniegue el acceso. Para una conexión de proyecto o canal, concede acceso a cada agente en <strong>Agentes con acceso</strong>. Una conexión de proyecto o canal no comparte tu inicio de sesión de Google; cada persona cuyas ejecuciones la utilicen debe conectar su propia cuenta de Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Inicia sesión en la ventana que se abre y permite el acceso. Cuando vuelvas a Nessie, la conexión estará lista."
       ],
       "goodToKnow": "Los agentes no pueden cambiar una campaña, una puja ni un presupuesto, y Google aplica los permisos de la cuenta que inició sesión. Indica las fechas y campañas que te interesan, por ejemplo clics y coste por campaña en los últimos 30 días."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "En Aplicaciones, abre Stripe y añade una clave restringida. Para crearla en Stripe, abre <strong>Developers → API keys → Create secret key</strong>, elige <strong>Sharing with a third-party service</strong> y define sus permisos. Nessie te pide que apruebes cada cambio, incluidos los reembolsos. Con una clave de producción Nessie solo lee, así que usa una clave del entorno de pruebas para hacer cambios."
     }
   }
 }

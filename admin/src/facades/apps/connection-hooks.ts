@@ -19,6 +19,27 @@ export const useDisconnectAppConnection = () => {
   })
 }
 
+export function useSetAppAudience() {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; scopeType: 'user' | 'team' | 'channel' | 'project' | 'custom'
+      scopeId?: string; customAudience?: import('@nessie/schemas').AppCustomAudience }) =>
+      api.put('/api/app-connections/' + encodeURIComponent(id) + '/audience', body),
+    onSuccess: () => client.invalidateQueries({ queryKey: APPS_QUERY_KEY }),
+  })
+}
+
+export const useSetAppToolset = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, full }: { id: string; full: boolean }) =>
+      apiClient.post(`/api/app-connections/${encodeURIComponent(id)}/toolset`, { full }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY }),
+  })
+}
+
 /** Start the existing account's sign-in again; this never creates another row. */
 export const useReconnectAppConnection = () => {
   const apiClient = useApiClient()

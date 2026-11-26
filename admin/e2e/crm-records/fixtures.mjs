@@ -52,7 +52,7 @@ const linkedContacts = (base, provider, objectId, count) => {
   ].slice(0, count)
 }
 
-export const createCrmFixture = (provider) => {
+export const createCrmFixture = (provider, { businessCount = 0 } = {}) => {
   const base = createCommsFixtures()
   const calls = []
   let revision = 1
@@ -105,6 +105,11 @@ export const createCrmFixture = (provider) => {
       values: { name: 'Harbour Office', kind: 'office' }, redactedKeys: [],
     },
   }
+  const directoryBusinesses = Array.from({ length: businessCount }, (_, index) => {
+    const number = String(index + 1).padStart(3, '0')
+    const name = `Example Business ${number}`
+    return { id: `business-${number}`, displayName: name, version: '1', values: { name }, redactedKeys: [] }
+  })
   const schema = (kind, routeKind = kind) => ({
     kind: routeKind,
     provider,
@@ -269,6 +274,24 @@ export const createCrmFixture = (provider) => {
       }
       const operation = parts[7]
       if (!fields[kind]) return route.fulfill({ status: 404, body: '{}' })
+      if (parts.length === 5 && kind === 'businesses' && businessCount) {
+        const teamId = url.searchParams.get('teamId')
+        const cursor = url.searchParams.get('cursor')
+        if (cursor && !teamId) return route.fulfill({ status: 400, body: '{}' })
+        if (teamId && teamId !== base.ids.team) return json(route, { records: [], scopes: [], nextCursor: null })
+        const search = (url.searchParams.get('query') ?? '').toLowerCase()
+        const limit = Number(url.searchParams.get('limit') ?? 25)
+        const from = Number(cursor?.split(':')[1] ?? 0)
+        const matching = url.searchParams.get('recordState') === 'deleted' ? []
+          : directoryBusinesses.filter((record) => record.displayName.toLowerCase().includes(search))
+        const nextCursor = from + limit < matching.length ? `businesses:${from + limit}` : null
+        return json(route, {
+          records: matching.slice(from, from + limit).map((record) => ({ ...record, provider, teamId: base.ids.team,
+            objectId: objectIds.businesses, authorityId: 'fixture-authority', authorityVersion: String(revision) })),
+          scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor }],
+          nextCursor: teamId ? nextCursor : null,
+        })
+      }
       if (parts.length === 5)
         return json(route, {
           records: records[kind].displayName.toLowerCase().includes(

@@ -187,7 +187,7 @@ export type AppPresentationContext = {
  * which is what stops the grid re-asking on every paint.
  */
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
-  appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
+  (row.appSource === 'nessie' && row.nessieAppKind) || appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
 
 const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields' | 'fieldsBeforeConnect'> => {
   const { fields, remoteAddress } = connectionFieldSetOfTransport(transport)

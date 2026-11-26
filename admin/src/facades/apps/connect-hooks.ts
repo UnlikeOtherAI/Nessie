@@ -56,6 +56,8 @@ import { useReconnectAppConnection, useSaveOwnAppClient } from './connection-hoo
  */
 
 export type AppConnectScope = {
+  customAudience?: import('@nessie/schemas').AppCustomAudience
+  accountLabel?: string
   /** Absent for `user` scope, where the server resolves the caller. */
   scopeId?: string
   scopeType: McpServerScopeType
@@ -139,6 +141,8 @@ export const useConnectApp = (slug: string) => {
     mutationFn: (scope: AppConnectScope) => {
       const body = {
         scopeType: scope.scopeType,
+        ...(scope.customAudience ? { customAudience: scope.customAudience } : {}),
+        ...(scope.accountLabel ? { accountLabel: scope.accountLabel } : {}),
         ...(scope.scopeId ? { scopeId: scope.scopeId } : {}),
         ...(scope.connectionFields ? { connectionFields: scope.connectionFields } : {}),
       }

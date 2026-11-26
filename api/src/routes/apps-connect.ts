@@ -4,6 +4,8 @@ import {
   APP_CONNECT_ERROR_CODES,
   AppConnectError,
   connectApp,
+  setAppConnectionToolset,
+  setAppConnectionAudience,
   createMcpSecretResolver,
   createPgOAuthStateStore,
   createPgSecretStore,
@@ -25,7 +27,7 @@ import {
   AppConnectionRequestClientSchema,
   ConnectionFieldInputSchema,
   isHttpUrl,
-  McpServerScopeTypeSchema,
+  AppCustomAudienceSchema, McpServerScopeTypeSchema,
   type AuthorizedActionContext,
   type McpServerScopeType,
 } from '@nessie/schemas'
@@ -63,9 +65,11 @@ import type { RouteDeps } from './types.js'
 const ConnectBodySchema = z
   .object({
     scopeType: McpServerScopeTypeSchema,
+    customAudience: AppCustomAudienceSchema.optional(),
     // Optional because user and organisation scopes are implied by the caller;
     // channel, project, and team scopes name their explicit target.
     scopeId: z.string().uuid().optional(),
+    accountLabel: z.string().trim().min(1).max(80).regex(/^[^\x00-\x1f\x7f]+$/).optional(),
     // Where a sign-in happens, for an app at the customer's own address.
     connectionFields: ConnectionFieldInputSchema.optional(),
   })
@@ -121,6 +125,10 @@ const resolveScopeId = (
   scopeType: McpServerScopeType,
   provided: string | undefined,
 ): string | null => {
+  if (scopeType === 'team') {
+    const selected = actorContext.tenant.teamId
+    return selected && (!provided || provided === selected) ? selected : null
+  }
   if (provided) return provided
   if (scopeType === 'user') return actorContext.actor.actorId
   if (scopeType === 'organization') return actorContext.tenant.organizationId
@@ -273,6 +281,8 @@ export const registerAppsConnectRoutes = (
         ...ctx, oauth: { ...ctx.oauth, connectionFields: body.connectionFields },
       }, {
         identifier: params.slug,
+        ...(body.customAudience ? { customAudience: body.customAudience } : {}),
+        ...(body.accountLabel ? { accountLabel: body.accountLabel } : {}),
         scopeType: body.scopeType,
         scopeId,
       })
@@ -414,6 +424,42 @@ export const registerAppsConnectRoutes = (
         metadata: { status: outcome.status, ownClient: true },
       })
       return createApiResponse(withRedirectUri(request, outcome))
+    } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.put('/api/app-connections/:id/audience', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    const body = parseInput(z.object({ scopeType: z.enum(['user', 'team', 'project', 'channel', 'custom']),
+      scopeId: z.string().uuid().optional(), customAudience: AppCustomAudienceSchema.optional(),
+    }).strict(), request.body, reply)
+    if (!params || !body) return reply
+    try {
+      const result = await setAppConnectionAudience(prisma, actor, params.id, body)
+      return createApiResponse(result)
+    } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
+        return sendApiError(reply, 409, 'CONFLICT', 'An account with this label already exists for this audience.')
+      }
+      throw error
+    }
+  })
+
+  app.post('/api/app-connections/:id/toolset', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    const body = params && parseInput(z.object({ full: z.boolean() }).strict(), request.body, reply)
+    if (!params || !body) return reply
+    const ctx = buildAppConnectContext(request, reply, actorContext, deps)
+    if (!ctx) return reply
+    try {
+      return createApiResponse(await setAppConnectionToolset(ctx, params.id, body.full))
     } catch (error) {
       if (sendAppsConnectError(reply, error)) return reply
       throw error

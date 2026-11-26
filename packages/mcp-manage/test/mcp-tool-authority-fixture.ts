@@ -35,6 +35,7 @@ export const mcpOriginalAuthorityFixture = async (answer: () => Promise<Response
     $queryRaw: async () => [custody()],
     projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
     channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
+    mcpServerInstance: { findMany: async () => [] },
   } as unknown as PrismaClient
   const admission = createUoaHumanAdmission(prisma, { settings,
     assuranceResolver: createUoaAssuranceResolver(prisma, 'mcp-original-proof-fixture'),

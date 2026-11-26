@@ -19,11 +19,14 @@ export const withGitHubCiConnection = async <T>(ctx: Context, read?: (call: GitH
   const candidates = await ctx.prisma.mcpCatalogEntry.findMany({
     where: { AND: [storeCatalogWhere(ctx.actor), { OR: [
       { name: 'github' }, { registryName: 'io.github.github/github-mcp-server' },
+      { name: 'nessie-github', organizationId: null, nessieAppKind: 'connector', nessieAppRetiredAt: null },
     ] }] }, select: { id: true }, orderBy: { id: 'asc' },
   })
   const apps = await Promise.all(candidates.map(entry => getStoreApp(ctx.prisma, ctx.actor, entry.id)))
   const app = apps.find(entry => entry?.connections.some(item => item.status === 'connected'))
-    ?? apps.find(entry => entry?.connections.length) ?? apps.find(entry => entry !== null)
+    ?? apps.find(entry => entry?.connections.length)
+    ?? apps.find(entry => entry?.nessieApp === 'connector' && entry.availableForNewConnections)
+    ?? apps.find(entry => entry !== null)
   const connection: GitHubCiConnection = {
     preferenceScope: [ctx.actor.tenant.organizationId, ctx.actor.tenant.teamId, ctx.actor.actor.actorId].join(':'),
     appPath: app ? '/admin/apps/' + encodeURIComponent(app.slug ?? app.id)

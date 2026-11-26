@@ -1,44 +1,36 @@
 {
   "catalogId": "85f03a95-58ce-48db-848d-c8728e24ec85",
   "slug": "stripe",
-  "kind": "connector",
-  "name": "nessie-stripe",
-  "metadata": {
-    "name": "stripe",
+  "kind": "first_party",
+  "provider": "stripe",
+  "sourceUrl": "https://docs.stripe.com/api",
+  "auth": {
+    "method": "api_key",
+    "headerName": "Authorization",
+    "valuePrefix": "Bearer "
+  },
+  "listing": {
+    "name": "nessie-stripe",
     "displayName": "Stripe",
-    "description": "Read and change Stripe customers, payments, invoices, subscriptions and products, and search Stripe docs.",
     "vendor": "Stripe",
+    "shortDescription": "Read live Stripe data and approve sandbox changes to customers, products, invoices, subscriptions, payments and refunds.",
+    "longDescription": "In Stripe, open Developers → API keys → Create secret key and choose Sharing with a third-party service. Grant Account read access for the connection check. For live data, grant read access only: Nessie blocks all live changes. For a sandbox, grant write access to what you want to change. Each change needs your approval in Nessie.",
     "websiteUrl": "https://stripe.com",
-    "repositoryUrl": null,
-    "documentationUrl": "https://docs.stripe.com/mcp",
-    "categories": [
-      "finance",
+    "primaryCategory": "finance",
+    "secondaryCategories": [
       "commerce"
     ],
-    "tags": []
-  },
-  "remotes": [
-    {
-      "id": "primary",
-      "transport": "http",
-      "url": "https://mcp.stripe.com",
-      "auth": {
-        "method": "oauth2",
-        "headerName": null,
-        "valuePrefix": null,
-        "hint": "Sign in with your Stripe account and choose the accounts and permissions.",
-        "scopes": []
-      },
-      "version": null
-    }
-  ],
-  "listing": {
-    "longDescription": "Sign in with your Stripe account and choose the accounts and permissions.",
+    "tags": [
+      "payments",
+      "billing",
+      "subscriptions"
+    ],
     "aliases": [
       "stripe",
       "payments",
       "invoices",
-      "subscriptions"
+      "subscriptions",
+      "stripe restricted key"
     ]
   }
 }

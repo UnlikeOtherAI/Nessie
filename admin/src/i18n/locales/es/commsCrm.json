@@ -449,6 +449,11 @@
       "CRM_DELETE_RESTRICTED": "Los registros vinculados impiden la eliminación. Revise las relaciones antes de intentarlo de nuevo.",
       "CRM_RESTORE_CONFLICT": "El registro o sus enlaces entran en conflicto con los datos actuales del CRM. Resuelva el conflicto antes de restaurar."
     },
+    "memberErrors": {
+      "CRM_MODEL_UNCONFIGURED": "El CRM de este equipo aún no está configurado para este tipo de registro. Pide a un propietario o administrador del equipo que abra Clientes; la configuración se completará automáticamente.",
+      "CRM_MAPPING_INVALID": "Los tipos de registro o los campos guardados en la configuración CRM de este equipo no coinciden con su esquema actual. Un propietario o administrador del equipo debe revisar la configuración.",
+      "CRM_MODEL_CONFLICT": "La configuración CRM de este equipo entra en conflicto con los tipos de registro o los campos existentes. Un propietario o administrador del equipo debe revisar la configuración."
+    },
     "addValue": "Añadir valor",
     "remove": "Quitar",
     "removeValue": "Quitar valor {{number}}",

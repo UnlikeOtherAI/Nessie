@@ -449,6 +449,11 @@
       "CRM_DELETE_RESTRICTED": "I record collegati impediscono l’eliminazione. Controlla le relazioni prima di riprovare.",
       "CRM_RESTORE_CONFLICT": "Il record o i suoi collegamenti sono in conflitto con i dati attuali del CRM. Risolvi il conflitto prima del ripristino."
     },
+    "memberErrors": {
+      "CRM_MODEL_UNCONFIGURED": "Il CRM di questo team non è ancora configurato per questo tipo di record. Chiedi a un proprietario o amministratore del team di aprire Clienti: la configurazione verrà poi completata automaticamente.",
+      "CRM_MAPPING_INVALID": "I tipi di record o i campi salvati nella configurazione CRM di questo team non corrispondono allo schema attuale. Un proprietario o amministratore del team deve verificare la configurazione.",
+      "CRM_MODEL_CONFLICT": "La configurazione CRM di questo team è in conflitto con i tipi di record o i campi esistenti. Un proprietario o amministratore del team deve verificare la configurazione."
+    },
     "addValue": "Aggiungi valore",
     "remove": "Rimuovi",
     "removeValue": "Rimuovi valore {{number}}",

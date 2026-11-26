@@ -143,11 +143,14 @@
     "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business en Google Ads.",
     "supported": {
       "heading": "Elke app die Nessie ondersteunt",
-      "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd."
+      "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd.",
+      "audience": "Kies bij het verbinden van een app wie het account mag gebruiken. Met een aangepaste selectie kun je personen, projecten of alle projecten toevoegen. Je kunt de toegang later wijzigen op het tabblad Accounts van de app.",
+      "accounts": "Odoo, Google Analytics, Stripe en Fermentea kunnen elk meerdere benoemde accounts in één team hebben. Voer bij het verbinden een accountlabel in, zoals Sandbox of Live. Elk account heeft onder <strong>Accounts</strong> een schakelaar voor <strong>Basic tools</strong> en <strong>Full toolset</strong>: Basic geeft agenten de dagelijkse hulpmiddelen en Full voegt elke bewerking toe die de dienst documenteert.",
+      "required": "Elk lid verbindt een eigen account met elke verplichte app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen dit ook doen voor de organisatie of een project. Kies na het aanmelden of vernieuwen van de pagina Verbinden naast elke verplichte app. Lagere prioriteitsnummers komen eerst."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Koppel een Odoo-account zodat een agent records zoals contacten, producten en verkooporders kan lezen. De verbinding is alleen-lezen en de toegang volgt de rechten van het Odoo-account.",
+      "purpose": "Agenten kunnen Odoo-records lezen, aanmaken, wijzigen en verwijderen met de rechten van je account. Je geeft voor elke wijziging toestemming.",
       "where": "Open <strong>Apps</strong>, zoek de plank <strong>Verified by Nessie</strong> en kies <strong>Odoo</strong>. Bekijk de details, kies wie de verbinding mag gebruiken en bevestig <strong>Connect Odoo</strong>.",
       "before": "Gebruik Odoo 19 of hoger met toegang tot de externe API. Voor Odoo Online is een Custom-abonnement nodig. Maak een API-sleutel via <strong>Preferences → Account Security → New API Key</strong>. Bekijk de <odooApi>Odoo-handleiding voor de externe JSON-2-API</odooApi>. Houd het HTTPS-adres van je Odoo-website bij de hand. Voeg de databasenaam alleen toe als je server die nodig heeft.",
       "steps": [
@@ -155,7 +158,7 @@
         "Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang de sleutel kunnen gebruiken. <strong>Personal key</strong> werkt alleen in runs namens jou. Voer het HTTPS-adres van je Odoo-website, eventueel de databasenaam en de API-sleutel in. Kies daarna <strong>Save key</strong>.",
         "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
       ],
-      "goodToKnow": "Voer de API-sleutel alleen in het gemaskeerde veld in, nooit in een gesprek. Agents kunnen records zoals contacten, producten en verkooporders lezen volgens de rechten van het Odoo-account, maar kunnen Odoo-records niet wijzigen. Bij <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>."
+      "goodToKnow": "Voer de API-sleutel alleen in het gemaskeerde veld in, nooit in een gesprek. Bij <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets en Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Koppel Google Analytics 4 zodat een agent propertygegevens, rapporten en realtime activiteit kan lezen. Nessie vraagt alleen-lezen toegang.",
+      "purpose": "Lees GA4-rapporten en beheer property's, gegevensstreams, belangrijke gebeurtenissen en aangepaste definities.",
       "where": "Open <strong>Apps</strong>, zoek de plank <strong>Verified by Nessie</strong> en kies <strong>Google Analytics</strong>. Bekijk de details, kies wie de verbinding mag gebruiken en bevestig <strong>Connect Google Analytics</strong>.",
       "before": "Meld je aan met een Google-account dat de benodigde GA4-properties kan lezen. Is aanmelden niet beschikbaar, vraag dan je Nessie-beheerder de Google Analytics-verbinding in te stellen.",
       "steps": [
-        "Meld je aan bij Google en geef alleen-lezen toegang tot Google Analytics.",
+        "Log in bij Google en controleer de rechten. Koppel een alleen-lezenaccount opnieuw om wijzigingen toe te staan.",
         "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
       ],
-      "goodToKnow": "De verbinding kan Analytics-instellingen of -gegevens niet wijzigen. Bij <strong>Accounts</strong> kun je de toegang vernieuwen of de verbinding verbreken. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>. Een project- of kanaalverbinding deelt je Google-aanmelding niet. Iedereen wiens runs de verbinding gebruiken, moet het eigen Google-account koppelen."
+      "goodToKnow": "Bij <strong>Accounts</strong> kun je de toegang vernieuwen of de verbinding verbreken. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>. Een project- of kanaalverbinding deelt je Google-aanmelding niet. Iedereen wiens runs de verbinding gebruiken, moet het eigen Google-account koppelen."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
       ],
       "goodToKnow": "Agents kunnen geen campagne, bod of budget wijzigen, en Google past de rechten toe van het account dat is ingelogd. Zeg welke datums en campagnes je bedoelt, bijvoorbeeld klikken en kosten per campagne over de afgelopen 30 dagen."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Open Stripe onder Apps en voeg een beperkte sleutel toe. Om er een in Stripe te maken, open je <strong>Developers → API keys → Create secret key</strong>, kies je <strong>Sharing with a third-party service</strong> en stel je de rechten in. Nessie vraagt voor elke wijziging om goedkeuring, ook voor terugbetalingen. Met een live-sleutel leest Nessie alleen, gebruik dus een sandboxsleutel voor wijzigingen."
     }
   }
 }
