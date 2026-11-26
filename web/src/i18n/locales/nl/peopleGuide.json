@@ -42,6 +42,7 @@
         "Kies de persoon of druk op <strong>Uitnodiging versturen</strong>. Iemand die al in je organisatie zit, sluit meteen aan bij het team. Iemand die nieuw is, krijgt een e-mail met een link om lid te worden."
       ],
       "after": [
+        "Open de teamkiezer om een ontvangen uitnodiging te accepteren of af te wijzen.",
         "Een uitnodiging blijft staan onder <strong>Openstaande uitnodigingen</strong> tot ze is geaccepteerd. Open haar daar om op <strong>Opnieuw versturen</strong> of <strong>Uitnodiging annuleren</strong> te drukken.",
         "Een nieuwe persoon heeft een betaalde plek nodig. Zie <billing>Plaatsen en uitnodigingen</billing>."
       ]

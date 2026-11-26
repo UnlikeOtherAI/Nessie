@@ -10,7 +10,7 @@ import { useAuthProviders } from '../../facades/auth/hooks'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import { teamsAcrossAccounts, teamsFromMe } from '../../lib/teams'
 import { useTeamAvatarRevision } from '../../facades/team/hooks'
-import { useAcceptTeamInvitation } from '../../facades/team/invitations'
+import { useAcceptTeamInvitation, useDeclineTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/shared/TeamAvatar'
 import { startExternalSignIn } from '../../lib/external-auth'
 import { isReactNativeWebView, nativeTeamInterface, readNativeShellInfo } from '../../lib/native-shell'
@@ -79,6 +79,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const { data: organization } = useCurrentOrganization()
   const avatarRevision = useTeamAvatarRevision()
   const { signInTheme, brand } = useTheme()
+  const declineInvitation = useDeclineTeamInvitation()
   const acceptInvitation = useAcceptTeamInvitation()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const nativeAnchorRef = useRef<HTMLDivElement>(null)
@@ -87,6 +88,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     && (variant === 'native-bridge' || (variant === 'mobile-header' && nativeShell.platform === 'android'))
   const { close, isOpen: open, toggle } = useTransientMenu(nativePicker)
   const creationMenu = useTransientMenu()
+  const invitationInFlight = useRef(false)
   const [busyInviteId, setBusyInviteId] = useState<string | null>(null)
   const [nativeAnchorLeft, setNativeAnchorLeft] = useState(8)
   const [createOpen, setCreateOpen] = useState(false)
@@ -163,23 +165,31 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     if (busyTeamKey === null && busyInviteId === null) close()
   }
 
-  const handleAcceptInvitation = async (
-    invite: UoaPendingTeamInvite,
+  const handleInvitation = async (
+    invite: UoaPendingTeamInvite, action: 'accept' | 'decline',
   ): Promise<void> => {
+    if (invitationInFlight.current || busyTeamKey !== null) return
     if (sessionMode === 'imported') {
       setSwitchError(importedSessionScopeMessage())
       return
     }
     setSwitchError(null)
+    invitationInFlight.current = true
     setBusyInviteId(invite.inviteId)
     try {
-      await acceptInvitation.mutateAsync(invite)
-      close()
+      if (action === 'accept') {
+        await acceptInvitation.mutateAsync(invite)
+        close()
+      } else {
+        await declineInvitation.mutateAsync(invite)
+        await refreshSession()
+      }
     } catch (error) {
       setSwitchError(
-        formErrorMessage(error, t('teams.acceptFailed')),
+        formErrorMessage(error, action === 'accept' ? t('teams.acceptFailed') : t('teams.declineFailed')),
       )
     } finally {
+      invitationInFlight.current = false
       setBusyInviteId(null)
     }
   }
@@ -350,7 +360,8 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         busyTeamKey={busyTeamKey}
         error={switchError}
         invitations={invitations}
-        onAcceptInvitation={(invite) => void handleAcceptInvitation(invite)}
+        onAcceptInvitation={(invite) => void handleInvitation(invite, 'accept')}
+        onDeclineInvitation={(invite) => void handleInvitation(invite, 'decline')}
         onAddTeam={handleAddTeam}
         onClose={closeMenu}
         onSelect={(team) => void handleSelect(team)}

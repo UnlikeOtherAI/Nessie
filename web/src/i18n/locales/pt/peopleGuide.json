@@ -42,6 +42,7 @@
         "Escolha a pessoa ou carregue em <strong>Enviar convite</strong>. Quem já está na sua organização entra logo na equipa. Quem é novo recebe um email com uma ligação para entrar."
       ],
       "after": [
+        "Abra o seletor de equipas para aceitar ou recusar um convite que tenha recebido.",
         "Um convite fica em <strong>Convites pendentes</strong> até ser aceite. Abra-o aí para carregar em <strong>Reenviar</strong> ou <strong>Cancelar convite</strong>.",
         "Uma pessoa nova precisa de um lugar pago. Veja <billing>Lugares e convites</billing>."
       ]

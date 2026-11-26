@@ -62,16 +62,23 @@ private struct TeamPickerSheet: View {
           if !model.invitations.isEmpty {
             Section(model.invitationsTitle) {
               ForEach(model.invitations, id: \.id) { row in
-                HStack {
+                VStack(alignment: .leading, spacing: 8) {
                   TeamPickerLabel(row: row)
-                  Spacer()
-                  Button { send(current, row.id) } label: {
-                    Text(row.busy ? model.acceptingLabel : model.acceptLabel)
-                      .foregroundStyle(palette.contentOnAccent)
+                  HStack {
+                    Button { send(current, row.id) } label: {
+                      Text(model.acceptLabel).foregroundStyle(palette.contentOnAccent)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(palette.contentAccent)
+                    .accessibilityLabel([model.acceptLabel, row.title].joined(separator: ", "))
+                    if let decline = model.declineLabel {
+                      Button(decline) { send(current, "decline/" + row.id) }
+                        .buttonStyle(.bordered)
+                        .foregroundStyle(palette.text)
+                        .accessibilityLabel([decline, row.title].joined(separator: ", "))
+                    }
+                    if row.busy { ProgressView().tint(palette.textMuted) }
                   }
-                  .buttonStyle(.borderedProminent)
-                  .tint(palette.contentAccent)
-                  .accessibilityLabel([model.acceptLabel, row.title].joined(separator: ", "))
                 }
                 .listRowBackground(palette.surface)
                 .listRowSeparatorTint(palette.divider)

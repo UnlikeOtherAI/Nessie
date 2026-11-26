@@ -136,6 +136,7 @@ export type TeamPicker = {
   invitationsTitle: string
   invitations: TeamPickerRow[]
   acceptLabel: string
+  declineLabel?: string
   acceptingLabel: string
   addLabel?: string
   error?: string

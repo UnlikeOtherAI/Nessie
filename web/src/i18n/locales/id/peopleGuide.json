@@ -42,6 +42,7 @@
         "Pilih orangnya atau tekan <strong>Kirim undangan</strong>. Orang yang sudah ada di organisasi langsung bergabung dengan tim. Orang baru menerima email berisi tautan untuk bergabung."
       ],
       "after": [
+        "Buka pemilih tim untuk menerima atau menolak undangan yang Anda terima.",
         "Undangan tetap ada di <strong>Undangan tertunda</strong> sampai diterima. Buka di sana untuk menekan <strong>Kirim ulang</strong> atau <strong>Batalkan undangan</strong>.",
         "Orang baru memerlukan kursi berbayar. Lihat <billing>Kursi dan undangan</billing>."
       ]

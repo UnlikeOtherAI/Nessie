@@ -42,6 +42,7 @@
         "Vælg personen, eller tryk på <strong>Send invitation</strong>. Nogen, der allerede er i din organisation, kommer straks med i teamet. Nogen ny får en e-mail med et link til at deltage."
       ],
       "after": [
+        "Åbn teamvælgeren for at acceptere eller afvise en invitation, du har modtaget.",
         "En invitation bliver under <strong>Ventende invitationer</strong>, indtil den er accepteret. Åbn den dér for at trykke på <strong>Send igen</strong> eller <strong>Annuller invitation</strong>.",
         "En ny person har brug for en betalt plads. Se <billing>Pladser og invitationer</billing>."
       ]

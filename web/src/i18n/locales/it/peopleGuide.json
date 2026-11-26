@@ -42,6 +42,7 @@
         "Scegli la persona o premi <strong>Invia invito</strong>. Chi è già nella tua organizzazione entra subito nel team. Chi è nuovo riceve un’email con un link per unirsi."
       ],
       "after": [
+        "Apri il selettore dei team per accettare o rifiutare un invito che hai ricevuto.",
         "Un invito resta in <strong>Inviti in attesa</strong> finché non viene accettato. Aprilo lì per premere <strong>Invia di nuovo</strong> o <strong>Annulla invito</strong>.",
         "Una persona nuova ha bisogno di un posto a pagamento. Vedi <billing>Posti e inviti</billing>."
       ]

@@ -866,6 +866,9 @@ a.announcement-strip-link:hover { text-decoration: underline; }
 .focus-mode > .native-chrome-palette {
   color-scheme: dark;
   --rail: #242424;
+  --main: #353535;
+  --main-hover: #454545;
+  --on-accent: #202020;
   --sb: #383838;
   --sb-active: #606062;
   --sep: #505052;
@@ -2494,7 +2497,7 @@ html[data-desktop-platform='linux'] #root {
   top: 50%;
   left: 10px;
   display: flex;
-  color: var(--tx3);
+  color: var(--tx2);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -2519,7 +2522,7 @@ html[data-desktop-platform='linux'] #root {
 }
 
 .admin-topbar-search-input::placeholder {
-  color: var(--tx3);
+  color: var(--tx2);
 }
 
 .admin-topbar-search-input:focus {
@@ -7028,7 +7031,7 @@ select.admin-input.admin-input-compact {
 .admin-page-action-selected {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--tx);
 }
 
 .admin-page-action-primary {
@@ -7061,7 +7064,7 @@ select.admin-input.admin-input-compact {
 .admin-page-action-selected:focus-visible:not(:disabled) {
   border-color: var(--accent-strong);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--tx);
 }
 
 .admin-page-action-primary:hover:not(:disabled),
