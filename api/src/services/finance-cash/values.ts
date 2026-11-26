@@ -3,7 +3,7 @@ import { FinanceCurrencySchema, type FinanceCurrency } from '@nessie/schemas/fin
 import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-money/index.js'
 
 export class FinanceCashError extends Error {
-  constructor(readonly code: 'invalid' | 'not_found' | 'conflict') { super(code) }
+  constructor(readonly code: 'invalid' | 'not_found' | 'conflict' | 'closed_period') { super(code) }
 }
 export const cashDate = (value: string) => new Date(value + 'T00:00:00.000Z')
 export const dayString = (value: Date) => value.toISOString().slice(0, 10)

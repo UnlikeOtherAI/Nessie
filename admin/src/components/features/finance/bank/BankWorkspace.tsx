@@ -1,0 +1,78 @@
+import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
+import { useCashPage } from '../../../../facades/finance-cash/api'
+import { bankPath, bankRecordPath, bankTabs, bankWorkspaceModel } from '../../../../facades/finance-cash/bank-model'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useTabParam } from '../../../../navigation/useTabParam'
+import { TabBar } from '../../../primitives/TabBar'
+import { Icon } from '../../../primitives/icons'
+import { Input } from '../../../shared/FormControls'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FinanceDataTable } from '../FinanceDataTable'
+import { BankFeedback } from './BankFeedback'
+import { BankLineDetails } from './BankLineDetails'
+import { BankPager, bankPageNumber } from './BankPager'
+import { BankStatementDetails } from './BankStatementDetails'
+import { BankStatementImport } from './BankStatementImport'
+
+export function BankWorkspace({ recordId }: { recordId?: string }) {
+  const { t, i18n } = useTranslation('finance')
+  const open = useOpenRoute()
+  const [params, setParams] = useSearchParams()
+  const [tab, setTab] = useTabParam('tab', bankTabs, 'unmatched', { clears: ['page', 'search', 'statement'] })
+  const page = bankPageNumber(params.get('page'))
+  const search = params.get('search') ?? ''
+  const startImport = recordId === 'import'
+  const filter = z.string().uuid().safeParse(params.get('statement'))
+  const statementId = tab !== 'statements' && filter.success ? filter.data : undefined
+  const query = useCashPage('reconciliation', page, search, { statementView: tab,
+    ...(statementId ? { statementId } : {}),
+  }, !recordId || startImport)
+  const valid = z.string().uuid().safeParse(recordId).success
+  const data = query.data
+  const model = data && bankWorkspaceModel(data, tab, i18n.language, t)
+  const canWrite = () => Boolean(data?.reconcile && query.canUse())
+  const back = () => { void open(recordId ? bankPath + '?tab=' + tab : '/finance') }
+  if (recordId && valid) return tab === 'statements'
+    ? <BankStatementDetails key={recordId} id={recordId} />
+    : <BankLineDetails key={recordId} id={recordId} tab={tab} />
+
+  const update = (key: string, value: string) => setParams(current => {
+    const next = new URLSearchParams(current)
+    if (key !== 'page') next.delete('page')
+    if (value) next.set(key, value)
+    else next.delete(key)
+    return next
+  }, { replace: true })
+
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
+    <ScreenHeader title={t(startImport ? 'cash.action.import' : 'cash.reconciliation')}
+      leading={<Icon name="credits" size="lg" />} onBack={back}
+      actions={!recordId && model ? model.actions.map(action => ({ ...action, primary: true, priority: 100,
+        onSelect: () => { if (canWrite()) void open(bankRecordPath('import', tab)) },
+      })) : []} />
+    <PageBody>
+      {recordId && !startImport ? <p role="alert">{t('bank.missing')}</p>
+        : startImport ? <>
+          {query.isError ? <BankFeedback error={query.error} retry={query.refetch} />
+            : !data ? <BankFeedback /> : !data.reconcile ? <p role="status">{t('cash.denied')}</p> : null}
+          <BankStatementImport binding={data} canUse={canWrite}
+            onOpen={id => { void open(bankRecordPath(id, 'statements'), { replace: true }) }} />
+        </> : <>
+          <TabBar ariaLabel={t('cash.reconciliation')} touchTarget
+            value={tab} onChange={setTab} items={bankTabs.map(value => ({ value, label: t('bank.' + value) }))} />
+          {statementId ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
+            onClick={() => update('statement', '')}>{t('bank.showAllLines')}</button> : null}
+          <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
+            value={search} onChange={event => update('search', event.target.value)} />
+          {model ? <FinanceDataTable model={model.table} onOpen={id => {
+            if (query.canUse()) void open(bankRecordPath(id, tab))
+          }} /> : <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />}
+        </>}
+    </PageBody>
+    {!recordId && data ? <PageFooter><BankPager page={page} total={data.total}
+      onChange={value => update('page', value === 1 ? '' : String(value))} /></PageFooter> : null}
+  </div>
+}

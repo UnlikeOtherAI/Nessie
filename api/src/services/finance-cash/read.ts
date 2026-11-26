@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { FINANCE_CASH_PAGE_SIZE, type FinanceCashQuery, type FinanceCashRow } from '@nessie/schemas/finance-cash'
+import { readBankReconciliation } from './bank-statements.js'
 import { cashAmount, cashCurrency, cashDate, dayString } from './values.js'
 
 type Result = { rows: FinanceCashRow[]; total: number }
@@ -50,17 +51,13 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       date: dayString(r.bookedOn), account: r.account.name, accountId: r.accountId, reference: r.supplier?.name,
       matched: Boolean(r.matchedLine), ...amountWithCurrency(r.account.currency, r.amount) })) }
   }
-  if (q.area === 'reconciliation') {
-    const items = await db.financeCashStatementLine.findMany({ where, ...page, orderBy: [...newest], include: { account } })
-    return { total: await db.financeCashStatementLine.count({ where }), rows: items.map(r => ({ id: r.id,
-      title: r.description, date: dayString(r.bookedOn), account: r.account.name, accountId: r.accountId,
-      entryId: r.entryId, reference: r.externalId, matched: Boolean(r.entryId), ...amountWithCurrency(r.account.currency, r.amount) })) }
-  }
+  if (q.area === 'reconciliation') return readBankReconciliation(db, bookId, q)
   if (q.area === 'schedules') {
     const where = { ...scope, description: text }
     const items = await db.financeCashSchedule.findMany({ where, ...page, orderBy: [{ nextOn: 'asc' }, { id: 'asc' }], include: { account } })
-    return { total: await db.financeCashSchedule.count({ where }), rows: items.map(r => ({ id: r.id, title: r.description,
-      nextDate: r.nextOn ? dayString(r.nextOn) : null, unit: r.unit, interval: r.interval, account: r.account.name,
+    return { total: await db.financeCashSchedule.count({ where }), rows: items.map(r => ({
+      id: r.id, title: r.description, nextDate: r.nextOn ? dayString(r.nextOn) : null,
+      unit: r.unit, interval: r.interval, account: r.account.name,
       accountId: r.accountId, ...amountWithCurrency(r.account.currency, r.amount) })) }
   }
   if (q.area === 'reports') {
@@ -75,7 +72,8 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       ${q.until ? Prisma.sql`AND e.booked_on <= ${cashDate(q.until)}::date` : Prisma.empty}
       GROUP BY a.currency ORDER BY a.currency`)
     return { total: totals.length, rows: q.page > 1 ? [] : totals.map(r => ({ id: r.currency, title: r.currency,
-      incoming: cashAmount(cashCurrency(r.currency), r.incoming), outgoing: cashAmount(cashCurrency(r.currency), r.outgoing),
+      incoming: cashAmount(cashCurrency(r.currency), r.incoming),
+      outgoing: cashAmount(cashCurrency(r.currency), r.outgoing),
       ...amountWithCurrency(r.currency, r.incoming.minus(r.outgoing)) })) }
   }
   return { total: 0, rows: [] }

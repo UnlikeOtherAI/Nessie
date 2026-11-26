@@ -3,7 +3,7 @@ import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
 import type { FinanceFormControl, FinanceFormField, FinanceFormModel, FinanceOption } from '../../lib/interface/catalogue.generated'
 import type { CashText } from './presentation'
 
-export type CashAction = FinanceCashCommand['action']
+export type CashAction = Exclude<FinanceCashCommand['action'], `statement${string}`>
 export type CashValues = Record<string, string>
 const actionFields: Record<CashAction, string[]> = {
   account: ['name', 'currency', 'date', 'opening'], entry: ['account', 'date', 'description', 'amount', 'supplier', 'receipt'],
@@ -19,7 +19,9 @@ const controls: Record<string, FinanceFormControl> = {
 }
 const sources: Record<string, string> = { account: 'accounts', destination: 'accounts', supplier: 'suppliers',
   receipt: 'receipts', entry: 'transactions' }
-export function cashFormModel(action: CashAction, values: CashValues, t: CashText, selection?: FinanceCashRow): FinanceFormModel {
+export function cashFormModel(
+  action: CashAction, values: CashValues, t: CashText, selection?: FinanceCashRow,
+): FinanceFormModel {
   const fields: FinanceFormField[] = actionFields[action].filter(id => !(action === 'match' && selection?.entryId && id === 'entry')).map(id => {
     const options: FinanceOption[] = id === 'currency' ? FinanceCurrencySchema.options.map(c => ({ id: c, label: c }))
       : id === 'unit' ? ['day','week','month','year'].map(u => ({ id: u, label: t('cash.' + u) })) : []

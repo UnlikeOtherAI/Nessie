@@ -323,6 +323,7 @@
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
+    "@nessie/spreadsheet": "workspace:*",
     "@nessie/site-agent-browser": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@nessie/team-data": "workspace:*",

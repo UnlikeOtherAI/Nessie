@@ -1,0 +1,47 @@
+import { z } from 'zod'
+import { FinanceAmountSchema, FinanceCurrencySchema } from './finance-money.js'
+import { FinanceNativeRuleDateSchema as date } from './finance-native-rules.js'
+
+const id = z.string().uuid()
+const label = z.string().trim().min(1).max(240)
+export const FINANCE_STATEMENT_MAX_BYTES = 512 * 1024
+export const FINANCE_STATEMENT_MAX_ROWS = 1000
+export const FinanceCashStatementLineSchema = z.object({
+  externalId: label, date, description: label, amount: FinanceAmountSchema,
+}).strict()
+export const FinanceCashStatementInputSchema = z.object({
+  accountId: id, endDate: date, closingAmount: FinanceAmountSchema,
+  filename: label.nullable(),
+  original: z.string().min(4).max(4 * Math.ceil(FINANCE_STATEMENT_MAX_BYTES / 3)),
+}).strict()
+export type FinanceCashStatementInput = z.infer<typeof FinanceCashStatementInputSchema>
+export const FinanceCashStatementIssueSchema = z.enum([
+  'header', 'syntax', 'empty', 'rowLimit', 'rowFields', 'rowDate', 'rowAmount',
+  'referenceConflict', 'endDate', 'closingAmount',
+])
+export const FinanceCashStatementReviewSchema = z.object({
+  organizationId: id, teamId: id, accountId: id, currency: FinanceCurrencySchema,
+  existingId: id.nullable(),
+  rows: z.array(FinanceCashStatementLineSchema.extend({
+    row: z.number().int().positive(), duplicate: z.boolean(),
+  }).strict()).max(FINANCE_STATEMENT_MAX_ROWS + 4),
+  issues: z.array(z.object({
+    code: FinanceCashStatementIssueSchema, row: z.number().int().positive().optional(),
+  }).strict()).max(FINANCE_STATEMENT_MAX_ROWS + 2),
+}).strict()
+export type FinanceCashStatementReview = z.infer<typeof FinanceCashStatementReviewSchema>
+export const FinanceCashStatementEventActionSchema = z.enum(['closed', 'reopened', 'corrected'])
+export const FinanceCashStatementSchema = z.object({
+  id, endDate: date, closingAmount: z.string(), recordedBalance: z.string(),
+  difference: z.string(), revision: z.number().int().positive(),
+  importedOn: z.string().datetime(), filename: label.nullable(), closed: z.boolean(),
+  unmatched: z.number().int().nonnegative(), unmatchedEntries: z.number().int().nonnegative(),
+  canClose: z.boolean(), canReopen: z.boolean(),
+  history: z.array(z.object({
+    sequence: z.number().int().positive(), action: FinanceCashStatementEventActionSchema,
+    at: z.string().datetime(), reason: label.nullable(), recordedBalance: z.string(),
+    endDate: date, closingAmount: z.string(),
+    previousEndDate: date.nullable(), previousClosingAmount: z.string().nullable(),
+  }).strict()).optional(),
+}).strict()
+export type FinanceCashStatement = z.infer<typeof FinanceCashStatementSchema>

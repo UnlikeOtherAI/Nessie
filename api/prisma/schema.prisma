@@ -19072,6 +19072,7 @@ model FinanceCashAccount {
   entries   FinanceCashEntry[]
   lines     FinanceCashStatementLine[]
   schedules FinanceCashSchedule[]
+  statements FinanceCashStatement[]
   @@unique([bookId, id])
   @@map("finance_cash_accounts")
 }
@@ -19139,12 +19140,56 @@ model FinanceCashStatementLine {
   description String
   amount      Decimal @db.Decimal(21, 3)
   entryId     String? @map("entry_id") @db.Uuid
+  statementId String? @map("statement_id") @db.Uuid
+  sourceRow   Int? @map("source_row")
+  statement   FinanceCashStatement? @relation(fields: [bookId, accountId, statementId], references: [bookId, accountId, id], onDelete: Restrict, map: "finance_cash_statement_lines_statement_scope_fkey")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
   entry       FinanceCashEntry? @relation(fields: [accountId, entryId], references: [accountId, id], onDelete: Restrict)
   @@unique([accountId, externalId])
   @@unique([accountId, entryId])
   @@index([bookId, bookedOn, id])
+  @@index([statementId])
   @@map("finance_cash_statement_lines")
+}
+
+model FinanceCashStatement {
+  id             String @id @default(uuid()) @db.Uuid
+  bookId         String @map("book_id") @db.Uuid
+  accountId      String @map("account_id") @db.Uuid
+  endOn          DateTime @map("end_on") @db.Date
+  closingAmount  Decimal @map("closing_amount") @db.Decimal(21, 3)
+  contentHash    String @map("content_hash") @db.Char(64)
+  filename       String?
+  original       Bytes
+  importedAt     DateTime @default(now()) @map("imported_at")
+  importedBy     String @map("imported_by") @db.Uuid
+  revision       Int @default(1)
+  closed         Boolean @default(false)
+  account        FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  lines          FinanceCashStatementLine[]
+  events         FinanceCashStatementEvent[]
+  @@unique([bookId, accountId, id], map: "finance_cash_statements_scope_key")
+  @@unique([accountId, contentHash])
+  @@index([bookId, accountId, closed, endOn], map: "finance_cash_statements_period_idx")
+  @@index([bookId, endOn, id])
+  @@map("finance_cash_statements")
+}
+
+model FinanceCashStatementEvent {
+  statementId     String @map("statement_id") @db.Uuid
+  sequence        Int
+  action          String
+  reason          String?
+  endOn           DateTime @map("end_on") @db.Date
+  closingAmount   Decimal @map("closing_amount") @db.Decimal(21, 3)
+  previousEndOn   DateTime? @map("previous_end_on") @db.Date
+  previousClosingAmount Decimal? @map("previous_closing_amount") @db.Decimal(21, 3)
+  recordedBalance Decimal @map("recorded_balance") @db.Decimal(30, 3)
+  recordedAt      DateTime @default(now()) @map("recorded_at")
+  actorId         String @map("actor_id") @db.Uuid
+  statement       FinanceCashStatement @relation(fields: [statementId], references: [id], onDelete: Restrict)
+  @@id([statementId, sequence])
+  @@map("finance_cash_statement_events")
 }
 
 model FinanceCashSchedule {

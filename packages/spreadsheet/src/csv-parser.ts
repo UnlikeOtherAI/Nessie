@@ -3,6 +3,8 @@ export const CSV_BOM = '﻿'
 export interface ParseCsvOptions {
   /** Defaults to sniffing `,`, `;` and `\t` from the first line. */
   delimiter?: string
+  /** Reject malformed quoted fields when the rows will become authoritative records. */
+  strict?: boolean
 }
 
 function sniffDelimiter(text: string): string {
@@ -32,6 +34,7 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): string[][
   let field = ''
   let inQuotes = false
   let sawAnything = false
+  let closedQuote = false
   for (let i = 0; i < source.length; i++) {
     const char = source[i]!
     if (inQuotes) {
@@ -39,10 +42,16 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): string[][
         if (source[i + 1] === '"') {
           field += '"'
           i++
-        } else inQuotes = false
+        } else {
+          inQuotes = false
+          closedQuote = true
+        }
       } else field += char
       continue
     }
+    if (options.strict && closedQuote && char !== delimiter && char !== '\r' && char !== '\n')
+      throw new SyntaxError('Unexpected character after a quoted CSV field')
+    if (options.strict && char === '"' && field !== '') throw new SyntaxError('Unexpected quote in a CSV field')
     if (char === '"' && field === '') {
       inQuotes = true
       sawAnything = true
@@ -51,6 +60,7 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): string[][
     if (char === delimiter) {
       row.push(field)
       field = ''
+      closedQuote = false
       sawAnything = true
       continue
     }
@@ -60,6 +70,7 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): string[][
       rows.push(row)
       row = []
       field = ''
+      closedQuote = false
       sawAnything = false
       continue
     }
@@ -68,12 +79,14 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): string[][
       rows.push(row)
       row = []
       field = ''
+      closedQuote = false
       sawAnything = false
       continue
     }
     field += char
     sawAnything = true
   }
+  if (options.strict && inQuotes) throw new SyntaxError('Unclosed CSV field')
   if (field !== '' || row.length > 0 || sawAnything) {
     row.push(field)
     rows.push(row)
