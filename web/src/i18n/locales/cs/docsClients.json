@@ -9,9 +9,13 @@
       "<financeAccounts>Kontrola účtů a oprava transakcí</financeAccounts>",
       "<financeCategories>Zařazení a označení transakcí</financeCategories>",
       "<financeReceipts>Založení a zaúčtování výdajového dokladu</financeReceipts>",
+      "<financeReceiptMatching>Připojení účtenky k zaúčtovanému výdaji</financeReceiptMatching>",
+      "<financeSupplierBills>Sledování přijatých faktur a plateb</financeSupplierBills>",
       "<financeBank>Párování bankovního výpisu</financeBank>",
+      "<financeTemplates>Opakované použití šablon transakcí a převodů</financeTemplates>",
       "<financeSchedules>Naplánování opakovaného pohybu</financeSchedules>",
-      "<financeReporting>Zkontrolujte součty a nastavte předvolby přehledů</financeReporting>",
+      "<financeCashReports>Kontrola peněžních přehledů a uložení exportu pro účetní</financeCashReports>",
+      "<financeReporting>Nastavení předvoleb přehledů a směnných kurzů</financeReporting>",
       "<financeInvoices>Příprava a vystavení faktury nebo opravného dokladu</financeInvoices>",
       "<financePayments>Přiřazování plateb a sledování sporných faktur</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Otevřete <strong>Finance</strong> › <strong>Účtenky</strong>. Je-li to potřeba, přidejte dodavatele, poté zvolte <strong>Přidat doklad</strong> a připojte originál ve formátu PDF, JPEG nebo PNG, nejvýše 5 MiB. Zadejte částku a měnu uvedenou na dokladu.",
       "Otevřete uložený doklad a zvolte <strong>Zaúčtovat výdaj</strong>. Vyberte aktivní účet v měně dokladu a zadejte skutečné datum platby. Originál si z dokladu můžete stáhnout.",
       "Zaúčtovaný doklad opravíte tak, že nejprve zrušíte případné spárování s výpisem u jeho transakce. Otevřete doklad, zvolte <strong>Stornovat doklad</strong> a uveďte důvod a datum opravy. Původní záznam i oprava zůstanou v sekci <strong>Historie dokladu</strong>."
+    ],
+    "after": [
+      "Chcete-li rozepsat nezaúčtovanou účtenku na položky, otevřete <strong>Položky</strong> a zvolte <strong>Přidat položku účtenky</strong> nebo <strong>Upravit položky</strong>. Před zaúčtováním nebo propojením zkontrolujte, zda se položky sčítají na částku uložené účtenky. Pokud už byl stejný soubor uložen, zvolte <strong>Otevřít ponechanou účtenku</strong>, otevřete původní dokument a zkontrolujte jeho údaje."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Připojení účtenky k zaúčtovanému výdaji",
+    "steps": [
+      "V části <strong>Finance</strong> › <strong>Účtenky</strong> otevřete uloženou nezaúčtovanou účtenku a zvolte <strong>Najít zaúčtovaný výdaj</strong>. Můžete také začít u odchozího výdaje v <strong>Transakce</strong> a zvolit <strong>Najít účtenku</strong>.",
+      "Vyberte odpovídající záznam a zvolte <strong>Připojit účtenku</strong>. Částka a měna se musí shodovat. Pokud oba záznamy uvádějí dodavatele, musí jít o stejného dodavatele. Původní soubor zůstane u účtenky a výdaj si zachová svůj zůstatek a párování s bankou.",
+      "Chcete-li opravit připojení, otevřete účtenku, zvolte <strong>Odpojit účtenku</strong> a uveďte důvod. Pokud je potřeba, poté zvolte jiný výdaj. Uzavřené období nejprve znovu otevřete v <strong>Párování výpisu</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Sledování přijatých faktur a plateb",
+    "steps": [
+      "Otevřete <strong>Finance</strong> › <strong>Dodavatelé</strong>, zvolte dodavatele a použijte <strong>Uložit fakturu</strong>. Zadejte údaje faktury a uložte je. Chcete-li k faktuře uchovat originál, zvolte nezaúčtovaný <strong>Zdrojový doklad</strong> se stejnou částkou a měnou. Musí uvádět stejného dodavatele, nebo mít dodavatele prázdného. Originál si stáhnete tak, že otevřete zdrojový doklad.",
+      "Otevřete uloženou fakturu v <strong>Přijaté faktury</strong>. Chcete-li snížit částku k úhradě, zvolte <strong>Zaznamenat dobropis dodavatele</strong> a zadejte dobropis nejvýše do výše nezaplacené částky. U částek, které jste již zaplatili, zvolte <strong>Zaznamenat provedenou platbu</strong> a vyberte aktivní účet v měně faktury. Můžete zaznamenat i částečnou platbu. Uložením se přidá odchozí peněžní pohyb.",
+      "Chcete-li opravit záznam o platbě, nejprve u jejího peněžního pohybu odstraňte případné párování s bankou. Na faktuře zvolte <strong>Stornovat záznam o platbě</strong>, zadejte důvod a použijte datum v otevřeném období. Platba i oprava zůstanou v historii faktury."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Zvolte <strong>Uzavřít výpis</strong>, až budou všechny řádky a transakce do data konce výpisu spárovány a zůstatky budou souhlasit. Opravu provedete tak, že u posledního uzavřeného výpisu použijete <strong>Znovu otevřít výpis</strong> a uvedete důvod. Historii si můžete prohlédnout a stáhnout uložený originál."
     ]
   },
+  "financeTemplates": {
+    "title": "Opakované použití šablon transakcí a převodů",
+    "steps": [
+      "V části <strong>Finance</strong> › <strong>Transakce</strong> otevřete <strong>Šablony transakcí</strong> a zvolte <strong>Nová šablona</strong>. Zvolte příjem, výdaj nebo převod. Uložte účet a popis spolu s výchozími hodnotami, které chcete znovu použít. U převodu zvolte cílový účet.",
+      "Zvolte <strong>Použít šablonu</strong> a otevřete nový záznam s těmito výchozími hodnotami. Před zaúčtováním zkontrolujte datum a skutečné částky. U převodu mezi měnami do pole <strong>Přijatá částka</strong> zadejte částku v cílové měně. Volitelný <strong>Poplatek za převod</strong> se zaznamená samostatně jako výdaj.",
+      "Chcete-li převod opakovat podle plánu, otevřete <strong>Plánované zápisy</strong> › <strong>Nový plán</strong> a v části <strong>Typ naplánované transakce</strong> zvolte <strong>Převod</strong>. Nastavte opakování. Až nastane termín, zvolte <strong>Zaúčtovat pohyb</strong> a před zaúčtováním zkontrolujte údaje."
+    ],
+    "after": [
+      "Také můžete otevřít <strong>Šablony transakcí</strong> z nabídky Finance. Otevřete uloženou šablonu a zvolte <strong>Upravit šablonu</strong>, abyste změnili její výchozí hodnoty, nebo <strong>Archivovat šablonu</strong>, abyste ji odebrali ze seznamu dostupných šablon."
+    ]
+  },
   "financeSchedules": {
     "title": "Naplánování opakovaného pohybu",
     "steps": [
@@ -56,10 +90,22 @@
       "Až nastane termín zápisu, zvolte <strong>Zaúčtovat pohyb</strong> a pro zaúčtování potvrďte skutečnou částku a popis, nebo zvolte <strong>Přeskočit pohyb</strong>. Pomocí ovládacích prvků plánování můžete upravovat budoucí zápisy, pozastavit, obnovit nebo zrušit plánování. Při obnovení zvolte, zda chcete zkontrolovat zmeškané termíny, nebo je přeskočit."
     ]
   },
-  "financeReporting": {
-    "title": "Zkontrolujte součty a nastavte předvolby přehledů",
+  "financeCashReports": {
+    "title": "Kontrola peněžních přehledů a uložení exportu pro účetní",
     "steps": [
-      "Otevřete <strong>Finance</strong> › <strong>Přehledy</strong> a zkontrolujte zaznamenané peněžní pohyby podle měn. Na stránce <strong>Předvolby</strong> můžete nastavit měnu přehledů, časové pásmo a začátek finančního roku.",
+      "V části <strong>Finance</strong> najděte <strong>Zůstatky peněžních účtů</strong> a zvolte <strong>Přehledy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, volitelně zvolte měnu výkazu a vyberte <strong>Použít období</strong>.",
+      "Zkontrolujte zůstatky účtů k datu konce, včetně archivovaných účtů. <strong>Peněžní toky</strong> zobrazují příjmy, platby a čistý pohyb v každé původní měně. Převody se objeví mezi zdrojovými pohyby a nejsou zahrnuty do součtů peněžních toků. Opravy se započítají k datu opravy.",
+      "Zvolte součet v měně a filtrujte <strong>Zdrojové pohyby</strong>, poté otevřete záznam a zobrazte jeho podrobnosti. Přepočtené součty používají uložené kurzy pro přesné datum záznamu a ukazují, kolik záznamů bylo vyloučeno.",
+      "Pod položkou <strong>Export pro účetní</strong> zvolte <strong>Uložit pevnou kopii</strong>. Vedle uloženého časového razítka stáhněte CSV nebo JSON. Chcete-li stáhnout stejná data později, znovu otevřete stejné období a použijte uložený export. Export obsahuje peněžní záznamy za zvolené období."
+    ],
+    "after": [
+      "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům."
+    ]
+  },
+  "financeReporting": {
+    "title": "Nastavení předvoleb přehledů a směnných kurzů",
+    "steps": [
+      "V části <strong>Finance</strong> › <strong>Předvolby</strong> nastavte měnu výkazu, časové pásmo a začátek finančního roku.",
       "Chcete-li uložit kurz přepočtu, na stránce <strong>Předvolby</strong> zvolte <strong>Přidat směnný kurz</strong>. Zadejte zdrojovou a cílovou měnu, datum kurzu, hodnotu kurzu a zdroj. Pomocí <strong>Opravit kurz</strong> nahradíte uloženou hodnotu. Její předchozí verze zůstanou v historii.",
       "Pomocí <strong>Zobrazit náhled převodu</strong> ověřte měnový pár, datum a částku. Nessie provede přepočet pouze tehdy, když uložený kurz odpovídá tomuto směru a datu. Původní částka a měna zůstanou zachovány tak, jak byly zaznamenány."
     ]

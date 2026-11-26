@@ -9,9 +9,13 @@
       "<financeAccounts>Shqyrto llogaritë dhe korrigjo transaksionet</financeAccounts>",
       "<financeCategories>Kategorizoni dhe etiketoni transaksionet</financeCategories>",
       "<financeReceipts>Arkivo dhe kontabilizo një dëftesë shpenzimi</financeReceipts>",
+      "<financeReceiptMatching>Lidh një dëftesë me një shpenzim të regjistruar</financeReceiptMatching>",
+      "<financeSupplierBills>Ndiqni faturat e furnitorëve dhe pagesat</financeSupplierBills>",
       "<financeBank>Rakordo një pasqyrë bankare</financeBank>",
+      "<financeTemplates>Ripërdorni shabllonet e transaksioneve dhe transfereve</financeTemplates>",
       "<financeSchedules>Planifiko një hyrje të përsëritur</financeSchedules>",
-      "<financeReporting>Shqyrtoni totalet dhe caktoni preferencat e raportimit</financeReporting>",
+      "<financeCashReports>Shqyrtoni raportet e arkës dhe ngrini eksportin për kontabilistin</financeCashReports>",
+      "<financeReporting>Caktoni preferencat e raportimit dhe kurset e këmbimit</financeReporting>",
       "<financeInvoices>Përgatit dhe lësho një faturë ose shënim kredie</financeInvoices>",
       "<financePayments>Aplikoni pagesat dhe ndiqni faturat me mosmarrëveshje</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal PDF, JPEG ose PNG, deri në 5 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
       "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>."
+    ],
+    "after": [
+      "Për të detajuar një dëftesë të pakontabilizuar, hapni <strong>Rreshtat e artikujve</strong> dhe zgjidhni <strong>Shto rresht dëftese</strong> ose <strong>Ndrysho rreshtat</strong>. Kontrolloni që rreshtat të mbledhin shumën e ruajtur të dëftesës përpara se ta regjistroni ose lidhni. Nëse e njëjta skedë ishte ruajtur më parë, zgjidhni <strong>Hap dëftesën e ruajtur</strong> për të hapur origjinalin dhe për të kontrolluar detajet e tij."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Lidh një dëftesë me një shpenzim të regjistruar",
+    "steps": [
+      "Te <strong>Financat</strong> › <strong>Dëftesat</strong>, hapni një dëftesë të ruajtur që nuk është kontabilizuar dhe zgjidhni <strong>Gjej një shpenzim ekzistues</strong>. Mund të filloni edhe nga një shpenzim dalës te <strong>Transaksionet</strong> dhe të zgjidhni <strong>Gjej një dëftesë</strong>.",
+      "Zgjidhni regjistrimin përkatës dhe zgjidhni <strong>Lidh dëftesën</strong>. Shuma dhe monedha duhet të përputhen. Nëse të dy regjistrimet emërtojnë një furnitor, duhet të jetë i njëjti furnitor. Skedari origjinal mbetet te dëftesa, ndërsa shpenzimi e mban bilancin dhe përputhjen bankare.",
+      "Për të korrigjuar një lidhje, hapni dëftesën, zgjidhni <strong>Hiq lidhjen e dëftesës</strong> dhe jepni një arsye. Më pas zgjidhni një shpenzim tjetër nëse nevojitet. Për një periudhë të mbyllur, rihapeni së pari te <strong>Pajtimi bankar</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Ndiqni faturat e furnitorëve dhe pagesat",
+    "steps": [
+      "Hapni <strong>Financat</strong> › <strong>Furnitorët</strong>, zgjidhni furnitorin dhe përdorni <strong>Ruaj faturën</strong>. Plotësoni detajet e faturës dhe ruajeni. Për ta mbajtur origjinalin së bashku me faturën, zgjidhni një <strong>Dëftesa burimore</strong> të pa kontabilizuar me të njëjtën shumë dhe monedhë. Ajo duhet të emërojë të njëjtin furnitor ose furnitori të jetë bosh. Hapni dëftesën burimore për të shkarkuar origjinalin.",
+      "Hapni faturën e ruajtur te <strong>Faturat e furnitorëve</strong>. Për të zvogëluar shumën që keni për të paguar, zgjidhni <strong>Regjistro kredi furnitori</strong> dhe jepni një kredi deri në shumën e papaguar. Për para që keni paguar tashmë, zgjidhni <strong>Regjistro pagesën e bërë tashmë</strong> dhe zgjidhni një llogari aktive në monedhën e faturës. Mund të regjistroni një pagesë të pjesshme. Ruajtja shton një regjistrim dalës në arkë.",
+      "Për të korrigjuar një regjistrim pagese, hiqni fillimisht çdo përputhje bankare nga regjistrimi i arkës. Te fatura e furnitorit, zgjidhni <strong>Anulo regjistrimin e pagesës</strong>, jepni një arsye dhe përdorni një datë në një periudhë të hapur. Pagesa dhe korrigjimi mbeten në historikun e faturës."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur."
     ]
   },
+  "financeTemplates": {
+    "title": "Ripërdorni shabllonet e transaksioneve dhe transfereve",
+    "steps": [
+      "Te <strong>Financat</strong> › <strong>Transaksionet</strong>, hapni <strong>Shabllonet e transaksioneve</strong> dhe zgjidhni <strong>Shabllon i ri</strong>. Zgjidhni të ardhura, shpenzim ose transferim. Ruani llogarinë dhe përshkrimin, së bashku me çdo vlerë të paracaktuar që dëshironi ta ripërdorni. Për një transferim, zgjidhni llogarinë e destinacionit.",
+      "Zgjidhni <strong>Përdor shabllonin</strong> për të hapur një regjistrim të ri me ato vlera të paracaktuara. Kontrolloni datën dhe shumat aktuale përpara se ta regjistroni. Për një transferim ndërmonedhash, shkruani <strong>Shuma e marrë</strong> në monedhën e destinacionit. Një <strong>Tarifë transferimi</strong> opsionale regjistrohet veçmas si shpenzim.",
+      "Për të përsëritur një transferim sipas orarit, hapni <strong>Regjistrimet e planifikuara</strong> › <strong>Orar i ri</strong> dhe zgjidhni <strong>Transferim</strong> te <strong>Lloji i transaksionit të planifikuar</strong>. Caktoni përsëritjen. Kur të vijë data, zgjidhni <strong>Regjistro hyrjen</strong> dhe kontrolloni detajet përpara se ta regjistroni."
+    ],
+    "after": [
+      "Mund t’i hapni <strong>Modelet e transaksioneve</strong> edhe nga menyja Financat. Hapni një model të ruajtur dhe zgjidhni <strong>Modifiko modelin</strong> për të ndryshuar vlerat e parazgjedhura ose <strong>Arkivo modelin</strong> për ta hequr nga lista e modeleve të disponueshme."
+    ]
+  },
   "financeSchedules": {
     "title": "Planifiko një hyrje të përsëritur",
     "steps": [
@@ -56,10 +90,22 @@
       "Kur një regjistrim është në afat, zgjidhni <strong>Regjistro hyrjen</strong> dhe konfirmoni shumën dhe përshkrimin aktual për ta kontabilizuar, ose zgjidhni <strong>Kapërce hyrjen</strong>. Përdorni kontrollet e planifikimit për të modifikuar hyrjet e ardhshme, për ta pezulluar, rifilluar ose anuluar planifikimin. Kur rifilloni, zgjidhni nëse dëshironi të shqyrtoni ose të kapërceni datat e humbura."
     ]
   },
-  "financeReporting": {
-    "title": "Shqyrtoni totalet dhe caktoni preferencat e raportimit",
+  "financeCashReports": {
+    "title": "Shqyrtoni raportet e arkës dhe ngrini eksportin për kontabilistin",
     "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Raportet</strong> për të shqyrtuar lëvizjet e regjistruara të parave sipas monedhës. Te <strong>Preferencat</strong> mund të caktoni monedhën e raportimit, zonën kohore dhe fillimin e vitit financiar.",
+      "Te <strong>Financat</strong>, gjeni <strong>Bilancet e arkës</strong> dhe zgjidhni <strong>Raportet</strong>. Caktoni <strong>Nga</strong> dhe <strong>Deri</strong>, zgjidhni opsionalisht një monedhë raportimi dhe zgjidhni <strong>Zbato periudhën</strong>.",
+      "Kontrolloni bilancet e llogarive deri në datën përfundimtare, përfshirë llogaritë e arkivuara. <strong>Rrjedha e parasë</strong> tregon hyrjet, pagesat dhe lëvizjen neto në çdo monedhë origjinale. Transferimet shfaqen në regjistrimet burimore dhe qëndrojnë jashtë totaleve të rrjedhës së parasë. Korrigjimet llogariten në datën e korrigjimit.",
+      "Zgjidhni një total monedhe për të filtruar <strong>Regjistrimet burimore</strong>, pastaj hapni një regjistrim për të parë detajet e tij. Totalet e konvertuara përdorin kurset e ruajtura për datën e saktë të regjistrimit dhe tregojnë sa regjistrime janë përjashtuar.",
+      "Te <strong>Eksporti për kontabilistin</strong>, zgjidhni <strong>Ngrije eksportin</strong>. Shkarkoni CSV ose JSON pranë vulës kohore të ruajtur. Për të shkarkuar të njëjtat të dhëna më vonë, rihapni të njëjtën periudhë dhe përdorni eksportin e ruajtur. Eksporti përfshin regjistrimet e arkës për periudhën e zgjedhur."
+    ],
+    "after": [
+      "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime."
+    ]
+  },
+  "financeReporting": {
+    "title": "Caktoni preferencat e raportimit dhe kurset e këmbimit",
+    "steps": [
+      "Te <strong>Financat</strong> › <strong>Preferencat</strong>, caktoni një monedhë raportimi, zonën kohore dhe fillimin e vitit financiar.",
       "Për të ruajtur një kurs këmbimi, zgjidhni <strong>Shto kurs këmbimi</strong> te <strong>Preferencat</strong>. Shkruani monedhën burimore dhe monedhën e synuar, datën e kursit, kursin dhe burimin. Përdorni <strong>Korrigjo kursin</strong> për të zëvendësuar një vlerë të ruajtur. Versionet e mëparshme mbeten në historik.",
       "Përdorni <strong>Shiko paraprakisht konvertimin</strong> për të kontrolluar një çift monedhash, datë dhe shumë. Nessie konverton vetëm kur një kurs i ruajtur përputhet me atë drejtim dhe datë. Shuma origjinale dhe monedha mbeten ashtu si janë regjistruar."
     ]

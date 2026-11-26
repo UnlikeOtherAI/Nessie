@@ -9,9 +9,13 @@
       "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
       "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",
       "<financeReceipts>Kulukviitungi lisamine ja kandmine</financeReceipts>",
+      "<financeReceiptMatching>Seo kuitt registreeritud kuluga</financeReceiptMatching>",
+      "<financeSupplierBills>Jälgi tarnijaarveid ja makseid</financeSupplierBills>",
       "<financeBank>Pangaväljavõtte võrdlemine</financeBank>",
+      "<financeTemplates>Taaskasuta tehingute ja ülekannete malle</financeTemplates>",
       "<financeSchedules>Korduva kande ajastamine</financeSchedules>",
-      "<financeReporting>Vaata kokkuvõtteid ja seadista aruandluse eelistusi</financeReporting>",
+      "<financeCashReports>Vaata kassaaruandeid ja külmuta raamatupidaja eksport</financeCashReports>",
+      "<financeReporting>Määrake aruandluse eelistused ja vahetuskursid</financeReporting>",
       "<financeInvoices>Arve või kreeditarve koostamine ja väljastamine</financeInvoices>",
       "<financePayments>Rakenda makseid ja jälgi vaidlustatud arveid</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal PDF-, JPEG- või PNG-failina, kuni 5 MiB. Sisestage kviitungil näidatud summa ja valuuta.",
       "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
       "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>."
+    ],
+    "after": [
+      "Kandmata kviitungi kirjete lahtiselt esitamiseks avage <strong>Rearead</strong> ja valige <strong>Lisa kulukviitungi rida</strong> või <strong>Muuda ridu</strong>. Enne kande tegemist või sidumist kontrollige, et ridade summa vastaks salvestatud kviitungi summale. Kui sama fail on juba säilitatud, valige <strong>Ava säilitatud kviitung</strong>, et avada originaal ja kontrollida selle andmeid."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Seo kuitt registreeritud kuluga",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>, avage salvestatud, kandmata kuitt ja valige <strong>Leia olemasolev kulu</strong>. Võite alustada ka väljaminevast kulust jaotises <strong>Tehingud</strong> ja valida <strong>Leia kuitt</strong>.",
+      "Valige sobiv kirje ja valige <strong>Seo kuitt</strong>. Summa ja valuuta peavad ühtima. Kui mõlemas kirjes on märgitud tarnija, peab see olema sama tarnija. Algne fail jääb kuitile alles ning kulu säilitab oma saldo ja panga vastavuse.",
+      "Seose parandamiseks avage kuitt, valige <strong>Eemalda kuitti seos</strong> ja lisage põhjus. Vajadusel valige seejärel teine kulu. Suletud perioodi puhul avage see esmalt uuesti jaotises <strong>Panga vastavusse viimine</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Jälgi tarnijaarveid ja makseid",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Tarnijad</strong>, valige tarnija ja kasutage nuppu <strong>Salvesta arve</strong>. Sisestage arve andmed ja salvestage. Et hoida algdokument arvega seotuna, valige kandmata <strong>Lähtekuitt</strong> sama summa ja valuutaga. Kuitt peab nimetama sama tarnija või tarnija väli peab olema tühi. Algdokumendi allalaadimiseks avage lähtekuitt.",
+      "Avage salvestatud arve jaotises <strong>Tarnijaarved</strong>. Tasumata summa vähendamiseks valige <strong>Registreeri tarnijakrediit</strong> ja sisestage krediit kuni tasumata summani. Juba tehtud makse puhul valige <strong>Registreeri juba tehtud makse</strong> ja valige arve valuutas aktiivne konto. Võite registreerida ka osamakse. Salvestamisel lisatakse väljamineva raha kassakanne.",
+      "Makse kande parandamiseks eemaldage kõigepealt kassakandelt kõik pangavastavused. Tarnijaarvel valige <strong>Storneeri makse kanne</strong>, sisestage põhjus ja kasutage avatud perioodi kuupäeva. Makse ja parandus jäävad arve ajalukku."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla."
     ]
   },
+  "financeTemplates": {
+    "title": "Taaskasuta tehingute ja ülekannete malle",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Tehingud</strong>, avage <strong>Tehingumallid</strong> ja valige <strong>Uus mall</strong>. Valige sissetulek, kulu või ülekanne. Salvestage konto ja kirjeldus ning soovi korral ka vaikeväärtused, mida soovite taaskasutada. Ülekande puhul valige sihtkonto.",
+      "Valige <strong>Kasuta malli</strong>, et avada uus kanne nende vaikeväärtustega. Enne kandmist kontrollige kuupäeva ja tegelikke summasid. Valuutadevahelise ülekande puhul sisestage sihtvaluutas <strong>Saadud summa</strong>. Valikuline <strong>Ülekandetasu</strong> registreeritakse eraldi kuluna.",
+      "Ülekande ajastatud kordamiseks avage <strong>Ajastatud kanded</strong> › <strong>Uus ajastus</strong> ja valige jaotises <strong>Ajastatud tehingu tüüp</strong> valik <strong>Ülekanne</strong>. Määrake kordumissagedus. Kui kuupäev saabub, valige <strong>Kanna kirje</strong> ja kontrollige andmeid enne kandmist."
+    ],
+    "after": [
+      "Saate avada ka <strong>Tehingumallid</strong> rahanduse menüüst. Avage salvestatud mall ja valige <strong>Muuda malli</strong>, et muuta selle vaikeseadeid, või <strong>Arhiveeri mall</strong>, et eemaldada see saadaolevate mallide loendist."
+    ]
+  },
   "financeSchedules": {
     "title": "Korduva kande ajastamine",
     "steps": [
@@ -56,10 +90,22 @@
       "Kui kanne on tähtaegne, valige <strong>Kanna kanne</strong> ning kinnitage tegelik summa ja kirjeldus kandmiseks või valige <strong>Jäta kanne vahele</strong>. Tulevaste kannete muutmiseks, ajastuse peatamiseks, jätkamiseks või tühistamiseks kasutage ajastuse juhtnuppe. Jätkamisel valige, kas vaadata üle või vahele jäänud kuupäevad."
     ]
   },
-  "financeReporting": {
-    "title": "Vaata kokkuvõtteid ja seadista aruandluse eelistusi",
+  "financeCashReports": {
+    "title": "Vaata kassaaruandeid ja külmuta raamatupidaja eksport",
     "steps": [
-      "Ava <strong>Rahandus</strong> › <strong>Aruanded</strong>, et vaadata registreeritud rahavoogusid valuutade kaupa. Jaotises <strong>Eelistused</strong> saad määrata aruandlusvaluuta, ajavööndi ja majandusaasta alguse.",
+      "Jaotises <strong>Rahandus</strong> leidke <strong>Kassasaldod</strong> ja valige <strong>Aruanded</strong>. Määrake <strong>Alates</strong> ja <strong>Kuni</strong>, valige soovi korral aruandlusvaluuta ja valige <strong>Rakenda periood</strong>.",
+      "Kontrollige kontosaldosid kuni lõppkuupäevani, kaasa arvatud arhiveeritud kontod. <strong>Rahavoog</strong> näitab laekumisi, väljamakseid ja netoliikumist igas algses valuutas. Ülekanded kuvatakse allikakannetes ja jäävad rahavoo kogusummadest välja. Parandused arvestatakse parandamise kuupäeval.",
+      "Valige valuutasumma, et filtreerida <strong>Allikakandeid</strong>, ja avage kanne, et näha selle üksikasju. Teisendatud summad kasutavad täpse kandekuupäeva salvestatud kursse ning näitavad, mitu kannet on välja jäetud.",
+      "Jaotises <strong>Raamatupidaja eksport</strong> valige <strong>Külmuta eksport</strong>. Laadige salvestatud ajatempli kõrvalt alla CSV või JSON. Sama andmestiku hilisemaks allalaadimiseks avage sama periood uuesti ja kasutage salvestatud külmutatud koopiat. Eksport hõlmab valitud perioodi kassakandeid."
+    ],
+    "after": [
+      "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele."
+    ]
+  },
+  "financeReporting": {
+    "title": "Määrake aruandluse eelistused ja vahetuskursid",
+    "steps": [
+      "Avage <strong>Rahandus</strong> › <strong>Eelistused</strong> ja määrake aruandlusvaluuta, ajavöönd ning majandusaasta algus.",
       "Vahetuskursi salvestamiseks vali jaotises <strong>Eelistused</strong> <strong>Lisa vahetuskurss</strong>. Sisesta lähte- ja sihtvaluuta, kursi kuupäev, kurss ja allikas. Salvestatud väärtuse asendamiseks kasuta nuppu <strong>Paranda kurssi</strong>. Varasemad versioonid jäävad ajalukku.",
       "Valuutapaari, kuupäeva ja summa kontrollimiseks kasuta nuppu <strong>Eelvaata teisendust</strong>. Nessie teisendab ainult siis, kui salvestatud kurss vastab sellele suunale ja kuupäevale. Algne summa ja valuuta jäävad salvestatud kujul alles."
     ]

@@ -9,9 +9,13 @@
       "<financeAccounts>查看账户并更正交易</financeAccounts>",
       "<financeCategories>分类并标记交易</financeCategories>",
       "<financeReceipts>归档并入账支出收据</financeReceipts>",
+      "<financeReceiptMatching>将收据关联到已记录的支出</financeReceiptMatching>",
+      "<financeSupplierBills>跟踪供应商账单和付款</financeSupplierBills>",
       "<financeBank>对账银行对账单</financeBank>",
+      "<financeTemplates>复用交易和转账模板</financeTemplates>",
       "<financeSchedules>设置定期分录</financeSchedules>",
-      "<financeReporting>查看合计并设置报表偏好</financeReporting>",
+      "<financeCashReports>查看现金报表并冻结会计师导出文件</financeCashReports>",
+      "<financeReporting>设置报表偏好和汇率</financeReporting>",
       "<financeInvoices>准备并开具发票或贷项通知单</financeInvoices>",
       "<financePayments>登记付款并跟踪有争议的发票</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "打开<strong>财务</strong> › <strong>收据</strong>。如有需要，先添加供应商，然后选择<strong>添加收据</strong>，附上原始 PDF、JPEG 或 PNG 文件，大小不超过 5 MiB。输入收据上显示的金额和币种。",
       "打开已保存的收据，选择<strong>记录支出</strong>。选择与收据币种相同且处于活动状态的账户，并输入实际付款日期。您可以从收据中下载原件。",
       "如需更正已入账的收据，请先取消其交易上的对账单匹配。打开收据，选择<strong>作废收据</strong>，并填写原因和更正日期。原始记录与更正记录均会保留在<strong>收据历史</strong>中。"
+    ],
+    "after": [
+      "要逐项列明未入账的收据，请打开<strong>明细项</strong>，然后选择<strong>添加收据明细项</strong>或<strong>编辑明细项</strong>。在入账或关联之前，请核对各明细项的合计是否与已保存的收据金额一致。如果同一文件已归档，请选择<strong>打开已归档收据</strong>，以查看原件并核对其详细信息。"
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "将收据关联到已记录的支出",
+    "steps": [
+      "在<strong>财务</strong> › <strong>收据</strong>中，打开一张已保存但未过账的收据，然后选择<strong>查找现有支出</strong>。您也可以从<strong>交易</strong>中的支出出发，选择<strong>查找收据</strong>。",
+      "选择匹配的记录，然后点击<strong>关联收据</strong>。金额和币种必须一致。如果两条记录都注明了供应商，供应商也必须相同。原始文件会保留在收据上，支出的余额和银行匹配保持不变。",
+      "要更正关联，请打开收据，选择<strong>取消关联收据</strong>并填写原因。如有需要，再选择另一笔支出。如果所属期间已关闭，请先在<strong>银行对账</strong>中重新开启该期间。"
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "跟踪供应商账单和付款",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>供应商</strong>，选择供应商并使用<strong>保存账单</strong>。输入账单详情并保存。若要将原件与账单保存在一起，请选择一张未过账的<strong>原始收据</strong>，其金额和币种须与账单一致。该收据必须注明同一供应商，或供应商留空。打开原始收据即可下载原件。",
+      "在<strong>供应商账单</strong>中打开已保存的账单。若要减少应付金额，请选择<strong>记录供应商贷项</strong>，并输入不超过未付余额的贷项金额。对于已经支付的款项，请选择<strong>记录已付款项</strong>，并选择账单币种下的有效账户。您可以记录部分付款。保存后会新增一条现金流出分录。",
+      "要更正付款记录，请先移除该现金分录上的任何银行匹配。然后在供应商账单中选择<strong>冲销付款记录</strong>，填写原因，并使用已开放期间内的日期。原付款和更正记录都会保留在账单历史中。"
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "当截至结束日期的所有行和交易均已匹配且余额一致后，选择<strong>关闭对账单</strong>。如需更正，请对最近一次已关闭的对账单使用<strong>重新打开对账单</strong>，并输入原因。您可以查看其历史记录，并下载保留的原件。"
     ]
   },
+  "financeTemplates": {
+    "title": "复用交易和转账模板",
+    "steps": [
+      "在<strong>财务</strong> › <strong>交易</strong>中，打开<strong>交易模板</strong>并选择<strong>新建模板</strong>。选择收入、支出或转账。保存账户和说明，以及您希望复用的任何默认值。若是转账，请选择目标账户。",
+      "选择<strong>使用模板</strong>，即可打开一条已填入这些默认值的新分录。记录前请核对日期和实际金额。对于跨币种转账，请以目标币种输入<strong>实收金额</strong>。可选的<strong>转账手续费</strong>将作为一笔支出单独记录。",
+      "若要按计划重复转账，请打开<strong>定期分录</strong> › <strong>新建计划</strong>，并在<strong>定期交易类型</strong>下选择<strong>转账</strong>。设置重复周期。到期时，选择<strong>记录分录</strong>，并在记录前核对详情。"
+    ],
+    "after": [
+      "您还可以从财务菜单中打开<strong>交易模板</strong>。打开已保存的模板，选择<strong>编辑模板</strong>以更改其默认设置，或选择<strong>归档模板</strong>将其从可用模板列表中移除。"
+    ]
+  },
   "financeSchedules": {
     "title": "设置定期分录",
     "steps": [
@@ -56,10 +90,22 @@
       "分录到期时，选择<strong>记录分录</strong>并确认实际金额和说明后入账，或选择<strong>跳过分录</strong>。使用计划控件可编辑未来的分录、暂停、恢复或取消计划。恢复计划时，请选择检查或跳过已错过的日期。"
     ]
   },
-  "financeReporting": {
-    "title": "查看合计并设置报表偏好",
+  "financeCashReports": {
+    "title": "查看现金报表并冻结会计师导出文件",
     "steps": [
-      "打开<strong>财务</strong> › <strong>报表</strong>，按币种查看已记录的现金流动。在<strong>偏好设置</strong>中，可以设置报告币种、时区和财年起始日期。",
+      "在<strong>财务</strong>中找到<strong>现金余额</strong>，然后选择<strong>报表</strong>。设置<strong>开始日期</strong>和<strong>结束日期</strong>，可选择报表币种，然后点击<strong>应用期间</strong>。",
+      "核对截至结束日期的账户余额，包括已归档账户。<strong>现金流量</strong>按原始币种显示各币种的收款、付款和净变动。转账会显示在来源分录中，但不计入现金流量合计。更正分录按更正日期计入。",
+      "选择某一币种的合计以筛选<strong>来源分录</strong>，然后打开某条分录查看详情。换算后的合计使用该分录确切日期的已保存汇率，并会显示被排除的分录数量。",
+      "在<strong>会计师导出</strong>下选择<strong>冻结导出</strong>。在保存的时间戳旁下载CSV或JSON文件。若以后要再次下载相同数据，请重新打开同一期间，并使用已保存的导出文件。该导出为冻结副本，不会随后续更改而更新，且仅包含所选期间的现金记录。"
+    ],
+    "after": [
+      "导出文件包含所选期间内结束的银行对账单明细，并附有原始文件的链接。如有可用数据，导出文件还包括截至结束日期的应收账款和供应商账单。导出文件会列出其无法包含的所有部分。若要下载包含应收账款的已保存导出文件，您需要有权访问这些记录。"
+    ]
+  },
+  "financeReporting": {
+    "title": "设置报表偏好和汇率",
+    "steps": [
+      "在<strong>财务</strong> › <strong>偏好设置</strong>中，设置报表币种、时区和财政年度开始日期。",
       "若要保存换算汇率，请在<strong>偏好设置</strong>中选择<strong>添加汇率</strong>。输入源币种和目标币种、汇率日期、汇率及来源。使用<strong>更正汇率</strong>可替换已保存的数值，其早期版本会保留在历史记录中。",
       "使用<strong>预览换算</strong>检查币种组合、日期和金额。仅当已保存的汇率与该方向和日期匹配时，Nessie才会进行换算。原始金额和币种保持不变。"
     ]

@@ -9,9 +9,13 @@
       "<financeAccounts>Pregled računov in popravljanje transakcij</financeAccounts>",
       "<financeCategories>Razvrstite in označite transakcije</financeCategories>",
       "<financeReceipts>Vložitev in knjiženje potrdila o stroških</financeReceipts>",
+      "<financeReceiptMatching>Povežite potrdilo s evidentiranim stroškom</financeReceiptMatching>",
+      "<financeSupplierBills>Spremljajte račune dobaviteljev in plačila</financeSupplierBills>",
       "<financeBank>Uskladitev bančnega izpiska</financeBank>",
+      "<financeTemplates>Ponovna uporaba predlog za transakcije in prenose</financeTemplates>",
       "<financeSchedules>Načrtovanje ponavljajočega se vnosa</financeSchedules>",
-      "<financeReporting>Preglejte skupne zneske in nastavite prednostne nastavitve poročanja</financeReporting>",
+      "<financeCashReports>Pregled denarnih poročil in zamrznitev izvoza za računovodjo</financeCashReports>",
+      "<financeReporting>Nastavitev nastavitev poročanja in tečajev</financeReporting>",
       "<financeInvoices>Priprava in izdaja računa ali dobropisa</financeInvoices>",
       "<financePayments>Uveljavite plačila in spremljajte sporne račune</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu PDF, JPEG ali PNG, do 5 MiB. Vnesite znesek in valuto, navedeni na potrdilu.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite aktiven račun v valuti potrdila in vnesite dejanski datum plačila. Izvirnik lahko prenesete iz potrdila.",
       "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>."
+    ],
+    "after": [
+      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Povežite potrdilo s evidentiranim stroškom",
+    "steps": [
+      "V <strong>Finance</strong> › <strong>Potrdila</strong> odprite shranjeno, neknjiženo potrdilo in izberite <strong>Poišči obstoječi strošek</strong>. Lahko začnete tudi pri odhodnem stroških v <strong>Transakcije</strong> in izberete <strong>Poišči potrdilo</strong>.",
+      "Izberite ustrezen zapis in izberite <strong>Poveži potrdilo</strong>. Znesek in valuta se morata ujemati. Če oba zapisa navajata dobavitelja, mora biti to isti dobavitelj. Izvirna datoteka ostane na potrdilu, strošek pa ohrani svoje stanje in bančno ujemanje.",
+      "Če želite popraviti povezavo, odprite potrdilo, izberite <strong>Prekini povezavo potrdila</strong> in navedite razlog. Nato po potrebi izberite drug strošek. Za zaprto obdobje ga najprej ponovno odprite v <strong>Bančna uskladitev</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Spremljajte račune dobaviteljev in plačila",
+    "steps": [
+      "Odprite <strong>Finance</strong> › <strong>Dobavitelji</strong>, izberite dobavitelja in uporabite <strong>Shrani račun</strong>. Vnesite podatke o računu in shranite. Če želite izvirnik hraniti skupaj z računom, izberite neknjiženo <strong>Izvorno potrdilo</strong> z istim zneskom in valuto. Navajati mora istega dobavitelja ali imeti prazno polje dobavitelja. Če želite prenesti izvirnik, odprite izvorno potrdilo.",
+      "Shranjeni račun odprite v <strong>Računi dobaviteljev</strong>. Če želite zmanjšati znesek, ki ga dolgujete, izberite <strong>Zabeleži dobropis dobavitelja</strong> in vnesite dobropis do višine neporavnanega zneska. Za denar, ki ste ga že plačali, izberite <strong>Zabeleži že izvedeno plačilo</strong> in izberite aktiven račun v valuti računa. Zabeležite lahko tudi delno plačilo. Shranjevanje doda odhodni denarni zapis.",
+      "Če želite popraviti zapis o plačilu, najprej odstranite morebitno bančno ujemanje z njegovim denarnim zapisom. Na računu dobavitelja izberite <strong>Storniraj zapis o plačilu</strong>, ki ustvari protiknjižbo. Vnesite razlog in uporabite datum v odprtem obdobju. Plačilo in popravek ostaneta v zgodovini računa."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Izberite <strong>Zaključi izpisek</strong>, ko so vse postavke in transakcije do datuma konca povezane ter se stanji ujemata. Za popravek uporabite <strong>Ponovno odpri izpisek</strong> pri zadnjem zaključenem izpisku in navedite razlog. Zgodovino si lahko ogledate in prenesete ohranjeni izvirnik."
     ]
   },
+  "financeTemplates": {
+    "title": "Ponovna uporaba predlog za transakcije in prenose",
+    "steps": [
+      "V <strong>Finance</strong> › <strong>Transakcije</strong> odprite <strong>Predloge transakcij</strong> in izberite <strong>Nova predloga</strong>. Izberite prihodek, strošek ali prenos. Shranite račun in opis ter morebitne privzete vrednosti, ki jih želite ponovno uporabiti. Pri prenosu izberite ciljni račun.",
+      "Izberite <strong>Uporabi predlogo</strong>, da odprete nov vnos s temi privzetimi vrednostmi. Pred zabeležbo preverite datum in dejanske zneske. Pri prenosu med valutami vnesite <strong>Prejeti znesek</strong> v ciljni valuti. Neobvezna <strong>Provizija za prenos</strong> se zabeleži ločeno kot strošek.",
+      "Če želite prenos ponavljati po urniku, odprite <strong>Načrtovani vnosi</strong> › <strong>Nov urnik</strong> in pod <strong>Vrsta načrtovane transakcije</strong> izberite <strong>Prenos</strong>. Nastavite ponavljanje. Ko nastopi datum, izberite <strong>Zabeleži vnos</strong> in pred zabeležbo preverite podrobnosti."
+    ],
+    "after": [
+      "V meniju Finance lahko odprete tudi <strong>Predloge transakcij</strong>. Odprite shranjeno predlogo in izberite <strong>Uredi predlogo</strong>, če želite spremeniti njene privzete nastavitve, ali <strong>Arhiviraj predlogo</strong>, če jo želite odstraniti s seznama razpoložljivih predlog."
+    ]
+  },
   "financeSchedules": {
     "title": "Načrtovanje ponavljajočega se vnosa",
     "steps": [
@@ -56,10 +90,22 @@
       "Ko je vnos zapadel, izberite <strong>Knjiži vnos</strong> in potrdite dejanski znesek ter opis za knjiženje ali izberite <strong>Preskoči vnos</strong>. Z nadzornimi elementi načrta uredite prihodnje vnose ter načrt začasno ustavite, nadaljujete ali prekličete. Ob nadaljevanju izberite, ali želite pregledati zamujene datume ali jih preskočiti."
     ]
   },
-  "financeReporting": {
-    "title": "Preglejte skupne zneske in nastavite prednostne nastavitve poročanja",
+  "financeCashReports": {
+    "title": "Pregled denarnih poročil in zamrznitev izvoza za računovodjo",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Poročila</strong>, da preglejte evidentirane denarne tokove po valutah. V <strong>Nastavitve</strong> lahko nastavite valuto poročanja, časovni pas in začetek poslovnega leta.",
+      "V <strong>Finance</strong> poiščite <strong>Stanja na računih</strong> in izberite <strong>Poročila</strong>. Nastavite <strong>Od</strong> in <strong>Do</strong>, po želji izberite valuto poročanja in izberite <strong>Uporabi obdobje</strong>.",
+      "Preverite stanja računov do končnega datuma, vključno z arhiviranimi računi. <strong>Denarni tok</strong> prikazuje prejemke, plačila in neto gibanje v vsaki izvirni valuti. Prenosi se pojavijo med izvornimi vnosi, v seštevkih denarnega toka pa niso zajeti. Popravki se štejejo na datum popravka.",
+      "Izberite seštevek v valuti, da filtrirate <strong>Izvorne vnose</strong>, nato odprite vnos in si oglejte podrobnosti. Preračunani seštevki uporabijo shranjene tečaje za točen datum vnosa in prikažejo, koliko vnosov je bilo izključenih.",
+      "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>. Izvoz je zamrznjena kopija. Ob shranjenem časovnem žigu prenesite CSV ali JSON. Če iste podatke prenesete pozneje, ponovno odprite isto obdobje in uporabite shranjeni izvoz. Izvoz zajema denarne zapise za izbrano obdobje."
+    ],
+    "after": [
+      "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov."
+    ]
+  },
+  "financeReporting": {
+    "title": "Nastavitev nastavitev poročanja in tečajev",
+    "steps": [
+      "V <strong>Finance</strong> › <strong>Nastavitve</strong> nastavite valuto poročanja, časovni pas in začetek poslovnega leta.",
       "Če želite shraniti menjalni tečaj, v <strong>Nastavitve</strong> izberite <strong>Dodaj menjalni tečaj</strong>. Vnesite izvorno in ciljno valuto, datum tečaja, tečaj in vir. Z <strong>Popravi tečaj</strong> zamenjate shranjeno vrednost. Njene prejšnje različice ostanejo v zgodovini.",
       "Z <strong>Predogled pretvorbe</strong> preverite valutni par, datum in znesek. Nessie pretvori le tedaj, ko se shranjeni tečaj ujema s to smerjo in datumom. Prvotni znesek in valuta ostaneta zabeležena tako, kot sta bila evidentirana."
     ]

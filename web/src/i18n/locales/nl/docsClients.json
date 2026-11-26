@@ -9,9 +9,13 @@
       "<financeAccounts>Rekeningen controleren en transacties corrigeren</financeAccounts>",
       "<financeCategories>Transacties categoriseren en labelen</financeCategories>",
       "<financeReceipts>Een uitgavenbon opslaan en boeken</financeReceipts>",
+      "<financeReceiptMatching>Een bon koppelen aan een geregistreerde uitgave</financeReceiptMatching>",
+      "<financeSupplierBills>Leverancierfacturen en betalingen bijhouden</financeSupplierBills>",
       "<financeBank>Een bankafschrift afstemmen</financeBank>",
+      "<financeTemplates>Transactie- en overboekingssjablonen hergebruiken</financeTemplates>",
       "<financeSchedules>Een terugkerende boeking inplannen</financeSchedules>",
-      "<financeReporting>Totalen bekijken en rapportagevoorkeuren instellen</financeReporting>",
+      "<financeCashReports>Kasrapporten bekijken en een export voor de accountant vastleggen</financeCashReports>",
+      "<financeReporting>Rapportagevoorkeuren en wisselkoersen instellen</financeReporting>",
       "<financeInvoices>Een factuur of creditnota voorbereiden en uitgeven</financeInvoices>",
       "<financePayments>Betalingen toepassen en betwiste facturen bijhouden</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Open <strong>Financiën</strong> › <strong>Bonnen</strong>. Voeg indien nodig de leverancier toe, kies daarna <strong>Bon toevoegen</strong> en voeg het origineel als PDF, JPEG of PNG toe, tot 5 MiB. Vul het bedrag en de valuta in zoals die op de bon staan.",
       "Open de opgeslagen bon en kies <strong>Uitgave boeken</strong>. Selecteer een actieve rekening in de valuta van de bon en vul de werkelijke betaaldatum in. Je kunt het origineel downloaden via de bon.",
       "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
+    ],
+    "after": [
+      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Een bon koppelen aan een geregistreerde uitgave",
+    "steps": [
+      "In <strong>Financiën</strong> › <strong>Bonnen</strong> open je een opgeslagen bon die nog niet is geboekt en kies je <strong>Bestaande uitgave zoeken</strong>. Je kunt ook beginnen bij een uitgaande uitgave in <strong>Transacties</strong> en <strong>Bon zoeken</strong> kiezen.",
+      "Selecteer de overeenkomende boeking en kies <strong>Bon koppelen</strong>. Het bedrag en de valuta moeten overeenkomen. Als beide boekingen een leverancier vermelden, moet het dezelfde leverancier zijn. Het oorspronkelijke bestand blijft bij de bon en de uitgave behoudt het saldo en de bankkoppeling.",
+      "Om een koppeling te corrigeren, open je de bon, kies je <strong>Bonkoppeling verwijderen</strong> en geef je een reden op. Kies daarna indien nodig een andere uitgave. Voor een afgesloten periode open je die eerst opnieuw in <strong>Bankafstemming</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Leverancierfacturen en betalingen bijhouden",
+    "steps": [
+      "Open <strong>Financiën</strong> › <strong>Leveranciers</strong>, kies de leverancier en gebruik <strong>Factuur opslaan</strong>. Vul de factuurgegevens in en sla op. Om het origineel bij de factuur te bewaren, kies je een niet-geboekte <strong>Bron-bon</strong> met hetzelfde bedrag en dezelfde valuta. Die moet dezelfde leverancier vermelden of de leverancier leeg laten. Open de bron-bon om het origineel te downloaden.",
+      "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
+      "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden."
     ]
   },
+  "financeTemplates": {
+    "title": "Transactie- en overboekingssjablonen hergebruiken",
+    "steps": [
+      "In <strong>Financiën</strong> › <strong>Transacties</strong> open je <strong>Transactiesjablonen</strong> en kies je <strong>Nieuw sjabloon</strong>. Kies inkomsten, uitgave of overboeking. Sla de rekening en omschrijving op, samen met de standaardwaarden die je wilt hergebruiken. Kies bij een overboeking de doelrekening.",
+      "Kies <strong>Sjabloon gebruiken</strong> om een nieuwe boeking te openen met die standaardwaarden. Controleer de datum en de werkelijke bedragen voordat je de boeking registreert. Voor een overboeking tussen valuta's voer je het <strong>Ontvangen bedrag</strong> in de doelvaluta in. Een optionele <strong>Overboekingskosten</strong> wordt apart als uitgave geregistreerd.",
+      "Om een overboeking volgens een schema te herhalen, open je <strong>Geplande boekingen</strong> › <strong>Nieuw schema</strong> en kies je <strong>Overboeking</strong> onder <strong>Type geplande transactie</strong>. Stel de herhaling in. Zodra de datum is bereikt, kies je <strong>Boeking registreren</strong> en controleer je de gegevens voordat je de boeking vastlegt."
+    ],
+    "after": [
+      "Je kunt ook <strong>Transactiesjablonen</strong> openen via het menu Financiën. Open een opgeslagen sjabloon en kies <strong>Sjabloon bewerken</strong> om de standaardwaarden te wijzigen, of <strong>Sjabloon archiveren</strong> om het uit de lijst met beschikbare sjablonen te verwijderen."
+    ]
+  },
   "financeSchedules": {
     "title": "Een terugkerende boeking inplannen",
     "steps": [
@@ -56,10 +90,22 @@
       "Wanneer een boeking verschuldigd is, kies <strong>Boeking vastleggen</strong> en bevestig het werkelijke bedrag en de omschrijving om te boeken, of kies <strong>Boeking overslaan</strong>. Gebruik de schemabediening om toekomstige boekingen te wijzigen, het schema te pauzeren, te hervatten of te annuleren. Bij het hervatten kies je of gemiste data gecontroleerd of overgeslagen worden."
     ]
   },
-  "financeReporting": {
-    "title": "Totalen bekijken en rapportagevoorkeuren instellen",
+  "financeCashReports": {
+    "title": "Kasrapporten bekijken en een export voor de accountant vastleggen",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Rapporten</strong> om de geregistreerde kasbewegingen per valuta te bekijken. In <strong>Voorkeuren</strong> kun je een rapportagevaluta, tijdzone en begin van het boekjaar instellen.",
+      "Zoek in <strong>Financiën</strong> naar <strong>Kassaldi</strong> en kies <strong>Rapporten</strong>. Stel <strong>Van</strong> en <strong>Tot</strong> in, kies eventueel een rapportagevaluta en selecteer <strong>Periode toepassen</strong>.",
+      "Controleer de rekeningsaldi tot en met de einddatum, inclusief gearchiveerde rekeningen. <strong>Kasstroom</strong> toont ontvangsten, betalingen en netto mutatie in elke oorspronkelijke valuta. Overboekingen verschijnen in de brontransacties en vallen buiten de totalen van de kasstroom. Correcties tellen mee op de correctiedatum.",
+      "Kies een valutatotaal om de <strong>Brontransacties</strong> te filteren en open daarna een boeking om de details te zien. Omgerekende totalen gebruiken de opgeslagen koersen voor de exacte boekingsdatum en tonen hoeveel boekingen zijn uitgesloten.",
+      "Kies onder <strong>Export voor accountant</strong> de optie <strong>Export vastleggen</strong>. Download CSV of JSON naast het opgeslagen tijdstempel. Om dezelfde gegevens later opnieuw te downloaden, open je dezelfde periode en gebruik je de opgeslagen export. De export bevat de kasgegevens voor de gekozen periode."
+    ],
+    "after": [
+      "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens."
+    ]
+  },
+  "financeReporting": {
+    "title": "Rapportagevoorkeuren en wisselkoersen instellen",
+    "steps": [
+      "Open in <strong>Financiën</strong> › <strong>Voorkeuren</strong> en stel een rapportagevaluta, tijdzone en begin van het boekjaar in.",
       "Om een omrekeningskoers op te slaan, kies je in <strong>Voorkeuren</strong> de optie <strong>Wisselkoers toevoegen</strong>. Voer de bron- en doelvaluta, de koersdatum, de koers en de bron in. Gebruik <strong>Koers corrigeren</strong> om een opgeslagen waarde te vervangen. Eerdere versies blijven in de geschiedenis bewaard.",
       "Gebruik <strong>Omrekening voorvertonen</strong> om een valutapaar, een datum en een bedrag te controleren. Nessie rekent alleen om wanneer een opgeslagen koers overeenkomt met die richting en datum. Het oorspronkelijke bedrag en de valuta blijven zoals geregistreerd."
     ]
