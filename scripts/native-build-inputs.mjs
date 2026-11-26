@@ -22,7 +22,7 @@ export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'crm-journal', 'crm-record-watch', 'github-ci', 'sentry-webhooks', 'billing-access',
   'comms-saved-reply-import', 'finance-issuer', 'finance-capabilities', 'finance-money',
   'finance-clients', 'finance-schedule', 'finance-books', 'finance-drafts', 'finance-draft-evidence',
-  'finance-forecast-admission', 'finance-cash', 'finance-native-ledger',
+  'finance-forecast-admission', 'finance-cash', 'finance-payables', 'finance-native-ledger',
   'finance-native-ledger-documents', 'finance-native-ledger-settlements', 'finance-native-rules',
   'finance-native-operations', 'finance-native-agent', 'finance-native-disputes',
   'finance-native-legal', 'finance-native-read', 'finance-native-settlement',

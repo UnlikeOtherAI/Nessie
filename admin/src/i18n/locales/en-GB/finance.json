@@ -1395,5 +1395,29 @@
       "correct": "Update the end date or the bank’s closing balance. The original CSV stays available."
     },
     "help": "Import a statement for an account in this team. Match each line to a recorded transaction, then close the statement once its closing balance agrees with the cash book."
+  },
+  "payables": {
+    "actions": "Actions",
+    "bills": "Supplier bills",
+    "billDetailsLabel": "Supplier bill",
+    "billDetails": "Bill details",
+    "issuedOn": "Bill date",
+    "dueOn": "Due date",
+    "outstanding": "Outstanding",
+    "activity": "Bill activity",
+    "bill": "Save bill",
+    "credit": "Record supplier credit",
+    "payment": "Record payment already made",
+    "reversal": "Reverse payment record",
+    "reversalReason": "Reason for reversal",
+    "paymentHelp": "Record a payment that has already left the selected account. Saving adds an outgoing cash entry.",
+    "openMovement": "Open cash entry",
+    "source": "Source receipt",
+    "openBill": "Open supplier bill",
+    "kind": {
+      "credit": "Supplier credit",
+      "payment": "Payment",
+      "reversal": "Payment reversal"
+    }
   }
 }

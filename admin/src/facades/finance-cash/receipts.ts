@@ -21,7 +21,7 @@ export function useCashReceipt(id: string, page: number, enabled: boolean) {
 
 export type ReceiptAction = 'editReceipt' | 'postReceipt' | 'voidReceipt'
 export function cashReceiptActions(receipt: FinanceCashReceiptDetail): ReceiptAction[] {
-  if (!receipt.write || receipt.status === 'voided') return []
+  if (receipt.payableBill || !receipt.write || receipt.status === 'voided') return []
   if (receipt.status === 'unposted') return ['postReceipt', 'editReceipt', 'voidReceipt']
   return receipt.movement?.matched ? [] : ['voidReceipt']
 }

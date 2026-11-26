@@ -21,6 +21,7 @@ import { CashFacts } from './CashFacts'
 import { CashMovementDetail } from './CashMovementDetail'
 import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
+import { PayableWorkspace } from '../payables/PayableWorkspace'
 import { CashLabelFilters } from './CashLabelFilters'
 import { CashLabelPreferences } from './CashLabelPreferences'
 
@@ -68,7 +69,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     setSelectedId(''); setParams(next, { replace: true })
   }
   const count = Math.ceil((data?.total ?? 0) / FINANCE_CASH_PAGE_SIZE)
-  const rowActions = area === 'accounts' || area === 'transactions' || area === 'receipts' || area === 'reconciliation' && data?.reconcile || area === 'schedules' && data?.write
+  const rowActions = area === 'accounts' || area === 'transactions' || area === 'receipts' || area === 'suppliers' || area === 'reconciliation' && data?.reconcile || area === 'schedules' && data?.write
   const authorized = () => query.canUse() && Boolean(editor &&
     (editor.action === 'import' || editor.action === 'match' ? data?.reconcile : data?.write))
   const finish = (id: string) => {
@@ -79,6 +80,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     if (action === 'receipt') { void open(cashReceiptPath(id)); return }
     if (action === 'account') { void open(cashRecordPath('accounts', id)); return }
     if (action === 'entry' || action === 'transfer') { void open(cashRecordPath('transactions', id)); return }
+    if (action === 'supplier') { void open(cashRecordPath('suppliers', id)); return }
     setStatus('saved')
     query.refetch()
   }
@@ -121,6 +123,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
               if (area === 'transactions' || accountId) void open(cashRecordPath('transactions', id))
               else if (area === 'accounts') void open(cashRecordPath('accounts', id))
               else if (area === 'receipts') void open(cashReceiptPath(id))
+              else if (area === 'suppliers') void open(cashRecordPath('suppliers', id))
               else { setSelectedId(id); setStatus('') }
             } : undefined} />
           {selected ? <div className="grid justify-items-start gap-2"><strong>{selected.title}</strong>
@@ -145,6 +148,7 @@ export function CashWorkspace({ area, recordId }: { area: FinanceCashArea; recor
   if (!recordId && area === 'preferences') return <CashPreferencesWorkspace />
   if (!recordId) return <CashInventory area={area} />
   const record = z.string().uuid().safeParse(recordId)
+  if (record.success && area === 'suppliers') return <PayableWorkspace supplierId={record.data.toLowerCase()} />
   if (record.success && area === 'receipts') return <CashReceiptDetail key={record.data} id={record.data} />
   if (record.success && area === 'transactions') return <CashMovementDetail id={record.data} />
   if (record.success && area === 'accounts') return <CashInventory area={area} accountId={record.data} />

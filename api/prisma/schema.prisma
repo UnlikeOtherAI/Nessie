@@ -19113,6 +19113,7 @@ model FinanceCashSupplier {
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   receipts  FinanceCashReceipt[]
   entries   FinanceCashEntry[]
+  bills     FinancePayableBill[]
   @@unique([bookId, id])
   @@map("finance_cash_suppliers")
 }
@@ -19136,6 +19137,7 @@ model FinanceCashReceipt {
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
   entries    FinanceCashEntry[]
+  payableBill FinancePayableBill?
   @@unique([bookId, id])
   @@index([bookId, issuedOn, id])
   @@index([bookId, originalSha256])
@@ -19175,6 +19177,7 @@ model FinanceCashEntry {
   reverses    FinanceCashEntry? @relation("CashEntryReversal", fields: [accountId, reversesId], references: [accountId, id], onDelete: Restrict, onUpdate: NoAction)
   reversedBy  FinanceCashEntry? @relation("CashEntryReversal")
   classification FinanceCashClassification?
+  payableAdjustment FinancePayableAdjustment?
   @@unique([bookId, id])
   @@unique([accountId, id])
   @@unique([accountId, reversesId])
@@ -19844,4 +19847,45 @@ model FinanceRetainedDocumentCustody {
   document FinanceNativeDocument @relation(fields: [documentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   artifact FinanceRetainedFile @relation(fields: [artifactAttachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
   @@map("finance_retained_document_custody")
+}
+
+
+/// Original supplier bills and append-only adjustments share the selected team's cash book.
+model FinancePayableBill {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  supplierId  String @map("supplier_id") @db.Uuid
+  reference   String @db.VarChar(240)
+  sourceReceiptId String? @map("source_receipt_id") @db.Uuid
+  issuedOn    DateTime @map("issued_on") @db.Date
+  dueOn       DateTime @map("due_on") @db.Date
+  currency    String @db.VarChar(3)
+  amount      Decimal @db.Decimal(21, 3)
+  revision    Int @default(1)
+  supplier    FinanceCashSupplier @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
+  sourceReceipt FinanceCashReceipt? @relation(fields: [bookId, sourceReceiptId], references: [bookId, id], onDelete: Restrict)
+  adjustments FinancePayableAdjustment[]
+  @@unique([bookId, id])
+  @@unique([bookId, sourceReceiptId])
+  @@unique([bookId, supplierId, reference])
+  @@index([bookId, supplierId, dueOn, id])
+  @@map("finance_payable_bills")
+}
+
+model FinancePayableAdjustment {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  billId      String @map("bill_id") @db.Uuid
+  revision    Int
+  kind        String @db.VarChar(10)
+  reference   String @db.VarChar(240)
+  recordedOn  DateTime @map("recorded_on") @db.Date
+  amount      Decimal @db.Decimal(21, 3)
+  entryId     String? @map("entry_id") @db.Uuid
+  bill        FinancePayableBill @relation(fields: [bookId, billId], references: [bookId, id], onDelete: Restrict)
+  entry       FinanceCashEntry? @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  @@unique([bookId, entryId])
+  @@unique([bookId, billId, kind, reference])
+  @@unique([bookId, billId, revision])
+  @@map("finance_payable_adjustments")
 }

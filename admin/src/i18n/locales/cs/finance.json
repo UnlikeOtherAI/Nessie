@@ -1396,5 +1396,29 @@
       "correct": "Upravte datum konce nebo konečný zůstatek banky. Původní CSV zůstane dostupné."
     },
     "help": "Importujte výpis k účtu tohoto týmu. Spárujte každý řádek s evidovanou transakcí a uzavřete výpis, až se jeho konečný zůstatek shoduje s pokladní knihou."
+  },
+  "payables": {
+    "actions": "Akce",
+    "bills": "Přijaté faktury",
+    "billDetailsLabel": "Přijatá faktura",
+    "billDetails": "Detail faktury",
+    "issuedOn": "Datum vystavení",
+    "dueOn": "Datum splatnosti",
+    "outstanding": "Zbývá uhradit",
+    "activity": "Historie faktury",
+    "bill": "Uložit fakturu",
+    "credit": "Zaznamenat dobropis dodavatele",
+    "payment": "Zaznamenat provedenou platbu",
+    "reversal": "Stornovat záznam o platbě",
+    "reversalReason": "Důvod storna",
+    "paymentHelp": "Zaznamenejte platbu, která již odešla z vybraného účtu. Uložením se přidá výdaj.",
+    "openMovement": "Otevřít peněžní pohyb",
+    "source": "Zdrojový doklad",
+    "openBill": "Otevřít přijatou fakturu",
+    "kind": {
+      "credit": "Dobropis dodavatele",
+      "payment": "Platba",
+      "reversal": "Storno platby"
+    }
   }
 }

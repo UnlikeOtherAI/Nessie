@@ -72,6 +72,8 @@ export function cashMovementModel(row: FinanceCashRow, write: boolean, locale: s
   if (row.transferEntryId) links.push({ id: cashRecordPath('transactions', row.transferEntryId), label: t('cash.openTransferLeg') })
   if (row.reversesId) links.push({ id: cashRecordPath('transactions', row.reversesId), label: t('cash.openOriginal') })
   if (row.reversedById) links.push({ id: cashRecordPath('transactions', row.reversedById), label: t('cash.openReversal') })
+  if (row.payableBill) links.push({ id: cashRecordPath('suppliers', row.payableBill.supplierId) + '?bill=' + row.payableBill.id,
+    label: t('payables.openBill') })
   if (row.receiptId) links.push({ id: cashRecordPath('receipts', row.receiptId), label: t('cash.openReceipt') })
   if (row.scheduleId) links.push({ id: cashRecordPath('schedules', row.scheduleId), label: t('cash.openSchedule') })
   if (row.statementLineId) links.push({ id: cashRecordPath('reconciliation', row.statementLineId) + '?tab=matched',

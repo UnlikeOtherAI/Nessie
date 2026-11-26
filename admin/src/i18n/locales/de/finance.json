@@ -1395,5 +1395,29 @@
       "correct": "Ändern Sie den Stichtag oder den Endsaldo laut Bank. Die Original-CSV bleibt verfügbar."
     },
     "help": "Importieren Sie einen Auszug für ein Konto dieses Teams. Ordnen Sie jeder Zeile eine Buchung zu. Schließen Sie den Auszug ab, sobald sein Endsaldo mit dem Kassenbuch übereinstimmt."
+  },
+  "payables": {
+    "actions": "Aktionen",
+    "bills": "Lieferantenrechnungen",
+    "billDetailsLabel": "Lieferantenrechnung",
+    "billDetails": "Rechnungsdetails",
+    "issuedOn": "Rechnungsdatum",
+    "dueOn": "Fälligkeitsdatum",
+    "outstanding": "Offener Betrag",
+    "activity": "Rechnungsverlauf",
+    "bill": "Rechnung speichern",
+    "credit": "Lieferantengutschrift erfassen",
+    "payment": "Bereits geleistete Zahlung erfassen",
+    "reversal": "Zahlungsbuchung stornieren",
+    "reversalReason": "Stornogrund",
+    "paymentHelp": "Erfassen Sie eine Zahlung, die bereits vom ausgewählten Konto abgegangen ist. Beim Speichern wird ein Geldabgang gebucht.",
+    "openMovement": "Geldbewegung öffnen",
+    "source": "Ursprungsbeleg",
+    "openBill": "Lieferantenrechnung öffnen",
+    "kind": {
+      "credit": "Lieferantengutschrift",
+      "payment": "Zahlung",
+      "reversal": "Zahlungsstorno"
+    }
   }
 }
