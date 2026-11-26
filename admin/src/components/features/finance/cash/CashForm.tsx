@@ -1,6 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinanceCashReceiptDetail, FinanceCashRow } from '@nessie/schemas/finance-cash'
+import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
+import { cashReceiptPath, duplicateCashReceipt } from '../../../../facades/finance-cash/receipts'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { cashFormDefaults, cashFormModel, type CashAction, type CashValues } from '../../../../facades/finance-cash/form'
 import { cashCommand } from '../../../../facades/finance-cash/commands'
@@ -14,13 +17,17 @@ import { CashRecordPicker } from './CashRecordPicker'
 
 export function CashForm({ action, selection, receipt, preferredCurrency, visible = true, suspended, canUse,
   onSaved, onCancel, onConflict }: {
-  action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail; preferredCurrency: string | null
-  visible?: boolean; suspended?: boolean; canUse: () => boolean; onSaved: (resultId: string) => void; onCancel: () => void
+  action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail
+  preferredCurrency: string | null
+  visible?: boolean; suspended?: boolean; canUse: () => boolean
+  onSaved: (resultId: string) => void; onCancel: () => void
   onConflict?: () => void
 }) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const api = useApiClient()
+  const scope = useFinancePageAdmission()
+  const open = useOpenRoute()
   const fixedAccount = action === 'entry' || action === 'transfer' ? selection : undefined
   const [account, setAccount] = useState<FinanceCashRow | undefined>(fixedAccount)
   const [values, setValues] = useState<CashValues>(() => {
@@ -31,12 +38,17 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
   })
   const [file, setFile] = useState<File>()
   const [error, setError] = useState('')
+  const [duplicate, setDuplicate] = useState<string>()
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const model = cashFormModel(action, values, t, selection, receipt)
   const context = scheduleFormContext(action, i18n.language, t, selection)
   const preview = scheduleFormPreview(action, values, i18n.language, t, selection)
-  const change = (key: string, value: string) => { setValues(v => ({ ...v, [key]: value })); setError('') }
+  const change = (key: string, value: string) => {
+    setValues(v => ({ ...v, [key]: value }))
+    setError('')
+    setDuplicate(undefined)
+  }
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (pending.current || !canUse()) return
@@ -46,6 +58,7 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
       onSaved((await submitCash(api, command, canUse)).resultId)
     } catch (e) {
       const problem = cashErrorKey(e)
+      setDuplicate(canUse() ? duplicateCashReceipt(e, scope) : undefined)
       if (problem === 'conflict' || problem === 'matchedReceipt') onConflict?.()
       setError(problem)
     }
@@ -77,7 +90,7 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
             {f.control === 'choice' ? <Select value={f.value} required={f.required} onChange={e => change(f.id, e.target.value)}>
               <option value="">{t('cash.choose')}</option>{f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
             </Select> : f.control === 'attachment' ? <Input type="file" accept="application/pdf,image/jpeg,image/png" required
-              onChange={e => setFile(e.target.files?.[0])} /> : f.control === 'statement' ?
+              onChange={e => { setFile(e.target.files?.[0]); setDuplicate(undefined); setError('') }} /> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
               <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
                 inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
@@ -89,6 +102,10 @@ export function CashForm({ action, selection, receipt, preferredCurrency, visibl
           {preview.facts.map(f => <p key={f.label}>{f.value} · {f.label}</p>)}</div> : null}
         {error ? <p role="alert">{t('cash.' + error)}</p> : null}
         <div className="flex flex-wrap gap-2">
+          {error === 'duplicateReceipt' && duplicate ? <button type="button" className="admin-button admin-button-secondary"
+            onClick={() => { if (canUse()) { onCancel(); void open(cashReceiptPath(duplicate)) } }}>
+            {t('cash.receiptLines.openKept')}
+          </button> : null}
           <button type="submit" className="admin-button admin-button-primary" disabled={!canUse()}>{model.submitLabel}</button>
           <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>{common('cancel')}</button>
         </div>

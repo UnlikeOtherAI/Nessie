@@ -212,7 +212,42 @@
     "voidDraftHelp": "Stornováním se zachová originál i historie. Doklad už nelze zaúčtovat jako výdaj.",
     "openExpense": "Otevřít výdaj",
     "openCorrection": "Otevřít opravu",
+    "receiptLineTotal": "Před zaúčtováním nebo připojením výdaje musí součet položek odpovídat částce na účtence.",
+    "receiptLines": {
+      "title": "Položky",
+      "edit": "Upravit položky",
+      "add": "Přidat položku účtenky",
+      "remove": "Odebrat položku",
+      "quantity": "Množství",
+      "unitPrice": "Jednotková cena bez daně",
+      "taxTreatment": "Režim zdanění",
+      "rate": "Sazba daně (%)",
+      "total": "Součet položek {{amount}}",
+      "openKept": "Otevřít ponechanou účtenku",
+      "tax": {
+        "standard": "Základní DPH",
+        "zero": "Nulová sazba",
+        "exempt": "Osvobozeno",
+        "reverse": "Přenesení daňové povinnosti",
+        "unknown": "Neznámý"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Najít zaúčtovaný výdaj",
+      "findReceipt": "Najít účtenku",
+      "attach": "Připojit účtenku",
+      "detach": "Odpojit účtenku",
+      "eligibility": "Vyberte záznam se stejnou částkou a měnou, odpovídajícím dodavatelem a otevřeným peněžním obdobím.",
+      "empty": "Žádné vhodné záznamy.",
+      "effect": "Účtenka se připojí k tomuto výdaji. Zůstatky a bankovní odsouhlasení se nemění.",
+      "detachEffect": "Výdaj zůstane zaúčtovaný. Po odpojení můžete účtenku připojit k jinému výdaji.",
+      "linked": "Připojeno k zaúčtovanému výdaji.",
+      "locked": "Tento výdaj spadá do uzavřeného peněžního období. Pro odpojení účtenky období znovu otevřete."
+    },
     "receiptHistory": {
+      "lines": "Položky upraveny",
+      "matched": "Připojení k zaúčtovanému výdaji",
+      "detached": "Odpojení od zaúčtovaného výdaje",
       "title": "Historie dokladu",
       "saved": "Originál uložen",
       "edited": "Předchozí údaje",

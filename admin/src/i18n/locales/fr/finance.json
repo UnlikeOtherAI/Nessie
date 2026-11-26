@@ -212,7 +212,42 @@
     "voidDraftHelp": "L’annulation conserve l’original et son historique. Le reçu ne peut plus être enregistré comme dépense.",
     "openExpense": "Ouvrir la dépense",
     "openCorrection": "Ouvrir la correction",
+    "receiptLineTotal": "Le total des lignes doit correspondre au montant du justificatif avant de pouvoir enregistrer ou associer la dépense.",
+    "receiptLines": {
+      "title": "Lignes du justificatif",
+      "edit": "Modifier les lignes",
+      "add": "Ajouter une ligne",
+      "remove": "Supprimer la ligne",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire hors taxe",
+      "taxTreatment": "Traitement fiscal",
+      "rate": "Taux de taxe (%)",
+      "total": "Total des lignes {{amount}}",
+      "openKept": "Ouvrir le justificatif conservé",
+      "tax": {
+        "standard": "TVA normale",
+        "zero": "Taux zéro",
+        "exempt": "Exonéré",
+        "reverse": "Autoliquidation",
+        "unknown": "Inconnu"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Rechercher une dépense enregistrée",
+      "findReceipt": "Rechercher un justificatif",
+      "attach": "Associer le justificatif",
+      "detach": "Dissocier le justificatif",
+      "eligibility": "Choisissez une écriture du même montant et de la même devise, avec un fournisseur compatible et une période de trésorerie ouverte.",
+      "empty": "Aucune correspondance admissible.",
+      "effect": "Le justificatif sera associé à cette dépense. Les soldes et le rapprochement bancaire restent inchangés.",
+      "detachEffect": "La dépense reste enregistrée. Après la dissociation, vous pourrez associer ce justificatif à une autre dépense.",
+      "linked": "Associé à une dépense enregistrée.",
+      "locked": "Cette dépense appartient à une période de trésorerie clôturée. Rouvrez la période pour dissocier le justificatif."
+    },
     "receiptHistory": {
+      "lines": "Lignes modifiées",
+      "matched": "Association à une dépense enregistrée",
+      "detached": "Dissociation d’une dépense enregistrée",
       "title": "Historique du reçu",
       "saved": "Original enregistré",
       "edited": "Informations précédentes",

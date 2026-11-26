@@ -66,6 +66,7 @@ export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
     if (e.code === 'FINANCE_CASH_DUPLICATE_RECEIPT') return 'duplicateReceipt'
     if (e.code === 'FINANCE_CASH_MATCHED_RECEIPT') return 'matchedReceipt'
+    if (e.code === 'FINANCE_CASH_RECEIPT_LINE_TOTAL') return 'receiptLineTotal'
     if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
     if (e.status === 401 || e.status === 403) return 'denied'
     switch (e.code) {

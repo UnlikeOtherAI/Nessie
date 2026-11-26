@@ -212,7 +212,42 @@
     "voidDraftHelp": "Al anularlo, se conservan el original y su historial. El recibo ya no puede registrarse como gasto.",
     "openExpense": "Abrir gasto",
     "openCorrection": "Abrir corrección",
+    "receiptLineTotal": "La suma de las partidas debe coincidir con el importe del recibo para poder registrar o vincular el gasto.",
+    "receiptLines": {
+      "title": "Partidas",
+      "edit": "Editar partidas",
+      "add": "Añadir partida al recibo",
+      "remove": "Quitar partida",
+      "quantity": "Cantidad",
+      "unitPrice": "Precio unitario sin impuestos",
+      "taxTreatment": "Tratamiento fiscal",
+      "rate": "Tipo impositivo (%)",
+      "total": "Total de las partidas {{amount}}",
+      "openKept": "Abrir el recibo conservado",
+      "tax": {
+        "standard": "IVA general",
+        "zero": "Tipo cero",
+        "exempt": "Exento",
+        "reverse": "Inversión del sujeto pasivo",
+        "unknown": "Desconocido"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Buscar un gasto registrado",
+      "findReceipt": "Buscar un recibo",
+      "attach": "Vincular recibo",
+      "detach": "Desvincular recibo",
+      "eligibility": "Elige un registro con el mismo importe y moneda, un proveedor compatible y un periodo de tesorería abierto.",
+      "empty": "No hay registros compatibles.",
+      "effect": "El recibo se vinculará a este gasto. Los saldos y la conciliación bancaria se mantienen.",
+      "detachEffect": "El gasto seguirá registrado. Después de desvincular el recibo, podrás vincularlo a otro gasto.",
+      "linked": "Vinculado a un gasto registrado.",
+      "locked": "Este gasto pertenece a un periodo de tesorería cerrado. Vuelve a abrir el periodo para desvincular el recibo."
+    },
     "receiptHistory": {
+      "lines": "Partidas editadas",
+      "matched": "Vinculado a un gasto registrado",
+      "detached": "Desvinculado de un gasto registrado",
       "title": "Historial del recibo",
       "saved": "Original guardado",
       "edited": "Datos anteriores",

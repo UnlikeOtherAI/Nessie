@@ -1,5 +1,6 @@
 import { Prisma, type FinanceCashAccount } from '@prisma/client'
 import { FINANCE_CASH_PAGE_SIZE, type FinanceCashPage, type FinanceCashQuery, type FinanceCashRow } from '@nessie/schemas/finance-cash'
+import { cashReceiptPeriodLocked, receiptBankLine } from './receipt-matching.js'
 import { loadCashAccount } from './accounts.js'
 import { amountWithCurrency, cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from './values.js'
 
@@ -76,10 +77,13 @@ export async function readCashMovements(db: Prisma.TransactionClient, bookId: st
   where: Prisma.FinanceCashEntryWhereInput): Promise<CashRowsResult> {
   if (q.entryId) {
     const entry = await db.financeCashEntry.findFirst({
-      where: { bookId, id: q.entryId, accountId: q.accountId }, include: movementLinks,
+      where: { bookId, id: q.entryId, accountId: q.accountId },
+      include: { ...movementLinks, matchedLine: receiptBankLine },
     })
     if (!entry) throw new FinanceCashError('not_found')
     const [selectedEntry] = await movementRows(db, bookId, [entry])
+    if (selectedEntry?.kind === 'entry' && !selectedEntry.receiptId && entry.amount.isNegative()
+      && await cashReceiptPeriodLocked(db, bookId, entry)) selectedEntry.locked = true
     return { selectedEntry, total: 0, rows: [] }
   }
   const selectedAccount = q.accountId

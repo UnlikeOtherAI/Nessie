@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { FinanceMoneySchema } from './finance-money.js'
+import { FinanceMoneySchema, FinanceNonnegativeAmountSchema, FinancePercentageSchema, FinanceQuantitySchema,
+  FinanceUnitPriceSchema } from './finance-money.js'
 import { FinanceNativeRuleDateSchema as date } from './finance-native-rules.js'
 
 const id = z.string().uuid()
@@ -19,22 +20,57 @@ const details = z.object({
   receiptNumber: receiptNumber.optional(),
 })
 
+export const FINANCE_RECEIPT_LINE_LIMIT = 25
+export const FinanceReceiptTaxTreatmentSchema = z.enum(['standard', 'zero', 'exempt', 'reverse', 'unknown'])
+const lineInput = z.object({
+  description: label, quantity: FinanceQuantitySchema, unitPrice: FinanceUnitPriceSchema,
+  treatment: FinanceReceiptTaxTreatmentSchema, rate: FinancePercentageSchema.nullable(),
+}).strict()
+export type FinanceCashReceiptLineInput = z.infer<typeof lineInput>
+const linesInput = z.array(lineInput).max(FINANCE_RECEIPT_LINE_LIMIT).refine(lines => lines.every(line =>
+  line.treatment === 'standard' ? Boolean(line.rate && /[1-9]/.test(line.rate)) : line.rate === null))
+const lineEvidence = z.object({
+  total: FinanceNonnegativeAmountSchema.nullable(),
+  rows: z.array(lineInput.extend({
+    netAmount: FinanceNonnegativeAmountSchema, grossAmount: FinanceNonnegativeAmountSchema,
+  }).strict()).max(FINANCE_RECEIPT_LINE_LIMIT),
+}).strict()
+export const FinanceCashReceiptLineEvidenceSchema = lineEvidence
+export const FinanceCashDuplicateReceiptSchema = z.object({ organizationId: id, teamId: id, receiptId: id }).strict()
+
 export const cashReceiptCommands = [
   details.extend({ action: z.literal('receipt'), filename: label, mime: FinanceReceiptMimeSchema,
     original: z.string().min(4).max(4 * Math.ceil(FINANCE_RECEIPT_MAX_BYTES / 3)) }).strict(),
   details.extend({ action: z.literal('editReceipt'), receiptId: id, expectedRevision: revision }).strict(),
   z.object({ action: z.literal('postReceipt'), receiptId: id, expectedRevision: revision, accountId: id, date }).strict(),
+  z.object({ action: z.literal('setReceiptLines'), receiptId: id, expectedRevision: revision, lines: linesInput }).strict(),
+  z.object({ action: z.literal('matchReceipt'), receiptId: id, expectedRevision: revision, entryId: id }).strict(),
+  z.object({ action: z.literal('detachReceipt'), receiptId: id, expectedRevision: revision, entryId: id,
+    reason: z.string().trim().min(1).max(500) }).strict(),
   z.object({ action: z.literal('voidReceipt'), receiptId: id, expectedRevision: revision,
     reason: z.string().trim().min(1).max(500), date: date.optional() }).strict(),
 ] as const
 
 const snapshot = details.extend({ receiptNumber, supplier: z.string().nullable() }).strict()
+const link = z.object({ id, title: z.string(), account: z.string(), date }).strict()
+export type FinanceCashReceiptLink = z.infer<typeof link>
+export const FINANCE_RECEIPT_MATCH_PAGE_SIZE = 15
+export const FinanceCashReceiptMatchPageSchema = z.object({
+  organizationId: id, teamId: id, source: z.enum(['receipt', 'entry']), sourceId: id,
+  page: z.number().int().positive(), hasNext: z.boolean(),
+  candidates: z.array(link.extend({ supplier: z.string().nullable(), receiptRevision: revision }).strict())
+    .max(FINANCE_RECEIPT_MATCH_PAGE_SIZE),
+}).strict()
+export type FinanceCashReceiptMatchPage = z.infer<typeof FinanceCashReceiptMatchPageSchema>
 const movement = z.object({ id, account: z.string(), date, matched: z.boolean(),
+  existing: z.boolean().optional(), locked: z.boolean().optional(),
   reversal: z.object({ id, date }).strict().nullable() }).strict()
 const commonEvent = z.object({ revision, recordedAt: z.string().datetime() })
 export const FinanceCashReceiptDetailSchema = z.object({
   organizationId: id, teamId: id, id, write: z.boolean(), revision,
   ...snapshot.shape,
+  link: z.boolean().optional(),
+  lines: lineEvidence.optional(),
   filename: label,
   status: FinanceCashReceiptStatusSchema,
   movement: movement.nullable(),
@@ -44,6 +80,9 @@ export const FinanceCashReceiptDetailSchema = z.object({
     commonEvent.extend({ kind: z.literal('saved') }).strict(),
     commonEvent.extend({ kind: z.literal('edited'), previous: snapshot }).strict(),
     commonEvent.extend({ kind: z.literal('posted') }).strict(),
+    commonEvent.extend({ kind: z.literal('lines'), previous: lineEvidence }).strict(),
+    commonEvent.extend({ kind: z.literal('matched'), movement: link }).strict(),
+    commonEvent.extend({ kind: z.literal('detached'), movement: link, reason: z.string().min(1).max(500) }).strict(),
     commonEvent.extend({ kind: z.literal('voided'), reason: z.string().min(1).max(500) }).strict(),
   ])).max(25),
 }).strict()

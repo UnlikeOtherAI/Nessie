@@ -212,7 +212,42 @@
     "voidDraftHelp": "Bei der Stornierung bleiben das Original und der Verlauf erhalten. Der Beleg kann nicht mehr als Ausgabe erfasst werden.",
     "openExpense": "Ausgabe öffnen",
     "openCorrection": "Korrektur öffnen",
+    "receiptLineTotal": "Die Summe der Positionen muss dem Belegbetrag entsprechen, bevor Sie die Ausgabe erfassen oder verknüpfen können.",
+    "receiptLines": {
+      "title": "Positionen",
+      "edit": "Positionen bearbeiten",
+      "add": "Belegposition hinzufügen",
+      "remove": "Position entfernen",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis ohne Steuer",
+      "taxTreatment": "Steuerbehandlung",
+      "rate": "Steuersatz (%)",
+      "total": "Positionssumme {{amount}}",
+      "openKept": "Beibehaltenen Beleg öffnen",
+      "tax": {
+        "standard": "Reguläre Mehrwertsteuer",
+        "zero": "Nullsatz",
+        "exempt": "Steuerbefreit",
+        "reverse": "Steuerschuldumkehr",
+        "unknown": "Unbekannt"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Vorhandene Ausgabe suchen",
+      "findReceipt": "Beleg suchen",
+      "attach": "Beleg verknüpfen",
+      "detach": "Belegverknüpfung lösen",
+      "eligibility": "Wählen Sie einen Eintrag mit demselben Betrag und derselben Währung, einem passenden Lieferanten und einem offenen Buchungszeitraum.",
+      "empty": "Keine geeigneten Einträge gefunden.",
+      "effect": "Der Beleg wird mit dieser Ausgabe verknüpft. Kontostände und Bankabgleich bleiben unverändert.",
+      "detachEffect": "Die Ausgabe bleibt gebucht. Anschließend können Sie den Beleg mit einer anderen Ausgabe verknüpfen.",
+      "linked": "Mit einer vorhandenen Ausgabe verknüpft.",
+      "locked": "Diese Ausgabe liegt in einem geschlossenen Buchungszeitraum. Öffnen Sie den Zeitraum erneut, um die Belegverknüpfung zu lösen."
+    },
     "receiptHistory": {
+      "lines": "Positionen bearbeitet",
+      "matched": "Mit vorhandener Ausgabe verknüpft",
+      "detached": "Verknüpfung mit vorhandener Ausgabe gelöst",
       "title": "Belegverlauf",
       "saved": "Original gespeichert",
       "edited": "Vorherige Angaben",
