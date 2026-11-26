@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import { FinanceNativeIdSchema, type FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
-import { nativeFieldKeys } from './fields'
+import { nativeActionFieldNames } from './fields'
 import { NativeActionAttemptSchema, type NativeActionCommand, type NativeActionContext,
   type NativeActionKind, type NativeActionReview } from './contracts'
 
 export const NativeActionBufferSchema = z.object({ version: z.literal(1), kind: z.enum(['invoice', 'credit']),
   targetId: FinanceNativeIdSchema, ledgerId: FinanceNativeIdSchema,
   fields: z.record(z.string().max(4000)).refine(fields => Object.keys(fields).every(key =>
-    nativeFieldKeys.includes(key) || key === 'seriesId')),
+    nativeActionFieldNames.includes(key) || key === 'seriesId')),
   lines: z.array(z.object({ lineId: z.string().min(1).max(100), selected: z.boolean(),
     netAmount: z.string().max(100), quantity: z.string().max(100) }).strict()).max(1000),
   attempt: NativeActionAttemptSchema.nullable(),

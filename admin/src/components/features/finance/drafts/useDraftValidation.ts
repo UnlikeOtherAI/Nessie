@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
-import { draftFieldId, draftFieldIssues, draftFieldTab, draftValidationKeys,
+import { draftFieldId, draftFieldIssues, draftFieldTab, draftValidationMessageIds,
   type DraftFieldIssue } from '../../../../facades/finance-drafts/validation'
 
 export const useDraftValidation = (buffer: DraftBuffer, enabled: boolean, tab: 'parties' | 'document' | 'lines' | 'files',
@@ -28,7 +28,7 @@ export const useDraftValidation = (buffer: DraftBuffer, enabled: boolean, tab: '
     return () => window.cancelAnimationFrame(frame)
   }, [enabled, fieldId, focusPath, tab])
   const errors = Object.fromEntries(reviewed.filter(previous => issues.some(current => current.path === previous.path
-    && current.kind === previous.kind)).map(issue => [issue.path, t(draftValidationKeys[issue.kind])]))
+    && current.kind === previous.kind)).map(issue => [issue.path, t(draftValidationMessageIds[issue.kind])]))
   return { errors, fieldId, review: () => setReviewed(issues), firstError: () => {
     setReviewed(issues)
     const first = issues.find(issue => issue.path)

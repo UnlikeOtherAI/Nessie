@@ -7,7 +7,7 @@ import { cashPagePath, type CashText } from './presentation'
 type Group = FinanceCashLabel['group']
 export type SplitDraft = { id: number; categoryId: string; amount: string }
 export type ClassificationDraft = { revision: number; splits: SplitDraft[]; tagIds: string[] }
-export const classificationKindKeys = { income: 'cashLabels.income', expense: 'cashLabels.expense',
+export const classificationKindLabels = { income: 'cashLabels.income', expense: 'cashLabels.expense',
   transferFee: 'cashLabels.transferFee' } as const
 export const classificationFilterPath = (group: Group, id: string) => cashPagePath('transactions') + '?' +
   new URLSearchParams({ [group === 'category' ? 'categoryId' : 'tagId']: id })
