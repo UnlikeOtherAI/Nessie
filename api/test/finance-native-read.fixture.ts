@@ -1,10 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
+import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { Client } from 'pg'
-import { FinanceDraftContentSchema, type FinanceDraftContent } from '@nessie/schemas'
-import type { FinanceNativeDocumentEvidence } from '@nessie/schemas/finance-native-operations'
-import { nativeReadIssuer, nativeReadCommercialContent, nativeReadIssueEvidence, nativeReadCorrectionInput,
-  nativeReadCreditEvidence, persistNativeReadEvidence, assertNativeReadAmounts } from './finance-native-read-evidence.fixture.js'
+import { financeFixtureFiles, financeFixtureLifecycle } from './finance-native-fixture-files.js'
+import { prepareNumberedFinanceInvoice } from '../src/services/finance-native-issue/index.js'
+import { prepareNumberedFinanceCredit, readFinanceNativeCreditReview } from '../src/services/finance-native-credit/index.js'
+import { financeNativeHash } from '../src/services/finance-native-core/index.js'
+import { storedLegalDocumentEvidence } from '../src/services/finance-native-legal/storage.js'
+import { finalizeFixtureInvoice } from './finance-native-custody.fixture.js'
+import { nativeReadIssuer, nativeReadCommercialContent, assertNativeReadAmounts } from './finance-native-read-evidence.fixture.js'
 import { createFinanceDraftFixture } from './finance-drafts-fixture.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { createFinanceNativeReadService } from '../src/services/finance-native-read/index.js'
@@ -13,7 +17,7 @@ export const nativeReadDbAvailable = Boolean(process.env.DATABASE_URL
   && new URL(process.env.DATABASE_URL).pathname.includes('clients_finance'))
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
 type Amounts = [string, string, string]
-/** Evaluated immutable seeds probe the real reader; they grant no source/authority or legal issue admission. */
+/** Number and finalize documents through the same selected-team services the reader consumes. */
 export async function nativeReadFixture(t: TestContext, registered = true) {
   const f = await createFinanceDraftFixture(); t.after(f.close)
   const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 })
@@ -36,7 +40,7 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
   const action = async (name: string, resultId: string, work: (operationId: string) => Promise<void>) => {
     const id = randomUUID(), key = randomUUID(), inputHash = hash({ name, resultId })
     await transaction(async () => {
-      if (name === 'invoice.issue') await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
+      if (name === 'invoice.prepare' || name === 'invoice.issue') await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
         ['finance-drafts:' + f.org.id + ':' + f.team.id])
       await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', ['finance-native:' + ledgerId])
       await client.query('INSERT INTO finance_native_operations(id,ledger_id,key,contract_version,input_hash,' +
@@ -55,7 +59,7 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
   await action('issuer.configure', issuerId, async op => {
     await client.query('INSERT INTO finance_native_issuer_versions(ledger_id,issuer_id,version,configuration,' +
       "configuration_hash,commercial_profile,operation_id) VALUES($1,$2,1,$3,$4,$5,$6)",
-    [ledgerId, issuerId, configuration, hash({ configuration, commercialProfile }), commercialProfile, op])
+    [ledgerId, issuerId, configuration, financeNativeHash(configuration), commercialProfile, op])
   })
   const series = async (kind: string) => {
     const id = randomUUID()
@@ -66,53 +70,49 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
     }); return id
   }
   const invoiceSeries = await series('invoice'), creditSeries = await series('credit')
-  const document = async (kind: 'invoice' | 'credit', content: FinanceDraftContent, amounts: Amounts,
-    source: { draftId: string } | { invoiceId: string },
-    original?: { id: string; evidence: FinanceNativeDocumentEvidence }) => {
-    const id = randomUUID(), [netAmount, taxAmount, grossAmount] = amounts
-    const currency = content.currency!.value
-    const selectedSeries = kind === 'invoice' ? invoiceSeries : creditSeries
-    let evidence!: FinanceNativeDocumentEvidence
-    const receipt = await action(kind + '.issue', id, async op => {
-      evidence = original ? nativeReadCreditEvidence(await nativeReadCorrectionInput(client, ledgerId,
-        original, op, f.state.actor.actor.actorId, selectedSeries, netAmount), id, original.evidence)
-        : nativeReadIssueEvidence(issuer, content, id, op, f.state.actor.actor.actorId, selectedSeries)
-      const calculation = assertNativeReadAmounts(evidence, amounts)
-      await client.query('INSERT INTO finance_native_documents(id,ledger_id,issuer_id,issuer_version,kind,series_id,' +
-        'source_draft_id,source_draft_revision,original_invoice_id,reason,debtor_binding_id,economic_debtor,issue_date,' +
-        'due_date,currency,net_amount,tax_amount,gross_amount,content,calculation,policies,evidence_hash,operation_id)' +
-        " VALUES($1,$2,$3,1,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)",
-      [id, ledgerId, issuerId, kind, selectedSeries,
-        'draftId' in source ? source.draftId : null, 'draftId' in source ? 1 : null,
-        'invoiceId' in source ? source.invoiceId : null, kind === 'credit' ? 'Recorded correction' : null,
-        content.billTo.reference.authorityBindingId, content.billTo.reference, content.issueDate!.value,
-        content.dueDate?.value ?? null, currency, netAmount, taxAmount, grossAmount, content, calculation,
-        policies, evidence.evidenceHash, op])
-      for (const line of calculation.lines) {
-        await client.query('INSERT INTO finance_native_document_components(ledger_id,document_id,line_id,kind,' +
-          "component_id,amount) VALUES($1,$2,$3,'net','',$4)", [ledgerId, id, line.lineId, line.netAmount])
-        for (const tax of line.taxComponents) await client.query('INSERT INTO finance_native_document_components(' +
-          "ledger_id,document_id,line_id,kind,component_id,amount) VALUES($1,$2,$3,'tax',$4,$5)",
-        [ledgerId, id, line.lineId, tax.componentId, tax.amount])
-      }
-      await client.query('INSERT INTO finance_native_associations(id,ledger_id,document_id,revision,binding_id,client,' +
-        "reason,operation_id) VALUES($1,$2,$3,1,$4,$5,'Issued association',$6)",
-      [randomUUID(), ledgerId, id, content.billTo.reference.authorityBindingId, content.billTo.reference, op])
-      await persistNativeReadEvidence(client, ledgerId, evidence)
-    })
-    return { id, content, receipt, evidence, issuer }
+  const fixtureFiles = await financeFixtureFiles(f.prisma)
+  const { files } = fixtureFiles
+  t.after(fixtureFiles.close)
+  const lifecycle = financeFixtureLifecycle(f.serviceDeps, files)
+  const actor = f.state.actor
+  const runtime = { crm: f.serviceDeps, files }
+  const document = async (kind: 'invoice' | 'credit', input: unknown, amounts: Amounts) => {
+    const prepare = kind === 'invoice' ? prepareNumberedFinanceInvoice : prepareNumberedFinanceCredit
+    const { receipt: numbered } = await prepare(f.prisma, actor, input, runtime)
+    const id = numbered.resultId
+    const finalized = await finalizeFixtureInvoice({ prisma: f.prisma, actor, kind, ledgerId, lifecycle, files,
+      documentId: id })
+    const row = await f.prisma.financeNativeDocument.findFirstOrThrow({ where: { ledgerId, id },
+      include: { legalEvidence: true } })
+    if (!row.legalEvidence) throw Error('Finalized document has no retained rule evidence')
+    const evidence = storedLegalDocumentEvidence(row.legalEvidence)
+    assertNativeReadAmounts(evidence, amounts)
+    const content = FinanceDraftContentSchema.parse(row.content)
+    return { id, content, receipt: finalized.receipt, evidence, issuer }
   }
   const invoice = async (amounts: Amounts = registered ? ['100.00', '20.00', '120.00'] : ['100.00', '0.00', '100.00'],
     recordId = 'record-1', currency = 'GBP') => {
     const content = nativeReadCommercialContent(f.content(recordId, amounts[0]), '2026-01-05', registered, currency)
     const request = { ...f.request(recordId, amounts[0]), content }
-    await f.drafts.save(f.state.actor, request)
-    return document('invoice', content, amounts, { draftId: request.draftId })
+    await f.drafts.save(actor, request)
+    const saved = await f.prisma.financeDraftEvent.findFirstOrThrow({
+      where: { draftId: request.draftId, revision: 1 } })
+    const issued = await document('invoice', { contractVersion: 1, key: randomUUID(), ledgerId, draftId: request.draftId,
+      expectedDraftHash: saved.contentHash, expectedDraftRevision: 1, issuer: configuration.reference,
+      seriesId: invoiceSeries, facts: issuer.facts('2026-01-05') }, amounts)
+    return { ...issued, request }
   }
-  const credit = (original: Awaited<ReturnType<typeof invoice>>, amounts: Amounts) => document('credit',
-    FinanceDraftContentSchema.parse({ ...original.content, lines: nativeReadCommercialContent(
-      f.content('record-1', amounts[0]), original.content.issueDate!.value, registered,
-      original.content.currency!.value).lines }), amounts, { invoiceId: original.id }, original)
+  const credit = async (original: Awaited<ReturnType<typeof invoice>>, amounts: Amounts) => {
+    const { expectedCorrectionSequence } = await readFinanceNativeCreditReview(f.prisma, actor,
+      { ledgerId, originalInvoiceId: original.id })
+    const date = original.content.issueDate!.value
+    return document('credit', { contractVersion: 1, key: randomUUID(), ledgerId, issuer: configuration.reference,
+      originalInvoiceId: original.id, expectedCorrectionSequence, seriesId: creditSeries, issueDate: date,
+      reason: 'Recorded correction', correction: { correctionCase: 'agreed_price_reduction', eventDate: date,
+        vatStatusUnchanged: true, refundOrOffsetDate: null, accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null,
+        retentionExtensionThrough: null, legalHold: false },
+      lines: [{ lineId: 'line-1', netAmount: amounts[0], quantity: '1' }] }, amounts)
+  }
   const settlement = async (amount = '150.00') => {
     const id = randomUUID(), sourceKey = randomUUID()
     const receipt = await action('settlement.record', id, async op => {
@@ -156,6 +156,10 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
       [id, ledgerId, documentId, f.reference.authorityBindingId, { ...f.reference, nativeRecordId: recordId }, op])
     })
   }
+  for (const resourceType of ['finance_invoice', 'finance_credit'] as const)
+    await createPolicyRule(f.prisma, { organizationId: f.org.id, scope: 'team', scopeId: f.team.id,
+      resourceType, action: 'create', effect: 'allow', createdBy: actor.actor.actorId,
+      bindings: [{ actorType: 'user', actorId: actor.actor.actorId }] })
   const grants = new Map<string, string>()
   for (const resourceType of ['finance_issuer', 'finance_invoice', 'finance_credit', 'finance_settlement', 'finance_forecast'] as const) {
     const grant = await createPolicyRule(f.prisma, { organizationId: f.org.id, scope: 'team', scopeId: f.team.id,
@@ -163,6 +167,7 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
       bindings: [{ actorType: 'user', actorId: f.state.actor.actor.actorId }] })
     grants.set(resourceType, grant.id)
   }
-  return { f, client, ledgerId, issuerId, action, invoice, credit, settlement, allocate, reverse, refund, remap, grants,
+  return { f, client, ledgerId, issuerId, invoiceSeries, creditSeries, policies, action, invoice, credit,
+    settlement, allocate, reverse, refund, remap, grants,
     reads: createFinanceNativeReadService(f.prisma), actor: f.state.actor, snapshot: { ledgerId } }
 }

@@ -57,7 +57,7 @@ export function nativeReadCommercialContent(content: FinanceDraftContent, date: 
       commercial: { ...content.billTo.commercial, address: { lines: [entered('2 Fixture Street')],
         locality: entered('Fixture Town'), postalCode: entered('AB1 2CD'), countryCode: entered('GB') } } },
     lines: content.lines.map(line => ({ ...line, tax: entered(registered ? { mode: 'exclusive',
-      components: [{ componentId: 'tax', ratePercent: '20' }] } : { mode: 'none' }) })) })
+      components: [{ componentId: 'vat', ratePercent: '20' }] } : { mode: 'none' }) })) })
 }
 const seal = (body: Omit<FinanceNativeDocumentEvidence, 'evidenceHash'>) =>
   FinanceNativeDocumentEvidenceSchema.parse({ ...body, evidenceHash: financeNativeHash(body) })
