@@ -21,6 +21,9 @@
       "items": [
         "<strong>Your color</strong> — stands for you wherever your team is shown side by side, such as the team’s calendar. It saves when you press it.",
         "<strong>What agents call you</strong> — a name or form of address, such as Tom or Mrs. Carter, in one line of up to 60 characters. Press <strong>Save</strong>. Every agent working for you uses it."
+      ],
+      "after": [
+        "Nessie shows your initials if your profile picture can’t load."
       ]
     },
     "calendar": {

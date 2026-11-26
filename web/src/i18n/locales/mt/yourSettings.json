@@ -21,6 +21,9 @@
       "items": [
         "<strong>Il-kulur tiegħek</strong> — jirrappreżentak kull fejn it-tim tiegħek jintwera ħdejn xulxin, bħall-kalendarju tat-tim. Jiġi ssejvjat meta tagħfas.",
         "<strong>Kif isejħulek l-aġenti</strong> — isem jew forma ta’ indirizzar, bħal Tom jew Is-Sinjura Carter, f’linja waħda sa 60 karattru. Agħfas <strong>Issejvja</strong>. Kull aġent li jaħdem għalik jużah."
+      ],
+      "after": [
+        "Nessie juri l-inizjali tiegħek jekk ir-ritratt tal-profil tiegħek ma jkunx jista’ jitgħabba."
       ]
     },
     "calendar": {

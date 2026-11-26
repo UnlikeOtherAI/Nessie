@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import { identityTileRadius } from '../../lib/identity-shape'
 
@@ -45,8 +45,7 @@ const fallbackFontSize = (size: number, kind: IdentityFallback['kind']): number 
  * projects, teams/teams and apps all end here.
  *
  * It owns exactly three things, which is why it exists: the shape (one
- * proportional rounded square, see identity-shape.ts), the broken-image reset
- * (four primitives used to repeat it, and each reset on a different dependency),
+ * proportional rounded square, see identity-shape.ts), picture visibility,
  * and the fallback. Everything above it — precedence between UnlikeOtherAI, a
  * local attachment and a provider URL, which relay serves the bytes, which
  * palette colours an agent — stays in the resolving hooks, so a call site can
@@ -65,48 +64,41 @@ export const IdentityTile = ({
   muted = false,
   className,
   style,
-}: IdentityTileProps) => {
-  const [broken, setBroken] = useState(false)
-
-  // Reset whenever the source changes: an authed relay resolving after a
-  // provider picture failed must still get its chance to render.
-  useEffect(() => setBroken(false), [imageUrl])
-
-  const showImage = Boolean(imageUrl) && !broken
-
-  return (
-    <span
-      aria-hidden="true"
-      className={[
-        'inline-flex flex-shrink-0 items-center justify-center overflow-hidden',
-        'font-semibold leading-none',
-        border ? 'border border-[color:var(--line)]' : '',
-        muted ? 'opacity-60' : '',
-        className ?? '',
-      ].join(' ')}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: identityTileRadius(size),
-        background,
-        color,
-        fontSize: fallbackFontSize(size, fallback.kind),
-        ...style,
-      }}
-    >
-      {showImage ? (
-        <img
-          alt={label}
-          className="h-full w-full"
-          onError={() => setBroken(true)}
-          src={imageUrl ?? undefined}
-          style={{ objectFit: fit, padding: pad || undefined }}
-        />
-      ) : fallback.kind === 'icon' ? (
-        fallback.icon
-      ) : (
-        <span>{fallback.kind === 'glyph' ? fallback.glyph : fallback.text}</span>
-      )}
+}: IdentityTileProps) => (
+  <span
+    aria-hidden="true"
+    className={[
+      'relative inline-flex flex-shrink-0 items-center justify-center overflow-hidden',
+      'font-semibold leading-none',
+      border ? 'border border-[color:var(--line)]' : '',
+      muted ? 'opacity-60' : '',
+      className ?? '',
+    ].join(' ')}
+    style={{
+      width: size,
+      height: size,
+      borderRadius: identityTileRadius(size),
+      background,
+      color,
+      fontSize: fallbackFontSize(size, fallback.kind),
+      ...style,
+    }}
+  >
+    {imageUrl && (
+      <img
+        key={imageUrl}
+        alt={label}
+        className="peer invisible absolute inset-0 h-full w-full data-[loaded]:visible"
+        onLoad={({ currentTarget }) => {
+          currentTarget.toggleAttribute('data-loaded', currentTarget.naturalWidth > 0)
+        }}
+        onError={({ currentTarget }) => currentTarget.removeAttribute('data-loaded')}
+        src={imageUrl}
+        style={{ objectFit: fit, padding: pad || undefined }}
+      />
+    )}
+    <span className="inline-flex peer-data-[loaded]:invisible">
+      {fallback.kind === 'icon' ? fallback.icon : fallback.kind === 'glyph' ? fallback.glyph : fallback.text}
     </span>
-  )
-}
+  </span>
+)

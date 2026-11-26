@@ -21,6 +21,9 @@
       "items": [
         "<strong>Sinu värv</strong> — esindab sind kõikjal, kus su tiimi näidatakse kõrvuti, näiteks tiimi kalendris. Salvestub vajutamisel.",
         "<strong>Kuidas agendid sind kutsuvad</strong> — nimi või pöördumisviis, näiteks Tom või proua Carter, ühel kuni 60 märgi pikkusel real. Vajuta <strong>Salvesta</strong>. Iga sinu jaoks töötav agent kasutab seda."
+      ],
+      "after": [
+        "Nessie kuvab sinu initsiaalid, kui profiilipilti ei saa laadida."
       ]
     },
     "calendar": {

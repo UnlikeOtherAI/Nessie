@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Initials stay visible when a profile picture can’t load",
+  "changes": ["Nessie shows a person’s initials while their profile picture loads and when the picture is missing or damaged."]
+}
