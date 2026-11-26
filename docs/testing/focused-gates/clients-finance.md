@@ -36,6 +36,11 @@ Use [client references](../clients-finance-reference.md), [capability contracts]
 
 The local headless test:e2e:finance-books command adopts a source-checked admin dev server or starts/stops its own and exercises Xero About → Review ownership → declaration → retirement, plus focused refusals; see [books ownership](../finance-books.md).
 
+The local test:e2e:finance-journey command exercises the normal router with the
+actual Finance routes, signed selected-team admission, PostgreSQL and filesystem
+originals. Start the dedicated companion first. See the
+[Finance journey with PostgreSQL and FileService](../finance-postgres-journey.md).
+
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 
 Authoritative financial readers, supported issuance/provider operations and learned admission are separate gates. A pure calculation or available schema never enables those capabilities. The central [acceptance register](../../plans/2026-11-07-clients-finance/evaluations.md) records product evidence; source/static checks do not complete it.
