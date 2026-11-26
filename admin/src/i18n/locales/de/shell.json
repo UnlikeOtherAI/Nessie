@@ -371,6 +371,8 @@
     "invitedBy": "Eingeladen von {{name}}",
     "accepting": "Wird angenommen…",
     "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "declineFailed": "Die Einladung konnte nicht abgelehnt werden. Versuche es erneut.",
     "acceptFailed": "Diese Einladung konnte nicht angenommen werden. Bitte erneut versuchen.",
     "switch": "Team wechseln",
     "named": "Team: {{name}}",

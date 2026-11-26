@@ -371,6 +371,8 @@
     "invitedBy": "Invited by {{name}}",
     "accepting": "Accepting…",
     "accept": "Accept",
+    "decline": "Decline",
+    "declineFailed": "Could not decline this invitation. Try again.",
     "acceptFailed": "Could not accept this invitation. Try again.",
     "switch": "Switch team",
     "named": "Team: {{name}}",

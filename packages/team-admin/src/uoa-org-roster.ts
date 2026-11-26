@@ -352,6 +352,18 @@ export const acceptTeamInvitation = async (
   }
 }
 
+export const declineTeamInvitation = async (
+  team: UoaRosterTeam, inviteId: string, uoaSub: string, deps: UoaRosterDeps = {},
+): Promise<void> => {
+  const result = asRecord(await rosterRequest(
+    requireSettings(), `${teamPath(team)}/invitations/${encodeURIComponent(inviteId)}/decline`,
+    { method: 'POST', body: { userId: uoaSub } }, deps,
+  ))
+  if (result?.ok !== true || result.orgId !== team.externalOrgId || result.teamId !== team.externalTeamId) {
+    throw new UoaRosterUnavailableError('[uoa] the org API returned an unusable decline result')
+  }
+}
+
 /**
  * Approve or deny an invitation a plain member raised while the organisation
  * requires admin approval. Deny is UOA's review verb for an invitation that was

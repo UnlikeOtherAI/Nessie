@@ -42,6 +42,7 @@
         "Pick the person, or press <strong>Send invitation</strong>. Someone already in your organization joins the team straight away. Someone new gets an email with a link to join."
       ],
       "after": [
+        "Open the team switcher to accept or decline an invitation sent to you.",
         "An invitation stays on <strong>Pending invitations</strong> until it is accepted. Open it there to press <strong>Resend</strong> or <strong>Cancel invitation</strong>.",
         "A new person needs a paid seat. See <billing>Seats and invitations</billing>."
       ]

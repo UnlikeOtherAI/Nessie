@@ -42,6 +42,7 @@
         "Välj personen, eller tryck på <strong>Skicka inbjudan</strong>. Någon som redan finns i din organisation går med i teamet direkt. Någon ny får ett e-postmeddelande med en länk för att gå med."
       ],
       "after": [
+        "Öppna teamväljaren för att tacka ja eller nej till en inbjudan du har fått.",
         "En inbjudan ligger kvar under <strong>Väntande inbjudningar</strong> tills den accepteras. Öppna den där för att trycka på <strong>Skicka igen</strong> eller <strong>Avbryt inbjudan</strong>.",
         "En ny person behöver en betald plats. Se <billing>Platser och inbjudningar</billing>."
       ]

@@ -42,6 +42,7 @@
         "Vyberte osobu, nebo stiskněte <strong>Odeslat pozvání</strong>. Někdo, kdo je již v organizaci, se do týmu připojí hned. Někdo nový dostane e-mail s odkazem na připojení."
       ],
       "after": [
+        "V nabídce pro přepnutí týmu můžete přijatou pozvánku přijmout nebo odmítnout.",
         "Pozvání zůstává na záložce <strong>Nevyřízená pozvání</strong>, dokud není přijato. Otevřete je tam a stiskněte <strong>Poslat znovu</strong>, nebo <strong>Zrušit pozvání</strong>.",
         "Nová osoba potřebuje placené místo. Viz <billing>Místa a pozvánky</billing>."
       ]
