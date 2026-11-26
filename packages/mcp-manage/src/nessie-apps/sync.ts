@@ -122,6 +122,28 @@ const effectiveRow = async (
   return { written: { ...planned, material: { ...planned.material, ...current } }, frozen: true }
 }
 
+/** Preserve installed account IDs while retiring the remote OAuth contract and its tool rows. */
+const retireStripeRemote = async (tx: Prisma.TransactionClient, catalogEntryId: string): Promise<void> => {
+  await tx.$queryRaw`SELECT id FROM mcp_catalog_entries WHERE id = ${catalogEntryId}::uuid FOR UPDATE`
+  await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE catalog_entry_id = ${catalogEntryId}::uuid FOR UPDATE`
+  const instances = { catalogEntryId }
+  await tx.toolRegistryEntry.updateMany({
+    where: { mcpInstance: { is: instances } },
+    data: { enabled: false, status: 'pending_review' },
+  })
+  // The native connector uses restricted keys. Never reuse an old OAuth override as a shared API key.
+  await tx.mcpServerCredentialOverride.deleteMany({ where: { instance: { is: instances } } })
+  await tx.mcpServerInstance.updateMany({
+    where: instances,
+    data: { transportConfig: {}, credentialRef: null, discoveredTools: [], catalogueRevision: null,
+      healthLastCheckedAt: null, healthFailureCount: 0 },
+  })
+  await tx.mcpServerInstance.updateMany({
+    where: { ...instances, lifecycleState: { not: 'paused' } },
+    data: { lifecycleState: 'error', lastError: 'Reconnect Stripe with a restricted API key.' },
+  })
+}
+
 const applyEntries = async (
   tx: Prisma.TransactionClient, manifest: NessieAppManifest, options: NessieAppSyncOptions,
 ): Promise<NessieAppSyncResult & { live: Set<string> }> => {
@@ -161,6 +183,9 @@ const applyEntries = async (
     if (row.nessieAppHash === hash && row.nessieAppRetiredAt === null) {
       result.unchanged += 1
       continue
+    }
+    if (entry.kind === 'first_party' && entry.provider === 'stripe' && row.authMethod === 'oauth2') {
+      await retireStripeRemote(tx, row.id)
     }
     // `slug` is the immutable address behind /admin/apps/:slug: filled where the row has none, never rewritten.
     const fillSlug = row.slug === null && !await slugTaken(tx, entry.slug, row.id)

@@ -143,11 +143,14 @@
     "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
     "supported": {
       "heading": "Totes les aplicacions que Nessie admet",
-      "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real."
+      "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real.",
+      "audience": "Quan connecteu una aplicació, trieu qui pot utilitzar el compte. L’opció personalitzada permet afegir persones, projectes o tots els projectes. Podeu canviar l’accés més endavant a la pestanya de comptes de l’aplicació.",
+      "accounts": "Odoo, Google Analytics, Stripe i Fermentea poden tenir cadascun diversos comptes amb nom en un mateix equip. Quan connecteu, introduïu una etiqueta de compte, com Proves o Producció. Cada compte té un interruptor <strong>Basic tools</strong> i <strong>Full toolset</strong> a <strong>Accounts</strong>: Basic dona als agents les eines habituals, i Full hi afegeix totes les operacions que documenta el servei.",
+      "required": "Cada membre connecta un compte personal a cada aplicació obligatòria. Els administradors de l’equip poden fer obligatòria una aplicació per a l’equip, i els de l’organització també per a l’organització o un projecte. En iniciar la sessió o actualitzar la pàgina, trieu Connecta al costat de cada aplicació obligatòria. Els números de prioritat més baixos apareixen primer."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
+      "purpose": "Els agents poden llegir, crear, modificar i suprimir registres d’Odoo amb els permisos del teu compte. Tu aproves cada canvi.",
       "where": "Obre <strong>Apps</strong>, troba la secció <strong>Verified by Nessie</strong> i selecciona <strong>Odoo</strong>. Revisa els detalls, tria qui pot fer servir la connexió i confirma <strong>Connect Odoo</strong>.",
       "before": "Fes servir Odoo 19 o posterior amb accés a l'API externa. Odoo Online requereix un pla Custom. Crea una clau d'API des de <strong>Preferences → Account Security → New API Key</strong>. Consulta la <odooApi>guia de l'API externa JSON-2 d'Odoo</odooApi>. Tingues a punt l'adreça HTTPS del lloc web d'Odoo. Afegeix el nom de la base de dades només si el servidor el necessita.",
       "steps": [
@@ -155,7 +158,7 @@
         "Per a una connexió de projecte o canal, tria <strong>Shared key</strong> perquè la puguin fer servir els agents amb accés concedit. <strong>Personal key</strong> només funciona en execucions en nom teu. Introdueix l'adreça HTTPS del lloc web d'Odoo, el nom opcional de la base de dades i la clau d'API; després selecciona <strong>Save key</strong>.",
         "Quan Nessie comprovi la connexió, estarà a punt per al públic que hagis triat."
       ],
-      "goodToKnow": "Introdueix la clau d'API només al camp emmascarat, mai en una conversa. Els agents poden llegir registres com ara contactes, productes i comandes de venda, segons els permisos del compte d'Odoo; no poden modificar registres d'Odoo. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>."
+      "goodToKnow": "Introdueix la clau d'API només al camp emmascarat, mai en una conversa. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Connecta Google Analytics 4 perquè un agent pugui llegir detalls de propietats, informes i activitat en temps real. Nessie demana accés només de lectura.",
+      "purpose": "Consulta informes de GA4 i gestiona propietats, fluxos de dades, esdeveniments clau i definicions personalitzades.",
       "where": "Obre <strong>Apps</strong>, troba la secció <strong>Verified by Nessie</strong> i selecciona <strong>Google Analytics</strong>. Revisa els detalls, tria qui pot fer servir la connexió i confirma <strong>Connect Google Analytics</strong>.",
       "before": "Inicia la sessió amb un compte de Google que pugui llegir les propietats de GA4 que necessites. Si no pots iniciar la sessió, demana a l'administrador de Nessie que configuri la connexió de Google Analytics.",
       "steps": [
-        "Inicia la sessió a Google i aprova l'accés de només lectura a Google Analytics.",
+        "Inicia la sessió a Google i revisa els permisos. Torna a connectar un compte de només lectura per permetre canvis.",
         "Quan Nessie comprovi la connexió, estarà a punt per al públic que hagis triat."
       ],
-      "goodToKnow": "La connexió no pot canviar la configuració ni les dades d'Analytics. A <strong>Accounts</strong> pots actualitzar l'accés o desconnectar-la. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>. Una connexió de projecte o canal no comparteix el teu inici de sessió de Google; cada persona que la faci servir en les seves execucions ha de connectar el seu propi compte de Google."
+      "goodToKnow": "A <strong>Accounts</strong> pots actualitzar l'accés o desconnectar-la. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>. Una connexió de projecte o canal no comparteix el teu inici de sessió de Google; cada persona que la faci servir en les seves execucions ha de connectar el seu propi compte de Google."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
       ],
       "goodToKnow": "Els agents no poden canviar una campanya, una licitació ni un pressupost, i Google aplica els permisos del compte que ha iniciat la sessió. Indica les dates i campanyes que vols, per exemple clics i cost per campanya dels darrers 30 dies."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "A Aplicacions, obre Stripe i afegeix una clau restringida. Per crear-la a Stripe, obre <strong>Developers → API keys → Create secret key</strong>, tria <strong>Sharing with a third-party service</strong> i defineix-ne els permisos. Nessie et demana que aprovis cada canvi, inclosos els reemborsaments. Amb una clau de producció Nessie només llegeix; per fer canvis, utilitza una clau de l’entorn de proves."
     }
   }
 }

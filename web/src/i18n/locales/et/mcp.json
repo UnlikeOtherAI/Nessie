@@ -143,11 +143,14 @@
     "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Google’it, Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi, LinkedIni, Slacki, Twilioi, WhatsApp Businessi ja Google Adsi.",
     "supported": {
       "heading": "Kõik rakendused, mida Nessie toetab",
-      "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud."
+      "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud.",
+      "audience": "Rakenduse ühendamisel vali, kes saab kontot kasutada. Kohandatud valikuga saad lisada inimesi, projekte või kõik projektid. Hiljem saad juurdepääsu muuta rakenduse kontode vahekaardil.",
+      "accounts": "Odoo, Google Analytics, Stripe ja Fermentea võivad igaüks sisaldada ühes tiimis mitut nimega kontot. Ühendamisel sisesta konto silt, näiteks Test või Toodang. Igal kontol on jaotises <strong>Accounts</strong> lüliti <strong>Basic tools</strong> ja <strong>Full toolset</strong> vahel: Basic annab agentidele igapäevased tööriistad ja Full lisab kõik toimingud, mida teenus dokumenteerib.",
+      "required": "Iga liige ühendab iga kohustusliku rakendusega oma konto. Tiimi haldur saab muuta rakenduse tiimile kohustuslikuks, organisatsiooni haldur ka organisatsioonile või projektile. Pärast sisselogimist või lehe värskendamist vali iga kohustusliku rakenduse kõrval „Ühenda“. Väiksema prioriteedinumbriga rakendused kuvatakse eespool."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
+      "purpose": "Agendid saavad teie konto õigustes Odoo kirjeid lugeda, luua, muuta ja kustutada. Kinnitate iga muudatuse.",
       "where": "Ava <strong>Apps</strong>, leia riiul <strong>Verified by Nessie</strong> ja vali <strong>Odoo</strong>. Vaata üksikasjad üle, vali, kes võib ühendust kasutada, ja kinnita <strong>Connect Odoo</strong>.",
       "before": "Kasuta Odoo versiooni 19 või uuemat koos välise API juurdepääsuga. Odoo Online'i jaoks on vaja Custom-paketti. Loo API-võti menüüs <strong>Preferences → Account Security → New API Key</strong>. Vaata <odooApi>Odoo välise JSON-2 API juhendit</odooApi>. Hoia Odoo veebisaidi HTTPS-aadress käepärast. Lisa andmebaasi nimi ainult siis, kui server seda nõuab.",
       "steps": [
@@ -155,7 +158,7 @@
         "Vali projekti- või kanaliühenduse jaoks <strong>Shared key</strong>, et juurdepääsu saanud agendid saaksid seda kasutada. <strong>Personal key</strong> toimib ainult sinu nimel käitatavates protsessides. Sisesta Odoo veebisaidi HTTPS-aadress, soovi korral andmebaasi nimi ja API-võti ning vali seejärel <strong>Save key</strong>.",
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
-      "goodToKnow": "Sisesta API-võti ainult maskitud väljale, mitte kunagi vestlusse. Agendid saavad lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi vastavalt Odoo konto õigustele, kuid ei saa kirjeid muuta. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>."
+      "goodToKnow": "Sisesta API-võti ainult maskitud väljale, mitte kunagi vestlusse. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Ühenda Google Analytics 4, et agent saaks lugeda atribuutide üksikasju, aruandeid ja reaalajas tegevust. Nessie küsib ainult lugemisõigust.",
+      "purpose": "Lugege GA4 aruandeid ning hallake atribuute, andmevooge, võtmesündmusi ja kohandatud määratlusi.",
       "where": "Ava <strong>Apps</strong>, leia riiul <strong>Verified by Nessie</strong> ja vali <strong>Google Analytics</strong>. Vaata üksikasjad üle, vali, kes võib ühendust kasutada, ja kinnita <strong>Connect Google Analytics</strong>.",
       "before": "Logi sisse Google'i kontoga, millel on vajalikule GA4 atribuudile lugemisõigus. Kui sisselogimine pole saadaval, palu Nessie administraatoril Google Analyticsi ühendus seadistada.",
       "steps": [
-        "Logi Google'i sisse ja kinnita Google Analyticsi lugemisõigus.",
+        "Logige Google’isse sisse ja vaadake load üle. Muutmise lubamiseks ühendage lugemisõigusega konto uuesti.",
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
-      "goodToKnow": "Ühendus ei saa Analyticsi seadeid ega andmeid muuta. Jaotises <strong>Accounts</strong> saad juurdepääsu värskendada või ühenduse katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>. Projekti- või kanaliühendus ei jaga sinu Google'i sisselogimist; iga inimene, kelle käivitused seda kasutavad, peab ühendama oma Google'i konto."
+      "goodToKnow": "Jaotises <strong>Accounts</strong> saad juurdepääsu värskendada või ühenduse katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>. Projekti- või kanaliühendus ei jaga sinu Google'i sisselogimist; iga inimene, kelle käivitused seda kasutavad, peab ühendama oma Google'i konto."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
       ],
       "goodToKnow": "Agendid ei saa muuta kampaaniat, pakkumist ega eelarvet ning Google rakendab sisse loginud konto õigusi. Ütle, milliseid kuupäevi ja kampaaniaid mõtled, näiteks klikid ja kulu kampaania kaupa viimase 30 päeva jooksul."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Avage rakendustes Stripe ja lisage piiratud võti. Selle loomiseks avage Stripe’is <strong>Developers → API keys → Create secret key</strong>, valige <strong>Sharing with a third-party service</strong> ja määrake võtme õigused. Nessie küsib iga muudatuse, ka tagasimakse jaoks kinnitust. Tootmiskeskkonna võtmega Nessie ainult loeb, nii et muudatusteks kasutage testkeskkonna võtit."
     }
   }
 }

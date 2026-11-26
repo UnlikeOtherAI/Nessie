@@ -1,11 +1,9 @@
-import { SkeletonBlock } from '../../primitives/Skeleton'
+import { connectorAccountSlug } from '@nessie/schemas'
+import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
 import { useEffect, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
 
 import { useAppConnectFlow } from '../../../facades/apps/connect-hooks'
-import { useChannels } from '../../../facades/channels/hooks'
-import { useProjects } from '../../../facades/projects/hooks'
-import { TabBar } from '../../primitives/TabBar'
 import { Dialog } from '../../shared/Dialog'
 import { KeyValueList } from '../../shared/KeyValueList'
 import {
@@ -14,11 +12,11 @@ import {
   connectPublisherLine,
 } from './app-connect-copy'
 import {
-  appConnectScopeCopy,
-  buildAppConnectScope,
   canShareAppConnectionKey,
   type AppConnectScopeChoice,
 } from './app-connect-scope'
+import { MandatoryAppSettings } from './MandatoryAppSettings'
+import { AppIcon } from './AppIcon'
 import { AppConnectionGuide } from './AppConnectionGuide'
 import { AppSecretDialog } from './AppSecretDialog'
 import { ConnectionFieldInputs } from './ConnectionFieldInputs'
@@ -34,13 +32,14 @@ import { appText } from '../../../i18n/apps'
  * starts `useAppConnectFlow`: the step list while probing, the provider's
  * sign-in window, and the app-owned encrypted key dialog when needed. Personal
  * scope is the default; a person may deliberately bind a separate connection
- * to one channel or project they can access.
+ * to a team, channel or project they can access.
  */
 
 type AppConnectDialogProps = {
   app: AppSummaryRecord
   /** The audience the review opens on — the app page's Connect tab names one. */
   initialScope?: AppConnectScopeChoice
+  personalOnly?: boolean
   onClose: () => void
   open: boolean
   /** An existing row to reauthorize through the same progress surface. */
@@ -50,6 +49,7 @@ type AppConnectDialogProps = {
 export const AppConnectDialog = ({
   app,
   initialScope = 'user',
+  personalOnly = false,
   onClose,
   open,
   reconnectConnection = null,
@@ -62,27 +62,23 @@ export const AppConnectDialog = ({
   // a screen. Its value is answered once and submitted, so putting it in the
   // URL would outlive the dialog, survive its cancellation and collide with
   // the tab of whatever page the dialog was opened from.
-  const [scopeChoice, setScopeChoice] = useState<AppConnectScopeChoice>(initialScope)
+  const [chosenAudience, setAudience] = useState(() => audienceDraft(initialScope))
+  // A requirement assigns a personal connection to each member, regardless of the assigning admin's scope.
+  const audience = personalOnly ? audienceDraft('user') : chosenAudience
+  const customId = useRef<string | null>(null)
+  const scopeChoice = audience.choice
   // Each opening starts on the audience its doorway asked for.
   useEffect(() => {
-    if (open) setScopeChoice(initialScope)
+    if (open) setAudience(audienceDraft(initialScope))
   }, [initialScope, open])
   // An app that signs in at the customer's own address (Zendesk) asks where
   // before the sign-in opens, and so does a remote MCP server whose address the
   // fields build (`fieldsBeforeConnect`); a key-based app asks in the key dialog.
   const signInFields = app.authMethod === 'oauth2' || app.fieldsBeforeConnect ? app.connectionFields ?? [] : []
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
+  const [accountLabel, setAccountLabel] = useState('')
+  const namedAccounts = Boolean(connectorAccountSlug(app.id))
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [channelId, setChannelId] = useState('')
-  const [projectId, setProjectId] = useState('')
-  const channels = useChannels({ enabled: open && scopeChoice === 'channel' })
-  const projects = useProjects(open && scopeChoice === 'project')
-  const selectedChannel = channels.data?.find((channel) => channel.id === channelId)
-  const selectedProject = projects.data?.find((project) => project.id === projectId)
-  const scope = scopeChoice === 'project' && !selectedProject
-    ? null
-    : buildAppConnectScope(scopeChoice, scopeChoice === 'channel' ? channelId : projectId)
-
   useEffect(() => {
     if (open && reconnectConnection && connect.state.phase === 'idle') {
       connect.reconnect(reconnectConnection.id)
@@ -95,9 +91,9 @@ export const AppConnectDialog = ({
   // invalidated and the card flips to Connected on its own.
   const handleClose = () => {
     connect.dismiss()
-    setScopeChoice('user')
-    setChannelId('')
-    setProjectId('')
+    setAudience(audienceDraft())
+    customId.current = null
+    setAccountLabel('')
     setFieldValues({})
     setFieldErrors({})
     setSecretConnectionId(null)
@@ -119,7 +115,12 @@ export const AppConnectDialog = ({
   return (
     <>
       <Dialog
-        description={publisher ?? undefined}
+        description={app.iconUrl ? (
+          <span className="flex items-center gap-2">
+            <span aria-hidden="true"><AppIcon displayName={app.displayName} iconUrl={app.iconUrl} size="badge" /></span>
+            {publisher}
+          </span>
+        ) : publisher ?? undefined}
         dismissDisabled={phase === 'probing' || phase === 'verifying'}
         initialFocusRef={phase === 'idle' ? confirmRef : undefined}
         onClose={handleClose}
@@ -138,6 +139,13 @@ export const AppConnectDialog = ({
             <p className="text-sm text-[color:var(--tx2)]">
               {appText('connect.review')}
             </p>
+            {namedAccounts && (
+              <label className="grid gap-1 text-sm font-medium">
+                {appText('nativeTools.account')}
+                <input className="admin-input" maxLength={80} value={accountLabel}
+                  onChange={event => setAccountLabel(event.target.value)} />
+              </label>
+            )}
             {signInFields.length ? (
               <div className="grid gap-4" data-testid="app-connect-fields">
                 <ConnectionFieldInputs
@@ -167,90 +175,13 @@ export const AppConnectDialog = ({
                   },
                   {
                     label: appText('connect.audience'),
-                    value: (
-                      <span className="grid gap-3 text-[color:var(--tx2)]">
-                        <TabBar
-                          ariaLabel={appText('connect.chooseAudience')}
-                          items={[
-                            { label: appText('connect.justYou'), testId: 'app-connect-scope-user', value: 'user' },
-                            { label: appText('connect.channel'), testId: 'app-connect-scope-channel', value: 'channel' },
-                            { label: appText('connect.project'), testId: 'app-connect-scope-project', value: 'project' },
-                          ]}
-                          menuLayer="modal"
-                          onChange={setScopeChoice}
-                          role="radiogroup"
-                          size="sm"
-                          value={scopeChoice}
-                        />
-                        {scopeChoice === 'channel' ? (
-                          <div className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]">
-                            <label htmlFor="app-connect-channel">{appText('connect.channel')}</label>
-                            {channels.isPending ? (
-                              <div aria-label={appText('connect.channelLoading')} role="status">
-                                <SkeletonBlock className="h-11 w-full" />
-                              </div>
-                            ) : (
-                            <select
-                              aria-describedby="app-connect-channel-scope-copy"
-                              className="admin-input"
-                              data-testid="app-connect-channel-picker"
-                              disabled={channels.isError}
-                              id="app-connect-channel"
-                              onChange={(event) => setChannelId(event.target.value)}
-                              value={channelId}
-                            >
-                              <option value="">
-                                {channels.isError ? appText('connect.channelError') : appText('connect.chooseChannel')}
-                              </option>
-                              {(channels.data ?? []).map((channel) => (
-                                <option key={channel.id} value={channel.id}>
-                                  {channel.label}
-                                </option>
-                              ))}
-                            </select>
-                            )}
-                          </div>
-                        ) : null}
-                        {scopeChoice === 'project' ? (
-                          <div className="grid gap-1.5 text-sm font-medium text-[color:var(--tx)]">
-                            <label htmlFor="app-connect-project">{appText('connect.project')}</label>
-                            {projects.isPending ? (
-                              <div aria-label={appText('connect.projectLoading')} role="status">
-                                <SkeletonBlock className="h-11 w-full" />
-                              </div>
-                            ) : (
-                            <select
-                              aria-describedby="app-connect-scope-copy"
-                              className="admin-input"
-                              data-testid="app-connect-project-picker"
-                              disabled={projects.isError}
-                              id="app-connect-project"
-                              onChange={(event) => setProjectId(event.target.value)}
-                              value={projectId}
-                            >
-                              <option value="">
-                                {projects.isError ? appText('connect.projectError') : appText('connect.chooseProject')}
-                              </option>
-                              {(projects.data ?? []).map((project) => (
-                                <option key={project.id} value={project.id}>{project.name}</option>
-                              ))}
-                            </select>
-                            )}
-                          </div>
-                        ) : null}
-                        <span data-testid="app-connect-scope-copy" id="app-connect-scope-copy">
-                          {appConnectScopeCopy(
-                            scopeChoice,
-                            scopeChoice === 'channel' ? selectedChannel?.label : selectedProject?.name,
-                          )}
-                        </span>
-                      </span>
-                    ),
+                    value: personalOnly ? appText('connect.justYou') : <AppAudienceField value={audience} onChange={setAudience} />,
                   },
                 ]}
                 layout="grid"
               />
             </div>
+            {!personalOnly && scopeChoice === 'user' && <MandatoryAppSettings appId={app.id} />}
             <div className="flex justify-end gap-2">
               <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
                 {appText('connect.cancel')}
@@ -258,13 +189,19 @@ export const AppConnectDialog = ({
               <button
                 className="admin-button admin-button-primary"
                 data-testid="app-connect-confirm"
-                disabled={!scope}
+                disabled={!audienceReady(audience)}
                 onClick={() => {
-                  if (!scope) return
+                  if (!audienceReady(audience)) return
                   const checked = checkConnectionFields(signInFields, fieldValues, app.displayName)
                   setFieldErrors(checked.errors)
                   if (Object.keys(checked.errors).length) return
-                  connect.connect(signInFields.length ? { ...scope, connectionFields: { ...checked.values } } : scope)
+                  connect.connect({
+                    scopeType: scopeChoice,
+                    ...(scopeChoice === 'custom' ? { scopeId: customId.current ??= crypto.randomUUID(), customAudience: audience.recipients }
+                      : audience.scopeId ? { scopeId: audience.scopeId } : {}),
+                    ...(namedAccounts && accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
+                    ...(signInFields.length ? { connectionFields: checked.values } : {}),
+                  })
                 }}
                 ref={confirmRef}
                 type="button"

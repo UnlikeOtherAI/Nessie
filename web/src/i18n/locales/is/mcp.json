@@ -143,11 +143,14 @@
     "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
     "supported": {
       "heading": "Öll forrit sem Nessie styður",
-      "body": "Opnaðu <strong>Apps</strong> og veldu <strong>Verified by Nessie</strong>. Undir <strong>Every app Nessie supports</strong> geturðu leitað að hverri þjónustu sem Nessie tengist; <strong>Load more</strong> sýnir restina af listanum. <strong>Made by Nessie</strong> merkir forrit sem Nessie keyrir sjálft, <strong>Built into Nessie</strong> eitt af eigin tengjum Nessie og <strong>Reviewed by Nessie</strong> eigið tengi söluaðila: Nessie athugaði að söluaðilinn gefi það út og hvernig þú skráir þig inn, en hefur ekki prófað það með raunverulegum reikningi."
+      "body": "Opnaðu <strong>Apps</strong> og veldu <strong>Verified by Nessie</strong>. Undir <strong>Every app Nessie supports</strong> geturðu leitað að hverri þjónustu sem Nessie tengist; <strong>Load more</strong> sýnir restina af listanum. <strong>Made by Nessie</strong> merkir forrit sem Nessie keyrir sjálft, <strong>Built into Nessie</strong> eitt af eigin tengjum Nessie og <strong>Reviewed by Nessie</strong> eigið tengi söluaðila: Nessie athugaði að söluaðilinn gefi það út og hvernig þú skráir þig inn, en hefur ekki prófað það með raunverulegum reikningi.",
+      "audience": "Þegar þú tengir forrit velurðu hver má nota reikninginn. Með sérsniðnu vali geturðu bætt við fólki, verkefnum eða öllum verkefnum. Þú getur breytt aðganginum síðar á reikningaflipa forritsins.",
+      "accounts": "Odoo, Google Analytics, Stripe og Fermentea geta hvert um sig haft marga nefnda reikninga í einu teymi. Sláðu inn heiti reiknings þegar þú tengir, til dæmis Prófun eða Raunvirkt. Hver reikningur er með rofa á milli <strong>Basic tools</strong> og <strong>Full toolset</strong> undir <strong>Accounts</strong>: Basic gefur fulltrúum hversdagsverkfærin og Full bætir við öllum aðgerðum sem þjónustan skjalfestir.",
+      "required": "Hver meðlimur tengir eigin reikning við hvert skylduforrit. Teymisstjórar geta gert forrit að skyldu fyrir teymið. Stjórnendur skipulagsheildar geta líka krafist þess fyrir alla heildina eða tiltekið verkefni. Eftir innskráningu eða endurhleðslu síðunnar skaltu velja Tengja við hvert skylduforrit. Lægri forgangstölur birtast fyrst."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",
+      "purpose": "Fulltrúar geta lesið, búið til, breytt og eytt færslum í Odoo með heimildum reikningsins þíns. Þú samþykkir hverja breytingu.",
       "where": "Opnaðu <strong>Apps</strong>, finndu hilluna <strong>Verified by Nessie</strong> og veldu <strong>Odoo</strong>. Farðu yfir upplýsingarnar, veldu hverjir mega nota tenginguna og staðfestu <strong>Connect Odoo</strong>.",
       "before": "Notaðu Odoo 19 eða nýrra með aðgangi að ytra API. Odoo Online krefst Custom-áskriftar. Búðu til API-lykil undir <strong>Preferences → Account Security → New API Key</strong>. Sjá <odooApi>leiðbeiningar Odoo um ytra JSON-2 API</odooApi>. Hafðu HTTPS-vistfang Odoo-vefsins tilbúið. Bættu við nafni gagnagrunns aðeins ef þjónninn þinn þarfnast þess.",
       "steps": [
@@ -155,7 +158,7 @@
         "Veldu <strong>Shared key</strong> fyrir verkefna- eða rásartengingu svo umboðsmenn með aðgang geti notað lykilinn. <strong>Personal key</strong> virkar aðeins í keyrslum fyrir þína hönd. Sláðu inn HTTPS-vistfang Odoo-vefsins, valfrjálst heiti gagnagrunns og API-lykilinn og veldu síðan <strong>Save key</strong>.",
         "Þegar Nessie hefur athugað tenginguna er hún tilbúin fyrir hópinn sem þú valdir."
       ],
-      "goodToKnow": "Sláðu API-lykilinn aðeins inn í afmarkaða reitinn, aldrei í samtal. Umboðsmenn geta lesið færslur eins og tengiliði, vörur og sölupantanir samkvæmt heimildum Odoo-reikningsins en geta ekki breytt Odoo-færslum. Í <strong>Accounts</strong> geturðu tengst aftur, endurnýjað eða aftengt reikninginn. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>."
+      "goodToKnow": "Sláðu API-lykilinn aðeins inn í afmarkaða reitinn, aldrei í samtal. Í <strong>Accounts</strong> geturðu tengst aftur, endurnýjað eða aftengt reikninginn. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Tengdu Google Analytics 4 svo umboðsmaður geti lesið upplýsingar um eignir, skýrslur og virkni í rauntíma. Nessie biður aðeins um lesaðgang.",
+      "purpose": "Lestu GA4-skýrslur og stýrðu eignum, gagnastraumum, lykilatvikum og sérsniðnum skilgreiningum.",
       "where": "Opnaðu <strong>Apps</strong>, finndu hilluna <strong>Verified by Nessie</strong> og veldu <strong>Google Analytics</strong>. Farðu yfir upplýsingarnar, veldu hverjir mega nota tenginguna og staðfestu <strong>Connect Google Analytics</strong>.",
       "before": "Skráðu þig inn með Google-reikningi sem getur lesið þær GA4-eignir sem þú þarft. Ef innskráning er ekki tiltæk skaltu biðja Nessie-kerfisstjóra um að setja upp Google Analytics-tenginguna.",
       "steps": [
-        "Skráðu þig inn hjá Google og samþykktu lesaðgang að Google Analytics.",
+        "Skráðu þig inn á Google og farðu yfir heimildirnar. Tengdu skrifvarinn reikning aftur til að leyfa breytingar.",
         "Þegar Nessie hefur athugað tenginguna er hún tilbúin fyrir hópinn sem þú valdir."
       ],
-      "goodToKnow": "Tengingin getur ekki breytt Analytics-stillingum eða gögnum. Í <strong>Accounts</strong> geturðu endurnýjað aðgang eða aftengt hana. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>. Verkefna- eða rásartenging deilir ekki Google-innskráningu þinni; hver einstaklingur sem notar hana í keyrslum sínum þarf að tengja sinn eigin Google-reikning."
+      "goodToKnow": "Í <strong>Accounts</strong> geturðu endurnýjað aðgang eða aftengt hana. Persónuleg tenging er tiltæk umboðsmönnum í þínum keyrslum nema aðgangi sé hafnað. Fyrir verkefna- eða rásartengingu skaltu veita hverjum umboðsmanni aðgang í <strong>Agents with access</strong>. Verkefna- eða rásartenging deilir ekki Google-innskráningu þinni; hver einstaklingur sem notar hana í keyrslum sínum þarf að tengja sinn eigin Google-reikning."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
       ],
       "goodToKnow": "Fulltrúar geta ekki breytt herferð, boði eða fjárhagsáætlun, og Google beitir heimildum reikningsins sem skráði sig inn. Segðu hvaða dagsetningar og herferðir þú átt við, til dæmis smelli og kostnað á herferð síðustu 30 daga."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Opnaðu Stripe í forritum og bættu við takmörkuðum lykli. Til að búa hann til í Stripe skaltu opna <strong>Developers → API keys → Create secret key</strong>, velja <strong>Sharing with a third-party service</strong> og stilla heimildir hans. Nessie biður þig að samþykkja hverja breytingu, þar á meðal endurgreiðslur. Með lykli fyrir raunviðskipti les Nessie aðeins, svo notaðu lykil úr prófunarumhverfinu til að gera breytingar."
     }
   }
 }

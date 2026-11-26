@@ -170,6 +170,7 @@ export const makePrismaStub = (options: StubOptions = {}): {
   const prisma = {
     ...localOAuthStanding(ORG_A, USER_A, TEAM_A),
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async () => current && { ...current, catalogEntry },
       findUnique: async () => current && { ...current, catalogEntry },
       findUniqueOrThrow: async () => current && { ...current, catalogEntry },
@@ -224,6 +225,7 @@ export const makePrismaStub = (options: StubOptions = {}): {
           updateMany: async () => ({ count: 1 }),
         },
         mcpServerInstance: {
+          findMany: async () => [],
           findFirst: async () => current && { ...current, catalogEntry },
           findUnique: async () => current && { ...current, catalogEntry },
           update: async ({ data }: { data: Record<string, unknown> }) => applyUpdate(data),

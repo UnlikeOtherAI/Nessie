@@ -143,11 +143,14 @@
     "intro": "Nessie tilbyder officielle connectorer til nogle tjenester. Du kan finde og administrere dem i <strong>Apps</strong>; disse trin dækker Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
     "supported": {
       "heading": "Alle apps, Nessie understøtter",
-      "body": "Åbn <strong>Apps</strong>, og vælg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søge i alle tjenester, Nessie forbinder til; <strong>Load more</strong> viser resten af listen. <strong>Made by Nessie</strong> markerer en app, Nessie selv kører, <strong>Built into Nessie</strong> en af Nessies egne connectorer, og <strong>Reviewed by Nessie</strong> en leverandørs egen connector: Nessie har kontrolleret, at leverandøren udgiver den, og hvordan du logger ind, men har ikke prøvet den med en rigtig konto."
+      "body": "Åbn <strong>Apps</strong>, og vælg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søge i alle tjenester, Nessie forbinder til; <strong>Load more</strong> viser resten af listen. <strong>Made by Nessie</strong> markerer en app, Nessie selv kører, <strong>Built into Nessie</strong> en af Nessies egne connectorer, og <strong>Reviewed by Nessie</strong> en leverandørs egen connector: Nessie har kontrolleret, at leverandøren udgiver den, og hvordan du logger ind, men har ikke prøvet den med en rigtig konto.",
+      "audience": "Når du forbinder en app, vælger du, hvem der kan bruge kontoen. Vælg en brugerdefineret målgruppe for at tilføje personer, projekter eller alle projekter. Du kan ændre adgangen senere under appens konti.",
+      "accounts": "Odoo, Google Analytics, Stripe og Fermentea kan hver have flere navngivne konti i ét team. Angiv en kontoetiket, når du forbinder, fx Sandkasse eller Live. Hver konto har en kontakt mellem <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic giver agenterne de daglige værktøjer, og Full tilføjer alle handlinger, som tjenesten dokumenterer.",
+      "required": "Hvert medlem forbinder sin egen konto til hver obligatorisk app. Teamadministratorer kan gøre en app obligatorisk for teamet. Organisationsadministratorer kan også kræve den for organisationen eller et projekt. Når du logger ind eller genindlæser siden, skal du vælge Forbind ud for hver obligatorisk app. De laveste prioritetstal vises først."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Forbind en Odoo-konto, så en agent kan læse poster som kontakter, produkter og salgsordrer. Forbindelsen er skrivebeskyttet, og adgangen følger Odoo-kontoens tilladelser.",
+      "purpose": "Agenter kan læse, oprette, ændre og slette poster i Odoo med din kontos rettigheder. Du godkender hver ændring.",
       "where": "Åbn <strong>Apps</strong>, find hylden <strong>Verified by Nessie</strong>, og vælg <strong>Odoo</strong>. Gennemgå oplysningerne, vælg hvem der må bruge forbindelsen, og bekræft <strong>Connect Odoo</strong>.",
       "before": "Brug Odoo 19 eller nyere med adgang til det eksterne API. Odoo Online kræver en Custom-plan. Opret en API-nøgle under <strong>Preferences → Account Security → New API Key</strong>. Se <odooApi>Odoos vejledning til det eksterne JSON-2 API</odooApi>. Hav HTTPS-adressen til dit Odoo-websted klar. Tilføj databasenavnet kun hvis din server kræver det.",
       "steps": [
@@ -155,7 +158,7 @@
         "Vælg <strong>Shared key</strong> til en projekt- eller kanalforbindelse, så agenter med adgang kan bruge den. En <strong>Personal key</strong> virker kun i kørsler på dine vegne. Indtast HTTPS-adressen til dit Odoo-websted, et eventuelt databasenavn og API-nøglen, og vælg derefter <strong>Save key</strong>.",
         "Når Nessie har kontrolleret forbindelsen, er den klar til den målgruppe, du valgte."
       ],
-      "goodToKnow": "Indtast kun API-nøglen i det maskerede felt, aldrig i en samtale. Agenter kan læse poster som kontakter, produkter og salgsordrer i henhold til Odoo-kontoens tilladelser; de kan ikke ændre Odoo-poster. Under <strong>Accounts</strong> kan du forbinde kontoen igen, opdatere eller afbryde den. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>."
+      "goodToKnow": "Indtast kun API-nøglen i det maskerede felt, aldrig i en samtale. Under <strong>Accounts</strong> kan du forbinde kontoen igen, opdatere eller afbryde den. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Forbind Google Analytics 4, så en agent kan læse ejendomsoplysninger, rapporter og aktivitet i realtid. Nessie anmoder kun om læseadgang.",
+      "purpose": "Læs GA4-rapporter, og administrer ejendomme, datastrømme, nøglehændelser og tilpassede definitioner.",
       "where": "Åbn <strong>Apps</strong>, find hylden <strong>Verified by Nessie</strong>, og vælg <strong>Google Analytics</strong>. Gennemgå oplysningerne, vælg hvem der må bruge forbindelsen, og bekræft <strong>Connect Google Analytics</strong>.",
       "before": "Log ind med en Google-konto, der kan læse de GA4-ejendomme, du har brug for. Hvis login ikke er tilgængeligt, kan du bede din Nessie-administrator om at konfigurere Google Analytics-forbindelsen.",
       "steps": [
-        "Log ind hos Google, og godkend skrivebeskyttet adgang til Google Analytics.",
+        "Log ind på Google, og gennemgå tilladelserne. Forbind en konto med læseadgang igen for at tillade ændringer.",
         "Når Nessie har kontrolleret forbindelsen, er den klar til den målgruppe, du valgte."
       ],
-      "goodToKnow": "Forbindelsen kan ikke ændre Analytics-indstillinger eller data. Under <strong>Accounts</strong> kan du opdatere adgangen eller afbryde forbindelsen. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>. En projekt- eller kanalforbindelse deler ikke dit Google-login; hver person, hvis kørsler bruger den, skal forbinde sin egen Google-konto."
+      "goodToKnow": "Under <strong>Accounts</strong> kan du opdatere adgangen eller afbryde forbindelsen. En personlig forbindelse er tilgængelig for agenter i dine kørsler, medmindre adgangen er afvist. For en projekt- eller kanalforbindelse skal du give hver agent adgang under <strong>Agents with access</strong>. En projekt- eller kanalforbindelse deler ikke dit Google-login; hver person, hvis kørsler bruger den, skal forbinde sin egen Google-konto."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Log ind i vinduet, der åbner, og giv adgang. Når du er tilbage i Nessie, er forbindelsen klar."
       ],
       "goodToKnow": "Agenter kan ikke ændre en kampagne, et bud eller et budget, og Google bruger tilladelserne for den konto, der loggede ind. Sig, hvilke datoer og kampagner du mener, fx klik og pris pr. kampagne de seneste 30 dage."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Åbn Stripe under Apps, og tilføj en begrænset nøgle. Hvis du vil oprette en i Stripe, skal du åbne <strong>Developers → API keys → Create secret key</strong>, vælge <strong>Sharing with a third-party service</strong> og angive nøglens rettigheder. Nessie beder dig godkende hver ændring, også tilbagebetalinger. Med en nøgle til produktionsmiljøet kan Nessie kun læse, så brug en sandkassenøgle til ændringer."
     }
   }
 }

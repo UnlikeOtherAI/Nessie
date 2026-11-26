@@ -104,12 +104,16 @@ try {
     ])
     await page.goto(`${fixture}?view=shelf`)
     await moreApps.waitFor()
-    for (const connector of ['odoo', 'google-analytics']) {
+    for (const connector of ['odoo', 'google-analytics', 'stripe']) {
       await page.goto(`${fixture}?view=detail&connector=${connector}`)
       await page.getByTestId('app-detail-hero').waitFor()
       await page.getByRole('link', { name: 'Read the full guide' }).waitFor()
       await capture(page, `${connector}-detail-${width}`)
     }
+    await openKeyForm(page, '', 'stripe', 'API key or token')
+    await page.getByRole('dialog', { name: 'Add an API key' })
+      .getByText(/Live keys are read-only\. Use a sandbox key for writes\./).waitFor()
+    assert.equal(await page.getByLabel(labelled('API key or token')).getAttribute('type'), 'password')
     await page.goto(`${fixture}?view=ordinary&connector=odoo`)
     await page.getByText('A read-only connection for your work.', { exact: true }).waitFor()
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
@@ -375,7 +379,7 @@ try {
     // address, with the redirect URI to register and the address already filled in.
     const OWN_CLIENT_DETAIL = 'Create a web app in ServiceNow’s developer portal with the redirect URI below, then '
       + 'paste its client ID and secret here.'
-    await page.goto(`${fixture}?view=connect&connector=servicenow&ownClient=1`)
+    await page.goto(`${fixture}?view=connect&connector=servicenow&ownClient=1`, { waitUntil: 'domcontentloaded' })
     await snInstance.fill('acme')
     await snServer.fill('now-assist-mcp')
     await page.getByTestId('app-connect-confirm').click()

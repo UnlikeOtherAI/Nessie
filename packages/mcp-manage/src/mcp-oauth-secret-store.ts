@@ -58,6 +58,7 @@ type StoredBundle = {
   /** A service account's token, renewed by the client-credentials grant (`client-credentials.ts`). */
   grant?: 'client_credentials'
   scope?: string
+  analyticsScopes?: string[]
 }
 
 type StoredSecretRow = {
@@ -131,6 +132,7 @@ export const createPgSecretStore = (
       ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
       ...(input.grant ? { grant: input.grant } : {}),
       ...(input.scope ? { scope: input.scope } : {}),
+      ...(input.analyticsScopes ? { analyticsScopes: input.analyticsScopes } : {}),
     }
     const { ciphertext, iv, authTag } = encryptWithKeyRing(
       keyRing,
@@ -151,8 +153,14 @@ export const createPgSecretStore = (
  * as (`sealConnectionCredential`), so the executor sends the token only to the
  * destination it was issued for. A refresh keeps the fields.
  */
-const credentialOf = (bundle: StoredBundle): string =>
-  bundle.connectionFields ? sealConnectionCredential(bundle.connectionFields, bundle.accessToken) : bundle.accessToken
+const credentialOf = (bundle: StoredBundle): string => {
+  if (bundle.analyticsScopes) {
+    return JSON.stringify({ token: bundle.accessToken, analyticsScopes: bundle.analyticsScopes })
+  }
+  return bundle.connectionFields
+    ? sealConnectionCredential(bundle.connectionFields, bundle.accessToken)
+    : bundle.accessToken
+}
 
 /** Refresh when the token is within this window of expiry (or already past). */
 const REFRESH_SKEW_MS = 60_000
@@ -225,6 +233,8 @@ const refreshBundle = async (
     const expiresIn = payload['expires_in']
     return {
       ...bundle,
+      ...(bundle.analyticsScopes && typeof payload['scope'] === 'string'
+        ? { analyticsScopes: payload['scope'].split(/\s+/).filter(Boolean) } : {}),
       accessToken,
       // Providers with rotation return a new refresh token; keep the old one
       // otherwise.
@@ -251,6 +261,7 @@ const sameBundle = (left: StoredBundle, right: StoredBundle): boolean =>
   && left.resource === right.resource
   && left.tokenEndpoint === right.tokenEndpoint
   && left.tokenType === right.tokenType
+  && JSON.stringify(left.analyticsScopes) === JSON.stringify(right.analyticsScopes)
 
 const loadBundle = (
   keyRing: ReturnType<typeof toEncryptionKeyRing>,

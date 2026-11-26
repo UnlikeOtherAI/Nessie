@@ -66,6 +66,7 @@
     "needsReconnect": "Reconnexion nécessaire",
     "connectionError": "Erreur de connexion",
     "turnedOff": "Désactivé",
+    "memberReference": "Membre de l’équipe {{id}}",
     "unavailable": "Indisponible",
     "unavailableNow": "Indisponible pour le moment",
     "connectingHelp": "La configuration n’est pas terminée. Ouvrez l’application pour voir ce qu’il reste à faire.",
@@ -170,6 +171,8 @@
     "authentication": "Authentification",
     "audience": "Qui peut l’utiliser ?",
     "chooseAudience": "Choisissez pour qui cette connexion est destinée",
+    "team": "Toute l’équipe",
+    "teamScope": "Tous les membres de l’équipe sélectionnée peuvent utiliser cette connexion via les agents qui y ont accès.",
     "justYou": "Vous seul",
     "channel": "Un canal",
     "project": "Un projet",
@@ -440,11 +443,11 @@
       },
       "odoo": {
         "name": "Odoo",
-        "description": "Consultez les contacts, produits et commandes clients dans Odoo."
+        "description": "Recherchez et modifiez des enregistrements Odoo et confirmez des commandes selon vos droits Odoo."
       },
       "google-analytics": {
         "name": "Google Analytics",
-        "description": "Consultez les propriétés, le trafic et les rapports Google Analytics 4."
+        "description": "Exécutez des rapports GA4 et gérez les propriétés, les flux de données et les événements clés."
       }
     },
     "footerLead": "Vous cherchez autre chose ?",
@@ -482,6 +485,7 @@
       "instance": "Seul l’administrateur de l’instance peut la déverrouiller pour toutes les organisations.",
       "organization": "Seul un propriétaire ou administrateur de l’organisation peut la déverrouiller."
     },
+    "memberReference": "Membre de l’équipe {{id}}",
     "unavailable": {
       "integration": "Le produit gère cette application ; elle ne peut pas être verrouillée ici.",
       "organization": "Seul un propriétaire ou administrateur de l’organisation peut la verrouiller."
@@ -562,16 +566,17 @@
       "needsChanges": "Vérification : Modifications nécessaires",
       "tooLarge": "Vérification : Trop volumineux pour une vérification complète",
       "uncertain": "Vérification : Contenu non confirmé",
-      "unavailable": "Vérification : Indisponible"
+      "memberReference": "Membre de l’équipe {{id}}",
+    "unavailable": "Vérification : Indisponible"
     },
     "incompleteHelp": "Cet éditeur exige des métadonnées publiques complètes sur les outils et ressources, sans accès à un compte ni modèles de prompt non résolus. Demandez à l’éditeur un point d’accès public pris en charge dans les paramètres de transport, puis vérifiez à nouveau. Les modifications enregistrées restent disponibles ; le classement peut changer si le texte reste identique.",
     "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
   },
   "odoo": {
-    "setup": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Saisissez l’adresse de votre site Odoo et une clé API de votre compte Odoo. Ajoutez le nom de la base de données uniquement si votre serveur l’exige. Ne partagez pas la clé dans les conversations."
+    "setup": "Utilisez Odoo 19 ou une version ultérieure avec accès à l’API externe. Odoo Online nécessite la formule Custom. Saisissez l’adresse de votre site Odoo et une clé API de votre compte Odoo. Ajoutez le nom de la base de données uniquement si votre serveur l’exige. Les clés API Odoo expirent : reconnectez-vous avec une nouvelle clé quand Odoo refuse l’ancienne. Ne partagez pas la clé dans les conversations."
   },
   "googleAnalytics": {
-    "setup": "Connectez-vous avec un compte Google autorisé à consulter vos propriétés Google Analytics 4. Nessie demande un accès en lecture seule à Analytics ; il ne peut pas modifier vos propriétés."
+    "setup": "Consultez les rapports GA4 et gérez les propriétés, les flux de données, les événements clés et les définitions personnalisées. Connectez-vous à Google et vérifiez les autorisations. Reconnectez un compte en lecture seule pour autoriser les modifications."
   },
   "fields": {
     "optional": "{{label}} (facultatif)",
@@ -665,5 +670,42 @@
     "secretNoteAgent": "{{name}} ne voit jamais le secret et il n’est pas conservé dans cette conversation.",
     "save": "Enregistrer et connecter",
     "saving": "Enregistrement…"
+  },
+  "stripeApi": {
+    "setup": "Dans Stripe, choisissez Create secret key, puis Sharing with a third-party service. Les clés de production permettent uniquement la lecture. Utilisez une clé de test pour les écritures."
+  },
+  "mandatory": {
+    "intro": "Votre équipe demande à chacun de connecter ces applications. Chacune utilise votre propre compte.",
+    "personal": "Chaque membre connecte son propre compte à l’application obligatoire.",
+    "team": "Obligatoire pour toute l’équipe",
+    "organization": "Obligatoire pour toute l’organisation",
+    "project": "Obligatoire pour un projet",
+    "order": "Priorité",
+    "title": "Actions requises",
+    "sort": "Trier par",
+    "name": "Nom",
+    "saveError": "Impossible d’enregistrer cette obligation. Réessayez.",
+    "loadError": "Impossible d’ouvrir cette application. Sélectionnez à nouveau Connecter."
+  },
+  "nativeTools": {
+    "account": "Libellé du compte (facultatif)",
+    "tools": "Outils des agents",
+    "basic": "Outils de base",
+    "full": "Tous les outils",
+    "failed": "Impossible d’enregistrer la sélection."
+  },
+  "audience": {
+    "custom": "Personnalisé",
+    "address": "Destinataires",
+    "search": "Rechercher une personne ou un projet",
+    "allProjects": "Tous les projets de cette équipe",
+    "projectName": "Projet · {{name}}",
+    "memberReference": "Membre de l’équipe {{id}}",
+    "unavailable": "Destinataire indisponible",
+    "loadError": "Impossible de charger les membres ou les projets de l’équipe.",
+    "help": "La personne qui a connecté ce compte et les destinataires sélectionnés peuvent l’utiliser. L’appartenance au projet est vérifiée à chaque utilisation.",
+    "edit": "Modifier l’accès",
+    "save": "Enregistrer l’accès",
+    "failed": "Impossible d’enregistrer l’accès."
   }
 }

@@ -1,6 +1,7 @@
 import { resolveMcpUserAccess, type McpUserAccess } from './mcp-user-access.js'
-import { isAdminActor } from '@nessie/schemas'
-import { mcpInstanceReachWhere } from '@nessie/db'
+import { customAudienceFields } from './apps/app-custom-audience.js'
+import { isAdminActor, type AppCustomAudience } from '@nessie/schemas'
+import { mcpInstanceReachWhere, selectedTeamIdOf } from '@nessie/db'
 
 import { type PrismaClient } from '@prisma/client'
 import {
@@ -69,6 +70,12 @@ export type {
  */
 
 export type McpInstanceRow = {
+  audienceUserIds?: string[]
+  audienceProjectIds?: string[]
+  audienceAllProjects?: boolean
+  audienceTeamId?: string | null
+  accountLabel?: string
+  fullToolset?: boolean
   id: string
   catalogEntryId: string
   organizationId: string
@@ -87,6 +94,8 @@ export type McpInstanceRow = {
 }
 
 export type CreateInstanceInput = {
+  customAudience?: AppCustomAudience
+  accountLabel?: string
   catalogEntryId: string
   scopeType: McpServerScopeType
   scopeId: string
@@ -199,10 +208,11 @@ export const listInstancesVisibleToUser = async (
  */
 const assertScopeIdInOrganization = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actor: AuthorizedActionContext,
   scopeType: McpServerScopeType,
   scopeId: string,
 ): Promise<void> => {
+  const organizationId = actor.tenant.organizationId
   const fail = (): never => {
     throw new McpInstanceError(
       MCP_INSTANCE_ERROR_CODES.SCOPE_INVALID,
@@ -210,6 +220,7 @@ const assertScopeIdInOrganization = async (
     )
   }
   switch (scopeType) {
+    case 'custom': // The audience and its instance are created in one row below.
     case 'system':
       return
     case 'organization':
@@ -240,11 +251,9 @@ const assertScopeIdInOrganization = async (
       return
     }
     case 'user': {
-      const row = await prisma.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId, userId: scopeId } },
-        select: { id: true },
-      })
-      if (!row) fail()
+      const access = await resolveMcpUserAccess(prisma, organizationId, scopeId,
+        selectedTeamIdOf(actor.tenant), undefined, actor)
+      if (!access.organizationAuthorized) fail()
       return
     }
     default: {
@@ -320,7 +329,12 @@ export const createInstance = async (
     }
   }
 
-  await assertScopeIdInOrganization(prisma, organizationId, input.scopeType, input.scopeId)
+  const audience = input.scopeType === 'custom'
+    ? await customAudienceFields(prisma, actorContext, input.customAudience) : null
+  if (input.scopeType !== 'custom' && input.customAudience) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.SCOPE_INVALID, 'Choose the Custom audience to specify recipients.')
+  }
+  await assertScopeIdInOrganization(prisma, actorContext, input.scopeType, input.scopeId)
 
   const remote = remoteAddressConfigOf(catalogEntry.defaultTransportConfig)
   if (!remote && input.connectionFields !== undefined) {
@@ -352,6 +366,8 @@ export const createInstance = async (
     return await prisma.mcpServerInstance.create({
       data: {
         catalogEntryId: input.catalogEntryId,
+        ...(audience ? { id: input.scopeId, ...audience } : {}),
+        ...(input.accountLabel ? { accountLabel: input.accountLabel } : {}),
         organizationId,
         scopeType: input.scopeType,
         scopeId: input.scopeId,

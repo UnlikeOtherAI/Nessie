@@ -143,11 +143,14 @@
     "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business u Google Ads.",
     "supported": {
       "heading": "Kull app li Nessie jappoġġja",
-      "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali."
+      "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali.",
+      "audience": "Meta tqabbad app, agħżel min jista’ juża l-kont. B’għażla personalizzata tista’ żżid nies, proġetti jew il-proġetti kollha. Tista’ tibdel l-aċċess aktar tard mit-tab tal-kontijiet tal-app.",
+      "accounts": "Odoo, Google Analytics, Stripe u Fermentea jistgħu kull wieħed ikollhom diversi kontijiet bl-isem f’tim wieħed. Meta tqabbad, daħħal tikketta tal-kont, bħal Test jew Live. Kull kont għandu swiċċ <strong>Basic tools</strong> u <strong>Full toolset</strong> taħt <strong>Accounts</strong>: Basic jagħti lill-aġenti l-għodod ta’ kuljum, u Full iżid kull operazzjoni li s-servizz jiddokumenta.",
+      "required": "Kull membru jqabbad kont personali ma’ kull app obbligatorja. L-amministraturi tat-tim jistgħu jagħmlu app obbligatorja għat-tim. L-amministraturi tal-organizzazzjoni jistgħu jagħmluha obbligatorja wkoll għall-organizzazzjoni jew għal proġett. Wara li tidħol jew iġġedded il-paġna, agħżel Qabbad ħdejn kull app obbligatorja. In-numri ta’ prijorità iżgħar jidhru l-ewwel."
     },
     "odoo": {
       "heading": "Odoo",
-      "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
+      "purpose": "L-aġenti jistgħu jaqraw, joħolqu, ibiddlu u jħassru rekords ta’ Odoo skont il-permessi tal-kont tiegħek. Int tapprova kull bidla.",
       "where": "Iftaħ <strong>Apps</strong>, sib l-ixkaffa <strong>Verified by Nessie</strong>, u agħżel <strong>Odoo</strong>. Irrevedi d-dettalji, agħżel min jista' juża l-konnessjoni u kkonferma <strong>Connect Odoo</strong>.",
       "before": "Uża Odoo 19 jew aktar ġdid b'aċċess għall-API esterna. Odoo Online jeħtieġ pjan Custom. Oħloq API key minn <strong>Preferences → Account Security → New API Key</strong>. Ara <odooApi>il-gwida ta' Odoo għall-API esterna JSON-2</odooApi>. Żomm l-indirizz HTTPS tas-sit Odoo tiegħek lest. Żid l-isem tad-database biss jekk ikun meħtieġ mis-server tiegħek.",
       "steps": [
@@ -155,7 +158,7 @@
         "Għal konnessjoni ta' proġett jew kanal, agħżel <strong>Shared key</strong> biex l-aġenti li ngħataw aċċess ikunu jistgħu jużawha. <strong>Personal key</strong> jaħdem biss f'tħaddim għalik. Daħħal l-indirizz HTTPS tas-sit Odoo, l-isem fakultattiv tad-database u l-API key, imbagħad agħżel <strong>Save key</strong>.",
         "Wara li Nessie tivverifika l-konnessjoni, din tkun lesta għall-udjenza li għażilt."
       ],
-      "goodToKnow": "Daħħal l-API key biss fil-qasam moħbi, qatt f'konverżazzjoni. L-aġenti jistgħu jaqraw rekords bħal kuntatti, prodotti u ordnijiet skont il-permessi tal-kont Odoo, iżda ma jistgħux ibiddlu rekords. F'<strong>Accounts</strong> tista' terġa' tikkonnettja, iġġedded jew tiskonnettja l-kont. Konnessjoni personali hija disponibbli għall-aġenti fit-tħaddim tiegħek sakemm ma jiġix miċħud l-aċċess. Għal konnessjoni ta' proġett jew kanal, agħti aċċess lil kull aġent f'<strong>Agents with access</strong>."
+      "goodToKnow": "Daħħal l-API key biss fil-qasam moħbi, qatt f'konverżazzjoni. F'<strong>Accounts</strong> tista' terġa' tikkonnettja, iġġedded jew tiskonnettja l-kont. Konnessjoni personali hija disponibbli għall-aġenti fit-tħaddim tiegħek sakemm ma jiġix miċħud l-aċċess. Għal konnessjoni ta' proġett jew kanal, agħti aċċess lil kull aġent f'<strong>Agents with access</strong>."
     },
     "google": {
       "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets u Slides",
@@ -172,14 +175,14 @@
     },
     "googleAnalytics": {
       "heading": "Google Analytics",
-      "purpose": "Qabbad Google Analytics 4 biex aġent ikun jista' jaqra d-dettalji tal-proprjetà, ir-rapporti u l-attività f'ħin reali. Nessie titlob aċċess għall-qari biss.",
+      "purpose": "Aqra rapporti ta’ GA4 u mmaniġġja proprjetajiet, flussi ta’ data, avvenimenti ewlenin u definizzjonijiet personalizzati.",
       "where": "Iftaħ <strong>Apps</strong>, sib l-ixkaffa <strong>Verified by Nessie</strong>, u agħżel <strong>Google Analytics</strong>. Irrevedi d-dettalji, agħżel min jista' juża l-konnessjoni u kkonferma <strong>Connect Google Analytics</strong>.",
       "before": "Idħol b'kont Google li jista' jaqra l-proprjetajiet GA4 li għandek bżonn. Jekk ma tistax tidħol, itlob lill-amministratur ta' Nessie jikkonfigura l-konnessjoni ta' Google Analytics.",
       "steps": [
-        "Idħol f'Google u approva aċċess għall-qari biss ta' Google Analytics.",
+        "Idħol f’Google u ċċekkja l-permessi. Erġa’ qabbad kont għall-qari biss biex tippermetti bidliet.",
         "Wara li Nessie tivverifika l-konnessjoni, din tkun lesta għall-udjenza li għażilt."
       ],
-      "goodToKnow": "Il-konnessjoni ma tistax tbiddel is-settings jew id-dejta ta' Analytics. F'<strong>Accounts</strong> tista' ġġedded l-aċċess jew tiskonnettja. Konnessjoni personali hija disponibbli għall-aġenti fit-tħaddim tiegħek sakemm ma jiġix miċħud l-aċċess. Għal konnessjoni ta' proġett jew kanal, agħti aċċess lil kull aġent f'<strong>Agents with access</strong>. Konnessjoni ta' proġett jew kanal ma taqsamx id-dħul tiegħek f'Google; kull persuna li t-tħaddim tagħha jużaha trid tqabbad il-kont Google tagħha stess."
+      "goodToKnow": "F'<strong>Accounts</strong> tista' ġġedded l-aċċess jew tiskonnettja. Konnessjoni personali hija disponibbli għall-aġenti fit-tħaddim tiegħek sakemm ma jiġix miċħud l-aċċess. Għal konnessjoni ta' proġett jew kanal, agħti aċċess lil kull aġent f'<strong>Agents with access</strong>. Konnessjoni ta' proġett jew kanal ma taqsamx id-dħul tiegħek f'Google; kull persuna li t-tħaddim tagħha jużaha trid tqabbad il-kont Google tagħha stess."
     },
     "braveSearch": {
       "heading": "Brave Search",
@@ -390,6 +393,10 @@
         "Idħol fit-tieqa li tinfetaħ u ħalli l-aċċess. Meta terġa’ lura f’Nessie, il-konnessjoni tkun lesta."
       ],
       "goodToKnow": "L-aġenti ma jistgħux ibiddlu kampanja, offerta jew baġit, u Google japplika l-permessi tal-kont li daħal. Għid liema dati u kampanji għandek f’moħħok, pereżempju klikks u spiża għal kull kampanja fl-aħħar 30 jum."
+    },
+    "stripeApi": {
+      "heading": "Stripe",
+      "body": "Fl-apps, iftaħ Stripe u żid ċavetta ristretta. Biex toħloq waħda fi Stripe, iftaħ <strong>Developers → API keys → Create secret key</strong>, agħżel <strong>Sharing with a third-party service</strong> u issettja l-permessi tagħha. Nessie jitlob l-approvazzjoni tiegħek għal kull bidla, inklużi rifużjonijiet. B’ċavetta live, Nessie jaqra biss, għalhekk uża ċavetta tal-ambjent tat-test għal bidliet."
     }
   }
 }

@@ -1,6 +1,11 @@
+export { analyticsToolPermitted } from './providers/google-analytics.js'
+export { stripeKeyMode } from './providers/stripe.js'
+export { analyticsCredential } from './providers/google-analytics-consent.js'
 import { McpAuthError, type McpToolDescriptor } from '@nessie/mcp-client'
 import { ApiAppDefinitionSchema, type ApiAppDefinition } from '@nessie/api-apps'
 import {
+  connectorAccountSlug,
+  CONNECTOR_ACCOUNT_IDS,
   FIRST_PARTY_TOOL_EFFECT_META_KEY,
   FirstPartyToolEffectSchema,
   McpFirstPartyProviderSchema,
@@ -20,6 +25,7 @@ import type { McpProbeResult } from './mcp-instance-probe.js'
 import { ZodError } from 'zod'
 import { callOdooTool, ODOO_TOOL_DESCRIPTORS } from './providers/odoo.js'
 import { callGoogleAnalyticsTool, GOOGLE_ANALYTICS_TOOL_DESCRIPTORS } from './providers/google-analytics.js'
+import { stripeOperations } from './providers/stripe.js'
 import { FirstPartyAuthError } from './providers/first-party-http.js'
 import { apiAppToolDescriptors, callApiAppTool } from './providers/api-app.js'
 import { projectMcpToolDescriptors, type McpToolProjectionClassifier } from './mcp-tool-registry-projection.js'
@@ -105,6 +111,13 @@ export type FirstPartyCall = {
 }
 
 const PROVIDERS: Readonly<Record<Exclude<McpFirstPartyProvider, 'api'>, ProviderTools>> = {
+  'stripe': {
+    descriptors: () => stripeOperations.map(op => op.descriptor),
+    call: async (name, args, connection) =>
+      stripeOperations.find(op => op.descriptor.name === name)?.call(args, connection)
+      ?? { success: false, output: 'Unknown Stripe tool.' },
+    probe: { tool: 'account_get', args: {} },
+  },
   odoo: { descriptors: () => ODOO_TOOL_DESCRIPTORS, call: callOdooTool, probe: { tool: 'connection_info', args: {} } },
   'google-analytics': { descriptors: () => GOOGLE_ANALYTICS_TOOL_DESCRIPTORS, call: callGoogleAnalyticsTool,
     probe: { tool: 'accounts_list', args: {} } },
@@ -137,6 +150,19 @@ const apiAppProvider = (definition: ApiAppDefinition): ProviderTools => ({
 const providerFor = (source: FirstPartySource): ProviderTools =>
   source.provider === 'api' ? apiAppProvider(source.app) : PROVIDERS[source.provider]
 
+const basicTools: Readonly<Record<keyof typeof CONNECTOR_ACCOUNT_IDS, ReadonlySet<string>>> = {
+  fermentea: new Set(['search', 'list_items', 'get_item', 'get_website_page', 'read_document']),
+  odoo: new Set(['models_list', 'fields_get', 'records_search', 'records_read', 'records_count', 'records_create', 'records_update']),
+  'google-analytics': new Set(['accounts_list', 'metadata_get', 'report_run', 'realtime_report_run', 'property_get', 'key_event_create']),
+  'stripe': new Set(['account_get', 'customers_list', 'customers_get', 'customers_create', 'invoices_list', 'invoices_get',
+    'invoices_create', 'invoiceitems_create', 'invoices_finalize', 'payment_intents_list', 'refunds_create']),
+}
+
+export const connectorToolInMode = (catalogId: string | undefined, full: boolean, name: string): boolean => {
+  const slug = connectorAccountSlug(catalogId)
+  return full || !slug || basicTools[slug].has(name)
+}
+
 const sourceLabel = (source: FirstPartySource): string =>
   source.provider === 'api' ? `api:${source.definition}` : source.provider
 
@@ -146,20 +172,33 @@ export const firstPartyToolDescriptors = (source: FirstPartySource): McpToolDesc
 
 /**
  * A manifest tool's class. A first-party tool without a valid one is a
- * defect, so it throws; so does a `write` anywhere but an API app, because the
- * hand-written providers commit nothing.
+ * defect, so it throws; Xero also refuses committed writes.
  */
 export const firstPartyToolClass = (
   source: FirstPartySource,
   descriptor: McpToolDescriptor,
 ): FirstPartyToolClass => {
   const effect = FirstPartyToolEffectSchema.safeParse(descriptor.meta?.[FIRST_PARTY_TOOL_EFFECT_META_KEY])
-  if (!effect.success || (effect.data === 'write' && source.provider !== 'api')) {
+  if (!effect.success || (effect.data === 'write' && source.provider === 'xero')) {
     throw new Error(`FIRST_PARTY_TOOL_UNCLASSIFIED: ${sourceLabel(source)}/${descriptor.name}`)
   }
   return source.provider === 'api'
     ? { provider: 'api', definition: source.definition, effect: effect.data }
     : { provider: source.provider, effect: effect.data }
+}
+
+const effectsBySource = new Map<string, ReadonlyMap<string, FirstPartyToolClass['effect']>>()
+
+/** A registry row can advertise only the effect declared by the shipped provider. */
+export function firstPartyOperationEffect(source: FirstPartySource, name: string) {
+  const key = sourceLabel(source)
+  let effects = effectsBySource.get(key)
+  if (!effects) {
+    effects = new Map(firstPartyToolDescriptors(source)
+      .map(tool => [tool.name, firstPartyToolClass(source, tool).effect]))
+    effectsBySource.set(key, effects)
+  }
+  return effects.get(name)
 }
 
 /** The class a projection stored on a registry row, or null for any other row (or a refused class). */
@@ -172,7 +211,7 @@ export const firstPartyToolClassFromMetadata = (metadata: unknown): FirstPartyTo
   const effect = FirstPartyToolEffectSchema.safeParse(fields.effect)
   if (!provider.success || !effect.success) return null
   if (provider.data !== 'api') {
-    return fields.definition === undefined && effect.data !== 'write' ? { provider: provider.data, effect: effect.data } : null
+    return fields.definition === undefined && (provider.data !== 'xero' || effect.data !== 'write') ? { provider: provider.data, effect: effect.data } : null
   }
   return typeof fields.definition === 'string' && DEFINITION_SLUG.test(fields.definition)
     ? { provider: 'api', definition: fields.definition, effect: effect.data } : null
