@@ -1,3 +1,4 @@
+import Network
 import SwiftUI
 
 /// The Channels tab's data, live: one read of everything the menu shows, refreshed
@@ -114,11 +115,14 @@ final class ChannelsHomeStore: ObservableObject {
     guard let api else { return }
     do {
       if let token = try? await session.token() { api.replaceToken(token) }
-      data = try await ChannelsHomeData.read(api)
+      let fresh = try await ChannelsHomeData.read(api)
+      guard self.api === api, !Task.isCancelled else { return }
+      data = fresh
       problem = nil
       compose()
     } catch is CancellationError {
     } catch {
+      guard self.api === api, !Task.isCancelled else { return }
       problem = error.localizedDescription
     }
   }
@@ -261,6 +265,8 @@ struct ChannelsHomeView: View {
   @State private var switching = false
   @State private var account = false
   @State private var teamProblem: String?
+  @State private var width: CGFloat = 0
+  @State private var offline = false
   @State private var foreground = UIApplication.shared.applicationState == .active
   let action: (String, String) -> Void
 
@@ -275,12 +281,12 @@ struct ChannelsHomeView: View {
   var body: some View {
     NavigationStack(path: $path) {
       home
-        .navigationTitle(bar.teamName)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(palette.rail, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(palette.railScheme, for: .navigationBar)
-        .toolbar { if session.phase == .signedIn { homeBar } }
+        .toolbar { if session.phase == .signedIn && store.menu != nil { homeBar } }
         .navigationDestination(for: ChannelsRoute.self) { route in
           if let api = store.page(route.path) {
             let send: ChatAction = { id, value in handle(id, value) }
@@ -292,6 +298,7 @@ struct ChannelsHomeView: View {
           }
         }
     }
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .tint(palette.railInk)
     .accessibilityIdentifier("nessie.channels.home")
     .sheet(isPresented: $teams, onDismiss: { action("status-ink", "") }) { teamPicker.presentationDetents([.medium, .large]) }
@@ -306,7 +313,7 @@ struct ChannelsHomeView: View {
     }
     .task(id: session.phase) {
       switch session.phase {
-      case .signedIn: await store.start()
+      case .signedIn: break
       case .restoring: await session.restore()
       case .webLogin, .chooseAccount:
         store.stop()
@@ -332,10 +339,29 @@ struct ChannelsHomeView: View {
         delay = min(delay * 2, .seconds(30))
       }
     }
-    .onChange(of: session.identity) { _, _ in
+    .task(id: session.phase == .signedIn ? session.identity : nil) {
+      guard session.phase == .signedIn else { return }
       store.stop()
       path = []
-      Task { await store.start() }
+      await store.start()
+    }
+    .task {
+      let monitor = NWPathMonitor()
+      let (updates, continuation) = AsyncStream<Bool>.makeStream(bufferingPolicy: .bufferingNewest(1))
+      monitor.pathUpdateHandler = { continuation.yield($0.status == .unsatisfied) }
+      monitor.start(queue: DispatchQueue(label: "works.nessie.channels.connectivity"))
+      defer {
+        monitor.cancel()
+        continuation.finish()
+      }
+      for await disconnected in updates {
+        let reconnected = offline && !disconnected
+        offline = disconnected
+        if reconnected {
+          if session.needsRestoreRetry { await session.restore() }
+          else if session.phase == .signedIn { store.scheduleReload(after: .zero) }
+        }
+      }
     }
     .onChange(of: path) { old, next in
       store.released(keeping: next.map(\.path))
@@ -361,6 +387,15 @@ struct ChannelsHomeView: View {
   }
 
   @ViewBuilder private var home: some View {
+    if offline && store.menu == nil {
+      ContentUnavailableView(L("Offline"), systemImage: "wifi.slash")
+        .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
+    } else {
+      sessionContent
+    }
+  }
+
+  @ViewBuilder private var sessionContent: some View {
     switch session.phase {
     case .signedIn:
       if let menu = store.menu {
@@ -392,21 +427,13 @@ struct ChannelsHomeView: View {
 
   // Layout B, today's bar: the team switcher leads; History, ··· (Alerts), Focus and the account trail.
   @ToolbarContentBuilder private var homeBar: some ToolbarContent {
-    // One full-width item: the system never folds Focus or the account into an overflow menu.
     if #available(iOS 26.0, *) {
-      ToolbarItem(placement: .principal) { barRow }.sharedBackgroundVisibility(.hidden)
+      ToolbarItem(placement: .topBarLeading) { teamSwitcher }.sharedBackgroundVisibility(.hidden)
+      ToolbarItem(placement: .topBarTrailing) { trailingControls }.sharedBackgroundVisibility(.hidden)
     } else {
-      ToolbarItem(placement: .principal) { barRow }
+      ToolbarItem(placement: .topBarLeading) { teamSwitcher }
+      ToolbarItem(placement: .topBarTrailing) { trailingControls }
     }
-  }
-
-  private var barRow: some View {
-    HStack(spacing: 8) {
-      teamSwitcher
-      Spacer(minLength: 8)
-      trailingControls
-    }
-    .frame(maxWidth: .infinity)
   }
 
   private var trailingControls: some View {
@@ -458,8 +485,11 @@ struct ChannelsHomeView: View {
       HStack(spacing: 10) {
         ChatAvatar(name: bar.teamName, photo: bar.teamPhoto, size: 44, background: palette.accent,
           foreground: palette.onAccent, round: true)
-        Text(bar.teamName).font(.headline).lineLimit(1).foregroundStyle(palette.railInk)
-          .frame(maxWidth: 140, alignment: .leading)
+        // Reserve space for the trailing actions, avatar and system margins.
+        if width > 352 {
+          Text(bar.teamName).font(.headline).lineLimit(1).foregroundStyle(palette.railInk)
+            .frame(maxWidth: min(140, width - 328), alignment: .leading)
+        }
         Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(palette.railInk.opacity(0.62))
       }
       .padding(.trailing, 14)

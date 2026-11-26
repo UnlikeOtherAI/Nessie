@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "iPhone Channels sign-in recovery",
   "changes": [
-    "Channels renews your session while a conversation is open. If you need to sign in again, the app opens sign-in directly."
+    "Channels renews your session while a conversation is open. If you need to sign in again, the app opens sign-in directly.",
+    "When your iPhone reconnects, Channels retries loading. The team picker sits at the leading edge of the top bar and the account controls at the trailing edge."
   ]
 }
