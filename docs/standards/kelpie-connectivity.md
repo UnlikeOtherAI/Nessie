@@ -229,7 +229,11 @@ The label stays on the computer and grants no access. Signing out in the window
 signs out of Nessie. Standalone Kelpie owns its own sign-in.
 The desktop composer includes its installation UUID and document ID on the
 person's message. The worker resolves the installation against that person's
-directory even after they leave the conversation. From mobile or web an agent
+directory even after they leave the conversation. An ordinary browser request
+opens that installation automatically, including when another computer already
+has a ready browser. An explicit picker selection, named computer or request
+for the hosted browser overrides the default. The presentation result includes
+the computer name for the agent's confirmation. From mobile or web an agent
 can use the same directory and open the named computer. If names match more
 than one computer, the agent asks the person to choose.
 

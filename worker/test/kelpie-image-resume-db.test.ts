@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import type { ProviderMessage } from '@nessie/runtime'
 import { KELPIE_BROWSERS_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
+import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
 import { claimKelpieConnection, createKelpieJob, pollKelpieCommands,
   recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resolveLiveEntitlementDecision } from '../../packages/runtime/src/uoa-live-entitlements.js'
@@ -13,6 +14,7 @@ import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { renderPromptImages, type ToolImageSource } from '../src/run/message-attachments.js'
 import { buildToolImagesMessage } from '../src/run/tool-images.js'
 import { kelpieTool } from '../src/run/kelpie-tools.js'
+import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 import { fileServiceFor } from '../src/run/file-service.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -86,19 +88,51 @@ const linkedKelpie = async (t: TestContext) => {
   return { f, connection, context }
 }
 
-dbTest('a live request from elsewhere opens the exact standby desktop using its captured account proof', async t => {
+dbTest('the sending app is the default for browser control even when another computer is ready', async t => {
+  const { f, connection, context } = await linkedKelpie(t)
+  const installationId = randomUUID()
+  const local = await claimKelpieConnection(f.prisma, f.owner, {
+    ...f.hello, installationId, label: 'Sending desktop', capabilities: ['browser.control.v1', 'browser.present.v1'],
+  })
+  const message = await f.prisma.message.create({ data: { threadId: f.thread.id, userId: f.user.id,
+    role: 'user', content: 'Open my browser.', metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      nativeBrowserClientId: randomUUID(), nativeBrowserInstallationId: installationId } } })
+  const caller = context(f.run.id)
+  const request = { ...caller, run: { ...caller.run, messageId: message.id } }
+  const cloud = await cloudBrowserTool('browser_open', { url: 'https://example.org' }, request as never)
+  assert.equal(cloud?.success, false)
+  assert.match(cloud?.output ?? '', /kelpie_browsers/)
+  const hosted = await cloudBrowserTool('browser_open', { requestedCloud: true, url: 'https://example.org' }, request as never)
+  assert.ok(hosted)
+  assert.doesNotMatch(hosted.output, /kelpie_browsers/)
+  const inventory = await kelpieTool(KELPIE_BROWSERS_TOOL_ID, { action: 'list' }, request as never)
+  assert.ok(inventory?.success, inventory?.output)
+  assert.equal(JSON.parse(inventory.output).devices[0].id, local.deviceId)
+  const control = await kelpieTool(KELPIE_BROWSER_TOOL_ID, {
+    request: { version: 1, method: 'tabs.list', params: {} }, wait: false,
+  }, request as never)
+  assert.ok(control?.success, control?.output)
+  assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, connection), [])
+  assert.ok((await pollKelpieCommands(f.prisma, f.ring, local))?.some(frame =>
+    frame.type === 'command' && frame.operation === 'control'))
+})
+
+dbTest('a person in one app can explicitly open another standby desktop using the captured account proof', async t => {
   const { f, connection, context } = await linkedKelpie(t)
   const home = await claimKelpieConnection(f.prisma, f.owner, {
     ...f.hello, installationId: randomUUID(), platform: 'windows', label: 'Home PC', lifecycle: 'standby',
     capabilities: ['browser.control.v1', 'browser.present.v1'],
   })
   const caller = context(f.run.id)
+  const message = await f.prisma.message.create({ data: { threadId: f.thread.id, userId: f.user.id,
+    role: 'user', content: 'Open the browser on Home PC.', metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      nativeBrowserClientId: randomUUID(), nativeBrowserInstallationId: f.hello.installationId } } })
   const credentialId = randomUUID()
   const actorContext = { ...caller.actorContext, actionContext: { ...caller.actorContext.actionContext,
     uoaIdentity: { ...caller.actorContext.actionContext.uoaIdentity, assuranceCredentialId: credentialId } } }
   let checks = 0
   const request = {
-    ...caller, actorContext,
+    ...caller, run: { ...caller.run, messageId: message.id }, actorContext,
     uoaAssuranceResolver: async (scope: { assuranceCredentialId?: string }) => {
       assert.equal(scope.assuranceCredentialId, credentialId)
       checks++
@@ -112,6 +146,7 @@ dbTest('a live request from elsewhere opens the exact standby desktop using its 
   const opened = await kelpieTool(KELPIE_BROWSERS_TOOL_ID, { action: 'open', deviceId: home.deviceId }, request as never)
   assert.ok(opened?.success, opened?.output)
   assert.equal(JSON.parse(opened.output).deviceId, home.deviceId)
+  assert.equal(JSON.parse(opened.output).deviceLabel, 'Home PC')
   assert.ok(checks >= 2)
   assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, connection), [])
   const commands = await pollKelpieCommands(f.prisma, f.ring, home)

@@ -12,16 +12,20 @@ const liveRun = Prisma.sql`r.status = 'running' AND r.cancel_requested_at IS NUL
 type Row = { tool_call_id: string; client_id: string; thread_id: string; expires_at: Date;
   status: string; device_id: string | null }
 
-export const kelpieSendingBrowser = async (db: PrismaClient, input: { messageId: string; threadId: string },
-  requesterUserId: string): Promise<{ clientId: string; installationId?: string } | null> => {
-  const message = await db.message.findFirst({ where: { id: input.messageId, threadId: input.threadId,
-    userId: requesterUserId, role: 'user', deletedAt: null }, select: { metadata: true } })
-  const metadata = message?.metadata
+export const kelpieBrowserFromMessage = (metadata: Prisma.JsonValue | undefined):
+{ clientId: string; installationId?: string } | null => {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata) || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP) return null
   const client = z.string().uuid().safeParse(metadata.nativeBrowserClientId)
   if (!client.success) return null
   const installation = z.string().uuid().safeParse(metadata.nativeBrowserInstallationId)
   return { clientId: client.data, ...(installation.success ? { installationId: installation.data } : {}) }
+}
+
+export const kelpieSendingBrowser = async (db: PrismaClient, input: { messageId: string; threadId: string },
+  requesterUserId: string): Promise<{ clientId: string; installationId?: string } | null> => {
+  const message = await db.message.findFirst({ where: { id: input.messageId, threadId: input.threadId,
+    userId: requesterUserId, role: 'user', deletedAt: null }, select: { metadata: true } })
+  return kelpieBrowserFromMessage(message?.metadata)
 }
 
 export const kelpieSendingClientId = async (db: PrismaClient, input: { messageId: string; threadId: string },
