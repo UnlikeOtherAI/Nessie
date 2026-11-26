@@ -26,7 +26,9 @@ A pushed conversation uses the same navigation bar, so nothing is swapped mid-pu
 Rows are single tap targets: a conversation row opens it, a project row and a
 section header open and close (the chevron sits right after the title). Only
 Projects and Shared channels keep a ⊕, which opens the web creation flow over
-Channels; a conversation it creates is handed back to the native home. Starring
+Channels; a conversation it creates is handed back to the native home. The
+floating + at the bottom of the Channels menu opens the shared creation menu.
+It hides when a conversation or sheet opens. Starring
 is the star in a conversation's own bar (a person for a DM, an agent for an
 agent's room, otherwise the room), stored as a favourite like the web does.
 

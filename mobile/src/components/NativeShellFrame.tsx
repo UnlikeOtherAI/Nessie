@@ -49,7 +49,9 @@ type Props = PropsWithChildren<{
    * The native Channels home, drawn in the WebView's place while its tab shows
    * (docs/plans/2026-11-26-native-channels-home.md). It brings its own bar.
    */
-  renderNativeHome?: ((presentation: NativeShellPresentation) => React.ReactNode) | null
+  renderNativeHome?: ((presentation: NativeShellPresentation, creationClearance: number) => React.ReactNode) | null
+  nativeChannelsRoot: boolean
+  creationOverlayOpen: boolean
   /** Opens the native More sheet instead of the page's tab menu. */
   onMore?: () => void
   renderNativeChat: (presentation: NativeShellPresentation, stack: boolean, header: number) => React.ReactNode
@@ -73,7 +75,8 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, onMore, blurTargetRef, children, currentPath,
+  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, nativeChannelsRoot, creationOverlayOpen,
+  onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
@@ -128,15 +131,20 @@ export const NativeShellFrame = ({
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
-  const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
-    bandShowing: showNativeScreenBar && !tablet, isTabRoot: isTabRoot && !nativeHome,
+  const channelsTabSelected = navigationTabs[index]?.key === 'channels'
+  const creationSuspended = focusedPresentation.creationSuspended || creationOverlayOpen
+    || connectionRecoveryVisible || (currentPath !== null && isAuthGateRoute(currentPath))
+  const showNativePhoneCreationActions = !tablet && channelsTabSelected && shouldShowNativePhoneCreationControl({
+    bandShowing: showNativeScreenBar, isTabRoot,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
+    nativeChannelsRoot: nativeHome ? nativeChannelsRoot : null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
-    suspended: focusedPresentation.creationSuspended,
+    suspended: creationSuspended,
   })
   // Large-phone split layouts keep creation on the pinned Channels column.
   // Tablets use the shared rail creation menu instead.
-  const nativeCreationColumn = !tablet && splitBar && showBar && listColumn?.section === 'channels'
+  const nativeCreationColumn = !nativeHome && !tablet && !creationSuspended
+    && splitBar && showBar && listColumn?.section === 'channels'
     ? listColumn
     : null
 
@@ -232,7 +240,7 @@ export const NativeShellFrame = ({
           accessibilityElementsHidden={nativeHome} importantForAccessibility={nativeHome ? 'no-hide-descendants' : 'auto'}>
           {children}
         </View>
-        {renderNativeHome?.(focusedPresentation)}
+        {renderNativeHome?.(focusedPresentation, showNativePhoneCreationActions ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
         {!nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
