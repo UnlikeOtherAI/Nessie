@@ -21,8 +21,9 @@ export const kelpieBrowserFromMessage = (metadata: Prisma.JsonValue | undefined)
   return { clientId: client.data, ...(installation.success ? { installationId: installation.data } : {}) }
 }
 
-export const kelpieSendingBrowser = async (db: PrismaClient, input: { messageId: string; threadId: string },
+export const kelpieSendingBrowser = async (db: PrismaClient, input: { messageId?: string | null; threadId: string },
   requesterUserId: string): Promise<{ clientId: string; installationId?: string } | null> => {
+  if (!input.messageId) return null
   const message = await db.message.findFirst({ where: { id: input.messageId, threadId: input.threadId,
     userId: requesterUserId, role: 'user', deletedAt: null }, select: { metadata: true } })
   return kelpieBrowserFromMessage(message?.metadata)

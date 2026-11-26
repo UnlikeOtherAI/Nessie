@@ -1,9 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
+import { kelpieSendingBrowser } from '@nessie/runtime/kelpie'
 import { selectedKelpieDevice, exactKelpieSelection } from '../src/run/kelpie-selection.js'
 import { kelpieResultForModel } from '../src/run/kelpie-result.js'
 import { requireKelpieCapability, summarizeKelpieInput } from '../src/run/kelpie-tools.js'
+
+test('a run without a triggering message cannot inherit a browser from the conversation', async () => {
+  const db = { message: { findFirst: () => assert.fail('No message was supplied') } }
+  for (const messageId of [undefined, null]) {
+    assert.equal(await kelpieSendingBrowser(db as never, { messageId, threadId: 'thread' }, 'person'), null)
+  }
+})
 
 const device = '0cc01d2f-cd03-45e7-96d4-e6aba57b5f79'
 test('typed page values never enter a durable tool input summary', () => {
