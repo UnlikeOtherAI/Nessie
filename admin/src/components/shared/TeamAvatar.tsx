@@ -1,10 +1,9 @@
 import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
 import type { TeamAvatarSource } from '../../lib/team-avatar'
 import { IdentityTile } from '../primitives/IdentityTile'
-import { identityInitials } from '../../lib/identity-shape'
+import { Icon } from '../primitives/icons'
 
 type TeamAvatarProps = TeamAvatarSource & {
-  // Initials are the final fallback when neither UOA nor the theme supplies an image.
   label: string
   token: string | null
   // Rendered edge length in pixels.
@@ -22,7 +21,7 @@ type TeamAvatarProps = TeamAvatarSource & {
   directoryImageFirst?: boolean
   // A specific local team id makes the component use the membership-scoped
   // relay. `null` skips that relay so an unmaterialised SSO team can use
-  // imageUrl (or initials when the public image is absent/broken); omitting the
+  // imageUrl (or the team icon when the public image is absent/broken); omitting the
   // id preserves the current-team endpoint used by settings.
   teamId?: string | null
 }
@@ -30,7 +29,7 @@ type TeamAvatarProps = TeamAvatarSource & {
 /**
  * UOA uploaded/provider pictures override the selected theme's team logo.
  * Generated UOA pictures yield to that logo; without one, the existing
- * directory/relay image and initials apply. IdentityTile owns the rendering.
+ * directory/relay image or team icon applies. IdentityTile owns the rendering.
  */
 export const TeamAvatar = ({
   label,
@@ -50,7 +49,7 @@ export const TeamAvatar = ({
       background="var(--overlay)"
       className={className}
       color="var(--tx)"
-      fallback={{ kind: 'initials', text: identityInitials(label, 'W') }}
+      fallback={{ kind: 'icon', icon: <Icon name="team" size={size < 32 ? 'sm' : 'lg'} /> }}
       imageUrl={url}
       fit={themeLogo && url?.startsWith('data:image/png;base64,') ? 'contain' : 'cover'}
       label={label}

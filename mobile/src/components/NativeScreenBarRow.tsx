@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg'
 import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
 import { IpadNativeAccountButton, type IpadNativeAccount } from './IpadNativeAccountMenu'
 import { NativeFocusModeButton } from './NativeFocusModeButton'
-import { NativeTeamAvatar } from './NativeTeamAvatar'
+import { NativeTeamAvatar, NativeTeamName } from './NativeTeamAvatar'
 import { rememberAndroidTeamPickerTrigger } from './NativeTeamPicker'
 import { createIpadNativeChromeTheme, withOpacity } from '../lib/ipad-native-chrome'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
@@ -27,6 +27,7 @@ export type NativeScreenBarRowProps = {
   onAccentColor?: string
   dangerColor?: string
   onAction: (layerKey: string, id: string, itemId?: string) => void
+  onTeam?: () => void
   onBack: (layerKey: string) => void
   onMenu: (layerKey: string, menuId: string | null, itemIds?: readonly string[]) => void
   teamAvatarUrl: string | null
@@ -44,7 +45,7 @@ const BackChevron = ({ color }: { color: string }) => (
 export const NativeScreenBarRow = ({
   bar, layerKey, slotBudget, showLeading = true, showTeamName, width, accentColor, account, dark,
   headerSurface, headerText, onAccentColor, dangerColor,
-  onAction, onBack, onMenu, teamAvatarUrl, teamName,
+  onAction, onBack, onMenu, onTeam, teamAvatarUrl, teamName,
 }: NativeScreenBarRowProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const teamTrigger = useRef<View>(null)
@@ -109,17 +110,25 @@ export const NativeScreenBarRow = ({
       </Pressable>
     )
   }
-  const team = showLeading && bar?.leading?.kind === 'team'
+  const rootTeam = bar?.leading?.kind === 'team'
+  const team = showLeading && Boolean(bar && (rootTeam || (onTeam && teamName)))
+  const hasBack = bar?.leading?.kind === 'back'
   const occupied = visible.reduce((slots, item) => slots + (item.primary && !item.icon
     && item.kind !== 'account' && item.kind !== 'focus' ? 2 : 1), overflow.length ? 1 : 0)
-  const teamNameFits = showTeamName && width - occupied * 44 - 24 - 46 >= 72
+  const labelWidth = width - occupied * 44 - 24 - 64 - (rootTeam ? 0 : (hasBack ? 44 : 0) + 80)
   // Back and trailing share one width, keeping the title physically centered.
   const sideWidth = team || !showLeading ? undefined
     : Math.max(44, (Number.isFinite(slotBudget) ? slotBudget : occupied) * 44)
   return (
     <View style={[styles.content, team ? { paddingHorizontal: 12 } : null]}>
       {!showLeading ? null : team ? (
-        <Pressable accessibilityLabel={bar.leading?.label} accessibilityRole="button" ref={teamTrigger}
+        <>
+        {hasBack && <Pressable accessibilityRole="button" accessibilityLabel={bar?.leading?.label}
+          style={styles.slot} onPress={() => layerKey && onBack(layerKey)}>
+          <BackChevron color={headerText} />
+        </Pressable>}
+        <Pressable accessibilityLabel={rootTeam ? bar?.leading?.label : copy.account.switchTeam}
+          accessibilityRole="button" ref={teamTrigger}
           onPress={() => {
             if (!layerKey) return
             if (Platform.OS === 'android') rememberAndroidTeamPickerTrigger(() => {
@@ -127,17 +136,26 @@ export const NativeScreenBarRow = ({
               teamTrigger.current.focus()
               AccessibilityInfo.sendAccessibilityEvent(teamTrigger.current, 'focus')
             })
-            onAction(layerKey, 'team', '16')
+            if (rootTeam) onAction(layerKey, 'team', '16')
+            else onTeam?.()
           }}
-          style={({ pressed }) => [styles.team, pressed ? { opacity: 0.6 } : null]}>
+          style={({ pressed }) => [styles.team, !rootTeam && styles.detailTeam, pressed && { opacity: 0.6 }]}>
           <NativeTeamAvatar backgroundColor={withOpacity(headerText, 0.10)}
             imageUrl={teamAvatarUrl} label={teamName ?? copy.account.team} size={30}
             textColor={headerText} />
-          {teamNameFits ? <Text numberOfLines={1} style={[styles.teamName, { color: headerText }]}>
-            {teamName ?? copy.account.team}
-          </Text> : null}
+          {showTeamName && <NativeTeamName name={teamName ?? copy.account.team} width={labelWidth}
+            style={{ ...styles.teamName, color: headerText }} />}
           <MaterialIcons color={headerText} name="keyboard-arrow-down" size={22} />
         </Pressable>
+        {!rootTeam && <View pointerEvents="none" style={styles.titleLane}>
+          <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: headerText }]}>
+            {bar?.title}
+          </Text>
+          {bar?.subtitle ? <Text numberOfLines={1} style={[styles.subtitle, { color: headerText }]}>
+            {bar.subtitle}
+          </Text> : null}
+        </View>}
+        </>
       ) : (
         <>
           <View style={{ width: sideWidth, paddingLeft: 12 }}>
@@ -185,6 +203,7 @@ const styles = StyleSheet.create({
   titleLane: { alignItems: 'center', flex: 1, minWidth: 0 },
   trailing: { alignItems: 'center', flexDirection: 'row', justifyContent: 'flex-end' },
   team: { alignItems: 'center', flex: 1, flexDirection: 'row', minWidth: 46, gap: 4 },
+  detailTeam: { flex: 0, flexShrink: 0 },
   teamName: { flexShrink: 1, fontSize: 17, fontWeight: '700' },
   badge: { backgroundColor: '#c33232', borderRadius: 10, right: 0, top: 0, position: 'absolute', paddingHorizontal: 4 },
   badgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },

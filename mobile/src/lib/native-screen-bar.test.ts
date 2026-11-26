@@ -97,11 +97,11 @@ test('tablet chrome has an explicit width for More, Focus, account and surface p
   assert.equal(nativeTabletBarRowWidth([item('save', { primary: true, icon: null }), account], 'full'), 3 * 44 + 8)
 })
 
-test('team name belongs only to the Channels menu page', () => {
-  assert.equal(nativeTeamNameVisible('/channels'), true)
-  for (const path of [null, '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
-    assert.equal(nativeTeamNameVisible(path), false)
+test('team identity follows the authenticated shell across tabs and details', () => {
+  for (const path of ['/channels', '/channels/room', '/projects', '/comms', '/knowledge', '/admin']) {
+    assert.equal(nativeTeamNameVisible(path), true)
   }
+  for (const path of [null, '/login', '/bootstrap']) assert.equal(nativeTeamNameVisible(path), false)
 })
 
 test('all-fit and tied candidates retain declaration order without changing item identity', () => {

@@ -46,7 +46,7 @@ private struct TeamPickerSheet: View {
             Button { send(current, row.id) } label: {
               HStack(spacing: 12) {
                 ChatAvatar(
-                  name: row.title, photo: row.image ?? "", size: 34,
+                  name: row.title, photo: row.image ?? "", teamMark: true, size: 34,
                   background: palette.controlSurface, foreground: palette.text)
                 TeamPickerLabel(row: row)
                 Spacer()

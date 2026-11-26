@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNativeTabletSidebarApp, usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
@@ -45,6 +45,29 @@ type NativeTeamWindow = Window & {
  */
 type TeamSwitcherProps = {
   variant?: 'mobile-header' | 'native-bridge' | 'rail'
+}
+
+function MobileTeamName({ name }: { name: string }) {
+  const label = useRef<HTMLSpanElement>(null)
+  const minimum = useRef<HTMLSpanElement>(null)
+  const [compact, setCompact] = useState(false)
+  useLayoutEffect(() => {
+    const lane = label.current, probe = minimum.current
+    if (!lane || !probe) return
+    const update = () => setCompact(lane.clientWidth + 1 < probe.getBoundingClientRect().width)
+    const observer = new ResizeObserver(update)
+    observer.observe(lane)
+    observer.observe(probe)
+    update()
+    return () => observer.disconnect()
+  }, [name])
+  const letters = Array.from(name)
+  return <span className="mobile-team-name min-w-0 truncate" ref={label}>
+    <span style={{ opacity: compact ? 0 : 1 }}>{name}</span>
+    <span aria-hidden="true" className="invisible absolute w-max" ref={minimum}>
+      {letters.slice(0, 5).join('')}{letters.length > 5 ? '…' : ''}
+    </span>
+  </span>
 }
 
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
@@ -302,7 +325,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
             size={36}
             token={token}
           />
-          <span className="min-w-0 flex-1 truncate">{active?.label ?? t('teams.team')}</span>
+          <MobileTeamName name={active?.label ?? t('teams.team')} />
           <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" width="22">
             <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

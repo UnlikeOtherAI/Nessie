@@ -1,3 +1,4 @@
+import { nativeChannelsHomeEnabled } from './NativeChannelsHome'
 import { nativeTeamPickerAvailable } from './NativeTeamPicker'
 import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
@@ -85,7 +86,7 @@ export const MobileAdminWebView = ({
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
-    teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
+    channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
     formFactor,
     sideTabs,
     pendingPushPath,

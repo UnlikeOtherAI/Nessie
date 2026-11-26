@@ -132,8 +132,7 @@ export const TeamMenu = ({
       if (invitation) onAcceptInvitation(invitation)
     }
     if (!open) return null
-    const avatars = teamRows.filter(({ row }) => !row.image || (row.selected && (brand?.logos?.team || avatarRevision)))
-      .map(({ avatar, row }) => ({ id: row.id, source: avatar }))
+    const avatars = teamRows.map(({ avatar, row }) => ({ id: row.id, source: avatar }))
     return <NativeTeamPicker model={model} avatars={avatars} act={act} close={onClose} />
   }
   return (
