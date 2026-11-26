@@ -11,6 +11,7 @@ import {
   NATIVE_LIST_SURFACE_EVENT,
   NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
+  readNativeChatColors,
   readNativeChromeTheme,
   readNativeListPalette,
 } from '../src/lib/native-chrome-theme.js'
@@ -30,6 +31,20 @@ const NESSIE_CHROME = palette({
   '--tx': '#ffffff',
   '--tx2': '#d5deea',
   '--tx3': '#9fb0c8',
+})
+
+test('native chat uses work-surface links and controls alongside navigation selection', () => {
+  const work = palette({ '--accent-soft': '#f9e6ef', '--main': '#fffafa', '--tx': '#351932', '--tx2': '#725470', '--line': '#eadce7',
+    '--overlay-weak': 'rgba(60,30,40,.08)', '--overlay-strong': 'rgba(60,30,40,.16)', '--scrim': '#422c42',
+    '--lnk': '#85445f', '--danger-text': '#971a37', '--warning-text': '#894b20' })
+  const navigation = palette({ '--main': '#241a22', '--accent-soft': '#524052' })
+  assert.deepEqual(readNativeChatColors(work, navigation), {
+    surface: '#fffafa', text: '#351932', textMuted: '#725470', divider: '#eadce7',
+    controlSurface: 'rgba(60,30,40,.08)', controlPressed: 'rgba(60,30,40,.16)', scrim: '#422c42',
+    link: '#85445f', danger: '#971a37', warning: '#894b20', contentSelection: '#f9e6ef', selection: '#524052',
+    contentAccent: '', contentOnAccent: '',
+    navDanger: '', navWarning: '', navDivider: '', navControlSurface: '', navControlPressed: '',
+  })
 })
 
 test('the theme message carries the chrome palette, not the work surface', () => {

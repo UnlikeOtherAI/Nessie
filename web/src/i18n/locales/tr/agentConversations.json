@@ -7,6 +7,8 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
+      "iPhone önizleme sürümünde (iOS 17 veya üzeri), onay veya izin isteğine yanıt vermek için karttan konuşmayı açın.",
+      "iPhone’da bir konuşma açın ve dosyalar gibi diğer bölümleri görmek için Mesajlar’a dokunun. Geri dönmek için geri düğmesine dokunun veya ekranın sol kenarından sağa kaydırın.",
       "Mesajın menüsünden bağlantısını kopyalayarak mesajı ilgili ekip ve sohbette açabilir veya kendiniz için okunmadı olarak işaretleyebilirsiniz.",
       "Sekmede sayılan iletileri görmek için <strong>Kanallar</strong> içinden <strong>Okunmamış iletiler</strong> bölümünü açın. Yalnızca üyesi olduğunuz kanallardaki okunmamış mesajlar sayılır. Bir kanala her katıldığınızda okunmamış mesaj sayısı sıfırdan başlar.",
       "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Herkese açık bir kanalı açıp katılma seçeneğini seçin. Özel bir kanalı aramada bulup erişim isteyin. Kanalın her üyesi erişim verebilir. Kimin erişim istediği ve kimin erişim verdiği sohbette kaydedilir.",
     "title": "Bir kanaldaki ajanlar",
     "items": [
       "Bir kanal boş görünüyorsa okunmamış mesaj içeren konuşmaları bulmak için kanaldan <strong>Okunmamış mesajlar</strong> bölümünü açın.",

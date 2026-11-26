@@ -1,3 +1,4 @@
+import { SectionList } from '../../../lib/interface/catalogue.generated'
 import type {
   SidebarMenuCount,
   SidebarMenuGroup,
@@ -55,7 +56,6 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
   const { t } = input
   const {
     agentDmRow,
-    channelRow,
     groupDmRow,
     personRow,
     personalAssistantRow,
@@ -65,7 +65,9 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     starredEntry,
     starredRooms,
     unreadIn,
+    roomRows,
   } = channelsMenuRows(input)
+  const sharedRooms = roomRows(input.standaloneChannels, null)
 
   const unreadBadge = (count: number): SidebarMenuCount | undefined => count > 0
     ? { label: t.shell('sidebar.unreadCount', { count }), text: String(count) }
@@ -108,8 +110,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
   ].filter((id): id is string => Boolean(id))
   const directUnread = directMessages.reduce((sum, row) => sum + (row.unread ?? 0), 0)
 
-  const groups: SidebarMenuGroup[] = [
-    {
+  const sections: Record<typeof SectionList[number], SidebarMenuGroup | undefined> = {
+    top: {
       id: 'top',
       items: {
         items: [
@@ -135,7 +137,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         status: 'ready',
       },
     },
-    ...(input.visibleStarredEntries.length === 0 ? [] : [{
+    starred: input.visibleStarredEntries.length === 0 ? undefined : {
       domId: 'sidebar-nav-starred',
       header: {
         icon: 'star' as const,
@@ -146,8 +148,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       id: 'starred',
       starActions: 'menu' as const,
       items: { items: input.visibleStarredEntries.map(starredEntry), status: 'ready' as const },
-    }]),
-    {
+    },
+    projects: {
       domId: 'sidebar-nav-projects',
       header: {
         action: {
@@ -172,7 +174,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
         status: 'ready',
       },
     },
-    {
+    channels: {
       domId: 'sidebar-nav-channels',
       header: {
         action: {
@@ -189,14 +191,11 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       },
       id: 'channels',
       items: {
-        items: input.standaloneChannels.length === 0
-          ? [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }]
-          : input.standaloneChannels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+        items: sharedRooms.length ? sharedRooms : [{ id: 'empty', kind: 'note', text: t.shell('sidebar.noSharedChannels'), tone: 'quiet' }],
         status: 'ready',
       },
     },
-    {
+    dms: {
       domId: 'sidebar-nav-direct-messages',
       header: {
         action: {
@@ -212,7 +211,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       id: 'dms',
       items: { items: directMessages, status: 'ready' },
     },
-  ]
+  }
+  const groups = SectionList.flatMap(slot => sections[slot] ?? [])
 
   return {
     frame: 'aside',

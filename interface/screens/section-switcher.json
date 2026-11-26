@@ -1,0 +1,4 @@
+{
+  "component": "SectionDestination",
+  "fields": { "id": "string", "section": "string", "title": "string", "path": "string" }
+}

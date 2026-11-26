@@ -1,0 +1,163 @@
+import { requireOptionalNativeModule } from 'expo-modules-core'
+import { nativeChatApiOrigin } from '../../../src/lib/native-chat-origin'
+
+type Grant = Record<string, string>
+type Row = Record<string, unknown>
+type StreamEvent = { owner: string; id: string; event: string; cursor: string; data: string }
+type Transport = {
+  admit(grant: Grant, origin: string): void
+  retire(owner: string): void
+  perform(owner: string, id: string, options: Record<string, string>): Promise<string>
+  cancel(owner: string, id: string): void
+  addListener(name: 'onChatStream', fn: (e: StreamEvent) => void): { remove(): void }
+}
+const transport = requireOptionalNativeModule<Transport>('NessieAndroidChat')
+const sessions = new Map<string, ChatSession>()
+let drafts = new Map<string, unknown>()
+let currentScope = ''
+let nextCall = 0
+let revision = 0
+const observers = new Set<() => void>()
+export const subscribeChat = (fn: () => void) => { observers.add(fn); return () => { observers.delete(fn) } }
+export const chatRevision = () => revision
+const changed = () => { revision++; observers.forEach(fn => fn()) }
+export const getChatSession = (owner: string) => sessions.get(owner)
+function readJson(text?: string): unknown {
+  try { return text ? JSON.parse(text) : null } catch { return null }
+}
+function rows(value: unknown): Row[] {
+  return Array.isArray(value) ? value.filter((v): v is Row => v !== null && typeof v === 'object') : []
+}
+function sectionModel(wire: string | undefined, path: string) {
+  const value = readJson(wire)
+  return value && typeof value === 'object' && 'id' in value && value.id === path && 'controls' in value
+    && Array.isArray(value.controls) ? value : null
+}
+export class ChatSession {
+  readonly owner: string
+  readonly path: string
+  readonly userId: string
+  readonly organizationId: string
+  readonly teamId: string
+  readonly generation: string
+  readonly teams: Row[]
+  readonly drafts: Map<string, unknown>
+  readonly origin: string
+  readonly messageLinkEntry?: string
+  accounts: Row[] = []
+  sections: ReturnType<typeof sectionModel>
+  authorizationFailed?: () => void
+  constructor(grant: Grant, origin: string, draftStore: Map<string, unknown>) {
+    this.owner = grant.owner
+    this.path = grant.path
+    this.generation = grant.generation
+    this.userId = grant.userId
+    this.organizationId = grant.organizationId
+    this.teamId = grant.teamId
+    this.teams = rows(readJson(grant.teams))
+    this.sections = sectionModel(grant.sections, this.path)
+    this.messageLinkEntry = grant.messageLinkEntry
+    this.origin = origin
+    this.drafts = draftStore
+  }
+
+  private async perform(options: Record<string, string>, id = String(++nextCall)) {
+    if (!transport || sessions.get(this.owner) !== this) throw new Error('Retired route')
+    try {
+      const result = await transport.perform(this.owner, id, options)
+      if (sessions.get(this.owner) !== this) throw new Error('Retired route')
+      return result
+    } catch (error) {
+      if (sessions.get(this.owner) === this && error && typeof error === 'object' && 'code' in error
+        && error.code === 'HTTP_401') this.authorizationFailed?.()
+      throw error
+    }
+  }
+  async page(path: string, method = 'GET', body?: unknown) {
+    const wire = await this.perform({ kind: 'json', path, method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
+    return wire ? JSON.parse(wire) : null
+  }
+  async request(path: string, method: string, body?: unknown) { return (await this.page(path, method, body))?.data }
+  get(path: string) { return this.request(path, 'GET') }
+  async upload(file: { uri: string; name: string; mimeType: string }) {
+    const value = await this.perform({ ...file, path: '/api/uploads', kind: 'upload', method: 'POST' })
+    return JSON.parse(value).data
+  }
+  async download(path: string, name: string, mimeType?: string, disposition: 'preview' | 'open' = 'preview') {
+    const uri = await this.perform({ kind: 'download', method: 'GET', path, name })
+    if (disposition === 'open') {
+      const { shareAsync } = await import('expo-sharing')
+      if (sessions.get(this.owner) !== this) throw new Error('Retired route')
+      await shareAsync(uri, { mimeType })
+    }
+    return uri
+  }
+  stream(thread: string, after: string, receive: (event: string, cursor: string, data: unknown) => void,
+    signal: AbortSignal) {
+    return this.eventStream('/api/threads/' + encodeURIComponent(thread) + '/stream', after, receive, signal)
+  }
+  channelEvents(after: string, receive: (event: string, cursor: string, data: unknown) => void,
+    signal: AbortSignal) {
+    return this.eventStream('/api/events/stream', after, receive, signal)
+  }
+  private async eventStream(path: string, after: string,
+    receive: (event: string, cursor: string, data: unknown) => void,
+    signal: AbortSignal) {
+    if (!transport || signal.aborted) return
+    const id = String(++nextCall)
+    const listener = transport.addListener('onChatStream', event => {
+      if (event.owner !== this.owner || event.id !== id || signal.aborted || sessions.get(this.owner) !== this) return
+      const data = readJson(event.data)
+      if (data !== null) receive(event.event, event.cursor, data)
+    })
+    const abort = () => transport.cancel(this.owner, id)
+    signal.addEventListener('abort', abort, { once: true })
+    try {
+      await this.perform({ kind: 'stream', path, method: 'GET', after }, id)
+    } finally { signal.removeEventListener('abort', abort); listener.remove() }
+  }
+  messageLink(channel: string, message: Row): string | null {
+    const { id, threadId, rootMessageId } = message
+    const root = rootMessageId || id
+    const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
+    if (![channel, threadId, id, root].every(v => typeof v === 'string' && uuid.test(v))) return null
+    try {
+      const target = new URL(this.messageLinkEntry ?? '')
+      if (!['https:', 'http:'].includes(target.protocol) || target.username || target.password
+        || !target.pathname.endsWith('/login')) return null
+      const room = '/channels/' + channel + '/threads/' + threadId
+      target.search = new URLSearchParams({ org: this.organizationId, team: this.teamId,
+        chat: (root === id ? room : room + '/replies/' + root) + '?message=' + id }).toString()
+      return target.href
+    } catch { return null }
+  }
+}
+
+function retire(owner: string) {
+  transport?.retire(owner)
+  if (!owner) { sessions.clear(); drafts.clear(); drafts = new Map(); currentScope = '' }
+  else sessions.delete(owner)
+  changed()
+}
+export const androidChatModule = transport && {
+  admit(grant: Grant, origin: string) {
+    if (!nativeChatApiOrigin(origin, origin)) return
+    const scope = JSON.stringify([origin, grant.generation, grant.userId, grant.organizationId, grant.teamId])
+    if (currentScope && currentScope !== scope) retire('')
+    currentScope = scope
+    const existing = sessions.get(grant.owner)
+    if (existing && existing.path !== grant.path) return
+    transport.admit(grant, origin)
+    if (existing) existing.sections = sectionModel(grant.sections, grant.path)
+    else sessions.set(grant.owner, new ChatSession(grant, origin, drafts))
+    changed()
+  },
+  retire,
+  retireScope(generation: string) {
+    if (currentScope && JSON.parse(currentScope)[1] === generation) retire('')
+  },
+  accounts(owner: string, wire: string) {
+    const session = sessions.get(owner)
+    if (session) { session.accounts = rows(readJson(wire)); changed() }
+  },
+}

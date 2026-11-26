@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import { useState, type FormEvent } from 'react'
 import { CHANNEL_WEBHOOK_NAME_MAX, type ChannelWebhookRecord } from '@nessie/schemas'
@@ -86,16 +87,16 @@ export const DetailsWebhookRow = ({
             onChange={(event) => setName(event.target.value)}
             value={name}
           />
-          <button className="admin-button admin-button-primary" disabled={busy || !name.trim()} type="submit">
+          <ChannelActionButton className="admin-button admin-button-primary" disabled={busy || !name.trim()} type="submit">
             {t('overhaul.webhooks.save')}
-          </button>
-          <button
+          </ChannelActionButton>
+          <ChannelActionButton
             className="admin-button admin-button-secondary"
             onClick={() => { setName(webhook.name); setEditing(false) }}
             type="button"
           >
             {t('overhaul.webhooks.cancel')}
-          </button>
+          </ChannelActionButton>
         </form>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -104,30 +105,30 @@ export const DetailsWebhookRow = ({
             <span className="text-xs text-[color:var(--tx3)]">{facts.join(' · ')}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
+            <ChannelActionButton
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={busy}
               onClick={() => setEditing(true)}
               type="button"
             >
               {t('overhaul.webhooks.rename')}
-            </button>
-            <button
+            </ChannelActionButton>
+            <ChannelActionButton
               className="admin-button admin-button-secondary admin-button-compact"
               disabled={busy || archived}
               onClick={() => setPending('new-address')}
               type="button"
             >
               {t('overhaul.webhooks.newAddress')}
-            </button>
-            <button
+            </ChannelActionButton>
+            <ChannelActionButton
               className="admin-button admin-button-secondary admin-button-compact admin-button-danger"
               disabled={busy}
               onClick={() => setPending('delete')}
               type="button"
             >
               {t('overhaul.webhooks.delete')}
-            </button>
+            </ChannelActionButton>
           </div>
         </div>
       )}

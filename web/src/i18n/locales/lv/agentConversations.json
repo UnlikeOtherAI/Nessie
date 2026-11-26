@@ -7,6 +7,8 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
+      "iPhone priekšskatījuma versijā (iOS 17 vai jaunākā) atveriet sarunu no apstiprinājuma vai atļauju kartītes, lai atbildētu.",
+      "iPhone tālrunī atveriet sarunu un pieskarieties sadaļai Ziņojumi, lai redzētu arī citas sadaļas, piemēram, failus. Lai atgrieztos, pieskarieties atgriešanās pogai vai velciet no ekrāna kreisās malas pa labi.",
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
       "Sadaļā <strong>Kanāli</strong> atveriet <strong>Nelasītie ziņojumi</strong>, lai redzētu ziņojumus, kas iekļauti cilnē norādītajā skaitā. Tiek skaitītas tikai nelasītās ziņas kanālos, kuros esat dalībnieks. Ikreiz, kad pievienojaties kanālam, nelasīto ziņu skaits sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Atveriet publisku kanālu un izvēlieties pievienoties. Privātu kanālu atrodiet meklēšanā un pieprasiet piekļuvi. Piekļuvi var piešķirt jebkurš kanāla dalībnieks. Sarunā redzams, kurš pieprasīja piekļuvi un kurš to piešķīra.",
     "title": "Aģenti kanālā",
     "items": [
       "Ja kanāls izskatās tukšs, atveriet tajā <strong>Nelasītie ziņojumi</strong>, lai atrastu sarunas ar nelasītiem ziņojumiem.",

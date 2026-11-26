@@ -8,13 +8,14 @@ import {
   NATIVE_LIST_SURFACE_EVENT,
   NATIVE_LIST_SURFACE_SELECTOR,
   readNativeBackdrop,
+  readNativeChatColors,
   readNativeChromeTheme,
   readNativeListPalette,
   type NativeChromeThemeMessage,
 } from '../lib/native-chrome-theme'
 import { isDesktopApp } from '../lib/desktop'
 import { publishDesktopChrome } from '../lib/desktop-chrome'
-import { isReactNativeWebView, readNativeShellInfo } from '../lib/native-shell'
+import { isReactNativeWebView, readNativeShellInfo, supportsNativeChat } from '../lib/native-shell'
 import { ORGANIZATION_THEME_STYLE_ID } from '../lib/theme-storage'
 
 type NativeChromeWindow = Window & {
@@ -93,7 +94,7 @@ export const NativeChromeThemeBridge = () => {
       // palette posted while no list is mounted leaves the last one in place.
       const list = document.querySelector(NATIVE_LIST_SURFACE_SELECTOR)
       const listPalette = list ? readNativeListPalette(getComputedStyle(list))
-        : iosPhone && shellInfo?.chatPreview === 2 ? {
+        : (iosPhone || shellInfo?.platform === 'android') && supportsNativeChat(shellInfo) ? {
           listSurface: palette.getPropertyValue('--sb').trim(),
           listText: chrome.text,
           listTextMuted: chrome.textMuted,
@@ -101,7 +102,8 @@ export const NativeChromeThemeBridge = () => {
         } : null
       postPalette(
         bridge,
-        listPalette ? { ...chrome, ...listPalette } : chrome,
+        { ...chrome, ...listPalette, chatColors: readNativeChatColors(
+          shellStyle ?? getComputedStyle(document.documentElement), list ? getComputedStyle(list) : palette) },
         readNativeBackdrop({ focusSurface, ipad, iosPhone, palette }),
       )
     }

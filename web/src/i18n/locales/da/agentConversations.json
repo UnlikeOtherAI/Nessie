@@ -7,6 +7,8 @@
   "where": {
     "title": "Sådan finder du den",
     "items": [
+      "I prøveversionen til iPhone (iOS 17 eller nyere) kan du svare ved at åbne samtalen fra kortet med anmodningen om godkendelse eller tilladelse.",
+      "Åbn en samtale på iPhone, og tryk på Beskeder for at se de tilgængelige sektioner, f.eks. filer. Gå tilbage ved at trykke på tilbageknappen eller stryge ind fra skærmens venstre kant.",
       "Kopiér linket i beskedens menu for at åbne den i det rette team og den rette samtale, eller markér den som ulæst for dig selv.",
       "Åbn <strong>Ulæste beskeder</strong> under <strong>Kanaler</strong> for at se beskederne bag tallet på fanen. Kun ulæste beskeder i kanaler, du er medlem af, tæller med. Når du tilmelder dig en kanal, starter antallet af ulæste beskeder på nul.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldet sektion det samlede antal ulæste elementer i sektionen.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Åbn en offentlig kanal, og vælg at deltage. Find en privat kanal i søgningen, og bed om adgang. Alle medlemmer af kanalen kan give adgang. Samtalen viser, hvem der bad om adgang, og hvem der gav den.",
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ud, skal du åbne <strong>Ulæste beskeder</strong> i kanalen for at finde samtaler med ulæste beskeder.",

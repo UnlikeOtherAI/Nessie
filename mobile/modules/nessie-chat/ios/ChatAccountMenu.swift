@@ -35,11 +35,11 @@ struct ChatAccountMenu: View {
       go(path)
     } label: {
       HStack(spacing: 12) {
-        Image(systemName: symbol).font(.body).foregroundStyle(.secondary).frame(width: 25)
-        Text(L(title)).foregroundStyle(.primary)
+        Image(systemName: symbol).font(.body).foregroundStyle(palette.textMuted).frame(width: 25)
+        Text(L(title)).foregroundStyle(palette.text)
         Spacer()
         Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(
-          .tertiary)
+          palette.textMuted)
       }.contentShape(Rectangle())
     }.buttonStyle(.plain)
   }
@@ -50,10 +50,11 @@ struct ChatAccountMenu: View {
           HStack {
             ChatAvatar(
               name: user.label, photo: palette.values["userPhoto"] ?? "", size: 46,
-              background: palette.accent, presence: palette.values["presence"])
+              background: palette.controlSurface, foreground: palette.text, border: palette.surface,
+              presence: palette.values["presence"])
             VStack(alignment: .leading) {
               Text(user.label).font(.headline)
-              Text(user["email"].text).font(.caption).foregroundStyle(.secondary)
+              Text(user["email"].text).font(.caption).foregroundStyle(palette.textMuted)
             }
             Spacer()
             Button {
@@ -65,15 +66,18 @@ struct ChatAccountMenu: View {
           ForEach(api.accounts, id: \.self) { account in
             Button(account["user"].label) { action("switch-account", account["user"].id) }
           }
-        }
+        }.listRowBackground(palette.surface)
         Section {
           VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-              Circle().fill(presence == "online" ? .green : (presence == "away" ? .orange : .gray))
+              Circle().fill(palette.presence(presence))
                 .frame(width: 8, height: 8)
               Text(L("Availability"))
               Spacer()
-              if !presence.isEmpty { Text(L(presence == "online" ? "Active" : presence.capitalized)).foregroundStyle(.secondary) }
+              if !presence.isEmpty {
+                Text(L(presence == "online" ? "Active" : presence.capitalized)).foregroundStyle(
+                  palette.textMuted)
+              }
             }
             Picker(
               L("Availability"),
@@ -119,25 +123,53 @@ struct ChatAccountMenu: View {
               }
             }
           }
-          LabeledContent(L("Language"), value: L("English"))
-        }
+          LabeledContent(L("Language"), value: chatLanguageName())
+          Button {
+            action("present-account-web", "")
+            close()
+          } label: {
+            Label(L("Open in web"), systemImage: "safari")
+          }
+        }.listRowBackground(palette.surface)
         Section {
-          entry("Alerts", "bell", "/alerts")
-          entry("Clients", "bubble.left.and.bubble.right", "/comms")
-          entry("News", "newspaper", "/news")
-          entry("Your settings", "gearshape", "/settings")
-          entry("Send feedback", "questionmark.circle", "/feedback")
-          if user["superAdmin"].yes { entry("Debug", "ladybug", "/admin/advanced/debug") }
+          ForEach(ActionMenuSlot.allCases, id: \.self) { slot in
+            switch slot {
+            case .alerts:
+              entry("Alerts", "bell", "/alerts")
+            case .clients:
+              entry("Clients", "bubble.left.and.bubble.right", "/comms")
+            case .news:
+              entry("News", "newspaper", "/news")
+            case .settings:
+              entry("Your settings", "gearshape", "/settings")
+            case .feedback:
+              entry("Send feedback", "questionmark.circle", "/feedback")
+            case .debug:
+              if user["superAdmin"].yes { entry("Debug", "ladybug", "/admin/advanced/debug") }
+            case .update: EmptyView()
+            case .dictation: EmptyView()
+            }
+          }
           Button(role: .destructive) {
             confirmLogout = true
           } label: {
             Label(L("Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
+              .foregroundStyle(palette.danger)
           }
+        }.listRowBackground(palette.surface)
+        if let error {
+          Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface)
         }
-        if let error { Text(error).foregroundStyle(.red) }
       }
       .listStyle(.insetGrouped).environment(\.defaultMinListRowHeight, 46)
+      .listRowSeparatorTint(palette.divider)
+      .scrollContentBackground(.hidden)
+      .background { palette.groupedSurface }
+      .foregroundStyle(palette.text)
       .navigationTitle(L("Account")).navigationBarTitleDisplayMode(.inline)
+      .toolbarBackground(palette.surface, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .toolbar { Button(L("Done"), action: close) }
       .task {
         action("accounts", "")
@@ -149,56 +181,113 @@ struct ChatAccountMenu: View {
           close()
         }
       }
-    }.presentationDragIndicator(.visible).presentationDetents([.large])
+    }
+    .environment(\.colorScheme, palette.contentScheme)
+    .tint(palette.link)
+    .presentationBackground { palette.groupedSurface }
+    .presentationDragIndicator(.visible).presentationDetents([.large])
   }
 }
 
 final class ChatPalette: ObservableObject {
   @Published var values: [String: String] = [:]
-  private func color(_ key: String, default fallback: Color) -> Color {
-    guard let input = values[key] else { return fallback }
+  func color(_ key: String, default fallback: Color) -> Color {
+    Self.css(values[key], default: fallback)
+  }
+  static func css(_ input: String?, default fallback: Color) -> Color {
+    guard let input else { return fallback }
     if input.hasPrefix("#") {
       let chars = input.dropFirst()
       let hex =
-        chars.count == 3
+        chars.count == 3 || chars.count == 4
         ? chars.map { String(repeating: String($0), count: 2) }.joined() : String(chars)
-      guard hex.count == 6, let rgb = Int(hex, radix: 16) else { return fallback }
+      guard hex.count == 6 || hex.count == 8, let value = UInt64(hex, radix: 16) else {
+        return fallback
+      }
+      let rgb = hex.count == 8 ? value >> 8 : value
       return Color(
         red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255,
-        blue: Double(rgb & 255) / 255)
+        blue: Double(rgb & 255) / 255, opacity: hex.count == 8 ? Double(value & 255) / 255 : 1)
     }
     if input.hasPrefix("rgb") {
       let numbers = input.components(
         separatedBy: CharacterSet(charactersIn: "0123456789.").inverted
       ).compactMap(Double.init)
       if numbers.count >= 3 {
-        return Color(red: numbers[0] / 255, green: numbers[1] / 255, blue: numbers[2] / 255)
+        return Color(
+          red: numbers[0] / 255, green: numbers[1] / 255, blue: numbers[2] / 255,
+          opacity: numbers.count > 3 ? numbers[3] : 1)
       }
     }
     return fallback
   }
   var clearance: CGFloat { CGFloat(Double(values["clearance"] ?? "") ?? 0) }
-  var list: Color { color("list", default: Color(red: 0.13, green: 0.15, blue: 0.24)) }
-  var ink: Color { color("ink", default: .white) }
-  var muted: Color { color("muted", default: .gray) }
-  var rail: Color { color("rail", default: Color(red: 0.04, green: 0.09, blue: 0.16)) }
-  var railScheme: ColorScheme {
-    var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-    UIColor(rail).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-    return red * 0.2126 + green * 0.7152 + blue * 0.0722 < 0.5 ? .dark : .light
+  var list: Color { color("list", default: surface) }
+  var ink: Color { color("ink", default: text) }
+  var muted: Color { color("muted", default: textMuted) }
+  var rail: Color { color("rail", default: list) }
+  var railInk: Color { color("railInk", default: ink) }
+  var accent: Color { color("accent", default: text) }
+  var onAccent: Color { color("onAccent", default: surface) }
+
+  var surface: Color { color("surface", default: Color(uiColor: .systemBackground)) }
+  var text: Color { color("text", default: .primary) }
+  var textMuted: Color { color("textMuted", default: .secondary) }
+  var divider: Color { color("divider", default: Color(uiColor: .separator)) }
+  var controlSurface: Color {
+    color("controlSurface", default: Color(uiColor: .secondarySystemBackground))
   }
-  var railInk: Color { color("railInk", default: .white) }
-  var accent: Color { color("accent", default: .blue) }
-  var onAccent: Color { color("onAccent", default: .white) }
+  var groupedSurface: some View { surface.overlay(controlSurface) }
+  var controlPressed: Color { color("controlPressed", default: text.opacity(0.12)) }
+  var link: Color { color("link", default: text) }
+  var danger: Color { color("danger", default: Color(uiColor: .systemRed)) }
+  var warning: Color { color("warning", default: Color(uiColor: .systemOrange)) }
+  var scrim: Color { color("scrim", default: .black.opacity(0.42)) }
+  var selection: Color { color("selection", default: accent.opacity(0.15)) }
+  var contentAccent: Color { color("contentAccent", default: accent) }
+  var contentOnAccent: Color { color("contentOnAccent", default: onAccent) }
+  var contentSelection: Color { color("contentSelection", default: contentAccent.opacity(0.15)) }
+  var railScheme: ColorScheme { Self.readableInk(on: rail) == .white ? .dark : .light }
+  var contentScheme: ColorScheme { Self.readableInk(on: surface) == .white ? .dark : .light }
+
+  func presence(_ state: String) -> Color {
+    if state == "online" { return color("success", default: Color(uiColor: .systemGreen)) }
+    return state == "away" ? warning : textMuted
+  }
+
+  static func readableInk(on background: Color, traits: UITraitCollection? = nil) -> Color {
+    let fill = UIColor(background)
+    let resolved = traits.map { fill.resolvedColor(with: $0) } ?? fill
+    var red = CGFloat.zero
+    var green = CGFloat.zero
+    var blue = CGFloat.zero
+    var alpha = CGFloat.zero
+    guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return .primary }
+    func linear(_ value: CGFloat) -> CGFloat {
+      value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+    let luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+    return luminance > 0.179 ? .black : .white
+  }
 }
 
 struct ChatAvatar: View {
+  @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.colorScheme) private var colorScheme
   let name: String
   let photo: String
   var glyph = ""
   let size: CGFloat
   let background: Color
-  var presence: String?
+  var foreground: Color? = nil
+  var border: Color? = nil
+  var presence: String? = nil
+  private var initialsColor: Color {
+    foreground
+      ?? ChatPalette.readableInk(
+        on: background,
+        traits: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light))
+  }
   private var initials: String {
     name.split(whereSeparator: \.isWhitespace).prefix(2).compactMap(\.first).map {
       String($0).uppercased()
@@ -208,7 +297,7 @@ struct ChatAvatar: View {
     ZStack {
       RoundedRectangle(cornerRadius: size * 0.26).fill(background)
       Text(glyph.isEmpty ? initials : glyph).font(.system(size: size * 0.42, weight: .bold))
-        .foregroundStyle(.white)
+        .foregroundStyle(initialsColor)
       if let url = URL(string: photo), url.scheme == "https", url.user == nil, url.password == nil {
         AsyncImage(url: url) { image in
           image.resizable().scaledToFill()
@@ -225,9 +314,9 @@ struct ChatAvatar: View {
     }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: size * 0.26))
       .overlay(alignment: .bottomTrailing) {
         if let presence {
-          Circle().fill(presence == "online" ? .green : (presence == "away" ? .orange : .gray))
+          Circle().fill(palette.presence(presence))
             .frame(width: size * 0.27, height: size * 0.27).overlay(
-              Circle().stroke(.background, lineWidth: 1.5)
+              Circle().stroke(border ?? Color(uiColor: .systemBackground), lineWidth: 1.5)
             )
             .offset(x: 1, y: 1)
         }

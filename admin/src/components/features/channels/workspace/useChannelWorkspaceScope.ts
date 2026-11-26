@@ -45,14 +45,15 @@ export const useChannelWorkspaceScope = (channels: ChannelRecord[], scope?: Chan
   const listedChannel = backgroundChannelId
     ? channels.find((channel) => channel.id === backgroundChannelId) : channels[0]
   const direct = useChannelById(!scope && backgroundChannelId && !listedChannel ? backgroundChannelId : undefined)
-  const activeChannel = scope?.channel ?? listedChannel ?? direct.data ?? null
+  const lockedChannel = !scope && !listedChannel && direct.data && 'access' in direct.data ? direct.data : null
+  const activeChannel = scope?.channel ?? listedChannel ?? (direct.data && !('access' in direct.data) ? direct.data : null)
   const integratedPath = !scope && activeChannel?.dashboardId ? channelConversationPath(activeChannel) : null
   const suffix = params.rootMessageId ? `/replies/${params.rootMessageId}` : params.toolId ? `/tools/${params.toolId}` : ''
   useEffect(() => {
     if (integratedPath) redirect(`${integratedPath}${suffix}${location.search}`, { state: location.state })
   }, [integratedPath, suffix, location.search, location.state, redirect])
   return {
-    activeChannel, channelId, dashboardId: scope ? undefined : params.dashboardId, isComposeRoute, location, navigate,
-    phoneLayout, redirect, searchParams, threadId, toolId: params.toolId,
+    activeChannel, lockedChannel, direct, channelId, dashboardId: scope ? undefined : params.dashboardId,
+    isComposeRoute, location, navigate, phoneLayout, redirect, searchParams, threadId, toolId: params.toolId,
   }
 }

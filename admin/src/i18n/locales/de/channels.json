@@ -1,4 +1,13 @@
 {
+  "channelAccess": {
+    "private": "Dies ist ein privater Kanal",
+    "request": "Zugriff anfragen",
+    "pending": "Zugriff angefragt",
+    "grant": "Zugriff gewähren",
+    "requested": "{{actor}} hat Zugriff auf diesen Kanal angefragt.",
+    "requestOpen": "{{actor}} hat Zugriff auf diesen Kanal angefragt. Jedes Kanalmitglied kann den Zugriff gewähren.",
+    "granted": "{{actor}} hat {{requester}} Zugriff auf diesen Kanal gewährt."
+  },
   "waitingCard": {
     "label": "Deine Antwort steht aus",
     "answer": "Hier antworten",

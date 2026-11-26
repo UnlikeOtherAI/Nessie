@@ -7,6 +7,8 @@
   "where": {
     "title": "Kde to nájdete",
     "items": [
+      "V testovacej verzii pre iPhone (iOS 17 alebo novší) otvorte konverzáciu z karty so žiadosťou o schválenie alebo povolenie a odpovedzte.",
+      "Na iPhone otvorte konverzáciu a klepnutím na Správy zobrazte ďalšie časti, napríklad súbory. Späť sa vrátite klepnutím na tlačidlo späť alebo potiahnutím od ľavého okraja obrazovky doprava.",
       "V ponuke správy skopírujte odkaz, ktorý ju otvorí v správnom tíme a konverzácii, alebo si ju označte ako neprečítanú.",
       "V časti <strong>Kanály</strong> otvorte <strong>Neprečítané správy</strong> a uvidíte správy započítané do čísla na karte. Počítajú sa iba neprečítané správy z kanálov, ktorých ste členom. Pri každom pripojení ku kanálu sa počet neprečítaných správ začína od nuly.",
       "V časti <strong>Kanály</strong> zobrazuje každá zbalená sekcia celkový počet neprečítaných položiek, ktoré obsahuje.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Otvorte verejný kanál a vyberte možnosť pripojiť sa. Súkromný kanál nájdite vo vyhľadávaní a požiadajte o prístup. Prístup môže udeliť ktorýkoľvek člen kanála. V konverzácii ostane záznam o tom, kto požiadal o prístup a kto ho udelil.",
     "title": "Agenti v kanáli",
     "items": [
       "Ak kanál vyzerá prázdny, otvorte v ňom <strong>Neprečítané správy</strong> a nájdete konverzácie s neprečítanými správami.",

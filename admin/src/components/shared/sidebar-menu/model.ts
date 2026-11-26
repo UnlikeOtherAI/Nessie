@@ -1,5 +1,6 @@
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react'
 
+import type { MenuAccessory } from '../../../lib/interface/catalogue.generated'
 import type { IconName } from '../../primitives/icons'
 
 /**
@@ -55,6 +56,7 @@ export type SidebarMenuReorder = {
   ids: string[]
   onReorder: (ids: string[]) => void
   handleLabel: (label: string) => string
+  moveLabels?: { up: string; down: string }
   instructions: string
   announcement: (label: string, position: number, count: number) => string
   cancelled: (label: string) => string
@@ -113,6 +115,8 @@ export type SidebarMenuExpansion =
   }
 
 export type SidebarMenuRow = {
+  /** Semantic labels and marks for a renderer that cannot draw the React accessories. */
+  accessories?: MenuAccessory[]
   contextAction?: SidebarMenuAction
   /** Inline, at the row's end: a project's New board. */
   actions?: SidebarMenuAction[]

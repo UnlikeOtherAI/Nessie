@@ -7,6 +7,8 @@
   "where": {
     "title": "Så hittar du det",
     "items": [
+      "I förhandsversionen för iPhone (iOS 17 eller senare) kan du svara genom att öppna konversationen från kortet som ber om godkännande eller behörighet.",
+      "Öppna en konversation på iPhone och tryck på Meddelanden för att se de andra avsnitten, till exempel filer. Gå tillbaka genom att trycka på bakåtknappen eller svepa in från skärmens vänstra kant.",
       "Kopiera länken i meddelandets meny för att öppna det i rätt team och konversation, eller markera det som oläst för dig själv.",
       "Öppna <strong>Olästa meddelanden</strong> i <strong>Kanaler</strong> för att se vilka meddelanden som räknas på fliken. Endast olästa meddelanden i kanaler som du är medlem i räknas. Varje gång du går med i en kanal börjar antalet olästa meddelanden på noll.",
       "Under <strong>Kanaler</strong> visar varje hopfällt avsnitt det totala antalet olästa objekt i avsnittet.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Öppna en offentlig kanal och välj att gå med. Hitta en privat kanal via sökningen och begär åtkomst. Alla kanalmedlemmar kan bevilja åtkomst. I samtalet står det vem som begärde åtkomst och vem som beviljade den.",
     "title": "Agenter i en kanal",
     "items": [
       "Om en kanal ser tom ut öppnar du <strong>Olästa meddelanden</strong> i kanalen för att hitta konversationer med olästa meddelanden.",

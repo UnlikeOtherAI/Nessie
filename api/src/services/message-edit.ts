@@ -1,10 +1,14 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
 import { canAdminPostInChannel } from './channel-posting-policy.js'
+
+const isAccessNotice = (row: { role: string; metadata: Prisma.JsonValue }) =>
+  row.role === 'system' && row.metadata !== null && typeof row.metadata === 'object'
+  && !Array.isArray(row.metadata) && typeof row.metadata.channelAccess === 'string'
 
 /**
  * Changing a message that already exists: an author's edit, and the soft delete
@@ -32,7 +36,7 @@ export const updateMessage = async (
 ): Promise<UpdateMessageResult> => {
   const existing = await prisma.message.findFirst({
     where: { id: input.messageId, threadId: input.threadId },
-    select: { id: true, userId: true, deletedAt: true, metadata: true, requiresConfirmation: true,
+    select: { id: true, userId: true, role: true, deletedAt: true, metadata: true, requiresConfirmation: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, teamId: true, type: true, systemChannelType: true,
         adminOnlyPosting: true, organization: { select: { externalOrgId: true } },
@@ -44,7 +48,7 @@ export const updateMessage = async (
     return { kind: 'not_found' }
   }
   // Author-only edit.
-  if (existing.userId !== input.userId) {
+  if (existing.userId !== input.userId || isAccessNotice(existing)) {
     return { kind: 'forbidden' }
   }
   if (existing.thread.channel.adminOnlyPosting && !(await canAdminPostInChannel(
@@ -89,7 +93,7 @@ export const softDeleteMessage = async (
 ): Promise<SoftDeleteMessageResult> => {
   const existing = await prisma.message.findFirst({
     where: { id: input.messageId, threadId: input.threadId },
-    select: { id: true, userId: true, deletedAt: true, requiresConfirmation: true,
+    select: { id: true, userId: true, role: true, metadata: true, deletedAt: true, requiresConfirmation: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, projectId: true, teamId: true,
         type: true, systemChannelType: true,
@@ -105,7 +109,7 @@ export const softDeleteMessage = async (
   // an organisation owner or admin, a team role — may remove what somebody
   // else said (`docs/standards/team-model.md` → "Who may change a project or a
   // channel").
-  if (existing.userId !== input.userId) {
+  if (existing.userId !== input.userId || isAccessNotice(existing)) {
     return { kind: 'forbidden' }
   }
   if (existing.thread.channel.adminOnlyPosting && !(await canAdminPostInChannel(

@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 /**
  * The chrome every widget wears, on every surface.
  *
@@ -170,13 +171,13 @@ export const WidgetFrame = ({
       ) : null}
 
       {projection.state === 'error' && onRetry ? (
-        <button
+        <ChannelActionButton
           className="mt-2 self-start rounded bg-[color:var(--overlay-weak)] px-2 py-1 text-xs text-[color:var(--tx2)]"
           onClick={onRetry}
           type="button"
         >
           {t('retry')}
-        </button>
+        </ChannelActionButton>
       ) : null}
 
       {projection.authorityLabel ? (

@@ -13,6 +13,7 @@ import {
   type ChannelMemberChange,
 } from '../services/channel-members.js'
 import type { RouteDeps } from './types.js'
+import { registerChannelAccessRequests } from './channel-access-requests.js'
 
 // Both membership writes answer with the same union, so the mapping from a
 // service decision to a status code is written once.
@@ -70,6 +71,7 @@ const sendChannelMemberRefusal = (
  * is the channel surface's one genuinely distinct decision.
  */
 export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerChannelAccessRequests(app, deps)
   const { prisma, requireActorContext } = deps
 
   // Adding somebody to a channel hands them its whole history, so the gate is
