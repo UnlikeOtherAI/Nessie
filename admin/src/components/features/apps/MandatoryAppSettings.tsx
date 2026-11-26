@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { MandatoryScope } from '@nessie/schemas'
 import { useMandatoryAppSettings } from '../../../facades/apps/mandatory-actions'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useProjects } from '../../../facades/projects/hooks'
 import { appText } from '../../../i18n/apps'
 
@@ -45,6 +46,6 @@ export function MandatoryAppSettings({ appId }: { appId: string }) {
     {state.manageOrganization && control('organization')}
     {state.manageOrganization && control('project')}
     <p className="text-xs text-[color:var(--tx2)]">{appText('mandatory.personal')}</p>
-    {save.isError && <p role="alert">{appText('mandatory.saveError')}</p>}
+    {save.isError && <p role="alert">{formErrorMessage(save.error, appText('mandatory.saveError'))}</p>}
   </div>
 }

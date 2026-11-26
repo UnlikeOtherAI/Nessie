@@ -4,8 +4,10 @@ import test from 'node:test'
 import { McpAuthError } from '@nessie/mcp-client'
 import type { PinnedFetch } from '@nessie/runtime'
 import { CONNECTOR_ACCOUNT_IDS, ODOO_CONNECTION_FIELDS, parseConnectionFieldValues } from '@nessie/schemas'
-import { callFirstPartyTool, connectorToolInMode, firstPartyToolClass, firstPartyToolClassFromMetadata, firstPartyToolDescriptors,
-  probeFirstPartyConnection } from '../src/first-party-providers.js'
+import {
+  callFirstPartyTool, connectorToolInMode, firstPartyToolClass, firstPartyToolClassFromMetadata,
+  firstPartyToolDescriptors, probeFirstPartyConnection,
+} from '../src/first-party-providers.js'
 import { sealConnectionCredential } from '../src/connection-fields.js'
 
 const token = 'synthetic-api-key'

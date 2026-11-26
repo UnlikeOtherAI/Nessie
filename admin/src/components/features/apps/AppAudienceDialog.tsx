@@ -1,6 +1,7 @@
 import type { AppConnectionSummaryRecord } from '@nessie/schemas'
 import { useState } from 'react'
 import { useSetAppAudience } from '../../../facades/apps/connection-hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { appText } from '../../../i18n/apps'
 import { Dialog } from '../../shared/Dialog'
 import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
@@ -16,7 +17,7 @@ export function AppAudienceDialog({ connection, onClose }: {
   return <Dialog title={appText('audience.edit')} open onClose={onClose} dismissDisabled={save.isPending}>
     <div className="grid gap-4">
       <AppAudienceField value={draft} onChange={setDraft} />
-      {save.isError && <p role="alert">{appText('audience.failed')}</p>}
+      {save.isError && <p role="alert">{formErrorMessage(save.error, appText('audience.failed'))}</p>}
       <div className="flex justify-end gap-2">
         <button className="admin-button admin-button-secondary" type="button"
           disabled={save.isPending} onClick={onClose}>{appText('connect.cancel')}</button>

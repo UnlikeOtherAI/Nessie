@@ -71,6 +71,7 @@ const makeApp = () => {
     channel: { findMany: async () => [] },
     $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
     mcpServerInstance: {
+      findMany: async () => [],
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>
         args.where.catalogEntry
           ? null
