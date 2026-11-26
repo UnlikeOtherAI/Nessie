@@ -9,9 +9,13 @@
       "<financeAccounts>Gjennomgå kontoer og korriger transaksjoner</financeAccounts>",
       "<financeCategories>Kategoriser og merk transaksjoner</financeCategories>",
       "<financeReceipts>Arkiver og bokfør en utgiftskvittering</financeReceipts>",
+      "<financeReceiptMatching>Koble en kvittering til en registrert utgift</financeReceiptMatching>",
+      "<financeSupplierBills>Følg leverandørfakturaer og betalinger</financeSupplierBills>",
       "<financeBank>Avstem en kontoutskrift</financeBank>",
+      "<financeTemplates>Gjenbruk transaksjons- og overføringsmaler</financeTemplates>",
       "<financeSchedules>Planlegg en gjentakende post</financeSchedules>",
-      "<financeReporting>Gjennomgå summer og angi rapporteringsinnstillinger</financeReporting>",
+      "<financeCashReports>Gjennomgå kontantrapporter og lås en eksport til revisor</financeCashReports>",
+      "<financeReporting>Angi rapporteringsinnstillinger og valutakurser</financeReporting>",
       "<financeInvoices>Klargjør og utsted en faktura eller kreditnota</financeInvoices>",
       "<financePayments>Fordel betalinger og følg omtvistede fakturaer</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som PDF, JPEG eller PNG, opptil 5 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen.",
       "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en aktiv konto i kvitteringens valuta, og skriv inn den faktiske betalingsdatoen. Du kan laste ned originalen fra kvitteringen.",
       "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>."
+    ],
+    "after": [
+      "For å spesifisere en ikke-bokført kvittering, åpne <strong>Linjer</strong> og velg <strong>Legg til kvitteringslinje</strong> eller <strong>Rediger linjer</strong>. Kontroller at linjene summerer seg til det lagrede kvitteringsbeløpet før du bokfører eller kobler kvitteringen. Hvis samme fil allerede er arkivert, velg <strong>Åpne arkivert kvittering</strong> for å åpne originalen og kontrollere opplysningene."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Koble en kvittering til en registrert utgift",
+    "steps": [
+      "I <strong>Økonomi</strong> › <strong>Kvitteringer</strong> åpner du en lagret, ikke bokført kvittering og velger <strong>Finn en eksisterende utgift</strong>. Du kan også starte fra en utgående utgift i <strong>Transaksjoner</strong> og velge <strong>Finn en kvittering</strong>.",
+      "Velg den matchende posten og velg <strong>Koble kvittering</strong>. Beløp og valuta må stemme overens. Hvis begge postene oppgir en leverandør, må det være samme leverandør. Originalfilen blir værende på kvitteringen, og utgiften beholder sin saldo og sitt banktreff.",
+      "For å korrigere en kobling åpner du kvitteringen, velger <strong>Fjern kobling til kvittering</strong> og oppgir en begrunnelse. Velg deretter en annen utgift om nødvendig. For en avsluttet periode må du først gjenåpne den under <strong>Bankavstemming</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Følg leverandørfakturaer og betalinger",
+    "steps": [
+      "Åpne <strong>Økonomi</strong> › <strong>Leverandører</strong>, velg leverandøren og bruk <strong>Lagre faktura</strong>. Fyll inn fakturaopplysningene og lagre. For å beholde originalen sammen med fakturaen velger du en ikke bokført <strong>Kildekvittering</strong> med samme beløp og valuta. Den må oppgi samme leverandør eller ha leverandørfeltet tomt. Åpne kildekvitteringen for å laste ned originalen.",
+      "Åpne den lagrede fakturaen under <strong>Leverandørfakturaer</strong>. For å redusere det du skylder, velger du <strong>Registrer leverandørkreditering</strong> og oppgir en kreditering opp til det utestående beløpet. For penger du allerede har betalt, velger du <strong>Registrer betaling som allerede er gjort</strong> og velger en aktiv konto i fakturaens valuta. Du kan registrere en delbetaling. Ved lagring legges det til en utgående kontantpost.",
+      "For å korrigere en betalingsregistrering må du først fjerne eventuelt banktreff fra kontantposten. På leverandørfakturaen velger du <strong>Reverser betalingsregistrering</strong>, oppgir en begrunnelse og bruker en dato i en åpen periode. Betalingen og korrigeringen beholdes i fakturaens historikk."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Velg <strong>Lukk kontoutskrift</strong> når alle linjer og transaksjoner til og med sluttdatoen er koblet, og saldoene stemmer. For å gjøre en korreksjon bruker du <strong>Gjenåpne kontoutskrift</strong> på den siste lukkede kontoutskriften og skriver inn en årsak. Du kan se historikken og laste ned den lagrede originalen."
     ]
   },
+  "financeTemplates": {
+    "title": "Gjenbruk transaksjons- og overføringsmaler",
+    "steps": [
+      "Under <strong>Økonomi</strong> › <strong>Transaksjoner</strong> åpner du <strong>Transaksjonsmaler</strong> og velger <strong>Ny mal</strong>. Velg inntekt, utgift eller overføring. Lagre kontoen og beskrivelsen, sammen med eventuelle standardverdier du vil gjenbruke. For en overføring velger du målkontoen.",
+      "Velg <strong>Bruk mal</strong> for å åpne en ny post med disse standardverdiene. Kontroller dato og faktiske beløp før du registrerer den. For en overføring mellom valutaer skriver du inn <strong>Mottatt beløp</strong> i målvalutaen. Et valgfritt <strong>Overføringsgebyr</strong> registreres separat som en utgift.",
+      "For å gjenta en overføring etter en plan åpner du <strong>Planlagte poster</strong> › <strong>Ny plan</strong> og velger <strong>Overføring</strong> under <strong>Planlagt transaksjonstype</strong>. Angi gjentakelsen. Når datoen forfaller, velger du <strong>Registrer post</strong> og kontrollerer opplysningene før du registrerer den."
+    ],
+    "after": [
+      "Du kan også åpne <strong>Transaksjonsmaler</strong> fra Økonomi-menyen. Åpne en lagret mal og velg <strong>Rediger mal</strong> for å endre standardverdiene, eller <strong>Arkiver mal</strong> for å fjerne den fra listen over tilgjengelige maler."
+    ]
+  },
   "financeSchedules": {
     "title": "Planlegg en gjentakende post",
     "steps": [
@@ -56,10 +90,22 @@
       "Når en post forfaller, velger du <strong>Registrer post</strong> og bekrefter det faktiske beløpet og beskrivelsen for å bokføre den, eller du velger <strong>Hopp over post</strong>. Bruk plankontrollene til å redigere kommende poster, sette på pause, gjenoppta eller avbryte planen. Når du gjenopptar, velger du om du vil gjennomgå eller hoppe over tapte datoer."
     ]
   },
-  "financeReporting": {
-    "title": "Gjennomgå summer og angi rapporteringsinnstillinger",
+  "financeCashReports": {
+    "title": "Gjennomgå kontantrapporter og lås en eksport til revisor",
     "steps": [
-      "Åpne <strong>Økonomi</strong> › <strong>Rapporter</strong> for å se registrerte kontantbevegelser per valuta. Under <strong>Innstillinger</strong> kan du angi rapporteringsvaluta, tidssone og begynnelsen av regnskapsåret.",
+      "I <strong>Økonomi</strong> finner du <strong>Kontantsaldoer</strong> og velger <strong>Rapporter</strong>. Angi <strong>Fra</strong> og <strong>Til</strong>, velg eventuelt en rapporteringsvaluta, og velg <strong>Bruk periode</strong>.",
+      "Kontroller kontosaldoene til og med sluttdatoen, inkludert arkiverte kontoer. <strong>Kontantstrøm</strong> viser innbetalinger, utbetalinger og netto bevegelse i hver opprinnelige valuta. Overføringer vises i kildepostene og holdes utenfor summene for kontantstrøm. Korrigeringer telles på korrigeringsdatoen.",
+      "Velg et valutatotal for å filtrere <strong>Kildeposter</strong>, og åpne en post for å se detaljene. Omregnede totaler bruker lagrede kurser for nøyaktig postdato og viser hvor mange poster som er utelatt.",
+      "Under <strong>Revisoreksport</strong> velger du <strong>Lås eksport</strong>. Eksporten er da en låst kopi. Last ned CSV eller JSON ved siden av det lagrede tidsstempelet. For å laste ned de samme dataene senere, åpner du samme periode på nytt og bruker den lagrede eksporten. Eksporten dekker kontantpostene for den valgte perioden."
+    ],
+    "after": [
+      "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene."
+    ]
+  },
+  "financeReporting": {
+    "title": "Angi rapporteringsinnstillinger og valutakurser",
+    "steps": [
+      "I <strong>Økonomi</strong> › <strong>Innstillinger</strong> angir du en rapporteringsvaluta, tidssone og starten på regnskapsåret.",
       "For å lagre en valutakurs velger du <strong>Legg til valutakurs</strong> under <strong>Innstillinger</strong>. Angi kilde- og målvaluta, kursdato, kurs og kilde. Bruk <strong>Korriger kurs</strong> for å erstatte en lagret verdi. Tidligere versjoner beholdes i historikken.",
       "Bruk <strong>Forhåndsvis konvertering</strong> for å kontrollere et valutapar, en dato og et beløp. Nessie konverterer bare når en lagret kurs samsvarer med retningen og datoen. Opprinnelig beløp og valuta beholdes slik de ble registrert."
     ]

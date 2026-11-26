@@ -9,9 +9,13 @@
       "<financeAccounts>Irrevedi l-kontijiet u ikkoreġi t-tranżazzjonijiet</financeAccounts>",
       "<financeCategories>Ikkategorizza u ittikketta t-tranżazzjonijiet</financeCategories>",
       "<financeReceipts>Ħażen u ipposta riċevuta ta' spiża</financeReceipts>",
+      "<financeReceiptMatching>Orbot riċevuta ma' spiża rreġistrata</financeReceiptMatching>",
+      "<financeSupplierBills>Segwi fatturi tal-fornituri u ħlasijiet</financeSupplierBills>",
       "<financeBank>Ikkonċilja dikjarazzjoni bankarja</financeBank>",
+      "<financeTemplates>Erġa' tuża mudelli ta' tranżazzjonijiet u trasferimenti</financeTemplates>",
       "<financeSchedules>Ipprogramma entrata rikorrenti</financeSchedules>",
-      "<financeReporting>Irrevedi t-totali u issettja l-preferenzi tar-rapportar</financeReporting>",
+      "<financeCashReports>Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli</financeCashReports>",
+      "<financeReporting>Issettja preferenzi tar-rapportar u r-rati tal-kambju</financeReporting>",
       "<financeInvoices>Ħejji u oħroġ fattura jew nota ta' kreditu</financeInvoices>",
       "<financePayments>Applika l-ħlasijiet u segwi l-fatturi kontestati</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong>. Żid il-fornitur jekk ikun meħtieġ, imbagħad agħżel <strong>Żid riċevuta</strong> u eħmeż il-PDF, JPEG jew PNG oriġinali, sa 5 MiB. Daħħal l-ammont u l-munita kif jidhru fuq ir-riċevuta.",
       "Iftaħ ir-riċevuta mħażna u agħżel <strong>Irrekord spiża</strong>. Agħżel kont attiv fl-istess munita tar-riċevuta u daħħal id-data attwali tal-ħlas. Tista' tniżżel l-oriġinal mir-riċevuta.",
       "Biex tikkoreġi riċevuta ppostjata, neħħi l-ebda qbil ma' dikjarazzjoni bankarja mit-tranżazzjoni tagħha qabel xejn. Iftaħ ir-riċevuta, agħżel <strong>Annulla riċevuta</strong> u agħti raġuni u data tal-korrezzjoni. Kemm l-oriġinal kif ukoll il-korrezzjoni jibqgħu fl-<strong>Istorja tar-riċevuti</strong>."
+    ],
+    "after": [
+      "Biex tiddettalja riċevuta mhux ippostjata, iftaħ <strong>Linji tal-oġġetti</strong> u agħżel <strong>Żid linja tar-riċevuta</strong> jew <strong>Editja l-linji</strong>. Iċċekkja li l-linji jilħqu l-ammont tar-riċevuta salvata qabel ma tirreġistraha jew torbitha ma' rekord ieħor. Jekk l-istess fajl diġà nżamm, agħżel <strong>Iftaħ ir-riċevuta miżmuma</strong> biex tiftaħ l-oriġinali u tiċċekkja d-dettalji tiegħu."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Orbot riċevuta ma' spiża rreġistrata",
+    "steps": [
+      "Fi <strong>Finanzi</strong> › <strong>Riċevuti</strong>, iftaħ riċevuta maħżuna mhux ippostjata u agħżel <strong>Fittex spiża eżistenti</strong>. Tista' wkoll tibda minn spiża ħarġa fi <strong>Tranżazzjonijiet</strong> u agħżel <strong>Fittex riċevuta</strong>.",
+      "Agħżel ir-rekord korrispondenti u agħżel <strong>Orbot ir-riċevuta</strong>. L-ammont u l-munita trid taqbel. Jekk iż-żewġ rekords jsemmu fornitur, dan irid ikun l-istess wieħed. Il-fajl oriġinali jibqa' fuq ir-riċevuta, u l-ispiża żżomm il-bilanċ u l-korrispondenza bankarja tagħha.",
+      "Biex tibdel rabta, iftaħ ir-riċevuta, agħżel <strong>Iddiskonnettja r-riċevuta</strong> u agħti raġuni. Imbagħad agħżel spiża oħra jekk hemm bżonn. Għal perjodu magħluq, erġa' iftaħ dak il-perjodu l-ewwel f'<strong>Rikonċiljazzjoni bankarja</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Segwi fatturi tal-fornituri u ħlasijiet",
+    "steps": [
+      "Iftaħ <strong>Finanzi</strong> › <strong>Fornituri</strong>, agħżel il-fornitur u uża <strong>Ħażen il-fattura</strong>. Daħħal id-dettalji tal-fattura u ħażinhom. Biex iż-żomm l-oriġinal mal-fattura, agħżel <strong>Riċevuta sors</strong> mhux ippostjata bl-istess ammont u munita. Trid ikollha l-istess fornitur jew ikun bla fornitur. Iftaħ ir-riċevuta sors biex tniżżel l-oriġinal.",
+      "Iftaħ il-fattura maħżuna f'<strong>Fatturi tal-fornituri</strong>. Biex tnaqqas dak li għandek tħallas, agħżel <strong>Irreġistra kreditu tal-fornitur</strong> u daħħal kreditu sa l-ammont li għadu dovut. Għal flus diġà mħallsa, agħżel <strong>Irreġistra ħlas li diġà sar</strong> u agħżel kont attiv bl-istess munita tal-fattura. Tista' tirreġistra ħlas parzjali. Il-ħażna tirreġistra entrata ta' flus li joħorġu.",
+      "Biex tikkoreġi rekord ta' ħlas, qabel xejn neħħi kwalunkwe korrispondenza bankarja mill-entrata tal-flus tiegħu. Fil-fattura tal-fornitur, agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong>, daħħal raġuni u uża data f'perjodu miftuħ. Il-ħlas u l-korrezzjoni jibqgħu fl-istorja tal-fattura."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> meta l-linji u t-tranżazzjonijiet kollha sa d-data tat-tmiem ikunu abbinati u l-bilanċi jaqblu. Biex tagħmel korrezzjoni, uża <strong>Erġa' iftaħ id-dikjarazzjoni</strong> fl-aħħar dikjarazzjoni magħluqa u daħħal raġuni. Tista' tirrevedi l-istorja tagħha u tniżżel l-oriġinal miżmum."
     ]
   },
+  "financeTemplates": {
+    "title": "Erġa' tuża mudelli ta' tranżazzjonijiet u trasferimenti",
+    "steps": [
+      "Fi <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong>, iftaħ <strong>Mudelli tat-tranżazzjonijiet</strong> u agħżel <strong>Mudell ġdid</strong>. Agħżel dħul, spiża jew trasferiment. Ħażen il-kont u d-deskrizzjoni, flimkien ma' kwalunkwe default li trid terġa' tuża. Għal trasferiment, agħżel il-kont tad-destinazzjoni.",
+      "Agħżel <strong>Uża l-mudell</strong> biex tiftaħ entrata ġdida b'dawk id-default. Ikkontrolla d-data u l-ammonti attwali qabel tirreġistra. Għal trasferiment bejn munitajiet differenti, daħħal <strong>Ammont irċevut</strong> fil-munita tad-destinazzjoni. <strong>Tariffa tat-trasferiment</strong> fakultattiva titreġistra separatament bħala spiża.",
+      "Biex tirrepeti trasferiment fuq skeda, iftaħ <strong>Entrati pjanati</strong> › <strong>Skeda ġdida</strong> u agħżel <strong>Trasferiment</strong> taħt <strong>Tip ta' tranżazzjoni pjanata</strong>. Issettja l-irkurrenza. Meta tasal id-data, agħżel <strong>Irreġistra entrata</strong> u iċċekkja d-dettalji qabel tirreġistraha."
+    ],
+    "after": [
+      "Tista' wkoll tiftaħ <strong>Mudelli tat-tranżazzjonijiet</strong> mill-menu tal-Finanzi. Iftaħ mudell salvat u agħżel <strong>Immodifika l-mudell</strong> biex tibdel il-valuri predefiniti tiegħu jew <strong>Archivja l-mudell</strong> biex titneħħa mil-lista tal-mudelli disponibbli."
+    ]
+  },
   "financeSchedules": {
     "title": "Ipprogramma entrata rikorrenti",
     "steps": [
@@ -56,10 +90,22 @@
       "Meta entrata tkun dovuta, agħżel <strong>Irrekord l-entrata</strong> u ikkonferma l-ammont attwali u d-deskrizzjoni biex tippostjaha, jew agħżel <strong>Aqbeż l-entrata</strong>. Uża l-kontrolli tal-iskeda biex tirrevedi entrati futuri, twaqqaf, terġa' tibda jew tikkanċella l-iskeda. Meta terġa' tibda, agħżel jekk trid tirrevedi jew taqbeż id-dati mitlufa."
     ]
   },
-  "financeReporting": {
-    "title": "Irrevedi t-totali u issettja l-preferenzi tar-rapportar",
+  "financeCashReports": {
+    "title": "Irrevedi r-rapporti tal-flus u iffriża esportazzjoni għall-kontabbli",
     "steps": [
-      "Iftaħ <strong>Finanzi</strong> › <strong>Rapporti</strong> biex tirrevedi l-moviment ta' flus irreġistrat skont il-munita. Fi <strong>Preferenzi</strong>, tista' tissettja munita tar-rapportar, żona taż-żmien u l-bidu tas-sena finanzjarja.",
+      "Fi <strong>Finanzi</strong>, sib <strong>Bilanċi tal-flus</strong> u agħżel <strong>Rapporti</strong>. Issettja <strong>Minn</strong> u <strong>Sa</strong>, agħżel munita tar-rapportar jekk trid, u agħżel <strong>Applika l-perjodu</strong>.",
+      "Iċċekkja l-bilanċi tal-kontijiet sad-data tat-tmiem, inklużi l-kontijiet arkivjati. <strong>Fluss tal-flus</strong> juri d-dħul, il-ħlasijiet u l-moviment nett f'kull munita oriġinali. It-trasferimenti jidhru fl-entrati sors u jibqgħu barra mit-totali tal-fluss tal-flus. Il-korrezzjonijiet jitqiesu fid-data tal-korrezzjoni.",
+      "Agħżel totali ta' munita biex tiffiltra <strong>Entrati sors</strong>, imbagħad iftaħ entrata biex tara d-dettalji tagħha. It-totali konvertiti jużaw rati salvati għad-data eżatta tal-entrata u juru kemm entrati ġew eskluži.",
+      "Taħt <strong>Esportazzjoni għall-kontabbli</strong>, agħżel <strong>Iffriża l-esportazzjoni</strong>. Niżżel CSV jew JSON ħdejn it-timestamp salvat. Biex tniżżel l-istess dejta aktar tard, erġa' iftaħ l-istess perjodu u uża l-esportazzjoni salvata. Din l-esportazzjoni hija kopja fissa tar-rekords tal-flus għall-perjodu magħżul."
+    ],
+    "after": [
+      "L-esportazzjoni tinkludi dettalji tad-dikjarazzjonijiet bankarji li jispiċċaw fil-perjodu magħżul u links għall-oriġinali tagħhom. Tinkludi wkoll il-krediti u l-fatturi tal-fornituri sad-data tat-tmiem, meta jkunu disponibbli. L-esportazzjoni telenka kwalunkwe taqsima li ma setgħetx tinkludi. Biex tniżżel esportazzjoni salvata li fiha krediti, għandek bżonn aċċess għal dawk ir-rekords."
+    ]
+  },
+  "financeReporting": {
+    "title": "Issettja preferenzi tar-rapportar u r-rati tal-kambju",
+    "steps": [
+      "Fi <strong>Finanzi</strong> › <strong>Preferenzi</strong>, issettja munita tar-rapportar, żona taż-żmien u l-bidu tas-sena finanzjarja.",
       "Biex tissalva rata tal-kambju, agħżel <strong>Żid rata tal-kambju</strong> fi <strong>Preferenzi</strong>. Daħħal il-munitajiet tas-sors u tad-destinazzjoni, id-data tar-rata, ir-rata u s-sors. Uża <strong>Ikkoreġi r-rata</strong> biex tissostitwixxi valur salvat. Il-verżjonijiet preċedenti tiegħu jibqgħu fl-istorja.",
       "Uża <strong>Ara minn qabel il-konverżjoni</strong> biex tiċċekkja par ta' munitajiet, data u ammont. Nessie jikkonverti biss meta rata salvata taqbel mad-direzzjoni u mad-data. L-ammont oriġinali u l-munita oriġinali jibqgħu kif irreġistrati."
     ]

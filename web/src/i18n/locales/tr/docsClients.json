@@ -9,9 +9,13 @@
       "<financeAccounts>Hesapları gözden geçirin ve işlemleri düzeltin</financeAccounts>",
       "<financeCategories>İşlemleri kategorilere ayırma ve etiketleme</financeCategories>",
       "<financeReceipts>Bir gider makbuzunu dosyalayın ve kaydedin</financeReceipts>",
+      "<financeReceiptMatching>Makbuzu kaydedilmiş bir gidere bağlayın</financeReceiptMatching>",
+      "<financeSupplierBills>Tedarikçi faturalarını ve ödemelerini izleyin</financeSupplierBills>",
       "<financeBank>Bir banka ekstresinin mutabakatını yapın</financeBank>",
+      "<financeTemplates>İşlem ve transfer şablonlarını yeniden kullanın</financeTemplates>",
       "<financeSchedules>Yinelenen bir kaydı planlayın</financeSchedules>",
-      "<financeReporting>Toplamları gözden geçirme ve raporlama tercihlerini ayarlama</financeReporting>",
+      "<financeCashReports>Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun</financeCashReports>",
+      "<financeReporting>Raporlama tercihlerini ve döviz kurlarını ayarlayın</financeReporting>",
       "<financeInvoices>Bir fatura veya kredi notu hazırlayın ve düzenleyin</financeInvoices>",
       "<financePayments>Ödemeleri uygulama ve itirazlı faturaları izleme</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün PDF, JPEG veya PNG dosyasını ekleyin (en fazla 5 MiB). Makbuzda gösterilen tutarı ve para birimini girin.",
       "Kaydedilmiş makbuzu açın ve <strong>Gideri kaydet</strong> seçeneğini seçin. Makbuzun para birimindeki etkin bir hesabı seçin ve gerçek ödeme tarihini girin. Özgün dosyayı makbuzdan indirebilirsiniz.",
       "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır."
+    ],
+    "after": [
+      "Kaydedilmemiş bir makbuzu kalemlerine ayırmak için <strong>Kalemler</strong> bölümünü açın ve <strong>Makbuz kalemi ekle</strong> ya da <strong>Kalemleri düzenle</strong> seçeneğini seçin. Makbuzu kaydetmeden veya bağlamadan önce kalemlerin toplamının kaydedilmiş makbuz tutarına eşit olduğunu kontrol edin. Aynı dosya zaten saklanmışsa, özgün dosyayı açmak ve ayrıntılarını kontrol etmek için <strong>Saklanan makbuzu aç</strong> seçeneğini seçin."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Makbuzu kaydedilmiş bir gidere bağlayın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünde, kaydedilmiş ama henüz işlenmemiş bir makbuzu açın ve <strong>Mevcut bir gideri bul</strong> seçeneğini seçin. Ayrıca <strong>İşlemler</strong> bölümündeki bir çıkan gider kaydından başlayıp <strong>Makbuz bul</strong> seçeneğini seçebilirsiniz.",
+      "Eşleşen kaydı seçin ve <strong>Makbuzu bağla</strong> seçeneğini seçin. Tutar ve para birimi uyuşmalıdır. Her iki kayıt da bir tedarikçi belirtiyorsa, tedarikçi aynı olmalıdır. Orijinal dosya makbuzda kalır ve gider, bakiyesini ve banka eşleşmesini korur.",
+      "Bağlantıyı düzeltmek için makbuzu açın, <strong>Makbuz bağlantısını kaldır</strong> seçeneğini seçin ve bir neden girin. Gerekirse ardından başka bir gider seçin. Kapalı bir dönem için önce <strong>Banka mutabakatı</strong> bölümünde o dönemi yeniden açın."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Tedarikçi faturalarını ve ödemelerini izleyin",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Tedarikçiler</strong> bölümünü açın, tedarikçiyi seçin ve <strong>Faturayı kaydet</strong> seçeneğini kullanın. Fatura ayrıntılarını girin ve kaydedin. Orijinali faturayla birlikte saklamak için, aynı tutar ve para birimine sahip, işlenmemiş bir <strong>Kaynak makbuz</strong> seçin. Bu makbuz aynı tedarikçiyi belirtmeli veya tedarikçi alanı boş olmalıdır. Orijinali indirmek için kaynak makbuzu açın.",
+      "Kaydedilmiş faturayı <strong>Tedarikçi faturaları</strong> bölümünde açın. Ödemeniz gereken tutarı azaltmak için <strong>Tedarikçi kredisi kaydet</strong> seçeneğini seçin ve kalan tutarı aşmayacak bir kredi girin. Zaten ödediğiniz bir tutar için <strong>Yapılmış ödemeyi kaydet</strong> seçeneğini seçin ve faturanın para biriminde etkin bir hesap seçin. Kısmi ödeme de kaydedebilirsiniz. Kaydetme işlemi, çıkan bir nakit kaydı ekler.",
+      "Bir ödeme kaydını düzeltmek için önce nakit kaydındaki banka eşleşmesini kaldırın. Tedarikçi faturasında <strong>Ödeme kaydını ters çevir</strong> seçeneğini seçin, bir neden girin ve açık bir dönemdeki bir tarihi kullanın. Ödeme ve düzeltme, fatura geçmişinde kalır."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Bitiş tarihine kadar tüm satırlar ve işlemler eşleşip bakiyeler uyuştuğunda <strong>Ekstreyi kapat</strong> seçeneğini seçin. Düzeltme yapmak için en son kapatılmış ekstrede <strong>Ekstreyi yeniden aç</strong> seçeneğini kullanın ve bir neden girin. Geçmişini inceleyebilir ve saklanan özgün dosyayı indirebilirsiniz."
     ]
   },
+  "financeTemplates": {
+    "title": "İşlem ve transfer şablonlarını yeniden kullanın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>İşlemler</strong> bölümünde <strong>İşlem şablonları</strong> seçeneğini açın ve <strong>Yeni şablon</strong> seçeneğini seçin. Gelir, gider veya transfer seçin. Yeniden kullanmak istediğiniz varsayılan değerlerle birlikte hesabı ve açıklamayı kaydedin. Transfer için hedef hesabı seçin.",
+      "Bu varsayılan değerlerle yeni bir kayıt açmak için <strong>Şablonu kullan</strong> seçeneğini seçin. Kaydetmeden önce tarihi ve gerçek tutarları kontrol edin. Farklı para birimleri arasındaki bir transferde, hedef para biriminde <strong>Alınan tutar</strong> girin. İsteğe bağlı <strong>Transfer ücreti</strong> ayrıca bir gider olarak kaydedilir.",
+      "Bir transferi zamanlanmış olarak tekrarlamak için <strong>Planlanmış kayıtlar</strong> › <strong>Yeni plan</strong> bölümünü açın ve <strong>Planlanmış işlem türü</strong> altında <strong>Transfer</strong> seçeneğini seçin. Tekrarlama sıklığını ayarlayın. Tarih geldiğinde <strong>Kaydı işle</strong> seçeneğini seçin ve kaydetmeden önce ayrıntıları kontrol edin."
+    ],
+    "after": [
+      "Finans menüsünden de <strong>İşlem şablonları</strong>nı açabilirsiniz. Kayıtlı bir şablonu açıp varsayılanlarını değiştirmek için <strong>Şablonu düzenle</strong>yi, kullanılabilir şablonlar listesinden kaldırmak için <strong>Şablonu arşivle</strong>yi seçin."
+    ]
+  },
   "financeSchedules": {
     "title": "Yinelenen bir kaydı planlayın",
     "steps": [
@@ -56,10 +90,22 @@
       "Bir kayıt zamanı geldiğinde, kaydı işlemek için <strong>Kaydı işle</strong> seçeneğini seçin ve gerçek tutarı ve açıklamayı onaylayın. Kaydı atlamak için <strong>Kaydı atla</strong> seçeneğini seçin. Gelecekteki kayıtları düzenlemek, planı duraklatmak, sürdürmek veya iptal etmek için plan denetimlerini kullanın. Sürdürdüğünüzde, kaçırılan tarihleri gözden geçirmek mi yoksa atlamak mı istediğinizi seçin."
     ]
   },
-  "financeReporting": {
-    "title": "Toplamları gözden geçirme ve raporlama tercihlerini ayarlama",
+  "financeCashReports": {
+    "title": "Nakit raporlarını gözden geçirin ve muhasebeci dışa aktarımını dondurun",
     "steps": [
-      "<strong>Finans</strong> › <strong>Raporlar</strong> bölümünü açarak kaydedilen nakit hareketlerini para birimine göre gözden geçirin. <strong>Tercihler</strong> bölümünde raporlama para birimini, saat dilimini ve mali yılın başlangıcını ayarlayabilirsiniz.",
+      "<strong>Finans</strong> bölümünde <strong>Nakit bakiyeleri</strong> seçeneğini bulun ve <strong>Raporlar</strong> seçeneğini seçin. <strong>Başlangıç</strong> ve <strong>Bitiş</strong> tarihlerini ayarlayın, isterseniz bir raporlama para birimi seçin ve <strong>Dönemi uygula</strong> seçeneğini seçin.",
+      "Bitiş tarihine kadar hesap bakiyelerini kontrol edin. Arşivlenmiş hesaplar dahildir. <strong>Nakit akışı</strong>, her orijinal para biriminde tahsilatları, ödemeleri ve net hareketi gösterir. Transferler kaynak kayıtlarda görünür ve nakit akışı toplamlarının dışında kalır. Düzeltmeler, düzeltme tarihinde dikkate alınır.",
+      "<strong>Kaynak kayıtlar</strong> listesini filtrelemek için bir para birimi toplamını seçin ve ayrıntılarını görmek için bir kaydı açın. Çevrilmiş toplamlar, kaydın tam tarihi için kaydedilmiş kurları kullanır ve kaç kaydın dışarıda bırakıldığını gösterir.",
+      "<strong>Muhasebeci dışa aktarımı</strong> altında <strong>Dışa aktarımı dondur</strong> seçeneğini seçin. Kaydedilmiş zaman damgasının yanındaki CSV veya JSON dosyasını indirin. Aynı verileri daha sonra indirmek için aynı dönemi yeniden açın ve kaydedilmiş dışa aktarımı kullanın. Dışa aktarım, seçili dönemin nakit kayıtlarını içerir."
+    ],
+    "after": [
+      "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir."
+    ]
+  },
+  "financeReporting": {
+    "title": "Raporlama tercihlerini ve döviz kurlarını ayarlayın",
+    "steps": [
+      "<strong>Finans</strong> › <strong>Tercihler</strong> bölümünde bir raporlama para birimi, saat dilimi ve mali yılın başlangıcını ayarlayın.",
       "Bir kur kaydetmek için <strong>Tercihler</strong> bölümünde <strong>Kur ekle</strong> seçeneğini seçin. Kaynak ve hedef para birimlerini, kur tarihini, kuru ve kaynağı girin. Kaydedilmiş bir değeri değiştirmek için <strong>Kuru düzelt</strong> seçeneğini kullanın. Önceki sürümler geçmişte kalır.",
       "Bir para birimi çiftini, tarihi ve tutarı kontrol etmek için <strong>Dönüşümü önizle</strong> seçeneğini kullanın. Nessie, dönüşümü yalnızca kayıtlı bir kur o yön ve tarih için eşleştiğinde yapar. Özgün tutar ve para birimi kaydedildiği gibi kalır."
     ]

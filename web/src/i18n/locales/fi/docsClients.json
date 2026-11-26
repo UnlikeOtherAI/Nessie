@@ -9,9 +9,13 @@
       "<financeAccounts>Tarkista tilit ja korjaa tapahtumat</financeAccounts>",
       "<financeCategories>Tapahtumien luokittelu ja tunnisteet</financeCategories>",
       "<financeReceipts>Arkistoi ja kirjaa menokuitti</financeReceipts>",
+      "<financeReceiptMatching>Liitä kuitti kirjattuun menoon</financeReceiptMatching>",
+      "<financeSupplierBills>Seuraa toimittajalaskuja ja maksuja</financeSupplierBills>",
       "<financeBank>Täsmäytä pankkitiliote</financeBank>",
+      "<financeTemplates>Käytä tapahtuma- ja siirtopohjia uudelleen</financeTemplates>",
       "<financeSchedules>Ajasta toistuva kirjaus</financeSchedules>",
-      "<financeReporting>Tarkista yhteenvedot ja määritä raportointiasetukset</financeReporting>",
+      "<financeCashReports>Tarkista kassaraportit ja lukitse kirjanpitäjän vienti</financeCashReports>",
+      "<financeReporting>Määritä raportointiasetukset ja valuuttakurssit</financeReporting>",
       "<financeInvoices>Valmistele ja anna lasku tai hyvityslasku</financeInvoices>",
       "<financePayments>Kohdista maksut ja seuraa reklamoituja laskuja</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong>. Lisää tarvittaessa toimittaja, valitse sitten <strong>Lisää kuitti</strong> ja liitä alkuperäinen PDF, JPEG tai PNG enintään 5 MiB:n kokoisena. Anna kuitissa näkyvä summa ja valuutta.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse aktiivinen tili, jonka valuutta on kuitin valuutta, ja anna todellinen maksupäivä. Voit ladata alkuperäisen kuitista.",
       "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>."
+    ],
+    "after": [
+      "Jos haluat eritellä kirjaamattoman kuitin, avaa <strong>Rivierät</strong> ja valitse <strong>Lisää kuittirivi</strong> tai <strong>Muokkaa rivejä</strong>. Tarkista ennen kuitin kirjaamista tai linkittämistä, että rivien summa vastaa tallennetun kuitin summaa. Jos sama tiedosto on jo arkistoitu, valitse <strong>Avaa arkistoitu kuitti</strong> ja tarkista alkuperäisen kuitin tiedot."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Liitä kuitti kirjattuun menoon",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Kuitit</strong> -kohdasta tallennettu, kirjaamaton kuitti ja valitse <strong>Etsi olemassa oleva meno</strong>. Voit myös aloittaa <strong>Tapahtumat</strong>-kohdan lähtevästä menosta ja valita <strong>Etsi kuitti</strong>.",
+      "Valitse vastaava tietue ja valitse <strong>Liitä kuitti</strong>. Summan ja valuutan on täsmättävä. Jos molemmissa tietueissa on toimittaja, sen on oltava sama. Alkuperäinen tiedosto säilyy kuitilla, ja menon saldo ja pankkivastaavuus pysyvät ennallaan.",
+      "Voit korjata liitoksen avaamalla kuitin, valitsemalla <strong>Poista kuitin liitos</strong> ja antamalla syyn. Valitse tarvittaessa toinen meno. Suljetun jakson osalta avaa jakso ensin uudelleen kohdassa <strong>Pankkitilien täsmäytys</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Seuraa toimittajalaskuja ja maksuja",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Toimittajat</strong>, valitse toimittaja ja käytä <strong>Tallenna lasku</strong> -toimintoa. Syötä laskun tiedot ja tallenna. Jos haluat säilyttää alkuperäisen laskun laskun yhteydessä, valitse kirjaamaton <strong>Lähdekuitti</strong>, jonka summa ja valuutta ovat samat. Sen on nimettävä sama toimittaja tai toimittajakenttä on tyhjä. Avaa lähdekuitti ladataksesi alkuperäisen.",
+      "Avaa tallennettu lasku kohdassa <strong>Toimittajalaskut</strong>. Pienentääksesi maksettavaa summaa valitse <strong>Kirjaa toimittajahyvitys</strong> ja syötä hyvitys enintään avoimen määrän suuruisena. Jo maksetuille summille valitse <strong>Kirjaa tehty maksu</strong> ja valitse aktiivinen tili laskun valuutassa. Voit kirjata osittaisen maksun. Tallennus lisää lähtevän kassakirjauksen.",
+      "Maksukirjauksen korjaamiseksi poista ensin kassakirjauksen mahdollinen pankkivastaavuus. Valitse toimittajalaskussa <strong>Kirjaa maksun peruutus</strong>, anna syy ja käytä päivämäärää avoimella jaksolla. Alkuperäinen maksu ja peruutus säilyvät laskun historiassa."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Valitse <strong>Sulje tiliote</strong>, kun kaikki rivit ja loppupäivään asti olevat tapahtumat on yhdistetty ja saldot täsmäävät. Korjataksesi virheen käytä viimeksi suljetulle tiliotteelle kohtaa <strong>Avaa tiliote uudelleen</strong> ja anna syy. Voit tarkastella sen historiaa ja ladata säilytetyn alkuperäisen tiedoston."
     ]
   },
+  "financeTemplates": {
+    "title": "Käytä tapahtuma- ja siirtopohjia uudelleen",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Tapahtumat</strong>-kohdassa <strong>Tapahtumapohjat</strong> ja valitse <strong>Uusi pohja</strong>. Valitse tulo, meno tai siirto. Tallenna tili ja kuvaus sekä haluamasi oletusarvot. Siirron kohdalla valitse kohdetili.",
+      "Valitse <strong>Käytä pohjaa</strong> avataksesi uuden kirjauksen näillä oletusarvoilla. Tarkista päivämäärä ja todelliset summat ennen kirjaamista. Valuuttojen välisessä siirrossa syötä <strong>Vastaanotettu määrä</strong> kohdevaluutassa. Valinnainen <strong>Siirtomaksu</strong> kirjataan erillisenä menona.",
+      "Toistaaksesi siirron aikataulun mukaan avaa <strong>Ajastetut kirjaukset</strong> › <strong>Uusi aikataulu</strong> ja valitse <strong>Siirto</strong> kohdassa <strong>Ajastetun tapahtuman tyyppi</strong>. Aseta toistuvuus. Kun päivämäärä on tullut, valitse <strong>Kirjaa tapahtuma</strong> ja tarkista tiedot ennen kirjaamista."
+    ],
+    "after": [
+      "Voit myös avata <strong>Tapahtumamallit</strong> Talous-valikosta. Avaa tallennettu malli ja valitse <strong>Muokkaa mallia</strong>, jos haluat muuttaa sen oletusasetuksia, tai <strong>Arkistoi malli</strong>, jos haluat poistaa sen käytettävissä olevien mallien luettelosta."
+    ]
+  },
   "financeSchedules": {
     "title": "Ajasta toistuva kirjaus",
     "steps": [
@@ -56,10 +90,22 @@
       "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät."
     ]
   },
-  "financeReporting": {
-    "title": "Tarkista yhteenvedot ja määritä raportointiasetukset",
+  "financeCashReports": {
+    "title": "Tarkista kassaraportit ja lukitse kirjanpitäjän vienti",
     "steps": [
-      "Avaa <strong>Talous</strong> › <strong>Raportit</strong> nähdäksesi kirjatut rahavirrat valuutoittain. Kohdassa <strong>Asetukset</strong> voit määrittää raportointivaluutan, aikavyöhykkeen ja tilikauden alkamispäivän.",
+      "Avaa <strong>Talous</strong>-kohdasta <strong>Kassasaldot</strong> ja valitse <strong>Raportit</strong>. Aseta <strong>Alkaen</strong> ja <strong>Päättyen</strong>, valitse halutessasi raportointivaluutta ja valitse <strong>Käytä jaksoa</strong>.",
+      "Tarkista tilien saldot päättymispäivään asti, mukaan lukien arkistoidut tilit. <strong>Kassavirta</strong> näyttää kassaan tulleet ja kassasta maksetut summat sekä nettomuutoksen kunkin alkuperäisen valuutan mukaan. Siirrot näkyvät lähdekirjauksissa, mutta eivät kassavirran yhteissummissa. Korjaukset huomioidaan korjauspäivänä.",
+      "Valitse valuuttasumma suodattaaksesi <strong>Lähdekirjaukset</strong>-listan ja avaa kirjaus nähdäksesi sen tiedot. Muunnetut summat käyttävät kunkin kirjauksen päivämäärän tallennettuja valuuttakursseja ja näyttävät, kuinka monta kirjausta jätettiin pois.",
+      "Valitse kohdasta <strong>Kirjanpitäjän vienti</strong> <strong>Lukitse vienti</strong>. Lataa CSV- tai JSON-tiedosto tallennetun aikaleiman vierestä. Saadaksesi saman datan myöhemmin, avaa sama jakso uudelleen ja käytä tallennettua vientiä. Vienti kattaa valitun jakson kassatietueet."
+    ],
+    "after": [
+      "Vienti sisältää valitulla jaksolla päättyvien pankkitiliotteiden tiedot ja linkit niiden alkuperäiskappaleisiin. Se sisältää saatavat ja toimittajalaskut loppupäivään asti, jos ne ovat saatavilla. Vienti luettelee kaikki osiot, joita se ei voinut sisällyttää. Tallennetun viennin lataaminen, joka sisältää saatavat, edellyttää pääsyä näihin tietueisiin."
+    ]
+  },
+  "financeReporting": {
+    "title": "Määritä raportointiasetukset ja valuuttakurssit",
+    "steps": [
+      "Avaa <strong>Talous</strong> › <strong>Asetukset</strong> ja aseta raportointivaluutta, aikavyöhyke ja tilikauden alkamispäivä.",
       "Tallentaaksesi valuuttakurssin, valitse <strong>Lisää valuuttakurssi</strong> kohdasta <strong>Asetukset</strong>. Syötä lähde- ja kohdevaluutta, kurssin päivämäärä, kurssi ja lähde. Korvaa tallennettu arvo valitsemalla <strong>Korjaa kurssi</strong>. Aiemmat versiot säilyvät historiassa.",
       "Tarkista valuuttapari, päivämäärä ja summa valitsemalla <strong>Esikatsele muunnos</strong>. Nessie muuntaa summan vain, kun tallennettu kurssi vastaa tätä suuntaa ja päivämäärää. Alkuperäinen summa ja valuutta säilyvät kirjatussa muodossa."
     ]

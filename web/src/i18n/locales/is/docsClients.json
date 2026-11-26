@@ -9,9 +9,13 @@
       "<financeAccounts>Yfirfara reikninga og leiðrétta færslur</financeAccounts>",
       "<financeCategories>Flokkið og merkið færslur</financeCategories>",
       "<financeReceipts>Skrá og bóka kostnaðarkvittun</financeReceipts>",
+      "<financeReceiptMatching>Tengja kvittun við skráð útgjald</financeReceiptMatching>",
+      "<financeSupplierBills>Fylgjast með reikningum og greiðslum birgja</financeSupplierBills>",
       "<financeBank>Afstemma bankayfirlit</financeBank>",
+      "<financeTemplates>Endurnýta sniðmát fyrir hreyfingar og millifærslur</financeTemplates>",
       "<financeSchedules>Skipuleggja endurtekna færslu</financeSchedules>",
-      "<financeReporting>Yfirfarið samtölur og stillið skýrslustillingar</financeReporting>",
+      "<financeCashReports>Yfirfara sjóðskýrslur og frysta útflutning fyrir bókara</financeCashReports>",
+      "<financeReporting>Stilla skýrslustillingar og gengi</financeReporting>",
       "<financeInvoices>Undirbúa og gefa út reikning eða kreditreikning</financeInvoices>",
       "<financePayments>Skráið greiðslur og fylgist með umdeildum reikningum</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega PDF-, JPEG- eða PNG-skrá, allt að 5 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni.",
       "Opnið vistuðu kvittunina og veljið <strong>Skrá kostnað</strong>. Veljið virkan reikning í gjaldmiðli kvittunarinnar og skráið raunverulega greiðsludagsetningu. Þið getið sótt upprunalegu kvittunina úr henni.",
       "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>."
+    ],
+    "after": [
+      "Til að sundurliða kvittun sem ekki hefur verið bókuð, opnið <strong>Línuliðir</strong> og veljið <strong>Bæta við kvittunarlínu</strong> eða <strong>Breyta línum</strong>. Athugið hvort línurnar gefi samtals upphæð vistuðu kvittunarinnar áður en hún er skráð eða tengd. Ef sama skrá var þegar vistuð, veljið <strong>Opna vistaða kvittun</strong> til að opna frumritið og yfirfara upplýsingar þess."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Tengja kvittun við skráð útgjald",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Kvittanir</strong>, opnið vistaða kvittun sem ekki hefur verið bókfærð og veljið <strong>Finna fyrirliggjandi útgjald</strong>. Þið getið líka byrjað á útgjaldi í <strong>Hreyfingar</strong> og valið <strong>Finna kvittun</strong>.",
+      "Veljið samsvarandi færslu og smellið á <strong>Tengja kvittun</strong>. Upphæð og gjaldmiðill verða að stemma. Ef báðar færslur tilgreina birgja, verður það að vera sami birgir. Upprunalega skráin helst á kvittuninni og útgjaldið heldur stöðu sinni og bankasamsvörun.",
+      "Til að leiðrétta tengingu, opnið kvittunina, veljið <strong>Aftengja kvittun</strong> og gefið upp ástæðu. Veljið síðan annað útgjald ef þörf krefur. Fyrir lokað tímabil þarf fyrst að opna það aftur í <strong>Bankaafstemming</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Fylgjast með reikningum og greiðslum birgja",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Birgjar</strong>, veljið birgjann og notið <strong>Vista reikning</strong>. Sláið inn upplýsingar reikningsins og vistið. Til að geyma frumritið með reikningnum, veljið óbókfærða <strong>Upprunakvittun</strong> með sömu upphæð og gjaldmiðli. Hún verður að tilgreina sama birgja eða hafa birgja auðan. Opnið upprunakvittunina til að sækja frumritið.",
+      "Opnið vistaðan reikninginn í <strong>Reikningar birgja</strong>. Til að lækka það sem þið skuldið, veljið <strong>Skrá inneign birgja</strong> og sláið inn inneign sem er mest upp í útistandandi fjárhæð. Fyrir greiðslu sem þegar hefur verið innt af hendi, veljið <strong>Skrá greiðslu sem þegar hefur verið innt af hendi</strong> og veljið virkan reikning í gjaldmiðli reikningsins. Þið getið skráð hlutagreiðslu. Með vistun bætist við útgreiðslufærsla í sjóði.",
+      "Til að leiðrétta greiðsluskráningu, fjarlægið fyrst bankasamsvörun af sjóðfærslunni. Í reikningi birgjans veljið <strong>Mótfæra greiðsluskráningu</strong>, sláið inn ástæðu og notið dagsetningu í opnu tímabili. Greiðslan og leiðréttingin haldast í feril reikningsins."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Veljið <strong>Loka yfirliti</strong> þegar allar línur og færslur fram til lokadagsetningar eru paraðar og stöðurnar stemma. Til að gera leiðréttingu skal nota <strong>Opna yfirlit aftur</strong> á síðasta lokaða yfirlitinu og skrá ástæðu. Þið getið skoðað söguna og sótt varðveitta upprunalega skrá."
     ]
   },
+  "financeTemplates": {
+    "title": "Endurnýta sniðmát fyrir hreyfingar og millifærslur",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Hreyfingar</strong>, opnið <strong>Sniðmát fyrir hreyfingar</strong> og veljið <strong>Nýtt sniðmát</strong>. Veljið tekjur, útgjöld eða millifærslu. Vistið reikning og lýsingu, ásamt sjálfgefnum gildum sem þið viljið endurnýta. Fyrir millifærslu veljið móttökureikning.",
+      "Veljið <strong>Nota sniðmát</strong> til að opna nýja færslu með þessum sjálfgefnu gildum. Yfirfarið dagsetningu og raunverulegar fjárhæðir áður en þið skráið hana. Fyrir millifærslu milli gjaldmiðla, sláið inn <strong>Móttekin fjárhæð</strong> í gjaldmiðli móttökureiknings. Valfrjálst <strong>Millifærslugjald</strong> er skráð sérstaklega sem útgjald.",
+      "Til að endurtaka millifærslu samkvæmt áætlun, opnið <strong>Áætlaðar færslur</strong> › <strong>Ný áætlun</strong> og veljið <strong>Millifærsla</strong> undir <strong>Tegund áætlaðrar hreyfingar</strong>. Stillið endurtekningu. Þegar dagsetningin er komin, veljið <strong>Skrá færslu</strong> og yfirfarið upplýsingarnar áður en þið skráið hana."
+    ],
+    "after": [
+      "Þú getur einnig opnað <strong>Færslusniðmát</strong> úr aðalvalmyndinni. Opnaðu vistað sniðmát og veldu <strong>Breyta sniðmáti</strong> til að breyta sjálfgefnum stillingum þess, eða <strong>Setja sniðmát í geymslu</strong> til að fjarlægja það af lista yfir tiltæk sniðmát."
+    ]
+  },
   "financeSchedules": {
     "title": "Skipuleggja endurtekna færslu",
     "steps": [
@@ -56,10 +90,22 @@
       "Þegar færsla er á gjalddaga veljið <strong>Skrá færslu</strong> og staðfestið raunverulega upphæð og lýsingu til að bóka hana, eða veljið <strong>Sleppa færslu</strong>. Notið stýringar áætlunarinnar til að breyta komandi færslum, gera hlé á, halda áfram eða hætta við áætlunina. Þegar þið haldið áfram veljið þið hvort yfirfara eigi eða sleppa dagsetningum sem misstust."
     ]
   },
-  "financeReporting": {
-    "title": "Yfirfarið samtölur og stillið skýrslustillingar",
+  "financeCashReports": {
+    "title": "Yfirfara sjóðskýrslur og frysta útflutning fyrir bókara",
     "steps": [
-      "Opnið <strong>Fjármál</strong> › <strong>Skýrslur</strong> til að yfirfara skráðar peningahreyfingar eftir gjaldmiðli. Í <strong>Stillingar</strong> er hægt að stilla skýrslugjaldmiðil, tímabelti og upphaf fjárhagsárs.",
+      "Í <strong>Fjármál</strong> finnið þið <strong>Sjóðsstaða</strong> og veljið <strong>Skýrslur</strong>. Stillið <strong>Frá</strong> og <strong>Til</strong>, veljið ef vill skýrslugjaldmiðil og veljið <strong>Beita tímabili</strong>.",
+      "Yfirfarið stöðu reikninga fram að lokadagsetningu, þar með talið óvirkra reikninga. <strong>Sjóðstreymi</strong> sýnir innborganir, útborganir og hreina hreyfingu í hverjum upprunalegum gjaldmiðli. Millifærslur birtast í upprunafærslum og eru ekki taldar með í samtölum sjóðstreymis. Leiðréttingar teljast á dagsetningu leiðréttingarinnar.",
+      "Veljið samtölu fyrir gjaldmiðil til að sía <strong>Upprunafærslur</strong> og opnið síðan færslu til að sjá upplýsingar hennar. Umreiknaðar samtölur nota vistuð gengi fyrir nákvæma dagsetningu færslunnar og sýna hversu margar færslur voru undanskildar.",
+      "Undir <strong>Útflutningur fyrir bókara</strong> veljið <strong>Frysta útflutning</strong>. Þetta er frosið afrit. Sækið CSV eða JSON við vistaða tímastimpilinn. Til að sækja sömu gögn síðar, opnið sama tímabil aftur og notið vistaða útflutninginn. Útflutningurinn nær yfir sjóðsfærslur fyrir valið tímabil."
+    ],
+    "after": [
+      "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum."
+    ]
+  },
+  "financeReporting": {
+    "title": "Stilla skýrslustillingar og gengi",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Stillingar</strong>, stillið skýrslugjaldmiðil, tímabelti og upphaf reikningsárs.",
       "Til að vista gengi skal velja <strong>Bæta við gengi</strong> í <strong>Stillingar</strong>. Slá inn uppruna- og markgjaldmiðil, gengisdagsetningu, gengi og heimild. Notið <strong>Leiðrétta gengi</strong> til að skipta út vistuðu gildi. Fyrri útgáfur haldast í sögu.",
       "Notið <strong>Forskoða umreikning</strong> til að athuga gjaldmiðlapar, dagsetningu og fjárhæð. Nessie umreiknar aðeins þegar vistað gengi passar við þessa stefnu og dagsetningu. Upphaflega fjárhæðin og gjaldmiðillinn haldast eins og þeir voru skráðir."
     ]
