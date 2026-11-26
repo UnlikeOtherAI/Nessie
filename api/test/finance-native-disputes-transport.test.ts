@@ -63,6 +63,14 @@ dbTest('dispute routes require independent admission, a finalized original and t
   assert.equal(current.headers['cache-control'], 'private, no-store')
   assert.equal(FinanceNativeDisputePrefixSchema.parse(current.json().data).invoices[0]?.disputedGross.amount, '0.00')
   assert.equal((await f.query('&throughSequence=' + f.prepared.receipt.sequence)).statusCode, 404)
+  const selectedActor = f.state.actor
+  try {
+    // Keep the genuine admitted human carrier while modeling a request with no selected team.
+    f.state.actor = { ...selectedActor, tenant: { organizationId: selectedActor.tenant.organizationId } }
+    const unselected = await f.query()
+    assert.equal(unselected.statusCode, 404)
+    assert.equal(unselected.json().error.code, 'FINANCE_NATIVE_SCOPE_NOT_FOUND')
+  } finally { f.state.actor = selectedActor }
   const siblingLedger = await f.prisma.financeNativeLedger.create({ data: { id: randomUUID(),
     organizationId: f.org.id, teamId: f.sibling.id } })
   const foreign = await f.app.inject(f.path + '?ledgerId=' + siblingLedger.id)
