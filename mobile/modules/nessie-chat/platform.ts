@@ -7,7 +7,12 @@ type ChatModule = {
   retire(owner: string): void
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
+  configureNativeHome?(apiOrigin: string, callbackUrl: string): void
+  presentMore?(request: string, palette: Record<string, string>): void
+  openNativeHome?(path: string): void
+  addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
 }
+export type NativeMoreEvent = { type: 'select'; id: string } | { type: 'order'; ids: string[] }
 export const getChatModule = () => Platform.OS === 'ios' && !Platform.isPad
   ? requireOptionalNativeModule<ChatModule>('NessieChat') : null
 export const getChatScreen = loadNativeChatView
