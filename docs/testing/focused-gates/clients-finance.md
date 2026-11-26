@@ -4,7 +4,8 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
-| test:finance-cash --filter=@nessie/api | Live cash book and [expense receipt lifecycle](../finance-cash-receipts.md) |
+| test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates and frozen period reports |
+| test:finance-cash --filter=@nessie/admin | Shared view models for scheduled entries, supplier bills and period reports |
 | test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, bounded source evidence, receipts, CAS, tombstones and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/admin | Render-free exact draft input, provenance, restore scope and immutable attempt cases |
@@ -17,19 +18,17 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:ui:finance-books --filter=@nessie/admin | Local-only books declaration, private metadata, request-start expiry and retirement; never CI |
 | test:finance-native-savepoints --filter=@nessie/api | Focused complete-action released-savepoint repair against all candidates; other ledger cases deliberately excluded by name pending full fixture integration |
 | test:finance-native-core --filter=@nessie/schemas --filter=@nessie/api | Strict full-reviewed-facts commitments, native issuer/series, original recovery, immutable legal evidence and canonical authority races; see [native core](../finance-native-core.md) |
-| test:finance-cash --filter=@nessie/api | Saved team accounts and movements, exact currency and booked dates, concurrent transfer reversal, archive and reactivate, statement links and original receipt retention |
 | test:finance-native-read --filter=@nessie/api | Selected-team point-in-time readers, historical balances/capacities and explicit schedule coverage; see [native readers](../finance-native-read.md) |
 | test:finance-native-disclosure --filter=@nessie/schemas --filter=@nessie/runtime --filter=@nessie/worker --filter=@nessie/api | Exact native source/sink/authority lineage and held-delivery PostgreSQL cases; worker before API; see [native disclosure](../finance-native-disclosure.md) |
 | test:finance-native-policy --filter=@nessie/api --filter=@nessie/admin | Native valid-pair discovery, canonical selected-team policy, actual route/DB and render-free form cases |
 | test:ui:finance-native-policy --filter=@nessie/admin | Local-only Access rules native dialog, exact payload, reset/retry and team-retirement cases; never CI; see [native policies](../finance-native-policy.md) |
 | test:finance-native-access --filter=@nessie/api | Independent native resource actions, current human/delegated authority, policy/tool/run and success/error delivery fences; exclusive PostgreSQL required |
 | test:finance-native-rules --filter=@nessie/schemas --filter=@nessie/api | Versioned GB/CZ particulars, exact supported VAT/rounding and full/partial credit refusals; pure admission only |
-| test:finance-native-ledger --filter=@nessie/schemas --filter=@nessie/api | Strict native issuer/document/settlement contracts and isolated PostgreSQL storage invariants; candidate must be executed before canonical migration installation |
+| test:finance-native-ledger --filter=@nessie/schemas --filter=@nessie/api | Issuer, document and settlement contracts, with PostgreSQL checks for frozen documents, balances, operation receipts and competing writers |
 | test:finance-native-render --filter=@nessie/api | Local packaged-font native invoice/credit PDF and printable output, exact input, Unicode, pagination and content-isolation cases; integrated renderer; actual artifacts and delivery verification remain separate |
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
 | test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; computed seeded statistical evidence; live admission, inference and promotion remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |
-| test:finance-cash --filter=@nessie/api --filter=@nessie/admin | Selected-team cash book and [scheduled entry lifecycle](../finance-cash-schedules.md), including exact recurrence, recorded and skipped history, and stale actions |
 | test:crm-profiles --filter=@nessie/api | Existing canonical CRM schema/record/provider regressions, including native policy-aware primary-name search |
 | test:ui:crm-reference-picker --filter=@nessie/admin | Local-only component selection/redaction/revision regressions; never CI |
 
@@ -39,6 +38,13 @@ Use [client references](../clients-finance-reference.md), [capability contracts]
 
 The local headless test:e2e:finance-books command adopts a source-checked admin dev server or starts/stops its own and exercises Xero About → Review ownership → declaration → retirement, plus focused refusals; see [books ownership](../finance-books.md).
 
+The local test:e2e:finance-journey command exercises the normal router with the
+actual Finance routes, signed selected-team admission, PostgreSQL and filesystem
+originals. Start the dedicated companion first. See the
+[Finance journey with PostgreSQL and FileService](../finance-postgres-journey.md).
+Run the admin's `test:e2e:finance-bank` and `test:e2e:finance-payables` for the
+bank and supplier screens at desktop and phone widths.
+
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 
 Authoritative financial readers, supported issuance/provider operations and learned admission are separate gates. A pure calculation or available schema never enables those capabilities. The central [acceptance register](../../plans/2026-11-07-clients-finance/evaluations.md) records product evidence; source/static checks do not complete it.
@@ -46,8 +52,7 @@ Authoritative financial readers, supported issuance/provider operations and lear
 ## Native workflow integration gates
 
 The following uncached tasks build dependencies through Turbo. Export the exclusive DATABASE_URL,
-TZ=UTC and hosted fixture encryption ring. All new suites are authored; registration does not
-claim execution or database coverage.
+TZ=UTC and hosted fixture encryption ring.
 
 | Task | Filters and scope |
 | --- | --- |
@@ -73,12 +78,13 @@ locally only. Browser journeys use test:e2e:finance-native-issuer/documents/acti
 run headless locally and retain matching desktop/phone evidence outside Git. These commands are
 never CI dependencies. Full ledger/storage cases still require test:finance-native-ledger.
 
+Run `test:ui:finance-page-read --filter=@nessie/admin` to check concurrent Finance readers and retirement on team, access, layer and visibility changes.
+
 The core gate also selects finance-native-core-setup-db.test.ts and the case-variant UUID
 waiter regression. Reconciliation must prove a competing immutable namespace; an absent
 receipt never establishes permanent rejection.
 
 The bounded test:finance-native-setup --filter=@nessie/api gate selects core commitment,
 issuer/series, first-setup reconciliation and actual two-waiter UUID/team-scope cases.
-It excludes document/correction writers while their lifecycle protocol is incomplete;
-it does not replace the full core, ledger, authority or finalization gates. Use an
-exclusive migrated clients_finance database with all required candidates installed.
+Run the document, credit, authority and finalization gates separately from setup. Use an
+exclusive clients_finance database with the current Prisma migrations applied.

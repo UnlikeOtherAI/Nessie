@@ -1,4 +1,4 @@
-import { cashPagePath, cashAreaLabel } from '../../../../facades/finance-cash/presentation'
+import { cashAreas, cashPagePath, cashAreaLabel } from '../../../../facades/finance-cash/presentation'
 import { useCashPage } from '../../../../facades/finance-cash/api'
 import { useTranslation } from 'react-i18next'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
@@ -10,6 +10,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
 import { Icon } from '../../../primitives/icons'
 import { FinanceNativeSummary } from './FinanceNativeSummary'
+import { CashOverview } from '../cash/CashReportsWorkspace'
 
 export const FinanceNativeHome = () => {
   const { t } = useTranslation('financeNativeSummary')
@@ -23,14 +24,13 @@ export const FinanceNativeHome = () => {
       <ScreenHeader title={t('title')} leading={<Icon name="credits" size="lg" />} />
       <PageBody>
         {admission.enabled ? <>
-          <FinanceNativeSummary key={admission.identity} home />
+          <CashOverview key={'cash:' + admission.identity} />
+          <FinanceNativeSummary key={'native:' + admission.identity} home />
           <RowList label={t('more')}>
-            {cash.data && cash.canUse() ? <Row title={cashAreaLabel('accounts', finance)} wrapTitle
-              onClick={() => { if (cash.canUse()) void open(cashPagePath('accounts')) }}
-              trailing={<Icon name="chevronRight" size="sm" />} /> : null}
-            {cash.data && cash.canUse() ? <Row title={cashAreaLabel('reconciliation', finance)} wrapTitle
-              onClick={() => { if (cash.canUse()) void open(cashPagePath('reconciliation')) }}
-              trailing={<Icon name="chevronRight" size="sm" />} /> : null}
+            {cash.data && cash.canUse() ? cashAreas.filter(area => area !== 'reports').map(area =>
+              <Row key={area} title={cashAreaLabel(area, finance)} wrapTitle
+                onClick={() => { if (cash.canUse()) void open(cashPagePath(area)) }}
+                trailing={<Icon name="chevronRight" size="sm" />} />) : null}
             {drafts.data && drafts.canUse() ? <Row title={t('drafts')} wrapTitle
               onClick={() => { if (drafts.canUse()) void open('/finance/live/drafts') }}
               trailing={<Icon name="chevronRight" size="sm" />} /> : null}

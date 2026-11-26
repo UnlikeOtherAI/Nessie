@@ -1,4 +1,39 @@
 {
+  "cashReports": {
+    "cashBalances": "Kontostände",
+    "balanceDate": "Bis zum {{date}}",
+    "noAccounts": "Zu diesem Datum sind keine Geldkonten vorhanden.",
+    "period": "Berichtszeitraum",
+    "apply": "Zeitraum anwenden",
+    "reportingCurrency": "Berichtswährung",
+    "originalCurrencies": "Originalwährungen",
+    "receipts": "Einzahlungen",
+    "payments": "Auszahlungen",
+    "transfers": "Umbuchungen",
+    "noActivity": "Für diese Auswahl sind keine Geldbewegungen vorhanden.",
+    "sourceEntries": "Zugrunde liegende Buchungen",
+    "flow": "Art der Geldbewegung",
+    "missing_rate": "Kein Kurs für dieses Datum",
+    "out_of_range": "Betrag überschreitet die Umrechnungsgrenze",
+    "allEntries": "Alle Buchungen",
+    "cashFlow": "Zahlungsströme",
+    "cashFlowHelp": "Umbuchungen erscheinen unter den zugrunde liegenden Buchungen. Korrekturen mindern den ursprünglichen Zahlungsstrom am Tag der Korrektur.",
+    "rateHelp": "Jede Buchung verwendet den gespeicherten Kurs ihres Buchungsdatums. Die umgerechnete Summe enthält Buchungen mit verfügbarem Kurs.",
+    "missingSummary": "Wegen fehlender Kurse von der Umrechnung ausgeschlossene Buchungen ({{count}})",
+    "rangeSummary": "Wegen Überschreitung der Umrechnungsgrenze ausgeschlossene Buchungen ({{count}})",
+    "accountantExport": "Export für die Buchhaltung",
+    "exportHelp": "Speichern Sie für diesen Zeitraum eine feste Kopie der Kontostände, Buchungen, Wechselkurse, Kontoauszugsdaten und Quelllinks. Forderungen und Lieferantenrechnungen erscheinen, wenn Sie darauf zugreifen können. Die Datei listet ausgeschlossene Abschnitte auf.",
+    "freezeExport": "Festen Export speichern",
+    "exportSaved": "Export gespeichert. Wählen Sie CSV oder JSON zum Herunterladen.",
+    "exportRetry": "Der Schlüssel für den erneuten Versuch konnte nicht gespeichert werden. Prüfen Sie, ob der Browser lokalen Speicher zulässt, und versuchen Sie es erneut.",
+    "exportFailed": "Der Export konnte nicht gespeichert oder heruntergeladen werden. Versuchen Sie es erneut.",
+    "recentExports": "Kürzlich gespeicherte Exporte für diesen Zeitraum",
+    "csv": "CSV",
+    "json": "JSON",
+    "downloadcsv": "Am {{date}} gespeicherte CSV-Datei herunterladen",
+    "downloadjson": "Am {{date}} gespeicherte JSON-Datei herunterladen",
+    "invalidPeriod": "Wählen Sie ein Startdatum, das am oder vor dem Enddatum liegt."
+  },
   "cashLabels": {
     "categories": "Kategorien",
     "tags": "Schlagwörter",
@@ -50,6 +85,25 @@
     "manage": "Kategorien und Schlagwörter verwalten"
   },
   "cash": {
+    "templateKind": "Transaktionsart",
+    "scheduleKind": "Art der geplanten Transaktion",
+    "receivedAmount": "Empfangener Betrag",
+    "feeAmount": "Umbuchungsgebühr",
+    "openTransferFee": "Umbuchungsgebühr öffnen",
+    "category": "Kategorie",
+    "receivedAmountHelp": "Geben Sie den tatsächlich auf dem Zielkonto eingegangenen Betrag ein.",
+    "reverseFeeHelp": "Dabei wird auch eine bereits gebuchte Umbuchungsgebühr storniert.",
+    "template": {
+      "use": "Vorlage verwenden",
+      "income": "Einnahme",
+      "expense": "Ausgabe",
+      "transfer": "Umbuchung",
+      "entry": "Transaktion",
+      "empty": "Speichern Sie eine Vorlage, um ihre Transaktionsdaten erneut zu verwenden.",
+      "archived": "Archivierte Vorlage",
+      "unavailableDefaults": "Ein Konto oder eine Kategorie wurde archiviert. Bearbeiten Sie die Vorlage, um sie weiter zu verwenden.",
+      "archiveHelp": "Die Vorlage wird aus der Liste ausgeblendet. Gebuchte Transaktionen bleiben im Kassenbuch."
+    },
     "openStatementLine": "Kontoauszugszeile öffnen",
     "ledger": "Kontobuch",
     "movement": "Buchung",
@@ -73,6 +127,7 @@
     "openReceipt": "Beleg öffnen",
     "openSchedule": "Geplante Buchung öffnen",
     "kind": {
+      "transferFee": "Umbuchungsgebühr",
       "entry": "Buchung",
       "transfer": "Umbuchung",
       "reversal": "Stornobuchung",
@@ -133,6 +188,9 @@
     "unavailable": "Das Kassenbuch ist nicht erreichbar. Versuchen Sie es erneut.",
     "download": "Original herunterladen",
     "action": {
+      "createTemplate": "Neue Vorlage",
+      "editTemplate": "Vorlage bearbeiten",
+      "archiveTemplate": "Vorlage archivieren",
       "renameAccount": "Konto umbenennen",
       "archiveAccount": "Konto archivieren",
       "reactivateAccount": "Konto reaktivieren",
@@ -212,7 +270,42 @@
     "voidDraftHelp": "Bei der Stornierung bleiben das Original und der Verlauf erhalten. Der Beleg kann nicht mehr als Ausgabe erfasst werden.",
     "openExpense": "Ausgabe öffnen",
     "openCorrection": "Korrektur öffnen",
+    "receiptLineTotal": "Die Summe der Positionen muss dem Belegbetrag entsprechen, bevor Sie die Ausgabe erfassen oder verknüpfen können.",
+    "receiptLines": {
+      "title": "Positionen",
+      "edit": "Positionen bearbeiten",
+      "add": "Belegposition hinzufügen",
+      "remove": "Position entfernen",
+      "quantity": "Menge",
+      "unitPrice": "Einzelpreis ohne Steuer",
+      "taxTreatment": "Steuerbehandlung",
+      "rate": "Steuersatz (%)",
+      "total": "Positionssumme {{amount}}",
+      "openKept": "Beibehaltenen Beleg öffnen",
+      "tax": {
+        "standard": "Reguläre Mehrwertsteuer",
+        "zero": "Nullsatz",
+        "exempt": "Steuerbefreit",
+        "reverse": "Steuerschuldumkehr",
+        "unknown": "Unbekannt"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Vorhandene Ausgabe suchen",
+      "findReceipt": "Beleg suchen",
+      "attach": "Beleg verknüpfen",
+      "detach": "Belegverknüpfung lösen",
+      "eligibility": "Wählen Sie einen Eintrag mit demselben Betrag und derselben Währung, einem passenden Lieferanten und einem offenen Buchungszeitraum.",
+      "empty": "Keine geeigneten Einträge gefunden.",
+      "effect": "Der Beleg wird mit dieser Ausgabe verknüpft. Kontostände und Bankabgleich bleiben unverändert.",
+      "detachEffect": "Die Ausgabe bleibt gebucht. Anschließend können Sie den Beleg mit einer anderen Ausgabe verknüpfen.",
+      "linked": "Mit einer vorhandenen Ausgabe verknüpft.",
+      "locked": "Diese Ausgabe liegt in einem geschlossenen Buchungszeitraum. Öffnen Sie den Zeitraum erneut, um die Belegverknüpfung zu lösen."
+    },
     "receiptHistory": {
+      "lines": "Positionen bearbeitet",
+      "matched": "Mit vorhandener Ausgabe verknüpft",
+      "detached": "Verknüpfung mit vorhandener Ausgabe gelöst",
       "title": "Belegverlauf",
       "saved": "Original gespeichert",
       "edited": "Vorherige Angaben",
@@ -272,6 +365,7 @@
   "loading": "Seite wird geladen…",
   "notFound": "Diese Seite existiert nicht.",
   "menu": {
+    "templates": "Transaktionsvorlagen",
     "overview": "Übersicht",
     "receipts": "Belege",
     "transactions": "Transaktionen",
@@ -1076,8 +1170,8 @@
     "chooseClient": "Einen echten Kunden auswählen",
     "viewDemo": "Finanzdemo ansehen",
     "demoLabel": "Demo · fiktive Daten",
-    "intro": "Erstellen Sie Rechnungsentwürfe oder wählen Sie einen Kunden aus diesem Team. Ausgestellte Rechnungen, Salden und Prognosen sind hier noch nicht verfügbar.",
-    "help": "Clients führt aktuelle Kundendaten in DeepCRM. Wählen Sie einen bestimmten Kunden, um seine Entwürfe anzusehen, oder öffnen Sie die Rechnungsentwürfe des Teams. Gespeicherte Rechnungsempfängernamen sind Dokumentinhalt und von aktuellen Clients-Namen getrennt. Ausgestellte Rechnungen, Salden und Prognosen sind hier noch nicht verfügbar. Die Demo verwendet fiktive Daten.",
+    "intro": "Wählen Sie einen Kunden, um seine Angaben und Rechnungsentwürfe zu sehen.",
+    "help": "Wählen Sie einen Kunden dieses Teams, um seine aktuellen Angaben aus DeepCRM und seine gespeicherten Rechnungsentwürfe zu sehen. Unter Finanzen finden Sie im Bereich Rechnungen die ausgestellten Belege und offenen Beträge.",
     "recordsUnavailable": "Finanzdatensätze sind noch nicht verfügbar.",
     "unnamedClient": "Name nicht verfügbar",
     "nativeId": "CRM-Datensatz-ID",
@@ -1173,7 +1267,7 @@
     "previousWords": "Ihre ungespeicherten Änderungen",
     "previousHint": "Diese Änderungen bleiben auf diesem Gerät. Sie sind vom gespeicherten Entwurf getrennt und werden nicht automatisch übermittelt.",
     "clientDrafts": "Entwürfe ansehen",
-    "contextHint": "Rechnungsentwürfe sind gesondert verfügbar. Ausgestellte Rechnungen, Salden und Prognosen sind hier nicht verfügbar.",
+    "contextHint": "Öffnen Sie die Rechnungsentwürfe, um einen gespeicherten Entwurf für diesen Kunden zu prüfen.",
     "fields": {
       "legalName": "Rechtlicher Name",
       "registration": "Registrierungsnummer",
@@ -1394,6 +1488,31 @@
       "reopen": "Geben Sie den Zeitraum für Korrekturen frei. Der frühere Abschluss bleibt im Verlauf.",
       "correct": "Ändern Sie den Stichtag oder den Endsaldo laut Bank. Die Original-CSV bleibt verfügbar."
     },
-    "help": "Importieren Sie einen Auszug für ein Konto dieses Teams. Ordnen Sie jeder Zeile eine Buchung zu. Schließen Sie den Auszug ab, sobald sein Endsaldo mit dem Kassenbuch übereinstimmt."
+    "help": "Importieren Sie einen Auszug für ein Konto dieses Teams. Ordnen Sie jeder Zeile eine Buchung zu. Schließen Sie den Auszug ab, sobald sein Endsaldo mit dem Kassenbuch übereinstimmt.",
+    "reopened": "Erneut geöffnet"
+  },
+  "payables": {
+    "actions": "Aktionen",
+    "bills": "Lieferantenrechnungen",
+    "billDetailsLabel": "Lieferantenrechnung",
+    "billDetails": "Rechnungsdetails",
+    "issuedOn": "Rechnungsdatum",
+    "dueOn": "Fälligkeitsdatum",
+    "outstanding": "Offener Betrag",
+    "activity": "Rechnungsverlauf",
+    "bill": "Rechnung speichern",
+    "credit": "Lieferantengutschrift erfassen",
+    "payment": "Bereits geleistete Zahlung erfassen",
+    "reversal": "Zahlungsbuchung stornieren",
+    "reversalReason": "Stornogrund",
+    "paymentHelp": "Erfassen Sie eine Zahlung, die bereits vom ausgewählten Konto abgegangen ist. Beim Speichern wird ein Geldabgang gebucht.",
+    "openMovement": "Geldbewegung öffnen",
+    "source": "Ursprungsbeleg",
+    "openBill": "Lieferantenrechnung öffnen",
+    "kind": {
+      "credit": "Lieferantengutschrift",
+      "payment": "Zahlung",
+      "reversal": "Zahlungsstorno"
+    }
   }
 }

@@ -19042,6 +19042,7 @@ model FinanceCashBook {
   currency       String? @db.VarChar(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  templates      FinanceCashTemplate[]
   accounts       FinanceCashAccount[]
   suppliers      FinanceCashSupplier[]
   receipts       FinanceCashReceipt[]
@@ -19051,9 +19052,25 @@ model FinanceCashBook {
   financialYearDay   Int   @default(1) @map("financial_year_day")
   preferencesRevision Int  @default(0) @map("preferences_revision")
   exchangeRates  FinanceExchangeRate[]
+  reportExports  FinanceCashReportExport[]
   labels         FinanceCashLabel[]
   @@unique([organizationId, teamId])
   @@map("finance_cash_books")
+}
+
+model FinanceCashReportExport {
+  id        String @id @default(uuid()) @db.Uuid
+  bookId    String @map("book_id") @db.Uuid
+  actorId   String @map("actor_id")
+  commandKey String @map("command_key") @db.Uuid
+  periodKey String @map("period_key") @db.VarChar(32)
+  payload   Json
+  receivablesIncluded Boolean @map("receivables_included")
+  savedAt   DateTime @map("saved_at") @db.Timestamptz(3)
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@unique([bookId, actorId, commandKey], map: "finance_cash_report_exports_actor_command_key")
+  @@index([bookId, actorId, periodKey, savedAt(sort: Desc)], map: "finance_cash_report_exports_period_idx")
+  @@map("finance_cash_report_exports")
 }
 
 model FinanceExchangeRate {
@@ -19101,6 +19118,9 @@ model FinanceCashAccount {
   lines     FinanceCashStatementLine[]
   schedules FinanceCashSchedule[]
   statements FinanceCashStatement[]
+  templates FinanceCashTemplate[] @relation("CashTemplateSource")
+  destinationTemplates FinanceCashTemplate[] @relation("CashTemplateDestination")
+  destinationSchedules FinanceCashSchedule[] @relation("CashScheduleDestination")
   @@unique([bookId, id])
   @@map("finance_cash_accounts")
 }
@@ -19113,6 +19133,8 @@ model FinanceCashSupplier {
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   receipts  FinanceCashReceipt[]
   entries   FinanceCashEntry[]
+  templates FinanceCashTemplate[]
+  bills     FinancePayableBill[]
   @@unique([bookId, id])
   @@map("finance_cash_suppliers")
 }
@@ -19132,10 +19154,14 @@ model FinanceCashReceipt {
   receiptNumber String @default("") @map("receipt_number")
   revision   Int @default(1)
   voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
+  matchedExisting Boolean @default(false) @map("matched_existing")
+  lineEvidence Json? @map("line_evidence")
+  lineTotal  Decimal? @map("line_total") @db.Decimal(21, 3)
   changes    FinanceCashReceiptChange[]
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
   entries    FinanceCashEntry[]
+  payableBill FinancePayableBill?
   @@unique([bookId, id])
   @@index([bookId, issuedOn, id])
   @@index([bookId, originalSha256])
@@ -19150,6 +19176,8 @@ model FinanceCashReceiptChange {
   recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
   previous   Json?
   reason     String?
+  movementLink Json? @map("movement_link")
+  actorId    String? @map("actor_id") @db.Uuid
   receipt    FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   @@id([bookId, receiptId, revision])
   @@map("finance_cash_receipt_changes")
@@ -19163,6 +19191,7 @@ model FinanceCashEntry {
   receiptId   String? @map("receipt_id") @db.Uuid
   scheduleId  String? @map("schedule_id") @db.Uuid
   transferKey String? @map("transfer_key") @db.Uuid
+  transferFeeForId String? @map("transfer_fee_for_id") @db.Uuid
   reversesId  String? @map("reverses_id") @db.Uuid
   bookedOn    DateTime @map("booked_on") @db.Date
   description String
@@ -19175,6 +19204,10 @@ model FinanceCashEntry {
   reverses    FinanceCashEntry? @relation("CashEntryReversal", fields: [accountId, reversesId], references: [accountId, id], onDelete: Restrict, onUpdate: NoAction)
   reversedBy  FinanceCashEntry? @relation("CashEntryReversal")
   classification FinanceCashClassification?
+  transferFeeFor FinanceCashEntry? @relation("CashTransferFee", fields: [bookId, transferFeeForId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_entries_transfer_fee_fkey")
+  transferFee FinanceCashEntry? @relation("CashTransferFee")
+  @@unique([bookId, transferFeeForId], map: "finance_cash_entries_book_fee_key")
+  payableAdjustment FinancePayableAdjustment?
   @@unique([bookId, id])
   @@unique([accountId, id])
   @@unique([accountId, reversesId])
@@ -19196,6 +19229,8 @@ model FinanceCashLabel {
   revision  Int @default(1)
   archived  Boolean @default(false)
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  templates FinanceCashTemplate[]
+  @@unique([bookId, id])
   @@unique([bookId, group, nameKey])
   @@map("finance_cash_labels")
 }
@@ -19286,10 +19321,35 @@ model FinanceCashStatementEvent {
   @@map("finance_cash_statement_events")
 }
 
+model FinanceCashTemplate {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  accountId   String @map("account_id") @db.Uuid
+  destinationId String? @map("destination_id") @db.Uuid
+  supplierId  String? @map("supplier_id") @db.Uuid
+  categoryId  String? @map("category_id") @db.Uuid
+  kind        String
+  name        String
+  description String
+  amount      Decimal? @db.Decimal(21, 3)
+  revision    Int @default(1)
+  archived    Boolean @default(false)
+  book        FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  account     FinanceCashAccount @relation("CashTemplateSource", fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  destination FinanceCashAccount? @relation("CashTemplateDestination", fields: [bookId, destinationId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_templates_destination_fkey")
+  supplier    FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
+  category    FinanceCashLabel? @relation(fields: [bookId, categoryId], references: [bookId, id], onDelete: Restrict)
+  @@index([bookId, archived, name, id])
+  @@map("finance_cash_templates")
+}
+
 model FinanceCashSchedule {
   id          String @id @default(uuid()) @db.Uuid
   bookId      String @map("book_id") @db.Uuid
   accountId   String @map("account_id") @db.Uuid
+  destinationId String? @map("destination_id") @db.Uuid
+  receivedAmount Decimal? @map("received_amount") @db.Decimal(21, 3)
+  feeAmount Decimal? @map("fee_amount") @db.Decimal(21, 3)
   description String
   amount      Decimal @db.Decimal(21, 3)
   startsOn    DateTime @map("starts_on") @db.Date
@@ -19303,6 +19363,7 @@ model FinanceCashSchedule {
   shortMonth  String @default("lastDay") @map("short_month")
   timeZone    String @default("UTC") @map("time_zone")
   account     FinanceCashAccount @relation(fields: [bookId, accountId], references: [bookId, id], onDelete: Restrict)
+  destination FinanceCashAccount? @relation("CashScheduleDestination", fields: [bookId, destinationId], references: [bookId, id], onDelete: Restrict, map: "finance_cash_schedules_destination_fkey")
   entries     FinanceCashEntry[]
   skips       FinanceCashScheduleSkip[]
   @@unique([accountId, id])
@@ -19844,4 +19905,45 @@ model FinanceRetainedDocumentCustody {
   document FinanceNativeDocument @relation(fields: [documentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   artifact FinanceRetainedFile @relation(fields: [artifactAttachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
   @@map("finance_retained_document_custody")
+}
+
+
+/// Original supplier bills and append-only adjustments share the selected team's cash book.
+model FinancePayableBill {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  supplierId  String @map("supplier_id") @db.Uuid
+  reference   String @db.VarChar(240)
+  sourceReceiptId String? @map("source_receipt_id") @db.Uuid
+  issuedOn    DateTime @map("issued_on") @db.Date
+  dueOn       DateTime @map("due_on") @db.Date
+  currency    String @db.VarChar(3)
+  amount      Decimal @db.Decimal(21, 3)
+  revision    Int @default(1)
+  supplier    FinanceCashSupplier @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
+  sourceReceipt FinanceCashReceipt? @relation(fields: [bookId, sourceReceiptId], references: [bookId, id], onDelete: Restrict)
+  adjustments FinancePayableAdjustment[]
+  @@unique([bookId, id])
+  @@unique([bookId, sourceReceiptId])
+  @@unique([bookId, supplierId, reference])
+  @@index([bookId, supplierId, dueOn, id])
+  @@map("finance_payable_bills")
+}
+
+model FinancePayableAdjustment {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  billId      String @map("bill_id") @db.Uuid
+  revision    Int
+  kind        String @db.VarChar(10)
+  reference   String @db.VarChar(240)
+  recordedOn  DateTime @map("recorded_on") @db.Date
+  amount      Decimal @db.Decimal(21, 3)
+  entryId     String? @map("entry_id") @db.Uuid
+  bill        FinancePayableBill @relation(fields: [bookId, billId], references: [bookId, id], onDelete: Restrict)
+  entry       FinanceCashEntry? @relation(fields: [bookId, entryId], references: [bookId, id], onDelete: Restrict)
+  @@unique([bookId, entryId])
+  @@unique([bookId, billId, kind, reference])
+  @@unique([bookId, billId, revision])
+  @@map("finance_payable_adjustments")
 }

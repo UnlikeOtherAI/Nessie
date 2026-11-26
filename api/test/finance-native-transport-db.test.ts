@@ -14,7 +14,8 @@ import type { RouteDeps } from '../src/routes/types.js'
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
 const appFor = (f: Awaited<ReturnType<typeof createFinanceNativeCoreFixture>>, options?: FinanceNativeRouteOptions) => {
   const app = Fastify()
-  registerFinanceNativeRoutes(app, { prisma: f.prisma, encryptionKeyRing: f.serviceDeps.encryptionKeyRing, requireActorContext: () => f.state.actor,
+  registerFinanceNativeRoutes(app, { prisma: f.prisma, encryptionKeyRing: f.serviceDeps.encryptionKeyRing,
+    requireActorContext: () => f.state.actor,
     requireUserActor: () => true, allowedCorsOrigins: new Set(['https://nessie.test']),
     config: { mode: 'local' }, parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps, options)

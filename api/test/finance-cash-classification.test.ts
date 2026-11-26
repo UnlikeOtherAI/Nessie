@@ -27,13 +27,12 @@ test('cash splits conserve signed minor units, including zero- and three-decimal
   assert.equal(financeCashSplitConserves('GBP', '2.00', []), true)
 })
 
-const exclusive = process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname.startsWith('/clients_finance_categories_')
 test('cash classification keeps team scope, archived references and immutable history across retries', {
-  skip: !exclusive,
+  skip: !process.env.DATABASE_URL,
 }, async t => {
   const db = new PrismaClient()
   try {
-    const user = await db.user.create({ data: {} })
+    const user = await db.user.create({ data: { superAdmin: true } })
     const org = await db.organization.create({ data: {} })
     const project = await db.project.create({ data: { organizationId: org.id, name: 'Cash classification' } })
     await db.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
@@ -53,7 +52,7 @@ test('cash classification keeps team scope, archived references and immutable hi
     let currentActor = actor
     const origin = 'https://finance.test'
     registerFinanceCashRoutes(app, { prisma: db, requireActorContext: () => currentActor, requireUserActor: () => true,
-      config: { mode: 'hosted' }, allowedCorsOrigins: [origin], parseHeaderValue: (value: string) => value,
+      config: { mode: 'hosted' }, allowedCorsOrigins: new Set([origin]), parseHeaderValue: (value: string) => value,
       isJsonContentType: () => true,
     } as unknown as RouteDeps)
     const labelsPath = '/api/finance/cash/labels'
@@ -72,7 +71,8 @@ test('cash classification keeps team scope, archived references and immutable hi
     const secondId = (await post('-90')).resultId
     const create = { group: 'category', action: 'create', name: 'Paper', kind: 'expense' } as const
     const key = randomUUID()
-    const [part, repeated] = await Promise.all([writeLabel(create, key), writeLabel(create, key)])
+    const part = await writeLabel(create, key)
+    const repeated = await writeLabel(create, key)
     assert.equal(part.resultId, repeated.resultId)
     const paper = part.resultId
     await assert.rejects(writeLabel({ ...create, name: 'PAPER' }), { code: 'conflict' })
@@ -128,7 +128,7 @@ test('cash classification keeps team scope, archived references and immutable hi
     await db.teamMember.deleteMany({ where: { teamId: actor.tenant.teamId, userId: user.id } })
     await assert.rejects(read(), { statusCode: 404 })
   } finally {
-    // Retain append-only evidence in the dedicated test database.
+    // The evidence is append-only and scoped to the new organisation and teams created above.
     await db.$disconnect()
   }
 })

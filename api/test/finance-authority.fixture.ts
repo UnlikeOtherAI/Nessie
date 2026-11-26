@@ -14,11 +14,12 @@ const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
  * Uses the caller's isolated DB connection, with no global environment changes or second identity reader.
  */
 export const createFinanceHumanAuthority = async (prisma: PrismaClient, original: AuthorizedActionContext,
-  externalTeamIds: string[]) => {
+  externalTeamIds: string[], lifetimeSeconds = 600) => {
   const identity = { ...original.actionContext.uoaIdentity!, assuranceCredentialId: randomUUID() }
   const encryption = 'finance-custody-' + randomUUID(), reference = 'finance-original-' + randomUUID()
-  await persistUoaAssurance(prisma, identity, { id: identity.assuranceCredentialId, assuranceId: randomUUID(),
-    reference, clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + 600_000) }, encryption)
+  const proof = { id: identity.assuranceCredentialId, assuranceId: randomUUID(),
+    reference, clientDomain: settings.sourceDomain, expiresAt: new Date(Date.now() + lifetimeSeconds * 1000) }
+  await persistUoaAssurance(prisma, identity, proof, encryption)
   const resolver = createUoaAssuranceResolver(prisma, encryption), publicKey = createPublicKey(settings.privateKeyPem)
   const state = { role: 'member', teamIds: [...externalTeamIds],
     teamRoles: Object.fromEntries(externalTeamIds.map(id => [id, 'member'])),
@@ -53,7 +54,7 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
       assert.deepEqual(JSON.parse(String(init?.body)), { assurance_ref: reference,
         org_id: identity.organizationId, team_id: identity.teamId })
       return new Response(JSON.stringify({ ok: true, active: state.active, assurance_id: 'finance-original',
-        method: 'sso', policy_generation: 1, expires_at: new Date(Date.now() + 600_000).toISOString(),
+        method: 'sso', policy_generation: 1, expires_at: new Date(Date.now() + lifetimeSeconds * 1000).toISOString(),
         recheck_by: new Date(Date.now() + 60_000).toISOString() }))
     }
     return new Response(JSON.stringify({ org: { org_id: identity.organizationId, org_role: state.role,
@@ -67,7 +68,7 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
     assert.ok(prepared.actorContext, 'Finance original authority must be admitted by the actual factory')
     return prepared.actorContext
   }
-  return { state, identity, admit, close: async () => {
+  return { state, identity, admit, admission, encryption, proof, configUrl: settings.configUrl, close: async () => {
     await prisma.uoaAssuranceCredential.deleteMany({ where: { id: identity.assuranceCredentialId } })
   } }
 }

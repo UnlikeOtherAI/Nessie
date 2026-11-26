@@ -51,4 +51,4 @@ const LiveFinanceMenu = ({ pathname }: { pathname: string }) => {
     ] } }] }} />
 }
 
-const cashIcons = { ...FINANCE_MENU_ICONS, reconciliation: 'fileSpreadsheet' } as const
+const cashIcons = { ...FINANCE_MENU_ICONS, reconciliation: 'fileSpreadsheet', templates: 'layers' } as const

@@ -9,9 +9,13 @@
       "<financeAccounts>Przeglądanie kont i korygowanie transakcji</financeAccounts>",
       "<financeCategories>Kategoryzuj i oznaczaj transakcje</financeCategories>",
       "<financeReceipts>Rejestrowanie i księgowanie rachunku za wydatek</financeReceipts>",
+      "<financeReceiptMatching>Połącz rachunek z zarejestrowanym wydatkiem</financeReceiptMatching>",
+      "<financeSupplierBills>Śledź faktury dostawców i płatności</financeSupplierBills>",
       "<financeBank>Uzgadnianie wyciągu bankowego</financeBank>",
+      "<financeTemplates>Wielokrotne użycie szablonów transakcji i przelewów</financeTemplates>",
       "<financeSchedules>Planowanie powtarzającego się wpisu</financeSchedules>",
-      "<financeReporting>Przeglądaj sumy i ustaw preferencje raportowania</financeReporting>",
+      "<financeCashReports>Przeglądaj raporty kasowe i zamroź eksport dla księgowego</financeCashReports>",
+      "<financeReporting>Ustaw preferencje raportowania i kursy walut</financeReporting>",
       "<financeInvoices>Przygotowanie i wystawienie faktury lub faktury korygującej</financeInvoices>",
       "<financePayments>Stosuj wpłaty i śledź sporne faktury</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik PDF, JPEG lub PNG o wielkości do 5 MiB. Wpisz kwotę i walutę podane na rachunku.",
       "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
       "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>."
+    ],
+    "after": [
+      "Aby rozbić na pozycje rachunek, który nie został zaksięgowany, otwórz <strong>Pozycje</strong> i wybierz <strong>Dodaj pozycję rachunku</strong> lub <strong>Edytuj pozycje</strong>. Przed zarejestrowaniem lub powiązaniem rachunku sprawdź, czy pozycje sumują się do zapisanej kwoty rachunku. Jeśli ten sam plik został już zachowany, wybierz <strong>Otwórz zachowany rachunek</strong>, aby otworzyć oryginał i sprawdzić jego dane."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Połącz rachunek z zarejestrowanym wydatkiem",
+    "steps": [
+      "W sekcji <strong>Finanse</strong> › <strong>Rachunki</strong> otwórz zapisany, niezaksięgowany rachunek i wybierz <strong>Znajdź istniejący wydatek</strong>. Możesz też zacząć od wydatku wychodzącego w sekcji <strong>Transakcje</strong> i wybrać <strong>Znajdź rachunek</strong>.",
+      "Wybierz pasujący zapis i kliknij <strong>Połącz rachunek</strong>. Kwota i waluta muszą się zgadzać. Jeśli oba zapisy wskazują dostawcę, musi to być ten sam dostawca. Oryginalny plik pozostaje przy rachunku, a wydatek zachowuje swoje saldo i dopasowanie do banku.",
+      "Aby poprawić powiązanie, otwórz rachunek, wybierz <strong>Odłącz rachunek</strong> i podaj powód. Następnie w razie potrzeby wybierz inny wydatek. W przypadku zamkniętego okresu najpierw otwórz go ponownie w sekcji <strong>Uzgodnienie bankowe</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Śledź faktury dostawców i płatności",
+    "steps": [
+      "Otwórz <strong>Finanse</strong> › <strong>Dostawcy</strong>, wybierz dostawcę i kliknij <strong>Zapisz fakturę</strong>. Wprowadź dane faktury i zapisz. Aby zachować oryginał przy fakturze, wybierz niezaksięgowany <strong>Rachunek źródłowy</strong> o tej samej kwocie i walucie. Musi on wskazywać tego samego dostawcę lub mieć puste pole dostawcy. Otwórz rachunek źródłowy, aby pobrać oryginał.",
+      "Otwórz zapisaną fakturę w sekcji <strong>Faktury dostawców</strong>. Aby zmniejszyć kwotę do zapłaty, wybierz <strong>Zarejestruj kredyt dostawcy</strong> i wpisz kredyt nie większy niż kwota pozostała do zapłaty. W przypadku środków, które już zapłaciłeś, wybierz <strong>Zarejestruj dokonaną płatność</strong> i wskaż aktywne konto w walucie faktury. Możesz zarejestrować płatność częściową. Zapisanie dodaje wychodzący wpis kasowy o ujemnej kwocie.",
+      "Aby poprawić zapis płatności, najpierw usuń dopasowanie do banku z jego wpisu kasowego. W fakturze dostawcy wybierz <strong>Storno wpisu płatności</strong>, podaj powód i użyj daty z otwartego okresu. Płatność i korekta pozostają w historii faktury."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał."
     ]
   },
+  "financeTemplates": {
+    "title": "Wielokrotne użycie szablonów transakcji i przelewów",
+    "steps": [
+      "W sekcji <strong>Finanse</strong> › <strong>Transakcje</strong> otwórz <strong>Szablony transakcji</strong> i wybierz <strong>Nowy szablon</strong>. Wybierz przychód, wydatek lub przelew. Zapisz konto i opis wraz z wartościami domyślnymi, które chcesz ponownie wykorzystać. W przypadku przelewu wybierz konto docelowe.",
+      "Wybierz <strong>Użyj szablonu</strong>, aby otworzyć nowy wpis z tymi wartościami domyślnymi. Przed zarejestrowaniem sprawdź datę i rzeczywiste kwoty. W przypadku przelewu między walutami wpisz <strong>Otrzymana kwota</strong> w walucie docelowej. Opcjonalna <strong>Prowizja za przelew</strong> jest rejestrowana osobno jako wydatek.",
+      "Aby powtarzać przelew według harmonogramu, otwórz <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong> i w polu <strong>Typ zaplanowanej transakcji</strong> wybierz <strong>Przelew</strong>. Ustaw częstotliwość powtarzania. Gdy nadejdzie termin, wybierz <strong>Zarejestruj wpis</strong> i przed zarejestrowaniem sprawdź szczegóły."
+    ],
+    "after": [
+      "Możesz też otworzyć <strong>Szablony transakcji</strong> z menu Finanse. Otwórz zapisany szablon i wybierz <strong>Edytuj szablon</strong>, aby zmienić jego ustawienia domyślne, lub <strong>Zarchiwizuj szablon</strong>, aby usunąć go z listy dostępnych szablonów."
+    ]
+  },
   "financeSchedules": {
     "title": "Planowanie powtarzającego się wpisu",
     "steps": [
@@ -56,10 +90,23 @@
       "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć."
     ]
   },
-  "financeReporting": {
-    "title": "Przeglądaj sumy i ustaw preferencje raportowania",
+  "financeCashReports": {
+    "title": "Przeglądaj raporty kasowe i zamroź eksport dla księgowego",
     "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Raporty</strong>, aby sprawdzić zarejestrowane przepływy środków w podziale na waluty. W sekcji <strong>Preferencje</strong> możesz ustawić walutę raportowania, strefę czasową oraz początek roku finansowego.",
+      "W sekcji <strong>Finanse</strong> znajdź <strong>Salda kasowe</strong> i wybierz <strong>Raporty</strong>. Ustaw <strong>Od</strong> i <strong>Do</strong>, opcjonalnie wybierz walutę raportowania, a następnie kliknij <strong>Zastosuj okres</strong>.",
+      "Sprawdź salda kont na dzień końcowy, uwzględniając konta zarchiwizowane. <strong>Przepływy pieniężne</strong> pokazują wpływy, wypływy i saldo netto w każdej oryginalnej walucie. Przelewy pojawiają się we wpisach źródłowych i nie wchodzą do sum przepływów pieniężnych. Korekty uwzględnia się w dacie korekty.",
+      "Wybierz sumę w danej walucie, aby przefiltrować <strong>Wpisy źródłowe</strong>, a następnie otwórz wpis, aby zobaczyć jego szczegóły. Sumy przeliczone używają zapisanych kursów z dokładnej daty wpisu i pokazują, ile wpisów zostało wykluczonych.",
+      "W sekcji <strong>Eksport dla księgowego</strong> wybierz <strong>Zamroź eksport</strong>, tworząc zamrożoną kopię danych dla księgowego. Obok zapisanego znacznika czasu pobierz plik CSV lub JSON. Aby pobrać te same dane później, otwórz ponownie ten sam okres i skorzystaj z zapisanego eksportu. Eksport obejmuje zapisy kasowe za wybrany okres."
+    ],
+    "after": [
+      "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
+      "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu."
+    ]
+  },
+  "financeReporting": {
+    "title": "Ustaw preferencje raportowania i kursy walut",
+    "steps": [
+      "W sekcji <strong>Finanse</strong> › <strong>Preferencje</strong> ustaw walutę raportowania, strefę czasową i początek roku finansowego.",
       "Aby zapisać kurs przeliczeniowy, wybierz <strong>Dodaj kurs wymiany</strong> w sekcji <strong>Preferencje</strong>. Wpisz walutę źródłową i docelową, datę kursu, kurs oraz źródło. Użyj <strong>Skoryguj kurs</strong>, aby zastąpić zapisaną wartość. Jej wcześniejsze wersje pozostają w historii.",
       "Użyj <strong>Podgląd przeliczenia</strong>, aby sprawdzić parę walut, datę i kwotę. Nessie przelicza wyłącznie wtedy, gdy zapisany kurs pasuje do tego kierunku i daty. Pierwotna kwota i waluta pozostają takie, jak zarejestrowano."
     ]
@@ -68,7 +115,7 @@
     "title": "Przygotowanie i wystawienie faktury lub faktury korygującej",
     "steps": [
       "Skonfiguruj <strong>Wystawca i numeracja</strong> w <strong>Finanse</strong>. Otwórz <strong>Szkice faktur</strong>, wybierz zapisanego klienta zespołu, któremu wystawiasz fakturę, uzupełnij dokument i zapisz go. Aby przygotować fakturę korygującą, otwórz wystawioną fakturę i wybierz <strong>Przejrzyj fakturę korygującą</strong>.",
-      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
+      "Otwórz zapisany szkic i wybierz <strong>Przejrzyj zapisaną fakturę</strong>. Sprawdź dane i wybierz <strong>Przygotuj dokument z numeracją</strong>. Użyj <strong>Otwórz przygotowanie z numeracją</strong> lub znajdź je w <strong>Przygotowane dokumenty</strong>, a następnie wybierz <strong>Pobierz zabezpieczony PDF</strong>.",
       "W przygotowaniu wybierz <strong>Dołącz oryginalny dowód</strong> i wskaż oryginalny JSON z wpisu zgłoszeniowego zespołu, który możesz odczytać. Sprawdź, czy zapisano, kiedy odbiorcy wysłano dokładny plik PDF lub kiedy mógł on uzyskać do niego dostęp. Przejrzyj dane i wybierz <strong>Zarejestruj ten dowód</strong>.",
       "W przypadku dokumentów czeskich wymagających oświadczeń każda odpowiedzialna osoba może wybrać <strong>Pobierz moje oświadczenie</strong>, a następnie dołączyć swój oryginalny JSON do zgłoszenia zespołu i zarejestrować własną akceptację. Obie role to dwa odrębne obowiązki: odpowiedzialność za transakcję oraz odpowiedzialność za zapis księgowy.",
       "Gdy wymagane dowody są zarejestrowane, wybierz <strong>Zakończ wystawienie</strong>, a następnie <strong>Potwierdź wystawienie</strong>. Użyj <strong>Otwórz wystawiony dokument</strong>, aby sprawdzić wynik. Przygotowanie z numeracją uznaje się za wystawione po potwierdzeniu, a Nessie rejestruje wystawienie."

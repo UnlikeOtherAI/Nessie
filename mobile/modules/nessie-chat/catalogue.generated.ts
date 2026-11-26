@@ -64,6 +64,10 @@ export type FinanceFormField = {
   label: string
   control: FinanceFormControl
   value: string
+  minDate?: string
+  currency?: string
+  decimalPlaces?: number
+  maximumAmount?: string
   required: boolean
   hint?: string
   source?: string

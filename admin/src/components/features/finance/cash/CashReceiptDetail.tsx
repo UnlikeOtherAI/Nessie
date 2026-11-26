@@ -3,10 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { FINANCE_RECEIPT_HISTORY_PAGE_SIZE, type FinanceCashReceiptDetail } from '@nessie/schemas/finance-cash'
+import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
+import { payablePath } from '../../../../facades/finance-payables/model'
 import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import {
-  cashReceiptActions, cashReceiptFacts, cashReceiptHistory, cashReceiptOriginalPath, useCashReceipt, type ReceiptAction,
+  cashReceiptActions, cashReceiptFacts, cashReceiptHistory, cashReceiptLinesAgree, cashReceiptOriginalPath,
+  useCashReceipt, type ReceiptAction,
 } from '../../../../facades/finance-cash/receipts'
 import type { FinanceFact } from '../../../../lib/interface/catalogue.generated'
 import { downloadAuthedPath } from '../../../../lib/uploads'
@@ -17,6 +20,8 @@ import { Icon } from '../../../primitives/icons'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { CashReceiptLines } from './CashReceiptLines'
+import { CashReceiptDetach, CashReceiptMatching } from './CashReceiptMatching'
 import { CashForm } from './CashForm'
 
 function ReceiptFacts({ facts }: { facts: FinanceFact[] }) {
@@ -31,6 +36,7 @@ function ReceiptFacts({ facts }: { facts: FinanceFact[] }) {
 export function CashReceiptDetail({ id }: { id: string }) {
   const { t, i18n } = useTranslation('finance')
   const session = useOptionalAuthSession()
+  const { identity } = useFinancePageAdmission()
   const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const parsedId = z.string().uuid().safeParse(id)
@@ -38,6 +44,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const query = useCashReceipt(id.toLowerCase(), page, parsedId.success)
   const detail = query.data
   const [editor, setEditor] = useState<{ action: ReceiptAction; receipt: FinanceCashReceiptDetail }>()
+  const [review, setReview] = useState(false)
   const [feedback, setFeedback] = useState('')
   useLocalBack({ id: 'cash-receipt-editor-' + id, active: Boolean(editor && detail), label: t('cash.receiptDetails'),
     priority: LOCAL_BACK_PRIORITY.columnBase, onBack: () => setEditor(undefined) })
@@ -47,6 +54,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const count = Math.ceil((detail?.historyTotal ?? 0) / FINANCE_RECEIPT_HISTORY_PAGE_SIZE)
   const stale = Boolean(editor && detail
     && (editor.receipt.revision !== detail.revision || !actions.includes(editor.action)))
+  const reviewing = Boolean(review && detail?.link && !detail.payableBill && detail.status === 'unposted' && cashReceiptLinesAgree(detail))
   const movement = detail?.movement
   const matched = Boolean(movement?.matched)
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' })
@@ -60,6 +68,13 @@ export function CashReceiptDetail({ id }: { id: string }) {
     onSelect: () => { if (query.canUse()) { setFeedback(''); setEditor({ action, receipt: detail }) } },
   })) : undefined
   const canSubmit = () => query.canUse() && !stale && Boolean(editor && actions.includes(editor.action))
+  const refresh = () => {
+    setEditor(undefined)
+    setReview(false)
+    setFeedback('saved')
+    query.refetch()
+    if (page > 1) setParams({}, { replace: true })
+  }
   const download = () => {
     if (!detail || !query.canUse()) return
     setFeedback('')
@@ -69,7 +84,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
   const back = () => { void open(cashPagePath('receipts')) }
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={detail?.label ?? t('cash.receipt')} leading={<Icon name="fileText" size="lg" />}
-      wrapTitle onBack={back} actions={dataActions} />
+      wrapTitle onBack={back} actions={reviewing ? [] : dataActions} />
     <PageBody>
       {feedback ? <p role={feedback === 'unavailable' ? 'alert' : 'status'}>{t('cash.' + feedback)}</p> : null}
       {!parsedId.success ? <p role="alert">{t('cash.receiptMissing')}</p>
@@ -84,13 +99,18 @@ export function CashReceiptDetail({ id }: { id: string }) {
       </div> : null}
       {editor ? <CashForm action={editor.action} receipt={editor.receipt} preferredCurrency={null}
         suspended={!detail || stale} canUse={canSubmit} onConflict={query.refetch}
-        onCancel={() => setEditor(undefined)} onSaved={() => {
-          setEditor(undefined)
-          setFeedback('saved')
-          query.refetch()
-          if (page > 1) setParams({}, { replace: true })
-        }} /> : null}
-      {detail && !editor ? <>
+        onCancel={() => setEditor(undefined)} onSaved={refresh} /> : null}
+      {detail?.link && !detail.payableBill && detail.status === 'unposted' && cashReceiptLinesAgree(detail) && !editor ? reviewing
+        ? <CashReceiptMatching source="receipt" id={detail.id} canUse={query.canUse}
+          onCancel={() => setReview(false)} onSaved={refresh} />
+        : <button type="button" className="admin-button admin-button-secondary self-start"
+          onClick={() => { if (query.canUse()) setReview(true) }}>{t('cash.receiptMatch.findExpense')}</button> : null}
+      {detail && !editor && !reviewing ? <>
+        {detail.payableBill ? <button type="button" className="admin-button admin-button-secondary self-start"
+          onClick={() => {
+            const bill = detail.payableBill
+            if (query.canUse() && bill) void open(payablePath(bill.supplierId, bill.id))
+          }}>{t('payables.openBill')}</button> : null}
         <Section title={t('cash.receiptDetails')}>
           <ReceiptFacts facts={[{ label: t('cash.status'), value: t('cash.' + detail.status) }, ...facts]} />
         </Section>
@@ -100,6 +120,10 @@ export function CashReceiptDetail({ id }: { id: string }) {
             <button type="button" className="admin-button admin-button-secondary" onClick={download}>{t('cash.download')}</button>
           </div>
         </Section>
+      </> : null}
+      <CashReceiptLines key={identity + id} id={id} receipt={!editor && !reviewing ? detail : undefined}
+        canUse={query.canUse} onSaved={refresh} />
+      {detail && !editor && !reviewing ? <>
         {movement ? <Section title={t('cash.entry')}>
           <ReceiptFacts facts={[
             { label: t('cash.account'), value: movement.account },
@@ -112,7 +136,10 @@ export function CashReceiptDetail({ id }: { id: string }) {
             {movement.reversal ? <button type="button" className="admin-button admin-button-secondary"
               onClick={() => openMovement(movement.reversal!.id)}>{t('cash.openCorrection')}</button> : null}
           </div>
-          {matched && detail.write ? <div className="mt-3 grid justify-items-start gap-2">
+          {movement.existing ? <p className="mt-3">{t(movement.locked ? 'cash.receiptMatch.locked' : 'cash.receiptMatch.linked')}</p> : null}
+          {movement.existing && !movement.locked && detail.link ? <CashReceiptDetach receipt={detail}
+            entryId={movement.id} canUse={query.canUse} onSaved={refresh} /> : null}
+          {matched && detail.write && !movement.existing ? <div className="mt-3 grid justify-items-start gap-2">
             <p>{t('cash.matchedReceipt')}</p>
             <button type="button" className="admin-button admin-button-secondary"
               onClick={() => { void open(cashPagePath('reconciliation')) }}>{t('cash.reconciliation')}</button>
@@ -128,7 +155,7 @@ export function CashReceiptDetail({ id }: { id: string }) {
         </Section> : null}
       </> : null}
     </PageBody>
-    {detail && !editor && (count > 1 || page > 1) ? <PageFooter><PaginationFooter
+    {detail && !editor && !reviewing && (count > 1 || page > 1) ? <PageFooter><PaginationFooter
       page={page - 1} pageSize={FINANCE_RECEIPT_HISTORY_PAGE_SIZE}
       pageCount={count} label={t('cash.receiptHistory.title')} showPageSize={false} canPrevious={page > 1} canNext={page < count}
       onPageSizeChange={() => undefined} onPageChange={value => {

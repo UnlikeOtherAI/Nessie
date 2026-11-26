@@ -14,10 +14,10 @@
   "clients": "Choose client",
   "demo": "Demo with example records",
   "allFinance": "View all Finance records",
-  "help": "Configure your issuer and numbering, review a saved invoice draft, and open the recorded invoice. Record observed receipts separately, then apply them to invoices. A credit note does not pay an invoice until it is applied. These records do not execute bank payments or send documents to customers. Current access is checked independently for each action.",
+  "help": "Use cash accounts for transactions, receipts and bank reconciliation. To issue an invoice, set up the issuer and numbering, then review a saved draft. You can send the prepared document through a connected mailbox. Record payments you have received and apply them to invoices.",
   "state": {
     "loading": "Reading Finance records…",
-    "noLedger": "Finance records have not been set up for this team.",
+    "noLedger": "Set up the issuer and numbering to issue this team’s first invoice.",
     "denied": "Finance records are not available with your current access.",
     "unavailable": "Finance records could not be read. Try again.",
     "tooMany": "This selection exceeds 1,000 invoices. Choose a client or open the invoice list. No partial total is shown.",

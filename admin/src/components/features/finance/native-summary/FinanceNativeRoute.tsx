@@ -23,12 +23,16 @@ import { PageBody } from '../../../shared/PageBody'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useFinanceNativeIntegration } from './integration'
 
+const SnapshotTimes = NativeDocumentSnapshotSchema.omit({ ledgerId: true })
+
 /** Actual owner-10 reader/slot contracts; no second document implementation. */
 export const FinanceNativeRoute = () => {
   const params = useParams()
   const { pathname, search } = useLocation()
   const admission = useFinancePageAdmission()
-  const context = useFinanceNativeHomeContext()
+  const settlementList = pathname === '/finance/live/settlements'
+  const settlementId = params.settlementId
+  const context = useFinanceNativeHomeContext(!settlementList && !settlementId)
   const ports = useFinanceNativeIntegration()
   const api = useApiClient()
   const reader = useMemo(() => createFinanceNativeDocumentsHttpReader(api, ports.documentOperation),
@@ -42,10 +46,9 @@ export const FinanceNativeRoute = () => {
   const preparations = pathname === preparationInventoryPath(kind) || Boolean(preparationId)
   const resourceType = kind === 'invoice' ? 'finance_invoice' : 'finance_credit'
   const mayViewPreparations = Boolean(context.data && hasNativeAction(context.data, { resourceType, action: 'view' }))
-  const settlementId = params.settlementId
   const query = new URLSearchParams(search)
   const ledgerId = context.data && context.canUse() ? context.data.ledger?.id : undefined
-  const snapshotResult = NativeDocumentSnapshotSchema.safeParse({ ledgerId,
+  const snapshotTimes = SnapshotTimes.safeParse({
     ...(query.has('throughSequence') ? { throughSequence: query.get('throughSequence') } : {}),
     ...(query.has('knownThrough') ? { knownThrough: query.get('knownThrough') } : {}),
     ...(query.has('effectiveThrough') ? { effectiveThrough: query.get('effectiveThrough') } : {}) })
@@ -65,23 +68,22 @@ export const FinanceNativeRoute = () => {
     <ScreenHeader title={t('title')} onBack={() => { void open('/finance') }} />
     <PageBody><p role="status">{t('state.' + state)}</p></PageBody>
   </>
-  if (!admission.enabled || invalid) return missing(admission.enabled ? 'invalid' : 'denied')
+  if (!admission.enabled || invalid || !snapshotTimes.success) return missing(admission.enabled ? 'invalid' : 'denied')
   if (pathname === '/finance/live/issuer') return ports.issuer
     ? <FinanceNativeIssuerPage key={admission.identity} {...ports.issuer} /> : missing('unavailable')
+  const client = filter.state === 'client' ? filter.client : undefined
+  if (settlementList) return ports.settlementInventory
+    ? <FinanceNativeSettlementInventory key={admission.identity + search}
+      {...ports.settlementInventory({ filter: client ? { basis: 'economic_debtor', client } : null })} />
+    : missing('unavailable')
+  if (settlementId) return ports.settlementPage
+    ? <FinanceNativeSettlementPage key={admission.identity + settlementId}
+      {...ports.settlementPage({ settlementId })} /> : missing('unavailable')
   if (!context.data || !context.canUse()) return missing(context.isError ? 'unavailable' : 'loading')
   if (!context.data.admittedActions.length) return missing('denied')
   if (!ledgerId) return missing('noLedger')
-  if (!snapshotResult.success) return missing('invalid')
-  const snapshot = snapshotResult.data
-  const client = filter.state === 'client' ? filter.client : undefined
+  const snapshot = { ledgerId, ...snapshotTimes.data }
   const exactFilter = nativeSummaryFilter(client)
-  if (pathname === '/finance/live/settlements') return ports.settlementInventory
-    ? <FinanceNativeSettlementInventory key={admission.identity + search}
-      {...ports.settlementInventory({ ledgerId,
-        filter: client ? { basis: 'economic_debtor', client } : null })} /> : missing('unavailable')
-  if (settlementId) return ports.settlementPage
-    ? <FinanceNativeSettlementPage key={admission.identity + settlementId}
-      {...ports.settlementPage({ ledgerId, settlementId })} /> : missing('unavailable')
   if (preparations) return !mayViewPreparations ? missing('denied') : preparationId
     ? <FinanceNativePreparationPage key={admission.identity + kind + preparationId} ledgerId={ledgerId} kind={kind}
       documentId={preparationId} canManage={hasNativeAction(context.data, { resourceType, action: 'create' })} />

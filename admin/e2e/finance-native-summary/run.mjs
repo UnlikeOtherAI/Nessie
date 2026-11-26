@@ -21,6 +21,13 @@ const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encodin
 const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const evidence = []
+const openFinanceHome = async (page, width) => {
+  await page.goto(adminUrl + '/finance')
+  if (width === 390) await page.locator('a[href="/finance/live"]:visible').click()
+  const home = page.locator('[data-finance-live="home"]:visible')
+  await home.waitFor({ timeout: 60_000 })
+  return home
+}
 let completed = false
 try {
   await warmAdmin(browser, '/finance')
@@ -61,11 +68,9 @@ try {
     try {
       const errors = []
       page.on('pageerror', error => errors.push(String(error)))
-      await page.goto(adminUrl + '/finance')
-      const home = page.locator('[data-finance-live="home"]:visible')
-      await home.waitFor()
+      const home = await openFinanceHome(page, width)
       await home.getByText(state === 'empty' ? 'No invoices are recorded in Nessie for this selection.'
-        : state === 'unconfigured' ? 'Finance records have not been set up for this team.'
+        : state === 'unconfigured' ? 'Set up the issuer and numbering to issue this team’s first invoice.'
           : state === 'denied' ? 'Finance records are not available with your current access.'
             : 'Finance records could not be read. Try again.', { exact: true }).waitFor()
       await settled(page)
@@ -90,8 +95,8 @@ try {
     try {
       const copy = JSON.parse(await readFile(resolve(repo, 'admin/src/i18n/locales', locale,
         'financeNativeSummary.json'), 'utf8'))
-      await page.goto(adminUrl + '/finance')
-      await page.getByText(copy.state.unavailable, { exact: true }).waitFor()
+      const home = await openFinanceHome(page, 390)
+      await home.getByText(copy.state.unavailable, { exact: true }).waitFor()
       await page.evaluate(() => { document.documentElement.style.zoom = '2' })
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await page.screenshot({ path: resolve(target, '390-unavailable-' + locale + '.png'), fullPage: true })

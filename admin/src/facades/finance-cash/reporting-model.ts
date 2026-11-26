@@ -21,7 +21,7 @@ export function reportingFormModel(kind: ReportingForm, values: Values, locale: 
   const field = (id: string, control: FinanceFormField['control'], options: FinanceFormField['options'] = [],
     hint?: string, required = true): FinanceFormField => ({ id, control, options, hint, value: values[id] ?? '',
     label: t('reporting.' + id), required })
-  const choice = (id: string, options = currencyOptions) => field(id, 'choice', options)
+  const choice = (id: string, options: FinanceFormField['options'] = currencyOptions) => field(id, 'choice', options)
   const rateDateFields = [choice('from'), choice('to'), field('date', 'calendar')]
   let fields: FinanceFormField[]
   if (kind === 'settings') {

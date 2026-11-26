@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import { cashTransferTerms, postCashTransfer } from './transfers.js'
+import { saveClassification } from './classification-write.js'
 import { loadActiveCashAccount } from './accounts.js'
 import { assertCashPeriodOpen } from './bank-period.js'
 import { cashDate, entryAmount, FinanceCashError } from './values.js'
@@ -16,21 +18,16 @@ export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: st
   const bookedOn = cashDate(command.date)
   const { description } = command
   if (command.action === 'transfer') {
-    const destination = await loadActiveCashAccount(tx, bookId, command.destinationId)
-    if (accountId === destination.id || account.currency !== destination.currency || amount.startsWith('-')
-      || bookedOn < destination.openedOn) throw new FinanceCashError('invalid')
-    await assertCashPeriodOpen(tx, bookId, accountId, bookedOn)
-    await assertCashPeriodOpen(tx, bookId, destination.id, bookedOn)
-    const data = { bookId, bookedOn, description, transferKey: key }
-    const from = await tx.financeCashEntry.create({ data: { ...data, accountId, amount: '-' + amount } })
-    await tx.financeCashEntry.create({ data: { ...data, accountId: destination.id, amount } })
-    return from.id
+    const terms = await cashTransferTerms(tx, bookId, account, bookedOn, amount, command)
+    if (!terms) throw new FinanceCashError('invalid')
+    return postCashTransfer(tx, { bookId, bookedOn, description, accountId, amount }, terms, key)
   }
   if (command.action === 'schedule') {
     if ((command.endsOn && command.endsOn < command.date) || (command.endsOn && command.count))
       throw new FinanceCashError('invalid')
+    const terms = await cashTransferTerms(tx, bookId, account, bookedOn, amount, command)
     return (await tx.financeCashSchedule.create({ data: { bookId, accountId, amount, description,
-      startsOn: bookedOn, nextOn: bookedOn, endsOn: command.endsOn ? cashDate(command.endsOn) : null,
+      ...terms, startsOn: bookedOn, nextOn: bookedOn, endsOn: command.endsOn ? cashDate(command.endsOn) : null,
       remaining: command.count, interval: command.interval, unit: command.unit,
       timeZone: command.timeZone, shortMonth: command.shortMonth } })).id
   }
@@ -40,6 +37,10 @@ export async function postToCashAccount(tx: Prisma.TransactionClient, bookId: st
     where: { id: supplierId, bookId }, select: { id: true },
   }))
     throw new FinanceCashError('not_found')
-  return (await tx.financeCashEntry.create({ data: { bookId, accountId, amount, description, bookedOn,
-    supplierId } })).id
+  const entry = await tx.financeCashEntry.create({ data: { bookId, accountId, amount, description, bookedOn,
+    supplierId }, select: { id: true } })
+  if (command.categoryId) await saveClassification(tx, bookId, entry.id, {
+    expectedRevision: 0, splits: [{ categoryId: command.categoryId, amount }], tagIds: [],
+  })
+  return entry.id
 }

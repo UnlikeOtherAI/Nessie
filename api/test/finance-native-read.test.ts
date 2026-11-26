@@ -72,5 +72,5 @@ test('serialized human and fabricated service actors cannot use the real reader 
     await assert.rejects(service.getDocument(current, { snapshot: { ledgerId: id }, kind: 'invoice', documentId: id }),
       { reason: 'authority_denied' })
   await assert.rejects(service.getDocument({ ...actor, actor: { actorType: 'service', actorId: 'fabricated' } },
-    { snapshot: { ledgerId: id }, kind: 'invoice', documentId: id }), { reason: 'scope_not_found' })
+    { snapshot: { ledgerId: id }, kind: 'invoice', documentId: id }), { reason: 'disclosure_unrepresentable' })
 })

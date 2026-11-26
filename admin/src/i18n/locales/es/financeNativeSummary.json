@@ -14,10 +14,10 @@
   "clients": "Elegir cliente",
   "demo": "Demo con registros de ejemplo",
   "allFinance": "Ver todos los documentos financieros",
-  "help": "Configura el emisor y la numeración, revisa un borrador de factura guardado y abre la factura registrada. Registra por separado los cobros observados y después asígnalos a las facturas. Una nota de abono solo reduce el saldo pendiente cuando se aplica. Estos registros no ejecutan pagos bancarios ni envían documentos a los clientes. Los permisos actuales se comprueban por separado para cada acción.",
+  "help": "Use las cuentas de tesorería para registrar movimientos y recibos y conciliar los extractos bancarios. Para emitir una factura, configure el emisor y la numeración y revise un borrador guardado. Puede enviar el documento preparado desde un buzón conectado. Registre los pagos recibidos y aplíquelos a las facturas.",
   "state": {
     "loading": "Leyendo documentos financieros internos…",
-    "noLedger": "No se ha configurado un libro financiero interno para este equipo.",
+    "noLedger": "Configure el emisor y la numeración para emitir la primera factura de este equipo.",
     "denied": "Tus permisos actuales no permiten acceder a estos documentos financieros.",
     "unavailable": "No se pudieron leer los documentos financieros. Reinténtalo.",
     "tooMany": "La selección supera las 1.000 facturas. Elige un cliente o abre la lista de facturas. No se muestra ningún total parcial.",

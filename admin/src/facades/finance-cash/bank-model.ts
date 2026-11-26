@@ -1,7 +1,4 @@
-import {
-  FINANCE_STATEMENT_MAX_BYTES, FinanceCashStatementInputSchema, type FinanceCashPage,
-  type FinanceCashRow, type FinanceCashStatementInput, type FinanceCashStatementReview,
-} from '@nessie/schemas/finance-cash'
+import type { FinanceCashPage, FinanceCashRow, FinanceCashStatementReview } from '@nessie/schemas/finance-cash'
 import type { FinanceFactGroup, FinanceFormField, FinanceFormModel, FinanceTableModel, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
 
@@ -65,18 +62,6 @@ export function bankReviewModel(
       row.description, bankAmount(row.amount, currency, locale), t(row.duplicate ? 'bank.duplicate' : 'bank.new')] })))
 }
 
-export async function bankStatementInput(values: { accountId: string; endDate: string; closingAmount: string },
-  source: { file: File } | { text: string }): Promise<FinanceCashStatementInput> {
-  if ('file' in source && (source.file.size > FINANCE_STATEMENT_MAX_BYTES || !/\.csv$/i.test(source.file.name)))
-    throw new Error('fileType')
-  const bytes = 'file' in source ? new Uint8Array(await source.file.arrayBuffer()) : new TextEncoder().encode(source.text)
-  if (bytes.length === 0 || bytes.length > FINANCE_STATEMENT_MAX_BYTES) throw new Error('fileType')
-  const chunks: string[] = []
-  for (let i = 0; i < bytes.length; i += 8192) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)))
-  return FinanceCashStatementInputSchema.parse({ ...values, filename: 'file' in source ? source.file.name : null,
-    original: btoa(chunks.join('')) })
-}
-
 export type BankDecision = 'close' | 'reopen' | 'correct'
 
 export function bankStatementModel(row: FinanceCashRow, locale: string, t: BankText) {
@@ -95,10 +80,11 @@ export function bankStatementModel(row: FinanceCashRow, locale: string, t: BankT
     ].map(([label, value]) => ({ label: t(label!), value: value! })),
   }
   const events = statement.history ?? []
+  const eventLabels = { closed: t('bank.closed'), reopened: t('bank.reopened'), corrected: t('bank.corrected') }
   const history = table(t('bank.history'), t('bank.empty.history'),
     [['status', t('cash.status')], ['when', t('cash.date')], ['closing', t('bank.closingAmount'), true],
       ['recorded', t('bank.recordedBalance'), true], ['reason', t('bank.reason')]],
-    events.map(event => ({ id: String(event.sequence), cells: [t('bank.' + event.action), bankInstant(event.at, locale),
+    events.map(event => ({ id: String(event.sequence), cells: [eventLabels[event.action], bankInstant(event.at, locale),
       event.previousEndDate && event.previousClosingAmount
         ? [showDate(event.previousEndDate) + ' · ' + money(event.previousClosingAmount),
           showDate(event.endDate) + ' · ' + money(event.closingAmount)].join(' → ')

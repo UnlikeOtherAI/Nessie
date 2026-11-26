@@ -1,4 +1,39 @@
 {
+  "cashReports": {
+    "cashBalances": "Soldes de trésorerie",
+    "balanceDate": "Au {{date}}",
+    "noAccounts": "Aucun compte de trésorerie à cette date.",
+    "period": "Période du rapport",
+    "apply": "Appliquer la période",
+    "reportingCurrency": "Devise du rapport",
+    "originalCurrencies": "Devises d’origine",
+    "receipts": "Encaissements",
+    "payments": "Décaissements",
+    "transfers": "Virements",
+    "noActivity": "Aucun mouvement pour cette sélection.",
+    "sourceEntries": "Écritures sources",
+    "flow": "Type de mouvement",
+    "missing_rate": "Aucun taux pour cette date",
+    "out_of_range": "Le montant dépasse la limite de conversion",
+    "allEntries": "Toutes les écritures",
+    "cashFlow": "Flux de trésorerie",
+    "cashFlowHelp": "Les virements figurent dans les écritures sources. Les corrections réduisent la catégorie d’origine à la date de correction.",
+    "rateHelp": "Chaque écriture utilise le taux enregistré à sa date de comptabilisation. Le total converti inclut les écritures pour lesquelles un taux est disponible.",
+    "missingSummary": "Écritures exclues de la conversion faute de taux ({{count}})",
+    "rangeSummary": "Écritures exclues de la conversion car le montant dépasse la limite ({{count}})",
+    "accountantExport": "Export pour la comptabilité",
+    "exportHelp": "Enregistrez une copie figée des soldes, écritures, taux, données des relevés et liens sources de la période. Les créances et factures fournisseurs sont incluses si vous y avez accès. Le fichier indique les sections exclues.",
+    "freezeExport": "Enregistrer une copie figée",
+    "exportSaved": "Export enregistré. Choisissez CSV ou JSON pour le télécharger.",
+    "exportRetry": "Impossible d’enregistrer la clé de nouvelle tentative. Vérifiez que le navigateur autorise le stockage local, puis réessayez.",
+    "exportFailed": "Impossible d’enregistrer ou de télécharger l’export. Réessayez.",
+    "recentExports": "Exports figés récents pour cette période",
+    "csv": "CSV",
+    "json": "JSON",
+    "downloadcsv": "Télécharger le CSV enregistré le {{date}}",
+    "downloadjson": "Télécharger le JSON enregistré le {{date}}",
+    "invalidPeriod": "Choisissez une date de début au plus tard à la date de fin."
+  },
   "cashLabels": {
     "categories": "Catégories",
     "tags": "Étiquettes",
@@ -50,6 +85,25 @@
     "manage": "Gérer les catégories et étiquettes"
   },
   "cash": {
+    "templateKind": "Type de transaction",
+    "scheduleKind": "Type de transaction planifiée",
+    "receivedAmount": "Montant reçu",
+    "feeAmount": "Frais de virement",
+    "openTransferFee": "Ouvrir les frais de virement",
+    "category": "Catégorie",
+    "receivedAmountHelp": "Saisissez le montant effectivement reçu sur le compte de destination.",
+    "reverseFeeHelp": "Cette opération contre-passe aussi les éventuels frais de virement enregistrés.",
+    "template": {
+      "use": "Utiliser le modèle",
+      "income": "Recette",
+      "expense": "Dépense",
+      "transfer": "Virement",
+      "entry": "Transaction",
+      "empty": "Enregistrez un modèle pour réutiliser les détails de la transaction.",
+      "archived": "Modèle archivé",
+      "unavailableDefaults": "Un compte ou une catégorie a été archivé. Modifiez le modèle pour le réutiliser.",
+      "archiveHelp": "Le modèle disparaît de la liste. Les transactions enregistrées restent dans le livre de caisse."
+    },
     "openStatementLine": "Ouvrir la ligne de relevé",
     "ledger": "Journal du compte",
     "movement": "Mouvement",
@@ -73,6 +127,7 @@
     "openReceipt": "Ouvrir le reçu",
     "openSchedule": "Ouvrir la programmation",
     "kind": {
+      "transferFee": "Frais de virement",
       "entry": "Mouvement",
       "transfer": "Virement",
       "reversal": "Annulation",
@@ -133,6 +188,9 @@
     "unavailable": "Le livre de trésorerie est inaccessible. Réessayez.",
     "download": "Télécharger l’original",
     "action": {
+      "createTemplate": "Nouveau modèle",
+      "editTemplate": "Modifier le modèle",
+      "archiveTemplate": "Archiver le modèle",
       "renameAccount": "Renommer le compte",
       "archiveAccount": "Archiver le compte",
       "reactivateAccount": "Réactiver le compte",
@@ -212,7 +270,42 @@
     "voidDraftHelp": "L’annulation conserve l’original et son historique. Le reçu ne peut plus être enregistré comme dépense.",
     "openExpense": "Ouvrir la dépense",
     "openCorrection": "Ouvrir la correction",
+    "receiptLineTotal": "Le total des lignes doit correspondre au montant du justificatif avant de pouvoir enregistrer ou associer la dépense.",
+    "receiptLines": {
+      "title": "Lignes du justificatif",
+      "edit": "Modifier les lignes",
+      "add": "Ajouter une ligne",
+      "remove": "Supprimer la ligne",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire hors taxe",
+      "taxTreatment": "Traitement fiscal",
+      "rate": "Taux de taxe (%)",
+      "total": "Total des lignes {{amount}}",
+      "openKept": "Ouvrir le justificatif conservé",
+      "tax": {
+        "standard": "TVA normale",
+        "zero": "Taux zéro",
+        "exempt": "Exonéré",
+        "reverse": "Autoliquidation",
+        "unknown": "Inconnu"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Rechercher une dépense enregistrée",
+      "findReceipt": "Rechercher un justificatif",
+      "attach": "Associer le justificatif",
+      "detach": "Dissocier le justificatif",
+      "eligibility": "Choisissez une écriture du même montant et de la même devise, avec un fournisseur compatible et une période de trésorerie ouverte.",
+      "empty": "Aucune correspondance admissible.",
+      "effect": "Le justificatif sera associé à cette dépense. Les soldes et le rapprochement bancaire restent inchangés.",
+      "detachEffect": "La dépense reste enregistrée. Après la dissociation, vous pourrez associer ce justificatif à une autre dépense.",
+      "linked": "Associé à une dépense enregistrée.",
+      "locked": "Cette dépense appartient à une période de trésorerie clôturée. Rouvrez la période pour dissocier le justificatif."
+    },
     "receiptHistory": {
+      "lines": "Lignes modifiées",
+      "matched": "Association à une dépense enregistrée",
+      "detached": "Dissociation d’une dépense enregistrée",
       "title": "Historique du reçu",
       "saved": "Original enregistré",
       "edited": "Informations précédentes",
@@ -272,6 +365,7 @@
   "loading": "Chargement de la page…",
   "notFound": "Cette page n’existe pas.",
   "menu": {
+    "templates": "Modèles de transactions",
     "overview": "Vue d’ensemble",
     "receipts": "Reçus",
     "transactions": "Transactions",
@@ -1076,8 +1170,8 @@
     "chooseClient": "Choisir un vrai client",
     "viewDemo": "Voir la démonstration Finance",
     "demoLabel": "Démonstration · données fictives",
-    "intro": "Préparez des brouillons de facture ou choisissez un client de cette équipe. Les factures émises, soldes et prévisions ne sont pas encore disponibles ici.",
-    "help": "Clients conserve les coordonnées actuelles des clients dans DeepCRM. Choisissez un client précis pour voir ses brouillons, ou ouvrez les brouillons de facture de cette équipe. Les noms de facturation enregistrés sont du contenu documentaire, distinct des noms actuels dans Clients. Les factures émises, soldes et prévisions ne sont pas encore disponibles ici. La démo utilise des données fictives.",
+    "intro": "Sélectionnez un client pour consulter ses coordonnées et ses brouillons de facture.",
+    "help": "Sélectionnez un client de cette équipe pour consulter ses coordonnées à jour dans DeepCRM et ses brouillons de facture enregistrés. Dans Finances, ouvrez Factures pour voir les documents émis et les montants restant à payer.",
     "recordsUnavailable": "Les données financières ne sont pas encore disponibles.",
     "unnamedClient": "Nom indisponible",
     "nativeId": "Identifiant de fiche CRM",
@@ -1173,7 +1267,7 @@
     "previousWords": "Vos modifications non enregistrées",
     "previousHint": "Ces modifications restent sur cet appareil. Elles sont distinctes du brouillon enregistré et ne seront pas envoyées automatiquement.",
     "clientDrafts": "Voir les brouillons",
-    "contextHint": "Les brouillons de factures sont accessibles séparément. Les factures émises, soldes et prévisions ne sont pas disponibles ici.",
+    "contextHint": "Ouvrez les brouillons de facture pour consulter un brouillon enregistré pour ce client.",
     "fields": {
       "legalName": "Nom légal",
       "registration": "Numéro d’immatriculation",
@@ -1394,6 +1488,31 @@
       "reopen": "Déverrouillez la période pour les corrections. La clôture précédente figure dans l’historique.",
       "correct": "Modifiez la date de fin ou le solde de clôture bancaire. Le CSV original reste disponible."
     },
-    "help": "Importez un relevé pour un compte de cette équipe. Rapprochez chaque ligne d’une écriture et clôturez le relevé lorsque son solde correspond au livre de caisse."
+    "help": "Importez un relevé pour un compte de cette équipe. Rapprochez chaque ligne d’une écriture et clôturez le relevé lorsque son solde correspond au livre de caisse.",
+    "reopened": "Rouvert"
+  },
+  "payables": {
+    "actions": "Actions",
+    "bills": "Factures fournisseurs",
+    "billDetailsLabel": "Facture fournisseur",
+    "billDetails": "Détails de la facture",
+    "issuedOn": "Date de facturation",
+    "dueOn": "Date d’échéance",
+    "outstanding": "Reste à payer",
+    "activity": "Historique de la facture",
+    "bill": "Enregistrer la facture",
+    "credit": "Enregistrer un avoir fournisseur",
+    "payment": "Enregistrer un paiement déjà effectué",
+    "reversal": "Contrepasser le paiement enregistré",
+    "reversalReason": "Motif de la contrepassation",
+    "paymentHelp": "Enregistrez un paiement déjà débité du compte sélectionné. L’enregistrement ajoute une sortie de trésorerie.",
+    "openMovement": "Ouvrir le mouvement de trésorerie",
+    "source": "Pièce justificative d’origine",
+    "openBill": "Ouvrir la facture fournisseur",
+    "kind": {
+      "credit": "Avoir fournisseur",
+      "payment": "Paiement",
+      "reversal": "Contrepassation de paiement"
+    }
   }
 }

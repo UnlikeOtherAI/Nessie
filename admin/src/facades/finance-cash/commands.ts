@@ -35,14 +35,23 @@ export async function cashCommand(action: CashAction, v: CashValues, selection?:
   const scheduleFence = { scheduleId: selection?.id, expectedDate: selection?.nextDate,
     expectedRevision: selection?.schedule?.revision }
   const recurrence = cashScheduleRecurrenceValues(v)
+  const terms = { receivedAmount: v.receivedAmount || undefined, feeAmount: v.feeAmount || undefined }
+  const template = { name, kind: v.templateKind, description, accountId, amount: amount || undefined,
+    destinationId: v.templateKind === 'transfer' ? v.destination : undefined,
+    supplierId: v.templateKind === 'transfer' ? undefined : v.supplier || undefined,
+    categoryId: v.templateKind === 'transfer' ? undefined : v.category || undefined }
+  const templateFence = { templateId: selection?.id, expectedRevision: selection?.template?.revision }
   let command: unknown
   switch (action) {
     case 'account': command = { action, name, date, opening: { amount: v.opening, currency } }; break
     case 'renameAccount': command = { action, accountId: selection?.id, name, expectedName: selection?.title }; break
     case 'archiveAccount': case 'reactivateAccount': command = { action, accountId: selection?.id }; break
     case 'reverseEntry': command = { action, entryId: selection?.id, date, description }; break
-    case 'entry': command = { action, ...entry, supplierId: v.supplier || null, receiptId: v.receipt || null }; break
-    case 'transfer': command = { action, ...entry, destinationId: v.destination }; break
+    case 'entry': command = { action, ...entry, supplierId: v.supplier || null, receiptId: v.receipt || null, categoryId: v.category || undefined }; break
+    case 'transfer': command = { action, ...entry, destinationId: v.destination, ...terms }; break
+    case 'createTemplate': command = { action, ...template }; break
+    case 'editTemplate': command = { action, ...template, ...templateFence }; break
+    case 'archiveTemplate': command = { action, ...templateFence }; break
     case 'supplier': command = { action, name, reference: v.reference ?? '' }; break
     case 'receipt': command = { action, ...receiptFacts, ...await original(file) }; break
     case 'editReceipt': command = { action, receiptId, expectedRevision, ...receiptFacts }; break
@@ -51,9 +60,13 @@ export async function cashCommand(action: CashAction, v: CashValues, selection?:
     case 'import': command = { action, accountId, lines: statementRows(v.statement ?? '') }; break
     case 'match': command = { action, lineId: selection?.id, expectedEntryId: selection?.entryId ?? null,
       entryId: selection?.entryId ? null : v.entry }; break
-    case 'schedule': command = { action, ...entry, ...recurrence }; break
-    case 'editSchedule': command = { action, ...scheduleFence, date, amount, description, ...recurrence }; break
-    case 'postScheduled': command = { action, ...scheduleFence, correction: { amount, description } }; break
+    case 'schedule':
+      if (v.scheduleKind === 'transfer' && !v.destination) throw new Error('invalid')
+      command = { action, ...entry, ...recurrence,
+      ...(v.scheduleKind === 'transfer' && { destinationId: v.destination, ...terms }) }; break
+    case 'editSchedule': command = { action, ...scheduleFence, date, amount, description, ...recurrence, ...(selection?.destinationId && terms) }; break
+    case 'postScheduled': command = { action, ...scheduleFence, correction: { amount, description,
+      ...(selection?.destinationId && { ...terms, feeAmount: v.feeAmount || null }) } }; break
     case 'resumeSchedule': command = { action, ...scheduleFence, missed: v.missed }; break
     case 'pauseSchedule': case 'skipSchedule': case 'stopSchedule': command = { action, ...scheduleFence }; break
     case 'preferences': command = { action, currency: currency || null }; break

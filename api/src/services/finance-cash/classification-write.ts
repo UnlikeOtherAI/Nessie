@@ -35,7 +35,9 @@ async function saveLabel(tx: Db, bookId: string, command: FinanceCashLabelComman
   return label.id
 }
 
-async function saveClassification(tx: Db, bookId: string, entryId: string, command: FinanceCashClassificationCommand) {
+export async function saveClassification(
+  tx: Db, bookId: string, entryId: string, command: FinanceCashClassificationCommand,
+) {
   const entry = await tx.financeCashEntry.findUnique({ where: { bookId_id: { bookId, id: entryId } },
     select: { amount: true, transferKey: true, account: { select: { currency: true } },
       classification: { select: { revision: true } } } })

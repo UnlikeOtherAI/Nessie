@@ -14,10 +14,10 @@
   "clients": "Vybrat klienta",
   "demo": "Ukázka s příklady záznamů",
   "allFinance": "Zobrazit veškerou finanční evidenci",
-  "help": "Nastavte vystavovatele a číslování, zkontrolujte uložený koncept faktury a otevřete evidovanou fakturu. Přijaté platby nejprve zaevidujte a potom je přiřaďte k fakturám. Opravný doklad sníží dlužnou částku až po přiřazení. Tato evidence neprovádí bankovní platby ani neposílá doklady zákazníkům. Oprávnění se ověřují samostatně pro každou akci.",
+  "help": "Na peněžních účtech evidujte pohyby a účtenky a provádějte bankovní odsouhlasení. Před vystavením faktury nastavte vystavovatele a číslování a zkontrolujte uložený koncept. Připravený doklad můžete odeslat z připojené e-mailové schránky. Přijaté platby zaevidujte a přiřaďte je k fakturám.",
   "state": {
     "loading": "Načítání vlastní finanční evidence…",
-    "noLedger": "Tento tým nemá nastavenou vlastní finanční evidenci.",
+    "noLedger": "Před vystavením první faktury týmu nastavte vystavovatele a číslování.",
     "denied": "S aktuálními oprávněními nemáte k této finanční evidenci přístup.",
     "unavailable": "Finanční evidenci se nepodařilo načíst. Zkuste to znovu.",
     "tooMany": "Výběr obsahuje více než 1 000 faktur. Vyberte klienta nebo otevřete seznam faktur. Dílčí součet se nezobrazuje.",

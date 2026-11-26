@@ -75,4 +75,4 @@ const FixtureContent = () => {
 }
 /** Root registers this entry only in the local dev fixture; ordinary bundles never import it. */
 export const FinanceNativeActionsFixture = () => import.meta.env.DEV
-  && import.meta.env.NESSIE_FINANCE_NATIVE_ACTIONS_E2E_FIXTURE === '1' ? <FixtureContent /> : null
+  && import.meta.env.VITE_FINANCE_NATIVE_ACTIONS_FIXTURE === '1' ? <FixtureContent /> : null

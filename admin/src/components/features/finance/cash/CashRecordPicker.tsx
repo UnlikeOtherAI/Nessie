@@ -19,8 +19,11 @@ export function CashRecordPicker({ field, onChange, accountId, currency, exclude
     ...(accountId && { accountId }),
     ...(area === 'accounts' && { activeOnly: 'true', ...(currency && { currency }) }),
   }, !disabled)
-  const choices = query.data?.rows.filter(row => row.id !== excludeId &&
-    (area === 'receipts' && row.receiptStatus ? row.receiptStatus === 'unposted' : (area !== 'receipts' && area !== 'transactions') || (!row.matched && !row.reversedById))) ?? []
+  const choices = query.data?.rows.filter(row => {
+    if (row.id === excludeId) return false
+    if (area === 'receipts' && row.receiptStatus) return row.receiptStatus === 'unposted'
+    return (area !== 'receipts' && area !== 'transactions') || (!row.matched && !row.reversedById)
+  }) ?? []
   const retained = query.canUse() && selectedOption?.id === field.value && !choices.some(row => row.id === field.value)
     ? selectedOption : undefined
   const count = Math.ceil((query.data?.total ?? 0) / FINANCE_CASH_PAGE_SIZE)

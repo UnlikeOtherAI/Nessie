@@ -23,23 +23,31 @@ function exportedNames(file) {
   const source = readFileSync(new URL(file, root), 'utf8');
   const declarations = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)];
   const reexports = [...source.matchAll(/^export (?:type )?\{([^}]+)\} from/gm)];
-  assert.equal(declarations.length + reexports.length, [...source.matchAll(/^export /gm)].length,
+  const stars = [...source.matchAll(/^export \* from ['"]\.\/([\w-]+)\.js['"]/gm)];
+  for (const [, name] of stars) {
+    assert.ok(SERVER_ADMIN_SCHEMA_MODULES.has(name) && schemaSources.includes(schemaFile(name)),
+      `${file}: audit the wildcard re-export from ${name} before excluding it`);
+  }
+  assert.equal(declarations.length + reexports.length + stars.length, [...source.matchAll(/^export /gm)].length,
     `${file}: model this export form before changing the native boundary`);
   return [...declarations.map(match => match[1]), ...reexports.flatMap(([, bindings]) =>
-    bindings.split(',').map(binding => binding.trim().split(/\s+as\s+/).at(-1)).filter(Boolean))];
+    bindings.split(',').map(binding => binding.trim().replace(/^type\s+/, '').split(/\s+as\s+/).at(-1))
+      .filter(Boolean))];
 }
-
-// Match exact names and subpaths, including renamed imports.
-const contractNames = [...new Set(browserContracts.flatMap(exportedNames))];
-const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b|${moduleUse([...SERVER_ADMIN_SCHEMA_MODULES])}`);
-const schemaBarrelUse = new RegExp(`${literal}(?:@nessie/schemas|[^'"\\x60\\n]*`
-  + `(?:@nessie/schemas/|packages/schemas/(?:src|dist)/)index(?:\\.[cm]?[jt]s)?)${literal}`);
 
 function trackedSources(directories, checkout = '.') {
   return execFileSync('git', ['-C', checkout, 'ls-files', '-z', '--', ...directories], { cwd: root, encoding: 'utf8' })
     .split('\0').filter(file => /\.(?:[cm]?[jt]s|[jt]sx)$/.test(file) && !isTestInput(file))
     .map(file => checkout === '.' ? file : `${checkout}/${file}`);
 }
+
+const schemaSources = trackedSources(['packages/schemas/src']);
+
+// Match exact names and subpaths, including renamed imports.
+const contractNames = [...new Set(schemaSources.filter(file => browserContracts.includes(file)).flatMap(exportedNames))];
+const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b|${moduleUse([...SERVER_ADMIN_SCHEMA_MODULES])}`);
+const schemaBarrelUse = new RegExp(`${literal}(?:@nessie/schemas|[^'"\\x60\\n]*`
+  + `(?:@nessie/schemas/|packages/schemas/(?:src|dist)/)index(?:\\.[cm]?[jt]s)?)${literal}`);
 
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
@@ -61,7 +69,7 @@ test('server/browser contracts never select native packaging or releases', () =>
     if (nativeFiles.has(file)) assert.doesNotMatch(source, schemaBarrelUse,
       `${file}: native clients must import the schema subpath they consume`);
   }
-  for (const file of trackedSources(['packages/schemas/src'])) {
+  for (const file of schemaSources) {
     if (file === schemaBarrel || browserContracts.includes(file)) continue;
     assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'), financeContractUse,
       `${file}: this schema could expose a Finance contract transitively`);
@@ -92,7 +100,9 @@ test('native contract detection catches real exports and aliases without matchin
   assert.match('import("@nessie/schemas")', schemaBarrelUse);
   assert.match('require("../../packages/schemas/dist/index.js")', schemaBarrelUse);
   assert.match('import(`@nessie/schemas`)', schemaBarrelUse);
-  assert.match('export * from "./finance-cash.js"', financeContractUse);
+  assert.match('export * from "./finance-cash-recurrence.js"', financeContractUse);
+  assert.match('export * from "./finance-native-legal.js"', financeContractUse);
+  assert.match('import("@nessie/schemas/finance-reporting")', financeContractUse);
   assert.match('import(`@nessie/schemas/finance-cash`)', financeContractUse);
   assert.doesNotMatch('const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })',
     browserContractUse);
@@ -311,8 +321,11 @@ test('audited Finance subpaths retain native artifacts while unknown exports sel
     assert.equal(nativeConfigurationChanged(file, before, unknown, platform), true);
     const cash = finance.replaceAll('finance-schedule', 'finance-cash');
     assert.equal(nativeConfigurationChanged(file, finance, cash, platform), false);
-    const redirected = cash.replace('./dist/finance-cash.js', './dist/native.js');
-    assert.equal(nativeConfigurationChanged(file, cash, redirected, platform), true);
+    const reporting = cash.replaceAll('finance-cash', 'finance-reporting');
+    const classification = cash.replaceAll('finance-cash', 'finance-cash-classification');
+    assert.equal(nativeConfigurationChanged(file, reporting, classification, platform), false);
+    const redirected = classification.replace('./dist/finance-cash-classification.js', './dist/native.js');
+    assert.equal(nativeConfigurationChanged(file, classification, redirected, platform), true);
   }
   assert.match('import { FinanceMoneySchema as Money } from "@nessie/schemas/finance-money"', browserContractUse);
   assert.match('import { FinanceScheduleInputSchema as Schedule } from "@nessie/schemas/finance-schedule"', browserContractUse);

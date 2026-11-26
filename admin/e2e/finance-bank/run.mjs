@@ -81,6 +81,7 @@ try {
       await page.getByLabel(/^Reason/).fill('Review this match')
       await confirm('Reopen statement').click()
       await page.getByText('Review this match', { exact: true }).waitFor()
+      await page.getByText('Reopened', { exact: true }).waitFor()
       await button('Review matched lines').click()
       await page.getByRole('button', { name: 'Team printing, November', exact: true }).click()
       await button('Remove match').click()

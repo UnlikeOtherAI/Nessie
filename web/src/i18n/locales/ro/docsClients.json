@@ -9,9 +9,13 @@
       "<financeAccounts>Verificați conturile și corectați tranzacțiile</financeAccounts>",
       "<financeCategories>Clasificați și etichetați tranzacțiile</financeCategories>",
       "<financeReceipts>Depuneți și contabilizați o chitanță de cheltuială</financeReceipts>",
+      "<financeReceiptMatching>Asociați o chitanță cu o cheltuială înregistrată</financeReceiptMatching>",
+      "<financeSupplierBills>Urmăriți facturile și plățile furnizorilor</financeSupplierBills>",
       "<financeBank>Reconciliați un extras bancar</financeBank>",
+      "<financeTemplates>Refolosiți șabloanele de tranzacții și transferuri</financeTemplates>",
       "<financeSchedules>Programați o înregistrare recurentă</financeSchedules>",
-      "<financeReporting>Verificați totalurile și setați preferințele de raportare</financeReporting>",
+      "<financeCashReports>Revizuiți rapoartele de numerar și înghețați un export pentru contabil</financeCashReports>",
+      "<financeReporting>Setați preferințele de raportare și cursurile de schimb</financeReporting>",
       "<financeInvoices>Pregătiți și emiteți o factură sau o notă de credit</financeInvoices>",
       "<financePayments>Aplicați plățile și urmăriți facturile contestate</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format PDF, JPEG sau PNG, de până la 5 MiB. Introduceți suma și moneda indicate pe chitanță.",
       "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un cont activ în moneda chitanței și introduceți data reală a plății. Puteți descărca originalul din chitanță.",
       "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>."
+    ],
+    "after": [
+      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Asociați o chitanță cu o cheltuială înregistrată",
+    "steps": [
+      "În <strong>Finanțe</strong> › <strong>Chitanțe</strong>, deschideți o chitanță salvată, necontabilizată, și alegeți <strong>Găsiți o cheltuială existentă</strong>. Puteți începe și dintr-o cheltuială de ieșire din <strong>Tranzacții</strong> și alegeți <strong>Găsiți o chitanță</strong>.",
+      "Selectați înregistrarea corespunzătoare și alegeți <strong>Asociați chitanța</strong>. Suma și moneda trebuie să coincidă. Dacă ambele înregistrări indică un furnizor, acesta trebuie să fie același. Fișierul original rămâne atașat chitanței, iar cheltuiala își păstrează soldul și corelarea cu extrasul bancar.",
+      "Pentru a corecta o asociere, deschideți chitanța, alegeți <strong>Dezasociați chitanța</strong> și indicați un motiv. Apoi alegeți o altă cheltuială, dacă este cazul. Pentru o perioadă închisă, redeschideți-o mai întâi din <strong>Reconcilierea bancară</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Urmăriți facturile și plățile furnizorilor",
+    "steps": [
+      "Deschideți <strong>Finanțe</strong> › <strong>Furnizori</strong>, alegeți furnizorul și folosiți <strong>Salvați factura</strong>. Introduceți detaliile facturii și salvați. Pentru a păstra originalul împreună cu factura, alegeți o <strong>Chitanță sursă</strong> necontabilizată, cu aceeași sumă și monedă. Aceasta trebuie să indice același furnizor sau să aibă furnizorul necompletat. Deschideți chitanța sursă pentru a descărca originalul.",
+      "Deschideți factura salvată din <strong>Facturi de la furnizori</strong>. Pentru a reduce suma datorată, alegeți <strong>Înregistrați o reducere de la furnizor</strong> și introduceți o reducere de cel mult suma restantă. Pentru sumele deja plătite, alegeți <strong>Înregistrați o plată deja efectuată</strong> și selectați un cont activ în moneda facturii. Puteți înregistra o plată parțială. La salvare se adaugă o intrare de numerar de ieșire.",
+      "Pentru a corecta o înregistrare de plată, eliminați mai întâi orice corelare bancară din intrarea de numerar aferentă. În factura furnizorului, alegeți <strong>Stornați înregistrarea plății</strong>, introduceți un motiv și folosiți o dată dintr-o perioadă deschisă. Plata și corecția rămân în istoricul facturii."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Alegeți <strong>Închide extrasul</strong> după ce toate liniile și tranzacțiile până la data de sfârșit sunt asociate și soldurile coincid. Pentru o corecție, folosiți <strong>Redeschide extrasul</strong> pe ultimul extras închis și introduceți un motiv. Puteți verifica istoricul și descărca originalul păstrat."
     ]
   },
+  "financeTemplates": {
+    "title": "Refolosiți șabloanele de tranzacții și transferuri",
+    "steps": [
+      "În <strong>Finanțe</strong> › <strong>Tranzacții</strong>, deschideți <strong>Șabloanele tranzacțiilor</strong> și alegeți <strong>Șablon nou</strong>. Alegeți venit, cheltuială sau transfer. Salvați contul și descrierea, împreună cu valorile implicite pe care doriți să le refolosiți. Pentru un transfer, alegeți contul de destinație.",
+      "Alegeți <strong>Folosiți șablonul</strong> pentru a deschide o intrare nouă cu aceste valori implicite. Verificați data și sumele efective înainte de a o înregistra. Pentru un transfer între monede, introduceți <strong>Suma primită</strong> în moneda de destinație. Un <strong>Comision de transfer</strong> opțional se înregistrează separat, ca o cheltuială.",
+      "Pentru a repeta un transfer conform unui program, deschideți <strong>Înregistrări programate</strong> › <strong>Program nou</strong> și alegeți <strong>Transfer</strong> la <strong>Tipul tranzacției programate</strong>. Setați recurența. Când sosește data, alegeți <strong>Înregistrați intrarea</strong> și verificați detaliile înainte de a o înregistra."
+    ],
+    "after": [
+      "Puteți deschide, de asemenea, <strong>Șabloane de tranzacții</strong> din meniul Finanțe. Deschideți un șablon salvat și alegeți <strong>Editați șablonul</strong> pentru a modifica valorile implicite sau <strong>Arhivați șablonul</strong> pentru a-l elimina din lista șabloanelor disponibile."
+    ]
+  },
   "financeSchedules": {
     "title": "Programați o înregistrare recurentă",
     "steps": [
@@ -56,10 +90,23 @@
       "Când o înregistrare devine scadentă, alegeți <strong>Înregistrează intrarea</strong> și confirmați suma și descrierea reale pentru a o contabiliza, sau alegeți <strong>Omite intrarea</strong>. Folosiți comenzile programării pentru a edita înregistrările viitoare, a le suspenda, a le relua sau a anula programarea. La reluare, alegeți dacă doriți să verificați sau să omiteți datele ratate."
     ]
   },
-  "financeReporting": {
-    "title": "Verificați totalurile și setați preferințele de raportare",
+  "financeCashReports": {
+    "title": "Revizuiți rapoartele de numerar și înghețați un export pentru contabil",
     "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Rapoarte</strong> pentru a verifica mișcările de numerar înregistrate, pe monedă. În <strong>Preferințe</strong> puteți seta moneda de raportare, fusul orar și începutul anului financiar.",
+      "În <strong>Finanțe</strong>, găsiți <strong>Soldurile de numerar</strong> și alegeți <strong>Rapoarte</strong>. Setați <strong>De la</strong> și <strong>Până la</strong>, opțional alegeți o monedă de raportare și selectați <strong>Aplicați perioada</strong>.",
+      "Verificați soldurile conturilor până la data de final, inclusiv conturile arhivate. <strong>Fluxul de numerar</strong> arată încasările, plățile și mișcarea netă în fiecare monedă originală. Transferurile apar în înregistrările sursă și rămân în afara totalurilor fluxului de numerar. Corecțiile se iau în calcul la data corecției.",
+      "Alegeți un total pe monedă pentru a filtra <strong>Înregistrările sursă</strong>, apoi deschideți o înregistrare pentru a-i vedea detaliile. Totalurile convertite folosesc cursurile salvate pentru data exactă a înregistrării și arată câte înregistrări au fost excluse.",
+      "Sub <strong>Exportul pentru contabil</strong>, alegeți <strong>Înghețați exportul</strong>. Descărcați CSV sau JSON lângă marca temporală salvată. Pentru a descărca ulterior aceleași date, redeschideți aceeași perioadă și folosiți exportul salvat. Exportul acoperă înregistrările de numerar pentru perioada selectată."
+    ],
+    "after": [
+      "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
+      "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei."
+    ]
+  },
+  "financeReporting": {
+    "title": "Setați preferințele de raportare și cursurile de schimb",
+    "steps": [
+      "În <strong>Finanțe</strong> › <strong>Preferințe</strong>, setați o monedă de raportare, un fus orar și începutul anului financiar.",
       "Pentru a salva un curs de schimb, alegeți <strong>Adăugați cursul de schimb</strong> în <strong>Preferințe</strong>. Introduceți moneda sursă și cea țintă, data cursului, cursul și sursa. Folosiți <strong>Corectați cursul</strong> pentru a înlocui o valoare salvată. Versiunile anterioare rămân în istoric.",
       "Folosiți <strong>Previzualizați conversia</strong> pentru a verifica o pereche de monede, data și suma. Nessie convertește doar atunci când un curs salvat corespunde acelei direcții și datei. Suma originală și moneda rămân cele înregistrate."
     ]
@@ -68,7 +115,7 @@
     "title": "Pregătiți și emiteți o factură sau o notă de credit",
     "steps": [
       "Configurați <strong>Emitent și numerotare</strong> în <strong>Finanțe</strong>. Deschideți <strong>Ciorne de facturi</strong>, alegeți un client salvat al echipei pentru facturare, completați documentul și salvați-l. Pentru a pregăti o notă de credit, deschideți factura emisă și alegeți <strong>Verifică nota de credit</strong>.",
-      "Deschideți ciorna salvată și alegeți <strong>Verifică factura</strong>. Verificați datele și alegeți <strong>Pregătește documentul numerotat</strong>. Folosiți <strong>Deschide pregătirea numerotată</strong> sau căutați-o la <strong>Documente pregătite</strong>, apoi alegeți <strong>Descarcă PDF-ul fix</strong>.",
+      "Deschideți ciorna salvată și alegeți <strong>Verifică factura salvată</strong>. Verificați datele și alegeți <strong>Pregătește documentul numerotat</strong>. Folosiți <strong>Deschide pregătirea numerotată</strong> sau căutați-o la <strong>Documente pregătite</strong>, apoi alegeți <strong>Descarcă PDF-ul fix</strong>.",
       "În pregătire, alegeți <strong>Asociază dovada originală</strong> și selectați JSON-ul original dintr-un tichet al echipei pe care îl puteți citi. Verificați că acesta înregistrează momentul în care destinatarul a primit exact PDF-ul sau a putut accesa documentul. Verificați datele și alegeți <strong>Înregistrează această dovadă</strong>.",
       "Pentru documentele cehe care necesită declarații, fiecare persoană responsabilă poate folosi <strong>Descarcă declarația mea</strong>, apoi poate atașa JSON-ul original la un tichet al echipei și își poate înregistra propria acceptare. Cele două roluri acoperă două obligații distincte: responsabilitatea pentru tranzacție și responsabilitatea pentru înregistrarea contabilă.",
       "Când dovada necesară este înregistrată, alegeți <strong>Finalizează emiterea</strong> și <strong>Confirmă emiterea</strong>. Folosiți <strong>Deschide documentul emis</strong> pentru a verifica rezultatul. Pregătirea numerotată se consideră emisă după ce confirmați și Nessie înregistrează emiterea."

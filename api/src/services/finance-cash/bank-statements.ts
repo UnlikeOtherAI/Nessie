@@ -71,7 +71,8 @@ export async function readBankReconciliation(tx: Db, bookId: string, q: FinanceC
     if (line.entryId || line.statement?.closed) return { total: 0, rows: [] }
     const closedUntil = await latestClosedCashPeriod(tx, bookId, line.accountId)
     if (closedUntil && line.bookedOn <= closedUntil) return { total: 0, rows: [] }
-    const where = { bookId, accountId: line.accountId, amount: line.amount, matchedLine: { is: null }, reversedBy: { is: null },
+    const where = { bookId, accountId: line.accountId, amount: line.amount,
+      matchedLine: { is: null }, reversedBy: { is: null },
       description: text, bookedOn: { gt: closedUntil ?? undefined, lte: line.statement?.endOn } }
     const entries = await tx.financeCashEntry.findMany({ where, ...page, include: { account },
       orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }] })

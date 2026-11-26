@@ -9,9 +9,13 @@
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
       "<financeReceipts>Einen Ausgabenbeleg ablegen und verbuchen</financeReceipts>",
+      "<financeReceiptMatching>Einen Beleg mit einer erfassten Ausgabe verknüpfen</financeReceiptMatching>",
+      "<financeSupplierBills>Lieferantenrechnungen und Zahlungen nachverfolgen</financeSupplierBills>",
       "<financeBank>Einen Kontoauszug abgleichen</financeBank>",
+      "<financeTemplates>Transaktions- und Umbuchungsvorlagen wiederverwenden</financeTemplates>",
       "<financeSchedules>Eine wiederkehrende Buchung planen</financeSchedules>",
-      "<financeReporting>Summen prüfen und Berichtseinstellungen festlegen</financeReporting>",
+      "<financeCashReports>Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben</financeCashReports>",
+      "<financeReporting>Berichtseinstellungen und Wechselkurse festlegen</financeReporting>",
       "<financeInvoices>Eine Rechnung oder Rechnungskorrektur vorbereiten und ausstellen</financeInvoices>",
       "<financePayments>Zahlungen zuordnen und strittige Rechnungen nachverfolgen</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
       "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten."
+    ],
+    "after": [
+      "Um einen nicht verbuchten Beleg aufzugliedern, öffnen Sie <strong>Positionen</strong> und wählen Sie <strong>Belegposition hinzufügen</strong> oder <strong>Positionen bearbeiten</strong>. Prüfen Sie, ob die Positionen den gespeicherten Belegbetrag ergeben, bevor Sie den Beleg erfassen oder verknüpfen. Wenn dieselbe Datei bereits aufbewahrt wurde, wählen Sie <strong>Beibehaltenen Beleg öffnen</strong>, um das Original zu öffnen und dessen Angaben zu prüfen."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Einen Beleg mit einer erfassten Ausgabe verknüpfen",
+    "steps": [
+      "Öffnen Sie unter <strong>Finanzen</strong> › <strong>Belege</strong> einen gespeicherten, nicht festgeschriebenen Beleg und wählen Sie <strong>Vorhandene Ausgabe suchen</strong>. Sie können auch bei einer ausgehenden Ausgabe unter <strong>Transaktionen</strong> beginnen und <strong>Beleg suchen</strong> wählen.",
+      "Wählen Sie den passenden Datensatz aus und klicken Sie auf <strong>Beleg verknüpfen</strong>. Betrag und Währung müssen übereinstimmen. Nennen beide Datensätze einen Lieferanten, muss es derselbe Lieferant sein. Die Originaldatei bleibt am Beleg erhalten, und die Ausgabe behält ihren Saldo und ihre Bankzuordnung.",
+      "Um eine Verknüpfung zu korrigieren, öffnen Sie den Beleg, wählen Sie <strong>Belegverknüpfung lösen</strong> und geben Sie einen Grund an. Wählen Sie bei Bedarf anschließend eine andere Ausgabe. Für einen abgeschlossenen Zeitraum öffnen Sie diesen zuerst unter <strong>Bankabgleich</strong> wieder."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
+    "steps": [
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
+      "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
+      "Um eine Zahlungsbuchung zu korrigieren, entfernen Sie zuerst jede Bankzuordnung aus deren Kassenbuchung. Wählen Sie in der Lieferantenrechnung <strong>Zahlungsbuchung stornieren</strong>, geben Sie eine Begründung ein und verwenden Sie ein Datum in einem offenen Zeitraum. Zahlung und Korrektur bleiben im Verlauf der Rechnung erhalten."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen."
     ]
   },
+  "financeTemplates": {
+    "title": "Transaktions- und Umbuchungsvorlagen wiederverwenden",
+    "steps": [
+      "Öffnen Sie unter <strong>Finanzen</strong> › <strong>Transaktionen</strong> die <strong>Transaktionsvorlagen</strong> und wählen Sie <strong>Neue Vorlage</strong>. Wählen Sie Einnahme, Ausgabe oder Umbuchung. Speichern Sie das Konto und die Beschreibung zusammen mit allen Standardwerten, die Sie wiederverwenden möchten. Bei einer Umbuchung wählen Sie das Zielkonto.",
+      "Wählen Sie <strong>Vorlage verwenden</strong>, um eine neue Buchung mit diesen Standardwerten zu öffnen. Prüfen Sie Datum und tatsächliche Beträge, bevor Sie die Buchung erfassen. Bei einer Umbuchung über Währungsgrenzen hinweg geben Sie den Betrag in der Zielwährung im Feld <strong>Empfangener Betrag</strong> ein. Eine optionale <strong>Umbuchungsgebühr</strong> wird separat als Ausgabe erfasst.",
+      "Um eine Umbuchung regelmäßig zu wiederholen, öffnen Sie <strong>Geplante Buchungen</strong> › <strong>Neuer Plan</strong> und wählen Sie unter <strong>Art der geplanten Transaktion</strong> die Option <strong>Umbuchung</strong>. Legen Sie die Wiederholung fest. Wenn das Datum fällig ist, wählen Sie <strong>Buchung erfassen</strong> und prüfen die Details, bevor Sie die Buchung erfassen."
+    ],
+    "after": [
+      "Sie können <strong>Transaktionsvorlagen</strong> auch über das Finanzmenü öffnen. Öffnen Sie eine gespeicherte Vorlage und wählen Sie <strong>Vorlage bearbeiten</strong>, um die Vorgaben zu ändern, oder <strong>Vorlage archivieren</strong>, um sie aus der Auswahl zu nehmen."
+    ]
+  },
   "financeSchedules": {
     "title": "Eine wiederkehrende Buchung planen",
     "steps": [
@@ -56,10 +90,23 @@
       "Wenn eine Buchung fällig ist, wählen Sie <strong>Buchung erfassen</strong> und bestätigen Sie den tatsächlichen Betrag und die Beschreibung, um sie zu verbuchen, oder wählen Sie <strong>Buchung überspringen</strong>. Mit den Steuerelementen des Zeitplans bearbeiten Sie künftige Buchungen, pausieren, fortsetzen oder den Zeitplan abbrechen. Beim Fortsetzen wählen Sie, ob verpasste Termine geprüft oder übersprungen werden sollen."
     ]
   },
-  "financeReporting": {
-    "title": "Summen prüfen und Berichtseinstellungen festlegen",
+  "financeCashReports": {
+    "title": "Kassenberichte prüfen und einen Export für die Buchhaltung festschreiben",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Berichte</strong>, um die erfassten Geldbewegungen je Währung zu prüfen. Unter <strong>Einstellungen</strong> legen Sie eine Berichtswährung, eine Zeitzone und den Beginn des Geschäftsjahres fest.",
+      "Suchen Sie unter <strong>Finanzen</strong> die <strong>Kontostände</strong> und wählen Sie <strong>Berichte</strong>. Legen Sie <strong>Von</strong> und <strong>Bis</strong> fest, wählen Sie optional eine Berichtswährung und dann <strong>Zeitraum anwenden</strong>.",
+      "Prüfen Sie die Kontostände bis zum Enddatum, einschließlich archivierter Konten. <strong>Zahlungsströme</strong> zeigen Einzahlungen, Zahlungen und die Nettobewegung in jeder Originalwährung. Umbuchungen erscheinen in den zugrunde liegenden Buchungen und bleiben außerhalb der Summen der Zahlungsströme. Korrekturen zählen am Datum der Korrektur.",
+      "Wählen Sie eine Währungssumme, um <strong>Zugrunde liegende Buchungen</strong> zu filtern, und öffnen Sie dann eine Buchung, um deren Details anzuzeigen. Umgerechnete Summen verwenden die gespeicherten Kurse für das genaue Buchungsdatum und zeigen an, wie viele Buchungen ausgeschlossen wurden.",
+      "Wählen Sie unter <strong>Export für die Buchhaltung</strong> die Option <strong>Festen Export speichern</strong>. Ein Export für die Buchhaltung ist eine festgeschriebene Kopie. Laden Sie CSV oder JSON neben dem gespeicherten Zeitstempel herunter. Um dieselben Daten später erneut herunterzuladen, öffnen Sie denselben Zeitraum erneut und verwenden den gespeicherten Export. Der Export umfasst die Kassenbuchungen für den ausgewählten Zeitraum."
+    ],
+    "after": [
+      "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
+      "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen."
+    ]
+  },
+  "financeReporting": {
+    "title": "Berichtseinstellungen und Wechselkurse festlegen",
+    "steps": [
+      "Legen Sie unter <strong>Finanzen</strong> › <strong>Einstellungen</strong> eine Berichtswährung, eine Zeitzone und den Beginn des Geschäftsjahres fest.",
       "Um einen Umrechnungskurs zu speichern, wählen Sie unter <strong>Einstellungen</strong> die Option <strong>Wechselkurs hinzufügen</strong>. Geben Sie die Ausgangs- und Zielwährung, das Kursdatum, den Kurs und die Quelle ein. Mit <strong>Kurs korrigieren</strong> ersetzen Sie einen gespeicherten Wert. Frühere Versionen bleiben im Verlauf erhalten.",
       "Mit <strong>Umrechnung anzeigen</strong> überprüfen Sie ein Währungspaar, ein Datum und einen Betrag. Nessie rechnet nur um, wenn ein gespeicherter Kurs zu dieser Richtung und diesem Datum passt. Betrag und Währung des Originals bleiben wie erfasst erhalten."
     ]
@@ -68,7 +115,7 @@
     "title": "Eine Rechnung oder Rechnungskorrektur vorbereiten und ausstellen",
     "steps": [
       "Richten Sie unter <strong>Finanzen</strong> <strong>Aussteller und Nummerierung</strong> ein. Öffnen Sie <strong>Rechnungsentwürfe</strong>, wählen Sie einen gespeicherten Kunden des Teams zur Abrechnung, füllen Sie das Dokument aus und speichern Sie es. Für eine Rechnungskorrektur öffnen Sie die ausgestellte Rechnung und wählen Sie <strong>Rechnungskorrektur prüfen</strong>.",
-      "Öffnen Sie den gespeicherten Entwurf und wählen Sie <strong>Rechnung prüfen</strong>. Kontrollieren Sie die Angaben und wählen Sie <strong>Nummerierten Beleg vorbereiten</strong>. Verwenden Sie <strong>Nummerierte Vorbereitung öffnen</strong> oder finden Sie den Beleg unter <strong>Vorbereitete Belege</strong> und wählen Sie <strong>Festgeschriebene PDF herunterladen</strong>.",
+      "Öffnen Sie den gespeicherten Entwurf und wählen Sie <strong>Gespeicherte Rechnung prüfen</strong>. Kontrollieren Sie die Angaben und wählen Sie <strong>Nummerierten Beleg vorbereiten</strong>. Verwenden Sie <strong>Nummerierte Vorbereitung öffnen</strong> oder finden Sie den Beleg unter <strong>Vorbereitete Belege</strong> und wählen Sie <strong>Festgeschriebene PDF herunterladen</strong>.",
       "Wählen Sie in der Vorbereitung <strong>Originalnachweis verknüpfen</strong> und wählen Sie den originalen JSON-Nachweis aus einem Ticket des Teams, das Sie einsehen können. Prüfen Sie, ob er festhält, wann dem Empfänger das exakte PDF gesendet wurde oder wann er darauf zugreifen konnte. Kontrollieren Sie die Angaben und wählen Sie <strong>Diesen Nachweis erfassen</strong>.",
       "Bei tschechischen Dokumenten, die Erklärungen erfordern, kann jede verantwortliche Person <strong>Meine Erklärung herunterladen</strong> verwenden, ihre originale JSON-Datei an ein Team-Ticket anhängen und ihre eigene Annahme erfassen. Die beiden Rollen decken zwei getrennte Verantwortlichkeiten ab: die für den Geschäftsvorfall und die für die Buchung.",
       "Wenn der erforderliche Nachweis erfasst ist, wählen Sie <strong>Ausstellung abschließen</strong> und <strong>Ausstellung bestätigen</strong>. Mit <strong>Ausgestellten Beleg öffnen</strong> prüfen Sie das Ergebnis. Die nummerierte Vorbereitung gilt als ausgestellt, sobald Sie bestätigen und Nessie die Ausstellung erfasst."
