@@ -3,13 +3,18 @@ import { FinanceCurrencySchema, type FinanceCurrency } from '@nessie/schemas/fin
 import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-money/index.js'
 
 export class FinanceCashError extends Error {
-  constructor(readonly code: 'invalid' | 'not_found' | 'conflict') { super(code) }
+  constructor(readonly code: 'invalid' | 'not_found' | 'conflict' | 'account_archived' | 'account_has_schedules'
+    | 'matched_entry' | 'reversed_entry') { super(code) }
 }
 export const cashDate = (value: string) => new Date(value + 'T00:00:00.000Z')
 export const dayString = (value: Date) => value.toISOString().slice(0, 10)
 export const cashCurrency = (value: string) => FinanceCurrencySchema.parse(value)
 export const cashAmount = (currency: FinanceCurrency, value: { toFixed(places: number): string }) =>
   value.toFixed(getFinanceCurrencyPrecision(currency))
+export const amountWithCurrency = (code: string, value: { toFixed(places: number): string }) => {
+  const currency = cashCurrency(code)
+  return { currency, amount: cashAmount(currency, value) }
+}
 export const entryAmount = (currency: string, amount: string) => {
   const normalized = normalizeFinanceMoney({ currency: cashCurrency(currency), amount })
   if (!/[1-9]/.test(normalized.amount)) throw new FinanceCashError('invalid')

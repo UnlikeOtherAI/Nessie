@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cashErrorKey, useCashPage } from '../../../../facades/finance-cash/api'
+import { cashMovementModel, cashPagePath, cashRecordPath } from '../../../../facades/finance-cash/presentation'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Icon } from '../../../primitives/icons'
+import { PageBody } from '../../../shared/PageBody'
+import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { CashFacts } from './CashFacts'
+import { CashForm } from './CashForm'
+
+export function CashMovementDetail({ id }: { id: string }) {
+  const { t, i18n } = useTranslation('finance')
+  const query = useCashPage('transactions', 1, '', { entryId: id })
+  const open = useOpenRoute()
+  const [reverse, setReverse] = useState(false)
+  const entry = query.data?.selectedEntry
+  const write = Boolean(query.data?.write)
+  const model = entry && cashMovementModel(entry, write, i18n.language, t)
+  const canReverse = () => query.canUse() && write && Boolean(entry?.canReverse)
+  return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
+    <ScreenHeader title={model?.title ?? t('cash.movement')} leading={<Icon name="fileText" size="lg" />} wrapTitle
+      onBack={() => { void open(cashPagePath('transactions')) }}
+      actions={reverse ? [] : model?.actions.map(action => ({ ...action, priority: 10,
+        onSelect: () => { if (canReverse()) setReverse(true) } }))} />
+    <PageBody>
+      {query.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
+        <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
+        : !entry || !model ? <p role="status">{t('cash.loading')}</p> : reverse ?
+          <CashForm action="reverseEntry" selection={entry} preferredCurrency={null} onCancel={() => setReverse(false)}
+            canUse={canReverse} onSaved={resultId => { setReverse(false); void open(cashRecordPath('transactions', resultId)) }} />
+          : <>
+            <CashFacts model={model.facts} />
+            {write && !entry.canReverse && !entry.receiptId && !entry.reversedById && !entry.reversesId ?
+              <p>{t('cash.matchedEntry')}</p> : null}
+            <div className="flex flex-wrap gap-2">
+              {model.links.map(link => <button key={link.id} type="button"
+                className="admin-button admin-button-secondary admin-button-wrap min-h-11"
+                onClick={() => { if (query.canUse()) void open(link.id) }}>{link.label}</button>)}
+            </div>
+          </>}
+    </PageBody>
+  </div>
+}

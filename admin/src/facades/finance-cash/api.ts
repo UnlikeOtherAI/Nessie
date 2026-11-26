@@ -8,16 +8,19 @@ import { readTeamContentContext, runInAdmittedTeamContent, scopedContentStorageK
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 
-export function useCashPage(area: FinanceCashArea, page = 1, search = '', filters: Record<string, string> = {}) {
+export function useCashPage(area: FinanceCashArea, page = 1, search = '', filters: Record<string, string> = {}, enabled = true) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
   const params = new URLSearchParams({ ...filters, area, page: String(page), search }).toString()
   return useFinancePageRead(['cash', params], async () => {
     const result = FinanceCashPageSchema.parse(await api.get('/api/finance/cash?' + params))
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId ||
-      result.area !== area || result.page !== page) throw new Error('Cash book scope mismatch')
+      result.area !== area || result.page !== page ||
+      (area === 'transactions' && (filters.entryId ? result.selectedEntry?.id !== filters.entryId ||
+        (filters.accountId && result.selectedEntry.accountId !== filters.accountId)
+        : filters.accountId && result.selectedAccount?.id !== filters.accountId))) throw new Error('Cash book scope mismatch')
     return result
-  }, true)
+  }, enabled)
 }
 
 /** A lost response can be retried after reload. Only the command digest and an opaque key live on the device. */
@@ -34,11 +37,19 @@ export async function submitCash(api: ApiClient, command: FinanceCashCommand, ca
     const result = FinanceCashResultSchema.parse(await api.post('/api/finance/cash', { key, command }))
     if (result.key !== key) throw new Error('unavailable')
     removeStored(slot)
+    return result.resultId
   })
 }
 export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
     if (e.status === 401 || e.status === 403) return 'denied'
+    switch (e.code) {
+      case 'FINANCE_CASH_ACCOUNT_ARCHIVED': return 'accountArchived'
+      case 'FINANCE_CASH_ACCOUNT_HAS_SCHEDULES': return 'accountHasSchedules'
+      case 'FINANCE_CASH_MATCHED_ENTRY': return 'matchedEntry'
+      case 'FINANCE_CASH_REVERSED_ENTRY': return 'reversedEntry'
+      case 'FINANCE_CASH_NOT_FOUND': return 'recordMissing'
+    }
     if (e.status === 409 || e.status === 404) return 'conflict'
     if (e.status === 400 || e.status === 413) return 'invalid'
   }

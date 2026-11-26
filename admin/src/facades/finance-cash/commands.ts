@@ -7,7 +7,9 @@ async function original(file?: File) {
   if (!file || !file.size || file.size > FINANCE_RECEIPT_MAX_BYTES) throw new Error('invalid')
   const bytes = new Uint8Array(await file.arrayBuffer())
   const parts: string[] = []
-  for (let start = 0; start < bytes.length; start += 8192) parts.push(String.fromCharCode(...bytes.subarray(start, start + 8192)))
+  for (let start = 0; start < bytes.length; start += 8192) {
+    parts.push(String.fromCharCode(...bytes.subarray(start, start + 8192)))
+  }
   return { filename: file.name, mime: file.type, original: btoa(parts.join('')) }
 }
 export function statementRows(value: string) {
@@ -19,12 +21,16 @@ export function statementRows(value: string) {
     return { externalId: cells[0], date: cells[1], description: cells[2], amount: cells[3] }
   })
 }
-export async function cashCommand(action: CashAction, v: CashValues, selection?: FinanceCashRow, file?: File): Promise<FinanceCashCommand> {
+export async function cashCommand(action: CashAction, v: CashValues,
+  selection?: FinanceCashRow, file?: File): Promise<FinanceCashCommand> {
   const { name, amount, description, currency, date, account: accountId } = v
   const entry = { accountId, amount, description, date }
   let command: unknown
   switch (action) {
     case 'account': command = { action, name, date, opening: { amount: v.opening, currency } }; break
+    case 'renameAccount': command = { action, accountId: selection?.id, name, expectedName: selection?.title }; break
+    case 'archiveAccount': case 'reactivateAccount': command = { action, accountId: selection?.id }; break
+    case 'reverseEntry': command = { action, entryId: selection?.id, date, description }; break
     case 'entry': command = { action, ...entry, supplierId: v.supplier || null, receiptId: v.receipt || null }; break
     case 'transfer': command = { action, ...entry, destinationId: v.destination }; break
     case 'supplier': command = { action, name, reference: v.reference ?? '' }; break

@@ -5,13 +5,18 @@ import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery }
 import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashRows } from './read.js'
+import { changeCashAccount } from './accounts.js'
+import { reverseCashEntry } from './reversal.js'
 import { changeCashSchedule, matchCashLine, postToCashAccount } from './posting.js'
 import { cashDate, dayString, entryAmount, FinanceCashError, receiptBytes } from './values.js'
 
 async function apply(tx: Prisma.TransactionClient, bookId: string, command: FinanceCashCommand, key: string) {
   switch (command.action) {
     case 'account': return (await tx.financeCashAccount.create({ data: { bookId, name: command.name,
-      currency: command.opening.currency, opening: normalizeFinanceMoney(command.opening).amount, openedOn: cashDate(command.date) } })).id
+      currency: command.opening.currency, opening: normalizeFinanceMoney(command.opening).amount,
+      openedOn: cashDate(command.date) } })).id
+    case 'renameAccount': case 'archiveAccount': case 'reactivateAccount': return changeCashAccount(tx, bookId, command)
+    case 'reverseEntry': return reverseCashEntry(tx, bookId, command, key, { allowReceipt: false })
     case 'supplier': return (await tx.financeCashSupplier.create({ data: { bookId, name: command.name, reference: command.reference } })).id
     case 'receipt': {
       const amount = entryAmount(command.money.currency, command.money.amount)
@@ -29,7 +34,8 @@ async function apply(tx: Prisma.TransactionClient, bookId: string, command: Fina
   }
 }
 
-export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand) {
+export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext,
+  key: string, command: FinanceCashCommand) {
   const action = command.action === 'import' || command.action === 'match' ? 'link' : 'create'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
   const { organizationId, teamId, sponsorUserId: actorId } = access
@@ -45,7 +51,9 @@ export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionC
       const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
       if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
       const resultId = existing?.resultId ?? await apply(tx, book.id, command, key)
-      if (!existing) await tx.financeCashMutation.create({ data: { bookId: book.id, key, actorId, inputHash, resultId } })
+      if (!existing) {
+        await tx.financeCashMutation.create({ data: { bookId: book.id, key, actorId, inputHash, resultId } })
+      }
       await access.consume(tx)
       return { key, resultId }
     }, { timeout: 30000 })
@@ -70,6 +78,7 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
     const [write, reconcile] = await Promise.all([allowed('create'), allowed('link')])
     return await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
+      if (!book && (query.entryId || (query.area === 'transactions' && query.accountId))) throw new FinanceCashError('not_found')
       const result = book ? await cashRows(tx, book.id, query) : { total: 0, rows: [] }
       return FinanceCashPageSchema.parse({ ...result, organizationId, teamId, area: query.area, read: true,
         write, reconcile, preferredCurrency: book?.currency ?? null, page: query.page })
