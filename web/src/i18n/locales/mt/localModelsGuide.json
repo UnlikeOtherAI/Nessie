@@ -234,6 +234,7 @@
       "iPhone ma jistax ikun tastiera Bluetooth, għalhekk jittajpja permezz tal-Wi‑Fi minflok. Fuq il-kompjuter, iftaħ l-app tad-dettatura ta’ Nessie u ibda l-paring ta’ telefon. Fuq l-iPhone, iftaħ Computer keyboard u agħżel Scan pairing code jew Enter code by hand: agħżel il-kompjuter, iċċekkja li l-marka tas-saba’ taqbel u ttajpja l-kodiċi tiegħu ta’ 6 ċifri. Żomm il-buttuna l-kbira biex titkellem, jew agħfas biex tibda u erġa’ agħfas biex tispiċċa; it-test imur dritt fl-app ta’ quddiem fuq il-kompjuter. Forget computer ineħħi l-paring."
     ]
   },
+  "dictationAppearance": "Fuq Windows u Mac, agħżel tema f’Is-settings tiegħek → Dehra → Kuluri. It-tieqa tad-dettatura u l-istrixxa tar-reġistrazzjoni jaġġornaw ruħhom waqt li jkunu miftuħa. Id-dettatura tuża l-istess tema wkoll meta tiftaħha minn Nessie fuq iOS jew Android.",
   "dictationLibrary": {
     "title": "Noti, dizzjunarju u mudelli",
     "text": [

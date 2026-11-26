@@ -234,6 +234,7 @@
       "Um iPhone não pode ser um teclado Bluetooth, por isso escreve através de Wi‑Fi. No computador, abra a aplicação de ditado da Nessie e comece a emparelhar um telefone. No iPhone, abra Computer keyboard e escolha Scan pairing code ou Enter code by hand: escolha o computador, confirme que a impressão digital coincide e escreva o código de 6 dígitos. Mantenha a tecla grande premida para falar, ou toque para começar e toque novamente para terminar; o texto vai diretamente para a aplicação em primeiro plano no computador. Forget computer remove o emparelhamento."
     ]
   },
+  "dictationAppearance": "No Windows e no Mac, escolha um tema em As suas definições → Aspeto → Cores. A janela de ditado e a barra de gravação atualizam-se enquanto estão abertas. O ditado também usa o mesmo tema quando é aberto a partir do Nessie no iOS ou Android.",
   "dictationLibrary": {
     "title": "Notas, dicionário e modelos",
     "text": [

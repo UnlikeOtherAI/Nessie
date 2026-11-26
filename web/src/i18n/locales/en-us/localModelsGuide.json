@@ -234,6 +234,7 @@
       "An iPhone cannot be a Bluetooth keyboard, so it types over Wi‑Fi instead. On the computer, open the Nessie dictation app and start pairing a phone. On the iPhone, open Computer keyboard and choose Scan pairing code, or Enter code by hand: pick the computer, check that its fingerprint matches and type its 6-digit code. Hold the large key to talk, or tap to start and tap again to finish; the text goes straight to the app in front on the computer. Forget computer removes the pairing."
     ]
   },
+  "dictationAppearance": "On Windows and Mac, choose a theme in Your settings → Appearance → Colors. The Dictation window and recording bar update while they’re open. Dictation opened from Nessie on iOS or Android uses the same theme too.",
   "dictationLibrary": {
     "title": "Notes, dictionary and models",
     "text": [

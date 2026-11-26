@@ -234,6 +234,7 @@
       "iPhone getur ekki verið Bluetooth-lyklaborð, svo það skrifar í staðinn yfir Wi‑Fi. Opnaðu uppskriftarforrit Nessie í tölvunni og byrjaðu að para síma. Opnaðu Computer keyboard á iPhone og veldu Scan pairing code eða Enter code by hand: veldu tölvuna, athugaðu að fingrafarið passi og sláðu inn 6 stafa kóðann hennar. Haltu stóra hnappnum inni til að tala, eða ýttu til að byrja og aftur til að ljúka; textinn fer beint í forritið sem er fremst í tölvunni. Forget computer fjarlægir pörunina."
     ]
   },
+  "dictationAppearance": "Í Windows og á Mac velurðu þema undir Stillingarnar þínar → Útlit → Litir. Glugginn fyrir raddinnslátt og upptökustikan uppfærast á meðan þau eru opin. Raddinnsláttur sem er opnaður úr Nessie á iOS eða Android notar einnig sama þema.",
   "dictationLibrary": {
     "title": "Glósur, orðabók og líkön",
     "text": [

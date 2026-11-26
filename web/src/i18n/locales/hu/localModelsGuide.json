@@ -234,6 +234,7 @@
       "Az iPhone nem lehet Bluetooth-billentyűzet, ezért Wi‑Fin keresztül gépel. A számítógépen nyissa meg a Nessie diktálóalkalmazását, és kezdje el egy telefon párosítását. Az iPhone-on nyissa meg a Computer keyboard képernyőt, és válassza a Scan pairing code vagy az Enter code by hand lehetőséget: válassza ki a számítógépet, ellenőrizze, hogy az ujjlenyomat egyezik, és írja be a 6 jegyű kódját. Beszédhez tartsa lenyomva a nagy billentyűt, vagy koppintson az indításhoz, majd újra a befejezéshez; a szöveg közvetlenül a számítógép előtérben lévő alkalmazásába kerül. A Forget computer megszünteti a párosítást."
     ]
   },
+  "dictationAppearance": "Windows és Mac gépen a Saját beállítások → Megjelenés → Színek alatt választhatsz témát. A diktálási ablak és a felvételi sáv nyitott állapotban is frissül. Az iOS-es vagy androidos Nessie alkalmazásból megnyitott diktálás is ugyanezt a témát használja.",
   "dictationLibrary": {
     "title": "Jegyzetek, szótár és modellek",
     "text": [

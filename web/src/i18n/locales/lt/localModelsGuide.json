@@ -234,6 +234,7 @@
       "„iPhone“ negali būti „Bluetooth“ klaviatūra, todėl rašo per „Wi‑Fi“. Kompiuteryje atidarykite „Nessie“ diktavimo programėlę ir pradėkite telefono susiejimą. „iPhone“ atidarykite Computer keyboard ir pasirinkite Scan pairing code arba Enter code by hand: pasirinkite kompiuterį, patikrinkite, ar piršto atspaudas sutampa, ir įveskite jo 6 skaitmenų kodą. Laikykite didelį klavišą, kad kalbėtumėte, arba bakstelėkite, kad pradėtumėte, ir dar kartą, kad baigtumėte; tekstas keliauja tiesiai į kompiuterio priekyje esančią programėlę. Forget computer pašalina susiejimą."
     ]
   },
+  "dictationAppearance": "Sistemose „Windows“ ir „Mac“ pasirinkite temą skiltyje Jūsų nustatymai → Išvaizda → Spalvos. Diktavimo langas ir įrašymo juosta atnaujinami, net kai yra atverti. Atidarius diktavimą iš „Nessie“ sistemoje „iOS“ arba „Android“, taip pat naudojama ta pati tema.",
   "dictationLibrary": {
     "title": "Užrašai, žodynas ir modeliai",
     "text": [

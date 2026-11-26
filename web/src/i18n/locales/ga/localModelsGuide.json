@@ -234,6 +234,7 @@
       "Ní féidir le iPhone a bheith ina mhéarchlár Bluetooth, mar sin clóscríobhann sé thar Wi‑Fi ina ionad. Ar an ríomhaire, oscail aip deachtaithe Nessie agus tosaigh ag péireáil fóin. Ar an iPhone, oscail Computer keyboard agus roghnaigh Scan pairing code nó Enter code by hand: roghnaigh an ríomhaire, seiceáil go meaitseálann an méarlorg agus clóscríobh a chód 6 dhigit. Coinnigh an eochair mhór síos chun labhairt, nó tapáil chun tosú agus tapáil arís chun críochnú; téann an téacs díreach chuig an aip atá chun tosaigh ar an ríomhaire. Baineann Forget computer an péireáil."
     ]
   },
+  "dictationAppearance": "Ar Windows agus ar Mac, roghnaigh téama faoi Do shocruithe → Cuma → Dathanna. Nuashonraítear fuinneog an deachtaithe agus an barra taifeadta agus iad ar oscailt. Úsáideann an deachtú an téama céanna freisin nuair a osclaíonn tú é ó Nessie ar iOS nó Android.",
   "dictationLibrary": {
     "title": "Nótaí, foclóir agus samhlacha",
     "text": [

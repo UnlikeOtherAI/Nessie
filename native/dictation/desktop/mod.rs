@@ -15,6 +15,7 @@ pub use window::{protocol, show};
 #[derive(Default)]
 pub struct NativeDictation {
     standalone: bool,
+    appearance: Mutex<window::Appearance>,
     model: Mutex<Option<Dictation>>,
     note: Mutex<Option<notes::Session>>,
     note_processing: Mutex<bool>,
@@ -502,10 +503,15 @@ pub async fn dictation_local(
     if is_bar
         && !matches!(
             action.as_str(),
-            "status" | "settings" | "record" | "cancel" | "noteStop"
+            "appearance" | "status" | "settings" | "record" | "cancel" | "noteStop"
         )
     {
         return Err("request".into());
+    }
+    if action == "appearance" {
+        let state = app.state::<NativeDictation>();
+        let appearance = state.appearance.lock().map_err(|_| "runtime")?;
+        return Ok(json!(appearance.css));
     }
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<NativeDictation>();

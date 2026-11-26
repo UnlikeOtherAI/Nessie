@@ -234,6 +234,7 @@
       "Een iPhone kan geen Bluetooth-toetsenbord zijn, dus typt hij in plaats daarvan via wifi. Open op de computer de dicteerapp van Nessie en start het koppelen van een telefoon. Open op de iPhone Computer keyboard en kies Scan pairing code of Enter code by hand: kies de computer, controleer of de vingerafdruk overeenkomt en typ de 6-cijferige code. Houd de grote toets ingedrukt om te praten, of tik om te beginnen en nogmaals om te stoppen; de tekst gaat rechtstreeks naar de app op de voorgrond van de computer. Forget computer verwijdert de koppeling."
     ]
   },
+  "dictationAppearance": "Kies op Windows en Mac een thema via Je instellingen → Weergave → Kleuren. Het dicteervenster en de opnamebalk veranderen direct mee, ook als ze openstaan. Als je dicteren opent vanuit Nessie op iOS of Android, gebruikt het ook hetzelfde thema.",
   "dictationLibrary": {
     "title": "Notities, woordenboek en modellen",
     "text": [
