@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer povezuje računar koji kontrolišete s Nessiejem. Instalirajte ga pod nalogom operativnog sistema čije datoteke i programe treba da koristi. Ne trebaju vam Node.js niti izvorni kod.",
+  "intro": "Nessie Computer povezuje računar koji kontrolišete s Nessiejem. Instalirajte ga pod nalogom operativnog sistema čije datoteke i programe treba da koristi.",
   "downloads": "Preuzimanja",
   "guide": "Instalacija Nessie Computer",
   "macos": {
+    "intelCli": "Komandna linija iz izvornog koda",
     "heading": "macOS",
     "body": "Potreban je Apple silicon i macOS 15 ili noviji. Otvorite DMG, prevucite Nessie Computer u Aplikacije i otvorite ga. Kada se zatraži, dozvolite pomoćnu uslugu u pozadini u sistemskim postavkama."
   },

@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer kobler en maskin du kontrollerer, til Nessie. Installer den under OS-kontoen hvis filer og programmer den skal bruke. Du trenger ikke Node.js eller en kildekodekopi.",
+  "intro": "Nessie Computer kobler en maskin du kontrollerer, til Nessie. Installer den under OS-kontoen hvis filer og programmer den skal bruke.",
   "downloads": "Nedlastinger",
   "guide": "Installer Nessie Computer",
   "macos": {
+    "intelCli": "Kommandolinjen fra kildekoden",
     "heading": "macOS",
     "body": "Krever Apple silicon og macOS 15 eller nyere. Åpne DMG-filen, dra Nessie Computer til Programmer og åpne appen. Tillat bakgrunnshjelperen i Systeminnstillinger når du blir bedt om det."
   },

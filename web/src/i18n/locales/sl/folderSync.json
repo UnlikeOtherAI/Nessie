@@ -26,6 +26,7 @@
         "Preberite, kaj pomeni dovoljenje, nato pritisnite <strong>Dovoli sinhronizacijo na tem računalniku</strong>. Prva kopija se začne; stran prikaže <strong>Začenjam</strong>, nato <strong>Sinhroniziram</strong> in nato <strong>Posodobljeno</strong>."
       ],
       "after": [
+        "V zahtevi nad zavihki si lahko ogledate mapo ekipe, odprete stran za odobritev v aplikaciji Nessie ali zavrnete zahtevo in izklopite sinhronizacijo te ekipe v računalniku.",
         "Dovoljenje omogoča, da sinhronizacija deluje v vašem imenu: kopira vsak dokument, ki ga lahko preberete v tej ekipi, tudi občutljive in omejene, in vaše spremembe zapiše nazaj z vašim dostopom. Kopije na računalniku niso šifrirane, zato jih lahko prebere vsakdo, ki lahko uporablja ta račun računalnika."
       ]
     },

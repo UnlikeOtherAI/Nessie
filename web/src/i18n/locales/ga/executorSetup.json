@@ -1,8 +1,9 @@
 {
-  "intro": "Nascann Nessie Computer ríomhaire a rialaíonn tú le Nessie. Suiteáil faoin gcuntas OS a bhfuil a chomhaid agus a chláir le húsáid aige. Ní theastaíonn Node.js ná seiceáil foinse uait.",
+  "intro": "Nascann Nessie Computer ríomhaire a rialaíonn tú le Nessie. Suiteáil faoin gcuntas OS a bhfuil a chomhaid agus a chláir le húsáid aige.",
   "downloads": "Íoslódálacha",
   "guide": "Suiteáil Nessie Computer",
   "macos": {
+    "intelCli": "An líne ordaithe ón gcód foinseach",
     "heading": "macOS",
     "body": "Teastaíonn Apple silicon agus macOS 15 nó níos nuaí. Oscail an DMG, tarraing Nessie Computer chuig Applications agus oscail é. Ceadaigh an tseirbhís chúnta sa chúlra i Socruithe an Chórais nuair a iarrtar ort."
   },

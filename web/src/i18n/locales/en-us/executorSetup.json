@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer connects a computer you control to Nessie. Install it under the OS account whose files and programs it should use. You do not need Node.js or a source checkout.",
+  "intro": "Nessie Computer connects a computer you control to Nessie. Install it under the OS account whose files and programs it should use.",
   "downloads": "Downloads",
   "guide": "Install Nessie Computer",
   "macos": {
+    "intelCli": "Command line from source",
     "heading": "macOS",
     "body": "Requires Apple silicon and macOS 15 or later. Open the DMG, drag Nessie Computer to Applications, then open it. Allow its background helper in System Settings when prompted."
   },

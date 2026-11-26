@@ -26,6 +26,7 @@
         "Baca apa arti mengizinkan, lalu tekan <strong>Izinkan sinkronisasi di komputer ini</strong>. Salinan pertama dimulai; halaman menampilkan <strong>Memulai</strong>, lalu <strong>Menyinkronkan</strong>, lalu <strong>Mutakhir</strong>."
       ],
       "after": [
+        "Dari permintaan di atas tab, Anda dapat melihat folder tim, membuka halaman persetujuan di Nessie, atau menolak permintaan untuk menonaktifkan sinkronisasi tim tersebut di komputer ini.",
         "Mengizinkan membuat sinkronisasi bertindak atas nama Anda: ia menyalin setiap dokumen yang dapat Anda baca di tim ini, termasuk yang sensitif dan terbatas, dan menulis perubahan Anda kembali dengan akses Anda. Salinan di komputer tidak dienkripsi, sehingga siapa pun yang dapat menggunakan akun komputer itu dapat membacanya."
       ]
     },
