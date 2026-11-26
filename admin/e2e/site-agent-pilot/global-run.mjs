@@ -91,6 +91,14 @@ try {
     await context.route(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}**`, (route) =>
       route.request().resourceType() === 'document'
         ? route.fulfill({ contentType: 'text/html', body: documentWindowDocument }) : route.fallback())
+    const documentApi = `${ADMIN_URL}/api/knowledge-base/pages/${documentPageId}`
+    await context.route(`${documentApi}/live?*`, (route) =>
+      route.fulfill({ contentType: 'text/event-stream', body: '' }))
+    await context.route(`${documentApi}/presence**`, (route) => {
+      const method = route.request().method()
+      assert.ok(method === 'POST' || method === 'DELETE')
+      return route.fulfill({ json: { data: method === 'POST' ? { published: true } : { left: true } } })
+    })
     await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
@@ -358,10 +366,13 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     frameId = await frame.evaluate(() => window.__frameFixtureId)
+    // The rail preference is shared across tabs. Start each doorway check with it closed.
+    await closeChat(page)
     const journeyPage = await context.newPage()
     try {
       await verifySiteAgentNavigation({ page: journeyPage, origin: ADMIN_URL,
         queue, requests, frameForPage, directory, width })
+      await closeChatRail(journeyPage, { hasHelp: true })
     } catch (error) {
       await journeyPage.screenshot({ path: resolve(directory, `navigation-failure-${width}.png`), animations: 'disabled' })
       throw error
@@ -454,7 +465,7 @@ try {
     await documentPage.screenshot({ path: resolve(directory, `document-window-${width}.png`), animations: 'disabled' })
     await documentPage.getByRole('button', { name: 'Close', exact: true }).first().click()
     await documentPage.evaluate(() => window.__documentWindowFixture.retireTeamContent())
-    await documentPage.getByText('Loading…', { exact: true }).waitFor()
+    await documentPage.getByRole('status', { name: 'Loading…', exact: true }).waitFor()
     assert.equal(await documentPage.getByRole('button', { name: 'Assistant', exact: true }).count(), 0,
       'Retiring selected-team content removes its Chat doorway')
     assert.equal(await documentPage.getByRole('heading', { name: 'Window document', exact: true }).count(), 0,
@@ -463,7 +474,9 @@ try {
     const financePage = await context.newPage()
     try {
       await verifyFinancePrivacy({ page: financePage, frameForPage, origin: ADMIN_URL, queue, requests })
+      await closeChatRail(financePage, { hasHelp: true })
     } finally { await financePage.close() }
+    await openChat(page)
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'
@@ -474,7 +487,11 @@ try {
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     assert.notEqual(await frame.evaluate(() => window.__frameFixtureId), frameId)
     assert.equal(await frame.evaluate(() => window.__frameFixtureTeamId), teamId)
-    assert.equal(await frame.getByRole('log').innerText(), '')
+    const history = frame.getByRole('log')
+    await history.getByText('Is there anything I can help you with?', { exact: true }).waitFor()
+    assert.equal(await history.locator('[data-site-agent-message="user"]').count(), 0)
+    assert.equal(await history.locator('[data-site-agent-message="assistant"]').count(), 1,
+      'The new team has only the welcome message')
     assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
       'team retirement clears the screenshot preview')
     assert.equal(await page.getByTestId('global-counter').innerText(), '0')
