@@ -145,6 +145,7 @@
       "heading": "Visos programos, kurias palaiko Nessie",
       "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra.",
       "audience": "Prijungdami programėlę pasirinkite, kas galės naudoti paskyrą. Pasirinkę tinkintą prieigą galite pridėti žmonių, projektų arba visus projektus. Vėliau prieigą galite keisti programėlės paskyrų kortelėje.",
+      "accounts": "„Odoo“, „Google Analytics“, „Stripe“ ir „Fermentea“ kiekvienas gali turėti kelias pavadintas paskyras vienoje komandoje. Prijungdami įveskite paskyros pavadinimą, pavyzdžiui, Bandomoji arba Veikianti. Kiekviena paskyra skiltyje <strong>Accounts</strong> turi <strong>Basic tools</strong> ir <strong>Full toolset</strong> jungiklį: Basic suteikia agentams kasdienius įrankius, o Full prideda kiekvieną paslaugos dokumentuotą operaciją.",
       "required": "Kiekvienas narys prie kiekvienos privalomos programėlės prijungia savo paskyrą. Komandos administratoriai gali nustatyti, kad programėlė būtų privaloma komandai, o organizacijos administratoriai – ir organizacijai ar projektui. Prisijungę arba atnaujinę puslapį prie kiekvienos privalomos programėlės pasirinkite „Prijungti“. Mažesni prioriteto numeriai rodomi pirmiau."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Programose atverkite „Stripe“ ir įveskite ribotos prieigos „Stripe“ raktą. Skaitymo ir rašymo teises pasirinkite „Stripe“. „Nessie“ prašo patvirtinti kiekvieną pakeitimą, įskaitant pinigų grąžinimą. Veikiančios aplinkos raktai leidžia tik skaityti. Pakeitimams naudokite bandomosios aplinkos raktą."
+      "body": "Programose atverkite „Stripe“ ir pridėkite ribotos prieigos raktą. Norėdami jį sukurti „Stripe“, atverkite <strong>Developers → API keys → Create secret key</strong>, pasirinkite <strong>Sharing with a third-party service</strong> ir nustatykite jo teises. „Nessie“ prašo patvirtinti kiekvieną pakeitimą, įskaitant pinigų grąžinimą. Su veikiančios aplinkos raktu „Nessie“ tik skaito, todėl pakeitimams naudokite bandomosios aplinkos raktą."
     }
   }
 }

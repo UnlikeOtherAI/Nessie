@@ -145,6 +145,7 @@
       "heading": "Tutte le app supportate da Nessie",
       "body": "Apri <strong>Apps</strong> e scegli <strong>Verificata da Nessie</strong>. In <strong>Tutte le app supportate da Nessie</strong> puoi cercare ogni servizio che Nessie collega; <strong>Carica altro</strong> mostra il resto dell’elenco. <strong>Creata da Nessie</strong> indica un’app che Nessie esegue da sé, <strong>Integrata in Nessie</strong> uno dei connettori di Nessie e <strong>Verificata da Nessie</strong> il connettore di un fornitore: Nessie ha verificato che il fornitore lo pubblica e come si accede, ma non l’ha provato con un account reale.",
       "audience": "Quando colleghi un’app, scegli chi può usare l’account. Con la selezione personalizzata puoi aggiungere persone, progetti o tutti i progetti. Puoi modificare l’accesso in seguito nella scheda Account dell’app.",
+      "accounts": "Odoo, Google Analytics, Stripe e Fermentea possono avere ciascuno più account con nome in un team. Quando colleghi, inserisci un’etichetta per l’account, ad esempio Sandbox o Produzione. Ogni account ha un selettore <strong>Strumenti di base</strong> e <strong>Tutti gli strumenti</strong> in <strong>Account</strong>: il primo dà agli agenti gli strumenti di uso quotidiano, il secondo aggiunge ogni operazione documentata dal servizio.",
       "required": "Ogni membro collega un account personale a ciascuna app obbligatoria. Gli amministratori del team possono rendere un’app obbligatoria per il team. Quelli dell’organizzazione possono farlo anche per l’organizzazione o un progetto. All’accesso o dopo aver ricaricato la pagina, scegli Collega accanto a ogni app obbligatoria. I numeri di priorità più bassi vengono prima."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "In App, apri Stripe e inserisci una chiave Stripe con restrizioni. Scegli i permessi di lettura e scrittura in Stripe. Nessie ti chiede di approvare ogni modifica, inclusi i rimborsi. Le chiavi di produzione consentono solo la lettura. Per le modifiche usa una chiave sandbox."
+      "body": "In App, apri Stripe e aggiungi una chiave con restrizioni. Per crearla in Stripe, apri <strong>Developers → API keys → Create secret key</strong>, scegli <strong>Sharing with a third-party service</strong> e imposta i suoi permessi. Nessie ti chiede di approvare ogni modifica, inclusi i rimborsi. Con una chiave di produzione Nessie legge soltanto, quindi per le modifiche usa una chiave sandbox."
     }
   }
 }

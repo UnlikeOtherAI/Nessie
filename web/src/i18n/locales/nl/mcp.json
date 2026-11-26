@@ -145,6 +145,7 @@
       "heading": "Elke app die Nessie ondersteunt",
       "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd.",
       "audience": "Kies bij het verbinden van een app wie het account mag gebruiken. Met een aangepaste selectie kun je personen, projecten of alle projecten toevoegen. Je kunt de toegang later wijzigen op het tabblad Accounts van de app.",
+      "accounts": "Odoo, Google Analytics, Stripe en Fermentea kunnen elk meerdere benoemde accounts in één team hebben. Voer bij het verbinden een accountlabel in, zoals Sandbox of Live. Elk account heeft onder <strong>Accounts</strong> een schakelaar voor <strong>Basic tools</strong> en <strong>Full toolset</strong>: Basic geeft agenten de dagelijkse hulpmiddelen en Full voegt elke bewerking toe die de dienst documenteert.",
       "required": "Elk lid verbindt een eigen account met elke verplichte app. Teambeheerders kunnen een app verplicht stellen voor het team. Organisatiebeheerders kunnen dit ook doen voor de organisatie of een project. Kies na het aanmelden of vernieuwen van de pagina Verbinden naast elke verplichte app. Lagere prioriteitsnummers komen eerst."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Open Stripe onder Apps en voer een beperkte Stripe-sleutel in. Stel de lees- en schrijfrechten in bij Stripe. Nessie vraagt voor elke wijziging om goedkeuring, ook voor terugbetalingen. Live-sleutels geven alleen leesrechten. Gebruik een sandboxsleutel voor wijzigingen."
+      "body": "Open Stripe onder Apps en voeg een beperkte sleutel toe. Om er een in Stripe te maken, open je <strong>Developers → API keys → Create secret key</strong>, kies je <strong>Sharing with a third-party service</strong> en stel je de rechten in. Nessie vraagt voor elke wijziging om goedkeuring, ook voor terugbetalingen. Met een live-sleutel leest Nessie alleen, gebruik dus een sandboxsleutel voor wijzigingen."
     }
   }
 }

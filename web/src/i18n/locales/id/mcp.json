@@ -145,6 +145,7 @@
       "heading": "Setiap aplikasi yang didukung Nessie",
       "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan.",
       "audience": "Saat menghubungkan aplikasi, pilih siapa yang dapat menggunakan akun. Pilihan khusus memungkinkan Anda menambahkan orang, proyek, atau semua proyek. Akses dapat diubah nanti di tab akun aplikasi.",
+      "accounts": "Odoo, Google Analytics, Stripe, dan Fermentea masing-masing dapat memiliki beberapa akun bernama dalam satu tim. Masukkan label akun saat menghubungkan, misalnya Sandbox atau Live. Setiap akun memiliki sakelar <strong>Basic tools</strong> dan <strong>Full toolset</strong> di bawah <strong>Accounts</strong>: Basic memberi agen alat sehari-hari, dan Full menambahkan setiap operasi yang didokumentasikan layanan.",
       "required": "Setiap anggota menghubungkan akun pribadi ke setiap aplikasi wajib. Admin tim dapat mewajibkan aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Setelah masuk atau memuat ulang halaman, pilih Hubungkan di samping setiap aplikasi wajib. Nomor prioritas yang lebih kecil ditampilkan lebih dahulu."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Di Aplikasi, buka Stripe dan masukkan kunci Stripe terbatas. Pilih izin baca dan tulis di Stripe. Nessie meminta persetujuan untuk setiap perubahan, termasuk pengembalian dana. Kunci produksi hanya dapat membaca data. Gunakan kunci sandbox untuk perubahan."
+      "body": "Di Aplikasi, buka Stripe dan tambahkan kunci terbatas. Untuk membuatnya di Stripe, buka <strong>Developers → API keys → Create secret key</strong>, pilih <strong>Sharing with a third-party service</strong>, lalu atur izinnya. Nessie meminta persetujuan untuk setiap perubahan, termasuk pengembalian dana. Dengan kunci produksi, Nessie hanya membaca, jadi gunakan kunci sandbox untuk perubahan."
     }
   }
 }

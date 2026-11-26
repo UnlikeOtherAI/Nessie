@@ -675,7 +675,7 @@
     "saving": "Ukládá se…"
   },
   "stripeApi": {
-    "setup": "Živé klíče slouží pouze ke čtení. Pro změny použijte klíč testovacího prostředí."
+    "setup": "Ve Stripe zvolte Create secret key a poté Sharing with a third-party service. Živé klíče slouží pouze ke čtení. Pro zápis použijte klíč testovacího prostředí."
   },
   "mandatory": {
     "intro": "Tým žádá všechny, aby si připojili tyto aplikace. Každá používá váš vlastní účet.",

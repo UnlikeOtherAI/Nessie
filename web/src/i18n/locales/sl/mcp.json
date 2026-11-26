@@ -145,6 +145,7 @@
       "heading": "Vse aplikacije, ki jih Nessie podpira",
       "body": "Odprite <strong>Apps</strong> in izberite <strong>Verified by Nessie</strong>. V razdelku <strong>Every app Nessie supports</strong> lahko poiščete vsako storitev, ki jo Nessie poveže; <strong>Load more</strong> prikaže preostanek seznama. <strong>Made by Nessie</strong> označuje aplikacijo, ki jo Nessie izvaja sam, <strong>Built into Nessie</strong> enega od Nessiejevih lastnih priključkov, <strong>Reviewed by Nessie</strong> pa ponudnikov lastni priključek: Nessie je preveril, da ga ponudnik objavlja in kako se prijavite, vendar ga ni preizkusil s pravim računom.",
       "audience": "Ob povezovanju aplikacije izberite, kdo lahko uporablja račun. Z izbiro po meri lahko dodate osebe, projekte ali vse projekte. Dostop lahko pozneje spremenite na zavihku z računi aplikacije.",
+      "accounts": "Odoo, Google Analytics, Stripe in Fermentea imajo lahko vsak po več poimenovanih računov v eni ekipi. Ob povezovanju vnesite oznako računa, na primer Preizkusni ali Produkcijski. Vsak račun ima pod <strong>Accounts</strong> stikalo <strong>Basic tools</strong> in <strong>Full toolset</strong>: Basic agentom da vsakodnevna orodja, Full pa doda vsako operacijo, ki jo storitev dokumentira.",
       "required": "Vsak član z vsako obvezno aplikacijo poveže svoj račun. Skrbniki ekipe lahko zahtevajo aplikacijo za ekipo, skrbniki organizacije pa tudi za celotno organizacijo ali projekt. Po prijavi ali osvežitvi strani ob vsaki obvezni aplikaciji izberite Poveži. Nižje številke prednosti so prikazane najprej."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "V aplikacijah odprite Stripe in vnesite omejeni ključ Stripe. V storitvi Stripe določite pravice za branje in pisanje. Nessie zahteva odobritev vsake spremembe, tudi vračila denarja. Produkcijski ključi dovoljujejo samo branje. Za spremembe uporabite ključ preizkusnega okolja."
+      "body": "V aplikacijah odprite Stripe in dodajte omejeni ključ. Če ga želite ustvariti v storitvi Stripe, odprite <strong>Developers → API keys → Create secret key</strong>, izberite <strong>Sharing with a third-party service</strong> in določite njegova dovoljenja. Nessie zahteva odobritev vsake spremembe, tudi vračila denarja. Z produkcijskim ključem Nessie samo bere, zato za spremembe uporabite ključ preizkusnega okolja."
     }
   }
 }

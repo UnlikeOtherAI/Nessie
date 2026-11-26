@@ -145,6 +145,7 @@
       "heading": "Kõik rakendused, mida Nessie toetab",
       "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud.",
       "audience": "Rakenduse ühendamisel vali, kes saab kontot kasutada. Kohandatud valikuga saad lisada inimesi, projekte või kõik projektid. Hiljem saad juurdepääsu muuta rakenduse kontode vahekaardil.",
+      "accounts": "Odoo, Google Analytics, Stripe ja Fermentea võivad igaüks sisaldada ühes tiimis mitut nimega kontot. Ühendamisel sisesta konto silt, näiteks Test või Toodang. Igal kontol on jaotises <strong>Accounts</strong> lüliti <strong>Basic tools</strong> ja <strong>Full toolset</strong> vahel: Basic annab agentidele igapäevased tööriistad ja Full lisab kõik toimingud, mida teenus dokumenteerib.",
       "required": "Iga liige ühendab iga kohustusliku rakendusega oma konto. Tiimi haldur saab muuta rakenduse tiimile kohustuslikuks, organisatsiooni haldur ka organisatsioonile või projektile. Pärast sisselogimist või lehe värskendamist vali iga kohustusliku rakenduse kõrval „Ühenda“. Väiksema prioriteedinumbriga rakendused kuvatakse eespool."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Avage rakendustes Stripe ja sisestage piiratud Stripe’i võti. Valige lugemis- ja kirjutamisõigused Stripe’is. Nessie küsib iga muudatuse, ka tagasimakse jaoks kinnitust. Tootmiskeskkonna võtmed on ainult lugemiseks. Muudatusteks kasutage testkeskkonna võtit."
+      "body": "Avage rakendustes Stripe ja lisage piiratud võti. Selle loomiseks avage Stripe’is <strong>Developers → API keys → Create secret key</strong>, valige <strong>Sharing with a third-party service</strong> ja määrake võtme õigused. Nessie küsib iga muudatuse, ka tagasimakse jaoks kinnitust. Tootmiskeskkonna võtmega Nessie ainult loeb, nii et muudatusteks kasutage testkeskkonna võtit."
     }
   }
 }

@@ -145,6 +145,7 @@
       "heading": "Każda aplikacja obsługiwana przez Nessie",
       "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie.",
       "audience": "Podczas łączenia aplikacji wybierz, kto może korzystać z konta. Wybór niestandardowy pozwala dodać osoby, projekty lub wszystkie projekty. Dostęp można później zmienić na karcie kont aplikacji.",
+      "accounts": "Odoo, Google Analytics, Stripe i Fermentea mogą mieć po kilka nazwanych kont w jednym zespole. Podczas łączenia wpisz etykietę konta, na przykład Sandbox lub Produkcja. Każde konto ma w sekcji <strong>Accounts</strong> przełącznik <strong>Basic tools</strong> i <strong>Full toolset</strong>: Basic daje agentom codzienne narzędzia, a Full dodaje każdą operację opisaną w dokumentacji usługi.",
       "required": "Każdy członek łączy własne konto z każdą wymaganą aplikacją. Administratorzy zespołu mogą wymagać aplikacji od zespołu, a administratorzy organizacji także od całej organizacji lub uczestników projektu. Po zalogowaniu lub odświeżeniu strony wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu są wyświetlane wyżej."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "W aplikacjach otwórz Stripe i wpisz klucz Stripe z ograniczeniami. W Stripe wybierz uprawnienia do odczytu i zapisu. Nessie poprosi o zatwierdzenie każdej zmiany, w tym zwrotu środków. Klucze produkcyjne służą tylko do odczytu. Do zmian używaj klucza środowiska testowego."
+      "body": "W aplikacjach otwórz Stripe i dodaj klucz z ograniczeniami. Aby utworzyć go w Stripe, otwórz <strong>Developers → API keys → Create secret key</strong>, wybierz <strong>Sharing with a third-party service</strong> i ustaw jego uprawnienia. Nessie poprosi o zatwierdzenie każdej zmiany, w tym zwrotu środków. Z kluczem produkcyjnym Nessie tylko odczytuje dane, więc do zmian używaj klucza środowiska testowego."
     }
   }
 }

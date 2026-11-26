@@ -145,6 +145,7 @@
       "heading": "Minden alkalmazás, amelyet a Nessie támogat",
       "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki.",
       "audience": "Az alkalmazás csatlakoztatásakor válaszd ki, ki használhatja a fiókot. Az egyéni beállítással személyeket, projekteket vagy az összes projektet hozzáadhatod. A hozzáférést később az alkalmazás Fiókok lapján módosíthatod.",
+      "accounts": "Az Odoo, a Google Analytics, a Stripe és a Fermentea mindegyike több elnevezett fiókot tarthat egy csapaton belül. Csatlakoztatáskor adj meg egy fiókcímkét, például Teszt vagy Éles. Minden fióknál az <strong>Accounts</strong> alatt van egy kapcsoló a <strong>Basic tools</strong> és a <strong>Full toolset</strong> között: a Basic a mindennapi eszközöket adja az ügynököknek, a Full pedig hozzáadja a szolgáltatás minden dokumentált műveletét.",
       "required": "Minden tag a saját fiókját csatlakoztatja minden kötelező alkalmazáshoz. A csapatadminisztrátorok a csapatnak, a szervezeti adminisztrátorok a teljes szervezetnek vagy egy projektnek is kötelezővé tehetik az alkalmazást. Bejelentkezéskor vagy az oldal frissítése után válaszd a Csatlakozás gombot minden kötelező alkalmazás mellett. A kisebb prioritási számú elemek jelennek meg először."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Az alkalmazások között nyissa meg a Stripe-t, és adjon meg egy korlátozott Stripe-kulcsot. Az olvasási és írási jogokat a Stripe-ban állítsa be. A Nessie minden módosításhoz, így a visszatérítésekhez is jóváhagyást kér. Az éles kulcsok csak olvasásra használhatók. Módosításhoz használjon tesztkörnyezeti kulcsot."
+      "body": "Az alkalmazások között nyissa meg a Stripe-t, és adjon hozzá egy korlátozott kulcsot. A Stripe-ban való létrehozáshoz nyissa meg a <strong>Developers → API keys → Create secret key</strong> útvonalat, válassza a <strong>Sharing with a third-party service</strong> lehetőséget, és állítsa be a jogosultságait. A Nessie minden módosításhoz, így a visszatérítésekhez is jóváhagyást kér. Éles kulccsal a Nessie csak olvas, ezért módosításhoz használjon tesztkörnyezeti kulcsot."
     }
   }
 }

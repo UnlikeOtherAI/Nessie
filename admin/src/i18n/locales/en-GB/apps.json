@@ -672,7 +672,7 @@
     "saving": "Saving…"
   },
   "stripeApi": {
-    "setup": "Live keys are read-only. Use a sandbox key for writes."
+    "setup": "In Stripe, choose Create secret key, then Sharing with a third-party service. Live keys are read-only. Use a sandbox key for writes."
   },
   "mandatory": {
     "intro": "Your team asks everyone to connect these apps. Each one uses your own account.",

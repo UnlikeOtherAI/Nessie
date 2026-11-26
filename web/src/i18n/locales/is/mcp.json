@@ -145,6 +145,7 @@
       "heading": "Öll forrit sem Nessie styður",
       "body": "Opnaðu <strong>Apps</strong> og veldu <strong>Verified by Nessie</strong>. Undir <strong>Every app Nessie supports</strong> geturðu leitað að hverri þjónustu sem Nessie tengist; <strong>Load more</strong> sýnir restina af listanum. <strong>Made by Nessie</strong> merkir forrit sem Nessie keyrir sjálft, <strong>Built into Nessie</strong> eitt af eigin tengjum Nessie og <strong>Reviewed by Nessie</strong> eigið tengi söluaðila: Nessie athugaði að söluaðilinn gefi það út og hvernig þú skráir þig inn, en hefur ekki prófað það með raunverulegum reikningi.",
       "audience": "Þegar þú tengir forrit velurðu hver má nota reikninginn. Með sérsniðnu vali geturðu bætt við fólki, verkefnum eða öllum verkefnum. Þú getur breytt aðganginum síðar á reikningaflipa forritsins.",
+      "accounts": "Odoo, Google Analytics, Stripe og Fermentea geta hvert um sig haft marga nefnda reikninga í einu teymi. Sláðu inn heiti reiknings þegar þú tengir, til dæmis Prófun eða Raunvirkt. Hver reikningur er með rofa á milli <strong>Basic tools</strong> og <strong>Full toolset</strong> undir <strong>Accounts</strong>: Basic gefur fulltrúum hversdagsverkfærin og Full bætir við öllum aðgerðum sem þjónustan skjalfestir.",
       "required": "Hver meðlimur tengir eigin reikning við hvert skylduforrit. Teymisstjórar geta gert forrit að skyldu fyrir teymið. Stjórnendur skipulagsheildar geta líka krafist þess fyrir alla heildina eða tiltekið verkefni. Eftir innskráningu eða endurhleðslu síðunnar skaltu velja Tengja við hvert skylduforrit. Lægri forgangstölur birtast fyrst."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Opnaðu Stripe í forritum og sláðu inn takmarkaðan Stripe-lykil. Veldu les- og skrifheimildir í Stripe. Nessie biður þig að samþykkja hverja breytingu, þar á meðal endurgreiðslur. Lyklar fyrir raunviðskipti veita aðeins lesaðgang. Notaðu lykil úr prófunarumhverfinu til að gera breytingar."
+      "body": "Opnaðu Stripe í forritum og bættu við takmörkuðum lykli. Til að búa hann til í Stripe skaltu opna <strong>Developers → API keys → Create secret key</strong>, velja <strong>Sharing with a third-party service</strong> og stilla heimildir hans. Nessie biður þig að samþykkja hverja breytingu, þar á meðal endurgreiðslur. Með lykli fyrir raunviðskipti les Nessie aðeins, svo notaðu lykil úr prófunarumhverfinu til að gera breytingar."
     }
   }
 }

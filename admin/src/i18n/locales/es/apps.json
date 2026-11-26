@@ -672,7 +672,7 @@
     "saving": "Guardando…"
   },
   "stripeApi": {
-    "setup": "Las claves de producción solo permiten leer. Usa una clave del entorno de pruebas para hacer cambios."
+    "setup": "En Stripe, elige Create secret key y después Sharing with a third-party service. Las claves de producción solo permiten leer. Usa una clave del entorno de pruebas para escribir."
   },
   "mandatory": {
     "intro": "Tu equipo pide a todos que conecten estas aplicaciones. Cada una usa tu propia cuenta.",

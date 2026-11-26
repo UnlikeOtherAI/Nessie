@@ -672,7 +672,7 @@
     "saving": "Enregistrement…"
   },
   "stripeApi": {
-    "setup": "Les clés de production permettent uniquement la lecture. Utilisez une clé de test pour les modifications."
+    "setup": "Dans Stripe, choisissez Create secret key, puis Sharing with a third-party service. Les clés de production permettent uniquement la lecture. Utilisez une clé de test pour les écritures."
   },
   "mandatory": {
     "intro": "Votre équipe demande à chacun de connecter ces applications. Chacune utilise votre propre compte.",

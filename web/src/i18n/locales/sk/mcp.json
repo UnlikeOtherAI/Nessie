@@ -145,6 +145,7 @@
       "heading": "Všetky aplikácie, ktoré Nessie podporuje",
       "body": "Otvorte <strong>Apps</strong> a vyberte <strong>Verified by Nessie</strong>. V časti <strong>Every app Nessie supports</strong> vyhľadáte každú službu, ktorú Nessie pripája; <strong>Load more</strong> zobrazí zvyšok zoznamu. <strong>Made by Nessie</strong> označuje aplikáciu, ktorú Nessie prevádzkuje sama, <strong>Built into Nessie</strong> jeden z vlastných konektorov Nessie a <strong>Reviewed by Nessie</strong> vlastný konektor dodávateľa: Nessie overila, že ho dodávateľ zverejňuje a ako sa prihlásite, ale so skutočným účtom ho nevyskúšala.",
       "audience": "Pri pripájaní aplikácie vyberte, kto môže účet používať. Vlastný výber umožňuje pridať ľudí, projekty alebo všetky projekty. Prístup môžete neskôr zmeniť na karte účtov aplikácie.",
+      "accounts": "Odoo, Google Analytics, Stripe a Fermentea môžu mať v jednom tíme viac pomenovaných účtov. Pri pripájaní zadajte označenie účtu, napríklad Testovací alebo Produkčný. Každý účet má v časti <strong>Accounts</strong> prepínač <strong>Basic tools</strong> a <strong>Full toolset</strong>: Basic dáva agentom bežné nástroje a Full pridáva každú operáciu, ktorú služba dokumentuje.",
       "required": "Každý člen si ku každej povinnej aplikácii pripojí vlastný účet. Správca tímu môže nastaviť aplikáciu ako povinnú pre tím. Správca organizácie ju môže vyžadovať aj pre celú organizáciu alebo projekt. Po prihlásení alebo obnovení stránky vyberte pri každej povinnej aplikácii možnosť Pripojiť. Nižšie čísla priority sa zobrazujú skôr."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "V aplikáciách otvorte Stripe a zadajte obmedzený kľúč Stripe. Oprávnenia na čítanie a zápis vyberte v Stripe. Každú zmenu vrátane vrátenia platby schvaľujete v Nessie. Produkčné kľúče slúžia iba na čítanie. Na zmeny použite kľúč testovacieho prostredia."
+      "body": "V aplikáciách otvorte Stripe a pridajte obmedzený kľúč. Ak ho chcete vytvoriť v Stripe, otvorte <strong>Developers → API keys → Create secret key</strong>, vyberte <strong>Sharing with a third-party service</strong> a nastavte jeho oprávnenia. Každú zmenu vrátane vrátenia platby schvaľujete v Nessie. S produkčným kľúčom Nessie iba číta, preto na zmeny použite kľúč testovacieho prostredia."
     }
   }
 }

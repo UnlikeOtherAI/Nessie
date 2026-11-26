@@ -145,6 +145,7 @@
       "heading": "Kull app li Nessie jappoġġja",
       "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali.",
       "audience": "Meta tqabbad app, agħżel min jista’ juża l-kont. B’għażla personalizzata tista’ żżid nies, proġetti jew il-proġetti kollha. Tista’ tibdel l-aċċess aktar tard mit-tab tal-kontijiet tal-app.",
+      "accounts": "Odoo, Google Analytics, Stripe u Fermentea jistgħu kull wieħed ikollhom diversi kontijiet bl-isem f’tim wieħed. Meta tqabbad, daħħal tikketta tal-kont, bħal Test jew Live. Kull kont għandu swiċċ <strong>Basic tools</strong> u <strong>Full toolset</strong> taħt <strong>Accounts</strong>: Basic jagħti lill-aġenti l-għodod ta’ kuljum, u Full iżid kull operazzjoni li s-servizz jiddokumenta.",
       "required": "Kull membru jqabbad kont personali ma’ kull app obbligatorja. L-amministraturi tat-tim jistgħu jagħmlu app obbligatorja għat-tim. L-amministraturi tal-organizzazzjoni jistgħu jagħmluha obbligatorja wkoll għall-organizzazzjoni jew għal proġett. Wara li tidħol jew iġġedded il-paġna, agħżel Qabbad ħdejn kull app obbligatorja. In-numri ta’ prijorità iżgħar jidhru l-ewwel."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Fl-apps, iftaħ Stripe u daħħal ċavetta ristretta ta’ Stripe. Agħżel il-permessi tal-qari u tal-kitba fi Stripe. Nessie jitlob l-approvazzjoni tiegħek għal kull bidla, inklużi rifużjonijiet. Iċ-ċwievet tal-ambjent live huma għall-qari biss. Uża ċavetta tal-ambjent tat-test biex tagħmel bidliet."
+      "body": "Fl-apps, iftaħ Stripe u żid ċavetta ristretta. Biex toħloq waħda fi Stripe, iftaħ <strong>Developers → API keys → Create secret key</strong>, agħżel <strong>Sharing with a third-party service</strong> u issettja l-permessi tagħha. Nessie jitlob l-approvazzjoni tiegħek għal kull bidla, inklużi rifużjonijiet. B’ċavetta live, Nessie jaqra biss, għalhekk uża ċavetta tal-ambjent tat-test għal bidliet."
     }
   }
 }

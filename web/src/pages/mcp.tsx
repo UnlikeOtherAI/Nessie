@@ -115,6 +115,7 @@ export const McpPage = () => {
       <h3 id="every-app">{copy.officialConnectors.supported.heading}</h3>
       <p><Rich text={copy.officialConnectors.supported.body} /></p>
       <p>{copy.officialConnectors.supported.audience}</p>
+      <p><Rich text={copy.officialConnectors.supported.accounts} /></p>
       <p>{copy.officialConnectors.supported.required}</p>
 
       <h3 id="odoo">{copy.officialConnectors.odoo.heading}</h3>
@@ -142,7 +143,7 @@ export const McpPage = () => {
       <ConnectorGuide copy={copy.officialConnectors.google} id="google" />
       <ConnectorGuide copy={copy.officialConnectors.googleAnalytics} id="google-analytics" />
       <h3 id="stripe">{copy.officialConnectors.stripeApi.heading}</h3>
-      <p>{copy.officialConnectors.stripeApi.body}</p>
+      <p><Rich text={copy.officialConnectors.stripeApi.body} /></p>
       <ConnectorGuide copy={copy.officialConnectors.braveSearch} id="brave-search" />
       <ConnectorGuide copy={copy.officialConnectors.discord} id="discord" />
       <ConnectorGuide copy={copy.officialConnectors.freshdesk} id="freshdesk" />

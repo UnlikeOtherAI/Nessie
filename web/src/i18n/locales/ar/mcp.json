@@ -145,6 +145,7 @@
       "heading": "كل تطبيق يدعمه Nessie",
       "body": "افتح <strong>Apps</strong> واختر <strong>Verified by Nessie</strong>. تحت <strong>Every app Nessie supports</strong> يمكنك البحث في كل خدمة يتصل بها Nessie، ويعرض <strong>Load more</strong> بقية القائمة. تشير <strong>Made by Nessie</strong> إلى تطبيق يشغّله Nessie بنفسه، و<strong>Built into Nessie</strong> إلى أحد موصّلات Nessie الخاصة، و<strong>Reviewed by Nessie</strong> إلى موصّل المورّد نفسه: تحقّق Nessie من أن المورّد ينشره ومن طريقة تسجيل الدخول، لكنه لم يجرّبه بحساب حقيقي.",
       "audience": "عند ربط تطبيق، حدّد مَن يمكنه استخدام الحساب. اختر «مخصص» لإضافة أشخاص أو مشاريع أو جميع المشاريع. يمكنك تعديل الاختيار لاحقًا من تبويب حسابات التطبيق.",
+      "accounts": "يمكن لكل من Odoo وGoogle Analytics وStripe وFermentea أن يضم عدة حسابات مسمّاة في فريق واحد. أدخل تسمية للحساب عند الربط، مثل اختبار أو فعلي. لكل حساب مفتاح تبديل بين <strong>Basic tools</strong> و<strong>Full toolset</strong> ضمن <strong>Accounts</strong>: يمنح Basic الوكلاء الأدوات اليومية، ويضيف Full كل عملية توثّقها الخدمة.",
       "required": "يربط كل عضو حسابًا شخصيًا بكل تطبيق مطلوب. يمكن لمسؤول الفريق إلزام الفريق بربط تطبيق، ويمكن لمسؤول المؤسسة إلزام المؤسسة أو مشروع بأكمله. عند تسجيل الدخول أو تحديث الصفحة، اختر «ربط» بجانب كل تطبيق مطلوب. تظهر أرقام الأولوية الأصغر أولًا."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "افتح Stripe في التطبيقات وأدخل مفتاح Stripe مقيّدًا. حدّد أذونات القراءة والكتابة في Stripe. يطلب Nessie موافقتك على كل تغيير، بما في ذلك ردّ الأموال. مفاتيح الوضع الفعلي للقراءة فقط. استخدم مفتاح بيئة الاختبار لإجراء تغييرات."
+      "body": "افتح Stripe في التطبيقات وأضف مفتاحًا مقيّدًا. لإنشاء مفتاح في Stripe، افتح <strong>Developers → API keys → Create secret key</strong>، واختر <strong>Sharing with a third-party service</strong> وحدّد أذوناته. يطلب Nessie موافقتك على كل تغيير، بما في ذلك ردّ الأموال. لا يستطيع Nessie سوى القراءة بمفتاح الوضع الفعلي، فاستخدم مفتاح بيئة الاختبار لإجراء تغييرات."
     }
   }
 }

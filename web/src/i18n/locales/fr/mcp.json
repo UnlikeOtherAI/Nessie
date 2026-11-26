@@ -145,6 +145,7 @@
       "heading": "Toutes les applications prises en charge par Nessie",
       "body": "Ouvrez <strong>Apps</strong> et choisissez <strong>Vérifiée par Nessie</strong>. Sous <strong>Toutes les applications prises en charge par Nessie</strong>, vous pouvez rechercher chaque service que Nessie connecte ; <strong>Charger la suite</strong> affiche le reste de la liste. <strong>Créée par Nessie</strong> désigne une application que Nessie exécute lui-même, <strong>Intégrée à Nessie</strong> l’un des connecteurs propres à Nessie et <strong>Vérifiée par Nessie</strong> le connecteur propre d’un éditeur : Nessie a vérifié que l’éditeur le publie et comment vous vous connectez, mais ne l’a pas essayé avec un vrai compte.",
       "audience": "Lorsque vous connectez une application, choisissez qui peut utiliser le compte. La sélection personnalisée permet d’ajouter des personnes, des projets ou tous les projets. Vous pouvez modifier cet accès dans l’onglet Comptes de l’application.",
+      "accounts": "Odoo, Google Analytics, Stripe et Fermentea peuvent chacun contenir plusieurs comptes nommés dans une même équipe. Saisissez un libellé de compte lors de la connexion, par exemple Test ou Production. Chaque compte dispose d’un commutateur <strong>Outils de base</strong> et <strong>Tous les outils</strong> sous <strong>Comptes</strong> : le premier donne aux agents les outils du quotidien, le second ajoute toutes les opérations que documente le service.",
       "required": "Chaque membre connecte un compte personnel à chaque application obligatoire. Les administrateurs d’équipe peuvent imposer une application à leur équipe. Les administrateurs de l’organisation peuvent aussi l’imposer à toute l’organisation ou à un projet. À la connexion ou après avoir actualisé la page, choisissez Connecter à côté de chaque application obligatoire. Les numéros de priorité les plus bas apparaissent en premier."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Dans Applications, ouvrez Stripe et saisissez une clé Stripe restreinte. Choisissez ses droits de lecture et d’écriture dans Stripe. Nessie demande votre accord pour chaque modification, y compris les remboursements. Les clés de production permettent uniquement la lecture. Utilisez une clé de test pour les modifications."
+      "body": "Dans Applications, ouvrez Stripe et ajoutez une clé restreinte. Pour en créer une dans Stripe, ouvrez <strong>Developers → API keys → Create secret key</strong>, choisissez <strong>Sharing with a third-party service</strong> et définissez ses droits. Nessie demande votre accord pour chaque modification, y compris les remboursements. Avec une clé de production, Nessie ne fait que lire ; utilisez donc une clé de test pour les modifications."
     }
   }
 }

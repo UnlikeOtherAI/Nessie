@@ -672,7 +672,7 @@
     "saving": "Wird gespeichert…"
   },
   "stripeApi": {
-    "setup": "Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Änderungen einen Sandbox-Schlüssel."
+    "setup": "Wählen Sie in Stripe Create secret key und dann Sharing with a third-party service. Live-Schlüssel haben nur Lesezugriff. Verwenden Sie für Schreibzugriffe einen Sandbox-Schlüssel."
   },
   "mandatory": {
     "intro": "Ihr Team bittet alle, diese Apps zu verbinden. Jede nutzt Ihr eigenes Konto.",

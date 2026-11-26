@@ -145,6 +145,7 @@
       "heading": "Every app Nessie supports",
       "body": "Open <strong>Apps</strong> and choose <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> you can search every service Nessie connects; <strong>Load more</strong> shows the rest of the list. <strong>Made by Nessie</strong> marks an app Nessie runs itself, <strong>Built into Nessie</strong> one of Nessie’s own connectors, and <strong>Reviewed by Nessie</strong> a vendor’s own connector: Nessie checked that the vendor publishes it and how you sign in, but has not tried it with a real account.",
       "audience": "When connecting an app, choose who can use the account. Choose Custom to add people, projects or all projects. You can change this later under the app’s Accounts tab.",
+      "accounts": "Odoo, Google Analytics, Stripe and Fermentea can each hold several named accounts in one team. Enter an account label when you connect, such as Sandbox or Live. Each account has a <strong>Basic tools</strong> and <strong>Full toolset</strong> switch under <strong>Accounts</strong>: Basic gives agents the everyday tools, and Full adds every operation the service documents.",
       "required": "Each member connects a personal account for each required app. Team admins can require an app for the team. Organization admins can also require it for the organization or a project. At sign-in or after a refresh, choose Connect beside each required app. Lower priority numbers appear first."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "In Apps, open Stripe and enter a restricted Stripe key. Choose its read and write permissions in Stripe. Nessie asks you to approve each change, including refunds. Live keys are read-only. Use a sandbox key for writes."
+      "body": "In Apps, open Stripe and add a restricted key. To create one in Stripe, open <strong>Developers → API keys → Create secret key</strong>, choose <strong>Sharing with a third-party service</strong> and set its permissions. Nessie asks you to approve each change, including refunds. Nessie only reads with a live key, so use a sandbox key for changes."
     }
   }
 }

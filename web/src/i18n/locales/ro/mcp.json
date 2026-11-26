@@ -145,6 +145,7 @@
       "heading": "Fiecare aplicație acceptată de Nessie",
       "body": "Deschideți <strong>Apps</strong> și alegeți <strong>Verified by Nessie</strong>. În <strong>Every app Nessie supports</strong> puteți căuta orice serviciu pe care îl conectează Nessie; <strong>Load more</strong> afișează restul listei. <strong>Made by Nessie</strong> marchează o aplicație pe care Nessie o rulează singur, <strong>Built into Nessie</strong> unul dintre conectorii proprii Nessie, iar <strong>Reviewed by Nessie</strong> conectorul propriu al unui furnizor: Nessie a verificat că furnizorul îl publică și cum vă conectați, dar nu l-a încercat cu un cont real.",
       "audience": "Când conectezi o aplicație, alege cine poate folosi contul. Selecția personalizată îți permite să adaugi persoane, proiecte sau toate proiectele. Poți modifica ulterior accesul în fila de conturi a aplicației.",
+      "accounts": "Odoo, Google Analytics, Stripe și Fermentea pot avea fiecare mai multe conturi cu nume într-o echipă. Când conectezi, introdu o etichetă pentru cont, de exemplu Test sau Producție. Fiecare cont are un comutator <strong>Basic tools</strong> și <strong>Full toolset</strong> în <strong>Accounts</strong>: Basic oferă agenților instrumentele de zi cu zi, iar Full adaugă fiecare operațiune documentată de serviciu.",
       "required": "Fiecare membru conectează un cont personal la fiecare aplicație obligatorie. Administratorii echipei pot impune o aplicație echipei, iar administratorii organizației o pot impune și întregii organizații sau unui proiect. După autentificare sau reîncărcarea paginii, alege Conectează lângă fiecare aplicație obligatorie. Numerele de prioritate mai mici apar primele."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "În aplicații, deschide Stripe și introdu o cheie Stripe restricționată. Alege permisiunile de citire și scriere în Stripe. Nessie îți cere aprobarea pentru fiecare modificare, inclusiv pentru rambursări. Cheile de producție permit doar citirea. Pentru modificări, folosește o cheie din mediul de testare."
+      "body": "În aplicații, deschide Stripe și adaugă o cheie restricționată. Pentru a o crea în Stripe, deschide <strong>Developers → API keys → Create secret key</strong>, alege <strong>Sharing with a third-party service</strong> și setează permisiunile ei. Nessie îți cere aprobarea pentru fiecare modificare, inclusiv pentru rambursări. Cu o cheie de producție, Nessie doar citește, așa că pentru modificări folosește o cheie din mediul de testare."
     }
   }
 }

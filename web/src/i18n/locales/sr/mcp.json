@@ -145,6 +145,7 @@
       "heading": "Svaka aplikacija koju Nessie podržava",
       "body": "Otvorite <strong>Apps</strong> i izaberite <strong>Verified by Nessie</strong>. U odeljku <strong>Every app Nessie supports</strong> možete da pretražite svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih sopstvenih konektora, a <strong>Reviewed by Nessie</strong> sopstveni konektor dobavljača: Nessie je proverio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa pravim nalogom.",
       "audience": "Када повезујете апликацију, изаберите ко може да користи налог. Прилагођени избор омогућава да додате људе, пројекте или све пројекте. Приступ касније можете променити на картици са налозима апликације.",
+      "accounts": "Odoo, Google Analytics, Stripe и Fermentea могу да имају по неколико именованих налога у једном тиму. Приликом повезивања унесите ознаку налога, на пример Тест или Продукција. Сваки налог има прекидач <strong>Basic tools</strong> и <strong>Full toolset</strong> под <strong>Accounts</strong>: Basic даје агентима свакодневне алате, а Full додаје сваку операцију коју услуга документује.",
       "required": "Сваки члан повезује сопствени налог са сваком обавезном апликацијом. Администратори тима могу да поставе апликацију као обавезну за тим, а администратори организације и за целу организацију или пројекат. После пријаве или освежавања странице изаберите Повежи поред сваке обавезне апликације. Мањи бројеви приоритета приказују се први."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "У апликацијама отворите Stripe и унесите ограничени Stripe кључ. У Stripe-у изаберите дозволе за читање и писање. Nessie тражи одобрење за сваку промену, укључујући повраћај новца. Продукцијски кључеви дозвољавају само читање. За измене користите кључ тестног окружења."
+      "body": "У апликацијама отворите Stripe и додајте ограничени кључ. Да бисте га направили у Stripe-у, отворите <strong>Developers → API keys → Create secret key</strong>, изаберите <strong>Sharing with a third-party service</strong> и подесите његове дозволе. Nessie тражи одобрење за сваку промену, укључујући повраћај новца. Са продукцијским кључем Nessie само чита, па за измене користите кључ тестног окружења."
     }
   }
 }

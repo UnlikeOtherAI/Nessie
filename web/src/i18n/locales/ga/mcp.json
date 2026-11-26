@@ -145,6 +145,7 @@
       "heading": "Gach aip a dtacaíonn Nessie léi",
       "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas.",
       "audience": "Agus aip á nascadh agat, roghnaigh cé atá in ann an cuntas a úsáid. Le rogha shaincheaptha is féidir leat daoine, tionscadail nó gach tionscadal a chur leis. Is féidir an rochtain a athrú níos déanaí ar chluaisín cuntas na haipe.",
+      "accounts": "Féadann Odoo, Google Analytics, Stripe agus Fermentea cuntais ainmnithe iomadúla a bheith ag gach ceann acu in aon fhoireann amháin. Cuir isteach lipéad cuntais agus tú ag nascadh, mar Tástáil nó Beo. Tá lasc <strong>Basic tools</strong> agus <strong>Full toolset</strong> ag gach cuntas faoi <strong>Accounts</strong>: tugann Basic na gnáthuirlisí do ghníomhairí, agus cuireann Full gach oibríocht a dhoiciméadaíonn an tseirbhís leis.",
       "required": "Nascann gach ball cuntas pearsanta le gach aip éigeantach. Is féidir le riarthóirí foirne aip a dhéanamh éigeantach don fhoireann. Is féidir le riarthóirí eagraíochta í a éileamh don eagraíocht nó do thionscadal freisin. Tar éis duit síniú isteach nó an leathanach a athnuachan, roghnaigh Nasc in aice le gach aip éigeantach. Taispeántar na huimhreacha tosaíochta is ísle ar dtús."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Oscail Stripe sna haipeanna agus cuir isteach eochair shrianta Stripe. Roghnaigh ceadanna léitheoireachta agus scríbhneoireachta in Stripe. Iarrann Nessie ort gach athrú a cheadú, aisíocaíochtaí san áireamh. Is don léamh amháin iad eochracha beo. Úsáid eochair ón timpeallacht tástála le haghaidh athruithe."
+      "body": "Oscail Stripe sna haipeanna agus cuir eochair shrianta leis. Chun ceann a chruthú in Stripe, oscail <strong>Developers → API keys → Create secret key</strong>, roghnaigh <strong>Sharing with a third-party service</strong> agus socraigh a cheadanna. Iarrann Nessie ort gach athrú a cheadú, aisíocaíochtaí san áireamh. Ní féidir le Nessie ach léamh a dhéanamh le heochair bheo, mar sin úsáid eochair ón timpeallacht tástála le haghaidh athruithe."
     }
   }
 }

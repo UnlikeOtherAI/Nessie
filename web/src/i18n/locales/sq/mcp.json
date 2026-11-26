@@ -145,6 +145,7 @@
       "heading": "Çdo aplikacion që mbështet Nessie",
       "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë.",
       "audience": "Kur lidhni një aplikacion, zgjidhni kush mund ta përdorë llogarinë. Me përzgjedhjen e personalizuar mund të shtoni persona, projekte ose të gjitha projektet. Qasjen mund ta ndryshoni më vonë te skeda e llogarive të aplikacionit.",
+      "accounts": "Odoo, Google Analytics, Stripe dhe Fermentea mund të mbajnë secili disa llogari me emër në një ekip. Kur lidhni, shkruani një etiketë për llogarinë, si Test ose Live. Çdo llogari ka një ndërprerës <strong>Basic tools</strong> dhe <strong>Full toolset</strong> te <strong>Accounts</strong>: Basic u jep agjentëve mjetet e përditshme, ndërsa Full shton çdo veprim që dokumenton shërbimi.",
       "required": "Çdo anëtar lidh një llogari personale me secilin aplikacion të detyrueshëm. Administratorët e ekipit mund ta bëjnë aplikacionin të detyrueshëm për ekipin, ndërsa administratorët e organizatës edhe për organizatën ose një projekt. Pas hyrjes ose rifreskimit të faqes, zgjidhni Lidh pranë çdo aplikacioni të detyrueshëm. Numrat më të vegjël të përparësisë shfaqen të parët."
     },
     "odoo": {
@@ -395,7 +396,7 @@
     },
     "stripeApi": {
       "heading": "Stripe",
-      "body": "Te aplikacionet hapni Stripe dhe vendosni një çelës të kufizuar Stripe. Zgjidhni lejet e leximit dhe shkrimit në Stripe. Nessie kërkon miratimin tuaj për çdo ndryshim, përfshirë rimbursimet. Çelësat e prodhimit lejojnë vetëm lexim. Për ndryshime përdorni një çelës të mjedisit të testimit."
+      "body": "Te aplikacionet hapni Stripe dhe shtoni një çelës të kufizuar. Për ta krijuar në Stripe, hapni <strong>Developers → API keys → Create secret key</strong>, zgjidhni <strong>Sharing with a third-party service</strong> dhe vendosni lejet e tij. Nessie kërkon miratimin tuaj për çdo ndryshim, përfshirë rimbursimet. Me një çelës të prodhimit Nessie vetëm lexon, prandaj për ndryshime përdorni një çelës të mjedisit të testimit."
     }
   }
 }
