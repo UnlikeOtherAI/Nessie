@@ -19068,6 +19068,7 @@ model FinanceCashAccount {
   currency  String @db.VarChar(3)
   openedOn  DateTime @map("opened_on") @db.Date
   opening   Decimal @db.Decimal(21, 3)
+  archivedAt DateTime? @map("archived_at")
   book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   entries   FinanceCashEntry[]
   lines     FinanceCashStatementLine[]
@@ -19115,6 +19116,7 @@ model FinanceCashEntry {
   receiptId   String? @map("receipt_id") @db.Uuid
   scheduleId  String? @map("schedule_id") @db.Uuid
   transferKey String? @map("transfer_key") @db.Uuid
+  reversesId  String? @map("reverses_id") @db.Uuid
   bookedOn    DateTime @map("booked_on") @db.Date
   description String
   amount      Decimal @db.Decimal(21, 3)
@@ -19123,7 +19125,12 @@ model FinanceCashEntry {
   receipt     FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
   schedule    FinanceCashSchedule? @relation(fields: [accountId, scheduleId], references: [accountId, id], onDelete: Restrict)
   matchedLine FinanceCashStatementLine?
+  reverses    FinanceCashEntry? @relation("CashEntryReversal", fields: [accountId, reversesId], references: [accountId, id], onDelete: Restrict, onUpdate: NoAction)
+  reversedBy  FinanceCashEntry? @relation("CashEntryReversal")
   @@unique([accountId, id])
+  @@unique([accountId, reversesId])
+  @@index([bookId, accountId, bookedOn, id])
+  @@index([bookId, transferKey])
   @@unique([bookId, receiptId])
   @@unique([scheduleId, bookedOn])
   @@index([bookId, bookedOn, id])
