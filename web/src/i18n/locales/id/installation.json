@@ -92,7 +92,7 @@
     "iphoneDuo": "Di iPhone Duo, buka lipatan dan putar ponsel untuk menggunakan Nessie dalam orientasi potret atau lanskap. Layar luar tetap dalam orientasi potret. Semua bagian yang tersedia muncul di bilah samping pada kedua layar.",
     "switchHeading": "Beralih tim",
     "switchSteps": "Pilih ikon tim di Nessie, lalu pilih tim dari daftar. Saat Anda berganti tim, Nessie menggunakan sesi masuk Anda saat ini. Jika tim mengharuskan Anda masuk lagi, Nessie membuka halaman masuk.",
-    "switchRecovery": "Jika muncul kesalahan koneksi, tunggu dan coba buka tim lagi. Masuk kembali hanya jika Nessie memintanya. Jika tim tidak tersedia, minta administrator organisasi Anda untuk memeriksa akses Anda."
+    "switchRecovery": "Tunggu hingga bilah kemajuan menghilang sebelum masuk atau mencoba lagi. Jika muncul kesalahan koneksi, tunggu dan coba buka tim lagi. Masuk kembali hanya jika Nessie memintanya. Jika tim tidak tersedia, minta administrator organisasi Anda untuk memeriksa akses Anda."
   },
   "domain": {
     "heading": "Menggunakan domain dengan TLS",

@@ -99,7 +99,7 @@
     "iphoneDuo": "Opnaðu iPhone Duo og snúðu símanum til að nota Nessie í lóðréttri eða láréttri stöðu. Ytri skjárinn helst í lóðréttri stöðu. Allir tiltækir hlutar birtast í hliðarstikunni á báðum skjám.",
     "switchHeading": "Skipta um teymi",
     "switchSteps": "Veldu teymistáknið í Nessie og veldu síðan teymi af listanum. Þegar þú skiptir um teymi notar Nessie núverandi innskráningu þína. Ef teymið krefst nýrrar innskráningar opnar Nessie innskráningarsíðuna.",
-    "switchRecovery": "Ef tengivilla birtist skaltu bíða og reyna aftur að opna teymið. Skráðu þig aðeins inn aftur þegar Nessie biður þig um það. Ef teymið er ekki tiltækt skaltu biðja kerfisstjóra fyrirtækisins að athuga aðganginn þinn."
+    "switchRecovery": "Bíddu þar til framvindustikan hverfur áður en þú skráir þig inn eða reynir aftur. Ef tengivilla birtist skaltu bíða og reyna aftur að opna teymið. Skráðu þig aðeins inn aftur þegar Nessie biður þig um það. Ef teymið er ekki tiltækt skaltu biðja kerfisstjóra fyrirtækisins að athuga aðganginn þinn."
   },
   "domain": {
     "heading": "Lén og TLS",

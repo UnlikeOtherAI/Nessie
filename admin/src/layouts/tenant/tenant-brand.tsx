@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SignInSurface } from '@nessie/sign-in-surface'
@@ -186,14 +186,3 @@ export const TenantEntrySignIn = ({ organisation, signInOrigin }: {
     </button>
   )
 }
-
-/**
- * The way out of a wait on a known tenant's address: its sign-in, which the
- * waiting card offers once the wait has run long. Nothing off a tenant
- * address (`signInOrigin` undefined), and nothing while an arriving entry is
- * still being redeemed. The same element between renders, as a wait's
- * actions must be.
- */
-export const useTenantWaitSignIn = (signInOrigin: string | null | undefined, arriving: boolean): ReactNode =>
-  useMemo(() => (signInOrigin === undefined || arriving
-    ? undefined : <TenantSignInButton signInOrigin={signInOrigin} />), [arriving, signInOrigin])

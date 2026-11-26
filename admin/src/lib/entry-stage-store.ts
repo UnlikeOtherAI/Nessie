@@ -21,7 +21,9 @@ export type EntryHoldOptions<Actions> = {
    * place unfilled, as the first paint does.
    */
   wordless?: boolean
-  /** A way out, offered only once the wait has run long. */
+  /** The gate renders its own recovery screen if this wait expires. */
+  hasDeadline?: boolean
+  /** A way out for a wait without its own deadline. */
   actions?: Actions
 }
 
@@ -36,6 +38,7 @@ export type EntryStageSnapshot<Actions> = {
   identity: EntryIdentity | null
   /** Some wait has said, in words, that a team is being opened. */
   worded: boolean
+  hasDeadline: boolean
   actions: Actions | null
   /** The document is leaving for another address. */
   departing: boolean
@@ -74,24 +77,28 @@ export const createEntryStageStore = <Actions>() => {
   let departing = false
   let departure: ((isCurrent: () => boolean) => void | Promise<void>) | null = null
   let snapshot: EntryStageSnapshot<Actions> = {
-    held: false, identity: null, worded: false, actions: null, departing: false,
+    held: false, identity: null, worded: false, hasDeadline: false, actions: null, departing: false,
   }
 
   const publish = (): void => {
+    // Preserve the outgoing screen through release, as with its identity.
+    let hasDeadline = holds.size === 0 && snapshot.hasDeadline && !retired
     let actions: Actions | null = null
     for (const hold of holds.values()) {
       if (hold.identity && (!named || (namedProvisionally && !hold.provisional))) {
         named = hold.identity
         namedProvisionally = Boolean(hold.provisional)
       }
+      if (hold.hasDeadline) hasDeadline = true
       if (!hold.wordless) worded = true
       if (hold.actions !== undefined && hold.actions !== null) actions = hold.actions
     }
     const held = holds.size > 0 || departing
     if (held === snapshot.held && departing === snapshot.departing && worded === snapshot.worded
-      && actions === snapshot.actions && sameIdentity(named, snapshot.identity)) return
+      && hasDeadline === snapshot.hasDeadline && actions === snapshot.actions
+      && sameIdentity(named, snapshot.identity)) return
     snapshot = {
-      held, departing, worded, actions,
+      held, departing, worded, actions, hasDeadline,
       identity: sameIdentity(named, snapshot.identity) ? snapshot.identity : named,
     }
     listeners.forEach((listener) => listener())

@@ -99,7 +99,7 @@
     "iphoneDuo": "iPhone Duo’da Nessie’yi dikey veya yatay kullanmak için telefonu açıp döndürün. Dış ekran dikey kalır. Kullanılabilir tüm bölümler her iki ekranda da yan çubukta görünür.",
     "switchHeading": "Takım değiştirme",
     "switchSteps": "Nessie’de takım simgesini seçin, ardından listeden bir takım seçin. Ekip değiştirdiğinizde Nessie mevcut oturumunuzu kullanır. Ekip yeniden oturum açmanızı gerektirirse Nessie oturum açma sayfasını açar.",
-    "switchRecovery": "Bağlantı hatası görünürse bekleyin ve takımı yeniden açmayı deneyin. Yalnızca Nessie istediğinde yeniden oturum açın. Takım kullanılamıyorsa kuruluş yöneticinizden erişiminizi kontrol etmesini isteyin."
+    "switchRecovery": "Oturum açmadan veya yeniden denemeden önce ilerleme çubuğunun kaybolmasını bekleyin. Bağlantı hatası görünürse bekleyin ve takımı yeniden açmayı deneyin. Yalnızca Nessie istediğinde yeniden oturum açın. Takım kullanılamıyorsa kuruluş yöneticinizden erişiminizi kontrol etmesini isteyin."
   },
   "domain": {
     "heading": "Bir alan adının arkasına, TLS ile koymak",

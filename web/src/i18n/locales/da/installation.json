@@ -92,7 +92,7 @@
     "iphoneDuo": "På iPhone Duo kan du åbne og dreje telefonen for at bruge Nessie i stående eller liggende format. Den ydre skærm forbliver i stående format. Alle tilgængelige sektioner vises i sidepanelet på begge skærme.",
     "switchHeading": "Skift team",
     "switchSteps": "Vælg teamikonet i Nessie, og vælg derefter et team på listen. Når du skifter team, bruger Nessie dit nuværende login. Hvis teamet kræver et nyt login, åbner Nessie loginsiden.",
-    "switchRecovery": "Hvis der vises en forbindelsesfejl, skal du vente og prøve at åbne teamet igen. Log kun ind igen, når Nessie beder dig om det. Hvis teamet ikke er tilgængeligt, skal du bede organisationens administrator om at kontrollere din adgang."
+    "switchRecovery": "Vent, til statuslinjen forsvinder, før du logger ind eller prøver igen. Hvis der vises en forbindelsesfejl, skal du vente og prøve at åbne teamet igen. Log kun ind igen, når Nessie beder dig om det. Hvis teamet ikke er tilgængeligt, skal du bede organisationens administrator om at kontrollere din adgang."
   },
   "domain": {
     "heading": "Brug et domæne med TLS",

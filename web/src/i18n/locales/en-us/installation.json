@@ -99,7 +99,7 @@
     "iphoneDuo": "On iPhone Duo, unfold and turn the phone to use Nessie in portrait or landscape. The outer display stays in portrait. Both displays show every available destination in the side rail.",
     "switchHeading": "Switching teams",
     "switchSteps": "Select the team icon in Nessie, then choose a team from the list. Nessie uses your current sign-in when you switch teams. If the team needs a new sign-in, Nessie opens the sign-in page.",
-    "switchRecovery": "If a connection error appears, wait and try the team again. Sign in again only when Nessie asks you to. If the team is unavailable, ask your organization administrator to check your access."
+    "switchRecovery": "Wait for the progress bar to disappear before signing in or trying again. If a connection error appears, wait and try the team again. Sign in again only when Nessie asks you to. If the team is unavailable, ask your organization administrator to check your access."
   },
   "domain": {
     "heading": "Putting it behind a domain, with TLS",

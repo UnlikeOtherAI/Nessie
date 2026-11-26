@@ -99,7 +99,7 @@
     "iphoneDuo": "Az iPhone Duo készüléket nyisd ki és fordítsd el, ha a Nessie-t álló vagy fekvő nézetben szeretnéd használni. A külső kijelző álló nézetben marad. Mindkét kijelzőn az oldalsáv mutatja az összes elérhető részt.",
     "switchHeading": "Csapatváltás",
     "switchSteps": "Válaszd ki a csapat ikonját a Nessie-ben, majd válassz egy csapatot a listából. Csapatváltáskor a Nessie a jelenlegi bejelentkezését használja. Ha a csapat új bejelentkezést kér, a Nessie megnyitja a bejelentkezési oldalt.",
-    "switchRecovery": "Ha kapcsolódási hiba jelenik meg, várj, és próbáld újra megnyitni a csapatot. Csak akkor jelentkezz be újra, ha a Nessie kéri. Ha a csapat nem érhető el, kérd meg a szervezeted rendszergazdáját, hogy ellenőrizze a hozzáférésedet."
+    "switchRecovery": "Bejelentkezés vagy újrapróbálkozás előtt várja meg, amíg a folyamatjelző eltűnik. Ha kapcsolódási hiba jelenik meg, várj, és próbáld újra megnyitni a csapatot. Csak akkor jelentkezz be újra, ha a Nessie kéri. Ha a csapat nem érhető el, kérd meg a szervezeted rendszergazdáját, hogy ellenőrizze a hozzáférésedet."
   },
   "domain": {
     "heading": "Domainnév és TLS beállítása",
