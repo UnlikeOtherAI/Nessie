@@ -8,6 +8,9 @@ assert.ok(Number.isInteger(port) && port >= 1024 && port < 65536,
   'Set NESSIE_ADMIN_PORT to the running Finance fixture admin port')
 const origin = 'http://127.0.0.1:' + port
 const start = origin + '/api/finance-journey/start'
+const discovery = await fetch(origin + '/api/auth/providers', { signal: AbortSignal.timeout(30_000) })
+assert.equal(discovery.status, 200, 'Provider discovery is available before sign-in')
+assert.deepEqual((await discovery.json()).data, [])
 const unauthenticated = await fetch(origin + '/api/finance/native/context', { signal: AbortSignal.timeout(30_000) })
 assert.equal(unauthenticated.status, 401, 'The real Finance context requires a signed session')
 const crossSiteLaunch = await fetch(start, { headers: { 'Sec-Fetch-Site': 'cross-site' },

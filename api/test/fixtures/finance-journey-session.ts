@@ -50,7 +50,8 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
         </script>`)
   })
   app.addHook('preHandler', async (request, reply) => {
-    if (request.url === '/api/health' || request.url === '/api/finance-journey/start') return
+    if (request.routeOptions.config.public === true
+      || request.url === '/api/health' || request.url === '/api/finance-journey/start') return
     if (!await authenticate(request, reply)) return
     request.authenticatedWith = 'session'
     if (request.url.startsWith('/api/tasks') && !['GET', 'HEAD'].includes(request.method)) {
@@ -72,7 +73,7 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
         email: 'operator@finance.fixture.invalid', roleIds: actor.actor.roles, preferences: { language: 'en-GB' } },
     })
   })
-  app.get('/api/auth/providers', () => createApiResponse([]))
+  app.get('/api/auth/providers', { config: { public: true } }, () => createApiResponse([]))
   app.get('/api/themes', () => createApiResponse({ themes: [], organizationDefault: null, teamDefault: null,
     effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }))
   app.get('/api/organizations/current', () => createApiResponse(null))
