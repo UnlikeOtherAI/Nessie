@@ -67,7 +67,19 @@ Suggested focused tasks for the parent, through Turbo with DATABASE_URL and TZ=U
 
 Register these only in the appropriate package/Turbo/focused catalog seams. Rendering/browser suites never enter CI. The ordinary admin unit selector must continue to exclude the mounted UI fixture transitively.
 
-The opt-in FinanceNativeActionsFixture is in admin/e2e/finance-native-actions/Fixture.tsx. Root must register its test-only entry and define NESSIE_FINANCE_NATIVE_ACTIONS_E2E_FIXTURE: '1' only for that development fixture; ordinary bundles never import it. The runner adopts an explicitly started source-checked local admin URL from FINANCE_NATIVE_ACTIONS_FIXTURE_URL, uses the existing real-shell Clients fixture for authenticated synthetic transport, and never starts a server. Set FINANCE_NATIVE_ACTIONS_SHOTS_DIR to an absolute directory outside every checkout. The headless Chromium runner covers invoice and credit at 1280 and 390 px: first-time, returning, source-only review for GB/CZ, read refusal, mismatched review and original receipt recovery. Every record/outcome is explicitly labelled synthetic and no writer effect is simulated as admitted.
+Start the admin dev server with `VITE_FINANCE_NATIVE_ACTIONS_FIXTURE=1`. Set
+`FINANCE_NATIVE_ACTIONS_FIXTURE_URL` to its loopback URL followed by
+`/e2e/finance-native-actions/index.html`. The standalone fixture mounts the
+real review controls inside the production navigation providers with a
+synthetic selected team and source gateway. Its entry requires the flag,
+development mode and loopback. The ordinary admin bundle has no fixture entry.
+
+Set `FINANCE_NATIVE_ACTIONS_SHOTS_DIR` to an absolute directory outside all
+checkouts and run `pnpm --filter @nessie/admin test:e2e:finance-native-actions`.
+The headless Chromium runner covers invoice and credit at 1280 and 390 px,
+including first-time review, GB and CZ source review, read refusal, mismatched
+review and exact receipt recovery. The fixture marks its records and outcomes
+as synthetic and has no writer that accepts effects.
 
 The parent must additionally click the actual saved-draft and invoice action slots through /finance/live, verify exact source/recovery behavior with the integrated services, and inspect all changed dialog states at desktop/mobile widths. Capture actual base/final before-and-after pairs for the visibly changed entry screens and dialog states only, with no repository screenshots. For a new state, say there was no prior equivalent. Independent image review remains parent-owned because this worker was forbidden to delegate or run browser/native work.
 

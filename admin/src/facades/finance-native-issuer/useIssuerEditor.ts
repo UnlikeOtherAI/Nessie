@@ -105,7 +105,9 @@ export const useIssuerEditor = (gateway: FinanceNativeIssuerGateway) => {
       if (!retainIssuerReceipt(attempt, receipt)) { setState('storage'); return }
       await flush({ requireLocal: true })
     } catch { if (guard()) setState('storage'); return }
-    if (guard()) { setState('accepted'); record.refetch(); series.refetch(); discovery.refetch() }
+    // The current-version read can retire this attempt while its durable write is in flight.
+    if (!guard() || readDraft().attempt?.command.key !== attempt.command.key) return
+    setState('accepted'); record.refetch(); series.refetch(); discovery.refetch()
   }
   useEffect(() => {
     const buffer = readDraft(); const attempt = buffer.attempt
