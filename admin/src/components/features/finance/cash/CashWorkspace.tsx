@@ -6,8 +6,7 @@ import { cashErrorKey, useCashPage } from '../../../../facades/finance-cash/api'
 import { cashAreaLabel, cashWorkspaceModel } from '../../../../facades/finance-cash/presentation'
 import type { CashAction } from '../../../../facades/finance-cash/form'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
-import { downloadAuthedPath } from '../../../../lib/uploads'
+import { cashReceiptPath } from '../../../../facades/finance-cash/receipts'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
@@ -15,9 +14,15 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashForm } from './CashForm'
+import { CashReceiptDetail } from './CashReceiptDetail'
 
 type Editor = { action: CashAction; selection?: FinanceCashRow }
-export function CashWorkspace({ area }: { area: FinanceCashArea }) {
+export function CashWorkspace({ area, recordId }: { area: FinanceCashArea; recordId?: string }) {
+  if (area === 'receipts' && recordId) return <CashReceiptDetail key={recordId} id={recordId} />
+  return <CashInventory area={area} />
+}
+
+function CashInventory({ area }: { area: FinanceCashArea }) {
   const { t, i18n } = useTranslation('finance')
   const [params, setParams] = useSearchParams()
   const rawPage = Number(params.get('page') ?? '1')
@@ -26,7 +31,6 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
   const since = params.get('since') ?? '', until = params.get('until') ?? ''
   const query = useCashPage(area, page, search, { ...(since && { since }), ...(until && { until }) })
   const open = useOpenRoute()
-  const session = useOptionalAuthSession()
   const data = query.data
   const model = data && cashWorkspaceModel(data, i18n.language, t)
   const [editor, setEditor] = useState<Editor | null>(null)
@@ -48,12 +52,16 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
     (editor.action === 'import' || editor.action === 'match' ? data?.reconcile : data?.write))
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={cashAreaLabel(area, t)} onBack={() => { void open('/finance') }}
-      actions={!editor ? model?.actions.map((a, index) => ({ id: a.id, label: a.label, priority: 100 - index, primary: index === 0,
+      actions={!editor ? model?.actions.map((a, index) => ({
+        id: a.id, label: a.label, priority: 100 - index, primary: index === 0,
         onSelect: () => start(a.id as CashAction) })) : []} />
     <PageBody>
       {editor && !query.isError ? <CashForm key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
         selection={editor.selection} preferredCurrency={data?.preferredCurrency ?? null} canUse={authorized}
-        onCancel={() => setEditor(null)} onSaved={() => { setEditor(null); setSelectedId(''); setStatus('saved'); query.refetch() }} /> : null}
+        onCancel={() => setEditor(null)} onSaved={id => {
+          if (area === 'receipts' && query.canUse()) void open(cashReceiptPath(id))
+          setEditor(null); setSelectedId(''); setStatus('saved'); query.refetch()
+        }} /> : null}
       {!editor && !query.isError && (area === 'reports' ? <div className="flex flex-wrap gap-3">
             <FormField label={t('cash.from')}><Input type="date" value={since} max={until || undefined}
               onChange={e => update('since', e.target.value)} /></FormField>
@@ -66,12 +74,11 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
         : !data || !model ? <p role="status">{t('cash.loading')}</p> : !editor ? <>
           {area === 'preferences' ? <p>{t('cash.preferred')}: {data.preferredCurrency || t('cash.none')}</p>
             : <FinanceDataTable model={model.table} onOpen={rowActions ? id => {
-              if (query.canUse()) { setSelectedId(id); setStatus('') }
+              if (!query.canUse()) return
+              if (area === 'receipts') void open(cashReceiptPath(id))
+              else { setSelectedId(id); setStatus('') }
             } : undefined} />}
           {selected ? <div className="grid justify-items-start gap-2"><strong>{selected.title}</strong>
-            {area === 'receipts' && selected.filename ? <button type="button" className="admin-button admin-button-secondary"
-              onClick={() => { if (query.canUse()) void downloadAuthedPath('/api/finance/cash/receipts/' + selected.id + '/original',
-                selected.filename!, session?.token ?? null).catch(() => setStatus('unavailable')) }}>{t('cash.download')}</button> : null}
             {area === 'reconciliation' && data.reconcile ? <button type="button" className="admin-button admin-button-secondary"
               onClick={() => start('match', selected)}>{t('cash.action.' + (selected.entryId ? 'unmatch' : 'match'))}</button> : null}
             {area === 'schedules' && data.write && selected.nextDate ? <div className="flex flex-wrap gap-2">

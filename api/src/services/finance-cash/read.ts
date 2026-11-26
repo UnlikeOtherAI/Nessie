@@ -32,12 +32,14 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       rows: items.map(s => ({ id: s.id, title: s.name, reference: s.reference })) }
   }
   if (q.area === 'receipts') {
-    const where = { bookId, label: text, issuedOn: dates }
+    const where = { bookId, issuedOn: dates,
+      ...(text && { OR: [{ label: text }, { receiptNumber: text }, { supplier: { name: text } }] }) }
     const items = await db.financeCashReceipt.findMany({ where, ...page, orderBy: [{ issuedOn: 'desc' }, { id: 'asc' }],
-      select: { id: true, label: true, issuedOn: true, amount: true, currency: true, filename: true,
+      select: { id: true, label: true, issuedOn: true, amount: true, currency: true, filename: true, voidedAt: true,
         supplier: { select: { name: true } }, entries: { select: { id: true }, take: 1 } } })
     return { total: await db.financeCashReceipt.count({ where }), rows: items.map(r => ({ id: r.id, title: r.label,
       date: dayString(r.issuedOn), filename: r.filename, reference: r.supplier?.name, matched: r.entries.length > 0,
+      receiptStatus: r.voidedAt ? 'voided' : r.entries.length ? 'posted' : 'unposted',
       ...amountWithCurrency(r.currency, r.amount) })) }
   }
   const scope = { bookId, accountId: q.accountId }
@@ -46,20 +48,27 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
   if (q.area === 'transactions') {
     const items = await db.financeCashEntry.findMany({ where, ...page, orderBy: [...newest], include: {
       account, matchedLine: { select: { id: true } }, supplier: { select: { name: true } } } })
-    return { total: await db.financeCashEntry.count({ where }), rows: items.map(r => ({ id: r.id, title: r.description,
+    return { total: await db.financeCashEntry.count({ where }),
+      rows: items.map(r => ({ id: r.id, title: r.description,
       date: dayString(r.bookedOn), account: r.account.name, accountId: r.accountId, reference: r.supplier?.name,
       matched: Boolean(r.matchedLine), ...amountWithCurrency(r.account.currency, r.amount) })) }
   }
   if (q.area === 'reconciliation') {
-    const items = await db.financeCashStatementLine.findMany({ where, ...page, orderBy: [...newest], include: { account } })
+    const items = await db.financeCashStatementLine.findMany({
+      where, ...page, orderBy: [...newest], include: { account },
+    })
     return { total: await db.financeCashStatementLine.count({ where }), rows: items.map(r => ({ id: r.id,
       title: r.description, date: dayString(r.bookedOn), account: r.account.name, accountId: r.accountId,
-      entryId: r.entryId, reference: r.externalId, matched: Boolean(r.entryId), ...amountWithCurrency(r.account.currency, r.amount) })) }
+      entryId: r.entryId, reference: r.externalId, matched: Boolean(r.entryId),
+      ...amountWithCurrency(r.account.currency, r.amount) })) }
   }
   if (q.area === 'schedules') {
     const where = { ...scope, description: text }
-    const items = await db.financeCashSchedule.findMany({ where, ...page, orderBy: [{ nextOn: 'asc' }, { id: 'asc' }], include: { account } })
-    return { total: await db.financeCashSchedule.count({ where }), rows: items.map(r => ({ id: r.id, title: r.description,
+    const items = await db.financeCashSchedule.findMany({
+      where, ...page, orderBy: [{ nextOn: 'asc' }, { id: 'asc' }], include: { account },
+    })
+    return { total: await db.financeCashSchedule.count({ where }),
+      rows: items.map(r => ({ id: r.id, title: r.description,
       nextDate: r.nextOn ? dayString(r.nextOn) : null, unit: r.unit, interval: r.interval, account: r.account.name,
       accountId: r.accountId, ...amountWithCurrency(r.account.currency, r.amount) })) }
   }
@@ -75,7 +84,8 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       ${q.until ? Prisma.sql`AND e.booked_on <= ${cashDate(q.until)}::date` : Prisma.empty}
       GROUP BY a.currency ORDER BY a.currency`)
     return { total: totals.length, rows: q.page > 1 ? [] : totals.map(r => ({ id: r.currency, title: r.currency,
-      incoming: cashAmount(cashCurrency(r.currency), r.incoming), outgoing: cashAmount(cashCurrency(r.currency), r.outgoing),
+      incoming: cashAmount(cashCurrency(r.currency), r.incoming),
+      outgoing: cashAmount(cashCurrency(r.currency), r.outgoing),
       ...amountWithCurrency(r.currency, r.incoming.minus(r.outgoing)) })) }
   }
   return { total: 0, rows: [] }
