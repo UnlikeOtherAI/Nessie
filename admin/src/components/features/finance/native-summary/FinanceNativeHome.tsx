@@ -10,6 +10,7 @@ import { PageBody } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
 import { Icon } from '../../../primitives/icons'
 import { FinanceNativeSummary } from './FinanceNativeSummary'
+import { CashOverview } from '../cash/CashReportsWorkspace'
 
 export const FinanceNativeHome = () => {
   const { t } = useTranslation('financeNativeSummary')
@@ -23,6 +24,7 @@ export const FinanceNativeHome = () => {
       <ScreenHeader title={t('title')} leading={<Icon name="credits" size="lg" />} />
       <PageBody>
         {admission.enabled ? <>
+          <CashOverview key={admission.identity} />
           <FinanceNativeSummary key={admission.identity} home />
           <RowList label={t('more')}>
             {cash.data && cash.canUse() ? <Row title={cashAreaLabel('accounts', finance)} wrapTitle

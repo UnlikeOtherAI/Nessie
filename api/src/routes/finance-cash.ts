@@ -9,6 +9,7 @@ import { inspectBankSource } from '../services/finance-cash/bank-import.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-cash/receipts.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
+import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
 import type { RouteDeps } from './types.js'
 import { registerFinanceCashClassificationRoutes } from './finance-cash-classification.js'
 
@@ -21,6 +22,7 @@ const bookScope = (tenant: { organizationId: string; teamId?: string | null }) =
   ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
 export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps) {
   registerFinanceReportingRoutes(app, deps)
+  registerFinanceCashReportRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   app.get(base, (request, reply) => run(request, reply, false, async actor => {
