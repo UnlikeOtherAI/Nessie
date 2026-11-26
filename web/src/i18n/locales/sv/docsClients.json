@@ -99,7 +99,8 @@
       "Under <strong>Revisorsexport</strong> väljer du <strong>Frys export</strong>. Ladda ner CSV eller JSON bredvid den sparade tidsstämpeln. För att ladda ner samma data senare öppnar du samma period igen och använder den sparade exporten. Exporten omfattar kontoposterna för den valda perioden."
     ],
     "after": [
-      "Exporten innehåller uppgifter om kontoutdrag som slutar i den valda perioden och länkar till originalen. Den innehåller kundfordringar och leverantörsfakturor till och med slutdatumet, när sådana finns tillgängliga. Exporten listar de avsnitt som den inte kunde ta med. För att ladda ner en sparad export med kundfordringar behöver du åtkomst till dessa poster."
+      "Exporten innehåller uppgifter om kontoutdrag som slutar i den valda perioden och länkar till originalen. Den innehåller kundfordringar och leverantörsfakturor till och med slutdatumet, när sådana finns tillgängliga. Exporten listar de avsnitt som den inte kunde ta med. För att ladda ner en sparad export med kundfordringar behöver du åtkomst till dessa poster.",
+      "För ett team med registrerade kundfordringar kan du frysa en export innan du lägger till ett kassakonto. Du behöver behörighet att visa och skapa kassaposter och läsa teamets kundfordringar."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Förbered och utfärda en faktura eller kreditfaktura",
     "steps": [
       "Ställ in <strong>Utfärdare och numrering</strong> under <strong>Ekonomi</strong>. Öppna <strong>Fakturautkast</strong>, välj en sparad teamkund att fakturera, fyll i dokumentet och spara det. För att förbereda en kreditfaktura, öppna den utfärdade fakturan och välj <strong>Granska kreditfaktura</strong>.",
-      "Öppna det sparade utkastet och välj <strong>Granska faktura</strong>. Kontrollera uppgifterna och välj <strong>Förbered numrerat dokument</strong>. Använd <strong>Öppna numrerad förberedelse</strong> eller hitta den under <strong>Förberedda dokument</strong> och välj <strong>Ladda ner fast PDF</strong>.",
+      "Öppna det sparade utkastet och välj <strong>Granska sparad faktura</strong>. Kontrollera uppgifterna och välj <strong>Förbered numrerat dokument</strong>. Använd <strong>Öppna numrerad förberedelse</strong> eller hitta den under <strong>Förberedda dokument</strong> och välj <strong>Ladda ner fast PDF</strong>.",
       "I förberedelsen väljer du <strong>Koppla originalbevis</strong> och väljer det ursprungliga JSON-underlaget från ett teamärende du har läsbehörighet till. Kontrollera att det visar när mottagaren fick exakt PDF-filen eller fick åtkomst till den. Granska uppgifterna och välj <strong>Registrera detta bevis</strong>.",
       "För tjeckiska dokument som kräver deklarationer kan varje ansvarig person använda <strong>Ladda ner min deklaration</strong>, bifoga sedan sitt originella JSON-underlag till ett teamärende och registrera sitt eget godkännande. De två rollerna omfattar två separata ansvarsområden: ansvaret för transaktionen och ansvaret för bokföringsposten.",
       "När det krävda beviset är registrerat väljer du <strong>Slutför utfärdande</strong> och <strong>Bekräfta utfärdande</strong>. Använd <strong>Öppna utfärdat dokument</strong> för att kontrollera resultatet. Den numrerade förberedelsen räknas som utfärdad när du har bekräftat och Nessie har registrerat utfärdandet."

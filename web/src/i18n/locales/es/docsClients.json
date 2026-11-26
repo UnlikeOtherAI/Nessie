@@ -99,7 +99,8 @@
       "En <strong>Exportación para contabilidad</strong>, elija <strong>Guardar copia fija</strong>. Descargue CSV o JSON junto a la fecha y hora guardadas. Para descargar los mismos datos más adelante, vuelva a abrir el mismo periodo y utilice la exportación guardada. La exportación abarca los registros de tesorería del periodo seleccionado."
     ],
     "after": [
-      "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros."
+      "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros.",
+      "Para un equipo con cuentas por cobrar registradas, puede congelar una exportación antes de añadir una cuenta de caja. Necesita permiso para ver y crear registros de caja, y para leer las cuentas por cobrar del equipo."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Preparar y emitir una factura o nota de crédito",
     "steps": [
       "Configure <strong>Emisor y numeración</strong> en <strong>Finanzas</strong>. Abra <strong>Borradores de facturas</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
-      "Abra el borrador guardado y elija <strong>Revisar factura</strong>. Compruebe los datos y elija <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparación numerada</strong> o búsquelo en <strong>Documentos preparados</strong> y, a continuación, elija <strong>Descargar PDF definitivo</strong>.",
+      "Abra el borrador guardado y elija <strong>Revisar la factura guardada</strong>. Compruebe los datos y elija <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparación numerada</strong> o búsquelo en <strong>Documentos preparados</strong> y, a continuación, elija <strong>Descargar PDF definitivo</strong>.",
       "En la preparación, elija <strong>Vincular evidencia original</strong> y seleccione el JSON original de un ticket del equipo que pueda leer. Compruebe que registra la fecha en que se envió al destinatario el PDF exacto o en que pudo acceder a él. Revise los datos y elija <strong>Registrar esta evidencia</strong>.",
       "En los documentos sujetos a la normativa checa que requieren declaraciones, cada persona responsable puede usar <strong>Descargar mi declaración</strong> y, después, adjuntar su JSON original a un ticket del equipo y registrar su propia aceptación. Las dos funciones cubren, por separado, la responsabilidad sobre la operación y la responsabilidad sobre el asiento contable.",
       "Cuando se haya registrado la evidencia requerida, elija <strong>Finalizar emisión</strong> y <strong>Confirmar emisión</strong>. Use <strong>Abrir documento emitido</strong> para comprobar el resultado. La preparación numerada se considera emitida una vez que confirme y Nessie registre la emisión."

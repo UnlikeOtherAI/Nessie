@@ -99,7 +99,8 @@
       "Di bawah <strong>Ekspor akuntan</strong>, pilih <strong>Bekukan ekspor</strong>. Unduh CSV atau JSON di samping cap waktu yang tersimpan. Untuk mengunduh data yang sama nanti, buka kembali periode yang sama dan gunakan ekspor yang tersimpan. Ekspor akuntan berupa salinan tetap yang mencakup catatan kas untuk periode yang dipilih."
     ],
     "after": [
-      "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut."
+      "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
+      "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Siapkan dan terbitkan faktur atau nota kredit",
     "steps": [
       "Atur <strong>Penerbit dan penomoran</strong> di <strong>Keuangan</strong>. Buka <strong>Draf faktur</strong>, pilih klien tim yang tersimpan untuk ditagih, isi dokumen, lalu simpan. Untuk menyiapkan nota kredit, buka faktur yang sudah diterbitkan dan pilih <strong>Tinjau nota kredit</strong>.",
-      "Buka draf yang tersimpan dan pilih <strong>Tinjau faktur</strong>. Periksa faktanya lalu pilih <strong>Siapkan dokumen bernomor</strong>. Gunakan <strong>Buka persiapan bernomor</strong> atau temukan di <strong>Dokumen yang disiapkan</strong>, lalu pilih <strong>Unduh PDF tetap</strong>.",
+      "Buka draf yang tersimpan dan pilih <strong>Tinjau faktur tersimpan</strong>. Periksa faktanya lalu pilih <strong>Siapkan dokumen bernomor</strong>. Gunakan <strong>Buka persiapan bernomor</strong> atau temukan di <strong>Dokumen yang disiapkan</strong>, lalu pilih <strong>Unduh PDF tetap</strong>.",
       "Dalam persiapan, pilih <strong>Tautkan bukti asli</strong> dan pilih JSON asli dari tiket tim yang dapat Anda baca. Pastikan bukti tersebut mencatat kapan penerima dikirimi PDF yang persis sama atau dapat mengaksesnya. Tinjau faktanya lalu pilih <strong>Catat bukti ini</strong>.",
       "Untuk dokumen Ceko yang memerlukan pernyataan, setiap orang yang bertanggung jawab dapat menggunakan <strong>Unduh pernyataan saya</strong>, lalu melampirkan JSON asli mereka ke tiket tim dan mencatat persetujuan mereka sendiri. Kedua peran ini mencakup dua tanggung jawab yang berbeda: atas transaksi dan atas entri pembukuan.",
       "Setelah bukti yang diperlukan tercatat, pilih <strong>Finalisasi penerbitan</strong> dan <strong>Konfirmasi penerbitan</strong>. Gunakan <strong>Buka dokumen yang diterbitkan</strong> untuk memeriksa hasilnya. Persiapan dokumen bernomor dianggap telah diterbitkan setelah Anda mengonfirmasi dan Nessie mencatat penerbitan."

@@ -99,7 +99,8 @@
       "Sub <strong>Exportul pentru contabil</strong>, alegeți <strong>Înghețați exportul</strong>. Descărcați CSV sau JSON lângă marca temporală salvată. Pentru a descărca ulterior aceleași date, redeschideți aceeași perioadă și folosiți exportul salvat. Exportul acoperă înregistrările de numerar pentru perioada selectată."
     ],
     "after": [
-      "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări."
+      "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
+      "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Pregătiți și emiteți o factură sau o notă de credit",
     "steps": [
       "Configurați <strong>Emitent și numerotare</strong> în <strong>Finanțe</strong>. Deschideți <strong>Ciorne de facturi</strong>, alegeți un client salvat al echipei pentru facturare, completați documentul și salvați-l. Pentru a pregăti o notă de credit, deschideți factura emisă și alegeți <strong>Verifică nota de credit</strong>.",
-      "Deschideți ciorna salvată și alegeți <strong>Verifică factura</strong>. Verificați datele și alegeți <strong>Pregătește documentul numerotat</strong>. Folosiți <strong>Deschide pregătirea numerotată</strong> sau căutați-o la <strong>Documente pregătite</strong>, apoi alegeți <strong>Descarcă PDF-ul fix</strong>.",
+      "Deschideți ciorna salvată și alegeți <strong>Verifică factura salvată</strong>. Verificați datele și alegeți <strong>Pregătește documentul numerotat</strong>. Folosiți <strong>Deschide pregătirea numerotată</strong> sau căutați-o la <strong>Documente pregătite</strong>, apoi alegeți <strong>Descarcă PDF-ul fix</strong>.",
       "În pregătire, alegeți <strong>Asociază dovada originală</strong> și selectați JSON-ul original dintr-un tichet al echipei pe care îl puteți citi. Verificați că acesta înregistrează momentul în care destinatarul a primit exact PDF-ul sau a putut accesa documentul. Verificați datele și alegeți <strong>Înregistrează această dovadă</strong>.",
       "Pentru documentele cehe care necesită declarații, fiecare persoană responsabilă poate folosi <strong>Descarcă declarația mea</strong>, apoi poate atașa JSON-ul original la un tichet al echipei și își poate înregistra propria acceptare. Cele două roluri acoperă două obligații distincte: responsabilitatea pentru tranzacție și responsabilitatea pentru înregistrarea contabilă.",
       "Când dovada necesară este înregistrată, alegeți <strong>Finalizează emiterea</strong> și <strong>Confirmă emiterea</strong>. Folosiți <strong>Deschide documentul emis</strong> pentru a verifica rezultatul. Pregătirea numerotată se consideră emisă după ce confirmați și Nessie înregistrează emiterea."

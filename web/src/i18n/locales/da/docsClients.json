@@ -99,7 +99,8 @@
       "Under <strong>Eksport til revisor</strong> vælger du <strong>Frys eksport</strong>. Download CSV eller JSON ved siden af det gemte tidsstempel. Eksporten er en frossen kopi. For at downloade de samme data senere skal du genåbne den samme periode og bruge den gemte eksport. Eksporten omfatter kontoposteringer for den valgte periode."
     ],
     "after": [
-      "Eksporten indeholder oplysninger om kontoudtog, der slutter i den valgte periode, samt links til originalerne. Den omfatter tilgodehavender og leverandørfakturaer frem til slutdatoen, når de er tilgængelige. Eksporten viser de afsnit, den ikke kunne medtage. For at downloade en gemt eksport med tilgodehavender skal du have adgang til disse poster."
+      "Eksporten indeholder oplysninger om kontoudtog, der slutter i den valgte periode, samt links til originalerne. Den omfatter tilgodehavender og leverandørfakturaer frem til slutdatoen, når de er tilgængelige. Eksporten viser de afsnit, den ikke kunne medtage. For at downloade en gemt eksport med tilgodehavender skal du have adgang til disse poster.",
+      "For et team med registrerede tilgodehavender kan du gemme en eksport, før du tilføjer en kontantkonto. Du skal have tilladelse til at se og oprette bogføringsposter for kontanter og til at læse teamets tilgodehavender."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Forbered og udsted en faktura eller kreditnota",
     "steps": [
       "Opsæt <strong>Udsteder og nummerering</strong> under <strong>Økonomi</strong>. Åbn <strong>Fakturakladder</strong>, vælg en gemt teamkunde at fakturere, udfyld dokumentet og gem det. For at forberede en kreditnota skal du åbne den udstedte faktura og vælge <strong>Gennemgå kreditnota</strong>.",
-      "Åbn den gemte kladde, og vælg <strong>Gennemgå faktura</strong>. Kontrollér oplysningerne, og vælg <strong>Forbered nummereret dokument</strong>. Brug <strong>Åbn nummereret forberedelse</strong> eller find den under <strong>Forberedte dokumenter</strong>, og vælg derefter <strong>Hent fast PDF</strong>.",
+      "Åbn den gemte kladde, og vælg <strong>Gennemgå gemt faktura</strong>. Kontrollér oplysningerne, og vælg <strong>Forbered nummereret dokument</strong>. Brug <strong>Åbn nummereret forberedelse</strong> eller find den under <strong>Forberedte dokumenter</strong>, og vælg derefter <strong>Hent fast PDF</strong>.",
       "I forberedelsen skal du vælge <strong>Knyt originalbevis</strong> og vælge den originale JSON-fil fra en teamticket, du har læseadgang til. Kontrollér, at den registrerer, hvornår modtageren blev sendt den nøjagtige PDF, eller fik adgang til den. Gennemgå oplysningerne, og vælg <strong>Registrér dette bevis</strong>.",
       "For tjekkiske dokumenter, der kræver erklæringer, kan hver ansvarlig person vælge <strong>Hent min erklæring</strong>, derefter vedhæfte deres originale JSON-fil til en teamticket og registrere deres egen accept. De to roller dækker to adskilte ansvarsområder: ansvaret for transaktionen og ansvaret for bogføringen.",
       "Når det krævede bevis er registreret, skal du vælge <strong>Afslut udstedelse</strong> og <strong>Bekræft udstedelse</strong>. Brug <strong>Åbn udstedt dokument</strong> for at kontrollere resultatet. Den nummererede forberedelse tæller som udstedt, når du har bekræftet, og Nessie registrerer udstedelsen."

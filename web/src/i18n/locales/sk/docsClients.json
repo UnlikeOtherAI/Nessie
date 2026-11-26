@@ -99,7 +99,8 @@
       "V časti <strong>Export pre účtovníka</strong> zvoľte <strong>Uzamknúť export</strong>. Vedľa uloženej časovej pečiatky stiahnite CSV alebo JSON. Ak chcete tie isté údaje stiahnuť neskôr, znova otvorte to isté obdobie a použite uložený export. Export obsahuje pokladničné záznamy za vybrané obdobie."
     ],
     "after": [
-      "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom."
+      "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",
+      "Pre tím so zaznamenanými pohľadávkami môžete zmraziť export pred pridaním pokladničného účtu. Potrebujete oprávnenie zobraziť a vytvárať pokladničné záznamy a čítať pohľadávky tímu."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Príprava a vystavenie faktúry alebo dobropisu",
     "steps": [
       "V sekcii <strong>Financie</strong> nastavte <strong>Vystaviteľ a číslovanie</strong>. Otvorte <strong>Koncepty faktúr</strong>, zvoľte uložený tímový klient, ktorého chcete fakturovať, doplňte doklad a uložte ho. Ak chcete pripraviť dobropis, otvorte vystavenú faktúru a zvoľte <strong>Skontrolovať dobropis</strong>.",
-      "Otvorte uložený koncept a zvoľte <strong>Skontrolovať faktúru</strong>. Overte údaje a zvoľte <strong>Pripraviť očíslovaný doklad</strong>. Použite <strong>Otvoriť prípravu očíslovaného dokladu</strong> alebo ho nájdite v sekcii <strong>Pripravené doklady</strong>, kde zvoľte <strong>Stiahnuť pevné PDF</strong>.",
+      "Otvorte uložený koncept a zvoľte <strong>Skontrolovať uloženú faktúru</strong>. Overte údaje a zvoľte <strong>Pripraviť očíslovaný doklad</strong>. Použite <strong>Otvoriť prípravu očíslovaného dokladu</strong> alebo ho nájdite v sekcii <strong>Pripravené doklady</strong>, kde zvoľte <strong>Stiahnuť pevné PDF</strong>.",
       "V príprave zvoľte <strong>Priložiť originálny dôkaz</strong> a vyberte originálny JSON z tímového tiketu, ktorý môžete čítať. Skontrolujte, že zaznamenáva, kedy bol príjemcovi odoslaný presne tento PDF súbor alebo kedy mal k nemu prístup. Overte údaje a zvoľte <strong>Zaznamenať tento dôkaz</strong>.",
       "Pri českých dokladoch, ktoré vyžadujú vyhlásenia, môže každá zodpovedná osoba zvoliť <strong>Stiahnuť moje vyhlásenie</strong>, potom priložiť svoj originálny JSON k tímovému tiketu a zaznamenať vlastné potvrdenie. Obe role pokrývajú dve samostatné povinnosti: zodpovednosť za transakciu a zodpovednosť za účtovný záznam.",
       "Keď je požadovaný dôkaz zaznamenaný, zvoľte <strong>Dokončiť vystavenie</strong> a <strong>Potvrdiť vystavenie</strong>. Výsledok skontrolujte cez <strong>Otvoriť vystavený doklad</strong>. Očíslovaná príprava sa považuje za vystavenú po potvrdení a zaznamenaní vystavenia v Nessie."

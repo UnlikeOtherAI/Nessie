@@ -99,7 +99,8 @@
       "Te <strong>Eksporti për kontabilistin</strong>, zgjidhni <strong>Ngrije eksportin</strong>. Shkarkoni CSV ose JSON pranë vulës kohore të ruajtur. Për të shkarkuar të njëjtat të dhëna më vonë, rihapni të njëjtën periudhë dhe përdorni eksportin e ruajtur. Eksporti përfshin regjistrimet e arkës për periudhën e zgjedhur."
     ],
     "after": [
-      "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime."
+      "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime.",
+      "Për një ekip me llogari të arkëtueshme të regjistruara, mund të ngrini një eksport përpara shtimit të një llogarie arke. Ju duhet leje për të parë dhe krijuar regjistrime arke, si dhe për të lexuar llogaritë e arkëtueshme të ekipit."
     ]
   },
   "financeReporting": {
@@ -114,7 +115,7 @@
     "title": "Përgatit dhe lësho një faturë ose shënim kredie",
     "steps": [
       "Konfiguroni <strong>Lëshuesi dhe numërimi</strong> te <strong>Financat</strong>. Hapni <strong>Draftet e faturave</strong>, zgjidhni një klient të ruajtur të ekipit për ta faturuar, plotësoni dokumentin dhe ruajeni. Për të përgatitur një shënim kredie, hapni faturën e lëshuar dhe zgjidhni <strong>Shqyrto shënimin e kredisë</strong>.",
-      "Hapni draftin e ruajtur dhe zgjidhni <strong>Shqyrto faturën</strong>. Kontrolloni faktet dhe zgjidhni <strong>Përgatit dokumentin e numërtuar</strong>. Përdorni <strong>Hap përgatitjen e numërtuar</strong> ose gjeni dokumentin te <strong>Dokumentet e përgatitura</strong>, pastaj zgjidhni <strong>Shkarko PDF-në e fiksuar</strong>.",
+      "Hapni draftin e ruajtur dhe zgjidhni <strong>Shqyrto faturën e ruajtur</strong>. Kontrolloni faktet dhe zgjidhni <strong>Përgatit dokumentin e numërtuar</strong>. Përdorni <strong>Hap përgatitjen e numërtuar</strong> ose gjeni dokumentin te <strong>Dokumentet e përgatitura</strong>, pastaj zgjidhni <strong>Shkarko PDF-në e fiksuar</strong>.",
       "Te përgatitja, zgjidhni <strong>Lidh dëshminë origjinale</strong> dhe përzgjidhni JSON-in origjinal nga një biletë e ekipit që mund ta lexoni. Kontrolloni që ai regjistron kohën kur marrësit iu dërgua PDF-ja e saktë ose kur mund të hynte në të. Shqyrtoni faktet dhe zgjidhni <strong>Regjistro këtë dëshmi</strong>.",
       "Për dokumentet çeke që kërkojnë deklarata, çdo person përgjegjës mund të përdorë <strong>Shkarko deklaratën time</strong>, pastaj të bashkëngjisë JSON-in e tij origjinal te një biletë ekipi dhe të regjistrojë pranimin e vet. Dy rolet mbulojnë dy përgjegjësi të ndryshme: përgjegjësinë për transaksionin dhe përgjegjësinë për regjistrimin kontabël.",
       "Kur dëshmia e kërkuar është regjistruar, zgjidhni <strong>Përfundo lëshimin</strong> dhe <strong>Konfirmo lëshimin</strong>. Përdorni <strong>Hap dokumentin e lëshuar</strong> për të kontrolluar rezultatin. Përgatitja e numëruar konsiderohet e lëshuar pasi ta konfirmoni dhe Nessie regjistron lëshimin."
