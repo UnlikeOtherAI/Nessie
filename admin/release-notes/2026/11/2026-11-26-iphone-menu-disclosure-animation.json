@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Animate opening and closing iPhone menu groups",
+  "changes": ["In the iPhone Channels preview, rows slide in and out when you open or close a group, and its chevron turns. Reduce Motion keeps the change instant."]
+}
