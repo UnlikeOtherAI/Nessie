@@ -66,6 +66,7 @@ test('the PA gets a compact integration doorway instead of every setup guide', (
     hasIntegrationGuide: true,
   }))
   assert.match(withGuide, /tool_catalog to find and load the operations a task needs/)
+  assert.match(withGuide, /Call tools already shown directly/)
   assert.match(withGuide, /load it in one call/)
   assert.match(withGuide, /Explore relevant guides/)
   assert.doesNotMatch(without, /tool_catalog to find/)

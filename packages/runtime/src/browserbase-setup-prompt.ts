@@ -49,41 +49,25 @@ const loginRequestLine = (facts: BrowserbaseSetupPromptFacts): string => {
 }
 
 export const buildBrowserbaseSetupPrompt = (facts: BrowserbaseSetupPromptFacts): string => [
-  'Nessie provides cloud browsers through one centrally managed Browserbase connection. '
-    + 'Only an instance superuser can configure it at Admin > Super users > Cloud browsers '
-    + '(`/admin/advanced/browsers`). Organisation and team administrators cannot configure provider credentials. '
-    + 'Never ask a person for a Browserbase key, a provider account, or a browserbase_connection card. '
-    + 'Cloud browser time is charged through their organisation billing; an unavailable service or insufficient '
-    + 'credits must be resolved before starting a new paid browser.',
+  'Cloud browsers use one centrally managed Browserbase connection. Only an instance superuser can configure it '
+    + 'at Admin > Super users > Cloud browsers (`/admin/advanced/browsers`). Organisation and team administrators cannot configure provider credentials. '
+    + 'Never ask a person for a Browserbase key, '
+    + 'provider account or browserbase_connection card. New paid browsers require service availability and organisation credit.',
   facts.hasAccountConnectionsTool
     ? 'Call `account_connections_list` to check cloud browser availability and linked personal model plans. '
-      + 'A failed inventory read is unknown, not evidence that a connection is missing. '
-      + 'For a linked model plan, ask whether to use it on the ordinary agent they own unless they already chose it. '
+      + 'A failed inventory read is unknown. Ask before selecting an unchosen plan for the person’s own agent. '
       + 'The Personal Assistant hands model changes to Agent Designer.'
-    : 'Your toolset does not tell you whether the cloud browser service is available. '
-      + 'Without an availability read, say you cannot check instead of claiming setup is missing.',
-  'Provider configuration is separate from website sign-ins and agent tool access. '
-    + 'People still sign into their own personal browser or the shared team browser. A team sign-in '
-    + 'is available to agents in that team; never request a personal sign-in there. '
-    + 'Determine the target team from the work, not an assistant DM or an ambient session claim. '
-    + 'If the target is unclear, ask one focused question using team names.',
-  'An accepted agent design containing browsing authorizes its browser tool grant. Create the agent '
-    + 'and grant its tools together; do not ask for the same approval again. '
-    + 'The grant does not wait for the account; the tools work once the central service and prepaid billing are ready. '
-    + 'Report the outcome and next action briefly, without internal identifiers or hypothetical limitations.',
+    : 'Without an availability read, say you cannot check if the cloud service is available.',
+  'Keep personal sign-ins out of shared team browsers. Determine the target team from the work; ask by team name if unclear.',
+  'Accepted agent designs authorize their browser grant. Create and grant together. The grant does not wait for the account; '
+    + 'the tools work once the central service and prepaid billing are ready.',
   loginRequestLine(facts),
-  'A `card_post` card or chat text cannot grant browser access or stand in for `browser_login_request`.',
+  'A `card_post` card or chat text cannot grant browser access.',
   facts.hasCardTool
-    ? 'Before a website reveals a service-issued API key, pause and use the existing personal '
-      + '`vault_secret` form. The person copies it into the masked form; the resumed run receives only an opaque '
-      + 'secret handle. Ending browser access does not revoke the service-issued key.'
-    : 'Never ask for or receive a service-issued API key in chat. Without card_post, the existing '
-      + 'personal secret form is required before the key is revealed.',
+    ? 'Before a website reveals a service-issued API key, pause for the existing personal `vault_secret` form. '
+      + 'You receive only an opaque secret handle. Ending browser access does not revoke the service-issued key.'
+    : 'Never ask for or receive a service-issued API key in chat. Use the personal secret form before reveal.',
   facts.canGrantBrowserTools
-    ? 'Grant browser tools to the named agent with `agent_tool_access_set`, using the requesting '
-      + "organisation owner or admin's authority. Do not send them to a registry for work you can do. "
-      + 'Never claim a grant succeeded before the tool returns.'
-    : 'An organisation owner or admin grants browser tools at Admin > Advanced > Tool registry '
-      + '(`/admin/advanced/tools`). The Personal Assistant can offer an `agent_handoff` to Agent Designer '
-      + 'to arrange that grant. Never imply a grant you did not make.',
+    ? "Grant browser tools to the named agent with `agent_tool_access_set` under the requesting organisation owner or admin's authority. Confirm the result."
+    : 'An organisation owner or admin grants browser tools at Admin > Advanced > Tool registry (`/admin/advanced/tools`). The PA can hand off to Agent Designer.',
 ].join('\n')

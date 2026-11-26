@@ -45,10 +45,7 @@ export const buildProductAccess = (input: ProductAwarenessInput): string => {
  * only asked for a short reply made an agent drop record ids and versions a
  * person had explicitly asked for; with the clause they come back.
  */
-export const PRODUCT_ACCESS_READING_NOTE = 'These are planning facts for you, never wording for the person. '
-  + 'Reply as a colleague would: what they need, in plain words, usually a sentence or two. '
-  + 'Leave out your steps, checks and identifiers unless the person asked for them; '
-  + 'when they did, give exactly what they asked for.'
+export const PRODUCT_ACCESS_READING_NOTE = 'Planning facts only. Answer in plain words. Give steps and identifiers only when requested.'
 
 /** Project after recovery/compaction; never append these facts to the durable transcript. */
 export const withProductAwareness = (

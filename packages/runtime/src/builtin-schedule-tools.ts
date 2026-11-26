@@ -7,71 +7,44 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description:
-    'Schedule yourself to run a task later — once, on a recurring cron schedule, ' +
-    'or on a fixed interval. The task can be ANYTHING you are able to do with your ' +
-    'tools (web search, fetching URLs, reading/writing files, sending messages, ' +
-    'MCP tools, delegating to sub-agents, etc.) — describe it in plain language in ' +
-    '`instructions`. When the schedule fires you run with those instructions as ' +
-    'your prompt, and what is worth telling goes to the target conversation; findings are saved to ' +
-    'your long-term memory automatically. Defaults to the current conversation if ' +
-    'no target is given. Examples: every weekday 9am → cron "0 9 * * 1-5"; ' +
-    'hourly → cron "0 * * * *"; once at a specific time → kind "once" with an ISO ' +
-    '`at`; every 30 minutes → kind "interval" with every_minutes 30. ' +
-    'For an amendment, inspect list_scheduled_tasks and pass the existing task id ' +
-    'with the complete replacement instructions. Omit schedule to preserve its cadence ' +
-    'and next run; omit name to preserve its label. The destination and authorizer stay ' +
-    'the same; omit target. Do not create a duplicate. If also asked to start now, ' +
-    'save the amendment and perform the task in this turn. Confirm the saved tool result ' +
-    'before claiming future runs changed.',
+  description: 'Save future work here. Leave its searches and other actions for the scheduled time unless also asked to act now. '
+    + 'To amend, read the task by id, replace its instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
       id: {
         type: 'string',
-        description: 'Existing task id from list_scheduled_tasks to amend. Omit only to create a new task.',
+        description: 'Amend this id. Omit to create.',
       },
       instructions: {
         type: 'string',
-        description:
-          'Plain-language description of the task to perform each time the ' +
-          'schedule fires, including what is worth telling the person and when to stay quiet.',
+        description: 'Work, reporting and silence conditions.',
       },
       schedule: {
         type: 'object',
-        description: 'Required for a new task. Omit when amending to keep its timing unchanged.',
+        description: 'Required on create.',
         properties: {
           kind: {
             type: 'string',
             enum: ['once', 'recurring', 'interval'],
-            description:
-              '"once" = a single run at `at`; "recurring" = repeat on `cron`; ' +
-              '"interval" = repeat every `every_minutes` minutes.',
+            description: 'once uses at, recurring uses cron, interval uses every_minutes.',
           },
           at: {
             type: 'string',
-            description:
-              'Absolute ISO 8601 date-time for a one-off run (kind "once"), e.g. '
-              + '"2026-06-01T09:00:00Z". Must include a UTC offset/Z and be in the '
-              + 'future. Resolve relative times ("tomorrow 9am") against the current '
-              + 'time given in your system context.',
+            description: 'Future ISO 8601 with offset or Z, relative to supplied clock.',
           },
           cron: {
             type: 'string',
             description:
-              'Standard 5-field cron expression for recurring runs (kind "recurring").',
+              '5-field cron.',
           },
           every_minutes: {
             type: 'integer',
-            description: 'Interval length in minutes (kind "interval").',
             minimum: 1,
           },
           timezone: {
             type: 'string',
-            description:
-              'IANA timezone (e.g. "Europe/London") applied to cron schedules. '
-              + 'Defaults to UTC if omitted — set it when the user means a local '
-              + 'wall-clock time, asking them if their timezone is unknown.',
+            description: 'IANA zone for cron. Default UTC; ask if local zone unknown.',
           },
         },
         required: ['kind'],
@@ -79,12 +52,10 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       target: {
         type: 'string',
         description:
-          'Optional channel ID or scoped slug (project/channel) to post results into. ' +
-          'Omit to use the current conversation. Use channel_find first when you only know a name.',
+          'Channel ID or project/channel slug. Default here; resolve names with channel_find.',
       },
       name: {
         type: 'string',
-        description: 'Optional short label for the scheduled task.',
       },
     },
     required: ['instructions'],
@@ -98,12 +69,10 @@ export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'List scheduled tasks created for the current user.',
   label: 'List Scheduled Tasks',
   description:
-    'List the scheduled tasks you have created for the current user, including ' +
-    'their schedule, target conversation, next run time, and whether they are active. ' +
-    'Pass an id to read that task\'s complete saved instructions before amending it.',
+    'List this user’s scheduled tasks, timing, target and status. Pass id for full instructions before amendment.',
   parameters: {
     type: 'object',
-    properties: { id: { type: 'string', description: 'Optional exact task id to inspect before an amendment.' } },
+    properties: { id: { type: 'string' } },
   },
   safe: true,
 }
@@ -114,18 +83,15 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Disable a scheduled task by its ID or name.',
   label: 'Cancel Scheduled Task',
   description:
-    'Cancel (disable) a previously scheduled task by its id or name so it stops ' +
-    'running.',
+    'Disable a scheduled task by id, or by name when id is unknown.',
   parameters: {
     type: 'object',
     properties: {
       id: {
         type: 'string',
-        description: 'The scheduled task id to cancel.',
       },
       name: {
         type: 'string',
-        description: 'The scheduled task name to cancel (used when id is omitted).',
       },
     },
   },
@@ -212,27 +178,21 @@ const taskScheduleParameters = SCHEDULE_TASK_TOOL_DEFINITION.parameters.properti
 }
 const messageScheduleParameters = {
   ...taskScheduleParameters,
-  description: 'Delivery timing. A recurring local time requires the recipient IANA timezone.',
+  description: 'Delivery timing.',
   properties: { ...taskScheduleParameters.properties,
     timezone: { type: 'string',
-      description: 'Required for recurring messages: recipient IANA timezone, e.g. Europe/Prague. Ask if unknown.' },
+      description: 'Recipient IANA zone required for recurring messages.' },
   },
 }
 
 export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'schedule_message', category: 'scheduling', summary: 'Schedule an exact message from this agent.',
   label: 'Schedule Message', safe: false,
-  description: 'Save the exact content to appear as a message from you at the scheduled time, without another '
-    + 'model run. Defaults to this conversation; target may name another channel you are allowed to post in. '
-    + 'For 7am in a recipient’s local time, use cron 0 7 * * * and that recipient’s IANA timezone. '
-    + 'A shared conversation has one delivery time: schedule separately in each recipient conversation when '
-    + 'their local times differ. Never use the server timezone or assume UTC for a local time. '
-    + 'If the recipient timezone is unknown, ask. For a one-off use an ISO timestamp with offset/Z. '
-    + 'Use list_scheduled_tasks and cancel_scheduled_task to inspect or cancel saved messages. '
-    + 'Detected secrets are redacted before saving; the result reports that change. '
-    + 'Use schedule_task when you need to do work or generate fresh content later.',
+  description: 'Deliver exact text later without inference. For fresh work use schedule_task. '
+    + 'One time per chat. For local-time delivery schedule separately per recipient; ask for unknown zones. '
+    + 'Inspect/cancel with list_scheduled_tasks/cancel_scheduled_task. Receipt reports redactions.',
   parameters: { type: 'object', properties: {
-    content: { type: 'string', description: 'Exact message text to deliver later.' },
+    content: { type: 'string' },
     schedule: messageScheduleParameters,
     target: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['target'],
     name: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['name'],

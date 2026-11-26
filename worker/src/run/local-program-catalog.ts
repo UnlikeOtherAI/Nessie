@@ -50,6 +50,7 @@ export const localProgramOperation = (
   return {
     operation: {
       capabilityId: 'local-computers',
+      sourceToolName: tool.name,
       capabilityLabel: 'Local computers',
       capabilityBrief: 'Use paired computers, their approved programs, terminals, coding sessions, and browsers. '
         + 'Open this capability with a reviewed server to inspect its program operations.',

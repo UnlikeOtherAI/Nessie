@@ -42,38 +42,21 @@ export const loadOutcomeJobPromptFacts = async (
 export type OutcomeJobPromptFacts = Awaited<ReturnType<typeof loadOutcomeJobPromptFacts>>
 
 export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string => [
-  'Outcome-led work: decide from the request whether durable coordination would help. '
-    + 'When it would, outcome_job_start keeps the job in this conversation and lets you choose yourself '
-    + 'or Delivery Manager as accountable lead. Do not start a duplicate job for a continuation.',
+  facts.hasStart ? 'For durable work use outcome_job_start here. Lead it or choose Delivery Manager.' : '',
   facts.jobId ? `Current outcome job: ${facts.jobId}.` : '',
-  facts.hasOpen ? 'On a later human request to continue, revise, inspect or save a job in '
-    + 'this conversation, use outcome_job_open first. It lists still-readable jobs or attaches the exact '
-    + 'job to this run; use the selected id for subsequent job tools. Do not create a duplicate job.' : '',
-  facts.agreedScope ? 'Use the supplied approved job scope and the live permission for each resource. '
-    + 'Ask for a revision before changing scope, audience or destination. Effort targets are suggestions.' : '',
-  facts.hasDiscover ? 'Use outcome_job_discover for the requester’s entitled systems, '
-    + 'existing agents and eligible curated model profiles before designing setup. It is a read only.' : '',
-  facts.hasDesign ? 'Use outcome_job_design for a bounded Agent Designer proposal when '
-    + 'new capabilities or team setup need design; it returns to the lead without user handoff.' : '',
-  facts.hasPropose ? 'A new team requires one concrete setup and budget review. '
-    + 'outcome_job_propose saves the immutable plan. In the original conversation it presents the '
-    + 'review card; a background lead returns the revision for the front door to present.' : '',
-  facts.hasPresent ? 'When a background lead returns a revision, use outcome_job_present '
-    + 'here to show its exact Accept/Edit/Decline card. On Edit, inspect eligible profile choices and '
-    + 'ask the lead/Designer for a revised plan. The prepared Accept action applies the exact revision.' : '',
-  facts.hasArtifact ? 'Use outcome_job_artifact for a durable resource only when its '
-    + 'identity and intended audience can be verified. A concise answer in this conversation can '
-    + 'also complete a job without a separate artifact.' : '',
-  facts.hasAccessBlock ? 'When a specific permitted operation lacks live access, '
-    + 'record its exact resource kind, id and operation with outcome_job_access_block. Keep any '
-    + 'completed effects in its checkpoint; resume only after the normal permission resolver verifies access.' : '',
-  facts.hasFinish ? 'Use outcome_job_finish only after reviewing whether the agreed '
-    + 'outcome was delivered and naming any unfinished item. Completion ends new execution authority '
-    + 'but keeps the verified result readable for its requester.' : '',
-  facts.hasStop ? 'When the requester declines setup or explicitly stops unfinished work, '
-    + 'use outcome_job_stop for the selected job in this original conversation. Do not infer this from '
-    + 'word matching; judge the person’s meaning.' : '',
-  facts.hasSaveTeam ? 'Only when the requester asks to keep the approved team for future '
-    + 'work, use outcome_job_save_team. A saved team does not inherit job results, '
-    + 'private inputs, access grants or a recurring schedule.' : '',
+  facts.hasOpen ? 'To continue, revise, inspect or save earlier work, outcome_job_open first. Reuse its id.' : '',
+  facts.agreedScope ? 'Respect approved scope, audience, destination and live permissions. Revise before changing scope. Effort is advisory.' : '',
+  // Once a job exists, the lead may need the full lifecycle. On a fresh request
+  // start/open are the entry points; each subsequent tool also describes its step.
+  ...(facts.jobId ? [
+    facts.hasDiscover ? 'outcome_job_discover inspects entitled systems, agents and model profiles.' : '',
+    facts.hasDesign ? 'outcome_job_design requests a bounded setup design from Agent Designer for the lead.' : '',
+    facts.hasPropose ? 'outcome_job_propose submits a versioned team setup and budget for one review.' : '',
+    facts.hasPresent ? 'Present the exact revision here using outcome_job_present. On Edit, inspect eligible profiles and revise before acceptance.' : '',
+    facts.hasArtifact ? 'Register verified deliverables and audience with outcome_job_artifact. A chat answer can suffice.' : '',
+    facts.hasAccessBlock ? 'outcome_job_access_block checkpoints effects and the missing resource, id and operation. Resume only with verified access.' : '',
+    facts.hasFinish ? 'Review delivery and outstanding items before outcome_job_finish. The result stays readable; execution ends.' : '',
+    facts.hasStop ? 'On explicit stop or declined setup, outcome_job_stop in the original chat.' : '',
+    facts.hasSaveTeam ? 'Use outcome_job_save_team only on request. Grants, inputs, results and schedules do not transfer.' : '',
+  ] : [facts.hasPropose ? 'Discover and design within entitlement; present one setup revision here for approval before work. Reuse approved scope and review delivery.' : '']),
 ].filter(Boolean).join('\n')
