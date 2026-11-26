@@ -1,8 +1,8 @@
 import type { DraftBuffer } from './model'
 import { fieldText, inspectDraftContent } from './model'
 
-export type DraftFieldIssue = { path: string; kind: keyof typeof draftValidationKeys }
-export const draftValidationKeys = {
+export type DraftFieldIssue = { path: string; kind: keyof typeof draftValidationMessageIds }
+export const draftValidationMessageIds = {
   quantity: 'drafts.validation.quantity', unitPrice: 'drafts.validation.unitPrice',
   discountPercent: 'drafts.validation.discountPercent', rate: 'drafts.validation.rate',
   tax: 'drafts.validation.tax', taxComponents: 'drafts.validation.taxComponents',

@@ -4,7 +4,7 @@ import { FinanceCashLabelCommandSchema, type FinanceCashCategoryKind, type Finan
   type FinanceCashLabelCommand } from '@nessie/schemas/finance-cash-classification'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { submitCashLabel, useCashLabels } from '../../../../facades/finance-cash/classification-api'
-import { classificationFilterPath, classificationKindKeys, labelOption } from '../../../../facades/finance-cash/classification-model'
+import { classificationFilterPath, classificationKindLabels, labelOption } from '../../../../facades/finance-cash/classification-model'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
@@ -82,7 +82,7 @@ function CashLabelInventory() {
         { key: 'name', header: t('cash.name'), render: label => <bdi>{labelOption(label, t).label}</bdi> },
       ]
       if (group === 'category') columns.push({ key: 'kind', header: t('cashLabels.kind'),
-        render: label => label.group === 'category' ? t(classificationKindKeys[label.kind]) : null })
+        render: label => label.group === 'category' ? t(classificationKindLabels[label.kind]) : null })
       if (data.write) columns.push({ key: 'actions', header: t('cashLabels.actions'), headerSrOnly: true, render: label =>
         <div className="flex flex-wrap gap-2" onClick={event => event.stopPropagation()}>
           <button className={secondary} type="button" disabled={busy || Boolean(editor) || !canEdit()}
@@ -104,7 +104,7 @@ function CashLabelInventory() {
                 <Select value={editor.kind}
                   onChange={event => setEditor({ ...editor, kind: event.target.value as FinanceCashCategoryKind })}>
                   {(['expense', 'income', 'transferFee'] as const).map(kind => <option value={kind} key={kind}>
-                    {t(classificationKindKeys[kind])}</option>)}
+                    {t(classificationKindLabels[kind])}</option>)}
                 </Select></FormField> : null}
             </div>
             <div className="flex flex-wrap gap-2">

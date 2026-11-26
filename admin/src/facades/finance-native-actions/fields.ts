@@ -32,4 +32,5 @@ export const creditFieldGroups: readonly (readonly NativeField[])[] = [
   ],
   invoiceFieldGroups[2]!,
 ]
-export const nativeFieldKeys = [...invoiceFieldGroups.flat(), ...creditFieldGroups.flat()].map(field => field.key)
+export const nativeActionFieldNames = [...invoiceFieldGroups.flat(), ...creditFieldGroups.flat()]
+  .map(field => field.key)
