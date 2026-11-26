@@ -24,7 +24,8 @@ const LiveFinanceMenu = ({ pathname }: { pathname: string }) => {
   const drafts = useFinanceDraftCapabilities()
   const nativeContext = useFinanceNativeHomeContext()
   const actions = nativeContext.data && nativeContext.canUse() ? nativeContext.data : null
-  return <SidebarMenu expansion={nothingFolds} model={{ frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance',
+  return <div className="contents" data-nessie-finance-navigation>
+    <SidebarMenu expansion={nothingFolds} model={{ frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance',
     groups: [{ id: 'live-finance', items: { status: 'ready', items: [
       { id: 'finance-home', kind: 'row', label: t('title'), to: '/finance/live', leading: { icon: 'credits' },
         selection: pathname === '/finance' || pathname === '/finance/live' ? 'current' : undefined },
@@ -49,6 +50,7 @@ const LiveFinanceMenu = ({ pathname }: { pathname: string }) => {
       { id: 'finance-demo', kind: 'row', label: t('live.viewDemo'), to: '/finance/overview',
         leading: { icon: 'layers' } },
     ] } }] }} />
+  </div>
 }
 
 const cashIcons = { ...FINANCE_MENU_ICONS, reconciliation: 'fileSpreadsheet', templates: 'layers' } as const

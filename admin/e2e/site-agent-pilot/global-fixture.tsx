@@ -12,6 +12,7 @@ import { ChannelConversationComposePage } from '../../src/pages/ChannelConversat
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { Dialog } from '../../src/components/shared/Dialog'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
+import { FinanceHelpLayout } from '../../src/components/features/finance/FinanceHelpLayout'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
 import type { MeResponse } from '@nessie/schemas'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
@@ -149,6 +150,18 @@ const PageWithHelp = () => {
       {actualList ? <SiteAgentsPage /> : <Page />}
     </HelpRailLayout>
 }
+const FinancePreparationFixture = () => {
+  const title = 'Prepared invoice FINANCE-FIXTURE-123'
+  useEffect(() => { document.title = title }, [title])
+  return <FinanceHelpLayout screenId="fixture-preparation" help={<p>Review the prepared document before issuing it.</p>}>
+    <ScreenHeader title={title} actions={[{ id: 'finalize-fixture', label: 'Finalize fixture invoice',
+      priority: 10, primary: true, onSelect: () => undefined }]} />
+    <div className="admin-page-body p-5" data-nessie-private>
+      <p>Fixture balance 123.45 GBP</p>
+    </div>
+    <nav data-nessie-finance-navigation><Link to="/finance">Finance home</Link></nav>
+  </FinanceHelpLayout>
+}
 const PeopleFixture = () => {
   useEffect(() => { document.title = 'People' }, [])
   return <MembersRosterPanel organisation={false} team={{ id: identity.teamId, name: 'Journey team' }} />
@@ -157,6 +170,7 @@ const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },
   { path: '/admin', element: <PageWithHelp /> }, { path: '/admin/people', element: <PeopleFixture /> },
   { path: '/channels/new', element: <ChannelConversationComposePage /> },
+  { path: '/finance/live/invoices/preparations/:preparationId', element: <FinancePreparationFixture /> },
   { path: '/admin/site-agents/new', element: <NewSiteAgentPage /> },
   { path: '/admin/site-agents/:installationId', element: <SiteAgentDetailPage /> },
 ] }])

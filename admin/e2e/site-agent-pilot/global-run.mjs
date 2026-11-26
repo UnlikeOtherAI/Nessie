@@ -17,6 +17,7 @@ import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
 import { verifyInviteJourney } from './invite-flow.mjs'
 import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
 import { verifyAdmissionDismissal } from './admission-dismissal.mjs'
+import { financePrivacyPath, verifyFinancePrivacy } from './finance-privacy.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -81,7 +82,7 @@ try {
     const queue = []
     const requests = []
     const saves = []
-    for (const path of ['/admin/site-agents', '/admin/people', '/admin', '/projects', '/channels/new']) {
+    for (const path of ['/admin/site-agents', '/admin/people', '/admin', '/projects', '/channels/new', financePrivacyPath]) {
       await context.route(`${ADMIN_URL}${path}**`, (route) => route.request().resourceType() === 'document'
         ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
     }
@@ -459,6 +460,10 @@ try {
     assert.equal(await documentPage.getByRole('heading', { name: 'Window document', exact: true }).count(), 0,
       'A retired selected team cannot leave its document body rendered')
     await documentPage.close()
+    const financePage = await context.newPage()
+    try {
+      await verifyFinancePrivacy({ page: financePage, frameForPage, origin: ADMIN_URL, queue, requests })
+    } finally { await financePage.close() }
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'

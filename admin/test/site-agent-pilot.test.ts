@@ -5,7 +5,9 @@ import type { SiteAgentResult } from '@nessie/site-agent-browser'
 import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agent-routes'
 import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint-navigation-surfaces.mjs'
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
-import { siteAgentOffersRoute, siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
+import { publishScreenTitle, retireScreenTitle } from '../src/navigation/screen'
+import { isPrivateFinanceSiteAgentRoute, siteAgentOffersRoute, siteAgentPageAddress, siteAgentPageTitle,
+  siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
 import { siteAgentPageEvidence, siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
   splitSiteAgentScreenshotResult } from '../src/lib/site-agent-turn'
@@ -256,7 +258,48 @@ test('specific Finance procedures outrank its refusal splat without exposing rou
   assert.equal(siteAgentRouteTemplate('/finance/live/clients'), '/finance/live/clients')
   assert.equal(siteAgentRouteTemplate('/finance/live/clients/deepcrm/team/binding/object/record'),
     '/finance/live/clients/:provider/:teamId/:bindingId/:objectId/:recordId')
+  for (const [pathname, template] of [
+    ['/finance/live', '/finance/live'],
+    ['/finance/live/cash/receipts/private-cash%2Frecord', '/finance/live/cash/:cashArea/:cashRecordId'],
+    ['/finance/live/issuer', '/finance/live/issuer'],
+    ['/finance/live/invoices/private-invoice-number', '/finance/live/invoices/:documentId'],
+    ['/finance/live/credits/private-credit-number', '/finance/live/credits/:documentId'],
+    ['/finance/live/settlements/private-settlement-number', '/finance/live/settlements/:settlementId'],
+    ['/finance/live/invoices/preparations', '/finance/live/invoices/preparations'],
+    ['/finance/live/credits/preparations', '/finance/live/credits/preparations'],
+    ['/finance/live/invoices/preparations/private-invoice-preparation', '/finance/live/invoices/preparations/:preparationId'],
+    ['/finance/live/credits/preparations/private-credit-preparation', '/finance/live/credits/preparations/:preparationId'],
+  ] as const) {
+    assert.equal(siteAgentRouteTemplate(pathname), template)
+    assert.equal(siteAgentOffersRoute(pathname), true)
+  }
   assert.equal(siteAgentRouteTemplate('/finance/live/unknown'), '/finance/live/*')
   assert.equal(siteAgentRouteTemplate('/finance/overview'), '/finance/:screen')
   assert.equal(siteAgentRouteTemplate('/admin/site-agents/new'), '/admin/site-agents/new')
+})
+
+test('live Finance sends a neutral localized title and keeps demo observation enabled', () => {
+  for (const path of ['/finance', '/finance/live', '/finance/live/invoices/:documentId',
+    '/finance/live/invoices/preparations/:preparationId', '/finance/live/*', '/finance/live/cash/:cashArea']) {
+    assert.equal(isPrivateFinanceSiteAgentRoute(path), true)
+    assert.equal(siteAgentPageTitle(path, 'Finanzen', 'Invoice private-number'), 'Finanzen')
+  }
+  for (const path of ['/finance/:screen', '/finance/overview', '/finance/preview', '/projects']) {
+    assert.equal(isPrivateFinanceSiteAgentRoute(path), false)
+    assert.equal(siteAgentPageTitle(path, 'Finanzen', 'Public title'), 'Public title')
+  }
+})
+
+test('assistant metadata uses the title published for its current pathname', () => {
+  const finance = '/finance/live/invoices/private-number'
+  publishScreenTitle(finance, 'Invoice private-number')
+  publishScreenTitle('/projects', 'Projects')
+  try {
+    assert.equal(siteAgentPageTitle(finance, 'Finance'), 'Finance')
+    assert.equal(siteAgentPageTitle('/projects', 'Finance'), 'Projects · Nessie')
+    assert.equal(siteAgentPageTitle('/projects/directory', 'Finance'), 'Nessie')
+  } finally {
+    retireScreenTitle(finance, 'Invoice private-number')
+    retireScreenTitle('/projects', 'Projects')
+  }
 })
