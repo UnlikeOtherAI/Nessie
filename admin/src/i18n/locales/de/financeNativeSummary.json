@@ -31,7 +31,7 @@
   "empty": "Für diese Auswahl sind keine Rechnungen in Nessie erfasst.",
   "asOf": "Bekannt und wirksam bis {{date}} UTC.",
   "scheduleTitle": "Vertragliche Fälligkeiten",
-  "scheduleBasis": "Auf Grundlage erfasster Fälligkeiten, Zuordnungen und Streitfälle. Diese Daten sagen keine Zahlungseingänge voraus.",
+  "scheduleBasis": "Die Übersicht verwendet die in Nessie erfassten Fälligkeitstermine, Zuordnungen und Streitfälle. Die Termine zeigen, wann Rechnungen fällig sind.",
   "disputesMissing": "Die erfasste Streitfallhistorie fehlt oder ist unvollständig. Eine fehlende Historie bedeutet nicht null Streitfälle.",
   "overdue": "Überfällig",
   "disputed": "Strittig",

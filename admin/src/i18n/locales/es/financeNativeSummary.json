@@ -31,7 +31,7 @@
   "empty": "No hay facturas registradas en Nessie para esta selección.",
   "asOf": "Datos conocidos y efectivos hasta {{date}} UTC.",
   "scheduleTitle": "Vencimientos contractuales",
-  "scheduleBasis": "Según vencimientos, asignaciones y disputas registrados. Estas fechas no predicen los cobros.",
+  "scheduleBasis": "Se basa en los vencimientos, las imputaciones y las disputas registrados en Nessie. Las fechas indican cuándo vencen las facturas.",
   "disputesMissing": "El historial registrado de disputas falta o está incompleto. Su ausencia no equivale a cero disputas.",
   "overdue": "Vencido",
   "disputed": "En disputa",

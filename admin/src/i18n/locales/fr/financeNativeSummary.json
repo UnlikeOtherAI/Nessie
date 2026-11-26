@@ -31,7 +31,7 @@
   "empty": "Aucune facture n’est enregistrée dans Nessie pour cette sélection.",
   "asOf": "Données connues et effectives au {{date}} UTC.",
   "scheduleTitle": "Échéancier contractuel",
-  "scheduleBasis": "Selon les échéances, affectations et litiges enregistrés. Ces dates ne prédisent pas les encaissements.",
+  "scheduleBasis": "L’échéancier repose sur les dates d’échéance, les affectations et les litiges enregistrés dans Nessie. Les dates indiquent quand les factures arrivent à échéance.",
   "disputesMissing": "L’historique enregistré des litiges est absent ou incomplet. Son absence n’est pas interprétée comme zéro litige.",
   "overdue": "En retard",
   "disputed": "Contesté",

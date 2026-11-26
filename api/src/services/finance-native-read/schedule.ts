@@ -5,6 +5,8 @@ import { FINANCE_SCHEDULE_POLICY_VERSION, FINANCE_SCHEDULE_CORRECTION_VERSION, F
   FinanceScheduleInputSchema, FinanceScheduleInstantSchema, FinanceScheduleBucketSchema,
   type FinanceScheduleEvent, type FinanceScheduleInput, type FinanceScheduleSource } from '@nessie/schemas/finance-schedule'
 import { calculateFinanceSchedule, FinanceScheduleError, type FinanceScheduleCalendar } from '../finance-schedule/index.js'
+import { FinanceNativeDisputeError, readFinanceNativeDisputePrefix,
+  financeNativeDisputeScheduleProjection } from '../finance-native-disputes/index.js'
 import { FinanceNativeReadSnapshotSchema, FinanceNativeReadFilterSchema, nativeReadCoverage, readIdentity,
   refuseRead, type FinanceNativeReadPoint } from './boundary.js'
 import { loadDocuments, stored } from './documents.js'
@@ -34,8 +36,15 @@ export async function readNativeSchedule(tx: ReadDb, point: FinanceNativeReadPoi
     ledger: { kind: 'native', organizationId: point.organizationId, teamId: point.teamId, ledgerId: point.ledgerId } }
   const sourceId = 'native:' + point.ledgerId + ':' + authority.issuer.issuerId
   const generation = 'native-ledger-v1:' + point.ledgerId
-  const allocations = await loadAllocations(tx, point, { invoiceIds: documents.map(document => document.value.id) })
-  const events: FinanceScheduleEvent[] = []
+  const invoiceIds = documents.map(document => document.value.id)
+  const disputePrefix = await readFinanceNativeDisputePrefix(tx, point, invoiceIds).catch(error => {
+    if (!(error instanceof FinanceNativeDisputeError)) throw error
+    if (error.code === 'protocol_unavailable') return null
+    return refuseRead(error.code === 'limit_exceeded' ? 'limit_exceeded' : 'invalid_history')
+  })
+  const disputes = disputePrefix && financeNativeDisputeScheduleProjection(disputePrefix, { sourceId, generation })
+  const allocations = await loadAllocations(tx, point, { invoiceIds })
+  const events: FinanceScheduleEvent[] = disputes ? [...disputes.events] : []
   for (const document of documents) {
     const base = { documentId: document.value.id, sourceId, generation, effectiveAt: document.event.effectiveAt,
       knownAt: document.event.knownAt, committedSequence: document.event.sequence, version: 1 }
@@ -72,10 +81,9 @@ export async function readNativeSchedule(tx: ReadDb, point: FinanceNativeReadPoi
   const source: FinanceScheduleSource = { sourceId, generation, authority,
     originCommittedSequence: point.throughSequence,
     components: { principal: coverage('principal'), payment: coverage('payment'), credit: coverage('credit'),
-      // No native dispute writer/history exists. Absence of records cannot mean a proven zero dispute.
-      dispute: coverage('dispute', 'unavailable'), association: coverage('association') } }
+      dispute: disputes?.component ?? coverage('dispute', 'unavailable'), association: coverage('association') } }
   const population = { basis: 'caller_authorised' as const, scope: 'selected_team_accessible' as const,
-    version: 1, coverage: 'complete' as const, documentIds: documents.map(document => document.value.id),
+    version: 1, coverage: 'complete' as const, documentIds: invoiceIds,
     sourceIds: [sourceId], clientFilter: request.filter?.client ?? null,
     manifestId: 'native-read:' + readIdentity({ point, filter: request.filter, sourceId }) }
   const input: FinanceScheduleInput = FinanceScheduleInputSchema.parse({ organizationId: point.organizationId,
@@ -86,8 +94,9 @@ export async function readNativeSchedule(tx: ReadDb, point: FinanceNativeReadPoi
       canonicalDocumentId: document.value.id, authority: document.value.authority, sourceId, generation })),
     events, buckets: request.buckets, scenario: null })
   try {
-    return { input, output: calculateFinanceSchedule(input, calendar), coverage: nativeReadCoverage(point),
-      unavailableComponents: ['native_dispute_history'] as const }
+    return { input, output: calculateFinanceSchedule(input, calendar),
+      coverage: { ...nativeReadCoverage(point), disputes: disputes ? 'complete' as const : 'unavailable' as const },
+      disputePrefix, unavailableComponents: disputes ? [] as const : ['native_dispute_history'] as const }
   } catch (error) {
     if (!(error instanceof FinanceScheduleError)) throw error
     if (error.code === 'calendar_unavailable' || error.code === 'tzdb_version_unavailable')

@@ -1,4 +1,3 @@
-// Machine-only until the parent integrates permissions, candidates, transport and protected output.
 export { recordFinanceNativeDispute, resolveFinanceNativeDispute } from './commands.js'
 export { readFinanceNativeDisputeHistory, readFinanceNativeDisputePrefix, FinanceNativeDisputeHistoryQuerySchema,
   type FinanceNativeDisputeHistoryQuery } from './read.js'

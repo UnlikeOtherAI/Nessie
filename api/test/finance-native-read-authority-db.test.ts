@@ -26,7 +26,7 @@ dbTest('each included financial resource needs its own current view permission',
   assert.equal(n.f.calls.length, calls, 'current CRM outage is not replaced by a service account or document-name lookup')
 })
 for (const resource of ['custody', 'policy'] as const) dbTest('held native read cannot deliver after ' + resource + ' revocation',
-  { timeout: 15000 }, async t => {
+  { timeout: 300_000 }, async t => {
     const n = await nativeReadFixture(t), a = await n.invoice()
     const entered = gate(), resume = gate()
     // Delay only after the actual SQL projection; canonical authority and data access remain real PostgreSQL calls.

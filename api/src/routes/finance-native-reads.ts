@@ -58,7 +58,8 @@ export const registerFinanceNativeReadRoutes = (app: FastifyInstance, deps: Rout
   }))
   app.post(Base + '/schedule/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
     if (!parse(Empty, request.query, reply)) return undefined
-    const query = parse(FinanceNativeTransportInventoryQuerySchema.pick({ snapshot: true, filter: true }), request.body, reply)
+    const query = parse(FinanceNativeTransportInventoryQuerySchema.pick({ snapshot: true, filter: true }),
+      request.body, reply)
     if (!query) return undefined
     const start = query.snapshot.knownThrough
     if (!start || start !== query.snapshot.effectiveThrough) throw new FinanceNativeTransportUnavailable()
@@ -73,7 +74,7 @@ export const registerFinanceNativeReadRoutes = (app: FastifyInstance, deps: Rout
         buckets: Array.from({ length: 4 }, (_, index) => ({
           id: 'week-' + (index + 1), start: date(index * 7), end: date((index + 1) * 7),
         })) }, calendar)
-      return { output: read.output, coverage: read.coverage, disputePrefix: null }
+      return { output: read.output, coverage: read.coverage, disputePrefix: read.disputePrefix }
     })
   }))
   app.post(Base + '/allocations/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {

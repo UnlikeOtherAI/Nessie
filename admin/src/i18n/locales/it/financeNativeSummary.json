@@ -31,7 +31,7 @@
   "empty": "Nessuna fattura è registrata in Nessie per questa selezione.",
   "asOf": "Dati noti ed effettivi al {{date}} UTC.",
   "scheduleTitle": "Scadenze contrattuali",
-  "scheduleBasis": "In base a scadenze, assegnazioni e contestazioni registrate. Queste date non prevedono gli incassi.",
+  "scheduleBasis": "Si basa sulle scadenze, sulle imputazioni e sulle contestazioni registrate in Nessie. Le date indicano quando scadono le fatture.",
   "disputesMissing": "Lo storico registrato delle contestazioni è assente o incompleto. L’assenza non equivale a zero contestazioni.",
   "overdue": "Scaduto",
   "disputed": "Contestato",

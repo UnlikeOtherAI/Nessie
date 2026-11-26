@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FinanceNativeIdSchema, type FinanceNativeDocument } from '@nessie/schemas'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { useNativeDocument } from '../../../../facades/finance-native-documents/reads'
+import type { IssuedInvoice } from '../../../../facades/finance-native-documents/disputes'
 import { NativeDocumentSnapshotSchema, type FinanceNativeDocumentsReader, type NativeDocumentSnapshot,
   type NativeDocumentKind, type FinanceNativeDocumentArtifacts } from '../../../../facades/finance-native-documents/contracts'
 import { nativeDocumentDate, nativeDocumentFailure, nativeDocumentPath, nativeSnapshot } from
@@ -23,9 +24,12 @@ export type FinanceNativeDocumentActionContext = { document: FinanceNativeDocume
   snapshot: NativeDocumentSnapshot; canUse: () => boolean }
 export type FinanceNativeDocumentPageProps = { reader: FinanceNativeDocumentsReader; kind: NativeDocumentKind;
   documentId: string; snapshot: NativeDocumentSnapshot; artifacts?: FinanceNativeDocumentArtifacts;
+  renderDisputes?: (context: {
+    document: IssuedInvoice; firstEffectiveDate: string; canUse: () => boolean;
+  }) => ReactNode;
   renderActions?: (context: FinanceNativeDocumentActionContext) => ReactNode }
 export const FinanceNativeDocumentPage = ({ reader, kind, documentId, snapshot, artifacts,
-  renderActions }: FinanceNativeDocumentPageProps) => {
+  renderActions, renderDisputes }: FinanceNativeDocumentPageProps) => {
   const { t, i18n } = useTranslation('financeNativeDocuments')
   const admission = useFinancePageAdmission(); const open = useOpenRoute()
   const valid = FinanceNativeIdSchema.safeParse(documentId).success
@@ -58,6 +62,8 @@ export const FinanceNativeDocumentPage = ({ reader, kind, documentId, snapshot, 
             </Section> : null}
             <DocumentCommercial document={document} />
             <DocumentAmounts reader={reader} detail={detail} enabled={query.canUse()} />
+            {query.canUse() && document.kind === 'invoice' ? renderDisputes?.({ document,
+              firstEffectiveDate: detail.document.event.effectiveAt.slice(0, 10), canUse: query.canUse }) : null}
             {query.canUse() && renderActions ? <div className="flex min-w-0 flex-wrap gap-3">{renderActions({ document,
               snapshot: nativeSnapshot(detail.coverage.point), canUse: query.canUse })}</div> : null}
             <DocumentArtifacts artifacts={artifacts} detail={detail} canUse={query.canUse} />
