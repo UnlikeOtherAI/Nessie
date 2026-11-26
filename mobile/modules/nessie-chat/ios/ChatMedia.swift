@@ -1,0 +1,251 @@
+import QuickLook
+import SwiftUI
+
+private struct AttachmentFile: Identifiable {
+  let id = UUID()
+  let url: URL
+}
+private struct FilePreview: UIViewControllerRepresentable {
+  let url: URL
+  final class Source: NSObject, QLPreviewControllerDataSource {
+    let url: URL
+    init(_ url: URL) { self.url = url }
+    func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
+    func previewController(_ controller: QLPreviewController, previewItemAt index: Int)
+      -> QLPreviewItem
+    { url as NSURL }
+  }
+  func makeCoordinator() -> Source { Source(url) }
+  func makeUIViewController(context: Context) -> QLPreviewController {
+    let c = QLPreviewController()
+    c.dataSource = context.coordinator
+    return c
+  }
+  func updateUIViewController(_ uiViewController: QLPreviewController, context: Context) {}
+}
+
+struct ChatFile: View {
+  let api: ChatAPI
+  let file: ChatValue
+  @State private var thumb: UIImage?
+  @State private var preview: AttachmentFile?
+  @State private var privateFolder: URL?
+  @State private var busy = false
+  @State private var error: String?
+  var body: some View {
+    VStack(alignment: .leading) {
+      Button {
+        Task {
+          busy = true
+          defer { busy = false }
+          do {
+            let bytes = try await api.bytes("/api/attachments/" + file.id)
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+              UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            privateFolder = folder
+            let name = (file["filename"].text as NSString).lastPathComponent
+            let url = folder.appendingPathComponent(
+              name.isEmpty || name == "." || name == ".." ? file.id : name)
+            try bytes.write(to: url, options: [.atomic, .completeFileProtection])
+            preview = AttachmentFile(url: url)
+          } catch { self.error = error.localizedDescription }
+        }
+      } label: {
+        if let thumb {
+          Image(uiImage: thumb).resizable().scaledToFit().frame(maxHeight: 200).clipShape(
+            RoundedRectangle(cornerRadius: 9))
+        } else {
+          Label(file["filename"].text, systemImage: "paperclip")
+        }
+      }.disabled(busy).accessibilityLabel(file["filename"].text)
+      if busy { ProgressView() }
+      if let error { Text(error).font(.caption).foregroundStyle(.red) }
+    }
+    .task(id: file.id) {
+      guard file["mime"].text.hasPrefix("image/") || file["hasThumbnail"].yes else { return }
+      if let data = try? await api.bytes("/api/attachments/" + file.id + "/thumbnail") {
+        thumb = UIImage(data: data)
+      }
+    }
+    .sheet(item: $preview, onDismiss: clean) { file in
+      NavigationStack {
+        FilePreview(url: file.url)
+          .toolbar { Button(L("Done")) { preview = nil } }
+      }
+    }
+    .onDisappear(perform: clean)
+  }
+  private func clean() {
+    if let privateFolder {
+      try? FileManager.default.removeItem(at: privateFolder)
+      self.privateFolder = nil
+    }
+  }
+}
+struct MessageFiles: View {
+  let api: ChatAPI
+  let messageID: String
+  @State private var items: [ChatValue] = []
+  @State private var error: String?
+  var body: some View {
+    VStack(alignment: .leading) {
+      ForEach(items, id: \.id) { ChatFile(api: api, file: $0) }
+      if let error { Text(error).font(.caption).foregroundStyle(.secondary) }
+    }.task(id: messageID) {
+      do { items = try await api.get("/api/messages/" + messageID + "/attachments").items } catch {
+        self.error = error.localizedDescription
+      }
+    }
+  }
+}
+private struct Glyph: Decodable, Identifiable {
+  let glyph: String
+  let name: String
+  let keywords: String
+  let variants: [String]
+  var id: String { glyph }
+}
+private struct GlyphGroup: Decodable, Identifiable {
+  let name: String
+  let entries: [Glyph]
+  var id: String { name }
+}
+struct ChatEmojiSheet: View {
+  let select: (String) -> Void
+  @State private var query = ""
+  @State private var tone = 0
+  @State private var category: String?
+  private static let groups: [GlyphGroup] = {
+    guard let url = nativeStrings.url(forResource: "Emoji", withExtension: "json"),
+      let data = try? Data(contentsOf: url)
+    else { return [] }
+    return (try? JSONDecoder().decode([GlyphGroup].self, from: data)) ?? []
+  }()
+  var body: some View {
+    NavigationStack {
+      ScrollView {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))]) {
+          ForEach(Self.groups.filter { category == nil || $0.name == category || !query.isEmpty }) {
+            group in
+            let results = group.entries.filter {
+              query.isEmpty || $0.glyph == query
+                || $0.keywords.localizedCaseInsensitiveContains(query)
+            }
+            if !results.isEmpty {
+              Section {
+                ForEach(results) { entry in
+                  let glyph =
+                    tone > 0 && entry.variants.count >= tone
+                    ? entry.variants[tone - 1] : entry.glyph
+                  Button(glyph) { select(glyph) }.font(.title2).frame(minHeight: 40)
+                    .accessibilityLabel(entry.name)
+                }
+              } header: {
+                Text(L(group.name)).font(.caption.bold()).frame(
+                  maxWidth: .infinity, alignment: .leading)
+              }
+            }
+          }
+        }.padding()
+      }.searchable(text: $query, prompt: L("Search emoji")).navigationTitle(L("Emoji"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          Menu {
+            Picker(L("Category"), selection: $category) {
+              Text(L("All")).tag(nil as String?)
+              ForEach(Self.groups) { Text(L($0.name)).tag(Optional($0.name)) }
+            }
+            Picker(L("Skin tone"), selection: $tone) {
+              ForEach(Array(["✋", "✋🏻", "✋🏼", "✋🏽", "✋🏾", "✋🏿"].enumerated()), id: \.offset) { i, v in
+                Text(v).tag(i)
+              }
+            }
+          } label: {
+            Image(systemName: "slider.horizontal.3")
+          }
+        }
+    }
+  }
+}
+
+struct ChannelDetails: View {
+  let api: ChatAPI
+  let channel: ChatValue
+  let section: String
+  let navigate: (String) -> Void
+  @State private var rows: [ChatValue] = []
+  @State private var query = ""
+  @State private var cursor: String?
+  @State private var loaded = false
+  @State private var problem: String?
+
+  @MainActor private func load(append: Bool = false) async {
+    let search = section == "search"
+    guard section == "files" || search else { return }
+    guard !search || !query.isEmpty else {
+      rows = []
+      loaded = false
+      return
+    }
+    var url = URLComponents()
+    url.path = "/api/channels/" + channel.id + (search ? "/messages/search" : "/files")
+    if search {
+      url.queryItems = [.init(name: "query", value: query)]
+    } else if append, let cursor {
+      url.queryItems = [.init(name: "cursor", value: cursor)]
+    }
+    do {
+      if search { try await Task.sleep(nanoseconds: 250_000_000) }
+      guard let path = url.string else { return }
+      let page = try await api.page(path)
+      try Task.checkCancellation()
+      rows = (append ? rows : []) + page["data"].items
+      cursor = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : nil
+      loaded = true
+      problem = nil
+    } catch  where !Task.isCancelled { problem = error.localizedDescription } catch {}
+  }
+
+  var body: some View {
+    List {
+      if section == "info" {
+        LabeledContent(L("Name"), value: channel.label)
+        if !channel["description"].text.isEmpty { Text(channel["description"].text) }
+        if !channel["topic"].text.isEmpty { Text(channel["topic"].text) }
+      } else {
+        if section == "search" { TextField(L("Search messages"), text: $query) }
+        ForEach(rows, id: \.id) { row in
+          if section == "files" {
+            ChatFile(api: api, file: row)
+          } else {
+            Button {
+              Task {
+                do {
+                  let thread = row["threadId"].text
+                  let message = try await api.get("/api/threads/" + thread + "/messages/" + row.id)[
+                    "message"]
+                  let root = message["rootMessageId"].text
+                  navigate(
+                    "/channels/" + channel.id + "/threads/" + thread + "/replies/"
+                      + (root.isEmpty ? row.id : root))
+                } catch { problem = error.localizedDescription }
+              }
+            } label: {
+              VStack(alignment: .leading) {
+                Text(row["authorName"].text).font(.headline)
+                Text(row["snippet"].text)
+              }
+            }
+          }
+        }
+        if loaded && rows.isEmpty {
+          Text(L(section == "files" ? "No files yet" : "No matching messages")).foregroundStyle(
+            .secondary)
+        }
+        if cursor != nil { Button(L("Load more")) { Task { await load(append: true) } } }
+        if let problem { Button(problem + " · " + L("Try again")) { Task { await load() } } }
+      }
+    }.task(id: query) { await load() }
+  }
+}
