@@ -4,6 +4,7 @@ import financeNativeDocuments from './financeNativeDocuments.json'
 import financeNativeActions from './financeNativeActions.json'
 import financeNativeSettlements from './financeNativeSettlements.json'
 import financeNativeSummary from './financeNativeSummary.json'
+import financeNativeDelivery from './financeNativeDelivery.json'
 import finance from './finance.json'
 import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
@@ -93,6 +94,7 @@ export default {
   financeNativeActions,
   financeNativeSettlements,
   financeNativeSummary,
+  financeNativeDelivery,
   hubspotSync,
   accountMenu,
   shell,

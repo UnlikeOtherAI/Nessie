@@ -1,0 +1,39 @@
+{
+  "open": "Envoyer le PDF par e-mail",
+  "title": "Envoyer le PDF par e-mail",
+  "close": "Fermer",
+  "back": "Retour",
+  "retry": "Réessayer l’envoi",
+  "send": "Envoyer l’e-mail",
+  "record": "Enregistrer la transmission",
+  "check": "Vérifier l’état de l’envoi",
+  "review": "Relire l’e-mail",
+  "failed": "Cette étape a échoué. Vérifiez l’état de l’envoi avant de réessayer.",
+  "working": "Vérification de l’état de l’envoi…",
+  "noMailboxes": "Dans Mail, connectez une boîte partagée avec cette équipe pour envoyer le PDF.",
+  "from": "De",
+  "to": "À",
+  "subject": "Objet",
+  "attachment": "Pièce jointe",
+  "message": "Message",
+  "acceptedAt": "Heure d’acceptation par le serveur",
+  "chooseMailbox": "Choisir une boîte de l’équipe",
+  "retryUnavailable": "Seule la personne qui a lancé l’envoi peut réessayer, si elle a toujours accès à la boîte.",
+  "defaultBody": "Vous trouverez en pièce jointe le PDF du document {{number}}.",
+  "state": {
+    "ready": "Le serveur n’a pas accepté l’e-mail. Vous pouvez renvoyer le même message.",
+    "sending": "En attente du serveur de messagerie.",
+    "unknown": "Le serveur a peut-être accepté l’e-mail. Vérifiez les journaux de messagerie avant d’en envoyer une autre copie.",
+    "accepted": "Le serveur a accepté l’e-mail. Vous pouvez enregistrer la transmission.",
+    "recorded": "Le serveur a accepté l’e-mail et Finance a enregistré la transmission."
+  },
+  "blocked": {
+    "recipient_missing": "Aucune adresse de livraison n’est enregistrée pour ce document. Si vous l’envoyez autrement, vous pouvez joindre un justificatif indépendant.",
+    "issue_date": "Vous pouvez envoyer l’e-mail à la date d’émission indiquée sur le PDF, en UTC.",
+    "existing_delivery": "Finance a déjà enregistré une transmission ou une tentative dont le résultat est incertain.",
+    "other_pdf": "Une tentative d’envoi existe déjà pour un autre PDF figé de ce document.",
+    "recipient_changed": "L’adresse e-mail de ce document a changé dans Clients. Vérifiez l’adresse actuelle avant l’envoi."
+  },
+  "openMail": "Ouvrir Mail",
+  "sendingEmail": "Envoi de l’e-mail…"
+}
