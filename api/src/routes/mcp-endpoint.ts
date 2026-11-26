@@ -275,7 +275,6 @@ export const registerMcpEndpointRoutes = (
         ...(target ? { pathTeamId: targetId } : {}),
         contextIn: async (team) => {
           if (team && pathContext && team === connected[0]) return { context: contextFor(pathContext) }
-          // A connection approved with no team runs as it always has.
           if (credential.allTeams) {
             let admitted
             try {
@@ -286,7 +285,11 @@ export const registerMcpEndpointRoutes = (
             }
             return admitted ? { context: contextFor(admitted) } : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
           }
-          if (!team) return { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
+          if (!team) {
+            return credential.teamId === null
+              ? { context: contextFor(actorContext) }
+              : { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
+          }
           const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
             agentGrantDeps(deps))
           return admitted.ok

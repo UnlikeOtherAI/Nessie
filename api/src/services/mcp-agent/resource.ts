@@ -1,6 +1,6 @@
 /** Normalize the root and team resource indicators across configured aliases. */
 export function mcpResourceTeam(resource: string): string | null {
-  const match = /^\/mcp\/teams\/([A-Za-z0-9._~-]{1,256})\/?$/.exec(new URL(resource).pathname)
+  const match = /^\/mcp\/teams\/([A-Za-z0-9._~-]{1,256})$/.exec(new URL(resource).pathname)
   return match?.[1] ?? null
 }
 
