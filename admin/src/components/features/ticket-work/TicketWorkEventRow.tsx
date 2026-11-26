@@ -61,6 +61,7 @@ export const TicketWorkEventRow = ({
   return (
     <div
       className="flex items-start gap-2 px-5 py-1 text-xs text-[color:var(--tx3)]"
+      data-message-id={message.id}
       data-testid="ticket-work-event-row"
       data-work-event={event.kind}
       role="status"

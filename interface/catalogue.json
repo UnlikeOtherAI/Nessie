@@ -1,0 +1,9 @@
+{
+  "values": {
+    "RowTitle": "string",
+    "RowPreview": "string",
+    "RelativeTime": "string",
+    "UnreadBadge": "integer"
+  },
+  "actions": ["openConversation"]
+}

@@ -1,0 +1,28 @@
+{
+  "component": "MenuEntry",
+  "fields": {
+    "id": "string",
+    "kind": "string",
+    "depth": "integer",
+    "title": "string",
+    "hint": "string?",
+    "count": "string?",
+    "countLabel": "string?",
+    "unread": "string?",
+    "unreadLabel": "string?",
+    "badge": "string?",
+    "badgeLabel": "string?",
+    "icon": "string?",
+    "avatar": "string?",
+    "glyph": "string?",
+    "expanded": "boolean?",
+    "selected": "boolean?",
+    "ancestor": "boolean?",
+    "emphasized": "boolean?",
+    "starred": "boolean?",
+    "accessories": "MenuAccessory[]?",
+    "commands": "MenuCommand[]",
+    "reorder": "MenuReorder?",
+    "reorderGroup": "string?"
+  }
+}

@@ -1,3 +1,4 @@
+import { ChannelPanelHost } from '../primitives/ChannelPanelHost'
 import {
   useCallback,
   useMemo,
@@ -241,6 +242,11 @@ export const RecipientBar = ({
           className="absolute left-0 right-0 top-[calc(100%+6px)] max-h-72 overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] py-1 shadow-xl"
           style={{ zIndex: 'var(--layer-popover)' }}
         >
+          <ChannelPanelHost id="recipients" label={label} actions={options.map(option => ({
+            id: recipientKey(option), role: 'link', label: option.label,
+            detail: [option.detail, categoryLabels[option.category]].filter(Boolean).join(' · '),
+            activate: () => add(option),
+          }))}>
           {options.map((option, index) => (
             <button
               key={recipientKey(option)}
@@ -281,6 +287,7 @@ export const RecipientBar = ({
               </span>
             </button>
           ))}
+          </ChannelPanelHost>
         </div>
       ) : null}
     </div>

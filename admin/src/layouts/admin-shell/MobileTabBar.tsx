@@ -2,10 +2,9 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
-import { useMainNavigation } from './useMainNavigation';
+import { useMainNavigation } from '../../navigation/useMainNavigation';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
-import { useNavLabel } from '../../navigation/useNavLabel';
 import { TabNavigationMenu } from './TabNavigationMenu';
 import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon';
 
@@ -21,7 +20,6 @@ export const MobileTabBar = () => {
   const { pathname } = useLocation();
   const navigation = usePhoneNavigation();
   const closeTransientMenus = useCloseTransientMenus();
-  const navLabel = useNavLabel();
   const { t } = useTranslation('shell');
   const barRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -29,7 +27,7 @@ export const MobileTabBar = () => {
   const menuId = useId();
   const { close, isOpen, toggle } = useTransientMenu();
   const [collapsed, setCollapsed] = useState(false);
-  const labels = items.map((item) => navLabel(item.id, item.label)).join('\0');
+  const labels = items.map((item) => item.destination.title).join('\0');
 
   useLayoutEffect(() => {
     const bar = barRef.current;
@@ -58,7 +56,7 @@ export const MobileTabBar = () => {
       <div aria-hidden="true" className="mobile-tabbar-measure" ref={measureRef}>
         {items.map((item) => <div className="mobile-tabbar-item" key={item.id}>
           <span className="mobile-tabbar-icon" />
-          <span className="mobile-tabbar-label">{navLabel(item.id, item.label)}</span>
+          <span className="mobile-tabbar-label">{item.destination.title}</span>
         </div>)}
       </div>
       {tabItems.map((item) => {
@@ -66,19 +64,19 @@ export const MobileTabBar = () => {
         return (
           <button
             aria-current={active ? 'page' : undefined}
-            aria-label={navLabel(item.id, item.label)}
+            aria-label={item.destination.title}
             className={`mobile-tabbar-item${active ? ' active' : ''}`}
             key={item.id}
             onClick={() => {
               closeTransientMenus();
-              navigation?.selectTab(item.to);
+              navigation?.selectTab(item.destination.path);
             }}
             type="button"
           >
             <span className="mobile-tabbar-icon">
               <NavigationItemIcon item={item} size={22} />
             </span>
-            <span className="mobile-tabbar-label">{navLabel(item.id, item.label)}</span>
+            <span className="mobile-tabbar-label">{item.destination.title}</span>
           </button>
         );
       })}

@@ -117,9 +117,9 @@ const DESKTOP_STATES = [
   {
     name: 'admin-people',
     path: '/admin/people',
-    holds: ['Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+    holds: ['Agents', 'Workflows', 'Computers', 'Usage + Billing', 'Security',
       'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
-      'Client tools', 'Advanced'],
+      'Clients', 'Phone numbers', 'Email addresses', 'Advanced'],
   },
   { name: 'settings-profile', path: '/settings/profile', holds: ['Profile'] },
   {
@@ -151,9 +151,9 @@ const PHONE_STATES = [
   {
     name: 'admin-root',
     path: '/admin',
-    holds: ['Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+    holds: ['Agents', 'Workflows', 'Computers', 'Usage + Billing', 'Security',
       'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
-      'Client tools', 'Advanced'],
+      'Clients', 'Phone numbers', 'Email addresses', 'Advanced'],
   },
   { name: 'settings-root', path: '/settings', holds: ['Profile'] },
   { name: 'clients-root', path: '/comms', holds: ['Dashboard', 'Inbox', 'Mine', 'Contacts'] },

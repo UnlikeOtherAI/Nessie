@@ -6,6 +6,7 @@ import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/run
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { readChannelRoster } from '../src/services/channel-directory.js'
+import { joinPublicChannel } from '../src/services/channels.js'
 import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -76,6 +77,10 @@ databaseTest('current bound channel roster uses exact canonical active membershi
     assert.ok(rosterCalls >= 2, 'membership and display have independent canonical contracts')
     assert.equal(await prisma.organizationMember.count({ where: { organizationId: id } }), 0)
     assert.equal(await prisma.teamMember.count({ where: { teamId: id } }), 0)
+    const publicRoom = await prisma.channel.create({ data: { organizationId: id, projectId: id, teamId: id,
+      label: 'Public room', slug: 'public-room', visibility: 'public' } })
+    const joined = await joinPublicChannel(prisma, { ...viewer, channelId: publicRoom.id })
+    assert.equal(joined?.viewerIsMember, true, 'a regular SSO member can join without local organisation or team rows')
     const callsBeforeSibling = rosterCalls
     assert.equal(await readChannelRoster(prisma, { ...viewer, teamId: randomUUID() }, id), null)
     assert.equal(rosterCalls, callsBeforeSibling, 'another selected team is denied before the canonical read')

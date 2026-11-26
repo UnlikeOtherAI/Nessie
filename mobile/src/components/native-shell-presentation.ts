@@ -39,6 +39,7 @@ export type NativeShellPresentation = {
   accent: string
   attentionBadges: AttentionBadges
   background: string
+  chatColors?: Record<string, string>
   chromeSurface: string
   /** `nessie:creation-options`: the creation sheet may offer Ticket. */
   creationOffersTicket: boolean
@@ -162,6 +163,7 @@ export const reduceNativeShellPresentation = (
     return {
       ...current,
       accent: optionalText(message.accent) ?? current.accent,
+      chatColors: message.chatColors,
       chromeSurface: optionalText(message.surface) ?? current.chromeSurface,
       inactive: optionalText(message.inactive) ?? current.inactive,
       // Posted only while the list is mounted: a palette read without it keeps

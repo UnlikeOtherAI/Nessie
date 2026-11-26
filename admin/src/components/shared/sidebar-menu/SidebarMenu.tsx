@@ -1,6 +1,13 @@
+import { useMenuCatalogue } from '../interface/useMenuCatalogue'
+import { MenuGroup } from '../../../lib/interface/catalogue.generated'
+import { bindMenuEntry, type MenuControl } from '../interface/menu-entry'
+import { ScreenSlots } from '../interface/ScreenSlots'
+import { useTranslation } from 'react-i18next'
 import {
   forwardRef,
+  useCallback,
   useEffect,
+  useRef,
   useImperativeHandle,
   useMemo,
   useState,
@@ -68,6 +75,11 @@ const Header = ({
   const collapsible = header.collapsible !== false
   const unread = expanded ? undefined : header.unreadWhenCollapsed
   const chevron = <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
+  const controls: MenuControl[] = []
+  if (collapsible) controls.push({ role: 'disclosure', label: header.label, selector: '.sidebar-menu-header-press' })
+  if (header.menu) controls.push({ role: 'menu', label: header.menu.label, selector: '[data-menu-part="menu"]' })
+  else if (header.action) controls.push({ role: 'action', label: header.action.label,
+    selector: '[data-menu-part="action"]', disabled: header.action.disabled })
   const title = (
     <>
       {header.icon ? <Icon className="sidebar-menu-header-icon" name={header.icon} size="sm" /> : null}
@@ -89,6 +101,9 @@ const Header = ({
   return (
     <div
       className="sidebar-menu-header"
+      ref={bindMenuEntry({ kind: 'header', depth: 0, title: header.label, icon: header.icon,
+        count: header.count?.text, countLabel: header.count?.label, unread: unread?.text,
+        unreadLabel: unread?.label, expanded: collapsible ? expanded : undefined }, controls)}
       data-menu-depth={0}
       data-menu-expanded={collapsible ? String(expanded) : undefined}
       data-menu-item="header"
@@ -142,8 +157,17 @@ const Header = ({
 export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
   ({ expansion, model }, ref) => {
     const prewarm = usePrewarm()
+    const { t } = useTranslation('shell')
     const { pathname } = useLocation()
     const scroll = useScrollMemory(model.scrollKey)
+    const root = useRef<HTMLDivElement | null>(null)
+    const nav = useRef<HTMLElement | null>(null)
+    const scrollRef = scroll.ref
+    const attach = useCallback((element: HTMLDivElement | null) => {
+      root.current = element
+      scrollRef(element)
+    }, [scrollRef])
+    useMenuCatalogue(root, nav, model.id, model.label)
     const scrollbar = useTransientScrollbar(`${model.id}:${pathname}`)
     const [openMenuRowId, setOpenMenuRowId] = useState<string | null>(null)
 
@@ -154,8 +178,9 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
 
     const touch = isReactNativeWebView()
     const context = useMemo<SidebarMenuContextValue>(
-      () => ({ expansion, menuId: model.id, menuLabel: model.label, openMenuRowId, prewarm, setOpenMenuRowId, touch }),
-      [expansion, model.id, model.label, openMenuRowId, prewarm, touch],
+      () => ({ expansion, menuId: model.id, menuLabel: model.label, openMenuRowId, prewarm,
+        setOpenMenuRowId, touch, unreadLabel: (count) => t('sidebar.unreadCount', { count }) }),
+      [expansion, model.id, model.label, openMenuRowId, prewarm, t, touch],
     )
 
     return (
@@ -171,9 +196,9 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
             onPointerMove={scrollbar.reveal}
             onScroll={() => { scroll.onScroll(); scrollbar.reveal() }}
             onWheel={scrollbar.reveal}
-            ref={scroll.ref}
+            ref={attach}
           >
-            <nav aria-label={model.label}>
+            <nav aria-label={model.label} ref={nav}>
               {model.groups.map((group) => {
                 const expansionId = groupExpansionId(group.id)
                 const listId = group.domId ?? `sidebar-menu-${model.id}-${group.id}`
@@ -190,22 +215,28 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
                       data-headed={group.header ? 'true' : undefined}
                       data-separated={group.separated ? 'true' : undefined}
                     >
-                      <Header
-                        expanded={expanded}
-                        group={group}
-                        listId={listId}
-                        onToggle={() => expansion.toggle(expansionId, expanded)}
-                      />
-                      <SidebarMenuCollapse open={expanded}>
-                        {expanded ? (
-                          <SidebarMenuChildrenView
-                            id={listId}
-                            level={0}
-                            sectioned={Boolean(group.header)}
-                            state={group.items}
+                      <ScreenSlots layout={MenuGroup}>{{
+                        header: (
+                          <Header
+                            expanded={expanded}
+                            group={group}
+                            listId={listId}
+                            onToggle={() => expansion.toggle(expansionId, expanded)}
                           />
-                        ) : null}
-                      </SidebarMenuCollapse>
+                        ),
+                        items: (
+                          <SidebarMenuCollapse open={expanded}>
+                            {expanded ? (
+                              <SidebarMenuChildrenView
+                                id={listId}
+                                level={0}
+                                sectioned={Boolean(group.header)}
+                                state={group.items}
+                              />
+                            ) : null}
+                          </SidebarMenuCollapse>
+                        ),
+                      }}</ScreenSlots>
                     </section>
                   </SidebarMenuContext.Provider>
                 )

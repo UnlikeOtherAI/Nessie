@@ -7,26 +7,13 @@ import { useContextAction } from '../components/overlays/useContextAction'
 import { EmptyState } from '../components/shared/EmptyState'
 import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
-import { Row, RowList } from '../components/shared/RowList'
+import { RowList } from '../components/shared/RowList'
 import { useBulkRead } from '../facades/threads/bulk-read'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { Pill } from '../components/primitives/Pill'
-import { formatRelativeTime } from '../i18n/formatters'
+import { UnreadMessageRow } from '../components/shared/interface/UnreadMessageRow'
 import { useUnreadMessages, type UnreadMessageRecord } from '../facades/threads/unread-messages'
 
-const MessageIcon = () => (
-  <span
-    aria-hidden="true"
-    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent-soft)] text-[color:var(--accent)]"
-  >
-    <svg fill="none" height="20" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" width="20">
-      <path d="M5 18.5 3.5 21l3.2-.9A8.5 8.5 0 1 0 5 18.5Z" />
-      <path d="M8 12h.01M12 12h.01M16 12h.01" strokeLinecap="round" strokeWidth="2.5" />
-    </svg>
-  </span>
-)
-
-const UnreadMessageRow = ({
+const UnreadMessageWithActions = ({
   item, bulkRead,
 }: { item: UnreadMessageRecord; bulkRead: ReturnType<typeof useBulkRead> }) => {
   const { t, i18n } = useTranslation('inbox')
@@ -44,22 +31,16 @@ const UnreadMessageRow = ({
 
   return (
     <>
-      <Row
+      <UnreadMessageRow
         gestures={context.gestures}
-        leading={<MessageIcon />}
-        onClick={() => void navigate(item.href)}
-        subtitle={preview}
-        title={item.channelLabel}
-        trailing={
-          <span className="flex flex-col items-end gap-1">
-            <span className="text-xs text-[color:var(--tx3)]">
-              {formatRelativeTime(item.latestMessage.createdAt, i18n.resolvedLanguage ?? i18n.language)}
-            </span>
-            <Pill height="control" radius="capsule" size="sm" tone="accent">
-              {item.unreadCount}
-            </Pill>
-          </span>
-        }
+        locale={i18n.resolvedLanguage ?? i18n.language}
+        model={{
+          channelLabel: item.channelLabel,
+          createdAt: item.latestMessage.createdAt,
+          preview,
+          unreadCount: item.unreadCount,
+        }}
+        openConversation={() => void navigate(item.href)}
       />
       {context.menu}
     </>
@@ -98,7 +79,7 @@ export const UnreadMessagesPage = () => {
             ) : (
               <RowList label={t('unread.title')}>
                 {items.map((item) => (
-                  <UnreadMessageRow
+                  <UnreadMessageWithActions
                     item={item}
                     key={channelId ? item.href : item.channelId}
                     bulkRead={bulkRead}

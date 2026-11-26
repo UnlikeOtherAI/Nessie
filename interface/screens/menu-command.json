@@ -1,0 +1,9 @@
+{
+  "component": "MenuCommand",
+  "fields": {
+    "id": "string",
+    "label": "string",
+    "role": "string",
+    "disabled": "boolean"
+  }
+}

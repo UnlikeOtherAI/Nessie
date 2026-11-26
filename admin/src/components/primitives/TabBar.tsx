@@ -1,3 +1,4 @@
+import { ChannelPanelHost, useChannelPresentation } from './ChannelPanelHost'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { haptic } from '../../lib/haptics'
@@ -85,7 +86,19 @@ type Pill = { animate: boolean; left: number; width: number }
  * only measuring can tell those apart. See `docs/standards/design-system.md`
  * → "One selection strip, everywhere".
  */
-export const TabBar = <T extends string>({
+export const TabBar = <T extends string>(props: TabBarProps<T>) => {
+  const channel = useChannelPresentation()
+  const strip = <TabBarContents {...props} />
+  if (!channel) return strip
+  const actions = props.items.map(item => ({
+    id: item.value, role: 'choice' as const, label: item.count === undefined ? item.label : item.label + ' (' + item.count + ')',
+    selected: item.value === props.value, disabled: item.disabled, activate: () => props.onChange(item.value),
+  }))
+  return <ChannelPanelHost layout="picker" id={props.idPrefix ?? 'section-picker'} label={props.ariaLabel} actions={actions}
+    className="min-w-0 max-w-full">{strip}</ChannelPanelHost>
+}
+
+const TabBarContents = <T extends string>({
   ariaLabel,
   collapse = 'auto',
   fullWidth = false,

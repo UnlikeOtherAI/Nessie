@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { extname, join, relative, resolve } from 'node:path';
+import { dirname, extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkDictationCatalogs } from './lint-dictation-translations.mjs';
 import {
@@ -361,6 +361,55 @@ export async function checkNativeCatalogs(catalogRoot, label, { advanced = false
   return errors;
 }
 
+/** Verify a Swift string catalogue whose keys are looked up with the local L helper. */
+export async function checkAppleStringCatalog(file, label, { advanced = false } = {}) {
+  let catalogue;
+  try {
+    catalogue = JSON.parse(await readFile(file, 'utf8'));
+  } catch (error) {
+    return [`${label}: ${error.code === 'ENOENT' ? 'missing catalog' : `invalid JSON (${error.message})`}`];
+  }
+  const { sourceLanguage, strings } = catalogue;
+  if (sourceLanguage !== 'en' || !strings || !Object.keys(strings).length) {
+    return [`${label}: expected a non-empty English source catalog`];
+  }
+  const errors = [];
+  const placeholders = (value) => [...(value.match(/%%|%(?:\d+\$)?(?:lld|@)/g) ?? [])]
+    .filter((token) => token !== '%%')
+    .map((token) => token.replace(/^%\d+\$/, '%'))
+    .sort();
+
+  for (const [key, entry] of Object.entries(strings)) {
+    for (const locale of [sourceLanguage, ...LOCALES]) {
+      const address = `${label}/${locale}: ${key}`;
+      const localization = entry.localizations?.[locale];
+      const plural = localization?.variations?.plural;
+      const units = plural ? Object.values(plural).map(({ stringUnit }) => stringUnit) : [localization?.stringUnit];
+      if (plural && (!plural.one || !plural.other || (locale === 'cs' && !plural.few))) {
+        errors.push(`${address} is missing plural forms`);
+      }
+      for (const unit of units) {
+        if (unit?.state !== 'translated' || typeof unit.value !== 'string' || !unit.value.trim()) {
+          errors.push(`${address} is missing a translation`);
+        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(key))) {
+          errors.push(`${address} format placeholders differ`);
+        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(key, unit.value)) {
+          errors.push(`${address} is still the English sentence`);
+        }
+      }
+    }
+  }
+
+  for (const name of await readdir(dirname(file))) {
+    if (!name.endsWith('.swift')) continue;
+    const swift = await readFile(join(dirname(file), name), 'utf8');
+    for (const [, key] of swift.matchAll(/\bL\(\s*"([^"\\]+)"\s*\)/g)) {
+      if (!Object.hasOwn(strings, key)) errors.push(`${label}: ${name} uses missing key ${key}`);
+    }
+  }
+  return errors;
+}
+
 /** Validate all supported Windows installer resources and Czech NSIS custom strings. */
 export async function checkWindowsInstallerLocales(wixRoot, nsisRoot, { advanced = false } = {}) {
   const errors = [];
@@ -565,6 +614,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const errors = [
     ...await checkTranslations(join(root, 'admin/src/i18n'), join(root, 'admin/src'), { advanced }),
     ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile', { advanced }),
+    ...await checkAppleStringCatalog(
+      join(root, 'mobile/modules/nessie-chat/ios/NativeChat.xcstrings'), 'mobile/NativeChat.xcstrings', { advanced },
+    ),
     ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop', { advanced }),
     ...await checkDictationCatalogs(root, LOCALES, { untranslated: advanced ? untranslatedSentence : undefined }),
     ...await checkWindowsInstallerLocales(

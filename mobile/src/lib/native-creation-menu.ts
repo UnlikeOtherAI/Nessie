@@ -67,6 +67,14 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
   ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
 }
 
+/** Android draws decorative glyphs in the current sheet's palette. */
+export const nativeCreationOptionColors = (
+  action: NativeCreationOption['action'],
+  androidSheetText?: string,
+): NativeCreationOptionColors => androidSheetText
+  ? { glyph: androidSheetText, wash: androidSheetText, washOpacity: 0.12 }
+  : NATIVE_CREATION_OPTION_COLORS[action]
+
 export type NativeCreationSheetPalette = {
   mutedText: string
   surface: string

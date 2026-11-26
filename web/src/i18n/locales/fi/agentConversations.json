@@ -7,6 +7,8 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
+      "Avaa iPhonen esikatseluversiossa (iOS 17 tai uudempi) keskustelu hyväksyntä- tai käyttöoikeuskortista ja vastaa pyyntöön.",
+      "Avaa iPhonessa keskustelu ja napauta Viestit, niin näet muut osiot, kuten tiedostot. Palaa takaisin napauttamalla paluupainiketta tai pyyhkäisemällä näytön vasemmasta reunasta oikealle.",
       "Kopioi viestin valikosta linkki, joka avaa viestin oikean tiimin keskustelussa, tai merkitse viesti itsellesi lukemattomaksi.",
       "Avaa <strong>Kanavat</strong>-näkymässä <strong>Lukemattomat viestit</strong>, niin näet välilehden laskuriin sisältyvät viestit. Vain niiden kanavien lukemattomat viestit lasketaan mukaan, joiden jäsen olet. Kun liityt kanavalle, lukemattomien viestien määrä alkaa nollasta.",
       "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Avaa julkinen kanava ja valitse Liity. Etsi yksityinen kanava haulla ja pyydä pääsyä. Kuka tahansa kanavan jäsen voi hyväksyä pyynnön. Keskustelussa näkyy, kuka pyysi pääsyä ja kuka hyväksyi pyynnön.",
     "title": "Agentit kanavalla",
     "items": [
       "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",

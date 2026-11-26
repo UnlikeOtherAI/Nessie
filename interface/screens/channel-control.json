@@ -1,0 +1,15 @@
+{
+  "component": "ChannelControl",
+  "fields": {
+    "id": "string",
+    "role": "ChannelControlRole",
+    "label": "string",
+    "detail": "string?",
+    "selected": "boolean?",
+    "disabled": "boolean?",
+    "artwork": "string?",
+    "symbol": "string?",
+    "trend": "number[]?",
+    "trendLabel": "string?"
+  }
+}

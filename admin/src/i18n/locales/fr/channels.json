@@ -1,4 +1,13 @@
 {
+  "channelAccess": {
+    "private": "Ce canal est privé",
+    "request": "Demander l’accès",
+    "pending": "Demande envoyée",
+    "grant": "Accorder l’accès",
+    "requested": "{{actor}} a demandé à rejoindre ce canal.",
+    "requestOpen": "{{actor}} a demandé à rejoindre ce canal. Tout membre du canal peut accepter cette demande.",
+    "granted": "{{actor}} a accordé à {{requester}} l’accès à ce canal."
+  },
   "waitingCard": {
     "label": "À vous de répondre",
     "answer": "Répondre ici",

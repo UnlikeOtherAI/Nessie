@@ -1,5 +1,6 @@
 import { actorHumanAssuranceResolver, consumeActorHumanAuthority, type UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
+import { pendingRequestWhere } from './channel-access-requests.js'
 import type { PrismaClient } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 import { channelInTeamWhere } from '@nessie/db'
@@ -39,12 +40,8 @@ import {
  *   participants. The repo's rule is stated at
  *   `api/src/services/channel-members.ts` (`actorCanSee`) and every refusal
  *   here matches it.
- * - **`limited`.** An organisation member who is not in a standard room: its
- *   name, description, visibility and member list, so they know it exists and
- *   whom to ask. Nothing derived from its contents.
- * - **`full`.** A member, or an organisation owner/admin managing a room they
- *   never joined. The record carries `viewerIsMember`, which is what suppresses
- *   the composer for the admin — management is not participation.
+ * - **`limited`.** A protected channel's name and the viewer's request state.
+ * - **`full`.** A member's room, or a public channel the viewer can join.
  *
  * A room of another team than the session's selected one is not found at all,
  * for an organisation admin too (docs/standards/team-model.md → "The team is
@@ -233,10 +230,7 @@ export const readChannelRoster = async (
     return viewerIsMember ? await materialiseRoster(prisma, viewer, channel.members) : null
   }
 
-  // Everyone else who may see the room may see who is in it: a member, an
-  // organisation admin managing it, and an organisation member looking at a
-  // public room or the limited overview of a protected one. "Whom do I ask to
-  // be let in?" is the whole point of the protected shape.
+  if (!viewerIsMember && channel.visibility !== 'public' && !channel.dashboardId) return null
   return await materialiseRoster(prisma, viewer, channel.members)
 }
 
@@ -310,10 +304,7 @@ export const readChannelForViewer = async (
     return viewerIsMember ? await full() : null
   }
 
-  // A member reads their own room; an owner/admin reads any standard room as
-  // management, with `viewerIsMember: false` telling the client to draw the
-  // settings but not the composer.
-  if (viewerIsMember || viewer.isOrganizationAdmin) return await full()
+  if (viewerIsMember) return await full()
 
   // A public room is browsable without joining, so an organisation member gets
   // the whole record and a Join action rather than the limited shape.
@@ -326,17 +317,17 @@ export const readChannelForViewer = async (
   // limited arm below is only ever reached for `protected`.
   if (channel.visibility !== 'protected') return null
 
-  // Protected, and they are not in it: name, members, and nothing derived from
-  // what has been said in it. `visibility` is written as the literal the arm
-  // has already established rather than passed through from the row, so a
-  // stored `private` standard channel — which the backfill should have moved,
-  // but which no read should trust — cannot reach the wire through this shape.
+  // Discovery exposes the viewer's own request state without reading the roster.
+  const pending = !channel.archivedAt && await prisma.message.findFirst({
+    where: pendingRequestWhere(channel.id, viewer.userId), select: { id: true },
+  })
   return {
     access: 'limited',
-    description: channel.description ?? null,
+    accessRequestState: channel.archivedAt ? 'archived' : pending ? 'pending' : 'available',
+    description: null,
     id: parseChannelId(channel.id),
     label: channel.label,
-    members: await materialiseRoster(prisma, viewer, channel.members),
+    members: [],
     projectName: channel.project.name,
     teamName: await readTeamLabel(prisma,viewer,channel.team),
     visibility: 'protected',

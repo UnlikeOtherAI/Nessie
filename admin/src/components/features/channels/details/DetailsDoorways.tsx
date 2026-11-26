@@ -1,3 +1,4 @@
+import { ChannelPanelHost } from '../../../primitives/ChannelPanelHost'
 import { useTranslation } from 'react-i18next'
 import { RAIL_POLL_MS, useThreadBrowserSessions } from '../../../../facades/browser-cloud/hooks'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
@@ -49,19 +50,19 @@ export const DetailsDoorways = ({ onOpenFiles, onOpenTool, threadId, tools }: De
     refetchInterval: RAIL_POLL_MS,
   })
   const browsing = (sessions.data?.sessions.length ?? 0) > 0
-  return (
-    <nav aria-label={t('overhaul.inConversation')} className="grid min-w-0 grid-cols-1">
-      {tools.map((tool) => (
-        <Disclosure
-          detail={tool.id === 'browser' && browsing
-            ? t('child.info.browsingDetail')
-            : t(tool.description)}
-          key={tool.id}
-          label={t(tool.label)}
-          onClick={() => onOpenTool(tool.id)}
-        />
-      ))}
-      <Disclosure detail={t('overhaul.filesLinksDetail')} label={t('overhaul.filesLinks')} onClick={onOpenFiles} />
+  const actions = [
+    ...tools.map(tool => ({
+      id: tool.id, role: 'link' as const, label: t(tool.label),
+      detail: tool.id === 'browser' && browsing ? t('child.info.browsingDetail') : t(tool.description),
+      activate: () => onOpenTool(tool.id),
+    })),
+    { id: 'files', role: 'link' as const, label: t('overhaul.filesLinks'), detail: t('overhaul.filesLinksDetail'), activate: onOpenFiles },
+  ]
+  const label = t('overhaul.inConversation')
+  return <ChannelPanelHost id="conversation-tools" label={label} actions={actions}>
+    <nav aria-label={label} className="grid min-w-0 grid-cols-1">
+      {actions.map(item => <Disclosure key={item.id} label={item.label} detail={item.detail}
+        onClick={item.activate} />)}
     </nav>
-  )
+  </ChannelPanelHost>
 }

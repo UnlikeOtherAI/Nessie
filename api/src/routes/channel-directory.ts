@@ -2,10 +2,12 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
   ChannelDirectoryEntrySchema,
+  LockedChannelDoorSchema,
   ProjectDirectoryMemberSchema,
   isAdminActor,
 } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/team-admin'
+import { channelInTeamWhere } from '@nessie/db'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -35,6 +37,21 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
   const { prisma, requireActorContext, requireUserActor } = deps
 
   const CHANNEL_NOT_FOUND = 'Channel not found'
+
+  app.get('/api/channels/locked', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const rooms = await prisma.channel.findMany({ where: {
+      organizationId: actor.tenant.organizationId, AND: [channelInTeamWhere(selectedTeamIdOf(actor.tenant))],
+      dashboardId: null, systemChannelType: null, type: 'standard', visibility: 'protected',
+      deletedAt: null, archivedAt: null, project: { archivedAt: null },
+      members: { none: { userId: actor.actor.actorId } },
+    }, select: { id: true, label: true, projectId: true, project: { select: { channelRoot: true } } },
+    orderBy: [{ label: 'asc' }, { id: 'asc' }] })
+    return createApiResponse(LockedChannelDoorSchema.array().parse(rooms.map(room => ({
+      id: room.id, label: room.label, projectId: room.project?.channelRoot ? null : room.projectId,
+    }))))
+  })
 
   app.get('/api/channels/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

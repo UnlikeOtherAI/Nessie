@@ -169,6 +169,7 @@ export const CommsSidebarNav = () => {
             const problem = mailboxProblem(account)
             return { ...account, problem: problem ? mailboxProblemStatus(problem, mail) : undefined }
           }),
+          mailboxMoveLabels: { up: outboxT('sales.up'), down: outboxT('sales.down') },
           mailboxOrder: mailboxOrder.order,
           onReorderMailboxes: mailboxOrder.reorder,
           onMailboxSettings: openMailboxSettings,

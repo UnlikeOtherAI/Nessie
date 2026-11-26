@@ -1,4 +1,13 @@
 {
+  "channelAccess": {
+    "private": "This is a private channel",
+    "request": "Request access",
+    "pending": "Access requested",
+    "grant": "Grant access",
+    "requested": "{{actor}} requested access to this channel.",
+    "requestOpen": "{{actor}} requested access to this channel. Any channel member can grant access.",
+    "granted": "{{actor}} granted {{requester}} access to this channel."
+  },
   "waitingCard": {
     "label": "Waiting on you",
     "answer": "Answer here",

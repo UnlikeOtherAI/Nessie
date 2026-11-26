@@ -36,7 +36,9 @@ import {
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
-import { chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
+import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
+import { androidDockGeometry } from './src/lib/android-tablet-dock'
+import { chatApiOrigin, chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
@@ -107,7 +109,9 @@ const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
 const LINK_APP = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
 const CONSENT_CALLBACK_URL = nativeConsentCallbackUrl(LINK_APP)
 const Shell = (): React.JSX.Element => {
-  const { copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale } = useNativeLocale()
+  const {
+    locale: nativeLocale, copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale,
+  } = useNativeLocale()
   useDirectAndroidUpdate(nativeCopy, nativeLocaleReady)
   const webRef = useRef<WebView>(null)
   const blurTargetRef = useRef<View>(null)
@@ -156,7 +160,8 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
-  const chatPreview = useNativeChatPreview(runScript)
+  const teamPicker = useNativeTeamPicker(runScript)
+  const chatPreview = useNativeChatPreview(runScript, nativeLocale)
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
@@ -226,7 +231,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      chatPreview: chatPreviewEnabled,
+      teamPicker: nativeTeamPickerAvailable, chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -376,6 +381,14 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (msg?.type === 'nessie:team-picker') {
+      teamPicker.receive(msg, event.nativeEvent.url)
+      return
+    }
+    if (msg?.type === 'nessie:menu-column' || msg?.type === 'nessie:channel-panel') {
+      chatPreview.receiveColumn(msg, event.nativeEvent.url)
+      return
+    }
     if (msg?.type === 'nessie:chat-preview') {
       chatPreview.receive(msg, event.nativeEvent.url)
       return
@@ -433,7 +446,12 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen,
       markBooted: bootRecovery.markBooted,
       noteBackState: phoneBack.noteBackState,
-      noteTransientMenu: phoneBack.noteTransientMenu,
+      noteTransientMenu: active => {
+        phoneBack.noteTransientMenu(active)
+        if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+          chatPreview.setWebMenuOpen(active && !msg.nativePicker)
+        }
+      },
       openConnectorAuthorization: (url) => openConnectorAuthorizationUrl(
         url,
         (targetUrl) => Linking.openURL(targetUrl),
@@ -469,24 +487,18 @@ const Shell = (): React.JSX.Element => {
     })
   }
 
-  const onIndexChange = (next: number): void => {
-    if (chatPreview.active && navigationTabs[next]?.key === 'channels') {
-      chatPreview.returnToChannels()
-      return
-    }
-    applyNativeTabIndexChange({
-      tabs: navigationTabs,
-      closeSearchOverlay: nativeActions.closeSearchOverlay,
-      closeTransientMenus: nativeActions.closeTransientMenus,
-      dismissNativeMenus,
-      isIpad: IS_IPAD,
-      navigateTo,
-      next,
-      openSearchOverlay: nativeActions.openSearchOverlay,
-      runScript,
-      setIndex,
-    })
-  }
+  const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+    tabs: navigationTabs,
+    closeSearchOverlay: nativeActions.closeSearchOverlay,
+    closeTransientMenus: nativeActions.closeTransientMenus,
+    dismissNativeMenus,
+    isIpad: IS_IPAD,
+    navigateTo,
+    next,
+    openSearchOverlay: nativeActions.openSearchOverlay,
+    runScript,
+    setIndex,
+  })
 
   const linkNavigation = createWebViewLinkNavigation({
     adminUrl: ADMIN_URL,
@@ -497,9 +509,12 @@ const Shell = (): React.JSX.Element => {
   })
 
   return (
-    <NativeShellFrame nativeChatActive={chatPreview.active}
-      renderNativeChat={theme => chatPreview.render(
-        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme,
+    <>
+    <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      renderNativeChat={(theme, stack, header) => chatPreview.render(
+        display.keyboardOpen ? 0 : Platform.OS === 'android'
+          ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
+          : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
       )}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
@@ -508,7 +523,7 @@ const Shell = (): React.JSX.Element => {
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
-        <MobileAdminWebView chatActive={chatPreview.active}
+        <MobileAdminWebView chatActive={chatPreview.coversWeb}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}
@@ -529,10 +544,13 @@ const Shell = (): React.JSX.Element => {
             if (isMainDocumentHttpError(event.nativeEvent.url, loadingUrl.current)) bootRecovery.noteLoadFailure()
           }}
           onLoadEnd={() => {
+            teamPicker.documentReady(loadingUrl.current ?? sourceUri)
+            chatPreview.documentReady(loadingUrl.current ?? sourceUri)
             void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            teamPicker.retire()
             chatPreview.retire()
             voicePage.current = null
             dictationDocument.current += 1
@@ -546,6 +564,7 @@ const Shell = (): React.JSX.Element => {
           }}
           onMessage={onMessage}
           onRenderProcessGone={() => {
+            teamPicker.retire()
             reportShellFailure(new Error('WebView process terminated'), 'webview.process')
             kelpie.retire(); bootRecovery.remountWebView()
           }}
@@ -564,6 +583,8 @@ const Shell = (): React.JSX.Element => {
             presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
         ) : null}
     </NativeShellFrame>
+    {teamPicker.render(presentation, nativeLocale)}
+    </>
   )
 }
 

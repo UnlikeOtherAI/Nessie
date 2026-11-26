@@ -100,6 +100,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
      * page resolves no agent and draws neither the column nor the home.
      */
     treeInClassic?: boolean
+    accessories?: SidebarMenuRow['accessories']
     trailing?: ReactNode
     unread: number | undefined
   }): SidebarMenuRow => {
@@ -129,6 +130,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
       selection: roomSelection(channelId),
       star: options.star,
+      accessories: options.accessories,
       trailing: options.trailing,
       unread: options.unread,
       ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
@@ -158,6 +160,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       id: `${prefix}user:${person.id}`,
       kind: 'row',
       label: person.label,
+      accessories: presence?.statusEmoji
+        ? [{ label: presence.statusLabel || presence.statusEmoji, text: presence.statusEmoji }]
+        : undefined,
       labelSuffix: (
         <UserStatusEmoji statusEmoji={presence?.statusEmoji} statusLabel={presence?.statusLabel} />
       ),
@@ -202,14 +207,23 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
   const projectUnread = (project: SidebarProject): number =>
     unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
 
+  const roomRows = (channels: ChannelRecord[], projectId: string | null): SidebarMenuRow[] => {
+    const listed = new Set(channels.map(channel => channel.id))
+    return [...channels.map(channel => channelRow(channel, input.starredChannelIds.has(channel.id))),
+      ...(input.lockedChannels ?? [])
+        .filter(room => room.projectId === projectId && !listed.has(room.id)).map(room => ({
+        kind: 'row' as const, id: `channel:${room.id}`, label: room.label,
+        leading: <Icon name="lock" title={t.common('visibility.protectedChannel')} />,
+        onSelect: () => input.onNavigateChannel(room.id), selection: roomSelection(room.id),
+      }))]
+  }
+
   const projectRow = (project: SidebarProject): SidebarMenuRow => {
+    const rooms = roomRows(project.channels, project.id)
     const collapsed = input.collapsedProjectIds.has(project.id)
     return {
       children: {
-        items: project.channels.length === 0
-          ? [{ id: 'empty', kind: 'note', text: t.shell('projects.noChannels'), tone: 'quiet' }]
-          : project.channels.map((channel) =>
-            channelRow(channel, input.starredChannelIds.has(channel.id))),
+        items: rooms.length ? rooms : [{ id: 'empty', kind: 'note', text: t.shell('projects.noChannels'), tone: 'quiet' }],
         status: 'ready',
       },
       childrenDomId: `sidebar-project-${project.id}-channels`,
@@ -296,6 +310,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: agent ? star('agent', agent.id, assistantTitle, false) : undefined,
       // While the assistant is being set up the row says so, in the place its
       // count would stand.
+      accessories: input.personalAssistantBootstrapping
+        ? [{ label: t.common('loading'), progress: true }]
+        : undefined,
       trailing: input.personalAssistantBootstrapping ? (
         <span className="h-4 w-4 animate-spin rounded-full border border-[var(--overlay-strong)] border-t-[var(--on-accent)]" />
       ) : undefined,
@@ -477,6 +494,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     agentDmRow,
     channelRow,
     groupDmRow,
+    roomRows,
     personRow,
     personalAssistantRow,
     productAssistantRow,

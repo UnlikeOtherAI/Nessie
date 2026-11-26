@@ -1,3 +1,4 @@
+import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 import { Suspense, useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -367,7 +368,7 @@ export const ChannelComposer = ({
             }}
             onStateChange={setVoiceState}
           />}
-          <button
+          <ChannelActionButton nativeIcon={hasUnresolvedAttempt ? 'retry' : 'send'}
             aria-label={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
             title={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
             className={[
@@ -395,7 +396,7 @@ export const ChannelComposer = ({
                 />
               </svg>
             )}
-          </button>
+          </ChannelActionButton>
         </div>
       </ComposerShell>
       {secretCapture ? (

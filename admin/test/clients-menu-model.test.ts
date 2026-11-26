@@ -323,9 +323,11 @@ test('Accounts includes each connected mailbox with its scope, service mark and 
   const [readable, unreadable] = held
   // A readable personal mailbox carries only its Only you lock; a problem takes the slot.
   assert.equal(readable && onlyYouTitle(readable), 'Only you')
+  assert.deepEqual(readable?.accessories, [{ icon: 'lock', label: 'Only you' }])
   const trailing = unreadable?.trailing
   assert.ok(React.isValidElement<{ title: string }>(trailing))
   assert.equal(trailing.props.title, 'Needs reconnecting')
+  assert.deepEqual(unreadable?.accessories, [{ icon: 'circleAlert', label: 'Needs reconnecting', warning: true }])
 })
 
 test('a personal mailbox opens from Accounts with no team channels and never selects a shared queue', () => {

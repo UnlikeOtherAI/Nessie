@@ -8,6 +8,8 @@ export type NativeShellInfo = {
    * (nessie-app-icon). Published with every load, because a reload starts a
    * page that has never heard the answer to an earlier switch.
    */
+  chatApiOrigin?: string
+  teamPicker?: boolean
   chatPreview?: boolean
   appIcon: AppIconVariant | null
   bottomInset: number
@@ -55,7 +57,7 @@ export const createNativePushSurfaceClientId = (): string => {
 export const nativeShellInfoScript = (info: NativeShellInfo): string => `
 window.__nessieLocalDictation = true;
 window.__nessieNativeDictationControls = true;
-window.__nessieNativeShell = { ${info.chatPreview ? 'chatPreview: 2, ' : ''}appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
+window.__nessieNativeShell = { ${info.teamPicker ? 'teamPicker: 1, ' : ''}${info.chatPreview ? `chatPreview: 2, menuColumns: 1, channelPanels: 1, chatApiOrigin: ${JSON.stringify(info.chatApiOrigin)}, ` : ''}appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
   JSON.stringify(info.bottomInset)
 }, tabletToolbar: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet')}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: false, scopedVoiceCall: ${JSON.stringify(info.voiceCall)}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, consentReturn: true, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
 window.__nessieNativeAppForeground = true;

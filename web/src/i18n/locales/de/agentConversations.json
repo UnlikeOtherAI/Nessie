@@ -7,6 +7,8 @@
   "where": {
     "title": "So finden Sie es",
     "items": [
+      "In der Vorschau für das iPhone (ab iOS 17) können Sie eine Genehmigungs- oder Berechtigungsanfrage beantworten, indem Sie die Unterhaltung über die Karte öffnen.",
+      "Öffne auf dem iPhone eine Unterhaltung und tippe auf Nachrichten, um die verfügbaren Bereiche zu sehen, etwa die Dateien. Tippe auf die Zurück-Taste oder streiche vom linken Bildschirmrand nach rechts, um zurückzugehen.",
       "Im Menü einer Nachricht kannst du ihren Link kopieren, um sie im richtigen Team und Gespräch zu öffnen, oder sie für dich als ungelesen markieren.",
       "Öffnen Sie unter <strong>Kanäle</strong> den Eintrag <strong>Ungelesene Nachrichten</strong>, um die Nachrichten hinter der Zahl auf dem Tab zu sehen. Es zählen nur ungelesene Nachrichten aus Kanälen, in denen du Mitglied bist. Wenn du einem Kanal beitrittst, beginnt der Zähler für ungelesene Nachrichten bei null.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
@@ -32,6 +34,7 @@
     ]
   },
   "channels": {
+    "access": "Öffne einen öffentlichen Kanal und wähle „Beitreten“. Suche einen privaten Kanal über die Suche und wähle „Zugriff anfragen“. Jedes Kanalmitglied kann den Zugriff gewähren. Im Gespräch bleibt sichtbar, wer gefragt und wer den Zugriff gewährt hat.",
     "title": "Agenten in einem Kanal",
     "items": [
       "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",

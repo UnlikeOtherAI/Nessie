@@ -165,9 +165,13 @@ const assertKeyboard = async (page) => {
   await row.locator('[data-menu-part="menu"]').click()
   const panel = page.getByRole('menu', { name: 'Actions for Delivery' })
   await panel.getByRole('menuitem', { name: 'Project settings' }).waitFor()
-  await menu.locator('[data-menu-label="Website"] [data-menu-part="menu"]').click()
-  await page.getByRole('menu', { name: 'Actions for Website' }).waitFor()
+  const websiteMenu = menu.locator('[data-menu-label="Website"] [data-menu-part="menu"]')
+  // The shared popover consumes an outside press. Only a fresh press activates the next row.
+  await websiteMenu.click()
   await panel.waitFor({ state: 'detached' })
+  assert.equal(await websiteMenu.getAttribute('aria-expanded'), 'false')
+  await websiteMenu.click()
+  await page.getByRole('menu', { name: 'Actions for Website' }).waitFor()
   await page.keyboard.press('Escape')
   await page.getByRole('menu').waitFor({ state: 'detached' })
 }

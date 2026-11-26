@@ -370,7 +370,9 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const { channelId } = request.params as { channelId: string }
+    if (!requireUserActor(actorContext, reply)) return reply
     const channel = await joinPublicChannel(prisma, {
+      actorContext,
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,

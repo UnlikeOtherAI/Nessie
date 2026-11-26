@@ -1,5 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const iosDeploymentTarget = require('./ios-deployment-target')
 const { AndroidConfig, withAndroidManifest, withEntitlementsPlist, withInfoPlist, withXcodeProject } = require('expo/config-plugins')
 
 // The Android keyboard opens its own app on this app's scheme, read from the manifest.
@@ -27,6 +28,7 @@ module.exports = config => {
     return result
   })
   return withXcodeProject(config, result => {
+    const deploymentTarget = iosDeploymentTarget(result)
     const project = result.modResults
     const name = 'NessieDictationKeyboard'
     const existingTarget = project.pbxTargetByName(name)
@@ -78,7 +80,7 @@ module.exports = config => {
       Object.assign(entry.buildSettings, {
         INFOPLIST_FILE: `${name}/Info.plist`, CODE_SIGN_ENTITLEMENTS: `${name}/Keyboard.entitlements`,
         SWIFT_VERSION: '5.9',
-        CLANG_CXX_LANGUAGE_STANDARD: '"c++17"', IPHONEOS_DEPLOYMENT_TARGET: '16.4',
+        CLANG_CXX_LANGUAGE_STANDARD: '"c++17"', IPHONEOS_DEPLOYMENT_TARGET: deploymentTarget,
         TARGETED_DEVICE_FAMILY: '"1,2"', APPLICATION_EXTENSION_API_ONLY: 'YES',
         CODE_SIGN_STYLE: 'Automatic', DEVELOPMENT_TEAM: config.ios.appleTeamId,
         PRODUCT_BUNDLE_IDENTIFIER: `${identifier}.dictation-keyboard`, GENERATE_INFOPLIST_FILE: 'NO',

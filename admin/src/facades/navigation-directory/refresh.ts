@@ -83,6 +83,7 @@ export const refreshDirectoryRecord = (
           const row = await api.get(`/api/channels/${event.id}`, ChannelDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           cacheDirectoryChannel(cache, event.id, row.access === 'full' ? row.channel : null)
+          if (row.access === 'limited') cache.setQueryData(channelKeys.detail(event.id), row)
         } else {
           const row = await api.get(`/api/projects/${event.id}`, ProjectDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
