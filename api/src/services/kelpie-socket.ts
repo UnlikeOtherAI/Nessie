@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { WebSocket } from '@fastify/websocket'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { KELPIE_HEARTBEAT_MS, KELPIE_MAX_FRAME_BYTES, KELPIE_LIVENESS_MS,
-  KelpieHelloSchema, KelpieNativeFrameSchema, type KelpieOwner, type KelpieServerFrame } from '@nessie/schemas'
+  KelpieHelloSchema, KelpieNativeFrameSchema, type KelpieServerFrame } from '@nessie/schemas'
 import { claimKelpieConnection, disconnectKelpieConnection, pollKelpieCommands, recordKelpieEvent,
   touchKelpieConnection, type KelpieConnection, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { validateKelpieTicket, type KelpieTicketIdentity } from './kelpie-ticket.js'
@@ -33,8 +33,8 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
     socket.send(bytes)
   }
   const close = (code = 1008) => { if (!closed) { closed = true; socket.close(code, 'Kelpie connection ended.') } }
-  const ownerMatches = (next: KelpieOwner) => !identity
-    || next.issuer === identity.issuer && next.subject === identity.subject
+  const ownerMatches = (next: KelpieTicketIdentity) => !identity
+    || next.issuer === identity.issuer && next.subject === identity.subject && next.source === identity.source
   const revalidate = async (force = false) => {
     if (!identity || identity.expiresAt <= Date.now()) throw new Error('Expired')
     if (force || Date.now() - validatedAt >= 25_000) {
@@ -57,6 +57,8 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
       if (!connection) {
         const hello = KelpieHelloSchema.parse(value)
         const next = await validate(hello.ticket)
+        if (hello.capabilities.includes('browser.present.v1') && (next.source !== 'embedded'
+          || !['macos', 'windows'].includes(hello.platform))) throw new Error('Embedded desktop required')
         if (closed) return
         identity = next; ticket = hello.ticket; validatedAt = Date.now()
         connection = await claimKelpieConnection(deps.prisma, next, hello)

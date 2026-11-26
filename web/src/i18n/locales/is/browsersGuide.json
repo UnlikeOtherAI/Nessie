@@ -1,5 +1,9 @@
 {
   "intro": "Þegar umboðsmaður notar vafra — til að bóka, panta, birta eða fletta upp einhverju á vefsíðu — geturðu fylgst með hverju skrefi úr samtalinu, haft vafrann í eigin glugga á meðan þú gerir eitthvað annað, og tekið við hvenær sem er. Umboðsmaðurinn bíður á meðan þú hefur stjórnina og heldur áfram þegar þú skilar henni.",
+  "desktop": {
+    "title": "Notaðu Kelpie á tölvunni þinni",
+    "text": "Hafðu Nessie opið á Mac- eða Windows-tölvunni þinni og vertu áfram skráð inn. Þegar þú biður aðstoðarmann um að skoða vefinn á tölvunni opnast Kelpie í glugga í Nessie. Í símanum geturðu skrifað heiti tölvunnar í skilaboðin eða valið hana úr vafralistanum í samtalinu. Á Mac geturðu líka opnað vafrann úr gluggavalmyndinni. Innbyggði Kelpie-vafrinn notar sama UnlikeOtherAI-reikning og Nessie."
+  },
   "where": {
     "title": "Hvar þetta er",
     "items": [

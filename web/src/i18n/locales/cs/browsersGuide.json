@@ -1,5 +1,9 @@
 {
   "intro": "Když agent používá prohlížeč — aby něco rezervoval, objednal, zveřejnil nebo na webu vyhledal — můžete každý krok sledovat z konverzace, nechat prohlížeč v samostatném okně, zatímco děláte něco jiného, a kdykoli převzít řízení. Když máte řízení vy, agent čeká, a když vám ho vrátí, pokračuje.",
+  "desktop": {
+    "title": "Kelpie na vašem počítači",
+    "text": "Nechte Nessie na Macu nebo počítači s Windows otevřenou a zůstaňte přihlášení. Když agenta požádáte o procházení webu na tomto počítači, Kelpie se otevře v okně Nessie. Z telefonu stačí napsat název počítače nebo ho vybrat v nabídce prohlížečů v konverzaci. Na Macu můžete také zvolit Okno → Otevřít prohlížeč. Integrovaný Kelpie používá stejný účet UnlikeOtherAI jako Nessie."
+  },
   "where": {
     "title": "Kde to najdete",
     "items": [

@@ -215,16 +215,38 @@ of the existing API test:kelpie Turbo gate with DATABASE_URL exported.
 
 ## Presenting Nessie Browser from a conversation
 
-`kelpie_browsers` accepts `action: list | open` (list is the default). Open
-brings the embedded Browser forward on the exact native document that sent the
-requesting person's message; it is unavailable to messages without that
-structural context and does not override an explicitly selected connected
-browser. It waits at most 30 seconds for presentation, UOA verification and the
-matching live gateway installation. Success returns a device ID retained for
-subsequent work and continuation runs. An unavailable sending device reports
-failure without choosing another computer.
+`kelpie_browsers` lists the requesting person's computers by name, platform and
+availability. Signing into Nessie on macOS or Windows starts a hidden, account-scoped
+browser session. An embedded UOA gateway ticket allows the running app to advertise
+`browser.present.v1` and `standby`. A standby browser accepts only the command
+to show its window. Closing that window retains the tabs and returns it to standby.
+Pause prevents remote opening. Quitting the app takes the installation offline.
 
-The composer reference is a random document identifier, never a credential.
+A person can open Browser in the desktop app or ask their agent to open it.
+The window uses the containing app's UnlikeOtherAI account. While UOA verifies
+its scoped grant, the account control can show the person's name from Nessie.
+The label stays on the computer and grants no access. Signing out in the window
+signs out of Nessie. Standalone Kelpie owns its own sign-in.
+The desktop composer includes its installation UUID and document ID on the
+person's message. The worker resolves the installation against that person's
+directory even after they leave the conversation. An ordinary browser request
+opens that installation automatically, including when another computer already
+has a ready browser. An explicit picker selection, named computer or request
+for the hosted browser overrides the default. The presentation result includes
+the computer name for the agent's confirmation. From mobile or web an agent
+can use the same directory and open the named computer. If names match more
+than one computer, the agent asks the person to choose.
+
+`kelpie_browsers` with `action: open` and an optional `deviceId` sends a
+30-second presentation job to the selected installation. This uses the existing
+gateway, team authorization, live-turn policy and durable receipt. The host
+shows its window and publishes ready status before the worker continues with
+page actions on that device. An unavailable named computer returns an error.
+The hosted browser remains available for cloud requests and untargeted requests
+with no local browser.
+
+Older native clients use the random document identifier to open the browser
+in the sending conversation. Both identifiers are routing references.
 The server persists only product references on `kelpie_presentations`, owned by
 the durable tool call. GET `/api/kelpie/presentations` reads pending requests
 for the current requester/team/conversation/document; POST to its request ID

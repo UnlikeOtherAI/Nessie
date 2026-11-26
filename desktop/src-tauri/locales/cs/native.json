@@ -1,4 +1,6 @@
 {
+  "openBrowser": "Otevřít prohlížeč",
+  "openBrowserFailed": "Přihlaste se do Nessie a zkuste prohlížeč otevřít znovu.",
   "cancel": "Zrušit",
   "prepareTitle": "Připravit místní hosting Ollama",
   "prepareMessage": "Nessie Desktop vytvoří pro tento počítač chráněný strojový klíč. Nespustí Ollamu, neprohlédne soubory, nestáhne model ani neodešle obsah konverzací, dokud v Nessie nevyberete některý z modelů tohoto počítače pro svého agenta.",

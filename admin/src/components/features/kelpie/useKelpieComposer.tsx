@@ -6,8 +6,8 @@ import { useKelpieControl, useKelpieDevices, useKelpieJobs } from '../../../faca
 import { toolbarButtonClass } from '../channels/channel-presentation'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { KelpiePicker } from './KelpiePicker'
-import { nativeKelpieClientId } from '../../../lib/native-kelpie'
-import { useNativeKelpieAvailable } from './useNativeKelpieAvailable'
+import { nativeKelpieClientId, nativeKelpieInstallationId } from '../../../lib/native-kelpie'
+import { useNativeKelpieAvailable } from '../../../hooks/useNativeKelpieAvailable'
 import { useNativeKelpiePresentation } from './useNativeKelpiePresentation'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
@@ -26,10 +26,15 @@ export const useKelpieComposer = (threadId?: string) => {
   const devices = useKelpieDevices(open)
   const jobs = useKelpieJobs(threadId, open && Boolean(threadId))
   const control = useKelpieControl()
-  const getSendExtras = useCallback(() => ({
-    ...(selected ? { kelpieDeviceId: selected.deviceId } : {}),
-    ...(clientId ? { nativeBrowserClientId: clientId } : {}),
-  }), [clientId, selected])
+  const subject = me?.auth?.uoaSubject
+  const getSendExtras = useCallback(() => {
+    const installationId = clientId && nativeKelpieInstallationId(subject)
+    return {
+      ...(selected ? { kelpieDeviceId: selected.deviceId } : {}),
+      ...(clientId ? { nativeBrowserClientId: clientId } : {}),
+      ...(installationId ? { nativeBrowserInstallationId: installationId } : {}),
+    }
+  }, [clientId, selected, subject])
   return {
     getSendExtras,
     button: threadId ? <button type="button" className={`${toolbarButtonClass} min-h-11 min-w-11 gap-2 px-2`}

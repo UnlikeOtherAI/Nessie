@@ -31,6 +31,7 @@ std::filesystem::path Profile(const std::string& subject) {
 }
 class Host {
  public:
+  struct OpenRequest { std::string id; bool present; };
   explicit Host(std::shared_ptr<Pipe> channel) : pipe(std::move(channel)) {}
   ~Host() { Stop(); }
   void Start() {
@@ -49,9 +50,9 @@ class Host {
     if (reader.joinable()) { CancelSynchronousIo(reader.native_handle()); reader.join(); }
     if (account_worker.joinable()) account_worker.join();
   }
-  std::deque<std::string> OpenRequests() {
+  std::deque<OpenRequest> OpenRequests() {
     std::lock_guard lock(queue_mutex);
-    std::deque<std::string> result;
+    std::deque<OpenRequest> result;
     std::swap(result, opens);
     return result;
   }
@@ -80,7 +81,7 @@ class Host {
         if (message.size() != count) throw Failure(400);
         if (action == "retire") { Retire(); Result(id, 0); break; }
         if (action == "deauthorize") { if (auto current = Owner()) current->Deauthorize(); Result(id, 0); continue; }
-        if (action != "open" && action != "openLocal" && action != "session" && action != "authorize" && action != "reject") throw Failure(400);
+        if (action != "open" && action != "openLocal" && action != "prepareLocal" && action != "session" && action != "authorize" && action != "reject") throw Failure(400);
         { std::lock_guard lock(queue_mutex); if (commands.size() >= 8) throw Failure(429); commands.push_back(std::move(message)); }
         changed.notify_all();
       } catch (const Failure& error) { if (UUID(id)) Result(id, error.status); }
@@ -101,21 +102,24 @@ class Host {
       try {
         auto current = Owner();
         const auto action = message.at("action").get<std::string>();
-        if (action == "openLocal") {
+        if (action == "openLocal" || action == "prepareLocal") {
           const auto& profile = message.at("profile");
-          if (!profile.is_object() || profile.size() != 2 || !profile.contains("subject") || !profile.contains("session")) throw Failure(400);
+          if (!profile.is_object() || !profile.contains("subject") || !profile.contains("session") ||
+              profile.size() != (profile.contains("accountLabel") ? 3u : 2u)) throw Failure(400);
           const auto subject = profile.at("subject").get<std::string>();
           const auto binding = profile.at("session").get<std::string>();
+          const auto label = profile.value("accountLabel", std::string("UnlikeOtherAI"));
+          if (label.empty() || label.size() > 512) throw Failure(400);
           if (subject.empty() || subject.size() > 256 || binding.size() != 64 || !std::all_of(binding.begin(), binding.end(), [](char ch) {
             return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f');
           })) throw Failure(400);
           if (current) {
             if (current->subject() != subject || current->local_binding() != binding) throw Failure(401);
           } else {
-            current = std::make_shared<HostSession>(subject, binding, pipe, nonce);
+            current = std::make_shared<HostSession>(subject, binding, pipe, nonce, label);
             std::lock_guard lock(owner_mutex); if (retired) throw Failure(401); owner = current;
           }
-          std::lock_guard lock(queue_mutex); opens.push_back(id); continue;
+          std::lock_guard lock(queue_mutex); opens.push_back({id, action == "openLocal"}); continue;
         } else if (action == "reject") {
           const auto status = message.at("status").get<int>();
           if (status < 400 || status > 599) throw Failure(400);
@@ -130,7 +134,7 @@ class Host {
             { std::lock_guard lock(owner_mutex); if (retired) throw Failure(401); owner = current; }
           }
           if (retired) { current->Retire(); throw Failure(401); }
-          if (action == "open") { std::lock_guard lock(queue_mutex); opens.push_back(id); continue; }
+          if (action == "open") { std::lock_guard lock(queue_mutex); opens.push_back({id, true}); continue; }
         }
         Result(id, 0);
       } catch (const Failure& error) { Result(id, error.status); }
@@ -141,10 +145,17 @@ class Host {
   std::mutex queue_mutex, owner_mutex;
   std::condition_variable changed;
   std::deque<Json> commands;
-  std::deque<std::string> opens;
+  std::deque<OpenRequest> opens;
   std::shared_ptr<HostSession> owner;
   std::thread reader, account_worker;
 };
+
+bool PresentBrowser(HWND window) {
+  if (!IsWindow(window)) return false;
+  ShowWindow(window, IsIconic(window) ? SW_RESTORE : SW_SHOW);
+  SetForegroundWindow(window);
+  return IsWindowVisible(window) != FALSE;
+}
 
 LRESULT CALLBACK BrowserWindowMessage(HWND window, UINT message, WPARAM wparam, LPARAM lparam,
                                       UINT_PTR subclass, DWORD_PTR reference) {
@@ -163,7 +174,7 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
   LPWSTR* arguments = CommandLineToArgvW(GetCommandLineW(), &count);
   if (arguments) LocalFree(arguments);
   if (count != 1) return ERROR_INVALID_PARAMETER;
-  SetCurrentProcessExplicitAppUserModelID(L"com.unlikeotherai.nessie.desktop");
+  if (FAILED(SetCurrentProcessExplicitAppUserModelID(L"com.unlikeotherai.nessie.desktop"))) return ERROR_INVALID_DATA;
   auto pipe = std::make_shared<Pipe>();
   if (!pipe->valid()) return ERROR_ACCESS_DENIED;
   Host host(pipe);
@@ -176,7 +187,7 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
       if (message.message == WM_QUIT) { host.Retire(); break; }
       if (!browser || !browser->ProcessMessage(message)) { TranslateMessage(&message); DispatchMessageW(&message); }
     }
-    for (const auto& id : host.OpenRequests()) {
+    for (const auto& [id, present] : host.OpenRequests()) {
       if (host.retired) { host.Result(id, 401); continue; }
       try {
         if (!browser) {
@@ -184,7 +195,13 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
           if (!owner) throw Failure(401);
           ::kelpie::windows::BrowserConfiguration config;
           config.hosted = true;
+          config.local_control_enabled = false;
+          config.host_version = NESSIE_APP_VERSION;
           config.uoa_session = owner->Provider();
+          config.host_account_label = owner->account_label();
+          config.present_window = [&host, owner](HWND window) {
+            return !host.retired && owner->authorized() && PresentBrowser(window);
+          };
           config.profile_dir = Profile(owner->subject());
           config.profile_dir_overridden = true;
           config.port = 0; config.port_overridden = true;
@@ -192,14 +209,13 @@ int RunHost(HINSTANCE resources, HINSTANCE process, PWSTR, int show, void* sandb
           config.sandbox_info = sandbox;
           config.cef_process_instance = process;
           browser = std::make_unique<::kelpie::windows::BrowserSession>(resources, std::move(config));
-          if (!browser->Start(show)) { host.Retire(); throw Failure(503); }
+          if (!browser->Start(present ? show : SW_HIDE)) { host.Retire(); throw Failure(503); }
           if (!SetWindowSubclass(browser->window(), BrowserWindowMessage, 1, reinterpret_cast<DWORD_PTR>(browser.get()))) {
             host.Retire(); throw Failure(503);
           }
         }
         if (host.retired) { host.Result(id, 401); continue; }
-        ShowWindow(browser->window(), SW_RESTORE);
-        SetForegroundWindow(browser->window());
+        if (present && !PresentBrowser(browser->window())) throw Failure(503);
         host.Connected(id, browser->connection_installation_id());
         host.Result(id, 0);
       } catch (const Failure& error) { host.Result(id, error.status); }

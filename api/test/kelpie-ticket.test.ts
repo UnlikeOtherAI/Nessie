@@ -22,7 +22,7 @@ const deps = (body: unknown, status = 200) => ({ resolveHost: async () => ['8.8.
   }) as never })
 test('uses live UOA validation and pins exact issuer, resource, app and ticket expiry without profile fields', async () => {
   const result = await validateKelpieTicket('scoped-ticket', deps(active()), env)
-  assert.deepEqual(Object.keys(result).sort(), ['expiresAt', 'issuer', 'subject', 'ticketId'])
+  assert.deepEqual(Object.keys(result).sort(), ['expiresAt', 'issuer', 'source', 'subject', 'ticketId'])
   for (const bad of [ { ...active(), iss: 'https://other.example.test' }, { ...active(), aud: 'https://other.example.test' },
     { ...active(), app_id: 'other-app' }, { ...active(), exp: 1 }, { ...active(), active: false } ]) {
     await assert.rejects(validateKelpieTicket('scoped-ticket', deps(bad), env), /authentication failed/)

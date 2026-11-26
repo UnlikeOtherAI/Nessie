@@ -28,6 +28,10 @@ pub fn prepare(manifest: &Path) {
         Ok("x86_64") => "x86_64",
         _ => panic!("unsupported Apple browser architecture"),
     };
+    println!("cargo:rerun-if-env-changed=TAURI_CONFIG");
+    for config in ["tauri.conf.json", "tauri.appstore.conf.json"] {
+        println!("cargo:rerun-if-changed={}", manifest.join(config).display());
+    }
     println!(
         "cargo:rerun-if-changed={}",
         root.join("native/kelpie/apple").display()
@@ -46,6 +50,8 @@ pub fn prepare(manifest: &Path) {
             "Tuist.swift",
             ".swiftlint.yml",
             "scripts/build-apple-sdk.sh",
+            "scripts/prepare-macos-sdk-cef.sh",
+            "scripts/stage-macos-cef.sh",
         ],
     );
     println!(
@@ -58,6 +64,15 @@ pub fn prepare(manifest: &Path) {
         .arg(root.join("scripts/prepare-kelpie-apple.sh"))
         .arg(arch)
         .arg(&out)
+        .arg(
+            if std::env::var_os("CARGO_FEATURE_DIRECT_UPDATER").is_some()
+                && std::env::var_os("CARGO_FEATURE_APP_STORE").is_none()
+            {
+                "chromium"
+            } else {
+                "webkit"
+            },
+        )
         .current_dir(&root)
         .stdout(Stdio::from(output.try_clone().expect("clone build log")))
         .stderr(Stdio::from(output))
@@ -129,6 +144,8 @@ fn prepare_windows(manifest: &Path) {
     for file in [
         "native/kelpie/windows",
         "scripts/prepare-kelpie-windows.ps1",
+        "desktop/src-tauri/tauri.conf.json",
+        "desktop/src-tauri/icons/icon.ico",
         "desktop/scripts/sign-kelpie-windows.mjs",
     ] {
         println!("cargo:rerun-if-changed={}", root.join(file).display());
@@ -139,6 +156,7 @@ fn prepare_windows(manifest: &Path) {
             "core/windows",
             "core/native",
             "scripts/download-cef-windows.ps1",
+            "scripts/brand-bootstrap-windows.ps1",
             "LICENSE",
         ],
     );
@@ -146,6 +164,7 @@ fn prepare_windows(manifest: &Path) {
         "NESSIE_KELPIE_CEF_ROOT",
         "NESSIE_KELPIE_CEF_WRAPPER",
         "NESSIE_WINDOWS_SIGN_COMMAND",
+        "TAURI_CONFIG",
     ] {
         println!("cargo:rerun-if-env-changed={name}");
     }

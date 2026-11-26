@@ -62,6 +62,20 @@ try {
           ack(true)
         }
       } }
+      if (new URLSearchParams(location.search).has('desktop-standby')) {
+        window.__nessieDesktopPlatform = 'windows'
+        window.__nessieNativeKelpieStandby = { ...window.__nessieNativeKelpie }
+        window.__TAURI_INTERNALS__ = { invoke: async (command, args) => {
+          if (command !== 'desktop_kelpie') return
+          const message = args.message
+          window.__kelpieMessages.push(message)
+          if (message.action !== 'prepareLocal' && message.action !== 'openLocal') return
+          window.dispatchEvent(new CustomEvent('nessie:kelpie-host-request', { detail: {
+            protocolVersion: 1, nonce: message.nonce, requestId: message.requestId,
+            session: message.profile.session, action: 'connection', installationId: 'bbbbbbbb-0000-4000-8000-000000000088',
+          } }))
+        } }
+      }
     })
     const page = await context.newPage()
     const errors = []
@@ -221,6 +235,21 @@ try {
     assert.equal((await actions()).filter(value => value === 'openLocal').length, 1)
     await announce(clientId, 'dddddddd-0000-4000-8000-000000000001')
     assert.equal((await actions()).filter(value => value === 'openLocal').length, 1)
+    await load('?local-browser=1&desktop-standby=1')
+    await page.waitForFunction(() => window.__kelpieMessages.some(value => value.action === 'authorize'))
+    assert.equal((await actions()).includes('openLocal'), false)
+    await open.click()
+    await page.waitForFunction(() => window.__kelpieMessages.some(value => value.action === 'openLocal'))
+    const profiles = await page.evaluate(() => window.__kelpieMessages
+      .filter(value => value.profile).map(value => value.profile))
+    assert.deepEqual(profiles[0], profiles.at(-1))
+    assert.equal(profiles[0].accountLabel, 'Alex')
+    await page.evaluate(() => window.__kelpieFixture.person('replacement-person'))
+    await page.waitForFunction(() => window.__kelpieMessages.some(value =>
+      value.action === 'prepareLocal' && value.profile.subject === 'replacement-person-uoa'))
+    const replacement = await page.evaluate(() => window.__kelpieMessages.findLast(value => value.profile).profile)
+    assert.notEqual(replacement.session, profiles[0].session)
+    assert.equal(replacement.accountLabel, 'Robin')
     assert.deepEqual(errors, [])
     await context.close()
   }

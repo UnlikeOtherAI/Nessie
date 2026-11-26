@@ -21,7 +21,7 @@ export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDis
       </div> },
       { key: 'action', header: t('action'), headerSrOnly: true, width: '136px', compact: true,
         render: device => onSelect ? <button type="button" className="admin-button admin-button-secondary min-h-11 w-full"
-          style={{ minHeight: 44 }} disabled={device.status !== 'ready' || pending} aria-pressed={device.id === selectedId}
+          style={{ minHeight: 44 }} disabled={!['standby', 'ready'].includes(device.status) || pending} aria-pressed={device.id === selectedId}
           onClick={() => onSelect(device)} aria-label={t('useNamed', { name: device.label })}>
           {t(device.id === selectedId ? 'selected' : 'use')}
         </button> : onDisconnect ? <button type="button"

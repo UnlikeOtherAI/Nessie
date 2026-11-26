@@ -11,7 +11,7 @@ import type { RouteDeps } from './types.js'
 const Query = z.object({ threadId: z.string().uuid(), clientId: z.string().uuid() }).strict()
 
 export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: RouteDeps,
-  accessDeps: ResolveLiveEntitlementsDeps = {}): void => {
+  accessDeps: ResolveLiveEntitlementsDeps = { assuranceResolver: deps.uoaAssuranceResolver }): void => {
   const scopeFor = async (request: Parameters<RouteDeps['requireActorContext']>[0],
     reply: Parameters<RouteDeps['requireActorContext']>[1]) => {
     const actor = deps.requireActorContext(request, reply)

@@ -14,6 +14,7 @@ const Delta = z.number().finite().min(-10000).max(10000)
 /** One wire contract shared with native adapters. Arbitrary evaluation, cookie
  * access and account operations are deliberately absent from these inputs. */
 export const KelpieOperationInputSchema = z.discriminatedUnion('operation', [
+  z.object({ operation: z.literal('present'), input: EmptyInput }),
   z.object({ operation: z.literal('tabs'), input: EmptyInput }),
   z.object({ operation: z.literal('open'), input: UrlInput }),
   z.object({ operation: z.literal('navigate'), input: UrlInput }),

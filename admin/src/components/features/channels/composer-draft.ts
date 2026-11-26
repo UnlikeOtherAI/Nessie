@@ -152,6 +152,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       ...(wireframeContext.success ? { wireframeContext: wireframeContext.data } : {}),
       ...(z.string().uuid().safeParse(rawExtras.nativeBrowserClientId).success
         ? { nativeBrowserClientId: rawExtras.nativeBrowserClientId as string } : {}),
+      ...(z.string().uuid().safeParse(rawExtras.nativeBrowserInstallationId).success
+        ? { nativeBrowserInstallationId: rawExtras.nativeBrowserInstallationId as string } : {}),
       ...(z.string().uuid().safeParse(rawExtras.kelpieDeviceId).success
         ? { kelpieDeviceId: rawExtras.kelpieDeviceId as string } : {}),
     }

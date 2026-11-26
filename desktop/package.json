@@ -9,7 +9,7 @@
     "prepare:executor-menubar": "node scripts/prepare-executor-menubar.mjs",
     "prepare:executor-runtime": "node scripts/prepare-executor-runtime.mjs",
     "tauri:build": "pnpm prepare:executor-runtime && tauri build",
-    "tauri:build:direct": "pnpm prepare:executor-runtime && tauri build --features direct-updater --config src-tauri/tauri.direct-updater.conf.json",
+    "tauri:build:direct": "node scripts/build-direct.mjs",
     "tauri:build:embedded": "pnpm exec turbo run build --filter=@nessie/runtime && pnpm prepare:executor-runtime && node scripts/build-embedded-shell.mjs",
     "tauri:build:linux": "tauri build --bundles deb,appimage",
     "tauri:build:executor": "pnpm prepare:executor-runtime && node scripts/require-signing-team.mjs && pnpm prepare:executor-menubar && tauri build --config src-tauri/tauri.executor-menubar.conf.json",

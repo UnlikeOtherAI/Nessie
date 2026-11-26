@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open a browser on your own computer",
+  "changes": [
+    "Leave Nessie open and signed in on Mac or Windows to make its browser available to your agents. From another device, ask for the computer by name.",
+    "On Mac, choose Window → Open Browser to open Kelpie in a Nessie window."
+  ]
+}

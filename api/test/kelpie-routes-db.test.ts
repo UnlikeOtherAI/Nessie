@@ -15,17 +15,23 @@ dbTest('personal job summaries, reads and stop enforce requester, selected team 
   const f = await kelpieFixture(t)
   const externalOrgId = `uoa-org-${randomUUID()}`
   const externalTeamId = `uoa-team-${randomUUID()}`
+  const assuranceCredentialId = randomUUID()
   await f.prisma.organization.update({ where: { id: f.org.id }, data: { externalOrgId } })
   await f.prisma.team.update({ where: { id: f.team.id }, data: { externalOrgId, externalTeamId } })
   await f.prisma.productAccountLink.create({ data: { organizationId: f.org.id, userId: f.user.id,
     productSlug: 'nessie', status: 'linked', uoaSub: f.owner.subject, uoaTokenVersion: 1 } })
   let actor: AuthorizedActionContext = { ...f.input.resumeState.actorContext, actionContext: {
     ...f.input.resumeState.actorContext.actionContext,
-    uoaIdentity: { subject: f.owner.subject, organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 1 },
+    uoaIdentity: { subject: f.owner.subject, organizationId: externalOrgId,
+      teamId: externalTeamId, tokenVersion: 1, assuranceCredentialId },
   } }
   const app = Fastify()
   await app.register(websocket)
   registerKelpieRoutes(app, { prisma: f.prisma, encryptionKeyRing: f.ring,
+    uoaAssuranceResolver: async (scope: { assuranceCredentialId?: string }) => {
+      assert.equal(scope.assuranceCredentialId, assuranceCredentialId)
+      return 'fixture-person-assurance'
+    },
     requireActorContext: () => actor, requireUserActor: () => true } as unknown as RouteDeps,
   async () => undefined, () => true, {
     settings: { authBaseUrl: f.owner.issuer, clientSecret: 'test-only', sourceDomain: 'api.example.test',
