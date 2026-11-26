@@ -21,6 +21,9 @@
       "items": [
         "<strong>Värisi</strong> — edustaa sinua kaikkialla, missä tiimisi näytetään rinnakkain, kuten tiimin kalenterissa. Tallentuu napautuksella.",
         "<strong>Miten agentit puhuttelevat sinua</strong> — nimi tai puhuttelu, kuten Tom tai rouva Carter, yhdellä enintään 60 merkin rivillä. Napauta <strong>Tallenna</strong>. Jokainen sinulle työskentelevä agentti käyttää sitä."
+      ],
+      "after": [
+        "Nessie näyttää nimikirjaimesi, jos profiilikuvaasi ei voi ladata."
       ]
     },
     "calendar": {

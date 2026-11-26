@@ -21,6 +21,9 @@
       "items": [
         "<strong>Vaša barva</strong> — predstavlja vas povsod, kjer je ekipa prikazana drug ob drugem, na primer v koledarju ekipe. Shrani se, ko pritisnete.",
         "<strong>Kako vas nagovarjajo agenti</strong> — ime ali nagovor, na primer Tom ali gospa Carter, v eni vrstici z največ 60 znaki. Pritisnite <strong>Shrani</strong>. Uporablja ga vsak agent, ki dela za vas."
+      ],
+      "after": [
+        "Nessie prikaže vaše začetnice, če se profilna slika ne more naložiti."
       ]
     },
     "calendar": {

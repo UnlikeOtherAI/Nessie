@@ -21,6 +21,9 @@
       "items": [
         "<strong>Ihre Farbe</strong> — steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird, etwa im Kalender des Teams. Sie wird beim Klicken gespeichert.",
         "<strong>Wie Agenten Sie ansprechen</strong> — ein Name oder eine Anrede, etwa Tom oder Frau Carter, in einer Zeile mit bis zu 60 Zeichen. Klicken Sie auf <strong>Speichern</strong>. Jeder Agent, der für Sie arbeitet, verwendet sie."
+      ],
+      "after": [
+        "Nessie zeigt deine Initialen, wenn dein Profilbild nicht geladen werden kann."
       ]
     },
     "calendar": {

@@ -21,6 +21,9 @@
       "items": [
         "<strong>Az Ön színe</strong> — Önt jelöli mindenhol, ahol a csapat egymás mellett látható, például a csapat naptárában. Koppintáskor mentődik.",
         "<strong>Hogyan szólítják az ügynökök</strong> — név vagy megszólítás, például Tom vagy Carter asszony, egy legfeljebb 60 karakteres sorban. Koppintson a <strong>Mentés</strong> gombra. Minden Önnek dolgozó ügynök ezt használja."
+      ],
+      "after": [
+        "A Nessie a monogramodat jeleníti meg, ha a profilképed nem tölthető be."
       ]
     },
     "calendar": {

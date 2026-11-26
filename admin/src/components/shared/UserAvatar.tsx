@@ -4,7 +4,7 @@ import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
-import { identityInitials } from '../../lib/identity-shape'
+import { userAvatarInitials } from '../../lib/avatar'
 
 // Everything that can identify a picture for a user. Precedence: the picture
 // UnlikeOtherAI holds for them, then a locally uploaded attachment, then the
@@ -128,7 +128,7 @@ export const UserAvatar = ({
       background="var(--accent)"
       className={className}
       color="var(--on-accent)"
-      fallback={{ kind: 'initials', text: identityInitials(label) }}
+      fallback={{ kind: 'initials', text: userAvatarInitials(label) }}
       imageUrl={url}
       label={label}
       size={size}

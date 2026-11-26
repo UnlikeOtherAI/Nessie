@@ -21,6 +21,9 @@
       "items": [
         "<strong>Warna Anda</strong> — mewakili Anda di mana pun tim ditampilkan berdampingan, misalnya di kalender tim. Tersimpan saat Anda menekannya.",
         "<strong>Panggilan dari agen</strong> — nama atau sapaan, misalnya Tom atau Ibu Carter, dalam satu baris hingga 60 karakter. Tekan <strong>Simpan</strong>. Setiap agen yang bekerja untuk Anda memakainya."
+      ],
+      "after": [
+        "Nessie menampilkan inisial Anda jika foto profil tidak dapat dimuat."
       ]
     },
     "calendar": {

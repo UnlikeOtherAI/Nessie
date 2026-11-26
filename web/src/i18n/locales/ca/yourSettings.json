@@ -21,6 +21,9 @@
       "items": [
         "<strong>El teu color</strong> — et representa allà on el teu equip es mostra en paral·lel, com al calendari de l’equip. Es desa quan el prems.",
         "<strong>Com et diuen els agents</strong> — un nom o una forma de tractament, com ara Tom o la senyora Carter, en una línia de fins a 60 caràcters. Prem <strong>Desa</strong>. Tots els agents que treballen per a tu el fan servir."
+      ],
+      "after": [
+        "Nessie mostra les teves inicials si no es pot carregar la foto de perfil."
       ]
     },
     "calendar": {

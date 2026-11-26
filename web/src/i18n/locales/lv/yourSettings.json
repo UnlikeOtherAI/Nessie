@@ -21,6 +21,9 @@
       "items": [
         "<strong>Jūsu krāsa</strong> — apzīmē jūs visur, kur jūsu komanda redzama blakus, piemēram, komandas kalendārā. Saglabājas, kad nospiežat.",
         "<strong>Kā jūs uzrunā aģenti</strong> — vārds vai uzrunas forma, piemēram, Toms vai Kārtera kundze, vienā rindā līdz 60 rakstzīmēm. Nospiediet <strong>Saglabāt</strong>. To izmanto katrs aģents, kas jums strādā."
+      ],
+      "after": [
+        "Ja profila attēlu nevar ielādēt, Nessie rāda jūsu iniciāļus."
       ]
     },
     "calendar": {

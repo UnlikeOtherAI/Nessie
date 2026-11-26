@@ -21,6 +21,9 @@
       "items": [
         "<strong>Vaša boja</strong> — predstavlja vas svuda gde je tim prikazan jedan pored drugog, na primer u kalendaru tima. Čuva se kada pritisnete.",
         "<strong>Kako vam se agenti obraćaju</strong> — ime ili oblik obraćanja, na primer Tom ili gospođa Carter, u jednom redu do 60 znakova. Pritisnite <strong>Sačuvaj</strong>. Koristi ga svaki agent koji radi za vas."
+      ],
+      "after": [
+        "Nessie prikazuje vaše inicijale ako slika profila ne može da se učita."
       ]
     },
     "calendar": {
