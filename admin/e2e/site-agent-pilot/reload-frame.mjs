@@ -45,14 +45,14 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
   }
 
   for (const mode of ['Help', 'Assistant']) {
+    const modeParam = mode === 'Assistant' ? 'chat' : 'help'
     const selected = page.getByRole('tab', { name: mode, exact: true })
     if (!await selected.isVisible()) {
       await page.getByRole('button', { name: 'Assistant', exact: true }).click()
       await selected.waitFor()
     }
     await selected.click()
-    await page.waitForFunction((mode) => new URLSearchParams(location.search).get('assistant')
-      === (mode === 'Assistant' ? 'chat' : null), mode)
+    await page.waitForFunction((mode) => new URLSearchParams(location.search).get('assistant') === mode, modeParam)
     await page.reload()
     await heading.waitFor()
     await selected.waitFor()
@@ -70,11 +70,11 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     await assertFrameWaits(page)
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     assert.equal(await tabs.isVisible(), false, `${mode} drawer stays closed after reload`)
-    assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Assistant' ? 'chat' : null)
+    assert.equal(new URL(page.url()).searchParams.get('assistant'), modeParam)
     await openChatDoorway(page, { hasHelp: true, mode: null })
     await selected.waitFor()
     assert.equal(await selected.getAttribute('aria-selected'), 'true', `${mode} selection survives close and reopen`)
-    assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Assistant' ? 'chat' : null)
+    assert.equal(new URL(page.url()).searchParams.get('assistant'), modeParam)
   }
   await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
   const frame = await frameForPage(page)

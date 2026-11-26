@@ -25,8 +25,8 @@ export const verifyChatPresentation = async ({ page, frame, width, directory, se
   assert.equal(await field.inputValue(), '')
   assert.equal(await frame.locator('[data-site-agent-message="user"]').count(), 1)
   const bubbles = await frame.evaluate(() => {
-    const user = document.querySelector('[data-site-agent-message="user"] p')
-    const assistant = document.querySelector('[data-site-agent-message="assistant"] p')
+    const user = document.querySelector('[data-site-agent-message="user"] > [data-site-agent-message-body]')
+    const assistant = document.querySelector('[data-site-agent-message="assistant"] > [data-site-agent-message-body]')
     return { user: getComputedStyle(user).backgroundColor, assistant: getComputedStyle(assistant).backgroundColor,
       userRadius: parseFloat(getComputedStyle(user).borderTopLeftRadius),
       assistantRadius: parseFloat(getComputedStyle(assistant).borderTopRightRadius) }
