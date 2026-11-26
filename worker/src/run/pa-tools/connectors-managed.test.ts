@@ -26,6 +26,7 @@ const createContext = async (managed: boolean) => {
     channel: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     mcpServerInstance: {
+      findMany: async () => [],
       delete: async () => {
         mutations.instanceDelete += 1
         return {}
