@@ -100,8 +100,8 @@
       "reachesHeader": "Når",
       "rows": {
         "boardsRead": "Projekter, tavler og tickets, med deres kommentarer, filer, etiketter, typer og tjeklister",
-        "boardsWrite": "Oprettelse, redigering og flytning af tickets og alt, der hører til dem",
-        "documentsRead": "Vidensområder, dokumenter og spreadsheets",
+        "boardsWrite": "Oprettelse, redigering og flytning af tickets og alt, der hører til dem. Du kan også slette en sag i Nessie permanent.",
+        "documentsRead": "Vidensområder, dokumenter og spreadsheets. Bed om tabellerne i et projekt eller et celleområde i et regneark.",
         "documentsWrite": "Udarbejdelse og redigering af dem og anmodning om at publicere et",
         "clientsRead": "Kundeindbakken, kontakter, kontaktlister, nyhedsbreve og kontaktformularer",
         "clientsWrite": "Noter, tage, tildele og lukke samtaler, kontaktlister og forberedelse af nyhedsbreve",

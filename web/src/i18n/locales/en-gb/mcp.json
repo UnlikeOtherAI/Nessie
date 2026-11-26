@@ -361,8 +361,8 @@
       "reachesHeader": "Reaches",
       "rows": {
         "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
-        "boardsWrite": "Creating, editing and moving tickets, and everything on them",
-        "documentsRead": "Knowledge spaces, documents and spreadsheets",
+        "boardsWrite": "Creating, editing and moving tickets, and everything on them. You can also delete a Nessie ticket permanently.",
+        "documentsRead": "Knowledge spaces, documents and spreadsheets. Ask for tables by project or a range of spreadsheet cells.",
         "documentsWrite": "Drafting and editing them, and asking to publish one",
         "clientsRead": "The customer inbox, contacts, contact lists, newsletters and contact forms",
         "clientsWrite": "Notes, taking, assigning and closing conversations, contact lists and preparing newsletters",

@@ -1,7 +1,7 @@
 import { isSelectedTeam } from '@nessie/db'
 import {
   TABLE_COLUMN_KINDS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TableCreateToolInputSchema, TableImportMappingEntrySchema,
-  TableImportFileRequestSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema, type TableToolId,
+  TableImportFileRequestSchema, TableListToolInputSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema, type TableToolId,
 } from '@nessie/schemas'
 import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool, tableToolRefusals,
@@ -82,8 +82,8 @@ const tableTool = (
 export const tableTools = (): McpToolDefinition[] => [
   tableTool('nessie_table_list', 'List tables', 'table_list', 'read',
     'List the tables in the team\'s database: each table\'s key, name, description, number of rows and columns, '
-    + 'and who can see it. Start here. A team that has never made a table has none, and that is not an error.',
-    {}),
+    + 'and who can see it. Pass projectId from nessie_project_list to show only tables assigned to that project. Use a key with nessie_table_describe, then nessie_table_query.',
+    TableListToolInputSchema.shape),
   tableTool('nessie_table_describe', 'Describe a table', 'table_describe', 'read',
     'Describe one table without reading rows: every column\'s key, name, type, description and choices, the '
     + 'number of rows, the saved views and the limits. Call it before you query or write.',

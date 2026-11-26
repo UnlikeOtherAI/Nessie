@@ -100,8 +100,8 @@
       "reachesHeader": "Ajunge la",
       "rows": {
         "boardsRead": "Proiecte, panouri și tichete, cu comentariile, fișierele, etichetele, tipurile și listele de verificare ale lor",
-        "boardsWrite": "Crearea, editarea și mutarea tichetelor și tot ce ține de ele",
-        "documentsRead": "Spații de cunoștințe, documente și spreadsheet-uri",
+        "boardsWrite": "Crearea, editarea și mutarea tichetelor și tot ce ține de ele. Poți și să ștergi definitiv un tichet din Nessie.",
+        "documentsRead": "Spații de cunoștințe, documente și spreadsheet-uri. Cere tabelele unui proiect sau un interval de celule dintr-o foaie de calcul.",
         "documentsWrite": "Redactarea și editarea lor și cererea de publicare a unuia",
         "clientsRead": "Căsuța de intrare a clienților, contactele, listele de contacte, buletinele informative și formularele de contact",
         "clientsWrite": "Notă, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea buletinelor informative",

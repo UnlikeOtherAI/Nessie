@@ -100,8 +100,8 @@
       "reachesHeader": "Menjangkau",
       "rows": {
         "boardsRead": "Proyek, papan, dan tiket, beserta komentar, berkas, label, jenis, dan daftar periksanya",
-        "boardsWrite": "Membuat, mengedit, dan memindahkan tiket, serta semua yang ada di dalamnya",
-        "documentsRead": "Ruang pengetahuan, dokumen, dan spreadsheet",
+        "boardsWrite": "Membuat, mengedit, dan memindahkan tiket, serta semua yang ada di dalamnya. Anda juga dapat menghapus tiket Nessie secara permanen.",
+        "documentsRead": "Ruang pengetahuan, dokumen, dan spreadsheet. Minta daftar tabel untuk suatu proyek atau rentang sel dalam lembar kerja.",
         "documentsWrite": "Menyusun dan mengeditnya, dan meminta untuk menerbitkan satu dokumen",
         "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, buletin, dan formulir kontak",
         "clientsWrite": "Catatan, mengambil, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan buletin",

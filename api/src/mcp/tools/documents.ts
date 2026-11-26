@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { openMcpDocument } from './document-access.js'
+import { documentViewer, openMcpDocument } from './document-access.js'
 import { spaceCreateTool } from './document-spaces.js'
 
 /**
@@ -145,7 +145,8 @@ export const documentTools = (): McpToolDefinition[] => [
   },
   spaceCreateTool,
   {
-    description: 'List the documents in a knowledge space.',
+    description: 'List readable folders and documents in a space. Follow parentPageId and childPageIds for the folder tree. '
+      + 'Use nessie_sheet_describe for a spreadsheet and nessie_doc_get for a document or uploaded file.',
     inputSchema: { spaceId: z.string().uuid() },
     effect: 'read',
     title: 'List documents',
@@ -158,16 +159,16 @@ export const documentTools = (): McpToolDefinition[] => [
       const organizationId = context.actorContext.tenant.organizationId
       const spaceId = input.spaceId as string
       const space = await access.provider.getSpace(organizationId, spaceId)
-      const viewer = await access.buildViewer(context.actorContext)
+      const { viewer, error } = await documentViewer(context, access)
+      if (!viewer) return { error }
       if (!space || !canReadSpace(space, viewer)) return SPACE_UNREACHABLE
 
-      return {
-        pages: await access.provider.listPages({
-          disclosureViewer: access.buildDisclosureViewer(viewer) ?? undefined,
-          organizationId,
-          spaceId,
-        }),
-      }
+      const pages = await access.provider.listPages({
+        disclosureViewer: access.buildDisclosureViewer(viewer) ?? undefined,
+        organizationId,
+        spaceId,
+      })
+      return { pages: await access.filterReadablePages(viewer, pages) }
     },
   },
   {

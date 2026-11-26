@@ -3,11 +3,14 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, type SpaceViewer } from '@nessie/knowledge'
-import { attributionFromActorContext } from '@nessie/runtime'
+import { createNativeKnowledgeProvider, type KnowledgePageRecord, type SpaceViewer } from '@nessie/knowledge'
+import { attributionFromActorContext, consumeActorHumanAuthority, type HumanAuthorityAdmission,
+  type HumanAuthorityDecision, type HumanAuthorityReceipt } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, starterWireframe } from '@nessie/schemas'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { openPage } from '../src/mcp/tools/spreadsheet-access.js'
+import { documentTools } from '../src/mcp/tools/documents.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { memoryFileService } from './support/memory-file-service.js'
@@ -146,4 +149,55 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
     await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.$disconnect()
   }
+})
+
+test('document list and read carry the selected team proof and enforce the same version disclosure', async () => {
+  const userId = 'person'
+  const organizationId = 'organization'
+  const teamId = 'selected-team'
+  const identity = { subject: 'person', organizationId: 'uoa-org', teamId: 'uoa-selected', tokenVersion: 1 }
+  const receipt = {} as HumanAuthorityReceipt
+  let decision: HumanAuthorityDecision = { status: 'allowed', recheckBy: null,
+    entitlements: { kind: 'uoa', organizationId, userId, organizationRole: 'member', teamIds: [teamId],
+      teamRoles: { [identity.teamId]: 'member' } } }
+  const authority: HumanAuthorityAdmission = Object.assign(async () => decision, {
+    prepare: async (scope: Parameters<HumanAuthorityAdmission>[0]) => {
+      assert.deepEqual(scope, { organizationId, teamId, userId, uoaIdentity: identity })
+      return { decision, receipt }
+    },
+    consume: async (_db: unknown, _scope: unknown, presented: HumanAuthorityReceipt) => {
+      assert.equal(presented, receipt)
+      return decision
+    },
+  })
+  const page = { id: 'file', spaceId: 'space', kind: 'file' } as KnowledgePageRecord
+  const hidden = { ...page, id: 'restricted' }
+  const sheet: KnowledgePageRecord = { ...page, id: 'sheet', kind: 'spreadsheet' }
+  const pages = [page, sheet, hidden]
+  const context = {
+    actorContext: { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
+      actionContext: { uoaIdentity: identity } },
+    humanAuthority: authority, scopes: ['documents_read'], prisma: {},
+    checkPolicy: async () => ({ allowed: true }),
+    knowledge: {
+      provider: { getSpace: async () => ({}), getPage: async (_org: string, id: string) => pages.find(row => row.id === id),
+        listPages: async () => pages },
+      buildViewer: async (actor: McpToolContext['actorContext']) => {
+        const proof = await consumeActorHumanAuthority(context.prisma, actor)
+        assert.equal(proof.status, 'allowed')
+        return { bypass: true }
+      },
+      buildDisclosureViewer: () => null,
+      filterReadablePages: async (_viewer: SpaceViewer, pages: KnowledgePageRecord[]) => pages.filter(row => row.id !== hidden.id),
+    },
+  } as unknown as McpToolContext
+  const list = documentTools().find(tool => tool.name === 'nessie_doc_list')!
+  const read = documentTools().find(tool => tool.name === 'nessie_doc_get')!
+  assert.deepEqual(await list.run(context, { spaceId: 'space' }), { pages: [page, sheet] })
+  assert.deepEqual(await openPage(context, sheet.id, 'read'), { page: sheet })
+  assert.equal((await read.run(context, { pageId: page.id }) as { page: KnowledgePageRecord }).page, page)
+  assert.ok('error' in (await read.run(context, { pageId: hidden.id }) as object))
+  decision = { status: 'denied', interactionRequired: true }
+  assert.ok('error' in (await list.run(context, { spaceId: 'space' }) as object))
+  assert.ok('error' in (await read.run(context, { pageId: page.id }) as object))
 })

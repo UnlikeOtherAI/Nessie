@@ -100,8 +100,8 @@
       "reachesHeader": "Elér",
       "rows": {
         "boardsRead": "Projektek, táblák és jegyek a megjegyzéseikkel, fájljaikkal, címkéikkel, típusaikkal és ellenőrzőlistáikkal",
-        "boardsWrite": "Jegyek létrehozása, szerkesztése és áthelyezése, és minden rajtuk lévő",
-        "documentsRead": "Tudásterek, dokumentumok és spreadsheetek",
+        "boardsWrite": "Jegyek létrehozása, szerkesztése és áthelyezése, és minden rajtuk lévő. A Nessie-jegyek véglegesen is törölhetők.",
+        "documentsRead": "Tudásterek, dokumentumok és spreadsheetek. Kérje egy projekt tábláinak listáját vagy egy munkalap cellatartományát.",
         "documentsWrite": "Piszkozatok írása és szerkesztése, valamint közzétételi kérés",
         "clientsRead": "Az ügyfél-postafiók, a kapcsolatok, a kapcsolattartási listák, a hírlevelek és a kapcsolatfelvételi űrlapok",
         "clientsWrite": "Jegyzetek, beszélgetések átvétele, hozzárendelése és lezárása, kapcsolattartási listák, és hírlevelek előkészítése",

@@ -904,7 +904,7 @@
       },
       "boards_write": {
         "label": "Modificar tableros",
-        "detail": "Crear y editar tareas, y moverlas entre columnas."
+        "detail": "Crear y editar tareas, y moverlas entre columnas. También puedes eliminar definitivamente un ticket de Nessie."
       },
       "documents_read": {
         "label": "Leer documentos",

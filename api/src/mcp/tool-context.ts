@@ -149,6 +149,7 @@ export type McpToolContext = {
 
 /** The parts of a task record these tools read. */
 export type TaskWithOrigin = {
+  runId?: string | null
   commentCount?: number
   externalLink: { externalUrl: string; provider: string; writeMode: string } | null
   id: string
