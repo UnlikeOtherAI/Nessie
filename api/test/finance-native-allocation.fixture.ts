@@ -2,15 +2,12 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
 import { FinanceDraftContentSchema, FinanceNativeSettlementRecordSchema, FinanceNativeAssociationRemapSchema,
   type FinanceNativeAllocationSource, type FinanceClientRef } from '@nessie/schemas'
-import { FinanceNativeCreditCommitSchema, FinanceNativeInvoiceCommitSchema } from '@nessie/schemas/finance-native-operations'
-import { FinanceNativeIssueRuleInputSchema, FINANCE_NATIVE_ISSUER_RULESETS } from '@nessie/schemas/finance-native-rules'
+import { FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
+import { FinanceNativeIssueRuleInputSchema } from '@nessie/schemas/finance-native-rules'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
 import { draftEntered } from './finance-drafts-fixture.js'
 import { createFinanceNativeReadService } from '../src/services/finance-native-read/index.js'
-import { createFinanceNativeSeries, executeFinanceNativeMutation,
-  prepareFinanceNativeCorrectionEvidence, prepareFinanceNativeIssueEvidence,
-  readFinanceNativeCorrectionState, financeNativeRuleContext,
-  persistFinanceNativeDocumentEvidence } from '../src/services/finance-native-core/index.js'
+import { createFinanceNativeSeries, executeFinanceNativeMutation } from '../src/services/finance-native-core/index.js'
 import { allocateFinanceNativeSource, reverseFinanceNativeAllocation,
   recordFinanceNativeRefund } from '../src/services/finance-native-allocation/index.js'
 
@@ -42,45 +39,7 @@ export async function createFinanceNativeAllocationFixture() {
       expectedDraftHash: event.contentHash, issuer: f.configuration.reference, seriesId: f.series.seriesId,
       facts: { ...f.facts, supplyDate: '2026-01-05', taxPointDate: '2026-01-05',
         plannedAvailabilityDate: '2026-01-05', vatPeriodEnd: '2026-01-31' } }
-    return executeFinanceNativeMutation(f.prisma, f.actor, command, { schema: FinanceNativeInvoiceCommitSchema,
-      action: 'invoice.issue', prepare: async (context, parsed) => {
-        const draft = await context.tx.financeDraft.findFirstOrThrow({ where: { id: parsed.draftId,
-          organizationId: f.org.id, teamId: f.team.id, revision: 1 } })
-        const id = randomUUID()
-        const evidence = await prepareFinanceNativeIssueEvidence(context, id, { contractVersion: 1,
-          context: financeNativeRuleContext(context), issuer: f.configuration, draft: draft.content,
-          calculation: draft.preview, facts: parsed.facts, numbering: { seriesId: f.series.seriesId,
-            issuerId: f.issuerId, policy: f.series.numberingPolicy } })
-        if (evidence.rules.kind !== 'invoice') throw Error('Expected retained invoice evidence')
-        const input = evidence.rules.input, calculation = input.calculation
-        const rule = FINANCE_NATIVE_ISSUER_RULESETS.find(rule => rule.issuingCountryCode === 'GB')!
-        return { resultId: id, apply: async () => {
-          await context.tx.financeNativeDocument.create({ data: { id, ledgerId: f.ledgerId,
-            issuerId: f.issuerId, issuerVersion: 1, kind: 'invoice', seriesId: f.series.seriesId,
-            sourceDraftId: parsed.draftId, sourceDraftRevision: 1,
-            debtorBindingId: input.draft.billTo.reference.authorityBindingId,
-            economicDebtor: input.draft.billTo.reference as Prisma.InputJsonValue,
-            issueDate: new Date(input.facts.supplyDate + 'T00:00:00Z'), dueDate: new Date('2026-01-19T00:00:00Z'),
-            currency: calculation.currency, netAmount: calculation.netAmount, taxAmount: calculation.taxAmount,
-            grossAmount: calculation.grossAmount, content: input.draft as Prisma.InputJsonValue,
-            calculation: calculation as Prisma.InputJsonValue, policies: { ruleset: rule.reference,
-              tax: rule.taxPolicy, rounding: rule.roundingPolicy, numbering: rule.numberingPolicy,
-              correction: rule.correctionPolicy, retention: rule.retentionPolicy } as Prisma.InputJsonValue,
-            evidenceHash: evidence.evidenceHash, operationId: context.operationId } })
-          for (const line of calculation.lines) {
-            await context.tx.financeNativeDocumentComponent.create({ data: { ledgerId: f.ledgerId,
-              documentId: id, lineId: line.lineId, kind: 'net', componentId: '', amount: line.netAmount } })
-            for (const tax of line.taxComponents) await context.tx.financeNativeDocumentComponent.create({ data: {
-              ledgerId: f.ledgerId, documentId: id, lineId: line.lineId, kind: 'tax',
-              componentId: tax.componentId, amount: tax.amount } })
-          }
-          await context.tx.financeNativeAssociation.create({ data: { id: randomUUID(), ledgerId: f.ledgerId,
-            documentId: id, revision: 1, bindingId: input.draft.billTo.reference.authorityBindingId,
-            client: input.draft.billTo.reference as Prisma.InputJsonValue,
-            reason: 'Accepted issue association', operationId: context.operationId } })
-          await persistFinanceNativeDocumentEvidence(context, evidence)
-        } }
-      } })
+    return f.finalized('invoice',command)
   }
   const settlement = async (amount = '150.00', debtor: FinanceClientRef = f.reference, currency = 'GBP') => {
     const input = FinanceNativeSettlementRecordSchema.parse({ ...base(), settlementId: randomUUID(),
@@ -109,7 +68,7 @@ export async function createFinanceNativeAllocationFixture() {
       prefix: 'C/' + randomUUID().slice(0, 8).toUpperCase() + '/', kind: 'credit' as const }
     await createFinanceNativeSeries(f.prisma, f.actor, series)
     const lastCredit = await f.prisma.financeNativeEvent.findFirst({ where: { ledgerId: f.ledgerId,
-      kind: 'credit.issue', operation: { document: { originalInvoiceId } } }, orderBy: { sequence: 'desc' } })
+      kind: 'credit.issue', operation: { legalFinalization: { document: { originalInvoiceId } } } }, orderBy: { sequence: 'desc' } })
     const input = FinanceNativeCreditCommitSchema.parse({ ...base(), originalInvoiceId,
       expectedCorrectionSequence: lastCredit?.sequence.toString() ?? '0', issuer: f.configuration.reference, seriesId: series.seriesId,
       issueDate: '2026-01-06', reason: 'Agreed full price reduction', correction: {
@@ -118,45 +77,7 @@ export async function createFinanceNativeAllocationFixture() {
         retentionExtensionThrough: null, legalHold: false },
       lines: originalInput.calculation.lines.map(line => ({ lineId: line.lineId,
         netAmount: line.netAmount, quantity: '1' })) })
-    const result = await executeFinanceNativeMutation(f.prisma, f.actor, input, {
-      schema: FinanceNativeCreditCommitSchema, action: 'credit.issue', prepare: async (context, command) => {
-        const id = randomUUID()
-        const evidence = await prepareFinanceNativeCorrectionEvidence(context, id, { contractVersion: 1,
-          context: financeNativeRuleContext(context), original: originalInput,
-          originalDocument: { id: original.id, revision: 1, number: original.number, issueDate: '2026-01-05' },
-          ...command.correction, reason: command.reason, issueDate: command.issueDate, lines: command.lines,
-          priorCredits: await readFinanceNativeCorrectionState(context, original.id),
-          numbering: { seriesId: series.seriesId, issuerId: f.issuerId, policy: series.numberingPolicy } })
-        if (evidence.rules.kind !== 'credit') throw Error('Expected retained credit evidence')
-        const result = evidence.rules.result
-        const calculation = { ...originalInput.calculation, lines: result.lines, netAmount: result.netAmount,
-          taxAmount: result.taxAmount, grossAmount: result.grossAmount }
-        const content = { ...originalInput.draft, issueDate: draftEntered(command.issueDate) }
-        return { resultId: id, apply: async () => {
-          await context.tx.financeNativeDocument.create({ data: { id, ledgerId: f.ledgerId, issuerId: f.issuerId,
-            issuerVersion: 1, kind: 'credit', seriesId: series.seriesId, originalInvoiceId: original.id,
-            reason: command.reason, debtorBindingId: f.reference.authorityBindingId,
-            economicDebtor: original.economicDebtor as Prisma.InputJsonValue,
-            issueDate: new Date(command.issueDate + 'T00:00:00Z'), dueDate: original.dueDate,
-            currency: calculation.currency, netAmount: calculation.netAmount, taxAmount: calculation.taxAmount,
-            grossAmount: calculation.grossAmount, content: content as Prisma.InputJsonValue,
-            calculation: calculation as Prisma.InputJsonValue, policies: original.policies as Prisma.InputJsonValue,
-            evidenceHash: evidence.evidenceHash, operationId: context.operationId } })
-          for (const line of calculation.lines) {
-            await context.tx.financeNativeDocumentComponent.create({ data: { ledgerId: f.ledgerId,
-              documentId: id, lineId: line.lineId, kind: 'net', componentId: '', amount: line.netAmount } })
-            for (const tax of line.taxComponents) await context.tx.financeNativeDocumentComponent.create({ data: {
-              ledgerId: f.ledgerId, documentId: id, lineId: line.lineId, kind: 'tax',
-              componentId: tax.componentId, amount: tax.amount } })
-          }
-          await context.tx.financeNativeAssociation.create({ data: { id: randomUUID(), ledgerId: f.ledgerId,
-            documentId: id, revision: 1, bindingId: f.reference.authorityBindingId,
-            client: original.economicDebtor as Prisma.InputJsonValue,
-            reason: 'Original economic debtor', operationId: context.operationId } })
-          await persistFinanceNativeDocumentEvidence(context, evidence)
-        } }
-      },
-    })
+    const result = await f.finalized('credit', input)
     return { source: { kind: 'credit' as const, creditId: result.receipt.resultId }, result }
   }
   const remap = async (documentId: string, target: FinanceClientRef) => {

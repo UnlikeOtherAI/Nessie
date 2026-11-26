@@ -26,8 +26,8 @@ export type FinanceNativeArtifactFormat = 'pdf' | 'html'
 export type FinanceNativeArtifactFailure = 'invalid_request' | 'not_found' | 'source_unavailable'
   | 'input_collision' | 'render_failed' | 'storage_unavailable' | 'integrity_failed' | 'range_not_satisfiable'
 export class FinanceNativeArtifactError extends Error {
-  constructor(readonly code: FinanceNativeArtifactFailure) {
-    super('FINANCE_NATIVE_ARTIFACT_' + code.toUpperCase()); this.name = 'FinanceNativeArtifactError'
+  constructor(readonly code: FinanceNativeArtifactFailure, cause?: unknown) {
+    super('FINANCE_NATIVE_ARTIFACT_' + code.toUpperCase(), { cause }); this.name = 'FinanceNativeArtifactError'
   }
 }
 export const refuseArtifact = (code: FinanceNativeArtifactFailure): never => {

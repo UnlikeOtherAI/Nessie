@@ -17,7 +17,8 @@ export const createFinanceNativeAssociationFixture = async () => {
   await f.initialize()
   await f.grant({ resourceType: 'finance_invoice', action: 'create' })
   const assign = await f.grant({ resourceType: 'finance_invoice', action: 'assign' })
-  const issued = await f.issue((await f.saveDraft()).command)
+  await f.grant({ resourceType: 'finance_invoice', action: 'view' })
+  const issued = await f.finalized('invoice', (await f.saveDraft()).command)
   const documentId = issued.receipt.resultId
   const runtime = { crm: f.serviceDeps }
   const review = (revision = 1, recordId = 'record-2', id = documentId) => prepareFinanceNativeAssociationReview(

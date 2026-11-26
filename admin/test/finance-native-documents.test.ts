@@ -12,6 +12,10 @@ test('native financial formatting preserves values beyond Number precision and e
     '9,007,199,254,740,993.01 GBP')
   assert.equal(nativeDocumentMoney({ currency: 'CZK', amount: '1234.5' }, 'de'), '1.234,50 CZK')
   assert.equal(nativeDocumentMoney({ currency: 'JPY', amount: '1234' }, 'en-GB'), '1,234 JPY')
+  assert.equal(nativeDocumentMoney({ currency: 'GBP', amount: '-0.01' }, 'en-GB'), '-0.01 GBP')
+  assert.equal(nativeDocumentMoney({ currency: 'KWD', amount: '-0.1' }, 'ar-EG'), '\u061c-٠٫١٠٠ KWD')
+  assert.equal(nativeDocumentMoney({ currency: 'USD', amount: '9007199254740993.09' }, 'fa-IR'),
+    '۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۳٫۰۹ USD')
 })
 test('cold document links retain all independent history boundaries', () => {
   const f = makeNativeDocumentsFixture()

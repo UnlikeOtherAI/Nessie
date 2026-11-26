@@ -182,19 +182,25 @@ dbTest('committed receipts, operation readback and event pages retain original I
   assert.deepEqual(operation.receipt, receipt.receipt)
   assert.equal((await n.reads.getReceipt(n.actor, { snapshot: { ...n.snapshot,
     throughSequence: (BigInt(a.receipt.sequence) - 1n).toString() }, key: a.receipt.key })).receipt, null)
-  const first = await n.reads.listEvents(n.actor, { snapshot: n.snapshot, limit: 2 })
-  assert.equal(first.page.coverage, 'page'); assert.ok(first.nextCursor)
-  const second = await n.reads.listEvents(n.actor, { snapshot: n.snapshot, limit: 2, cursor: first.nextCursor })
-  assert.equal(second.page.coverage, 'exhausted')
-  assert.deepEqual([...first.page.events, ...second.page.events].map(event => event.sequence), ['1', '2', '3', '4'])
-  assert.equal(second.page.events.at(-1)?.operationId, a.receipt.id)
+  let page = await n.reads.listEvents(n.actor, { snapshot: n.snapshot, limit: 2 })
+  assert.equal(page.page.coverage, 'page')
+  const events = [...page.page.events]
+  while (page.nextCursor) {
+    page = await n.reads.listEvents(n.actor, { snapshot: n.snapshot, limit: 2, cursor: page.nextCursor })
+    events.push(...page.page.events)
+  }
+  assert.equal(page.page.coverage, 'exhausted')
+  assert.deepEqual(events.map(event => event.kind), ['issuer.configure', 'series.create', 'series.create',
+    'invoice.prepare','invoice.availability.record','invoice.issue'])
+  assert.deepEqual(events.map(event => event.sequence), events.map((_, i) => String(i + 1)))
+  assert.equal(events.at(-1)?.operationId, a.receipt.id)
   const zero = await n.reads.listEvents(n.actor, { snapshot: { ...n.snapshot, throughSequence: '0' } })
   assert.deepEqual(zero.page.events, [])
   await assert.rejects(n.reads.listEvents(n.actor, { snapshot: { ...n.snapshot,
     throughSequence: '9223372036854775807' } }), { code: 'invalid_boundary' })
 })
 
-dbTest('schedule adapter reuses recorded history and exact currencies but withholds missing dispute coverage', async t => {
+dbTest('schedule adapter reuses recorded history and exact currencies with recorded-only dispute coverage', async t => {
   const n = await nativeReadFixture(t, false), a = await n.invoice(), payment = await n.settlement()
   const allocation = await n.allocate(a.id, payment.id, '50.00')
   await n.invoice(['100.00', '0.00', '100.00'], 'record-2', 'EUR')
@@ -210,15 +216,17 @@ dbTest('schedule adapter reuses recorded history and exact currencies but withho
   assert.equal(read.output.inputDigest, replay.output.inputDigest)
   assert.equal(read.input.events.filter(event => event.kind === 'payment').length, 1)
   assert.equal(read.input.events.some(event => event.eventId.startsWith(allocation.receipt.id)), true)
-  assert.equal(read.input.events.some(event => event.kind === 'dispute'), false)
-  assert.equal(read.input.sources[0]?.components.dispute.state, 'unavailable')
+  assert.equal(read.input.events.filter(event => event.kind === 'dispute').length, 2)
+  assert.equal(read.input.sources[0]?.components.dispute.state, 'complete')
+  assert.equal(read.disputePrefix?.coverage.externalDisputes, 'not_assessed')
+  assert.equal(read.disputePrefix?.coverage.unrecordedDisputes, 'not_assessed')
   assert.deepEqual(read.input.events.filter(event => event.kind === 'principal').map(event => event.gross.currency).sort(),
     ['EUR', 'GBP'])
-  assert.equal(read.output.reconciliation.state, 'incomplete')
-  assert.equal(read.output.reconciliation.currencies, null)
-  assert.equal(read.output.state, 'unavailable')
-  assert.deepEqual(read.unavailableComponents, ['native_dispute_history'])
-  assert.ok(read.output.contributions.every(value => value.outstanding === null))
+  assert.equal(read.output.reconciliation.state, 'exact')
+  assert.equal(read.output.state, 'complete')
+  assert.deepEqual(read.unavailableComponents, [])
+  assert.deepEqual(read.output.reconciliation.currencies?.map(value => value.outstanding),
+    [{ currency: 'EUR', amount: '100.00' }, { currency: 'GBP', amount: '50.00' }])
   await assert.rejects(n.reads.getSchedule(n.actor, { ...request,
     calendar: { ...request.calendar, tzdbVersion: 'unavailable-fixture-version' } }, calendar),
   { code: 'source_unavailable' })

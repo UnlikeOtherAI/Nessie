@@ -1,4 +1,4 @@
-import { draftStateLabels } from './labels'
+import { draftStateLabels } from '../../../../facades/finance-drafts/labels'
 import { FinanceClientFailureStateSchema } from '@nessie/schemas'
 import { FinanceClientState } from '../live/FinanceClientState'
 import { useTranslation } from 'react-i18next'

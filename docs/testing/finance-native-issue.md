@@ -1,5 +1,18 @@
 # Native invoice review and issue admission
 
+From a saved invoice draft, review fixes the draft revision and content hash, issuer configuration version, series and commercial facts. The review has no financial effect.
+
+`prepareNumberedFinanceInvoice(db, actor, command, { crm, files, authority })` resolves each commercial party with the original actor and checks the saved draft again under the team and ledger locks. It commits one `invoice.prepare` receipt along with the number, components, bill-to association, country evidence, retained file pins and reviewed command. Replaying the original key returns that receipt. A second key cannot number the same draft again.
+
+The current writer can freeze human-entered values and supported file-backed values. A draft with a CRM-derived field requires a provider that can preserve field authorization through commit. The writer refuses that preparation. All commercial parties still require live CRM access.
+
+The invoice enters receivables when the legal finalizer records an `invoice.issue` event for that numbered document. Its effective time comes from the selected availability evidence. Preparation, rendering and recording planned availability leave the balance unchanged. [Legal finalization](finance-native-legal.md)
+
+<details>
+<summary>Archived qualification of the original source package</summary>
+
+The following notes describe the source package before integration of the numbered document lifecycle.
+
 This source implements the saved-draft admission and original-key recovery path.
 New legal invoice issue remains unavailable at the pinned base. A supported country
 result is prepared commercial content; it does not prove customer availability,
@@ -193,3 +206,5 @@ SSH, live issuance or release workload ran. The parent must verify the actual
 integrated revision on Maxis, preserve earlier failed candidate history and
 exercise the eventual real saved-draft entry/recovery flow before enabling it.
 No UI changed, so no screenshot or native-app build is claimed.
+
+</details>

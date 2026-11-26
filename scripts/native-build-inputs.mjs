@@ -1,6 +1,5 @@
 // Native CI runs before dependency installation. Read pnpm's v9 lockfile
 // sections directly so the gate needs only Node and the checked-out source.
-import { posix } from 'node:path';
 import { EXECUTOR_DEVELOPMENT_ONLY_DEPENDENCIES, lockDependencySnapshot }
   from '../executor/scripts/native-lockfile.mjs';
 
@@ -16,23 +15,29 @@ const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/ma
   'native/kelpie/.swiftlint.yml', 'scripts/prepare-kelpie-apple.sh',
   'desktop/src-tauri/src/kelpie/apple.rs', '.github/actions/setup-kelpie-apple/'];
 const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
-// These browser contracts are consumed by web/admin and API, never by the
-// executor or desktop runtime. The regression gate checks that boundary.
-const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
-  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
-  'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
-  'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/github-ci.ts',
-  'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts',
-  'packages/schemas/src/comms-saved-reply-import.ts',
+// The native input regression gate checks that these exact contracts remain
+// within admin, web and their server code.
+export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
+  'site-agent-routes', 'site-agent-chat', 'landing-teams', 'clients-profile-model',
+  'crm-journal', 'crm-record-watch', 'github-ci', 'sentry-webhooks', 'billing-access',
+  'comms-saved-reply-import', 'finance-issuer', 'finance-capabilities', 'finance-money',
+  'finance-clients', 'finance-schedule', 'finance-books', 'finance-drafts', 'finance-draft-evidence',
+  'finance-forecast-admission', 'finance-cash', 'finance-native-ledger',
+  'finance-native-ledger-documents', 'finance-native-ledger-settlements', 'finance-native-rules',
+  'finance-native-operations', 'finance-native-agent', 'finance-native-disputes',
+  'finance-native-legal', 'finance-native-read', 'finance-native-settlement',
+  'finance-native-setup', 'finance-native-source', 'finance-native-transport',
+]);
+const SERVER_ADMIN_SCHEMA_FILES = new Set([...SERVER_ADMIN_SCHEMA_MODULES]
+  .map(name => `packages/schemas/src/${name}.ts`));
 
-  'packages/schemas/src/finance-issuer.ts',
-  'packages/schemas/src/finance-capabilities.ts', 'packages/schemas/src/finance-money.ts',
-  'packages/schemas/src/finance-clients.ts', 'packages/schemas/src/finance-schedule.ts',
-  'packages/schemas/src/finance-books.ts', 'packages/schemas/src/finance-drafts.ts', 'packages/schemas/src/finance-draft-evidence.ts',
-  'packages/schemas/src/finance-forecast-admission.ts', 'packages/schemas/src/finance-native-ledger.ts',
-  'packages/schemas/src/finance-native-ledger-documents.ts', 'packages/schemas/src/finance-native-ledger-settlements.ts',
-  'packages/schemas/src/finance-native-rules.ts', 'packages/schemas/src/finance-native-operations.ts'];
-const SERVER_ADMIN_SCHEMA_SUBPATHS = new Set(['./finance-money', './finance-schedule', './finance-native-rules', './finance-native-operations']);
+function isServerAdminSchemaExport(path, conditions) {
+  const name = path.slice(2);
+  return path.startsWith('./') && SERVER_ADMIN_SCHEMA_MODULES.has(name)
+    && conditions && Object.keys(conditions).length === 2
+    && conditions.types === `./src/${name}.ts`
+    && conditions.default === `./dist/${name}.js`;
+}
 
 const normalized = (text) => text.split(/\r?\n/).filter((line) => line.trim()
   && !line.trimStart().startsWith('#')).join('\n');
@@ -78,7 +83,7 @@ function packageBuildFields(source, file, platform) {
   if (file === 'packages/schemas/package.json' && fields.exports
     && typeof fields.exports === 'object' && !Array.isArray(fields.exports)) {
     fields.exports = Object.fromEntries(Object.entries(fields.exports)
-      .filter(([name]) => !SERVER_ADMIN_SCHEMA_SUBPATHS.has(name)));
+      .filter(([path, conditions]) => !isServerAdminSchemaExport(path, conditions)));
   }
   if (file === 'executor/package.json' && fields.devDependencies) {
     fields.devDependencies = Object.fromEntries(Object.entries(fields.devDependencies)
@@ -133,8 +138,7 @@ export function nativeConfigurationChanged(file, before, after, platform = 'wind
 // A barrel export alone does not make an excluded browser contract a native input.
 function nativeSchemaIndexChanged(before, after) {
   if (before == null || after == null) return true;
-  const browserExports = new Set(SERVER_ADMIN_SCHEMA_FILES.map(file =>
-    `export * from './${posix.basename(file, '.ts')}.js'`));
+  const browserExports = new Set([...SERVER_ADMIN_SCHEMA_MODULES].map(name => `export * from './${name}.js'`));
   const nativeLines = source => source.split(/\r?\n/).map(line => line.trim().replace(/;$/, ''))
     .filter(line => line && !browserExports.has(line)).join('\n');
   return nativeLines(before) !== nativeLines(after);
@@ -146,7 +150,7 @@ export function filterNativeInputs(files, readBefore, readAfter, platform = 'win
   return files.filter((file) => {
     if (isTurboConfiguration(file) || isNativeDocumentation(file) || isOtherPlatformInput(file, platform)) return false;
     if (['executor/scripts/native-lockfile.mjs', 'executor/scripts/native-ci-inputs.mjs'].includes(file)) return false;
-    if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
+    if (SERVER_ADMIN_SCHEMA_FILES.has(file)) return false;
     if (file === 'packages/schemas/src/index.ts') return nativeSchemaIndexChanged(readBefore(file), readAfter(file));
     if (isTestInput(file) && (release || EXECUTOR_PACKAGE_INPUTS.some((prefix) => file.startsWith(prefix)))) return false;
     if (file === 'pnpm-lock.yaml') return nativeLockfileChanged(readBefore(file), readAfter(file), platform);

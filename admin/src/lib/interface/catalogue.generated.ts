@@ -68,12 +68,18 @@ export type FinanceFormField = {
   hint?: string
   source?: string
   options: FinanceOption[]
+  disabled?: boolean
+  error?: string
+  maxLength?: number
+  input?: string
 }
 
 export type FinanceFormModel = {
   title: string
   submitLabel: string
   fields: FinanceFormField[]
+  context?: string
+  notice?: string
 }
 
 export type FinanceOption = {

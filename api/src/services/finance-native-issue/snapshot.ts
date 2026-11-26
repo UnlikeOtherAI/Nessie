@@ -41,8 +41,9 @@ export const readFinanceNativeIssueSnapshot = async (tx: Prisma.TransactionClien
     throw new FinanceNativeCoreError('evidence_mismatch')
   if (saved.content.billTo.reference.organizationId !== scope.organizationId
     || saved.content.billTo.reference.teamId !== scope.teamId) throw new FinanceNativeCoreError('scope_not_found')
-  if (await tx.financeNativeDocument.findFirst({ where: { ledgerId: command.ledgerId,
-    sourceDraftId: command.draftId, kind: 'invoice' }, select: { id: true } })) return refuse('draft_already_issued')
+  const existing = await tx.financeNativeDocument.findFirst({ where: { ledgerId: command.ledgerId,
+    sourceDraftId: command.draftId, kind: 'invoice' }, select: { legalFinalization: { select: { documentId: true } } } })
+  if (existing) return refuse(existing.legalFinalization ? 'draft_already_issued' : 'draft_already_prepared')
   const version = await tx.financeNativeIssuerVersion.findFirst({ where: { ledgerId: command.ledgerId,
     issuerId: command.issuer.issuerId }, orderBy: { version: 'desc' } })
   if (!version || version.version !== command.issuer.configurationVersion) throw new FinanceNativeCoreError('stale_issuer')

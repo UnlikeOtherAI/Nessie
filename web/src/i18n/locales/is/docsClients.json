@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Haldið sjóðbók teymisins",
+    "title": "Vinna með fjármál teymisins",
     "text": [
-      "Veljið teymi og opnið Fjármál → Reikningar. Bætið við reikningi með gjaldmiðli og upphafsstöðu og skráið tekjur og gjöld undir Færslur.",
-      "Hengið frumgögn við kvittanir. Flytjið inn bankayfirlit í bankaafstemmingu og parið línurnar við skráðar færslur. Skýrslur sýna samtölur fyrir hvern gjaldmiðil."
+      "Veljið teymi og opnið <strong>Fjármál</strong> í aðalvalmyndinni. Hvert teymi hefur sínar eigin skrár. Aðgangur ykkar í teyminu ákvarðar hvað þið getið séð og breytt.",
+      "<strong>Kynning með dæmagögnum</strong> er 547 skjáa leiðsögn með tilbúnum gögnum. Í sjóðbók teymisins skráið þið peninga sem þegar hafa hreyfst. Jafnvel færsla vegna millifærslu skráir aðeins hreyfinguna í bókhaldi ykkar."
+    ],
+    "items": [
+      "<financeAccounts>Yfirfara reikninga og leiðrétta færslur</financeAccounts>",
+      "<financeCategories>Flokkið og merkið færslur</financeCategories>",
+      "<financeReceipts>Skrá og bóka kostnaðarkvittun</financeReceipts>",
+      "<financeBank>Afstemma bankayfirlit</financeBank>",
+      "<financeSchedules>Skipuleggja endurtekna færslu</financeSchedules>",
+      "<financeReporting>Yfirfarið samtölur og stillið skýrslustillingar</financeReporting>",
+      "<financeInvoices>Undirbúa og gefa út reikning eða kreditreikning</financeInvoices>",
+      "<financePayments>Skráið greiðslur og fylgist með umdeildum reikningum</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Yfirfara reikninga og leiðrétta færslur",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Reikningar</strong> og veljið <strong>Bæta við reikningi</strong>. Skráið heiti, gjaldmiðil, upphafsdagsetningu og upphafsstöðu. Notið virkan reikning fyrir nýjar færslur.",
+      "Opnið reikning til að yfirfara færslur hans. Stillið <strong>Fram til</strong> til að sjá stöðu hans á þeirri dagsetningu bókunar. Veljið <strong>Stjórna reikningi</strong> til að endurnefna, setja í geymslu eða virkja hann aftur. Ljúkið öllum eftirstandandi áætlunum áður en reikningurinn er settur í geymslu. Reikningurinn heldur sögu sinni og stöðu.",
+      "Opnið færsluna sem þið viljið leiðrétta úr reikningnum eða úr <strong>Færslur</strong>. Fjarlægið fyrst allar paranir við bankayfirlit og athugið bæði reikninga vegna millifærslu. Veljið <strong>Mótfæra færslu</strong> eða <strong>Mótfæra millifærslu</strong> og skráið dagsetningu og ástæðu. Mótfærsla millifærslu jafnar báðar færslurnar út. Ef færslan kemur úr kvittun skal opna kvittunina til að leiðrétta hana."
+    ]
+  },
+  "financeCategories": {
+    "title": "Flokkið og merkið færslur",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Stillingar</strong> til að bæta við, endurnefna, geyma eða endurheimta flokk eða merki. Geymd atriði haldast á fyrirliggjandi færslum en er ekki hægt að úthluta á nýjar færslur. Opnið flokk eða merki til að sjá færslur sem tengjast því.",
+      "Í <strong>Færslur</strong> opnið þið færslu til að úthluta flokkum og merkjum. Til að skipta henni milli flokka skal slá inn fjárhæðir sem leggjast saman í upphaflegu fjárhæðina með sama formerki í gjaldmiðli færslunnar. Færslan heldur skrá yfir þessar breytingar."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Skrá og bóka kostnaðarkvittun",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega PDF-, JPEG- eða PNG-skrá, allt að 5 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni.",
+      "Opnið vistuðu kvittunina og veljið <strong>Skrá kostnað</strong>. Veljið virkan reikning í gjaldmiðli kvittunarinnar og skráið raunverulega greiðsludagsetningu. Þið getið sótt upprunalegu kvittunina úr henni.",
+      "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Afstemma bankayfirlit",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Bankaafstemming</strong> › <strong>Flytja inn yfirlit</strong>. Veljið reikning, skráið lokadagsetningu yfirlitsins og lokastöðu bankans og hengið við upprunalega UTF-8 CSV-skrá.",
+      "Notið dálkana <code>reference,date,description,amount</code>, dagsetningar á sniðinu <code>YYYY-MM-DD</code> og upphæðir með tugapunkti. Notið jákvæðar upphæðir fyrir peninga inn og neikvæðar upphæðir fyrir peninga út.",
+      "Veljið <strong>Yfirfara innflutning</strong> og athugið ógildar, tvíteknar eða stangast á línur. Leiðréttið villur í CSV-skránni og reynið innflutning aftur. Opnið línu sem ekki er pöruð og veljið <strong>Para færslu</strong> fyrir færslu á sama reikningi með sömu upphæð og sama formerki.",
+      "Veljið <strong>Loka yfirliti</strong> þegar allar línur og færslur fram til lokadagsetningar eru paraðar og stöðurnar stemma. Til að gera leiðréttingu skal nota <strong>Opna yfirlit aftur</strong> á síðasta lokaða yfirlitinu og skrá ástæðu. Þið getið skoðað söguna og sótt varðveitta upprunalega skrá."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Skipuleggja endurtekna færslu",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Áætlaðar færslur</strong> › <strong>Ný áætlun</strong>. Veljið virkan reikning og skráið jákvæða upphæð fyrir peninga inn eða neikvæða upphæð fyrir peninga út.",
+      "Stillið tíðni og fyrstu dagsetningu. Þið getið látið áætlunina ljúka á ákveðinni dagsetningu eða eftir ákveðinn fjölda endurtekninga. Yfirfarið <strong>Næstu endurtekningar</strong> áður en þið vistið.",
+      "Þegar færsla er á gjalddaga veljið <strong>Skrá færslu</strong> og staðfestið raunverulega upphæð og lýsingu til að bóka hana, eða veljið <strong>Sleppa færslu</strong>. Notið stýringar áætlunarinnar til að breyta komandi færslum, gera hlé á, halda áfram eða hætta við áætlunina. Þegar þið haldið áfram veljið þið hvort yfirfara eigi eða sleppa dagsetningum sem misstust."
+    ]
+  },
+  "financeReporting": {
+    "title": "Yfirfarið samtölur og stillið skýrslustillingar",
+    "steps": [
+      "Opnið <strong>Fjármál</strong> › <strong>Skýrslur</strong> til að yfirfara skráðar peningahreyfingar eftir gjaldmiðli. Í <strong>Stillingar</strong> er hægt að stilla skýrslugjaldmiðil, tímabelti og upphaf fjárhagsárs.",
+      "Til að vista gengi skal velja <strong>Bæta við gengi</strong> í <strong>Stillingar</strong>. Slá inn uppruna- og markgjaldmiðil, gengisdagsetningu, gengi og heimild. Notið <strong>Leiðrétta gengi</strong> til að skipta út vistuðu gildi. Fyrri útgáfur haldast í sögu.",
+      "Notið <strong>Forskoða umreikning</strong> til að athuga gjaldmiðlapar, dagsetningu og fjárhæð. Nessie umreiknar aðeins þegar vistað gengi passar við þessa stefnu og dagsetningu. Upphaflega fjárhæðin og gjaldmiðillinn haldast eins og þeir voru skráðir."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Undirbúa og gefa út reikning eða kreditreikning",
+    "steps": [
+      "Setjið upp <strong>Útgefandi og númerun</strong> í <strong>Fjármál</strong>. Opnið <strong>Reikningsdrög</strong>, veljið vistaðan viðskiptavin teymisins sem á að rukka, fyllið út skjalið og vistið það. Til að undirbúa kreditreikning skal opna útgefinn reikning og velja <strong>Yfirfara kreditreikning</strong>.",
+      "Opnið vistuðu drögin og veljið <strong>Yfirfara reikning</strong>. Athugið staðreyndirnar og veljið <strong>Undirbúa númerað skjal</strong>. Notið <strong>Opna númerað undirbúningsskjal</strong> eða finnið það undir <strong>Undirbúin skjöl</strong> og veljið síðan <strong>Sækja fast PDF</strong>.",
+      "Í undirbúningnum veljið þið <strong>Tengja upprunaleg sönnunargögn</strong> og veljið upprunalegu JSON-skrána úr teymisbeiðni sem þið getið lesið. Gakktu úr skugga um að hún skrái hvenær viðtakandanum var send nákvæmlega þessi PDF-skrá eða hvenær hann gat nálgast hana. Yfirfarið staðreyndirnar og veljið <strong>Skrá þessi gögn</strong>.",
+      "Fyrir tékknesk skjöl sem krefjast yfirlýsinga getur hver ábyrgðaraðili valið <strong>Sækja yfirlýsingu mína</strong>, hengt upprunalegu JSON-skrána sína við teymisbeiðni og skráð eigið samþykki. Þetta eru tvær aðskildar skyldur: önnur nær til ábyrgðar á viðskiptunum, hin til ábyrgðar á bókhaldsfærslunni.",
+      "Þegar nauðsynleg gögn hafa verið skráð veljið <strong>Ljúka útgáfu</strong> og <strong>Staðfesta útgáfu</strong>. Notið <strong>Opna útgefið skjal</strong> til að athuga niðurstöðuna. Númeraði undirbúningurinn telst útgefinn þegar þið staðfestið og Nessie skráir útgáfuna."
+    ],
+    "after": [
+      "Til að senda endanlegt PDF-skjal úr númeruðum undirbúningi með tölvupósti, veljið <strong>Senda PDF með tölvupósti</strong> á útgáfudegi skjalsins (UTC). Veljið Mail-pósthólf sem deilt er með teyminu og athugið vistaðan viðtakanda, PDF-skjalið og skilaboðin. Veljið <strong>Yfirfara tölvupóst</strong> og síðan <strong>Senda tölvupóst</strong>. Ef niðurstaðan er óljós, veljið <strong>Athuga sendingarstöðu</strong>. Móttaka hjá Mail server skráir sönnunargögn um sendingu. Farið aftur í undirbúninginn til að staðfesta útgáfu."
+    ]
+  },
+  "financePayments": {
+    "title": "Skráið greiðslur og fylgist með umdeildum reikningum",
+    "steps": [
+      "Í <strong>Fjármál</strong> › <strong>Skráðar kvittanir og endurgreiðslur</strong> veljið <strong>Skrá móttekna greiðslu</strong> fyrir peninga sem þegar hafa borist. Slá inn upprunalegan skuldara, fjárhæð, gjaldmiðil og dagsetningu og tilgreinið upprunalegt yfirlit eða kvittun. Yfirfarið færsluna og staðfestið hana.",
+      "Opnið kvittunina og veljið <strong>Úthluta á reikning</strong>. Veljið útgefinn reikning og fjárhæð. Til að leiðrétta úthlutun skal velja <strong>Mótfæra alla úthlutun</strong> og síðan úthluta aftur ef þörf krefur. Notið <strong>Skrá staðfesta endurgreiðslu</strong> fyrir áður endurgreidda fjárhæð af óráðstafaðri fjárhæð.",
+      "Opnið útgefinn reikning í <strong>Reikningar</strong>. Veljið <strong>Skrá ágreining</strong> og tilgreinið fjárhæð, dagsetningu, ástæðu og uppruna. Þegar ágreiningurinn er leystur skal velja <strong>Leysa ágreining</strong> og skrá dagsetningu, ástæðu og uppruna lausnarinnar.",
+      "<strong>Samningsbundin greiðsluáætlun</strong> í <strong>Fjármál</strong> notar skráða gjalddaga, úthlutanir og ágreining til að sýna hvað er á gjalddaga. Hún sýnir umsamdar dagsetningar og fjárhæðir."
     ]
   },
   "purpose": {

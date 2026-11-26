@@ -84,6 +84,19 @@ test('summary pins list, balances and schedule to one boundary, with a missing s
     throughSequence: '30', knownThrough: summaryPoint.knownThrough, effectiveThrough: summaryPoint.effectiveThrough } }])
 })
 
+test('summary accepts the complete recorded schedule only with matching transport coverage and dispute evidence', async () => {
+  const source = transport()
+  const response = { output: summarySchedule('complete'), coverage: { ...summaryCoverage(), disputes: 'complete' },
+    disputePrefix: summaryDisputePrefix() }
+  source.getSchedule = async () => response
+  const result = await loadFinanceNativeSummary(source, scope, null, () => true)
+  assert.equal(result.schedule.state, 'read')
+  source.getSchedule = async () => ({ ...response, coverage: summaryCoverage() })
+  const refused = await loadFinanceNativeSummary(source, scope, null, () => true)
+  assert.deepEqual(refused.schedule, { state: 'unavailable' })
+  assert.deepEqual(refused.balances, result.balances)
+})
+
 test('incomplete pages, repeated invoices, wrong filters and mixed boundaries never produce a subtotal', async () => {
   for (const variant of ['filter', 'boundary', 'duplicate', 'cursor'] as const) {
     const source = transport()

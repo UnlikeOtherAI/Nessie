@@ -55,10 +55,12 @@ export const NativeCreditOriginalReviewSchema = z.object({ ledgerId: FinanceNati
 /** Adapter envelopes retain the exact service result. No country evaluation or legal admission is manufactured. */
 export const NativeActionReviewSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('invoice'), command: FinanceNativeInvoiceCommitSchema,
-    inputHash: FinanceNativeHashSchema, calculation: FinanceNativeCalculationSchema,
+    inputHash: FinanceNativeHashSchema, preparationHash: FinanceNativeHashSchema.optional(),
+    calculation: FinanceNativeCalculationSchema,
     preparation: NativeInvoiceSourcePreparationSchema, issueReadiness: z.literal('unavailable') }).strict(),
   z.object({ kind: z.literal('credit'), command: FinanceNativeCreditCommitSchema,
-    inputHash: FinanceNativeHashSchema, calculation: z.null(), originalReview: NativeCreditOriginalReviewSchema,
+    inputHash: FinanceNativeHashSchema, preparationHash: FinanceNativeHashSchema.optional(), calculation: z.null(),
+    originalReview: NativeCreditOriginalReviewSchema,
     issueReadiness: z.literal('unavailable') }).strict(),
 ]).superRefine((review, ctx) => {
   const fail = () => ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Review/source commitment mismatch' })
@@ -85,7 +87,9 @@ export type NativeActionAttempt = z.infer<typeof NativeActionAttemptSchema>
 export interface FinanceNativeActionGateway {
   load(kind: NativeActionKind, ledgerId: string, targetId: string): Promise<unknown>
   review(input: NativeActionCommand): Promise<unknown>
-  recover(query: { ledgerId: string; key: string; action: 'invoice.issue' | 'credit.issue' }): Promise<unknown>
+  recover(query: { ledgerId: string; key: string; action: 'invoice.issue' | 'credit.issue' | 'invoice.prepare' | 'credit.prepare' }): Promise<unknown>
+  prepareInvoice?: (input: FinanceNativeInvoiceCommit) => Promise<FinanceNativeMutationResult>
+  prepareCredit?: (input: FinanceNativeCreditCommit) => Promise<FinanceNativeMutationResult>
   issueInvoice?: (input: FinanceNativeInvoiceCommit) => Promise<FinanceNativeMutationResult>
   issueCredit?: (input: FinanceNativeCreditCommit) => Promise<FinanceNativeMutationResult>
 }

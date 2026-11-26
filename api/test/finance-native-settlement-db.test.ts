@@ -73,7 +73,10 @@ dbTest('response loss retains immutable settlement/receipt; current-view recover
   const lost = new Proxy(f.prisma, { get(target, key) {
     if (key === '$transaction') return async (work: (tx: Prisma.TransactionClient) => Promise<unknown>,
       options: { isolationLevel: 'ReadCommitted'; maxWait: number; timeout: number }) => {
-      await target.$transaction(work, options); throw Error('Simulated committed response loss')
+      const result = await target.$transaction(work, options)
+      // Only the response after the settlement commit is lost. Source-admission reads must complete.
+      if (result && typeof result === 'object' && 'receipt' in result) throw Error('Simulated committed response loss')
+      return result
     }
     const value = Reflect.get(target, key)
     return typeof value === 'function' ? value.bind(target) : value
@@ -103,7 +106,7 @@ dbTest('current source revisions, original holder and exact currency are require
   await assert.rejects(f.request(hidden), { code: 'source_unavailable' })
   const noFile = await f.request()
   await assert.rejects(f.settlements.recordFinanceNativeSettlement(f.actor,
-    { ...noFile, money: { currency: 'CZK', amount: '10' } }), { code: 'currency_unsupported' })
+    { ...noFile, money: { currency: 'CHF', amount: '10' } }), { name: 'ZodError' })
   await assert.rejects(f.settlements.recordFinanceNativeSettlement(f.actor,
     { ...noFile, receivedDate: '9999-12-31' }), { code: 'received_date_invalid' })
   assert.equal(await f.prisma.financeNativeSettlement.count({ where: { ledgerId: f.ledgerId } }), 0)

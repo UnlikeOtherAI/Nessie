@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FinanceDraftEvidenceQuery, FinanceDraftFileMetadata } from '@nessie/schemas'
+import type { FinanceDraftEvidenceQuery, FinanceDraftEvidenceSource, FinanceDraftFileMetadata } from '@nessie/schemas'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
 import { readFinanceDraftEvidence, useFinanceDraftEvidence, readFinanceEvidenceTicket,
@@ -17,8 +17,9 @@ import { FinanceDraftEvidencePicker } from './FinanceDraftEvidencePicker'
 import { FinanceDraftEvidencePreview } from './FinanceDraftEvidencePreview'
 
 /** Human ticket reader chooses the holder. No organisation file inventory or copied bytes. */
-export const FinanceDraftEvidenceSelection = ({ onSelect, onClose }: {
-  onSelect: (attachmentId: string) => void; onClose: () => void
+export const FinanceDraftEvidenceSelection = ({ onSelect, onClose, canSelect }: {
+  onSelect: (attachmentId: string, source: FinanceDraftEvidenceSource, file: FinanceDraftFileMetadata) => void;
+  onClose: () => void; canSelect?: (file: FinanceDraftFileMetadata) => boolean;
 }) => {
   const { t } = useTranslation('finance'); const api = useApiClient(); const actor = useFinancePageAdmission()
   const navigate = useOpenRoute()
@@ -70,7 +71,7 @@ export const FinanceDraftEvidenceSelection = ({ onSelect, onClose }: {
       if (selected.files.length !== 1 || selected.files[0]?.id !== file.id
         || (link && (selected.files[0].filename !== file.filename || selected.files[0].mime !== file.mime
           || selected.files[0].sizeBytes !== file.sizeBytes))) throw new Error('Evidence selection unavailable')
-      if (link) onSelect(file.id)
+      if (link) onSelect(file.id, request.source, selected.files[0])
       else setPreview({ file: selected.files[0], generation })
     } catch { if (canUse()) setFailed(true) }
     finally { if (canUse()) setChoosing(false) }
@@ -100,7 +101,8 @@ export const FinanceDraftEvidenceSelection = ({ onSelect, onClose }: {
     {currentPreview && request ? <FinanceDraftEvidencePreview key={generation + currentPreview.id}
       file={currentPreview} path={financeEvidencePreviewPath(request.source, currentPreview.id)} label={label}
       choosing={choosing} failed={failed} onClose={closePreview}
-      onLink={() => { void check(currentPreview, true) }} onOpenSource={openSource} /> : null}
+      onLink={!canSelect || canSelect(currentPreview) ? () => { void check(currentPreview, true) } : undefined}
+      onOpenSource={openSource} /> : null}
   </>
   return <Dialog title={t('evidence.title')} open onClose={close}>
     <div className="grid gap-4" data-nessie-private>

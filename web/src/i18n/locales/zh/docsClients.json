@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "管理团队现金账簿",
+    "title": "管理团队财务",
     "text": [
-      "选择团队，打开“财务”→“账户”。添加账户并设置币种和期初余额，然后在“交易”中登记收入和支出。",
-      "在“收据”中附上原始文件。进行银行对账时，导入对账单，将每行与已记录的交易匹配。报表按币种分别汇总。"
+      "选择团队，然后在主导航中打开<strong>财务</strong>。每个团队都有各自的记录。您在该团队中的权限决定了您可以查看和更改的内容。",
+      "<strong>带示例记录的演示</strong>是一个包含 547 个屏幕的导览，使用虚构数据。在团队现金账簿中，您记录的是已经发生的资金变动。即使是转账分录，也只是在您的账簿中记录这一变动。"
+    ],
+    "items": [
+      "<financeAccounts>查看账户并更正交易</financeAccounts>",
+      "<financeCategories>分类并标记交易</financeCategories>",
+      "<financeReceipts>归档并入账支出收据</financeReceipts>",
+      "<financeBank>对账银行对账单</financeBank>",
+      "<financeSchedules>设置定期分录</financeSchedules>",
+      "<financeReporting>查看合计并设置报表偏好</financeReporting>",
+      "<financeInvoices>准备并开具发票或贷项通知单</financeInvoices>",
+      "<financePayments>登记付款并跟踪有争议的发票</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "查看账户并更正交易",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>账户</strong>，选择<strong>添加账户</strong>。输入账户名称、币种、开账日期和期初余额。新增分录请使用处于活动状态的账户。",
+      "打开账户以查看其交易。设置<strong>截至</strong>日期，可查看该入账日期时的余额。选择<strong>管理账户</strong>，可重命名、归档或重新启用该账户。归档前请结束其剩余的定期分录。账户会保留其历史记录和余额。",
+      "从账户或<strong>交易</strong>中，打开需要更正的分录。先取消对账单匹配；如为转账，请同时检查两个账户。选择<strong>冲销交易</strong>或<strong>冲销转账</strong>，并输入日期和原因。转账冲销会同时抵销两条分录。若该交易来源于收据，请打开该收据进行更正。"
+    ]
+  },
+  "financeCategories": {
+    "title": "分类并标记交易",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>偏好设置</strong>，可添加、重命名、归档或恢复类别或标记。已归档的项目仍保留在现有交易中，但无法再用于新的分配。打开某个类别或标记，即可查看与之匹配的交易。",
+      "在<strong>交易</strong>中，打开一条记录以分配类别和标记。若要在多个类别之间拆分，请输入金额，使其合计等于该交易以其币种计的原始带符号金额（收入为正，支出为负）。该记录会保留这些更改的历史。"
+    ]
+  },
+  "financeReceipts": {
+    "title": "归档并入账支出收据",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>收据</strong>。如有需要，先添加供应商，然后选择<strong>添加收据</strong>，附上原始 PDF、JPEG 或 PNG 文件，大小不超过 5 MiB。输入收据上显示的金额和币种。",
+      "打开已保存的收据，选择<strong>记录支出</strong>。选择与收据币种相同且处于活动状态的账户，并输入实际付款日期。您可以从收据中下载原件。",
+      "如需更正已入账的收据，请先取消其交易上的对账单匹配。打开收据，选择<strong>作废收据</strong>，并填写原因和更正日期。原始记录与更正记录均会保留在<strong>收据历史</strong>中。"
+    ]
+  },
+  "financeBank": {
+    "title": "对账银行对账单",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>银行对账</strong> › <strong>导入对账单</strong>。选择账户，输入对账单结束日期和银行期末余额，并附上原始 UTF-8 CSV 文件。",
+      "使用以下列：<code>reference,date,description,amount</code>，日期采用 <code>YYYY-MM-DD</code> 格式，金额使用小数点。收入金额填写正数，支出金额填写负数。",
+      "选择<strong>检查导入</strong>，核对所有无效、重复或冲突的行。在 CSV 中更正错误后重新导入。打开未匹配的行，选择<strong>匹配交易</strong>，并选取同一账户中带相同正负号金额的分录。",
+      "当截至结束日期的所有行和交易均已匹配且余额一致后，选择<strong>关闭对账单</strong>。如需更正，请对最近一次已关闭的对账单使用<strong>重新打开对账单</strong>，并输入原因。您可以查看其历史记录，并下载保留的原件。"
+    ]
+  },
+  "financeSchedules": {
+    "title": "设置定期分录",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>定期分录</strong> › <strong>新建计划</strong>。选择处于活动状态的账户，收入金额填写正数，支出金额填写负数。",
+      "设置频率和首次日期。您可以设定在某一日期结束计划，或在发生一定次数后结束。保存前请检查<strong>后续发生日期</strong>。",
+      "分录到期时，选择<strong>记录分录</strong>并确认实际金额和说明后入账，或选择<strong>跳过分录</strong>。使用计划控件可编辑未来的分录、暂停、恢复或取消计划。恢复计划时，请选择检查或跳过已错过的日期。"
+    ]
+  },
+  "financeReporting": {
+    "title": "查看合计并设置报表偏好",
+    "steps": [
+      "打开<strong>财务</strong> › <strong>报表</strong>，按币种查看已记录的现金流动。在<strong>偏好设置</strong>中，可以设置报告币种、时区和财年起始日期。",
+      "若要保存换算汇率，请在<strong>偏好设置</strong>中选择<strong>添加汇率</strong>。输入源币种和目标币种、汇率日期、汇率及来源。使用<strong>更正汇率</strong>可替换已保存的数值，其早期版本会保留在历史记录中。",
+      "使用<strong>预览换算</strong>检查币种组合、日期和金额。仅当已保存的汇率与该方向和日期匹配时，Nessie才会进行换算。原始金额和币种保持不变。"
+    ]
+  },
+  "financeInvoices": {
+    "title": "准备并开具发票或贷项通知单",
+    "steps": [
+      "在<strong>财务</strong>中设置<strong>开票方与编号</strong>。打开<strong>发票草稿</strong>，选择已保存的团队客户作为开票对象，填写文件并保存。如需准备贷项通知单，请打开已开具的发票，选择<strong>检查贷项通知单</strong>。",
+      "打开已保存的草稿，选择<strong>检查发票</strong>。核实事实信息，然后选择<strong>生成带编号的文件</strong>。使用<strong>打开编号文件准备页</strong>，或在<strong>已准备的文件</strong>下找到该文件，然后选择<strong>下载固定版 PDF</strong>。",
+      "在准备页中，选择<strong>关联原始证据</strong>，并从您有权读取的团队工单中选择原始 JSON 文件。请确认其记录了收件人何时收到该 PDF 或能够访问该 PDF。核实事实信息后，选择<strong>记录此证据</strong>。",
+      "对于需要声明的捷克文件，每位负责人均可使用<strong>下载我的声明</strong>，然后将其原始 JSON 附加到团队工单，并记录其本人的确认。这两类角色分别负责交易和会计分录。",
+      "所需证据记录完成后，选择<strong>完成开具</strong>和<strong>确认开具</strong>。使用<strong>打开已开具文件</strong>检查结果。确认开具且 Nessie 记录开具后，带编号的准备文件即视为已开具。"
+    ],
+    "after": [
+      "要从已编号的准备文件中通过邮件发送固定版 PDF，请在单据的开票日期（UTC）选择<strong>通过邮件发送 PDF</strong>。选择与团队共享的 Mail 邮箱，并核对已保存的收件人、PDF 和邮件内容。选择<strong>查看邮件</strong>，然后选择<strong>发送邮件</strong>。如果结果不明确，请选择<strong>检查发送状态</strong>。邮件服务器接收记录可作为传输凭证。返回准备页面以确认开具。"
+    ]
+  },
+  "financePayments": {
+    "title": "登记付款并跟踪有争议的发票",
+    "steps": [
+      "在<strong>财务</strong> › <strong>已记录的收款和退款</strong>中，对于已收到的款项，选择<strong>记录已收款</strong>。输入原始债务人、金额、币种和日期，并注明对应的对账单或收据。检查并确认该记录。",
+      "打开收据并选择<strong>分配至发票</strong>。选择已开具的发票和金额。如需更正分配，请选择<strong>冲销全部分配</strong>，然后视需要重新分配。对于先前从未分配金额中已退还的款项，请使用<strong>记录已确认的退款</strong>。",
+      "在<strong>发票</strong>中打开已开具的发票。选择<strong>记录争议</strong>，并填写金额、日期、原因和来源。争议解决后，选择<strong>解决争议</strong>，并记录解决日期、原因和来源。",
+      "<strong>财务</strong>中的<strong>合同付款计划</strong>根据已记录的到期日、分配和争议，显示应付款项。它显示约定的日期和金额。"
     ]
   },
   "purpose": {

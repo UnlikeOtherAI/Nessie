@@ -23,6 +23,8 @@ test('cold public claims cannot enter any native family, even copied owner claim
   const app = Fastify(); t.after(() => app.close()); registerFinanceNativeRoutes(app, dependencies())
   for (const path of ['/context', '/issuer?ledgerId=' + id, '/series/' + id + '?ledgerId=' + id,
     '/invoices/' + id + '?ledgerId=' + id, '/credits/' + id + '?ledgerId=' + id,
+    '/preparations?ledgerId=' + id + '&kind=invoice', '/preparations/' + id + '?ledgerId=' + id + '&kind=credit',
+    '/drafts/' + id + '/revision?ledgerId=' + id, '/artifacts/download?ledgerId=' + id,
     '/settlements/' + id + '?ledgerId=' + id, '/operations/' + id + '?ledgerId=' + id + '&action=invoice.issue']) {
     const response = await app.inject({ method: 'GET', url: '/api/finance/native' + path })
     assert.equal(response.statusCode, 403, path)

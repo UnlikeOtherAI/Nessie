@@ -1,8 +1,4 @@
-import { registerFinanceNativeRoutes } from './routes/finance-native.js'
-import { registerFinanceCashRoutes } from './routes/finance-cash.js'
-import { registerFinanceBooksRoutes } from './routes/finance-books.js'
-import { registerFinanceDraftRoutes } from './routes/finance-drafts.js'
-import { registerFinanceClientRoutes } from './routes/finance-clients.js'
+import { registerFinanceRoutes } from './routes/finance.js'
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
@@ -303,11 +299,7 @@ export const registerApiRoutes = (
   registerCommsCustomerAuthorityRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
-  registerFinanceClientRoutes(app, deps)
-  registerFinanceDraftRoutes(app, deps)
-  registerFinanceBooksRoutes(app, deps)
-  registerFinanceNativeRoutes(app, deps)
-  registerFinanceCashRoutes(app, deps)
+  registerFinanceRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)
   registerTableTransferRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })

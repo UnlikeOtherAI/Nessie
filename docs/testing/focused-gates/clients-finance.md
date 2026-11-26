@@ -4,6 +4,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
+| test:finance-cash --filter=@nessie/api | Live cash book and [expense receipt lifecycle](../finance-cash-receipts.md) |
 | test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, bounded source evidence, receipts, CAS, tombstones and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/admin | Render-free exact draft input, provenance, restore scope and immutable attempt cases |
@@ -16,6 +17,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:ui:finance-books --filter=@nessie/admin | Local-only books declaration, private metadata, request-start expiry and retirement; never CI |
 | test:finance-native-savepoints --filter=@nessie/api | Focused complete-action released-savepoint repair against all candidates; other ledger cases deliberately excluded by name pending full fixture integration |
 | test:finance-native-core --filter=@nessie/schemas --filter=@nessie/api | Strict full-reviewed-facts commitments, native issuer/series, original recovery, immutable legal evidence and canonical authority races; see [native core](../finance-native-core.md) |
+| test:finance-cash --filter=@nessie/api | Saved team accounts and movements, exact currency and booked dates, concurrent transfer reversal, archive and reactivate, statement links and original receipt retention |
 | test:finance-native-read --filter=@nessie/api | Selected-team point-in-time readers, historical balances/capacities and explicit schedule coverage; see [native readers](../finance-native-read.md) |
 | test:finance-native-disclosure --filter=@nessie/schemas --filter=@nessie/runtime --filter=@nessie/worker --filter=@nessie/api | Exact native source/sink/authority lineage and held-delivery PostgreSQL cases; worker before API; see [native disclosure](../finance-native-disclosure.md) |
 | test:finance-native-policy --filter=@nessie/api --filter=@nessie/admin | Native valid-pair discovery, canonical selected-team policy, actual route/DB and render-free form cases |
@@ -27,6 +29,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
 | test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; computed seeded statistical evidence; live admission, inference and promotion remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |
+| test:finance-cash --filter=@nessie/api --filter=@nessie/admin | Selected-team cash book and [scheduled entry lifecycle](../finance-cash-schedules.md), including exact recurrence, recorded and skipped history, and stale actions |
 | test:crm-profiles --filter=@nessie/api | Existing canonical CRM schema/record/provider regressions, including native policy-aware primary-name search |
 | test:ui:crm-reference-picker --filter=@nessie/admin | Local-only component selection/redaction/revision regressions; never CI |
 

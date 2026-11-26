@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import { FinanceNativeTransportContextSchema, FinanceNativeTransportDocumentsSchema,
   FinanceNativeMutationResultSchema, FinanceNativeRecoveredOperationSchema } from '@nessie/schemas/finance-native-transport'
 import { registerFinanceNativeRoutes, type FinanceNativeRouteOptions } from '../src/routes/finance-native.js'
+import { financeDocumentOperations } from '../src/routes/finance-native-composition.js'
 import { createFinanceNativeTransportServices } from '../src/services/finance-native-transport/services.js'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
@@ -13,7 +14,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
 const appFor = (f: Awaited<ReturnType<typeof createFinanceNativeCoreFixture>>, options?: FinanceNativeRouteOptions) => {
   const app = Fastify()
-  registerFinanceNativeRoutes(app, { prisma: f.prisma, requireActorContext: () => f.state.actor,
+  registerFinanceNativeRoutes(app, { prisma: f.prisma, encryptionKeyRing: f.serviceDeps.encryptionKeyRing, requireActorContext: () => f.state.actor,
     requireUserActor: () => true, allowedCorsOrigins: new Set(['https://nessie.test']),
     config: { mode: 'local' }, parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps, options)
@@ -182,4 +183,47 @@ dbTest('UUID spelling cannot lose a committed response or change the original ex
   const changed = await app.inject({ method: 'PUT', url: '/api/finance/native/issuer', headers, payload: f.setup })
   assert.equal(changed.statusCode, 409)
   assert.equal(changed.json().error.code, 'FINANCE_NATIVE_OPERATION_COLLISION')
+})
+
+
+dbTest('a numbered invoice is recoverable across sessions before it appears among issued invoices', async t => {
+  const f = await createFinanceNativeCoreFixture()
+  t.after(f.close)
+  await f.initialize()
+  await f.grant({ resourceType: 'finance_invoice', action: 'view' })
+  await f.grant({ resourceType: 'finance_invoice', action: 'create' })
+  const { command } = await f.saveDraft()
+  const prefix = '/api/finance/native'
+  const app = appFor(f, { lifecycle: financeDocumentOperations(f.serviceDeps, f.files) })
+  t.after(() => app.close())
+  const post = (path: string, payload: object) => app.inject({ method: 'POST', url: prefix + path, headers, payload })
+  const revision = await app.inject(prefix + '/drafts/' + command.draftId + '/revision?ledgerId=' + f.ledgerId)
+  assert.equal(revision.statusCode, 200)
+  assert.deepEqual(revision.json().data, { ledgerId: f.ledgerId, draftId: command.draftId,
+    revision: command.expectedDraftRevision, draftHash: command.expectedDraftHash })
+  const first = await post('/invoices/prepare', command)
+  assert.equal(first.statusCode, 200, 'the numbered preparation must be reachable through the registered API')
+  const numbered = FinanceNativeMutationResultSchema.parse(first.json().data)
+  assert.equal(numbered.receipt.action, 'invoice.prepare')
+  const replay = await post('/invoices/prepare', command)
+  assert.deepEqual(replay.json().data, { receipt: numbered.receipt, replayed: true })
+  const query = new URLSearchParams({ ledgerId: f.ledgerId, kind: 'invoice', draftId: command.draftId })
+  const result = await app.inject(prefix + '/preparations?' + query)
+  assert.equal(result.statusCode, 200)
+  const queue = result.json().data
+  assert.equal(queue.preparations.length, 1)
+  assert.equal(queue.preparations[0].documentId, numbered.receipt.resultId)
+  assert.equal(queue.preparations[0].state, 'prepared')
+  assert.equal(queue.nextCursor, null)
+  const inventory = await post('/invoices/query', { snapshot: { ledgerId: f.ledgerId } })
+  assert.equal(inventory.statusCode, 200)
+  const issued = FinanceNativeTransportDocumentsSchema.parse(inventory.json().data)
+  assert.deepEqual(issued.page.documents, [])
+  const invalid = await app.inject(prefix + '/preparations?' + query + '&cursor=invalid')
+  assert.equal(invalid.statusCode, 400)
+  assert.equal(invalid.json().error.code, 'FINANCE_NATIVE_READ_INVALID_CURSOR')
+  const wrongTeam = await app.inject(prefix + '/preparations/' + numbered.receipt.resultId + '?ledgerId=' + randomUUID()
+    + '&kind=invoice')
+  assert.equal(wrongTeam.statusCode, 404)
+  assert.doesNotMatch(wrongTeam.body, new RegExp(numbered.receipt.resultId))
 })

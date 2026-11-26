@@ -31,7 +31,7 @@
   "empty": "Pro tento výběr nejsou v Nessie evidovány žádné faktury.",
   "asOf": "Známé a účinné údaje k {{date}} UTC.",
   "scheduleTitle": "Smluvní splatnosti",
-  "scheduleBasis": "Vychází z evidovaných splatností, přiřazení a sporů. Tato data nepředpovídají přijetí peněz.",
+  "scheduleBasis": "Vychází z termínů splatnosti, přiřazení a sporů zaznamenaných v Nessie. Data ukazují splatnost faktur.",
   "disputesMissing": "Evidence sporů chybí nebo není úplná. Chybějící historie sporů neznamená nulové spory.",
   "overdue": "Po splatnosti",
   "disputed": "Sporné",

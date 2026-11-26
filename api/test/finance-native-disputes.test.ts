@@ -10,7 +10,8 @@ const invoiceId = randomUUID(), ledgerId = randomUUID(), invoiceEvidenceHash = '
 const money = (amount: string) => ({ currency: 'GBP' as const, amount })
 const part = (amount: string) => ({ lineId: 'line', kind: 'net' as const, componentId: '', money: money(amount) })
 const invoice = (): FinanceNativeDisputeInvoice => ({ invoiceId, invoiceEvidenceHash,
-  currency: 'GBP', gross: money('120'), issueDate: '2026-11-01', components: [part('100'),
+  currency: 'GBP', gross: money('120'), issueDate: '2026-11-01', issueEffectiveAt: '2026-11-01T09:00:00.000Z',
+  components: [part('100'),
     { lineId: 'line', kind: 'tax', componentId: 'vat', money: money('20') }] })
 const entry = (amount: string, sequence = '2', effectiveDate = '2026-11-02'): FinanceNativeDisputeHistoryEntry => {
   const id = randomUUID(), operationId = randomUUID()
@@ -66,16 +67,28 @@ test('resolution before occurrence, duplicate record and duplicated commit seque
 })
 test('retained known allocation splits cannot be silently relabelled by resolving a dispute', () => {
   const original = entry('10'), allocation: FinanceNativeDisputeAllocation = { id: randomUUID(), sequence: '3',
-    effectiveDate: '2026-11-03', money: money('5'), disputedAmount: money('5'), reversal: null }
+    effectiveAt: '2026-11-03T00:00:00.000Z', money: money('5'), disputedAmount: money('5'), reversal: null }
   assert.equal(evaluateFinanceNativeDisputeHistory(invoice(), [original], [allocation]).disputedGross.amount, '10.00')
   assert.throws(() => evaluateFinanceNativeDisputeHistory(invoice(), [resolved(original, '4')], [allocation]),
     { code: 'partition_conflict' })
-  allocation.reversal = { sequence: '4', effectiveDate: '2026-11-04' }
+  allocation.reversal = { sequence: '4', effectiveAt: '2026-11-04T00:00:00.000Z' }
   assert.equal(evaluateFinanceNativeDisputeHistory(invoice(), [resolved(original, '5', '2026-11-05')], [allocation])
     .disputedGross.amount, '0.00')
 })
+test('same-day dispute waits for issue and an earlier resolution cannot borrow a later reversal', () => {
+  const originalInvoice = invoice(), sameDay = entry('10', '2', originalInvoice.issueDate)
+  assert.throws(() => evaluateFinanceNativeDisputeHistory(originalInvoice, [sameDay], []), { code: 'invalid_history' })
+  sameDay.recorded.event.effectiveAt = originalInvoice.issueEffectiveAt
+  assert.equal(evaluateFinanceNativeDisputeHistory(originalInvoice, [sameDay], []).disputedGross.amount, '10.00')
+  const allocation: FinanceNativeDisputeAllocation = { id: randomUUID(), sequence: '3',
+    effectiveAt: '2026-11-03T12:00:00.000Z', money: money('5'), disputedAmount: money('5'),
+    reversal: { sequence: '4', effectiveAt: '2026-11-03T12:00:00.000Z' } }
+  assert.throws(() => evaluateFinanceNativeDisputeHistory(originalInvoice,
+    [resolved(sameDay, '5', '2026-11-03')], [allocation]), { code: 'partition_conflict' })
+})
 test('unknown allocation partition remains eligible for an unresolved schedule, never inferred zero', () => {
-  const allocation: FinanceNativeDisputeAllocation = { id: randomUUID(), sequence: '3', effectiveDate: '2026-11-03',
+  const allocation: FinanceNativeDisputeAllocation = { id: randomUUID(), sequence: '3',
+    effectiveAt: '2026-11-03T00:00:00.000Z',
     money: money('5'), disputedAmount: null, reversal: null }
   assert.equal(evaluateFinanceNativeDisputeHistory(invoice(), [entry('10')], [allocation]).disputedGross.amount, '10.00')
   assert.equal(allocation.disputedAmount, null)

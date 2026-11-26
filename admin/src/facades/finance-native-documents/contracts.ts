@@ -65,5 +65,6 @@ export interface FinanceNativeDocumentsReader {
 }
 /** Only an integrated authenticated artifact adapter may supply these actions; no public URLs. */
 export interface FinanceNativeDocumentArtifacts {
+  formats?: readonly ('pdf' | 'html')[]
   open(input: NativeDocumentRequest & { evidenceHash: string; format: 'pdf' | 'html' }, isCurrent: () => boolean): Promise<void>
 }

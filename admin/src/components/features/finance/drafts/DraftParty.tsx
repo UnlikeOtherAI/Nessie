@@ -1,4 +1,3 @@
-import { draftFieldLabels, draftPartyLabels, draftPartyHintLabels, draftReadOnlyPartyHintLabels } from './labels'
 import { useTranslation } from 'react-i18next'
 import type { FinanceDraftContent } from '@nessie/schemas'
 import { useFinanceClientResolution, financeFailureState } from '../../../../facades/finance-clients/hooks'
@@ -7,30 +6,30 @@ import { crmRecordPath } from '../../../../facades/comms-crm/paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Section } from '../../../shared/PageBody'
 import { FinanceClientState } from '../live/FinanceClientState'
-import { DraftCommercial, DraftTextField, type DraftFieldProps } from './DraftFields'
+import { DraftCommercial, type DraftFieldProps } from './DraftFields'
+import { draftPartyPresentation, type DraftSlot as Slot } from '../../../../facades/finance-drafts/editor-presentation'
+import { FinanceFieldControl } from '../FinanceFieldControl'
 
-type Slot = 'billTo' | 'payer' | 'deliveryContact'
-const chooserLabel = { billTo: 'drafts.chooseBillTo', payer: 'drafts.choosePayer',
-  deliveryContact: 'drafts.chooseDeliveryContact' } as const
 export const DraftParty = (props: DraftFieldProps & { slot: Slot; choose: () => void; remove?: () => void;
   copy: (path: string, value: unknown) => void }) => {
   const { t } = useTranslation('finance')
   const party = props.buffer.base?.[props.slot]
-  return <Section title={t(draftPartyLabels[props.slot])} description={props.disabled
-      ? t(draftReadOnlyPartyHintLabels[props.slot]) : t(draftPartyHintLabels[props.slot])}
-    actions={!props.disabled ? <div className="flex flex-wrap gap-2"><button type="button"
-      className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={props.choose}>{t(chooserLabel[props.slot])}</button>
-      {party && props.remove ? <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"
-        onClick={props.remove}>{t('drafts.clearParty')}</button> : null}</div> : undefined}>
+  const model = draftPartyPresentation(props, props.slot, t)
+  return <Section title={model.title} description={model.description}
+    actions={model.choose ? <div className="flex flex-wrap gap-2"><button type="button"
+      className="admin-button admin-button-secondary admin-button-wrap min-h-11" onClick={props.choose}>{model.choose.label}</button>
+      {model.remove && props.remove ? <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"
+        onClick={props.remove}>{model.remove.label}</button> : null}</div> : undefined}>
     {party ? <>
       <CurrentParty party={party} slot={props.slot} disabled={props.disabled} copy={props.copy} />
       {props.slot === 'deliveryContact' ? <div className="grid gap-4 sm:grid-cols-2">
-        {(['name', 'email', 'phone'] as const).map(key => <DraftTextField {...props} key={key}
-          path={'deliveryContact.' + key} label={t(draftFieldLabels[key])} />)}
-      </div> : <DraftCommercial {...props} owner={props.slot + '.commercial'} title={t('drafts.acceptedFields')} />}
-    </> : <p>{t('drafts.noParty')}</p>}
+        {model.fields.map(field => <FinanceFieldControl key={field.id} field={field}
+          id={props.fieldId?.(field.id)} change={props.change} />)}
+      </div> : <DraftCommercial {...props} owner={props.slot + '.commercial'} title={model.acceptedTitle} />}
+    </> : <p>{model.missing}</p>}
   </Section>
 }
+
 const CurrentParty = ({ party, slot, disabled, copy }: {
   party: NonNullable<FinanceDraftContent[Slot]>; slot: Slot; disabled: boolean;
   copy: (path: string, value: unknown) => void

@@ -8,6 +8,10 @@
     "required": "boolean",
     "hint": "string?",
     "source": "string?",
-    "options": "FinanceOption[]"
+    "options": "FinanceOption[]",
+    "disabled": "boolean?",
+    "error": "string?",
+    "maxLength": "integer?",
+    "input": "string?"
   }
 }

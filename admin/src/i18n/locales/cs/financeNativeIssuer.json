@@ -1,7 +1,6 @@
 {
   "title": "Vystavovatel a číslování",
   "intro": "Nastavte firemní údaje pro vlastní faktury a opravné doklady.",
-  "issuanceUnavailable": "Vystavování dokladů zatím není dostupné. Uložení údajů je nezpřístupní.",
   "identity": "Identifikace firmy",
   "commercial": "Kontakt a zápis v rejstříku",
   "countryAndRules": "Země, měna a pravidla",

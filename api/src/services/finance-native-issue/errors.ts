@@ -1,7 +1,7 @@
 import { FinanceNativeCoreError } from '../finance-native-core/index.js'
 
 export type FinanceNativeIssueReason = 'sources_unavailable' | 'source_not_found' | 'source_changed'
-  | 'draft_already_issued' | 'legal_issue_unavailable'
+  | 'draft_already_prepared' | 'draft_already_issued' | 'legal_issue_unavailable'
 /** No accepted commercial facts, file identities or provider diagnostics in public errors. */
 export class FinanceNativeIssueError extends FinanceNativeCoreError {
   override readonly statusCode: 404 | 409 | 503

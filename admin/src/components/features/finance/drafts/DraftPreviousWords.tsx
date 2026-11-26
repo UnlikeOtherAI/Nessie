@@ -1,4 +1,4 @@
-import { draftFieldLabels, draftPartyLabels } from './labels'
+import { draftFieldLabels, draftPartyLabels } from '../../../../facades/finance-drafts/labels'
 import { useTranslation } from 'react-i18next'
 import type { DraftBuffer } from '../../../../facades/finance-drafts/model'
 import { Section } from '../../../shared/PageBody'
