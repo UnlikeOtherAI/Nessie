@@ -24,7 +24,8 @@ export const deleteTicketTool: McpToolDefinition = {
     const viewer = { organizationId, teamId, userId: actor.actor.actorId, isOrganizationAdmin: isAdminActor(actor) }
     const deleted = await context.prisma.$transaction(async tx => {
       const result = await tx.task.deleteMany({ where: {
-        ...triageWritableTasksWhere(viewer), id: taskId, projectId: task.projectId ?? null, runId: task.runId ?? null, externalLink: null,
+        ...triageWritableTasksWhere(viewer), id: taskId, projectId: task.projectId ?? null,
+        runId: task.runId ?? null, externalLink: null,
         OR: [{ boardId: null }, { board: { archivedAt: null } }],
       } })
       if (!result.count) return false
