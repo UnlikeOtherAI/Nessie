@@ -15,6 +15,8 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { CashForm } from './CashForm'
+import { CashLabelFilters } from './CashLabelFilters'
+import { CashLabelPreferences } from './CashLabelPreferences'
 
 type Editor = { action: CashAction; selection?: FinanceCashRow }
 export function CashWorkspace({ area }: { area: FinanceCashArea }) {
@@ -24,7 +26,10 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 1000000 ? rawPage : 1
   const search = params.get('search') ?? ''
   const since = params.get('since') ?? '', until = params.get('until') ?? ''
-  const query = useCashPage(area, page, search, { ...(since && { since }), ...(until && { until }) })
+  const categoryId = area === 'transactions' ? params.get('categoryId')?.toLowerCase() ?? '' : ''
+  const tagId = area === 'transactions' ? params.get('tagId')?.toLowerCase() ?? '' : ''
+  const query = useCashPage(area, page, search, { ...(since && { since }), ...(until && { until }),
+    ...(categoryId && { categoryId }), ...(tagId && { tagId }) })
   const open = useOpenRoute()
   const session = useOptionalAuthSession()
   const data = query.data
@@ -48,7 +53,8 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
     (editor.action === 'import' || editor.action === 'match' ? data?.reconcile : data?.write))
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={cashAreaLabel(area, t)} onBack={() => { void open('/finance') }}
-      actions={!editor ? model?.actions.map((a, index) => ({ id: a.id, label: a.label, priority: 100 - index, primary: index === 0,
+      actions={!editor ? model?.actions.map((a, index) => ({ id: a.id, label: a.label,
+        priority: 100 - index, primary: index === 0,
         onSelect: () => start(a.id as CashAction) })) : []} />
     <PageBody>
       {editor && !query.isError ? <CashForm key={editor.action + (editor.selection?.id ?? '')} action={editor.action}
@@ -61,10 +67,11 @@ export function CashWorkspace({ area }: { area: FinanceCashArea }) {
               onChange={e => update('until', e.target.value)} /></FormField>
           </div> : area !== 'preferences' ? <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
             value={search} onChange={e => update('search', e.target.value)} /> : null)}
+      {!editor && area === 'transactions' ? <CashLabelFilters categoryId={categoryId} tagId={tagId} onChange={update} /> : null}
       {query.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
         <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !data || !model ? <p role="status">{t('cash.loading')}</p> : !editor ? <>
-          {area === 'preferences' ? <p>{t('cash.preferred')}: {data.preferredCurrency || t('cash.none')}</p>
+          {area === 'preferences' ? <><p>{t('cash.preferred')}: {data.preferredCurrency || t('cash.none')}</p><CashLabelPreferences /></>
             : <FinanceDataTable model={model.table} onOpen={rowActions ? id => {
               if (query.canUse()) { setSelectedId(id); setStatus('') }
             } : undefined} />}

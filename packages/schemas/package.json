@@ -96,6 +96,10 @@
       "types": "./src/finance-cash.ts",
       "default": "./dist/finance-cash.js"
     },
+    "./finance-cash-classification": {
+      "types": "./src/finance-cash-classification.ts",
+      "default": "./dist/finance-cash-classification.js"
+    },
     "./finance-money": {
       "types": "./src/finance-money.ts",
       "default": "./dist/finance-money.js"
