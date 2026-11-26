@@ -27,6 +27,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 | test:finance-records --filter=@nessie/api | Structural unavailable boundary; no provider, financial population, amounts or schedule evidence |
 | test:finance-forecast-admission --filter=@nessie/schemas --filter=@nessie/api | Frozen evidence, exact cash metric/support/maturity/campaign checks; computed seeded statistical evidence; live admission, inference and promotion remain withheld |
 | test:finance-schedule --filter=@nessie/schemas --filter=@nessie/api | Point-in-time known/effective/sequence, exact per-currency schedule, coverage, scenarios and calendar; calculation only |
+| test:finance-cash --filter=@nessie/api --filter=@nessie/admin | Selected-team cash book and [scheduled entry lifecycle](../finance-cash-schedules.md), including exact recurrence, recorded and skipped history, and stale actions |
 | test:crm-profiles --filter=@nessie/api | Existing canonical CRM schema/record/provider regressions, including native policy-aware primary-name search |
 | test:ui:crm-reference-picker --filter=@nessie/admin | Local-only component selection/redaction/revision regressions; never CI |
 
