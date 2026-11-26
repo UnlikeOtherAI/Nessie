@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Llevar el libro de caja del equipo",
+    "title": "Trabajar con las finanzas del equipo",
     "text": [
-      "Seleccione su equipo y abra Finanzas → Cuentas. Añada una cuenta con su moneda y saldo inicial. Registre los ingresos y gastos en Transacciones.",
-      "Adjunte los archivos originales en Justificantes. En Conciliación bancaria, importe un extracto y concilie sus líneas con los movimientos registrados. Los informes muestran los totales por moneda."
+      "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar.",
+      "La <strong>Demo con registros de ejemplo</strong> es un recorrido de 547 pantallas con datos ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros."
+    ],
+    "items": [
+      "<financeAccounts>Revisar cuentas y corregir movimientos</financeAccounts>",
+      "<financeCategories>Clasificar y etiquetar transacciones</financeCategories>",
+      "<financeReceipts>Archivar y contabilizar un justificante de gasto</financeReceipts>",
+      "<financeBank>Realizar la conciliación bancaria de un extracto</financeBank>",
+      "<financeSchedules>Programar un asiento recurrente</financeSchedules>",
+      "<financeReporting>Revisar totales y establecer preferencias de informes</financeReporting>",
+      "<financeInvoices>Preparar y emitir una factura o nota de crédito</financeInvoices>",
+      "<financePayments>Aplicar cobros y seguir facturas en disputa</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Revisar cuentas y corregir movimientos",
+    "steps": [
+      "Abra <strong>Finanzas</strong> › <strong>Cuentas</strong> y elija <strong>Añadir cuenta</strong>. Introduzca su nombre, moneda, fecha de apertura y saldo inicial. Utilice una cuenta activa para los nuevos asientos.",
+      "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
+      "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo."
+    ]
+  },
+  "financeCategories": {
+    "title": "Clasificar y etiquetar transacciones",
+    "steps": [
+      "Abra <strong>Finanzas</strong> › <strong>Preferencias</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
+      "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Archivar y contabilizar un justificante de gasto",
+    "steps": [
+      "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el PDF, JPEG o PNG original, de hasta 5 MiB. Introduzca el importe y la moneda que aparecen en el justificante.",
+      "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
+      "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Realizar la conciliación bancaria de un extracto",
+    "steps": [
+      "Abra <strong>Finanzas</strong> › <strong>Conciliación bancaria</strong> › <strong>Importar extracto</strong>. Elija la cuenta, introduzca la fecha de cierre del extracto y el saldo final del banco, y adjunte el CSV original en UTF-8.",
+      "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
+      "Elija <strong>Revisar importación</strong> y compruebe las filas no válidas, duplicadas o en conflicto. Corrija los errores en el CSV y repita la importación. Abra una línea sin conciliar y elija <strong>Conciliar movimiento</strong> para seleccionar un asiento de la misma cuenta con el mismo importe, incluido su signo.",
+      "Elija <strong>Cerrar extracto</strong> cuando todas las líneas y movimientos hasta la fecha de cierre estén conciliados y los saldos coincidan. Para realizar una corrección, use <strong>Reabrir extracto</strong> sobre el último extracto cerrado e indique un motivo. Puede consultar su historial y descargar el original conservado."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Programar un asiento recurrente",
+    "steps": [
+      "Abra <strong>Finanzas</strong> › <strong>Asientos programados</strong> › <strong>Nueva programación</strong>. Elija una cuenta activa e introduzca un importe positivo para las entradas de dinero o negativo para las salidas.",
+      "Defina la frecuencia y la primera fecha. Puede finalizar la programación en una fecha concreta o tras un número determinado de ocurrencias. Compruebe <strong>Próximas fechas</strong> antes de guardar.",
+      "Cuando un asiento venza, elija <strong>Registrar asiento</strong> y confirme el importe real y la descripción para contabilizarlo, o elija <strong>Omitir asiento</strong>. Utilice los controles de la programación para editar los asientos futuros, pausar, reanudar o cancelar la programación. Al reanudarla, elija si desea revisar u omitir las fechas perdidas."
+    ]
+  },
+  "financeReporting": {
+    "title": "Revisar totales y establecer preferencias de informes",
+    "steps": [
+      "Abra <strong>Finanzas</strong> › <strong>Informes</strong> para revisar los movimientos de efectivo registrados por moneda. En <strong>Preferencias</strong> puede establecer una moneda de informe, una zona horaria y el inicio del ejercicio económico.",
+      "Para guardar un tipo de cambio, elija <strong>Añadir tipo de cambio</strong> en <strong>Preferencias</strong>. Introduzca las monedas de origen y de destino, la fecha del tipo, el tipo y la fuente. Use <strong>Corregir tipo de cambio</strong> para sustituir un valor guardado. Sus versiones anteriores se conservan en el historial.",
+      "Use <strong>Ver conversión</strong> para comprobar un par de monedas, una fecha y un importe. Nessie solo convierte cuando un tipo guardado coincide con esa dirección y fecha. El importe y la moneda originales se mantienen tal como se registraron."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Preparar y emitir una factura o nota de crédito",
+    "steps": [
+      "Configure <strong>Emisor y numeración</strong> en <strong>Finanzas</strong>. Abra <strong>Borradores de facturas</strong>, elija un cliente del equipo guardado al que facturar, complete el documento y guárdelo. Para preparar una nota de crédito, abra la factura emitida y elija <strong>Revisar la nota de crédito</strong>.",
+      "Abra el borrador guardado y elija <strong>Revisar factura</strong>. Compruebe los datos y elija <strong>Preparar documento numerado</strong>. Use <strong>Abrir preparación numerada</strong> o búsquelo en <strong>Documentos preparados</strong> y, a continuación, elija <strong>Descargar PDF definitivo</strong>.",
+      "En la preparación, elija <strong>Vincular evidencia original</strong> y seleccione el JSON original de un ticket del equipo que pueda leer. Compruebe que registra la fecha en que se envió al destinatario el PDF exacto o en que pudo acceder a él. Revise los datos y elija <strong>Registrar esta evidencia</strong>.",
+      "En los documentos sujetos a la normativa checa que requieren declaraciones, cada persona responsable puede usar <strong>Descargar mi declaración</strong> y, después, adjuntar su JSON original a un ticket del equipo y registrar su propia aceptación. Las dos funciones cubren, por separado, la responsabilidad sobre la operación y la responsabilidad sobre el asiento contable.",
+      "Cuando se haya registrado la evidencia requerida, elija <strong>Finalizar emisión</strong> y <strong>Confirmar emisión</strong>. Use <strong>Abrir documento emitido</strong> para comprobar el resultado. La preparación numerada se considera emitida una vez que confirme y Nessie registre la emisión."
+    ],
+    "after": [
+      "Para enviar por correo el PDF definitivo de la preparación numerada, elija <strong>Enviar el PDF por correo</strong> en la fecha de emisión del documento (UTC). Seleccione un buzón de Mail compartido con el equipo y compruebe el destinatario guardado, el PDF y el mensaje. Elija <strong>Revisar correo</strong> y, después, <strong>Enviar correo</strong>. Si el resultado no está claro, elija <strong>Comprobar estado de envío</strong>. La aceptación por parte del servidor de Mail registra la prueba de transmisión. Vuelva a la preparación para confirmar la emisión."
+    ]
+  },
+  "financePayments": {
+    "title": "Aplicar cobros y seguir facturas en disputa",
+    "steps": [
+      "En <strong>Finanzas</strong> › <strong>Cobros y reembolsos registrados</strong>, elija <strong>Registrar dinero recibido</strong> para el dinero ya cobrado. Introduzca el deudor original, el importe, la moneda y la fecha, e identifique el extracto o recibo original. Revise y confirme el registro.",
+      "Abra el cobro y elija <strong>Asignar a una factura</strong>. Seleccione la factura emitida y el importe. Para corregir una asignación, elija <strong>Revertir asignación completa</strong> y, si es necesario, haga una nueva asignación. Use <strong>Registrar un reembolso observado</strong> para devolver el importe ya reembolsado a partir del importe no asignado.",
+      "Abra una factura emitida en <strong>Facturas</strong>. Elija <strong>Registrar disputa</strong> e indique el importe, la fecha, el motivo y la fuente. Cuando la disputa se resuelva, elija <strong>Resolver disputa</strong> y registre la fecha, el motivo y la fuente de la resolución.",
+      "Los <strong>Vencimientos contractuales</strong> de <strong>Finanzas</strong> utilizan las fechas de vencimiento registradas, las asignaciones y las disputas para mostrar qué está pendiente. Muestran las fechas e importes acordados."
     ]
   },
   "purpose": {

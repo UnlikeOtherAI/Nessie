@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Coinnigh leabhar airgid na foirne",
+    "title": "Oibrigh le hairgeadas na foirne",
     "text": [
-      "Roghnaigh d’fhoireann agus oscail Airgeadas → Cuntais. Cuir cuntas leis, socraigh an t-airgeadra agus an t-iarmhéid tosaigh, agus taifead ioncam agus caiteachas faoi Idirbhearta.",
-      "Ceangail na comhaid bhunaidh leis na hadmhálacha. Iompórtáil ráiteas bainc agus meaitseáil a línte leis na hidirbhearta taifeadta. Taispeánann na tuarascálacha iomláin de réir airgeadra."
+      "Roghnaigh do fhoireann agus oscail <strong>Airgeadas</strong> sa phríomhnascleanúint. Tá a dtaifeadtaí féin ag gach foireann. Is í do rochtain sa fhoireann sin a chinneann cad is féidir leat a fheiceáil agus a athrú.",
+      "Is turas 547-scáileán é <strong>Demo le taifeadtaí samplacha</strong> le sonraí ficseanúla. Sa leabhar airgid na foirne, taifeadann tú airgead a bhog cheana féin. Fiú iontráil aistrithe ní thaifeadann sí ach an ghluaiseacht i do leabhair."
+    ],
+    "items": [
+      "<financeAccounts>Athbhreithnigh cuntais agus ceartaigh idirbhearta</financeAccounts>",
+      "<financeCategories>Catagóiriú agus lipéadú idirbhearta</financeCategories>",
+      "<financeReceipts>Comhdaigh agus postáil admháil chaiteachais</financeReceipts>",
+      "<financeBank>Comhthreomhairigh ráiteas bainc</financeBank>",
+      "<financeSchedules>Sceidealaigh iontráil athfhillteach</financeSchedules>",
+      "<financeReporting>Athbhreithnigh na hiomláin agus socraigh sainroghanna tuairiscithe</financeReporting>",
+      "<financeInvoices>Ullmhaigh agus eisigh sonraisc nó nóta creidmheasa</financeInvoices>",
+      "<financePayments>Íocaíochtaí a chur i bhfeidhm agus cuntais a bhfuil díospóid fúthu a rianú</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Athbhreithnigh cuntais agus ceartaigh idirbhearta",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Cuntais</strong> agus roghnaigh <strong>Cuir cuntas leis</strong>. Cuir a ainm, an t-airgeadra, an dáta oscailte agus an t-iarmhéid oscailte isteach. Úsáid cuntas gníomhach d’iontrálacha nua.",
+      "Oscail cuntas chun a idirbhearta a athbhreithniú. Socraigh <strong>Go dtí</strong> chun a iarmhéid ar dháta na hiontrála sin a fheiceáil. Roghnaigh <strong>Bainistigh cuntas</strong> chun é a athainmniú, a chartlannú nó a athghníomhachtú. Cuir deireadh leis na sceidil atá fágtha sula gcartlannaítear é. Coinníonn an cuntas a stair agus a iarmhéid.",
+      "Ón gcuntas nó ó <strong>Idirbhearta</strong>, oscail an iontráil ba mhaith leat a cheartú. Bain aon mheaitseáil ráitis bainc ar dtús, agus seiceáil an dá chuntas le haghaidh aistrithe. Roghnaigh <strong>Aisiompaigh idirbheart</strong> nó <strong>Aisiompaigh aistriú</strong> agus cuir isteach an dáta agus an chúis. Cruthaíonn aisiompú iontráil chúitimh. Cruthaíonn aisiompú aistrithe ceann do gach ceann den dá iontráil. Má tháinig an idirbheart ó admháil, oscail an admháil chun é a cheartú."
+    ]
+  },
+  "financeCategories": {
+    "title": "Catagóiriú agus lipéadú idirbhearta",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Sainroghanna</strong> chun catagóir nó lipéad a chur leis, a athainmniú, a chartlannú nó a athchóiriú. Fanann míreanna cartlannaithe ar idirbhearta atá ann cheana, ach níl siad ar fáil le haghaidh sannadh nua. Oscail catagóir nó lipéad chun na hidirbhearta comhoiriúnacha a fheiceáil.",
+      "In <strong>Idirbhearta</strong>, oscail iontráil chun catagóirí agus lipéid a shannadh. Chun í a roinnt idir catagóirí, cuir isteach méideanna a bhfuil a suim comhionann leis an mbunmhéid agus a chomhartha móide nó lúide in airgeadra an idirbhirt. Coinníonn an iontráil stair na n-athruithe seo."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Comhdaigh agus postáil admháil chaiteachais",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Admhálacha</strong>. Cuir an soláthraí leis más gá, ansin roghnaigh <strong>Cuir admháil leis</strong> agus ceangail an bunchóip PDF, JPEG nó PNG, suas le 5 MiB. Cuir isteach an méid agus an t-airgeadra atá ar an admháil.",
+      "Oscail an admháil shábháilte agus roghnaigh <strong>Taifead caiteachas</strong>. Roghnaigh cuntas gníomhach san airgeadra céanna leis an admháil agus cuir isteach an dáta íocaíochta iarbhír. Is féidir leat an bunchóip a íoslódáil ón admháil.",
+      "Chun admháil phostáilte a cheartú, bain aon mheaitseáil ráitis bainc óna idirbheart ar dtús. Oscail an admháil, roghnaigh <strong>Neamhbhailigh admháil</strong>, agus tabhair cúis agus dáta an cheartaithe. Fanann an bunchóip agus an ceartú i <strong>Stair na n-admhálacha</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Comhthreomhairigh ráiteas bainc",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Comhthreomhairiú bainc</strong> › <strong>Iompórtáil ráiteas</strong>. Roghnaigh an cuntas, cuir isteach dáta deiridh an ráitis agus iarmhéid dúnta an bhainc, agus ceangail an CSV UTF-8 bunaidh.",
+      "Úsáid na colúin <code>reference,date,description,amount</code>, dátaí i bhformáid <code>YYYY-MM-DD</code>, agus méideanna le pointe deachúil. Úsáid méideanna dearfacha le haghaidh airgid isteach agus méideanna diúltacha le haghaidh airgid amach.",
+      "Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong> agus seiceáil aon línte neamhbhailí, dúblacha nó contrártha. Ceartaigh earráidí sa CSV agus bain triail eile as an iompórtáil. Oscail líne neamhmheaitseáilte agus roghnaigh <strong>Meaitseáil idirbheart</strong> le haghaidh iontrála sa chuntas céanna leis an méid comharthaithe céanna.",
+      "Roghnaigh <strong>Dún an ráiteas</strong> nuair a bheidh na línte go léir agus na hidirbhearta go dtí an dáta deiridh meaitseáilte agus go n-aontaíonn na hiarmhéideanna. Chun ceartú a dhéanamh, úsáid <strong>Athoscail an ráiteas</strong> ar an ráiteas dúnta is déanaí agus cuir isteach cúis. Is féidir leat stair an ráitis a athbhreithniú agus an bunchóip choinnithe a íoslódáil."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Sceidealaigh iontráil athfhillteach",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Iontrálacha sceidealaithe</strong> › <strong>Sceideal nua</strong>. Roghnaigh cuntas gníomhach agus cuir isteach méid dearfach le haghaidh airgid isteach nó méid diúltach le haghaidh airgid amach.",
+      "Socraigh minicíocht agus an chéad dáta. Is féidir leat an sceideal a chríochnú ar dháta nó tar éis líon áirithe athruithe. Seiceáil <strong>Na chéad athrá eile</strong> sula sábhálann tú.",
+      "Nuair a bheidh iontráil dlite, roghnaigh <strong>Taifead iontráil</strong> agus deimhnigh an méid agus an tuairisc iarbhír chun í a phostáil, nó roghnaigh <strong>Scipeáil iontráil</strong>. Úsáid rialuithe an sceidil chun iontrálacha amach anseo a chur in eagar, an sceideal a chur ar sos, a atosú nó a chealú. Nuair a atosaíonn tú, roghnaigh idir dátaí caillte a athbhreithniú nó iad a scipeáil."
+    ]
+  },
+  "financeReporting": {
+    "title": "Athbhreithnigh na hiomláin agus socraigh sainroghanna tuairiscithe",
+    "steps": [
+      "Oscail <strong>Airgeadas</strong> › <strong>Tuarascálacha</strong> chun gluaiseachtaí airgid taifeadta de réir airgeadra a athbhreithniú. In <strong>Sainroghanna</strong>, is féidir airgeadra tuairiscithe, crios ama agus tús na bliana airgeadais a shocrú.",
+      "Chun ráta tiontaithe a shábháil, roghnaigh <strong>Cuir ráta malartaithe leis</strong> i <strong>Sainroghanna</strong>. Cuir isteach an airgeadra foinse agus an airgeadra sprice, dáta an rátaí, an ráta agus an fhoinse. Úsáid <strong>Ceartaigh an ráta</strong> chun luach sábháilte a athsholáthar. Coinnítear a leaganacha níos luaithe sa stair.",
+      "Úsáid <strong>Réamhamharc ar thiontú</strong> chun péire airgeadraí, dáta agus méid a sheiceáil. Tiontaíonn Nessie ach nuair a mheaitseálann ráta sábháilte leis an treo sin agus leis an dáta sin. Fanann an méid agus an t-airgeadra bunaidh mar a taifeadadh iad."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Ullmhaigh agus eisigh sonraisc nó nóta creidmheasa",
+    "steps": [
+      "Socraigh <strong>Eisitheoir agus uimhrithe</strong> in <strong>Airgeadas</strong>. Oscail <strong>Dréachtsonraisc</strong>, roghnaigh cliant sábháilte foirne le bille a thabhairt dó, líon isteach an doiciméad agus sábháil é. Chun nóta creidmheasa a ullmhú, oscail an sonraisc eisithe agus roghnaigh <strong>Athbhreithnigh nóta creidmheasa</strong>.",
+      "Oscail an dréacht shábháilte agus roghnaigh <strong>Athbhreithnigh sonraisc</strong>. Seiceáil na fíricí agus roghnaigh <strong>Ullmhaigh doiciméad uimhrithe</strong>. Úsáid <strong>Oscail ullmhúchán uimhrithe</strong> nó faigh é faoi <strong>Doiciméid ullmhaithe</strong>, agus roghnaigh <strong>Íosluchtaigh PDF seasta</strong>.",
+      "Sa ullmhúchán, roghnaigh <strong>Nasc an fhianaise bhunaidh</strong> agus roghnaigh an JSON bunaidh ó thicead foirne ar féidir leat a léamh. Seiceáil go dtaifeann sé nuair a seoladh an PDF beacht chuig an bhfaighteoir, nó nuair a bhí rochtain aige air. Athbhreithnigh na fíricí agus roghnaigh <strong>Taifead an fhianaise seo</strong>.",
+      "Do dhoiciméid Seiceacha a éilíonn dearbhuithe, is féidir le gach duine atá freagrach <strong>Íosluchtaigh mo dhearbhú</strong> a úsáid, ansin ceangail a JSON bunaidh le ticead foirne agus taifead a nglacadh féin. Clúdaíonn an dá ról freagracht as an idirbheart agus as an iontráil chuntasaíochta.",
+      "Nuair a bheidh an fhianaise riachtanach taifeadta, roghnaigh <strong>Críochnaigh an eisiúint</strong> agus <strong>Deimhnigh an eisiúint</strong>. Úsáid <strong>Oscail an doiciméad eisithe</strong> chun an toradh a sheiceáil. Meastar go bhfuil an ullmhúchán uimhrithe eisithe tar éis duit a dheimhniú agus nuair a thaifeadann Nessie an eisiúint."
+    ],
+    "after": [
+      "Chun an PDF seasta ón ullmhúchán uimhrithe a sheoladh ar ríomhphost, roghnaigh <strong>Seol an PDF ar ríomhphost</strong> ar dháta eisiúna an doiciméid (UTC). Roghnaigh bosca poist Mail roinnte leis an bhfoireann agus seiceáil an faighteoir sábháilte, an PDF agus an teachtaireacht. Roghnaigh <strong>Athbhreithnigh an ríomhphost</strong>, agus ansin <strong>Seol an ríomhphost</strong>. Mura bhfuil an toradh soiléir, roghnaigh <strong>Seiceáil stádas seolta</strong>. Taifeadann glacadh an fhreastalaí Mail fianaithe an tarchurtha. Fill ar an ullmhúchán chun eisiúint a dhearbhú."
+    ]
+  },
+  "financePayments": {
+    "title": "Íocaíochtaí a chur i bhfeidhm agus cuntais a bhfuil díospóid fúthu a rianú",
+    "steps": [
+      "I <strong>Airgeadas</strong> › <strong>Admhálacha agus aisíocaíochtaí taifeadta</strong>, roghnaigh <strong>Taifead airgead faighte</strong> le haghaidh airgid a fuarthas cheana féin. Cuir isteach an fiachóir bunaidh, an méid, an t-airgeadra agus an dáta, agus sainaithin an ráiteas nó an admháil bhunaidh. Athbhreithnigh an taifead agus deimhnigh é.",
+      "Oscail an admháil agus roghnaigh <strong>Leithdháil chuig sonraisc</strong>. Roghnaigh an sonraisc eisithe agus an méid. Chun leithdháileadh a cheartú, roghnaigh <strong>Cealaigh an leithdháileadh iomlán</strong>, agus ansin déan leithdháileadh nua más gá. Úsáid <strong>Taifead aisíocaíocht bhreathnaithe</strong> chun airgead a cuireadh ar ais roimhe seo a thaifeadadh ón méid nár cuireadh i bhfeidhm.",
+      "Oscail sonraisc eisithe i <strong>Sonraiscí</strong>. Roghnaigh <strong>Taifead díospóid</strong> agus tabhair an méid, an dáta, an chúis agus an fhoinse. Nuair a réitítear an díospóid, roghnaigh <strong>Réitigh an díospóid</strong> agus taifead dáta, chúis agus foinse na réitigh.",
+      "Úsáideann an <strong>Sceideal conarthach</strong> i <strong>Airgeadas</strong> dátaí dlite taifeadta, leithdháileadh agus díospóidí chun a thaispeáint cad atá dlite. Taispeánann sé dátaí agus méideanna comhaontaithe."
     ]
   },
   "purpose": {

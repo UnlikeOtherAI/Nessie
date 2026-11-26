@@ -1,9 +1,89 @@
 {
   "teamFinance": {
-    "title": "Komandas kases grāmatas kārtošana",
+    "title": "Darbs ar komandas finansēm",
     "text": [
-      "Atlasiet komandu un atveriet Finanses → Konti. Pievienojiet kontu, norādiet valūtu un sākuma atlikumu, pēc tam darījumu sadaļā ierakstiet ieņēmumus un izdevumus.",
-      "Pievienojiet čekiem oriģinālos failus. Importējiet bankas izrakstu un sasaistiet tā rindas ar reģistrētajiem darījumiem. Pārskatos kopsummas redzamas katrai valūtai atsevišķi."
+      "Izvēlieties savu komandu un galvenajā navigācijā atveriet <strong>Finanses</strong>. Katrai komandai ir savi ieraksti. Jūsu piekļuve šai komandai nosaka, ko varat redzēt un mainīt.",
+      "<strong>Demonstrācija ar piemēra ierakstiem</strong> ir 547 ekrānu apskate ar izdomātiem datiem. Komandas kasē reģistrējat naudu, kas jau ir pārvietota. Pat pārskaitījuma ieraksts tikai atspoguļo kustību jūsu grāmatās."
+    ],
+    "items": [
+      "<financeAccounts>Pārskatīt kontus un labot darījumus</financeAccounts>",
+      "<financeCategories>Darījumu kategorizēšana un atzīmēšana</financeCategories>",
+      "<financeReceipts>Ievadīt un reģistrēt izdevumu čeku</financeReceipts>",
+      "<financeBank>Saskaņot bankas izrakstu</financeBank>",
+      "<financeSchedules>Ieplānot periodisku ierakstu</financeSchedules>",
+      "<financeReporting>Pārskatiet kopsummas un iestatiet pārskatu preferences</financeReporting>",
+      "<financeInvoices>Sagatavot un izrakstīt rēķinu vai kredītrēķinu</financeInvoices>",
+      "<financePayments>Piemērot maksājumus un izsekot strīdīgos rēķinus</financePayments>"
+    ]
+  },
+  "financeAccounts": {
+    "title": "Pārskatīt kontus un labot darījumus",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>. Ievadiet tā nosaukumu, valūtu, sākuma datumu un sākuma atlikumu. Jaunus ierakstus veidojiet aktīvā kontā.",
+      "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
+      "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu."
+    ]
+  },
+  "financeCategories": {
+    "title": "Darījumu kategorizēšana un atzīmēšana",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Iestatījumi</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
+      "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture."
+    ]
+  },
+  "financeReceipts": {
+    "title": "Ievadīt un reģistrēt izdevumu čeku",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 5 MiB. Ievadiet čekā norādīto summu un valūtu.",
+      "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
+      "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>."
+    ]
+  },
+  "financeBank": {
+    "title": "Saskaņot bankas izrakstu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Bankas saskaņošana</strong> › <strong>Importēt izrakstu</strong>. Izvēlieties kontu, ievadiet izraksta beigu datumu un bankas noslēguma atlikumu un pievienojiet oriģinālo UTF-8 CSV failu.",
+      "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
+      "Izvēlieties <strong>Pārskatīt importu</strong> un pārbaudiet nederīgās, dublētās vai konfliktējošās rindas. Izlabojiet kļūdas CSV failā un importējiet atkārtoti. Atveriet nesaskaņoto rindu un izvēlieties <strong>Sasaistīt darījumu</strong> ierakstam tajā pašā kontā ar tādu pašu summu un zīmi.",
+      "Izvēlieties <strong>Slēgt izrakstu</strong>, kad visas rindas un darījumi līdz beigu datumam ir sasaistīti un atlikumi sakrīt. Lai veiktu labojumu, pēdējam slēgtajam izrakstam izmantojiet <strong>Atvērt izrakstu atkārtoti</strong> un ievadiet iemeslu. Varat apskatīt tā vēsturi un lejupielādēt saglabāto oriģinālu."
+    ]
+  },
+  "financeSchedules": {
+    "title": "Ieplānot periodisku ierakstu",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Plānotie ieraksti</strong> › <strong>Jauns grafiks</strong>. Izvēlieties aktīvo kontu un ievadiet pozitīvu summu ienākošajam maksājumam vai negatīvu summu izejošajam.",
+      "Iestatiet biežumu un pirmo datumu. Grafiku varat izbeigt noteiktā datumā vai pēc noteikta atkārtojumu skaita. Pirms saglabāšanas pārbaudiet <strong>Nākamie atkārtojumi</strong>.",
+      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus."
+    ]
+  },
+  "financeReporting": {
+    "title": "Pārskatiet kopsummas un iestatiet pārskatu preferences",
+    "steps": [
+      "Atveriet <strong>Finanses</strong> › <strong>Pārskati</strong>, lai pārskatītu reģistrētās naudas kustības pa valūtām. Sadaļā <strong>Iestatījumi</strong> varat iestatīt pārskatu valūtu, laika joslu un finanšu gada sākumu.",
+      "Lai saglabātu valūtas kursu, sadaļā <strong>Iestatījumi</strong> izvēlieties <strong>Pievienot valūtas kursu</strong>. Ievadiet avota un mērķa valūtu, kursa datumu, kursu un avotu. Lai aizstātu saglabāto vērtību, izmantojiet <strong>Labot kursu</strong>. Iepriekšējās versijas paliek vēsturē.",
+      "Izmantojiet <strong>Priekšskatīt konvertāciju</strong>, lai pārbaudītu valūtu pāri, datumu un summu. Nessie konvertē tikai tad, ja saglabātais kurss atbilst šim virzienam un datumam. Sākotnējā summa un valūta paliek tādas, kādas ir reģistrētas."
+    ]
+  },
+  "financeInvoices": {
+    "title": "Sagatavot un izrakstīt rēķinu vai kredītrēķinu",
+    "steps": [
+      "Sadaļā <strong>Finanses</strong> iestatiet <strong>Izdevējs un numurēšana</strong>. Atveriet <strong>Rēķinu melnraksti</strong>, izvēlieties saglabātu komandas klientu, kuram izrakstīt rēķinu, aizpildiet dokumentu un saglabājiet to. Lai sagatavotu kredītrēķinu, atveriet izrakstīto rēķinu un izvēlieties <strong>Pārskatīt kredītrēķinu</strong>.",
+      "Atveriet saglabāto melnrakstu un izvēlieties <strong>Pārskatīt rēķinu</strong>. Pārbaudiet datus un izvēlieties <strong>Sagatavot numurētu dokumentu</strong>. Izmantojiet <strong>Atvērt numurēto sagatavi</strong> vai atrodiet to sadaļā <strong>Sagatavotie dokumenti</strong>, pēc tam izvēlieties <strong>Lejupielādēt fiksēto PDF</strong>.",
+      "Sagatavē izvēlieties <strong>Saistīt oriģinālo pierādījumu</strong> un izvēlieties oriģinālo JSON no komandas biļetes, ko varat lasīt. Pārbaudiet, vai tajā ir norādīts, kad saņēmējam tieši šis PDF ir nosūtīts vai kad viņam tas bija pieejams. Pārskatiet datus un izvēlieties <strong>Reģistrēt šo pierādījumu</strong>.",
+      "Čehijas dokumentiem, kuriem nepieciešamas deklarācijas, katra atbildīgā persona var izmantot <strong>Lejupielādēt manu deklarāciju</strong>, pēc tam pievienot savu oriģinālo JSON komandas biļetei un reģistrēt savu akceptu. Abas lomas aptver divus atsevišķus pienākumus: atbildību par darījumu un atbildību par grāmatvedības ierakstu.",
+      "Kad nepieciešamais pierādījums ir reģistrēts, izvēlieties <strong>Pabeigt izrakstīšanu</strong> un <strong>Apstiprināt izrakstīšanu</strong>. Rezultāta pārbaudei izmantojiet <strong>Atvērt izrakstīto dokumentu</strong>. Numurētā sagatave tiek uzskatīta par izrakstītu pēc apstiprināšanas un tad, kad Nessie reģistrē izrakstīšanu."
+    ],
+    "after": [
+      "Lai nosūtītu e-pastā laboto PDF no numurētās sagatavošanas, dokumenta izrakstīšanas datumā (UTC) izvēlieties <strong>Sūtīt PDF e-pastā</strong>. Izvēlieties Mail pastkasti, kas kopīga ar komandu, un pārbaudiet saglabāto saņēmēju, PDF un ziņojumu. Izvēlieties <strong>Pārskatīt e-pastu</strong>, pēc tam <strong>Nosūtīt e-pastu</strong>. Ja rezultāts nav skaidrs, izvēlieties <strong>Pārbaudīt nosūtīšanas statusu</strong>. Mail servera pieņemšana saglabā nosūtīšanas pierādījumus. Atgriezieties sagatavošanā, lai apstiprinātu izrakstīšanu."
+    ]
+  },
+  "financePayments": {
+    "title": "Piemērot maksājumus un izsekot strīdīgos rēķinus",
+    "steps": [
+      "Sadaļā <strong>Finanses</strong> › <strong>Reģistrētie maksājumi un atmaksas</strong> izvēlieties <strong>Reģistrēt saņemto naudu</strong>, ja nauda jau ir saņemta. Norādiet sākotnējo parādnieku, summu, valūtu un datumu un identificējiet sākotnējo izrakstu vai kvīti. Pārskatiet un apstipriniet ierakstu.",
+      "Atveriet kvīti un izvēlieties <strong>Piešķirt rēķinam</strong>. Atlasiet izrakstīto rēķinu un summu. Lai labotu piešķiršanu, izvēlieties <strong>Atcelt pilnu piešķiršanu</strong> un pēc tam, ja nepieciešams, veiciet jaunu piešķiršanu. Lai reģistrētu iepriekš atgriezto naudu no nepiešķirtās summas, izmantojiet <strong>Reģistrēt novērotu atmaksu</strong>.",
+      "Atveriet izrakstīto rēķinu sadaļā <strong>Rēķini</strong>. Izvēlieties <strong>Reģistrēt strīdu</strong> un norādiet summu, datumu, iemeslu un avotu. Kad strīds ir atrisināts, izvēlieties <strong>Atrisināt strīdu</strong> un reģistrējiet atrisināšanas datumu, iemeslu un avotu.",
+      "<strong>Līgumiskais grafiks</strong> sadaļā <strong>Finanses</strong> izmanto reģistrētos termiņus, piešķīrumus un strīdus, lai parādītu, kas ir jāmaksā. Tajā redzami saskaņotie datumi un summas."
     ]
   },
   "purpose": {
