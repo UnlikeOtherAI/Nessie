@@ -240,6 +240,7 @@ struct ChannelsHomeView: View {
   var body: some View {
     NavigationStack(path: $path) {
       home
+        .background(NativeChatStatusInkObserver())
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(palette.rail, for: .navigationBar)
@@ -266,6 +267,7 @@ struct ChannelsHomeView: View {
           if id != "accounts" && id != "switch-account" { account = false }
           handle(id, value)
         }, close: { account = false })
+        .background(NativeChatStatusInkObserver())
     }
     .task {
       api.authorizationFailed = { action("renew", "") }
@@ -299,8 +301,6 @@ struct ChannelsHomeView: View {
     }
     .onChange(of: path) { old, next in
       store.released(keeping: next.map(\.path))
-      // UIKit resets the status bar ink when the stack pushes or pops.
-      action("status-ink", "")
       // A conversation may have been starred or read; the home shows it on return.
       if next.count < old.count { store.scheduleReload(after: .zero) }
     }

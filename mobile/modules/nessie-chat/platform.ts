@@ -14,6 +14,7 @@ type ChatModule = {
   presentCreation?(owner: string, palette: Record<string, string>): void
   addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }
   addListener?(event: 'onCreation', listener: (event: NativeChatAction) => void): { remove(): void }
+  addListener?(event: 'onStatusInk', listener: () => void): { remove(): void }
 }
 export type NativeMoreEvent =
   | { type: 'select'; id: string }

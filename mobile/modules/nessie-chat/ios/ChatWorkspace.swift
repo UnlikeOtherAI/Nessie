@@ -267,6 +267,7 @@ struct NativeChatPage: View {
         .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
       }
     }
+    .background(NativeChatStatusInkObserver())
     .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
       Button(L("Open in web")) { action("present-web", "") }
       Button(L("Cancel"), role: .cancel) {}
@@ -276,6 +277,7 @@ struct NativeChatPage: View {
     .sheet(
       isPresented: $account,
       onDismiss: {
+        NativeChatStatusInk.refresh?()
         if let exit = accountExit {
           accountExit = nil
           action(exit.id, exit.value)
@@ -295,6 +297,7 @@ struct NativeChatPage: View {
           }
         },
         close: { account = false })
+        .background(NativeChatStatusInkObserver())
     }
     .tint(palette.link)
   }
@@ -574,6 +577,7 @@ private struct ChatCreationSheet: View {
     Color.clear.onAppear { presented = true }.sheet(
       isPresented: $presented,
       onDismiss: {
+        NativeChatStatusInk.refresh?()
         if let destination { action("navigate", destination) }
         else { action(kind.cancelAction, "") }
       }
@@ -582,6 +586,7 @@ private struct ChatCreationSheet: View {
         destination = path
         presented = false
       }
+      .background(NativeChatStatusInkObserver())
     }
   }
 }
