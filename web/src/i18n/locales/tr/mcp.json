@@ -100,8 +100,8 @@
       "reachesHeader": "Ulaştığı",
       "rows": {
         "boardsRead": "Projeler, panolar ve görevler; yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle birlikte",
-        "boardsWrite": "Görev oluşturma, düzenleme ve taşıma ve üzerlerindeki her şey",
-        "documentsRead": "Bilgi alanları, belgeler ve spreadsheet’ler",
+        "boardsWrite": "Görev oluşturma, düzenleme ve taşıma ve üzerlerindeki her şey. Bir Nessie kaydını kalıcı olarak da silebilirsiniz.",
+        "documentsRead": "Bilgi alanları, belgeler ve spreadsheet’ler. Bir projenin tablolarını veya bir elektronik tablodaki hücre aralığını isteyin.",
         "documentsWrite": "Bunları taslak olarak yazmak ve düzenlemek ve birini yayınlamayı istemek",
         "clientsRead": "Müşteri gelen kutusu, kişiler, kişi listeleri, bültenler ve iletişim formları",
         "clientsWrite": "Notlar, konuşmaları devralma, atama ve kapatma, kişi listeleri ve bültenleri hazırlama",

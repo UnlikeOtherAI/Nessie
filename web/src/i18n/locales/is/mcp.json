@@ -100,8 +100,8 @@
       "reachesHeader": "Nær til",
       "rows": {
         "boardsRead": "Verkefni, borð og verkmiðar, með athugasemdum þeirra, skrám, merkimiðum, gerðum og gátlistum",
-        "boardsWrite": "Að búa til, breyta og færa verkmiða, og allt sem á þeim er",
-        "documentsRead": "Þekkingarsvæði, skjöl og spreadsheet",
+        "boardsWrite": "Að búa til, breyta og færa verkmiða, og allt sem á þeim er. Þú getur líka eytt verkbeiðni í Nessie varanlega.",
+        "documentsRead": "Þekkingarsvæði, skjöl og spreadsheet. Biddu um töflur tiltekins verkefnis eða reitasvæði í töflureikni.",
         "documentsWrite": "Að semja og breyta þeim, og biðja um að birta eitt",
         "clientsRead": "Pósthólf viðskiptavina, tengiliði, tengiliðalista, fréttabréf og tengiliðaeyðublöð",
         "clientsWrite": "Minnispunkta, töku, úthlutun og lokun samtala, tengiliðalista og undirbúning fréttabréfa",

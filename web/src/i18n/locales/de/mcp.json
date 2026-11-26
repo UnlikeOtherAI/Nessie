@@ -100,8 +100,8 @@
       "reachesHeader": "Erreicht",
       "rows": {
         "boardsRead": "Projekte, Boards und Tickets mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten",
-        "boardsWrite": "Tickets anlegen, bearbeiten und verschieben sowie alles auf ihnen",
-        "documentsRead": "Wissensbereiche, Dokumente und Spreadsheets",
+        "boardsWrite": "Tickets anlegen, bearbeiten und verschieben sowie alles auf ihnen. Sie können ein Nessie-Ticket auch dauerhaft löschen.",
+        "documentsRead": "Wissensbereiche, Dokumente und Spreadsheets. Fragen Sie nach den Tabellen eines Projekts oder einem Zellbereich in einer Arbeitsmappe.",
         "documentsWrite": "Sie entwerfen und bearbeiten sowie um die Veröffentlichung eines Dokuments bitten",
         "clientsRead": "Das Kundenpostfach, Kontakte, Kontaktlisten, Newsletter und Kontaktformulare",
         "clientsWrite": "Notizen, Übernehmen, Zuweisen und Schließen von Unterhaltungen, Kontaktlisten und das Vorbereiten von Newslettern",

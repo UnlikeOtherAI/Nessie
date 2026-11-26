@@ -135,6 +135,10 @@ dbTest('a project’s table publishes to its project, and a filter into it is a 
   assert.deepEqual(made.reads, [{ scopeType: 'project', scopeId: projectId }])
   await create({ name: 'Kontakty', columns: [{ name: 'E-mail', key: 'email', kind: 'text' }] })
 
+  const projectList = parseTableToolCall('table_list', { projectId })
+  const projectTables = await runTableTool(world.deps, member, projectList, options)
+  assert.deepEqual((projectTables.result.tables as { key: string }[]).map(table => table.key), ['nabidky'])
+  assert.deepEqual(projectTables.reads, made.reads)
   const filtered = await plan({ query: { version: '0', mode: 'records', from: 'kontakty', take: 10,
     where: { kind: 'predicate', field: 'email', op: 'notInTable', table: 'nabidky', column: 'email' } } },
   'table_query')
@@ -143,6 +147,7 @@ dbTest('a project’s table publishes to its project, and a filter into it is a 
 
   // Somebody who does not read the project does not find its table at all.
   const outsider = fakeViewer(world.base, { actor: { kind: 'agent', agentId: randomUUID(), runId: null } })
+  assert.deepEqual((await runTableTool(world.deps, outsider, projectList, options)).result.tables, [])
   await assert.rejects(plan({ table: 'nabidky', mode: 'delete', ids: ['x'] }, 'table_rows_write', outsider),
     (error) => isTeamDataRefusal(error, 'not_available'))
   // And an agent never makes a project's table the whole team's: no action takes it.

@@ -100,8 +100,8 @@
       "reachesHeader": "Jilħaq",
       "rows": {
         "boardsRead": "Proġetti, bordijiet u biljetti, bil-kummenti, il-fajls, it-tikketti, it-tipi u l-checklists tagħhom",
-        "boardsWrite": "Ħolqien, editjar u tqegħid ta’ biljetti, u kull ma hemm fuqhom",
-        "documentsRead": "Spazji tal-għarfien, dokumenti u spreadsheets",
+        "boardsWrite": "Ħolqien, editjar u tqegħid ta’ biljetti, u kull ma hemm fuqhom. Tista’ wkoll tħassar biljett ta’ Nessie b’mod permanenti.",
+        "documentsRead": "Spazji tal-għarfien, dokumenti u spreadsheets. Itlob it-tabelli ta’ proġett jew firxa ta’ ċelloli fi spreadsheet.",
         "documentsWrite": "Abbozzi u editjar tagħhom, u talba biex wieħed jiġi ppubblikat",
         "clientsRead": "L-inbox tal-klijenti, il-kuntatti, il-listi tal-kuntatti, in-newsletters u l-formoli tal-kuntatt",
         "clientsWrite": "Noti, ħadd, assenjar u għeluq ta’ konversazzjonijiet, il-listi tal-kuntatti u tħejjija ta’ newsletters",

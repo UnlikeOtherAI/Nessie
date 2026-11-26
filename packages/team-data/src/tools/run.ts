@@ -89,8 +89,9 @@ const assertAnswerFits = (query: TableQuery, liveColumns: number, limit: TableQu
   }])
 }
 
-const listed = async (deps: TeamDataDeps, viewer: TableViewer): Promise<TableToolOutcome> => {
-  const { database, tables, limits } = await listTables(deps, viewer)
+const listed = async (deps: TeamDataDeps, viewer: TableViewer, projectId?: string): Promise<TableToolOutcome> => {
+  const { database, tables: readable, limits } = await listTables(deps, viewer)
+  const tables = projectId ? readable.filter(table => table.projectId === projectId) : readable
   return {
     result: {
       database,
@@ -113,7 +114,7 @@ export const runTableTool = async (
   const audience = (table: { projectId: string | null }) => [tableAudience(viewer.teamId, table)]
   switch (call.tool) {
     case 'table_list':
-      return listed(deps, viewer)
+      return listed(deps, viewer, call.input.projectId)
     case 'table_describe': {
       const detail = await getTableDetail(deps, viewer, call.input.table)
       return {

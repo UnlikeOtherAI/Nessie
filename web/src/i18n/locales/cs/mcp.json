@@ -100,8 +100,8 @@
       "reachesHeader": "Dosáhne na",
       "rows": {
         "boardsRead": "Projekty, nástěnky a úkoly s jejich komentáři, soubory, štítky, typy a kontrolními seznamy",
-        "boardsWrite": "Vytváření, úprava a přesouvání úkolů a vše na nich",
-        "documentsRead": "Znalostní prostory, dokumenty a spreadsheety",
+        "boardsWrite": "Vytváření, úprava a přesouvání úkolů a vše na nich. Tiket v Nessie můžete také trvale smazat.",
+        "documentsRead": "Znalostní prostory, dokumenty a spreadsheety. Požádejte o seznam tabulek projektu nebo o přečtení oblasti buněk v sešitu.",
         "documentsWrite": "Psaní konceptů a jejich úpravy a žádost o zveřejnění jednoho z nich",
         "clientsRead": "Zákaznická schránka, kontakty, seznamy kontaktů, newslettery a kontaktní formuláře",
         "clientsWrite": "Poznámky, převzetí, přiřazování a uzavírání konverzací, seznamy kontaktů a příprava newsletterů",

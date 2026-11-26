@@ -100,8 +100,8 @@
       "reachesHeader": "Alcanza",
       "rows": {
         "boardsRead": "Proyectos, tableros y tickets, con sus comentarios, archivos, etiquetas, tipos y listas de comprobación",
-        "boardsWrite": "Crear, editar y mover tickets, y todo lo que contienen",
-        "documentsRead": "Espacios de conocimiento, documentos y spreadsheets",
+        "boardsWrite": "Crear, editar y mover tickets, y todo lo que contienen. También puedes eliminar definitivamente un ticket de Nessie.",
+        "documentsRead": "Espacios de conocimiento, documentos y spreadsheets. Pide las tablas de un proyecto o un rango de celdas de una hoja de cálculo.",
         "documentsWrite": "Redactarlos y editarlos, y pedir publicar uno",
         "clientsRead": "La bandeja de clientes, los contactos, las listas de contactos, los boletines y los formularios de contacto",
         "clientsWrite": "Notas, tomar, asignar y cerrar conversaciones, listas de contactos y preparar boletines",

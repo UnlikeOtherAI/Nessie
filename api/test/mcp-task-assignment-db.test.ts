@@ -102,4 +102,19 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   const unlinked = await call('nessie_task_assign', { taskId: s.task.id, assignee: { kind: 'user', id: s.user.id } })
   assert.match(JSON.stringify(unlinked), /ASSIGNEE_NOT_LINKED/)
   assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).assigneeAgentId, s.agent.id)
+  const remove = (taskId: string) => call('nessie_tool_run_delete', { name: 'nessie_task_delete', arguments: { taskId } })
+  assert.match(JSON.stringify(await remove(s.task.id)), /EXTERNAL_TICKET/)
+  reachable = false
+  assert.match(JSON.stringify(await remove(task.id)), /not found|can reach/)
+  reachable = true
+  assert.ok(await s.prisma.task.findUnique({ where: { id: task.id } }))
+  context.actorContext = { ...actorContext, tenant: { ...actorContext.tenant, teamId: randomUUID() } }
+  assert.match(JSON.stringify(await remove(task.id)), /not found|can reach/)
+  context.actorContext = actorContext
+  const removed = await remove(task.id)
+  assert.match(JSON.stringify(removed), /deleted/, JSON.stringify(removed))
+  assert.equal(await s.prisma.task.findUnique({ where: { id: task.id } }), null)
+  assert.equal(await s.prisma.auditLog.count({ where: { action: 'task.delete', resourceId: task.id } }), 1)
+  assert.match(JSON.stringify(await remove(task.id)), /not found|can reach/)
+
 })

@@ -100,8 +100,8 @@
       "reachesHeader": "Dopire do",
       "rows": {
         "boardsRead": "Projekti, table i tiketi, s njihovim komentarima, datotekama, oznakama, tipovima i spiskovima zadataka",
-        "boardsWrite": "Kreiranje, uređivanje i pomjeranje tiketa, i sve na njima",
-        "documentsRead": "Prostori znanja, dokumenti i spreadsheets",
+        "boardsWrite": "Kreiranje, uređivanje i pomjeranje tiketa, i sve na njima. Možete i trajno izbrisati tiket u aplikaciji Nessie.",
+        "documentsRead": "Prostori znanja, dokumenti i spreadsheets. Zatražite tabele za određeni projekt ili raspon ćelija u proračunskoj tabeli.",
         "documentsWrite": "Pisanje nacrta i njihovo uređivanje, i traženje objavljivanja jednog",
         "clientsRead": "Sanduče kupaca, kontakti, spiskovi kontakata, newsletteri i kontakt formulari",
         "clientsWrite": "Bilješke, preuzimanje, dodjeljivanje i zatvaranje razgovora, spiskovi kontakata i priprema newsletera",

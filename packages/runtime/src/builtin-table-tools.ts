@@ -22,7 +22,7 @@ export const TABLE_LIST_TOOL_DEFINITION: BuiltinToolDefinition = {
     'List the tables in this team\'s database: each table\'s key, name, description, number of rows and '
     + 'columns, and who can see it. Start here. A team that has never made a table has none, and that is not '
     + 'an error.',
-  parameters: { type: 'object', properties: {} },
+  parameters: { type: 'object', properties: { projectId: { type: 'string', description: 'List only tables assigned to this project.' } } },
   safe: true,
 }
 

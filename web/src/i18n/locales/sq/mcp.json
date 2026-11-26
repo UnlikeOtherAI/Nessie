@@ -100,8 +100,8 @@
       "reachesHeader": "Arrin",
       "rows": {
         "boardsRead": "Projektet, tabelat dhe biletat, me komentet, skedarët, etiketat, llojet dhe listat e kontrollit të tyre",
-        "boardsWrite": "Krijimi, redaktimi dhe zhvendosja e biletave, dhe çdo gjë mbi to",
-        "documentsRead": "Hapësirat e njohurive, dokumentet dhe spreadsheet-et",
+        "boardsWrite": "Krijimi, redaktimi dhe zhvendosja e biletave, dhe çdo gjë mbi to. Mund edhe të fshini përgjithmonë një tiketë në Nessie.",
+        "documentsRead": "Hapësirat e njohurive, dokumentet dhe spreadsheet-et. Kërkoni tabelat e një projekti ose një interval qelizash në një fletëllogaritëse.",
         "documentsWrite": "Hartimi dhe redaktimi i tyre, dhe kërkimi për të publikuar një të tillë",
         "clientsRead": "Kutia hyrëse e klientëve, kontaktet, listat e kontakteve, buletinet dhe formularët e kontaktit",
         "clientsWrite": "Shënimet, marrja, caktimi dhe mbyllja e bisedave, listat e kontakteve dhe përgatitja e buletineve",

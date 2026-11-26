@@ -5,6 +5,7 @@ import type { McpToolDefinition } from './tool-context.js'
 import { agentTelephoneVoiceTools } from './tools/agent-telephone-voice.js'
 import { agentTemplateTools } from './tools/agent-templates.js'
 import { agentTools } from './tools/agents.js'
+import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
 import { calendarTools } from './tools/calendar.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
@@ -84,6 +85,7 @@ export const nessieMcpToolSections = (
     tools: [
       ...projectTools(),
       ...boardTools(),
+      deleteTicketTool,
       ...taskAssignmentTools(),
       ...taskActivityTools(),
       ...taskChecklistTools(),

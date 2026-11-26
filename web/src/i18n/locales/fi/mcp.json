@@ -100,8 +100,8 @@
       "reachesHeader": "Ulottuu",
       "rows": {
         "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
-        "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä",
-        "documentsRead": "Tietämystilat, dokumentit ja spreadsheetit",
+        "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä. Voit myös poistaa Nessie-tiketin pysyvästi.",
+        "documentsRead": "Tietämystilat, dokumentit ja spreadsheetit. Pyydä projektin taulukot tai tietty solualue laskentataulukosta.",
         "documentsWrite": "Niiden luonnostelu ja muokkaus sekä julkaisun pyytäminen",
         "clientsRead": "Asiakkaiden postilaatikko, kontaktit, kontaktilistat, uutiskirjeet ja yhteydenottolomakkeet",
         "clientsWrite": "Muistiinpanot, keskustelujen ottaminen, osoittaminen ja sulkeminen, kontaktilistat ja uutiskirjeiden valmistelu",

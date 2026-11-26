@@ -100,8 +100,8 @@
       "reachesHeader": "Ulatub",
       "rows": {
         "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
-        "boardsWrite": "Piletite loomine, muutmine ja liigutamine ning kõik, mis nende peal on",
-        "documentsRead": "Teadmiste ruumid, dokumendid ja spreadsheetid",
+        "boardsWrite": "Piletite loomine, muutmine ja liigutamine ning kõik, mis nende peal on. Saate ka Nessie pileti jäädavalt kustutada.",
+        "documentsRead": "Teadmiste ruumid, dokumendid ja spreadsheetid. Küsige projekti tabelite loendit või arvutustabeli lahtrivahemikku.",
         "documentsWrite": "Nende koostamine ja muutmine ning avaldamise palumine",
         "clientsRead": "Klientide postkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
         "clientsWrite": "Märkmed, vastuvõtmine, määramine ja vestluste sulgemine, kontaktiloendid ja uudiskirjade ettevalmistamine",
