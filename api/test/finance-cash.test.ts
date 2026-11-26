@@ -86,6 +86,7 @@ test('team cash book persists movements, matches and originals exactly once and 
       await db.financeCashStatementLine.deleteMany({ where: byBook })
       await db.financeCashEntry.deleteMany({ where: byBook })
       await db.financeCashSchedule.deleteMany({ where: byBook })
+      await db.financeCashReceiptChange.deleteMany({ where: byBook })
       await db.financeCashReceipt.deleteMany({ where: byBook })
       await db.financeCashSupplier.deleteMany({ where: byBook })
       await db.financeCashAccount.deleteMany({ where: byBook })

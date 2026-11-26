@@ -30,7 +30,7 @@ const LiveFinanceMenu = ({ pathname }: { pathname: string }) => {
         selection: pathname === '/finance' || pathname === '/finance/live' ? 'current' : undefined },
       ...(cash.data && cash.canUse() ? cashAreas.map(area => ({ id: 'finance-cash-' + area, kind: 'row' as const,
         label: cashAreaLabel(area, t), to: cashPagePath(area), leading: { icon: cashIcons[area] },
-        selection: pathname === cashPagePath(area) ? 'current' as const : undefined })) : []),
+        selection: pathname === cashPagePath(area) || pathname.startsWith(cashPagePath(area) + '/') ? 'current' as const : undefined })) : []),
       { id: 'finance-live-clients', kind: 'row', label: t('live.chooseClient'), to: '/finance/live/clients',
         leading: { icon: 'contacts' }, selection: pathname.startsWith('/finance/live/clients') ? 'current' : undefined },
       ...(drafts.data && drafts.canUse() ? [{ id: 'finance-live-drafts', kind: 'row' as const,

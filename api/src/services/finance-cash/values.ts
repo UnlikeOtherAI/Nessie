@@ -1,9 +1,9 @@
-import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import { FINANCE_RECEIPT_MAX_BYTES, type FinanceCashCommand } from '@nessie/schemas/finance-cash'
 import { FinanceCurrencySchema, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-money/index.js'
 
 export class FinanceCashError extends Error {
-  constructor(readonly code: 'invalid' | 'not_found' | 'conflict') { super(code) }
+  constructor(readonly code: 'invalid' | 'not_found' | 'conflict' | 'duplicate_receipt' | 'matched_receipt' | 'receipt_currency') { super(code) }
 }
 export const cashDate = (value: string) => new Date(value + 'T00:00:00.000Z')
 export const dayString = (value: Date) => value.toISOString().slice(0, 10)
@@ -33,7 +33,7 @@ export function receiptBytes(command: Extract<FinanceCashCommand, { action: 'rec
   const bytes = Buffer.from(command.original, 'base64')
   const signature = command.mime === 'application/pdf' ? '255044462d' : command.mime === 'image/png'
     ? '89504e470d0a1a0a' : 'ffd8ff'
-  if (bytes.length === 0 || bytes.length > 5 * 1024 * 1024 || bytes.toString('base64') !== command.original
+  if (bytes.length === 0 || bytes.length > FINANCE_RECEIPT_MAX_BYTES || bytes.toString('base64') !== command.original
     || !bytes.subarray(0, signature.length / 2).equals(Buffer.from(signature, 'hex'))
     || /[\\/\u0000-\u001f\u007f]/.test(command.filename)) throw new FinanceCashError('invalid')
   return bytes

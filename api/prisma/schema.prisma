@@ -19099,12 +19099,31 @@ model FinanceCashReceipt {
   filename   String
   mime       String
   original   Bytes
+  originalSha256 String @default("") @map("original_sha256") @db.VarChar(64)
+  receiptNumber String @default("") @map("receipt_number")
+  revision   Int @default(1)
+  voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
+  changes    FinanceCashReceiptChange[]
   book       FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   supplier   FinanceCashSupplier? @relation(fields: [bookId, supplierId], references: [bookId, id], onDelete: Restrict)
   entries    FinanceCashEntry[]
   @@unique([bookId, id])
   @@index([bookId, issuedOn, id])
+  @@index([bookId, originalSha256])
   @@map("finance_cash_receipts")
+}
+
+model FinanceCashReceiptChange {
+  bookId     String @map("book_id") @db.Uuid
+  receiptId  String @map("receipt_id") @db.Uuid
+  revision   Int
+  kind       String
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  previous   Json?
+  reason     String?
+  receipt    FinanceCashReceipt @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
+  @@id([bookId, receiptId, revision])
+  @@map("finance_cash_receipt_changes")
 }
 
 model FinanceCashEntry {

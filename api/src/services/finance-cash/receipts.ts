@@ -1,0 +1,168 @@
+import { createHash } from 'node:crypto'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import {
+  FINANCE_RECEIPT_HISTORY_PAGE_SIZE,
+  FinanceCashReceiptDetailSchema,
+  type FinanceCashCommand,
+  type FinanceCashReceiptSnapshot,
+} from '@nessie/schemas/finance-cash'
+import { loadActiveCashAccount } from './accounts.js'
+import { assertCashPeriodOpen } from './bank-period.js'
+import { reverseCashEntry } from './reversal.js'
+import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError, receiptBytes } from './values.js'
+
+type Tx = Prisma.TransactionClient
+type ReceiptAction = Extract<FinanceCashCommand, { action: 'receipt' | 'editReceipt' | 'postReceipt' | 'voidReceipt' }>
+const receiptFacts = {
+  id: true, label: true, supplierId: true, currency: true, amount: true, issuedOn: true,
+  filename: true, receiptNumber: true, revision: true, voidedAt: true, supplier: { select: { name: true } },
+  entries: { select: { id: true, accountId: true, description: true, bookedOn: true,
+    account: { select: { name: true } }, matchedLine: { select: { id: true } },
+    reversedBy: { select: { id: true, bookedOn: true } } }, take: 1 },
+} satisfies Prisma.FinanceCashReceiptSelect
+type ReceiptRecord = Prisma.FinanceCashReceiptGetPayload<{ select: typeof receiptFacts }>
+type CashEntryCommand = Extract<FinanceCashCommand, { action: 'entry' }>
+
+const hashOriginal = (value: Uint8Array) => createHash('sha256').update(value).digest('hex')
+const currentReceipt = async (tx: Tx, bookId: string, receiptId: string): Promise<ReceiptRecord> => {
+  const receipt = await tx.financeCashReceipt.findUnique({
+    where: { bookId_id: { bookId, id: receiptId } }, select: receiptFacts,
+  })
+  if (!receipt) throw new FinanceCashError('not_found')
+  return receipt
+}
+
+const snapshot = (receipt: ReceiptRecord): FinanceCashReceiptSnapshot => {
+  const currency = cashCurrency(receipt.currency)
+  return { label: receipt.label, date: dayString(receipt.issuedOn), supplierId: receipt.supplierId,
+    supplier: receipt.supplier?.name ?? null, receiptNumber: receipt.receiptNumber,
+    money: { currency, amount: cashAmount(currency, receipt.amount) } }
+}
+
+async function receiptDetails(tx: Tx, bookId: string, command: Extract<ReceiptAction, { action: 'receipt' | 'editReceipt' }>) {
+  const { label, date, supplierId, money } = command
+  const amount = entryAmount(money.currency, money.amount)
+  if (amount.startsWith('-')) throw new FinanceCashError('invalid')
+  if (supplierId && !await tx.financeCashSupplier.findUnique({ where: { bookId_id: { bookId, id: supplierId } },
+    select: { id: true } })) throw new FinanceCashError('not_found')
+  return { label, issuedOn: cashDate(date), supplierId, currency: money.currency, amount, receiptNumber: command.receiptNumber ?? '' }
+}
+
+async function saveReceiptOriginal(tx: Tx, bookId: string, command: Extract<ReceiptAction, { action: 'receipt' }>) {
+  const original = receiptBytes(command)
+  const originalSha256 = hashOriginal(original)
+  const details = await receiptDetails(tx, bookId, command)
+  const duplicate = await tx.financeCashReceipt.findFirst({ where: { bookId, originalSha256, voidedAt: null },
+    orderBy: { id: 'asc' }, select: receiptFacts })
+  if (duplicate) {
+    // Identical uploads are retriable under a new key. Edits must use the current
+    // receipt and its revision so that an upload cannot overwrite saved facts.
+    if (duplicate.label === details.label && duplicate.currency === details.currency
+      && duplicate.amount.equals(details.amount)
+      && duplicate.issuedOn.getTime() === details.issuedOn.getTime() && duplicate.supplierId === details.supplierId
+      && duplicate.receiptNumber === details.receiptNumber) return duplicate.id
+    throw new FinanceCashError('duplicate_receipt')
+  }
+  return (await tx.financeCashReceipt.create({ data: { bookId, ...details, original: Uint8Array.from(original),
+    originalSha256, filename: command.filename, mime: command.mime,
+    changes: { create: { kind: 'saved', revision: 1 } } }, select: { id: true } })).id
+}
+
+async function recordReceiptChange(tx: Tx, receipt: ReceiptRecord, content: Omit<Prisma.FinanceCashReceiptChangeCreateWithoutReceiptInput, 'revision'>,
+  data: Prisma.FinanceCashReceiptUncheckedUpdateInput = {}) {
+  await tx.financeCashReceipt.update({ where: { id: receipt.id }, data: { ...data,
+    revision: { increment: 1 }, changes: { create: { ...content, revision: receipt.revision + 1 } } } })
+}
+
+async function postReceipt(tx: Tx, bookId: string, receipt: ReceiptRecord,
+  accountId: string, date: string, legacy?: CashEntryCommand) {
+  if (receipt.voidedAt || receipt.entries.length) throw new FinanceCashError('conflict')
+  const account = await loadActiveCashAccount(tx, bookId, accountId)
+  if (account.currency !== receipt.currency) throw new FinanceCashError(legacy ? 'conflict' : 'receipt_currency')
+  const bookedOn = cashDate(date)
+  if (bookedOn < account.openedOn) throw new FinanceCashError('invalid')
+  await assertCashPeriodOpen(tx, bookId, accountId, bookedOn)
+  const amount = cashAmount(cashCurrency(receipt.currency), receipt.amount.negated())
+  const supplierId = receipt.supplierId ?? legacy?.supplierId
+  if (legacy && (entryAmount(account.currency, legacy.amount) !== amount
+    || (legacy.supplierId && receipt.supplierId && legacy.supplierId !== receipt.supplierId))) {
+    throw new FinanceCashError('conflict')
+  }
+  if (supplierId && !receipt.supplierId && !await tx.financeCashSupplier.findUnique({
+    where: { bookId_id: { bookId, id: supplierId } }, select: { id: true },
+  })) throw new FinanceCashError('not_found')
+  const entry = await tx.financeCashEntry.create({ data: { bookId, accountId, bookedOn, amount,
+    description: legacy?.description ?? receipt.label, receiptId: receipt.id, supplierId }, select: { id: true } })
+  await recordReceiptChange(tx, receipt, { kind: 'posted' })
+  return entry.id
+}
+
+/** Accept original entry requests from older clients through the same receipt lifecycle. */
+export async function postLegacyReceipt(tx: Tx, bookId: string, receiptId: string, command: CashEntryCommand) {
+  return postReceipt(tx, bookId, await currentReceipt(tx, bookId, receiptId), command.accountId, command.date, command)
+}
+
+export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptAction, key: string) {
+  if (command.action === 'receipt') return saveReceiptOriginal(tx, bookId, command)
+  const receipt = await currentReceipt(tx, bookId, command.receiptId)
+  if (receipt.revision !== command.expectedRevision || receipt.voidedAt) throw new FinanceCashError('conflict')
+  if (command.action === 'postReceipt') {
+    await postReceipt(tx, bookId, receipt, command.accountId, command.date)
+    return receipt.id
+  }
+  if (command.action === 'editReceipt') {
+    if (receipt.entries.length) throw new FinanceCashError('conflict')
+    await recordReceiptChange(tx, receipt, { kind: 'edited', previous: snapshot(receipt) },
+      await receiptDetails(tx, bookId, command))
+    return receipt.id
+  }
+  const original = receipt.entries[0]
+  if (original?.matchedLine) throw new FinanceCashError('matched_receipt')
+  if (original) {
+    if (!command.date || command.date < dayString(original.bookedOn)) throw new FinanceCashError('invalid')
+    await assertCashPeriodOpen(tx, bookId, original.accountId, cashDate(command.date))
+    await reverseCashEntry(tx, bookId, {
+      entryId: original.id, date: command.date, description: original.description,
+    }, key)
+  } else if (command.date) throw new FinanceCashError('invalid')
+  await recordReceiptChange(tx, receipt, { kind: 'voided', reason: command.reason }, { voidedAt: new Date() })
+  return receipt.id
+}
+
+type CashBookScope = { organizationId: string; teamId: string }
+export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
+  receiptId: string, historyPage: number, write: boolean) {
+  return db.$transaction(async tx => {
+    const book = await tx.financeCashBook.findUnique({
+      where: { organizationId_teamId: scope }, select: { id: true },
+    })
+    if (!book) throw new FinanceCashError('not_found')
+    const receipt = await currentReceipt(tx, book.id, receiptId)
+    const size = FINANCE_RECEIPT_HISTORY_PAGE_SIZE
+    const where = { bookId: book.id, receiptId }
+    const history = await tx.financeCashReceiptChange.findMany({ where, orderBy: { revision: 'desc' },
+      skip: (historyPage - 1) * size, take: size })
+    const historyTotal = await tx.financeCashReceiptChange.count({ where })
+    const movement = receipt.entries[0]
+    return FinanceCashReceiptDetailSchema.parse({ ...scope, id: receipt.id, ...snapshot(receipt), write,
+      revision: receipt.revision, filename: receipt.filename, status: receipt.voidedAt ? 'voided' : movement ? 'posted' : 'unposted',
+      movement: movement ? { id: movement.id, account: movement.account.name, date: dayString(movement.bookedOn),
+        matched: Boolean(movement.matchedLine),
+        reversal: movement.reversedBy
+          ? { id: movement.reversedBy.id, date: dayString(movement.reversedBy.bookedOn) } : null,
+      } : null,
+      historyPage, historyTotal,
+      history: history.map(({ previous, reason, revision, kind, recordedAt }) => ({ revision, kind,
+        recordedAt: recordedAt.toISOString(), ...(kind === 'edited' && { previous }),
+        ...(kind === 'voided' && { reason }) })),
+    })
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+}
+
+export async function readCashReceiptOriginal(db: PrismaClient, scope: CashBookScope, receiptId: string) {
+  const receipt = await db.financeCashReceipt.findFirst({ where: { id: receiptId, book: scope },
+    select: { filename: true, mime: true, original: true, originalSha256: true } })
+  if (!receipt) throw new FinanceCashError('not_found')
+  if (hashOriginal(receipt.original) !== receipt.originalSha256) throw new Error('Receipt original checksum mismatch')
+  return receipt
+}

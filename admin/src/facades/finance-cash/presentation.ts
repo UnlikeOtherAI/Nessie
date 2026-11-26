@@ -23,7 +23,7 @@ export function cashWorkspaceModel(page: FinanceCashPage, locale: string, t: Cas
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' })
   const format = (row: FinanceCashRow, key: keyof FinanceCashRow) => {
     const value = row[key]
-    if (key === 'matched') return t('cash.' + (page.area === 'receipts' ? (value ? 'posted' : 'unposted') : (value ? 'matched' : 'unmatched')))
+    if (key === 'matched') return t('cash.' + (page.area === 'receipts' ? (row.receiptStatus ?? (value ? 'posted' : 'unposted')) : (value ? 'matched' : 'unmatched')))
     if (key === 'nextDate' && !value) return t('cash.stopped')
     if (typeof value !== 'string') return ''
     if (key === 'date' || key === 'nextDate') return dates.format(new Date(value + 'T00:00:00Z'))

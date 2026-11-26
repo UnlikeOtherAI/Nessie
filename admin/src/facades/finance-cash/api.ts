@@ -34,10 +34,14 @@ export async function submitCash(api: ApiClient, command: FinanceCashCommand, ca
     const result = FinanceCashResultSchema.parse(await api.post('/api/finance/cash', { key, command }))
     if (result.key !== key) throw new Error('unavailable')
     removeStored(slot)
+    return result.resultId
   })
 }
 export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
+    if (e.code === 'FINANCE_CASH_DUPLICATE_RECEIPT') return 'duplicateReceipt'
+    if (e.code === 'FINANCE_CASH_MATCHED_RECEIPT') return 'matchedReceipt'
+    if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
     if (e.status === 401 || e.status === 403) return 'denied'
     if (e.status === 409 || e.status === 404) return 'conflict'
     if (e.status === 400 || e.status === 413) return 'invalid'
