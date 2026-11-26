@@ -70,7 +70,7 @@
     "heading": "Gdy coś pójdzie nie tak",
     "items": [
       "<strong>„Połącz Nessie ponownie.”</strong> Aplikacja przez 90 dni nie używała połączenia, połączenie zostało cofnięte albo wylogowano cię wszędzie. Usuń Nessie z aplikacji i dodaj je ponownie.",
-      "<strong>„Ta prośba o połączenie wygasła albo już na nią odpowiedziano.”</strong> Ekran zatwierdzenia czeka dziesięć minut. Zacznij łączenie od nowa w aplikacji.",
+      "<strong>„Ta prośba o połączenie wygasła albo już na nią odpowiedziano.”</strong> Ekran zatwierdzenia czeka dziesięć minut. Zacznij łączenie od nowa w aplikacji. Zamknij komunikat, aby wrócić do ustawień zabezpieczeń w Nessie.",
       "<strong>Narzędzie informuje, że brakuje uprawnienia.</strong> Nie zaznaczyłeś go, gdy zezwalałeś aplikacji. Cofnij połączenie i połącz się ponownie, zaznaczając je.",
       "<strong>„To połączenie nie może już sięgać zespołu…”</strong> Opuściłeś ten zespół. Pozostałe zespoły połączenia nadal działają; połącz się ponownie, by go dodać z powrotem.",
       "Jeśli logowanie nie powiedzie się po zatwierdzeniu, rozpocznij łączenie ponownie z tej samej aplikacji. W przypadku Claude Code dokończ logowanie na komputerze, na którym działa Claude Code."

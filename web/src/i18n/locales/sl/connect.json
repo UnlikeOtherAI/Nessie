@@ -70,7 +70,7 @@
     "heading": "Če nekaj gre narobe",
     "items": [
       "<strong>„Znova povežite Nessie.“</strong> Aplikacija povezave 90 dni ni uporabljala, povezava je bila preklicana ali pa ste se odjavili povsod. Odstranite Nessie iz aplikacije in ga dodajte znova.",
-      "<strong>„Ta zahteva za povezavo je potekla ali je bila že odgovorjena.“</strong> Zaslon za odobritev čaka deset minut. Povezovanje začnite znova iz aplikacije.",
+      "<strong>„Ta zahteva za povezavo je potekla ali je bila že odgovorjena.“</strong> Zaslon za odobritev čaka deset minut. Povezovanje začnite znova iz aplikacije. Zaprite sporočilo, da se vrnete v varnostne nastavitve v Nessie.",
       "<strong>Orodje pravi, da manjka dovoljenje.</strong> Ko ste aplikacijo dovolili, ga niste označili. Prekličite povezavo in se povežite znova, tokrat ga označite.",
       "<strong>„Ta povezava ne more več doseči ekipe …“</strong> Iz te ekipe ste odšli. Ostale ekipe povezave delujejo naprej; da jo vrnete, se povežite znova.",
       "Če prijava po odobritvi ne uspe, znova začnite povezovanje v isti aplikaciji. Pri Claude Code dokončajte prijavo na računalniku, v katerem se izvaja Claude Code."

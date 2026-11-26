@@ -70,7 +70,7 @@
     "heading": "Se algo correr mal",
     "items": [
       "<strong>«Volte a ligar o Nessie.»</strong> A aplicação esteve 90 dias sem usar a ligação, a ligação foi revogada, ou terminou a sessão em todo o lado. Remova o Nessie da aplicação e volte a adicioná-lo.",
-      "<strong>«Este pedido de ligação expirou ou já foi respondido.»</strong> O ecrã de aprovação espera dez minutos. Recomece a ligação a partir da aplicação.",
+      "<strong>«Este pedido de ligação expirou ou já foi respondido.»</strong> O ecrã de aprovação espera dez minutos. Recomece a ligação a partir da aplicação. Feche a mensagem para voltar às definições de segurança do Nessie.",
       "<strong>Uma ferramenta diz que falta uma permissão.</strong> Não a marcou quando permitiu a aplicação. Revogue a ligação e volte a ligar, marcando-a.",
       "<strong>«Esta ligação já não consegue alcançar a equipa…»</strong> Saiu dessa equipa. As outras equipas da ligação continuam a funcionar; ligue de novo para a voltar a acrescentar.",
       "Se o início de sessão falhar após a aprovação, reinicie a ligação a partir da mesma aplicação. Para o Claude Code, conclua o início de sessão no computador onde o Claude Code está a ser executado."

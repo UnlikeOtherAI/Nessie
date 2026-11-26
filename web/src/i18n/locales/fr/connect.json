@@ -70,7 +70,7 @@
     "heading": "En cas de problème",
     "items": [
       "<strong>« Reconnectez Nessie. »</strong> L’application n’a pas utilisé la connexion pendant 90 jours, la connexion a été révoquée, ou vous vous êtes déconnecté partout. Retirez Nessie de l’application, puis ajoutez-le de nouveau.",
-      "<strong>« Cette demande de connexion a expiré ou a déjà reçu une réponse. »</strong> L’écran d’autorisation attend dix minutes. Recommencez la connexion depuis l’application.",
+      "<strong>« Cette demande de connexion a expiré ou a déjà reçu une réponse. »</strong> L’écran d’autorisation attend dix minutes. Recommencez la connexion depuis l’application. Fermez le message pour revenir aux paramètres de sécurité dans Nessie.",
       "<strong>Un outil indique qu’une autorisation manque.</strong> Vous ne l’avez pas cochée lorsque vous avez autorisé l’application. Révoquez la connexion, puis reconnectez-vous en la cochant.",
       "<strong>« Cette connexion ne peut plus atteindre l’équipe… »</strong> Vous avez quitté cette équipe. Les autres équipes de la connexion continuent de fonctionner ; reconnectez-vous pour la rajouter.",
       "Si la connexion échoue après votre autorisation, recommencez depuis la même application. Pour Claude Code, terminez la connexion sur l’ordinateur où Claude Code est exécuté."
