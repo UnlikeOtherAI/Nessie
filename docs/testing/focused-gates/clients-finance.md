@@ -4,7 +4,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
-| test:finance-cash --filter=@nessie/api | Live cash book and [expense receipt lifecycle](../finance-cash-receipts.md) |
+| test:finance-cash --filter=@nessie/api | Live cash book, [expense receipt lifecycle](../finance-cash-receipts.md), complete period balances, and frozen accountant downloads |
 | test:finance-clients --filter=@nessie/schemas --filter=@nessie/api | Strict references; current native create-admission observations and adapters; immutable binding/namespace transitions and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/schemas --filter=@nessie/api | Durable intent, current policy/reference/file fences, bounded source evidence, receipts, CAS, tombstones and PostgreSQL races |
 | test:finance-drafts --filter=@nessie/admin | Render-free exact draft input, provenance, restore scope and immutable attempt cases |

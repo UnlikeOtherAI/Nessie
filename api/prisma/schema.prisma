@@ -19051,9 +19051,25 @@ model FinanceCashBook {
   financialYearDay   Int   @default(1) @map("financial_year_day")
   preferencesRevision Int  @default(0) @map("preferences_revision")
   exchangeRates  FinanceExchangeRate[]
+  reportExports  FinanceCashReportExport[]
   labels         FinanceCashLabel[]
   @@unique([organizationId, teamId])
   @@map("finance_cash_books")
+}
+
+model FinanceCashReportExport {
+  id        String @id @default(uuid()) @db.Uuid
+  bookId    String @map("book_id") @db.Uuid
+  actorId   String @map("actor_id")
+  commandKey String @map("command_key") @db.Uuid
+  periodKey String @map("period_key") @db.VarChar(32)
+  payload   Json
+  receivablesIncluded Boolean @map("receivables_included")
+  savedAt   DateTime @map("saved_at") @db.Timestamptz(3)
+  book      FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@unique([bookId, actorId, commandKey], map: "finance_cash_report_exports_actor_command_key")
+  @@index([bookId, actorId, periodKey, savedAt(sort: Desc)], map: "finance_cash_report_exports_period_idx")
+  @@map("finance_cash_report_exports")
 }
 
 model FinanceExchangeRate {

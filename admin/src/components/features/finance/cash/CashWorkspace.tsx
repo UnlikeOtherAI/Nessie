@@ -18,6 +18,7 @@ import { CashForm } from './CashForm'
 import { CashReportingPreferences } from './CashReportingPreferences'
 import { CashReceiptDetail } from './CashReceiptDetail'
 import { CashFacts } from './CashFacts'
+import { CashReportsWorkspace } from './CashReportsWorkspace'
 import { CashMovementDetail } from './CashMovementDetail'
 import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
@@ -142,6 +143,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
 export function CashWorkspace({ area, recordId }: { area: FinanceCashArea; recordId?: string }) {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
+  if (!recordId && area === 'reports') return <CashReportsWorkspace />
   if (!recordId && area === 'preferences') return <CashPreferencesWorkspace />
   if (!recordId) return <CashInventory area={area} />
   const record = z.string().uuid().safeParse(recordId)
