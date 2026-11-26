@@ -42,6 +42,7 @@
         "Vyberte osobu alebo stlačte <strong>Odoslať pozvánku</strong>. Niekto, kto je už vo vašej organizácii, sa do tímu pridá hneď. Niekto nový dostane e-mail s odkazom na pripojenie."
       ],
       "after": [
+        "V ponuke na prepnutie tímu môžete prijať alebo odmietnuť doručenú pozvánku.",
         "Pozvánka zostáva na <strong>Čakajúce pozvánky</strong>, kým ju niekto neprijme. Otvorte ju tam a stlačte <strong>Poslať znova</strong> alebo <strong>Zrušiť pozvánku</strong>.",
         "Nová osoba potrebuje platené miesto. Pozrite <billing>Miesta a pozvánky</billing>."
       ]

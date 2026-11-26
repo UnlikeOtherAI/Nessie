@@ -42,6 +42,7 @@
         "Veldu manneskjuna, eða ýttu á <strong>Senda boð</strong>. Einhver sem er nú þegar í stofnuninni gengur strax í teymið. Einhver nýr fær tölvupóst með tengli til að taka þátt."
       ],
       "after": [
+        "Opnaðu valmynd teyma til að samþykkja eða hafna boði sem þér hefur borist.",
         "Boðið er áfram undir <strong>Boð í bið</strong> þar til það er samþykkt. Opnaðu það þar til að ýta á <strong>Senda aftur</strong> eða <strong>Hætta við boð</strong>.",
         "Ný manneskja þarf greitt sæti. Sjá <billing>Sæti og boð</billing>."
       ]

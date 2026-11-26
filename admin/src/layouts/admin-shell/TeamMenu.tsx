@@ -38,6 +38,7 @@ type TeamMenuProps = {
   avatarRevision: number
   open: boolean
   onSelect: (team: Team) => void
+  onDeclineInvitation: (invite: UoaPendingTeamInvite) => void
   onAcceptInvitation: (invite: UoaPendingTeamInvite) => void
   onAddTeam: (providerId: string) => void
   onClose: () => void
@@ -81,6 +82,7 @@ export const TeamMenu = ({
   avatarRevision,
   open,
   onSelect,
+  onDeclineInvitation,
   onAcceptInvitation,
   onAddTeam,
   onClose,
@@ -118,7 +120,7 @@ export const TeamMenu = ({
     loading, emptyLabel: tCommon('pagination.empty'),
     title: t('teams.title'), closeLabel: tCommon('close'),
     teams: teamRows.map(({ row }) => row), invitations: inviteRows.map(({ row }) => row),
-    invitationsTitle: t('teams.invitations'), acceptLabel: t('teams.accept'), acceptingLabel: t('teams.accepting'),
+    invitationsTitle: t('teams.invitations'), acceptLabel: t('teams.accept'), declineLabel: t('teams.decline'), acceptingLabel: t('teams.accepting'),
     addLabel: ssoProviderId ? t(allowFamily ? 'teams.addTeam' : 'teams.createTeamTitle') : undefined,
     error: error ?? undefined, busy: busyTeamKey !== null || busyInviteId !== null,
   }
@@ -129,7 +131,9 @@ export const TeamMenu = ({
       const team = teamRows.find(({ row }) => row.id === id)?.team
       if (team) { onSelect(team); return }
       const invitation = inviteRows.find(({ row }) => row.id === id)?.invite
-      if (invitation) onAcceptInvitation(invitation)
+      if (invitation) { onAcceptInvitation(invitation); return }
+      const declined = inviteRows.find(({ row }) => id === `decline/${row.id}`)?.invite
+      if (declined) onDeclineInvitation(declined)
     }
     if (!open) return null
     const avatars = teamRows.map(({ avatar, row }) => ({ id: row.id, source: avatar }))
@@ -207,7 +211,7 @@ export const TeamMenu = ({
           {inviteRows.map(({ invite, row }) => {
             const isBusy = row.busy
             return (
-              <div className="flex items-center gap-3 rounded-lg px-2 py-2" key={invite.inviteId}>
+              <div aria-busy={isBusy} className="flex flex-col gap-2 rounded-lg px-2 py-3" key={invite.inviteId}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-[color:var(--tx)]">
                     {row.title}
@@ -218,15 +222,21 @@ export const TeamMenu = ({
                     </span>
                   ) : null}
                 </span>
-                <button
-                  aria-busy={isBusy}
-                  className="rounded-md bg-[color:var(--accent)] px-2 py-1 text-xs font-semibold text-[color:var(--on-accent)] disabled:opacity-60"
-                  disabled={model.busy}
-                  onClick={() => onAcceptInvitation(invite)}
-                  type="button"
-                >
-                  {isBusy ? model.acceptingLabel : model.acceptLabel}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="rounded-md bg-[color:var(--accent)] px-2 py-1 text-xs font-semibold text-[color:var(--on-accent)] disabled:opacity-60"
+                    disabled={model.busy}
+                    onClick={() => onAcceptInvitation(invite)}
+                    type="button"
+                  >
+                    {model.acceptLabel}
+                  </button>
+                  <button type="button" disabled={model.busy} onClick={() => onDeclineInvitation(invite)}
+                    className="rounded-md border border-[color:var(--border-strong)] px-2 py-1 text-xs font-semibold text-[color:var(--tx)] disabled:opacity-60">
+                    {model.declineLabel}
+                  </button>
+                  {isBusy ? <FontAwesomeIcon aria-hidden icon={faSpinner} spin className="self-center text-[color:var(--tx2)]" /> : null}
+                </div>
               </div>
             )
           })}

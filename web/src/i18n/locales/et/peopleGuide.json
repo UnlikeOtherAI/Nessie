@@ -42,6 +42,7 @@
         "Vali inimene või vajuta <strong>Saada kutse</strong>. Organisatsiooni inimene liitub meeskonnaga kohe. Uus inimene saab e-kirja lingiga, millega ta saab liituda."
       ],
       "after": [
+        "Sulle saadetud kutse vastuvõtmiseks või tagasilükkamiseks ava meeskonnavalija.",
         "Kutse jääb lehele <strong>Ootel kutsed</strong>, kuni seda vastu võetakse. Ava see seal, et vajutada <strong>Saada uuesti</strong> või <strong>Tühista kutse</strong>.",
         "Uus inimene vajab tasulist kohta. Vaata <billing>Kohad ja kutsed</billing>."
       ]

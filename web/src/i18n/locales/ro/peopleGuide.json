@@ -42,6 +42,7 @@
         "Alegeți persoana sau apăsați <strong>Trimite invitația</strong>. Cineva care este deja în organizația dvs. se alătură echipei imediat. Cineva nou primește un e-mail cu un link de înscriere."
       ],
       "after": [
+        "Deschide meniul de selectare a echipei pentru a accepta sau a refuza o invitație primită.",
         "O invitație rămâne la <strong>Invitații în așteptare</strong> până este acceptată. Deschideți-o acolo pentru a apăsa <strong>Retrimite</strong> sau <strong>Anulează invitația</strong>.",
         "O persoană nouă are nevoie de un loc plătit. Vedeți <billing>Locuri și invitații</billing>."
       ]

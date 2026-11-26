@@ -42,6 +42,7 @@
         "Tria la persona o prem <strong>Envia la invitació</strong>. Algú que ja és a la teva organització entra a l’equip de seguida. Algú de nou rep un correu amb un enllaç per unir-se."
       ],
       "after": [
+        "Obriu el selector d’equips per acceptar o rebutjar una invitació que hàgiu rebut.",
         "Una invitació es queda a <strong>Invitacions pendents</strong> fins que s’accepta. Obre-la allà per prémer <strong>Torna a enviar</strong> o <strong>Cancel·la la invitació</strong>.",
         "Una persona nova necessita una plaça de pagament. Consulta <billing>Places i invitacions</billing>."
       ]
