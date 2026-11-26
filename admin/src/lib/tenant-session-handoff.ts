@@ -41,7 +41,7 @@ const signInArrivalPath = (teamPath: string, returnUrl: string | undefined, orig
  */
 const readTeamSignIn = (href: string): IncomingTenantSession | null => {
   const arrival = parseTeamArrivalCallbackUrl(href)
-  if (!arrival || isNativeShell()) return null
+  if (!arrival) return null
   const signIn = readPortableSignIn(arrival.state)
   if (!signIn) return null
   return { kind: 'sign-in', code: arrival.code, redirectUri: arrival.redirectUri, signIn,
@@ -55,7 +55,14 @@ const readTeamSignIn = (href: string): IncomingTenantSession | null => {
  * callback this page is completing. The visit then proceeds as any other.
  */
 export const discardOrphanTeamArrival = (): void => {
-  if (typeof window === 'undefined' || isNativeShell()) return
+  if (typeof window === 'undefined') return
+  if (isNativeShell()) {
+    const href = window.location?.href
+    if (!href) return
+    const entry = readBrowserEntryFragment(href)
+    if (entry) window.history.replaceState(window.history.state, '', window.location.origin + entry.cleanPath)
+    return
+  }
   const arrival = parseTeamArrivalCallbackUrl(window.location.href)
   if (!arrival || readPortableSignIn(arrival.state)) return
   // A code this origin's own pending sign-in launched is an ordinary callback
@@ -95,9 +102,7 @@ export const readTenantHandoff = (href: string | undefined): { proof: string; cl
   return { proof, cleanPath: `${url.pathname}${url.search}${url.hash}` }
 }
 
-/** Both explicit entries withhold ambient accounts, including a malformed entry. */
-export const readIncomingTenantSession = (href: string | undefined): IncomingTenantSession | null => {
-  if (!href) return null
+const readBrowserEntryFragment = (href: string): IncomingTenantSession | null => {
   const url = new URL(href)
   const fragment = new URLSearchParams(url.hash.slice(1))
   const entries = fragment.getAll(ENTRY_FRAGMENT_KEY)
@@ -110,8 +115,12 @@ export const readIncomingTenantSession = (href: string | undefined): IncomingTen
       cleanPath: `${url.pathname}${url.search}${url.hash}` }
   }
   const handoff = readTenantHandoff(href)
-  return handoff ? { kind: 'handoff', ...handoff } : readTeamSignIn(href)
+  return handoff ? { kind: 'handoff', ...handoff } : null
 }
+
+/** Native windows restore their own session even if a reload carries an old browser handoff. */
+export const readIncomingTenantSession = (href: string | undefined): IncomingTenantSession | null =>
+  href && !isNativeShell() ? readBrowserEntryFragment(href) ?? readTeamSignIn(href) : null
 
 /** Called after the session switch; no bearer or refresh token travels in the address. */
 export const prepareTenantDocumentNavigation = async (href: string, token: string | null): Promise<string> => {
