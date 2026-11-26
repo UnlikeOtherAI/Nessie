@@ -9,6 +9,7 @@ import {
   createAmbientRefreshGateHost,
 } from '../src/providers/ambient-refresh-gate-host'
 import { readStartupSession } from '../src/providers/session-startup'
+import { discardOrphanTeamArrival, readIncomingTenantSession } from '../src/lib/tenant-session-handoff'
 
 const SLOT = '0123456789abcdef'
 
@@ -128,6 +129,38 @@ test('an unfenced startup keeps its stored bearer and waits for the restore', as
       signedOutReason: null,
       token: 'saved-bearer',
     })
+  })
+})
+
+test('a Mac update reload restores the selected account beside a stale browser handoff', async () => {
+  await withBrowserStorage(() => {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+    const location = new URL('https://app.nessie.works/channels/one?tab=chat#nessie-handoff=spent&fragment=message')
+    const history = { state: { idx: 2 }, replaceState(state: unknown, _title: string, href: string) {
+      assert.equal(state, this.state)
+      location.href = href
+    } }
+    try {
+      Object.defineProperty(globalThis, 'window', { configurable: true,
+        value: { __nessieDesktopPlatform: 'macos', location, history } })
+      storeToken('selected-bearer')
+      storeAccountSlot('selected-bearer', SLOT)
+      assert.equal(readIncomingTenantSession(location.href), null)
+      assert.equal(readStartupSession().token, 'selected-bearer')
+      assert.equal(readStartupSession().accountSlot, SLOT)
+      discardOrphanTeamArrival()
+      assert.equal(location.href, 'https://app.nessie.works/channels/one?tab=chat#message')
+
+      blockAmbientRefresh()
+      location.hash = 'nessie-entry=spent'
+      assert.equal(readStartupSession().sessionState, 'unauthenticated')
+      discardOrphanTeamArrival()
+      assert.equal(location.hash, '')
+      assert.equal(isAmbientRefreshBlocked(), true)
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'window', previous)
+      else Reflect.deleteProperty(globalThis, 'window')
+    }
   })
 })
 

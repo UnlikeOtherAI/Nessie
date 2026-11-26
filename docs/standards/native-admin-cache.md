@@ -113,6 +113,9 @@ open decision or erase its retry error. Ordinary browser freshness remains uncha
   the complete document at the same route, query and fragment. A download or
   integrity failure leaves the previous release selected and offers retry.
 
+On reload, the installed app restores its selected account and removes any
+browser sign-in handoff from the address. An explicit sign-out still applies.
+
 Native renderer recovery and ordinary document reloads stay on the accepted
 release. The old native-injected automatic freshness checks are removed; the
 shared browser freshness and stale-chunk recovery do not silently update a
