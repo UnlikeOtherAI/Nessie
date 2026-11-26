@@ -101,13 +101,16 @@ export const NativeShellFrame = ({
     listColumn,
     nativeAccount,
     phoneHeaderSurface,
-    phoneHeaderText,
+    phoneHeaderText: authoredHeaderText,
     phoneOnAccent,
     statusBarStyle,
     strongAccent,
     teamAvatarUrl: nativeTeamAvatarUrl,
     teamName: ipadTeamName,
   } = focusedPresentation
+  const phoneHeaderText = nativeReadableForeground(
+    phoneHeaderSurface, authoredHeaderText, focusedPresentation.phoneText,
+  )
   const creationSheet = nativeCreationSheetPalette(focusedPresentation)
   const androidOnAccent = IS_ANDROID ? nativeReadableForeground(accent, phoneOnAccent, phoneHeaderText) : phoneOnAccent
   const creationOnAccent = nativeReadableForeground(strongAccent, phoneOnAccent, creationSheet.text)
@@ -127,6 +130,10 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
+  const dockOverList = nativeHome || isTabRoot
+  const dockSurface = (dockOverList ? focusedPresentation.listSurface : focusedPresentation.chatColors?.surface) || bg
+  const dockText = (dockOverList ? focusedPresentation.listText : focusedPresentation.chatColors?.text)
+    || phoneHeaderText
   const showNativeScreenBar = !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
@@ -278,9 +285,9 @@ export const NativeShellFrame = ({
       {showBar && !IS_IPAD && !IS_ANDROID && !tabsOnSide ? (
         <IphoneNativeTabBar
           tabs={navigationTabs}
-          activeTintColor={accent}
+          activeTintColor={nativeReadableForeground(dockSurface, accent, dockText)}
           bottomInset={insets.bottom}
-          inactiveTintColor={inactive}
+          inactiveTintColor={nativeReadableForeground(dockSurface, inactive, dockText)}
           navigationState={navigationState}
           onIndexChange={onIndexChange}
           onMore={onMore ?? nativeActions.toggleTabMenu}
@@ -303,7 +310,7 @@ export const NativeShellFrame = ({
           dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
           onAccentColor={IS_ANDROID ? androidOnAccent : undefined}
           dangerColor={IS_ANDROID ? focusedPresentation.chatColors?.danger : undefined}
-          landscape={largePhoneLandscape} onTeam={() => runScript('window.__nessieToggleTeamMenu?.(16)')} onAction={nativeActions.runScreenBarAction}
+          landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
           insetLeft={contentLeft} insetRight={contentRight}

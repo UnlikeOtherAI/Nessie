@@ -43,3 +43,19 @@ test('an owner/team scope retains both conjuncts after JSON key normalization', 
 test('unknown or malformed publisher scopes reach no connection', async () => {
   assert.equal(await deliver(scopes, [null, { kind: 'future' }] as unknown as WsScope[]), false)
 })
+
+test('account appearance follows only the subscribed person across organisations', async () => {
+  const origin = scopes.find(scope => scope.kind === 'user')!
+  const otherOrg = '33333333-3333-4333-8333-333333333333'
+  const receive = (userId: string, source: string, targets = [origin], extra = {}) => shouldDeliverWsNotification({
+    notificationScopes: targets, connectionScopes: [WsScopeSchema.parse({ kind: 'user', organizationId: otherOrg, userId })],
+    message: { event: 'appearance.updated', data: { source, ...extra } },
+    canAccessChannel: async () => false, canAccessAgent: async () => false, canAccessOrganization: async () => false,
+  })
+  assert.equal(await receive(id, 'preferences'), true)
+  assert.equal(await receive(otherOrg, 'preferences'), false)
+  assert.equal(await receive(id, 'catalog'), false)
+  assert.equal(await receive(id, 'organization'), false)
+  assert.equal(await receive(id, 'preferences', []), false)
+  assert.equal(await receive(id, 'preferences', [origin], { detail: 'local' }), false)
+})

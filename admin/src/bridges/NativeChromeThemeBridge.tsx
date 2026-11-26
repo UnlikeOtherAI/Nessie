@@ -143,6 +143,16 @@ export const NativeChromeThemeBridge = () => {
     const frameObserver = new MutationObserver(schedule)
     const frame = document.querySelector(NATIVE_CHROME_PALETTE_SELECTOR)?.parentElement
     if (frame) frameObserver.observe(frame, { attributes: true, attributeFilter: ['class'] })
+    // WebKit can suspend a covered WebView mid-transition while a native sheet is open.
+    // Publish the settled list colour when its CSS transition actually finishes.
+    let settled: number | undefined
+    const onPaletteSettled = (event: TransitionEvent) => {
+      if (!(event.target instanceof Element) || !['--sb', '--tx', '--main', 'background-color'].includes(event.propertyName)
+        || !event.target.matches('.admin-shell, .admin-topbar, .phone-contextual-root, .resizable-sidebar, aside, ' + NATIVE_LIST_SURFACE_SELECTOR)) return
+      window.clearTimeout(settled)
+      settled = window.setTimeout(post, 0)
+    }
+    frame?.addEventListener('transitionend', onPaletteSettled)
     window.addEventListener('load', schedule)
     window.addEventListener(NATIVE_LIST_SURFACE_EVENT, schedule)
     schedule()
@@ -151,6 +161,8 @@ export const NativeChromeThemeBridge = () => {
       rootObserver.disconnect()
       headObserver.disconnect()
       frameObserver.disconnect()
+      frame?.removeEventListener('transitionend', onPaletteSettled)
+      window.clearTimeout(settled)
       window.removeEventListener('load', schedule)
       window.removeEventListener(NATIVE_LIST_SURFACE_EVENT, schedule)
       window.clearTimeout(repost)

@@ -22,10 +22,20 @@ enum MoreSheetPresenter {
   static var send: (([String: Any]) -> Void)?
   private static weak var presented: UIViewController?
 
+  private static weak var activePalette: ChatPalette?
+
+  static func update(_ values: [String: String]) {
+    guard let palette = activePalette, palette.values != values else { return }
+    withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.3)) {
+      palette.values = values
+    }
+  }
+
   static func present(_ request: MoreRequest, palette values: [String: String]) {
     guard presented == nil, let root = topController() else { return }
     let palette = ChatPalette()
     palette.values = values
+    activePalette = palette
     let sheet = MoreSheet(request: request, send: { send?($0) }, close: dismiss)
     let host = UIHostingController(rootView: AnyView(sheet.environmentObject(palette)))
     if let controller = host.sheetPresentationController {
@@ -39,6 +49,7 @@ enum MoreSheetPresenter {
   static func dismiss() {
     presented?.dismiss(animated: true)
     presented = nil
+    activePalette = nil
   }
 
   private static func topController() -> UIViewController? {
@@ -56,7 +67,7 @@ struct MoreSheet: View {
   @State private var sections: [MoreSection]
   @State private var dragging: MoreSection?
   @State private var wobble = false
-  private let original: [String]
+  @State private var dropTarget: MoreSection?
   let barCount: Int
   let selected: String?
   let send: ([String: Any]) -> Void
@@ -64,7 +75,6 @@ struct MoreSheet: View {
 
   init(request: MoreRequest, send: @escaping ([String: Any]) -> Void, close: @escaping () -> Void) {
     _sections = State(initialValue: request.sections)
-    original = request.sections.map(\.id)
     barCount = max(0, request.barCount)
     selected = request.selected
     self.send = send
@@ -79,17 +89,30 @@ struct MoreSheet: View {
         VStack(alignment: .leading, spacing: 18) {
           group(L("Tab bar"), Array(sections.prefix(barCount)))
           group(L("More"), Array(sections.dropFirst(barCount)))
-          Text(L("Drag a section to reorder it. The first four sit in the tab bar."))
-            .font(.footnote).foregroundStyle(palette.textMuted)
         }
         .padding(16)
       }
       // A drag dropped between tiles still ends the reorder.
-      .onDrop(of: [.text], delegate: MoreDropEnd(dragging: $dragging, finish: finishDrag))
+      .onDrop(of: [.text], delegate: MoreDropEnd(dragging: $dragging, finish: { finishDrag() }))
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        Text(L("Drag a section to reorder it. The first four sit in the tab bar."))
+          .font(.footnote).foregroundStyle(palette.muted)
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, 24).padding(.vertical, 10)
+          .frame(maxWidth: .infinity)
+          .background(palette.list)
+      }
+      .background(palette.list)
+      .toolbarBackground(palette.list, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.listScheme, for: .navigationBar)
       .navigationTitle(L("More")).navigationBarTitleDisplayMode(.inline)
       .toolbar { Button(L("Done"), action: close) }
     }
-    .tint(palette.link)
+    .presentationBackground(palette.list)
+    .preferredColorScheme(palette.listScheme)
+    .tint(palette.ink)
     .onChange(of: dragging) { _, now in
       guard !reduceMotion else { return }
       if now != nil {
@@ -107,7 +130,7 @@ struct MoreSheet: View {
 
   private func group(_ title: String, _ items: [MoreSection]) -> some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text(title.uppercased()).font(.footnote.weight(.semibold)).foregroundStyle(palette.textMuted)
+      Text(title.uppercased()).font(.footnote.weight(.semibold)).foregroundStyle(palette.muted)
       LazyVGrid(columns: columns, spacing: 14) {
         ForEach(items) { section in tile(section) }
       }
@@ -119,11 +142,16 @@ struct MoreSheet: View {
     let index = sections.firstIndex(of: section) ?? 0
     return VStack(spacing: 6) {
       Image(systemName: section.symbol).font(.title2)
-        .foregroundStyle(current ? palette.onAccent : palette.text)
+        .foregroundStyle(current ? palette.onAccent : palette.ink)
         .frame(width: 58, height: 58)
-        .background(current ? palette.accent : palette.controlSurface,
+        .background(current ? palette.accent : palette.color("navControlSurface", default: palette.ink.opacity(0.10)),
           in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-      Text(section.title).font(.caption).lineLimit(1).foregroundStyle(palette.text)
+        .overlay {
+          if dropTarget == section && dragging != section {
+            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(palette.ink, lineWidth: 2)
+          }
+        }
+      Text(section.title).font(.caption).lineLimit(1).foregroundStyle(palette.ink)
     }
     .frame(maxWidth: .infinity)
     .opacity(dragging == section ? 0.35 : 1)
@@ -139,35 +167,30 @@ struct MoreSheet: View {
       dragging = section
       return NSItemProvider(object: section.id as NSString)
     }
-    .onDrop(of: [.text], delegate: MoreDropTarget(target: section, sections: $sections, dragging: $dragging,
-      finish: finishDrag))
+    .onDrop(of: [.text], delegate: MoreDropTarget(target: section, dropTarget: $dropTarget, finish: { finishDrag(at: section) }))
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(current ? [.isButton, .isSelected] : .isButton)
   }
 
-  private func finishDrag() {
-    dragging = nil
-    let order = sections.map(\.id)
-    guard order != original else { return }
-    send(["type": "order", "ids": order])
+  private func finishDrag(at target: MoreSection? = nil) {
+    defer { dragging = nil; dropTarget = nil }
+    guard let dragging, let target, dragging != target,
+      let from = sections.firstIndex(of: dragging), let to = sections.firstIndex(of: target) else { return }
+    // Keep both grids stationary under the finger until release, including moves across the tab-bar boundary.
+    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8)) {
+      sections.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+    }
+    send(["type": "order", "ids": sections.map(\.id)])
   }
 }
 
 private struct MoreDropTarget: DropDelegate {
   let target: MoreSection
-  @Binding var sections: [MoreSection]
-  @Binding var dragging: MoreSection?
+  @Binding var dropTarget: MoreSection?
   let finish: () -> Void
 
-  func dropEntered(info: DropInfo) {
-    guard let dragging, dragging != target, let from = sections.firstIndex(of: dragging),
-      let to = sections.firstIndex(of: target)
-    else { return }
-    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-      sections.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
-    }
-  }
-
+  func dropEntered(info: DropInfo) { dropTarget = target }
+  func dropExited(info: DropInfo) { if dropTarget == target { dropTarget = nil } }
   func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
 
   func performDrop(info: DropInfo) -> Bool {

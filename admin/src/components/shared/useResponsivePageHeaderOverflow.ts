@@ -73,6 +73,12 @@ export const useResponsivePageHeaderOverflow = ({
     return action ? [action] : []
   })
 
+  // For Alerts, a bell takes the same compact slot as the overflow trigger.
+  if (overflowActions.length === 1 && overflowActions[0]?.id === 'alerts') {
+    visibleActions.push({ ...overflowActions[0], compact: true })
+    overflowActions.length = 0
+  }
+
   useLayoutEffect(() => {
     const header = headerRef.current
     if (!header) return undefined

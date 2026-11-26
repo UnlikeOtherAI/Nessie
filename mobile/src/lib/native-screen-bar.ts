@@ -39,6 +39,12 @@ export const partitionNativeScreenBarItems = (
     else overflow.push(item)
   }
   // Priority selects what fits; authored order determines reading and menu order.
+  // One compact action occupies the same slot as the overflow button that would hide it.
+  const single = overflow.length === 1 ? overflow[0] : undefined
+  if (single && nativeScreenBarItemSlots(single) === 1) {
+    visible.push(single)
+    overflow.length = 0
+  }
   const retained = new Set(visible)
   const collapsed = new Set(overflow)
   return { visible: [...items.filter((item) => retained.has(item)), ...pinned],

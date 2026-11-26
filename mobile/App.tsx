@@ -42,7 +42,8 @@ import {
   chatApiOrigin, chatPreviewEnabled, nativeChatPalette, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
 import {
-  nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore, useSharedSessionReady,
+  nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore,
+  updateNativeMorePalette, useSharedSessionReady,
 } from './src/components/NativeChannelsHome'
 import { NATIVE_MORE_TAB_INDEX } from './src/lib/compact-native-tab-navigation'
 import {
@@ -129,6 +130,12 @@ const Shell = (): React.JSX.Element => {
   const sideTabs = duoLayout !== null
   const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
   const [navigationTabs, setNavigationTabs] = useState(TABS)
+  // Bridge messages and native reorder events can arrive before React commits the next render.
+  const tabsRef = useRef(TABS)
+  const applyNavigationTabs = (tabs: typeof TABS) => {
+    tabsRef.current = tabs
+    setNavigationTabs(tabs)
+  }
   const [currentPath, setCurrentPath] = useState<string | null>(null)
   // The shell's last-known picture of what the WebView is showing, built
   // entirely from `nessie:screen` messages (native-shell-message-handler.ts)
@@ -137,6 +144,7 @@ const Shell = (): React.JSX.Element => {
   // bookkeeping (boot recovery, notification/push registration), which is a
   // separate concern from tab selection and root-ness.
   const [lastKnownScreen, setLastKnownScreen] = useState<LastKnownScreen>(DEFAULT_LAST_KNOWN_SCREEN)
+  const screenRef = useRef(DEFAULT_LAST_KNOWN_SCREEN)
   // What the native navigation bar shows, and what it is moving between: a
   // descriptor per layer, because a transition needs both ends of it. Empty
   // until the first `nessie:screen-bar` of a cold start arrives, which is why
@@ -172,6 +180,10 @@ const Shell = (): React.JSX.Element => {
   }, [])
   const sharedSessionReady = useSharedSessionReady()
   const teamPicker = useNativeTeamPicker(runScript)
+  const morePalette = useMemo(() => nativeChatPalette(presentation, 0, nativeLocale), [presentation, nativeLocale])
+  useEffect(() => {
+    if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
+  }, [morePalette])
   const chatPreview = useNativeChatPreview(runScript, nativeLocale)
   useEffect(() => {
     if (!nativeChannelsHomeEnabled) return
@@ -180,7 +192,7 @@ const Shell = (): React.JSX.Element => {
       if (active && message && !currentPathRef.current) dispatchPresentation(message)
     })
     void recallNativeTabs().then(tabs => {
-      if (active && tabs) setNavigationTabs(current => current === TABS ? tabs : current)
+      if (active && tabs && tabsRef.current === TABS) applyNavigationTabs(tabs)
     })
     return () => { active = false }
   }, [])
@@ -455,10 +467,10 @@ const Shell = (): React.JSX.Element => {
       return
     }
     handleNativeShellMessage(msg, {
-      tabs: navigationTabs,
+      tabs: tabsRef.current,
       setTabs: (tabs) => {
         rememberNativeTabs(tabs)
-        setNavigationTabs(tabs)
+        applyNavigationTabs(tabs)
       },
       acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
       acknowledgePushPath,
@@ -471,7 +483,7 @@ const Shell = (): React.JSX.Element => {
       },
       ensureNativePushRegistration,
       flushExternalAuthDelivery,
-      lastKnownScreen,
+      lastKnownScreen: screenRef.current,
       markBooted: bootRecovery.markBooted,
       noteBackState: phoneBack.noteBackState,
       noteTransientMenu: active => {
@@ -508,7 +520,10 @@ const Shell = (): React.JSX.Element => {
       screenActiveRef,
       setCurrentPath,
       setIndex,
-      setLastKnownScreen,
+      setLastKnownScreen: screen => {
+        screenRef.current = screen
+        setLastKnownScreen(screen)
+      },
       setScreenBar: (message) => dispatchScreenBar({ message, kind: 'bar' }),
       startScreenBarTransition: (transition) => dispatchScreenBar({ kind: 'transition', transition }),
       triggerHaptic,
@@ -528,7 +543,7 @@ const Shell = (): React.JSX.Element => {
       const next = [...ordered, ...rest]
       const current = navigationTabs[index]?.key
       rememberNativeTabs(next)
-      setNavigationTabs(next)
+      applyNavigationTabs(next)
       setIndex(Math.max(0, next.findIndex(tab => tab.key === current)))
     },
   }
@@ -563,7 +578,7 @@ const Shell = (): React.JSX.Element => {
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
       onMore={nativeMoreEnabled ? () => presentNativeMore(
-        navigationTabs, index, NATIVE_MORE_TAB_INDEX, nativeChatPalette(presentation, 0, nativeLocale),
+        navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
       renderNativeHome={chatPreview.homeShowing && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
         && !connectionRecoveryVisible

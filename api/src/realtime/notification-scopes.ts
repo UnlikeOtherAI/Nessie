@@ -22,6 +22,7 @@ export const shouldDeliverWsNotification = async (
     canAccessTeam?: (organizationId: string, teamId: string) => Promise<boolean>
     connectionScopes: WsScope[]
     notificationScopes: WsScope[]
+    message?: { event: string; data: unknown }
   },
 ): Promise<boolean> => {
   // A notification is whatever a *publisher on another replica* put on the
@@ -34,6 +35,16 @@ export const shouldDeliverWsNotification = async (
   const notificationScopes: WsScope[] = Array.isArray(input.notificationScopes)
     ? input.notificationScopes.filter(scope => scope !== null && typeof scope === 'object')
     : []
+  // Appearance preferences live on User. Their invalidation contains no team data and follows
+  // the authenticated person's private subscription across organisations and devices.
+  if (input.message?.event === 'appearance.updated' && input.message.data
+    && typeof input.message.data === 'object' && 'source' in input.message.data
+    && input.message.data.source === 'preferences') {
+    const [recipient] = notificationScopes
+    return Object.keys(input.message.data).length === 1 && notificationScopes.length === 1
+      && recipient?.kind === 'user' && !recipient.teamId
+      && input.connectionScopes.some(scope => scope.kind === 'user' && scope.userId === recipient.userId)
+  }
   const notificationChannelScopes = notificationScopes.filter(
     (scope): scope is Extract<WsScope, { kind: 'channel' }> => scope.kind === 'channel',
   )

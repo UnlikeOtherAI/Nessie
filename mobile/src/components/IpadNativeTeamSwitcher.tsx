@@ -30,6 +30,7 @@ export const IpadNativeTeamSwitcher = ({
   top,
 }: IpadNativeTeamSwitcherProps): React.JSX.Element => {
   const copy = useNativeCopy()
+  const showChevron = maxWidth >= 8 + 8 + 28 + 8 + 20
   return (
   <View pointerEvents="box-none" style={[styles.layer, { left, top }]}>
     <IpadNativeChromeSurface theme={theme}>
@@ -51,9 +52,9 @@ export const IpadNativeTeamSwitcher = ({
           size={28}
           textColor={theme.activeTintColor}
         />
-        {showName && <NativeTeamName name={name} width={maxWidth - 80}
+        {showName && showChevron && <NativeTeamName name={name} width={maxWidth - 88}
           style={{ ...styles.name, color: theme.inactiveTintColor }} />}
-        <MaterialIcons color={theme.inactiveTintColor} name="keyboard-arrow-down" size={20} />
+        {showChevron && <MaterialIcons color={theme.inactiveTintColor} name="keyboard-arrow-down" size={20} />}
       </Pressable>
     </IpadNativeChromeSurface>
   </View>

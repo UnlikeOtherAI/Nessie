@@ -17,6 +17,7 @@ import { isReactNativeWebView, nativeTeamInterface, readNativeShellInfo } from '
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
+import { useDataUrl } from '../../hooks/useDataUrl'
 import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { identityRingRadius } from '../../lib/identity-shape'
@@ -48,26 +49,31 @@ type TeamSwitcherProps = {
 }
 
 function MobileTeamName({ name }: { name: string }) {
-  const label = useRef<HTMLSpanElement>(null)
   const minimum = useRef<HTMLSpanElement>(null)
-  const [compact, setCompact] = useState(false)
+  const [fits, setFits] = useState(false)
   useLayoutEffect(() => {
-    const lane = label.current, probe = minimum.current
-    if (!lane || !probe) return
-    const update = () => setCompact(lane.clientWidth + 1 < probe.getBoundingClientRect().width)
+    const probe = minimum.current
+    const button = probe?.closest('button')
+    if (!button || !probe) return
+    const update = () => {
+      const style = getComputedStyle(button)
+      const occupied = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
+        + 36 + 22 + 2 * parseFloat(style.columnGap)
+      setFits(button.clientWidth - occupied >= probe.getBoundingClientRect().width)
+    }
     const observer = new ResizeObserver(update)
-    observer.observe(lane)
+    observer.observe(button)
     observer.observe(probe)
     update()
     return () => observer.disconnect()
   }, [name])
   const letters = Array.from(name)
-  return <span className="mobile-team-name min-w-0 truncate" ref={label}>
-    <span style={{ opacity: compact ? 0 : 1 }}>{name}</span>
+  return <>
+    {fits && <span className="min-w-0 truncate">{name}</span>}
     <span aria-hidden="true" className="invisible absolute w-max" ref={minimum}>
       {letters.slice(0, 5).join('')}{letters.length > 5 ? '…' : ''}
     </span>
-  </span>
+  </>
 }
 
 export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
@@ -132,11 +138,12 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const active = ownTeams.find(
     (team) => team.active || team.teamId === activeTeamId,
   )
-  // Native chrome draws the public URL itself; this resolves only whether the
-  // theme's logo replaces it, so there is nothing to read without one.
-  const nativeAvatarUrl = useTeamAvatarUrl({ enabled: variant === 'native-bridge' && Boolean(brand?.logos?.team),
+  // Use the same source as the web trigger, including the relay for teams without a directory URL.
+  const resolvedImage = useTeamAvatarUrl({ enabled: variant === 'native-bridge' && Boolean(active),
     token, imageUrl: active?.avatarImageUrl, directoryImageFirst: true, revision: avatarRevision,
     themeLogo: brand?.logos?.team })
+  const thumbnail = useDataUrl(resolvedImage?.startsWith('blob:') ? resolvedImage : null)
+  const nativeAvatarUrl = thumbnail ?? resolvedImage
   const anchorRef = variant === 'native-bridge' ? nativeAnchorRef : buttonRef
   const ssoProviderId =
     providers.find((provider) => provider.enabled && provider.type !== 'local-bootstrap')?.providerId ??
@@ -260,9 +267,10 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       type: 'nessie:team',
       teamAvatarUrl: avatarImageUrl,
       teamAvatarRevision: avatarRevision,
+      teamContextId: activeTeamId,
     }))
 
-  }, [active?.avatarImageUrl, active?.label, avatarRevision, nativeAvatarUrl, variant])
+  }, [active?.avatarImageUrl, active?.label, activeTeamId, avatarRevision, nativeAvatarUrl, variant])
 
   // The switcher is the rail's single team identity control, including
   // when there is currently only one team.

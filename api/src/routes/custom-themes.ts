@@ -1,12 +1,13 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import AdmZip from 'adm-zip'
-import { ThemeChoiceSchema, ThemeSettingsSchema, exampleCustomTheme } from '@nessie/schemas'
-import { UoaRosterUnavailableError, UoaRosterIdentityError, UoaRosterRejectedError } from '@nessie/team-admin'
+import { parseOrganizationId, ThemeChoiceSchema, ThemeSettingsSchema, exampleCustomTheme } from '@nessie/schemas'
+import { teamScope, UoaRosterUnavailableError, UoaRosterIdentityError, UoaRosterRejectedError } from '@nessie/team-admin'
 import { parseInput, createApiResponse, sendApiError } from '../lib/api.js'
 import { themePermissions } from '../services/custom-theme-access.js'
 import { readThemeArchive, ThemeArchiveError } from '../services/custom-theme-archive.js'
 import { mutateThemes, readThemeSettings, ThemeCatalogError } from '../services/custom-themes.js'
+import { announceAppearance } from '../services/appearance-notification.js'
 import type { RouteDeps } from './types.js'
 
 const scope = z.enum(['team', 'organization'])
@@ -16,6 +17,9 @@ const defaults = z.object({ scope, value: ThemeChoiceSchema.nullable() }).strict
 const deletion = z.object({ scope, id: z.string().uuid() }).strict()
 
 export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps) => {
+  const notifyCatalog = (level: 'team' | 'organization', organizationId: string, teamId: string) =>
+    announceAppearance(deps.realtimeHub, level === 'team' ? teamScope(organizationId, teamId)
+      : { kind: 'organization', organizationId: parseOrganizationId(organizationId) }, 'catalog')
   const failure = (reply: Parameters<RouteDeps['requireActorContext']>[1], error: unknown) => {
     if (error instanceof ThemeArchiveError || error instanceof ThemeCatalogError) {
       sendApiError(reply, error instanceof ThemeCatalogError ? error.status : 400, 'INVALID_THEME', error.message)
@@ -67,6 +71,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       await mutateThemes(deps.prisma, actor, access.teamId, {
         ...body, kind: 'upload', ...readThemeArchive(Buffer.from(body.archive, 'base64')),
       })
+      await notifyCatalog(body.scope, actor.tenant.organizationId, access.teamId)
       return createApiResponse({ ok: true })
     } catch (error) { return failure(reply, error) }
   })
@@ -79,6 +84,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       const access = await themePermissions(deps, actor)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'default' })
+      await notifyCatalog(body.scope, actor.tenant.organizationId, access.teamId)
       return createApiResponse({ ok: true })
     } catch (error) { return failure(reply, error) }
   })
@@ -93,6 +99,7 @@ export const registerCustomThemeRoutes = (app: FastifyInstance, deps: RouteDeps)
       const access = await themePermissions(deps, actor)
       if (!(body.scope === 'team' ? access.canManageTeam : access.canManageOrganization)) throw new ThemeCatalogError(403, 'Theme administrator access is required.')
       await mutateThemes(deps.prisma, actor, access.teamId, { ...body, kind: 'delete' })
+      await notifyCatalog(body.scope, actor.tenant.organizationId, access.teamId)
       return createApiResponse({ ok: true })
     } catch (error) { return failure(reply, error) }
   })

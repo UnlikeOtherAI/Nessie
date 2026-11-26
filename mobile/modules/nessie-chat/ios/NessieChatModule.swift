@@ -92,6 +92,9 @@ public final class NessieChatModule: Module {
         }
       }
     }
+    Function("updateMorePalette") { (palette: [String: String]) in
+      Task { @MainActor in MoreSheetPresenter.update(palette) }
+    }
     Function("presentMore") { (json: String, palette: [String: String]) in
       guard let request = try? JSONDecoder().decode(MoreRequest.self, from: Data(json.utf8)) else { return }
       Task { @MainActor in MoreSheetPresenter.present(request, palette: palette) }
@@ -287,6 +290,7 @@ private struct LocalizedChatRoot<Content: View>: View {
 
   var body: some View {
     content.environmentObject(palette)
+      .environment(\.colorScheme, palette.contentScheme)
       .environment(\.locale, Locale(identifier: palette.values["language"] ?? "en-GB"))
   }
 }

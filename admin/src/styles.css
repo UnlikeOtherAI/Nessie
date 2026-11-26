@@ -2012,12 +2012,18 @@ html:has([data-phone-navigation-layout="single"]) body {
 }
 
 .page-header-leading:has(.mobile-web-home-team) {
+  container: team-leading / inline-size;
+  flex-basis: 52%;
   max-width: 52%;
   min-width: 0;
   flex-shrink: 1;
 }
 
+.page-header-leading .mobile-web-home-team { width: 100%; }
 .mobile-web-home-team > svg { flex-shrink: 0; }
+@container team-leading (width < 77px) {
+  .mobile-web-home-team > svg { display: none; }
+}
 
 .mobile-web-home-team:hover,
 .mobile-web-home-team:focus-visible {
