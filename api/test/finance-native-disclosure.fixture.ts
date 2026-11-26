@@ -12,7 +12,7 @@ export const nativeDisclosureDbAvailable = Boolean(process.env.DATABASE_URL
 export const createNativeDisclosureFixture = async () => {
   assert.ok(nativeDisclosureDbAvailable, 'Use an exclusive migrated clients_finance database')
   const prisma = new PrismaClient(), suffix = randomUUID()
-  const user = await prisma.user.create({ data: { uoaSub: 'native-disclosure-' + suffix } })
+  const user = await prisma.user.create({ data: { uoaSub: 'native-disclosure-' + suffix, superAdmin: true } })
   const org = await prisma.organization.create({ data: { externalOrgId: 'native-disclosure-' + suffix } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Native disclosure' } })
   const team = await prisma.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,

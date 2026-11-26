@@ -15,12 +15,13 @@ import { financeNativeHash } from '../src/services/finance-native-core/commitmen
 
 export type NativeReadAmounts = [string, string, string]
 const entered = <T>(value: T) => ({ value, source: { kind: 'entered' as const } })
+export const nativeReadIssuerName = 'Synthetic reader issuer Ltd'
 /** Synthetic GB commercial evidence, never a human admission, legal issue or customer-delivery claim. */
 export function nativeReadIssuer(reference: { organizationId: string; teamId: string; issuerId: string;
   configurationVersion: number }, registered = true) {
   const rule = FINANCE_NATIVE_ISSUER_RULESETS.find(value => value.issuingCountryCode === 'GB')!
   const configuration = FinanceIssuerConfigurationSchema.parse({ schemaVersion: 1, reference,
-    business: { legalName: 'Synthetic reader issuer Ltd', postalAddress: { lines: ['1 Fixture Street'],
+    business: { legalName: nativeReadIssuerName, postalAddress: { lines: ['1 Fixture Street'],
       locality: 'Fixture Town', postalCode: 'AB1 2CD', countryCode: 'GB' }, registrations: [],
     taxRegistrations: registered ? [{ scheme: 'GB_VAT', value: 'GB123456789' }] : [] },
     issuingCountryCode: 'GB', defaultCurrencyCode: 'GBP', ruleset: rule.reference, retentionPolicy: rule.retentionPolicy })

@@ -9,9 +9,10 @@ import { createFinanceHumanAuthority } from './finance-authority.fixture.js'
 import { createNativeDisclosureFixture, nativeDisclosureDbAvailable } from './finance-native-disclosure.fixture.js'
 
 const dbTest = nativeDisclosureDbAvailable ? test : test.skip
+const snapshot = (f: Awaited<ReturnType<typeof createNativeDisclosureFixture>>, mode: 'current' | 'historical' = 'current') =>
+  ({ kind: 'ledger_snapshot' as const, ledgerId: f.ledgerId, mode, throughSequence: f.watermark })
 const prepare = (f: Awaited<ReturnType<typeof createNativeDisclosureFixture>>, mode: 'current' | 'historical' = 'current') =>
-  prepareFinanceNativeSourceRead(f.prisma, f.actor, 'finance_forecast', { kind: 'ledger_snapshot',
-    ledgerId: f.ledgerId, mode, throughSequence: f.watermark }, f.runtime)
+  prepareFinanceNativeSourceRead(f.prisma, f.actor, 'finance_forecast', snapshot(f, mode), f.runtime)
 const admit = async (f: Awaited<ReturnType<typeof createNativeDisclosureFixture>>,
   prepared: Awaited<ReturnType<typeof prepare>>, sink = f.sink) => consumeFinanceNativeSourceDelivery(
   f.prisma, prepared.delivery, sink, financeNativeSourceBinding(f.actor, f.run.id))
@@ -27,7 +28,6 @@ const gate = () => {
 dbTest('canonical native read needs a real consumed source; no JSON receipt, empty sink or team stamp admits output', async t => {
   const f = await createNativeDisclosureFixture(); t.after(f.close)
   const p = await prepare(f)
-  assert.equal(f.user.superAdmin, false, 'explicit native grants must work without a super-admin seed')
   await assert.rejects(p.access.recheckDelivery(f.prisma), { reason: 'disclosure_unrepresentable' })
   for (const delivery of [{} as never, JSON.parse(JSON.stringify(p.delivery))])
     await assert.rejects(consumeFinanceNativeSourceDelivery(f.prisma, delivery, f.sink,
@@ -40,9 +40,11 @@ dbTest('canonical native read needs a real consumed source; no JSON receipt, emp
   assert.deepEqual(f.sink.list(), [{ scopeType: 'user', scopeId: f.user.id }])
   await real.access.recheckDelivery(f.prisma, real.delivery)
   assert.equal(await withFinanceNativeRead(f.prisma, f.actor, 'finance_forecast', async () => 'protected aggregate',
-    { ...f.runtime, sourceDelivery: real.delivery }), 'protected aggregate')
+    { ...f.runtime, sourceDelivery: real.delivery }, snapshot(f)), 'protected aggregate')
   await assert.rejects(withFinanceNativeRead(f.prisma, f.actor, 'finance_issuer', async () => 'wrong source',
-    { ...f.runtime, sourceDelivery: real.delivery }), { reason: 'mismatch' })
+    { ...f.runtime, sourceDelivery: real.delivery }, snapshot(f)), { reason: 'mismatch' })
+  await f.prisma.user.update({ where: { id: f.user.id }, data: { superAdmin: false } })
+  await assert.rejects(prepare(f), { reason: 'pilot_denied' })
 })
 
 for (const changed of ['team', 'organization', 'principal', 'destination', 'thread', 'run', 'tool'] as const)
@@ -101,7 +103,7 @@ for (const outcome of ['success', 'error'] as const)
         entered.release(); await resume.promise
         if (outcome === 'error') throw new Error('protected calculation diagnostic')
         return 'protected amount'
-      }, { ...f.runtime, sourceDelivery: p.delivery })
+      }, { ...f.runtime, sourceDelivery: p.delivery }, snapshot(f))
       const refused = assert.rejects(pending, error => error instanceof Error
         && !error.message.includes('protected calculation diagnostic'))
       await entered.promise

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { redactDetectedSecrets } from '@nessie/schemas'
+import { nativeReadIssuerName } from './finance-native-read-evidence.fixture.js'
 import { prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 import { consumeFinanceNativeSourceDelivery, financeNativeSourceBinding,
   revalidateConsumedFinanceNativeSource } from '@nessie/runtime/finance-native-source'
@@ -34,7 +36,7 @@ dbTest('native tool admits a source; sink restart retires provider bytes and exp
   const query = { kind: 'issuer_configuration', ledgerId: f.ledgerId, issuerId: f.issuerId, version: 1 }
   const result = await runFinanceNativeTool('finance_native_read', query, first)
   assert.equal(result.success, true)
-  assert.equal(JSON.parse(result.output).issuer.configuration.business.legalName, 'Synthetic issuer 1')
+  assert.equal(JSON.parse(result.output).issuer.configuration.business.legalName, nativeReadIssuerName)
   const receipt = sourceReceiptFromSink('native-tool-result', first.consumedSources!)
   const message = coverProviderInputComponent({ role: 'tool' as const, content: result.output,
     toolCallId: randomUUID() }, 'tool_result', [receipt])
@@ -84,7 +86,7 @@ for (const withdrawal of ['policy', 'tool', 'run', 'original'] as const)
     } finally { resume.release() }
     const result = await pending
     assert.equal(result.success, false)
-    assert.equal(result.output.includes('Synthetic issuer'), false)
+    assert.equal(result.output.includes(nativeReadIssuerName), false)
     assert.equal(JSON.parse(result.output).outcome, 'not_asserted')
     assert.equal(context.consumedSources!.admittedVersions!().length, 1)
   })
@@ -94,9 +96,14 @@ dbTest('response-loss recovery reads the original receipt without executing anot
   const query = { ledgerId: f.ledgerId, key: f.originalOperation.key, action: 'issuer.configure' }
   const before = await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId } })
   for (let i = 0; i < 2; i++) {
-    const result = await runFinanceNativeTool('finance_native_recover', query, f.context('finance_native_recover'))
+    const context = f.context('finance_native_recover')
+    const result = await runFinanceNativeTool('finance_native_recover', query, context)
     assert.equal(result.success, true)
-    assert.deepEqual(JSON.parse(result.output).receipt, financeNativeReceipt(f.originalOperation))
+    const receipt = financeNativeReceipt(f.originalOperation)
+    const evidence = context.consumedSources?.admittedVersions?.()[0]?.financeNative?.evidence
+    assert.ok(evidence?.kind === 'operation_receipt')
+    assert.deepEqual(evidence.receipt, receipt)
+    assert.deepEqual(JSON.parse(result.output).receipt, JSON.parse(redactDetectedSecrets(JSON.stringify(receipt))))
     assert.equal(JSON.parse(result.output).customerAvailability, 'not_asserted')
   }
   const missing = await runFinanceNativeTool('finance_native_recover', { ...query, key: randomUUID() },
