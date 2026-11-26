@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { FinanceCashPageSchema, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { cashCommand } from '../src/facades/finance-cash/commands'
+import { cashTemplateDetail, cashTemplateValues } from '../src/facades/finance-cash/template-presentation'
 import { cashFormModel } from '../src/facades/finance-cash/form'
 import { scheduleDetailModel, scheduleFormPreview, scheduleFormValues, scheduleInventoryModel } from '../src/facades/finance-cash/schedule-presentation'
 
@@ -48,4 +49,28 @@ test('schedule preview keeps the original day and posting an edited due amount f
   const edited = { ...scheduleFormValues('postScheduled', due), amount: '-135.20' }
   assert.deepEqual(await cashCommand('postScheduled', edited, due), { action: 'postScheduled', scheduleId: id,
     expectedDate: '2026-02-28', expectedRevision: 3, correction: { description: 'Rent', amount: '-135.20' } })
+})
+
+
+test('a transfer template seeds a fresh draft with exact amounts entered independently', async () => {
+  const row: FinanceCashRow = { id, accountId: id, title: 'Top-up', account: 'Current', currency: 'GBP',
+    transferAccount: 'Euro reserve', destinationId: entryId, destinationCurrency: 'EUR',
+    template: { kind: 'transfer', revision: 2, description: 'Monthly allocation', unavailable: false } }
+  const values = cashTemplateValues(row)
+  assert.equal(values.amount, '')
+  assert.equal(values.date, undefined)
+  assert.equal(values.receivedAmount, undefined)
+  assert.equal(values.feeAmount, undefined)
+  assert.deepEqual(cashTemplateDetail(row, true, 'en-GB', text)?.actions.map(action => action.id),
+    ['use', 'editTemplate', 'archiveTemplate'])
+  assert.deepEqual(cashTemplateDetail({ ...row, archived: true }, true, 'en-GB', text)?.actions, [])
+  const model = cashFormModel('transfer', values, text, undefined, undefined,
+    { sourceCurrency: 'GBP', destinationCurrency: 'EUR', fromTemplate: true })
+  assert.equal(model.fields.find(field => field.id === 'receivedAmount')?.required, true)
+  assert.equal(model.fields.find(field => field.id === 'feeAmount')?.required, false)
+  assert.deepEqual(await cashCommand('transfer', { ...values, date: '2026-11-26', amount: '10',
+    receivedAmount: '12', feeAmount: '0.50' }), {
+    action: 'transfer', accountId: id, destinationId: entryId, amount: '10', receivedAmount: '12',
+    description: 'Monthly allocation', date: '2026-11-26', feeAmount: '0.50',
+  })
 })

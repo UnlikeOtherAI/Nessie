@@ -77,15 +77,14 @@ ordinary visible controls to distinct advertised SDK references. Its opt-in
 fixture supplies a native WebMCP producer and stub sign-in; it does not prove a
 live host session, autonomous model execution or a financial backend.
 
-All records, organisations, teams, balances, agent replies and success/failure
-outcomes are fictional. Typed browser-local records retain validated fields
+The **Demo with example records** route uses fictional records, organisations, teams, balances and agent replies. Typed browser-local records retain validated fields
 separately from editor drafts across the supported authored financial flows.
 Picked originals retain their actual bytes and metadata for local viewing and
 download; no OCR, remote upload or durable financial storage is supplied. Sending, connecting,
 importing, paying, exporting and fictional CFO workflow requests never invoke a
 financial API or provider. The automatic page assistant remains the existing
 Nessie service, rather than another mock conversation embedded in these pages.
-No new backend routes, migrations, storage, tools or financial authority exist.
+The selected team’s saved Finance opens at `/finance`. Its [live workflow checks](focused-gates/clients-finance.md) use the API and PostgreSQL.
 Record transitions share browser-local state across their list, detail and
 recovery surfaces. Local receipt corrections/lines, imported movements, invoice
 allocations/notes and categories/rates have explicit reducers and projections.

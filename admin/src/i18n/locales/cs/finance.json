@@ -1,4 +1,39 @@
 {
+  "cashReports": {
+    "cashBalances": "Zůstatky peněžních účtů",
+    "balanceDate": "Ke dni {{date}}",
+    "noAccounts": "K tomuto datu nejsou žádné peněžní účty.",
+    "period": "Vykazované období",
+    "apply": "Použít období",
+    "reportingCurrency": "Měna výkazu",
+    "originalCurrencies": "Původní měny",
+    "receipts": "Příjmy",
+    "payments": "Výdaje",
+    "transfers": "Převody",
+    "noActivity": "Pro tento výběr nejsou žádné peněžní pohyby.",
+    "sourceEntries": "Zdrojové pohyby",
+    "flow": "Typ peněžního pohybu",
+    "missing_rate": "Pro toto datum chybí kurz",
+    "out_of_range": "Částka překračuje limit přepočtu",
+    "allEntries": "Všechny pohyby",
+    "cashFlow": "Peněžní toky",
+    "cashFlowHelp": "Převody jsou uvedeny ve zdrojových pohybech. Opravy snižují původní typ toku ke dni opravy.",
+    "rateHelp": "Každý pohyb používá uložený kurz z data zaúčtování. Přepočtený součet zahrnuje pohyby s dostupným kurzem.",
+    "missingSummary": "Pohyby vynechané z přepočtu kvůli chybějícímu kurzu ({{count}})",
+    "rangeSummary": "Pohyby vynechané z přepočtu kvůli překročení limitu částky ({{count}})",
+    "accountantExport": "Export pro účetní",
+    "exportHelp": "Uložte pevnou kopii zůstatků, pohybů, kurzů, údajů o výpisech a odkazů na zdroje za dané období. Pohledávky a dodavatelské faktury jsou součástí exportu, pokud k nim máte přístup. Soubor uvádí vynechané části.",
+    "freezeExport": "Uložit pevnou kopii",
+    "exportSaved": "Export je uložený. Stáhněte si ho jako CSV nebo JSON.",
+    "exportRetry": "Klíč pro opakování se nepodařilo uložit. Ověřte, že prohlížeč povoluje místní úložiště, a zkuste to znovu.",
+    "exportFailed": "Export se nepodařilo uložit nebo stáhnout. Zkuste to znovu.",
+    "recentExports": "Nedávné uložené exporty za toto období",
+    "csv": "CSV",
+    "json": "JSON",
+    "downloadcsv": "Stáhnout CSV uložené dne {{date}}",
+    "downloadjson": "Stáhnout JSON uložený dne {{date}}",
+    "invalidPeriod": "Počáteční datum musí být nejpozději v den koncového data."
+  },
   "cashLabels": {
     "categories": "Kategorie",
     "tags": "Štítky",
@@ -50,6 +85,25 @@
     "manage": "Spravovat kategorie a štítky"
   },
   "cash": {
+    "templateKind": "Typ transakce",
+    "scheduleKind": "Typ naplánované transakce",
+    "receivedAmount": "Přijatá částka",
+    "feeAmount": "Poplatek za převod",
+    "openTransferFee": "Otevřít poplatek za převod",
+    "category": "Kategorie",
+    "receivedAmountHelp": "Zadejte skutečnou částku přijatou na cílový účet.",
+    "reverseFeeHelp": "Tím se stornuje také případný poplatek za převod.",
+    "template": {
+      "use": "Použít šablonu",
+      "income": "Příjem",
+      "expense": "Výdaj",
+      "transfer": "Převod",
+      "entry": "Transakce",
+      "empty": "Uložte šablonu, abyste mohli znovu použít údaje transakce.",
+      "archived": "Archivovaná šablona",
+      "unavailableDefaults": "Účet nebo kategorie byly archivovány. Upravte šablonu, abyste ji mohli znovu použít.",
+      "archiveHelp": "Šablona zmizí ze seznamu. Zaúčtované transakce zůstanou v peněžním deníku."
+    },
     "openStatementLine": "Otevřít řádek výpisu",
     "ledger": "Účetní kniha účtu",
     "movement": "Pohyb",
@@ -73,6 +127,7 @@
     "openReceipt": "Otevřít účtenku",
     "openSchedule": "Otevřít opakování",
     "kind": {
+      "transferFee": "Poplatek za převod",
       "entry": "Pohyb",
       "transfer": "Převod",
       "reversal": "Storno",
@@ -133,6 +188,9 @@
     "unavailable": "Pokladní kniha není dostupná. Zkuste to znovu.",
     "download": "Stáhnout originál",
     "action": {
+      "createTemplate": "Nová šablona",
+      "editTemplate": "Upravit šablonu",
+      "archiveTemplate": "Archivovat šablonu",
       "renameAccount": "Přejmenovat účet",
       "archiveAccount": "Archivovat účet",
       "reactivateAccount": "Znovu aktivovat účet",
@@ -212,7 +270,42 @@
     "voidDraftHelp": "Stornováním se zachová originál i historie. Doklad už nelze zaúčtovat jako výdaj.",
     "openExpense": "Otevřít výdaj",
     "openCorrection": "Otevřít opravu",
+    "receiptLineTotal": "Před zaúčtováním nebo připojením výdaje musí součet položek odpovídat částce na účtence.",
+    "receiptLines": {
+      "title": "Položky",
+      "edit": "Upravit položky",
+      "add": "Přidat položku účtenky",
+      "remove": "Odebrat položku",
+      "quantity": "Množství",
+      "unitPrice": "Jednotková cena bez daně",
+      "taxTreatment": "Režim zdanění",
+      "rate": "Sazba daně (%)",
+      "total": "Součet položek {{amount}}",
+      "openKept": "Otevřít ponechanou účtenku",
+      "tax": {
+        "standard": "Základní DPH",
+        "zero": "Nulová sazba",
+        "exempt": "Osvobozeno",
+        "reverse": "Přenesení daňové povinnosti",
+        "unknown": "Neznámý"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Najít zaúčtovaný výdaj",
+      "findReceipt": "Najít účtenku",
+      "attach": "Připojit účtenku",
+      "detach": "Odpojit účtenku",
+      "eligibility": "Vyberte záznam se stejnou částkou a měnou, odpovídajícím dodavatelem a otevřeným peněžním obdobím.",
+      "empty": "Žádné vhodné záznamy.",
+      "effect": "Účtenka se připojí k tomuto výdaji. Zůstatky a bankovní odsouhlasení se nemění.",
+      "detachEffect": "Výdaj zůstane zaúčtovaný. Po odpojení můžete účtenku připojit k jinému výdaji.",
+      "linked": "Připojeno k zaúčtovanému výdaji.",
+      "locked": "Tento výdaj spadá do uzavřeného peněžního období. Pro odpojení účtenky období znovu otevřete."
+    },
     "receiptHistory": {
+      "lines": "Položky upraveny",
+      "matched": "Připojení k zaúčtovanému výdaji",
+      "detached": "Odpojení od zaúčtovaného výdaje",
       "title": "Historie dokladu",
       "saved": "Originál uložen",
       "edited": "Předchozí údaje",
@@ -272,6 +365,7 @@
   "loading": "Načítání stránky…",
   "notFound": "Tato stránka neexistuje.",
   "menu": {
+    "templates": "Šablony transakcí",
     "overview": "Přehled",
     "receipts": "Účtenky",
     "transactions": "Transakce",
@@ -1076,8 +1170,8 @@
     "chooseClient": "Vybrat skutečného klienta",
     "viewDemo": "Otevřít ukázku Financí",
     "demoLabel": "Ukázka · smyšlená data",
-    "intro": "Připravte koncept faktury nebo vyberte klienta z tohoto týmu. Vystavené faktury, zůstatky a prognózy zde zatím nejsou k dispozici.",
-    "help": "Aktuální údaje o zákaznících uchovává DeepCRM v Klientech. Vyberte konkrétního klienta a zobrazte jeho koncepty, nebo otevřete Koncepty faktur pro celý tým. Uložená jména odběratelů jsou obsahem dokumentů a liší se od aktuálních jmen v Klientech. Vystavené faktury, zůstatky a prognózy zde zatím nejsou k dispozici. Ukázka používá smyšlené údaje.",
+    "intro": "Vyberte klienta a zobrazte jeho údaje a koncepty faktur.",
+    "help": "Vyberte klienta tohoto týmu a zobrazte jeho aktuální údaje z DeepCRM a uložené koncepty faktur. V části Finance otevřete Faktury, kde najdete vystavené doklady a částky k úhradě.",
     "recordsUnavailable": "Finanční záznamy zatím nejsou dostupné.",
     "unnamedClient": "Jméno není dostupné",
     "nativeId": "ID záznamu v CRM",
@@ -1173,7 +1267,7 @@
     "previousWords": "Vaše neuložené změny",
     "previousHint": "Tyto změny jsou uložené v tomto zařízení. Jsou oddělené od uloženého konceptu a nebudou automaticky odeslány.",
     "clientDrafts": "Zobrazit koncepty",
-    "contextHint": "Koncepty faktur jsou dostupné samostatně. Vystavené faktury, zůstatky ani prognózy zde nejsou dostupné.",
+    "contextHint": "V části Koncepty faktur otevřete uložený koncept pro tohoto klienta.",
     "fields": {
       "legalName": "Právní název nebo jméno",
       "registration": "Registrační číslo",
@@ -1395,6 +1489,31 @@
       "reopen": "Odemkněte období pro opravy. Předchozí uzavření zůstane v historii.",
       "correct": "Upravte datum konce nebo konečný zůstatek banky. Původní CSV zůstane dostupné."
     },
-    "help": "Importujte výpis k účtu tohoto týmu. Spárujte každý řádek s evidovanou transakcí a uzavřete výpis, až se jeho konečný zůstatek shoduje s pokladní knihou."
+    "help": "Importujte výpis k účtu tohoto týmu. Spárujte každý řádek s evidovanou transakcí a uzavřete výpis, až se jeho konečný zůstatek shoduje s pokladní knihou.",
+    "reopened": "Znovu otevřeno"
+  },
+  "payables": {
+    "actions": "Akce",
+    "bills": "Přijaté faktury",
+    "billDetailsLabel": "Přijatá faktura",
+    "billDetails": "Detail faktury",
+    "issuedOn": "Datum vystavení",
+    "dueOn": "Datum splatnosti",
+    "outstanding": "Zbývá uhradit",
+    "activity": "Historie faktury",
+    "bill": "Uložit fakturu",
+    "credit": "Zaznamenat dobropis dodavatele",
+    "payment": "Zaznamenat provedenou platbu",
+    "reversal": "Stornovat záznam o platbě",
+    "reversalReason": "Důvod storna",
+    "paymentHelp": "Zaznamenejte platbu, která již odešla z vybraného účtu. Uložením se přidá výdaj.",
+    "openMovement": "Otevřít peněžní pohyb",
+    "source": "Zdrojový doklad",
+    "openBill": "Otevřít přijatou fakturu",
+    "kind": {
+      "credit": "Dobropis dodavatele",
+      "payment": "Platba",
+      "reversal": "Storno platby"
+    }
   }
 }

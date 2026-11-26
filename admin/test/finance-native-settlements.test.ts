@@ -174,3 +174,36 @@ test('settlement review exposes selected facts and action state without serializ
   assert.equal(review.amount, '10.00 GBP')
   assert.equal(JSON.stringify(review).includes(f.buffer.evidence.evidence.sourceKey), false)
 })
+
+test('scoped issuer and settlement capabilities can load together without accepting a replacement scope', async () => {
+  const f = await setup()
+  const calls: string[] = []
+  let releaseIssuer: () => void = () => undefined
+  const issuerReply = new Promise<null>(resolve => { releaseIssuer = () => resolve(null) })
+  const context = { contractVersion: 1, organizationId: f.context.organizationId, teamId: f.context.teamId,
+    ledger: { id: f.ledgerId }, admittedActions: [{ resourceType: 'finance_settlement', action: 'view' },
+      { resourceType: 'finance_issuer', action: 'view' }],
+    effects: 'unavailable', customerAvailability: 'not_asserted' }
+  const api = { get: async (path: string) => {
+    calls.push(path)
+    return path.includes('/issuer?') ? issuerReply : context
+  } } as unknown as ApiClient
+  const capabilities = { organizationId: context.organizationId, teamId: context.teamId,
+    ledgerId: f.ledgerId, actions: ['allocation.create'] }
+  const adapter = createFinanceNativeSettlementApiAdapter(api, undefined, async () => {
+    calls.push('capabilities')
+    return capabilities
+  })
+  const read = adapter.context()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  try {
+    assert.deepEqual(calls, ['/api/finance/native/context',
+      '/api/finance/native/issuer?ledgerId=' + f.ledgerId, 'capabilities'])
+  } finally { releaseIssuer() }
+  const admitted = SettlementContextSchema.parse(await read)
+  assert.deepEqual(admitted.actions, ['allocation.create'])
+  const foreign = createFinanceNativeSettlementApiAdapter(api, undefined, async () => ({
+    ...capabilities, teamId: SID(99),
+  }))
+  await assert.rejects(() => foreign.context())
+})

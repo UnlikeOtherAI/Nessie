@@ -14,10 +14,10 @@
   "clients": "Kunden auswählen",
   "demo": "Demo mit Beispieldaten",
   "allFinance": "Alle Finanzbelege anzeigen",
-  "help": "Richten Sie Aussteller und Nummerierung ein, prüfen Sie einen gespeicherten Rechnungsentwurf und öffnen Sie die erfasste Rechnung. Erfassen Sie beobachtete Zahlungseingänge separat und ordnen Sie sie dann Rechnungen zu. Eine Gutschrift verringert den offenen Betrag erst nach der Zuordnung. Diese Erfassung führt keine Bankzahlungen aus und sendet keine Belege an Kunden. Die aktuellen Berechtigungen werden für jede Aktion separat geprüft.",
+  "help": "Erfassen Sie Transaktionen und Belege auf Finanzkonten und gleichen Sie diese mit Kontoauszügen ab. Um eine Rechnung auszustellen, richten Sie den Aussteller und die Nummerierung ein und prüfen Sie den gespeicherten Entwurf. Sie können das vorbereitete Dokument über ein verbundenes Postfach senden. Erfassen Sie eingegangene Zahlungen und ordnen Sie diese den Rechnungen zu.",
   "state": {
     "loading": "Eigene Finanzbelege werden gelesen…",
-    "noLedger": "Für dieses Team wurde noch kein eigenes Finanzbuch eingerichtet.",
+    "noLedger": "Richten Sie den Rechnungsaussteller und die Nummerierung ein, um die erste Rechnung dieses Teams auszustellen.",
     "denied": "Mit Ihren aktuellen Berechtigungen sind diese Finanzbelege nicht verfügbar.",
     "unavailable": "Die Finanzbelege konnten nicht gelesen werden. Versuchen Sie es erneut.",
     "tooMany": "Diese Auswahl umfasst mehr als 1.000 Rechnungen. Wählen Sie einen Kunden oder öffnen Sie die Rechnungsliste. Es wird keine Teilsumme angezeigt.",

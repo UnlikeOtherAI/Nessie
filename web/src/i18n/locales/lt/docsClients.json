@@ -9,9 +9,13 @@
       "<financeAccounts>Peržiūrėti sąskaitas ir taisyti operacijas</financeAccounts>",
       "<financeCategories>Priskirkite operacijoms kategorijas ir žymas</financeCategories>",
       "<financeReceipts>Įkelti ir įregistruoti išlaidų kvitą</financeReceipts>",
+      "<financeReceiptMatching>Susiekite kvitą su įregistruota išlaida</financeReceiptMatching>",
+      "<financeSupplierBills>Sekite tiekėjų sąskaitas ir mokėjimus</financeSupplierBills>",
       "<financeBank>Suderinti banko išrašą</financeBank>",
+      "<financeTemplates>Pakartotinai naudokite operacijų ir pavedimų šablonus</financeTemplates>",
       "<financeSchedules>Suplanuoti pasikartojantį įrašą</financeSchedules>",
-      "<financeReporting>Peržiūrėkite sumas ir nustatykite ataskaitų nuostatas</financeReporting>",
+      "<financeCashReports>Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą</financeCashReports>",
+      "<financeReporting>Nustatykite ataskaitų nuostatas ir valiutų kursus</financeReporting>",
       "<financeInvoices>Paruošti ir išrašyti sąskaitą faktūrą arba kreditinę sąskaitą</financeInvoices>",
       "<financePayments>Taikykite mokėjimus ir sekite ginčijamas sąskaitas faktūras</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų PDF, JPEG arba PNG failą, iki 5 MiB. Įveskite kvite nurodytą sumą ir valiutą.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>."
+    ],
+    "after": [
+      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Susiekite kvitą su įregistruota išlaida",
+    "steps": [
+      "Skiltyje <strong>Finansai</strong> › <strong>Kvitai</strong> atidarykite išsaugotą neįregistruotą kvitą ir pasirinkite <strong>Rasti esamą išlaidą</strong>. Taip pat galite pradėti nuo išeinančios išlaidos skiltyje <strong>Operacijos</strong> ir pasirinkti <strong>Rasti kvitą</strong>.",
+      "Pasirinkite atitinkantį įrašą ir spustelėkite <strong>Susieti kvitą</strong>. Suma ir valiuta turi sutapti. Jei abiejuose įrašuose nurodytas tiekėjas, tai turi būti tas pats tiekėjas. Pradinis failas lieka kvite, o išlaida išlaiko savo likutį ir banko atitikmenį.",
+      "Norėdami pataisyti susiejimą, atidarykite kvitą, pasirinkite <strong>Atsieti kvitą</strong> ir nurodykite priežastį. Prireikus tada pasirinkite kitą išlaidą. Jei laikotarpis uždarytas, pirmiausia jį atidarykite skiltyje <strong>Banko sutaikinimas</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Sekite tiekėjų sąskaitas ir mokėjimus",
+    "steps": [
+      "Atidarykite <strong>Finansai</strong> › <strong>Tiekėjai</strong>, pasirinkite tiekėją ir spustelėkite <strong>Išsaugoti sąskaitą</strong>. Įveskite sąskaitos duomenis ir išsaugokite. Norėdami išsaugoti originalą kartu su sąskaita, pasirinkite neįregistruotą <strong>Šaltinio kvitas</strong>, kurio suma ir valiuta sutampa. Jame turi būti nurodytas tas pats tiekėjas arba tiekėjo laukas turi būti tuščias. Atidarykite šaltinio kvitą, kad atsisiųstumėte originalą.",
+      "Atidarykite išsaugotą sąskaitą skiltyje <strong>Tiekėjų sąskaitos</strong>. Norėdami sumažinti skolą, pasirinkite <strong>Įregistruoti tiekėjo kreditą</strong> ir įveskite kreditą, ne didesnį nei likusi neapmokėta suma. Jei pinigai jau sumokėti, pasirinkite <strong>Įregistruoti jau atliktą mokėjimą</strong> ir aktyvią sąskaitą sąskaitos valiuta. Galite įregistruoti dalinį mokėjimą. Išsaugojus pridedamas išeinančių pinigų įrašas.",
+      "Norėdami pataisyti mokėjimo įrašą, pirmiausia pašalinkite banko atitikmenį iš jo pinigų įrašo. Tiekėjo sąskaitoje pasirinkite <strong>Storninti mokėjimo įrašą</strong>, nurodykite priežastį ir naudokite datą atvirame laikotarpyje. Mokėjimas ir korekcija lieka sąskaitos istorijoje."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Pasirinkite <strong>Uždaryti išrašą</strong>, kai visos eilutės ir operacijos iki pabaigos datos susietos ir likučiai sutampa. Norėdami ką nors ištaisyti, naudokite <strong>Atidaryti išrašą iš naujo</strong> naujausiame uždarytame išraše ir nurodykite priežastį. Galite peržiūrėti jo istoriją ir atsisiųsti išsaugotą originalą."
     ]
   },
+  "financeTemplates": {
+    "title": "Pakartotinai naudokite operacijų ir pavedimų šablonus",
+    "steps": [
+      "Skiltyje <strong>Finansai</strong> › <strong>Operacijos</strong> atidarykite <strong>Operacijų šablonai</strong> ir pasirinkite <strong>Naujas šablonas</strong>. Pasirinkite pajamas, išlaidas arba pavedimą. Išsaugokite sąskaitą ir aprašymą bei pageidaujamas numatytąsias reikšmes, kurias norite pakartotinai naudoti. Pavedimui pasirinkite paskirties sąskaitą.",
+      "Pasirinkite <strong>Naudoti šabloną</strong>, kad atidarytumėte naują įrašą su tomis numatytosiomis reikšmėmis. Prieš įregistruodami patikrinkite datą ir faktines sumas. Pavedimui tarp skirtingų valiutų įveskite <strong>Gauta suma</strong> paskirties valiuta. Pasirenkamas <strong>Pavedimo mokestis</strong> įregistruojamas atskirai kaip išlaida.",
+      "Norėdami pakartoti pavedimą pagal grafiką, atidarykite <strong>Suplanuoti įrašai</strong> › <strong>Naujas grafikas</strong> ir lauke <strong>Suplanuotos operacijos tipas</strong> pasirinkite <strong>Pavedimas</strong>. Nustatykite periodiškumą. Kai ateina data, pasirinkite <strong>Įregistruoti įrašą</strong> ir prieš registruodami patikrinkite duomenis."
+    ],
+    "after": [
+      "Taip pat <strong>Operacijų šablonus</strong> galite atidaryti meniu Finansai. Atidarykite išsaugotą šabloną ir pasirinkite <strong>Redaguoti šabloną</strong>, kad pakeistumėte jo numatytąsias reikšmes, arba <strong>Archyvuoti šabloną</strong>, kad pašalintumėte jį iš galimų šablonų sąrašo."
+    ]
+  },
   "financeSchedules": {
     "title": "Suplanuoti pasikartojantį įrašą",
     "steps": [
@@ -56,10 +90,23 @@
       "Kai įrašas priklauso, pasirinkite <strong>Įregistruoti įrašą</strong> ir patvirtinkite faktinę sumą bei aprašymą, kad jis būtų įrašytas, arba pasirinkite <strong>Praleisti įrašą</strong>. Būsimus įrašus redaguokite, planą sustabdykite, atnaujinkite arba atšaukite naudodami plano valdiklius. Kai planą atnaujinate, pasirinkite, ar peržiūrėti praleistas datas, ar jas praleisti."
     ]
   },
-  "financeReporting": {
-    "title": "Peržiūrėkite sumas ir nustatykite ataskaitų nuostatas",
+  "financeCashReports": {
+    "title": "Peržiūrėkite pinigų ataskaitas ir įšaldykite buhalterio eksportą",
     "steps": [
-      "Atverkite <strong>Finansai</strong> › <strong>Ataskaitos</strong>, kad peržiūrėtumėte užregistruotus pinigų srautus pagal valiutą. Skiltyje <strong>Nuostatos</strong> galite nustatyti ataskaitų valiutą, laiko juostą ir finansinių metų pradžią.",
+      "Skiltyje <strong>Finansai</strong> raskite <strong>Pinigų likučiai</strong> ir pasirinkite <strong>Ataskaitos</strong>. Nustatykite <strong>Nuo</strong> ir <strong>Iki</strong>, pasirinktinai pasirinkite ataskaitų valiutą ir spustelėkite <strong>Taikyti laikotarpį</strong>.",
+      "Patikrinkite sąskaitų likučius iki pabaigos datos, įskaitant archyvuotas sąskaitas. <strong>Pinigų srautai</strong> rodo gautas sumas, mokėjimus ir grynąjį judėjimą kiekvienoje pirminėje valiutoje. Pavedimai rodomi šaltinio įrašuose ir į pinigų srautų sumas neįtraukiami. Korekcijos įskaičiuojamos į korekcijos datą.",
+      "Pasirinkite valiutos sumą, kad filtruotumėte <strong>Šaltinio įrašai</strong>, o norėdami pamatyti įrašo informaciją, atidarykite jį. Konvertuotos sumos naudoja išsaugotus kursus, galiojančius tiksliai įrašo datai, ir nurodo, kiek įrašų buvo neįtraukta.",
+      "Skiltyje <strong>Buhalterio eksportas</strong> spustelėkite <strong>Įšaldyti eksportą</strong>. Eksportas yra įšaldyta kopija. Šalia išsaugotos laiko žymos atsisiųskite CSV arba JSON formatą. Norėdami vėliau atsisiųsti tuos pačius duomenis, iš naujo atidarykite tą patį laikotarpį ir naudokite išsaugotą eksportą. Eksportas apima pasirinkto laikotarpio pinigų įrašus."
+    ],
+    "after": [
+      "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
+      "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas."
+    ]
+  },
+  "financeReporting": {
+    "title": "Nustatykite ataskaitų nuostatas ir valiutų kursus",
+    "steps": [
+      "Skiltyje <strong>Finansai</strong> › <strong>Nuostatos</strong> nustatykite ataskaitų valiutą, laiko juostą ir finansinių metų pradžią.",
       "Norėdami išsaugoti valiutos keitimo kursą, skiltyje <strong>Nuostatos</strong> pasirinkite <strong>Pridėti valiutos kursą</strong>. Įveskite šaltinio ir tikslo valiutas, kurso datą, kursą ir kurso šaltinį. Išsaugotą reikšmę pakeiskite pasirinkdami <strong>Ištaisyti kursą</strong>. Ankstesnės jos versijos išlieka istorijoje.",
       "Naudokite <strong>Peržiūrėti konvertavimą</strong>, kad patikrintumėte valiutų porą, datą ir sumą. Nessie konvertuoja tik tada, kai išsaugotas kursas atitinka tą kryptį ir datą. Pradinė suma ir valiuta išlieka kaip įrašytos."
     ]
@@ -68,7 +115,7 @@
     "title": "Paruošti ir išrašyti sąskaitą faktūrą arba kreditinę sąskaitą",
     "steps": [
       "Nustatykite <strong>Išdavėją ir numeravimą</strong> skiltyje <strong>Finansai</strong>. Atidarykite <strong>Sąskaitų juodraščiai</strong>, pasirinkite išsaugotą komandos klientą, kuriam norite išrašyti sąskaitą, užpildykite dokumentą ir jį išsaugokite. Norėdami paruošti kreditinę sąskaitą, atidarykite išrašytą sąskaitą faktūrą ir pasirinkite <strong>Peržiūrėti kreditinę sąskaitą</strong>.",
-      "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
+      "Atidarykite išsaugotą juodraštį ir pasirinkite <strong>Peržiūrėti išsaugotą sąskaitą</strong>. Patikrinkite faktus ir pasirinkite <strong>Paruošti numeruotą dokumentą</strong>. Naudokite <strong>Atidaryti numeruotą paruošimą</strong> arba raskite jį skiltyje <strong>Paruošti dokumentai</strong>, tada pasirinkite <strong>Atsisiųsti fiksuotą PDF</strong>.",
       "Paruošime pasirinkite <strong>Susieti originalius įrodymus</strong> ir iš komandos bilieto, kurį galite skaityti, pasirinkite originalų JSON. Patikrinkite, ar jame įrašyta, kada gavėjui buvo išsiųstas tikslus PDF arba kada jis galėjo su juo susipažinti. Peržiūrėkite faktus ir pasirinkite <strong>Įrašyti šiuos įrodymus</strong>.",
       "Čekijos dokumentams, kuriems reikia deklaracijų, kiekvienas atsakingas asmuo gali pasirinkti <strong>Atsisiųsti mano deklaraciją</strong>, tada prie komandos bilieto prikabinti savo originalų JSON ir įrašyti savo patvirtinimą. Abi rolės apima dvi atskiras atsakomybes – už operaciją ir už apskaitos įrašą.",
       "Kai reikalingi įrodymai įrašyti, pasirinkite <strong>Baigti išrašymą</strong> ir <strong>Patvirtinti išrašymą</strong>. Rezultatui patikrinti naudokite <strong>Atidaryti išrašytą dokumentą</strong>. Numeruotas paruošimas laikomas išrašytu, kai patvirtinate ir Nessie įrašo išrašymą."

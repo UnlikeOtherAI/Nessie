@@ -1,6 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import { ApiClientError } from '@nessie/client-core'
-import { FinanceCashPageSchema, FinanceCashResultSchema, FinanceCashStatementReviewSchema, type FinanceCashCommand,
+import { FINANCE_STATEMENT_MAX_BYTES, FinanceCashPageSchema, FinanceCashResultSchema, FinanceCashStatementInputSchema,
+  FinanceCashStatementReviewSchema, type FinanceCashCommand,
   type FinanceCashArea, type FinanceCashStatementInput } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
 import { readStored, removeStored, writeStored } from '../../lib/draft-storage'
@@ -18,6 +19,7 @@ export function useCashPage(
     const result = FinanceCashPageSchema.parse(await api.get('/api/finance/cash?' + params))
     if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId ||
       result.area !== area || result.page !== page ||
+      (area === 'templates' && filters.templateId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.templateId)) ||
       (area === 'schedules' && filters.scheduleId && (result.rows.length !== 1 || result.rows[0]?.id !== filters.scheduleId)) ||
       (area === 'transactions' && (filters.entryId ? result.selectedEntry?.id !== filters.entryId ||
         (filters.accountId && result.selectedEntry.accountId !== filters.accountId)
@@ -49,6 +51,18 @@ export async function submitCashOperation(api: ApiClient, path: string, operatio
     return result
   })
 }
+export async function bankStatementInput(values: { accountId: string; endDate: string; closingAmount: string },
+  source: { file: File } | { text: string }): Promise<FinanceCashStatementInput> {
+  if ('file' in source && (source.file.size > FINANCE_STATEMENT_MAX_BYTES || !/\.csv$/i.test(source.file.name)))
+    throw new Error('fileType')
+  const bytes = 'file' in source ? new Uint8Array(await source.file.arrayBuffer()) : new TextEncoder().encode(source.text)
+  if (bytes.length === 0 || bytes.length > FINANCE_STATEMENT_MAX_BYTES) throw new Error('fileType')
+  const chunks: string[] = []
+  for (let i = 0; i < bytes.length; i += 8192) chunks.push(String.fromCharCode(...bytes.subarray(i, i + 8192)))
+  return FinanceCashStatementInputSchema.parse({ ...values, filename: 'file' in source ? source.file.name : null,
+    original: btoa(chunks.join('')) })
+}
+
 export async function reviewBankStatement(api: ApiClient, input: FinanceCashStatementInput,
   binding: { organizationId: string; teamId: string }, canUse: () => boolean) {
   const scope = readTeamContentContext()
@@ -66,6 +80,7 @@ export const cashErrorKey = (e: unknown) => {
   if (e instanceof ApiClientError) {
     if (e.code === 'FINANCE_CASH_DUPLICATE_RECEIPT') return 'duplicateReceipt'
     if (e.code === 'FINANCE_CASH_MATCHED_RECEIPT') return 'matchedReceipt'
+    if (e.code === 'FINANCE_CASH_RECEIPT_LINE_TOTAL') return 'receiptLineTotal'
     if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
     if (e.status === 401 || e.status === 403) return 'denied'
     switch (e.code) {

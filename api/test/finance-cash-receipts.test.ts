@@ -5,7 +5,8 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import {
-  FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashResultSchema, type FinanceCashCommand,
+  FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptMatchPageSchema,
+  FinanceCashResultSchema, type FinanceCashCommand,
 } from '@nessie/schemas/finance-cash'
 import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -21,6 +22,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
 }, async () => {
   const db = new PrismaClient()
   const owner = await db.user.create({ data: { superAdmin: true } })
+  // The reader joins the pilot after the first denied read. Their cash policy stays view-only.
   const viewer = await db.user.create({ data: {} })
   const org = await db.organization.create({ data: {} })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Receipt verification' } })
@@ -82,6 +84,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     const duplicate = await send({ ...upload, label: 'Same file, different facts' })
     assert.equal(duplicate.statusCode, 409)
     assert.equal(duplicate.json().error.code, 'FINANCE_CASH_DUPLICATE_RECEIPT')
+    assert.deepEqual(duplicate.json().error.details, { organizationId: org.id, teamId: team.id, receiptId })
 
     const originalPath = base + '/receipts/' + receiptId + '/original'
     const original = await app.inject(originalPath)
@@ -103,6 +106,10 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.notEqual(independent, receiptId)
 
     principal = reader
+    const pilotDenied = await app.inject(base + '/receipts/' + receiptId)
+    assert.equal(pilotDenied.statusCode, 403)
+    assert.equal(pilotDenied.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
+    await db.user.update({ where: { id: viewer.id }, data: { superAdmin: true } })
     assert.equal((await detail(receiptId)).write, false)
     assert.deepEqual((await app.inject(originalPath)).rawPayload, png)
     const post = { action: 'postReceipt', receiptId, accountId, expectedRevision: 2, date: '2024-01-16' } as const
@@ -156,21 +163,130 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.deepEqual((await app.inject(originalPath)).rawPayload, png)
     const replacement = await save(upload)
     assert.notEqual(replacement, receiptId, 'a void leaves the original available for a corrected receipt')
-    await save({ action: 'voidReceipt', receiptId: replacement, expectedRevision: 1, reason: 'Duplicate purchase' })
+    const expense = { action: 'entry', accountId, description: 'Expense already recorded',
+      date: '2024-02-01', amount: '-2.137', supplierId: null, receiptId: null } as const
+    const cardId = await save({ ...opening, name: 'Card' })
+    const existing = await save({ ...expense, accountId: cardId })
+    const source = { accountId: cardId, endDate: '2024-02-29', closingAmount: '7.864', filename: 'card.csv',
+      original: Buffer.from('date,reference,description,amount\r\n2024-02-01,card-1,Expense already recorded,-2.137\r\n').toString('base64') }
+    const statementId = await save({ action: 'statementImport', source })
+    const statementRows = FinanceCashPageSchema.parse((await app.inject(base + '?area=reconciliation&statementId=' + statementId)).json().data)
+    const statementLineId = statementRows.rows[0]!.id
+    await save({ action: 'match', lineId: statementLineId, entryId: existing, expectedEntryId: null })
+    const second = await save({ ...expense, description: 'Another payment', date: '2024-02-04' })
+    const wrongAmount = await save({ ...expense, amount: '-2.136' })
+    const wrongCurrencyId = await save({ ...expense, accountId: wrongAccount, amount: '-2.13' })
+    const transferred = await save({ action: 'transfer', accountId, destinationId: await save({ ...opening, name: 'Reserve' }),
+      description: 'Transfer', date: expense.date, amount: '2.137' })
+    const reversed = await save({ ...expense, description: 'Mistaken expense' })
+    const reversal = await save({ action: 'reverseEntry', entryId: reversed, date: expense.date, description: 'Correction' })
+    principal = otherActor
+    const otherExpense = await save({ ...expense, accountId: otherAccount })
+    principal = actor
+    const matches = async (source: 'receipt' | 'entry', id: string) => {
+      const response = await app.inject(base + '/receipt-matches/' + source + '/' + id)
+      assert.equal(response.statusCode, 200, response.body)
+      return FinanceCashReceiptMatchPageSchema.parse(response.json().data).candidates.map(candidate => candidate.id)
+    }
+    assert.deepEqual(await matches('receipt', replacement), [second, existing])
+    assert.deepEqual(await matches('entry', existing), [replacement])
+    assert.deepEqual(await matches('entry', otherExpense), [])
+    const attach = { action: 'matchReceipt', receiptId: replacement, entryId: existing, expectedRevision: 1 } as const
+    for (const rejectedId of [wrongAmount, wrongCurrencyId, transferred, reversed, reversal, otherExpense, entryId]) {
+      assert.equal((await send({ ...attach, entryId: rejectedId })).statusCode, 409)
+    }
+    principal = reader
+    assert.equal((await app.inject(base + '/receipt-matches/entry/' + existing)).statusCode, 403)
+    assert.equal((await send(attach)).statusCode, 403)
+    principal = actor
+    const competingReceipt = await save({ ...upload, label: 'Second receipt', filename: 'duplicate-evidence.png',
+      original: Buffer.concat([png, Buffer.from([1])]).toString('base64') })
+    const walletBalance = (await accounts()).find(row => row.id === accountId)?.amount
+    const attachKey = randomUUID()
+    const linked = await Promise.all([send(attach, attachKey), send(attach, attachKey)])
+    assert.deepEqual(linked.map(saved), [replacement, replacement])
+    assert.equal((await send({ ...attach, entryId: second })).statusCode, 409)
+    assert.deepEqual(await matches('receipt', replacement), [])
+    assert.equal((await send({ ...attach, receiptId: competingReceipt })).statusCode, 409)
+    await save({ action: 'voidReceipt', receiptId: competingReceipt, expectedRevision: 1, reason: 'Separate evidence' })
+    const linkedReceipt = await detail(replacement)
+    assert.equal(linkedReceipt.movement?.existing, true)
+    assert.equal(linkedReceipt.movement?.id, existing)
+    const voidExisting = { action: 'voidReceipt', receiptId: replacement, expectedRevision: 2,
+      date: expense.date, reason: 'Wrong receipt' } as const
+    assert.equal((await send(voidExisting)).statusCode, 409)
+    const detach = { action: 'detachReceipt', receiptId: replacement, entryId: existing,
+      expectedRevision: 2, reason: 'Link to the other payment' } as const
+    assert.equal((await send({ ...detach, entryId: second })).statusCode, 409)
+    await save({ action: 'statementClose', statementId, expectedRevision: 1 })
+    assert.equal((await detail(replacement)).movement?.locked, true)
+    const lockedDetach = await send(detach)
+    assert.equal(lockedDetach.statusCode, 409)
+    assert.equal(lockedDetach.json().error.code, 'FINANCE_CASH_CLOSED_PERIOD')
+    await save({ action: 'statementReopen', statementId, expectedRevision: 2, reason: 'Correct receipt evidence' })
+    await save(detach)
+    const retainedLine = await db.financeCashStatementLine.findUniqueOrThrow({ where: { id: statementLineId } })
+    assert.equal(retainedLine.entryId, existing)
+    assert.equal((await accounts()).find(row => row.id === cardId)?.amount, '7.864')
+    await save({ action: 'statementClose', statementId, expectedRevision: 3 })
+    assert.deepEqual(await matches('entry', existing), [])
+    assert.equal((await send({ ...attach, expectedRevision: 3 })).statusCode, 409)
+    assert.equal((await detail(replacement)).status, 'unposted')
+    await save({ ...attach, entryId: second, expectedRevision: 3 })
+    const corrected = await detail(replacement)
+    assert.deepEqual(corrected.history.map(change => change.kind), ['matched', 'detached', 'matched', 'saved'])
+    assert.equal(corrected.history[1]?.kind === 'detached' && corrected.history[1].movement.id, existing)
+    assert.equal(corrected.history[1]?.kind === 'detached' && corrected.history[1].reason, detach.reason)
+    assert.equal((await accounts()).find(row => row.id === accountId)?.amount, walletBalance)
+    assert.deepEqual((await app.inject(base + '/receipts/' + replacement + '/original')).rawPayload, png)
+    assert.equal((await db.financeCashEntry.findUniqueOrThrow({ where: { id: existing } })).receiptId, null)
+    await save({ ...detach, entryId: second, expectedRevision: 4 })
+    await save({ action: 'voidReceipt', receiptId: replacement, expectedRevision: 5, reason: 'Duplicate purchase' })
     const cancelledDraft = await detail(replacement)
     assert.equal(cancelledDraft.status, 'voided')
     assert.equal(cancelledDraft.movement, null)
-    assert.equal((await accounts()).find(row => row.id === accountId)?.amount, '10.001')
+    const supplierId = await save({ action: 'supplier', name: 'Original supplier', reference: '' })
+    const anotherSupplier = await save({ action: 'supplier', name: 'Different supplier', reference: '' })
+    const disputed = await save({ ...upload, supplierId })
+    const conflicting = await save({ ...expense, supplierId: anotherSupplier })
+    assert.ok(!(await matches('receipt', disputed)).includes(conflicting))
+    assert.equal((await send({ ...attach, receiptId: disputed, entryId: conflicting })).statusCode, 409)
+    const evidenceLines = [{ description: 'Cable', quantity: '1', unitPrice: '1.900', treatment: 'standard', rate: '10' }] as const
+    const editLines = {
+      action: 'setReceiptLines', receiptId: disputed, expectedRevision: 1, lines: [...evidenceLines],
+    } satisfies FinanceCashCommand
+    await save(editLines)
+    assert.equal((await detail(disputed)).lines?.total, '2.090')
+    assert.deepEqual(await matches('receipt', disputed), [])
+    const postWithUnbalancedLines = await send({ ...post, receiptId: disputed, expectedRevision: 2 })
+    assert.equal(postWithUnbalancedLines.json().error.code, 'FINANCE_CASH_RECEIPT_LINE_TOTAL')
+    assert.equal((await send({ ...attach, receiptId: disputed, entryId: second, expectedRevision: 2 })).statusCode, 409)
+    await save({ ...editLines, expectedRevision: 2, lines: [{ ...evidenceLines[0], unitPrice: '1.943' }] })
+    const checked = await detail(disputed)
+    assert.equal(checked.lines?.total, '2.137')
+    assert.equal(checked.lines?.rows[0]?.netAmount, '1.943')
+    assert.equal(checked.history[0]?.kind === 'lines' && checked.history[0].previous.total, '2.090')
+    assert.deepEqual(await matches('receipt', disputed), [second])
+    await save({ ...attach, receiptId: disputed, entryId: second, expectedRevision: 3 })
+    assert.equal((await send({ ...editLines, expectedRevision: 4 })).statusCode, 409)
+    assert.deepEqual((await app.inject(base + '/receipts/' + disputed + '/original')).rawPayload, png)
   } finally {
     await app.close()
-    const bookIds = (await db.financeCashBook.findMany({ where: { organizationId: org.id }, select: { id: true } })).map(book => book.id)
+    const books = await db.financeCashBook.findMany({ where: { organizationId: org.id }, select: { id: true } })
+    const bookIds = books.map(book => book.id)
     const byBook = { bookId: { in: bookIds } }
     try {
       await db.financeCashStatementLine.deleteMany({ where: byBook })
+      const statements = await db.financeCashStatement.findMany({ where: byBook, select: { id: true } })
+      await db.financeCashStatementEvent.deleteMany({
+        where: { statementId: { in: statements.map(statement => statement.id) } },
+      })
+      await db.financeCashStatement.deleteMany({ where: byBook })
       await db.financeCashEntry.deleteMany({ where: { ...byBook, reversesId: { not: null } } })
       await db.financeCashEntry.deleteMany({ where: byBook })
       await db.financeCashReceiptChange.deleteMany({ where: byBook })
       await db.financeCashReceipt.deleteMany({ where: byBook })
+      await db.financeCashSupplier.deleteMany({ where: byBook })
       await db.financeCashAccount.deleteMany({ where: byBook })
       await db.financeCashMutation.deleteMany({ where: byBook })
       await db.financeCashBook.deleteMany({ where: { id: { in: bookIds } } })

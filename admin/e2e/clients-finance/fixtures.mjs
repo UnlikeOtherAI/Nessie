@@ -88,6 +88,10 @@ export const createClientsFinanceFixture = () => {
         return json(route, { token: token(), me: currentMe })
       }
       calls.push({ pathname, query: Object.fromEntries(url.searchParams), method: request.method() })
+      if (request.method() === 'GET' && (pathname === '/api/finance/cash' || pathname === '/api/finance/cash/reports/overview'))
+        return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({
+          error: { code: 'FINANCE_CASH_DENIED', message: 'Cash access is disabled for this fixture' },
+        }) })
       if (pathname === '/api/finance/native/context' && request.method() === 'GET')
         return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({
           error: { code: 'FINANCE_NATIVE_UNAVAILABLE', message: 'Explicit native fixture refusal' },

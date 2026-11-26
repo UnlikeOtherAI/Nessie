@@ -14,10 +14,10 @@
   "clients": "Choisir un client",
   "demo": "Démo avec des exemples",
   "allFinance": "Voir tous les documents financiers",
-  "help": "Configurez votre émetteur et la numérotation, vérifiez un brouillon de facture enregistré et ouvrez la facture enregistrée. Enregistrez séparément les encaissements constatés, puis affectez-les aux factures. Un avoir ne réduit le solde dû qu’après son affectation. Ces enregistrements n’exécutent aucun paiement bancaire et n’envoient aucun document aux clients. Les droits actuels sont vérifiés séparément pour chaque action.",
+  "help": "Utilisez les comptes de trésorerie pour enregistrer les opérations et les justificatifs et effectuer le rapprochement bancaire. Pour émettre une facture, configurez l’émetteur et la numérotation, puis vérifiez un brouillon enregistré. Vous pouvez envoyer le document préparé depuis une boîte mail connectée. Enregistrez les paiements reçus et affectez-les aux factures.",
   "state": {
     "loading": "Lecture des documents financiers internes…",
-    "noLedger": "Aucun registre financier interne n’a été configuré pour cette équipe.",
+    "noLedger": "Configurez l’émetteur et la numérotation pour émettre la première facture de cette équipe.",
     "denied": "Vos droits actuels ne permettent pas d’accéder à ces documents financiers.",
     "unavailable": "Les documents financiers n’ont pas pu être lus. Réessayez.",
     "tooMany": "Cette sélection dépasse 1 000 factures. Choisissez un client ou ouvrez la liste des factures. Aucun total partiel n’est affiché.",

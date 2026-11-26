@@ -24,7 +24,8 @@ export const createFinanceNativeReviewedServices = (deps: RouteDeps) => {
 export function financeReviewedFor(crm: CrmProfileDeps, files: FileService,
   mail: Pick<ConnectedMailDeps, 'encryptionSecret' | 'sendMailbox'>) {
   const lifecycle = financeDocumentOperations(crm, files)
-  const delivery = createFinanceNativeMailDelivery({ prisma: crm.prisma, files, clients: createFinanceClientService(crm),
+  const delivery = createFinanceNativeMailDelivery({
+    prisma: crm.prisma, files, clients: createFinanceClientService(crm),
     artifacts: lifecycle.artifacts, mail, record: lifecycle.recordSmtpReceipt })
   return { settlements: createFinanceNativeSettlementService(crm), lifecycle, delivery }
 }

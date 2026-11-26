@@ -14,10 +14,10 @@
   "clients": "Scegli cliente",
   "demo": "Demo con dati di esempio",
   "allFinance": "Mostra tutti i documenti finanziari",
-  "help": "Configura emittente e numerazione, verifica una bozza di fattura salvata e apri la fattura registrata. Registra separatamente gli incassi osservati, poi assegnali alle fatture. Una nota di credito riduce il saldo dovuto solo dopo l’assegnazione. Queste registrazioni non eseguono pagamenti bancari e non inviano documenti ai clienti. Le autorizzazioni attuali vengono verificate separatamente per ogni azione.",
+  "help": "Usa i conti di tesoreria per registrare movimenti e ricevute ed eseguire la riconciliazione bancaria. Per emettere una fattura, configura l’emittente e la numerazione e controlla una bozza salvata. Puoi inviare il documento preparato da una casella di posta collegata. Registra i pagamenti ricevuti e associali alle fatture.",
   "state": {
     "loading": "Lettura dei documenti finanziari interni…",
-    "noLedger": "Non è stato configurato un registro finanziario interno per questo team.",
+    "noLedger": "Configura l’emittente e la numerazione per emettere la prima fattura di questo team.",
     "denied": "Le autorizzazioni attuali non consentono di accedere a questi documenti finanziari.",
     "unavailable": "Impossibile leggere i documenti finanziari. Riprova.",
     "tooMany": "La selezione supera 1.000 fatture. Scegli un cliente o apri l’elenco delle fatture. Non viene mostrato un totale parziale.",

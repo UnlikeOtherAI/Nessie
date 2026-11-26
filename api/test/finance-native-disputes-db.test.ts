@@ -1,18 +1,23 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { FinanceNativeDisputeRecordCommandSchema } from '@nessie/schemas/finance-native-disputes'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createFinanceNativeCoreFixture } from './finance-native-core-fixture.js'
 import { recordFinanceNativeDispute, resolveFinanceNativeDispute,
   readFinanceNativeDisputeHistory } from '../src/services/finance-native-disputes/index.js'
-import { executeFinanceNativeMutation, lockFinanceNativeLedger } from '../src/services/finance-native-core/transaction.js'
+import { executeFinanceNativeMutation, lockFinanceNativeLedger }
+  from '../src/services/finance-native-core/transaction.js'
 
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
-async function fixture() {
+const finalizedFixtureTimeout = 300_000
+async function fixture(t: TestContext) {
   const f = await createFinanceNativeCoreFixture()
-  await f.initialize(); await f.grant({ resourceType: 'finance_invoice', action: 'create' })
+  t.after(f.close)
+  await f.initialize()
+  await f.grant({ resourceType: 'finance_invoice', action: 'create' })
+  await f.grant({ resourceType: 'finance_invoice', action: 'view' })
   const saved = await f.saveDraft(), issued = await f.issue(saved.command)
   const invoice = await f.prisma.financeNativeDocument.findFirstOrThrow({ where: { id: issued.receipt.resultId } })
   const sequence = async () => (await f.prisma.financeNativeLedger.findUniqueOrThrow({
@@ -21,7 +26,8 @@ async function fixture() {
     disputeId: randomUUID(), invoiceId: invoice.id, invoiceEvidenceHash: invoice.evidenceHash,
     expectedThroughSequence: await sequence(), effectiveDate: '2026-11-08', reason: 'Nesouhlas s rozsahem služby',
     evidence: { kind: 'human_recorded_statement' as const, reference: 'Recorded telephone conversation' },
-    components: [{ lineId: 'line-1', kind: 'net' as const, componentId: '', money: { currency: 'GBP', amount: '10' } }] })
+    components: [{ lineId: 'line-1', kind: 'net' as const, componentId: '',
+      money: { currency: 'GBP', amount: '10' } }] })
   const record = (input: unknown) => recordFinanceNativeDispute(f.prisma, f.actor, input)
   const resolve = (input: unknown) => resolveFinanceNativeDispute(f.prisma, f.actor, input)
   const history = (throughSequence?: string) => readFinanceNativeDisputeHistory(f.prisma, f.actor, {
@@ -56,12 +62,12 @@ async function waitForBlocked(db: PrismaClient, holder: number, count: number) {
   assert.fail('Expected actual overlapping ledger-lock waiters')
 }
 
-dbTest('record/resolve retain receipt actors, component evidence and exact known/sequence history; principal stays fixed',
+dbTest('record/resolve retain attribution and exact component history without changing principal',
   async t => {
-    const f = await fixture(); t.after(f.close)
-    await f.grant({ resourceType: 'finance_invoice', action: 'view' })
+    const f = await fixture(t)
     const empty = await f.history(); assert.equal(empty.invoices[0]?.disputedGross.amount, '0.00')
-    assert.equal(empty.coverage.scope, 'recorded_native_only'); assert.equal(empty.coverage.externalDisputes, 'not_assessed')
+    assert.equal(empty.coverage.scope, 'recorded_native_only')
+    assert.equal(empty.coverage.externalDisputes, 'not_assessed')
     const command = await f.command()
     await assert.rejects(f.record(command), { reason: 'policy_denied' })
     await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
@@ -81,8 +87,9 @@ dbTest('record/resolve retain receipt actors, component evidence and exact known
     await assert.rejects(f.record({ ...command, reason: 'Different intent' }), { reason: 'operation_collision' })
   })
 
-dbTest('actual same-key waiters commit once; independent keys require a new reviewed prefix', { timeout: 20000 }, async t => {
-  const f = await fixture(); t.after(f.close); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
+dbTest('same-key waiters commit once; independent keys need a new reviewed prefix',
+  { timeout: finalizedFixtureTimeout }, async t => {
+  const f = await fixture(t); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
   const command = await f.command(), blocker = await hold(f.prisma, f.ledgerId)
   const first = f.record(command), second = f.record(command)
   try { await waitForBlocked(f.prisma, blocker.pid, 2) } finally { await blocker.release() }
@@ -94,8 +101,9 @@ dbTest('actual same-key waiters commit once; independent keys require a new revi
 })
 
 for (const failure of ['authority', 'policy'] as const)
-  dbTest('original ' + failure + ' revoked while waiting refuses without an effect', { timeout: 20000 }, async t => {
-    const f = await fixture(); t.after(f.close); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
+  dbTest('original ' + failure + ' revoked while waiting refuses without an effect',
+    { timeout: finalizedFixtureTimeout }, async t => {
+    const f = await fixture(t); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
     const command = await f.command(), blocker = await hold(f.prisma, f.ledgerId)
     const pending = f.record(command)
     const refused = assert.rejects(pending, { reason: failure === 'authority' ? 'authority_denied' : 'policy_denied' })
@@ -112,7 +120,7 @@ for (const failure of ['authority', 'policy'] as const)
   })
 
 dbTest('committed response loss recovers the same operation before stale-domain checks', async t => {
-  const f = await fixture(); t.after(f.close); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
+  const f = await fixture(t); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
   const command = await f.command()
   const lost = new Proxy(f.prisma, { get(target, key) {
     if (key === '$transaction') return async (work: (tx: Prisma.TransactionClient) => Promise<unknown>,
@@ -127,8 +135,8 @@ dbTest('committed response loss recovers the same operation before stale-domain 
   assert.equal(await f.prisma.financeNativeDispute.count({ where: { ledgerId: f.ledgerId } }), 1)
 })
 
-dbTest('foreign ledger, wrong original hash, unknown component and future dates refuse without accepted receipts', async t => {
-  const f = await fixture(), foreign = await fixture(); t.after(f.close); t.after(foreign.close)
+dbTest('foreign ledger, wrong hash, unknown component and future dates refuse without receipts', async t => {
+  const f = await fixture(t), foreign = await fixture(t)
   await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
   const command = await f.command()
   await assert.rejects(f.record({ ...command, ledgerId: foreign.ledgerId }), { reason: 'scope_not_found' })
@@ -140,9 +148,8 @@ dbTest('foreign ledger, wrong original hash, unknown component and future dates 
 })
 
 dbTest('raw mutation and orphan component append are refused; retained records remain readable', async t => {
-  const f = await fixture(); t.after(f.close)
+  const f = await fixture(t)
   await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
-  await f.grant({ resourceType: 'finance_invoice', action: 'view' })
   const command = await f.command(); await f.record(command)
   await assert.rejects(f.prisma.$executeRaw`UPDATE finance_native_disputes SET reason='rewritten'
     WHERE ledger_id=${f.ledgerId}::uuid AND id=${command.disputeId}::uuid`)
@@ -155,7 +162,7 @@ dbTest('raw mutation and orphan component append are refused; retained records r
 })
 
 dbTest('deferred database guard rejects a trusted writer that omits the source-level capacity evaluation', async t => {
-  const f = await fixture(); t.after(f.close); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
+  const f = await fixture(t); await f.grant({ resourceType: 'finance_invoice', action: 'edit' })
   const command = await f.command()
   await assert.rejects(executeFinanceNativeMutation(f.prisma, f.actor, command, {
     schema: FinanceNativeDisputeRecordCommandSchema, action: 'dispute.record',

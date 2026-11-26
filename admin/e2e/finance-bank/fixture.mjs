@@ -36,6 +36,8 @@ export function bankFixture() {
     if (req === 'GET' && url.pathname === '/api/mandatory-actions') return json([])
     if (!url.pathname.startsWith(base)) return fixture.respond(route, request)
     seen.push([req, url.pathname, Object.fromEntries(url.searchParams)])
+    if (req === 'GET' && url.pathname === base + '/reports/overview')
+      return json({ ...sameBook, through: date, balances: [{ currency: account.currency, amount: account.amount }] })
     if (req === 'POST' && url.pathname === base + '/statements/review') {
       const input = request.postDataJSON()
       assert.equal(input.accountId, ids.account)
@@ -111,7 +113,9 @@ export function bankFixture() {
     let rows = []
     if (filter.area === 'accounts') rows = [account]
     else if (filter.area === 'reconciliation' && imported) {
-      if (filter.candidateFor === ids.line && !matched) rows = [{ ...amount, date: match.date, id: match.id, title: match.description }]
+      if (filter.candidateFor === ids.line && !matched) {
+        rows = [{ ...amount, date: match.date, id: match.id, title: match.description }]
+      }
       else if (filter.statementView === 'statements') rows = [{ ...amount, id: ids.statement, title: originalName, date,
         amount: '77.60', statement: { ...statement, revision, closed, unmatched: matched ? 0 : 1, unmatchedEntries: matched ? 0 : 1,
           canClose: !closed && matched, canReopen: closed, history },

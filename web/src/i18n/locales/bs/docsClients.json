@@ -9,9 +9,13 @@
       "<financeAccounts>Pregled računa i ispravke transakcija</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",
       "<financeReceipts>Evidentiranje i knjiženje priznanice za trošak</financeReceipts>",
+      "<financeReceiptMatching>Poveži priznanicu s evidentiranim troškom</financeReceiptMatching>",
+      "<financeSupplierBills>Pratite račune dobavljača i plaćanja</financeSupplierBills>",
       "<financeBank>Usklađivanje bankovnog izvoda</financeBank>",
+      "<financeTemplates>Ponovo koristite predloške transakcija i prijenosa</financeTemplates>",
       "<financeSchedules>Zakazivanje ponavljajućeg unosa</financeSchedules>",
-      "<financeReporting>Pregledajte ukupne iznose i postavite opcije izvještavanja</financeReporting>",
+      "<financeCashReports>Pregledajte izvještaje o gotovini i zamrznite izvoz za računovođu</financeCashReports>",
+      "<financeReporting>Postavite postavke izvještavanja i kurseve valuta</financeReporting>",
       "<financeInvoices>Priprema i izdavanje fakture ili knjižnog odobrenja</financeInvoices>",
       "<financePayments>Primjena uplata i praćenje spornih faktura</financePayments>"
     ]
@@ -37,6 +41,25 @@
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj priznanicu</strong> i priložite originalni PDF, JPEG ili PNG, do 5 MiB. Unesite iznos i valutu koji su prikazani na priznanici.",
       "Otvorite sačuvanu priznanicu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Original možete preuzeti iz priznanice.",
       "Da ispravite proknjiženu priznanicu, prvo uklonite podudaranje s bankovnim izvodom iz njene transakcije. Otvorite priznanicu, odaberite <strong>Poništi priznanicu</strong> i navedite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u <strong>Historija priznanica</strong>."
+    ],
+    "after": [
+      "Da biste raščlanili neknjiženu priznanicu po stavkama, otvorite <strong>Stavke</strong> i izaberite <strong>Dodaj stavku priznanice</strong> ili <strong>Uredi stavke</strong>. Provjerite da se stavke zbrajaju u iznos sačuvane priznanice prije evidentiranja ili povezivanja. Ako je ista datoteka već sačuvana, izaberite <strong>Otvori sačuvanu priznanicu</strong> da otvorite original i provjerite njegove detalje."
+    ]
+  },
+  "financeReceiptMatching": {
+    "title": "Poveži priznanicu s evidentiranim troškom",
+    "steps": [
+      "U <strong>Finansije</strong> › <strong>Priznanice</strong> otvorite sačuvanu priznanicu koja nije proknjižena i odaberite <strong>Pronađi postojeći trošak</strong>. Vezu možete započeti i od odlaznog troška u <strong>Transakcijama</strong> tako što ćete odabrati <strong>Pronađi priznanicu</strong>.",
+      "Odaberite odgovarajući zapis i odaberite <strong>Poveži priznanicu</strong>. Iznos i valuta moraju se podudarati. Ako oba zapisa navode dobavljača, mora biti riječ o istom dobavljaču. Originalna datoteka ostaje na priznanici, a trošak zadržava svoj saldo i bankovno usklađivanje.",
+      "Da biste ispravili vezu, otvorite priznanicu, odaberite <strong>Ukloni vezu s priznanicom</strong> i navedite razlog. Zatim, po potrebi, odaberite drugi trošak. Za zatvoreni period, prvo ga ponovo otvorite u <strong>Bankovnom usklađivanju</strong>."
+    ]
+  },
+  "financeSupplierBills": {
+    "title": "Pratite račune dobavljača i plaćanja",
+    "steps": [
+      "Otvorite <strong>Finansije</strong> › <strong>Dobavljači</strong>, odaberite dobavljača i koristite <strong>Sačuvaj račun</strong>. Unesite podatke o računu i sačuvajte ga. Da biste originalni dokument zadržali uz račun, odaberite neproknjiženu <strong>Izvornu priznanicu</strong> s istim iznosom i valutom. Ona mora navoditi istog dobavljača ili dobavljač ne smije biti upisan. Otvorite izvornu priznanicu da biste preuzeli original.",
+      "Otvorite sačuvani račun u <strong>Računima dobavljača</strong>. Da biste smanjili iznos koji dugujete, odaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do visine neizmirenog iznosa. Za novac koji ste već platili, odaberite <strong>Evidentiraj već izvršeno plaćanje</strong> i odaberite aktivan račun u valuti računa. Možete evidentirati djelimično plaćanje. Čuvanjem se dodaje odlazni gotovinski unos.",
+      "Da biste ispravili zapis o plaćanju, prvo uklonite bankovno usklađivanje s njegovim gotovinskim unosom. U računu dobavljača odaberite <strong>Storniraj zapis o plaćanju</strong>, unesite razlog i upotrijebite datum u otvorenom periodu. Plaćanje i ispravka ostaju u historiji računa."
     ]
   },
   "financeBank": {
@@ -48,6 +71,17 @@
       "Odaberite <strong>Zatvori izvod</strong> kada su sve stavke i transakcije do datuma završetka podudarene i stanja se slažu. Za ispravku koristite <strong>Ponovo otvori izvod</strong> na posljednjem zatvorenom izvodu i unesite razlog. Historiju možete pregledati i preuzeti sačuvani original."
     ]
   },
+  "financeTemplates": {
+    "title": "Ponovo koristite predloške transakcija i prijenosa",
+    "steps": [
+      "U <strong>Finansije</strong> › <strong>Transakcije</strong> otvorite <strong>Predlošci transakcija</strong> i odaberite <strong>Novi predložak</strong>. Odaberite prihod, trošak ili prijenos. Sačuvajte račun i opis, zajedno sa svim zadanim vrijednostima koje želite ponovo koristiti. Za prijenos odaberite odredišni račun.",
+      "Odaberite <strong>Koristi predložak</strong> da otvorite novi unos s tim zadanim vrijednostima. Prije evidentiranja provjerite datum i stvarne iznose. Za prijenos između valuta unesite <strong>Primljeni iznos</strong> u valuti odredišta. Opcionalna <strong>Naknada za prijenos</strong> evidentira se odvojeno kao trošak.",
+      "Da biste ponavljali prijenos prema rasporedu, otvorite <strong>Zakazani unosi</strong> › <strong>Novi raspored</strong> i odaberite <strong>Prijenos</strong> pod <strong>Vrsta zakazane transakcije</strong>. Postavite učestalost ponavljanja. Kada nastupi datum, odaberite <strong>Evidentiraj unos</strong> i provjerite detalje prije evidentiranja."
+    ],
+    "after": [
+      "Možete otvoriti i <strong>Šabloni transakcija</strong> iz menija Finansije. Otvorite sačuvani šablon i odaberite <strong>Uredi šablon</strong> da promijenite njegove zadane vrijednosti ili <strong>Arhiviraj šablon</strong> da ga uklonite s liste dostupnih šablona."
+    ]
+  },
   "financeSchedules": {
     "title": "Zakazivanje ponavljajućeg unosa",
     "steps": [
@@ -56,10 +90,23 @@
       "Kada unos dospije, odaberite <strong>Evidentiraj unos</strong> i potvrdite stvarni iznos i opis da ga proknjižite, ili odaberite <strong>Preskoči unos</strong>. Koristite kontrole rasporeda za izmjenu budućih unosa, pauziranje, nastavak ili otkazivanje rasporeda. Pri nastavku odaberite hoćete li pregledati ili preskočiti propuštene datume."
     ]
   },
-  "financeReporting": {
-    "title": "Pregledajte ukupne iznose i postavite opcije izvještavanja",
+  "financeCashReports": {
+    "title": "Pregledajte izvještaje o gotovini i zamrznite izvoz za računovođu",
     "steps": [
-      "Otvorite <strong>Finansije</strong> › <strong>Izvještaji</strong> da pregledate evidentirana novčana kretanja po valuti. Na kartici <strong>Postavke</strong> možete postaviti valutu izvještavanja, vremensku zonu i početak finansijske godine.",
+      "U <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i odaberite <strong>Izvještaji</strong>. Postavite <strong>Od</strong> i <strong>Do</strong>, po želji odaberite valutu izvještavanja i odaberite <strong>Primijeni period</strong>.",
+      "Provjerite stanja računa do krajnjeg datuma, uključujući arhivirane račune. <strong>Tok gotovine</strong> prikazuje priljeve, isplate i neto kretanje u svakoj izvornoj valuti. Prijenosi se prikazuju u izvornim unosima i ostaju izvan ukupnih iznosa toka gotovine. Ispravke se uračunavaju na datum ispravke.",
+      "Odaberite ukupan iznos po valuti da biste filtrirali <strong>Izvorne unose</strong>, zatim otvorite unos da vidite detalje. Preračunati ukupni iznosi koriste sačuvane kurseve za tačan datum unosa i prikazuju koliko je unosa isključeno.",
+      "U dijelu <strong>Izvoz za računovođu</strong> odaberite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON pored sačuvanog vremenskog žiga. Da biste kasnije preuzeli iste podatke, ponovo otvorite isti period i koristite sačuvani izvoz. Izvoz obuhvata zapise o gotovini za odabrani period."
+    ],
+    "after": [
+      "Izvoz uključuje detalje bankovnih izvoda koji završavaju u odabranom periodu i veze na njihove originale. Uključuje potraživanja i dobavljačke račune zaključno s krajnjim datumom, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje sačuvanog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
+      "Za tim sa evidentiranim potraživanjima možete sačuvati izvoz prije dodavanja novčanog računa. Potrebna vam je dozvola da pregledate i kreirate knjigovodstvene zapise o gotovini i da čitate potraživanja tima."
+    ]
+  },
+  "financeReporting": {
+    "title": "Postavite postavke izvještavanja i kurseve valuta",
+    "steps": [
+      "U <strong>Finansije</strong> › <strong>Postavke</strong> postavite valutu izvještavanja, vremensku zonu i početak finansijske godine.",
       "Da sačuvate kurs konverzije, odaberite <strong>Dodaj kurs</strong> na kartici <strong>Postavke</strong>. Unesite izvornu i ciljnu valutu, datum kursa, kurs i izvor. Koristite <strong>Ispravi kurs</strong> da zamijenite sačuvanu vrijednost. Ranije verzije ostaju u historiji.",
       "Koristite <strong>Pregled konverzije</strong> da provjerite par valuta, datum i iznos. Nessie vrši konverziju samo kada sačuvani kurs odgovara tom smjeru i datumu. Originalni iznos i valuta ostaju kako su evidentirani."
     ]
@@ -68,7 +115,7 @@
     "title": "Priprema i izdavanje fakture ili knjižnog odobrenja",
     "steps": [
       "U <strong>Finansije</strong> postavite <strong>Izdavalac i numeracija</strong>. Otvorite <strong>Nacrti faktura</strong>, odaberite sačuvanog klijenta tima kojem izdajete fakturu, popunite dokument i sačuvajte ga. Za pripremu knjižnog odobrenja otvorite izdanu fakturu i odaberite <strong>Pregledaj knjižno odobrenje</strong>.",
-      "Otvorite sačuvani nacrt i odaberite <strong>Pregledaj fakturu</strong>. Provjerite činjenice i odaberite <strong>Pripremi numerisani dokument</strong>. Koristite <strong>Otvori numerisanu pripremu</strong> ili je pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim odaberite <strong>Preuzmi fiksni PDF</strong>.",
+      "Otvorite sačuvani nacrt i odaberite <strong>Pregledaj sačuvanu fakturu</strong>. Provjerite činjenice i odaberite <strong>Pripremi numerisani dokument</strong>. Koristite <strong>Otvori numerisanu pripremu</strong> ili je pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim odaberite <strong>Preuzmi fiksni PDF</strong>.",
       "U pripremi odaberite <strong>Poveži originalni dokaz</strong> i izaberite originalni JSON iz timskog tiketa koji možete čitati. Provjerite da zapisuje kada je primaocu poslan tačan PDF ili kada mu je mogao pristupiti. Pregledajte činjenice i odaberite <strong>Evidentiraj ovaj dokaz</strong>.",
       "Za češke dokumente koji zahtijevaju izjave, svaka odgovorna osoba može koristiti <strong>Preuzmi moju izjavu</strong>, zatim priložiti svoj originalni JSON uz timski tiket i evidentirati vlastitu saglasnost. Dvije uloge odražavaju dvije odvojene obaveze: odgovornost za transakciju i odgovornost za računovodstveni unos.",
       "Kada je potrebni dokaz evidentiran, odaberite <strong>Završi izdavanje</strong> i <strong>Potvrdi izdavanje</strong>. Koristite <strong>Otvori izdani dokument</strong> da provjerite rezultat. Numerisana priprema smatra se izdanom nakon što potvrdite i Nessie evidentira izdavanje."

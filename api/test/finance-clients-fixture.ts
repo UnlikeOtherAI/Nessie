@@ -16,7 +16,11 @@ export const FINANCE_TEST_ENDPOINT = 'https://api.deepcrm.live/mcp'
 export const financeNamespaceDbAvailable = Boolean(process.env.DATABASE_URL
   && new URL(process.env.DATABASE_URL).pathname.includes('clients_finance'))
 /** Endpoint transitions are installation-wide. Never run these tests against a shared/dev database. */
-export const createFinanceClientFixture = async () => {
+export const createFinanceClientFixture = async (options: {
+  mountRoutes?: boolean
+  authorityLifetimeSeconds?: number
+  journeyContact?: { id: string; name: string; email: string }
+} = {}) => {
   assert.ok(financeNamespaceDbAvailable, 'Use an exclusive migrated database named clients_finance')
   const url = new URL(process.env.DATABASE_URL!)
   url.searchParams.set('connection_limit', '6')
@@ -49,19 +53,23 @@ export const createFinanceClientFixture = async () => {
   admissionObjectId: null as string | null, admissionSchemaVersion: null as number | null,
   recordVersion: 4, catalogVersion: 1, denyEmail: false, hideName: false, pilot: true }
   const human = await createFinanceHumanAuthority(prisma, state.actor,
-    [team.externalTeamId!, sibling.externalTeamId!])
+    [team.externalTeamId!, sibling.externalTeamId!], options.authorityLifetimeSeconds)
   state.actor = await human.admit()
   const hooks = { beforeProviderCall: null as null | ((tool: string, args: Record<string, unknown>) => Promise<void>),
     beforeAdmissionDelivery: null as null | (() => Promise<void>) }
   const calls: Array<{ tool: string; args: Record<string, unknown>; teamId: string; viewerId: string;
     subject: string | undefined }> = []
-  const rawRecord = (id: string, objectType = 'company') => ({ id,
-    object_type: objectType, display_name: state.hideName ? 'secret-name' : 'Harbour Studio',
-    version: state.recordVersion,
-    data: { name: state.hideName ? 'secret-name' : 'Harbour Studio', email: 'private@example.test',
-      phone: '+442079460123', turnover: { amount: '2000000', currency: 'GBP' } },
-    redacted_attributes: [...(state.denyEmail ? ['email'] : []), ...(state.hideName ? ['name'] : [])] })
-  const ok = (structuredContent: unknown): McpToolResult => ({ content: [], structuredContent })
+  const rawRecord = (id: string, objectType = 'company') => {
+    const contact = options.journeyContact?.id === id ? options.journeyContact : undefined
+    const name = state.hideName ? 'secret-name' : contact?.name ?? 'Harbour Studio'
+    return { id, object_type: contact ? 'person' : objectType, display_name: name, version: state.recordVersion,
+      data: { name, email: contact?.email ?? 'private@example.test', phone: '+442079460123',
+        turnover: { amount: '2000000', currency: 'GBP' } },
+      redacted_attributes: [...(state.denyEmail ? ['email'] : []), ...(state.hideName ? ['name'] : [])] }
+  }
+  const ok = (structuredContent: Record<string, unknown>): McpToolResult => ({
+    content: [], structuredContent, isError: false,
+  })
   const field = (slug: string, type = 'text') => ({ slug, name: slug, type, description: '', config: {},
     is_multi: false, is_required: false, value_source: 'stored', archived_at: null })
   const serviceDeps: CrmProfileDeps = { prisma, encryptionKeyRing: 'finance-isolated-test-ring',
@@ -102,6 +110,9 @@ export const createFinanceClientFixture = async () => {
             { id: state.personObjectId, slug: 'person', plural_name: 'People', primary_attribute: 'name' },
             { id: 'native-location', slug: 'location', plural_name: 'Locations', primary_attribute: 'name' }] })
         }
+        if (tool === 'crm_records_query' && args.object_type === 'person' && options.journeyContact) {
+          return ok({ records: [rawRecord(options.journeyContact.id, 'person')], next_cursor: null })
+        }
         if (tool === 'crm_records_query') return ok({ records: state.mode === 'empty' ? [] : args.cursor
           ? [rawRecord('record-3', String(args.object_type))]
           : [rawRecord('record-1', String(args.object_type)), rawRecord('record-2', String(args.object_type))],
@@ -124,7 +135,7 @@ export const createFinanceClientFixture = async () => {
     }, parseHeaderValue: (value: string | undefined) => value, isJsonContentType: () => true,
     allowedCorsOrigins: new Set(['https://app.example.test']), config: { mode: 'hosted' },
   } as unknown as RouteDeps
-  registerFinanceClientRoutes(app, deps, service)
+  if (options.mountRoutes !== false) registerFinanceClientRoutes(app, deps, service)
   const close = async () => {
     await app.close()
     await human.close()

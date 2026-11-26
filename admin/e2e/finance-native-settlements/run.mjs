@@ -124,8 +124,8 @@ try {
           assert.equal((await calls(p)).length, 0)
         } else if (['lost', 'unknownBefore', 'conflict'].includes(mode)) {
           await p.getByRole('button', { name: copy.actions.allocation.create, exact: true }).click()
-          await p.getByRole('combobox', { name: copy.invoice, exact: true }).selectOption(
-            await p.evaluate(() => window.__financeNativeSettlementsFixture.invoice.id))
+          const invoiceId = await p.evaluate(() => window.__financeNativeSettlementsFixture.invoice.id)
+          await p.getByRole('combobox', { name: copy.invoice, exact: true }).selectOption(invoiceId)
           await fill(p, '10.00'); await confirm(p)
           await p.getByText(copy.states[mode === 'conflict' ? 'conflict' : 'unknown'], { exact: true }).waitFor()
           if (mode !== 'conflict') {
@@ -141,6 +141,7 @@ try {
             assert.equal(attempts.length, mode === 'lost' ? 1 : 2)
             assert.equal(attempts[0].input.money.amount, '10.00')
             if (attempts[1]) assert.deepEqual(attempts[0].input, attempts[1].input)
+            await p.getByRole('combobox', { name: copy.invoice, exact: true }).selectOption(invoiceId)
             await actionForm(p).getByLabel(copy.fields.amount).waitFor()
             assert.equal(await actionForm(p).getByLabel(copy.fields.amount).inputValue(), '11.00')
           }

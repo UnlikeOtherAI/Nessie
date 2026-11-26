@@ -1,4 +1,39 @@
 {
+  "cashReports": {
+    "cashBalances": "Cash balances",
+    "balanceDate": "Through {{date}}",
+    "noAccounts": "No cash accounts for this date.",
+    "period": "Reporting period",
+    "apply": "Apply period",
+    "reportingCurrency": "Reporting currency",
+    "originalCurrencies": "Original currencies",
+    "receipts": "Receipts",
+    "payments": "Payments",
+    "transfers": "Transfers",
+    "noActivity": "No cash entries for this selection.",
+    "sourceEntries": "Source entries",
+    "flow": "Cash flow type",
+    "missing_rate": "No rate for this date",
+    "out_of_range": "Amount exceeds conversion limits",
+    "allEntries": "All entries",
+    "cashFlow": "Cash flow",
+    "cashFlowHelp": "Transfers appear in source entries. Corrections reduce the original flow type on the date of the correction.",
+    "rateHelp": "Each entry uses the saved rate for its own booking date. The converted total includes entries with an available rate.",
+    "missingSummary": "Entries excluded from conversion because a rate is missing ({{count}})",
+    "rangeSummary": "Entries excluded from conversion because an amount exceeds the conversion limit ({{count}})",
+    "accountantExport": "Accountant export",
+    "exportHelp": "Freeze this period to keep balances, cash entries, rates, bank statement details and source links. Receivables and supplier bills appear when available to you. The file lists excluded sections.",
+    "freezeExport": "Freeze export",
+    "exportSaved": "Export saved. Choose CSV or JSON to download it.",
+    "exportRetry": "Could not store the retry key. Check that this browser allows local storage and try again.",
+    "exportFailed": "The export could not be saved or downloaded. Try again.",
+    "recentExports": "Recent frozen exports for this period",
+    "csv": "CSV",
+    "json": "JSON",
+    "downloadcsv": "Download CSV saved on {{date}}",
+    "downloadjson": "Download JSON saved on {{date}}",
+    "invalidPeriod": "Choose a start date on or before the end date."
+  },
   "cashLabels": {
     "categories": "Categories",
     "tags": "Tags",
@@ -50,6 +85,25 @@
     "manage": "Manage categories and tags"
   },
   "cash": {
+    "templateKind": "Transaction type",
+    "scheduleKind": "Scheduled transaction type",
+    "receivedAmount": "Amount received",
+    "feeAmount": "Transfer fee",
+    "openTransferFee": "Open transfer fee",
+    "category": "Category",
+    "receivedAmountHelp": "Enter the actual amount received in the destination account.",
+    "reverseFeeHelp": "This also reverses any recorded transfer fee.",
+    "template": {
+      "use": "Use template",
+      "income": "Income",
+      "expense": "Expense",
+      "transfer": "Transfer",
+      "entry": "Transaction",
+      "empty": "Save a template to reuse its transaction details.",
+      "archived": "Archived template",
+      "unavailableDefaults": "An account or category has been archived. Edit the template to use it again.",
+      "archiveHelp": "This hides the template from the list. Recorded transactions stay in the cash book."
+    },
     "openStatementLine": "Open statement line",
     "ledger": "Account ledger",
     "movement": "Transaction",
@@ -73,6 +127,7 @@
     "openReceipt": "Open receipt",
     "openSchedule": "Open schedule",
     "kind": {
+      "transferFee": "Transfer fee",
       "entry": "Entry",
       "transfer": "Transfer",
       "reversal": "Reversal",
@@ -133,6 +188,9 @@
     "unavailable": "The cash book could not be reached. Try again.",
     "download": "Download original",
     "action": {
+      "createTemplate": "New template",
+      "editTemplate": "Edit template",
+      "archiveTemplate": "Archive template",
       "renameAccount": "Rename account",
       "archiveAccount": "Archive account",
       "reactivateAccount": "Reactivate account",
@@ -212,7 +270,42 @@
     "voidDraftHelp": "Voiding keeps the original and its history. The receipt can no longer be recorded as an expense.",
     "openExpense": "Open expense",
     "openCorrection": "Open correction",
+    "receiptLineTotal": "The lines must add up to the receipt amount before you can record or link the expense.",
+    "receiptLines": {
+      "title": "Line items",
+      "edit": "Edit lines",
+      "add": "Add receipt line",
+      "remove": "Remove line",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price before tax",
+      "taxTreatment": "Tax treatment",
+      "rate": "Tax rate (%)",
+      "total": "Line total {{amount}}",
+      "openKept": "Open kept receipt",
+      "tax": {
+        "standard": "Standard VAT",
+        "zero": "Zero-rated",
+        "exempt": "Exempt",
+        "reverse": "Reverse charge",
+        "unknown": "Unknown"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Find an existing expense",
+      "findReceipt": "Find a receipt",
+      "attach": "Link receipt",
+      "detach": "Unlink receipt",
+      "eligibility": "Choose a record with the same amount and currency, a compatible supplier and an open cash period.",
+      "empty": "No eligible matches.",
+      "effect": "The receipt will be linked to this expense. Balances and bank reconciliation stay the same.",
+      "detachEffect": "The expense stays recorded. You can link this receipt to a different expense after unlinking.",
+      "linked": "Linked to an existing expense.",
+      "locked": "This expense is in a closed cash period. Reopen the period to unlink the receipt."
+    },
     "receiptHistory": {
+      "lines": "Line items edited",
+      "matched": "Linked to an existing expense",
+      "detached": "Unlinked from an existing expense",
       "title": "Receipt history",
       "saved": "Original saved",
       "edited": "Previous details",
@@ -272,6 +365,7 @@
   "loading": "Loading page…",
   "notFound": "This page does not exist.",
   "menu": {
+    "templates": "Transaction templates",
     "overview": "Overview",
     "receipts": "Receipts",
     "transactions": "Transactions",
@@ -1076,8 +1170,8 @@
     "chooseClient": "Choose a real client",
     "viewDemo": "View Finance demo",
     "demoLabel": "Demo · fictional data",
-    "intro": "Prepare invoice drafts or choose a client from this team. Issued invoices, balances and forecasts are not available here yet.",
-    "help": "Clients keeps current customer information in DeepCRM. Choose an exact client to view their drafts, or open Invoice drafts for this team. Saved bill-to names are document content, separate from current Clients names. Issued invoices, balances and forecasts are not available here yet. The demo uses fictional data.",
+    "intro": "Choose a client to see their details and invoice drafts.",
+    "help": "Choose a client from this team to see their current DeepCRM details and saved invoice drafts. Open Invoices in Finance to see issued documents and outstanding amounts.",
     "recordsUnavailable": "Financial records are not available yet.",
     "unnamedClient": "Name unavailable",
     "nativeId": "CRM record ID",
@@ -1173,7 +1267,7 @@
     "previousWords": "Your unsaved changes",
     "previousHint": "These changes are kept on this device. They are separate from the saved draft and will not be submitted automatically.",
     "clientDrafts": "View drafts",
-    "contextHint": "Invoice drafts are available separately. Issued invoices, balances and forecasts are not available here.",
+    "contextHint": "Open Invoice drafts to review a saved draft for this client.",
     "fields": {
       "legalName": "Legal name",
       "registration": "Registration number",
@@ -1394,6 +1488,31 @@
       "reopen": "Unlock this period for corrections. The previous closure stays in the history.",
       "correct": "Update the end date or the bank’s closing balance. The original CSV stays available."
     },
-    "help": "Import a statement for an account in this team. Match each line to a recorded transaction, then close the statement once its closing balance agrees with the cash book."
+    "help": "Import a statement for an account in this team. Match each line to a recorded transaction, then close the statement once its closing balance agrees with the cash book.",
+    "reopened": "Reopened"
+  },
+  "payables": {
+    "actions": "Actions",
+    "bills": "Supplier bills",
+    "billDetailsLabel": "Supplier bill",
+    "billDetails": "Bill details",
+    "issuedOn": "Bill date",
+    "dueOn": "Due date",
+    "outstanding": "Outstanding",
+    "activity": "Bill activity",
+    "bill": "Save bill",
+    "credit": "Record supplier credit",
+    "payment": "Record payment already made",
+    "reversal": "Reverse payment record",
+    "reversalReason": "Reason for reversal",
+    "paymentHelp": "Record a payment that has already left the selected account. Saving adds an outgoing cash entry.",
+    "openMovement": "Open cash entry",
+    "source": "Source receipt",
+    "openBill": "Open supplier bill",
+    "kind": {
+      "credit": "Supplier credit",
+      "payment": "Payment",
+      "reversal": "Payment reversal"
+    }
   }
 }

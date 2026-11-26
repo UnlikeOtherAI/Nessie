@@ -2,12 +2,11 @@ import { createHash, randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { Client } from 'pg'
-import { financeFixtureFiles } from './finance-native-fixture-files.js'
+import { financeFixtureFiles, financeFixtureLifecycle } from './finance-native-fixture-files.js'
 import { prepareNumberedFinanceInvoice } from '../src/services/finance-native-issue/index.js'
 import { prepareNumberedFinanceCredit, readFinanceNativeCreditReview } from '../src/services/finance-native-credit/index.js'
 import { financeNativeHash } from '../src/services/finance-native-core/index.js'
 import { storedLegalDocumentEvidence } from '../src/services/finance-native-legal/storage.js'
-import { financeDocumentLifecycleFor } from '../src/services/finance-native-legal/lifecycle.js'
 import { finalizeFixtureInvoice } from './finance-native-custody.fixture.js'
 import { nativeReadIssuer, nativeReadCommercialContent, assertNativeReadAmounts } from './finance-native-read-evidence.fixture.js'
 import { createFinanceDraftFixture } from './finance-drafts-fixture.js'
@@ -74,7 +73,7 @@ export async function nativeReadFixture(t: TestContext, registered = true) {
   const fixtureFiles = await financeFixtureFiles(f.prisma)
   const { files } = fixtureFiles
   t.after(fixtureFiles.close)
-  const lifecycle = financeDocumentLifecycleFor(f.serviceDeps, files)
+  const lifecycle = financeFixtureLifecycle(f.serviceDeps, files)
   const actor = f.state.actor
   const runtime = { crm: f.serviceDeps, files }
   const document = async (kind: 'invoice' | 'credit', input: unknown, amounts: Amounts) => {

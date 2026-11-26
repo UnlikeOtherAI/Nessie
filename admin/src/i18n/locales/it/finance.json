@@ -1,4 +1,39 @@
 {
+  "cashReports": {
+    "cashBalances": "Saldi di cassa",
+    "balanceDate": "Al {{date}}",
+    "noAccounts": "Nessun conto di cassa per questa data.",
+    "period": "Periodo del report",
+    "apply": "Applica periodo",
+    "reportingCurrency": "Valuta del report",
+    "originalCurrencies": "Valute originali",
+    "receipts": "Incassi",
+    "payments": "Pagamenti",
+    "transfers": "Trasferimenti",
+    "noActivity": "Nessun movimento per questa selezione.",
+    "sourceEntries": "Movimenti di origine",
+    "flow": "Tipo di movimento",
+    "missing_rate": "Nessun tasso per questa data",
+    "out_of_range": "L’importo supera il limite di conversione",
+    "allEntries": "Tutti i movimenti",
+    "cashFlow": "Flusso di cassa",
+    "cashFlowHelp": "I trasferimenti compaiono nei movimenti di origine. Le rettifiche riducono la categoria di flusso originale alla data della rettifica.",
+    "rateHelp": "Ogni movimento usa il tasso salvato per la sua data di registrazione. Il totale convertito include i movimenti con un tasso disponibile.",
+    "missingSummary": "Movimenti esclusi dalla conversione per mancanza di un tasso ({{count}})",
+    "rangeSummary": "Movimenti esclusi dalla conversione perché l’importo supera il limite ({{count}})",
+    "accountantExport": "Esportazione per la contabilità",
+    "exportHelp": "Salva una copia fissa di saldi, movimenti, tassi, dati degli estratti conto e collegamenti alle fonti del periodo. I crediti verso clienti e le fatture dei fornitori compaiono se hai accesso. Il file elenca le sezioni escluse.",
+    "freezeExport": "Salva copia fissa",
+    "exportSaved": "Esportazione salvata. Scegli CSV o JSON per scaricarla.",
+    "exportRetry": "Impossibile salvare la chiave per riprovare. Verifica che il browser consenta l’archiviazione locale e riprova.",
+    "exportFailed": "Impossibile salvare o scaricare l’esportazione. Riprova.",
+    "recentExports": "Esportazioni fisse recenti per questo periodo",
+    "csv": "CSV",
+    "json": "JSON",
+    "downloadcsv": "Scarica il CSV salvato il {{date}}",
+    "downloadjson": "Scarica il JSON salvato il {{date}}",
+    "invalidPeriod": "Scegli una data di inizio uguale o precedente alla data di fine."
+  },
   "cashLabels": {
     "categories": "Categorie",
     "tags": "Etichette",
@@ -50,6 +85,25 @@
     "manage": "Gestisci categorie ed etichette"
   },
   "cash": {
+    "templateKind": "Tipo di transazione",
+    "scheduleKind": "Tipo di transazione pianificata",
+    "receivedAmount": "Importo ricevuto",
+    "feeAmount": "Commissione di trasferimento",
+    "openTransferFee": "Apri commissione di trasferimento",
+    "category": "Categoria",
+    "receivedAmountHelp": "Inserisci l’importo effettivamente ricevuto sul conto di destinazione.",
+    "reverseFeeHelp": "Vengono stornate anche le eventuali commissioni di trasferimento registrate.",
+    "template": {
+      "use": "Usa modello",
+      "income": "Entrata",
+      "expense": "Uscita",
+      "transfer": "Trasferimento",
+      "entry": "Transazione",
+      "empty": "Salva un modello per riutilizzare i dati della transazione.",
+      "archived": "Modello archiviato",
+      "unavailableDefaults": "Un conto o una categoria è stato archiviato. Modifica il modello per usarlo di nuovo.",
+      "archiveHelp": "Il modello scompare dall’elenco. Le transazioni registrate restano nel registro di cassa."
+    },
     "openStatementLine": "Apri riga dell’estratto conto",
     "ledger": "Registro del conto",
     "movement": "Movimento",
@@ -73,6 +127,7 @@
     "openReceipt": "Apri ricevuta",
     "openSchedule": "Apri programmazione",
     "kind": {
+      "transferFee": "Commissione di trasferimento",
       "entry": "Movimento",
       "transfer": "Trasferimento",
       "reversal": "Storno",
@@ -133,6 +188,9 @@
     "unavailable": "Il libro di cassa non è raggiungibile. Riprova.",
     "download": "Scarica originale",
     "action": {
+      "createTemplate": "Nuovo modello",
+      "editTemplate": "Modifica modello",
+      "archiveTemplate": "Archivia modello",
       "renameAccount": "Rinomina conto",
       "archiveAccount": "Archivia conto",
       "reactivateAccount": "Riattiva conto",
@@ -212,7 +270,42 @@
     "voidDraftHelp": "L’annullamento conserva l’originale e la cronologia. La ricevuta non può più essere registrata come spesa.",
     "openExpense": "Apri spesa",
     "openCorrection": "Apri rettifica",
+    "receiptLineTotal": "La somma delle voci deve corrispondere all’importo della ricevuta per poter registrare o collegare la spesa.",
+    "receiptLines": {
+      "title": "Voci della ricevuta",
+      "edit": "Modifica voci",
+      "add": "Aggiungi voce",
+      "remove": "Rimuovi voce",
+      "quantity": "Quantità",
+      "unitPrice": "Prezzo unitario al netto delle imposte",
+      "taxTreatment": "Trattamento fiscale",
+      "rate": "Aliquota (%)",
+      "total": "Totale delle voci {{amount}}",
+      "openKept": "Apri la ricevuta conservata",
+      "tax": {
+        "standard": "IVA ordinaria",
+        "zero": "Aliquota zero",
+        "exempt": "Esente",
+        "reverse": "Inversione contabile",
+        "unknown": "Sconosciuto"
+      }
+    },
+    "receiptMatch": {
+      "findExpense": "Cerca una spesa registrata",
+      "findReceipt": "Cerca una ricevuta",
+      "attach": "Collega ricevuta",
+      "detach": "Scollega ricevuta",
+      "eligibility": "Scegli una registrazione con lo stesso importo e la stessa valuta, un fornitore compatibile e un periodo di cassa aperto.",
+      "empty": "Nessuna corrispondenza idonea.",
+      "effect": "La ricevuta verrà collegata a questa spesa. I saldi e la riconciliazione bancaria restano invariati.",
+      "detachEffect": "La spesa resta registrata. Dopo aver scollegato la ricevuta, puoi collegarla a un’altra spesa.",
+      "linked": "Collegata a una spesa registrata.",
+      "locked": "Questa spesa appartiene a un periodo di cassa chiuso. Riapri il periodo per scollegare la ricevuta."
+    },
     "receiptHistory": {
+      "lines": "Voci modificate",
+      "matched": "Collegamento a una spesa registrata",
+      "detached": "Rimozione del collegamento a una spesa registrata",
       "title": "Cronologia della ricevuta",
       "saved": "Originale salvato",
       "edited": "Dati precedenti",
@@ -272,6 +365,7 @@
   "loading": "Caricamento della pagina…",
   "notFound": "Questa pagina non esiste.",
   "menu": {
+    "templates": "Modelli di transazione",
     "overview": "Panoramica",
     "receipts": "Ricevute",
     "transactions": "Transazioni",
@@ -1076,8 +1170,8 @@
     "chooseClient": "Scegli un cliente reale",
     "viewDemo": "Visualizza la demo di Finanze",
     "demoLabel": "Demo · dati fittizi",
-    "intro": "Prepara bozze di fattura o scegli un cliente di questo team. Fatture emesse, saldi e previsioni non sono ancora disponibili qui.",
-    "help": "Clienti conserva i dati aggiornati dei clienti in DeepCRM. Scegli un cliente preciso per vedere le sue bozze oppure apri Bozze di fattura per questo team. I nomi di fatturazione salvati sono contenuto del documento, separato dai nomi attuali in Clienti. Fatture emesse, saldi e previsioni non sono ancora disponibili qui. La demo usa dati fittizi.",
+    "intro": "Seleziona un cliente per vedere i suoi dati e le bozze di fattura.",
+    "help": "Seleziona un cliente del team per vedere i dati aggiornati in DeepCRM e le bozze di fattura salvate. In Finanze, apri Fatture per vedere i documenti emessi e gli importi ancora da incassare.",
     "recordsUnavailable": "I dati finanziari non sono ancora disponibili.",
     "unnamedClient": "Nome non disponibile",
     "nativeId": "ID del record CRM",
@@ -1173,7 +1267,7 @@
     "previousWords": "Le tue modifiche non salvate",
     "previousHint": "Queste modifiche restano su questo dispositivo. Sono separate dalla bozza salvata e non verranno inviate automaticamente.",
     "clientDrafts": "Mostra bozze",
-    "contextHint": "Le bozze di fattura sono disponibili separatamente. Fatture emesse, saldi e previsioni non sono disponibili qui.",
+    "contextHint": "Apri le bozze di fattura per controllare una bozza salvata per questo cliente.",
     "fields": {
       "legalName": "Denominazione legale",
       "registration": "Numero di registrazione",
@@ -1394,6 +1488,31 @@
       "reopen": "Sblocca il periodo per apportare correzioni. La chiusura precedente resta nella cronologia.",
       "correct": "Aggiorna la data di chiusura o il saldo finale della banca. Il CSV originale resta disponibile."
     },
-    "help": "Importa un estratto conto per un conto di questo team. Riconcilia ogni riga con un movimento registrato e chiudi l’estratto conto quando il saldo finale coincide con il registro di cassa."
+    "help": "Importa un estratto conto per un conto di questo team. Riconcilia ogni riga con un movimento registrato e chiudi l’estratto conto quando il saldo finale coincide con il registro di cassa.",
+    "reopened": "Riaperto"
+  },
+  "payables": {
+    "actions": "Azioni",
+    "bills": "Fatture fornitori",
+    "billDetailsLabel": "Fattura fornitore",
+    "billDetails": "Dettagli della fattura",
+    "issuedOn": "Data di emissione",
+    "dueOn": "Data di scadenza",
+    "outstanding": "Da pagare",
+    "activity": "Storico della fattura",
+    "bill": "Salva fattura",
+    "credit": "Registra una nota di credito del fornitore",
+    "payment": "Registra un pagamento già effettuato",
+    "reversal": "Storna la registrazione del pagamento",
+    "reversalReason": "Motivo dello storno",
+    "paymentHelp": "Registra un pagamento già addebitato sul conto selezionato. Il salvataggio aggiunge un’uscita di cassa.",
+    "openMovement": "Apri il movimento di cassa",
+    "source": "Giustificativo originale",
+    "openBill": "Apri la fattura del fornitore",
+    "kind": {
+      "credit": "Nota di credito del fornitore",
+      "payment": "Pagamento",
+      "reversal": "Storno del pagamento"
+    }
   }
 }

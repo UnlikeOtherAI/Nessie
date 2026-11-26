@@ -405,7 +405,7 @@
     "test:e2e:app-connection-recovery": "node e2e/app-connection-recovery/run.mjs",
     "test:e2e:team-ai-connections": "node e2e/team-ai-connections/run.mjs",
     "test:e2e:ticket-grouping": "node e2e/project-usability/grouping.mjs",
-    "test:finance-cash": "node --test --import tsx test/finance-cash-schedules.test.ts",
+    "test:finance-cash": "node --test --import tsx test/finance-cash-schedules.test.ts test/finance-cash-reports.test.ts test/finance-payables.test.ts",
     "test:checklists": "node --test --experimental-test-isolation=none --import tsx test/task-checklist-tab-state.test.ts test/agent-tool-access-catalog.test.ts test/checklist-tool-picker.test.tsx",
     "test:e2e:agent-pairing": "node e2e/navigation-forms/pair-agent.mjs",
     "test:e2e:navigation-forms": "node e2e/navigation-forms/run.mjs",
@@ -547,7 +547,9 @@
     "test:ui:finance-native-policy": "node scripts/run-tests.mjs ui test/finance-native-policy-ui.test.tsx",
     "test:ui:finance-drafts": "node scripts/run-tests.mjs ui test/finance-drafts-ui.test.tsx test/finance-draft-evidence-ui.test.tsx test/finance-drafts-validation-ui.test.tsx test/finance-draft-preview-ui.test.tsx",
     "test:e2e:finance-drafts": "node e2e/finance-drafts/run.mjs",
+    "test:e2e:finance-journey": "node e2e/finance-journey/run.mjs",
     "test:e2e:clients-finance": "node e2e/clients-finance/run.mjs",
+    "test:e2e:finance-payables": "node e2e/finance-payables/run.mjs",
     "test:e2e:finance-bank": "node e2e/finance-bank/run.mjs",
     "test:e2e:attachment-privacy": "node e2e/attachment-viewer/private-run.mjs",
     "test:ui:finance-books": "node scripts/run-tests.mjs ui test/finance-books-ui.test.tsx",
@@ -565,7 +567,8 @@
     "test:e2e:finance-native-settlements": "node e2e/finance-native-settlements/run.mjs",
     "test:finance-native-summary": "node scripts/run-tests.mjs unit \"test/finance-native-summary*.test.ts\"",
     "test:ui:finance-native-summary": "node scripts/run-tests.mjs ui test/finance-native-summary-ui.test.tsx",
-    "test:e2e:finance-native-summary": "node e2e/finance-native-summary/run.mjs"
+    "test:e2e:finance-native-summary": "node e2e/finance-native-summary/run.mjs",
+    "test:ui:finance-page-read": "node scripts/run-tests.mjs ui test/finance-page-read-ui.test.tsx"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

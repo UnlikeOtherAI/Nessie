@@ -33,7 +33,8 @@ const expectTransactionRefusal = async (t: TestContext, client: Client, ledgerId
     && /one native action per ledger transaction/.test(refusal.message), 'the transaction guard must refuse at INSERT')
 }
 const fixture = async (t: TestContext) => {
-  const { f, client, ledgerId, issuerId, invoiceSeries, creditSeries, invoice, credit, policies } = await nativeReadFixture(t)
+  const { f, client, ledgerId, issuerId, invoiceSeries, creditSeries,
+    invoice, credit, policies } = await nativeReadFixture(t)
   await client.query("SET timezone='UTC'; SET lock_timeout='3s'; SET statement_timeout='8s'")
   const writeAction = async (name: string, resultId: string, work: (operationId: string) => Promise<void>,
     key = randomUUID(), inputHash = hash({ name, resultId })) => {
@@ -74,14 +75,14 @@ const fixture = async (t: TestContext) => {
       assert.equal(result.kind, 'credit')
       if (result.kind !== 'credit') throw Error('Expected credit evidence')
       const calculation = { ...result.input.original.calculation, netAmount: net, taxAmount: tax, grossAmount: gross,
-        lines: [{ lineId: 'line-1', netAmount: net, grossAmount: gross, taxComponents: [{ componentId: 'tax', amount: tax }] }] }
+        lines: [{ lineId: 'line-1', netAmount: net, grossAmount: gross, taxComponents: [{ componentId: 'vat', amount: tax }] }] }
       await client.query(`INSERT INTO finance_native_documents(id,ledger_id,issuer_id,issuer_version,kind,series_id,
         original_invoice_id,reason,debtor_binding_id,economic_debtor,issue_date,due_date,currency,net_amount,
         tax_amount,gross_amount,content,calculation,policies,evidence_hash,operation_id)
         SELECT $1,ledger_id,issuer_id,issuer_version,'credit',$2,id,$3,debtor_binding_id,economic_debtor,
           issue_date,NULL,currency,$4,$5,$6,content,$7,policies,$8,$9 FROM finance_native_documents WHERE id=$10`,
       [id, creditSeries, result.input.reason, net, tax, gross, calculation, evidence.evidenceHash, op, original.id])
-      for (const [part, component, amount] of [['net', '', net], ['tax', 'tax', tax]]) {
+      for (const [part, component, amount] of [['net', '', net], ['tax', 'vat', tax]]) {
         await client.query(`INSERT INTO finance_native_document_components(ledger_id,document_id,line_id,kind,component_id,amount)
           VALUES($1,$2,'line-1',$3,$4,$5)`, [ledgerId, id, part, component, amount])
       }
@@ -163,11 +164,15 @@ dbTest('receipt collisions retain original hash/event and eventless effects roll
   for (const inputHash of [receipt.inputHash, 'b'.repeat(64)]) await assert.rejects(
     n.action('invoice.issue', issued.id, async () => {}, receipt.key, inputHash), state('23505'))
   assert.deepEqual((await read()).rows, before, 'recovery reads the original committed receipt without a new event')
+  const eventlessKey = randomUUID()
   await assert.rejects(tx(n.client, async () => {
     await n.client.query('INSERT INTO finance_native_operations(id,ledger_id,key,contract_version,input_hash,' +
       'human_subject,action,result_id) VALUES($1,$2,$3,1,$4,\'subject\',\'allocation.create\',$5)',
-    [randomUUID(), n.ledgerId, randomUUID(), 'c'.repeat(64), randomUUID()])
+    [randomUUID(), n.ledgerId, eventlessKey, 'c'.repeat(64), randomUUID()])
   }), state('23514'))
+  const incomplete = await n.client.query('SELECT id FROM finance_native_operations WHERE ledger_id=$1 AND key=$2',
+    [n.ledgerId, eventlessKey])
+  assert.equal(incomplete.rowCount, 0)
 })
 
 dbTest('document/number/component history is immutable and repeat draft issue across revisions consumes no number', async t => {
