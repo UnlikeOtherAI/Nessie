@@ -29,21 +29,22 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
     const query = parse(FinanceCashQuerySchema, request.query, reply)
     if (query) return readFinanceCash(deps.prisma, actor, query)
   }))
-  app.post(base, { bodyLimit: 7 * 1024 * 1024 }, (request, reply) => run(request, reply, true, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
-    const input = parse(FinanceCashRequestSchema, request.body, reply)
-    if (!input) return
-    try {
-      return FinanceCashResultSchema.parse(await saveFinanceCash(deps.prisma, actor, input.key, input.command))
-    } catch (error) {
-      if (!(error instanceof FinanceCashError && error.code === 'duplicate_receipt' && error.relatedReceiptId)) throw error
-      const receiptId = error.relatedReceiptId
-      const details = await protect(receiptReadAccess, async () =>
-        FinanceCashDuplicateReceiptSchema.parse({ ...bookScope(actor.tenant), receiptId }))
-      const code = 'FINANCE_CASH_DUPLICATE_RECEIPT'
-      return sendApiError(reply, 409, code, code, undefined, details)
-    }
-  }))
+  app.post(base, { bodyLimit: 7 * 1024 * 1024 }, (request, reply) =>
+    run(request, reply, true, async (actor, protect) => {
+      if (!parse(empty, request.query, reply)) return
+      const input = parse(FinanceCashRequestSchema, request.body, reply)
+      if (!input) return
+      try {
+        return FinanceCashResultSchema.parse(await saveFinanceCash(deps.prisma, actor, input.key, input.command))
+      } catch (error) {
+        if (!(error instanceof FinanceCashError && error.code === 'duplicate_receipt' && error.relatedReceiptId)) throw error
+        const receiptId = error.relatedReceiptId
+        const details = await protect(receiptReadAccess, async () =>
+          FinanceCashDuplicateReceiptSchema.parse({ ...bookScope(actor.tenant), receiptId }))
+        const code = 'FINANCE_CASH_DUPLICATE_RECEIPT'
+        return sendApiError(reply, 409, code, code, undefined, details)
+      }
+    }))
   app.post(base + '/statements/review', { bodyLimit: 1024 * 1024 }, (request, reply) =>
     run(request, reply, true, async (actor, protect) => {
       if (!parse(empty, request.query, reply)) return
