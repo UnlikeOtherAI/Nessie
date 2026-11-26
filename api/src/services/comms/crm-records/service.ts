@@ -27,6 +27,7 @@ import { fieldPresentationAfterMutation, openingHoursDefinitionMatches } from '.
 import { createCrmConfirmation } from './confirmation.js'
 import { crmCreateAuthorityHash } from './create-attempt.js'
 import { CRM_CONFIRMATION_PURPOSE, type CrmFinishInput } from './confirmation-state.js'
+import { createCrmProfileProvisioning } from './profile-provisioning.js'
 
 /** A delegated DeepCRM search may hide an existing row; its native unique
  * constraint must still reject a duplicate create across record ACLs. */
@@ -175,6 +176,7 @@ export const createCrmRecordService = (deps: {
   }
   const confirm = createCrmConfirmation({ ...deps, authorityFor, locked, schemaFor, providerFor,
     authorityProviderFor, finish })
+  const provisioning = createCrmProfileProvisioning(deps)
   return {
     async findExactEmail(actor: AuthorizedActionContext, scope: CrmScope,
       email: string): Promise<string[]> {
@@ -221,7 +223,12 @@ export const createCrmRecordService = (deps: {
       )
       const records = []
       const scopes = []
-      for (const authority of authorities) {
+      for (const visible of authorities) {
+        let authority = visible
+        // A standard record type the team's CRM lacks is added the first time its administrator reads it.
+        if (query.role && !readProfileMapping(visible)?.objects[query.role]) {
+          authority = await provisioning.ensure(actor, visible).catch(() => visible)
+        }
         const scope = {
           kind,
           provider: authority.provider,

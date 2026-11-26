@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Browse all businesses and get Locations set up automatically",
+  "changes": [
+    "Use Next and Previous below Businesses to browse beyond the first page of records.",
+    "Locations and the other standard Clients record types are added to your team's CRM the first time a team owner or admin opens Clients. Until then, other members see that a team owner or admin needs to open Clients."
+  ]
+}

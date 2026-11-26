@@ -449,6 +449,11 @@
       "CRM_DELETE_RESTRICTED": "Des fiches liées empêchent la suppression. Vérifiez les relations avant de réessayer.",
       "CRM_RESTORE_CONFLICT": "La fiche ou ses liens sont en conflit avec les données actuelles du CRM. Résolvez le conflit avant de restaurer."
     },
+    "memberErrors": {
+      "CRM_MODEL_UNCONFIGURED": "Le CRM de cette équipe n’est pas encore configuré pour ce type de fiche. Demandez à un propriétaire ou administrateur de l’équipe d’ouvrir Clients. La configuration se terminera alors automatiquement.",
+      "CRM_MAPPING_INVALID": "Les types de fiches ou les champs enregistrés dans la configuration CRM de cette équipe ne correspondent pas au schéma actuel. Un propriétaire ou administrateur de l’équipe doit vérifier la configuration.",
+      "CRM_MODEL_CONFLICT": "La configuration CRM de cette équipe est en conflit avec les types de fiches ou les champs existants. Un propriétaire ou administrateur de l’équipe doit vérifier la configuration."
+    },
     "addValue": "Ajouter une valeur",
     "remove": "Supprimer",
     "removeValue": "Supprimer la valeur {{number}}",

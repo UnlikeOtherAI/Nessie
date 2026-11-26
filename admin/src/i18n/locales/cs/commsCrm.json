@@ -453,6 +453,11 @@
       "CRM_DELETE_RESTRICTED": "Propojené záznamy brání smazání. Před dalším pokusem zkontrolujte vztahy.",
       "CRM_RESTORE_CONFLICT": "Záznam nebo jeho vazby jsou v konfliktu s aktuálními daty CRM. Před obnovením konflikt vyřešte."
     },
+    "memberErrors": {
+      "CRM_MODEL_UNCONFIGURED": "CRM tohoto týmu zatím není nastavené pro tento typ záznamu. Požádejte vlastníka nebo správce týmu, aby otevřel Klienty; nastavení se pak dokončí automaticky.",
+      "CRM_MAPPING_INVALID": "Typy záznamů nebo pole uložené v nastavení CRM tohoto týmu neodpovídají jeho aktuálnímu schématu. Nastavení musí zkontrolovat vlastník nebo správce týmu.",
+      "CRM_MODEL_CONFLICT": "Nastavení CRM tohoto týmu je v rozporu s existujícími typy záznamů nebo poli. Nastavení musí zkontrolovat vlastník nebo správce týmu."
+    },
     "addValue": "Přidat hodnotu",
     "remove": "Odebrat",
     "removeValue": "Odebrat hodnotu {{number}}",
