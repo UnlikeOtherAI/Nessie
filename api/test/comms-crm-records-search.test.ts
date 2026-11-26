@@ -3,7 +3,9 @@ import test from 'node:test'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { createDeepCrmRecordProvider } from '../src/services/comms/crm-records/deepcrm.js'
 
-const ok = (structuredContent: unknown): McpToolResult => ({ content: [], structuredContent })
+const ok = (structuredContent: Record<string, unknown>): McpToolResult => ({
+  content: [], isError: false, structuredContent,
+})
 const object = (type = 'text') => ({ id: 'native-company', slug: 'company', primary_attribute: 'name',
   archived_at: null, attributes: [{ slug: 'name', name: 'Name', type, value_source: 'stored',
     config: {}, archived_at: null }] })
@@ -21,11 +23,17 @@ for (const type of ['text', 'personal_name']) {
         return ok({ records: [], next_cursor: null })
       } })
     await provider.list({ query: 'Adéla Studio', cursor: 'native-page-two', limit: 25 })
-    assert.deepEqual(calls, [{ object_type: 'company', limit: 25, cursor: 'native-page-two', filter: {
-      attribute: 'name', op: 'contains', value: type === 'personal_name' ? { full: 'Adéla Studio' } : 'Adéla Studio',
-    } }])
+    assert.deepEqual(calls, [{
+      object_type: 'company',
+      record_state: 'active',
+      limit: 25,
+      cursor: 'native-page-two',
+      filter: {
+        attribute: 'name', op: 'contains', value: type === 'personal_name' ? { full: 'Adéla Studio' } : 'Adéla Studio',
+      },
+    }])
     await provider.list({ limit: 25 })
-    assert.deepEqual(calls[1], { object_type: 'company', limit: 25 })
+    assert.deepEqual(calls[1], { object_type: 'company', record_state: 'active', limit: 25 })
   })
 }
 
