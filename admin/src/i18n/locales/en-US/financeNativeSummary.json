@@ -31,7 +31,7 @@
   "empty": "No invoices are recorded in Nessie for this selection.",
   "asOf": "Known and effective through {{date}} UTC.",
   "scheduleTitle": "Contractual schedule",
-  "scheduleBasis": "Based on recorded due dates, allocations and disputes. These dates do not predict cash receipts.",
+  "scheduleBasis": "Uses the recorded due dates, allocations, and disputes in Nessie. The dates show when invoices are due.",
   "disputesMissing": "Recorded dispute coverage is missing or incomplete. A missing dispute history is not treated as zero.",
   "overdue": "Overdue",
   "disputed": "Disputed",

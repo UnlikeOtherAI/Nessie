@@ -3,10 +3,11 @@ import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FinanceNativeIssuerPage } from '../native-issuer'
 import { FinanceNativeDocumentInventory, FinanceNativeDocumentPage } from '../native-documents'
+import { DocumentDisputes } from '../native-documents/DocumentDisputes'
 import { FinanceNativeSettlementInventory, FinanceNativeSettlementPage } from '../native-settlements'
 import { FinanceNativeCreditAction } from '../native-actions'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
-import { useFinanceNativeHomeContext } from '../../../../facades/finance-native-summary/reads'
+import { hasNativeAction, useFinanceNativeHomeContext } from '../../../../facades/finance-native-summary/reads'
 import { createFinanceNativeDocumentsHttpReader } from '../../../../facades/finance-native-summary/document-reader'
 import { nativeSummaryFilter } from '../../../../facades/finance-native-summary/model'
 import { financeNativeRouteFilter } from '../../../../facades/finance-native-summary/routes'
@@ -66,6 +67,9 @@ export const FinanceNativeRoute = () => {
   const kind = pathname.startsWith('/finance/live/credits') ? 'credit' : 'invoice'
   return documentId ? <FinanceNativeDocumentPage key={admission.identity + kind + documentId}
     reader={reader} snapshot={snapshot} kind={kind} documentId={documentId} artifacts={ports.documentArtifacts}
+    renderDisputes={({ document, firstEffectiveDate, canUse }) => <DocumentDisputes invoice={document}
+      firstEffectiveDate={firstEffectiveDate} canUse={canUse} canEditInvoice={() => Boolean(context.canUse()
+        && context.data && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'edit' }))} />}
     renderActions={kind === 'invoice' ? action => <FinanceNativeCreditAction ledgerId={action.snapshot.ledgerId}
       invoiceId={action.document.id} gateway={ports.creditGateway}
       beforeOpen={async () => { if (!action.canUse()) throw new Error('Retired native credit doorway') }}

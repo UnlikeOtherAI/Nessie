@@ -102,8 +102,9 @@ export const loadFinanceNativeSummary = async (transport: NativeSummaryTransport
     ensureCurrent()
     if (!sameSummaryPoint(read.coverage.point, fixedPoint)) throw new Error('Native schedule boundary mismatch')
     const output = admitNativeSchedule(read.output, fixedPoint, filter, invoiceIds, read.disputePrefix)
-    if (output.sources.some(source => source.components.dispute.state === 'complete')
-      && read.coverage.disputes !== 'complete') throw new Error('Native dispute coverage mismatch')
+    const completeDisputes = output.sources.some(source => source.components.dispute.state === 'complete')
+    if (completeDisputes !== (read.coverage.disputes === 'complete') || completeDisputes !== Boolean(read.disputePrefix))
+      throw new Error('Native dispute coverage mismatch')
     if (output.reconciliation.state === 'exact') {
       const units = (text: string) => { const [whole = '', fraction = ''] = text.split('.')
         return BigInt(whole + fraction.padEnd(3, '0')) }

@@ -6,7 +6,7 @@ import type { FinanceNativeRuntime } from '../finance-native-access.js'
 import { executeFinanceNativeMutation, financeNativeAttribution,
   type FinanceNativeTransaction } from '../finance-native-core/transaction.js'
 import type { FinanceNativeReadPoint } from '../finance-native-read/boundary.js'
-import { evaluateFinanceNativeDisputeHistory } from './history.js'
+import { evaluateFinanceNativeDisputeHistory, financeNativeDisputeEffectiveAt } from './history.js'
 import { refuseDispute as refuse } from './errors.js'
 import { assertFinanceNativeDisputeClosure, requireFinanceNativeDisputeProtocol,
   loadFinanceNativeDisputeInvoices, loadFinanceNativeDisputeHistory, loadFinanceNativeDisputeAllocations } from './storage.js'
@@ -29,15 +29,18 @@ async function prepareDispute(context: FinanceNativeTransaction, command: Review
   const invoice = (await loadFinanceNativeDisputeInvoices(context.tx, point, [command.invoiceId]))[0]
   if (!invoice) return refuse('not_found')
   if (invoice.invoiceEvidenceHash !== command.invoiceEvidenceHash) return refuse('invoice_mismatch')
-  if (command.effectiveDate < invoice.issueDate) return refuse('invalid_date')
+  const effectiveAt = financeNativeDisputeEffectiveAt(invoice, command.effectiveDate)
+  if (command.effectiveDate < invoice.issueDate || effectiveAt.slice(0, 10) !== command.effectiveDate)
+    return refuse('invalid_date')
   const history = await loadFinanceNativeDisputeHistory(context.tx, point, [command.invoiceId])
   const allocations = (await loadFinanceNativeDisputeAllocations(context.tx, point, [command.invoiceId]))
     .get(command.invoiceId) ?? []
-  return { invoice, history, allocations, nextSequence: (ledger.sequence + 1n).toString(), now }
+  return { invoice, history, allocations, nextSequence: (ledger.sequence + 1n).toString(), now, effectiveAt }
 }
-const occurrence = (context: FinanceNativeTransaction, prepared: { nextSequence: string; now: string },
-  id: string, effectiveDate: string) => ({ ledgerId: context.ledgerId, operationId: context.operationId,
-  sequence: prepared.nextSequence, entityId: id, knownAt: prepared.now, effectiveAt: effectiveDate + 'T00:00:00.000Z' })
+const occurrence = (context: FinanceNativeTransaction,
+  prepared: { nextSequence: string; now: string; effectiveAt: string },
+  id: string) => ({ ledgerId: context.ledgerId, operationId: context.operationId,
+  sequence: prepared.nextSequence, entityId: id, knownAt: prepared.now, effectiveAt: prepared.effectiveAt })
 
 /** Records a reviewed human statement; never alters invoice principal, settles money or contacts a customer. */
 export const recordFinanceNativeDispute = (db: PrismaClient, actor: AuthorizedActionContext,
@@ -52,7 +55,7 @@ export const recordFinanceNativeDispute = (db: PrismaClient, actor: AuthorizedAc
       currency: prepared.invoice.currency,
       effectiveDate: command.effectiveDate, reason: command.reason, evidence: command.evidence,
       components: command.components, operationId: context.operationId }, resolution: null,
-    recorded: { event: { ...occurrence(context, prepared, command.disputeId, command.effectiveDate), kind: 'dispute.record' },
+    recorded: { event: { ...occurrence(context, prepared, command.disputeId), kind: 'dispute.record' },
       actor: financeNativeAttribution(context.actor) } }
     evaluateFinanceNativeDisputeHistory(prepared.invoice, [...prepared.history, entry], prepared.allocations)
     return { resultId: command.disputeId, apply: async () => {
@@ -84,7 +87,7 @@ export const resolveFinanceNativeDispute = (db: PrismaClient, actor: AuthorizedA
       invoiceEvidenceHash: command.invoiceEvidenceHash, disputeId: command.disputeId,
       effectiveDate: command.effectiveDate, reason: command.reason, evidence: command.evidence,
       operationId: context.operationId },
-    event: { ...occurrence(context, prepared, command.resolutionId, command.effectiveDate), kind: 'dispute.resolve' },
+    event: { ...occurrence(context, prepared, command.resolutionId), kind: 'dispute.resolve' },
     actor: financeNativeAttribution(context.actor) }
     const history = prepared.history.map(item => item === original ? { ...item, resolution } : item)
     evaluateFinanceNativeDisputeHistory(prepared.invoice, history, prepared.allocations)

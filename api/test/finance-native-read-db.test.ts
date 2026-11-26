@@ -194,7 +194,7 @@ dbTest('committed receipts, operation readback and event pages retain original I
     throughSequence: '9223372036854775807' } }), { code: 'invalid_boundary' })
 })
 
-dbTest('schedule adapter reuses recorded history and exact currencies but withholds missing dispute coverage', async t => {
+dbTest('schedule adapter reuses recorded history and exact currencies with recorded-only dispute coverage', async t => {
   const n = await nativeReadFixture(t, false), a = await n.invoice(), payment = await n.settlement()
   const allocation = await n.allocate(a.id, payment.id, '50.00')
   await n.invoice(['100.00', '0.00', '100.00'], 'record-2', 'EUR')
@@ -206,19 +206,23 @@ dbTest('schedule adapter reuses recorded history and exact currencies but withho
     calendar: { timeZone: 'UTC', tzdbVersion: calendar.tzdbVersion, ruleVersion: 'iso8601-calendar-v1' as const },
     buckets: [{ id: 'today', start: date, end: next }] }
   const read = await n.reads.getSchedule(n.actor, request, calendar)
-  const replay = await n.reads.getSchedule(n.actor, { ...request, snapshot: read.coverage.point }, calendar)
+  const { ledgerId, throughSequence, knownThrough, effectiveThrough } = read.coverage.point
+  const replay = await n.reads.getSchedule(n.actor, { ...request,
+    snapshot: { ledgerId, throughSequence, knownThrough, effectiveThrough } }, calendar)
   assert.equal(read.output.inputDigest, replay.output.inputDigest)
   assert.equal(read.input.events.filter(event => event.kind === 'payment').length, 1)
   assert.equal(read.input.events.some(event => event.eventId.startsWith(allocation.receipt.id)), true)
-  assert.equal(read.input.events.some(event => event.kind === 'dispute'), false)
-  assert.equal(read.input.sources[0]?.components.dispute.state, 'unavailable')
+  assert.equal(read.input.events.filter(event => event.kind === 'dispute').length, 2)
+  assert.equal(read.input.sources[0]?.components.dispute.state, 'complete')
+  assert.equal(read.disputePrefix?.coverage.externalDisputes, 'not_assessed')
+  assert.equal(read.disputePrefix?.coverage.unrecordedDisputes, 'not_assessed')
   assert.deepEqual(read.input.events.filter(event => event.kind === 'principal').map(event => event.gross.currency).sort(),
     ['EUR', 'GBP'])
-  assert.equal(read.output.reconciliation.state, 'incomplete')
-  assert.equal(read.output.reconciliation.currencies, null)
-  assert.equal(read.output.state, 'unavailable')
-  assert.deepEqual(read.unavailableComponents, ['native_dispute_history'])
-  assert.ok(read.output.contributions.every(value => value.outstanding === null))
+  assert.equal(read.output.reconciliation.state, 'exact')
+  assert.equal(read.output.state, 'complete')
+  assert.deepEqual(read.unavailableComponents, [])
+  assert.deepEqual(read.output.reconciliation.currencies?.map(value => value.outstanding),
+    [{ currency: 'EUR', amount: '100.00' }, { currency: 'GBP', amount: '50.00' }])
   await assert.rejects(n.reads.getSchedule(n.actor, { ...request,
     calendar: { ...request.calendar, tzdbVersion: 'unavailable-fixture-version' } }, calendar),
   { code: 'source_unavailable' })

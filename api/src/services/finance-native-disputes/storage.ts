@@ -4,6 +4,7 @@ import { FINANCE_NATIVE_DISPUTE_LIMITS, FINANCE_NATIVE_DISPUTE_PROTOCOL,
   FinanceNativeDisputeComponentSchema, FinanceNativeDisputeHistoryEntrySchema,
   type FinanceNativeDisputeHistoryEntry } from '@nessie/schemas/finance-native-disputes'
 import { FinanceNativeDateSchema, FinanceNativeHashSchema } from '@nessie/schemas'
+import { FinanceScheduleInstantSchema } from '@nessie/schemas/finance-schedule'
 import type { FinanceNativeReadPoint } from '../finance-native-read/boundary.js'
 import { eventWindow, type ReadDb } from '../finance-native-read/snapshot.js'
 import { eventJson } from '../finance-native-read/documents.js'
@@ -28,8 +29,9 @@ export async function loadFinanceNativeDisputeInvoices(tx: ReadDb, point: Financ
   invoiceIds: readonly string[]): Promise<FinanceNativeDisputeInvoice[]> {
   if (!invoiceIds.length) return []
   const rows = await tx.$queryRaw<Array<{ id: string; evidenceHash: string; currency: string;
-    gross: string; issueDate: string; components: unknown }>>(Prisma.sql`
+    gross: string; issueDate: string; issueEffectiveAt: string; components: unknown }>>(Prisma.sql`
     SELECT d.id,d.evidence_hash AS "evidenceHash",d.currency,d.gross_amount::text AS gross,
+      to_char(e.effective_at,'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "issueEffectiveAt",
       to_char(d.issue_date,'YYYY-MM-DD') AS "issueDate",coalesce((SELECT jsonb_agg(jsonb_build_object(
         'lineId',c.line_id,'kind',c.kind,'componentId',c.component_id,'money',jsonb_build_object(
           'currency',d.currency,'amount',trim_scale(c.amount)::text)) ORDER BY c.line_id,c.kind,c.component_id)
@@ -37,12 +39,15 @@ export async function loadFinanceNativeDisputeInvoices(tx: ReadDb, point: Financ
           AND c.amount>0),'[]'::jsonb) AS components
     FROM finance_native_documents d JOIN finance_native_legal_finalizations f
       ON f.ledger_id=d.ledger_id AND f.document_id=d.id AND f.preparation_operation_id=d.operation_id
-      JOIN finance_native_events e ON e.ledger_id=f.ledger_id AND e.operation_id=f.operation_id AND e.kind='invoice.issue' WHERE ${eventWindow(point)} AND d.kind='invoice'
+    JOIN finance_native_events e ON e.ledger_id=f.ledger_id AND e.operation_id=f.operation_id
+      AND e.entity_id=d.id AND e.kind='invoice.issue'
+    WHERE ${eventWindow(point)} AND d.kind='invoice'
       AND d.id IN (${Prisma.join([...invoiceIds].map(id => Prisma.sql`${id}::uuid`))}) ORDER BY d.id`)
   if (rows.length !== invoiceIds.length) return refuse('not_found')
   return rows.map(row => ({ invoiceId: row.id, invoiceEvidenceHash: parse(FinanceNativeHashSchema, row.evidenceHash),
     currency: parse(FinanceCurrencySchema, row.currency), gross: storedMoney(row.currency, row.gross),
     issueDate: parse(FinanceNativeDateSchema, row.issueDate),
+    issueEffectiveAt: parse(FinanceScheduleInstantSchema, row.issueEffectiveAt),
     components: parse(FinanceNativeDisputeComponentSchema.array(), row.components) }))
 }
 /** A missing effect/event is corruption, never evidence for a recorded zero. */
@@ -99,9 +104,9 @@ export async function loadFinanceNativeDisputeAllocations(tx: ReadDb, point: Fin
   for (const allocation of await loadAllocations(tx, point, { invoiceIds: [...invoiceIds] })) {
     const values = grouped.get(allocation.value.invoiceId) ?? []
     values.push({ id: allocation.value.id, sequence: allocation.event.sequence,
-      effectiveDate: allocation.value.effectiveDate, money: allocation.value.money,
+      effectiveAt: allocation.event.effectiveAt, money: allocation.value.money,
       disputedAmount: allocation.value.disputedAmount, reversal: allocation.reversal ? {
-        sequence: allocation.reversal.event.sequence, effectiveDate: allocation.reversal.value.effectiveDate } : null })
+        sequence: allocation.reversal.event.sequence, effectiveAt: allocation.reversal.event.effectiveAt } : null })
     grouped.set(allocation.value.invoiceId, values)
   }
   return grouped
