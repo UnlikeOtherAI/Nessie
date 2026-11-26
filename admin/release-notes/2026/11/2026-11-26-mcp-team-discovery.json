@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Respect team access during MCP discovery",
+  "changes": ["Discovering teams only adds a connected program to an organisation’s program list when at least one team there allows the connection."]
+}
