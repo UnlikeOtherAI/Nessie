@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_SIGNATURE_DESIGN, hasSignatureContent, normalizeSignatureTokens, SignatureDesignSchema,
-  type SignatureOverview, type UpdateSignatureTemplateBody } from '@nessie/schemas'
+import { DEFAULT_SIGNATURE_DESIGN, hasSignatureContent, NamedSignatureBodySchema, normalizeSignatureTokens, SignatureDesignSchema,
+  type NamedSignature, type SignatureCatalog, type SignatureOverview, type UpdateSignatureTemplateBody } from '@nessie/schemas'
 
-import { useSignatureOverview, useSignatureValues, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'
+import { useDeleteNamedSignature, useSaveNamedSignature, useSignatureCatalog, useSignatureOverview, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Switch } from '../../primitives/Switch'
 import { FormError } from '../../shared/FormActions'
 import { Section } from '../../shared/PageBody'
@@ -19,34 +20,48 @@ import { SignaturePreview } from './SignaturePreview'
 import { sampleIdentity } from './signature-preview'
 import { SignatureTemplateEditor } from './SignatureTemplateEditor'
 
-const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
+type EditorTarget = NamedSignature | { scope: NamedSignature['scope'] }
+
+const SignatureForm = ({ overview, target, onSaved }: {
+  overview: SignatureOverview; target?: EditorTarget; onSaved?: (id: string) => void
+}) => {
   const { t } = useTranslation('emailSignatures')
-  const { me } = useAuthSession()
   const navigate = useOpenRoute()
   const save = useUpdateSignatureTemplate()
-  const myValues = useSignatureValues(me?.user.id ?? null)
+  const saveNamed = useSaveNamedSignature()
+  const [draftName, setDraftName] = useState<string>()
   const [draft, setDraft] = useState<Partial<UpdateSignatureTemplateBody>>({})
   const [changingDesign, setChangingDesign] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [uploads, setUploads] = useState(0)
-  const stored = overview.template
+  const existing = target && 'id' in target ? target : undefined
+  const stored = existing ? { ...existing, applyToAll: false } : target
+    ? { bodyMarkdown: '', design: null, applyToAll: false, updatedAt: null } : overview.template
+  const name = draftName ?? existing?.name ?? ''
   const bodyMarkdown = draft.bodyMarkdown ?? stored.bodyMarkdown
   const newDesign = stored.updatedAt === null && bodyMarkdown.trim() ? DEFAULT_SIGNATURE_DESIGN : null
   const design = draft.design ?? stored.design ?? newDesign
   const applyToAll = draft.applyToAll ?? stored.applyToAll
-  const dirty = bodyMarkdown !== stored.bodyMarkdown || JSON.stringify(design) !== JSON.stringify(stored.design)
-    || applyToAll !== stored.applyToAll
-  const disabled = !overview.canManage || save.isPending
+  const dirty = normalizeSignatureTokens(bodyMarkdown) !== normalizeSignatureTokens(stored.bodyMarkdown)
+    || JSON.stringify(design) !== JSON.stringify(stored.design)
+    || applyToAll !== stored.applyToAll || name.trim() !== (existing?.name ?? '')
+  const saving = save.isPending || saveNamed.isPending
+  const disabled = !overview.canManage || saving
   const configured = hasSignatureContent({ bodyMarkdown, design })
   const showGallery = overview.canManage && (!configured || changingDesign)
   const applyLabel = t('design.useOnEveryAddress')
 
   return (
     <div className="grid min-w-0 gap-6">
-      <Section title={t('panel.title')} actions={overview.canManage && configured ? (
+      <Section title={target ? t(`library.${target.scope}`) : t('panel.title')} actions={overview.canManage && configured ? (
         <button className="admin-button admin-button-secondary" aria-expanded={showGallery} disabled={disabled}
           onClick={() => setChangingDesign(!changingDesign)} type="button">{t('design.change')}</button>
       ) : undefined}>
+        {target && overview.canManage ? <label className="grid gap-1">
+          <span className="form-field-label">{t('library.name')}</span>
+          <input className="admin-input" disabled={disabled} maxLength={120} value={name}
+            onChange={(event) => setDraftName(event.currentTarget.value)} />
+        </label> : null}
         {showGallery ? <fieldset className="grid min-w-0 gap-2">
           <legend className="form-field-label">{t('design.start')}</legend>
           <SignatureDesignGallery disabled={disabled} onChoose={(choice, sample) => {
@@ -57,7 +72,7 @@ const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
           }} />
         </fieldset> : null}
         {/* Tiptap emits a Markdown update when its editable flag changes. Keep that flag tied to permission. */}
-        <div inert={save.isPending}>
+        <div inert={saving}>
           <SignatureTemplateEditor disabled={!overview.canManage} fields={overview.fields} value={bodyMarkdown}
             onChange={(markdown) => setDraft((current) => ({ ...current, bodyMarkdown: markdown }))} />
         </div>
@@ -66,7 +81,7 @@ const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
           onChange={(change) => setDraft((current) => ({ ...current,
             design: { ...(current.design ?? design ?? DEFAULT_SIGNATURE_DESIGN), ...change } }))} />
       </Section>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] pt-4">
+      {!target ? <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] pt-4">
         <div className="flex items-center justify-between gap-3">
           <span className="form-field-label">{applyLabel}</span>
           <Switch checked={applyToAll} disabled={disabled} label={applyLabel}
@@ -80,47 +95,115 @@ const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
         ) : overview.canManage ? (
           <p className="text-sm text-[color:var(--tx3)]">{t('design.coverageUnavailable')}</p>
         ) : null}
-      </div>
-      <Section title={t('panel.previewTitle')}>
+      </div> : null}
+      <Section title={t('library.examplePreview')}>
         <SignaturePreview bodyMarkdown={bodyMarkdown} design={design} images={overview.images} previewWidths
           identity={sampleIdentity(bodyMarkdown, overview.fields, {
-            fullName: me?.auth.providerType === 'uoa' ? '' : me?.user.displayName ?? '',
-            email: me?.user.email ?? '', values: myValues.data?.values ?? {},
-          }, { fullName: t('fields.builtin.fullName'), email: t('fields.builtin.email') })} />
+            fullName: 'Jana Nováková', email: 'jana.novakova@example.com',
+            values: { POSITION: t('library.examplePosition'), PHONE: '+420 212 345 678' },
+          })} />
       </Section>
       {overview.canManage ? <div className="grid gap-2">
         <FormError>{saveError}</FormError>
         <div className="flex flex-wrap items-center gap-3">
           <button className="admin-button admin-button-primary" type="button"
-            disabled={!dirty || disabled || uploads > 0}
+            disabled={!dirty || disabled || uploads > 0 || Boolean(target && (!name.trim() || !configured))}
             onClick={() => {
               setSaveError(null)
               if (!SignatureDesignSchema.nullable().safeParse(design).success) {
                 setSaveError(t('design.invalid'))
                 return
               }
-              save.mutate({ applyToAll, design, bodyMarkdown: normalizeSignatureTokens(bodyMarkdown) }, {
-                onError: (cause) => setSaveError(formErrorMessage(cause, t('panel.saveError'))),
-                onSuccess: () => setDraft({}),
-              })
+              const content = { design, bodyMarkdown: normalizeSignatureTokens(bodyMarkdown) }
+              const onError = (cause: unknown) => setSaveError(formErrorMessage(cause, t('panel.saveError')))
+              if (target) {
+                const parsed = NamedSignatureBodySchema.safeParse({ name, ...content })
+                if (!parsed.success) return
+                saveNamed.mutate(existing ? { id: existing.id, template: parsed.data }
+                  : { scope: target.scope, template: parsed.data }, {
+                  onError, onSuccess: (saved) => { setDraft({}); setDraftName(undefined); onSaved?.(saved.id) },
+                })
+              } else {
+                save.mutate({ applyToAll, ...content }, { onError, onSuccess: () => setDraft({}) })
+              }
             }}>
-            {save.isPending ? t('panel.saving') : t('panel.save')}
+            {saving ? t('panel.saving') : t('panel.save')}
           </button>
           {dirty ? <button className="admin-button admin-button-secondary" type="button"
             disabled={disabled || uploads > 0}
-            onClick={() => { setDraft({}); setSaveError(null) }}>{t('panel.discard')}</button> : null}
+            onClick={() => { setDraft({}); setDraftName(undefined); setSaveError(null) }}>{t('panel.discard')}</button> : null}
         </div>
       </div> : null}
-      {overview.canManage ? <SignatureFieldsManager fields={overview.fields} /> : null}
+      {!target && overview.canManage ? <SignatureFieldsManager fields={overview.fields} /> : null}
     </div>
   )
 }
 
-/** The single company signature and the address default are saved together. */
+const SignatureLibrary = ({ overview, catalog }: { overview: SignatureOverview; catalog: SignatureCatalog }) => {
+  const { t } = useTranslation('emailSignatures')
+  const remove = useDeleteNamedSignature()
+  const [active, setActive] = useState('')
+  const [removing, setRemoving] = useState<NamedSignature | null>(null)
+  const [removeError, setRemoveError] = useState<string | null>(null)
+  const template = catalog.templates.find(({ id }) => id === active)
+  const creating = active === 'organization' || active === 'team'
+  const target: EditorTarget | undefined = creating ? { scope: active } : template
+  const canManage = target?.scope === 'team' ? catalog.canManageTeam : catalog.canManageOrganization
+
+  return (
+    <div className="grid min-w-0 gap-6">
+      <label className="grid gap-1">
+        <span className="form-field-label">{t('library.title')}</span>
+        <select className="admin-input" value={target ? active : ''} onChange={(event) => {
+          setActive(event.currentTarget.value)
+          setRemoveError(null)
+        }}>
+          <option value="">{t('library.default')}</option>
+          {(['organization', 'team'] as const).map((scope) => {
+            const templates = catalog.templates.filter((entry) => entry.scope === scope)
+            const mayCreate = scope === 'team' ? catalog.canManageTeam : catalog.canManageOrganization
+            return templates.length || mayCreate ? (
+              <optgroup key={scope} label={t(`library.${scope}`)}>
+                {templates.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                {mayCreate ? <option value={scope}>{t('library.add')}</option> : null}
+              </optgroup>
+            ) : null
+          })}
+        </select>
+      </label>
+      <SignatureForm key={target ? active : ''} target={target} onSaved={setActive}
+        overview={{ ...overview, canManage, images: target ? catalog.images : overview.images }} />
+      <FormError>{removeError}</FormError>
+      {template && canManage ? (
+        <button className="admin-button admin-button-secondary justify-self-start" type="button"
+          disabled={remove.isPending} onClick={() => { setRemoveError(null); setRemoving(template) }}>
+          {t('library.delete')}
+        </button>
+      ) : null}
+      <ConfirmDialog open={Boolean(removing)} title={t('library.deleteTitle', { name: removing?.name })}
+        body={t('library.deleteBody')} cancelLabel={t('fields.removeCancel')} confirmLabel={t('library.delete')}
+        destructive onCancel={() => setRemoving(null)} onConfirm={() => {
+          if (removing) remove.mutate(removing.id, {
+            onSuccess: () => setActive((current) => current === removing.id ? '' : current),
+            onError: (cause) => setRemoveError(formErrorMessage(cause, t('library.deleteError'))),
+          })
+          setRemoving(null)
+        }} />
+    </div>
+  )
+}
+
 export const CompanySignaturePanel = () => {
   const { t } = useTranslation('emailSignatures')
+  const { me } = useAuthSession()
   const overview = useSignatureOverview()
+  const catalog = useSignatureCatalog()
   return <QueryState errorLabel={t('panel.loadError')} loadingLabel={t('panel.loading')} query={overview}>
-    {() => overview.data ? <SignatureForm overview={overview.data} /> : null}
+    {() => overview.data ? (
+      <QueryState errorLabel={t('panel.loadError')} loadingLabel={t('panel.loading')} query={catalog}>
+        {() => catalog.data && overview.data ? <SignatureLibrary key={me?.context.teamId}
+          overview={overview.data} catalog={catalog.data} /> : null}
+      </QueryState>
+    ) : null}
   </QueryState>
 }

@@ -253,8 +253,8 @@ const run = async () => {
           await page.getByRole('menuitemradio', { name: 'No action' }).waitFor()
           await page.goto(`${adminUrl}/admin/email-addresses?tab=signature`)
           await gmail.waitFor()
-          assert(await page.getByRole('tab', { name: 'Company signature' }).count() === 0,
-            'A member could open the company signature')
+          assert(await page.getByRole('tab', { name: 'Email signatures' }).count() === 0,
+            'A member could open signature management')
           await page.goto(`${adminUrl}/admin/email-addresses/new`)
           await page.getByText('Only organisation owners and admins can add team email addresses.').waitFor()
           assert(await page.getByRole('dialog', { name: 'Connect email' }).count() === 0,

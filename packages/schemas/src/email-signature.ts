@@ -90,6 +90,43 @@ export type SignatureTemplate = z.infer<typeof SignatureTemplateSchema>
 export const hasSignatureContent = ({ bodyMarkdown, design }: Pick<SignatureTemplate, 'bodyMarkdown' | 'design'>) =>
   Boolean(bodyMarkdown.trim() || design?.logo || design?.banner || design?.smallPrint.trim())
 
+const SignatureImagesSchema = z.array(z.object({
+  attachmentId: z.string().uuid(),
+  imageId: z.string().uuid(),
+  publicUrl: z.string().url().optional(),
+  width: z.number().int().positive().nullable(),
+  height: z.number().int().positive().nullable(),
+}).strict())
+
+export const SignatureScopeSchema = z.enum(['organization', 'team'])
+export const NamedSignatureBodySchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  bodyMarkdown: z.string().max(20000),
+  design: SignatureDesignSchema.nullable(),
+}).strict().refine(hasSignatureContent, { message: 'Add signature text or a picture.' })
+export const CreateNamedSignatureBodySchema = z.object({
+  scope: SignatureScopeSchema,
+  template: NamedSignatureBodySchema,
+}).strict()
+export type NamedSignatureBody = z.infer<typeof NamedSignatureBodySchema>
+
+export const NamedSignatureSchema = SignatureTemplateSchema.omit({ applyToAll: true }).extend({
+  id: z.string().uuid(),
+  name: z.string(),
+  scope: SignatureScopeSchema,
+}).strict()
+export type NamedSignature = z.infer<typeof NamedSignatureSchema>
+
+export const SignatureChoiceSchema = z.object({ signatureId: z.string().uuid().nullable() }).strict()
+export const SignatureCatalogSchema = SignatureChoiceSchema.extend({
+  canManageOrganization: z.boolean(),
+  canManageTeam: z.boolean(),
+  canChoose: z.boolean(),
+  templates: z.array(NamedSignatureSchema),
+  images: SignatureImagesSchema,
+}).strict()
+export type SignatureCatalog = z.infer<typeof SignatureCatalogSchema>
+
 /** GET /api/email-signature — readable by every signed-in member of the organisation. */
 export const SignatureOverviewSchema = z
   .object({
@@ -101,13 +138,7 @@ export const SignatureOverviewSchema = z
       addresses: z.number().int().nonnegative(),
       signing: z.number().int().nonnegative(),
     }).strict().nullable(),
-    images: z.array(z.object({
-      attachmentId: z.string().uuid(),
-      imageId: z.string().uuid(),
-      publicUrl: z.string().url().optional(),
-      width: z.number().int().positive().nullable(),
-      height: z.number().int().positive().nullable(),
-    }).strict()).optional(),
+    images: SignatureImagesSchema.optional(),
   })
   .strict()
 export type SignatureOverview = z.infer<typeof SignatureOverviewSchema>

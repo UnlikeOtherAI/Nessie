@@ -1,4 +1,21 @@
 {
+  "library": {
+    "title": "Firme email",
+    "default": "Firma aziendale predefinita",
+    "organization": "Firme dell’organizzazione",
+    "team": "Firme del team",
+    "add": "Aggiungi una firma",
+    "name": "Nome della firma",
+    "myChoice": "La mia firma per questo team",
+    "choiceError": "Impossibile salvare la firma scelta.",
+    "manage": "Gestisci le firme email",
+    "delete": "Elimina firma",
+    "deleteTitle": "Eliminare {{name}}?",
+    "deleteBody": "Chi usa questa firma tornerà a quella aziendale predefinita.",
+    "deleteError": "Impossibile eliminare la firma.",
+    "examplePreview": "Anteprima con dati di esempio",
+    "examplePosition": "Responsabile marketing"
+  },
   "panel": {
     "loading": "Caricamento della firma aziendale…",
     "loadError": "Impossibile caricare la firma aziendale.",

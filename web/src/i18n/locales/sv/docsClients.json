@@ -116,8 +116,9 @@
     ],
     "after": [
       "Om utkastet säger att skickandet delar ett dokument eller en video från <strong>Dokument</strong>, skapar skickandet eller schemaläggningen en länk som vem som helst kan öppna. För att stänga den länken öppnar du <publicDocument>dokumentets delningsinställningar</publicDocument> och stänger av <strong>Vem som helst med länken kan visa</strong>.",
-      "En ägare eller administratör i organisationen ställer in sidfoten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Företagssignatur</strong>. Börja från en design eller använd <strong>Ändra design</strong> och välj sedan layout, logotyp, accentfärg, avdelare, länkad banner och småtryck. Markera en bild i signaturuppgifterna för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>. Slå på <strong>Använd på alla e-postadresser</strong> för att göra den till företagets standard. Varje adress kan göra sitt eget val under <strong>Använd företagets signatur</strong>.",
-      "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>."
+      "En ägare eller administratör i organisationen ställer in sidfoten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Börja från en design eller använd <strong>Ändra design</strong> och välj sedan layout, logotyp, accentfärg, avdelare, länkad banner och småtryck. Markera en bild i signaturuppgifterna för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>. Slå på <strong>Använd på alla e-postadresser</strong> för att göra den till företagets standard. Varje adress kan göra sitt eget val under <strong>Använd företagets signatur</strong>.",
+      "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
+      "Organisationsadministratörer kan lägga till signaturer för alla och teamadministratörer för sitt eget team. Välj din signatur för teamet i din profil eller när du skriver ett mejl."
     ]
   },
   "translate": {
