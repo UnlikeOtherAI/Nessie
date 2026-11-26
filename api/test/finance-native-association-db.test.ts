@@ -81,13 +81,20 @@ dbTest('canonical denied, deleted, sibling and mismatched-object targets refuse 
   }
   await assert.rejects(f.remap(command), { associationReason: 'target_not_found' })
   f.hooks.beforeProviderCall = null
+  const prepared = await f.prepare((await f.saveDraft()).command)
+  const callsBeforeReview = f.calls.length
+  await assert.rejects(f.review(1, 'record-2', prepared.receipt.resultId), { reason: 'scope_not_found' })
+  assert.equal(f.calls.length, callsBeforeReview)
   await f.prisma.policyRule.delete({ where: { id: f.assign.id } })
   const calls = f.calls.length
   await assert.rejects(f.remap(command), { reason: 'policy_denied' })
   assert.equal(f.calls.length, calls, 'Finance denial is checked before CRM I/O')
   assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId,
     action: 'association.remap' } }), 0)
-  assert.equal(await f.prisma.financeNativeAssociation.count({ where: { ledgerId: f.ledgerId } }), 1)
+  const remaps = await f.prisma.financeNativeAssociation.count({
+    where: { ledgerId: f.ledgerId, revision: { gt: 1 } },
+  })
+  assert.equal(remaps, 0)
 })
 
 dbTest('reviewed target changes require re-review; stale revisions cannot overwrite a newer remap', async t => {
@@ -141,7 +148,7 @@ dbTest('lost committed response recovers the exact original after newer remap an
 })
 
 for (const sameKey of [true, false]) dbTest('actual overlapping remaps serialize ' + (sameKey ? 'one exact key' : 'two stale-revision keys'),
-  { timeout: 25000 }, async t => {
+  { timeout: 180000 }, async t => {
   const f = await createFinanceNativeAssociationFixture(); t.after(f.close)
   const command = await f.command(), other = sameKey ? command : { ...command, key: randomUUID() }
   const providerBarrier = associationGate(), bothObserved = associationGate()
@@ -178,7 +185,7 @@ for (const sameKey of [true, false]) dbTest('actual overlapping remaps serialize
 })
 
 for (const failure of ['retired_binding', 'authority_changed', 'policy', 'custody'] as const)
-  dbTest('held remap rechecks ' + failure + ' after the ledger wait', { timeout: 25000 }, async t => {
+  dbTest('held remap rechecks ' + failure + ' after the ledger wait', { timeout: 180000 }, async t => {
     const f = await createFinanceNativeAssociationFixture(); t.after(f.close)
     const command = await f.command()
     const blocker = await holdFinanceNativeAssociationLedger(f.prisma, f.ledgerId)

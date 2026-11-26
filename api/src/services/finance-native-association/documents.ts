@@ -11,10 +11,11 @@ export const readFinanceNativeAssociationState = async (db: PrismaClient | Prism
   if (query.target.organizationId !== scope.organizationId || query.target.teamId !== scope.teamId)
     return refuse('target_not_found')
   const ledger = await db.financeNativeLedger.findFirst({
-    where: { id: query.ledgerId, ...scope }, select: { id: true },
+    where: { id: query.ledgerId, organizationId: scope.organizationId, teamId: scope.teamId }, select: { id: true },
   })
   if (!ledger) throw new FinanceNativeCoreError('scope_not_found')
-  const row = await db.financeNativeDocument.findFirst({ where: { ledgerId: query.ledgerId, id: query.documentId },
+  const row = await db.financeNativeDocument.findFirst({ where: { ledgerId: query.ledgerId,
+    id: query.documentId, legalFinalization: { isNot: null } },
     select: { id: true, kind: true, issuerId: true, issuerVersion: true, economicDebtor: true, evidenceHash: true,
       associations: { where: { ledgerId: query.ledgerId }, orderBy: { revision: 'desc' }, take: 1 } } })
   if (!row) throw new FinanceNativeCoreError('scope_not_found')

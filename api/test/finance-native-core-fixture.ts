@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
-import { financeFixtureFiles } from './finance-native-fixture-files.js'
+import { financeFixtureFiles, financeFixtureLifecycle } from './finance-native-fixture-files.js'
 import { finalizeFixtureInvoice } from './finance-native-custody.fixture.js'
-import { financeDocumentLifecycleFor } from '../src/services/finance-native-legal/lifecycle.js'
 import { prepareNumberedFinanceCredit } from '../src/services/finance-native-credit/index.js'
 import { randomUUID } from 'node:crypto'
 import { persistNumberedFinanceInvoice } from '../src/services/finance-native-issue/document.js'
@@ -94,7 +93,7 @@ export const createFinanceNativeCoreFixture = async (country: 'GB' | 'CZ' = 'GB'
     } }
   const fixtureFiles = await financeFixtureFiles(f.prisma)
   const { files } = fixtureFiles
-  const lifecycle = financeDocumentLifecycleFor(f.serviceDeps, files)
+  const lifecycle = financeFixtureLifecycle(f.serviceDeps, files)
   const prepare = (input: unknown) => prepareNumberedFinanceInvoice(
     f.prisma, actor, input, { crm: f.serviceDeps, files })
   const finalized = async (kind: 'invoice' | 'credit', input: unknown) => {
