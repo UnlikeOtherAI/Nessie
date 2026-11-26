@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
+import { financeFixtureFiles } from './finance-native-fixture-files.js'
+import { finalizeFixtureInvoice } from './finance-native-custody.fixture.js'
+import { financeDocumentLifecycleFor } from '../src/services/finance-native-legal/lifecycle.js'
+import { prepareNumberedFinanceCredit } from '../src/services/finance-native-credit/index.js'
 import { randomUUID } from 'node:crypto'
-import type { Prisma } from '@prisma/client'
+import { persistNumberedFinanceInvoice } from '../src/services/finance-native-issue/document.js'
+import { prepareNumberedFinanceInvoice } from '../src/services/finance-native-issue/index.js'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { FINANCE_NATIVE_ISSUER_RULESETS, FINANCE_NATIVE_NUMBERING_POLICY,
   type FinanceNativeCommercialFacts } from '@nessie/schemas/finance-native-rules'
@@ -8,9 +13,8 @@ import { FinanceNativeIssuerCommercialProfileSchema, FinanceNativeInvoiceCommitS
 import { createFinanceDraftFixture, draftEntered } from './finance-drafts-fixture.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import type { FinanceNativeRequirement } from '../src/services/finance-native-access.js'
-import { configureFinanceNativeIssuer, createFinanceNativeSeries, executeFinanceNativeMutation,
-  financeNativeRuleContext, prepareFinanceNativeIssueEvidence,
-  persistFinanceNativeDocumentEvidence } from '../src/services/finance-native-core/index.js'
+import { configureFinanceNativeIssuer, createFinanceNativeSeries,
+  financeNativeRuleContext, prepareFinanceNativeIssueEvidence } from '../src/services/finance-native-core/index.js'
 
 export const createFinanceNativeCoreFixture = async (country: 'GB' | 'CZ' = 'GB') => {
   const f = await createFinanceDraftFixture()
@@ -70,7 +74,7 @@ export const createFinanceNativeCoreFixture = async (country: 'GB' | 'CZ' = 'GB'
       seriesId: series.seriesId, facts: structuredClone(facts) }, request }
   }
   // A test-only internal writer, not a product handler, source admission or enabled issue capability.
-  const writer = { action: 'invoice.issue' as const, schema: FinanceNativeInvoiceCommitSchema,
+  const writer = { action: 'invoice.prepare' as const, schema: FinanceNativeInvoiceCommitSchema,
     prepare: async (context: Parameters<typeof prepareFinanceNativeIssueEvidence>[0],
       command: ReturnType<typeof FinanceNativeInvoiceCommitSchema.parse>) => {
       const draft = await context.tx.financeDraft.findFirstOrThrow({ where: { id: command.draftId,
@@ -86,34 +90,24 @@ export const createFinanceNativeCoreFixture = async (country: 'GB' | 'CZ' = 'GB'
         calculation: draft.preview, facts: command.facts, numbering: { seriesId: command.seriesId, issuerId,
           policy: series.numberingPolicy } })
       if (evidence.rules.kind !== 'invoice') throw Error('Expected invoice evidence')
-      const input = evidence.rules.input, calculation = input.calculation
-      const policies = { ruleset: rule.reference, tax: rule.taxPolicy, rounding: rule.roundingPolicy,
-        numbering: rule.numberingPolicy, correction: rule.correctionPolicy, retention: rule.retentionPolicy }
-      return { resultId: id, apply: async () => {
-        await context.tx.financeNativeDocument.create({ data: { id, ledgerId, issuerId, issuerVersion: 1,
-          kind: 'invoice', seriesId: command.seriesId, sourceDraftId: command.draftId,
-          sourceDraftRevision: command.expectedDraftRevision, debtorBindingId: f.reference.authorityBindingId,
-          economicDebtor: input.draft.billTo.reference as Prisma.InputJsonValue, issueDate: new Date('2026-11-08T00:00:00Z'),
-          dueDate: new Date('2026-12-08T00:00:00Z'), currency: calculation.currency,
-          netAmount: calculation.netAmount, taxAmount: calculation.taxAmount, grossAmount: calculation.grossAmount,
-          content: input.draft as Prisma.InputJsonValue,
-            calculation: calculation as Prisma.InputJsonValue,
-          policies: policies as Prisma.InputJsonValue, evidenceHash: evidence.evidenceHash,
-            operationId: context.operationId } })
-        for (const line of calculation.lines) {
-          await context.tx.financeNativeDocumentComponent.create({ data: { ledgerId, documentId: id,
-            lineId: line.lineId, kind: 'net', componentId: '', amount: line.netAmount } })
-          for (const tax of line.taxComponents) await context.tx.financeNativeDocumentComponent.create({
-            data: { ledgerId, documentId: id, lineId: line.lineId, kind: 'tax', componentId: tax.componentId, amount: tax.amount } })
-        }
-        await context.tx.financeNativeAssociation.create({ data: { id: randomUUID(), ledgerId, documentId: id,
-          revision: 1, bindingId: f.reference.authorityBindingId,
-            client: input.draft.billTo.reference as Prisma.InputJsonValue,
-          reason: 'Accepted issue association', operationId: context.operationId } })
-        await persistFinanceNativeDocumentEvidence(context, evidence)
-      } }
+      return { resultId: id, apply: () => persistNumberedFinanceInvoice(f.prisma, context, command, evidence) }
     } }
-  const issue = (input: unknown) => executeFinanceNativeMutation(f.prisma, actor, input, writer)
-  return { ...f, actor, ledgerId, issuerId, setup, configuration, facts, commercialProfile,
-    series, grant, configure, initialize, saveDraft, issue, writer }
+  const fixtureFiles = await financeFixtureFiles(f.prisma)
+  const { files } = fixtureFiles
+  const lifecycle = financeDocumentLifecycleFor(f.serviceDeps, files)
+  const prepare = (input: unknown) => prepareNumberedFinanceInvoice(
+    f.prisma, actor, input, { crm: f.serviceDeps, files })
+  const finalized = async (kind: 'invoice' | 'credit', input: unknown) => {
+    const numbered = kind === 'invoice' ? await prepare(input)
+      : await prepareNumberedFinanceCredit(f.prisma, actor, input, { crm: f.serviceDeps, files })
+    return finalizeFixtureInvoice({ files, lifecycle, prisma: f.prisma, actor, ledgerId, kind,
+      documentId: numbered.receipt.resultId })
+  }
+  const close = async () => {
+    try { await f.close() } finally { await fixtureFiles.close() }
+  }
+  return { ...f, close, files, lifecycle, finalized, actor, ledgerId, issuerId, setup, configuration, facts,
+    commercialProfile,
+    series, grant, configure, initialize, saveDraft, prepare,
+    issue: (input: unknown) => finalized('invoice', input), writer }
 }

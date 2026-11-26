@@ -5,7 +5,7 @@ import type { Prisma } from '@prisma/client'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 import { createFinanceNativeIssueFixture, issueGate, waitForIssueBlockers } from './finance-native-issue.fixture.js'
-import { issueFinanceNativeInvoice } from '../src/services/finance-native-issue/index.js'
+import { prepareNumberedFinanceInvoice } from '../src/services/finance-native-issue/index.js'
 import { executeFinanceNativeMutation, recoverFinanceNativeOperation } from '../src/services/finance-native-core/index.js'
 
 const dbTest = financeNamespaceDbAvailable ? test : test.skip
@@ -32,6 +32,28 @@ for (const country of ['GB', 'CZ'] as const)
     assert.deepEqual((await f.prisma.financeDraft.findFirstOrThrow({ where: { id: command.draftId,
       organizationId: f.org.id, teamId: f.team.id } })).content, request.content)
     assert.equal(await f.prisma.financeNativeOperation.count({ where: { ledgerId: f.ledgerId, key: command.key } }), 0)
+    const numbered = await f.prepare(command)
+    assert.equal(numbered.receipt.action, 'invoice.prepare')
+    const row = await f.prisma.financeNativeDocument.findUniqueOrThrow({ where: { id: numbered.receipt.resultId },
+      include: { legalPreparation: true, legalFinalization: true, legalEvidence: true } })
+    assert.equal(row.number, 'I/1')
+    assert.deepEqual(row.legalPreparation?.command, command)
+    assert.equal(row.legalPreparation?.inputHash, numbered.receipt.inputHash)
+    assert.equal(row.legalFinalization, null)
+    assert.ok(row.legalEvidence)
+    assert.deepEqual(await f.prepare(command), { replayed: true, receipt: numbered.receipt })
+    const visible = await f.prisma.$queryRaw<Array<{ id: string }>>`SELECT id FROM finance_native_final_documents
+      WHERE ledger_id=${f.ledgerId}::uuid AND id=${row.id}::uuid`
+    assert.deepEqual(visible, [])
+    // A direct writer cannot materialize an issued obligation from the numbered row.
+    await assert.rejects(f.prisma.$transaction(async tx => {
+      const operation = await tx.financeNativeOperation.create({ data: { id: randomUUID(), ledgerId: f.ledgerId,
+        key: randomUUID(), contractVersion: 1, inputHash: numbered.receipt.inputHash,
+        humanSubject: numbered.receipt.actor.humanSubject, action: 'invoice.issue', resultId: row.id } })
+      await tx.financeNativeEvent.create({ data: { ledgerId: f.ledgerId, operationId: operation.id,
+        sequence: 0n, entityId: row.id, kind: operation.action, effectiveAt: new Date(0) } })
+    }), /P0002|query returned no rows/i)
+    assert.equal(await f.prisma.financeNativeLegalFinalization.count({ where: { documentId: row.id } }), 0)
   })
 
 dbTest('unsupported case and mismatched issuer facts refuse before legal admission without rounding or numbering', async t => {
@@ -119,20 +141,19 @@ dbTest('local binding withdrawal after provider preparation wins across a proven
 dbTest('existing exact key replays before changed draft, missing CRM composition and provider outage', async t => {
   const f = await createFinanceNativeIssueFixture(); t.after(f.close)
   const { command, request } = await f.saveDraft()
-  // Seed only through the existing test-only core writer. This is not product issue acceptance.
-  const original = await f.issue(command)
+  const original = await f.prepare(command)
   await f.drafts.save(f.actor, { ...request, key: randomUUID(), expectedRevision: 1,
     content: { ...request.content, terms: { value: 'New retained intent', source: { kind: 'entered' } } } })
   f.state.mode = 'unavailable'; const calls = f.calls.length
-  const replay = await issueFinanceNativeInvoice(f.prisma, f.actor, command)
+  const replay = await prepareNumberedFinanceInvoice(f.prisma, f.actor, command)
   assert.deepEqual(replay, { receipt: original.receipt, replayed: true })
   assert.equal(f.calls.length, calls, 'replay performs no CRM/provider I/O')
-  await assert.rejects(issueFinanceNativeInvoice(f.prisma, f.actor, { ...command,
+  await assert.rejects(prepareNumberedFinanceInvoice(f.prisma, f.actor, { ...command,
     facts: { ...command.facts, legalHold: false } }), { reason: 'operation_collision' })
   const event = await f.prisma.financeDraftEvent.findFirstOrThrow({ where: { draftId: command.draftId,
     organizationId: f.org.id, teamId: f.team.id, revision: 2 } })
   await assert.rejects(f.issueService.issue(f.actor, { ...command, key: randomUUID(), expectedDraftRevision: 2,
-    expectedDraftHash: event.contentHash }), { issueReason: 'draft_already_issued' })
+    expectedDraftHash: event.contentHash }), { issueReason: 'draft_already_prepared' })
   assert.equal((await f.financialState()).documents, 1)
   assert.equal((await f.financialState()).nextNumber, 2n)
 })
@@ -140,10 +161,10 @@ dbTest('existing exact key replays before changed draft, missing CRM composition
 dbTest('two original-key waiters overlap and recover one unchanged receipt without a source read',
   { timeout: 20000 }, async t => {
     const f = await createFinanceNativeIssueFixture(); t.after(f.close)
-    const { command } = await f.saveDraft(); const original = await f.issue(command)
+    const { command } = await f.saveDraft(); const original = await f.prepare(command)
     const blocker = await f.hold(true); const calls = f.calls.length
-    const one = issueFinanceNativeInvoice(f.prisma, f.actor, command)
-    const two = issueFinanceNativeInvoice(f.prisma, f.actor, command)
+    const one = prepareNumberedFinanceInvoice(f.prisma, f.actor, command)
+    const two = prepareNumberedFinanceInvoice(f.prisma, f.actor, command)
     try { await waitForIssueBlockers(f.prisma, blocker.pid, 2) } finally { await blocker.release() }
     for (const result of await Promise.all([one, two]))
       assert.deepEqual(result, { receipt: original.receipt, replayed: true })
@@ -162,14 +183,14 @@ dbTest('lost committed fixture response remains recoverable; failed output never
     return typeof value === 'function' ? value.bind(target) : value
   } })
   await assert.rejects(executeFinanceNativeMutation(lost, f.actor, command, f.writer), { reason: 'transaction_failed' })
-  const recovered = await issueFinanceNativeInvoice(f.prisma, f.actor, command)
+  const recovered = await prepareNumberedFinanceInvoice(f.prisma, f.actor, command)
   assert.equal(recovered.replayed, true)
   await f.grant({ resourceType: 'finance_invoice', action: 'view' })
   assert.deepEqual((await recoverFinanceNativeOperation(f.prisma, f.actor,
-    { ledgerId: f.ledgerId, key: command.key, action: 'invoice.issue' })).receipt, recovered.receipt)
+    { ledgerId: f.ledgerId, key: command.key, action: 'invoice.prepare' })).receipt, recovered.receipt)
   await f.prisma.uoaAssuranceCredential.update({ where: { id: f.human.identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
-  await assert.rejects(issueFinanceNativeInvoice(f.prisma, f.actor, command), { reason: 'authority_denied' })
+  await assert.rejects(prepareNumberedFinanceInvoice(f.prisma, f.actor, command), { reason: 'authority_denied' })
   assert.equal((await f.financialState()).documents, 1)
   assert.equal((await f.financialState()).nextNumber, 2n)
 })

@@ -4,7 +4,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { z } from 'zod'
 import { FinanceNativeReceiptSchema, type AuthorizedActionContext, type FinanceNativeAction,
   type FinanceNativeAttribution, type FinanceNativeMutationResult } from '@nessie/schemas'
-import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
+import { FinanceNativeInvoicePrepareSchema, FinanceNativeCreditPrepareSchema,
+  FinanceNativeInvoiceFinalizeSchema, FinanceNativeCreditFinalizeSchema } from '@nessie/schemas/finance-native-legal'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   type FinanceNativeRuntime } from '../finance-native-access.js'
 import { financeNativeInputCommitment, freezeFinanceNativeIntent } from './commitment.js'
@@ -64,8 +65,10 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
   const action = writer.action
   const command = writer.schema.parse(input)
   // Validate the action's full strict payload without replacing the writer's already parsed intent.
-  if (action === 'invoice.issue') FinanceNativeInvoiceCommitSchema.parse(command)
-  if (action === 'credit.issue') FinanceNativeCreditCommitSchema.parse(command)
+  if (action === 'invoice.prepare') FinanceNativeInvoicePrepareSchema.parse(command)
+  if (action === 'credit.prepare') FinanceNativeCreditPrepareSchema.parse(command)
+  if (action === 'invoice.issue') FinanceNativeInvoiceFinalizeSchema.parse(command)
+  if (action === 'credit.issue') FinanceNativeCreditFinalizeSchema.parse(command)
   freezeFinanceNativeIntent(command)
   const inputHash = financeNativeInputCommitment(action, command)
   const access = await prepareFinanceNativeAccess(db, source, financeNativeRequirement(action), runtime)
@@ -74,7 +77,7 @@ export const executeFinanceNativeMutation = async <C extends Command>(db: Prisma
   let result: FinanceNativeMutationResult
   try {
     result = await db.$transaction(async tx => {
-      if (action === 'invoice.issue') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
+      if (action === 'invoice.prepare' || action === 'invoice.issue') await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(
         ${'finance-drafts:' + access.organizationId + ':' + access.teamId}::text, 0))`
       if (action === 'issuer.configure') await lockFinanceNativeTeamSetup(tx, access.organizationId, access.teamId)
       await lockFinanceNativeLedger(tx, command.ledgerId)
