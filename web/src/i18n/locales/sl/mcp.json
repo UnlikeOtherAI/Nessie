@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Obsegi in orodja",
-      "intro": "Obsegi so namenoma grobi – obseg, ki ga nihče ne zna razložiti, ga nihče ne nastavi pravilno. Povezava, ki seže v več ekip, jih našteje z <code>nessie_team_list</code>, vsako drugo orodje pa nato imenuje svoj <code>teamId</code>.",
+      "intro": "Dodajte ekipo v Nastavitve → Varnost → Nessie MCP. Vse moje ekipe vključuje tudi ekipe, ki se jim pridružite pozneje. <code>nessie_team_list</code> prikaže ekipe, <code>nessie_team_target</code> pa vrne naslov in <code>teamId</code> izbrane ekipe.",
       "scopeHeader": "Obseg",
       "reachesHeader": "Doseže",
       "rows": {

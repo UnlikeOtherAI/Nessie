@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Fushëveprimet dhe mjetet",
-      "intro": "Fushëveprimet janë të përgjithshme qëllimisht — një fushëveprim që askush nuk mund ta shpjegojë është një fushëveprim që askush nuk e vendos saktë. Një lidhje që arrin më shumë se një ekip i liston me <code>nessie_team_list</code>, dhe çdo mjet tjetër emërton më pas <code>teamId</code> të vet.",
+      "intro": "Shtoni një ekip te Cilësimet → Siguria → Nessie MCP. Të gjitha ekipet e mia përfshin edhe ekipet ku bashkoheni më vonë. <code>nessie_team_list</code> rendit ekipet dhe <code>nessie_team_target</code> jep adresën dhe <code>teamId</code> të ekipit të zgjedhur.",
       "scopeHeader": "Fushëveprimi",
       "reachesHeader": "Arrin",
       "rows": {

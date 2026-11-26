@@ -172,6 +172,7 @@ export const ProgramsSignedInAsYou = ({
 
         {authorizeRequest ? (
           <AuthorizeProgramDialog
+            key={authorizeRequest}
             onClose={() => setAuthorizeRequest(null)}
             requestId={authorizeRequest}
           />

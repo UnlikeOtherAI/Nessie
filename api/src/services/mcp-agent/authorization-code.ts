@@ -1,5 +1,8 @@
+import { isThisResource, mcpResourceTeam } from './resource.js'
+export { isThisResource } from './resource.js'
+import { UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
-import { AgentAccessScope, type AgentOAuthClient, type PrismaClient } from '@prisma/client'
+import { AgentAccessScope, type AgentOAuthClient, type Prisma, type PrismaClient } from '@prisma/client'
 
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
@@ -67,23 +70,6 @@ export const requestedScopesOf = (scope: unknown): AgentAccessScope[] => {
 }
 
 /**
- * Whether an RFC 8707 `resource` names this MCP server, at any of the origins
- * it answers on (`mcpResourceOrigins`). Both the endpoint and the bare origin
- * do; a trailing slash or upper-case host is the same address.
- */
-export const isThisResource = (resource: string, origins: readonly string[]): boolean => {
-  let url: URL
-  try {
-    url = new URL(resource)
-  } catch {
-    return false
-  }
-  if (url.hash || url.search) return false
-  const path = url.pathname.replace(/\/+$/, '')
-  return origins.includes(url.origin) && (path === '' || path === '/mcp')
-}
-
-/**
  * Validate an authorization request whose client and redirect URI are already
  * known to be genuine, and record it for the consent screen.
  *
@@ -145,9 +131,11 @@ export type PendingOAuthAuthorization = {
   id: string
   /** Allowed already, and adding further teams (authorization-teams.ts). */
   inProgress: boolean
+  allTeams: boolean
   /** Where the code goes. The consent screen names its host (MCP spec §Open Redirection). */
   redirectUri: string
   requestedScopes: AgentAccessScope[]
+  resourceTeamId: string | null
 }
 
 /**
@@ -168,7 +156,7 @@ export const loadPendingOAuthAuthorization = async (
       expiresAt: true,
       id: true,
       redirectUri: true,
-      requestedScopes: true,
+      resource: true, allTeams: true, requestedScopes: true,
       status: true,
     },
     where: { grant: 'authorization_code', id: requestId },
@@ -182,6 +170,8 @@ export const loadPendingOAuthAuthorization = async (
     inProgress: request.approvedByUserId !== null,
     redirectUri: request.redirectUri,
     requestedScopes: request.requestedScopes,
+    allTeams: request.allTeams,
+    resourceTeamId: request.resource ? mcpResourceTeam(request.resource) : null,
   }
 }
 
@@ -290,6 +280,13 @@ export const exchangeAuthorizationCode = async (
     && (typeof input.resource !== 'string' || !isThisResource(input.resource, input.resourceOrigins))) {
     return { description: 'resource must name this MCP server.', kind: 'invalid_target' }
   }
+  const resourceTeamId = request.resource ? mcpResourceTeam(request.resource) : null
+  const resourceOrigin = request.resource ? new URL(request.resource).origin
+    : typeof input.resource === 'string' ? new URL(input.resource).origin : null
+  if (typeof input.resource === 'string' && (mcpResourceTeam(input.resource) !== resourceTeamId
+    || new URL(input.resource).origin !== resourceOrigin)) {
+    return { description: 'The requested team must match the authorization request.', kind: 'invalid_target' }
+  }
   if (
     request.status !== 'approved'
     || !request.approvedByUserId
@@ -313,6 +310,7 @@ export const exchangeAuthorizationCode = async (
       if (claimed.count !== 1) return invalid('The authorization code was already used.')
 
       const credential = await mintAgentAccessCredential(tx, {
+        allTeams: request.allTeams, resourceOrigin, resourceTeamId,
         label: request.clientName,
         oauthClientId: input.client.id,
         organizationId: grant.organizationId,
@@ -329,26 +327,7 @@ export const exchangeAuthorizationCode = async (
       })
       // The further teams the approver recorded, each with its own project and
       // UOA identity, become the credential's.
-      const teams = await tx.agentAuthorizationTeam.findMany({ where: { requestId: request.id } })
-      // Each further team holds its own grant, issued from the session recorded in that team.
-      const teamIdentities = await Promise.all(teams.map(async (team) => {
-        const identity = UoaSessionIdentitySchema.safeParse(team.uoaIdentity)
-        if (!grantDeps || !identity.success) return team.uoaIdentity
-        const granted = await issueAgentConnectionGrant(tx, grantDeps, { identity: identity.data,
-          approvalId: request.id, connectionId: credential.credential.id })
-        return granted?.identity ?? team.uoaIdentity
-      }))
-      if (teams.length > 0) {
-        await tx.agentAccessCredentialTeam.createMany({
-          data: teams.map((team, index) => ({
-            credentialId: credential.credential.id,
-            projectId: team.projectId,
-            teamId: team.teamId,
-            ...(teamIdentities[index] === null ? {} : { uoaIdentity: teamIdentities[index] as never }),
-          })),
-          skipDuplicates: true,
-        })
-      }
+      const teams = await copyAuthorizationTeams(tx, request.id, credential.credential.id, grantDeps)
       // The mailboxes the person selected in each of those teams, while each still is what they saw.
       await mintMailboxGrants(tx, {
         credentialId: credential.credential.id,
@@ -359,6 +338,7 @@ export const exchangeAuthorizationCode = async (
       return { credential, kind: 'issued' }
     }, { timeout: 30_000 })
   } catch (error) {
+    if (error instanceof UoaOrgRequestUnavailableError) return { kind: 'temporarily_unavailable', description: 'Retry the token exchange.' }
     if (error instanceof DelegatedCredentialAuthorityError) {
       return error.code === 'UOA_AUTHORIZATION_UNAVAILABLE'
         ? { kind: 'temporarily_unavailable', description: 'UnlikeOtherAI could not verify access. Retry the token exchange.' }
@@ -366,4 +346,34 @@ export const exchangeAuthorizationCode = async (
     }
     throw error
   }
+}
+
+export const copyAuthorizationTeams = async (
+  tx: Prisma.TransactionClient, requestId: string, credentialId: string, grantDeps?: AgentGrantDeps,
+) => {
+  const teams = await tx.agentAuthorizationTeam.findMany({ where: { requestId } })
+  // Each further team holds its own grant, issued from the session recorded in that team.
+  const teamIdentities = await Promise.all(teams.map(async (team) => {
+    const identity = UoaSessionIdentitySchema.safeParse(team.uoaIdentity)
+    if (!grantDeps || !identity.success) return team.uoaIdentity
+    const granted = await issueAgentConnectionGrant(tx, grantDeps, { identity: identity.data,
+      approvalId: requestId, connectionId: credentialId })
+    return granted?.identity ?? team.uoaIdentity
+  }))
+  if (teams.length > 0) {
+    const projects = await tx.project.findMany({ where: { id: { in: teams.map(team => team.projectId) } },
+      select: { organizationId: true }, distinct: ['organizationId'] })
+    await tx.agentAccessCredential.update({ where: { id: credentialId },
+      data: { reachedOrgIds: projects.map(project => project.organizationId) } })
+    await tx.agentAccessCredentialTeam.createMany({
+      data: teams.map((team, index) => ({
+        credentialId,
+        projectId: team.projectId,
+        teamId: team.teamId,
+        ...(teamIdentities[index] === null ? {} : { uoaIdentity: teamIdentities[index] as never }),
+      })),
+      skipDuplicates: true,
+    })
+  }
+  return teams
 }

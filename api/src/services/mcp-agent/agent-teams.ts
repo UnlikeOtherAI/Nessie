@@ -1,10 +1,12 @@
 import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
+import { resolveScopedSetting } from '@nessie/runtime'
 import {
-  AuthorizedActionContextSchema,
+  AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, AuthorizedActionContextSchema,
   type AuthorizedActionContext,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
+import { lookupUoaPublicTeams, UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM } from '../uoa-public-team-lookup.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
@@ -34,15 +36,37 @@ import { replayableUoaIdentity } from './agent-credential.js'
 export type AgentConnectionTeam = {
   /** The team the connection was approved in. */
   home: boolean
+  standing?: boolean
+  publicId?: string
   name: string
   projectId: string
   teamId: string
   uoaIdentity?: UoaSessionIdentity
 }
 
+const teamNames = async (prisma: PrismaClient, ids: string[], organizationId?: string, displayNames = true) => {
+  const rows = await prisma.team.findMany({
+    select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
+    where: { id: { in: ids }, ...(organizationId ? { project: { organizationId } } : {}) },
+  })
+  const names = new Map(rows.map(row => [row.id, row.externalTeamId ?? row.name ?? row.id]))
+  if (!displayNames) return names
+  const bound = rows.filter(row => row.externalOrgId && row.externalTeamId)
+  for (let i = 0; i < bound.length; i += UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM) {
+    const batch = bound.slice(i, i + UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM)
+    const live = await lookupUoaPublicTeams(batch.map(row => row.externalTeamId!))
+    for (const row of batch) {
+      const team = live.get(row.externalTeamId!)
+      if (team && team.orgId === row.externalOrgId) names.set(row.id, team.teamName)
+    }
+  }
+  return names
+}
+
 export const agentConnectionTeams = async (
   prisma: PrismaClient,
   credential: Pick<AgentAccessCredential, 'id' | 'projectId' | 'teamId' | 'uoaIdentity'>,
+  displayNames = true,
 ): Promise<AgentConnectionTeam[]> => {
   const further = await prisma.agentAccessCredentialTeam.findMany({
     orderBy: { createdAt: 'asc' },
@@ -58,16 +82,14 @@ export const agentConnectionTeams = async (
       .filter(({ teamId }) => teamId !== credential.teamId)
       .map((team) => ({ home: false, ...team })),
   ]
-  const names = new Map((await prisma.team.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: listed.map(({ teamId }) => teamId) } },
-  })).map((team) => [team.id, team.name]))
+  const names = await teamNames(prisma, listed.map(team => team.teamId), undefined, displayNames)
   return listed
     // A deleted team has no data left to reach; it drops out of the list.
     .filter(({ teamId }) => names.has(teamId))
     .map(({ uoaIdentity, ...team }) => {
       const identity = replayableUoaIdentity(uoaIdentity)
-      return { ...team, name: names.get(team.teamId)!, ...(identity ? { uoaIdentity: identity } : {}) }
+      return { ...team, name: names.get(team.teamId)!,
+        ...(identity ? { publicId: identity.teamId, uoaIdentity: identity } : {}) }
     })
 }
 
@@ -108,11 +130,7 @@ export const admitAgentTeam = async (
 ): Promise<AgentTeamAdmission> => {
   const { base, team } = input
   const userId = base.actor.actorId
-  const [organization, row, teamMember, projectMember] = await Promise.all([
-    prisma.organization.findUnique({
-      select: { externalOrgId: true },
-      where: { id: base.tenant.organizationId },
-    }),
+  const [row, teamMember, projectMember] = await Promise.all([
     prisma.team.findUnique({
       select: {
         externalOrgId: true,
@@ -124,10 +142,21 @@ export const admitAgentTeam = async (
     prisma.teamMember.findUnique({ where: { teamId_userId: { teamId: team.teamId, userId } } }),
     prisma.projectMember.findUnique({ where: { projectId_userId: { projectId: team.projectId, userId } } }),
   ])
-  if (!row || row.project.deletedAt || row.project.organizationId !== base.tenant.organizationId) {
+  if (!row || row.project.deletedAt) {
     return revoked(team)
   }
 
+  const organizationId = row.project.organizationId
+  const organization = await prisma.organization.findUnique({ select: { externalOrgId: true },
+    where: { id: organizationId } })
+  if (!organization) return revoked(team)
+  const pairing = await resolveScopedSetting(prisma, { organizationId, teamId: team.teamId, userId },
+    AGENT_PAIRING_SETTING_KEY)
+  if (!agentPairingAllowed(pairing.value)) return revoked(team)
+  const credentialId = base.actionContext.agentCredentialId
+  if (credentialId && organizationId !== base.tenant.organizationId && await prisma.agentAccessCredential.count({
+    where: { id: credentialId, blockedOrgIds: { has: organizationId } },
+  })) return revoked(team)
   let roles = base.actor.roles
   let uoaTeamRoles: Record<string, string> | undefined
   if (organization?.externalOrgId || row.externalOrgId || row.externalTeamId) {
@@ -140,7 +169,7 @@ export const admitAgentTeam = async (
     const custody = identity.assuranceCredentialId ? await prisma.uoaAssuranceCredential.findUnique({
       where: { id: identity.assuranceCredentialId }, select: { kind: true } }) : null
     const authorization = custody?.kind === 'agent_grant'
-      ? await grantAuthorization(prisma, { userId, organizationId: base.tenant.organizationId,
+      ? await grantAuthorization(prisma, { userId, organizationId,
         teamId: team.teamId, identity }, grantDeps)
       : await authorize(organization.externalOrgId, identity)
     if (authorization.status === 'unavailable') {
@@ -152,13 +181,19 @@ export const admitAgentTeam = async (
     }
     if (authorization.status !== 'allowed' || !(await admitsUoaSelectedTeam(prisma, {
       externalOrganizationId: organization.externalOrgId,
-      organizationId: base.tenant.organizationId,
+      organizationId,
       teamId: team.teamId,
     }, authorization))) return revoked(team)
     roles = [authorization.role]
     uoaTeamRoles = authorization.teamRoles ?? {}
-  } else if (!teamMember || !projectMember) {
-    return revoked(team)
+  } else {
+    if (!teamMember || !projectMember) return revoked(team)
+    if (!roles?.length || organizationId !== base.tenant.organizationId) {
+      const authority = await readDelegatedCredentialAuthority(prisma, { organizationId, userId,
+        teamId: team.teamId, identity: null })
+      if (authority.status !== 'allowed') return revoked(team)
+      roles = [authority.role]
+    }
   }
 
   // The base context is the approving team's; every team-bound fact in it is
@@ -174,7 +209,7 @@ export const admitAgentTeam = async (
         ...(uoaTeamRoles ? { uoaTeamRoles } : {}),
       },
       actor: { ...base.actor, roles },
-      tenant: { organizationId: base.tenant.organizationId, projectId: team.projectId, teamId: team.teamId },
+      tenant: { organizationId, projectId: team.projectId, teamId: team.teamId },
     }),
     ok: true,
   }
@@ -186,6 +221,7 @@ export type ConnectionTeamName = { id: string; name: string }
 export const connectionTeamNames = async (
   prisma: PrismaClient,
   credentials: Pick<AgentAccessCredential, 'id' | 'teamId'>[],
+  organizationId?: string,
 ): Promise<Map<string, ConnectionTeamName[]>> => {
   const further = await prisma.agentAccessCredentialTeam.findMany({
     orderBy: { createdAt: 'asc' },
@@ -200,10 +236,7 @@ export const connectionTeamNames = async (
     const ids = teamIds.get(row.credentialId)
     if (ids && !ids.includes(row.teamId)) ids.push(row.teamId)
   }
-  const names = new Map((await prisma.team.findMany({
-    select: { id: true, name: true },
-    where: { id: { in: [...new Set([...teamIds.values()].flat())] } },
-  })).map((team) => [team.id, team.name]))
+  const names = await teamNames(prisma, [...new Set([...teamIds.values()].flat())], organizationId)
   return new Map([...teamIds].map(([credentialId, ids]) => [
     credentialId,
     ids.flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)! }] : [])),

@@ -229,9 +229,8 @@ export const verifyMailboxSelections = async (
 }
 
 /** The staging rows for one approval, as `createMany` data. */
-export const stagedMailboxRows = (requestId: string, selections: readonly StagedMailboxSelection[]) =>
+export const mailboxGrantRows = (selections: readonly StagedMailboxSelection[]) =>
   selections.map((selection) => ({
-    requestId,
     teamId: selection.teamId,
     source: selection.source,
     ...(selection.source === 'gmail'
@@ -241,3 +240,6 @@ export const stagedMailboxRows = (requestId: string, selections: readonly Staged
     providerAccountId: selection.providerAccountId,
     sourceRevision: selection.sourceRevision,
   }))
+
+export const stagedMailboxRows = (requestId: string, selections: readonly StagedMailboxSelection[]) =>
+  mailboxGrantRows(selections).map(row => ({ ...row, requestId }))

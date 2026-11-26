@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Ámbitos y herramientas",
-      "intro": "Los ámbitos son deliberadamente gruesos: un ámbito que nadie sabe explicar es un ámbito que nadie configura bien. Una conexión que llega a más de un equipo los enumera con <code>nessie_team_list</code>, y cada una de las demás herramientas nombra después su <code>teamId</code>.",
+      "intro": "En Ajustes → Seguridad → Nessie MCP puedes añadir el equipo actual a una conexión. Todos mis equipos incluye los equipos a los que te unas más adelante. <code>nessie_team_list</code> muestra los equipos conectados y <code>nessie_team_target</code> devuelve la dirección del equipo y el <code>teamId</code> para las llamadas.",
       "scopeHeader": "Ámbito",
       "reachesHeader": "Alcanza",
       "rows": {

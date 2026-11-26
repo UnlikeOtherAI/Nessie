@@ -1,3 +1,4 @@
+import { UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import type { AgentGrantDeps } from './agent-connection-grant.js'
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
@@ -206,7 +207,7 @@ export const redeemDeviceAuthorization = async (
     organizationId: request.approvedOrganizationId, projectId: request.approvedProjectId,
     scopes: request.approvedScopes, teamId: request.approvedTeamId,
     uoaIdentity: request.approvedUoaIdentity, userId: request.approvedByUserId,
-    refreshable: request.refreshTokens,
+    refreshable: request.refreshTokens, allTeams: request.allTeams,
     ...(grantDeps ? { grant: { deps: grantDeps, approvalId: request.id } } : {}) }
   try {
     // A transient authority failure rolls back the claim and keeps this same
@@ -228,6 +229,7 @@ export const redeemDeviceAuthorization = async (
       return { credential, kind: 'issued' as const }
     }, { timeout: 30_000 })
   } catch (error) {
+    if (error instanceof UoaOrgRequestUnavailableError) return { kind: 'authorization_pending' }
     if (error instanceof DelegatedCredentialAuthorityError) {
       return { kind: error.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 'authorization_pending' : 'access_denied' }
     }

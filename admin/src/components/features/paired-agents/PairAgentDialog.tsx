@@ -1,3 +1,6 @@
+import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
+import { activeTeam } from '../../../lib/teams'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -29,6 +32,8 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   const { t } = useTranslation('settings')
   // Held compact (no dash): the input renders the grouping, and the server
   // normalises either shape.
+  const { me } = useAuthSession()
+  const [allTeams, setAllTeams] = useState(false)
   const [code, setCode] = useState('')
   const [decided, setDecided] = useState<'allowed' | 'refused' | null>(null)
   // A failed decision has to be visible: silently leaving a credential live is
@@ -60,6 +65,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   const canReview = complete && Boolean(pending.data) && !pending.isError
 
   const close = () => {
+    setAllTeams(false)
     setCode('')
     setDecided(null)
     setActionError(null)
@@ -71,7 +77,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     setActionError(null)
     decide.mutate(
       {
-        approve,
+        approve, allTeams: approve && allTeams,
         mailboxSelections: approve && granted.includes('mail_read') ? mailboxes : [],
         scopes: approve ? granted : [],
         userCode: code,
@@ -118,6 +124,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
           onChange={(next) => {
             setDecided(null)
             setActionError(null)
+            setAllTeams(false)
             setCode(next)
           }}
           value={code}
@@ -147,6 +154,8 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
         </FormError>
 
         {canReview && pending.data && !decided ? (
+          <>
+          <AuthorizeProgramTeams all={allTeams} currentTeam={activeTeam(me)?.label ?? me?.context.teamId ?? ''} onChange={setAllTeams} />
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
@@ -160,6 +169,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             onGrantedChange={setGranted}
             requested={requested}
           />
+          </>
         ) : null}
 
       </div>

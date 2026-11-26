@@ -3,6 +3,7 @@ import type { AgentAccessScope, AgentOAuthClient, PrismaClient } from '@prisma/c
 import {
   agentAccessExpiry,
   agentCredentialTokenPrefix,
+  connectionAuthorityOptions,
   generateAgentCredentialToken,
   generateAgentRefreshToken,
   hashAgentCredential,
@@ -41,7 +42,7 @@ export const tokenResponse = (minted: MintedAgentCredential): Record<string, unk
 
 export type RefreshResult =
   | { credential: MintedAgentCredential; kind: 'issued' }
-  | { kind: 'invalid_grant' | 'invalid_scope' | 'temporarily_unavailable' }
+  | { kind: 'invalid_target' | 'invalid_grant' | 'invalid_scope' | 'temporarily_unavailable' }
 
 /**
  * Replace a credential's access and refresh tokens.
@@ -53,16 +54,23 @@ export type RefreshResult =
 export const refreshAgentAccessCredential = async (
   prisma: PrismaClient,
   /** `client` for an OAuth client; absent for a refreshing device-grant client. */
-  input: { client?: AgentOAuthClient; refreshToken: string; scope: unknown },
+  input: { client?: AgentOAuthClient; resourceOrigin?: string; resourceTeamId?: string | null;
+    refreshToken: string; scope: unknown },
   authorize = authorizeUoaRequest,
   grantDeps?: AgentGrantDeps,
 ): Promise<RefreshResult> => {
   const presentedHash = hashAgentCredential(input.refreshToken)
   const clientId = input.client?.id ?? null
   const credential = await prisma.agentAccessCredential.findUnique({
-    where: { refreshTokenHash: presentedHash },
+    where: { refreshTokenHash: presentedHash }, include: { _count: { select: { teams: true } } },
   })
-  if (!credential) return answerRetiredRefreshToken(prisma, grantDeps, presentedHash, clientId)
+  const recoverRetired = (db: Parameters<typeof answerRetiredRefreshToken>[0]) =>
+    answerRetiredRefreshToken(db, grantDeps, presentedHash, clientId, input.resourceTeamId, input.resourceOrigin)
+  if (!credential) return recoverRetired(prisma)
+  if (credential.resourceOrigin && input.resourceOrigin && credential.resourceOrigin !== input.resourceOrigin) {
+    return { kind: 'invalid_target' }
+  }
+  if (input.resourceTeamId !== undefined && (credential.resourceTeamId ?? null) !== input.resourceTeamId) return { kind: 'invalid_target' }
   if (credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
   if (credential.revokedAt || credential.expiresAt.getTime() <= Date.now()) {
     return { kind: 'invalid_grant' }
@@ -76,6 +84,7 @@ export const refreshAgentAccessCredential = async (
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
+    ...connectionAuthorityOptions(prisma, credential),
     ...(grantDeps ? { grant: { deps: grantDeps, touch: true } } : {}),
   }, authorize)
   if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
@@ -101,7 +110,7 @@ export const refreshAgentAccessCredential = async (
       },
       where: { id: credential.id, refreshTokenHash: presentedHash, revokedAt: null },
     })
-    if (rotated.count !== 1) return answerRetiredRefreshToken(tx, grantDeps, presentedHash, clientId)
+    if (rotated.count !== 1) return recoverRetired(tx)
     await tx.agentRefreshTokenRetirement.create({ data: { hash: presentedHash, credentialId: credential.id,
       ...sealSuccessor(grantDeps, { token, refreshToken }) } })
     return {

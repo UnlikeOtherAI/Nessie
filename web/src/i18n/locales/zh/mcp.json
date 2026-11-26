@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "范围与工具",
-      "intro": "范围刻意设计得较为粗略——一个无人能够解释的范围，也就无人能够正确设置。连接若可触及多个团队，会通过 <code>nessie_team_list</code> 列出它们，之后的每个其他工具都会指明其 <code>teamId</code>。",
+      "intro": "在“设置 → 安全 → Nessie MCP”中添加团队。“我的所有团队”也包括以后加入的团队。 使用<code>nessie_team_list</code>查看团队列表，使用<code>nessie_team_target</code>获取所选团队的地址和<code>teamId</code>。",
       "scopeHeader": "范围",
       "reachesHeader": "可触及",
       "rows": {

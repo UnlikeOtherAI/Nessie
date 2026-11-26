@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Périmètres et outils",
-      "intro": "Les périmètres sont volontairement grossiers — un périmètre que personne ne sait expliquer est un périmètre que personne ne règle correctement. Une connexion qui atteint plusieurs équipes les liste avec <code>nessie_team_list</code>, et chaque autre outil nomme alors son <code>teamId</code>.",
+      "intro": "Dans Paramètres → Sécurité → Nessie MCP, vous pouvez ajouter l’équipe actuelle à une connexion. Toutes mes équipes inclut les équipes que vous rejoindrez plus tard. <code>nessie_team_list</code> liste les équipes connectées. <code>nessie_team_target</code> fournit l’adresse de l’équipe et le <code>teamId</code> à utiliser.",
       "scopeHeader": "Périmètre",
       "reachesHeader": "Atteint",
       "rows": {

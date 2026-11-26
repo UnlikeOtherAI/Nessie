@@ -12,7 +12,7 @@ https://nessie.works/mcp
 ```
 
 `https://api.nessie.works/mcp` is the same server at its API origin, which is
-what Settings › Security › Programs shows and what the discovery documents and
+what Settings › Security › Nessie MCP shows and what the discovery documents and
 directory listings name; either works. The short address is proxied to the
 API, which names it back as the resource, so a client given it signs in
 normally ([paired agents](standards/paired-agents.md) → "Discovery"). A
@@ -20,22 +20,24 @@ self-hosted deployment's address is its own API origin's `/mcp`.
 
 Every client below signs in the same way. It opens Nessie in your browser, you
 see **Connect a program** on your Security page (Settings › Security ›
-Programs), you choose what it may do, and you press **Allow**. The program is
-then listed under Programs, where you can open it and revoke it at any time.
+Nessie MCP), you choose what it may do, and you press **Allow**. The program is
+then listed under Nessie MCP, where you can open it and revoke it at any time.
 
 The authorization server behind this is described in
 [the paired-agents standard](standards/paired-agents.md) → "Two ways in, one
 decision". This page is only about connecting.
 
+When adding a team, a program with **Read selected mailboxes** can also be given specific mailboxes in that team. Leave them unticked to add the team without mail. With **All my teams**, use **Approve separately** in that team's program details when it needs its own sign-in or mailbox consent.
+
+Existing connections from before team consent was introduced need to pair again. Start from your program to review the new team choice.
+
 ## Before you connect
 
-- **Choose its teams.** A connection always works in the team you are in
-  when you press Allow. The screen also lists your other teams in the same
-  organisation; tick the ones it should reach too. After Allow, Nessie opens
-  each of them in turn to add it — you will see it switch — then returns you
-  to the team you started in and sends you back to the program. If a team
-  needs you to sign in to it again, you can carry on without it. A team in a
-  different organisation needs its own connection.
+- **Choose its teams.** Leave **All my teams** off to connect the current team.
+  Turn it on to include teams you join later. Under Settings → Security →
+  Nessie MCP, open your program to add the current team or enable all teams.
+  Call `nessie_team_list` to list connected teams and `nessie_team_target`
+  with an id for the team endpoint and runner arguments.
 - **Document access needs an SSO sign-in.** On a deployment that signs its
   model calls, granting the document permissions requires that you signed in
   to Nessie through UnlikeOtherAI. The consent screen says so if it applies.
@@ -125,7 +127,7 @@ a program, open it in **Programs** and revoke its credential.
 ### Workspace tools
 
 Start a conversation with something like “List my Nessie projects.” A
-connected app sees six tools. It can use `nessie_tool_section_list` to find
+connected app sees seven tools. It can use `nessie_tool_section_list` to find
 Projects and tickets, then `nessie_tool_section_get` for the
 `nessie_project_list` inputs. It passes that name and its arguments to
 `nessie_tool_run_read`. Changes and deletions use `nessie_tool_run_write`

@@ -318,7 +318,7 @@ dbTest('OAuth requests mail_read on omitted scope, narrows explicit scope, and g
   const homeTokens = await tokensFor(f, [f.shared.id])
   await decideAgentAuthorization(f.prisma, { approve: true, approvedScopes: ['boards_read', 'mail_read'],
     grant: 'authorization_code', mailboxes: await verifyMailboxSelections(f.prisma, home, homeTokens, SECRET),
-    organizationId: f.organization.id, pendingTeams: [{ label: 'Other team', teamRef: f.otherTeam.id }],
+    organizationId: f.organization.id, pendingTeams: [{ organizationRef: f.organization.id, teamRef: f.otherTeam.id }],
     projectId: f.project.id, requestId: omitted.requestId, teamId: f.team.id, userId: f.owner.id })
   const progress = await authorizationTeamsProgress(f.prisma, { requestId: omitted.requestId, userId: f.owner.id })
   assert.equal(progress?.mailRead, true)

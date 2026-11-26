@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Kapsamlar ve araçlar",
-      "intro": "Kapsamlar bilerek kabadır — kimsenin açıklayamadığı bir kapsamı kimse doğru ayarlayamaz. Birden fazla ekibe ulaşan bir bağlantı bunları <code>nessie_team_list</code> ile listeler ve diğer her araç sonra <code>teamId</code>’sini adlandırır.",
+      "intro": "Ayarlar → Güvenlik → Nessie MCP bölümünden ekip ekleyin. Tüm ekiplerim seçeneği sonradan katıldığınız ekipleri de kapsar. <code>nessie_team_list</code> ekipleri listeler. <code>nessie_team_target</code> seçtiğiniz ekibin adresini ve <code>teamId</code> değerini verir.",
       "scopeHeader": "Kapsam",
       "reachesHeader": "Ulaştığı",
       "rows": {

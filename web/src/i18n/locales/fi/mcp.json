@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Laajuudet ja työkalut",
-      "intro": "Laajuudet ovat tarkoituksella karkeita — laajuutta, jota kukaan ei osaa selittää, ei kukaan aseta oikein. Yhteys, joka ulottuu useampaan kuin yhteen tiimiin, listaa ne komennolla <code>nessie_team_list</code>, ja jokainen muu työkalu nimeää sitten <code>teamId</code>-tunnuksensa.",
+      "intro": "Lisää tiimi kohdassa Asetukset → Suojaus → Nessie MCP. Kaikki tiimini sisältää myös tiimit, joihin liityt myöhemmin. <code>nessie_team_list</code> näyttää tiimit. <code>nessie_team_target</code> palauttaa valitun tiimin osoitteen ja tunnisteen <code>teamId</code>.",
       "scopeHeader": "Laajuus",
       "reachesHeader": "Ulottuu",
       "rows": {

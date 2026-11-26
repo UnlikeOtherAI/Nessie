@@ -322,6 +322,9 @@ registration when an authorization server does not advertise them.
 
 ### Several teams on one connection
 
+Removing pre-consent credentials expires their outstanding action requests and retains
+the credential ID on both expired and completed approvals. People reconnect from their program.
+
 The team is the data boundary, and a credential is approved in the team its
 person is standing in. The OAuth consent screen may also let the program into
 this account's other teams of the same organisation. Each further team is
@@ -629,9 +632,9 @@ Nessie calendar tools. Both run in the
 
 ## Tool sections
 
-A connected app sees six tools in `tools/list`.
+A connected app sees seven tools in `tools/list`.
 
-1. Use `nessie_team_list` to find connected teams.
+1. Use `nessie_team_list` to find connected teams and `nessie_team_target` to get a team URL and the arguments to use with a fixed client URL.
 2. Use `nessie_tool_section_list` to find a section and see its tool names and
    titles.
 3. Use `nessie_tool_section_get` with a `section` id or a `tools` list of names.

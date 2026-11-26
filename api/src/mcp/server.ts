@@ -55,6 +55,7 @@ const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
 
 const runTool = async (connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>) => {
   const { teamId, ...toolInput } = input
+  if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
   const selected = selectConnectionTeam(connection.teams, teamId)
   if ('error' in selected) return toolResult(selected, true)
   const resolved = await connection.contextIn(selected.team)
@@ -102,7 +103,7 @@ export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
 ): McpServer => {
-  const multiTeam = connection.teams.length > 1
+  const multiTeam = connection.requireTeamId || connection.teams.length > 1
   const server = new McpServer(
     {
       icons: [...NESSIE_MCP_SERVER.icons].map((icon) => ({ ...icon, sizes: [...icon.sizes] })),
@@ -118,7 +119,7 @@ export const buildNessieMcpServer = (
         'Mail searches live personal and shared mailboxes selected for this program. Clients · Inbox searches customer channel history.',
         'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
         'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',
-        'Use nessie_team_list to find connected teams.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),
+        'Use nessie_team_list to find connected teams and nessie_team_target for a team endpoint.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),
         'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
         'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
         'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
@@ -127,7 +128,8 @@ export const buildNessieMcpServer = (
   )
 
   const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
-  const teamInput = teamIdInput(connection.teams)
+  const teamInput = connection.pathTeamId
+    ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
   const sectionTools = new Map<string, { tool: McpToolDefinition; registered: RegisteredTool }>()
   for (const { tools } of sections) {
     for (const tool of tools) {
@@ -144,8 +146,20 @@ export const buildNessieMcpServer = (
     listed.push({ name: tool.name, registered: registerTool(server, tool, run) })
   }
 
+  listTool({
+    name: 'nessie_team_target', title: 'Target a team', effect: 'read',
+    description: 'Get the MCP endpoint for a connected team. On a client with a fixed URL, use the returned runner arguments.',
+    inputSchema: { teamId: z.string().min(1).max(256).describe('An id from nessie_team_list.') },
+  }, async ({ teamId }) => {
+    const selected = selectConnectionTeam(await connection.listTeams?.() ?? connection.teams, teamId)
+    if ('error' in selected) return toolResult(selected, true)
+    const path = `/mcp/teams/${encodeURIComponent(String(teamId))}`
+    return toolResult({ path, endpoint: `${connection.resourceOrigin ?? ''}${path}`,
+      runnerArguments: { teamId },
+      instructions: 'Send MCP requests to the team endpoint, or include runnerArguments beside name and arguments on this connection.' })
+  })
   const teamList = teamListTool(connection.teams)
-  listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamList.run()))
+  listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await connection.listTeams?.() ?? connection.teams).run()))
   listTool({
     name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read', inputSchema: {},
     description: 'List Nessie tool sections and the names and titles of their tools. Use nessie_tool_section_get for the schemas you need.',
@@ -201,7 +215,11 @@ export const buildNessieMcpServer = (
           error: `Use ${runner} for ${name}.` }, true)
       }
       // Apply the SDK's input parsing to the target before entering the same adapter as a direct call.
-      const args = { ...input.arguments as Record<string, unknown>, ...(multiTeam ? { teamId: input.teamId } : {}) }
+      const args = { ...input.arguments as Record<string, unknown> }
+      if (args.teamId !== undefined && args.teamId !== input.teamId && args.teamId !== connection.pathTeamId) {
+        return toolResult({ code: 'TEAM_TARGET_CONFLICT', error: 'Pass the intended teamId beside name and arguments.' }, true)
+      }
+      if (input.teamId !== undefined) args.teamId = input.teamId
       const parsed = await safeParseAsync(normalizeObjectSchema(registered.inputSchema)!, args)
       if (!parsed.success) {
         throw new McpError(ErrorCode.InvalidParams,

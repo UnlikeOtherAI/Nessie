@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { ConnectedMailAccounts } from '../../src/components/features/connected-mail/ConnectedMailAccounts'
+import { OrganizationProgramsSection } from '../../src/components/features/paired-agents/OrganizationProgramsSection'
 import { MailAiAppsDoorway } from '../../src/components/features/paired-agents/MailAiAppsDoorway'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -42,10 +43,13 @@ const choices = (team: string) => team === SALES ? [
     selectionToken: 'token-support-desk' },
 ]
 
+let allTeams = false
+let supportMailboxes: string[] = []
+const selectedTeams = [{ id: SALES, name: 'Sales' }]
 const credential = (scopes: string[]) => ({
   createdAt: stamp, expiresAt: '2027-02-20T10:00:00Z', id: CREDENTIAL, label: 'Claude', lastUsedAt: stamp,
   revokedAt: params.get('revoked') ? stamp : null, scopes,
-  teams: [{ id: SALES, name: 'Sales' }], tokenPrefix: 'nsa_abcd',
+  allTeams, homeTeamId: SALES, teams: selectedTeams, tokenPrefix: 'nsa_abcd',
 })
 const credentialScopes = ['boards_read', 'clients_read', 'mail_read']
 
@@ -55,7 +59,7 @@ const client = {
     if (path === '/api/mcp/agent-access/authorization/in-progress') return { requestId: null }
     if (path === '/api/mcp/agent-access/credentials') return { credentials: [credential(credentialScopes)] }
     if (path === '/api/mcp/agent-access/org-credentials') {
-      return { credentials: [{ ...credential(credentialScopes), user: { displayName: 'Dana Novak', id: id(9) } }] }
+      return { discoveryComplete: !params.has('incomplete'), credentials: [{ ...credential(credentialScopes), user: { displayName: 'Dana Novak', id: id(9) } }] }
     }
     if (path === '/api/auth/sessions') return []
     if (path === '/api/organizations/current') return { id: ORG, name: 'Northwind', administration: { status: 'allowed' } }
@@ -70,11 +74,13 @@ const client = {
       return { clientName: 'Claude', credentialExpiresAt: '2027-02-20T10:00:00Z', lastsWhileUsed: true,
         redirectHost: 'claude.ai', requestedScopes: ['boards_read', 'clients_read', 'mail_read'],
         ...(inFurtherTeam ? { progress: { homeTeamRefs: [SALES], mailRead: true,
-          recorded: [{ id: SALES, name: 'Sales' }], remaining: [{ label: 'Support desk', teamRef: SUPPORT }] } } : {}) }
+          recorded: [{ id: SALES, name: 'Sales' }], remaining: [{ organizationRef: ORG, teamRef: SUPPORT }] } } : {}) }
     }
-    if (path === '/api/mcp/agent-access/mailboxes') return choices(inFurtherTeam ? SUPPORT : SALES)
+    if (path === '/api/mcp/agent-access/mailboxes') return choices(inFurtherTeam || params.has('addTeam') ? SUPPORT : SALES)
     if (path === `/api/mcp/agent-access/credentials/${CREDENTIAL}/mailboxes`) {
-      return choices(SALES).map(({ selectionToken: _token, ...mailbox }) => mailbox)
+      const granted = params.has('addTeam') ? choices(SUPPORT).filter(row => supportMailboxes.includes(row.selectionToken))
+        : choices(SALES)
+      return granted.map(({ selectionToken: _token, ...mailbox }) => mailbox)
     }
     if (path === '/api/mail/accounts') return [
       { address: 'dana@northwind.example', canCompose: true, canRead: true, canSend: true, id: id(11),
@@ -84,6 +90,12 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ body, method: 'POST', path })
+    if (path === `/api/mcp/agent-access/credentials/${CREDENTIAL}/teams`) {
+      if (Array.isArray(body.mailboxSelections)) supportMailboxes = body.mailboxSelections.filter((value): value is string => typeof value === 'string')
+      if (body.mode === 'all') allTeams = true
+      if (body.mode === 'current') selectedTeams.push({ id: SUPPORT, name: 'Support desk' })
+      return { updated: true }
+    }
     const back = '/e2e/mail-programs/index.html?surface=returned'
     if (path === '/api/mcp/agent-access/decide') return { approved: body.approve }
     if (path === '/api/mcp/agent-access/authorization/decide') return { approved: true, redirectTo: back, remaining: [] }
@@ -96,7 +108,7 @@ const client = {
 const team = (teamId: string, teamName: string) => ({ teamId, teamName })
 const me = {
   auth: { providerType: 'local-bootstrap' },
-  context: { organizationId: ORG, projectId: PROJECT, teamId: inFurtherTeam ? SUPPORT : SALES },
+  context: { organizationId: ORG, projectId: PROJECT, teamId: inFurtherTeam || params.has('addTeam') ? SUPPORT : SALES },
   memberships: [{ organizationId: ORG, organizationName: 'Northwind', projects: [{ projectId: PROJECT,
     projectName: 'Northwind', teams: [team(SALES, 'Sales'), team(SUPPORT, 'Support desk')] }] }],
   user: { displayName: 'Dana Novak', id: id(9), roleIds: ['owner'], superAdmin: false },
@@ -121,6 +133,7 @@ const Probe = () => {
 
 const entry = {
   credential: `/settings/security/programs/${CREDENTIAL}`,
+  'org-list': '/admin/security/programs',
   'org-credential': `/admin/security/programs/${CREDENTIAL}`,
   device: '/settings/security?tab=programs&code=MAIL2345',
   mail: '/mail',
@@ -135,6 +148,7 @@ const Surface = () => {
     <Routes>
       <Route element={<SecurityPage />} path="/settings/security" />
       <Route element={<PairedAgentDetailPage />} path="/settings/security/programs/:credentialId" />
+      <Route element={<OrganizationProgramsSection />} path="/admin/security/programs" />
       <Route element={<OrganizationPairedAgentDetailPage />} path="/admin/security/programs/:credentialId" />
       <Route element={<ConnectedMailAccounts />} path="/mail" />
       <Route element={<p className="p-6">Programs</p>} path="*" />

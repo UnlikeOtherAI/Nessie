@@ -15,17 +15,21 @@ import { activeTeam, teamsFromMe, type Team } from '../../../lib/teams'
  */
 
 /** The teams the approval screen offers beside the current one: this account's, in this organisation. */
-export const otherTeamsInOrganization = (me: MeResponse | null): Team[] => {
+export const otherAccessibleTeams = (me: MeResponse | null): Team[] => {
   const current = activeTeam(me)
   if (!current) return []
   const seen = new Set([current.teamId])
   // A local team is listed once per project it owns; it is one team here.
   return teamsFromMe(me).filter((team) => {
-    if (team.account || team.organizationId !== current.organizationId || seen.has(team.teamId)) return false
+    if (team.account || seen.has(team.teamId)) return false
     seen.add(team.teamId)
     return true
   })
 }
+
+export const pendingTeamLabel = (me: MeResponse | null, pending: AuthorizationPendingTeam) =>
+  teamsFromMe(me).find(team => team.organizationId === pending.organizationRef
+    && team.teamId === pending.teamRef)?.label ?? pending.teamRef
 
 /** Both ids the session's current team may be known by: the local one and, for UOA, its UOA team. */
 const currentTeamRefs = (me: MeResponse | null): Set<string> =>
@@ -48,10 +52,11 @@ export const nextAuthorizationTeamStep = (input: {
   requestId: string
 }): AuthorizationTeamStep => {
   const here = currentTeamRefs(input.me)
-  if (input.remaining.some((pending) => here.has(pending.teamRef))) return { kind: 'add' }
+  if (input.remaining.some((pending) => here.has(pending.teamRef) && pending.organizationRef === activeTeam(input.me)?.organizationId)) return { kind: 'add' }
   const pending = input.remaining[0]
   if (!pending) return { kind: 'finish' }
-  const team = teamsFromMe(input.me).find((candidate) => !candidate.account && candidate.teamId === pending.teamRef)
+  const team = teamsFromMe(input.me).find((candidate) => !candidate.account
+    && candidate.organizationId === pending.organizationRef && candidate.teamId === pending.teamRef)
   if (!team || input.attempted.has(switchAttemptKey(input.requestId, pending.teamRef))) {
     return { kind: 'blocked', pending }
   }

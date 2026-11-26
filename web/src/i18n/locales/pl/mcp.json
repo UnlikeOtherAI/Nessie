@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Zakresy i narzędzia",
-      "intro": "Zakresy są celowo grube — zakres, którego nikt nie potrafi wyjaśnić, nikt nie ustawi poprawnie. Połączenie sięgające więcej niż jednego zespołu wymienia je przez <code>nessie_team_list</code>, a każde inne narzędzie podaje wtedy swoje <code>teamId</code>.",
+      "intro": "Dodaj zespół w sekcji Ustawienia → Bezpieczeństwo → Nessie MCP. Wszystkie moje zespoły obejmują też te, do których dołączysz później. <code>nessie_team_list</code> wyświetla zespoły, a <code>nessie_team_target</code> zwraca adres i <code>teamId</code> wybranego zespołu.",
       "scopeHeader": "Zakres",
       "reachesHeader": "Sięga do",
       "rows": {

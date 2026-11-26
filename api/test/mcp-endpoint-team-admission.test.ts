@@ -53,6 +53,7 @@ const fixture = async (multipleTeams = false) => {
     executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
+    scopedSetting: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     team: {
       findMany: async () => [{ id: HOME, name: 'Home' }, ...(multipleTeams ? [{ id: OTHER, name: 'Other' }] : [])],
@@ -100,14 +101,14 @@ const fixture = async (multipleTeams = false) => {
       uoaIdentity: identityFor(HOME), scopes } as never
   })
   registerMcpEndpointRoutes(app, {
-    prisma, authorizeUoa, config: { mode: 'local', api: { publicUrl: 'https://nessie.test' } },
+    prisma, authorizeUoa, config: { mode: 'local', api: { publicUrl: 'https://nessie.test', mcpAliasOrigins: [] } },
     isProjectAccessibleToActor: async context => { admitted.push(context); return false },
   } as RouteDeps)
   // MCP owns the raw response lifecycle; exercise real sockets instead of
   // injection sockets that do not implement Node's graceful-close methods.
   const origin = await app.listen({ host: '127.0.0.1', port: 0 })
-  const rpc = async (method: string, params: Record<string, unknown> = {}, id = 2) => {
-    const response = await fetch(`${origin}/mcp`, {
+  const rpc = async (method: string, params: Record<string, unknown> = {}, id = 2, path = '/mcp') => {
+    const response = await fetch(`${origin}${path}`, {
       method: 'POST',
       headers: {
         accept: 'application/json, text/event-stream', 'content-type': 'application/json',
@@ -294,25 +295,25 @@ test('a multi-team MCP call resolves the selected team proof instead of borrowin
   assert.deepEqual(f.admitted[0]!.actionContext.uoaIdentity, identityFor(OTHER))
 })
 
-test('the HTTP endpoint lists six tools and returns selected schemas without entering a team', async t => {
+test('the HTTP endpoint lists discovery and runner tools and returns selected schemas without entering a team', async t => {
   const f = await fixture(true)
   t.after(() => f.app.close())
   const { tools } = await f.rpc('tools/list')
   assert.deepEqual(tools.map((tool: { name: string }) => tool.name), [
-    'nessie_team_list', 'nessie_tool_section_list', 'nessie_tool_section_get',
+    'nessie_team_target', 'nessie_team_list', 'nessie_tool_section_list', 'nessie_tool_section_get',
     'nessie_tool_run_read', 'nessie_tool_run_write', 'nessie_tool_run_delete',
   ])
   const titles = [...nessieMcpTools(), ...tools].map(tool => tool.title)
   assert.ok(titles.every(title => /^[A-Z][^_]{2,59}$/.test(title)))
   assert.equal(new Set(titles).size, titles.length)
-  for (const tool of tools.slice(0, 4)) {
-    assert.match(tool.name, /_(list|get|read)$/)
+  for (const tool of tools.slice(0, 5)) {
+    assert.match(tool.name, /_(list|get|read|target)$/)
     assert.equal(tool.annotations.readOnlyHint, true)
   }
-  assert.equal(tools[4].annotations.readOnlyHint, false)
-  assert.equal(tools[4].annotations.destructiveHint, false)
-  assert.equal(tools[4].annotations.openWorldHint, true)
-  assert.equal(tools[5].annotations.destructiveHint, true)
+  assert.equal(tools[5].annotations.readOnlyHint, false)
+  assert.equal(tools[5].annotations.destructiveHint, false)
+  assert.equal(tools[5].annotations.openWorldHint, true)
+  assert.equal(tools[6].annotations.destructiveHint, true)
 
   const call = (name: string, args: Record<string, unknown>) =>
     f.rpc('tools/call', { name, arguments: args })
@@ -335,7 +336,7 @@ test('the HTTP endpoint lists six tools and returns selected schemas without ent
   assert.ok(boardList.description)
   const validate = validator.getValidator(boardList.inputSchema)
   assert.equal(validate({ projectId: PROJECT, teamId: OTHER }).valid, true)
-  assert.equal(validate({ projectId: PROJECT }).valid, false)
+  assert.equal(validate({ projectId: PROJECT }).valid, true)
   assert.equal(validate({ projectId: 'plain text', teamId: OTHER }).valid, false)
   for (const [args, code] of [
     [{}, 'MCP_TOOL_SELECTION_REQUIRED'],
@@ -356,4 +357,20 @@ test('the HTTP endpoint lists six tools and returns selected schemas without ent
   assert.deepEqual(ran, direct)
   assert.equal(JSON.parse(direct.content[0].text).error, 'Project not found, or not one this account can reach.')
   assert.deepEqual(f.admitted.map(context => context.tenant.teamId), [OTHER, OTHER])
+})
+
+test('a target URL binds direct calls and runners to the selected team', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const target = await f.rpc('tools/call', { name: 'nessie_team_target', arguments: { teamId: OTHER } })
+  const { path } = JSON.parse(target.content[0].text)
+  assert.equal(path, `/mcp/teams/${OTHER}`)
+  const call = (args: Record<string, unknown>) => f.rpc('tools/call', { name: 'nessie_board_list', arguments: args }, 2, path)
+  await call({ projectId: PROJECT })
+  assert.equal(f.admitted.at(-1)?.tenant.teamId, OTHER)
+  const count = f.admitted.length
+  await call({ projectId: PROJECT, teamId: HOME })
+  assert.equal(f.admitted.length, count)
+  f.setCustody('revoked')
+  assert.match(JSON.stringify(await call({ projectId: PROJECT })), /AGENT_TEAM_REVOKED/)
 })

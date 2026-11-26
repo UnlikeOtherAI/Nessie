@@ -32,11 +32,12 @@ import type { RouteDeps } from './types.js'
 const PendingQuerySchema = z.object({ request: z.string().uuid() })
 
 const DecideBodySchema = z.object({
+  allTeams: z.boolean().default(false),
   /** Further teams, as the team picker named them; recorded one switch at a time. */
   additionalTeams: z.array(z.object({
-    label: z.string().trim().min(1).max(200),
+    organizationRef: z.string().trim().min(1).max(200),
     teamRef: z.string().trim().min(1).max(200),
-  })).max(50).default([]),
+  })).default([]),
   approve: z.boolean(),
   /** The approving team's chosen mailboxes, as reviewed selection proofs. */
   mailboxSelections: MailboxSelectionsSchema,
@@ -81,6 +82,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       return reply
     }
     return createApiResponse({
+      resourceTeamId: pending.resourceTeamId, allTeams: pending.allTeams,
       clientName: pending.clientName,
       credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),
       // OAuth clients refresh, so a UOA-bound connection lives on a grant its own use keeps alive.
@@ -117,6 +119,10 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
 
     const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
     if (!tenant) return reply
+    if (body.approve && pending.resourceTeamId && pending.resourceTeamId !== tenant.teamId
+      && pending.resourceTeamId !== actorContext.actionContext.uoaIdentity?.teamId) {
+      return sendApiError(reply, 409, 'OAUTH_TEAM_REQUIRED', 'Switch to the team named by the program and approve again.')
+    }
     const mailboxes = await resolveMailboxSelections(deps, actorContext, {
       approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,
       tokens: body.mailboxSelections,
@@ -126,10 +132,11 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     const outcome = await decideAgentAuthorization(prisma, {
       approve: body.approve,
       approvedScopes: body.scopes,
+      allTeams: !pending.resourceTeamId && body.allTeams,
       grant: 'authorization_code',
       mailboxes,
       organizationId: actorContext.tenant.organizationId,
-      ...(body.approve ? { pendingTeams: body.additionalTeams } : {}),
+      ...(body.approve && !pending.resourceTeamId ? { pendingTeams: body.additionalTeams } : {}),
       projectId: tenant.projectId,
       requestId: pending.id,
       teamId: tenant.teamId,
@@ -198,6 +205,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       reply,
     )
     if (!tenant) return reply
+
     const mailboxes = await resolveMailboxSelections(deps, actorContext, {
       approve: true, approvedScopes: approval.approvedScopes, requestedScopes: approval.requestedScopes,
       tokens: body.mailboxSelections,

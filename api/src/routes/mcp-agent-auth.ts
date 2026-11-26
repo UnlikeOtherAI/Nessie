@@ -4,6 +4,7 @@ import { AgentAccessScope } from '@prisma/client'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
+import { discoverOrgProgramAccess } from '../services/mcp-agent/org-program-access.js'
 import { connectionTeamNames } from '../services/mcp-agent/agent-teams.js'
 import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
 import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
@@ -57,6 +58,7 @@ const DeviceTokenBodySchema = z.union([
 ])
 
 const ApproveBodySchema = z.object({
+  allTeams: z.boolean().default(false),
   approve: z.boolean(),
   /** The approving team's chosen mailboxes, as reviewed selection proofs. */
   mailboxSelections: MailboxSelectionsSchema,
@@ -233,6 +235,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!mailboxes) return reply
 
     const outcome = await decideAgentAuthorization(prisma, {
+      allTeams: body.allTeams,
       approve: body.approve,
       approvedScopes: body.scopes ?? [],
       grant: 'device_code',
@@ -267,6 +270,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     const credentials = await prisma.agentAccessCredential.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
+        allTeams: true, resourceTeamId: true,
         createdAt: true,
         expiresAt: true,
         id: true,
@@ -280,14 +284,14 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       // Their own. An owner-wide view is a separate, deliberate surface — a
       // credential list is a list of live footholds, not general reading.
       where: {
-        organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
       },
     })
 
     const teams = await connectionTeamNames(prisma, credentials)
     return createApiResponse({
-      credentials: credentials.map(({ teamId: _teamId, ...credential }) => ({
+      credentials: credentials.map(({ teamId: homeTeamId, ...credential }) => ({
+        homeTeamId,
         ...credential,
         createdAt: credential.createdAt.toISOString(),
         expiresAt: credential.expiresAt.toISOString(),
@@ -307,22 +311,33 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     // live foothold and not take it back has a report, not a control — and the
     // moment an owner most needs this is the moment the person who paired it is
     // unreachable.
+    const complete = !isAdminActor(actorContext) || await discoverOrgProgramAccess(deps, actorContext, credentialId)
     const reachable = await prisma.agentAccessCredential.findFirst({
-      select: { id: true },
+      select: { id: true, organizationId: true, userId: true },
       where: {
         id: credentialId,
-        organizationId: actorContext.tenant.organizationId,
-        ...(isAdminActor(actorContext) ? {} : { userId: actorContext.actor.actorId }),
+        OR: [{ userId: actorContext.actor.actorId }, ...(isAdminActor(actorContext)
+          ? [{ organizationId: actorContext.tenant.organizationId },
+            { reachedOrgIds: { has: actorContext.tenant.organizationId } }] : [])],
       },
     })
     if (!reachable) {
+      if (!complete) return sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Program access could not be verified. Retry the request.')
       sendApiError(reply, 404, 'AGENT_CREDENTIAL_NOT_FOUND', 'Agent credential not found')
       return reply
     }
 
+    if (reachable.userId !== actorContext.actor.actorId
+      && reachable.organizationId !== actorContext.tenant.organizationId) {
+      const orgId = actorContext.tenant.organizationId
+      const result = await prisma.agentAccessCredential.updateMany({ where: { id: credentialId,
+        NOT: { blockedOrgIds: { has: orgId } } },
+        data: { blockedOrgIds: { push: orgId } } })
+      return createApiResponse({ revoked: result.count > 0 })
+    }
     const revoked = await revokeAgentAccessCredential(prisma, {
       credentialId,
-      organizationId: actorContext.tenant.organizationId,
+      organizationId: reachable.organizationId,
     })
     if (revoked) await endAgentCredentialGrants(prisma, agentGrantDeps(deps), [credentialId])
     return createApiResponse({ revoked })
@@ -344,10 +359,12 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireOrgAdmin(actorContext, reply)) return reply
+    const discoveryComplete = await discoverOrgProgramAccess(deps, actorContext)
 
     const credentials = await prisma.agentAccessCredential.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
+        allTeams: true,
         createdAt: true,
         expiresAt: true,
         id: true,
@@ -356,25 +373,23 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         revokedAt: true,
         scopes: true,
         teamId: true,
-        // Name and id, never email.
-        //
-        // `User.displayName` is a documented non-authoritative mirror, re-synced
-        // from the provider's claims at login, team switch and refresh, and
-        // every comparable surface renders it from the local row. `User.email`
-        // is not that: nothing re-syncs it after the row is created, so it is a
-        // first-login snapshot that silently goes stale when somebody changes
-        // their address at UOA. Rendering it here would put a wrong address on
-        // the one screen used to decide whether to end a live acts-as-them
-        // credential, while the Members page beside it showed the right one.
-        // The id is the join key for a client that wants the live roster.
-        user: { select: { displayName: true, id: true } },
+        userId: true,
       },
-      where: { organizationId: actorContext.tenant.organizationId },
+      where: { OR: [{ organizationId: actorContext.tenant.organizationId },
+        { reachedOrgIds: { has: actorContext.tenant.organizationId },
+          NOT: { blockedOrgIds: { has: actorContext.tenant.organizationId } } }] },
     })
 
-    const teams = await connectionTeamNames(prisma, credentials)
+    const teams = await connectionTeamNames(prisma, credentials, actorContext.tenant.organizationId)
+    const names = actorContext.tenant.teamId && credentials.length
+      ? await deps.personDisplays.resolve(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId, identity: actorContext.actionContext.uoaIdentity,
+        userIds: [...new Set(credentials.map(credential => credential.userId))] }) : []
+    const people = new Map(names.map(person => [person.userId, person.displayName]))
     return createApiResponse({
+      discoveryComplete,
       credentials: credentials.map((credential) => ({
+        allTeams: credential.allTeams,
         createdAt: credential.createdAt.toISOString(),
         expiresAt: credential.expiresAt.toISOString(),
         id: credential.id,
@@ -384,8 +399,8 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         scopes: credential.scopes,
         teams: teams.get(credential.id) ?? [],
         user: {
-          displayName: credential.user.displayName,
-          id: credential.user.id,
+          displayName: people.get(credential.userId) ?? credential.userId,
+          id: credential.userId,
         },
       })),
     })

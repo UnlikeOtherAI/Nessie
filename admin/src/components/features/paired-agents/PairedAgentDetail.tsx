@@ -1,7 +1,15 @@
+import { useState } from 'react'
+import { useExpandProgramTeams } from '../../../facades/agent-access/hooks'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { activeTeam } from '../../../lib/teams'
+import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
+import { FormError } from '../../shared/FormActions'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Card } from '../../shared/Card'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { useTranslation } from 'react-i18next'
+import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { CredentialMailboxes } from './CredentialMailboxes'
 import type { PairedAgentRow } from './PairedAgentsTable'
 import {
@@ -28,6 +36,15 @@ type PairedAgentDetailProps = {
  */
 export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedAgentDetailProps) => {
   const { i18n, t } = useTranslation('settings')
+  const { me } = useAuthSession()
+  const expand = useExpandProgramTeams()
+  const [all, setAll] = useState(false)
+  const currentId = me?.context.teamId
+  const selectionKey = credential.id + ':' + currentId
+  const [mailboxes, setMailboxes] = useMailboxSelection(selectionKey)
+  const currentName = activeTeam(me)?.label ?? currentId ?? ''
+  const home = currentId === credential.homeTeamId
+  const connected = credential.teams?.some(team => team.id === currentId)
   const lifecycle = credentialLifecycle(credential)
 
   return (
@@ -70,6 +87,24 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
         </div>
       </Card>
 
+      {ownCredential && !credential.resourceTeamId && lifecycle === 'active' && currentId ? <Card as="section">
+        <SectionLabel>{t('pairedAgents.teamsTitle')}</SectionLabel>
+        {credential.allTeams ? <p>{t('pairedAgents.allTeamsWarning')}</p> : <>
+          <p>{t('pairedAgents.manageTeams')}</p>
+          {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName}
+            selectedSummary={credential.teams?.map(team => team.name).join(', ')} onChange={setAll} /> : null}
+        </>}
+        {!connected && credential.scopes.includes('mail_read') ? <MailboxChoices onSelectedChange={setMailboxes}
+          selected={mailboxes} requestKey={selectionKey} /> : null}
+        {(!credential.allTeams && home && all) || !connected ? <button className="admin-button admin-button-primary"
+          disabled={expand.isPending} onClick={() => expand.mutate({
+            credentialId: credential.id, teamId: currentId, mode: !credential.allTeams && home && all ? 'all' : 'current',
+            ...(!connected && mailboxes.length ? { mailboxSelections: mailboxes } : {}),
+          })} type="button">{credential.allTeams ? t('pairedAgents.approveTeamSeparately', { team: currentName })
+            : all && home ? t('pairedAgents.enableAllTeams') : t('pairedAgents.addTeam', { team: currentName })}</button> : null}
+        {expand.error ? <FormError>{formErrorMessage(expand.error, t('pairedAgents.decisionFailed'))}</FormError> : null}
+      </Card> : null}
+
       {ownCredential && credential.scopes.includes('mail_read') ? (
         <CredentialMailboxes active={lifecycle === 'active'} credentialId={credential.id} />
       ) : null}
@@ -82,7 +117,8 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
               ...(credential.user
                 ? [{ label: t('pairedAgents.worksAsLabel'), value: credential.user.displayName }]
                 : [{ label: t('pairedAgents.worksAsLabel'), value: t('pairedAgents.you') }]),
-              ...(credential.teams?.length
+              ...(credential.allTeams && !ownCredential ? [{ label: t('pairedAgents.teamsTitle'), value: t('pairedAgents.allTeams') }] : []),
+              ...(!credential.allTeams && credential.teams?.length
                 ? [{ label: t('pairedAgents.teamsTitle'), value: credential.teams.map((team) => team.name).join(', ') }]
                 : []),
               { label: t('pairedAgents.pairedOn'), value: formatCredentialDate(credential.createdAt, i18n.language) },

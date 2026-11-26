@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Scopes and tools",
-      "intro": "Scopes are coarse on purpose — a scope nobody can explain is a scope nobody sets correctly. A connection that reaches more than one team lists them with <code>nessie_team_list</code>, and every other tool then names its <code>teamId</code>.",
+      "intro": "Open Settings → Security → Nessie MCP to add the current team to an existing connection. All my teams includes teams you join later. Call <code>nessie_team_list</code> to see your connected teams and <code>nessie_team_target</code> for a team URL or the <code>teamId</code> to pass on a runner call.",
       "scopeHeader": "Scope",
       "reachesHeader": "Reaches",
       "rows": {

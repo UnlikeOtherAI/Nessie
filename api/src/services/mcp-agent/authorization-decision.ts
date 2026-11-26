@@ -41,7 +41,7 @@ export type AuthorizationDecisionOutcome =
   | { kind: 'not_pending' }
 
 /** A further team the approver chose, as the team picker named it. */
-export type PendingTeam = { label: string; teamRef: string }
+export type PendingTeam = { organizationRef: string; teamRef: string }
 
 /** A fresh one-time code and the columns that hold it. */
 export const mintAuthorizationCode = (): {
@@ -68,6 +68,7 @@ export const mintAuthorizationCode = (): {
 export const decideAgentAuthorization = async (
   prisma: PrismaClient,
   input: {
+    allTeams?: boolean
     approve: boolean
     approvedScopes: AgentAccessScope[]
     grant: AgentAuthorizationGrant
@@ -116,6 +117,7 @@ export const decideAgentAuthorization = async (
     const changed = await tx.agentAuthorizationRequest.updateMany({
       data: input.approve
         ? {
+            allTeams: input.allTeams === true,
             approvedAt: new Date(),
             approvedByUserId: input.userId,
             approvedOrganizationId: input.organizationId,

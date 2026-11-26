@@ -95,7 +95,7 @@
     },
     "scopes": {
       "heading": "Darbības jomas un rīki",
-      "intro": "Darbības jomas ir apzināti rupjas — darbības joma, ko neviens nevar izskaidrot, nekad nav pareizi iestatīta. Savienojums, kas sasniedz vairāk nekā vienu komandu, tās uzskaita ar <code>nessie_team_list</code>, un katrs cits rīks tad nosauc savu <code>teamId</code>.",
+      "intro": "Pievienojiet komandu sadaļā Iestatījumi → Drošība → Nessie MCP. Visas manas komandas ietver arī komandas, kurām pievienosities vēlāk. <code>nessie_team_list</code> parāda komandas, bet <code>nessie_team_target</code> atgriež izvēlētās komandas adresi un <code>teamId</code>.",
       "scopeHeader": "Darbības joma",
       "reachesHeader": "Sasniedz",
       "rows": {

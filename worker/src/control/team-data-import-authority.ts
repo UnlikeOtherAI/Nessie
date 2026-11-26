@@ -1,3 +1,4 @@
+import { programMayWriteDocuments } from './program-document-access.js'
 import { isDeepStrictEqual } from 'node:util'
 import type { PrismaClient } from '@prisma/client'
 import { readRunAuthorityOrigin, resolveChannelOwningTeamId } from '@nessie/db'
@@ -84,14 +85,8 @@ export const prepareImportViewer = async (
         throw error
       })
     }
-    if (origin?.actionContext.agentCredentialId) {
-      const credential = await prisma.agentAccessCredential.findFirst({ where: {
-        id: origin.actionContext.agentCredentialId, organizationId, userId: userId ?? '', revokedAt: null,
-        scopes: { has: 'documents_write' }, expiresAt: { gt: new Date() },
-        OR: [{ teamId }, { teams: { some: { teamId } } }],
-      }, select: { tokenVersion: true, user: { select: { tokenVersion: true } } } })
-      if (!credential || credential.tokenVersion !== credential.user.tokenVersion) return denied()
-    }
+    if (origin?.actionContext.agentCredentialId && !await programMayWriteDocuments(prisma,
+      origin.actionContext.agentCredentialId, organizationId, teamId, userId)) return denied()
     const live = decision?.status === 'allowed' ? decision.entitlements : undefined
     const admin = live?.kind === 'uoa' ? isAdminRole(live.organizationRole) : undefined
     const human = userId && decision?.status === 'allowed' ? await resolveTableViewerForUser(prisma, {

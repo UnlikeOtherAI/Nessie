@@ -21,6 +21,10 @@ export type McpConnection = {
    */
   contextIn: (team: AgentConnectionTeam | null) => Promise<{ context: McpToolContext } | McpRefusal>
   teams: AgentConnectionTeam[]
+  listTeams?: () => Promise<AgentConnectionTeam[]>
+  resourceOrigin?: string
+  pathTeamId?: string
+  requireTeamId?: boolean
   /** Whether this deployment enables the Tables section and tools (`NESSIE_TEAM_DATA`). */
   tablesEnabled?: boolean
 }
@@ -30,24 +34,20 @@ export type McpRefusal = { code: string; error: string; teams?: TeamSummary[] }
 type TeamSummary = { id: string; name: string }
 
 const summaries = (teams: AgentConnectionTeam[]): TeamSummary[] =>
-  teams.map((team) => ({ id: team.teamId, name: team.name }))
+  teams.map((team) => ({ id: team.publicId ?? team.teamId, name: team.name }))
 
-/** The `teamId` every workspace call takes on a multi-team connection. */
-export const teamIdInput = (teams: AgentConnectionTeam[]): Record<string, ZodTypeAny> =>
-  teams.length > 1
-    ? {
-      teamId: z.string().uuid().describe(
-        'The team this call runs in; one of nessie_team_list. Data never crosses teams in one call.',
-      ),
-    }
-    : {}
+// Keep one schema as membership changes. Admission decides whether omission is ambiguous.
+export const teamIdInput = (): Record<string, ZodTypeAny> => ({
+  teamId: z.string().min(1).max(256).optional().describe('A team id from nessie_team_list. Required when several teams are connected or all teams are enabled.'),
+})
 
 export const selectConnectionTeam = (
   teams: AgentConnectionTeam[],
   teamId: unknown,
 ): { team: AgentConnectionTeam | null } | McpRefusal => {
   if (typeof teamId === 'string') {
-    const team = teams.find((candidate) => candidate.teamId === teamId)
+    const team = teams.find((candidate) =>
+      (candidate.publicId ?? candidate.teamId) === teamId || candidate.teamId === teamId)
     if (team) return { team }
     return {
       code: 'TEAM_NOT_CONNECTED',
@@ -71,6 +71,6 @@ export const teamListTool = (teams: AgentConnectionTeam[]) => ({
   name: 'nessie_team_list',
   title: 'List connected teams',
   run: () => ({
-    teams: teams.map((team) => ({ home: team.home, id: team.teamId, name: team.name })),
+    teams: teams.map((team) => ({ home: team.home, id: team.publicId ?? team.teamId, name: team.name })),
   }),
 })
