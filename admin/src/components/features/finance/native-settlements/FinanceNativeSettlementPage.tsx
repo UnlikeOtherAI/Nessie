@@ -94,11 +94,11 @@ const SettlementDetail = ({ source, context, canUse }: { source: FinanceNativeAl
       <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={current.refetch}>
         {actions.refresh.label}</button>
     </div>
-    {actions.selected === 'allocate' ? <SettlementAllocationChoice key={pointKey} context={context} source={source}
+    {actions.selected === 'allocate' ? <SettlementAllocationChoice key={'allocate:' + pointKey} context={context} source={source}
       current={data} journal={journal} canUse={active} /> : null}
     {actions.selected === 'refund' ? <SettlementActionForm mode="refund.record" context={context} source={source}
       current={data} journal={journal} canUse={active} /> : null}
-    <SettlementActivity key={pointKey} context={context} source={source} current={data}
+    <SettlementActivity key={'activity:' + pointKey} context={context} source={source} current={data}
       journal={journal} canUse={active} />
     <SettlementHistory context={context} source={source} canUse={active} />
   </div>
