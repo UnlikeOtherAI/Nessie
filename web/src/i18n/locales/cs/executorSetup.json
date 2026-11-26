@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer připojí počítač, který vlastníte, k Nessie. Nainstalujte ho pod účtem operačního systému, jehož soubory a programy má používat. Nepotřebujete Node.js ani zdrojový checkout.",
+  "intro": "Nessie Computer připojí počítač, který vlastníte, k Nessie. Nainstalujte ho pod účtem operačního systému, jehož soubory a programy má používat.",
   "downloads": "Ke stažení",
   "guide": "Instalace Nessie Computer",
   "macos": {
+    "intelCli": "Příkazová řádka ze zdrojového kódu",
     "heading": "macOS",
     "body": "Vyžaduje Apple silicon a macOS 15 nebo novější. Otevřete DMG, přetáhněte Nessie Computer do Aplikací a spusťte jej. Po výzvě povolte pomocnou službu na pozadí v Nastavení systému."
   },

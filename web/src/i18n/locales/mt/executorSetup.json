@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computer jgħaqqad kompjuter li int tikkontrolla ma’ Nessie. Installah taħt il-kont tal-OS li l-fajls u l-programmi tiegħu għandhom jintużaw. M’intix meħtieġ Node.js jew checkout tas-sorsa.",
+  "intro": "Nessie Computer jgħaqqad kompjuter li int tikkontrolla ma’ Nessie. Installah taħt il-kont tal-OS li l-fajls u l-programmi tiegħu għandhom jintużaw.",
   "downloads": "Tniżżil",
   "guide": "Installa Nessie Computer",
   "macos": {
+    "intelCli": "Linja tal-kmand mill-kodiċi tas-sors",
     "heading": "macOS",
     "body": "Jeħtieġ Apple silicon u macOS 15 jew aktar ġdid. Iftaħ id-DMG, ġib Nessie Computer f’Applications u iftħu. Meta tintalab, ippermetti s-servizz ta’ għajnuna fl-isfond fis-settings tas-sistema."
   },

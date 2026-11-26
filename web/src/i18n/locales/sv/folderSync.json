@@ -26,6 +26,7 @@
         "Läs vad tillåtelsen innebär, och tryck sedan på <strong>Tillåt synkronisering på den här datorn</strong>. Den första kopian startar; sidan visar <strong>Startar</strong>, sedan <strong>Synkroniserar</strong>, och sedan <strong>Uppdaterad</strong>."
       ],
       "after": [
+        "I begäran ovanför flikarna kan du visa teamets mapp, öppna sidan för godkännande i Nessie eller avslå begäran och stänga av synkroniseringen för teamet på den här datorn.",
         "Tillåtelsen låter synkroniseringen agera som du: den kopierar varje dokument du kan läsa i det här teamet, även känsliga och begränsade, och skriver tillbaka dina ändringar med din åtkomst. Kopiorna på datorn är inte krypterade, så vem som helst som kan använda det datorkontot kan läsa dem."
       ]
     },

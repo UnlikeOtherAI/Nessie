@@ -26,6 +26,7 @@
         "Lexoni çfarë do të thotë lejimi, pastaj shtypni <strong>Lejo sinkronizimin në këtë kompjuter</strong>. Kopja e parë nis; faqja shfaq <strong>Duke nisur</strong>, pastaj <strong>Duke sinkronizuar</strong>, pastaj <strong>I përditësuar</strong>."
       ],
       "after": [
+        "Nga kërkesa mbi skedat mund të shihni dosjen e ekipit, të hapni faqen e miratimit në Nessie ose ta refuzoni kërkesën për të çaktivizuar sinkronizimin e atij ekipi në këtë kompjuter.",
         "Lejimi e bën sinkronizimin të veprojë në emrin tuaj: kopjon çdo dokument që mund ta lexoni në këtë ekip, përfshirë ata të ndjeshëm dhe të kufizuar, dhe i shkruan ndryshimet tuaja prapa me qasjen tuaj. Kopjet në kompjuter nuk janë të enkriptuara, kështu që kushdo që mund të përdorë llogarinë e atij kompjuteri mund t’i lexojë ato."
       ]
     },

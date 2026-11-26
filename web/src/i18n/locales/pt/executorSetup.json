@@ -1,8 +1,9 @@
 {
-  "intro": "O Nessie Computer liga um computador que controla ao Nessie. Instale-o na conta do sistema operativo cujos ficheiros e programas deve usar. Não precisa de Node.js nem de um checkout do código-fonte.",
+  "intro": "O Nessie Computer liga um computador que controla ao Nessie. Instale-o na conta do sistema operativo cujos ficheiros e programas deve usar.",
   "downloads": "Transferências",
   "guide": "Instalar o Nessie Computer",
   "macos": {
+    "intelCli": "Linha de comandos a partir do código-fonte",
     "heading": "macOS",
     "body": "Requer Apple silicon e macOS 15 ou posterior. Abra o DMG, arraste o Nessie Computer para Aplicações e abra-o. Quando solicitado, permita o serviço auxiliar em segundo plano nas Definições do Sistema."
   },

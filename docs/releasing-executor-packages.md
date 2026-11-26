@@ -55,7 +55,10 @@ SHA-256 digests. Never point a Homebrew formula, cask or WinGet manifest at
 
 **Build Executor CLI** (`UnlikeOtherAI/nessie-computer` → `.github/workflows/executor-cli.yml`) is manually
 dispatched with a stable three-part version. Its default builds Linux with a
-temporary verification key. `macos=true` includes the signed Mac CLI;
+temporary verification key. `macos=true` builds signed CLI archives for Apple
+silicon on macOS 15+ and Intel on macOS 12+. Each Mac job installs its own
+archive before the workflow assembles the Homebrew formula. The Intel job builds
+Node from pinned source and checks both native executables' deployment targets.
 `release_signing=true` selects the production Linux repository key.
 The workflow has read-only repository permission and uploads artifacts only.
 

@@ -1,28 +1,21 @@
 # Install and run the executor
 
 The executor connects a computer you control to Nessie. Install it under the OS
-account whose files and programs it should use. You do not need Node.js or a
-source checkout.
+account whose files and programs it should use. Downloadable installers include
+their runtime.
 
 ## macOS
 
-The CLI requires macOS 15 or later on Apple Silicon:
+On Apple silicon with macOS 15 or later, download the [Nessie Computer DMG](https://github.com/UnlikeOtherAI/nessie-computer/releases/latest/download/Nessie-Computer-macOS-Apple-Silicon.dmg).
+Drag Nessie Computer to Applications and open it. After you allow its helper,
+the `nessie-computer` command is available in Terminal. Use **Settings → Open
+Nessie Computer when I log in** to control automatic startup.
 
-```sh
-brew install unlikeotherai/tap/nessie-executor
-```
-
-For the full Nessie desktop app, or the standalone executor with its local
-permissions window:
-
-```sh
-brew install --cask unlikeotherai/tap/nessie
-brew install --cask unlikeotherai/tap/nessie-executor-app
-```
-
-Choose the interface you want to use. Run one supervisor for each pairing.
-In the executor app, **Settings → Open Nessie Computer when I log in**
-controls automatic startup.
+Intel Macs running macOS Monterey 12 or later can run the command line from
+the [public source checkout](../../executor/CONTRIBUTING.md#intel-mac-command-line).
+Use `pnpm start add` to request a pairing code and `pnpm start status` to
+check it. Shared workspace files and configured MCP servers work without a
+guest VM. Automatic startup at login requires the signed Intel CLI package.
 
 ## Debian and Ubuntu
 

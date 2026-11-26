@@ -1,8 +1,9 @@
 {
-  "intro": "Nessie Computerは、お使いのコンピューターをNessieに接続します。インストールは、そのコンピューターのファイルとプログラムを使うOSアカウントで行ってください。Node.jsやソースコードのチェックアウトは必要ありません。",
+  "intro": "Nessie Computerは、お使いのコンピューターをNessieに接続します。インストールは、そのコンピューターのファイルとプログラムを使うOSアカウントで行ってください。",
   "downloads": "ダウンロード",
   "guide": "Nessie Computer のインストール",
   "macos": {
+    "intelCli": "ソースからコマンドライン版をビルド",
     "heading": "macOS",
     "body": "Apple silicon と macOS 15 以降が必要です。DMG を開き、Nessie Computer を「アプリケーション」にドラッグして起動します。確認が表示されたら、システム設定でバックグラウンドの補助サービスを許可してください。"
   },
