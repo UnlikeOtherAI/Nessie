@@ -84,6 +84,13 @@ existing static help-page key. Pages without written help use the same hook
 with the approved route template, never a concrete record URL or identity.
 Only presentation preferences survive reload; chat, snapshots, teaching
 candidates and inference history remain ephemeral.
+
+On live Finance pages, the assistant receives the localized Finance title,
+the navigator's route template, and the section links from the Finance sidebar
+and home. Record headings, financial details and commands stay on the person's
+screen. The frame fixture opens the existing Help and Assistant tabs from a
+prepared invoice and checks the metadata and controls sent to inference.
+The Finance demo uses the ordinary page observer.
 The shared screen-header doorway reopens the selected mode where Help exists,
 and opens Chat elsewhere. Page bodies and tab rows never add another Help
 button. The agent's explicit `help_show` command can still choose Help or Chat
