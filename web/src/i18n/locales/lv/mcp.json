@@ -100,8 +100,8 @@
       "reachesHeader": "Sasniedz",
       "rows": {
         "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
-        "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana un viss, kas tajos ir",
-        "documentsRead": "Zināšanu telpas, dokumenti un spreadsheets",
+        "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana un viss, kas tajos ir. Varat arī neatgriezeniski dzēst Nessie pieteikumu.",
+        "documentsRead": "Zināšanu telpas, dokumenti un spreadsheets. Pieprasiet projekta tabulas vai izklājlapas šūnu diapazonu.",
         "documentsWrite": "To melnrakstu sagatavošana un rediģēšana, un lūgums publicēt vienu",
         "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktveidlapas",
         "clientsWrite": "Piezīmes, sarunu pārņemšana, piešķiršana un aizvēršana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",

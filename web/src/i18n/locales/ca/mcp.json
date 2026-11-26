@@ -100,8 +100,8 @@
       "reachesHeader": "Arriba a",
       "rows": {
         "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
-        "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells",
-        "documentsRead": "Espais de coneixement, documents i spreadsheets",
+        "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells. També podeu suprimir definitivament un tiquet de Nessie.",
+        "documentsRead": "Espais de coneixement, documents i spreadsheets. Demaneu les taules d’un projecte o un interval de cel·les d’un full de càlcul.",
         "documentsWrite": "Redactar-los i editar-los, i demanar publicar-ne un",
         "clientsRead": "La safata de clients, els contactes, les llistes de contactes, els butlletins i els formularis de contacte",
         "clientsWrite": "Notes, prendre, assignar i tancar converses, llistes de contactes i preparar butlletins",

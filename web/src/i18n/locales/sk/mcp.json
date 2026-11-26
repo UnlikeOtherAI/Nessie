@@ -100,8 +100,8 @@
       "reachesHeader": "Dosiahne",
       "rows": {
         "boardsRead": "Projekty, nástenky a tikety, s ich komentármi, súbormi, štítkami, typmi a kontrolnými zoznamami",
-        "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko na nich",
-        "documentsRead": "Priestory znalostí, dokumenty a spreadsheety",
+        "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko na nich. Tiket v Nessie môžete aj natrvalo odstrániť.",
+        "documentsRead": "Priestory znalostí, dokumenty a spreadsheety. Požiadajte o zoznam tabuliek projektu alebo o prečítanie rozsahu buniek v hárku.",
         "documentsWrite": "Písanie a úprava týchto a žiadosť o zverejnenie jedného z nich",
         "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
         "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",

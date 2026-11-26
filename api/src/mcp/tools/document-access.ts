@@ -1,7 +1,18 @@
 import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type KnowledgePageRecord,
   type KnowledgeSpaceRecord } from '@nessie/knowledge'
-import type { McpToolContext } from '../tool-context.js'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
+import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
 import { requireScope } from '../scopes.js'
+
+/** The MCP actor is reconstructed for the selected team, so its proof must be prepared there. */
+export const documentViewer = async (context: McpToolContext, access: KnowledgeAccess) => {
+  const actor = context.actorContext
+  if (!actor.actionContext.uoaIdentity) return { viewer: await access.buildViewer(actor) }
+  const prepared = context.humanAuthority && await prepareActorHumanAuthority(context.humanAuthority, actor)
+  if (prepared?.actorContext) return { viewer: await access.buildViewer(prepared.actorContext) }
+  return { error: prepared?.decision.status === 'denied'
+    ? 'Your access to this team is not active.' : 'Team access could not be verified. Retry the call.' }
+}
 
 /** Document kinds share the same selected-team, source-disclosure and page-share admission. */
 export const openMcpDocument = async (
@@ -23,11 +34,12 @@ export const admitMcpDocument = async (
   if (!access) return { error: 'The knowledge base is not available on this deployment.' }
   const unavailable = { error: 'Document not found, or not one this account can use.' }
   const organizationId = context.actorContext.tenant.organizationId
+  const { viewer, error } = await documentViewer(context, access)
+  if (!viewer) return { error }
   const page = await access.provider.getPage(organizationId, pageId)
   if (!page) return unavailable
   const space = await access.provider.getSpace(organizationId, page.spaceId)
   if (!space) return unavailable
-  const viewer = await access.buildViewer(context.actorContext)
   const allowed = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
   if (!allowed && !await viewerHoldsPageShare(context.prisma, {
     organizationId, actorType: context.actorContext.actor.actorType, page, viewer,

@@ -904,7 +904,7 @@
       },
       "boards_write": {
         "label": "Modifier les tableaux",
-        "detail": "Créer et modifier des tâches, puis les déplacer entre les colonnes."
+        "detail": "Créer et modifier des tâches, puis les déplacer entre les colonnes. Vous pouvez aussi supprimer définitivement un ticket Nessie."
       },
       "documents_read": {
         "label": "Lire les documents",

@@ -36,7 +36,7 @@ export const isTableWriteCall = (tool: string, args: Record<string, unknown> = {
 export const isTableToolId = (value: string): value is TableToolId =>
   (TABLE_TOOL_IDS as readonly string[]).includes(value)
 
-export const TableListToolInputSchema = z.object({}).strict()
+export const TableListToolInputSchema = z.object({ projectId: z.string().uuid().optional() }).strict()
 
 export const TableDescribeToolInputSchema = z.object({ table: TableKeySchema }).strict()
 

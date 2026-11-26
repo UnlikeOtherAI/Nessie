@@ -14,6 +14,7 @@ import {
 import { attributionFromActorContext } from '@nessie/runtime'
 import { z, type ZodTypeAny } from 'zod'
 
+import { documentViewer } from './document-access.js'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -173,7 +174,8 @@ export const openPage = async (
 
   const space = await access.provider.getSpace(organizationId, page.spaceId)
   if (!space) return PAGE_UNREACHABLE
-  const viewer = await access.buildViewer(context.actorContext)
+  const { viewer, error } = await documentViewer(context, access)
+  if (!viewer) return { error }
   const shareAllows = (minimum: 'view' | 'edit'): Promise<boolean> => viewerHoldsPageShare(
     context.prisma,
     {

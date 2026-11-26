@@ -904,7 +904,7 @@
       },
       "boards_write": {
         "label": "Modificare le board",
-        "detail": "Creare e modificare attività e spostarle tra le colonne."
+        "detail": "Creare e modificare attività e spostarle tra le colonne. Puoi anche eliminare definitivamente un ticket di Nessie."
       },
       "documents_read": {
         "label": "Leggere i documenti",

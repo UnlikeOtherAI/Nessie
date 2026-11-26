@@ -904,7 +904,7 @@
       },
       "boards_write": {
         "label": "Change boards",
-        "detail": "Create tasks, edit them, and move them between columns."
+        "detail": "Create tasks, edit them, and move them between columns. You can also delete a Nessie ticket permanently."
       },
       "documents_read": {
         "label": "Read documents",
