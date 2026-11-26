@@ -1,7 +1,8 @@
 import { isSelectedTeam } from '@nessie/db'
 import {
   TABLE_COLUMN_KINDS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TableCreateToolInputSchema, TableImportMappingEntrySchema,
-  TableImportFileRequestSchema, TableListToolInputSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema, type TableToolId,
+  TableImportFileRequestSchema, TableKeySchema, TableListToolInputSchema, TableQuerySchema,
+  TableViewSaveToolInputSchema, type TableToolId,
 } from '@nessie/schemas'
 import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool, tableToolRefusals,
