@@ -658,6 +658,15 @@ newsletter sending, spending and calls.
 ## The tools
 
 For boards and tickets, use `nessie_project_list` to find the `projectId`.
+A paired app with `boards_write` can delete a native ticket by passing its
+`taskId` to `nessie_task_delete` through the delete runner. Deletion removes
+the ticket and its comments. Mirrored tickets are managed at their source.
+
+Pass the project ID to `nessie_table_list` for the project’s own tables.
+Use the returned key with `nessie_table_describe`, then `nessie_table_query`
+to read rows. For a spreadsheet in a document folder, pass its page ID to
+`nessie_sheet_describe`, then request cells with `nessie_sheet_read_range`.
+
 `nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
 provisioned by `ensureMyDocsSpace` under the same policy as the admin's My Docs
 route: spaces are created lazily, so an agent working for somebody who had

@@ -904,7 +904,7 @@
       },
       "boards_write": {
         "label": "Boards ändern",
-        "detail": "Aufgaben erstellen und bearbeiten sowie zwischen Spalten verschieben."
+        "detail": "Aufgaben erstellen und bearbeiten sowie zwischen Spalten verschieben. Sie können ein Nessie-Ticket auch dauerhaft löschen."
       },
       "documents_read": {
         "label": "Dokumente lesen",

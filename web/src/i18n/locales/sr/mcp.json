@@ -100,8 +100,8 @@
       "reachesHeader": "Dopire do",
       "rows": {
         "boardsRead": "Projekti, table i zadaci, sa njihovim komentarima, fajlovima, oznakama, vrstama i kontrolnim listama",
-        "boardsWrite": "Pravljenje, menjanje i pomeranje zadataka, i sve na njima",
-        "documentsRead": "Prostori znanja, dokumenti i spreadsheeti",
+        "boardsWrite": "Pravljenje, menjanje i pomeranje zadataka, i sve na njima. Можете и трајно избрисати тикет у апликацији Nessie.",
+        "documentsRead": "Prostori znanja, dokumenti i spreadsheeti. Затражите табеле пројекта или опсег ћелија у радном листу.",
         "documentsWrite": "Pisanje nacrta i menjanje njih, i traženje da se jedan objavi",
         "clientsRead": "Inbox kupaca, kontakti, liste kontakata, biltene i obrasce za kontakt",
         "clientsWrite": "Beleške, preuzimanje, dodeljivanje i zatvaranje razgovora, liste kontakata i pripremanje biltena",

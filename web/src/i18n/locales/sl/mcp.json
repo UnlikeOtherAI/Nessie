@@ -100,8 +100,8 @@
       "reachesHeader": "Doseže",
       "rows": {
         "boardsRead": "Projekte, table in naloge z njihovimi komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami",
-        "boardsWrite": "Ustvarjanje, urejanje in premikanje nalog ter vse na njih",
-        "documentsRead": "Prostore znanja, dokumente in spreadsheete",
+        "boardsWrite": "Ustvarjanje, urejanje in premikanje nalog ter vse na njih. Zahtevek v aplikaciji Nessie lahko tudi trajno izbrišete.",
+        "documentsRead": "Prostore znanja, dokumente in spreadsheete. Zahtevajte tabele projekta ali obseg celic v preglednici.",
         "documentsWrite": "Pisanje in urejanje teh ter zahtevanje objave enega",
         "clientsRead": "Nabiralnik strank, stike, sezname stikov, e-novice in stične obrazce",
         "clientsWrite": "Opombe, prevzemanje, dodeljevanje in zapiranje pogovorov, sezname stikov in pripravo e-novic",

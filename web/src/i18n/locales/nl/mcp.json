@@ -100,8 +100,8 @@
       "reachesHeader": "Bereikt",
       "rows": {
         "boardsRead": "Projecten, borden en tickets, met hun opmerkingen, bestanden, labels, typen en checklists",
-        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen, en alles eraan",
-        "documentsRead": "Kennisruimten, documenten en spreadsheets",
+        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen, en alles eraan. Je kunt een Nessie-ticket ook definitief verwijderen.",
+        "documentsRead": "Kennisruimten, documenten en spreadsheets. Vraag naar de tabellen van een project of een celbereik in een spreadsheet.",
         "documentsWrite": "Ze opstellen en bewerken, en vragen om een publicatie",
         "clientsRead": "De klantinbox, contacten, contactlijsten, nieuwsbrieven en contactformulieren",
         "clientsWrite": "Notities, gesprekken aannemen, toewijzen en sluiten, contactlijsten en nieuwsbrieven voorbereiden",

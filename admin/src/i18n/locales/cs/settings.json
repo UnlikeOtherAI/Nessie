@@ -904,7 +904,7 @@
       },
       "boards_write": {
         "label": "Měnit nástěnky",
-        "detail": "Vytvářet a upravovat úkoly a přesouvat je mezi sloupci."
+        "detail": "Vytvářet a upravovat úkoly a přesouvat je mezi sloupci. Tiket v Nessie můžete také trvale smazat."
       },
       "documents_read": {
         "label": "Číst dokumenty",

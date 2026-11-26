@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Read project documents and tables from a connected AI app",
+  "changes": [
+    "Open files and read spreadsheet cells in the selected team.",
+    "Find tables by project, inspect their columns and read their rows.",
+    "Delete an individual Nessie ticket from a connected app with board write access."
+  ]
+}
