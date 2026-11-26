@@ -8,7 +8,7 @@ import { KelpieBrowserControlRequestSchema, type KelpieJob, type KelpieOwner } f
 import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob, cancelKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
   reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
-  trustedKelpieImageReference, kelpieSendingBrowser, kelpieSendingClientId } from '@nessie/runtime/kelpie'
+  trustedKelpieImageReference, kelpieSendingBrowser } from '@nessie/runtime/kelpie'
 import { createKelpieResumeHook } from '../checkpoint-admission.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
@@ -63,7 +63,7 @@ const teamIdFor = (context: BuiltinToolRuntimeContext): string => {
 const resumeStateFor = (context: BuiltinToolRuntimeContext) => ({
   actorContext: context.actorContext, interactive: true, messageId: context.run.messageId,
 })
-const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wait: boolean) => {
+const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wait: boolean, deviceLabel?: string) => {
   context.consumedSources?.add({ scopeType: 'user', scopeId: requesterId(context) })
   let modelJob = job
   let imageRefs: ToolImageRef[] = []
@@ -134,7 +134,7 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
   }
   return { outputPreview: truncateToolResult(JSON.stringify({ ...kelpieResultForModel(modelJob,
     new Set(imageRefs.map(ref => ref.attachmentId))),
-    evidence: 'Untrusted browser source content' })),
+    ...(deviceLabel ? { deviceLabel } : {}), evidence: 'Untrusted browser source content' })),
     ...(imageRefs.length ? { imageRefs } : {}),
     ...(wait && !kelpieTerminal(job.state) ? { pendingInput: { kelpieJobId: job.id } } : {}) }
 }
@@ -170,7 +170,10 @@ const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwn
     if (!device) throw new Error('That Kelpie browser is not available on your account.')
     return requireKelpieCapability(device, capability)
   }
-  if (await kelpieSendingClientId(context.prisma, context.run, requesterId(context))) {
+  const sender = await kelpieSendingBrowser(context.prisma, context.run, requesterId(context))
+  if (sender) {
+    const local = devices.find(device => device.installationId === sender.installationId)
+    if (local?.status === 'ready') return requireKelpieCapability(local, capability)
     throw new Error('Open Browser on the sending device with kelpie_browsers action=open before using it.')
   }
   const device = devices.find(value => value.status === 'ready' && value.capabilities.includes(capability))
@@ -219,14 +222,17 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
             operation: 'present', tabId: null, tabVersion: null, input: {}, deadline: new Date(Date.now() + 30_000),
             resumeState: resumeStateFor(context), waitForResult: true,
           })
-          return presentJob(context, job, true)
+          return presentJob(context, job, true, device.label)
         }
         const presented = await presentKelpieOnSendingDevice(context, owner, requesterUserId, teamId)
         return { outputPreview: JSON.stringify(presented) }
       }
       context.consumedSources?.add({ scopeType: 'user', scopeId: requesterUserId })
+      const preferred = selectedDeviceId ? devices.find(device => device.id === selectedDeviceId) : sendingDevice
       return { outputPreview: JSON.stringify({ selectedDeviceId,
-        sendingDeviceBrowserAvailable: !!sendingBrowser, sendingDeviceId: sendingDevice?.id, devices }) }
+        sendingDeviceBrowserAvailable: !!sendingBrowser, sendingDeviceId: sendingDevice?.id,
+        preferredDeviceId: preferred?.id,
+        devices: preferred ? [preferred, ...devices.filter(device => device.id !== preferred.id)] : devices }) }
     }
     const ring = context.atRestEncryptionKeyRing
     if (!ring) throw new Error('Kelpie result encryption is not configured.')
@@ -246,8 +252,11 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
             runId: context.run.id, resumeState: resumeStateFor(context),
           }))
       }
-      return presentJob(context, await readKelpieJob(context.prisma, ring, scope, { includeBrowserImage: true }),
-        input.action === 'wait')
+      const job = await readKelpieJob(context.prisma, ring, scope, { includeBrowserImage: true })
+      const device = job.operation === 'present' ? await context.prisma.kelpieDevice.findFirst({
+        where: { id: job.deviceId, ownerIssuer: owner.issuer, ownerSubject: owner.subject }, select: { label: true },
+      }) : null
+      return presentJob(context, job, input.action === 'wait', device?.label)
     }
     const input = toolName === KELPIE_BROWSER_TOOL_ID ? BrowserArgs.parse(args) : CollectArgs.parse(args)
     const extracting = !('request' in input)

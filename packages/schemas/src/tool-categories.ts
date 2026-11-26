@@ -116,9 +116,9 @@ export const TOOL_CATEGORIES = [
   },
   {
     description: 'Open pages, observe content, and interact in an authorized browser session.',
-    discoveryBrief: 'Use an authorized cloud browser or the requester’s signed-in Kelpie on a phone or computer. Open, observe and act on pages; ask a ready on-device model to collect compact findings asynchronously. Account access and site sign-in remain separate from tool visibility.',
+    discoveryBrief: 'Open the browser in the Nessie app that sent the request. Use a different computer or a hosted browser when the person requests one. Open, observe and act on pages, or ask a ready on-device model to collect findings.',
     operatingGuide: [
-      'For browser research on a live person’s request, prefer their ready Kelpie by default. List kelpie_browsers, honor selectedDeviceId or the device they named, and reuse its working tab and observed generation. Local collection resumes asynchronously; never poll through repeated model calls or silently switch devices or AI providers.',
+      'For a live request in a Nessie app, call kelpie_browsers with action=open and omit deviceId. The sending app or the person’s picker selection is already known. For a different computer they name, list devices and open that exact ID. Reuse the same device and tab. Local collection resumes asynchronously.',
       'Check existing browser connections with account_connections_list for area browser and reuse an active connection at the target scope. A failed read means unknown, not absent.',
       'Open the intended page, observe its current state, then act on observed controls. Reobserve after navigation or state changes.',
       'If the agent lacks browser access, inspect its grant and use the authorized Designer handoff; do not treat a visible browser tool as permission.',

@@ -1,5 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { WorkerPersonReader } from '../person-displays.js'
+import { kelpieBrowserFromMessage } from '@nessie/runtime/kelpie'
 import { investigationNote } from './investigation-note.js'
 import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import { ticketReferenceNote } from '../ticket-reference.js'
@@ -316,6 +317,11 @@ export const admitConversationTurns = async (
       ...notes,
       ...authoringRequestNote(message.metadata, message.content, [
         notes.cardNote, trigger?.id === message.id ? selectedNote?.note : null,
+        trigger?.id === message.id && kelpieBrowserFromMessage(message.metadata)
+          ? 'This request came from the Nessie app. By default, use kelpie_browsers with action=open and omit deviceId. '
+            + 'This opens the sending computer or the person’s picker selection without a question. Honor a different target '
+            + 'when the person names one. When confirming an open, name the computer from the completed presentation.'
+          : null,
       ].filter(Boolean).join('\n')),
     }
   })

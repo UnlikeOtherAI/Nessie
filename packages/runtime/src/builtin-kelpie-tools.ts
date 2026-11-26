@@ -26,9 +26,10 @@ export const KELPIE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: KELPIE_BROWSERS_TOOL_ID,
     category: 'browser', label: 'Browsers',
     summary: 'Find your browsers or open Browser on the computer you choose.',
-    description: 'For a named computer, list devices first. Match the name and platform; ask if the target is ambiguous. '
+    description: 'In the Nessie app, open the sending computer by default without asking which browser or computer to use. '
+      + 'Call action=open with no deviceId. A picker selection takes precedence. For another computer the person names, list devices to match its name and platform. '
       + 'Use action=open with the exact deviceId for a desktop advertising browser.present.v1, including in standby. '
-      + 'Wait for completion before using its tabs. Report an unavailable target without switching devices. '
+      + 'Wait for completion before using its tabs. Confirm the computer by its deviceLabel. Report an unavailable target without switching devices. '
       + 'Otherwise use action=open to bring Nessie Browser forward on the phone, tablet or computer that sent this '
       + 'message. It waits for verified agent connectivity and returns its exact deviceId; use that device for '
       + 'all subsequent browser work. When sendingDeviceBrowserAvailable is true, open it before acting. '
