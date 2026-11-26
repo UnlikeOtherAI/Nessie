@@ -50,6 +50,7 @@ const fixtures = new Map([...teamNames.keys()].map(team => [team, createSidebarM
     latestMessage: { content: update.content, createdAt: update.createdAt },
     href: '/channels/' + channel.id + '/threads/' + thread }],
 })]))
+let favoriteState = null
 const server = await createServer({
   root: ADMIN_ROOT, configFile: resolve(ADMIN_ROOT, 'vite.config.ts'),
   cacheDir: resolve(ADMIN_ROOT, 'node_modules/.vite-interface-demo'),
@@ -88,6 +89,44 @@ const server = await createServer({
         }
         let body = ''
         for await (const chunk of req) body += chunk
+        // The native Channels home signs in on its own: authorize, code exchange, refresh, team switch.
+        const nativeSession = (team, status = 200) => {
+          res.writeHead(status, { 'Content-Type': 'application/json',
+            'Set-Cookie': 'nessie_refresh=native-demo-' + team + '; HttpOnly; Path=/; SameSite=Lax' })
+          res.end(JSON.stringify({ data: { token: 'sidebar-menus-fixture/' + team, me: session(me, team) } }))
+        }
+        if (req.method === 'GET' && url.pathname === '/api/auth/providers/uoa/authorize') {
+          const done = new URL(url.searchParams.get('redirectUri'))
+          done.searchParams.set('code', 'native-demo-code')
+          done.searchParams.set('state', url.searchParams.get('state') ?? '')
+          const page = new URL('/api/native-demo/sign-in', 'http://' + req.headers.host)
+          page.searchParams.set('to', done.href)
+          return fulfill({ json: { data: { authorizeUrl: page.href } } })
+        }
+        if (req.method === 'GET' && url.pathname === '/api/native-demo/sign-in') {
+          res.writeHead(302, { Location: url.searchParams.get('to') })
+          res.end()
+          return
+        }
+        if (req.method === 'POST' && url.pathname === '/api/auth/session') {
+          const exchange = JSON.parse(body || '{}')
+          if (exchange.code !== 'native-demo-code' || !exchange.codeVerifier) {
+            return fulfill({ status: 400, json: { error: { message: 'Unknown demo code' } } })
+          }
+          return nativeSession(ids.team)
+        }
+        if (req.method === 'POST' && url.pathname === '/api/auth/refresh') {
+          const presented = /nessie_refresh=native-demo-([\w-]+)/.exec(req.headers.cookie ?? '')?.[1]
+          if (!presented || !teamNames.has(presented)) {
+            return fulfill({ status: 401, json: { error: { message: 'No refresh token' } } })
+          }
+          return nativeSession(presented)
+        }
+        if (req.method === 'POST' && url.pathname === '/api/auth/uoa/team') {
+          const target = JSON.parse(body || '{}')
+          if (!teamNames.has(target.teamId)) return fulfill({ status: 403, json: { error: { message: 'Unknown team' } } })
+          return nativeSession(target.teamId)
+        }
         if (req.method === 'POST' && url.pathname === '/api/auth/switch-context') {
           const target = JSON.parse(body)
           if (!teamNames.has(target.teamId) || target.projectId !== ids.delivery || target.organizationId !== ids.org) {
@@ -100,6 +139,25 @@ const server = await createServer({
         }
         const selected = req.headers.authorization?.replace(/^Bearer sidebar-menus-fixture\//, '')
         const fixture = fixtures.get(selected) ?? fixtures.get(ids.team)
+        // Stars made in the native app stay starred for the life of the demo.
+        const favorite = /^\/api\/favorites\/(channel|user|agent|project)\/([0-9a-f-]{36})$/.exec(url.pathname)
+        if (url.pathname === '/api/favorites' || favorite) {
+          if (!favoriteState) {
+            favoriteState = await new Promise(done => fixture.respond({ request: () => ({
+              url: () => new URL('/api/favorites', url).href, method: () => 'GET', postDataJSON: () => undefined,
+            }), fulfill: ({ json }) => done(json?.data ?? []) }))
+          }
+          if (favorite) {
+            const [, targetType, targetId] = favorite
+            const same = item => item.targetType === targetType && item.targetId === targetId
+            favoriteState = favoriteState.filter(item => !same(item))
+            if (req.method === 'PUT') favoriteState.push({ targetType, targetId, createdAt: new Date().toISOString() })
+            res.writeHead(204)
+            res.end()
+            return
+          }
+          return fulfill({ json: { data: favoriteState } })
+        }
         await fixture.respond({ request: () => ({
           url: () => url.href, method: () => req.method, postDataJSON: () => body ? JSON.parse(body) : undefined,
         }), fulfill }).catch(() => fulfill({ status: 500, json: { error: 'Fixture request failed.' } }))

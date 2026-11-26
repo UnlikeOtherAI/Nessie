@@ -40,9 +40,23 @@ struct CatalogueUnreadBadge: View {
   }
 }
 
+/// Where a group's chevron sits: right after its title, with the whole row opening and closing it.
+private struct MenuDisclosureInline: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  var menuDisclosureInline: Bool {
+    get { self[MenuDisclosureInline.self] }
+    set { self[MenuDisclosureInline.self] = newValue }
+  }
+}
+
 private struct MenuEntryContents: View {
   @EnvironmentObject private var palette: ChatPalette
   let entry: MenuEntry
+  /// The chevron drawn right after the title, when the row itself is the disclosure.
+  var inlineChevron: Bool? = nil
   private static let symbols = [
     "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
     "plus": "plus", "document": "doc", "archive": "archivebox", "calendar": "calendar", "clock": "clock",
@@ -73,10 +87,16 @@ private struct MenuEntryContents: View {
           }
         case .title:
           VStack(alignment: .leading, spacing: 2) {
-            CatalogueTitle(
-              value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
-                || entry.emphasized == true || entry.unread != nil)
-              .textCase(entry.kind == "header" || entry.kind == "heading" ? .uppercase : nil)
+            HStack(spacing: 8) {
+              CatalogueTitle(
+                value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
+                  || entry.emphasized == true || entry.unread != nil)
+                .textCase(entry.kind == "header" || entry.kind == "heading" ? .uppercase : nil)
+              if let inlineChevron {
+                DisclosureChevron(expanded: inlineChevron).font(.footnote.weight(.semibold))
+                  .foregroundStyle(palette.muted).accessibilityHidden(true)
+              }
+            }
             if let hint = entry.hint { Text(hint).font(.caption).foregroundStyle(.secondary) }
             ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
               if accessory.warning == true && accessory.text == nil {
@@ -125,13 +145,14 @@ private struct DisclosureChevron: View {
 }
 
 private struct MenuColumnEntry: View {
+  @Environment(\.menuDisclosureInline) private var inline
   let entry: MenuEntry
   let press: (String) -> Void
   let move: (String) -> Void
   @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 38
   private var primary: MenuCommand? {
     entry.commands.first { $0.role == "select" }
-      ?? entry.commands.first { $0.role == "disclosure" && entry.kind != "row" }
+      ?? entry.commands.first { $0.role == "disclosure" && (inline || entry.kind != "row") }
   }
   private var accessibilityState: String {
     let expansion = entry.expanded.map { L($0 ? "Expanded" : "Collapsed") }
@@ -155,8 +176,9 @@ private struct MenuColumnEntry: View {
           press(primary.id)
         } label: {
           HStack {
-            MenuEntryContents(entry: entry)
-            if primary.role == "disclosure" { DisclosureChevron(expanded: entry.expanded == true) }
+            MenuEntryContents(entry: entry,
+              inlineChevron: inline && primary.role == "disclosure" ? entry.expanded == true : nil)
+            if primary.role == "disclosure" && !inline { DisclosureChevron(expanded: entry.expanded == true) }
           }.frame(minHeight: rowHeight).contentShape(Rectangle())
         }
         .disabled(primary.disabled)

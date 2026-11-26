@@ -282,6 +282,9 @@ struct ChatAvatar: View {
   var foreground: Color? = nil
   var border: Color? = nil
   var presence: String? = nil
+  /// A circle instead of a rounded square: a picture that fills a round bar control.
+  var round = false
+  private var corner: CGFloat { round ? size / 2 : size * 0.26 }
   private var initialsColor: Color {
     foreground
       ?? ChatPalette.readableInk(
@@ -295,7 +298,7 @@ struct ChatAvatar: View {
   }
   var body: some View {
     ZStack {
-      RoundedRectangle(cornerRadius: size * 0.26).fill(background)
+      RoundedRectangle(cornerRadius: corner).fill(background)
       Text(glyph.isEmpty ? initials : glyph).font(.system(size: size * 0.42, weight: .bold))
         .foregroundStyle(initialsColor)
       if let url = URL(string: photo), url.scheme == "https", url.user == nil, url.password == nil {
@@ -311,14 +314,14 @@ struct ChatAvatar: View {
       {
         Image(uiImage: ui).resizable().scaledToFill()
       }
-    }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: size * 0.26))
+    }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
       .overlay(alignment: .bottomTrailing) {
         if let presence {
           Circle().fill(palette.presence(presence))
             .frame(width: size * 0.27, height: size * 0.27).overlay(
               Circle().stroke(border ?? Color(uiColor: .systemBackground), lineWidth: 1.5)
             )
-            .offset(x: 1, y: 1)
+            .offset(x: round ? -size * 0.03 : 1, y: round ? -size * 0.03 : 1)
         }
       }.accessibilityHidden(true)
   }

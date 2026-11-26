@@ -45,6 +45,13 @@ const NATIVE_SPLIT_CREATION_LANE_INSET = 16
 type Props = PropsWithChildren<{
   stableChatFrame?: boolean
   nativeChatActive?: boolean
+  /**
+   * The native Channels home, drawn in the WebView's place while its tab shows
+   * (docs/plans/2026-11-26-native-channels-home.md). It brings its own bar.
+   */
+  renderNativeHome?: ((presentation: NativeShellPresentation) => React.ReactNode) | null
+  /** Opens the native More sheet instead of the page's tab menu. */
+  onMore?: () => void
   renderNativeChat: (presentation: NativeShellPresentation, stack: boolean, header: number) => React.ReactNode
   navigationTabs: TabDef[]
   blurTargetRef: RefObject<View | null>
@@ -66,7 +73,7 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  nativeChatActive, stableChatFrame, renderNativeChat, blurTargetRef, children, currentPath,
+  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
@@ -106,20 +113,23 @@ export const NativeShellFrame = ({
   }, [insets.bottom, keyboardOpen, runScript, tabsOnSide])
 
   // Hide the tab bar until we know the user is past the login/bootstrap gate.
-  const pastAuthGate = !connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath)
-  const showBar = pastAuthGate && !isFullScreenTaskRoute(currentPath)
+  const nativeHome = Boolean(renderNativeHome)
+  const pastAuthGate = nativeHome
+    || (!connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath))
+  const showBar = pastAuthGate && (nativeHome || (currentPath !== null && !isFullScreenTaskRoute(currentPath)))
   const showDuoRail = showBar && tabsOnSide
   const contentLeft = duoLayout ? Math.max(duoLayout.left, insets.left, DUO_TAB_RAIL_GAP) : 0
   const contentRight = duoLayout ? Math.max(
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
-  const showNativeScreenBar = !nativeChatActive && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
+  const showNativeScreenBar = !nativeChatActive && !nativeHome
+    && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
   const splitBar = largePhoneLandscape
     || (screenBarState.currentLayerKey === null && screenBarState.bars[SHELL_LAYER_KEY] !== undefined)
   const showNativePhoneCreationActions = shouldShowNativePhoneCreationControl({
-    bandShowing: showNativeScreenBar && !tablet, isTabRoot,
+    bandShowing: showNativeScreenBar && !tablet, isTabRoot: isTabRoot && !nativeHome,
     leading: currentNativeScreenBar(screenBarState)?.leading ?? null,
     section: lastKnownScreen.section, showTabBar: showBar, split: splitBar,
     suspended: focusedPresentation.creationSuspended,
@@ -170,7 +180,7 @@ export const NativeShellFrame = ({
     platform: Platform.OS,
     safeArea: insets,
     nativePhoneHeaderHeight: getNativePhoneHeaderHeight(largePhoneLandscape),
-    showNativeScreenBar: stableChatFrame
+    showNativeScreenBar: stableChatFrame && !nativeHome
       ? shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate }) : showNativeScreenBar,
     showTabBar: showBar,
   })
@@ -187,14 +197,15 @@ export const NativeShellFrame = ({
     createNativeTabNavigationState(index, attentionBadges, nativeCopy.tabs, navigationTabs),
     presentation.projectShortcuts,
   )
-  const hasNativeStatusBackdrop = Boolean(nativeChatActive) || showNativeScreenBar || (tablet && showBar)
-  const nativeStatusBackdropIsDark = nativeChatActive || showNativeScreenBar
+  const hasNativeStatusBackdrop = Boolean(nativeChatActive) || nativeHome || showNativeScreenBar
+    || (tablet && showBar)
+  const nativeStatusBackdropIsDark = nativeChatActive || nativeHome || showNativeScreenBar
     ? isDark(phoneHeaderSurface)
     : isDark(bg)
 
   const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
   useEffect(() => {
-    if (!chatPreviewEnabled || initialLoadPending || !hasNativeStatusBackdrop) return
+    if (!chatPreviewEnabled || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
     const restore = () => setStatusBarStyle(barStyle, false)
@@ -206,22 +217,22 @@ export const NativeShellFrame = ({
       cancelAnimationFrame(frame)
       subscription.remove()
     }
-  }, [barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive])
+  }, [barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome])
 
   return (
     <NativeCopyProvider value={nativeCopy}>
     <View style={[styles.fill, { backgroundColor: bg }]}>
       <StatusBar animated style={barStyle} />
 
-      {nativeChatActive && (
+      {(nativeChatActive || nativeHome) && (
         <View pointerEvents="none" style={{ height: insets.top, backgroundColor: phoneHeaderSurface }} />
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
-        {children}
-        {!connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
+        {renderNativeHome ? renderNativeHome(focusedPresentation) : children}
+        {!nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
-      {stableChatFrame && !connectionRecoveryVisible && (
+      {stableChatFrame && !nativeHome && !connectionRecoveryVisible && (
         <View pointerEvents="box-none" style={[styles.webviewLayer, { left: contentLeft, right: contentRight,
           top: insets.top, bottom: Math.max(webviewInsets.bottom, keyboardOverlap) }]}>
           {renderNativeChat(focusedPresentation, true, webviewInsets.top - insets.top)}
@@ -235,7 +246,7 @@ export const NativeShellFrame = ({
         <AndroidTabletTabBar
           tabs={navigationTabs}
           navigationState={navigationState}
-          onMore={nativeActions.toggleTabMenu}
+          onMore={onMore ?? nativeActions.toggleTabMenu}
           activeIndex={index}
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
@@ -259,7 +270,7 @@ export const NativeShellFrame = ({
           inactiveTintColor={inactive}
           navigationState={navigationState}
           onIndexChange={onIndexChange}
-          onMore={nativeActions.toggleTabMenu}
+          onMore={onMore ?? nativeActions.toggleTabMenu}
         />
       ) : null}
 
@@ -331,7 +342,7 @@ export const NativeShellFrame = ({
           sheetText={creationSheet.text}
         />
       ) : null}
-      <NativeLaunchArtwork pending={initialLoadPending} />
+      <NativeLaunchArtwork pending={initialLoadPending && !nativeHome} />
     </View>
     </NativeCopyProvider>
   )

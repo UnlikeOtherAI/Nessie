@@ -35,6 +35,35 @@ private final class ChatSessions: ObservableObject {
   }
 }
 
+/// The one native sign-in of this app, for the API the installed build names.
+@MainActor
+final class NativeHome: ObservableObject {
+  static let shared = NativeHome()
+  @Published private(set) var session: NativeSession?
+  /// A conversation the shell asks the home to open, such as one just created in a web flow.
+  @Published var requestedPath: String?
+
+  func configure(apiOrigin: String, callback: String) {
+    guard let endpoint = URL(string: apiOrigin), endpoint.user == nil, endpoint.password == nil,
+      endpoint.scheme == "https" || (endpoint.scheme == "http"
+        && ["127.0.0.1", "localhost", "::1"].contains(endpoint.host ?? "")),
+      let callback = URL(string: callback)
+    else { return }
+    if session?.endpoint == endpoint { return }
+    session = NativeSession(endpoint: endpoint, callback: callback)
+  }
+}
+
+private struct NativeHomeHost: View {
+  @ObservedObject var home = NativeHome.shared
+  let action: (String, String) -> Void
+  var body: some View {
+    if let session = home.session {
+      ChannelsHomeView(session: session, action: action).id(ObjectIdentifier(session))
+    }
+  }
+}
+
 public final class NessieChatModule: Module {
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
@@ -53,6 +82,31 @@ public final class NessieChatModule: Module {
     }
     Function("retireScope") { (generation: String) in
       DispatchQueue.main.async { ChatSessions.shared.retireScope(generation) }
+    }
+    Events("onMore")
+    OnCreate {
+      let module = self
+      Task { @MainActor in
+        MoreSheetPresenter.send = { [weak module] event in
+          module?.sendEvent("onMore", event)
+          // The order is the reader's, per team: the web reads the same preference.
+          guard event["type"] as? String == "order", let ids = event["ids"] as? [String],
+            let session = NativeHome.shared.session, let team = session.identity?.teamID
+          else { return }
+          Task { try? await session.send("/api/auth/me/navigation-sections", method: "PATCH",
+            body: ["teamId": team, "order": ids]) }
+        }
+      }
+    }
+    Function("presentMore") { (json: String, palette: [String: String]) in
+      guard let request = try? JSONDecoder().decode(MoreRequest.self, from: Data(json.utf8)) else { return }
+      Task { @MainActor in MoreSheetPresenter.present(request, palette: palette) }
+    }
+    Function("openNativeHome") { (path: String) in
+      Task { @MainActor in NativeHome.shared.requestedPath = path }
+    }
+    Function("configureNativeHome") { (apiOrigin: String, callback: String) in
+      Task { @MainActor in NativeHome.shared.configure(apiOrigin: apiOrigin, callback: callback) }
     }
     View(ChatSurfaceView.self) {
       Events("onAction")
@@ -331,6 +385,12 @@ final class ChatSurfaceView: ExpoView {
       host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: TeamPickerHost(state: teamPicker) {
         [weak self] snapshot, id in
         self?.onAction(["owner": snapshot.owner, "revision": snapshot.revision, "id": id, "value": ""])
+      }))
+      return
+    }
+    if owner == "channels-home" {
+      host.rootView = AnyView(LocalizedChatRoot(palette: palette, content: NativeHomeHost { [weak self] id, value in
+        self?.onAction(["owner": owner, "id": id, "value": value])
       }))
       return
     }

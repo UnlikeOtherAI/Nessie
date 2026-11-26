@@ -8,6 +8,7 @@ import { isNativeFileExportSource } from '../lib/native-file-export'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
+import { nativeReadableForeground } from '../lib/native-readable-foreground'
 
 type ColumnBounds = { left: number; top: number; width: number; height: number }
 type Destination = {
@@ -142,16 +143,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   const coversWeb = !webMenuOpen && (active || Boolean(menu) || preparingMenu)
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (!Screen) return null
-    const palette = {
-      surface: theme.background, text: theme.phoneText, textMuted: theme.phoneTextMuted,
-      link: theme.strongAccent, ...theme.chatColors,
-      list: theme.listSurface ?? theme.chromeSurface, ink: theme.listText ?? theme.phoneText,
-      muted: theme.listTextMuted ?? theme.phoneTextMuted, rail: theme.phoneHeaderSurface,
-      railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
-      teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
-      presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
-      clearance: String(bottom), language: locale,
-    }
+    const palette = nativeChatPalette(theme, bottom, locale)
     const page = screens.find(screen => screen.routeKey === destination?.key
       && screen.generation === destination?.generation
       && !presentsSheet(screen.path))
@@ -200,5 +192,23 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
   // resize dismisses the section switcher, including the tap that just opened it.
   return { receiveColumn, documentReady, active, stableFrame: Boolean(destination), coversWeb,
     receive, render, retire, setWebMenuOpen }
+}
+/** The colours, pictures and language every native chat surface draws with. */
+export const nativeChatPalette = (theme: NativeShellPresentation, bottom: number, locale: NativeLocale) => {
+  const list = theme.listSurface ?? theme.chromeSurface
+  // Before any page has posted its list colours, keep the fallback ink readable on the list.
+  return {
+    surface: theme.background,
+    text: nativeReadableForeground(theme.background, theme.phoneText, theme.phoneHeaderText),
+    textMuted: nativeReadableForeground(theme.background, theme.phoneTextMuted, theme.inactive),
+    link: theme.strongAccent, ...theme.chatColors,
+    list, ink: theme.listText ?? nativeReadableForeground(list, theme.phoneText, theme.phoneHeaderText),
+    muted: theme.listTextMuted ?? nativeReadableForeground(list, theme.phoneTextMuted, theme.inactive),
+    rail: theme.phoneHeaderSurface,
+    railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
+    teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
+    presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
+    clearance: String(bottom), language: locale,
+  }
 }
 const styles = StyleSheet.create({ covered: { opacity: 0 }, account: { position: 'absolute', height: 1, width: 1 } })
