@@ -19,6 +19,7 @@ import {
 import { CrmRecordError, type CrmProviderMutation } from './provider.js'
 import { CLIENT_PROFILE_OBJECTS, openingHoursJsonSchemaMatches } from './profile-definitions.js'
 import { profileSnapshot, unaffectedProfileFingerprint } from './profile-proposal.js'
+import { createCrmProfileProvisioning } from './profile-provisioning.js'
 
 const Pending = z.object({
   tool: z.string(),
@@ -50,6 +51,7 @@ const Journal = z.object({
 const purpose = 'comms.crm.profile-setup'
 export const createCrmProfileSetupService = (deps: CrmProfileDeps) => {
   const access = createCrmAuthorityAccess(deps)
+  const provisioning = createCrmProfileProvisioning(deps)
   const assertAdmin = (actor: AuthorizedActionContext, authority: CommsCrmAuthority) => {
     if (!canConfigureTeamCrm(actor, authority.externalTeamId))
       throw new CrmRecordError(403, 'CRM_SCHEMA_FORBIDDEN')
@@ -174,7 +176,11 @@ export const createCrmProfileSetupService = (deps: CrmProfileDeps) => {
     return catalog
   }
   return {
-    catalog: access.catalog,
+    /** An administrator's read first adds any standard record type the team's CRM still lacks. */
+    async catalog(actor: AuthorizedActionContext, scope: CrmAuthorityScope) {
+      await provisioning.ensure(actor, await access.authorityFor(actor, scope)).catch(() => undefined)
+      return access.catalog(actor, scope)
+    },
     async review(actor: AuthorizedActionContext, scope: CrmAuthorityScope, mapping?: ClientProfileMapping) {
       const authority = await access.authorityFor(actor, scope)
       assertAdmin(actor, authority)

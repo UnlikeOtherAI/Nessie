@@ -33,7 +33,7 @@ import {
   type DeepCrmFreshList,
   type DeepCrmProbeFn,
 } from '../../services/deepcrm-sync.js'
-import { automaticallyConnectDeepCrm } from '../../services/deepcrm-auto-connect.js'
+import { automaticallyConnectDeepCrm, type DeepCrmConnectCalls } from '../../services/deepcrm-auto-connect.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const TeamParams = z.object({ teamId: z.string().uuid() })
@@ -70,6 +70,7 @@ const deepCrmSaveFailure = (error: DeepCrmSyncFailure): CustomerProviderError =>
 export type DeepCrmSaveCalls = {
   resolveProvider?: typeof resolveCustomerProvider
   readTools?: DeepCrmProbeFn
+  resolveAuthorityProvider?: DeepCrmConnectCalls['resolveAuthorityProvider']
 }
 
 export const registerCommsCustomerAuthorityRoutes = (
@@ -86,7 +87,7 @@ export const registerCommsCustomerAuthorityRoutes = (
     const query = parseInput(AuthorityQuery, request.query, reply, 'query')
     if (!query) return reply
     try {
-      await automaticallyConnectDeepCrm(deps, actor, request.id, deepCrmCalls)
+      await automaticallyConnectDeepCrm(deps, actor, request.id, deepCrmCalls, { profile: true })
     } catch (error) {
       if (error instanceof DeepCrmMappingError) {
         // Keep the saved mapping readable so its owner can correct the fields.

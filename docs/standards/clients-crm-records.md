@@ -262,6 +262,41 @@ Completed object definitions, model setup/mapping and relationship writes emit
 structural audit events without record values. Repeatable provider, PostgreSQL
 and browser coverage is in [the testing guide](../testing/clients-crm-records.md).
 
+### Standard record types are installed automatically
+
+DeepCRM's `standard_crm` template holds people and companies only. Locations,
+affiliations, addresses, financial observations and social profiles are
+Clients objects (`nessie_location` and the rest in `profile-definitions.ts`),
+so a team gets them from Nessie, not from the template. The team's own CRM
+administrator installs them without doing anything: their first Clients read
+(`GET /api/comms/crm-authorities`, a role directory such as Locations, or a
+profile catalog read, from the page or a public MCP tool) runs
+`createCrmProfileProvisioning().ensure` as that person. New teams and teams
+that predate a record type are handled the same way. The products list does
+not run it, so the shell read stays quick.
+
+It only adds. Every object and field is read from the live schema first;
+existing objects are reused by key, an existing role mapping is kept, and a
+conflicting definition is left alone. Each write carries a stable idempotency
+key, and the outcome is always read back from the live schema, so a rerun
+after a lost response or a failure part-way finds what was already created and
+adds nothing twice. The mapping it saves passes the same checks as an
+administrator's own mapping, and the installation is audited as
+`comms.crm.model_installed` with `automatic: true`.
+
+Authorization is unchanged. Only a person acting directly who passes
+`canConfigureTeamCrm` for the team provisions; a member, an agent's run
+carrying a person, a HubSpot team and a team whose administrator is running a
+manual setup are skipped without a CRM call. DeepCRM still applies that
+person's own policy. A native confirmation or policy approval is never
+answered automatically: the attempt stops there. `profileSetup.automatic`
+records the model version, the time and the outcome (`complete`, `partial`,
+`conflict`, `approval_required`, `refused`, `failed`). A stopped attempt is
+tried again by the next administrator read after 10 minutes for a failure and
+6 hours for a conflict, approval or refusal; a `partial` attempt (the 25-second
+budget ran out) continues on the next read. Writing that marker never moves
+the authority revision, so open drafts stay valid; a changed mapping does.
+
 ## Lifecycle stages
 
 Contacts' Lifecycle stage dropdown filters the list and offers **Edit those
@@ -361,8 +396,8 @@ private in-app reminders. The preview has its own record-scoped query and never
 inherits another tab's filters. Add follow-up opens the existing task editor;
 completion, rescheduling and reminder history remain in that one task surface.
 
-There is no CRM storage or profile-model onboarding screen or Admin Customer records setup entry. The standard schema
-and exact UOA team link are automatic. Old `/comms/crm-settings` bookmarks redirect
+There is no CRM storage or profile-model onboarding screen or Admin Customer records setup entry. The standard schema,
+the standard Clients record types and the exact UOA team link are automatic. Old `/comms/crm-settings` bookmarks redirect
 to `/admin/apps/deep-crm` for connection repair; old profile-model bookmarks redirect
 to Contacts. Fields still edits native custom data definitions. Advanced profile
 installation APIs remain for deliberate machine-only schema administration, not
@@ -466,8 +501,11 @@ checks. The internal PA adapter cannot self-confirm. No profile setup UI is
 restored, and a single typed custom field needs no whole-profile installation.
 
 Directory failures distinguish an unconfigured record type, incompatible live
-schema and conflicting setup. They point to the existing assistant for review,
-not a removed setup page. A failed empty read never claims there are no
+schema and conflicting setup. A team owner or admin is pointed to the existing
+assistant for review, not a removed setup page. Anyone else is told that a team
+owner or admin finishes it (`fields.memberErrors`): an unconfigured record type
+completes automatically when one of them opens Clients, and a mismatch or
+conflict needs their review. A failed empty read never claims there are no
 records; the empty-state action returns only after a successful empty read.
 
 ### Exact create attempts and lost responses
