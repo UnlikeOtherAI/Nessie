@@ -77,6 +77,23 @@ final class ChannelsHomeStore: ObservableObject {
     listen()
   }
 
+  /// A quiet conversation can stay open past the access token's lifetime.
+  func keepSessionCurrent() async {
+    while !Task.isCancelled && session.phase == .signedIn {
+      let expiry = NativeSession.expiry(of: session.currentToken)
+      let delay = max(1, (expiry?.timeIntervalSinceNow ?? 60) - 60)
+      do {
+        try await Task.sleep(for: .seconds(delay))
+        let token = try await session.token()
+        api?.replaceToken(token)
+        for page in pages.values { page.replaceToken(token) }
+      } catch {
+        guard !Task.isCancelled, session.phase == .signedIn else { return }
+        try? await Task.sleep(for: .seconds(30))
+      }
+    }
+  }
+
   func stop() {
     events?.cancel()
     events = nil
@@ -155,7 +172,7 @@ final class ChannelsHomeStore: ObservableObject {
         } catch is CancellationError {
           return
         } catch {
-          if let token = try? await self.session.renew() { api.replaceToken(token) }
+          if let token = try? await self.session.token() { api.replaceToken(token) }
         }
         try? await Task.sleep(for: retryDelay)
         retryDelay = min(retryDelay * 2, .seconds(30))
@@ -244,7 +261,7 @@ struct ChannelsHomeView: View {
   @State private var switching = false
   @State private var account = false
   @State private var teamProblem: String?
-  @Environment(\.scenePhase) private var scenePhase
+  @State private var foreground = UIApplication.shared.applicationState == .active
   let action: (String, String) -> Void
 
   init(session: NativeSession, action: @escaping (String, String) -> Void) {
@@ -288,8 +305,32 @@ struct ChannelsHomeView: View {
       }
     }
     .task(id: session.phase) {
-      if session.phase == .restoring { await session.restore() }
-      if session.phase == .signedIn { await store.start() } else { store.stop() }
+      switch session.phase {
+      case .signedIn: await store.start()
+      case .restoring: await session.restore()
+      case .webLogin, .chooseAccount:
+        store.stop()
+        action("recover-login", session.phase == .chooseAccount ? "choose-account" : "")
+      default: store.stop()
+      }
+    }
+    .task(id: session.phase == .signedOut && foreground) {
+      if session.phase == .signedOut && foreground {
+        // Presentation outlives this view task when it changes phase.
+        Task { await session.signInInteractively() }
+      }
+    }
+    .task(id: session.phase == .signedIn && foreground) {
+      if foreground { await store.keepSessionCurrent() }
+    }
+    .task(id: foreground && session.needsRestoreRetry) {
+      guard foreground else { return }
+      var delay = Duration.seconds(2)
+      while session.needsRestoreRetry {
+        do { try await Task.sleep(for: delay) } catch { return }
+        await session.restore()
+        delay = min(delay * 2, .seconds(30))
+      }
     }
     .onChange(of: session.identity) { _, _ in
       store.stop()
@@ -309,7 +350,14 @@ struct ChannelsHomeView: View {
       path = [ChannelsRoute(path: requested)]
       store.scheduleReload(after: .zero)
     }
-    .onChange(of: scenePhase) { _, phase in if phase == .active { store.scheduleReload(after: .zero) } }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+      foreground = true
+      store.scheduleReload(after: .zero)
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+      foreground = false
+    }
+    .onAppear { foreground = UIApplication.shared.applicationState == .active }
   }
 
   @ViewBuilder private var home: some View {
@@ -330,36 +378,16 @@ struct ChannelsHomeView: View {
       } else {
         ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
       }
-    case .restoring:
+    case .restoring, .signedOut, .signingIn, .webLogin, .chooseAccount:
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
-    case .signedOut, .signingIn, .unavailable:
-      signIn
-    }
-  }
-
-  private var signIn: some View {
-    VStack(spacing: 16) {
-      Spacer()
-      Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 44)).foregroundStyle(palette.muted)
-      Text(L("Sign in to see your channels")).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-      if case .unavailable(let message) = session.phase {
-        Text(message).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-      }
-      Button {
-        Task { await session.signInInteractively() }
-      } label: {
-        if session.phase == .signingIn { ProgressView() } else { Text(L("Sign in")).frame(maxWidth: 240) }
-      }
-      .buttonStyle(.borderedProminent).controlSize(.large).disabled(session.phase == .signingIn)
-      .accessibilityIdentifier("nessie.channels.sign-in")
-      // An offline renewal keeps the sign-in; retrying it needs no sign-in sheet.
-      if case .unavailable = session.phase, session.hasStoredSignIn {
+    case .unavailable(let message):
+      ContentUnavailableView {
+        Label(L("Channels could not load"), systemImage: "wifi.exclamationmark")
+      } description: { Text(message) } actions: {
         Button(L("Try again")) { Task { await session.restore() } }
-      }
-      Spacer()
+        Button(L("Sign in")) { action("recover-login", "") }
+      }.frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
     }
-    .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
-    .foregroundStyle(palette.ink).background(palette.list)
   }
 
   // Layout B, today's bar: the team switcher leads; History, ··· (Alerts), Focus and the account trail.

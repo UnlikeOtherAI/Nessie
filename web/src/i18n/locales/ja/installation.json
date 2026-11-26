@@ -85,7 +85,7 @@
     "accounting": "Nessie 内部の利用額管理（組織ごとのトークン台帳と予算制限）は、接続先エンドポイントに左右されません。呼び出しごとの署名付き利用情報を設定しているかどうかにかかわらず、同じように動作します。"
   },
   "signIn": {
-    "mobileLaunch": "スマートフォンやタブレットでNessieを開くと、起動中にリボンのイラストが表示されます。",
+    "mobileLaunch": "スマートフォンやタブレットでNessieを開くと、起動中にリボンのイラストが表示されます。 iPhone でチャンネルを開くと、セッションが自動的に復元されます。再ログインが必要な場合は、アプリがログイン画面を開きます。",
     "heading": "サインイン",
     "intro": "Nessie は UnlikeOtherAI を通じてユーザーを認証し、組織とチームの構成も管理します。admin のログインページには「ログイン / 登録」ボタンが 1 つ表示されます。 スマートフォンで Nessie を開いてサインインを求められたら、既存のアカウントを使ってください。",
     "flow": "この連携では標準の OIDC ではなく、設定 JWT フローを使います。API ホスト上で、署名済み RS256 設定ドキュメントを <code>GET /api/auth/sso/config</code>、対応する JWKS を <code>GET /.well-known/jwks.json</code> で提供します。初回のみ、RSA-2048 の鍵ペアを生成して <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code>、<code>UOA_CONTACT_EMAIL</code> を設定します。ボタンを一度クリックして連携を申請し、承認後、連絡先アドレスに届くクライアントシークレット付きの一度限りのリンクを受け取ります。<code>UOA_CLIENT_SECRET</code> を設定して API を再起動してください。<code>kid</code> はドメインごとに一意である必要があります。",

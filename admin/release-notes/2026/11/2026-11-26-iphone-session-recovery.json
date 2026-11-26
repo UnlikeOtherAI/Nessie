@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "iPhone Channels sign-in recovery",
+  "changes": [
+    "Channels renews your session while a conversation is open. If you need to sign in again, the app opens sign-in directly."
+  ]
+}

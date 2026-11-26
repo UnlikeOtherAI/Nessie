@@ -179,11 +179,14 @@ const Shell = (): React.JSX.Element => {
   const [webOverChannels, setWebOverChannels] = useState(false)
   // A creation flow (⊕ in the native home) runs in the page it opens, once that page is ready.
   const pendingCreation = useRef<string | null>(null)
+  const [usingWebSession, setUsingWebSession] = useState(false)
   const nativeHome = useNativeChannelsHome((path, create) => {
+    if (path === '/login' || path === '/login?intent=add-account') setUsingWebSession(true)
     pendingCreation.current = create ?? null
     setWebStart(path)
     setWebOverChannels(true)
   })
+  const nativeNavigation = nativeHome.enabled && !usingWebSession
   const channelsIndex = navigationTabs.findIndex(tab => tab.key === 'channels')
   // The native home can open before any web page posts the team palette.
   useEffect(() => {
@@ -191,16 +194,16 @@ const Shell = (): React.JSX.Element => {
     void recallNativeTheme().then(message => { if (message) dispatchPresentation(message) })
     void recallNativeTabs().then(tabs => { if (tabs) setNavigationTabs(current => current === TABS ? tabs : current) })
   }, [nativeHome.enabled])
-  const nativeHomeShowing = nativeHome.enabled && index === channelsIndex && !webOverChannels
+  const nativeHomeShowing = nativeNavigation && index === channelsIndex && !webOverChannels
   // A page that is still opening reports the Channels section before it reaches the tab it
   // was opened for. Only a page that has settled may move the shell to the native home.
   const webSettled = useRef(false)
   const pageSetIndex = useCallback((value: number | ((current: number) => number)) => setIndex(current => {
     const next = typeof value === 'function' ? value(current) : value
-    if (!nativeHome.enabled) return next
+    if (!nativeNavigation) return next
     if (next !== channelsIndex) webSettled.current = true
     return next === channelsIndex && !webSettled.current ? current : next
-  }), [channelsIndex, nativeHome.enabled])
+  }), [channelsIndex, nativeNavigation])
   useEffect(() => { if (nativeHomeShowing) webSettled.current = false }, [nativeHomeShowing])
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
@@ -575,7 +578,7 @@ const Shell = (): React.JSX.Element => {
     creationShown.current = false
   }, [webOverChannels])
   useEffect(() => {
-    if (!webOverChannels || index !== channelsIndex || !currentPath) return
+    if (usingWebSession || !webOverChannels || index !== channelsIndex || !currentPath) return
     if (currentPath !== webStart) webAway.current = true
     if (currentPath === '/channels' && webAway.current) {
       setWebOverChannels(false)
@@ -583,7 +586,7 @@ const Shell = (): React.JSX.Element => {
       openNativeHome(currentPath)
       setWebOverChannels(false)
     }
-  }, [channelsIndex, currentPath, index, webOverChannels, webStart])
+  }, [channelsIndex, currentPath, index, usingWebSession, webOverChannels, webStart])
   // A creation dialog that closes on the Channels root, cancelled or done, ends the web screen.
   useEffect(() => {
     if (!webOverChannels) return
@@ -591,7 +594,7 @@ const Shell = (): React.JSX.Element => {
     else if (creationShown.current && currentPath === '/channels') setWebOverChannels(false)
   }, [currentPath, presentation.creationSuspended, webOverChannels])
 
-  const onIndexChange = (next: number): void => nativeHome.enabled && (next === channelsIndex || nativeHomeShowing)
+  const onIndexChange = (next: number): void => nativeNavigation && (next === channelsIndex || nativeHomeShowing)
     ? (() => {
       dismissNativeMenus()
       setWebOverChannels(false)

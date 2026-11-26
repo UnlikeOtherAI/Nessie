@@ -52,6 +52,8 @@ export function useNativeChannelsHome(openWeb: (path: string, create?: string) =
       setStatusBarStyle(ink, false)
       // A push settles after its animation; set the ink again once it has.
       setTimeout(() => setStatusBarStyle(ink, false), 450)
+    } else if (id === 'recover-login') {
+      openWeb(value === 'choose-account' ? '/login?intent=add-account' : '/login')
     } else if (id === 'present-web' || id === 'present-account-web') {
       openWeb(value.startsWith('/') ? value : '/channels')
     } else if (id === 'channel-section' && value.startsWith('/')) {
