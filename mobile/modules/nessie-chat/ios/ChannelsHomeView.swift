@@ -85,10 +85,14 @@ final class ChannelsHomeStore: ObservableObject {
     }
   }
 
+  var focused = false {
+    didSet { if oldValue != focused { compose() } }
+  }
+
   private func compose() {
     guard let data else { return }
     var next = data.menu(collapsed: collapsed)
-    if data.bar.focus {
+    if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
         MenuEntry(id: $0.id, kind: $0.kind, depth: $0.depth, title: $0.title, hint: $0.hint, count: $0.count,
@@ -169,12 +173,6 @@ final class ChannelsHomeStore: ObservableObject {
     }
   }
 
-  func setFocus(_ enabled: Bool) async {
-    guard api.isActive else { return }
-    _ = try? await api.get("/api/auth/me/preferences", "PATCH", ["focusModeEnabled": enabled])
-    await reload()
-  }
-
   /// Open a person's conversation, creating the DM the first time.
   func directMessage(with user: String) async -> String? {
     guard api.isActive else { return nil }
@@ -210,7 +208,9 @@ struct ChannelsHomeView: View {
   @StateObject private var store: ChannelsHomeStore
   @State private var path: [ChannelsRoute] = []
   @State private var account = false
+  @Environment(\.displayScale) private var displayScale
   @State private var width: CGFloat = 0
+  @State private var trailingWidth: CGFloat = 0
   @State private var offline = false
   let action: (String, String) -> Void
 
@@ -223,7 +223,18 @@ struct ChannelsHomeView: View {
   private var bar: ChannelsHomeData.Bar { store.data?.bar ?? .init() }
 
   private var teamName: String { bar.teamName.isEmpty ? api.teams.first(where: { $0["id"].text == api.teamID })?["label"].text ?? "" : bar.teamName }
-  private var teamPhoto: String { bar.teamPhoto }
+  private var teamPhoto: String {
+    if palette.values["teamContextId"] == api.teamID, let photo = palette.values["teamPhoto"], !photo.isEmpty {
+      return photo
+    }
+    return bar.teamPhoto
+  }
+  private var userPhoto: String {
+    if palette.values["photoUserId"] == api.userID, let photo = palette.values["userPhoto"], !photo.isEmpty {
+      return photo
+    }
+    return bar.userPhoto
+  }
   private var creationAvailable: Bool { api.isActive && store.menu != nil && path.isEmpty && !account }
 
   var body: some View {
@@ -260,6 +271,7 @@ struct ChannelsHomeView: View {
       api.authorizationFailed = { action("renew", "") }
       await store.start()
     }
+    .onChange(of: palette.focused, initial: true) { _, enabled in store.focused = enabled }
     .onChange(of: api.credentialRevision) { _, _ in
       if store.problem != nil { store.scheduleReload(after: .zero) }
     }
@@ -325,7 +337,7 @@ struct ChannelsHomeView: View {
       }
   }
 
-  // Layout B, today's bar: the team switcher leads; History, ··· (Alerts), Focus and the account trail.
+  // Empty history leaves one direct Alerts button. History and Alerts otherwise share the menu.
   @ToolbarContentBuilder private var homeBar: some ToolbarContent {
     if #available(iOS 26.0, *) {
       ToolbarItem(placement: .topBarLeading) { teamSwitcher }.sharedBackgroundVisibility(.hidden)
@@ -339,38 +351,39 @@ struct ChannelsHomeView: View {
   private var trailingControls: some View {
     HStack(spacing: 8) {
       HStack(spacing: 0) {
-        Menu {
-          if store.recents.isEmpty {
-            Text(L("No recent channels"))
-          } else {
-            ForEach(store.recents, id: \.id) { recent in
-              Button(recent.title, systemImage: "number") { path = [ChannelsRoute(path: "/channels/" + recent.id)] }
-            }
-          }
-        } label: {
-          barGlyph("clock.arrow.circlepath")
+        if store.recents.isEmpty {
+          Button { action("present-web", "/alerts") } label: { attentionGlyph("bell") }
+            .accessibilityLabel(L("Alerts")).accessibilityValue(alertCount > 0 ? String(alertCount) : "")
+        } else {
+          Menu {
+            Menu {
+              ForEach(store.recents, id: \.id) { recent in
+                Button(recent.title, systemImage: "number") { path = [ChannelsRoute(path: "/channels/" + recent.id)] }
+              }
+            } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
+            Button { action("present-web", "/alerts") } label: {
+              Label {
+                Text(L("Alerts"))
+              } icon: {
+                if alertCount > 0 { Image(uiImage: menuAlertBadge).renderingMode(.original) }
+                else { Image(systemName: "bell") }
+              }
+            }.accessibilityValue(alertCount > 0 ? String(alertCount) : "")
+          } label: { attentionGlyph("ellipsis") }
+          .accessibilityLabel(L("More actions")).accessibilityValue(alertCount > 0 ? L("Alerts") + ", " + String(alertCount) : "")
         }
-        .accessibilityLabel(L("Recent channels"))
-        Menu {
-          let alerts = store.data?.attention["unreadCount"].count ?? 0
-          Button(alerts > 0 ? L("Alerts") + " (" + String(alerts) + ")" : L("Alerts"), systemImage: "bell") {
-            action("present-web", "/alerts")
-          }
-        } label: {
-          barGlyph("ellipsis")
-        }
-        .accessibilityLabel(L("More actions"))
-        Button { Task { await store.setFocus(!bar.focus) } } label: {
-          barGlyph(bar.focus ? "moon.fill" : "moon")
+        Button { action("focus", "") } label: {
+          barGlyph(palette.focused ? "moon.fill" : "moon")
         }
         .accessibilityLabel(L("Focus mode"))
-        .accessibilityValue(L(bar.focus ? "On" : "Off"))
+        .accessibilityValue(L(palette.focused ? "On" : "Off"))
       }
       .padding(.horizontal, 4)
       accountButton
     }
     .buttonStyle(.plain)
     .fixedSize()
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
   }
 
   private func barGlyph(_ symbol: String) -> some View {
@@ -378,15 +391,40 @@ struct ChannelsHomeView: View {
       .frame(width: 40, height: 44).contentShape(Rectangle())
   }
 
+  private var alertCount: Int { store.data?.attention["unreadCount"].count ?? 0 }
+
+  private var alertBadge: some View {
+    Text(verbatim: alertCount > 99 ? "99+" : String(alertCount))
+      .font(.caption2.bold()).monospacedDigit()
+      .foregroundStyle(ChatPalette.readableInk(on: palette.danger))
+      .padding(.horizontal, 4).frame(minWidth: 16, minHeight: 16)
+      .background(palette.danger, in: Capsule())
+  }
+
+  // A system menu row displays a title and an image. Draw the same badge as its image.
+  private var menuAlertBadge: UIImage {
+    let renderer = ImageRenderer(content: alertBadge)
+    renderer.scale = displayScale
+    return renderer.uiImage ?? UIImage()
+  }
+
+  private func attentionGlyph(_ symbol: String) -> some View {
+    barGlyph(symbol).overlay(alignment: .topTrailing) {
+      if alertCount > 0 { alertBadge.accessibilityHidden(true) }
+    }
+  }
+
   private var teamSwitcher: some View {
-    ChannelsTeamButton(name: teamName, photo: teamPhoto, labelWidth: width - 276) { action("team-picker", "") }
+    ChannelsTeamButton(name: teamName, photo: teamPhoto, availableWidth: max(30, width - trailingWidth - 56)) { action("team-picker", "") }
   }
 
   /// The account picture fills its whole round control.
   private var accountButton: some View {
     Button { account = true } label: {
-      ChatAvatar(name: bar.userName, photo: bar.userPhoto, size: 44, background: palette.accent,
+      ChatAvatar(name: bar.userName, photo: userPhoto, size: 44, background: palette.accent,
         foreground: palette.onAccent, border: palette.rail, presence: bar.presence, round: true)
+        // A toolbar otherwise applies vibrancy separately to the fill and initials.
+        .drawingGroup()
     }
     .buttonStyle(.plain)
     .accessibilityLabel(bar.userName)
@@ -419,8 +457,9 @@ struct ChannelsHomeView: View {
     case "navigate":
       guard value.hasPrefix("/") else { return }
       if ChannelsRoute.isNative(value) {
-        if let last = path.last, value.hasPrefix(last.path + "/") { path.append(ChannelsRoute(path: value)) }
-        else { path = [ChannelsRoute(path: value)] }
+        // A link from a room, thread or inbox is a push even when its URL is in another room.
+        guard path.last?.path != value else { return }
+        path.append(ChannelsRoute(path: value))
       } else {
         action("present-web", value)
       }
@@ -441,32 +480,40 @@ struct ChannelsHomeView: View {
   }
 }
 
-/// The same team control leads the menu and sits beside Back in a conversation.
+/// Fit the actual SwiftUI glyphs at the current Dynamic Type size before dropping any part of the control.
 struct ChannelsTeamButton: View {
   @EnvironmentObject private var palette: ChatPalette
   let name: String
   let photo: String
-  let labelWidth: CGFloat
+  let availableWidth: CGFloat
   let open: () -> Void
+
   var body: some View {
     Button(action: open) {
-      HStack(spacing: 5) {
-        ChatAvatar(name: name, photo: photo, teamMark: true, size: 30,
-          background: palette.railInk.opacity(0.10), foreground: palette.railInk)
-        let minimum = String(name.prefix(5)) + (name.count > 5 ? "…" : "")
-        let font = UIFont.preferredFont(forTextStyle: .headline)
-        let fullWidth = ceil((name as NSString).size(withAttributes: [.font: font]).width)
-        let minimumWidth = ceil((minimum as NSString).size(withAttributes: [.font: font]).width)
-        if !name.isEmpty && min(fullWidth, minimumWidth) <= labelWidth {
-          // UINavigationBar asks for the intrinsic width of its leading item.
-          Text(name).font(.headline).lineLimit(1).foregroundStyle(palette.railInk)
-            .frame(width: min(labelWidth, fullWidth + 1), alignment: .leading)
-        }
-        Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(palette.railInk)
-      }.fixedSize(horizontal: true, vertical: false).frame(height: 44).contentShape(Rectangle())
-    }.buttonStyle(.plain)
-      .accessibilityLabel(L("Switch team")).accessibilityValue(name)
-      .accessibilityIdentifier("nessie.channels.team")
+      ViewThatFits(in: .horizontal) {
+        if !name.isEmpty { content(label: name, chevron: true) }
+        if name.count > 5 { content(label: String(name.prefix(5)) + "…", chevron: true) }
+        content(label: nil, chevron: true)
+        content(label: nil, chevron: false)
+      }
+      .frame(width: availableWidth, alignment: .leading)
+      .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(L("Switch team")).accessibilityValue(name)
+    .accessibilityIdentifier("nessie.channels.team")
+  }
+
+  private func content(label: String?, chevron: Bool) -> some View {
+    HStack(spacing: 5) {
+      ChatAvatar(name: name, photo: photo, teamMark: true, size: 30,
+        background: palette.railInk.opacity(0.10), foreground: palette.railInk)
+      if let label { Text(verbatim: label).font(.headline).lineLimit(1) }
+      if chevron { Image(systemName: "chevron.down").font(.caption.weight(.bold)) }
+    }
+    .fixedSize()
+    .foregroundStyle(palette.railInk)
   }
 }
 

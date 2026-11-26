@@ -209,8 +209,7 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
         const name = 'nessie:' + column.kind + (nativeEvent.id === 'presented' ? '-presented' : '-command')
         runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
       } else if (screens.some(screen => screen.owner === nativeEvent.owner)) {
-        if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
-        else sendAction(nativeEvent)
+        sendAction(nativeEvent)
       }
     }
     if (stackLayer && destination) {
@@ -248,16 +247,19 @@ export function useNativeChatPreview(runScript: (script: string) => void, locale
 /** The colours, pictures and language every native chat surface draws with. */
 export const nativeChatPalette = (theme: NativeShellPresentation, bottom: number, locale: NativeLocale) => {
   const list = theme.listSurface ?? theme.chromeSurface
-  // Before any page has posted its list colours, keep the fallback ink readable on the list.
+  const content = theme.chatColors
+  const surface = content?.surface || theme.background
+  const text = nativeReadableForeground(surface, content?.text || theme.phoneText, theme.phoneHeaderText)
+  const ink = nativeReadableForeground(list, theme.listText || theme.phoneText, theme.phoneHeaderText)
   return {
-    surface: theme.background,
-    text: nativeReadableForeground(theme.background, theme.phoneText, theme.phoneHeaderText),
-    textMuted: nativeReadableForeground(theme.background, theme.phoneTextMuted, theme.inactive),
-    link: theme.strongAccent, ...theme.chatColors,
-    list, ink: theme.listText ?? nativeReadableForeground(list, theme.phoneText, theme.phoneHeaderText),
-    muted: theme.listTextMuted ?? nativeReadableForeground(list, theme.phoneTextMuted, theme.inactive),
+    ...content, surface, text,
+    textMuted: nativeReadableForeground(surface, content?.textMuted || theme.phoneTextMuted, text),
+    link: nativeReadableForeground(surface, content?.link || theme.strongAccent, text),
+    list, ink, muted: nativeReadableForeground(list, theme.listTextMuted || theme.phoneTextMuted, ink),
     rail: theme.phoneHeaderSurface,
-    railInk: theme.phoneHeaderText, accent: theme.accent, onAccent: theme.phoneOnAccent,
+    railInk: nativeReadableForeground(theme.phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText),
+    accent: theme.accent, onAccent: nativeReadableForeground(theme.accent, theme.phoneOnAccent, ink),
+    teamContextId: theme.teamContextId ?? '', photoUserId: theme.nativeAccount.userId ?? '',
     teamPhoto: theme.teamAvatarUrl ?? '', userPhoto: theme.nativeAccount.avatarUrl ?? '',
     presence: theme.nativeAccount.presence, focus: String(theme.nativeAccount.focusModeEnabled),
     clearance: String(bottom), language: locale,

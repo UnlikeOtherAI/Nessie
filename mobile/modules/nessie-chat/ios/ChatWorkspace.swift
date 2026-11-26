@@ -108,7 +108,6 @@ struct NativeChatPage: View {
   private var agents: [ChatValue] { directory?.agents ?? [] }
   private var assistant: ChatValue { directory?.assistant ?? .null }
   @State private var account = false
-  @State private var width: CGFloat = 0
   @State private var confirmWebHandoff = false
   @State private var accountExit: (id: String, value: String)?
   @State private var problem: String?
@@ -233,11 +232,6 @@ struct NativeChatPage: View {
           .toolbarBackground(.visible, for: .navigationBar)
           .toolbarColorScheme(palette.railScheme, for: .navigationBar)
           .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-              let team = api.teams.first { $0["id"].text == api.teamID }
-              ChannelsTeamButton(name: team?["label"].text ?? "", photo: team?["image"].text ?? "",
-                labelWidth: width - 316) { action("team-picker", "") }
-            }
             if let target = starTarget {
               ToolbarItem(placement: .navigationBarTrailing) {
                 let on = isStarred(target)
@@ -273,7 +267,6 @@ struct NativeChatPage: View {
         .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
       }
     }
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     .alert(L("Open in web"), isPresented: $confirmWebHandoff) {
       Button(L("Open in web")) { action("present-web", "") }
       Button(L("Cancel"), role: .cancel) {}

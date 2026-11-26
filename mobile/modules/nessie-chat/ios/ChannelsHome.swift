@@ -10,7 +10,6 @@ struct ChannelsHomeData {
     var userName = ""
     var userPhoto = ""
     var presence = "offline"
-    var focus = false
   }
 
   /// A row the home can open, with what the chat page needs to show it.
@@ -66,12 +65,11 @@ struct ChannelsHomeData {
     let team = activeTeam
     let viewer = users.first { $0.id == viewerID }
     return Bar(
-      teamName: team["name"].text.isEmpty ? team["teamName"].text : team["name"].text,
+      teamName: team["label"].text.nilIfEmpty ?? team["name"].text.nilIfEmpty ?? team["teamName"].text,
       teamPhoto: team["avatarImageUrl"].text,
       userName: me["user"]["displayName"].text,
       userPhoto: viewer?["avatarUrl"].text.nilIfEmpty ?? me["user"]["avatarUrl"].text,
-      presence: presence[viewerID]?["state"].text.nilIfEmpty ?? "active",
-      focus: me["user"]["preferences"]["focusModeEnabled"].yes)
+      presence: presence[viewerID]?["state"].text.nilIfEmpty ?? "active")
   }
 
   /// The team this session is on: UOA's directory entry, else the membership row (`admin/src/lib/teams.ts`).

@@ -1,52 +1,26 @@
 import { useEffect, useState } from 'react'
 
-/**
- * A picture the native shell can render, from a picture the web app resolved.
- *
- * The native header used to be handed `me.user.avatarUrl` — the *last* source
- * in the web's precedence chain — so a person whose picture lives in
- * UnlikeOtherAI or in a local upload saw their initials in the native chrome
- * and their face in the WebView one inch below. Those two better sources are
- * authenticated byte endpoints fetched as `blob:` object URLs, and a `blob:`
- * URL belongs to this document alone: handing one to a React Native `<Image>`
- * resolves to nothing.
- *
- * So the bytes travel instead of the address. The already-fetched blob is
- * re-read as a `data:` URL, which the native side can render directly with no
- * second auth path and no second precedence chain to keep in step.
- *
- * Returns null while reading, on failure, and for a null input — the caller
- * then posts null and the native side draws initials, exactly as before.
- */
+/** Native avatar views cannot load a WebView blob URL. Send a thumbnail of the same picture. */
 export const useDataUrl = (objectUrl: string | null): string | null => {
   const [resolved, setResolved] = useState<{ objectUrl: string; dataUrl: string } | null>(null)
 
   useEffect(() => {
-    if (!objectUrl) {
-      setResolved(null)
-      return
-    }
-    let cancelled = false
-    fetch(objectUrl)
-      .then((response) => response.blob())
-      .then(
-        (blob) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onerror = () => reject(reader.error ?? new Error('avatar read failed'))
-            reader.onload = () => resolve(String(reader.result))
-            reader.readAsDataURL(blob)
-          }),
-      )
-      .then((result) => {
-        if (!cancelled) setResolved({ objectUrl, dataUrl: result })
-      })
-      .catch(() => {
-        if (!cancelled) setResolved(null)
-      })
-    return () => {
-      cancelled = true
-    }
+    if (!objectUrl) return
+    const image = new Image()
+    let active = true
+    image.src = objectUrl
+    void image.decode().then(() => {
+      if (!active || !image.naturalWidth || !image.naturalHeight) return
+      const scale = Math.min(1, 144 / Math.max(image.naturalWidth, image.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+      const context = canvas.getContext('2d')
+      if (!context) return
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      setResolved({ objectUrl, dataUrl: canvas.toDataURL('image/png') })
+    }).catch(() => { if (active) setResolved(null) })
+    return () => { active = false }
   }, [objectUrl])
 
   return resolved?.objectUrl === objectUrl ? resolved.dataUrl : null

@@ -118,6 +118,7 @@ export const UserMenuTrigger = ({
     ;(window as NativePhoneAccountWindow).ReactNativeWebView?.postMessage(
       JSON.stringify({
         type: 'nessie:account',
+        userId: me.user.id,
         userAvatarUrl: resolvedAvatarUrl?.startsWith('blob:') ? nativeAvatarUrl : resolvedAvatarUrl,
         userName: me.user.displayName,
         userPresence: selfPresence?.state ?? 'offline',

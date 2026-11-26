@@ -78,6 +78,17 @@ test('every item stays reachable, including a disabled primary and all six kinds
   assert.equal(result.visible.find((row) => row.id === 'save')?.disabled, true)
 })
 
+test('direct Alerts retains its badge when it is the only overflow action', () => {
+  for (const badge of [null, 7]) {
+    const alerts = item('alerts', { badge })
+    const direct = partitionNativeScreenBarItems([alerts, focus, account], 2)
+    assert.deepEqual(direct.visible, [alerts, focus, account])
+    assert.deepEqual(direct.overflow, [])
+    const menu = partitionNativeScreenBarItems([item('recents'), alerts, focus, account], 3)
+    assert.equal(menu.overflow.find(entry => entry.id === 'alerts')?.badge, badge)
+  }
+})
+
 test('every reduced tablet mode retains the pinned controls and a More slot', () => {
   for (const mode of ['compact', 'icons'] as const) {
     const result = partitionNativeScreenBarItems([item('search'), item('alerts'), focus, account],

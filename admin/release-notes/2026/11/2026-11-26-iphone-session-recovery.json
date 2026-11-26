@@ -4,6 +4,8 @@
   "changes": [
     "Channels renews your session while a conversation is open. If you need to sign in again, the app opens sign-in directly.",
     "When your iPhone reconnects, Channels retries loading. The team picker sits at the leading edge of the top bar and the account controls at the trailing edge.",
-    "Channels, Docs and Projects share the same signed-in team on iPhone. Switching tabs keeps the app open at the section you selected."
+    "Channels, Docs and Projects share the same signed-in team on iPhone. Switching tabs keeps the app open at the section you selected. The team picker stays on section menus. Use Back on conversations and other detail pages.",
+    "The team selector shows short names in full. When space is tight, it keeps the team logo. Unread alerts show a badge on the bell or the menu that contains it.",
+    "Tap the moon in Channels to switch to Focus colours. Changes to your theme or Focus mode appear on your other signed-in devices, including sessions open in another team or organisation. The iPhone More sheet follows the active palette while it is open."
   ]
 }

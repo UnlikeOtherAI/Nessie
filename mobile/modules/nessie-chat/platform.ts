@@ -9,6 +9,7 @@ type ChatModule = {
   accounts(owner: string, data: string): void
   sharedChannelsHomeVersion?: number
   prepareSharedSession?(site: string, origin: string): Promise<void>
+  updateMorePalette?(palette: Record<string, string>): void
   presentMore?(request: string, palette: Record<string, string>): void
   presentCreation?(owner: string, palette: Record<string, string>): void
   addListener?(event: 'onMore', listener: (event: NativeMoreEvent) => void): { remove(): void }

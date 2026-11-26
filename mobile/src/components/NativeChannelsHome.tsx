@@ -19,6 +19,7 @@ export function useSharedSessionReady() {
 
 /** The native More sheet: every section, tap to open, drag to reorder the tab bar. */
 const moreModule = nativeChannelsHomeEnabled && homeModule?.presentMore && homeModule.addListener ? homeModule : null
+export const updateNativeMorePalette = (palette: Record<string, string>) => moreModule?.updateMorePalette?.(palette)
 export const nativeMoreEnabled = Boolean(moreModule)
 export const presentNativeMore = (
   tabs: readonly TabDef[], index: number, barCount: number, palette: Record<string, string>,
