@@ -5,7 +5,7 @@ import { hostname } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL, chromiumPath } from '../navigation/lib/config.mjs'
-import { startAdmin } from '../connected-mail/servers.mjs'
+import { startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { inspectFinancePrivacy } from '../clients-finance/privacy.mjs'
 
 // Reuse the canonical source-checked Vite lifecycle; never install or build.
@@ -43,6 +43,7 @@ const take = async (page, width, name) => {
 try {
   admin = await startAdmin()
   browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
+  await warmAdmin(browser, new URL(base).pathname)
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport })
     const errors = []
@@ -127,7 +128,7 @@ try {
           if (mode !== 'expired') {
             assert.equal(await setup.getByRole('button', { name: copy.accessRules, exact: true }).count(), 0)
             await setup.getByRole('button', { name: copy.openAccounts, exact: true }).click()
-            await state.getByTestId('app-detail-tabpanel-accounts').waitFor()
+            await state.getByRole('tabpanel').and(state.locator('#app-detail-tabpanel-accounts')).waitFor()
             assert.equal(await state.evaluate(() => window.__financeBooksFixture.router.state.location.search),
               '?tab=accounts')
             await chooseAppTab(state, 'about')
