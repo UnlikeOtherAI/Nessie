@@ -26,19 +26,21 @@ export const FinanceNativeHome = () => {
         {admission.enabled ? <>
           <CashOverview key={'cash:' + admission.identity} />
           <FinanceNativeSummary key={'native:' + admission.identity} home />
-          <RowList label={t('more')}>
-            {cash.data && cash.canUse() ? cashAreas.filter(area => area !== 'reports').map(area =>
-              <Row key={area} title={cashAreaLabel(area, finance)} wrapTitle
-                onClick={() => { if (cash.canUse()) void open(cashPagePath(area)) }}
-                trailing={<Icon name="chevronRight" size="sm" />} />) : null}
-            {drafts.data && drafts.canUse() ? <Row title={t('drafts')} wrapTitle
-              onClick={() => { if (drafts.canUse()) void open('/finance/live/drafts') }}
-              trailing={<Icon name="chevronRight" size="sm" />} /> : null}
-            <Row title={t('clients')} wrapTitle onClick={() => { void open('/finance/live/clients') }}
-              trailing={<Icon name="chevronRight" size="sm" />} />
-            <Row title={t('demo')} wrapTitle onClick={() => { void open('/finance/overview') }}
-              trailing={<Icon name="chevronRight" size="sm" />} />
-          </RowList>
+          <div className="contents" data-nessie-finance-navigation>
+            <RowList label={t('more')}>
+              {cash.data && cash.canUse() ? cashAreas.filter(area => area !== 'reports').map(area =>
+                <Row key={area} title={cashAreaLabel(area, finance)} wrapTitle
+                  onClick={() => { if (cash.canUse()) void open(cashPagePath(area)) }}
+                  trailing={<Icon name="chevronRight" size="sm" />} />) : null}
+              {drafts.data && drafts.canUse() ? <Row title={t('drafts')} wrapTitle
+                onClick={() => { if (drafts.canUse()) void open('/finance/live/drafts') }}
+                trailing={<Icon name="chevronRight" size="sm" />} /> : null}
+              <Row title={t('clients')} wrapTitle onClick={() => { void open('/finance/live/clients') }}
+                trailing={<Icon name="chevronRight" size="sm" />} />
+              <Row title={t('demo')} wrapTitle onClick={() => { void open('/finance/overview') }}
+                trailing={<Icon name="chevronRight" size="sm" />} />
+            </RowList>
+          </div>
         </> : <p role="status">{t('state.denied')}</p>}
       </PageBody>
     </div>
