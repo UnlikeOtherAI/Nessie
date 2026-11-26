@@ -38,7 +38,16 @@ import {
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidDockGeometry } from './src/lib/android-tablet-dock'
-import { chatApiOrigin, chatPreviewEnabled, useNativeChatPreview } from './src/components/NativeChatPreview'
+import {
+  chatApiOrigin, chatPreviewEnabled, nativeChatPalette, useNativeChatPreview,
+} from './src/components/NativeChatPreview'
+import {
+  nativeMoreEnabled, onNativeMore, openNativeHome, presentNativeMore, useNativeChannelsHome,
+} from './src/components/NativeChannelsHome'
+import { NATIVE_MORE_TAB_INDEX } from './src/lib/compact-native-tab-navigation'
+import {
+  recallNativeTabs, recallNativeTheme, rememberNativeTabs, rememberNativeTheme,
+} from './src/lib/native-theme-memory'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
@@ -108,6 +117,8 @@ const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
 const LINK_APP = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
 const CONSENT_CALLBACK_URL = nativeConsentCallbackUrl(LINK_APP)
+/** A room or thread the native Channels home draws itself. */
+const NATIVE_CONVERSATION_PATH = /^\/channels\/[0-9a-f-]{36}(\/threads\/[0-9a-f-]{36})?$/i
 const Shell = (): React.JSX.Element => {
   const {
     locale: nativeLocale, copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale,
@@ -162,6 +173,35 @@ const Shell = (): React.JSX.Element => {
   }, [])
   const teamPicker = useNativeTeamPicker(runScript)
   const chatPreview = useNativeChatPreview(runScript, nativeLocale)
+  // With the native Channels home, no WebView exists while Channels shows. One is
+  // created at `webStart` when a web tab, or a screen the home cannot draw, opens.
+  const [webStart, setWebStart] = useState<string | null>(null)
+  const [webOverChannels, setWebOverChannels] = useState(false)
+  // A creation flow (⊕ in the native home) runs in the page it opens, once that page is ready.
+  const pendingCreation = useRef<string | null>(null)
+  const nativeHome = useNativeChannelsHome((path, create) => {
+    pendingCreation.current = create ?? null
+    setWebStart(path)
+    setWebOverChannels(true)
+  })
+  const channelsIndex = navigationTabs.findIndex(tab => tab.key === 'channels')
+  // The native home can open before any web page posts the team palette.
+  useEffect(() => {
+    if (!nativeHome.enabled) return
+    void recallNativeTheme().then(message => { if (message) dispatchPresentation(message) })
+    void recallNativeTabs().then(tabs => { if (tabs) setNavigationTabs(current => current === TABS ? tabs : current) })
+  }, [nativeHome.enabled])
+  const nativeHomeShowing = nativeHome.enabled && index === channelsIndex && !webOverChannels
+  // A page that is still opening reports the Channels section before it reaches the tab it
+  // was opened for. Only a page that has settled may move the shell to the native home.
+  const webSettled = useRef(false)
+  const pageSetIndex = useCallback((value: number | ((current: number) => number)) => setIndex(current => {
+    const next = typeof value === 'function' ? value(current) : value
+    if (!nativeHome.enabled) return next
+    if (next !== channelsIndex) webSettled.current = true
+    return next === channelsIndex && !webSettled.current ? current : next
+  }), [channelsIndex, nativeHome.enabled])
+  useEffect(() => { if (nativeHomeShowing) webSettled.current = false }, [nativeHomeShowing])
   const kelpie = useNativeKelpie(ADMIN_URL, runScript)
   const fileExporter = useMemo(() => createNativeFileExporter(
     createNativeExportFile,
@@ -247,7 +287,7 @@ const Shell = (): React.JSX.Element => {
     }))
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript, sideTabs])
   const sourceUri = bootRecovery.reloadNonce === 0
-    ? ADMIN_URL
+    ? (nativeHome.enabled && webStart ? adminDocumentUrl(ADMIN_URL, webStart).toString() : ADMIN_URL)
     : (() => {
       const url = adminDocumentUrl(ADMIN_URL, bootRecovery.reloadPath ?? '/')
       url.searchParams.set('__boot', String(bootRecovery.reloadNonce))
@@ -434,13 +474,19 @@ const Shell = (): React.JSX.Element => {
     }
     handleNativeShellMessage(msg, {
       tabs: navigationTabs,
-      setTabs: setNavigationTabs,
+      setTabs: (tabs) => {
+        rememberNativeTabs(tabs)
+        setNavigationTabs(tabs)
+      },
       acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
       acknowledgePushPath,
       currentPathRef,
       dismissNativeMenus,
       dismissNotifications: () => void dismissNativeNotificationCards().catch(() => undefined),
-      dispatchPresentation,
+      dispatchPresentation: (message) => {
+        rememberNativeTheme(message)
+        dispatchPresentation(message)
+      },
       ensureNativePushRegistration,
       flushExternalAuthDelivery,
       lastKnownScreen,
@@ -479,7 +525,7 @@ const Shell = (): React.JSX.Element => {
       },
       screenActiveRef,
       setCurrentPath,
-      setIndex,
+      setIndex: pageSetIndex,
       setLastKnownScreen,
       setScreenBar: (message) => dispatchScreenBar({ message, kind: 'bar' }),
       startScreenBarTransition: (transition) => dispatchScreenBar({ kind: 'transition', transition }),
@@ -487,7 +533,72 @@ const Shell = (): React.JSX.Element => {
     })
   }
 
-  const onIndexChange = (next: number): void => applyNativeTabIndexChange({
+  // The More sheet opens a section, or reorders them; the tab bar follows the order.
+  const moreActions = useRef<{ select: (id: string) => void; order: (ids: string[]) => void } | null>(null)
+  moreActions.current = {
+    select: (id) => {
+      const next = navigationTabs.findIndex(tab => tab.key === id)
+      if (next >= 0) onIndexChange(next)
+    },
+    order: (ids) => {
+      const ordered = ids.flatMap(id => navigationTabs.filter(tab => tab.key === id))
+      const rest = navigationTabs.filter(tab => !ids.includes(tab.key))
+      const next = [...ordered, ...rest]
+      const current = navigationTabs[index]?.key
+      rememberNativeTabs(next)
+      setNavigationTabs(next)
+      setIndex(Math.max(0, next.findIndex(tab => tab.key === current)))
+    },
+  }
+  useEffect(() => onNativeMore(event => {
+    if (event.type === 'select') moreActions.current?.select(event.id)
+    else moreActions.current?.order(event.ids)
+  }), [])
+
+  // Leaving the web: everything the page drove natively goes with it.
+  useEffect(() => {
+    if (!nativeHomeShowing) return
+    chatPreview.retire()
+    teamPicker.retire()
+    kelpie.retire()
+    // The next page reports its own route; an old one must not steer it.
+    currentPathRef.current = null
+    setCurrentPath(null)
+  }, [nativeHomeShowing]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A web screen opened over Channels closes once the page comes back to the Channels root,
+  // or hands over a conversation the native home can draw, such as a channel it just created.
+  const webAway = useRef(false)
+  const creationShown = useRef(false)
+  useEffect(() => {
+    if (webOverChannels) return
+    webAway.current = false
+    creationShown.current = false
+  }, [webOverChannels])
+  useEffect(() => {
+    if (!webOverChannels || index !== channelsIndex || !currentPath) return
+    if (currentPath !== webStart) webAway.current = true
+    if (currentPath === '/channels' && webAway.current) {
+      setWebOverChannels(false)
+    } else if (currentPath !== webStart && NATIVE_CONVERSATION_PATH.test(currentPath)) {
+      openNativeHome(currentPath)
+      setWebOverChannels(false)
+    }
+  }, [channelsIndex, currentPath, index, webOverChannels, webStart])
+  // A creation dialog that closes on the Channels root, cancelled or done, ends the web screen.
+  useEffect(() => {
+    if (!webOverChannels) return
+    if (presentation.creationSuspended) creationShown.current = true
+    else if (creationShown.current && currentPath === '/channels') setWebOverChannels(false)
+  }, [currentPath, presentation.creationSuspended, webOverChannels])
+
+  const onIndexChange = (next: number): void => nativeHome.enabled && (next === channelsIndex || nativeHomeShowing)
+    ? (() => {
+      dismissNativeMenus()
+      setWebOverChannels(false)
+      if (next !== channelsIndex) setWebStart(navigationTabs[next]?.path ?? '/')
+      setIndex(next)
+    })()
+    : applyNativeTabIndexChange({
     tabs: navigationTabs,
     closeSearchOverlay: nativeActions.closeSearchOverlay,
     closeTransientMenus: nativeActions.closeTransientMenus,
@@ -511,6 +622,11 @@ const Shell = (): React.JSX.Element => {
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
+      onMore={nativeMoreEnabled ? () => presentNativeMore(
+        navigationTabs, index, NATIVE_MORE_TAB_INDEX, nativeChatPalette(presentation, 0, nativeLocale),
+      ) : undefined}
+      renderNativeHome={nativeHomeShowing ? (theme) => nativeHome.render(theme,
+        display.keyboardOpen ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), nativeLocale) : null}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen ? 0 : Platform.OS === 'android'
           ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
@@ -546,6 +662,12 @@ const Shell = (): React.JSX.Element => {
           onLoadEnd={() => {
             teamPicker.documentReady(loadingUrl.current ?? sourceUri)
             chatPreview.documentReady(loadingUrl.current ?? sourceUri)
+            const creation = pendingCreation.current
+            if (creation) {
+              pendingCreation.current = null
+              runScript(`(function start(tries){var create=window.__nessieCreateFromPhoneMenu;if(create){create(${
+                JSON.stringify(creation)});return}if(tries<50)setTimeout(function(){start(tries+1)},100)})(0);`)
+            }
             void kelpie.loaded(loadingUrl.current ?? sourceUri).catch(() => undefined)
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
