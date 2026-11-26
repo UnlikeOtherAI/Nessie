@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Kanālā noklikšķiniet vai pieskarieties izceltajam komandas biedra @vārdam, lai atvērtu tiešu sarunu.",
     "title": "Pieminiet komandas biedru, kurš nav pievienojies kanālam",
     "intro": "Kanāla ziņā vai atbildē pavedienā ievadiet @, izvēlieties komandas biedru un nospiediet sūtīšanas pogu. Ja šis cilvēks nav kanāla dalībnieks, Nessie parāda kartīti tikai jums, arī publiskā kanālā. Ar katru izvēli sākotnējā ziņa tiek publicēta tur, kur to rakstījāt.",
     "choices": [

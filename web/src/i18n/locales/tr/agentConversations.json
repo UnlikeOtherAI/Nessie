@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Doğrudan konuşma açmak için kanalda ekip arkadaşınızın vurgulanan @adına tıklayın veya dokunun.",
     "title": "Kanala katılmamış bir ekip arkadaşından bahsetme",
     "intro": "Kanal gönderisinde veya dizideki yanıtta @ yazın, ekip arkadaşınızı seçin ve Gönder’e basın. Kişi kanal üyesi değilse Nessie, herkese açık kanallarda bile yalnızca sizin görebileceğiniz bir kart gösterir. Her seçenek özgün mesajınızı yazdığınız yerde yayımlar.",
     "choices": [

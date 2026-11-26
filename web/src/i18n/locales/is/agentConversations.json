@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Smelltu eða pikkaðu á auðkennt @nafn liðsfélaga á rásinni til að opna beint samtal.",
     "title": "Nefndu liðsfélaga sem hefur ekki gengið í rásina",
     "intro": "Sláðu inn @ í færslu á rásinni eða svari í þræði, veldu liðsfélagann og ýttu á Senda. Ef viðkomandi er ekki í rásinni sýnir Nessie spjald sem aðeins þú sérð, jafnvel í opinberri rás. Allir valkostir birta upphaflegu skilaboðin þar sem þú skrifaðir þau.",
     "choices": [

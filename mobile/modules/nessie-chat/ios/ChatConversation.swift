@@ -45,19 +45,21 @@ struct ChatConversation: View {
   let thread: String
   let root: String?
   let agents: [ChatValue]
+  let mentions: ChatMentions
   let navigate: (String) -> Void
   let inline: Bool
   @Bindable private var composerDraft: ChatComposerDraft
 
   init(
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
-    navigate: @escaping (String) -> Void, inline: Bool = false
+    mentions: ChatMentions, navigate: @escaping (String) -> Void, inline: Bool = false
   ) {
     self.api = api
     self.channel = channel
     self.thread = thread
     self.root = root
     self.agents = agents
+    self.mentions = mentions
     self.navigate = navigate
     self.inline = inline
     composerDraft = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
@@ -77,6 +79,7 @@ struct ChatConversation: View {
   @State private var cursor: String?
   @State private var runs: [NativeRun] = []
   @State private var error: String?
+  @State private var openingMention = false
   @FocusState private var composing: Bool
   @State private var showFiles = false
   @State private var showPhotos = false
@@ -94,6 +97,18 @@ struct ChatConversation: View {
   @State private var markingUnread: Set<String> = []
   @State private var recorder: AVAudioRecorder?
   @State private var sections = false
+  @MainActor private func openMention(_ user: String) {
+    guard !openingMention else { return }
+    openingMention = true
+    Task {
+      defer { openingMention = false }
+      do {
+        navigate(try await api.directMessagePath(for: user))
+      } catch {
+        if api.isActive { self.error = error.localizedDescription }
+      }
+    }
+  }
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
   private var canPost: Bool {
@@ -368,7 +383,9 @@ struct ChatConversation: View {
         } else if m["deletedAt"] != .null {
           Text(L("Message deleted")).foregroundStyle(palette.textMuted)
         } else {
-          if !m["content"].text.isEmpty { ChatMarkdown(text: m["content"].text) }
+          if !m["content"].text.isEmpty {
+            ChatMarkdown(text: m["content"].text, mentions: mentions, message: m, openMention: openMention)
+          }
           ChatCards(channel: channel, api: api, message: m, navigate: navigate)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
         }
@@ -709,18 +726,32 @@ private func sameChatDay(_ a: String, _ b: String) -> Bool {
 struct ChatMarkdown: View {
   @EnvironmentObject private var palette: ChatPalette
   let text: String
+  var mentions = ChatMentions()
+  var message: ChatValue = .null
+  var openMention: ((String) -> Void)?
   private var formatted: AttributedString {
-    var content = (try? AttributedString(
-      markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-      ?? AttributedString(text)
-    for run in content.runs where run.link != nil {
-      content[run.range].foregroundColor = palette.link
+    var content = mentions.markedUp(ChatMentions.markdown(text), message: message)
+    for run in content.runs {
+      if run.link?.scheme == ChatMentions.scheme {
+        content[run.range].foregroundColor = palette.text
+        content[run.range].backgroundColor = palette.controlSurface
+        content[run.range].underlineStyle = .single
+      } else if run.link != nil {
+        content[run.range].foregroundColor = palette.link
+      }
     }
     return content
   }
   var body: some View {
     Text(formatted).foregroundStyle(palette.text)
       .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+      .environment(\.openURL, OpenURLAction { url in
+        guard url.scheme == ChatMentions.scheme else { return .systemAction }
+        let id = url.lastPathComponent
+        guard let openMention, UUID(uuidString: id) != nil else { return .discarded }
+        openMention(id)
+        return .handled
+      })
   }
 }
 struct ThoughtLog: View {

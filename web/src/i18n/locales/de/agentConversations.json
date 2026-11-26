@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Klicke oder tippe im Kanal auf den hervorgehobenen @Namen eines Teammitglieds, um einen Direktchat zu öffnen.",
     "title": "Ein Teammitglied erwähnen, das dem Kanal noch nicht beigetreten ist",
     "intro": "Tippen Sie in einem Kanalbeitrag oder einer Thread-Antwort @, wählen Sie die Person aus und drücken Sie auf Senden. Ist sie kein Kanalmitglied, zeigt Nessie eine Karte, die nur Sie sehen, auch in einem öffentlichen Kanal. Bei jeder Auswahl erscheint Ihre ursprüngliche Nachricht dort, wo Sie sie verfasst haben.",
     "choices": [

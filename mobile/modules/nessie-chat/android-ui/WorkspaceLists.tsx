@@ -127,7 +127,8 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
               disabled={marking.has(byRoot(item))} onPress={() => { void markRead(item) }} />}
           </View>
           {channel ? <AndroidConversation api={api} channel={channel} threadId={text(item.threadId)}
-            rootId={byRoot(item)} palette={palette} action={action} agents={directory.agents} inline />
+            rootId={byRoot(item)} palette={palette} action={action}
+            agents={directory.agents} people={directory.people} inline />
             : <View style={[workspaceStyles.pad, workspaceStyles.stack]}>
               {[record(item.root), record(item.latestReply)].map((message, index) => {
                 const content = message.restricted ? t('Restricted message')

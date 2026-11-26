@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "V kanáli kliknite alebo ťuknite na zvýraznené @meno kolegu a otvorí sa priama konverzácia.",
     "title": "Spomeňte kolegu, ktorý nie je členom kanála",
     "intro": "V príspevku do kanála alebo v odpovedi vo vlákne napíšte @, vyberte kolegu a stlačte Odoslať. Ak nie je členom kanála, Nessie zobrazí kartu, ktorú vidíte iba vy. Platí to aj vo verejnom kanáli. Každá možnosť zverejní pôvodnú správu tam, kde ste ju napísali.",
     "choices": [

@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Nel canale, fai clic o tocca il @nome evidenziato di un membro del team per aprire una conversazione diretta.",
     "title": "Menzionare una persona del team che non fa parte del canale",
     "intro": "In un messaggio del canale o in una risposta nel thread, digita @, seleziona la persona e premi Invia. Se non fa parte del canale, Nessie mostra una scheda visibile solo a te, anche nei canali pubblici. Tutte le opzioni pubblicano il messaggio originale dove lo hai scritto.",
     "choices": [

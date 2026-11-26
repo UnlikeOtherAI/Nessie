@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Klik of tik in het kanaal op de gemarkeerde @naam van een teamgenoot om een privégesprek te openen.",
     "title": "Een teamgenoot noemen die geen lid is van het kanaal",
     "intro": "Typ @ in een kanaalbericht of een antwoord in een thread, kies de persoon en druk op Verzenden. Is de persoon geen lid, dan laat Nessie alleen jou een kaart zien, ook in een openbaar kanaal. Bij elke keuze wordt je oorspronkelijke bericht geplaatst waar je het schreef.",
     "choices": [

@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "U kanalu kliknite ili dodirnite istaknuto @ime kolege da otvorite direktan razgovor s njim.",
     "title": "Spomenite osobu iz tima koja nije član kanala",
     "intro": "U objavi na kanalu ili odgovoru u niti upišite @, odaberite osobu i pritisnite Pošalji. Ako nije član kanala, Nessie prikazuje karticu samo vama, čak i na javnom kanalu. Svaki izbor objavljuje izvornu poruku tamo gdje ste je napisali.",
     "choices": [

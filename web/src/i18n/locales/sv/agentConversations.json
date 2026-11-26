@@ -46,6 +46,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Klicka eller tryck på en teammedlems markerade @namn i kanalen för att öppna en direktkonversation.",
     "title": "Nämn en kollega som inte har gått med i kanalen",
     "intro": "Skriv @ i ett kanalinlägg eller ett svar i en tråd, välj personen och tryck på Skicka. Om personen inte är medlem visar Nessie ett kort som bara du kan se, även i en offentlig kanal. Oavsett vad du väljer publiceras ditt ursprungliga meddelande där du skrev det.",
     "choices": [
