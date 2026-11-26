@@ -84,6 +84,6 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
         accent: theme.accent, onAccent: theme.phoneOnAccent, ...theme.chatColors, language }}
       style={styles.presenter} onAction={send} />
   }
-  return { receive, documentReady, retire, render }
+  return { receive, documentReady, retire, render, open: snapshot !== null }
 }
 const styles = StyleSheet.create({ presenter: { position: 'absolute', width: 1, height: 1 } })
