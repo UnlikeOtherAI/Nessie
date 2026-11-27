@@ -76,7 +76,7 @@ codex mcp login nessie`}</code></pre>
       <p><Rich tags={{ mcp: mcpLink }} text={copy.other.body} /></p>
 
       <h2 id="choose-permissions">{copy.decide.heading}</h2>
-      <p>{copy.decide.intro}</p>
+      <p><Rich text={copy.decide.intro} /></p>
       <ul>
         {copy.decide.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
