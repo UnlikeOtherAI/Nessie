@@ -1,5 +1,5 @@
 {
-  "intro": "आपकी सेटिंग्स में वह है जो सिर्फ़ आपका है: आप कैसे दिखते हैं, आपकी टीम आपके कैलेंडर का क्या देखती है, आपके जोड़े गए खाते और सहेजी गई कुंजियाँ। कोई और इन्हें आपकी जगह नहीं बदल सकता।",
+  "intro": "अपनी प्रोफ़ाइल बदलने, ऐप व्यवस्थित करने और Nessie के नोटिफ़िकेशन चुनने के लिए Your settings खोलें।",
   "sections": {
     "where": {
       "title": "यह कहाँ मिलेगा",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>प्रोफ़ाइल</strong> — आप कैसे दिखते हैं।",
         "<strong>जुड़े खाते</strong> → <strong>ईमेल</strong> — आपके मेल और कैलेंडर खाते, और आपकी टीम आपके कैलेंडर का क्या देखती है।",
-        "<strong>सूचनाएँ</strong> — आपकी घंटी और डिवाइस तक क्या पहुँचता है।",
+        "<strong>Appearance</strong> — रंग, नेविगेशन, टेक्स्ट आकार और अन्य प्रदर्शन सेटिंग्स।",
+        "<strong>Notifications</strong> — कौन-से नोटिफ़िकेशन पहुँचें और कब।",
         "<strong>सुरक्षा</strong> → <strong>एक्सेस कुंजियाँ</strong> — इंटीग्रेशन के लिए सहेजी गई कुंजियाँ और लॉगिन।"
+      ]
+    },
+    "appearance": {
+      "title": "Nessie का रूप बदलें",
+      "items": [
+        "अपने खाते के लिए <strong>Theme</strong> चुनने हेतु <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> खोलें।",
+        "<strong>Styles</strong> के अंतर्गत <strong>Text size</strong> या <strong>Navigation style</strong> चुनें। <strong>Classic</strong> एजेंट की बातचीत चैट के पास सूचीबद्ध करता है। <strong>Tree</strong> उन्हें बाएँ मेन्यू में एजेंट के नीचे सूचीबद्ध करता है और दस्तावेज़ों को ट्री के रूप में खोलता है।",
+        "जहाँ ऐप समर्थन करे, <strong>Styles</strong> में <strong>App icon</strong> बदलें।"
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> टीम की पोर्ट्रेट सेटिंग्स दिखाता है। संगठन के मालिक और एडमिन टीम के लिए इन्हें बदल सकते हैं।"
+      ]
+    },
+    "navigation": {
+      "title": "नेविगेशन क्रम बदलें और प्रोजेक्ट शॉर्टकट जोड़ें",
+      "steps": [
+        "<strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong> खोलें।",
+        "सेक्शन को खींचकर ले जाएँ या ऊपर-नीचे के नियंत्रण इस्तेमाल करें।",
+        "<strong>Add project</strong> दबाएँ, प्रोजेक्ट चुनें और नेविगेशन में डालने के लिए <strong>Add shortcut</strong> दबाएँ। ज़रूरत न रहने पर शॉर्टकट के पास हटाने का नियंत्रण इस्तेमाल करें।"
+      ],
+      "after": [
+        "आपका क्रम और शॉर्टकट इस टीम के लिए सहेजे जाते हैं और सभी डिवाइस पर आपके साथ रहते हैं।"
+      ]
+    },
+    "notifications": {
+      "title": "चुनें कि कौन-से नोटिफ़िकेशन आप तक पहुँचें",
+      "text": [
+        "<strong>Your settings</strong> → <strong>Notifications</strong> खोलें। यही नियंत्रण <strong>Profile</strong> में भी हैं। बदलाव करते ही सहेजे जाते हैं।"
+      ],
+      "items": [
+        "<strong>Push</strong> के अंतर्गत डिलीवरी नियंत्रित करने के लिए <strong>Push enabled</strong> इस्तेमाल करें। <strong>Notify me about</strong> के अंतर्गत तरहें चुनें, जैसे <strong>Channel messages</strong> या <strong>Mentions</strong>। पुश नोटिफ़िकेशन में संदेश टेक्स्ट हटाने के लिए <strong>Show message text</strong> बंद करें।",
+        "<strong>Quiet hours</strong> चालू करें और समयानुसार डिलीवरी शांत करने के लिए <strong>Start</strong>, <strong>End</strong> और <strong>Time zone</strong> चुनें।",
+        "सभी Nessie डिवाइस पर विराम के लिए <strong>Focus mode</strong> → <strong>Pause distractions</strong> इस्तेमाल करें। बंद करने तक यह पुश नोटिफ़िकेशन, ऐप बैज और अपठित हाइलाइट रोकता है।",
+        "समर्थित ब्राउज़र पर <strong>Browser notifications</strong> चालू करें और ब्राउज़र पूछे तो नोटिफ़िकेशन की अनुमति दें। पहले ब्लॉक किए हों तो ब्राउज़र सेटिंग्स में अनुमति बदलें।"
+      ]
+    },
+    "muteConversation": {
+      "title": "बातचीत को म्यूट या अनम्यूट करें",
+      "steps": [
+        "बातचीत खोलें और <strong>Details</strong> → <strong>Notifications</strong> पर जाएँ।",
+        "<strong>Mute this conversation</strong> चालू करें।",
+        "इसे वापस करने के लिए बातचीत की सेटिंग्स पर लौटें या <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> खोलें और उसके पास <strong>Unmute</strong> दबाएँ।"
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "<strong>जुड़े खाते</strong> → <strong>ईमेल</strong> में <strong>आपकी टीम आपके कैलेंडर का क्या देखती है</strong> तय करता है कि आपके जुड़े कैलेंडर का कितना हिस्सा आपके साथी देख सकते हैं। दबाते ही यह सहेज लिया जाता है और संगठन की हर टीम पर लागू होता है।"
       ],
       "items": [
-        "<strong>सब कुछ</strong> — हर इवेंट का शीर्षक, समय और जगह। जिन इवेंट को आपने निजी चिह्नित किया है, वे सिर्फ़ व्यस्त के रूप में दिखते हैं।",
+        "<strong>Titles, places and guests</strong> — अतिथियों सहित कार्यक्रम का विवरण।",
+        "<strong>Titles and places</strong> — अतिथि सूची के बिना कार्यक्रम का विवरण। निजी चिह्नित कार्यक्रम केवल व्यस्त दिखाते हैं।",
         "<strong>सिर्फ़ व्यस्त</strong> — आप कब व्यस्त हैं, यह क्या है इसके बारे में कुछ नहीं। हर कोई यहीं से शुरू करता है।",
         "<strong>कुछ नहीं</strong> — आपके कैलेंडर का कुछ भी नहीं।"
       ],
