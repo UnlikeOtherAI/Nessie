@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
@@ -8,6 +8,11 @@ import { FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashRecei
   FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
 import { FinancePayablePageSchema, FinancePayableProposalSchema,
   type FinancePayableCommand } from '@nessie/schemas/finance-payables'
+
+import { FinanceNativeApplicationProposalSchema, FinanceNativeSettlementProposalSchema,
+  FinanceNativeSettlementReviewSchema } from '@nessie/schemas/finance-native-settlement'
+import { FinanceIssuerConfigurationSchema, type FinanceNativeAllocationSource } from '@nessie/schemas'
+import { FinanceDebtAdjustmentProposalSchema } from '@nessie/schemas/finance-native-transport'
 import { FinanceCashReceiptCategorySchema } from '@nessie/schemas/finance-cash-receipt-category'
 
 import { openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
@@ -250,6 +255,25 @@ test('paired payable proposals recover and record six approvals through signed F
   assert.equal(await cashCount(), beforeLink)
 })
 
+function financeCalls() {
+  const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => {
+    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 60_000 })
+    const first = result.content[0]
+    assert.ok(first?.type === 'text', name)
+    return { isError: result.isError === true, data: JSON.parse(first.text) }
+  }
+  const run = (client: Client, effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
+    call(client, `nessie_tool_run_${effect}`, { name, arguments: args })
+  const refusal = async (result: ReturnType<typeof call>, expected: Record<string, unknown>) => {
+    const answer = await result
+    assert.equal(answer.isError, true, JSON.stringify(answer.data))
+    for (const [key, value] of Object.entries(expected))
+      assert.deepEqual(answer.data[key], value, JSON.stringify(answer.data))
+    return answer.data
+  }
+  return { call, run, refusal }
+}
+
 test('paired Finance discovers, recovers and verifies a receipt over Streamable HTTP', {
   skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
 }, async t => {
@@ -294,20 +318,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
     }))
     return client
   }
-  const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => {
-    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 60_000 })
-    const first = result.content[0]
-    assert.ok(first?.type === 'text', name)
-    return { isError: result.isError === true, data: JSON.parse(first.text) }
-  }
-  const run = (client: Client, effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
-    call(client, `nessie_tool_run_${effect}`, { name, arguments: args })
-  const refusal = async (result: ReturnType<typeof call>, expected: Record<string, unknown>) => {
-    const answer = await result
-    assert.equal(answer.isError, true)
-    for (const [key, value] of Object.entries(expected)) assert.deepEqual(answer.data[key], value)
-    return answer.data
-  }
+  const { call, run, refusal } = financeCalls()
   const read = async (client: Client, receiptId: string) => {
     const response = await run(client, 'read', tools.receipt, { receiptId })
     assert.equal(response.isError, false, JSON.stringify(response.data))
@@ -361,7 +372,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(droppedUploadResponse, true)
   const recovered = await run(reader, 'read', tools.changes, { key: upload.key })
   assert.equal(recovered.isError, false, JSON.stringify(recovered.data))
-  assert.equal(recovered.data.committed, true)
+  assert.equal(recovered.data.committed, true, JSON.stringify(recovered.data))
   const receiptId = FinanceCashResultSchema.parse({ key: upload.key, resultId: recovered.data.resultId }).resultId
   const replayed = await run(writer, 'write', tools.save, upload)
   assert.equal(replayed.isError, false)
@@ -536,4 +547,355 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(refused.status, 403)
   const unchanged = await fixture.person('GET', `/api/finance/cash/receipts/${withdrawnId}`)
   assert.equal(FinanceCashReceiptDetailSchema.parse(unchanged.body?.data).status, 'unposted')
+})
+
+async function openNativeProtocol(t: TestContext) {
+  const fixture = await openFinanceMcpFixture({})
+  const clients: Client[] = []
+  t.after(async () => {
+    try { await Promise.all(clients.map(client => client.close())) }
+    finally { await fixture.close() }
+  })
+  const connect = async (token: string) => {
+    const client = new Client({ name: 'Native Finance receivables', version: '1.0.0' })
+    clients.push(client)
+    await client.connect(new StreamableHTTPClientTransport(new URL(fixture.mcpUrl), {
+      requestInit: { headers: { Authorization: `Bearer ${token}` } },
+    }))
+    return client
+  }
+  return { fixture, connect }
+}
+
+test('paired native settlement retains one effect through explicit human confirmation', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const { fixture, connect } = await openNativeProtocol(t)
+  const writer = await connect(fixture.tokens.full)
+  const reader = await connect(fixture.tokens.readOnly)
+  const sibling = await connect(fixture.tokens.sibling)
+  const { run, refusal } = financeCalls()
+  const route = '/api/finance/proposals'
+  const native = { propose: 'nessie_finance_native_propose', review: 'nessie_finance_settlement_review',
+    operation: 'nessie_finance_operation_get', settlement: 'nessie_finance_settlement_get' }
+  const issuer = await fixture.prisma.financeNativeIssuerVersion.findFirstOrThrow({
+    where: { ledgerId: fixture.ledgerId }, orderBy: { version: 'desc' }, select: { configuration: true },
+  })
+  const received = { contractVersion: 1, key: randomUUID(), settlementId: randomUUID(), ledgerId: fixture.ledgerId,
+    issuer: FinanceIssuerConfigurationSchema.parse(issuer.configuration).reference,
+    debtor: fixture.debtorReference, payer: { description: 'Observed third-party payer', reference: null },
+    money: { amount: '35.00', currency: 'GBP' }, receivedDate: new Date().toISOString().slice(0, 10),
+    evidence: { kind: 'manual', reference: 'Synthetic incoming transfer', sourceKey: randomUUID(), attachmentId: null } }
+  const observed = await run(writer, 'read', native.review, { command: received })
+  assert.equal(observed.isError, false, JSON.stringify(observed.data))
+  const proposalInput = { action: 'settlement.record', command: { ...received,
+    reviewed: FinanceNativeSettlementReviewSchema.parse(observed.data.reviewed) } }
+  await refusal(run(reader, 'write', native.propose, proposalInput), { scope: 'finance_write' })
+  assert.equal((await run(sibling, 'write', native.propose, proposalInput)).isError, true)
+  const related = { ...proposalInput, command: { ...proposalInput.command, key: randomUUID(),
+    issuer: { ...received.issuer, configurationVersion: received.issuer.configurationVersion + 1 } } }
+  await refusal(run(writer, 'write', native.propose, related), { code: 'FINANCE_NATIVE_STALE_ISSUER' })
+  const reviewNative = (input: typeof proposalInput) => refusal(run(writer, 'write', native.propose, input), {
+    code: 'FINANCE_PERSON_REQUIRED', performed: false, handoff: 'approval',
+  })
+  const nativePending = FinanceNativeSettlementProposalSchema.parse((await reviewNative(proposalInput)).proposal)
+  assert.equal(nativePending.key, received.key)
+  assert.deepEqual(nativePending.review.money, received.money)
+  assert.deepEqual((await reviewNative(proposalInput)).proposal, nativePending)
+  const originalKey = { ledgerId: fixture.ledgerId, key: received.key, action: 'settlement.record' }
+  const pendingLedger = await run(reader, 'read', native.operation, originalKey)
+  assert.equal(pendingLedger.isError, false, JSON.stringify(pendingLedger.data))
+  assert.equal(pendingLedger.data.receipt, null)
+  const listNative = await fixture.person('GET', `/api/finance/native/settlements/proposals?ledgerId=${fixture.ledgerId}`)
+  assert.equal(listNative.status, 200, JSON.stringify(listNative.body))
+  assert.deepEqual(FinanceNativeSettlementProposalSchema.array().parse(listNative.body?.data), [nativePending])
+  const nativePath = `${route}/${nativePending.id}/decision`
+  const nativeDecision = { decision: 'approved', intentHash: nativePending.intentHash }
+  assert.equal((await fixture.person('POST', nativePath, { ...nativeDecision, intentHash: '0'.repeat(64) })).status, 409)
+  const directProgramDecision = await fetch(new URL(nativePath, fixture.origin), {
+    method: 'POST', headers: { Authorization: `Bearer ${fixture.tokens.full}`, 'content-type': 'application/json',
+      Origin: fixture.adminOrigin }, body: JSON.stringify(nativeDecision),
+  })
+  assert.equal(directProgramDecision.status, 403)
+  const cancelledNative = FinanceNativeSettlementProposalSchema.parse((await reviewNative({ ...proposalInput,
+    command: { ...proposalInput.command, key: randomUUID(), settlementId: randomUUID() } })).proposal)
+  assert.equal((await run(writer, 'write', tools.cancel, { proposalId: cancelledNative.id })).data.status, 'cancelled')
+  assert.equal((await run(reader, 'read', native.operation, { ...originalKey, key: cancelledNative.key })).data.receipt, null)
+  const approvedNative = await fixture.person('POST', nativePath, nativeDecision)
+  assert.equal(approvedNative.status, 200, JSON.stringify(approvedNative.body))
+  const completedNative = FinanceNativeSettlementProposalSchema.parse(approvedNative.body?.data)
+  assert.equal(completedNative.status, 'completed')
+  assert.deepEqual((await fixture.person('POST', nativePath, nativeDecision)).body?.data, completedNative)
+  assert.deepEqual((await run(writer, 'write', native.propose, proposalInput)).data.proposal, completedNative)
+  assert.deepEqual((await run(reader, 'read', native.operation, originalKey)).data.receipt, completedNative.receipt)
+  const readback = await run(reader, 'read', native.settlement, {
+    snapshot: { ledgerId: fixture.ledgerId }, settlementId: received.settlementId,
+  })
+  assert.equal(readback.isError, false, JSON.stringify(readback.data))
+  assert.deepEqual(readback.data.settlement.value.money, received.money)
+  assert.equal(await fixture.prisma.financeNativeOperation.count({ where: { ledgerId: fixture.ledgerId,
+    key: received.key } }), 1)
+
+})
+
+test('paired native applications conserve partial payment, credit, reversal and refund', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const { fixture, connect } = await openNativeProtocol(t)
+  const writer = await connect(fixture.tokens.full)
+  const reader = await connect(fixture.tokens.readOnly)
+  const sibling = await connect(fixture.tokens.sibling)
+  const { run, refusal } = financeCalls()
+  const propose = 'nessie_finance_application_propose'
+  const ledgerId = fixture.ledgerId
+  const snapshot = { ledgerId }
+  const effectiveDate = new Date().toISOString().slice(0, 10)
+  const money = (amount: string) => ({ amount, currency: 'GBP' })
+  const cash: FinanceNativeAllocationSource = { kind: 'settlement', settlementId: fixture.settlementId }
+  const credit: FinanceNativeAllocationSource = { kind: 'credit', creditId: fixture.creditId }
+  const capacity = async (source: FinanceNativeAllocationSource) => {
+    const answer = await run(reader, 'read', 'nessie_finance_allocation_capacity_get', { snapshot, source })
+    assert.equal(answer.isError, false, JSON.stringify(answer.data))
+    return answer.data.capacity
+  }
+  const due = async (amount: string) => {
+    const answer = await run(reader, 'read', 'nessie_finance_invoice_balance_get', {
+      snapshot, invoiceId: fixture.invoiceId,
+    })
+    assert.equal(answer.isError, false, JSON.stringify(answer.data))
+    assert.deepEqual(answer.data.balance.outstanding, money(amount))
+  }
+  const open = async (action: string, command: Record<string, unknown>) => {
+    const pending = await refusal(run(writer, 'write', propose, { application: { action, command } }),
+      { code: 'FINANCE_PERSON_REQUIRED', performed: false, handoff: 'approval' })
+    const row = FinanceNativeApplicationProposalSchema.parse(pending.proposal)
+    assert.match(pending.page, new RegExp('applicationProposal=' + row.id))
+    return row
+  }
+  const decide = (row: ReturnType<typeof FinanceNativeApplicationProposalSchema.parse>) =>
+    fixture.person('POST', '/api/finance/proposals/' + row.id + '/decision', {
+      decision: 'approved', intentHash: row.intentHash,
+    })
+  const confirm = async (row: ReturnType<typeof FinanceNativeApplicationProposalSchema.parse>) => {
+    const accepted = await decide(row)
+    assert.equal(accepted.status, 200, JSON.stringify(accepted.body))
+    const completed = FinanceNativeApplicationProposalSchema.parse(accepted.body?.data)
+    assert.equal(completed.status, 'completed')
+    assert.deepEqual((await decide(row)).body?.data, completed)
+    const operation = await run(reader, 'read', 'nessie_finance_operation_get', {
+      ledgerId, key: row.key, action: row.review.action,
+    })
+    assert.deepEqual(operation.data.receipt, completed.receipt, JSON.stringify(operation.data))
+    assert.equal(await fixture.prisma.financeNativeOperation.count({ where: { ledgerId, key: row.key } }), 1)
+  }
+  const base = async (source: FinanceNativeAllocationSource) =>
+    ({ contractVersion: 1, key: randomUUID(), ledgerId,
+      expectedThroughSequence: (await capacity(source)).throughSequence })
+  const refund = async () => ({ ...await base(cash), source: cash, refundId: randomUUID(), money: money('10.00'),
+    refundedDate: effectiveDate, evidence: { kind: 'manual', sourceKey: randomUUID(),
+      reference: 'Observed return to payer', attachmentId: null } })
+
+  await due('70.00')
+  const reversal = { ...await base(cash), reversalId: randomUUID(), allocationId: fixture.allocationId,
+    effectiveDate, reason: 'Reverse the full historic application' }
+  const reverseInput = { application: { action: 'allocation.reverse', command: reversal } }
+  await refusal(run(reader, 'write', propose, reverseInput), { scope: 'finance_write' })
+  assert.equal((await run(sibling, 'write', propose, reverseInput)).isError, true)
+  const original = await open('allocation.reverse', reversal)
+  assert.deepEqual(original.review.money, money('50.00'))
+  const pending = await fixture.person('GET', '/api/finance/native/allocations/proposals?ledgerId=' + ledgerId)
+  assert.equal(pending.status, 200, JSON.stringify(pending.body))
+  assert.deepEqual(pending.body?.data, [original])
+  await confirm(original)
+  await due('120.00')
+  assert.deepEqual((await capacity(cash)).available, money('50.00'))
+
+  const stale = await open('refund.record', await refund())
+  const partial = { ...await base(cash), allocationId: randomUUID(), source: cash, invoiceId: fixture.invoiceId,
+    money: money('20.00'), effectiveDate, disputedAmount: null }
+  const applied = await open('allocation.create', partial)
+  assert.equal(applied.review.action, 'allocation.create')
+  assert.deepEqual(applied.review.invoice.balance.outstanding, money('120.00'))
+  assert.deepEqual(applied.review.capacity.available, money('50.00'))
+  await confirm(applied)
+  assert.equal((await decide(stale)).status, 409)
+  assert.equal((await run(reader, 'read', 'nessie_finance_operation_get', {
+    ledgerId, key: stale.key, action: 'refund.record',
+  })).data.receipt, null)
+  const declined = await fixture.person('POST', '/api/finance/proposals/' + stale.id + '/decision', {
+    decision: 'declined', intentHash: stale.intentHash,
+  })
+  assert.equal(declined.status, 200, JSON.stringify(declined.body))
+  assert.equal(FinanceNativeApplicationProposalSchema.parse(declined.body?.data).status, 'declined')
+  await due('100.00')
+
+  const applyCredit = await open('allocation.create', { ...partial, ...await base(credit),
+    allocationId: randomUUID(), source: credit, money: money('12.00'), disputedAmount: money('0.00') })
+  await confirm(applyCredit)
+  await due('88.00')
+  assert.deepEqual((await capacity(credit)).available, money('0.00'))
+
+  const undoPartial = await open('allocation.reverse', { ...reversal, ...await base(cash),
+    allocationId: partial.allocationId, reversalId: randomUUID() })
+  await confirm(undoPartial)
+  await due('108.00')
+
+  const observedRefund = await open('refund.record', await refund())
+  await confirm(observedRefund)
+  const remaining = await capacity(cash)
+  assert.deepEqual(remaining.recordedRefunds, money('10.00'))
+  assert.deepEqual(remaining.available, money('40.00'))
+  await due('108.00')
+
+  const withdrawn = await open('refund.record', await refund())
+  await fixture.revoke('full')
+  assert.equal((await decide(withdrawn)).status, 403)
+  assert.equal((await run(reader, 'read', 'nessie_finance_operation_get', {
+    ledgerId, key: withdrawn.key, action: 'refund.record',
+  })).data.receipt, null)
+})
+
+test('paired debt adjustments retain document scope, late review and original receipts', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const { fixture, connect } = await openNativeProtocol(t)
+  const writer = await connect(fixture.tokens.full)
+  const reader = await connect(fixture.tokens.readOnly)
+  const sibling = await connect(fixture.tokens.sibling)
+  const { call, run, refusal } = financeCalls()
+  const { ledgerId, invoiceId } = fixture
+  const snapshot = { ledgerId }
+  const route = '/api/finance/proposals/'
+  const effectiveDate = new Date().toISOString().slice(0, 10)
+  const money = (amount: string) => ({ amount, currency: 'GBP' })
+  const read = async (name: string, input: Record<string, unknown>) => {
+    const result = await run(reader, 'read', name, input)
+    assert.equal(result.isError, false, JSON.stringify(result.data))
+    return result.data
+  }
+  const history = () => read('nessie_finance_dispute_get', { snapshot, invoiceId })
+  const balance = async () => (await read('nessie_finance_invoice_balance_get', { snapshot, invoiceId })).balance
+  const disputeTool = 'nessie_finance_dispute_propose'
+  const remapTool = 'nessie_finance_association_propose'
+  const proposals = async (tool: string, input: Record<string, unknown>) => {
+    const answer = await refusal(run(writer, 'write', tool, input), {
+      code: 'FINANCE_PERSON_REQUIRED', performed: false, handoff: 'approval',
+    })
+    const row = FinanceDebtAdjustmentProposalSchema.parse(answer.proposal)
+    assert.match(answer.page, new RegExp(`/${row.review.document.id}\\?debtProposal=${row.id}$`))
+    return row
+  }
+  type Proposal = ReturnType<typeof FinanceDebtAdjustmentProposalSchema.parse>
+  const decision = (row: Proposal, intentHash = row.intentHash) =>
+    fixture.person('POST', route + row.id + '/decision', { decision: 'approved', intentHash })
+  const lookup = (row: Proposal) => read('nessie_finance_operation_get', { ledgerId, key: row.key,
+    action: row.review.action })
+  const approve = async (row: Proposal) => {
+    const result = await decision(row)
+    assert.equal(result.status, 200, JSON.stringify(result.body))
+    const completed = FinanceDebtAdjustmentProposalSchema.parse(result.body?.data)
+    assert.equal(completed.status, 'completed')
+    assert.equal(completed.receipt?.actor.agentId, null)
+    assert.deepEqual((await decision(row)).body?.data, completed)
+    assert.deepEqual((await lookup(row)).receipt, completed.receipt)
+    assert.deepEqual((await run(writer, 'read', tools.proposal, { proposalId: row.id })).data, completed)
+    assert.equal(await fixture.prisma.financeNativeOperation.count({ where: { ledgerId, key: row.key } }), 1)
+    return completed
+  }
+
+  const descriptors = await call(writer, 'nessie_tool_section_get', { section })
+  for (const name of [disputeTool, remapTool, 'nessie_finance_dispute_get', 'nessie_finance_association_review']) {
+    assert.ok(descriptors.data.tools.some((tool: { name: string }) => tool.name === name), name)
+  }
+  const previous = await history()
+  const facts = { contractVersion: 1, ledgerId, invoiceId, disputeId: randomUUID(),
+    invoiceEvidenceHash: previous.invoices[0].invoiceEvidenceHash, effectiveDate }
+  const record = { dispute: { action: 'dispute.record', command: { ...facts, key: randomUUID(),
+    expectedThroughSequence: previous.coverage.throughSequence, reason: 'Synthetic detail disputed',
+    evidence: { kind: 'human_recorded_statement', reference: 'Customer call on file' },
+    components: [{ lineId: 'line-1', kind: 'net', componentId: '', money: money('20.00') }],
+  } } }
+  await refusal(run(reader, 'write', disputeTool, record), { scope: 'finance_write' })
+  assert.equal((await run(sibling, 'write', disputeTool, record)).isError, true)
+  const invalid = { dispute: { ...record.dispute, command: { ...record.dispute.command, effectiveDate: '9999-01-01' } } }
+  await refusal(run(writer, 'write', disputeTool, invalid), { code: 'FINANCE_NATIVE_DISPUTE_INVALID_DATE' })
+  const recorded = await proposals(disputeTool, record)
+  assert.deepEqual((await proposals(disputeTool, record)), recorded)
+  assert.equal(recorded.review.action, 'dispute.record')
+  assert.deepEqual(recorded.review.resultingDisputed, money('20.00'))
+  assert.equal((await lookup(recorded)).receipt, null)
+  const listed = await fixture.person('GET', '/api/finance/native/debt-adjustments/proposals?'
+    + new URLSearchParams({ ledgerId, documentId: invoiceId, documentKind: 'invoice' }))
+  assert.equal(listed.status, 200, JSON.stringify(listed.body))
+  assert.deepEqual(listed.body?.data, [recorded])
+  assert.equal((await decision(recorded, '0'.repeat(64))).status, 409)
+  const pairedDecision = await fetch(new URL(route + recorded.id + '/decision', fixture.origin), {
+    method: 'POST', headers: { Authorization: 'Bearer ' + fixture.tokens.full, 'content-type': 'application/json',
+      Origin: fixture.adminOrigin }, body: JSON.stringify({ decision: 'approved', intentHash: recorded.intentHash }),
+  })
+  assert.equal(pairedDecision.status, 403)
+  await approve(recorded)
+  const openDispute = await history()
+  assert.deepEqual(openDispute.invoices[0].disputedGross, money('20.00'))
+  assert.deepEqual((await balance()).outstanding, money('70.00'))
+
+  const resolution = (expectedThroughSequence: string) => ({ dispute: { action: 'dispute.resolve', command: {
+    ...facts, expectedThroughSequence, key: randomUUID(), resolutionId: randomUUID(),
+    reason: 'Customer confirmed the amount', evidence: { kind: 'human_recorded_statement', reference: 'Resolution call' },
+  } } })
+  const staleResolution = await proposals(disputeTool, resolution(openDispute.coverage.throughSequence))
+  const target = { ...fixture.debtorReference, nativeRecordId: 'record-2' }
+  const grouping = { contractVersion: 1, ledgerId, documentId: invoiceId, expectedRevision: 1, target,
+    reason: 'Use the client’s current reporting group' }
+  const reviewGrouping = (query = grouping) =>
+    run(writer, 'read', 'nessie_finance_association_review', { kind: 'invoice', query })
+  assert.equal((await reviewGrouping({ ...grouping, target: { ...target, teamId: fixture.siblingTeamId } })).isError,
+    true)
+  const remap = async () => {
+    const reviewed = await reviewGrouping()
+    assert.equal(reviewed.isError, false, JSON.stringify(reviewed.data))
+    return { command: { ...grouping, documentKind: 'invoice', key: randomUUID(), reviewHash: reviewed.data.reviewHash } }
+  }
+  const outdatedGrouping = await proposals(remapTool, await remap())
+  fixture.crmState.recordVersion++
+  assert.equal((await decision(outdatedGrouping)).status, 409)
+  assert.equal((await lookup(outdatedGrouping)).receipt, null)
+  const groupingProposal = await proposals(remapTool, await remap())
+  const grouped = await approve(groupingProposal)
+  const issued = await read('nessie_finance_document_get', { snapshot, kind: 'invoice', documentId: invoiceId })
+  assert.deepEqual(issued.document.value.economicDebtor, fixture.debtorReference)
+  assert.deepEqual(issued.document.value.association.client, target)
+  assert.equal(issued.document.value.association.id, grouped.receipt?.resultId)
+  assert.equal(issued.document.value.association.revision, 2)
+  assert.equal((await decision(staleResolution)).status, 409)
+  assert.equal((await lookup(staleResolution)).receipt, null)
+
+  const resolved = await proposals(disputeTool, resolution((await history()).coverage.throughSequence))
+  await approve(resolved)
+  const closed = await history()
+  assert.deepEqual(closed.invoices[0].disputedGross, money('0.00'))
+  assert.equal(closed.history[0].resolution.value.disputeId, facts.disputeId)
+  assert.deepEqual((await balance()).outstanding, money('70.00'))
+
+  const creditGrouping = { ...grouping, documentId: fixture.creditId }
+  assert.equal((await reviewGrouping(creditGrouping)).isError, true)
+  const reviewedCredit = await run(writer, 'read', 'nessie_finance_association_review', {
+    kind: 'credit', query: creditGrouping,
+  })
+  assert.equal(reviewedCredit.isError, false, JSON.stringify(reviewedCredit.data))
+  const creditProposal = await proposals(remapTool, { command: { ...creditGrouping, documentKind: 'credit',
+    key: randomUUID(), reviewHash: reviewedCredit.data.reviewHash } })
+  await approve(creditProposal)
+  const issuedCredit = await read('nessie_finance_document_get', { snapshot, kind: 'credit', documentId: fixture.creditId })
+  assert.deepEqual(issuedCredit.document.value.economicDebtor, fixture.debtorReference)
+  assert.deepEqual(issuedCredit.document.value.association.client, target)
+
+  const last = await history()
+  const withdrawn = await proposals(disputeTool, { dispute: {
+    ...record.dispute, command: { ...record.dispute.command, key: randomUUID(), disputeId: randomUUID(),
+      expectedThroughSequence: last.coverage.throughSequence },
+  } })
+  await fixture.revoke('full')
+  assert.equal((await decision(withdrawn)).status, 403)
+  assert.equal((await lookup(withdrawn)).receipt, null)
 })
