@@ -80,7 +80,7 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     const body = parse(review, request.body, reply)
     if (!body) return undefined
     const service = await financeProposalFor(deps.prisma, actor, target.proposalId,
-      settlement, lifecycle, mail, association)
+      settlement, lifecycle, mail, association, deps.fileService)
     return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
       verifyOrigin(deps, actor), body.declaration)
   }))

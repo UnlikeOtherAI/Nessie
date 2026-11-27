@@ -8,14 +8,17 @@ import { inspectBankSource } from '../src/services/finance-cash/bank-import.js'
 import { readFinanceCash, saveFinanceCash } from '../src/services/finance-cash/service.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 
 const csv = (...lines: string[]) =>
   Buffer.from(['reference,date,description,amount', ...lines].join('\r\n') + '\r\n').toString('base64')
 
 test('a bank line combines exact movements once, and a quiet period needs no invented lines', {
   skip: !process.env.DATABASE_URL,
-}, async () => {
+}, async t => {
   const db = new PrismaClient()
+  const originals = await createReceiptFiles(db)
+  t.after(originals.close)
   const user = await db.user.create({ data: { superAdmin: true } })
   const org = await db.organization.create({ data: {} })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Grouped bank match' } })
@@ -30,7 +33,8 @@ test('a bank line combines exact movements once, and a quiet period needs no inv
       actor: { actorType: 'user', actorId: user.id }, tenant: { organizationId: org.id, teamId: team.id },
       actionContext: { requestId: randomUUID() },
     }))
-    const write = (command: FinanceCashCommand, key = randomUUID()) => saveFinanceCash(db, actor, key, command)
+    const write = (command: FinanceCashCommand, key = randomUUID()) =>
+      saveFinanceCash(db, actor, key, command, originals.files)
     const read = (filters: object) => readFinanceCash(db, actor,
       FinanceCashQuerySchema.parse({ area: 'reconciliation', ...filters }))
     const open = async (name: string, currency: 'GBP' | 'JPY' | 'KWD', amount: string) => (await write({
@@ -47,8 +51,16 @@ test('a bank line combines exact movements once, and a quiet period needs no inv
 
     const statement = (accountId: string, closingAmount: string, endDate: string, original: string):
       FinanceCashStatementInput => ({ accountId, endDate, closingAmount, filename: null, original })
-    const mainStatement = (await write({ action: 'statementImport',
-      source: statement(main, '898', '2024-02-29', csv('FX-1,2024-02-05,Transfer and charge,-102.00')) })).resultId
+    const mainImport = { action: 'statementImport',
+      source: statement(main, '898', '2024-02-29', csv('FX-1,2024-02-05,Transfer and charge,-102.00')) } as const
+    const importKey = randomUUID()
+    const [savedImport, replayedImport] = await Promise.all([
+      write(mainImport, importKey), write(mainImport, importKey),
+    ])
+    assert.deepEqual(savedImport, replayedImport)
+    const mainStatement = savedImport.resultId
+    assert.equal(await db.attachment.count({ where: { organizationId: org.id } }), 1)
+    assert.equal(await db.storageUsageEvent.count({ where: { organizationId: org.id } }), 1)
     const combined = (await read({ statementView: 'unmatched', statementId: mainStatement })).rows[0]!
     assert.deepEqual((await read({ candidateFor: combined.id })).rows, [], 'No single movement has the combined amount')
     assert.deepEqual((await read({ candidateFor: combined.id, candidateGroup: 'true' })).rows.map(row => row.id).sort(),
