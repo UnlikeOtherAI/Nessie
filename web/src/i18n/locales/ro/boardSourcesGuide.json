@@ -59,7 +59,16 @@
   "linear": {
     "title": "Echipe Linear pe mai multe panouri",
     "text": [
-      "O conexiune Linear poate importa o echipă întreagă sau proiecte Linear alese și poate trimite fiecare proiect pe un panou propriu, în acest proiect sau în altul. Doar persoana care a conectat contul Linear poate configura acest lucru. Pe aceste panouri, coloanele sunt administrate de Linear: numele, ordinea și stările noi urmează Linear, iar mutările folosesc exact starea Linear."
+      "Dacă ați conectat contul Linear, deschideți <strong>Surse conectate</strong>, selectați sursa Linear salvată și găsiți plăci <strong>Linear</strong>. Configurarea folosește contul deja conectat."
+    ],
+    "steps": [
+      "Sub <strong>Ce să importați</strong>, alegeți <strong>Whole Linear team</strong> sau <strong>Selected Linear projects</strong>. Pentru proiectele selectate, bifați proiectele liniare pe care doriți să le importați.",
+      "Alege proiectul Nessie și o tablă pentru fiecare traseu. Alegeți o placă existentă eligibilă sau <strong>Creați o placă separată</strong>.",
+      "Setați destinații pentru <strong>General</strong> și <strong>All</strong>. Pentru un import pentru întreaga echipă, <strong>General</strong> deține probleme fără o rută activă a proiectului. <strong>All</strong> arată problemele pe care cititorul le poate accesa pe plăcile rutate.",
+      "Alegeți <strong>Creați plăci liniare</strong>. Când reveniți la această configurare, modificările rutelor salvate se salvează pe măsură ce le faceți."
+    ],
+    "after": [
+      "Linear controlează numele și ordinea coloanelor. Pentru a muta un bilet, trageți-l sau utilizați câmpul său <strong>Column</strong>. Alegeți o stare curentă din fluxul de lucru liniar al biletului respectiv."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Puteți configura singur regula: <strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Declanșator nou</strong>. Alegeți agentul, <strong>Eveniment</strong>, apoi <strong>Problemă nouă în GitHub</strong>.",
       "Se califică doar problemele create după instalarea regulii. Importul problemelor mai vechi, comentariile, edițiile și livrările repetate de webhook nu pornesc un nou triaj. Fiecare problemă nouă primește propria conversație în canalul ales.",
       "Agentul poate compara tichetele proiectului și poate modifica etichetele, prioritatea, comentariile și starea de închidere ale problemei care sosește. Etichetele, comentariile și închiderea se scriu înapoi în GitHub. Prioritatea rămâne în Nessie. Triajul nu îi acordă agentului acces la computer și nu pornește lucru de implementare."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Mutați problemele GitHub printr-un panou de depozit",
+    "text": [
+      "O placă dedicată unui depozit GitHub începe cu <strong>Open</strong>, <strong>In Progress</strong> și <strong>Closed</strong>. Dacă placa conține deja bilete locale sau alte surse, își păstrează aspectul."
+    ],
+    "items": [
+      "Mutați o problemă în <strong>In Progress</strong> pentru a adăuga eticheta <code>in-progress</code> în GitHub.",
+      "Mutați-l în <strong>Open</strong> pentru a șterge eticheta și a redeschide problema dacă a fost închisă.",
+      "Mutați-l în <strong>Closed</strong> pentru a șterge eticheta și a închide problema în GitHub."
+    ],
+    "after": [
+      "Aceste mișcări necesită <strong>Read & write</strong>. Când cineva închide o problemă în GitHub, aceasta apare în <strong>Closed</strong>, indiferent de modul în care a fost închisă sau dacă are încă eticheta de progres."
     ]
   }
 }
