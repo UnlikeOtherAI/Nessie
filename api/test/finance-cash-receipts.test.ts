@@ -237,8 +237,9 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.equal(lockedDetach.json().error.code, 'FINANCE_CASH_CLOSED_PERIOD')
     await save({ action: 'statementReopen', statementId, expectedRevision: 2, reason: 'Correct receipt evidence' })
     await save(detach)
-    const retainedLine = await db.financeCashStatementLine.findUniqueOrThrow({ where: { id: statementLineId } })
-    assert.equal(retainedLine.entryId, existing)
+    const retainedLine = await db.financeCashStatementLine.findUniqueOrThrow({ where: { id: statementLineId },
+      select: { entries: { select: { id: true } } } })
+    assert.deepEqual(retainedLine.entries, [{ id: existing }])
     assert.equal((await accounts()).find(row => row.id === cardId)?.amount, '7.864')
     await save({ action: 'statementClose', statementId, expectedRevision: 3 })
     assert.deepEqual(await matches('entry', existing), [])

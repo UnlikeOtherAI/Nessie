@@ -7,17 +7,30 @@ import { FINANCE_CLIENT_LEASE_MS, financeLeaseValid } from './finance-clients/mo
 
 export { useFinancePageAdmission } from '../providers/useFinancePageAdmission'
 
+type ReadOptions = {
+  /**
+   * Renew the lease with a background read that keeps the admitted value and its callbacks until the replacement
+   * arrives, so a page, form or dialog stays put while nothing about its admission changes. The 30-second lease
+   * still bounds every value; focus, visibility, team and layer changes retire it at once.
+   */
+  renewInPlace?: boolean
+}
+
 /** Private, short-lived page reads only; never persisted, shared with demo, or reused on remount. */
-export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promise<T>, enabled: boolean) => {
+export const useFinancePageRead = <T>(
+  key: readonly unknown[], load: () => Promise<T>, enabled: boolean, { renewInPlace = false }: ReadOptions = {},
+) => {
   const admission = useFinancePageAdmission()
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
   const { covered } = admission
   // Each mount owns its request start, retirement, and freshness lease.
   const owner = useId()
   const [cycle, setCycle] = useState(0)
+  const [, setLapsed] = useState(0)
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
   const generation = useRef({ value: 0 })
   const lifetime = useRef({ mounted: false })
+  const renewal = useRef<(() => void) | null>(null)
   const minimum = useRef(Date.now())
   const boundary = JSON.stringify([admission.identity, covered, visible, enabled])
   const previousBoundary = useRef(boundary)
@@ -36,7 +49,10 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
       setCycle(value => value + 1)
     }
     // A new cycle retires pending responses as well as labels and callbacks.
-    const timer = window.setInterval(retire, FINANCE_CLIENT_LEASE_MS - 5_000)
+    const timer = window.setInterval(() => {
+      if (renewal.current && document.visibilityState !== 'hidden') renewal.current()
+      else retire()
+    }, FINANCE_CLIENT_LEASE_MS - 5_000)
     document.addEventListener('visibilitychange', retire)
     window.addEventListener('focus', retire)
     return () => {
@@ -62,6 +78,16 @@ export const useFinancePageRead = <T>(key: readonly unknown[], load: () => Promi
       return { value, receivedAt: requestedAt }
     },
   })
+  renewal.current = renewInPlace && admitted && query.data && !query.isError
+    ? () => { void query.refetch({ cancelRefetch: false }) } : null
+  const receivedAt = query.data?.receivedAt
+  useEffect(() => {
+    if (!renewInPlace || receivedAt === undefined) return
+    // A replacement that has not arrived by the end of the lease takes the old value off the page.
+    const lapse = window.setTimeout(() => setLapsed(value => value + 1),
+      Math.max(0, receivedAt + FINANCE_CLIENT_LEASE_MS - Date.now()))
+    return () => window.clearTimeout(lapse)
+  }, [receivedAt, renewInPlace])
   const data = admitted && !query.isError
     && financeLeaseValid(query.data?.receivedAt ?? 0, Date.now(), minimum.current)
     ? query.data?.value : undefined
