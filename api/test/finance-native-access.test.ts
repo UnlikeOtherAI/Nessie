@@ -43,3 +43,13 @@ test('agent content cannot be released using a team-only stamp or absent sink', 
       { reason: 'disclosure_unrepresentable', status: 'unavailable', statusCode: 503 })
   assert.equal(new FinanceNativeAccessError('approval_required').message, 'FINANCE_NATIVE_APPROVAL_REQUIRED')
 })
+
+test('only a program in its own person’s credential context reads as that person', () => {
+  const paired = { ...actor, actionContext: { ...actor.actionContext, agentCredentialId: 'paired-agent',
+    effectiveUserId: 'human' } }
+  requireFinanceNativeSourceDelivery(paired)
+  for (const extra of [{ agentId: 'agent' }, { toolId: 'finance_native_read' }, { effectiveUserId: 'another-human' }])
+    assert.throws(() => requireFinanceNativeSourceDelivery(
+      { ...paired, actionContext: { ...paired.actionContext, ...extra } } as typeof actor),
+    { reason: 'disclosure_unrepresentable' })
+})
