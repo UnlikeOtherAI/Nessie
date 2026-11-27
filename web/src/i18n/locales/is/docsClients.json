@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Skrá og bóka kostnaðarkvittun",
     "steps": [
-      "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega PDF-, JPEG- eða PNG-skrá, allt að 5 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni.",
+      "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega PDF-, JPEG- eða PNG-skrá, allt að 5 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni. Þú getur líka beðið um tillögu þegar þú bætir kvittuninni við.",
       "Opnið vistuðu kvittunina og veljið <strong>Skrá kostnað</strong>. Veljið virkan reikning í gjaldmiðli kvittunarinnar og skráið raunverulega greiðsludagsetningu. Þið getið sótt upprunalegu kvittunina úr henni.",
       "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>."
     ],

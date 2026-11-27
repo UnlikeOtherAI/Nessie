@@ -346,6 +346,7 @@
     "receiptCategory": {
       "suggest": "Navrhnout kategorii",
       "readNotice": "Účtenku přečte model vašeho týmu. Sken může nejdřív zpracovat schválená čtečka dokumentů.",
+      "skipOnUpload": "Bez návrhu",
       "title": "Kategorie výdaje",
       "reading": "Čtení dokladu…",
       "suggested": "Návrh: {{category}}",

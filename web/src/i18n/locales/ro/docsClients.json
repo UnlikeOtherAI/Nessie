@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Depuneți și contabilizați o chitanță de cheltuială",
     "steps": [
-      "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format PDF, JPEG sau PNG, de până la 5 MiB. Introduceți suma și moneda indicate pe chitanță.",
+      "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format PDF, JPEG sau PNG, de până la 5 MiB. Introduceți suma și moneda indicate pe chitanță. Poți cere o sugestie și atunci când adaugi chitanța.",
       "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un cont activ în moneda chitanței și introduceți data reală a plății. Puteți descărca originalul din chitanță.",
       "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>."
     ],

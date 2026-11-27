@@ -40,7 +40,7 @@
   "financeReceipts": {
     "title": "Arkiver og bokfør en utgiftskvittering",
     "steps": [
-      "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som PDF, JPEG eller PNG, opptil 5 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen.",
+      "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som PDF, JPEG eller PNG, opptil 5 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen. Du kan også be om et forslag når du legger til kvitteringen.",
       "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en aktiv konto i kvitteringens valuta, og skriv inn den faktiske betalingsdatoen. Du kan laste ned originalen fra kvitteringen.",
       "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>."
     ],
