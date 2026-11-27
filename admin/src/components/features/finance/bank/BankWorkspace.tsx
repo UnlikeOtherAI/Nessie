@@ -72,7 +72,8 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
           <BankStatementImport key={accountId ?? ''} binding={data} canUse={canImport} accountId={accountId}
             onOpen={id => { void open(bankRecordPath(id, 'statements', accountId), { replace: true }) }} />
         </> : <>
-          <BankStatementProposals accountId={accountId} proposalId={proposalId} canDecide={canWrite} onCompleted={query.refetch}
+          <BankStatementProposals accountId={accountId} proposalId={proposalId}
+            canDecide={canWrite} onCompleted={query.refetch}
             onOpenStatement={id => { if (query.canUse()) void open(bankRecordPath(id, 'statements', accountId)) }} />
           <TabBar ariaLabel={t('cash.reconciliation')} touchTarget
             value={tab} onChange={setTab} items={bankTabs.map(value => ({ value, label: t('bank.' + value) }))} />

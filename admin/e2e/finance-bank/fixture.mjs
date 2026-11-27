@@ -15,7 +15,7 @@ const importedOn = '2026-11-04T14:30:00.000Z'
 export function bankFixture() {
   const fixture = createClientsFinanceFixture()
   let imported = false
-  let matched = false
+  let matchedEntries = []
   let closed = false
   let readOnly = false
   let revision = 1
@@ -32,9 +32,14 @@ export function bankFixture() {
   const otherSupplier = 'Southbank Print Services'
   const sameBook = { organizationId: fixture.binding.organizationId, teamId: fixture.binding.teamId }
   const match = { id: ids.entry, description: 'Recorded printing', date: '2026-11-01', amount: '-22.40' }
+  const transfer = { id: '32f7e218-e9bb-469e-a49b-80dd19bb128a',
+    description: 'Reserve transfer', date: match.date, amount: '-20.00' }
+  const fee = { id: '8028c491-ff2f-457a-8c17-84f4ff58497c',
+    description: 'Transfer fee', date: match.date, amount: '-2.40' }
   return { ...fixture, seen, readOnly: () => { readOnly = true }, async respond(route, request) {
     const url = new URL(request.url())
     const req = request.method()
+    const matched = matchedEntries.length > 0
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
     if (req === 'GET' && url.pathname === '/api/mandatory-actions') return json([])
     if (!url.pathname.startsWith(base)) return fixture.respond(route, request)
@@ -74,9 +79,12 @@ export function bankFixture() {
         }
         case 'matchGroup': {
           assert.equal(command.lineId, ids.line)
-          assert.deepEqual(command.expectedEntryIds, matched ? [ids.entry] : [])
+          assert.deepEqual(command.expectedEntryIds, matchedEntries.map(entry => entry.id))
           assert.ok(!closed)
-          matched = command.entryIds.includes(ids.entry)
+          const next = command.entryIds
+          if (next.length === 2) assert.deepEqual(next, [transfer.id, fee.id])
+          else if (next.length) assert.deepEqual(next, [match.id])
+          matchedEntries = next.map(id => [match, transfer, fee].find(entry => entry.id === id))
           resultId = ids.line
           break
         }
@@ -113,13 +121,15 @@ export function bankFixture() {
     const line = { ...amount, id: ids.line, title: 'Team printing, November', date: '2026-11-01',
       reference: 'TEST-42', locked: closed, matched,
       source: { statementId: ids.statement, endDate: date, filename: originalName, row: 2 },
-      ...(matched ? { matchedEntries: [match] } : {}),
+      ...(matched && { matchedEntries }),
     }
     let rows = []
     if (filter.area === 'accounts') rows = [account]
     else if (filter.area === 'reconciliation' && imported) {
       if (filter.candidateFor === ids.line && !matched) {
-        rows = [
+        const grouped = [transfer, fee].map(({ description, ...entry }) =>
+          ({ ...amount, ...entry, title: description }))
+        rows = filter.candidateGroup ? grouped : [
           { ...amount, date: match.date, id: '60951f65-73f1-448a-9340-23f4ef81b0fd',
             title: match.description, reference: otherSupplier },
           { ...amount, date: match.date, id: match.id, title: match.description, reference: supplier },

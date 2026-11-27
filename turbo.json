@@ -202,7 +202,7 @@
     "test:finance-cash": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-general-ledger": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-mcp-protocol": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_API_PORT", "NESSIE_ADMIN_PORT"] },
-    "@nessie/admin#test:finance-cash": { "dependsOn": ["@nessie/schemas#build", "@nessie/spreadsheet#build"], "cache": false },
+    "@nessie/admin#test:finance-cash": { "dependsOn": ["@nessie/schemas#build", "@nessie/spreadsheet#build", "@nessie/client-core#build"], "cache": false },
     "test:clients-finance-ui": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:finance-drafts": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:clients-finance": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

@@ -25,7 +25,9 @@ function ProposedLines({ review }: { review: FinanceCashStatementProposal['revie
  * The bank changes a connected program asked this person to decide: those of one statement when it is named,
  * otherwise the proposed imports. Each shows exactly what approving it would record.
  */
-export function BankStatementProposals({ statementId, accountId, revision, proposalId, canDecide, onCompleted, onOpenStatement }: {
+export function BankStatementProposals({
+  statementId, accountId, revision, proposalId, canDecide, onCompleted, onOpenStatement,
+}: {
   statementId?: string; accountId?: string; revision?: number; proposalId?: string; canDecide: () => boolean
   onCompleted: () => void; onOpenStatement?: (id: string) => void
 }) {
