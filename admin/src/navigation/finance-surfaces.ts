@@ -32,7 +32,7 @@ export const financeSurfaces: Surface[] = [
     parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }), identityOf: m => 'finance-cash:' + m[1] },
   { depth: 2, fillsViewport: true, pattern: /^\/finance\/live\/cash\/([^/]+)\/([^/]+)$/,
     root: '/finance', section: 'finance', type: 'detail', parent: 'origin',
-    intent: { state: ['page', 'search', 'since', 'until', 'tab', 'statement', 'bill'] },
+    intent: { state: ['page', 'search', 'since', 'until', 'tab', 'statement', 'bill', 'proposal'] },
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/cash/' + match[1] }),
     identityOf: match => 'finance-cash:' + match[1] + ':' + match[2] },
   { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/(invoices|credits|settlements)$/,
