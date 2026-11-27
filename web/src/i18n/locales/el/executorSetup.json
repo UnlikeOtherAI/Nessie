@@ -18,10 +18,44 @@
   "cli": "Μετά την εγκατάσταση, ανοίξτε ένα νέο τερματικό και ελέγξτε την εντολή.",
   "pair": {
     "heading": "Σύνδεση ομάδας",
-    "intro": "Χρησιμοποιήστε τον κωδικό της εφαρμογής για να προσθέσετε τον υπολογιστή στην επιθυμητή ομάδα στο Nessie. Ελέγξτε τα δικαιώματα πριν εργαστούν οι πράκτορες. Για εταιρικό διακομιστή με προσαρμοσμένη διεύθυνση, αντιγράψτε τη διεύθυνση από τη Διαχείριση › Υπολογιστές.",
-    "permissions": "Μια νέα ομάδα μπορεί να τρέχει εφαρμογές της UnlikeOtherAI, το Claude Code, το Codex και το T3 Code· κάθε άλλο πρόγραμμα ρωτά εσάς πρώτα στον υπολογιστή, όπου απαντάτε Να επιτραπεί μία φορά, Να επιτρέπεται πάντα ή Να μην επιτραπεί. Κάθε τοπική εφαρμογή εγκατεστημένη στον υπολογιστή μπορεί να χρησιμοποιηθεί, εκτός αν την απενεργοποιήσετε. Οι φάκελοι, τα προγράμματα, οι ιστότοποι και οι τοπικές εφαρμογές ρυθμίζονται μόνο σε αυτόν τον υπολογιστή, στην Πρόσβαση, και το Nessie δεν μπορεί να τις αλλάξει. Το Nessie αποφασίζει ποια άτομα και agents της ομάδας μπορούν να τον χρησιμοποιούν. Οι αλλαγές ισχύουν αμέσως, χωρίς επανεκκίνηση.",
+    "intro": "Στα ελληνικά: Sign in to Nessie and select the team you want to connect. If your organisation hosts Nessie, open <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong> for its server address.",
+    "permissions": "Στα ελληνικά: In Nessie Computer, select the team and open <strong>Access</strong>. Add the folders agents need under <strong>Folders</strong>. Under <strong>Programs</strong>, use <strong>Only these programs</strong> to limit which programs run as your account. Review <strong>Websites</strong> and <strong>Local apps</strong> for that team too. On the command line, use the access commands below. In Nessie, use the computer’s <strong>People</strong> and <strong>Agents</strong> tabs to decide who can use it.",
     "next": "Στη συνέχεια, δώστε του δουλειά: η <development>Ανάπτυξη</development> δείχνει πώς να επιτρέψετε σε έναν agent να χρησιμοποιεί τον υπολογιστή, να του στέλνει tickets και να απαντά στις συνεδρίες προγραμματισμού του. Για να τρέχετε agents με Codex, Claude Code ή μοντέλο που φιλοξενείτε εκεί, δείτε <localModels>μοντέλα AI στους δικούς σας υπολογιστές</localModels>.",
-    "recovery": "Η προσθήκη της ίδιας ομάδας ξανά διατηρεί την υπάρχουσα σύνδεση και τα δικαιώματά της. Η ακύρωση ολοκληρώνεται αυτόματα όταν αποκατασταθεί η σύνδεση. Στα Windows, τα Claude Code και Codex που έχουν εγκατασταθεί μέσω npm εντοπίζονται αυτόματα."
+    "steps": [
+      "Στα ελληνικά: On Mac or Windows, open Nessie Computer and choose <strong>Add another team</strong>. Copy the eight-digit code. For an organisation’s own server, choose <strong>Own Nessie server</strong> and enter its address first. On Linux, run the command below.",
+      "Στα ελληνικά: In Nessie, go to <strong>Admin</strong> › <strong>Computers</strong> and choose <strong>Add a computer</strong>, or choose <strong>Open Nessie to finish</strong> in the pairing dialog.",
+      "Στα ελληνικά: Enter the code and choose <strong>Continue</strong>. Check the computer name and selected team, then choose <strong>Connect</strong>. The code works once and expires after ten minutes. If it expires, choose <strong>Get a new code</strong> in Nessie Computer.",
+      "Στα ελληνικά: Keep Nessie Computer open and the machine awake while Nessie tests the connection. When you see <strong>Computer connected</strong>, review the folders and programs shown."
+    ],
+    "desktop": "Στα ελληνικά: In Nessie Desktop on Windows or Linux, if the install tab offers <strong>Connect this computer</strong>, choose it to connect the machine you are using."
   },
-  "startupHeading": "Εκκίνηση, κατάσταση και ενημερώσεις"
+  "startupHeading": "Εκκίνηση, κατάσταση και ενημερώσεις",
+  "reconnect": {
+    "title": "Στα ελληνικά: Get a computer back online",
+    "text": [
+      "Στα ελληνικά: Open <computers>Computers</computers> in Nessie and select the machine. Check its status and when it was last seen."
+    ],
+    "terms": [
+      {
+        "term": "Εκτός σύνδεσης",
+        "meaning": "Ξυπνήστε τον υπολογιστή, ελέγξτε τη σύνδεση δικτύου και ανοίξτε το Nessie Computer. Επιλέξτε την επηρεαζόμενη ομάδα. Αν γράφει <strong>Σε παύση</strong>, επιλέξτε <strong>Συνέχιση</strong>. Αν το Nessie Computer ζητήσει <strong>Σύνδεση ξανά</strong>, ακολουθήστε την προτροπή. Σε Linux χρησιμοποιήστε <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Απενεργοποιημένο",
+        "meaning": "Στο Nessie, ανοίξτε <strong>Απενεργοποίηση ή αφαίρεση</strong> και επιλέξτε <strong>Ενεργοποίηση</strong>. Αν ο υπολογιστής τέθηκε σε παύση τοπικά, συνεχίστε τον εκεί."
+      },
+      {
+        "term": "Αποσυνδεδεμένο",
+        "meaning": "Συνδέστε ξανά το μηχάνημα. Η προηγούμενη σύνδεση και τα δικαιώματά της δεν μπορούν να συνεχιστούν."
+      },
+      {
+        "term": "Πρόβλημα",
+        "meaning": "Ανοίξτε το Nessie Computer στο επηρεαζόμενο μηχάνημα και διαβάστε το μήνυμα για την ομάδα. Αν απέτυχε τοπική αλλαγή ρυθμίσεων, χρησιμοποιήστε τη <strong>Δοκιμή ξανά</strong> όταν ζητηθεί."
+      }
+    ],
+    "after": [
+      "Αν προσθέσετε ομάδα που είναι ήδη συνδεδεμένη, το Nessie Computer ανοίγει την υπάρχουσα σύνδεση και διατηρεί τα δικαιώματά της. Αν ακυρώσετε τη σύζευξη εκτός σύνδεσης, μπορείτε να κλείσετε το παράθυρο. Η ακύρωση ολοκληρώνεται όταν επιστρέψει η σύνδεση."
+    ]
+  },
+  "startup": "Σε Mac και Windows, χρησιμοποιήστε <strong>Ρυθμίσεις</strong> › <strong>Άνοιγμα Nessie Computer κατά τη σύνδεση</strong> για εκκίνηση κατά τη σύνδεση. Η <strong>Επανεκκίνηση ομάδας αν σταματήσει</strong> επανεκκινεί διακοπείσα σύνδεση. Μια ομάδα που θέτετε σε παύση παραμένει σε παύση μέχρι να τη συνεχίσετε."
 }

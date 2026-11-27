@@ -11,7 +11,7 @@
       "Τα <strong>Έργα</strong> στο κύριο μενού απαριθμούν τα έργα της ομάδας σας. Ανοίξτε ένα για να φτάσετε στην <strong>Επισκόπηση</strong>, στους <strong>Πίνακες</strong>, στα <strong>Docs</strong>, στα <strong>Dashboards</strong> και στις <strong>Ρυθμίσεις</strong> του.",
       "Το <strong>Εξερεύνηση όλων των έργων</strong>, κάτω από τη λίστα, δείχνει κάθε έργο του οργανισμού σας, συμπεριλαμβανομένων εκείνων στα οποία δεν συμμετέχετε.",
       "Το <strong>Νέο έργο</strong>, κάτω από τη λίστα, και το <strong>Δημιουργία νέου</strong> → <strong>Έργο</strong> ξεκινούν ένα νέο.",
-      "Σε τηλέφωνο, αν πατήσετε ένα έργο ανοίγει ο πίνακάς του· οι υπόλοιπες ενότητες βρίσκονται στην ίδια λίστα."
+      "Στα ελληνικά: On a phone, use the expanded project in <strong>Projects</strong> to choose its section."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Η επισκόπηση",
     "text": [
-      "Η <strong>Επισκόπηση</strong> είναι η πρώτη σελίδα του έργου. Οι πλακέτες της ανοίγουν τους <strong>Πίνακες</strong>, τα <strong>Docs</strong>, τα <strong>Dashboards</strong>, τα <strong>Κανάλια</strong>, τα <strong>Άτομα</strong> και τις <strong>Ρυθμίσεις</strong>, καθεμία με μια σύντομη καταμέτρηση: ανοιχτά tickets, πότε άλλαξαν τελευταία φορά τα έγγραφα, πόσα κανάλια και πόσα άτομα υπάρχουν.",
-      "Κάτω από τις πλακέτες, το <strong>Η δουλειά σας</strong> απαριθμεί τα ανοιχτά tickets που σας έχουν ανατεθεί, με μετρητές για <strong>Καθυστερημένα</strong>, <strong>Επείγοντα</strong>, <strong>Αποτυχημένα</strong> και <strong>Αναμονή έγκρισης</strong>. Τα <strong>Τελευταία έγγραφα</strong> απαριθμούν ό,τι γράφτηκε ή άλλαξε πιο πρόσφατα."
+      "Η <strong>Επισκόπηση</strong> είναι η πρώτη σελίδα του έργου. Οι πλακέτες της ανοίγουν τους <strong>Πίνακες</strong>, τα <strong>Docs</strong>, τα <strong>Dashboards</strong>, τα <strong>Κανάλια</strong>, τα <strong>Άτομα</strong> και τις <strong>Ρυθμίσεις</strong>, καθεμία με μια σύντομη καταμέτρηση: ανοιχτά tickets, πότε άλλαξαν τελευταία φορά τα έγγραφα, πόσα κανάλια και πόσα άτομα υπάρχουν."
     ]
   },
   "people": {
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, συνομιλίες και dashboards",
     "items": [
-      "Τα <strong>Docs</strong> είναι ο δικός χώρος εγγράφων του έργου: σημειώσεις, spreadsheets, αρχεία και φάκελοι. Όποιος μπορεί να ανοίξει το έργο μπορεί να τα διαβάσει, και οι agents που δουλεύουν στα tickets του έργου μπορούν να τα χρησιμοποιήσουν.",
+      "Στα ελληνικά: Choose <strong>Docs</strong> under the project in the sidebar or from its <strong>Overview</strong> tile to browse its notes, spreadsheets, files and folders. See <documents>Documents</documents> for working with them.",
       "Τα <strong>Κανάλια</strong> στην επισκόπηση ανοίγουν την πιο πολυσύχναστη συνομιλία του έργου. Για να προσθέσετε ένα, μεταβείτε στα <strong>Κανάλια</strong> στο κύριο μενού, ανοίξτε το μενού της γραμμής του έργου και επιλέξτε <strong>Προσθήκη καναλιού στο έργο</strong>.",
       "Τα <strong>Dashboards</strong> δείχνουν ζωντανούς αριθμούς από τις υπηρεσίες που συνδέει το έργο. Ξεκινήστε ένα από ένα <strong>Κενό dashboard</strong>, ή περιγράψτε τι θέλετε με το <strong>Ρωτήστε τον Dashboard Designer</strong>· δείτε <dashboards>Dashboards</dashboards>."
     ]
@@ -95,7 +94,8 @@
       "Ενεργοποιήστε το <strong>Προσθήκη στην πλαϊνή στήλη/γραμμή καρτελών</strong>."
     ],
     "after": [
-      "Το έργο έχει πλέον τη δική του θέση στην πλαϊνή στήλη σας, ή στη γραμμή καρτελών σε τηλέφωνο, με την εικόνα του. Η συντόμευση είναι μόνο δική σας: δεν αλλάζει την πλοήγηση κανενός άλλου, και δεν χρειάζεται να μπορείτε να επεξεργαστείτε το έργο για να την προσθέσετε. Ένα έργο που έχει αρχειοθετηθεί, ή που δεν μπορείτε πια να ανοίξετε, εξαφανίζεται."
+      "Στα ελληνικά: The project gets its own entry in your sidebar or phone tab bar. Turn the switch off to remove it, or reorder it in <strong>Appearance</strong> → <strong>Sections</strong>. On a phone, check <strong>More</strong> if the tab bar is full.",
+      "Στα ελληνικά: Anyone who can open the project can set their own shortcut. An archived project or a project you lose access to drops out of your navigation."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Ένας διάλογος με τίτλο Αρχειοθέτηση της εκκίνησης Spring menu; που εξηγεί ότι όλα μπορούν ακόμη να περιηγηθούν αλλά κανείς δεν μπορεί να επεξεργαστεί, με κουμπιά Ακύρωση και Αρχειοθέτηση έργου.",
       "caption": "Η αρχειοθέτηση κρατά όλα αναγνώσιμα."
     }
+  },
+  "activity": {
+    "title": "Βρείτε πρόσφατη εργασία και έγγραφα",
+    "items": [
+      "Στα ελληνικά: Open <strong>Overview</strong> and look below the tiles. <strong>Your work</strong> shows open tickets assigned to you. If you have none, the list shows <strong>To do</strong> tickets if there are any, then <strong>Open work</strong>.",
+      "Στα ελληνικά: Choose a ticket to open it on its own board. Use the board names above the list to see the rest of the work. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong> counts flag work that needs attention.",
+      "Στα ελληνικά: <strong>Latest documents</strong> shows the most recently changed documents. Choose one to open it, or choose <strong>Docs</strong> to browse the project’s folders."
+    ]
   }
 }

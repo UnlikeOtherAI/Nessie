@@ -8,7 +8,7 @@
     "items": [
       "<strong>Ο agent CTO:</strong> ανοίξτε τον από τους <strong>Agents</strong>, ή μιλήστε του σε κανάλι έργου στο οποίο βρίσκεται.",
       "<strong>Ροές εργασίας για tickets:</strong> ανοίξτε τον πίνακα του έργου, και μετά <strong>Ρύθμιση → Ρυθμίσεις πίνακα… → Ρύθμιση με τον Project Manager</strong>.",
-      "<strong>Συνεδρίες προγραμματισμού:</strong> <strong>Dev</strong>, κάτω από τα Έργα στο πλαϊνό μενού. Η ίδια σελίδα συνεδρίας ανοίγει από το <strong>Admin › Υπολογιστές</strong> → ένας υπολογιστής → <strong>Συνεδρίες</strong> → <strong>Παρακολούθηση</strong>.",
+      "Στα ελληνικά: <strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → choose the computer → <strong>Sessions</strong> → open the session.",
       "<strong>Ξεκινήστε μόνοι σας συνεδρία Codex:</strong> <strong>Dev</strong> → ένας υπολογιστής κάτω από τους <strong>Υπολογιστές</strong> → <strong>Νέα συνεδρία</strong>. Τη βλέπει μόνο το άτομο που συνέδεσε τον υπολογιστή.",
       "<strong>Ποιος μπορεί να χρησιμοποιεί έναν υπολογιστή:</strong> <strong>Admin › Υπολογιστές</strong> → ο υπολογιστής → <strong>Agents</strong> και <strong>Άτομα</strong>. Ένα έργο εμφανίζει τους υπολογιστές του στις <strong>Ρυθμίσεις › Υπολογιστές</strong>."
     ]
@@ -21,6 +21,11 @@
       "Στο Nessie Computer σε εκείνον τον υπολογιστή, ανοίξτε την <strong>Πρόσβαση</strong> και προσθέστε τον φάκελο του έργου στους <strong>Φακέλους</strong>. Το Claude Code, το Codex και το T3 Code μπορούν να τρέξουν αμέσως· κάθε άλλο πρόγραμμα ρωτά εσάς πρώτα στον υπολογιστή.",
       "Έχετε ένα έργο με πίνακα για τη δουλειά. Κάθε μέλος του έργου μπορεί να αλλάξει τις ρυθμίσεις του πίνακα."
     ]
+  },
+  "repositories": {
+    "title": "Χρησιμοποιήστε αποθετήριο Git",
+    "checkout": "Κλωνοποιήστε το αποθετήριο στον υπολογιστή όπου θα εκτελείται ο βοηθός κώδικα. Στο Nessie Computer, ανοίξτε <strong>Πρόσβαση → Φάκελοι</strong> και προσθέστε το checkout ή έναν φάκελο που το περιέχει. Αν η εργασία περιλαμβάνει push κλάδου ή άνοιγμα pull request, ελέγξτε ότι ο λογαριασμός του υπολογιστή μπορεί να χρησιμοποιήσει το απομακρυσμένο Git και ότι ο λογαριασμός GitHub έχει την απαιτούμενη πρόσβαση στο αποθετήριο.",
+    "issues": "Για να φέρετε ζητήματα GitHub σε πίνακα Nessie, συνδέστε το αποθετήριο στις <strong>Ρυθμίσεις πίνακα… → Συνδεδεμένες πηγές</strong>. Επιλέξτε <strong>Μόνο ανάγνωση</strong> για παρακολούθηση ζητημάτων ή <strong>Ανάγνωση και εγγραφή</strong> για αποστολή υποστηριζόμενων αλλαγών πίσω. Το <boardSources>Συνδέστε το GitHub σε πίνακα</boardSources> εξηγεί τη ρύθμιση λογαριασμού και τα δικαιώματα."
   },
   "cto": {
     "title": "Ρυθμίστε τον agent CTO",
@@ -40,15 +45,15 @@
       "Ανοίξτε τον πίνακα, και μετά <strong>Ρύθμιση → Ρυθμίσεις πίνακα…</strong>, και πατήστε <strong>Ρύθμιση με τον Project Manager</strong>.",
       "Πείτε στον Project Manager τι πρέπει να συμβαίνει — για παράδειγμα, «Όταν ένα ticket ανατίθεται στον CTO, χτίστο σε υπολογιστή, άνοιξε ένα pull request και μετακίνησε το ticket στον Έλεγχο». Στήνει τη ροή εργασίας και σας την διαβάζει πίσω.",
       "Αναθέστε ένα ticket στον CTO, ή μετακινήστε το σε στήλη από την οποία παραλαμβάνει η ροή εργασίας. Η δουλειά ξεκινά από εκεί: η στήλη δείχνει <strong>Ροή εργασίας agent: CTO</strong>, και το ticket δείχνει τον agent, την κατάστασή του και πότε ξεκίνησε.",
-      "Ο agent ανοίγει συνεδρία προγραμματισμού σε έναν από τους υπολογιστές που επιτρέπεται να χρησιμοποιεί. Εμφανίζεται αμέσως στο <strong>Dev</strong>."
+      "Στα ελληνικά: When the agent opens a coding session, look for it under <strong>Admin → Computers</strong> → the computer → <strong>Sessions</strong>."
     ],
     "rules": "Νέα δουλειά ξεκινά μόνο όταν ένα άτομο αναθέτει ένα ticket ή το μετακινεί σε στήλη παραλαβής. Tickets που δημιουργεί ή μετακινεί ο ίδιος ο agent δεν ξεκινούν δουλειά, οπότε ένα σχέδιο που γράφει ο CTO περιμένει εσάς. Η μετακίνηση του ticket στο Ολοκληρώθηκε — ή στην τελική στήλη που ονομάζει η ροή εργασίας — τερματίζει τη δουλειά. Μπορείτε επίσης να στήσετε ροή εργασίας από τη σελίδα του agent: <strong>Πρόγραμμα → Προσθέστε εσείς ένα trigger → Αλλαγή ticket</strong>.",
     "computers": "Κάθε εκτέλεση προσφέρεται σε κάθε διαθέσιμο υπολογιστή που επιτρέπεται να χρησιμοποιεί ο agent. Αν κανένας δεν είναι online, ο agent μπορεί να επιλέξει άλλον ή να ελέγξει ξανά αργότερα, όπως λέει η ροή εργασίας του. Στη δική σας συνομιλία με τον CTO, μπορείτε απλώς να του ζητήσετε να κάνει κάτι σε έναν από τους υπολογιστές του· δεν χρειάζεται ticket."
   },
   "dev": {
     "title": "Παρακολουθήστε και απαντήστε στο Dev",
-    "intro": "Το <strong>Dev</strong> εμφανίζει τη δουλειά προγραμματισμού σε κάθε υπολογιστή που μπορείτε να φτάσετε: τη δουλειά που ξεκίνησαν οι agents, και τη δουλειά που ξεκινήσατε εσείς. Ανοίξτε μια συνεδρία για να δείτε τη συνομιλία της και, για απλό παράθυρο εντολών, την ζωντανή οθόνη του.",
-    "first": "Μέχρι να συνδεθεί ένας υπολογιστής, το Dev δείχνει μία οθόνη που το λέει, με ένα κουμπί προς το <strong>Admin › Υπολογιστές</strong>. Εκεί εγκαθιστάτε το Nessie Computer και προσθέτετε το μηχάνημά σας.",
+    "intro": "Στα ελληνικά: In <strong>Admin → Computers</strong>, open <strong>Computer sessions</strong> to look across computers, or choose a computer and open its <strong>Sessions</strong> tab. Open your own session or one shared with you to read its messages and reported tool results, or see the live screen for a terminal session.",
+    "first": "Στα ελληνικά: If you have access to the <strong>Dev</strong> preview, you can also find sessions there. To narrow the list to one machine, select it under <strong>Computers</strong> and open <strong>Computer sessions</strong>.",
     "sections": "Η λίστα έχει τέσσερα μέρη. Οι <strong>Υπολογιστές</strong> δείχνουν κάθε μηχάνημα και πόση από τη δουλειά σας βρίσκεται σε αυτό· ανοίξτε έναν για τις μετρήσεις του και, στους δικούς σας υπολογιστές, τα όρια του Claude Code και του Codex. Οι <strong>Ενεργές συνεδρίες</strong> είναι ό,τι τρέχει, με ό,τι χρειάζεται πρώτα εσάς. Οι <strong>Αδρανείς συνεδρίες</strong> και οι <strong>Ολοκληρωμένες συνεδρίες</strong> ξεκινούν διπλωμένες.",
     "rollout": "Το Dev φτάνει στις ομάδες σταδιακά. Αν δεν το βλέπετε ακόμη στο πλαϊνό μενού, ανοίξτε το <strong>Admin › Υπολογιστές</strong>, επιλέξτε τον υπολογιστή και μετά <strong>Συνεδρίες → Παρακολούθηση</strong>: είναι η ίδια σελίδα, με τα ίδια κουμπιά."
   },
@@ -62,14 +67,14 @@
       "Περιγράψτε την εργασία στο <strong>Τι πρέπει να κάνει το Codex;</strong> και πατήστε <strong>Έναρξη</strong>.",
       "Ο διάλογος δείχνει <strong>Εκκίνηση του Codex στο …</strong>, και μετά ανοίγει τη συνεδρία. Στείλτε συνέχειες, πατήστε <strong>Διακοπή</strong> για να σταματήσετε μια σειρά, και <strong>Κλείσιμο</strong> για να τερματίσετε, όπως σε κάθε συνεδρία."
     ],
-    "assistant": "Το αίτημά σας εμφανίζεται στη συνομιλία του προσωπικού σας βοηθού ως δικό σας μήνυμα, και ο βοηθός απαντά εκεί. Ο βοηθός χρειάζεται ένα διαθέσιμο μοντέλο πριν μπορέσει να ξεκινήσει το Codex· αν ο τοπικός υπολογιστής που έχει επιλέξει είναι offline, ανοίξτε Ρυθμίσεις → Μοντέλο του βοηθού για να διορθώσετε τη σύνδεση. Αν χρειάζεται πρώτα την έγκρισή σας, ο διάλογος το λέει και συνδέεται με τη συνομιλία. Αν το Codex δεν ξεκίνησε, ο διάλογος λέει γιατί, και ο βοηθός το εξηγεί στη συνομιλία.",
-    "before": "Ο προσωπικός σας βοηθός πρέπει να επιτρέπεται στον υπολογιστή: στη σελίδα του υπολογιστή, ανοίξτε τους <strong>Agents</strong> και ενεργοποιήστε τον. Αν λείπει το <strong>Νέα συνεδρία</strong>, η σελίδα λέει γιατί — για παράδειγμα, ο υπολογιστής είναι εκτός σύνδεσης ή σε παύση, ή το Codex δεν είναι ρυθμισμένο σε αυτόν. Για υπολογιστή που είχε συνδεθεί παλαιότερα, ανοίξτε Διαχείριση → Υπολογιστές και επιβεβαιώστε ότι είναι δικός σας, αν σας ζητηθεί. Έτσι επιτρέπονται νέες συνεδρίες προγραμματισμού χωρίς πρόσβαση στο αποθηκευμένο ιστορικό."
+    "assistant": "Στα ελληνικά: Choose the Personal Assistant’s model under its <strong>Settings → Model</strong>. If that model runs on a local host, check that the host is online. The start dialog uses Codex on the selected computer. If the start needs approval or Nessie cannot tell whether Codex started, select <strong>Open the conversation</strong> and check the assistant’s reply before starting again.",
+    "before": "Στα ελληνικά: Allow your Personal Assistant on the computer under <strong>Agents</strong>. If <strong>New session</strong> is unavailable, follow the message on the computer’s page. Bring an offline computer back online, resume a paused computer in Nessie Computer, or add an allowed folder if it is missing. If the start request failed to reach Nessie and the dialog offers <strong>Try again</strong>, use it to retry the same request."
   },
   "answer": {
     "title": "Απαντήστε σε ό,τι ζητά μια συνεδρία",
     "intro": "Οι βοηθοί προγραμματισμού σταματούν να ρωτήσουν πριν τρέξουν εντολή, αλλάξουν αρχεία, χρησιμοποιήσουν εργαλείο, χρειαστούν απάντηση ή κλειδί. Κάθε ερώτηση είναι μια κάρτα στο τέλος της συνομιλίας της συνεδρίας.",
     "steps": [
-      "Ανοίξτε τη συνεδρία από τις <strong>Ενεργές συνεδρίες</strong>. Η γραμμή της λέει <strong>Χρειάζεται έγκριση</strong>, <strong>Έχει ερώτηση</strong> ή <strong>Ζητά μυστικό</strong>.",
+      "Στα ελληνικά: Open the session marked <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>.",
       "Διαβάστε την κάρτα: την ακριβή εντολή και τον φάκελο, τα αρχεία με το <strong>Εμφάνιση των αλλαγών</strong>, ή την ερώτηση.",
       "Πατήστε ένα από τα κουμπιά που προσφέρει ο βοηθός. Η κάρτα λέει πότε ο υπολογιστής αποδέχθηκε την απάντησή σας.",
       "Για να κατευθύνετε αντί γι’ αυτό, γράψτε στο πεδίο μηνυμάτων και πατήστε <strong>Αποστολή</strong>. Όσο περιμένει μια έγκριση, το κουμπί γράφει <strong>Απόρριψη και αποστολή</strong>: απορρίπτει το αίτημα και δίνει το μήνυμά σας στον βοηθό ως επόμενη οδηγία του."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Συνεδρίες Claude Code και Codex που ήδη υπάρχουν στον υπολογιστή σας",
-    "text": "Το Nessie βρίσκει επίσης τις συνομιλίες Claude Code και Codex που ξεκινήσατε εσείς σε έναν συνδεδεμένο υπολογιστή. Εμφανίζονται στο Dev με την ένδειξη <strong>ξεκίνησε εκτός Nessie</strong>, συνήθως κάτω από τις Αδρανείς, επειδή ο υπολογιστής δεν μπορεί πάντα να ξέρει αν δουλεύουν. Οι agents με πρόσβαση σε εκείνον τον υπολογιστή μπορούν να τις διαβάσουν και να τους στείλουν μήνυμα.",
+    "text": "Στα ελληνικά: When a connected computer reports a Claude Code or Codex conversation you started there, look for it under that computer’s <strong>Sessions</strong>. Nessie marks it <strong>started outside Nessie</strong>. It may show as idle when the computer cannot tell whether the assistant is working.",
     "switch": "Ο διακόπτης βρίσκεται στον υπολογιστή: στο Nessie Computer, <strong>Πρόσβαση → Βοηθοί προγραμματισμού → Να επιτρέπεται στους agents να διαβάζουν και να στέλνουν μηνύματα στις συνομιλίες σας Claude Code και Codex</strong>. Η απενεργοποίησή του αφήνει τις συνομιλίες να συνεχίζουν να τρέχουν.",
     "send": "Η αποστολή προς αυτές είναι πειραματική: το <strong>Ουρά για Codex</strong> προσθέτει το μήνυμά σας στην ουρά του Codex, και το <strong>Αποστολή στο Claude</strong> φτάνει σε συνεδρία Claude Code ρυθμισμένη να λαμβάνει μηνύματα από το Nessie. Το Nessie δεν μπορεί να επιβεβαιώσει πότε διαβάζει οποιοδήποτε από τα δύο. Ένα αίτημα που περιμένει σε τέτοιο πρόγραμμα απαντάται μέσα σε εκείνο το πρόγραμμα."
   },
@@ -166,7 +171,7 @@
       "Στους <strong>Agents</strong>, ενεργοποιήστε κάθε agent που επιτρέπεται να τον χρησιμοποιεί."
     ],
     "who": "Τα άτομα που μπορούν να χρησιμοποιούν έναν υπολογιστή μπορούν να ξεκινήσουν οποιονδήποτε agent επιτρέπεται σε αυτόν, για τη δική τους δουλειά. Ένας <strong>Διαχειριστής</strong> διαχειρίζεται επίσης τους agents του, την κοινή χρήση και τον κύκλο ζωής του. Η κοινή χρήση με την ομάδα ή με ένα έργο επιτρέπει επίσης στους διαχειριστές της ομάδας να τον διαχειρίζονται. Η χρήση ενός υπολογιστή δεν ανοίγει τις συνομιλίες κανενός άλλου σε αυτόν.",
-    "drive": "Κάθε συνεδρία σε υπολογιστή τρέχει ως το άτομο που τον συνέδεσε. Εκείνο το άτομο απαντά στα αιτήματά της, της στέλνει εισαγωγή και την κλείνει. Τα άτομα με τα οποία μοιράζεται μια συνεδρία μπορούν να διαβάζουν τη συνομιλία και τις κάρτες, χωρίς κουμπιά."
+    "drive": "Στα ελληνικά: If the session header offers <strong>Share</strong>, open it, enter the viewer’s email and choose <strong>Add viewer</strong>. The viewer can open the session from <strong>Computer sessions</strong> or from its link. Viewers can follow the output and requests. The person controlling the session sends input and answers requests."
   },
   "pause": {
     "title": "Βάλτε σε παύση ή απενεργοποιήστε έναν υπολογιστή",
