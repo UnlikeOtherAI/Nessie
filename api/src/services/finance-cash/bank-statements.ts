@@ -75,11 +75,14 @@ export async function readBankReconciliation(tx: Db, bookId: string, q: FinanceC
     // A single match needs the exact amount; a combination offers every free movement of the same window.
     const where = { bookId, accountId: line.accountId, amount: q.candidateGroup ? undefined : line.amount,
       matchedLineId: null, reversedBy: { is: null },
-      description: text, bookedOn: { gt: closedUntil ?? undefined, lte: line.statement?.endOn } }
-    const entries = await tx.financeCashEntry.findMany({ where, ...page, include: { account },
+      ...(text ? { OR: [{ description: text }, { supplier: { name: text } }] } : {}),
+      bookedOn: { gt: closedUntil ?? undefined, lte: line.statement?.endOn } }
+    const entries = await tx.financeCashEntry.findMany({ where, ...page,
+      include: { account, supplier: { select: { name: true } } },
       orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }] })
     return { total: await tx.financeCashEntry.count({ where }), rows: entries.map(entry => ({
       id: entry.id, title: entry.description, account: entry.account.name, accountId: entry.accountId,
+      reference: entry.supplier?.name,
       date: dayString(entry.bookedOn), amount: cashAmount(cashCurrency(entry.account.currency), entry.amount),
       currency: cashCurrency(entry.account.currency),
     })) }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCashPage } from '../../../../facades/finance-cash/api'
-import { bankAmount, bankCandidatesModel, bankDate, bankPath, bankRecordPath, type BankTab } from '../../../../facades/finance-cash/bank-model'
+import { bankAmount, bankCandidateTitle, bankCandidatesModel, bankDate, bankPath, bankRecordPath, type BankTab } from '../../../../facades/finance-cash/bank-model'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -106,7 +106,7 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
                 : <FinanceDataTable model={bankCandidatesModel(candidates.data.rows, i18n.language, t)}
                   onOpen={entryId => {
                     const entry = candidates.data?.rows.find(row => row.id === entryId)
-                    if (entry && candidates.canUse()) decide([{ id: entryId, title: entry.title,
+                    if (entry && candidates.canUse()) decide([{ id: entryId, title: bankCandidateTitle(entry),
                       date: entry.date ?? '', amount: entry.amount ?? '' }])
                   }} />}
             <button type="button" className="admin-button admin-button-secondary justify-self-start"
@@ -127,7 +127,7 @@ export function BankLineDetails({ id, tab }: { id: string; tab: BankTab }) {
       onCancel={() => { setDecision(undefined); mutation.clear() }}
       body={<div data-nessie-private className="grid gap-2">
         <ul className="grid gap-1">{decision?.shown.map(entry => <li key={entry.id}>
-          {entry.title}{decision.shown.length > 1 ? ' · ' + money(entry.amount) : ''}
+          {[entry.title, entry.date && date(entry.date), entry.amount && money(entry.amount)].filter(Boolean).join(' · ')}
         </li>)}</ul>
         {stale ? <p role="alert">{t('cash.conflict')}</p> : mutation.error ? <BankFeedback error={mutation.error} /> : null}
       </div>}
