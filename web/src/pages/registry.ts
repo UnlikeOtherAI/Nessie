@@ -61,6 +61,7 @@ import { SpreadsheetsPage } from './spreadsheets'
 import { SupportPage } from './support'
 import { TablesGuidePage } from './tables-guide'
 import { TermsPage } from './terms'
+import { UsingNessiePage } from './using-nessie'
 import { YourSettingsPage } from './your-settings'
 
 /**
@@ -424,6 +425,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['installation'],
     path: '/docs/installation',
+  },
+  {
+    Component: UsingNessiePage,
+    copy: pageMetaCopy('usingNessie'),
+    docsCategory: 'connect',
+    group: 'resources',
+    namespaces: ['usingNessie'],
+    path: '/docs/using-nessie',
   },
   {
     Component: PeopleGuidePage,
