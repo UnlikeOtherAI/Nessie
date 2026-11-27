@@ -36,7 +36,7 @@ export async function loadMailAttempt(db: Db, scope: Scope, ledgerId: string, do
   return row ?? null
 }
 
-export async function insertMailAttempt(tx: Prisma.TransactionClient, input: Omit<MailAttempt, 'id'>, id = randomUUID()) {
+export async function insertMailAttempt(tx: Prisma.TransactionClient, input: Omit<MailAttempt, 'id'>, id: string = randomUUID()) {
   await tx.$executeRaw`INSERT INTO finance_native_mail_attempts (id,ledger_id,document_id,artifact_id,
     pdf_sha256,debtor_hash,mail_fingerprint,sender_id,sender,recipient,subject,body,sender_user_id)
     VALUES (${id}::uuid,${input.ledgerId}::uuid,${input.documentId}::uuid,${input.artifactId}::uuid,
