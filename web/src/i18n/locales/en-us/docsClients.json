@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "General ledger",
     "text": [
-      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates."
+      "Open <strong>Finance › General ledger</strong> and choose the book currency and first accounting date. Add the accounts and post the opening balances on that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
+      "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
     ]
   }
 }

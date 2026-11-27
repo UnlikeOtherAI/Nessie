@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "Hlavní kniha",
     "text": [
-      "Otevřete <strong>Finance › Hlavní kniha</strong> a vyberte měnu a první účetní den. Přidejte účty a k tomuto dni zaúčtujte počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období."
+      "Otevřete <strong>Finance › Hlavní kniha</strong> a vyberte měnu a první účetní den. Přidejte účty a k tomuto dni zaúčtujte počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
+      "Návrhy programů kontrolujte v hlavní knize. Před uzávěrkou zkontrolujte nezaúčtované doklady a případné pozdější opravy zaúčtujte v otevřeném období."
     ]
   }
 }

@@ -29,20 +29,35 @@ why they represent separate payments. Native allocations distribute existing
 payments or credits. A team that uses separate clearing accounts can post the
 required reclassification as a journal.
 
-A posted journal, its actor, accepted source identities and exact lines are
-retained. A reversal adds the opposite lines in an open period. Close stores a
-reviewed sequence and locks the given date and all earlier dates. Corrections to
-that period post in the next open period. Income and expenses stay in their
-original accounts after close. The balance sheet includes prior and current
-earnings from those postings.
+A posted journal retains its actor, accepted source identities and exact lines.
+A reversal adds the opposite lines in an open period. **Period close** counts
+unposted saved source identities from the first accounting date through the
+selected cutoff. It uses the known links for both legs of a transfer and for
+supplier payments with a cash entry. Review potential duplicates in **Source
+review**. Close requires access to every source type, records the reviewed
+count and fingerprint alongside the journal sequence, and locks the selected
+date and all earlier dates. It refuses a stale review if the journal sequence
+or saved source coverage changes. To post a late source from a closed period,
+open it in **Source review**, choose an open accounting date and enter the
+reason. The adjustment retains the source date, its original identity and any
+recorded rate for that date. Income and expenses stay in their original
+accounts after close. The balance sheet includes prior and current earnings.
+
+Connected programs can request setup, a chart account, a posting, a reversal,
+or a period close via `nessie_finance_ledger_propose`. Review these requests in
+**Finance → General ledger → Ledger approvals** or open the proposed review
+address. The shared Finance decision writes the approved effect and its
+receipt in the same transaction. The receipt links to the saved record.
 
 ## Focused checks
 
 Run `pnpm exec turbo run test:finance-general-ledger --filter=@nessie/api --concurrency=1`
 against a dedicated migrated database with `DATABASE_URL` and `TZ=UTC`.
-The database test exercises journal and approval-completion rollback, repeated
-commands, a late reversal, a USD source posted in GBP, cross-team denial, and
-statement reconciliation at a pinned sequence and effective date.
+The PostgreSQL check exercises journal and approval-completion rollback,
+repeated commands, stale close coverage, a late reversal, a USD source recorded
+as an open-period adjustment, and cross-team statement isolation. The isolated
+MCP SDK leg exercises discovery, the signed decision API, proposal and receipt
+addresses, and all five approved effects against `clients_finance_journey_*`.
 
 For a manual journey, follow the [Finance fixture](finance-postgres-journey.md)
 and use an isolated Kelpie partition on dictator. Open **General ledger** from

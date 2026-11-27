@@ -349,7 +349,8 @@
   "financeGeneralLedger": {
     "title": "Főkönyv",
     "text": [
-      "Nyissa meg a <strong>Finance › General ledger</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Vegye fel a számlákat, és könyvelje a nyitóegyenlegeket erre a napra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot."
+      "Nyissa meg a <strong>Finance › General ledger</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Vegye fel a számlákat, és könyvelje a nyitóegyenlegeket erre a napra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot.",
+      "A főkönyvben nézze át a programok javaslatait. Zárás előtt ellenőrizze a még nem könyvelt bizonylatokat, és a későbbi korrekciókat nyitott időszakban könyvelje."
     ]
   }
 }

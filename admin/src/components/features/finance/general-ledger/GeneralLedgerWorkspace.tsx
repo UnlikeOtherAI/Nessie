@@ -15,6 +15,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { FinanceHelpLayout } from '../FinanceHelpLayout'
 import { LedgerAccountForm, LedgerDrafts, LedgerJournalForm, LedgerPeriodForm, LedgerSetupForm,
   type SourceRow, type Workspace } from './LedgerForms'
+import { LedgerProposals } from './LedgerProposals'
 
 const secondary = 'admin-button admin-button-secondary'
 const primary = 'admin-button admin-button-primary'
@@ -78,8 +79,11 @@ function LedgerHistory({ workspace, canUse }: ActiveWorkspace) {
           const search = query.toString()
           if (history.canUse()) void open(journalPath(row.id) + (search ? '?' + search : ''))
         }} columns={[
-          { key: 'entry', header: t('ledger.entry'), render: row => [t('ledger.' + (row.journalKind ?? row.action)),
-            row.memo ?? row.account?.name].filter(Boolean).join(' · ') },
+          { key: 'entry', header: t('ledger.entry'), render: row => <>
+            {[t('ledger.' + (row.journalKind ?? row.action)), row.memo ?? row.account?.name].filter(Boolean).join(' · ')}
+            {row.closeCoverage && <div>{t('ledger.closeCoverage', { count: row.closeCoverage.pending,
+              from: row.closeCoverage.from, until: row.closeCoverage.until })}</div>}
+          </> },
           { key: 'date', header: t('ledger.effectiveDate'), render: row => row.date },
           { key: 'recorded', header: t('ledger.recorded'), render: row => new Date(row.recordedAt).toLocaleString(i18n.language) },
           { key: 'actor', header: t('ledger.actor'), render: row => <bdi className="break-all">{row.actorId}</bdi> },
@@ -116,14 +120,16 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
   const chosen = sources.data?.rows.find(row => row.ref.id === selected)
   const canMatch = kind === 'cash_entry' || kind === 'native_settlement' || kind === 'native_refund'
   const counterparts = useGeneralLedgerCounterparts(canMatch ? chosen?.ref : undefined)
-  const isReviewable = (row: SourceRow) => Boolean(workspace.canWrite && workspace.accounts.length >= 2
-    && row.postingAmount && /[1-9]/.test(row.postingAmount) && row.date >= workspace.book.opensOn
-    && (!workspace.book.closedThrough || row.date > workspace.book.closedThrough))
+  const canPostSources = workspace.canWrite && workspace.accounts.length >= 2
+  const isReviewable = (row: SourceRow) => Boolean(!row.journalId && canPostSources
+    && row.postingAmount && /[1-9]/.test(row.postingAmount)
+    && row.date >= workspace.book.opensOn)
   const status = (row: SourceRow) => {
     if (row.journalId) return row.postedBySequence ? 'posted' : 'postedLater'
     if (row.date < workspace.book.opensOn) return 'beforeOpening'
+    if (!row.postingAmount) return 'unmapped'
     if (workspace.book.closedThrough && row.date <= workspace.book.closedThrough) return 'closedSource'
-    return row.postingAmount ? 'unposted' : 'unmapped'
+    return 'unposted'
   }
   if (chosen && isReviewable(chosen)) {
     return <div className="grid gap-4">
@@ -199,6 +205,10 @@ function LedgerJournal({ id, workspace, canUse, reverse, showReverse }: ActiveWo
       <div><dt>{t('ledger.recorded')}</dt><dd>{new Date(journal.recordedAt).toLocaleString(i18n.language)}</dd></div>
       <div><dt>{t('ledger.actor')}</dt><dd className="break-all">{journal.actorId}</dd></div>
       <div><dt>{t('ledger.sequence')}</dt><dd>{journal.sequence}</dd></div>
+      {journal.priorPeriodSource && <>
+        <div><dt>{t('ledger.sourceDate')}</dt><dd>{journal.priorPeriodSource.sourceDate}</dd></div>
+        <div><dt>{t('ledger.priorPeriodReason')}</dt><dd>{journal.priorPeriodSource.reason}</dd></div>
+      </>}
     </dl>
     <DataTable label={t('ledger.viewJournal')} rows={journal.lines} rowKey={row => String(row.position)}
       stackBelowSm expandable={false} columns={[
@@ -225,6 +235,7 @@ function LedgerJournal({ id, workspace, canUse, reverse, showReverse }: ActiveWo
 export function GeneralLedgerWorkspace() {
   const { ledgerArea, journalId } = useParams()
   const { pathname, search } = useLocation()
+  const [params] = useSearchParams()
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const query = useGeneralLedger()
@@ -251,6 +262,9 @@ export function GeneralLedgerWorkspace() {
       <ScreenHeader title={t('ledger.' + title)} leading={<Icon name="credits" size="lg" />}
         onBack={() => { void open(back) }} />
       <PageBody className="[overflow-wrap:anywhere]">
+        {data && pathname === generalLedgerPath && <LedgerProposals proposalId={params.get('proposal') ?? undefined}
+          bookId={data.book?.id} canWrite={data.canWrite} canClose={data.canClose}
+          canUse={query.canUse} onCompleted={query.refetch} />}
         {!data ? <ReadStatus error={query.error} retry={query.refetch} /> : !active ? <>
           <p>{t('ledger.setupHelp')}</p>
           {data.canWrite
@@ -275,8 +289,8 @@ export function GeneralLedgerWorkspace() {
               <button type="button" className={secondary + ' justify-self-start'} onClick={() => {
                 if (query.canUse()) void open('/finance/live/cash/reports')
               }}>{t('menu.reports')}</button>
-              {data.canClose && <LedgerPeriodForm action="close" book={active.workspace.book} today={data.today}
-                canUse={query.canUse} onSaved={query.refetch} />}
+              {data.canClose ? <LedgerPeriodForm action="close" book={active.workspace.book} today={data.today}
+                canUse={query.canUse} onSaved={query.refetch} /> : denied}
             </>}
           </div>}
       </PageBody>

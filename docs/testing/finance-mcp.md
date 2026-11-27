@@ -64,7 +64,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | Invoice or credit email send and record | Handoff | preparation page |
 | Books ownership declaration and retirement | Handoff | Apps |
 | CRM namespace transition | Unavailable (installation operator route) | |
-| General ledger, journals, accounting statements | Unavailable: not on this branch | |
+| General ledger setup, chart accounts, journal postings and reversals, period close | Proposed | `nessie_finance_ledger_propose` and General ledger |
 | In-house agents (`finance_native_read`, `finance_native_recover`) | Unavailable: handlers exist, no catalogue entry or runtime adapter | |
 
 ## Tool inventory
@@ -96,6 +96,9 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `report_get` | read | r | cash view | period report or today's balances |
 | `report_export` | write | r w | cash view, create | frozen export id |
 | `report_download` | read | r w | cash view, create | CSV or JSON |
+| `ledger_get` | read | r | cash view plus policies for source or close review | chart, pinned statements, journal detail, or saved-source coverage |
+| `ledger_propose` | write | r w | cash view plus source policies where applicable | frozen proposal, human review address, and receipt address after approval |
+| `proposal_get`, `proposal_cancel` | read, write | r, r w | current proposal view policies | status, retained approval receipt, and General ledger links |
 | `client_capability_get` | read | r c | CRM access | binding and record types |
 | `client_search` | read | r c | CRM access | permitted clients |
 | `client_get` | read | r c | CRM access | one current client |
