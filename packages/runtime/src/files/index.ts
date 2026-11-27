@@ -312,6 +312,7 @@ export const createFileService = (deps: {
           await input.onStored?.(tx, attachment, hashed ? { contentDigest: hashed.digest() } : {})
           return attachment
         },
+        input.admissionTimeoutMs,
       )
     } catch (error) {
       await discardObjects()
