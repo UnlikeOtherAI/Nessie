@@ -45,7 +45,8 @@
     ],
     "after": [
       "Skrbnik lahko ločeno dodeli dovoljenja za dodajanje in urejanje potrdil, knjiženje stroškov in razveljavitev potrdil. Če Finance ponudijo ponovno odpiranje dvojnika, odprejo potrdilo, ki ste ga naložili vi.",
-      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke."
+      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke.",
+      "Izberite izvirno datoteko za predogled ali prenos. Če natisnjena cena na enoto vključuje DDV, izberite možnost s DDV in vnesite natisnjeno ceno."
     ]
   },
   "financeReceiptMatching": {

@@ -45,7 +45,8 @@
     ],
     "after": [
       "Администратор може да додели засебне дозволе за додавање и уређивање рачуна, књижење трошкова и поништавање рачуна. Ако Финансије понуде поновно отварање дупликата, отвориће се рачун који сте ви отпремили.",
-      "Da biste razložili neknjiženu priznanicu na stavke, otvorite <strong>Stavke</strong> i izaberite <strong>Dodaj stavku priznanice</strong> ili <strong>Izmeni stavke</strong>. Proverite da se stavke slažu sa sačuvanim iznosom priznanice pre evidentiranja ili povezivanja. Ako je ista datoteka već sačuvana, izaberite <strong>Otvori sačuvanu priznanicu</strong> da biste otvorili original i proverili njegove detalje."
+      "Da biste razložili neknjiženu priznanicu na stavke, otvorite <strong>Stavke</strong> i izaberite <strong>Dodaj stavku priznanice</strong> ili <strong>Izmeni stavke</strong>. Proverite da se stavke slažu sa sačuvanim iznosom priznanice pre evidentiranja ili povezivanja. Ako je ista datoteka već sačuvana, izaberite <strong>Otvori sačuvanu priznanicu</strong> da biste otvorili original i proverili njegove detalje.",
+      "Изаберите оригиналну датотеку да бисте је прегледали или преузели. Ако одштампана јединична цена укључује ПДВ, изаберите цену са ПДВ-ом и унесите одштампану цену."
     ]
   },
   "financeReceiptMatching": {

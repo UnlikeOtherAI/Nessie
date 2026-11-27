@@ -45,7 +45,8 @@
     ],
     "after": [
       "Administrators var atsevišķi piešķirt tiesības pievienot un rediģēt kvītis, reģistrēt izdevumus un anulēt kvītis. Ja sadaļā Finanses ir iespēja atkārtoti atvērt dublikātu, tiek atvērta jūsu augšupielādētā kvīts.",
-      "Lai sadalītu nereģistrētu čeku pozīcijās, atveriet <strong>Pozīcijas</strong> un izvēlieties <strong>Pievienot čeka pozīciju</strong> vai <strong>Rediģēt pozīcijas</strong>. Pirms čeka reģistrēšanas vai saistīšanas pārbaudiet, vai pozīciju summa atbilst saglabātajai čeka summai. Ja šis fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>, lai atvērtu oriģinālu un pārbaudītu tā datus."
+      "Lai sadalītu nereģistrētu čeku pozīcijās, atveriet <strong>Pozīcijas</strong> un izvēlieties <strong>Pievienot čeka pozīciju</strong> vai <strong>Rediģēt pozīcijas</strong>. Pirms čeka reģistrēšanas vai saistīšanas pārbaudiet, vai pozīciju summa atbilst saglabātajai čeka summai. Ja šis fails jau ir saglabāts, izvēlieties <strong>Atvērt saglabāto čeku</strong>, lai atvērtu oriģinālu un pārbaudītu tā datus.",
+      "Atlasiet oriģinālo failu, lai to priekšskatītu vai lejupielādētu. Ja čekā norādītā vienības cena ietver PVN, izvēlieties cenu ar PVN un ievadiet čekā norādīto cenu."
     ]
   },
   "financeReceiptMatching": {

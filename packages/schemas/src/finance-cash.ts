@@ -12,12 +12,14 @@ import { FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema, Fin
   FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
-export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT, FinanceReceiptTaxTreatmentSchema,
+export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
+  FinanceReceiptPriceBasisSchema, FinanceReceiptTaxTreatmentSchema,
   FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema,
   type FinanceCashReceiptProposal,
   FinanceCashReceiptLineEvidenceSchema, FinanceCashDuplicateReceiptSchema, type FinanceCashReceiptLineInput,
   FinanceCashReceiptMatchPageSchema, type FinanceCashReceiptMatchPage, type FinanceCashReceiptLink,
   FINANCE_RECEIPT_HISTORY_PAGE_SIZE, FINANCE_RECEIPT_MAX_BYTES, FinanceCashReceiptDetailSchema,
+  FINANCE_CASH_RECEIPT_DETAIL_HEADER, FINANCE_CASH_RECEIPT_DETAIL_VERSION, FinanceCashReceiptLegacyDetailSchema,
   FinanceReceiptMimeSchema, type FinanceCashReceiptDetail, type FinanceCashReceiptSnapshot } from './finance-cash-receipts.js'
 
 export const FINANCE_CASH_POLICY_ACTIONS = ['view', 'create', 'edit', 'link', 'revoke'] as const satisfies readonly PolicyAction[]

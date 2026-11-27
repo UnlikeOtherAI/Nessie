@@ -31,6 +31,7 @@ export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
   }
   if (error instanceof FinanceCashError || error instanceof FinanceMoneyError) {
     const reason = error instanceof FinanceCashError ? error.code : 'invalid'
+    if (reason === 'receipt_upgrade_required') return as(426, 'FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED')
     return as(reason === 'invalid' || reason === 'receipt_currency' ? 400 : reason === 'not_found' ? 404 : 409,
       'FINANCE_CASH_' + reason.toUpperCase())
   }

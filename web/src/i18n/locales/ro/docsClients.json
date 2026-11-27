@@ -45,7 +45,8 @@
     ],
     "after": [
       "Un administrator poate acorda separat permisiuni pentru adăugarea și editarea chitanțelor, înregistrarea cheltuielilor și anularea chitanțelor. Dacă secțiunea Finanțe oferă opțiunea de a redeschide un duplicat, se deschide chitanța pe care ați încărcat-o.",
-      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile."
+      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile.",
+      "Selectați fișierul original pentru a-l previzualiza sau descărca. Dacă prețul unitar tipărit include TVA, alegeți prețul cu TVA și introduceți prețul tipărit."
     ]
   },
   "financeReceiptMatching": {

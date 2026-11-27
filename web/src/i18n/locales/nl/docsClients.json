@@ -45,7 +45,8 @@
     ],
     "after": [
       "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",
-      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren."
+      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren.",
+      "Selecteer het oorspronkelijke bestand om het te bekijken of te downloaden. Als de afgedrukte eenheidsprijs btw bevat, kies je voor inclusief btw en voer je de afgedrukte prijs in."
     ]
   },
   "financeReceiptMatching": {

@@ -45,7 +45,8 @@
     ],
     "after": [
       "Administratorius gali atskirai suteikti teises pridėti ir taisyti kvitus, registruoti išlaidas ir anuliuoti kvitus. Jei Finansų skiltyje siūloma dar kartą atverti dublikatą, atveriamas jūsų įkeltas kvitas.",
-      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis."
+      "Norėdami detalizuoti neįregistruotą kvitą, atidarykite <strong>Eilutės</strong> ir pasirinkite <strong>Pridėti kvito eilutę</strong> arba <strong>Redaguoti eilutes</strong>. Prieš įrašydami ar susiedami kvitą, patikrinkite, ar eilutės sudaro išsaugotą kvito sumą. Jei tas pats failas jau buvo išsaugotas, pasirinkite <strong>Atidaryti išsaugotą kvitą</strong>, kad atidarytumėte originalą ir patikrintumėte jo duomenis.",
+      "Pasirinkite originalų failą, jei norite jį peržiūrėti arba atsisiųsti. Jei kvite nurodyta vieneto kaina apima PVM, pasirinkite kainą su PVM ir įveskite nurodytą kainą."
     ]
   },
   "financeReceiptMatching": {

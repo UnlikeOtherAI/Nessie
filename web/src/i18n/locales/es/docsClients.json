@@ -45,7 +45,8 @@
     ],
     "after": [
       "Un administrador puede conceder permisos por separado para añadir y editar recibos, registrar gastos o anular recibos. Si Finanzas ofrece volver a abrir un duplicado, abre el recibo que subiste tú.",
-      "Para desglosar en partidas un recibo sin contabilizar, abra <strong>Partidas</strong> y elija <strong>Añadir partida al recibo</strong> o <strong>Editar partidas</strong>. Compruebe que las partidas suman el importe del recibo guardado antes de registrarlo o vincularlo. Si el mismo archivo ya se había conservado, elija <strong>Abrir el recibo conservado</strong> para abrir el original y revisar sus datos."
+      "Para desglosar en partidas un recibo sin contabilizar, abra <strong>Partidas</strong> y elija <strong>Añadir partida al recibo</strong> o <strong>Editar partidas</strong>. Compruebe que las partidas suman el importe del recibo guardado antes de registrarlo o vincularlo. Si el mismo archivo ya se había conservado, elija <strong>Abrir el recibo conservado</strong> para abrir el original y revisar sus datos.",
+      "Selecciona el archivo original para previsualizarlo o descargarlo. Si el precio unitario impreso incluye IVA, selecciona Con IVA e introduce el precio indicado."
     ]
   },
   "financeReceiptMatching": {
