@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { FinanceClientRef } from '@nessie/schemas'
 import { useFinanceNativeHomeContext, useFinanceNativeSummary, nativeSummaryFailure, hasNativeAction } from '../../../../facades/finance-native-summary/reads'
 import { financeNativePath } from '../../../../facades/finance-native-summary/routes'
+import { canReadNativeSummary } from '../../../../facades/finance-native-summary/model'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Row, RowList } from '../../../shared/RowList'
 import { Icon } from '../../../primitives/icons'
@@ -16,8 +17,7 @@ export const FinanceNativeSummary = ({ reference, home = false }: { reference?: 
   const query = useFinanceNativeSummary(context, reference, ports.schedule)
   const open = useOpenRoute()
   const current = context.data && context.canUse() ? context.data : null
-  const canSummarize = current && ['finance_invoice', 'finance_credit', 'finance_settlement'].every(resourceType =>
-    current.admittedActions.some(item => item.resourceType === resourceType && item.action === 'view'))
+  const canSummarize = current && canReadNativeSummary(current)
   const state = context.isError ? nativeSummaryFailure(context.error) : !current ? 'loading'
     : !current.admittedActions.length ? 'denied' : !current.ledger ? 'noLedger' : !canSummarize ? 'denied' : query.isError ? nativeSummaryFailure(query.error)
       : !query.data ? 'loading' : null
