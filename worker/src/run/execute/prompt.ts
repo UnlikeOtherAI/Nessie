@@ -41,6 +41,7 @@ import { replyDeliveryInstruction } from './reply-delivery.js'
 import { threadLabelOf, withThreadLabel } from './thread-token.js'
 import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
 import { buildDeepCrmRoutingBlock, type DeepCrmRoutingFacts } from './deepcrm-routing.js'
+import { buildFinanceRoutingBlock, type FinanceRoutingFacts } from './finance-routing.js'
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { workerReportEvidenceInstruction } from '../worker-report-contract.js'
 import { formOfAddressInstruction } from './form-of-address.js'
@@ -149,6 +150,8 @@ export const buildModelPrompt = (
     routing?: ResearchRoutingFacts
     /** The DeepCRM tools the toolset assembled, or why it holds none (`deepcrm-routing.ts`). */
     deepCrm?: DeepCrmRoutingFacts | null
+    /** Set when the person can open Finance and this run has no reader for it (`finance-routing.ts`). */
+    finance?: FinanceRoutingFacts | null
     /** Structural toolset facts driving the mailbox/calendar routing block. */
     mailbox?: MailboxRoutingFacts
     /** Structural toolset facts driving the global-agent handoff block (D8). */
@@ -263,6 +266,7 @@ export const buildModelPrompt = (
       : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     buildDeepCrmRoutingBlock(options.deepCrm) ?? '',
+    buildFinanceRoutingBlock(options.finance) ?? '',
     options.mailbox ? buildMailboxRoutingBlock(options.mailbox) ?? '' : '',
     options.handoff ? buildHandoffRoutingBlock(options.handoff) ?? '' : '',
     options.conversations ? buildConversationRoutingBlock(options.conversations) ?? '' : '',
