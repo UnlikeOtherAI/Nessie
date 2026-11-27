@@ -20,13 +20,15 @@ export function financeNativeArtifactFixture(country: 'GB' | 'CZ' = 'CZ', credit
     authorityBindingId: id(3), nativeObjectId: 'business', nativeRecordId: 'synthetic-debtor' }
   const issuer: FinanceNativeIssueRuleInput['issuer'] = { schemaVersion: 1 as const, reference: { organizationId: id(1), teamId: id(2),
     issuerId: id(5), configurationVersion: 1 }, business: { legalName: country === 'CZ' ? 'Dodavatel s.r.o.' : 'Issuer Ltd',
-    postalAddress: { lines: ['1 Synthetic Street'], locality: 'Synthetic City', countryCode: country },
+    postalAddress: { lines: ['1 Synthetic Street'], locality: 'Synthetic City',
+      postalCode: country === 'CZ' ? '110 00' : 'AB1 2CD', countryCode: country },
     registrations: country === 'CZ' ? [{ scheme: 'CZ_ICO', value: '12345678' }] : [], taxRegistrations: [] },
   issuingCountryCode: country, defaultCurrencyCode: currency,
   ruleset: rule.reference, retentionPolicy: rule.retentionPolicy }
   const content: FinanceNativeIssueRuleInput['draft'] = { schemaVersion: 1 as const, billTo: { role: 'business' as const, reference,
     commercial: { legalName: field('Žluťoučký kůň s.r.o.'), address: { lines: [field('2 Synthetic Street')],
-      locality: field('Synthetic City'), countryCode: field(country) } } },
+      locality: field('Synthetic City'), postalCode: field(country === 'CZ' ? '251 01' : 'AB2 3EF'),
+      countryCode: field(country) } } },
   payer: null, deliveryContact: null, serviceLocation: null, issuerIntent: {},
   currency: field(currency), issueDate: field('2026-11-08'), dueDate: field('2026-11-30'),
   terms: field('Synthetic record. Do not pay.'),
