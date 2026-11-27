@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Trova il giustificativo di una spesa",
-    "text": "Un collega ha già registrato un biglietto del treno. Collega il giustificativo a quella spesa: il file originale resta associato alla registrazione. Se qualcuno carica di nuovo lo stesso file, può aprire la copia salvata. Per una fattura di fornitore pagata a rate, apri la fattura per vedere ogni pagamento e l’importo ancora da pagare."
+    "text": "Un collega ha già registrato un biglietto del treno. Collega il giustificativo a quella spesa: il file originale resta associato alla registrazione. Se ricarichi un originale che avevi salvato tu, puoi riaprire il giustificativo finché hai accesso. Per una fattura di fornitore pagata a rate, apri la fattura per vedere ogni pagamento e l’importo ancora da pagare."
   },
   "bank": {
     "title": "Chiudi i conti con l’estratto conto bancario",
     "text": "Importa il CSV della banca e riconcilia le sue righe con le operazioni del conto di cassa. Quando i saldi coincidono e tutte le righe sono registrate, puoi chiudere l’estratto. Se in seguito arriva una correzione, riaprilo indicando un motivo. La chiusura precedente resta nello storico."
+  },
+  "accounting": {
+    "title": "Prospetti contabili",
+    "text": "Apri <strong>Finanza → Report → Prospetti contabili</strong> e scegli un periodo. Il bilancio di verifica, il conto economico e lo stato patrimoniale includono solo le scritture contabilizzate. Scegli <strong>Mantieni questa versione nel link</strong> oppure scaricala in formato CSV o JSON."
   },
   "schedules": {
     "title": "Decidi quando registrare l’affitto del mese prossimo",

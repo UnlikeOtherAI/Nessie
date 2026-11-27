@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Löydä kulun kuitti",
-    "text": "Kollega on jo kirjannut junalipun. Liitä kuitti kyseiseen kuluun, niin alkuperäinen tiedosto pysyy kirjauksen yhteydessä. Jos joku lataa saman tiedoston uudelleen, hän voi avata tallennetun kopion. Jos toimittajalasku maksetaan erissä, avaa lasku nähdäksesi jokaisen maksun ja jäljellä olevan summan."
+    "text": "Kollega on jo kirjannut junalipun. Liitä kuitti kyseiseen kuluun, niin alkuperäinen tiedosto pysyy kirjauksen yhteydessä. Jos lataat itse tallentamasi alkuperäisen tiedoston uudelleen, voit avata kuitin niin kauan kuin sinulla on siihen käyttöoikeus. Jos toimittajalasku maksetaan erissä, avaa lasku nähdäksesi jokaisen maksun ja jäljellä olevan summan."
   },
   "bank": {
     "title": "Sulje kirjanpito pankkitiliotteen mukaan",
     "text": "Tuo pankin CSV-tiedosto ja yhdistä sen rivit käteistilisi tapahtumiin. Kun saldot täsmäävät ja kaikki rivit on kirjattu, voit sulkea tiliotteen. Jos myöhemmin tulee korjaus, avaa tiliote uudelleen ja kirjoita syy. Aiempi sulkeminen säilyy historiassa."
+  },
+  "accounting": {
+    "title": "Kirjanpitoraportit",
+    "text": "Avaa <strong>Talous → Raportit → Kirjanpitoraportit</strong> ja valitse ajanjakso. Koetase, tuloslaskelma ja tase sisältävät vain kirjanpitoon viedyt viennit. Valitse <strong>Säilytä tämä versio linkissä</strong> tai lataa versio CSV- tai JSON-tiedostona."
   },
   "schedules": {
     "title": "Päätä, milloin ensi kuun vuokra kirjataan",

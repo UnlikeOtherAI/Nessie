@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Den Beleg zu einer Ausgabe finden",
-    "text": "Ein Kollege hat bereits eine Bahnfahrkarte erfasst. Verknüpfen Sie den Beleg mit dieser Ausgabe, dann bleibt die Originaldatei beim Eintrag. Lädt jemand dieselbe Datei erneut hoch, kann er die gespeicherte Kopie öffnen. Bei einer Lieferantenrechnung, die in Raten bezahlt wird, öffnen Sie die Rechnung, um jede Zahlung und den noch offenen Betrag zu sehen."
+    "text": "Ein Kollege hat bereits eine Bahnfahrkarte erfasst. Verknüpfen Sie den Beleg mit dieser Ausgabe, dann bleibt die Originaldatei beim Eintrag. Wenn Sie die von Ihnen gespeicherte Originaldatei erneut hochladen, können Sie den Beleg öffnen, solange Sie noch Zugriff darauf haben. Bei einer Lieferantenrechnung, die in Raten bezahlt wird, öffnen Sie die Rechnung, um jede Zahlung und den noch offenen Betrag zu sehen."
   },
   "bank": {
     "title": "Die Bücher mit dem Kontoauszug abschließen",
     "text": "Importieren Sie die CSV-Datei der Bank und ordnen Sie ihre Zeilen den Transaktionen auf Ihrem Geldkonto zu. Stimmen die Salden überein und sind alle Zeilen erfasst, können Sie den Auszug abschließen. Kommt später eine Korrektur, öffnen Sie ihn mit einer Begründung erneut. Der frühere Abschluss bleibt im Verlauf erhalten."
+  },
+  "accounting": {
+    "title": "Buchhaltungsberichte",
+    "text": "Öffnen Sie <strong>Finanzen → Berichte → Buchhaltungsberichte</strong> und wählen Sie einen Zeitraum. Die Saldenliste, die Gewinn- und Verlustrechnung und die Bilanz enthalten nur gebuchte Einträge. Wählen Sie <strong>Diese Version im Link festhalten</strong> oder laden Sie die Version als CSV oder JSON herunter."
   },
   "schedules": {
     "title": "Festlegen, wann die Miete des nächsten Monats erfasst wird",

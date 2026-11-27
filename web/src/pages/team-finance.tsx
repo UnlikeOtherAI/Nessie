@@ -54,6 +54,8 @@ export function TeamFinancePage() {
       <p>{copy.receipts.text}</p>
       <h2 id="statements">{copy.bank.title}</h2>
       <p>{copy.bank.text}</p>
+      <h2 id="accounting-statements">{copy.accounting.title}</h2>
+      <p><Rich text={copy.accounting.text} /></p>
       <h2 id="schedules">{copy.schedules.title}</h2>
       <p>{copy.schedules.text}</p>
       <p><Rich tags={guide} text={copy.start.text} /></p>

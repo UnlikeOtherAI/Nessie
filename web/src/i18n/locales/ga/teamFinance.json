@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Faigh an admháil taobh thiar de chaiteachas",
-    "text": "Tá taifead déanta cheana ag comhoibritheoir ar thicéad traenach. Nasc an admháil leis an gcaiteachas sin, agus fanann an bunchomhad leis an iontráil. Má uaslódálann duine an comhad céanna arís, is féidir leo an chóip shábháilte a oscailt. Maidir le sonrasc soláthraí a íoctar i ndíolaíochtaí, oscail an sonrasc chun gach íocaíocht agus an méid atá fós le híoc a fheiceáil."
+    "text": "Tá taifead déanta cheana ag comhoibritheoir ar thicéad traenach. Nasc an admháil leis an gcaiteachas sin, agus fanann an bunchomhad leis an iontráil. Má athuaslódálann tú an bunchomhad a shábháil tú féin, is féidir leat an admháil a athoscailt fad is atá rochtain agat uirthi. Maidir le sonrasc soláthraí a íoctar i ndíolaíochtaí, oscail an sonrasc chun gach íocaíocht agus an méid atá fós le híoc a fheiceáil."
   },
   "bank": {
     "title": "Cuir na leabhair i gcomhréir leis an ráiteas bainc",
     "text": "Iompórtáil comhad CSV an bhainc agus cuir a línte i gcomhoiriúnacht leis na hidirbhearta i do chuntas airgid. Nuair a bhíonn na hiarmhéideanna cothrom agus nuair a bhíonn na línte cuntasaithe, is féidir leat an ráiteas a dhúnadh. Má thagann ceartú ar ball, athoscail é le fáth. Maireann an dúnadh roimhe sin sa stair."
+  },
+  "accounting": {
+    "title": "Ráitis chuntasaíochta",
+    "text": "Oscail <strong>Airgeadas → Tuairiscí → Ráitis chuntasaíochta</strong> agus roghnaigh tréimhse. Ní chuimsíonn an comhardú trialach, an cuntas brabúis agus caillteanais agus an clár comhardaithe ach iontrálacha atá postáilte sa mhórleabhar. Roghnaigh <strong>Coinnigh an leagan seo sa nasc</strong> nó íoslódáil é mar CSV nó JSON."
   },
   "schedules": {
     "title": "Socraigh cathain a thaifeadfar cíos na míosa seo chugainn",

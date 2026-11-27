@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Poiščite potrdilo za strošek",
-    "text": "Sodelavec je že vnesel vozovnico za vlak. Povežite potrdilo s tem stroškom, izvirna datoteka pa ostane pri vnosu. Če nekdo znova naloži isto datoteko, lahko odpre shranjeno kopijo. Za račun dobavitelja, plačan v obrokih, odprite račun in si oglejte vsako plačilo ter znesek, ki še ostaja za plačilo."
+    "text": "Sodelavec je že vnesel vozovnico za vlak. Povežite potrdilo s tem stroškom, izvirna datoteka pa ostane pri vnosu. Če znova naložite izvirnik, ki ste ga sami shranili, lahko potrdilo odprete, dokler imate dostop do njega. Za račun dobavitelja, plačan v obrokih, odprite račun in si oglejte vsako plačilo ter znesek, ki še ostaja za plačilo."
   },
   "bank": {
     "title": "Zaključite knjige z bančnim izpiskom",
     "text": "Uvozite CSV datoteko banke in ujemajte njene vrstice s transakcijami na svojem denarnem računu. Ko se stanji ujemata in so vrstice obračunane, lahko izpisek zaključite. Če pozneje pride popravek, ga znova odprite z razlogom. Prejšnje zaključevanje ostane v zgodovini."
+  },
+  "accounting": {
+    "title": "Računovodski izkazi",
+    "text": "Odprite <strong>Finance → Poročila → Računovodski izkazi</strong> in izberite obdobje. Bruto bilanca, izkaz poslovnega izida in bilanca stanja zajemajo le knjižene postavke. Izberite <strong>Ohrani to različico v povezavi</strong> ali jo prenesite kot CSV ali JSON."
   },
   "schedules": {
     "title": "Odločite se, kdaj vnesti najemnino za naslednji mesec",

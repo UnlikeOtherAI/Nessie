@@ -11,11 +11,15 @@
   },
   "receipts": {
     "title": "Keresse meg a kiadás bizonylatát",
-    "text": "Egy kolléga már rögzítette a vonatjegy árát. Kapcsolja hozzá a bizonylatot a kiadáshoz, és az eredeti fájl a tételnél marad. Ha valaki ugyanazt a fájlt újra feltölti, megnyithatja a mentett másolatot. Részletekben fizetett szállítói számla esetén nyissa meg a számlát, hogy lássa az egyes befizetéseket és a még hátralévő összeget."
+    "text": "Egy kolléga már rögzítette a vonatjegy árát. Kapcsolja hozzá a bizonylatot a kiadáshoz, és az eredeti fájl a tételnél marad. Ha újra feltölti a saját maga által mentett eredeti fájlt, addig nyithatja meg újra a bizonylatot, amíg van hozzá hozzáférése. Részletekben fizetett szállítói számla esetén nyissa meg a számlát, hogy lássa az egyes befizetéseket és a még hátralévő összeget."
   },
   "bank": {
     "title": "Zárja le a könyveket a banki kivonat alapján",
     "text": "Importálja a bank CSV-fájlját, és párosítsa a sorait a készpénzszámla tranzakcióival. Ha az egyenlegek egyeznek, és a sorok el vannak számolva, lezárhatja a kivonatot. Ha később javítás érkezik, indoklással nyissa meg újra. A korábbi lezárás megmarad az előzményekben."
+  },
+  "accounting": {
+    "title": "Számviteli kimutatások",
+    "text": "Nyissa meg a <strong>Pénzügy → Jelentések → Számviteli kimutatások</strong> nézetet, és válasszon időszakot. A főkönyvi kivonat, az eredménykimutatás és a mérleg csak könyvelt tételeket tartalmaz. Válassza a <strong>Verzió megőrzése a hivatkozásban</strong> lehetőséget, vagy töltse le a verziót CSV- vagy JSON-fájlként."
   },
   "schedules": {
     "title": "Döntse el, mikor rögzítse a következő havi bérleti díjat",
