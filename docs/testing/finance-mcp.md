@@ -35,7 +35,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `categoriseReceipt` | Program | cash view and edit, plus create on a posted expense. The request names the exact linked entry and receipt revision. |
 | `matchReceipt`, `detachReceipt` | Program | cash view and link |
 | `match` | Program | cash link |
-| `matchGroup` | Person | exact bank line in Bank reconciliation |
+| `matchGroup` | Handoff | cash link to match the exact bank line in Bank reconciliation |
 | `supplier`, `createTemplate`, `editTemplate`, `archiveTemplate` | Program | cash create |
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
@@ -48,8 +48,8 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `import` | Handoff (permanent bank evidence) | |
 | `statementClose`, `statementReopen`, `statementCorrect` | Proposed (sign-off) | cash link |
 
-Cash proposals open on Accounts, Transactions, the original transaction, or
-the receipt. They retain the amount, date, account, and known evidence for the
+Cash proposals open on Accounts, Transactions, the original transaction,
+the receipt, the schedule or Bank reconciliation. They retain the amount, date, account, and known evidence for the
 person's decision. A transfer records both account entries and the fee together
 in the cash book. A reversal adds the exact opposite saved entries. A posted
 receipt void keeps its original file and adds the compensation to the cash
@@ -69,7 +69,7 @@ propose a posting backed by a receipt.
 | Report export | Program | `nessie_finance_report_export` |
 | Invoice draft save, delete | Program | `nessie_finance_draft_save`, `_delete` |
 | Client create and change | Program, with `clients_write` | the Clients CRM record tools |
-| Supplier bill, credit, payment, reversal | Handoff | supplier page |
+| Supplier bill, credit, payment, payment reversal, credit reversal or void | Proposed | `nessie_finance_payable_propose` and the supplier or bill page |
 | Issuer configuration, number series, reconcile | Handoff | issuer page |
 | Invoice and credit prepare, evidence, retention, issue | Handoff | draft, preparation or document page |
 | Settlement, refund, allocation, reversal, association | Handoff | settlement pages |
@@ -92,8 +92,8 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `operation_list` | read | r | | every operation with its class, tool and page |
 | `handoff_get` | read | r | the record's view | handoff with the current record |
 | `cash_list` | read | r | cash view | accounts, transactions, receipts, suppliers, reconciliation, schedules, templates, preferences |
-| `cash_save` | write | w for preparation, r w for proposals | cash create or link for preparation, cash view for proposals | `{ key, resultId }`, a scoped proposal, or a link for the person |
-| `proposal_get` | read | r | the record's view | a proposal this connection opened, with its receipt once approved |
+| `cash_save` | write | w for preparation, r w for proposals | cash create or link for preparation, cash view for proposals and cash link for bank proposals | `{ key, resultId }`, a scoped proposal, or a link for the person |
+| `proposal_get` | read | r | the record's view | a proposal this connection opened, with its receipt once approved and record links where provided |
 | `proposal_cancel` | write | r w | the record's view | the cancelled proposal |
 | `change_get` | read | r | cash view | whether your `key` committed |
 | `cash_operation_get` | read | r | selected team's Finance operation recovery rule and current source view | exact operation's recorded time and typed record reference |
@@ -117,7 +117,6 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `report_download` | read | r w | cash view, create | CSV or JSON |
 | `ledger_get` | read | r | cash view plus policies for source or close review | chart, pinned statements, journal detail, or saved-source coverage |
 | `ledger_propose` | write | r w | cash view plus source policies where applicable | frozen proposal, human review address, and receipt address after approval |
-| `proposal_get`, `proposal_cancel` | read, write | r, r w | current proposal view policies | status, retained approval receipt, and General ledger links |
 | `client_capability_get` | read | r c | CRM access | binding and record types |
 | `client_search` | read | r c | CRM access | permitted clients |
 | `client_get` | read | r c | CRM access | one current client |

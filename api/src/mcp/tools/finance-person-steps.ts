@@ -122,7 +122,7 @@ export const financePersonStep = async (
   }
 }
 
-/** A receipt posting or a due scheduled entry opens an approval; any other handoff saves nothing under `key`. */
+/** Dispatch supported proposals. Navigation-only steps leave the key unused. */
 export const financeCashPersonStep = (
   session: FinanceToolSession, command: Record<string, unknown> & { action: FinancePersonCashAction }, key: string,
 ) => {
