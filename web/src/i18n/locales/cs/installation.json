@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Co budete před začátkem potřebovat",
-    "intro": "Tento průvodce je určen firemním zákazníkům, kteří provozují platformu Nessie na vlastní infrastruktuře. Pokud chcete, aby agenti pracovali na vašem vlastním počítači, <computers>nainstalujte Nessie Computer</computers> a připojte jej ke svému týmu. Firemní nasazení vyžaduje následující služby. Nasazení s naší podporou domluvíte na <email/>.",
+    "heading": "Hostujte platformu na podnikové infrastruktuře",
+    "intro": "Podnikoví zákazníci mohou platformu Nessie nasadit na infrastrukturu své organizace. S pomocí s nasazením napište na <email/>. Chcete-li agentům umožnit práci na vlastním počítači, <computers>nainstalujte Nessie Computer</computers> a připojte ho k týmu.",
     "items": [
       "<strong>PostgreSQL s rozšířením <code>pgvector</code>.</strong> Je nezbytné a nelze ho ničím nahradit — migrace spouštějí <code>CREATE EXTENSION vector</code> a vytvářejí sloupce <code>vector(1024)</code>. V produkci se používá <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 a pnpm.</strong> Každý Dockerfile v <code>infrastructure/docker/</code> vychází z <code>node:22-slim</code> a repozitář připíná správce balíčků v kořenovém <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -13,7 +13,11 @@
   },
   "components": {
     "heading": "Součásti a jejich vzájemné fungování",
-    "columns": { "component": "Součást", "whatItIs": "Co to je", "ingress": "Příchozí provoz" },
+    "columns": {
+      "component": "Součást",
+      "whatItIs": "Co to je",
+      "ingress": "Příchozí provoz"
+    },
     "yes": "Ano",
     "no": "Ne",
     "objectStorageName": "Úložiště objektů",
@@ -51,7 +55,10 @@
     "layers": "Konfigurace za běhu se skládá z vrstev: soubor <code>nessie.config.json</code> připojený k API a workeru pouze pro čtení a nad ním proměnné prostředí. Mapování mezi nimi určuje <code>ConfigEnvMap</code> v <code>packages/config</code>; jde o autoritativní seznam.",
     "mode": "<code>NESSIE_MODE</code> určuje podobu nasazení: <code>local</code> (výchozí režim pro vývoj), <code>hosted</code> nebo <code>selfHosted</code> — tento režim nastavuje vlastní instalace. Vypíná vývojové přihlášení a vyžaduje seznam povolených zdrojů CORS.",
     "tableIntro": "Bez následujících nastavení se nasazení v režimu <code>selfHosted</code> nespustí nebo nebude fungovat:",
-    "columns": { "variable": "Proměnná", "why": "K čemu slouží" },
+    "columns": {
+      "variable": "Proměnná",
+      "why": "K čemu slouží"
+    },
     "rows": {
       "authSecret": "32 bajtů v šestnáctkové soustavě (<code>openssl rand -hex 32</code>). Podepisuje relace a zaváděcí tokeny. Mimo režim <code>local</code> způsobí chybějící hodnota chybu při startu. Na všech replikách i při každém nasazení musí být stejná, jinak každé vydání ukončí všechny relace.",
       "cors": "Původ administrace. Administrace a API mají různé původy a API musí ten, ze kterého je obsluhováno, zařadit na seznam povolených.",
@@ -87,12 +94,13 @@
   "signIn": {
     "mobileLaunch": "Při otevření Nessie na telefonu nebo tabletu se během spouštění zobrazí ilustrace se stuhami.",
     "heading": "Přihlášení",
-    "intro": "Nessie ověřuje uživatele prostřednictvím UnlikeOtherAI, který spravuje také strukturu organizací a týmů. Na přihlašovací stránce administrace je jediné tlačítko „Přihlásit se / Zaregistrovat se“. Pokud vás Nessie po otevření v telefonu požádá o přihlášení, použijte svůj stávající účet.",
+    "intro": "Na telefonu nebo tabletu použijte v prohlížeči stejný účet UnlikeOtherAI, který používáte s Nessie Cloud.",
     "flow": "Integrace používá tok config-JWT, nikoli standardní OIDC: API na své doméně zpřístupňuje podepsaný konfigurační dokument RS256 na adrese <code>GET /api/auth/sso/config</code> a odpovídající JWKS na <code>GET /.well-known/jwks.json</code>. Nastavení proběhne jednou: vytvořte pár klíčů RSA-2048 a nastavte <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> a <code>UOA_CONTACT_EMAIL</code>; jednou klikněte na tlačítko, čímž odešlete žádost o integraci; po jejím schválení přijde na kontaktní adresu jednorázový odkaz s tajným klíčem klienta; nastavte <code>UOA_CLIENT_SECRET</code> a restartujte API. Hodnota <code>kid</code> musí být pro každou doménu jedinečná.",
     "iphoneDuo": "Na iPhonu Duo telefon rozevřete a otočte, abyste mohli používat Nessie na výšku nebo na šířku. Vnější displej zůstává na výšku. Na obou displejích najdete všechny dostupné sekce v postranní liště.",
     "switchHeading": "Přepínání týmů",
     "switchSteps": "V Nessie vyberte ikonu týmu a pak zvolte tým ze seznamu. Při přepnutí týmu Nessie použije vaše stávající přihlášení. Pokud tým vyžaduje nové přihlášení, Nessie otevře přihlašovací stránku. Aktuální tým poznáte podle zaškrtnutí.",
-    "switchRecovery": "Než se přihlásíte nebo pokus zopakujete, počkejte, až zmizí ukazatel průběhu. Pokud se objeví chyba připojení, chvíli počkejte a zkuste tým otevřít znovu. Znovu se přihlaste, jen když vás k tomu Nessie vyzve. Pokud tým není dostupný, požádejte správce organizace o kontrolu vašeho přístupu."
+    "switchRecovery": "Než se přihlásíte nebo pokus zopakujete, počkejte, až zmizí ukazatel průběhu. Pokud se objeví chyba připojení, chvíli počkejte a zkuste tým otevřít znovu. Znovu se přihlaste, jen když vás k tomu Nessie vyzve. Pokud tým není dostupný, požádejte správce organizace o kontrolu vašeho přístupu.",
+    "enterpriseHeading": "Nastavte jednotné přihlašování UnlikeOtherAI"
   },
   "domain": {
     "heading": "Zpřístupnění pod doménou s TLS",
@@ -102,7 +110,10 @@
     "subdomains": "Každou organizaci a tým lze zpřístupnit pod vlastní subdoménou, ale tato možnost je ve výchozím stavu vypnutá. Řídí ji <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; pokud není nastavena, nájemci se podle názvu hostitele vůbec nesměrují. Brána pro vydávání certifikátů <code>NESSIE_TLS_CHECK_KEY</code> bez této hodnoty vše odmítá — což je správné výchozí chování pro nasazení, které tuto funkci nepoužívá.",
     "health": {
       "heading": "Kontroly stavu",
-      "columns": { "endpoint": "Endpoint", "question": "Na jakou otázku odpovídá" },
+      "columns": {
+        "endpoint": "Endpoint",
+        "question": "Na jakou otázku odpovídá"
+      },
       "rows": {
         "alive": "Běží tento proces? Kontrola selže pouze poté, co proces začne ukončovat provoz.",
         "ops": "Jak si nasazení vede? Přehled pro člověka — signály workerů, hloubka fronty a neúspěšné úlohy — nikoli sonda.",
@@ -126,5 +137,25 @@
     "cloud": "Pro spravovaný cloud obsahuje repozitář strom Terraformu v <code>infrastructure/terraform/</code> určený pro Google Cloud: API jako službu Cloud Run s alespoň jednou instancí — udržuje trvalé připojení klienta Postgres <code>LISTEN</code> a spouští údržbu, takže při snížení počtu instancí na nulu přestanou chodit události v reálném čase — worker jako fond workerů Cloud Run, protože nenaslouchá na portu a služba by nikdy nebyla připravena, úlohu migrace blokující každé nasazení, Cloud SQL pro PostgreSQL 17 a bucket GCS dostupný přes backend kompatibilní se S3.",
     "unwalked": "<strong>Tento postup je popsaný, ale neověřený v praxi.</strong> Říká to výslovně repozitář i tato stránka: neexistuje pro něj projekt Google Cloud, nic ve stromu nebylo naplánováno ani použito v reálném projektu, nahrávání po částech do GCS nebylo ověřeno vůči skutečnému bucketu, typ prostředku fondu workerů nebyl ověřen a počet důvěryhodných proxy je pouze hodnota, kterou je třeba změřit. Administrace ani veřejný web v návrhu vůbec nejsou. Berte tento návrh jako výchozí bod k ověření, nikoli jako podporované nasazení.",
     "dataPage": "Samostatná stránka popisuje, kde jsou uložena data nasazení, co software uchovává a co záměrně neuchovává: <eu>Vyrobeno v EU a kde jsou vaše data</eu>."
+  },
+  "hosted": {
+    "title": "Začněte s Nessie Cloud",
+    "text": [
+      "Nessie Cloud používejte v prohlížeči. Pokud vás někdo pozval do existujícího týmu, začněte jeho pozvánkou."
+    ],
+    "steps": [
+      "Na webu Nessie vyberte <signIn><strong>Přihlásit se</strong></signIn> nebo otevřete pozvánku.",
+      "Přihlaste se přes UnlikeOtherAI. Pokud jste dostali pozvánku, použijte účet, který odpovídá pozvánce.",
+      "Otevřete tým, ve kterém chcete pracovat. Pomocí ikony týmu zkontrolujte, který tým je vybraný."
+    ],
+    "after": [
+      "Chcete-li v Nessie založit samostatnou organizaci, otevřete nabídku týmu a zvolte <strong>Přidat tým nebo rodinu</strong>. Vyberte <strong>Nová organizace</strong>, vyplňte údaje a zvolte <strong>Vytvořit organizaci</strong>. <people>Návod pro lidi</people> vysvětluje, jak pozvat spoluhráče."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Najděte tým, do kterého vás pozvali",
+    "text": [
+      "Pokud tým po přihlášení nevidíte, ověřte, že jste použili pozvaný účet, a znovu otevřete původní pozvánku. Pokud se stále nemůžete dostat dovnitř, požádejte osobu, která vás pozvala, aby zkontrolovala adresu a váš přístup k týmu."
+    ]
   }
 }
