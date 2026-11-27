@@ -3,9 +3,9 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
-      "<strong>Admin</strong> kreisajā joslā → <strong>Aģenti</strong>. Sarakstam ir trīs cilnes: <strong>Mani</strong>, <strong>Koplietotie</strong> un <strong>Iebūvētie</strong>.",
+      "Atlasiet savu komandu un pēc tam atveriet <strong>Admin</strong> → <strong>Agents</strong>. Izmantojiet <strong>Mine</strong> saviem privātajiem aģentiem, <strong>Shared</strong> komandas aģentiem, kurus varat redzēt, un <strong>Built-in</strong> aģentiem, kas iekļauti Nessie.",
       "<strong>Jauns aģents</strong> šī saraksta augšā vai izvēlne <strong>Izveidot</strong> → <strong>Aģents</strong> sāk jaunu.",
-      "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. <strong>Atvērt sarunu</strong> šajā lapā sāk sarunu ar to.",
+      "Atlasiet aģentu sarakstā, lai atvērtu tā lapu. Ja tajā ir <strong>Open conversation</strong>, izmantojiet to, lai ar aģentu sarunātos. Tajā pašā ekrānā pārslēdzieties uz <strong>Agent Store</strong>, lai atrastu aģentus, ko pievienot savai komandai.",
       "Sarunā ar vienu aģentu nospiediet <strong>Atvērt aģenta lapu</strong> virsrakstu joslā, un tiks atvērta tā lapa. Mazā ekrānā tā atrodas zem <strong>Vairāk lapas darbību</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Pārdošanas direktors neko no tā nepieprasa."
     }
   },
+  "store": {
+    "title": "Atrodiet un kopīgojiet kopijas veikalā Agent Store",
+    "intro": "Agent Store ļauj pievienot kāda publicēta aģenta kopiju vai sagatavot kādu no saviem aģentiem, lai citi to varētu pievienot. Kopijai ir atsevišķi iestatījumi un piekļuve komandā, kas to pievieno.",
+    "install": {
+      "title": "Pievienojiet kāda publicētu aģentu",
+      "figureAlt": "Agent Store ieraksts ar atvērtu cilni Checks un redzamu pogu Add to my team.",
+      "figureCaption": "Atveriet Checks, lai redzētu, kad ieraksts tika pārbaudīts un vai to pārskatīja Nessie darbinieki.",
+      "steps": [
+        "Pārslēdzieties uz komandu, kurai nepieciešams aģents. Atveriet <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>. Meklējiet pēc nosaukuma vai sašauriniet rezultātus ar <strong>Who it is for</strong> un <strong>Category</strong>.",
+        "Atveriet ierakstu un izlasiet <strong>What's inside</strong>, lai redzētu precīzus norādījumus. Sadaļā <strong>Checks</strong> pārbaudiet, kas tika pārbaudīts un vai ierakstu pārskatīja Nessie darbinieki.",
+        "Izvēlieties <strong>Add to my team</strong>. Iestatiet nosaukumu, modeli un <strong>Who can use it</strong>. Izvēlieties, kuru neobligāto materiālu iekļaut un kādus rīkus vai pievienotās lietotnes tas drīkst izmantot. Norādījumi tiek iekļauti vienmēr. Šajā solī izvēlaties, vai kopija ir privāta vai koplietota.",
+        "Nospiediet <strong>Add agent</strong>. Atveriet tā cilni <strong>About</strong> un sadaļā <strong>From the Agent Store</strong> pārbaudiet savienojumus vai piešķīrumus, kas tam vēl nepieciešami. Ja daļa atlasīto atmiņu netika ielādēta, izmantojiet <strong>Load the rest</strong>."
+      ],
+      "after": "Publicētāja akreditācijas dati, vēsture un piešķīrumi paliek sākotnējam aģentam. Iekļautie grafiki tiek saņemti izslēgti. Ja parādās <strong>See what changed</strong>, ir pieejama jaunāka versija. Jūsu kopija saglabā pašreizējo versiju."
+    },
+    "publish": {
+      "title": "Publicējiet sava aģenta kopiju",
+      "steps": [
+        "Atveriet pārvaldītu aģentu un izvēlieties <strong>Publish to the Agent Store</strong> vai atveriet <strong>Agent Store</strong> un izvēlieties <strong>Publish your agent</strong>.",
+        "Aizpildiet ierakstu. Sadaļā <strong>Who can add it</strong> izvēlieties <strong>Your team</strong> vai <strong>Your organisation</strong>. Organizācijas īpašnieks vai administrators var izvēlēties arī <strong>Public</strong> autentificētiem dalībniekiem visā šajā Nessie. Publiskiem ierakstiem nepieciešama Nessie darbinieku pārskatīšana.",
+        "Sadaļā <strong>What travels</strong> izvēlieties materiālu, ko vēlaties kopīgot, un pēc tam izvēlieties <strong>Prepare for publishing</strong>. Abi norādījumu dokumenti tiek iekļauti. Izvēlieties tikai dokumentus un apgūto materiālu, ko jūsu auditorija drīkst lasīt.",
+        "Izlasiet sagatavoto tekstu. Rediģējiet vai izslēdziet visu, ko pārbaudes prasa labot. Ja jums jāpieņem lēmums, pirms apstiprināšanas pārskatiet attiecīgo fragmentu. Publicējiet, kad pārbaudes ir pabeigtas, vai nosūtiet publisku versiju pārskatīšanai."
+      ],
+      "after": "Atgriezieties sadaļā <strong>Agent Store</strong> → <strong>Yours</strong>, lai turpinātu melnrakstu vai pārbaudītu iesniegumu. Sarakstā iekļautam aģentam atveriet <strong>Manage</strong>, lai publicētu jaunu versiju, vai izvēlieties <strong>Withdraw from the store</strong>. Atsaukšana aptur jaunas instalācijas. Jau pievienotās kopijas turpina darboties. Iebūvētos aģentus, pagaidu palīgus, ārējo produktu aģentus un aģentus, kas izmanto modeli jūsu datorā, nevar publicēt."
+    }
+  },
   "page": {
     "portrait": "Noklikšķiniet uz zīmuļa aģenta portretā, lai augšupielādētu attēlu vai uzzīmētu jaunu jūsu komandas portreta stilā vai citā stilā tikai šim portretam. Pirms saglabāšanas to apskatiet. Jauns zīmējums tiek izrakstīts komandai.",
     "title": "Aģenta lapa",
@@ -105,7 +131,7 @@
       "<strong>Trigeri</strong> — viss, kas to pamodina: grafiki, notikumi, webhook un manuālas palaišanas. Skatiet <automations>trigerus un automatizāciju</automations>.",
       "<strong>Papildu</strong> — ko atverat reti: <strong>Dokumenti</strong>, <strong>Atmiņas</strong>, <strong>Piekļuve</strong> (ko tas drīkst lietot un kas drīkst to lietot) un <strong>Aktivitāte</strong> (sarunas un neizdevušās izpildes), tad uzdevumu slēdzis un aģenta dzēšana."
     ],
-    "header": "Lapas augšdaļā <strong>Atvērt sarunu</strong> ļauj runāt ar aģentu, bet <strong>Publicēt Aģentu veikalā</strong> piedāvā tā kopiju citiem. Aģentam, ko nevarat mainīt, <strong>Izveidot savu kopiju</strong> izveido jūsu kopiju pielāgošanai. Zem nosaukuma visās cilnēs lapa rāda, ko aģents dara tieši tagad, ar <strong>Apturēt</strong>, kamēr tas strādā, un kas to pārvalda.",
+    "header": "Lapas augšdaļā aģentiem, ar kuriem varat sarunāties tieši, ir pieejama <strong>Open conversation</strong>. Ja varat skatīt koplietotu aģentu, bet nevarat to rediģēt, izmantojiet <strong>Create a copy you own</strong>, lai izveidotu savu kopiju. Zem nosaukuma katrā cilnē redzams, ko aģents dara un kas to pārvalda. Kamēr tas darbojas, parādās <strong>Stop</strong>.",
     "figureAlt": "Aģenta lapa cilnē Par, ar cilņu rindu no Par līdz Papildu",
     "figureCaption": "Aģenta lapa. Katra cilne ir viena tā iestatījumu daļa.",
     "assistantTitle": "Saņemiet palīdzību, mainot aģentu",
@@ -140,7 +166,8 @@
       "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>. Sarunā apgūtās vēlmes paliek aģenta atmiņā. Aģenta pastāvīgos norādījumus varat mainīt šeit.",
       "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
-      "Neieliekiet noslēpumus norādījumos un dokumentos: ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
+      "Ja <strong>About</strong> rāda <strong>Restore required instructions</strong>, kāds ir arhivējis aģentam nepieciešamu failu. Aģenta pārvaldītājs var izvēlēties <strong>Restore required file</strong>, lai to atjaunotu kopā ar saglabāto vēsturi.",
+      "Neglabājiet noslēpumus norādījumos un dokumentos. Ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Programmēšanas sesijas</strong> — atsevišķas atļaujas sesiju lasīšanai un vadīšanai. Atļaujas ieslēgšana nepadara neatbalstītu darbību pieejamu.",
       "<strong>Mākoņa pārlūkprogramma</strong> — ļauj aģentam izmantot tīmekļa vietnes komandas pārlūkprogrammā. To ieslēdz organizācijas īpašnieks vai administrators. Skatiet <browsers>aģenti ar pārlūkprogrammu</browsers>.",
       "<strong>E-pasts</strong> — dod aģentam savu e-pasta adresi.",
-      "<strong>Datori, lietotnes un izpēte</strong> — kuros datoros tas drīkst strādāt, izvēlas katra datora cilnē <strong>Aģenti</strong>, kurās savienotajās lietotnēs — katras lietotnes cilnē <strong>Aģenti ar piekļuvi</strong>, un izpēti — izpētes pakalpojuma lapā. Katra rindiņa ved uz šo vietu.",
+      "<strong>Computers, apps and research</strong> ved uz vietām, kur piešķirat piekļuvi. Izmantojiet datora cilni <strong>Agents</strong>, lietotnes sadaļu <strong>Agents with access</strong> vai pētniecības pakalpojuma lapu. Lai ļautu aģentam izmantot jūsu pievienotu kontu, sekojiet saitei uz <strong>Connected accounts</strong> un pārvaldiet piekļuvi pašā kontā.",
       "<strong>Klientu kanāli</strong> — katrs šīs komandas Klientu kanāls, kurā ir aģents: tā veids, aģenta loma tajā, vai aģentam ir norādījumi tam, bet vietnes tērzēšanai — mapes, no kurām tas atbild, un šodienas automātiskās atbildes. Katra rinda atver kanāla lapu, kur maina lomu un norādījumus. Sadaļā arī rakstīts: “Atbildot vietnes apmeklētājiem, šis aģents drīkst izmantot tikai izvēlētās atbilžu mapes un atbildēšanas klientiem rīkus.”"
     ],
-    "check": "<strong>Pārbaudīt piekļuvi</strong> vienkāršos vārdos paskaidro, ko aģents var sasniegt un kāpēc.",
+    "check": "Ja jums ir UnlikeOtherAI sistēmas administratora piekļuve, <strong>Tools and apps</strong> piedāvā <strong>Check access</strong>, lai redzētu, kam aģents var piekļūt un kāpēc.",
     "protected": "Mākoņa pārlūkprogrammu, projektu un citus aizsargātus rīkus piešķir organizācijas īpašnieks vai administrators.",
     "figureAlt": "Aģenta piekļuve, atvērta no Papildu, ar slēdžiem tā rīkiem un pievienotajām lietotnēm",
     "figureCaption": "Piekļuve: katrs slēdzis saglabājas, tiklīdz to nospiežat."
@@ -300,15 +327,22 @@
       "<strong>Koplietots</strong> — aģents var strādāt koplietotos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tajos var rakstīt, var to uzrunāt. Pievienojiet to kanālam no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>.",
       "To, vai aģents ir privāts vai koplietots, izvēlas tā izveidošanas brīdī, un vēlāk to nevar mainīt."
     ],
-    "ownershipIntro": "<strong>Papildu</strong> → <strong>Piekļuve</strong> → <strong>Kas drīkst lietot</strong> norāda, kas pārvalda aģentu:",
+    "ownershipIntro": "Atveriet <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong>, lai redzētu, kas pārvalda aģentu:",
     "ownership": [
-      "<strong>Pieder jums</strong> — jūs un organizācijas īpašnieki un administratori varat to mainīt.",
+      "<strong>Owned by you</strong> nozīmē, ka varat mainīt aģentu. Organizācijas īpašnieki un administratori var mainīt arī jūsu pārvaldītu koplietotu aģentu.",
       "<strong>Nodot komandai</strong> — ikviens, kas var sasniegt aģentu caur kanālu, tad var rediģēt tā norādījumus, modeli, rīkus un ierobežojumus. Tas tiek rādīts kā <strong>Komandas īpašumā</strong>.",
       "<strong>Pārņemt</strong> — padara komandas īpašumā esošu aģentu atkal jūsu: tikai jūs un organizācijas īpašnieki un administratori to varat rediģēt."
     ],
-    "store": "Lai dotu citām komandām kopiju, publicējiet to <strong>Aģentu veikalā</strong> (<strong>Admin</strong> → <strong>Aģentu veikals</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to instalē, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu. Lai glabātu aģentu kā failu, atveriet tā lapā <strong>Papildu</strong> un izvēlieties <strong>Lejupielādēt kā pakotni</strong>. Failā ir aģents un tā apakšaģenti ar norādījumiem, iestatījumiem, rīkiem, dokumentiem, kontrolsaraksti, prasmēm un attēliem, bet nav tā, ko aģents un tā apakšaģenti savāca, strādājot: nav sarunu, atmiņu, ierakstu, pieteikšanās datu vai atslēgu.",
+    "store": "Lai dotu citiem kopiju, <store>publicējiet to veikalā Agent Store</store>. Lai saglabātu aģentu kā failu, atveriet <strong>Advanced</strong> un izvēlieties <strong>Download as a package</strong>. Paketē var iekļaut tā apakšaģentus, norādījumus, iestatījumus, dokumentus, kontrolsarakstus, prasmes un attēlus. Sarunas, atmiņas, klientu ieraksti, pieteikšanās dati un atslēgas paketē netiek iekļauti.",
     "figureAlt": "Aģenta piekļuve, atvērta no Papildu: kas drīkst lietot, kas drīkst mainīt un poga Nodot īpašumtiesības komandai",
     "figureCaption": "Piekļuve: kas drīkst lietot aģentu un kas drīkst to mainīt."
+  },
+  "supervision": {
+    "title": "Izvēlieties, kurus aģentus drīkst izmantot uzraudzīts dalībnieks",
+    "items": [
+      "Komandas administratori dalībnieka komandā var atvērt <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong> un atlasīt personu. Sadaļā <strong>Agents they may use</strong> atzīmējiet aģentus, ar kuriem tā drīkst sarunāties. Atstājiet visas izvēles rūtiņas neatzīmētas, lai atļautu visus aģentus, ko tā citādi var izmantot. Tās Personal Assistant paliek pieejams. Skatiet <memberRules>norādes, darba laiku un atļautos aģentus</memberRules>.",
+      "Ja uz sarunu attiecas uzraudzība, dalībnieks redz <strong>Admins of this team can read this conversation.</strong> Administratori var lasīt sarunu tikai caur <strong>Read conversations</strong> dalībnieka lapā. Dalībnieka paša Personal Assistant sarunas paliek privātas. Skatiet <supervision>kā darbojas uzraudzība</supervision>."
+    ]
   },
   "memories": {
     "title": "Ko tas atceras",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Jūsu</strong> satur to, kā vēlaties, lai ar jums apietas, un to, ko aģents iemācījās ar jums. <strong>Koplietots ar komandu</strong> satur to, ko tas glabā visiem.",
       "Tas, ko garāmejot pieminat par sevi, piemēram, uzturs, stundas, kad neesat pieejams, vai tēriņu limits, tiek iegaumēts atsevišķi no uzdevuma, par kuru jautājāt. Pēc tam aģents to ņem vērā, kad jautājat par kaut ko citu, un tikai tad, kad jautājat jūs.",
-      "Izvēlieties atmiņu, lai redzētu, kur tā iemācīta. <strong>Labot</strong> saglabā jūsu labojumu kā melnrakstu, un līdz tam lietotā versija paliek lietošanā. <strong>Aizmirst</strong> noņem to visiem, kuriem tā tika glabāta.",
-      "Slēdzis <strong>Glabāt atmiņas šim aģentam</strong> aptur mācīšanos. Esošās atmiņas paliek lasāmas, tāpēc jūs joprojām varat tās aizmirst.",
+      "Atlasiet atmiņu, lai redzētu, kur tā apgūta. Apgūtai atmiņai <strong>Correct</strong> parasti saglabā melnrakstu, kamēr pašreizējā versija paliek lietošanā. Nepārbaudītas vietējās procedūras labojums jāpārbauda vēlreiz. Atmiņai, ko skaidri lūdzāt aģentam saglabāt, <strong>Update memory</strong> aizstāj saglabāto versiju.",
+      "Izslēdziet <strong>Keep memories for this agent</strong>, lai aģents vairs neapgūtu atkārtoti izmantojamas procedūras un neizmantotu atmiņu pakalpojumu. Esošās atmiņas joprojām varat lasīt vai aizmirst. <strong>Saved memories</strong>, ko lūdzāt saglabāt, paliek pieejamas arī tad, ja apgūtā atmiņa ir izslēgta vai atvienota.",
       "Kad pastāstāt aģentam, ka kaut kas, ko tas iemācījies, ir mainījies, piemēram, jauns process vai jauna vērtība, tas paturēs jauno versiju un pārtrauks izmantot veco. Lai redzētu, kā kaut kas bija agrāk, jautājiet aģentam; tas var uzskaitīt iepriekšējās versijas ar datumiem, kad tās mainījās."
     ],
-    "note": "Jūs redzat tikai atmiņas, kas iemācītas vietās, kuras varat atvērt.",
+    "note": "Jūs redzat tikai atmiņas, kas apgūtas vietās, kuras varat atvērt. Izmantojiet Forget, lai noņemtu visas versijas visiem, kam tā tika saglabāta. Jau nosūtītās sarunu ziņas paliek tajās.",
     "figureAlt": "Aģenta atmiņas, atvērtas no Papildu: slēdzis Glabāt šī aģenta atmiņas un saraksti Jūsu un Koplietots ar komandu",
     "figureCaption": "Atmiņas: lasiet, labojiet vai aizmirstiet to, ko aģents iemācījās."
   },

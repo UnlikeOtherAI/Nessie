@@ -19,7 +19,7 @@
     "title": "Pirms sākat",
     "items": [
       "Komandas pastkaste, no kuras sūtīt, savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Atbildes nonāk tajā.",
-      "Kontaktu saraksts. Skatiet <lists>Kontakti un CRM</lists>.",
+      "Atlasītās komandas kontaktu saraksts. Skatiet <lists>Kontakti un CRM</lists>. Pirms kampaņas ieplānošanas pārbaudiet, vai varat lasīt adresātus un sūtīt no pastkastes.",
       "Jūsu pasta adrese sadaļā <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Sūtīšana</strong>. Tā tiek drukāta katra e-pasta kājenē."
     ]
   },
@@ -135,6 +135,17 @@
       "Nospiediet <strong>Izvēlēties attēlu</strong> jebkurā blokā, kuram tas ir. <strong>Jūsu attēli</strong> rāda komandas attēlu mapi, kur <strong>Augšupielādēt</strong> pievieno jaunu. <strong>Nessie attēli</strong> ir krājuma attēli, ko drīkstat izmantot, grupēti pēc <strong>Nozares</strong>."
     ]
   },
+  "resume": {
+    "title": "Atsāciet apturētu kampaņu",
+    "steps": [
+      "Atveriet kampaņu sadaļā <strong>Newsletter</strong> › <strong>Campaigns</strong>. Ja nodrošinātājs pieprasīja pauzi, pārskatā redzams, kad Nessie mēģinās vēlreiz. Ja pastkaste jāpievieno atkārtoti, pārbaudiet to sadaļā <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "Ja pārskatā norādīts, ka sākotnējā nosūtīšanas atļauja vairs nav pieejama, nospiediet <strong>Resume</strong>. Jums nepieciešama piekļuve atlikušajiem adresātiem un atļauja sūtīt no sākotnējās pastkastes.",
+      "Sadaļā <strong>Resume sending</strong> pārbaudiet e-pastu, sūtītāju un atlikušo adresātu skaitu, pēc tam nospiediet <strong>Confirm and resume</strong>. Ja pārskatīšanas termiņš beidzas, apstipriniet vēlreiz. Ja piekļuves pārbaude neizdodas, ja nepieciešams, piesakieties vēlreiz, pārbaudiet piekļuvi sarakstam un pastkastei un mēģiniet vēlreiz."
+    ],
+    "after": [
+      "Kampaņa turpinās ar to pašu e-pastu. No atkārtotā mēģinājuma tiek izslēgti e-pasti, kas jau nosūtīti vai kuru piegādes rezultāts nav zināms."
+    ]
+  },
   "report": {
     "title": "Redziet, kā kampaņa veicās",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Saņemiet brīdinājumus par jauniem abonentiem",
+    "steps": [
+      "Atveriet <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Settings</strong> un atrodiet <strong>New subscriber alerts</strong>.",
+      "Sadaļā <strong>Tell me by</strong> izvēlieties <strong>Message in Nessie</strong>, <strong>Email</strong> vai <strong>Do not alert me</strong>. Tā ir jūsu izvēle atlasītajai komandai. Brīdinājumi uzskaita cilvēkus, kad viņi apstiprina savu adresi.",
+      "Izmantojiet <strong>How often</strong>, lai izvēlētos atsevišķus brīdinājumus vai apkopojumu. Nessie ziņai izmantojiet <strong>Message from</strong>, lai izvēlētos savu Personal Assistant vai citu aģentu, ar kuru šajā komandā varat sarunāties."
+    ],
+    "after": [
+      "Ja izvēlētais aģents kļūst nepieejams, izvēlieties pieejamu aģentu, lai atsāktu ziņas. E-pasta brīdinājumi gaida pievienotu komandas pastkasti un automātiski atsākas, kad tā ir pieejama."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Pauzēts",
-        "meaning": "Jūsu e-pasta pakalpojumu sniedzējs pieprasīja pauzi vai pastkasti nevarēja sasniegt. Lapa saka, kad tā turpināsies."
+        "meaning": "Pārskatā norādīts iemesls un parādīts vai nu atkārtošanas laiks, vai darbība, kas jums jāveic."
       },
       {
         "term": "Izlaists",

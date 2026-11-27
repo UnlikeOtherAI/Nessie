@@ -31,6 +31,17 @@
         "<strong>Kārtot</strong> sakārto mapi pēc nosaukuma, labošanas datuma, izveides datuma, izmēra vai veida. Lenta apakšā saskaita, kas ir mapē, un rāda, cik daudz no jūsu organizācijas krātuves ir izmantots."
       ]
     },
+    "search": {
+      "title": "Atrodiet dokumentu",
+      "steps": [
+        "Augšējā joslā atveriet <strong>Search</strong> un ievadiet vismaz divas rakstzīmes.",
+        "Izvēlieties <strong>Full text</strong>, lai meklētu ievadītos vārdus, vai <strong>Semantic</strong>, lai, ja pieejams, iekļautu pēc nozīmes atbilstošus rezultātus.",
+        "No <strong>Knowledge</strong> rezultātiem atveriet dokumentu. Meklēšanā tiek izmantota atlasītā komanda un jūsu piekļuve."
+      ],
+      "after": [
+        "Ja augšupielādēta faila rezultātos nav, ar peles labo pogu noklikšķiniet uz tā rindas un atveriet <strong>Get Info</strong>. <strong>Searchable</strong> rāda, vai Nessie to indeksēja vai kāpēc nevarēja."
+      ]
+    },
     "places": {
       "title": "Jaunākie, Kopīgots ar mani, Mani dokumenti, Tabulas, Aģenti un telpas",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word dokumenti.</strong> Augšupielādējiet .docx failu, lai tā tekstu un pamatstruktūru importētu rediģējamā Nessie dokumentā. Formatējums var atšķirties. Sākotnējais fails būs pieejams lejupielādei arī pēc dokumenta rediģēšanas.",
         "<strong>Spreadsheet faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par spreadsheet, ko var rediģēt šeit. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Teksta faili.</strong> Markdown, HTML un vienkārša teksta failus var rediģēt vietā ar <strong>Rediģēt Markdown</strong>, <strong>Rediģēt HTML</strong> vai <strong>Rediģēt teksta failu</strong>.",
-        "<strong>Jauna faila versija.</strong> Izvēlieties <strong>Augšupielādēt jaunu versiju…</strong> no faila izvēlnes. Vecākās versijas paliek tā vēsturē.",
+        "<strong>Jauna faila versija.</strong> Ja rediģējat failu citā lietotnē, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet pārskatīto failu. Tā saite un versiju vēsture paliek kopā ar to.",
         "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>Skatīt arhīva saturu</strong>. <strong>Izpakot</strong> ievieto tos jaunā mapē blakus."
-      ],
-      "after": [
-        "Meklēšana lasa to, ko augšupielādējat. Faila <strong>Informācija</strong> saka, vai to var <strong>Meklēt</strong> jau tagad, un, ja nevar, kāpēc — piemēram, melnraksts, attēls bez teksta vai fails, kas ir pārāk liels lasīšanai."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Saglabājiet failu no sarunas",
+      "steps": [
+        "Atveriet sarunas pielikumu un nospiediet <strong>Save to Docs</strong>.",
+        "Izvēlieties mapi, kurā varat rakstīt. Saglabātais fails pārņem šīs mapes piekļuves noteikumus, tāpēc pirms saglabāšanas pārbaudiet, kas to var lasīt."
       ]
     },
     "wireframes": {
       "title": "Maketi",
       "text": [
-        "Makets ir klikšķināms vietnes vai lietotnes skice: lapas, starp kurām var pārslēgties, zīmētas kā <strong>Kartītes</strong> vai <strong>Rindas</strong>. Izvēlieties <strong>Jauns</strong> → <strong>Makets</strong>, pēc tam nospiediet <strong>Rediģēt ar aģentu</strong> un pasakiet, ko mainīt; aģents to rediģē sarunā, ko redzat tikai jūs, un ikviens, kas atver maketu, redz saglabāto rezultātu. <strong>Lejupielādēt .wf.zip</strong> to eksportē, un šī faila augšupielāde atgriež to kā rediģējamu maketu."
+        "Izvēlieties <strong>New</strong> → <strong>Wireframe</strong>, lai ieskicētu vietni vai lietotni. Sekojiet saitēm priekšskatījumā vai izmantojiet <strong>Files</strong>, lai pārietu uz lapu. Mainot <strong>Wireframe style</strong> uz <strong>Cards</strong> vai <strong>Lines</strong>, tas mainās visiem, kas atver stiepļu modeli.",
+        "Nospiediet <strong>Edit with agent</strong> un pasakiet, ko mainīt. Saruna ir privāta jums. Saglabātās izmaiņas redz visi, kas var atvērt stiepļu modeli.",
+        "Lai pārvietotu kopiju, izvēlieties <strong>Download .wf.zip</strong>. Mērķa mapē izvēlieties <strong>New</strong> → <strong>Upload…</strong> un atlasiet pakotni. Importētais stiepļu modelis ir rediģējams un ietver koplietotos komponentus."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopēt saiti</strong> dokumenta izvēlnē nokopē tā adresi. <strong>Kopīgot saiti</strong> atvērta dokumenta augšā dara to pašu, bet tālrunī atver tālruņa kopīgošanas paneli. Saņēmējam jāpiesakās un jau jābūt piekļuvei."
       ]
     },
+    "publicLinks": {
+      "title": "Dokumenta kopīgošana ar saiti",
+      "text": [
+        "Kopīgojiet dokumentu vai failu ar personu, kurai nav Nessie konta. Varat kopīgot komandas vai projekta dokumentu, ko varat atvērt un rediģēt, vai dokumentu, kas jums pieder sadaļā <strong>Mani dokumenti</strong>, ja jūsu komanda atļauj kopīgošanu ar saiti. Konfidenciālus dokumentus un dokumentus, kas aģentam ir privāti, šādi kopīgot nevar."
+      ],
+      "steps": [
+        "Atveriet dokumenta izvēlni sadaļā <strong>Dokumenti</strong> un izvēlieties <strong>Kopīgošana…</strong>.",
+        "Ieslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
+        "Nospiediet <strong>Kopēt</strong> un nosūtiet saiti. Saņēmējs redz priekšskatījumu vai lejupielādi atkarībā no faila veida.",
+        "Lai šī pati saite vairs neatvērtos, atgriezieties pie <strong>Kopīgošana…</strong> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>. Ikviens, kam jau ir saite, to vairs nevarēs atvērt."
+      ],
+      "after": [
+        "Saite var rādīt jaunākas dokumenta versijas. Tā vairs neatveras, ja dokuments ir arhivēts, dzēsts vai padarīts sensitīvs. Pārvietojot dokumentu uz citu komandu, saite tiek atsaukta.",
+        "Organizācijas īpašnieks vai administrators atlasītajā komandā var atvērt <strong>Security</strong> → <strong>Document sharing</strong>. Izslēdzot saišu kopīgošanu, esošās saites tiek bloķētas, kamēr iestatījums ir izslēgts. Lai neatgriezeniski deaktivizētu konkrētu URL, šai saitei izvēlieties <strong>Stop sharing</strong>. Atkārtoti kopīgojot dokumentu, tiek izveidots jauns URL."
+      ]
+    },
     "organise": {
       "title": "Pārdēvējiet, pārvietojiet un dzēsiet",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Lejupielādējiet, pārvietojiet vai dzēsiet vairākus vienlaikus",
       "steps": [
-        "Atveriet mapi un nospiediet <strong>Atlasīt dokumentus</strong>.",
+        "Atveriet pašu mapi un nospiediet <strong>Select documents</strong>. Tālrunī pārbaudiet tās izvēlni <strong>More</strong>. No <strong>Latest</strong> vai <strong>Shared with me</strong> vispirms dodieties uz vienuma mapi.",
         "Atzīmējiet vienumus, ko vēlaties, vai <strong>Atlasīt visus</strong>.",
         "Nospiediet <strong>Lejupielādēt ZIP</strong>, <strong>Pārvietot uz…</strong> vai <strong>Dzēst</strong>."
       ],
       "after": [
-        "ZIP satur līdz 500 vienumiem un 60 MiB. Mapes nāk ar visu, ko redzat, kas tajās ir. Dokumenti nāk kā Markdown vai HTML, spreadsheets kā .xlsx, maketi kā .wf.zip un faili tādi, kādi tie tika augšupielādēti. Ja viens vienums neizdodas pārvietot vai dzēst, pārējie paliek paveikti, un jūs varat mēģināt atlikušos vēlreiz."
+        "Varat lejupielādēt vienumus, kurus varat lasīt. To pārvietošanai vai dzēšanai nepieciešama rakstīšanas piekļuve. Ja vienumu neizdodas pārvietot vai dzēst, nepabeigtos vienumus varat mēģināt vēlreiz no tās pašas mapes.",
+        "ZIP satur līdz 500 vienumiem un 60 MiB. Tajā iekļauts atlasīto mapju saturs, ko varat lasīt. Dokumenti tiek saņemti Markdown vai HTML formātā, izklājlapas kā .xlsx, stiepļu modeļi kā .wf.zip un faili sākotnējā formātā. Ja atlase ir pārāk liela, lejupielādējiet to mazākās pakās."
       ]
     },
     "phone": {
       "title": "Jūsu tālrunī",
       "text": [
         "Dokumenti darbojas tāpat tālrunī. Mapes atveras pa vienai; <strong>Jauns</strong> → <strong>Augšupielādēt…</strong> pievieno fotoattēlus un failus no tālruņa mapei, kurā atrodaties, un <strong>Kopīgot saiti</strong> sūta dokumentu caur tālruņa kopīgošanas paneli."
+      ]
+    },
+    "download": {
+      "title": "Lejupielādējiet failu savā ierīcē",
+      "steps": [
+        "Atveriet augšupielādētu failu no <strong>Docs</strong> vai projekta <strong>Docs</strong> un nospiediet <strong>Download</strong>. Faila rindas izvēlnē varat izvēlēties arī <strong>Download</strong>.",
+        "Android lietotnē izvēlieties mērķa mapi. iPhone vai iPad lietotnē kopīgošanas lapā izvēlieties <strong>Save to Files</strong>. Pārlūkprogrammā fails tiek lejupielādēts, izmantojot pārlūkprogrammas lejupielādes."
+      ],
+      "after": [
+        "Ja lietotne lūdz atjaunināties lejupielāžu dēļ, instalējiet atjauninājumu vai atveriet Nessie pārlūkprogrammā. Failiem, kas lielāki par 64 MiB, izmantojiet pārlūkprogrammu."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Vēl nesākts uzdevums ir privāts. Publicēšana vietnē research.deepwater.live pēc noklusējuma ir izslēgta; tās ieslēgšana padara pabeigto ziņojumu publisku.",
         "Pārskata detalizācijas izvēle Disertācija nozīmē izsmeļošas nodaļas ar plašāku izstrādi un pierādījumu pārbaudi. Tas var aizņemt ilgāku laiku; apjoms nav fiksēts. Pētījuma dziļums paliek atsevišķa izvēle. Tikai kopsavilkums izlaiž gala pārskatu, arī disertāciju. Ļaut DeepWater izvēlēties atdod abus detalizācijas iestatījumus plānotājam."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Kopīgojiet dokumentu vai failu ar personu, kurai nav Nessie konta. Varat kopīgot komandas vai projekta dokumentu, ko varat atvērt un rediģēt, vai dokumentu, kas jums pieder sadaļā <strong>Mani dokumenti</strong>, ja jūsu komanda atļauj kopīgošanu ar saiti. Konfidenciālus dokumentus un dokumentus, kas aģentam ir privāti, šādi kopīgot nevar."
-      ],
-      "steps": [
-        "Atveriet dokumenta izvēlni sadaļā <strong>Dokumenti</strong> un izvēlieties <strong>Kopīgošana…</strong>.",
-        "Ieslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
-        "Nospiediet <strong>Kopēt</strong> un nosūtiet saiti. Saņēmējs redz priekšskatījumu vai lejupielādi atkarībā no faila veida.",
-        "Lai šī pati saite vairs neatvērtos, atgriezieties pie <strong>Kopīgošana…</strong> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>. Ikviens, kam jau ir saite, to vairs nevarēs atvērt."
-      ],
-      "after": [
-        "Organizācijas īpašnieks vai administrators var atvērt <strong>Drošība</strong> › <strong>Dokumentu kopīgošana</strong>, lai kontrolētu, vai kopīgošana ar saiti ir atļauta, un izmantot <strong>Pārtraukt kopīgošanu</strong> saitei atlasītajā komandā."
-      ],
-      "title": "Dokumenta kopīgošana ar saiti"
     }
   },
   "figures": {

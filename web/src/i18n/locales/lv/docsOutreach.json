@@ -3,7 +3,7 @@
     "title": "Kam tas paredzēts",
     "text": [
       "Divi veidi, kā rakstīt daudziem klientiem bez tā, ka kāds ieraksta to pašu ziņu četrdesmit reizes. <strong>Sazināšanās izsūtne</strong> ir viena īsa ziņa visiem kontaktu saraksta cilvēkiem, vienā teksta vai e-pasta kanālā, pārbaudīta un nosūtīta vienreiz. <strong>Izejošās ziņas</strong> satur ziņas, ko aģents rakstījis katrai personai atsevišķi, piemēram, ievadu katrai atrastajai kafejnīcai, un jūs tās pārbaudāt pa vienai.",
-      "Nekas nenonāk ārā, kamēr persona nenospiež Sūtīt vai neieplāno to. Veidotam e-pastam visam sarakstam izmantojiet <newsletters>jaunumu vēstuli</newsletters>."
+      "Persona pārskata un nosūta vai ieplāno katru pakešu vai Outbox ziņu sadaļā Clients. Noformētam e-pastam visam sarakstam izmantojiet <newsletters>jaunumus</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Teksta vai e-pasta kanāls, kas savienots ar Klientiem, un atļauja atbildēt tajā. Skatiet <channels>Klientu kanāli</channels>.",
+      "Atlasītajā komandā aktīvs teksta vai e-pasta kanāls. Lai sūtītu, nepieciešama atļauja atbildēt šajā kanālā vai to pārvaldīt. Skatiet <channels>Klientu kanāli</channels>.",
+      "Kanālu pārvaldītāji un organizācijas īpašnieki vai administratori var iestatīt paketes un rediģēt veidnes. Komandas dalībnieki tās var lasīt. Nosūtīšanai joprojām nepieciešama piekļuve kanālam.",
       "Kontaktu saraksts ar cilvēkiem, kurus vēlaties sasniegt. Skatiet <lists>Kontakti un CRM</lists>.",
-      "Mārketinga ziņām — piekrišana, kas apstiprināta katras personas ierakstā. Cilvēki bez tās tiek izlaisti jūsu vietā."
+      "Mārketinga ziņām — piekrišana, kas apstiprināta katras personas ierakstā. Cilvēki bez tās tiek izlaisti. Lai tulkotu paketi, jūsu komandai jābūt iestatītai tulkošanai."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Dodiet tai <strong>Nosaukumu</strong>. To redz tikai jūsu komanda.",
       "Sadaļā <strong>Sūtīt no</strong> izvēlieties kanālu, bet sadaļā <strong>Kam</strong> — kontaktu sarakstu.",
       "Izvēlieties <strong>Mērķi</strong>. <strong>Mārketings</strong> sasniedz tikai cilvēkus, kuru mārketinga piekrišana ir apstiprināta. <strong>Pakalpojums</strong> ir paredzēts kaut kam, kas cilvēkiem jāzina, piemēram, slēgšanai, un nekad nesasniedz to, kas atbildēja STOP.",
-      "Izvēlieties apstiprinātu veidni vai izvēlieties <strong>Rakstīt savu ziņu</strong> un uzrakstiet to. E-pastam nepieciešams arī <strong>Temats</strong>. Pievienojiet lauku, piemēram, vārdu, un katra persona saņems savu.",
+      "Izvēlieties veidni vai <strong>Write my own message</strong>. E-pastam nepieciešams arī <strong>Subject</strong>. Pievienojiet tādu lauku kā vārds, lai personalizētu ziņu. Persona, kurai trūkst obligāta lauka, tiek izlaista.",
       "Nospiediet <strong>Izveidot melnrakstu</strong>. Izsūtnes lapa atveras un saglabā katru izmaiņu, kamēr strādājat.",
       "Lai sasniegtu katru personu viņas valodā, ieslēdziet <strong>Tulkot katrai personai</strong>. Sadaļā <strong>Kad</strong> izvēlieties <strong>Tiklīdz nospiežu Sūtīt</strong> vai <strong>Izvēlētā laikā</strong>.",
       "Nospiediet <strong>Pārskatīt…</strong>. Nessie nolasa sarakstu un parāda, kas to saņem, kas nesaņem un kāpēc, pa vienam paraugam katrā valodā un aplēsto cenu.",
@@ -45,11 +46,20 @@
       "caption": "Pārskatīšana parāda tieši to, ko katra valoda teiks un kas tiek izlaists, pirms kaut kas aiziet."
     }
   },
+  "approval": {
+    "title": "Apstipriniet aģenta ierosinātu paketi",
+    "steps": [
+      "Ja aģents ierosina paketi, izvēlētais kanāla pārvaldītājs saņem kartīti sarunā vai savā <strong>Personal Assistant</strong> sarunā, ja nevar atvērt šo telpu.",
+      "Atveriet kartīti kā šis pārvaldītājs. Uzgaidiet, līdz auditorija ielādējas, pēc tam pārbaudiet formulējumu, paraugus un adresātus. Nospiediet <strong>Send</strong>, lai apstiprinātu pārskatīto paketi, vai <strong>Cancel</strong>, lai to noraidītu.",
+      "Ja saraksts vai melnraksts ir mainījies, pirms sūtīšanas pārskatiet pašreizējo versiju. Atveriet paketi no atrisinātās kartītes, lai pārbaudītu piegādi. Ja kartīte norāda, ka pārskatīto paketi nevarēja nosūtīt, atveriet paketi un pārskatiet to vēlreiz."
+    ]
+  },
   "delivery": {
     "title": "Sekojiet izsūtnei, kamēr tā tiek sūtīta",
     "text": [
       "Atveriet izsūtni no <strong>Izsūtnēm</strong>. Lapa skaita, kas nosūtīts, atbildēts, neizdevies, nav nosūtīts un nav apstiprināts, un <strong>Saņēmēji</strong> uzskaita katru personu ar to, kas notika. <strong>Rādīt saņēmējus</strong> sašaurina sarakstu, un rinda atver šīs personas sarunu.",
-      "Ja sūtīšana apstājas — piemēram, nav pietiekami teksta kredītu —, lapa saka, kāpēc. Novērsiet to un nospiediet <strong>Atsākt</strong>. Pauze pakalpojumu sniedzēja ierobežojuma dēļ turpinās pati. Lai apturētu izsūtni, atveriet <strong>Vairāk</strong> › <strong>Apturēt sūtīšanu</strong>; jau nosūtītās ziņas nevar atsaukt."
+      "Ja beidzas SMS kredīts, izmantojiet <strong>Top up</strong> un nospiediet <strong>Resume</strong>. Ja sākotnējais sūtītājs zaudēja piekļuvi, kāds, kas var sūtīt no kanāla, var nospiest <strong>Resume</strong>. Lapa rāda atkārtošanas laiku, kad nodrošinātājs lūdz Nessie palēnināt darbu vai kanāls īslaicīgi nav pieejams.",
+      "Lai apturētu jau nosūtīšanā esošu paketi, izvēlieties <strong>More</strong> › <strong>Stop sending</strong>. Ziņas, kas jau nodotas nodrošinātājam, joprojām var tikt pabeigtas. Lai apturētu ieplānotu paketi pirms sākuma, izvēlieties <strong>More</strong> › <strong>Cancel batch</strong>. Ja vēlaties sūtīt citu formulējumu, izveidojiet jaunu paketi."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Pārbaudiet, ko sagatavoja aģents",
     "steps": [
-      "Lūdziet kanāla pārvaldniekam pievienot jūsu komandas aģentu teksta vai e-pasta kanālam ar <strong>Pēc pieprasījuma</strong>. Sarunā ar šo aģentu lūdziet tam sagatavot ziņas, lai jūs tās pārbaudītu, nevis nosūtītu.",
+      "Lūdziet kanāla pārvaldītājam pievienot jūsu koplietoto aģentu e-pasta kanālam ar <strong>On request</strong> vai SMS kanālam ar <strong>Helps when asked</strong>. Sarunā ar šo aģentu lūdziet sagatavot ziņas pārskatīšanai.",
       "Aģents ievieto kartīti, kas saka, cik ziņas sagatavoja. Nospiediet <strong>Pārskatīt izejošajās ziņās</strong> vai atveriet <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>.",
       "Atveriet ziņu. Ziņa ir pirmā, ar to, kam tā adresēta un no kā tā nāk. Zemāk <strong>Kāpēc šī ziņa</strong> parāda, kāpēc aģents izvēlējās šos cilvēkus, ko tas atrada un pierādījumus.",
       "Pabeidzis ar daļu no pamatojuma? Nospiediet tās virsrakstu, lai to salocītu. Tas paliek salocīts katrai ziņai, ko atverat šajā ierīcē; nospiediet vēlreiz, lai to atvērtu.",
@@ -89,6 +99,17 @@
       "caption": "Katrai sagatavotajai ziņai ir aģenta iemesli un pierādījumi, lai jūs varētu ātri izlemt."
     }
   },
+  "followUp": {
+    "title": "Sagatavojiet atbildi Outbox",
+    "steps": [
+      "Atveriet klienta sarunu sadaļā <strong>Clients</strong>. Atlasiet e-pasta vai SMS atbildes kanālu un uzrakstiet atbildi.",
+      "Piemērotai sarunai nospiediet <strong>Prepare in Outbox</strong>. Tādējādi melnraksts tiek atvērts sadaļā <strong>To review</strong>, kur varat to pārbaudīt pirms nosūtīšanas.",
+      "Ja Nessie norāda, ka melnraksts varētu jau pastāvēt, nospiediet <strong>Check prepared draft</strong>. Ja saruna ir mainījusies, izlasiet jaunāko ziņu un pārbaudiet savu atbildi, pirms mēģināt vēlreiz."
+    ],
+    "after": [
+      "Ja poga nav pieejama, pārbaudiet, vai esat uzrakstījis atbildi, aizpildījis visus veidnes laukus un noņēmis pielikumus."
+    ]
+  },
   "words": {
     "title": "Ko nozīmē vārdi",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Ieplānots",
-        "meaning": "Izsūtne tiek nosūtīta norādītajā laikā. Atcelt, lai ko mainītu."
+        "meaning": "Pakete tiek nosūtīta norādītajā laikā. Atcelšana beidz šo paketi."
       },
       {
         "term": "Sūta",
@@ -135,7 +156,6 @@
     "items": [
       "Izsūtne sasniedz ne vairāk kā 500 cilvēkus, un neviens nesaņem vairāk par vienu izsūtni 24 stundu laikā.",
       "Mārketinga īsziņām tiek automātiski pievienota atteikšanās rindiņa, bet mārketinga e-pastiem — atteikšanās saite.",
-      "Kad aģents ierosina izsūtni, šī kanāla pārvaldnieks to apstiprina no kartītes savā sarunā.",
       "Jūs varat iestatīt WhatsApp izsūtnes un iegūt to veidņu apstiprinājumu, bet WhatsApp izsūtnes vēl nav piegādātas. Pagaidām izmantojiet teksta vai e-pasta kanālus.",
       "Izejošās ziņas darbojas teksta un e-pasta kanāliem. Personīgais asistents nesagatavo izejošās ziņas; to dara aģents kanālā."
     ]

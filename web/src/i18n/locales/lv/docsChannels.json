@@ -23,6 +23,23 @@
       "WhatsApp: WhatsApp Business numurs, ko varat apstiprināt, pierakstoties ar Meta."
     ]
   },
+  "audience": {
+    "title": "Personīgs vai komandas",
+    "text": [
+      "Pievienojot e-pasta adresi, mobilo numuru vai WhatsApp numuru, Nessie jautā <strong>Kam tas paredzēts?</strong> Izvēlieties, pirms savienojat."
+    ],
+    "items": [
+      "<strong>Personīgs</strong>, sākumā atlasīts: tikai jūs varat lasīt un atbildēt. Kanāls ir atzīmēts ar <strong>Tikai jums</strong>.",
+      "<strong>Komanda</strong>: visi jūsu komandas dalībnieki var lasīt un atbildēt neatkarīgi no tā, kam sarunu piešķirts. Piešķirot sarunu, redzams, kas to apstrādā."
+    ],
+    "after": [
+      "Nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu. WhatsApp pogas nosaukums ir <strong>Savienot</strong>.",
+      "Neviens cits nevar atvērt jūsu personīgo kanālu: ne persona, kurai sarunu piešķirts, ne organizācijas īpašnieks vai administrators. To pārvaldāt tikai jūs.",
+      "Komandas kanālu pārvalda persona, kas to savienoja, un organizācijas īpašnieki un administratori komandā. Viņi var to atkal savienot vai atvienot un izvēlēties aģentus. Atvienojot, jaunas ziņas vairs nenonāk, bet tas, ko komanda jau ir, paliek komandai.",
+      "Tērzēšana tīmekļa vietnē, Facebook un Instagram vienmēr pieder komandai. Tajos, kā arī komandas pastkastē, kas pievienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>, atbild cilvēki, kas atrodas sadaļā <strong>Kas var atbildēt</strong>.",
+      "Personīgo kanālu vēlāk var kopīgot ar komandu. Komandas kanālu nevar padarīt personīgu. Skatiet <share>Kanāla kopīgošana ar komandu</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Ievietojiet tērzēšanu savā tīmekļa vietnē",
     "steps": [
@@ -95,11 +112,54 @@
       "Komandas numura SMS tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja nav, dialogs to saka."
     ]
   },
+  "whatsapp": {
+    "title": "Savienot WhatsApp",
+    "text": [
+      "Atbildiet klientiem, kas raksta uz jūsu WhatsApp Business numuru. Pierakstāties ar Meta, un Nessie pārbauda numuru, pirms jebkura ziņojuma nonāk."
+    ],
+    "steps": [
+      "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Savienot</strong> pie <strong>WhatsApp</strong>.",
+      "Sadaļā <strong>Kam tas paredzēts?</strong> izvēlieties <strong>Personīgs</strong> vai <strong>Komanda</strong> un nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu.",
+      "Nospiediet <strong>Turpināt ar Meta</strong> un sekojiet Meta soļiem, lai izvēlētos savu uzņēmumu un numuru.",
+      "Atgriezušies Nessie, pārbaudiet numuru. Tas tiek rādīts kā <strong>Numurs beidzas ar</strong> un tā pēdējie četri cipari, blakus redzama jūsu izvēle <strong>Personīgs</strong> vai <strong>Komanda</strong>.",
+      "Ja Meta prasa numura reģistrāciju, Nessie prasa sešciparu <strong>WhatsApp PIN</strong>. Ja numuram vēl nav PIN, izvēlieties to tagad. Lai pabeigtu, nospiediet pogu vēlreiz."
+    ],
+    "after": [
+      "Kanāls atveras, un jaunās ziņas uz šo numuru nonāk iesūtnē.",
+      "Ja PIN nesakrīt, Nessie to saka un piedāvā <strong>Atvērt WhatsApp Manager</strong>, kur to var atiestatīt.",
+      "Ja Nessie rāda <strong>Pabeidz iestatīšanu</strong>, nospiediet <strong>Mēģināt vēlreiz</strong>. Atbildes paliek izslēgtas, līdz Meta apstiprina numuru.",
+      "Meta pierakstīšanās ir derīga 15 minūtes. Pēc tam pierakstieties Meta vēlreiz.",
+      "Varat atbildēt 24 stundu laikā pēc klienta pēdējās ziņas, tekstā līdz 4 096 rakstzīmēm. Pēc tam jūsu melnraksts paliek atbildes laukā, bet <strong>Sūtīt</strong> ir izslēgts, līdz klients atkal raksta.",
+      "Klientu nosūtītās fotogrāfijas, balss ziņas, videoklipi un faili tiek glabāti kopā ar to ziņu. Atbildes ir tikai teksta.",
+      "Nessie nekad nenosūta atbildi divreiz. Ja WhatsApp neapstiprina, ka atbilde ir saņemta, ziņai tiek rādīts <strong>Piegāde nav apstiprināta</strong>.",
+      "Aģenti darbojas tikai ar WhatsApp numuru, kas savienots kā <strong>Komanda</strong>."
+    ]
+  },
+  "share": {
+    "title": "Kanāla kopīgošana ar komandu",
+    "text": [
+      "Personīgo e-pasta adresi, mobilo numuru vai WhatsApp numuru var padarīt par komandas. Kopīgošana darbojas vienā virzienā: kanālu vairs nevar padarīt personīgu."
+    ],
+    "steps": [
+      "Atveriet kanālu. E-pasta adresei atveriet tās izvēlni sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, vai atveriet to no <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong>. Mobilajam vai WhatsApp numuram atveriet to sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong>.",
+      "Nospiediet <strong>Kopīgot ar</strong> un komandas nosaukumu.",
+      "Izlasiet, ko komanda saņems: iepriekšējās un turpmākās ziņas, to failus un kontaktus, kā arī tiesības atbildēt. Jūsu iepriekšējās privātās piezīmes, melnraksti un apstiprinājumi paliek pie jums.",
+      "Vēlreiz nospiediet <strong>Kopīgot ar</strong> un komandas nosaukumu, lai apstiprinātu. <strong>Atcelt</strong> atstāj kanālu personīgu."
+    ],
+    "after": [
+      "Gmail gadījumā Nessie var vispirms lūgt nospiest <strong>Turpināt ar Google</strong>, lai atļautu lasīt un sūtīt pastu. Komandas kanāls tad darbojas caur jūsu Google savienojumu. Jūsu etiķetes, sarunas ar aģentiem, Drive un Calendar paliek privāti.",
+      "Jebkurai citai e-pasta adresei ievadiet <strong>Komandas savienojuma parole</strong> un nospiediet <strong>Sūtīt apstiprinājuma e-pastus</strong>. Nessie nosūta vienu ziņu uz adresi un vienu no tās. Kad abas ir ieradušās, nospiediet <strong>Pārbaudīt piegādi</strong>, tad <strong>Kopīgot ar</strong> un komandas nosaukumu.",
+      "Pastkastes kopīgošana izslēdz jūsu personiskās ienākošās darbības ar to.",
+      "Mobilā numura kopīgošana dala tā SMS ar ārējiem sūtītājiem un jūsu asistenta atbildēm uz tiem, tostarp visus piedāvātos brīvos laikus. Jūsu sarunas ar asistentu paliek privātas. No tā brīža komanda maksā par atbildēm, tāpēc nepieciešami priekšapmaksātie kredīti un komandas aģents, kas atbild uz šo numuru. Ja kaut kas trūkst, dialogs prasa to iestatīt sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
+      "Ja jūsu komandai šai e-pasta adresei jau ir kanāls, dialogs tā vietā piedāvā <strong>Atvērt komandas kanālu</strong>, un jūsu kopija paliek privāta.",
+      "Ja atbilde vēl tiek nosūtīta, pagaidiet, līdz tiek atjaunināts tās statuss, un tad kopīgojiet."
+    ]
+  },
   "agents": {
     "title": "Izvēlieties, kas atbild",
     "text": [
       "Kanāla lapā <strong>Kas var atbildēt</strong> uzskaita cilvēkus: <strong>Atbildētājs</strong> lasa un atbild, <strong>Pārvaldnieks</strong> arī izlemj, kam ir piekļuve un kā kanāls ir iestatīts. Nospiediet <strong>Pievienot personu</strong>, izvēlieties <strong>Lomu</strong> un nospiediet <strong>Pievienot piekļuvi</strong>.",
-      "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong>, izvēlieties tā lomu un nospiediet <strong>Pievienot aģentu</strong>. Vienā kanālā viens aģents sagatavo vai atbild; pārējie tajā palīdz, kad lūgts, vai tikai lasa. Ikviens komandā jebkurā laikā var pārņemt sarunu no tā.",
+      "Sadaļā <strong>Agents</strong> nospiediet <strong>Choose an agent</strong>, izvēlieties tā lomu un nospiediet <strong>Add agent</strong>. Katram kanālam viens aģents sagatavo melnrakstu vai atbild; citi tajā palīdz pēc lūguma vai tikai lasa. Cilvēki, kuri var atbildēt kanālā, sarunā var izmantot <strong>Take over</strong>.",
       "Katrs kanāla aģents var to lasīt: kanāla sarunas, tā ziņas katrā Izejošo ziņu sarakstā, arī nosūtītās, un tā izsūtīšanas partijas. Tas tās lasa, kad kāds lūdz, un savā plānotajā darbā. Aģents ar lomu <strong>Tikai lasa</strong> tur arī apstājas. Pārējās lomas arī palīdz, gatavo melnrakstus vai atbild.",
       "Kad kanālā neviens negatavo melnrakstus un neatbild, aģenta izvēle piedāvā <strong>Vai pieņemiet darbā Pārdošanas direktoru, ko nodrošina Nessie</strong>. Skatiet <hire>Pieņemiet darbā aģentu, ko nodrošina Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Noderīgi zināt",
     "items": [
       "Šeit savienotais WhatsApp numurs ir paredzēts sarunām. Tas netiek piedāvāts Outreach veidnēm sadaļā <strong>Iesniegt apstiprināšanai</strong>.",
-      "Facebook, Instagram un WhatsApp ļauj atbildēt 24 stundu laikā pēc klienta pēdējās ziņas.",
+      "WhatsApp atbildes ir pieejamas 24 stundas pēc klienta pēdējās ziņas. Facebook un Instagram kanāla lapā pārbaudiet <strong>Replies</strong>. Tur redzams, kad jūsu komandas cilvēki var atbildēt līdz septiņām dienām.",
       "Tīmekļa vietnes tērzēšanas aģents lasa tikai mapes, ko izvēlējāties, lai gan citur tas varētu redzēt vairāk.",
       "Aģents nosūta ne vairāk kā 8 automātiskas atbildes stundā un 30 dienā vienai sarunai.",
       "E-pasta adrese, ko savienojat kā <strong>Personīgs</strong>, paliek jūsu pašu pasts, atzīmēts ar <strong>Tikai jums</strong>. Tā kļūst par komandas kanālu tikai tad, ja to kopīgojat."
     ]
   },
-  "audience": {
-    "title": "Personīgs vai komandas",
+  "recovery": {
+    "title": "Atjaunojiet kanālu, ja ziņas pārstāj pienākt",
     "text": [
-      "Pievienojot e-pasta adresi, mobilo numuru vai WhatsApp numuru, Nessie jautā <strong>Kam tas paredzēts?</strong> Izvēlieties, pirms savienojat."
+      "Atveriet <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> un izvēlieties ietekmēto kanālu. Ja atjaunošanas vadīklas trūkst, lūdziet kanāla pārvaldītājam to pārbaudīt."
     ],
     "items": [
-      "<strong>Personīgs</strong>, sākumā atlasīts: tikai jūs varat lasīt un atbildēt. Kanāls ir atzīmēts ar <strong>Tikai jums</strong>.",
-      "<strong>Komanda</strong>: visi jūsu komandas dalībnieki var lasīt un atbildēt neatkarīgi no tā, kam sarunu piešķirts. Piešķirot sarunu, redzams, kas to apstrādā."
-    ],
-    "after": [
-      "Nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu. WhatsApp pogas nosaukums ir <strong>Savienot</strong>.",
-      "Neviens cits nevar atvērt jūsu personīgo kanālu: ne persona, kurai sarunu piešķirts, ne organizācijas īpašnieks vai administrators. To pārvaldāt tikai jūs.",
-      "Komandas kanālu pārvalda persona, kas to savienoja, un organizācijas īpašnieki un administratori komandā. Viņi var to atkal savienot vai atvienot un izvēlēties aģentus. Atvienojot, jaunas ziņas vairs nenonāk, bet tas, ko komanda jau ir, paliek komandai.",
-      "Tērzēšana tīmekļa vietnē, Facebook un Instagram vienmēr pieder komandai. Tajos, kā arī komandas pastkastē, kas pievienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>, atbild cilvēki, kas atrodas sadaļā <strong>Kas var atbildēt</strong>.",
-      "Personīgo kanālu vēlāk var kopīgot ar komandu. Komandas kanālu nevar padarīt personīgu. Skatiet <share>Kanāla kopīgošana ar komandu</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Savienot WhatsApp",
-    "text": [
-      "Atbildiet klientiem, kas raksta uz jūsu WhatsApp Business numuru. Pierakstāties ar Meta, un Nessie pārbauda numuru, pirms jebkura ziņojuma nonāk."
-    ],
-    "steps": [
-      "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Savienot</strong> pie <strong>WhatsApp</strong>.",
-      "Sadaļā <strong>Kam tas paredzēts?</strong> izvēlieties <strong>Personīgs</strong> vai <strong>Komanda</strong> un nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu.",
-      "Nospiediet <strong>Turpināt ar Meta</strong> un sekojiet Meta soļiem, lai izvēlētos savu uzņēmumu un numuru.",
-      "Atgriezušies Nessie, pārbaudiet numuru. Tas tiek rādīts kā <strong>Numurs beidzas ar</strong> un tā pēdējie četri cipari, blakus redzama jūsu izvēle <strong>Personīgs</strong> vai <strong>Komanda</strong>.",
-      "Ja Meta prasa numura reģistrāciju, Nessie prasa sešciparu <strong>WhatsApp PIN</strong>. Ja numuram vēl nav PIN, izvēlieties to tagad. Lai pabeigtu, nospiediet pogu vēlreiz."
-    ],
-    "after": [
-      "Kanāls atveras, un jaunās ziņas uz šo numuru nonāk iesūtnē.",
-      "Ja PIN nesakrīt, Nessie to saka un piedāvā <strong>Atvērt WhatsApp Manager</strong>, kur to var atiestatīt.",
-      "Ja Nessie rāda <strong>Pabeidz iestatīšanu</strong>, nospiediet <strong>Mēģināt vēlreiz</strong>. Atbildes paliek izslēgtas, līdz Meta apstiprina numuru.",
-      "Meta pierakstīšanās ir derīga 15 minūtes. Pēc tam pierakstieties Meta vēlreiz.",
-      "Varat atbildēt 24 stundu laikā pēc klienta pēdējās ziņas, tekstā līdz 4 096 rakstzīmēm. Pēc tam jūsu melnraksts paliek atbildes laukā, bet <strong>Sūtīt</strong> ir izslēgts, līdz klients atkal raksta.",
-      "Klientu nosūtītās fotogrāfijas, balss ziņas, videoklipi un faili tiek glabāti kopā ar to ziņu. Atbildes ir tikai teksta.",
-      "Nessie nekad nenosūta atbildi divreiz. Ja WhatsApp neapstiprina, ka atbilde ir saņemta, ziņai tiek rādīts <strong>Piegāde nav apstiprināta</strong>.",
-      "Aģenti darbojas tikai ar WhatsApp numuru, kas savienots kā <strong>Komanda</strong>."
-    ]
-  },
-  "share": {
-    "title": "Kanāla kopīgošana ar komandu",
-    "text": [
-      "Personīgo e-pasta adresi, mobilo numuru vai WhatsApp numuru var padarīt par komandas. Kopīgošana darbojas vienā virzienā: kanālu vairs nevar padarīt personīgu."
-    ],
-    "steps": [
-      "Atveriet kanālu. E-pasta adresei atveriet tās izvēlni sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, vai atveriet to no <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong>. Mobilajam vai WhatsApp numuram atveriet to sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong>.",
-      "Nospiediet <strong>Kopīgot ar</strong> un komandas nosaukumu.",
-      "Izlasiet, ko komanda saņems: iepriekšējās un turpmākās ziņas, to failus un kontaktus, kā arī tiesības atbildēt. Jūsu iepriekšējās privātās piezīmes, melnraksti un apstiprinājumi paliek pie jums.",
-      "Vēlreiz nospiediet <strong>Kopīgot ar</strong> un komandas nosaukumu, lai apstiprinātu. <strong>Atcelt</strong> atstāj kanālu personīgu."
-    ],
-    "after": [
-      "Gmail gadījumā Nessie var vispirms lūgt nospiest <strong>Turpināt ar Google</strong>, lai atļautu lasīt un sūtīt pastu. Komandas kanāls tad darbojas caur jūsu Google savienojumu. Jūsu etiķetes, sarunas ar aģentiem, Drive un Calendar paliek privāti.",
-      "Jebkurai citai e-pasta adresei ievadiet <strong>Komandas savienojuma parole</strong> un nospiediet <strong>Sūtīt apstiprinājuma e-pastus</strong>. Nessie nosūta vienu ziņu uz adresi un vienu no tās. Kad abas ir ieradušās, nospiediet <strong>Pārbaudīt piegādi</strong>, tad <strong>Kopīgot ar</strong> un komandas nosaukumu.",
-      "Pastkastes kopīgošana izslēdz jūsu personiskās ienākošās darbības ar to.",
-      "Mobilā numura kopīgošana dala tā SMS ar ārējiem sūtītājiem un jūsu asistenta atbildēm uz tiem, tostarp visus piedāvātos brīvos laikus. Jūsu sarunas ar asistentu paliek privātas. No tā brīža komanda maksā par atbildēm, tāpēc nepieciešami priekšapmaksātie kredīti un komandas aģents, kas atbild uz šo numuru. Ja kaut kas trūkst, dialogs prasa to iestatīt sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
-      "Ja jūsu komandai šai e-pasta adresei jau ir kanāls, dialogs tā vietā piedāvā <strong>Atvērt komandas kanālu</strong>, un jūsu kopija paliek privāta.",
-      "Ja atbilde vēl tiek nosūtīta, pagaidiet, līdz tiek atjaunināts tās statuss, un tad kopīgojiet."
+      "<strong>Email.</strong> Koplietotā pastkastē pārbaudiet <strong>Incoming mail</strong>. Ja redzams <strong>Catching up</strong>, rindā ir vēl pasts. Ja tiek piedāvāts, izmantojiet <strong>Sync now</strong>. Ja redzams <strong>Inbox monitor needs attention</strong>, sadaļā <strong>Reads incoming mail as</strong> izvēlieties personu ar pašreizēju pastkastes piekļuvi vai lūdziet pašreizējam uzraugam pieteikties vēlreiz. Ja koplietotam Google savienojumam nepieciešama atkārtota savienošana, lūdziet personai, kas to kopīgoja, atkārtoti pievienot savu Google kontu. Citām koplietotām pastkastēm, ja tiek piedāvāts, izmantojiet <strong>Open mailbox settings</strong>.",
+      "<strong>Facebook and Instagram.</strong> Pārbaudiet <strong>Incoming messages</strong>. Izmantojiet <strong>Try again</strong>, ja nevarēja sasniegt nodrošinātāju vai kanālam nepieciešama uzmanība. Ja redzams <strong>Needs reconnecting</strong>, izmantojiet <strong>Reconnect</strong>. Kad redzams <strong>Receiving messages</strong>, izmantojiet <strong>Import recent conversations</strong>, ja jāimportē nesenās ziņas.",
+      "<strong>WhatsApp.</strong> Ja iestatīšana tika pārtraukta, atveriet numuru un atlasiet <strong>Finish setup</strong>. Ja esošā kanālā redzams <strong>Needs reconnecting</strong>, atlasiet <strong>Reconnect</strong> un Meta izvēlieties to pašu numuru, lai saglabātu kanāla vēsturi.",
+      "<strong>SMS.</strong> Sadaļā <strong>Admin</strong> › <strong>Phone numbers</strong> atveriet numuru un pārbaudiet tā <strong>Details</strong>. Ja ziņojumapmaiņas iestatīšana tika pārtraukta, ja tiek piedāvāts, izmantojiet <strong>Continue setup</strong>. Ja nodrošinātājs nav apstiprinājis rezultātu, pirms atkārtota mēģinājuma izmantojiet <strong>Check status</strong>. Ja komandas īsziņa neizdodas priekšapmaksas kredīta trūkuma dēļ, pirms atkārtota mēģinājuma pievienojiet kredītu piešķirtajai komandai.",
+      "<strong>Website chat.</strong> Atveriet tērzēšanas noformējuma lapu un sadaļā <strong>Put it on your website</strong> pārbaudiet <strong>Show on your website</strong>. Ja tas ir ieslēgts, bet apmeklētāji tērzēšanu joprojām neredz, izmantojiet <strong>Copy code</strong>, lai pārbaudītu, vai vietnē ir šīs tērzēšanas iegulšana. Atveriet publicēto lapu un nosūtiet testa ziņu. Pārbaudiet, vai tā parādās <strong>Clients</strong> › <strong>Inbox</strong> zem šīs tērzēšanas konta."
     ]
   }
 }
