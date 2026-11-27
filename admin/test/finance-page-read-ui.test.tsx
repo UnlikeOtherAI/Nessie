@@ -10,6 +10,7 @@ import { parseTeamId } from '@nessie/schemas'
 import { z } from 'zod'
 import { makeMe } from '../e2e/live-entitlements/data'
 import { LedgerDrafts, LedgerSetupForm } from '../src/components/features/finance/general-ledger/LedgerForms'
+import { CashMovementDetail } from '../src/components/features/finance/cash/CashMovementDetail'
 import { LedgerStatementsWorkspace } from '../src/components/features/finance/cash/LedgerStatementsWorkspace'
 import { useFinancePageRead } from '../src/facades/finance-page-read'
 import { useFinanceProposalReview } from '../src/facades/finance-proposals'
@@ -229,6 +230,55 @@ const mountFinanceReaders = (holdTimers = true) => {
     },
   }
 }
+
+test('a saved transaction opens its pending reversal approval', async () => {
+  const ui = mountFinanceReaders()
+  const { context, user } = ui.me
+  const id = '25cbc9d3-58c0-4d02-aad4-95e94660a296'
+  const proposalId = '969a0f60-3890-4418-9922-30eb41294c7e'
+  const accountId = 'e8673b6f-4c30-4b98-bae1-90153a5e3275'
+  const scope = { organizationId: context.organizationId, teamId: context.teamId }
+  const date = '2026-11-26'
+  const command = { action: 'reverseEntry', entryId: id, date, description: 'Correct the recorded debit' }
+  const proposal = { ...scope, id: proposalId, key: proposalId, approverId: user.id,
+    operation: 'finance.cash.reverse_entry', intentHash: 'a'.repeat(64), status: 'pending', receipt: null,
+    expiresAt: '2027-01-01T00:00:00.000Z', review: { command, opening: null, sourceFactsHash: null,
+      supplier: null, category: null, receiptSource: null, movements: [
+        { accountId, accountName: 'Current account', date, money: { currency: 'GBP', amount: '21.35' },
+          role: 'reversal', sourceId: id },
+      ] } }
+  const reads: string[] = []
+  const api = { async get(path: string) {
+    reads.push(path)
+    if (path.startsWith('/api/finance/cash?')) {
+      return { ...scope, area: 'transactions', read: true, write: true, reconcile: false,
+        preferredCurrency: 'GBP', page: 1, total: 1, rows: [], selectedEntry: {
+          id, accountId, account: 'Current account', title: 'Recorded debit', date,
+          amount: '-21.35', currency: 'GBP', kind: 'entry', canReverse: true,
+        } }
+    }
+    if (path === '/api/finance/cash/transactions/' + id + '/classification?attribution=true') {
+      return { ...scope, write: false, entryId: id, money: { currency: 'GBP', amount: '-21.35' },
+        transfer: false, labels: [], current: null, history: [], nextBefore: null }
+    }
+    if (path === '/api/finance/cash/effect-proposals?kind=transaction&id=' + id) return [proposal]
+    if (path === '/api/finance/proposals/' + proposalId) return proposal
+    throw new Error('Unexpected read: ' + path)
+  } } as unknown as ApiClient
+  const button = (label: string) => Array.from(document.querySelectorAll('button'))
+    .find(element => element.textContent?.includes(label))
+  try {
+    await ui.render(false, context.teamId, <MemoryRouter initialEntries={['/finance/live/cash/transactions/' + id]}>
+      <ApiClientProvider client={api}><CashMovementDetail id={id} /></ApiClientProvider>
+    </MemoryRouter>)
+    await ui.waitFor(() => Boolean(button(command.description)))
+    await act(async () => { button(command.description)!.click() })
+    await ui.waitFor(() => Boolean(button('Approve')))
+    assert.ok(reads.includes('/api/finance/proposals/' + proposalId))
+    assert.ok(document.body.textContent?.includes('21.35 GBP'))
+    assert.equal(button('Approve')?.disabled, false)
+  } finally { await ui.close() }
+})
 
 test('a lost proposal response recovers its durable decision without submitting it again', async () => {
   const ui = mountFinanceReaders()
