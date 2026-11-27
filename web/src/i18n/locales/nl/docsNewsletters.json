@@ -19,7 +19,7 @@
     "title": "Voordat je begint",
     "items": [
       "Een teampostbus om vanuit te versturen, gekoppeld onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Antwoorden gaan daarnaartoe terug.",
-      "Een contactlijst. Zie <lists>Contacten en de CRM</lists>.",
+      "Een contactlijst in je geselecteerde team. Zie <lists>Contacten en de CRM</lists>. Controleer of je de ontvangers kunt lezen en vanuit de mailbox kunt verzenden voordat je een campagne plant.",
       "Je postadres onder <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Verzenden</strong>. Het wordt afgedrukt in de voettekst van elke e-mail."
     ]
   },
@@ -135,6 +135,17 @@
       "Druk op <strong>Kies een afbeelding</strong> bij elk blok dat er een heeft. <strong>Jouw afbeeldingen</strong> toont de afbeeldingenmap van het team, waar <strong>Uploaden</strong> een nieuwe toevoegt. <strong>Afbeeldingen van Nessie</strong> zijn stockafbeeldingen die je mag gebruiken, gegroepeerd op <strong>Branche</strong>."
     ]
   },
+  "resume": {
+    "title": "Een gepauzeerde campagne hervatten",
+    "steps": [
+      "Open de campagne onder <strong>Nieuwsbrief</strong> › <strong>Campagnes</strong>. Vraagt je provider om een pauze, dan toont het rapport wanneer Nessie het opnieuw probeert. Moet de mailbox opnieuw worden verbonden, controleer dat dan onder <strong>Admin</strong> › <strong>E-mailadressen</strong>.",
+      "Zegt het rapport dat de oorspronkelijke verzendmachtiging niet meer beschikbaar is, druk dan op <strong>Hervatten</strong>. Je hebt toegang tot de resterende ontvangers en toestemming nodig om vanuit de oorspronkelijke mailbox te verzenden.",
+      "Controleer de e-mail, afzender en resterende ontvangers in <strong>Verzenden hervatten</strong> en druk daarna op <strong>Bevestigen en hervatten</strong>. Verloopt de controle, bevestig dan opnieuw. Mislukt de toegangscontrole, log dan indien nodig opnieuw in, controleer je toegang tot de lijst en mailbox en probeer het opnieuw."
+    ],
+    "after": [
+      "De campagne gaat verder met dezelfde e-mail. E-mails die al zijn verzonden of waarvan de bezorgingsuitslag onbekend is, worden uitgesloten van de nieuwe poging."
+    ]
+  },
   "report": {
     "title": "Zie hoe een campagne het deed",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Meldingen voor nieuwe abonnees ontvangen",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> en zoek <strong>Meldingen voor nieuwe abonnees</strong>.",
+      "Kies onder <strong>Laat het me weten via</strong> <strong>Bericht in Nessie</strong>, <strong>E-mail</strong> of <strong>Breng me niet op de hoogte</strong>. Dit is je voorkeur voor het geselecteerde team. Meldingen tellen mensen mee nadat ze hun adres hebben bevestigd.",
+      "Gebruik <strong>Hoe vaak</strong> om afzonderlijke meldingen of een samenvatting te kiezen. Gebruik voor een bericht in Nessie <strong>Bericht van</strong> om je Personal Assistant of een andere agent met wie je in dit team kunt chatten te kiezen."
+    ],
+    "after": [
+      "Wordt je gekozen agent niet beschikbaar, selecteer dan een beschikbare agent om de berichten te hervatten. E-mailmeldingen wachten op een verbonden teammailbox en worden automatisch hervat zodra er een beschikbaar is."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Gepauzeerd",
-        "meaning": "Je mailprovider heeft om een pauze gevraagd, of de postbus kon niet worden bereikt. De pagina zegt wanneer het weer doorgaat."
+        "meaning": "Het rapport geeft de reden en toont een tijdstip voor opnieuw proberen of de actie die je moet uitvoeren."
       },
       {
         "term": "Weggelaten",

@@ -2,7 +2,14 @@
   "intro": "Wanneer een agent een browser gebruikt — om te boeken, te bestellen, te plaatsen of iets op een website op te zoeken — kun je elke stap in het gesprek volgen, de browser in een eigen venster laten staan terwijl je iets anders doet, en op elk moment de controle overnemen. De agent wacht terwijl jij de controle hebt en gaat verder wanneer je hem teruggeeft.",
   "desktop": {
     "title": "Kelpie gebruiken op je computer",
-    "text": "Laat Nessie open op je Mac of Windows-pc en blijf ingelogd. Als je een agent vraagt om op die computer te browsen, opent Kelpie in een venster van Nessie. Noem op je telefoon de computer bij naam in je bericht of kies hem uit de browserlijst in het gesprek. Op de Mac kun je de browser ook openen via het venstermenu. De ingebouwde Kelpie-browser gebruikt hetzelfde UnlikeOtherAI-account als Nessie."
+    "text": "Laat Nessie op je Mac of Windows-pc open en ingelogd zodat de agent Kelpie daar kan gebruiken. Je kunt de aanvraag vanaf een ander apparaat versturen, ook vanaf je telefoon. Op Mac kun je Kelpie ook openen via Venster → Browser openen."
+  },
+  "computer": {
+    "steps": [
+      "Open in het berichtvak <strong>Een browser kiezen</strong> en druk naast je computer op <strong>Gebruiken</strong>. Controleer de geselecteerde browser voordat je de aanvraag verstuurt. De keuze geldt voor berichten die je in dat gesprek verstuurt.",
+      "Ontbreekt je computer, is die offline of uitgelogd, open dan Nessie of Kelpie daarop en log in met hetzelfde UnlikeOtherAI-account. Open de kiezer opnieuw om te controleren of de computer beschikbaar is. De agent heeft op die computer een klaarstaand tekstmodel nodig om met lokale AI informatie te extraheren.",
+      "Open de kiezer opnieuw en kies een andere computer om van computer te wisselen. <strong>Browserkeuze wissen</strong> verwijdert de selectie voor toekomstige berichten. Gebruik <strong>Activiteit in dit gesprek</strong> om een browseropdracht te controleren of druk op <strong>Stoppen</strong> terwijl die bezig is."
+    ]
   },
   "where": {
     "title": "Waar je het vindt",
@@ -63,6 +70,21 @@
     "alt": "Het browservenster met „Jij hebt de controle” en een knop Teruggeven aan Ada, een groene omlijning rond het venster, en stoel 12A gekozen op de pagina van de luchtvaartmaatschappij.",
     "someone": "Als de regel <strong>Iemand anders heeft de controle</strong> zegt, gebruikt een ander de browser. <strong>Controle overnemen</strong> blijft grijs tot die persoon teruggeeft."
   },
+  "recovery": {
+    "title": "De bediening herstellen wanneer de verbinding wegvalt",
+    "items": [
+      "Stopt de bedieningsverbinding, druk dan op <strong>Opnieuw verbinden</strong>. Controleer de pagina voordat je de laatste klik of tekst opnieuw probeert. Nessie speelt die niet opnieuw af.",
+      "Is de bediening verlopen, druk dan opnieuw op <strong>Besturing overnemen</strong>. Houdt een ander venster van jou de bediening vast, druk dan op <strong>Hier besturing overnemen</strong> om die te verplaatsen."
+    ]
+  },
+  "handoff": {
+    "title": "Inloggen wanneer de agent de browser aan je overdraagt",
+    "steps": [
+      "Kies op de inlogkaart van de agent in de chat <strong>Computer openen</strong>. De <strong>Browser</strong> van de agent opent en vermeldt de sites waarop je moet inloggen.",
+      "Log in op elke getoonde site. Voer wachtwoorden en codes rechtstreeks op de pagina in.",
+      "Kies de knop <strong>Teruggeven aan</strong> met de naam van je agent. Daarmee beantwoord je de kaart zodat de agent kan doorgaan."
+    ]
+  },
   "signIn": {
     "title": "Aanmeldingen en wachtwoorden",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Wat de woorden betekenen",
     "note": "Ada is de naam van de agent.",
     "items": [
-      { "term": "Ada heeft de controle", "meaning": "De agent werkt in de browser. Je kunt meekijken, of de controle overnemen." },
-      { "term": "Jij hebt de controle", "meaning": "Jij gebruikt de browser. De agent wacht tot je teruggeeft." },
-      { "term": "Jij hebt de controle in een ander venster", "meaning": "Je hebt de controle genomen in een ander venster of tabblad. <strong>Hier controle overnemen</strong> zet hem naar dit venster." },
-      { "term": "Iemand anders heeft de controle", "meaning": "Een andere persoon gebruikt de browser. Je kunt meekijken tot die teruggeeft." },
-      { "term": "Niemand heeft de controle", "meaning": "De browser staat open en niemand gebruikt hem." },
-      { "term": "Alleen bekijken", "meaning": "Je kunt deze browser bekijken maar niet gebruiken; alleen de eigenaar ervan kan dat." },
-      { "term": "Browser gesloten", "meaning": "De agent is klaar met de browser. Een eigen venster sluit zichzelf even later vanzelf." }
+      {
+        "term": "Ada heeft de controle",
+        "meaning": "De agent werkt in de browser. Je kunt meekijken, of de controle overnemen."
+      },
+      {
+        "term": "Jij hebt de controle",
+        "meaning": "Jij gebruikt de browser. De agent wacht tot je teruggeeft."
+      },
+      {
+        "term": "Jij hebt de controle in een ander venster",
+        "meaning": "Je hebt de controle genomen in een ander venster of tabblad. <strong>Hier controle overnemen</strong> zet hem naar dit venster."
+      },
+      {
+        "term": "Iemand anders heeft de controle",
+        "meaning": "Een andere persoon gebruikt de browser. Je kunt meekijken tot die teruggeeft."
+      },
+      {
+        "term": "Niemand heeft de controle",
+        "meaning": "De browser staat open en niemand gebruikt hem."
+      },
+      {
+        "term": "Alleen bekijken",
+        "meaning": "Je kunt deze browser bekijken maar niet gebruiken; alleen de eigenaar ervan kan dat."
+      },
+      {
+        "term": "Browser gesloten",
+        "meaning": "De agent is klaar met de browser. Een eigen venster sluit zichzelf even later vanzelf."
+      }
     ]
   },
   "good": {

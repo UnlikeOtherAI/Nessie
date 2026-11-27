@@ -1,5 +1,5 @@
 {
-  "intro": "Mensen toont wie er zit in het team waarin je werkt. Vanaf daar nodig je iemand nieuw uit en volg je uitnodigingen die nog openstaan. Eigenaren en beheerders van de organisatie beheren op dezelfde pagina ook iedereen in de organisatie.",
+  "intro": "Log in bij je team, accepteer een uitnodiging of schakel over naar een ander team waartoe je toegang hebt. Open Mensen om te zien wie in het huidige team zit en geef of verwijder toegang als je het beheert.",
   "figures": {
     "calendar": {
       "alt": "De pagina Agenda met één rij per persoon: bezette blokken, gearceerde tijd buiten werktijden en weg, drie rijen die aangeven waarom er geen agenda wordt getoond, en een groen vrij blok in de eerste rij.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Inloggen bij je team",
+      "steps": [
+        "Open het teamadres dat je organisatie heeft gegeven. Ben je per e-mail uitgenodigd, begin dan met de link in die e-mail.",
+        "Druk waar aangeboden op <strong>Binnenkomen</strong> en volg de inlogstappen. Biedt je organisatie een afzonderlijke inlogoptie, gebruik die dan.",
+        "Word je gevraagd een team te kiezen, selecteer dan het team dat je wilt openen. Biedt je apparaat <strong>Doorgaan in browser</strong>, rond het inloggen daar af."
+      ],
+      "after": [
+        "Kun je het team niet openen, controleer dan of je het account hebt gebruikt dat je organisatie verwacht. Kom je er nog steeds niet in, vraag dan de teambeheerder je toegang te controleren."
+      ]
+    },
+    "switchTeams": {
+      "title": "Van team of account wisselen",
+      "steps": [
+        "Open de naam of afbeelding van het huidige team om <strong>Teams</strong> te openen.",
+        "Selecteer het team dat je wilt. De kiezer kan teams bevatten van andere accounts die op dit apparaat al zijn ingelogd.",
+        "Open je accountmenu en kies <strong>Een ander account toevoegen</strong> om met een ander account in te loggen."
+      ],
+      "after": [
+        "Vraagt Nessie bij het wisselen om extra verificatie, log dan opnieuw in voor dat team. Controleer na het wisselen de teamnaam voordat je Mensen opent of werk deelt."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Een uitnodiging accepteren",
+      "steps": [
+        "Open de uitnodigingsmail en volg de link. Log in met het e-mailadres dat de uitnodiging heeft ontvangen.",
+        "Ben je al met dat account ingelogd, dan kun je ook <strong>Teams</strong> → <strong>Uitnodigingen</strong> openen en naast het team op <strong>Accepteren</strong> drukken.",
+        "Controleer de teamnaam wanneer Nessie het opent."
+      ],
+      "after": [
+        "Is een uitnodiging niet meer geldig, vraag dan degene die je uitnodigde <strong>Openstaande uitnodigingen</strong> te controleren of een nieuwe uitnodiging te sturen."
+      ]
+    },
     "where": {
       "title": "Waar je het vindt",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Druk op een persoon om die te openen.",
-        "Wijzig hun <strong>Rol</strong> of druk op <strong>Uit team verwijderen</strong>. Ze verlaten alleen dit team; hun andere teams veranderen niet."
+        "Kies een <strong>Rol</strong> om die meteen op te slaan, of druk op <strong>Uit team verwijderen</strong> en bevestig. Verwijderen geldt alleen voor dit team."
       ],
       "after": [
         "Je ziet deze bedieningselementen alleen als je de leden van het team mag wijzigen."
@@ -39,11 +72,25 @@
       "steps": [
         "Druk op <strong>Mensen uitnodigen</strong>.",
         "Kies <strong>Uit je organisatie</strong> en zoek op een naam, of kies <strong>Uitnodigen per e-mail</strong> en vul het adres in.",
-        "Kies de persoon of druk op <strong>Uitnodiging versturen</strong>. Iemand die al in je organisatie zit, sluit meteen aan bij het team. Iemand die nieuw is, krijgt een e-mail met een link om lid te worden."
+        "Selecteer een bestaand lid om die aan dit team toe te voegen, of druk op <strong>Uitnodiging verzenden</strong> om een nieuw persoon per e-mail een link om lid te worden te sturen."
       ],
       "after": [
-        "Een uitnodiging blijft staan onder <strong>Openstaande uitnodigingen</strong> tot ze is geaccepteerd. Open haar daar om op <strong>Opnieuw versturen</strong> of <strong>Uitnodiging annuleren</strong> te drukken.",
-        "Een nieuwe persoon heeft een betaalde plek nodig. Zie <billing>Plaatsen en uitnodigingen</billing>."
+        "Open de uitnodiging onder <strong>Openstaande uitnodigingen</strong> om het team en de vervaldatum te controleren wanneer die wordt getoond. Beheer je die uitnodiging, druk dan op <strong>Opnieuw verzenden</strong> of <strong>Uitnodiging annuleren</strong>.",
+        "Vraagt Nessie om betaling of zegt die dat er geen plaatsen beschikbaar zijn, zie dan <billing>Plaatsen en uitnodigingen</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Mensen automatisch toegang tot een team geven",
+      "text": [
+        "Verschijnt onder <strong>Admin</strong> → <strong>Mensen</strong> <strong>Automatische teamtoegang na inloggen</strong>, dan kun je een geverifieerd bedrijfs-e-maildomein gebruiken om mensen bij het inloggen aan teams toe te voegen."
+      ],
+      "steps": [
+        "Druk als organisatiebeheerder op <strong>Domein toevoegen</strong> en voer een domein in dat je organisatie beheert.",
+        "Voeg het TXT-record dat Nessie geeft toe aan je DNS. Druk op <strong>DNS nu controleren</strong> en controleer minstens tien minuten later opnieuw.",
+        "Kies <strong>Teams waaraan mensen worden toegevoegd</strong>. Schakel <strong>Mensen van [domain] automatisch toevoegen</strong> in en bevestig met <strong>Inschakelen en mensen toevoegen</strong>."
+      ],
+      "after": [
+        "Mensen worden lid van de gekozen teams. Bestaande leden die overeenkomen, worden na inschakelen op de achtergrond toegevoegd. Pauzeren van de regel stopt het toevoegen van nieuwe mensen. Mensen die al lid zijn, behouden hun toegang."
       ]
     },
     "organisation": {
@@ -53,11 +100,25 @@
       ],
       "steps": [
         "Open <strong>Iedereen in de organisatie</strong> en druk op een persoon.",
-        "Wijzig hun <strong>Organisatierol</strong> of kies hun teams onder <strong>Teamtoegang</strong>.",
+        "Wijzig hun <strong>Organisatierol</strong> of kies uit de teams die je beheert onder <strong>Teamtoegang</strong>. Elke wijziging wordt meteen opgeslagen.",
         "Druk op <strong>Deactiveren in organisatie</strong> om hun toegang tot elk team te pauzeren. Je kunt ze later weer activeren."
       ],
       "after": [
         "Voor eigenaren en beheerders toont <strong>Openstaande uitnodigingen</strong> de uitnodigingen van elk team in de organisatie, elk met de naam van het team."
+      ]
+    },
+    "accessLevels": {
+      "title": "Het juiste toegangsniveau kiezen",
+      "text": [
+        "Gebruik <strong>Rol</strong> bij <strong>Leden</strong> om de toegang in dit team te wijzigen. Gebruik <strong>Organisatierol</strong> bij <strong>Iedereen in de organisatie</strong> voor verantwoordelijkheden voor de hele organisatie. De beschikbare rollen en acties hangen af van je machtigingen."
+      ],
+      "items": [
+        "<strong>Eigenaar</strong> en <strong>Beheerder</strong> zijn beheerrollen. Eigenaren en beheerders van de organisatie kunnen de organisatie beheren en bij gehoste facturering de betalingen regelen. Een teambeheerrol geldt voor dat team.",
+        "<strong>Lid</strong> is de gewone rol voor iemand die in het team werkt. <strong>Kijker</strong>, waar die wordt aangeboden, geeft beperktere toegang.",
+        "<strong>Organisatiebreed</strong> teams bevatten iedereen in de organisatie, ook toekomstige leden. Hun eigenaren en beheerders komen uit de organisatie, dus Mensen heeft voor dat team geen afzonderlijke ledenlijst."
+      ],
+      "after": [
+        "Schakel over naar het team waartoe het werk behoort voordat je het opent. Binnen dat team hangt wat iemand kan openen nog af van de toegang tot het project, gesprek of andere item."
       ]
     },
     "inactive": {

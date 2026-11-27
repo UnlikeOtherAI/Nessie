@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Twee verschillende dingen",
+    "title": "Waar het model draait",
     "text": [
-      "Die lijken op elkaar in de modellijst, maar ze zijn niet hetzelfde, en het verschil bepaalt waar je gegevens naartoe gaan."
+      "Kies een verbinding op basis van de plek waar je wilt dat het model je aanvragen verwerkt."
     ],
     "terms": [
       {
         "term": "Je eigen AI-abonnement: Codex of Claude Code",
-        "meaning": "Codex of Claude Code is geïnstalleerd en aangemeld op je computer. Nessie Computer geeft het elk verzoek, en het programma stuurt het naar OpenAI of Anthropic onder je eigen abonnement. Het model draait in hun cloud, niet op je computer. Nessie rekent er geen vergoeding voor en gebruikt er geen teamcredits voor."
+        "meaning": "Installeer Codex of Claude Code en log daarop in op je computer. Nessie Computer geeft aanvragen door aan dat programma, dat ze voor je abonnement naar OpenAI of Anthropic stuurt."
       },
       {
         "term": "Een model dat je host: Ollama of een andere modelserver",
-        "meaning": "De gewichten van het model draaien op hardware die je beheert: Ollama, of elke server die de OpenAI chat-API beantwoordt, zoals llama.cpp, LM Studio, vLLM of Strata. Het kan op de computer zelf staan of op een andere machine in je lokale netwerk. Verzoeken gaan van Nessie Computer naar die server en nergens anders heen."
+        "meaning": "Draai Ollama of een OpenAI-compatibele modelserver zoals llama.cpp, LM Studio, vLLM of Strata op je hardware. Nessie Computer stuurt aanvragen rechtstreeks naar die server, op dezelfde machine of op je lokale netwerk."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>AI op de eigen computers van mensen</strong>: of mensen AI op hun eigen computers überhaupt mogen gebruiken. Alleen eigenaars en beheerders van de organisatie.",
-      "Nessie Computer op de computer, het team bovenaan, dan het tabblad <strong>AI</strong>: Claude Code en Codex onder <strong>Op deze computer</strong>, en <strong>Modelservers</strong>.",
+      "Open op Mac en Windows Nessie Computer, kies bovenaan het team en open het tabblad <strong>AI</strong>. Vind Claude Code en Codex onder <strong>Op deze computer</strong> en de servers onder <strong>Modelservers</strong>.",
       "Het tabblad <strong>Instellingen</strong> van de agent › <strong>Model</strong>, onder <strong>Jouw computers</strong>: waar je het kiest.",
       "<strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-inferentieprovider</strong>: de lokale modellen van elke computer, met <strong>Lokale modellen pauzeren</strong> en <strong>Lokale modellen ontkoppelen</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer geïnstalleerd op de computer en toegevoegd aan het team waarin je werkt. Zie <setup>Nessie Computer instellen</setup>.",
       "Voor een abonnement: Codex of Claude Code geïnstalleerd en aangemeld op die computer.",
-      "Voor een gehost model: Ollama of een andere modelserver die draait, met het model dat je wilt geladen. Nessie downloadt of start nooit zelf een model voor je.",
+      "Start voor een model op je hardware Ollama of je modelserver en laad het gewenste model voordat je het adres toevoegt.",
       "Een agent die van jou is. Alleen de eigenaar van de computer kan het AI voor zijn eigen agents kiezen."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Verbindingen controleren</strong> vraagt elke server opnieuw. <strong>Beheren</strong> bij een server wijzigt de naam, het adres of de sleutel, of verwijdert hem.",
-      "Nessie gebruikt de modellen die de server zegt te hebben, met de contextgrootte en beeldondersteuning die hij meldt. Het adres moet een echte modelserver op jouw hardware zijn, geen doorgeefluik naar een cloudservice; Nessie kan het verschil niet zien."
+      "Nessie gebruikt de modellen die de server zegt te hebben, met de contextgrootte en beeldondersteuning die hij meldt. Het adres moet een echte modelserver op jouw hardware zijn, geen doorgeefluik naar een cloudservice; Nessie kan het verschil niet zien.",
+      "Toont <strong>Verbindingen controleren</strong> nog steeds <strong>Offline</strong>, open dan de modelserver en controleer of het adres en de poort kloppen. Controleer voor een server op een andere computer het adres vanaf de machine waarop Nessie Computer draait."
     ],
     "figure": {
       "alt": "Het tabblad AI van Nessie Computer, met het formulier Modelserver open: Naam, Serveradres, Waar hij draait ingesteld op Op deze computer, en een optionele API-sleutel.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Een ChatGPT-abonnement koppelen",
     "text": [
-      "Nessie Computer kan aanmelden bij een ChatGPT-account dat van jou is en het abonnement daarvan gebruiken voor je eigen agents. Het aanmelden en de verzoeken aan OpenAI blijven op je computer. De server van Nessie plant het werk in en ontvangt de antwoorden via de verbinding van de computer."
+      "Biedt je geïnstalleerde Nessie Computer <strong>Een ChatGPT-abonnement toevoegen</strong>, dan kun je een ChatGPT-account dat van jou is verbinden voor je eigen agents. Het inloggen en de aanvragen aan OpenAI blijven op je computer. Gehoste Nessie plant het werk en ontvangt de antwoorden."
     ],
     "steps": [
       "Open Nessie Computer, kies je team en open daarna het tabblad <strong>AI</strong>.",
       "Kies <strong>ChatGPT-abonnement toevoegen</strong>. Geef de verbinding een naam die je herkent, zoals “ChatGPT OR Main” of “Werkaccount”.",
-      "Kies <strong>Aanmelden met ChatGPT</strong>. Nessie Computer tot en met versie 1.0.40 vraagt je eerst een notitie over terminals en codeertools te bevestigen. Latere versies vragen dat niet: een abonnement en die tools werken tegelijk.",
+      "Kies <strong>Inloggen met ChatGPT</strong> en volg eventuele bevestiging die je geïnstalleerde versie toont.",
       "Je browser opent de aanmeldpagina van OpenAI. Kies het account met het abonnement dat je wilt gebruiken en rond het aanmelden af.",
       "Ga terug naar Nessie Computer. Wanneer het abonnement <strong>Aangemeld</strong> toont, open je in Nessie <strong>Jouw instellingen</strong> › <strong>Gekoppelde accounts</strong> › <strong>AI-abonnementen</strong>.",
       "Zoek je benoemde ChatGPT-verbinding en kies daarbij het <strong>Model</strong>. De lijst komt van het account dat op je computer is aangemeld. Sol, Terra of Luna verschijnen bijvoorbeeld alleen als dat account ze aanbiedt."
@@ -208,37 +209,50 @@
   "dictation": {
     "title": "Lokaal dicteren in het Engels",
     "text": [
-      "Open in de native Nessie-app Admin → AI-modellen → Spraak en audio en download het gratis Engelse model. De app toont de downloadgrootte. Spraak wordt zonder gebruikskosten op uw apparaat verwerkt.",
-      "Tik op de microfoon om te dicteren. De download gaat door nadat je het venster sluit, zolang Nessie open is. Op Mac en Windows kunnen andere apps op je computer lokaal dicteren zonder instellen: ze lezen het adres en de toegangssleutel uit een bestand dat alleen jouw account kan openen. Zet delen uit of maak een nieuwe sleutel onder Andere apps in Stem en audio.",
-      "Open dicteren en geschiedenis om op te nemen of opgeslagen tekst te kopiëren. Volg op telefoons de toetsenbordinstellingen. Op Apple-apparaten synchroniseert de geschiedenis via iCloud als dit beschikbaar is; de app toont de status. Verwijderingen synchroniseren ook. Audio wordt nooit gesynchroniseerd.",
-      "Open op Mac en Windows het gebruikersmenu linksonder → Nessie Dictation. Op de Mac kunt u ook Nessie → Tools → Dictation in de menubalk kiezen. De zelfstandige app Nessie Dictation werkt ook zonder account. Open op de computer het dicteervenster via Stem en audio. Doorzoek de geschiedenis en klik op een transcript om het te kopiëren. Open de instellingen in de zijbalk om de sneltoets, het bewaren van de geschiedenis of het delen met andere apps te wijzigen.",
-      "Kies bij het eerste gebruik op een computer voor inschakelen in alle apps met de algemene sneltoets, of alleen in Nessie. Wijzig dit onder Dicteren → Instellingen → Algemeen → Dicteren in alle apps gebruiken. Open op Mac de toegankelijkheidsinstellingen om typen in andere apps toe te staan. Inschakelen start de microfoon niet; toestemming wordt gevraagd bij het opnemen. Deze keuze geldt alleen voor dicteren binnen Nessie. De zelfstandige Nessie Dictation werkt altijd in alle apps en heeft geen schakelaar. Kies Wijzigen, druk op Alt+Shift in Windows of Option+Shift op Mac en laat beide toetsen los om een sneltoets zonder letter op te slaan.",
-      "Om vanaf je telefoon op de computer te typen, open je Instellingen → Telefoon in het dicteervenster en zet je Telefoon als toetsenbord aan. Kies Koppelcode tonen en scan die met Nessie Dictation op een telefoon in hetzelfde netwerk, of voer de zescijferige code in en controleer of de telefoon dezelfde vingerafdruk toont. Elke code werkt één keer, twee minuten lang. Wat je op de telefoon typt, verschijnt in de app die je gebruikt; geef op een Mac de app eerst toestemming onder Toegankelijkheid. Daar verwijder je ook een telefoon.",
-      "Voeg op iOS Nessie Dictation toe via Instellingen → Algemeen → Toetsenbord → Toetsenborden en sta volledige toegang toe voor lokale tekstoverdracht. Neem op in Nessie, ga terug en tik binnen twee minuten op de tekst, ook zonder geschiedenis. Niets wordt automatisch gekopieerd. Typen werkt zonder volledige toegang; wachtwoordvelden gebruiken het Apple-toetsenbord.",
-      "Activeer de toetsenbordmicrofoon vijf minuten in de toetsenbordinstellingen en ga terug naar het tekstveld om te dicteren zonder Nessie telkens te openen. Neem op, voltooi en annuleer op het toetsenbord. Schakel de microfoon op beide schermen uit. Audio tussen dictaten wordt weggegooid; tijdslimiet, onderbrekingen en schermvergrendeling stoppen de microfoon.",
-      "Als de verbinding wegvalt of de app sluit, gaat het downloaden van het model verder waar het stopte zodra Nessie weer open is. De voltooide bestanden worden vóór gebruik gecontroleerd.",
-      "Zet op Android Nessie Dictation aan in de toetsenbordinstellingen van je telefoon en schakel ernaar in een willekeurig tekstveld. Tik op Dicteren, spreek en tik daarna op Stoppen en invoegen: je spraak wordt op de telefoon omgezet en de tekst komt direct in het veld, zonder Nessie te openen. Elk dictaat verschijnt ook in de geschiedenis van de app, tenzij de geschiedenis uitstaat. Toont het toetsenbord Microfoon toestaan of Dicteren instellen, tik daarop om het in de app af te ronden. Wachtwoordvelden tonen geen dicteren of opgeslagen tekst."
+      "Open in de native Nessie-app <strong>Admin</strong> › <strong>AI-modellen</strong> › <strong>Spraak en audio</strong>. Is <strong>Lokale Engelse dicteerfunctie</strong> beschikbaar op je apparaat, download dan het model en geef toegang tot de microfoon wanneer je voor het eerst opneemt. Gebruik de microfoon in een gesprek om te dicteren en controleer de tekst voordat je hem verstuurt.",
+      "Kies op Mac- en Windows-builds met <strong>Nessie Dictation</strong> in het avatarmenu die optie om het dicteervenster te openen. Op Mac kun je ook onder <strong>Nessie</strong> › <strong>Tools</strong> naar <strong>Dicteren</strong> gaan. Gebruik een native app om lokaal dicteren vanuit de browser in te stellen.",
+      "Herkenning draait op je apparaat. Een download gaat door zolang de app open is en wordt hervat wanneer je haar opnieuw opent. De app controleert de bestanden voordat het model beschikbaar wordt."
     ]
   },
   "article": {
-    "caption": "Een Engelse opname wordt een bewerkbaar concept. Dit is een illustratie; deze pagina gebruikt je microfoon niet.",
-    "limits": "Dicteer in het Engels zo lang als je nodig hebt, tot een uur per keer. Je hebt een 64-bits apparaat nodig met minstens 8 GB geheugen en 2 GB vrije opslagruimte. De opname blijft op je apparaat. Zodra je de tekst verstuurt, gelden de normale regels van het gesprek.",
+    "caption": "Een Engelse opname wordt een bewerkbaar concept.",
+    "limits": "Controleer in de app de downloadgrootte en apparaatvereisten. Wat je verstuurt, volgt de gebruikelijke toegangsregels van het gesprek.",
     "guide": "Lokaal dicteren instellen",
     "cta": "Nessie downloaden"
   },
   "phoneKeyboard": {
-    "title": "Toetsenbord voor computer",
+    "title": "Dicteren in een tekstveld op je telefoon",
     "text": [
-      "Open op Android Nessie Dictation → Computer keyboard. Start het toetsenbord, maak het apparaat zichtbaar en keur de koppeling goed in de Bluetooth-instellingen van de computer. Kies die computer hier. Dicteer een voorbeeld, controleer het en kies Type on computer.",
-      "Gebruik de standaard Amerikaanse indeling met Caps Lock uit. Alleen afdrukbare ASCII wordt ondersteund; accenten, emoji en regeleinden worden geweigerd. Cancel stopt het verzenden; Disconnect of het verlaten van de app beëindigt de verbinding. Controleer gedeeltelijke tekst voordat u het opnieuw probeert. Fysiek typen op PC en Mac is nog niet geverifieerd.",
-      "Een iPhone kan geen Bluetooth-toetsenbord zijn, dus typt hij in plaats daarvan via wifi. Open op de computer de dicteerapp van Nessie en start het koppelen van een telefoon. Open op de iPhone Computer keyboard en kies Scan pairing code of Enter code by hand: kies de computer, controleer of de vingerafdruk overeenkomt en typ de 6-cijferige code. Houd de grote toets ingedrukt om te praten, of tik om te beginnen en nogmaals om te stoppen; de tekst gaat rechtstreeks naar de app op de voorgrond van de computer. Forget computer verwijdert de koppeling."
+      "Biedt je geïnstalleerde Nessie-app <strong>Toetsenbord instellen</strong> in Dicteren, download dan eerst het model en geef in Nessie toegang tot de microfoon. Open <strong>Toetsenbord instellen</strong> om het toetsenbord in te schakelen.",
+      "Schakel op Android <strong>Nessie Dictation</strong> in bij de toetsenbordinstellingen van de telefoon en selecteer het in een tekstveld. Tik op <strong>Dicteren</strong>, spreek en tik daarna op <strong>Stoppen en invoegen</strong>. Zie je <strong>Microfoon toestaan</strong> of <strong>Dicteren instellen</strong>, open dat dan om de configuratie in Nessie te voltooien.",
+      "Voeg op iPhone <strong>Nessie Dictation</strong> toe via <strong>Instellingen</strong> › <strong>Algemeen</strong> › <strong>Toetsenbord</strong> › <strong>Toetsenborden</strong> en schakel voor dicteren <strong>Volledige toegang toestaan</strong> in. Selecteer het met de wereldboltoets in een normaal tekstveld. Kies <strong>Dicteren in Nessie</strong>, neem op in Nessie en keer terug om binnen twee minuten op het transcript te tikken zodat het wordt ingevoegd."
     ]
   },
   "dictationAppearance": "Kies op Windows en Mac een thema via Je instellingen → Weergave → Kleuren. Het dicteervenster en de opnamebalk veranderen direct mee, ook als ze openstaan. Als je dicteren opent vanuit Nessie op iOS of Android, gebruikt het ook hetzelfde thema.",
   "dictationLibrary": {
     "title": "Notities, woordenboek en modellen",
+    "items": [
+      "Open op Mac of Windows <strong>Notities</strong> › <strong>Nieuwe notitie</strong> om op te nemen wat de microfoon hoort. Kies <strong>Stoppen en opslaan</strong> en hernoem of kopieer de notitie. Notities blijven op deze computer.",
+      "Open <strong>Woordenboek</strong> en kies <strong>Woord toevoegen</strong>. Voer de spelling van je voorkeur in en, indien nodig, de spellingen die dicteren meestal oplevert. Dicteren en Notities gebruiken die vervangingen op dit apparaat.",
+      "Kies onder <strong>Instellingen</strong> › <strong>Modellen</strong> <strong>Jouw talen</strong> en vergelijk de beoordelingen van de modellen. Een streepje betekent dat er geen meting is. Kies <strong>Downloaden</strong> voor een compatibel model en daarna <strong>Gebruiken</strong>. Telefoons gebruiken het Engelse model."
+    ],
     "text": [
-      "Op de computer bewaart Notes microfoontranscripten: stop de opname en hernoem of kopieer de notitie. Notities blijven op dit apparaat. Dictionary vervangt toegevoegde schrijfwijzen door de gekozen woorden. Selecteer in Settings → Models uw talen, vergelijk gemeten cijfers, download een geschikt model en kies Use. Een streepje betekent dat er geen meting is. De catalogus wordt automatisch bijgewerkt. Telefoons bieden momenteel het Engelse model."
+      "Open op Mac of Windows het dicteervenster. Gebruik deze tools wanneer ze in de zijbalk of onder <strong>Instellingen</strong> verschijnen."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Dicteren in andere desktopapps gebruiken",
+    "steps": [
+      "Kies bij het eerste gebruik <strong>In elke app inschakelen</strong> voor de algemene sneltoets of <strong>Alleen in Nessie</strong>. Wijzig dit later in het dicteervenster onder <strong>Instellingen</strong> › <strong>Algemeen</strong> › <strong>Dicteren in elke app gebruiken</strong>.",
+      "Kies op Mac <strong>Toegankelijkheidsinstellingen openen</strong> en geef Nessie toestemming om in andere apps te typen. Mislukt opnemen, controleer dan de microfoontoegang in je systeeminstellingen.",
+      "Plaats de cursor in de app waarin je wilt typen en gebruik de sneltoets die in de dicteerinstellingen staat. Kies <strong>Wijzigen</strong> en druk op Alt+Shift in Windows of Option+Shift op Mac, en laat beide toetsen los om een sneltoets met alleen modificatietoetsen in te stellen."
+    ],
+    "after": [
+      "Gebruik <strong>Geschiedenis</strong> om een transcript te vinden en te kopiëren. Open <strong>Instellingen</strong> om te wijzigen hoe lang het wordt bewaard. Op ondersteunde Apple-builds toont het geschiedenisscherm of tekst via iCloud wordt gesynchroniseerd. Verwijderingen worden ook gesynchroniseerd. Audio blijft op het apparaat.",
+      "Compatibele lokale apps kunnen op Mac en Windows de dicteerservice gebruiken. Schakel in <strong>Spraak en audio</strong> › <strong>Andere apps</strong> de toegang uit of maak een nieuwe sleutel."
+    ],
+    "text": [
+      "Zie je op Mac of Windows <strong>In elke app inschakelen</strong>, dan kun je dicteren instellen in de app waar je cursor staat."
     ]
   }
 }

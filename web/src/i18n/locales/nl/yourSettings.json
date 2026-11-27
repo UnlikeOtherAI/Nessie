@@ -1,5 +1,5 @@
 {
-  "intro": "Jouw instellingen bevatten wat alleen van jou is: hoe je eruitziet, wat je team van je agenda ziet, de accounts die je hebt gekoppeld en de sleutels die je hebt opgeslagen. Niemand anders kan ze voor je wijzigen.",
+  "intro": "Open Je instellingen om je profiel te wijzigen, de app in te delen en te kiezen hoe Nessie je op de hoogte brengt.",
   "sections": {
     "where": {
       "title": "Waar je het vindt",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profiel</strong> — hoe je eruitziet.",
         "<strong>Gekoppelde accounts</strong> → <strong>E-mail</strong> — je mail- en agenda-accounts, en wat je team van je agenda ziet.",
-        "<strong>Meldingen</strong> — wat je bel en je apparaten bereikt.",
+        "<strong>Uiterlijk</strong> — kleuren, navigatie, tekstgrootte en andere weergave-instellingen.",
+        "<strong>Meldingen</strong> — welke meldingen worden bezorgd en wanneer.",
         "<strong>Beveiliging</strong> → <strong>Toegangssleutels</strong> — sleutels en inloggegevens die voor integraties zijn opgeslagen."
+      ]
+    },
+    "appearance": {
+      "title": "Wijzigen hoe Nessie eruitziet",
+      "items": [
+        "Open <strong>Je instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Kleuren</strong> om een <strong>Thema</strong> voor je account te kiezen.",
+        "Kies onder <strong>Stijlen</strong> je <strong>Tekstgrootte</strong> of <strong>Navigatiestijl</strong>. <strong>Klassiek</strong> toont de gesprekken van een agent naast de chat. <strong>Structuur</strong> toont ze onder de agent in het linkermenu en opent documenten als een structuur.",
+        "Wijzig waar de app dit ondersteunt het <strong>Apppictogram</strong> onder <strong>Stijlen</strong>."
+      ],
+      "after": [
+        "<strong>Agentportretten</strong> toont de portretinstellingen van het team. Eigenaren en beheerders van de organisatie kunnen die voor het team wijzigen."
+      ]
+    },
+    "navigation": {
+      "title": "Navigatie herschikken en projectsnelkoppelingen toevoegen",
+      "steps": [
+        "Open <strong>Je instellingen</strong> → <strong>Uiterlijk</strong> → <strong>Secties</strong>.",
+        "Sleep een sectie om die te verplaatsen of gebruik de bediening om haar omhoog of omlaag te zetten.",
+        "Druk op <strong>Project toevoegen</strong>, kies een project en druk op <strong>Snelkoppeling toevoegen</strong> om het in je navigatie te plaatsen. Gebruik de verwijderbediening naast de snelkoppeling wanneer je die niet meer nodig hebt."
+      ],
+      "after": [
+        "Je volgorde en snelkoppelingen worden voor dit team opgeslagen en volgen je op al je apparaten."
+      ]
+    },
+    "notifications": {
+      "title": "Kiezen welke meldingen je bereiken",
+      "text": [
+        "Open <strong>Je instellingen</strong> → <strong>Meldingen</strong>. Dezelfde bediening staat bij <strong>Profiel</strong>. Wijzigingen worden meteen opgeslagen."
+      ],
+      "items": [
+        "Gebruik onder <strong>Push</strong> <strong>Push ingeschakeld</strong> om de bezorging te regelen. Kies onder <strong>Breng me op de hoogte van</strong> de soorten die je wilt, zoals <strong>Kanaalberichten</strong> of <strong>Vermeldingen</strong>. Schakel <strong>Berichttekst tonen</strong> uit om berichttekst uit pushmeldingen te houden.",
+        "Schakel <strong>Stille uren</strong> in en kies <strong>Start</strong>, <strong>Einde</strong> en <strong>Tijdzone</strong> om de bezorging volgens een schema stil te zetten.",
+        "Gebruik voor een pauze op al je Nessie-apparaten <strong>Focusmodus</strong> → <strong>Afleiding pauzeren</strong>. Hiermee pauzeer je pushmeldingen, appbadges en nadruk op ongelezen totdat je de optie uitschakelt.",
+        "Schakel op een ondersteunde browser <strong>Browsermeldingen</strong> in en sta meldingen toe wanneer de browser erom vraagt. Heb je ze eerder geblokkeerd, wijzig de toestemming dan in je browserinstellingen."
+      ]
+    },
+    "muteConversation": {
+      "title": "Een gesprek dempen of dempen opheffen",
+      "steps": [
+        "Open het gesprek en ga naar <strong>Details</strong> → <strong>Meldingen</strong>.",
+        "Schakel <strong>Dit gesprek dempen</strong> in.",
+        "Ga terug naar de instellingen van het gesprek of open <strong>Je instellingen</strong> → <strong>Meldingen</strong> → <strong>Gedempte gesprekken</strong> en druk ernaast op <strong>Dempen opheffen</strong> om het ongedaan te maken."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Onder <strong>Gekoppelde accounts</strong> → <strong>E-mail</strong> bepaalt <strong>Wat je team van je agenda ziet</strong> hoeveel je teamgenoten van je gekoppelde agenda zien. Het wordt opgeslagen zodra je klikt en geldt voor elk team in de organisatie."
       ],
       "items": [
-        "<strong>Alles</strong> — de titel, tijd en plaats van elke afspraak. Afspraken die je als privé hebt gemarkeerd, verschijnen alleen als bezet.",
+        "<strong>Titels, plaatsen en gasten</strong> — evenementdetails, inclusief gasten.",
+        "<strong>Titels en plaatsen</strong> — evenementdetails zonder gastenlijst. Evenementen die je als privé hebt gemarkeerd, worden alleen als bezet weergegeven.",
         "<strong>Alleen bezet</strong> — wanneer je bezet bent, en niets over wat het is. Hier begint iedereen.",
         "<strong>Niets</strong> — niets van je agenda."
       ],
