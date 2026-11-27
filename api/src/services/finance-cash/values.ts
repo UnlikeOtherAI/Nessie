@@ -5,7 +5,8 @@ import { getFinanceCurrencyPrecision, normalizeFinanceMoney } from '../finance-m
 export class FinanceCashError extends Error {
   constructor(readonly code: 'invalid' | 'not_found' | 'conflict' | 'account_archived' | 'account_has_schedules'
     | 'duplicate_receipt' | 'receipt_line_total' | 'matched_receipt' | 'receipt_currency'
-    | 'closed_period' | 'matched_entry' | 'reversed_entry' | 'receipt_file' | 'receipt_credits',
+    | 'closed_period' | 'matched_entry' | 'reversed_entry' | 'receipt_file' | 'receipt_credits'
+    | 'storage_quota',
     readonly relatedReceiptId?: string) { super(code) }
 }
 export { cashDate, dayString, nextCashDate } from '@nessie/schemas/finance-cash'

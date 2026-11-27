@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery } from '@nessie/schemas/finance-cash'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
@@ -13,10 +13,14 @@ import { importBankSource, importLegacyBankLines } from './bank-import.js'
 import { changeBankStatement, matchCashLine } from './bank-statements.js'
 import { changeCashSchedule } from './schedules.js'
 import { applyCashReceipt, postLegacyReceipt } from './receipts.js'
+import { uploadCashReceipt, type CashReceiptUpload } from './receipt-upload.js'
+import { cashCommandHash, closeCashCommand, openCashCommand } from './command-book.js'
 import { cashDate, FinanceCashError } from './values.js'
 
+type LedgerCommand = Exclude<FinanceCashCommand, CashReceiptUpload>
+
 async function apply(
-  tx: Prisma.TransactionClient, bookId: string, command: FinanceCashCommand, key: string, actorId: string,
+  tx: Prisma.TransactionClient, bookId: string, command: LedgerCommand, key: string, actorId: string,
 ) {
   switch (command.action) {
     case 'account': return (await tx.financeCashAccount.create({ data: {
@@ -29,12 +33,12 @@ async function apply(
     case 'supplier': return (await tx.financeCashSupplier.create({
       data: { bookId, name: command.name, reference: command.reference },
     })).id
-    case 'receipt': case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
+    case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
     case 'matchReceipt': case 'detachReceipt': case 'categoriseReceipt':
       return applyCashReceipt(tx, bookId, command, key, actorId)
     case 'entry':
       if (command.receiptId && command.categoryId) throw new FinanceCashError('invalid')
-      if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command)
+      if (command.receiptId) return postLegacyReceipt(tx, bookId, command.receiptId, command, actorId)
       return postToCashAccount(tx, bookId, command, key, actorId)
     case 'transfer': case 'schedule': return postToCashAccount(tx, bookId, command, key)
     case 'editSchedule': case 'postScheduled': case 'stopSchedule': case 'pauseSchedule': case 'resumeSchedule':
@@ -53,28 +57,26 @@ const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
   'import', 'match', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen', 'statementCorrect',
 ])
 
-export async function saveFinanceCash(
-  db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand,
-) {
+/** An upload stores its original, so it needs the file service. */
+export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, key: string,
+  command: LedgerCommand): Promise<{ key: string; resultId: string }>
+export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, key: string,
+  command: FinanceCashCommand, files: FileService): Promise<{ key: string; resultId: string }>
+export async function saveFinanceCash(db: PrismaClient, actor: AuthorizedActionContext, key: string,
+  command: FinanceCashCommand, files?: FileService) {
+  if (command.action === 'receipt') {
+    if (!files) throw new Error('A receipt upload needs the file service')
+    return uploadCashReceipt(db, files, actor, key, command)
+  }
   const action = bankActions.has(command.action) ? 'link' : 'create'
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
-  const { organizationId, teamId, sponsorUserId: actorId } = access
-  const inputHash = createHash('sha256').update(JSON.stringify(command)).digest('hex')
+  const inputHash = cashCommandHash(command)
   try {
     return await db.$transaction(async tx => {
-      // Also serializes the first write to an empty team's book.
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
-      await access.lockForCommit(tx)
-      await access.consume(tx)
-      const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },
-        update: {}, create: { organizationId, teamId }, select: { id: true } })
-      const existing = await tx.financeCashMutation.findUnique({ where: { bookId_key: { bookId: book.id, key } } })
-      if (existing && (existing.inputHash !== inputHash || existing.actorId !== actorId)) throw new FinanceCashError('conflict')
-      const resultId = existing?.resultId ?? await apply(tx, book.id, command, key, actorId)
-      if (!existing) await tx.financeCashMutation.create({
-        data: { bookId: book.id, key, actorId, inputHash, resultId },
-      })
-      await access.consume(tx)
+      const book = await openCashCommand(tx, access, key, inputHash)
+      const resultId = book.replayed
+        ?? await apply(tx, book.bookId, command, key, access.sponsorUserId)
+      await closeCashCommand(tx, access, book, key, inputHash, resultId)
       return { key, resultId }
     }, { timeout: 30000 })
   } finally { await access.recheckDelivery(db) }

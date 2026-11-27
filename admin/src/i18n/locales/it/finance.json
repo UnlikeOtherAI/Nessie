@@ -329,6 +329,7 @@
       "fromSuggestion": "Suggerimento"
     },
     "receiptFile": "Scegli un file PDF, JPEG o PNG di massimo 5 MiB.",
+    "storageQuota": "Lo spazio di archiviazione del team è pieno, quindi la ricevuta non è stata salvata. Libera spazio o chiedi a un amministratore di aumentare il limite, poi aggiungila di nuovo.",
     "receiptCredits": "Il team non ha più crediti IA, quindi non è stato fatto alcun suggerimento.",
     "receiptHistory": {
       "lines": "Voci modificate",

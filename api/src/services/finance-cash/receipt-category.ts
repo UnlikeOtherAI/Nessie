@@ -13,7 +13,8 @@ export const activeExpenseCategories = (bookId: string) => ({
  * Give an expense one category for its whole amount, or none, keeping its tags.
  * A split across several categories belongs to the transaction's own editor.
  */
-export async function setExpenseCategory(tx: Tx, bookId: string, entryId: string, categoryId: string | null) {
+export async function setExpenseCategory(tx: Tx, bookId: string, entryId: string, categoryId: string | null,
+  actorId: string) {
   const entry = await tx.financeCashEntry.findUnique({ where: { bookId_id: { bookId, id: entryId } },
     select: { amount: true, account: { select: { currency: true } },
       classification: { select: { revision: true, categoryIds: true, tagIds: true } } } })
@@ -22,14 +23,15 @@ export async function setExpenseCategory(tx: Tx, bookId: string, entryId: string
   if (current && current.categoryIds.length > 1) throw new FinanceCashError('conflict')
   const amount = cashAmount(cashCurrency(entry.account.currency), entry.amount)
   await saveClassification(tx, bookId, entryId, { expectedRevision: current?.revision ?? 0,
-    splits: categoryId ? [{ categoryId, amount }] : [], tagIds: current?.tagIds ?? [] })
+    splits: categoryId ? [{ categoryId, amount }] : [], tagIds: current?.tagIds ?? [] }, actorId)
 }
 
 /**
  * Carry a receipt's chosen category onto an expense it now evidences. A category
  * the expense already has stays, and one archived since it was chosen is left off.
  */
-export async function carryReceiptCategory(tx: Tx, bookId: string, entryId: string, categoryId: string | null) {
+export async function carryReceiptCategory(tx: Tx, bookId: string, entryId: string, categoryId: string | null,
+  actorId: string) {
   if (!categoryId || !await tx.financeCashLabel.findFirst({
     where: { ...activeExpenseCategories(bookId), id: categoryId }, select: { id: true },
   })) return
@@ -37,7 +39,7 @@ export async function carryReceiptCategory(tx: Tx, bookId: string, entryId: stri
     where: { bookId_entryId: { bookId, entryId } }, select: { categoryIds: true },
   })
   if (classified?.categoryIds.length) return
-  await setExpenseCategory(tx, bookId, entryId, categoryId)
+  await setExpenseCategory(tx, bookId, entryId, categoryId, actorId)
 }
 
 /** A person's category decision, recorded with whether it was the one suggested for this receipt. */

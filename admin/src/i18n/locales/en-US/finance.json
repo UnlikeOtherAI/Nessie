@@ -329,6 +329,7 @@
       "fromSuggestion": "Suggestion"
     },
     "receiptFile": "Choose a PDF, JPEG or PNG file up to 5 MiB.",
+    "storageQuota": "The team’s storage is full, so the receipt was not saved. Free some space or ask an administrator to raise the limit, then add it again.",
     "receiptCredits": "The team has no AI credits left, so no suggestion was made.",
     "receiptHistory": {
       "lines": "Line items edited",

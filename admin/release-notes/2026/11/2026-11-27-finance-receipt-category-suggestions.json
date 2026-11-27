@@ -6,6 +6,8 @@
     "Accept the suggestion, choose another category or remove it. The choice is applied to the expense when it is recorded or linked, and joins the receipt history.",
     "The receipt shows when the amount or date read from the file differs from what was entered.",
     "A receipt that cannot be read, a missing AI model and a model that cannot read pictures each say so and leave the category to choose by hand.",
-    "A wrong or oversized upload now says to choose a PDF, JPEG or PNG file up to 5 MiB."
+    "A wrong or oversized upload now says to choose a PDF, JPEG or PNG file up to 5 MiB.",
+    "Uploading a file that is already kept now offers Open kept receipt even when the page refreshed its data during the upload.",
+    "New receipt originals count against the team’s storage quota and a full quota says so; photos are stored without location metadata unless the organisation keeps it."
   ]
 }

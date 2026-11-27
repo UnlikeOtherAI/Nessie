@@ -36,6 +36,23 @@ original, prior details and both entries remain available. A voided original
 can be uploaded again with corrected details. Voiding an unposted receipt
 changes its status without creating a ledger entry.
 
+## Originals and storage
+
+An uploaded original is stored through `FileService`, so it counts against the
+team's storage quota and writes the storage usage ledger. The receipt, its
+history, the retry key and the stored file commit together; a refused upload
+keeps nothing and can be sent again with the same key. A full quota answers
+`FINANCE_CASH_STORAGE_QUOTA` (HTTP 413) and the form says so. Re-uploading the
+same file stores nothing new: duplicate detection compares the hash of the
+uploaded bytes. Only the Finance routes serve a receipt's file; the shared
+attachment doors refuse it and it cannot be linked elsewhere.
+
+As for every upload, an organisation that strips image metadata (the default)
+stores a photo without its EXIF and location data. The download is that stored
+copy, checked against its own digest. Receipts saved before this change keep
+their original bytes in the cash book and are read from there; they are not
+copied into file storage and do not count against the quota.
+
 ## Expense category
 
 The receipt's **Expense category** section proposes one of the team's active

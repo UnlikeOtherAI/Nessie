@@ -11165,6 +11165,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  financeCashReceipt FinanceCashReceipt?
   financeRetainedFile FinanceRetainedFile?
   personalAssistantPortrait PersonalAssistantPortrait?
   nativeLegalRecords FinanceNativeLegalRecord[]
@@ -19149,8 +19150,14 @@ model FinanceCashReceipt {
   amount     Decimal @db.Decimal(21, 3)
   filename   String
   mime       String
-  original   Bytes
+  /// Retained bytes of receipts saved before originals moved to FileService; null for newer ones.
+  original   Bytes?
+  /// Digest of the file as the person uploaded it, which duplicate detection compares.
   originalSha256 String @default("") @map("original_sha256") @db.VarChar(64)
+  /// The original in FileService, and the digest of the bytes it stored.
+  attachmentId String? @unique @map("attachment_id") @db.Uuid
+  storedSha256 String? @map("stored_sha256") @db.VarChar(71)
+  attachment Attachment? @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
   receiptNumber String @default("") @map("receipt_number")
   revision   Int @default(1)
   voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)

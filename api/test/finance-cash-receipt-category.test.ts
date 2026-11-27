@@ -34,7 +34,8 @@ test('a suggestion is read once per input and applies only what a person accepts
     assert.equal(suggested.applied, null, 'a suggestion applies nothing')
     assert.equal(suggested.revision, 1)
     const sent = f.stub.requests[0]!
-    assert.ok(sent.includes('data:image/png;base64,' + png.toString('base64')), 'the original picture is sent')
+    assert.ok(sent.includes('data:image/png;base64,' + (await f.stored(receiptId)).toString('base64')),
+      'the stored original is sent')
     assert.ok(![travel, office, sales, receiptId].some(id => sent.includes(id)), 'no record id reaches the model')
     assert.ok(!sent.includes('Sales'))
     assert.ok(!sent.includes('2024-01-15') && !sent.includes('12.50'), 'entered facts cannot be echoed back as read')
@@ -58,6 +59,8 @@ test('a suggestion is read once per input and applies only what a person accepts
     const entryId = (await f.detail(receiptId)).movement!.id
     const carried = await f.classification(entryId)
     assert.deepEqual(carried.current?.splits.map(split => [split.categoryId, split.amount]), [[travel, '-12.50']])
+    const revision = await f.db.financeCashClassificationRevision.findFirstOrThrow({ where: { entryId } })
+    assert.equal(revision.actorId, f.actors.writer.actor.actorId, 'a carried category names who recorded it')
 
     const tag = await f.label({ action: 'create', group: 'tag', name: 'Client visit' })
     assert.equal((await f.post('/api/finance/cash/transactions/' + entryId + '/classification', {

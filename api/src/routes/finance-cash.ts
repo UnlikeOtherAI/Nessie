@@ -42,7 +42,8 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
       const input = parse(FinanceCashRequestSchema, request.body, reply)
       if (!input) return
       try {
-        return FinanceCashResultSchema.parse(await saveFinanceCash(deps.prisma, actor, input.key, input.command))
+        return FinanceCashResultSchema.parse(
+          await saveFinanceCash(deps.prisma, actor, input.key, input.command, deps.fileService))
       } catch (error) {
         if (!(error instanceof FinanceCashError) || error.code !== 'duplicate_receipt' || !error.relatedReceiptId) {
           throw error
@@ -112,7 +113,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
     const params = parse(receiptParams, request.params, reply)
     if (!params) return
     const file = await protect(receiptReadAccess,
-      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id))
+      async () => readCashReceiptOriginal(deps.prisma, bookScope(actor.tenant), params.id, deps.fileService))
     const filename = Buffer.from(file.filename, 'utf8').toString('utf8')
     reply.type(file.mime).header('Content-Disposition', fileContentDisposition('attachment', filename))
       .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')

@@ -83,6 +83,7 @@ export const cashErrorKey = (e: unknown) => {
     if (e.code === 'FINANCE_CASH_RECEIPT_LINE_TOTAL') return 'receiptLineTotal'
     if (e.code === 'FINANCE_CASH_RECEIPT_CURRENCY') return 'receiptCurrency'
     if (e.code === 'FINANCE_CASH_RECEIPT_FILE') return 'receiptFile'
+    if (e.code === 'FINANCE_CASH_STORAGE_QUOTA') return 'storageQuota'
     if (e.code === 'FINANCE_CASH_RECEIPT_CREDITS') return 'receiptCredits'
     if (e.status === 401 || e.status === 403) return 'denied'
     switch (e.code) {

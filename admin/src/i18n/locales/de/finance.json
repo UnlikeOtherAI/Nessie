@@ -329,6 +329,7 @@
       "fromSuggestion": "Vorschlag"
     },
     "receiptFile": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei mit höchstens 5 MiB.",
+    "storageQuota": "Der Speicher des Teams ist voll, daher wurde der Beleg nicht gespeichert. Geben Sie Speicher frei oder bitten Sie einen Administrator, das Limit zu erhöhen, und fügen Sie den Beleg erneut hinzu.",
     "receiptCredits": "Das Team hat keine KI-Credits mehr, daher wurde kein Vorschlag erstellt.",
     "receiptHistory": {
       "lines": "Positionen bearbeitet",
