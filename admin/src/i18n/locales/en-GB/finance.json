@@ -1501,6 +1501,7 @@
     "reopened": "Reopened"
   },
   "payables": {
+    "reviewUpdatedBill": "Review updated bill",
     "actions": "Actions",
     "bills": "Supplier bills",
     "billDetailsLabel": "Supplier bill",

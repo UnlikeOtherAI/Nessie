@@ -1502,6 +1502,7 @@
     "reopened": "Znovu otevřeno"
   },
   "payables": {
+    "reviewUpdatedBill": "Zkontrolovat aktualizovanou fakturu",
     "actions": "Akce",
     "bills": "Přijaté faktury",
     "billDetailsLabel": "Přijatá faktura",
