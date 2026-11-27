@@ -93,7 +93,8 @@ export type FinanceCashReceiptMatchPage = z.infer<typeof FinanceCashReceiptMatch
 const movement = z.object({ id, account: z.string(), date, matched: z.boolean(),
   existing: z.boolean().optional(), locked: z.boolean().optional(),
   reversal: z.object({ id, date }).strict().nullable() }).strict()
-const receiptHistory = <Evidence extends z.ZodType, Fields extends z.ZodRawShape>(evidence: Evidence, fields: Fields) => {
+const receiptHistory = <Evidence extends z.ZodType, Fields extends z.ZodRawShape>(
+  evidence: Evidence, fields: Fields) => {
   const commonEvent = z.object({ ...fields, revision, recordedAt: z.string().datetime() })
   return z.array(z.discriminatedUnion('kind', [
     commonEvent.extend({ kind: z.literal('saved') }).strict(),
