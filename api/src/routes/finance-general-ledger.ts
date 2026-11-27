@@ -66,7 +66,7 @@ export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDep
     if (!query) return
     return ledgerResponse(reply, () => protect([...view, ...generalLedgerSourceAccess(query.kind)], async () =>
       GeneralLedgerSourcePageSchema.parse(await db.$transaction(tx =>
-        readGeneralLedgerSources(tx, scope(actor.tenant), query.kind, query.after), snapshot))))
+        readGeneralLedgerSources(tx, scope(actor.tenant), query.kind, query.after, query), snapshot))))
   }))
   app.get(base + '/sources/:kind/:id/counterparts', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const ref = parse(GeneralLedgerSourceRefSchema, request.params, reply)

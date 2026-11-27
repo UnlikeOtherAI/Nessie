@@ -342,5 +342,11 @@
       "Under <strong>Inkorg</strong> › <strong>Konton</strong> visas dina personliga kanaler bredvid teamkanalerna, markerade med <strong>Endast du</strong>. Öppna en personlig postlådas meny och välj <strong>Öppna postlådans inställningar</strong> för att hantera den.",
       "I postlådans inställningar kan du tillåta en viss agent, överföra ägarskapet till en annan person eller dela postlådan med teamet; se <share>Dela en kanal med ditt team</share>. En ny Gmail-ägare måste logga in."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Huvudbok",
+    "text": [
+      "Öppna <strong>Finance › General ledger</strong> och välj valuta och startdatum. Lägg till konton och bokför ingående balanser på det datumet. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden."
+    ]
   }
 }

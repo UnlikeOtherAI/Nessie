@@ -342,5 +342,11 @@
       "在<strong>收件箱</strong> › <strong>账户</strong>下，你的个人渠道会与团队渠道并列显示，标有<strong>只有你</strong>。打开个人邮箱的菜单并选择<strong>打开邮箱设置</strong>即可管理。",
       "在邮箱设置中，你可以授权特定智能体、将所有权转让给其他人，或与团队共享邮箱；参阅<share>与团队共享渠道</share>。新的 Gmail 所有者必须登录。"
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "总账",
+    "text": [
+      "打开 <strong>Finance › General ledger</strong>，选择记账本位币和起始日期。添加会计科目，并在该日登记期初余额。过账前核查已保存的记录和汇率，按需冲销分录，并关闭已复核的会计期间。"
+    ]
   }
 }

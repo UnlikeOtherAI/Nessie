@@ -342,5 +342,11 @@
       "Pod <strong>Nabiralnik</strong> › <strong>Računi</strong> so vaši osebni kanali prikazani poleg ekipnih, označeni z <strong>Samo vi</strong>. Odprite meni osebnega poštnega predala in izberite <strong>Odpri nastavitve poštnega predala</strong>, da ga upravljate.",
       "V nastavitvah poštnega predala lahko dovolite dostop določenemu agentu, prenesete lastništvo na drugo osebo ali predal delite z ekipo; glejte <share>Deljenje kanala z ekipo</share>. Novi lastnik Gmaila se mora prijaviti."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Glavna knjiga",
+    "text": [
+      "Odprite <strong>Finance › General ledger</strong> ter izberite valuto in začetni datum. Dodajte konte in na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje."
+    ]
   }
 }

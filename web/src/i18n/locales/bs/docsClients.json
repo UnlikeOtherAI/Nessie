@@ -342,5 +342,11 @@
       "U odjeljku Klijenti otvorite <strong>Sanduče</strong> › <strong>Nalozi</strong>. Vaši lični sandučići su pored kanala tima, označeni sa <strong>Samo vi</strong>. Postavke sandučića otvorite iz njegovog menija, izborom <strong>Otvori postavke poštanskog sandučeta</strong>.",
       "U postavkama poštanskog sandučića možete dati pristup određenom agentu, prenijeti vlasništvo na drugu osobu ili podijeliti sanduče s timom; pogledajte <share>Podijelite kanal s timom</share>. Novi vlasnik Gmail naloga mora se prijaviti."
     ]
+  },
+  "financeGeneralLedger": {
+    "title": "Glavna knjiga",
+    "text": [
+      "Otvorite <strong>Finance › General ledger</strong> i odaberite valutu i početni datum. Dodajte račune i unesite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period."
+    ]
   }
 }
