@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nye eksporter inneholder inngående og utgående kontantsaldo for perioden. Reverseringer bruker valutakursen på datoen for den opprinnelige posteringen. Skjæringstidspunktet for fordringer følger rapportens tidssone."],
     "title": "Gjennomgå kontantrapporter og lås en eksport til revisor",
     "steps": [
       "I <strong>Økonomi</strong> finner du <strong>Kontantsaldoer</strong> og velger <strong>Rapporter</strong>. Angi <strong>Fra</strong> og <strong>Til</strong>, velg eventuelt en rapporteringsvaluta, og velg <strong>Bruk periode</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene.",
       "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Regnskapsrapporter",
+    "text": [
+      "Åpne Finans → Rapporter → Regnskapsrapporter og velg en periode. Åpne en konto for å se posteringene bak saldoen. Rapportene og nedlastingene omfatter bokførte posteringer til og med sekvensnummeret som vises."
     ]
   },
   "financeReporting": {

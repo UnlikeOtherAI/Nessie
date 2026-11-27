@@ -29,7 +29,10 @@ export const siteAgentRouteTemplate = (pathname: string): string | null => {
  */
 export const siteAgentOffersRoute = (pathname: string): boolean => siteAgentRouteTemplate(pathname) !== null
 
-/** Live Finance keeps its Help doorway and exposes only its safe section navigation. */
+/**
+ * Live Finance keeps its Help doorway and exposes only its safe section navigation
+ * and the owner of its written-help page function (`FinanceLiveHelp`).
+ */
 export const isPrivateFinanceSiteAgentRoute = (pathname: string): boolean =>
   /^\/finance(?:\/live(?:\/|$)|\/?$)/i.test(pathname)
 
@@ -39,6 +42,8 @@ export const siteAgentPageTitle = (pathname: string, financeTitle: string, remot
 
 export const siteAgentObservationRoots = (pathname: string, roots: readonly Element[]): readonly Element[] => {
   if (!isPrivateFinanceSiteAgentRoute(pathname)) return roots
-  return roots.flatMap((root) => [...root.querySelectorAll('[data-nessie-finance-navigation]')])
+  return roots.flatMap((root) => [
+    ...root.querySelectorAll('[data-nessie-finance-navigation], [data-nessie-finance-help]'),
+  ])
     .filter((root) => !root.closest('[data-nessie-private], [data-nessie-site-agent-ignore]'))
 }

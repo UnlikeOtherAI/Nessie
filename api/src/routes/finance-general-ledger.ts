@@ -14,6 +14,7 @@ import { canReadGeneralLedgerCloseSources, generalLedgerCloseSourceAccess, gener
   readGeneralLedgerCounterparts, readGeneralLedgerSources }
   from '../services/finance-general-ledger/sources.js'
 import { saveGeneralLedger } from '../services/finance-general-ledger/write.js'
+import { registerFinanceGeneralLedgerStatementRoutes } from './finance-general-ledger-statements.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
@@ -37,6 +38,7 @@ async function ledgerResponse<T>(reply: FastifyReply, work: () => Promise<T>) {
 }
 
 export function registerGeneralLedgerRoutes(app: FastifyInstance, deps: RouteDeps) {
+  registerFinanceGeneralLedgerStatementRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   const db = deps.prisma
   const snapshot = { isolationLevel: 'RepeatableRead' as const, timeout: 15000 }

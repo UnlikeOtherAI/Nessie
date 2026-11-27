@@ -12,7 +12,6 @@ import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
-import { FinanceHelpLayout } from '../FinanceHelpLayout'
 import { LedgerAccountForm, LedgerDrafts, LedgerJournalForm, LedgerPeriodForm, LedgerSetupForm,
   type SourceRow, type Workspace } from './LedgerForms'
 import { LedgerProposals } from './LedgerProposals'
@@ -257,7 +256,7 @@ export function GeneralLedgerWorkspace() {
   const openTab = (value: LedgerTab) => {
     if (query.canUse()) void open(value === 'accounts' ? generalLedgerPath : generalLedgerPath + '/' + value)
   }
-  return <LedgerDrafts><FinanceHelpLayout screenId="general-ledger" help={<p>{t('ledger.help')}</p>}>
+  return <LedgerDrafts>
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
       <ScreenHeader title={t('ledger.' + title)} leading={<Icon name="credits" size="lg" />}
         onBack={() => { void open(back) }} />
@@ -295,5 +294,5 @@ export function GeneralLedgerWorkspace() {
           </div>}
       </PageBody>
     </div>
-  </FinanceHelpLayout></LedgerDrafts>
+  </LedgerDrafts>
 }

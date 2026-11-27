@@ -151,10 +151,5 @@
     "denied": "Aktuální oprávnění tuto akci nepovoluje. Původní požadavek zůstává uchován pro obnovení výsledku.",
     "invalid": "Zkontrolujte označená pole. Chybějící skutečnosti lze ponechat nevyplněné.",
     "review": "Před uložením porovnejte zachované změny s aktuální verzí."
-  },
-  "help": {
-    "identity": "Použijte právní údaje firmy, ne profil uživatele nebo název týmu. Neúplné údaje lze uložit. Uložené nastavení nikdy neuděluje oprávnění vystavovat.",
-    "series": "Faktury a opravné doklady používají samostatné řady. První nepoužité číslo zadejte přesně. Vytvoření řady nevystavuje doklad ani znovu nepoužije dřívější číslo.",
-    "recovery": "Při ztrátě odpovědi ponechte původní požadavek. Výsledek lze načíst s aktuálním oprávněním ke čtení nebo zopakovat přesně stejný požadavek s aktuálním oprávněním ke správě. Žádná z akcí nic neposílá zákazníkovi."
   }
 }

@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Uued ekspordid sisaldavad perioodi alg- ja lõppsaldot. Tühistamiskannetes kasutatakse algse kande kuupäeva vahetuskurssi. Nõuete arvestuspiir lähtub aruande ajavööndist."],
     "title": "Vaata kassaaruandeid ja külmuta raamatupidaja eksport",
     "steps": [
       "Jaotises <strong>Rahandus</strong> leidke <strong>Kassasaldod</strong> ja valige <strong>Aruanded</strong>. Määrake <strong>Alates</strong> ja <strong>Kuni</strong>, valige soovi korral aruandlusvaluuta ja valige <strong>Rakenda periood</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele.",
       "Meeskonnale, kellel on salvestatud nõuded, saab enne kassakonto lisamist eksporti külmutada. Vaja on luba kassakirjete vaatamiseks ja loomiseks ning meeskonna nõuete lugemiseks."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Raamatupidamisaruanded",
+    "text": [
+      "Ava Finantsid → Aruanded → Raamatupidamisaruanded ja vali periood. Ava konto, et näha saldo aluseks olevaid kandeid. Aruanded ja allalaaditud failid sisaldavad kirjendatud kandeid kuni kuvatud järjekorranumbrini."
     ]
   },
   "financeReporting": {

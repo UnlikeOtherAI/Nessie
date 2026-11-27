@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Eksportimet e reja përfshijnë gjendjet e parasë në fillim dhe në fund të periudhës. Regjistrimet anulluese përdorin kursin e këmbimit të datës së regjistrimit fillestar. Kufiri për llogaritë e arkëtueshme ndjek zonën orare të raportit."],
     "title": "Shqyrtoni raportet e arkës dhe ngrini eksportin për kontabilistin",
     "steps": [
       "Te <strong>Financat</strong>, gjeni <strong>Bilancet e arkës</strong> dhe zgjidhni <strong>Raportet</strong>. Caktoni <strong>Nga</strong> dhe <strong>Deri</strong>, zgjidhni opsionalisht një monedhë raportimi dhe zgjidhni <strong>Zbato periudhën</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime.",
       "Për një ekip me llogari të arkëtueshme të regjistruara, mund të ngrini një eksport përpara shtimit të një llogarie arke. Ju duhet leje për të parë dhe krijuar regjistrime arke, si dhe për të lexuar llogaritë e arkëtueshme të ekipit."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Pasqyrat kontabël",
+    "text": [
+      "Hap Financat → Raportet → Pasqyrat kontabël dhe zgjidh periudhën. Hap një llogari për të parë regjistrimet që formojnë gjendjen e saj. Raportet dhe skedarët e shkarkuar përfshijnë regjistrimet e kontabilizuara deri te numri i renditjes që shfaqet."
     ]
   },
   "financeReporting": {
