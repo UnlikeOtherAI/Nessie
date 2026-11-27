@@ -5,12 +5,14 @@ import { useLocale } from '../i18n/locale-context'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
 import { DownloadCard } from './docs-card'
+import { GuideSection } from './guide-section'
 
 const repository = 'https://github.com/UnlikeOtherAI/nessie-computer'
 const releases = `${repository}/releases`
 const tags: Record<string, (children: ReactNode) => ReactNode> = {
   development: (children) => <LocalLink to="/docs/development">{children}</LocalLink>,
   localModels: (children) => <LocalLink to="/docs/local-models">{children}</LocalLink>,
+  computers: (children) => <LocalLink to="/docs/executors#find-your-computers">{children}</LocalLink>,
 }
 const Command = ({ children }: { children: string }) => <pre><code>{children}</code></pre>
 
@@ -49,16 +51,19 @@ export const ExecutorSetupPage = () => {
 nessie-computer --help`}</Command>
 
       <h2 id="connect-a-team">{copy.pair.heading}</h2>
-      <p>{copy.pair.intro}</p>
-      <p>{copy.pair.recovery}</p>
+      <p><Rich text={copy.pair.intro} /></p>
+      <ol>{copy.pair.steps.map((step) => <li key={step}><Rich text={step} /></li>)}</ol>
       <Command>nessie-computer add</Command>
-      <p>{copy.pair.permissions}</p>
+      <p><Rich text={copy.pair.desktop} /></p>
+      <p><Rich text={copy.pair.permissions} /></p>
       <Command>{`nessie-computer teams
 nessie-computer access show
 nessie-computer help access`}</Command>
       <p><Rich tags={tags} text={copy.pair.next} /></p>
+      <GuideSection copy={copy.reconnect} id="connection-recovery" tags={tags} />
 
       <h2 id="startup-status-updates">{copy.startupHeading}</h2>
+      <p><Rich text={copy.startup} /></p>
       <Command>{`nessie-computer status
 nessie-computer pause
 nessie-computer resume
