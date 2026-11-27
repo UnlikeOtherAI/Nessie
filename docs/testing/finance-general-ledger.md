@@ -49,6 +49,15 @@ or a period close via `nessie_finance_ledger_propose`. Review these requests in
 address. The shared Finance decision writes the approved effect and its
 receipt in the same transaction. The receipt links to the saved record.
 
+## Shared presentation
+
+The web General Ledger consumes the catalogue form, table and fact models for
+journal fields, source review, journal lines and proposal evidence. The ledger
+adapter still owns signed requests, draft lifetime, navigation and write-time
+checks. A native adapter still needs to bind journal line editing, counterpart
+selection, period-close acknowledgement and proposal decisions to those
+commands. The web history and chart tables still define their columns locally.
+
 ## Focused checks
 
 Run `pnpm exec turbo run test:finance-general-ledger --filter=@nessie/api --concurrency=1`

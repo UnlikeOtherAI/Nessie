@@ -545,6 +545,7 @@
     "test:ui:clients-finance": "node scripts/run-tests.mjs ui test/clients-finance-ui.test.tsx test/finance-client-create-ui.test.tsx",
     "test:finance-drafts": "node scripts/run-tests.mjs unit test/finance-drafts.test.ts",
     "test:finance-page-help": "node scripts/run-tests.mjs unit test/finance-page-help.test.ts test/site-agent-pilot.test.ts",
+    "test:finance-general-ledger": "node scripts/run-tests.mjs unit test/finance-ledger-presentation.test.ts",
     "test:finance-native-policy": "node scripts/run-tests.mjs unit test/finance-native-policy.test.ts",
     "test:ui:finance-native-policy": "node scripts/run-tests.mjs ui test/finance-native-policy-ui.test.tsx",
     "test:ui:finance-drafts": "node scripts/run-tests.mjs ui test/finance-drafts-ui.test.tsx test/finance-draft-evidence-ui.test.tsx test/finance-drafts-validation-ui.test.tsx test/finance-draft-preview-ui.test.tsx",

@@ -1,10 +1,11 @@
 import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { useTranslation } from 'react-i18next'
-import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
-import { GeneralLedgerAccountKindSchema, GeneralLedgerCommandSchema, GeneralLedgerJournalKindSchema,
+import { GeneralLedgerCommandSchema,
   type GeneralLedgerCounterpartsSchema, type GeneralLedgerCommand, type GeneralLedgerReceiptSchema,
   type GeneralLedgerSourcePageSchema, type GeneralLedgerWorkspaceSchema } from '@nessie/schemas/finance-general-ledger'
+import { ledgerCloseEvidence, ledgerJournalForm, ledgerRecordForm, ledgerSubmit } from '../../../../facades/finance-ledger-presentation'
+import type { FinanceField } from '../../../../facades/finance-presentation'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
 import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview, useGeneralLedgerSubmit }
@@ -40,8 +41,6 @@ function useLedgerDraft(key: string) {
   })[0]
 }
 
-const field = (draft: Draft, name: string, fallback = '') => ({ name, defaultValue: draft.fields.get(name) ?? fallback })
-
 function LedgerForm({ canUse, onSaved, read, label, children, draft, ready = true }: FormAuthority & {
   read: (values: FormData) => unknown; label: string; children: ReactNode; draft: Draft; ready?: boolean;
 }) {
@@ -49,6 +48,7 @@ function LedgerForm({ canUse, onSaved, read, label, children, draft, ready = tru
   const submit = useGeneralLedgerSubmit()
   const [state, setState] = useState({ busy: false, error: '' })
   const pending = useRef(false)
+  const model = ledgerSubmit(label, state.busy, ready, state.error, t)
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending.current || !ready || !canUse()) return
@@ -75,38 +75,50 @@ function LedgerForm({ canUse, onSaved, read, label, children, draft, ready = tru
       <legend className="sr-only">{label}</legend>
       {children}
     </fieldset>
-    {state.error && <p role="alert">{t('ledger.errors.' + state.error)}</p>}
-    <button type="submit" className={primary + ' justify-self-start'} disabled={state.busy || !ready}>{label}</button>
+    {model.notice && <p role="alert">{model.notice}</p>}
+    <button type="submit" className={primary + ' justify-self-start'} disabled={model.action.disabled}>{model.action.label}</button>
   </form>
+}
+
+function LedgerRecordField({ field: model, max, onChange, excluded = [], controlled = false }: {
+  field: FinanceField
+  excluded?: readonly string[]
+  controlled?: boolean
+  max?: string
+  onChange?: (value: string) => void
+}) {
+  const props = { name: model.id, required: model.required,
+    ...(controlled ? { value: model.value } : { defaultValue: model.value }) }
+  return <FormField label={model.label} required={model.required} help={model.hint}>
+    {model.control === 'choice' ? <Select {...props}
+      onChange={onChange ? event => onChange(event.target.value) : undefined}>
+      {model.options.map(option => <option key={option.id} value={option.id} disabled={excluded.includes(option.id)}>
+        {option.label}
+      </option>)}
+    </Select> : <Input {...props} type={model.input} inputMode={model.control === 'decimal' ? 'decimal' : undefined}
+      maxLength={model.maxLength} min={model.minDate} max={max}
+      onChange={onChange ? event => onChange(event.target.value) : undefined} />}
+  </FormField>
 }
 
 export function LedgerSetupForm({ today, ...authority }: FormAuthority & { today: string }) {
   const { t } = useTranslation('finance')
   const draft = useLedgerDraft('setup')
-  return <LedgerForm {...authority} draft={draft} label={t('ledger.createBooks')}
+  const model = ledgerRecordForm('setup', { values: draft.fields, today }, t)
+  return <LedgerForm {...authority} draft={draft} label={model.form.submitLabel}
     read={values => ({ action: 'setup', currency: values.get('currency'), opensOn: values.get('opensOn') })}>
-    <FormField label={t('ledger.currency')} required><Select {...field(draft, 'currency')} required>
-      <option value="">{t('ledger.choose')}</option>
-      {FinanceCurrencySchema.options.map(currency => <option key={currency}>{currency}</option>)}
-    </Select></FormField>
-    <FormField label={t('ledger.opensOn')} required>
-      <Input {...field(draft, 'opensOn', today)} type="date" required />
-    </FormField>
+    {model.form.fields.map(field => <LedgerRecordField key={field.id} field={field} />)}
   </LedgerForm>
 }
 
 export function LedgerAccountForm(authority: FormAuthority) {
   const { t } = useTranslation('finance')
   const draft = useLedgerDraft('account')
-  return <LedgerForm {...authority} draft={draft} label={t('ledger.addAccount')}
+  const model = ledgerRecordForm('account', { values: draft.fields }, t)
+  return <LedgerForm {...authority} draft={draft} label={model.form.submitLabel}
     read={values => ({ action: 'account', code: String(values.get('code') ?? '').toUpperCase(),
       name: values.get('name'), kind: values.get('kind') })}>
-    <FormField label={t('ledger.code')} required><Input {...field(draft, 'code')} maxLength={24} required /></FormField>
-    <FormField label={t('ledger.name')} required><Input {...field(draft, 'name')} maxLength={240} required /></FormField>
-    <FormField label={t('ledger.accountKind')} required><Select {...field(draft, 'kind')} required>
-      <option value="">{t('ledger.choose')}</option>
-      {GeneralLedgerAccountKindSchema.options.map(kind => <option key={kind} value={kind}>{t('ledger.' + kind)}</option>)}
-    </Select></FormField>
+    {model.form.fields.map(field => <LedgerRecordField key={field.id} field={field} />)}
   </LedgerForm>
 }
 
@@ -133,63 +145,30 @@ export function LedgerJournalForm({ book, accounts, today, source, aliases = [],
         amount: String(values.get('amount-' + index) ?? '').trim().replace(separator, '.') })),
     }
   }
-  return <LedgerForm {...authority} draft={draft} label={t('ledger.post')} read={read}>
+  const model = ledgerJournalForm({
+    values: draft.fields, lines, accounts, today, opensOn: book.opensOn, currency: book.currency,
+    source, aliases, counterpart, priorPeriod: Boolean(priorPeriod),
+  }, t)
+  return <LedgerForm {...authority} draft={draft} label={model.form.submitLabel} read={read}>
     {source ? <div>
-      <p className="break-words">{source.label} · {source.date} · {source.amount} {source.currency}</p>
-      {source.rate && <p>{t('ledger.rate', { rate: source.rate.value, source: source.rate.source })}</p>}
-      <p>{t('ledger.sourcePostingAmount', { amount: source.postingAmount, currency: book.currency })}</p>
+      {model.sourceEvidence.map((text, index) => <p key={index} className="break-words">{text}</p>)}
     </div> : <div className="grid gap-4 sm:grid-cols-2">
-      <FormField label={t('ledger.journalKind')} required><Select {...field(draft, 'kind', 'manual')} required>
-        {GeneralLedgerJournalKindSchema.options.map(kind => <option key={kind} value={kind}>{t('ledger.' + kind)}</option>)}
-      </Select></FormField>
-      <FormField label={t('ledger.effectiveDate')} required>
-        <Input {...field(draft, 'date', today)} type="date" min={book.opensOn} required />
-      </FormField>
+      {model.header.map(field => <LedgerRecordField key={field.id} field={field} />)}
     </div>}
-    {aliases.length > 0 && <FormField label={t('ledger.samePayment')} help={t('ledger.samePaymentHelp')}>
-      <Select name="alias" value={counterpart} onChange={event => setCounterpart(event.target.value)}>
-        <option value="">{t('ledger.choose')}</option>
-        {aliases.map(item => <option key={item.ref.id} value={item.ref.id} disabled={Boolean(item.journalId)}>
-          {item.journalId ? item.label + ' · ' + t('ledger.posted') : item.label}
-        </option>)}
-        <option value="separate">{t('ledger.keepSeparate')}</option>
-      </Select>
-    </FormField>}
-    {priorPeriod && <>
-      <p>{t('ledger.priorPeriodHelp')}</p>
-      <FormField label={t('ledger.effectiveDate')} required>
-        <Input {...field(draft, 'date', today)} type="date" min={book.opensOn} required />
-      </FormField>
-      <FormField label={t('ledger.priorPeriodReason')} required>
-        <Input {...field(draft, 'priorPeriodReason')} maxLength={240} required />
-      </FormField>
-    </>}
-    {counterpart === 'separate' && <FormField label={t('ledger.reason')} required>
-      <Input {...field(draft, 'distinctReason')} maxLength={240} required />
-    </FormField>}
-    <FormField label={t('ledger.memo')} required>
-      <Input {...field(draft, 'memo', source?.label)} maxLength={240} required />
-    </FormField>
-    {lines.map((index, position) => <fieldset key={index} className="grid min-w-0 gap-2 sm:grid-cols-3">
-      <legend>{t('ledger.line', { number: position + 1 })}</legend>
-      <FormField label={t('ledger.account')} required><Select {...field(draft, 'account-' + index)} required>
-        <option value="">{t('ledger.choose')}</option>
-        {accounts.map(account => <option key={account.id} value={account.id}>{account.code} {account.name}</option>)}
-      </Select></FormField>
-      <FormField label={t('ledger.side')} required>
-        <Select {...field(draft, 'side-' + index, position ? 'credit' : 'debit')} required>
-        <option value="debit">{t('ledger.debit')}</option><option value="credit">{t('ledger.credit')}</option>
-      </Select></FormField>
-      <FormField label={t('ledger.amount', { currency: book.currency })} required>
-        <Input {...field(draft, 'amount-' + index, source?.postingAmount ?? '')} inputMode="decimal" maxLength={22} required />
-      </FormField>
-      {lines.length > 2 && <button type="button" className={secondary + ' justify-self-start'}
-        onClick={() => saveLines(lines.filter(line => line !== index))}>{t('ledger.removeLine')}</button>}
+    {model.alias && <LedgerRecordField field={model.alias} controlled
+      excluded={model.excludedAliases} onChange={setCounterpart} />}
+    {model.form.notice && <p>{model.form.notice}</p>}
+    {model.details.map(field => <LedgerRecordField key={field.id} field={field} />)}
+    {model.lines.map(line => <fieldset key={line.id} className="grid min-w-0 gap-2 sm:grid-cols-3">
+      <legend>{line.title}</legend>
+      {line.fields.map(field => <LedgerRecordField key={field.id} field={field} />)}
+      {line.remove && <button type="button" className={secondary + ' justify-self-start'}
+        onClick={() => saveLines(lines.filter(id => id !== line.id))}>{line.remove.label}</button>}
     </fieldset>)}
-    {lines.length < 100 && <button type="button" className={secondary + ' justify-self-start'} onClick={() => {
+    {model.add && <button type="button" className={secondary + ' justify-self-start'} onClick={() => {
       const index = draft.nextLine++
       saveLines([...lines, index])
-    }}>{t('ledger.addLine')}</button>}
+    }}>{model.add.label}</button>}
   </LedgerForm>
 }
 
@@ -205,37 +184,37 @@ export function LedgerPeriodForm({ action, book, today, journalId, ...authority 
     && closeDate <= today && (!book.closedThrough || closeDate > book.closedThrough)
   const coverage = useGeneralLedgerCloseReview(action === 'close' && dateEligible ? closeDate : undefined)
   const reviewed = coverage.data?.until === closeDate ? coverage.data : undefined
-  const ready = action !== 'close' || Boolean(reviewed && coverage.canUse()
-    && (!reviewed.pending || acknowledged === reviewed.hash))
+  const evidence = reviewed && ledgerCloseEvidence(reviewed, acknowledged, t)
+  const ready = action !== 'close' || Boolean(evidence && coverage.canUse()
+    && (!evidence.acknowledgement || evidence.acknowledgement.checked))
+  const model = ledgerRecordForm(action, { values: draft.fields, opensOn: book.opensOn }, t)
+  const [date, memo] = model.form.fields
   const read = (values: FormData) => ({ action, date: values.get('date'), memo: values.get('memo'),
     ...(action === 'close' ? { expectedThroughSequence: book.throughSequence, expectedSourceCoverage: reviewed?.hash } : { journalId }),
   }) as GeneralLedgerCommand
   return <LedgerForm {...authority} draft={draft} ready={ready}
     canUse={() => authority.canUse() && (action !== 'close' || coverage.canUse())}
-    label={t(action === 'close' ? 'ledger.closePeriod' : 'ledger.reverseJournal')} read={read}>
-    <p>{t(action === 'close' ? 'ledger.closeHelp' : 'ledger.reverseHelp')}</p>
-    <FormField label={t(action === 'close' ? 'ledger.closeThrough' : 'ledger.effectiveDate')} required>
-      <Input {...field(draft, 'date')} type="date" min={book.opensOn} max={action === 'close' ? today : undefined}
-        onChange={event => setCloseDate(event.target.value)} required />
-    </FormField>
+    label={model.form.submitLabel} read={read}>
+    <p>{model.form.context}</p>
+    <LedgerRecordField field={date!} max={action === 'close' ? today : undefined} onChange={setCloseDate} />
     {action === 'close' && dateEligible && <div className="grid justify-items-start gap-2">
-      {reviewed ? <>
-        <p>{t('ledger.closeCoverage', { count: reviewed.pending, from: reviewed.from, until: reviewed.until })}</p>
+      {reviewed && evidence ? <>
+        <p>{evidence.notice}</p>
         <button type="button" className={secondary} onClick={() => {
           if (!coverage.canUse()) return
           void open(generalLedgerPath + '/sources?' + new URLSearchParams({ from: reviewed.from, until: reviewed.until,
             throughSequence: book.throughSequence }))
-        }}>{t('ledger.sources')}</button>
-        {reviewed.pending > 0 && <label className="flex items-start gap-2">
-          <input type="checkbox" checked={acknowledged === reviewed.hash}
+        }}>{evidence.sources.label}</button>
+        {evidence.acknowledgement && <label className="flex items-start gap-2">
+          <input type="checkbox" checked={evidence.acknowledgement.checked}
             onChange={event => setAcknowledged(event.target.checked ? reviewed.hash : undefined)} />
-          {t('ledger.acknowledgeCloseCoverage')}
+          {evidence.acknowledgement.label}
         </label>}
       </> : coverage.error ? <>
         <p role="alert">{t('ledger.errors.' + generalLedgerError(coverage.error))}</p>
         <button type="button" className={secondary} onClick={coverage.refetch}>{t('cash.retry')}</button>
       </> : <p role="status">{t('cash.loading')}</p>}
     </div>}
-    <FormField label={t('ledger.reason')} required><Input {...field(draft, 'memo')} maxLength={240} required /></FormField>
+    <LedgerRecordField field={memo!} />
   </LedgerForm>
 }
