@@ -62,6 +62,9 @@
         "crm": {
           "label": "CRM și canale de comunicare cu clienții"
         },
+        "teamFinance": {
+          "label": "Finanțele echipei"
+        },
         "development": {
           "label": "Dezvoltare software"
         },
@@ -140,6 +143,7 @@
       "title": "Soluții",
       "sales": "Departamentul de vânzări",
       "crm": "CRM și canale de comunicare cu clienții",
+      "teamFinance": "Finanțele echipei",
       "development": "Dezvoltare software",
       "projectManagement": "Managementul proiectelor",
       "localAi": "Modele AI proprii",
