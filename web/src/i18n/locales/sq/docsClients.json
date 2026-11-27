@@ -6,6 +6,7 @@
       "<strong>Demo me regjistrime shembull</strong> është një turne me 547 ekrane me të dhëna fiktive. Në librin e arkës të ekipit regjistroni para që tashmë kanë lëvizur. Edhe një hyrje transferimi regjistron vetëm lëvizjen në librat tuaj."
     ],
     "items": [
+      "<financeClientBalance>Kontrolloni gjendjen e një klienti</financeClientBalance>",
       "<financeAccounts>Shqyrto llogaritë dhe korrigjo transaksionet</financeAccounts>",
       "<financeCategories>Kategorizoni dhe etiketoni transaksionet</financeCategories>",
       "<financeReceipts>Arkivo dhe kontabilizo një dëftesë shpenzimi</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Rakordo një pasqyrë bankare",
     "steps": [
-      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8.",
+      "Hapni <strong>Financat</strong> › <strong>Rakordimi bankar</strong> › <strong>Importo pasqyrën</strong>. Zgjidhni llogarinë, shkruani datën e fundit të pasqyrës dhe gjendjen mbyllëse të bankës, dhe bashkëngjitni CSV-në origjinale UTF-8. Mund ta hapni llogarinë edhe nga <strong>Llogaritë</strong> dhe të zgjidhni <strong>Rakordimi bankar</strong>. E njëjta llogari mbetet e përzgjedhur gjatë importimit dhe kur ktheheni pas.",
       "Përdorni kolonat <code>reference,date,description,amount</code>, datat në formatin <code>YYYY-MM-DD</code> dhe shumat me pikë dhjetore. Përdorni shuma pozitive për para që hyjnë dhe shuma negative për para që dalin.",
       "Zgjidhni <strong>Shqyrto importin</strong> dhe kontrolloni rreshtat e pavlefshëm, të dyfishtë ose në konflikt. Korrigjoni gabimet në CSV dhe riprovoni importin. Hapni një rresht të pa përputhur dhe zgjidhni <strong>Lidh transaksionin</strong> për një regjistrim në të njëjtën llogari me të njëjtën shumë me shenjë.",
       "Zgjidhni <strong>Mbyll pasqyrën</strong> kur të gjitha rreshtat dhe transaksionet deri në datën e fundit janë të lidhura dhe gjendjet përputhen. Për të bërë një korrigjim, përdorni <strong>Rihap pasqyrën</strong> te pasqyra e fundit e mbyllur dhe shkruani një arsye. Mund ta shqyrtoni historikun e saj dhe të shkarkoni origjinalin e ruajtur.",
@@ -137,12 +138,22 @@
       "Për të dërguar me email PDF-in e fiksuar nga përgatitja e numëruar, zgjidhni <strong>Dërgo PDF-in me email</strong> në datën e lëshimit të dokumentit (UTC). Zgjidhni një kutinë postare Mail të ndarë me ekipin dhe kontrolloni marrësin e ruajtur, PDF-in dhe mesazhin. Zgjidhni <strong>Shqyrto email-in</strong>, pastaj <strong>Dërgo email-in</strong>. Nëse rezultati është i paqartë, zgjidhni <strong>Kontrollo statusin e dërgimit</strong>. Pranimi nga serveri i postës regjistron provën e transmetimit. Kthehuni te përgatitja për të konfirmuar lëshimin."
     ]
   },
+  "financeClientBalance": {
+    "title": "Kontrolloni gjendjen e një klienti",
+    "text": [
+      "Hapni <strong>Klientët</strong>, zgjidhni klientin dhe hapni <strong>Financat</strong>.",
+      "<strong>Gjendja e faturave</strong> tregon shumën ende të papaguar në faturat e lëshuara. <strong>Gjendja neto</strong> zbret shumat e disponueshme, ende të pacaktuara, të pagesave të regjistruara dhe të kredive për të njëjtin debitor. Çdo monedhë shfaqet veçmas. Një gjendje neto negative është kredi në favor të klientit. Kur mungojnë të dhënat e nevojshme, gjendja neto nuk mund të shfaqet.",
+      "Një faturë e hapur prej 120 GBP dhe një pagesë e regjistruar e pacaktuar prej 50 GBP për të njëjtin debitor japin një gjendje faturash prej 120 GBP dhe një gjendje neto prej 70 GBP.",
+      "Shumat që kanë kaluar afatin i gjeni te <strong>Afatet kontraktuale të pagesës</strong>. Nëse shumat e regjistruara lejojnë vetëm një ndarje mes pjesës së kundërshtuar dhe asaj të pakundërshtuar, pjesa e pakundërshtuar që ka kaluar afatin shfaqet si e vonuar. Nëse ka disa ndarje të mundshme, ndarja e shumës së mbetur mbetet e papërcaktuar."
+    ]
+  },
   "financePayments": {
     "title": "Aplikoni pagesat dhe ndiqni faturat me mosmarrëveshje",
     "steps": [
       "Te <strong>Financat</strong> › <strong>Arkëtimet dhe rimbursimet e regjistruara</strong>, zgjidhni <strong>Regjistro para të marra</strong> për para që janë marrë tashmë. Shkruani debitorin origjinal, shumën, monedhën dhe datën, dhe identifikoni pasqyrën origjinale ose dëftesën. Shqyrtojeni dhe konfirmoni regjistrimin.",
       "Hapni arkëtimin dhe zgjidhni <strong>Aloko te një faturë</strong>. Zgjidhni faturën e lëshuar dhe shumën. Për të korrigjuar një alokim, zgjidhni <strong>Kundërshto alokimin e plotë</strong>, që krijon një regjistrim kundërshtues, pastaj bëni një alokim të ri nëse nevojitet. Përdorni <strong>Regjistro një rimbursim të vëzhguar</strong> për paratë e kthyera më parë nga shuma e pa aplikuar.",
       "Hapni një faturë të lëshuar te <strong>Faturat</strong>. Zgjidhni <strong>Regjistro mosmarrëveshje</strong> dhe jepni shumën, datën, arsyen dhe burimin. Kur mosmarrëveshja zgjidhet, zgjidhni <strong>Zgjidh mosmarrëveshjen</strong> dhe regjistroni datën, arsyen dhe burimin e zgjidhjes.",
+      "Te <strong>Financat</strong> › <strong>Arkëtimet dhe rimbursimet e regjistruara</strong>, shqyrtoni kërkesat në pritje për të regjistruar para të marra, për të zbatuar një pagesë ose kredi te një faturë, për të anuluar tërësisht një caktim ose për të regjistruar një rimbursim të kryer. Kontrolloni debitorin, shumën dhe datën, pastaj konfirmoni ose refuzoni kërkesën. Nëse regjistrimet kontabël kanë ndryshuar, kërkoni një shqyrtim të ri.",
       "<strong>Orari kontraktual</strong> te <strong>Financat</strong> përdor datat e regjistruara të skadencës, alokimet dhe mosmarrëveshjet për të treguar çfarë është për t'u paguar. Ai shfaq datat dhe shumat e rëna dakord."
     ]
   },

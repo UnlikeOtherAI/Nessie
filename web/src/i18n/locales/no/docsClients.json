@@ -6,6 +6,7 @@
       "<strong>Demo med eksempelposter</strong> er en omvisning på 547 skjermbilder med fiktive data. I teamets kassabok registrerer du penger som allerede er flyttet. Også en overføringspost registrerer bare bevegelsen i dine egne regnskaper."
     ],
     "items": [
+      "<financeClientBalance>Sjekk saldoen til en kunde</financeClientBalance>",
       "<financeAccounts>Gjennomgå kontoer og korriger transaksjoner</financeAccounts>",
       "<financeCategories>Kategoriser og merk transaksjoner</financeCategories>",
       "<financeReceipts>Arkiver og bokfør en utgiftskvittering</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Avstem en kontoutskrift",
     "steps": [
-      "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> › <strong>Importer kontoutskrift</strong>. Velg kontoen, skriv inn sluttdatoen for kontoutskriften og bankens utgående saldo, og legg ved originalfilen i UTF-8 CSV-format.",
+      "Åpne <strong>Økonomi</strong> › <strong>Bankavstemming</strong> › <strong>Importer kontoutskrift</strong>. Velg kontoen, skriv inn sluttdatoen for kontoutskriften og bankens utgående saldo, og legg ved originalfilen i UTF-8 CSV-format. Du kan også åpne kontoen under <strong>Kontoer</strong> og velge <strong>Bankavstemming</strong>. Den samme kontoen forblir valgt under importen og når du går tilbake.",
       "Bruk kolonnene <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløp med desimalpunktum. Bruk positive beløp for innbetalinger og negative beløp for utbetalinger.",
       "Velg <strong>Gjennomgå import</strong> og kontroller ugyldige, dupliserte eller motstridende rader. Rett feilene i CSV-filen og prøv importen på nytt. Åpne en ukoblet linje og velg <strong>Koble transaksjon</strong> for en post på samme konto med samme beløp og fortegn.",
       "Velg <strong>Lukk kontoutskrift</strong> når alle linjer og transaksjoner til og med sluttdatoen er koblet, og saldoene stemmer. For å gjøre en korreksjon bruker du <strong>Gjenåpne kontoutskrift</strong> på den siste lukkede kontoutskriften og skriver inn en årsak. Du kan se historikken og laste ned den lagrede originalen.",
@@ -137,12 +138,22 @@
       "For å sende den fastsatte PDF-en fra den nummererte klargjøringen per e-post, velg <strong>Send PDF på e-post</strong> på dokumentets utstedelsesdato (UTC). Velg en Mail-postkasse som er delt med teamet, og kontroller den lagrede mottakeren, PDF-en og meldingen. Velg <strong>Gjennomgå e-post</strong>, og deretter <strong>Send e-post</strong>. Hvis resultatet er uklart, velg <strong>Sjekk sendingsstatus</strong>. Mail-serverens godkjenning dokumenterer overføringen. Gå tilbake til klargjøringen for å bekrefte utstedelsen."
     ]
   },
+  "financeClientBalance": {
+    "title": "Sjekk saldoen til en kunde",
+    "text": [
+      "Åpne <strong>Kunder</strong>, velg kunden og åpne <strong>Økonomi</strong>.",
+      "<strong>Fakturasaldo</strong> viser beløpet som gjenstår på utstedte fakturaer. <strong>Nettosaldo</strong> trekker fra tilgjengelige, ubrukte beløp på registrerte innbetalinger og kreditnotaer for samme debitor. Hver valuta vises for seg. En negativ nettosaldo er et tilgodebeløp for kunden. Hvis de nødvendige opplysningene mangler, kan nettosaldoen ikke vises.",
+      "En åpen faktura på 120 GBP og en registrert, ikke avregnet innbetaling på 50 GBP for samme debitor gir en fakturasaldo på 120 GBP og en nettosaldo på 70 GBP.",
+      "Se forfalte beløp under <strong>Avtalte forfallsdatoer</strong>. Hvis de registrerte beløpene bare gir én mulig fordeling mellom omtvistet og ubestridt beløp, vises det ubestridte beløpet som forfalt når forfallsdatoen er passert. Hvis flere fordelinger er mulige, er fordelingen av restbeløpet fortsatt uavklart."
+    ]
+  },
   "financePayments": {
     "title": "Fordel betalinger og følg omtvistede fakturaer",
     "steps": [
       "I <strong>Økonomi</strong> › <strong>Registrerte innbetalinger og refusjoner</strong> velger du <strong>Registrer mottatte penger</strong> for penger som allerede er mottatt. Angi opprinnelig debitor, beløp, valuta og dato, og identifiser den opprinnelige kontoutskriften eller kvitteringen. Kontroller og bekreft posteringen.",
       "Åpne kvitteringen og velg <strong>Fordel til en faktura</strong>. Velg den utstedte fakturaen og beløpet. For å korrigere en fordeling velger du <strong>Reverser hele fordelingen</strong> og lager deretter en ny fordeling ved behov. Bruk <strong>Registrer observert refusjon</strong> for penger som tidligere er returnert fra det ikke-fordelte beløpet.",
       "Åpne en utstedt faktura under <strong>Fakturaer</strong>. Velg <strong>Registrer tvist</strong> og angi beløp, dato, årsak og kilde. Når tvisten er avgjort, velger du <strong>Løs tvist</strong> og registrerer datoen, årsaken og kilden for løsningen.",
+      "Under <strong>Økonomi</strong> › <strong>Registrerte innbetalinger og refusjoner</strong> kan du gå gjennom ventende forespørsler om å registrere mottatte penger, knytte en betaling eller kreditnota til en faktura, tilbakeføre en hel tildeling eller registrere en refusjon som allerede er gjort. Kontroller debitor, beløp og dato, og bekreft eller avslå forespørselen. Be om en ny gjennomgang hvis bokføringen er endret.",
       "<strong>Kontraktsplan</strong> under <strong>Økonomi</strong> bruker registrerte forfallsdatoer, fordelinger og tvister for å vise hva som forfaller. Den viser avtalte datoer og beløp."
     ]
   },

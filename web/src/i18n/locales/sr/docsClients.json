@@ -6,6 +6,7 @@
       "<strong>Demo sa primernim zapisima</strong> je obilazak od 547 ekrana sa izmišljenim podacima. U blagajničkoj knjizi tima evidentirate novac koji se već pomerio. Čak i unos prenosa beleži kretanje samo u vašim knjigama."
     ],
     "items": [
+      "<financeClientBalance>Proverite stanje klijenta</financeClientBalance>",
       "<financeAccounts>Pregled računa i ispravljanje transakcija</financeAccounts>",
       "<financeCategories>Kategorizujte i označite transakcije</financeCategories>",
       "<financeReceipts>Dodavanje i knjiženje priznanice za trošak</financeReceipts>",
@@ -70,7 +71,7 @@
   "financeBank": {
     "title": "Usklađivanje bankovnog izvoda",
     "steps": [
-      "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> › <strong>Uvezi izvod</strong>. Izaberite račun, unesite datum završetka izvoda i zatvoreni saldo banke, i priložite originalnu CSV datoteku u kodiranju UTF-8.",
+      "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> › <strong>Uvezi izvod</strong>. Izaberite račun, unesite datum završetka izvoda i zatvoreni saldo banke, i priložite originalnu CSV datoteku u kodiranju UTF-8. Račun možete otvoriti i u odeljku <strong>Računi</strong>, pa izabrati <strong>Bankovno usklađivanje</strong>. Isti račun ostaje izabran tokom uvoza i kada se vratite.",
       "Koristite kolone <code>reference,date,description,amount</code>, datume u formatu <code>YYYY-MM-DD</code> i iznose sa decimalnom tačkom. Koristite pozitivne iznose za priliv novca, a negativne za odliv novca.",
       "Izaberite <strong>Pregledaj uvoz</strong> i proverite neispravne, duplirane ili sukobljene redove. Ispravite greške u CSV datoteci i ponovite uvoz. Otvorite stavku bez poklapanja i izaberite <strong>Poveži transakciju</strong> za unos na istom računu, sa istim iznosom i istim predznakom.",
       "Izaberite <strong>Zatvori izvod</strong> kada su sve stavke i transakcije zaključno sa datumom završetka uparene i kada se saldi slažu. Za ispravku upotrebite <strong>Ponovo otvori izvod</strong> na poslednjem zatvorenom izvodu i unesite razlog. Istoriju možete pregledati i preuzeti zadržani originalni dokument.",
@@ -137,12 +138,22 @@
       "Da biste poslali popravljeni PDF iz numerisane pripreme, izaberite <strong>Pošalji PDF e-poštom</strong> na datumu izdavanja dokumenta (UTC). Izaberite poštansko sanduče Mail koje deli tim i proverite sačuvanog primaoca, PDF i poruku. Izaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, izaberite <strong>Proveri status slanja</strong>. Prihvatanje na poštanskom serveru beleži dokaz o prenosu. Vratite se na pripremu da potvrdite izdavanje."
     ]
   },
+  "financeClientBalance": {
+    "title": "Proverite stanje klijenta",
+    "text": [
+      "Otvorite <strong>Klijenti</strong>, izaberite klijenta pa otvorite <strong>Finansije</strong>.",
+      "<strong>Stanje po fakturama</strong> pokazuje neplaćeni iznos izdatih faktura. <strong>Neto stanje</strong> od njega oduzima raspoložive neraspoređene iznose primljenih uplata i odobrenja za istog dužnika. Svaka valuta se prikazuje zasebno. Negativno neto stanje znači da klijent ima iznos u svoju korist. Ako potrebni podaci nisu dostupni, neto stanje se ne prikazuje.",
+      "Otvorena faktura od 120 GBP i evidentirana neraspoređena uplata od 50 GBP za istog dužnika daju stanje po fakturama od 120 GBP i neto stanje od 70 GBP.",
+      "Iznose kojima je istekao rok plaćanja pogledajte u odeljku <strong>Ugovoreni rokovi dospeća</strong>. Ako evidentirani iznosi dozvoljavaju samo jednu podelu na sporni i nesporni deo, nesporni iznos kojem je istekao rok prikazuje se kao dospeo. Ako je moguće više podela, podela preostalog stanja ostaje neutvrđena."
+    ]
+  },
   "financePayments": {
     "title": "Primenite uplate i pratite sporne fakture",
     "steps": [
       "U odeljku <strong>Finansije</strong> › <strong>Evidentirane uplate i povraćaji</strong> izaberite <strong>Evidentiraj primljen novac</strong> za novac koji je već primljen. Unesite originalnog dužnika, iznos, valutu i datum i navedite originalni izvod ili potvrdu. Pregledajte i potvrdite zapis.",
       "Otvorite potvrdu i izaberite <strong>Dodeli fakturi</strong>. Izaberite izdatu fakturu i iznos. Da biste ispravili dodelu, izaberite <strong>Storniraj celu dodelu</strong>, a zatim po potrebi napravite novu dodelu. Upotrebite <strong>Evidentiraj zabeleženi povraćaj</strong> za ranije vraćen novac iz nedodeljenog iznosa.",
       "Otvorite izdatu fakturu u odeljku <strong>Fakture</strong>. Izaberite <strong>Evidentiraj spor</strong> i unesite iznos, datum, razlog i izvor. Kada se spor reši, izaberite <strong>Reši spor</strong> i evidentirajte datum rešenja, razlog i izvor.",
+      "U odeljku <strong>Finansije</strong> › <strong>Evidentirane uplate i povraćaji</strong> pregledajte zahteve na čekanju za evidentiranje primljenog novca, primenu uplate ili odobrenja na fakturu, potpuno poništavanje raspodele ili evidentiranje već izvršenog povraćaja. Proverite dužnika, iznos i datum, pa potvrdite ili odbijte zahtev. Ako su se knjiženja promenila, zatražite novi pregled.",
       "<strong>Ugovorni raspored</strong> u odeljku <strong>Finansije</strong> koristi evidentirane datume dospeća, dodele i sporove da prikaže šta je dospelo. Prikazuje ugovorene datume i iznose."
     ]
   },
