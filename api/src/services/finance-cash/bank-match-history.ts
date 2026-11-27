@@ -30,7 +30,8 @@ export async function appendBankMatchHistory(tx: Db, input: {
     return [posting.id, { id: posting.id, description: posting.description, date: dayString(posting.bookedOn),
       amount: cashAmount(currency, posting.amount), currency }]
   }))
-  const snapshot = (entryIds: readonly string[]) => FinanceCashBankMatchEntriesSchema.parse(entryIds.map(id => byId.get(id)))
+  const snapshot = (selectedIds: readonly string[]) =>
+    FinanceCashBankMatchEntriesSchema.parse(selectedIds.map(id => byId.get(id)))
   await tx.financeCashBankMatchEvent.create({ data: {
     lineId, key, actorId, previousEntries: snapshot(previousIds), entries: snapshot(nextIds),
   } })
@@ -47,7 +48,8 @@ export async function readBankMatchHistory(tx: Db, lineId: string, page: number)
     tx.financeCashBankMatchEvent.count({ where }),
   ])
   return { total, rows: events.map(({ key, actorId, recordedAt, previousEntries, entries }) => ({
-    key, actorId, at: recordedAt.toISOString(), previousEntries: FinanceCashBankMatchEntriesSchema.parse(previousEntries),
+    key, actorId, at: recordedAt.toISOString(),
+    previousEntries: FinanceCashBankMatchEntriesSchema.parse(previousEntries),
     entries: FinanceCashBankMatchEntriesSchema.parse(entries),
   })) }
 }
