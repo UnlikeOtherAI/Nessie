@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Pangaväljavõtte võrdlemine",
     "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail.",
+      "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail. Võid avada konto ka jaotises <strong>Kontod</strong> ning valida <strong>Pangavõrdlus</strong>. Sama konto jääb valituks nii importimisel kui ka tagasi liikudes.",
       "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
+      "Kui kontol perioodi jooksul liikumisi ei olnud, laadige üles CSV-fail, mis sisaldab ainult eespool nimetatud veerupäiseid. Sisestage avatud perioodi lõppkuupäev, mille kohta pole sellel kontol veel väljavõtet salvestatud. Sisestage eelmise väljavõtte lõppsaldo või esimese väljavõtte puhul konto algsaldo. Valige <strong>Vaata impordi üle</strong> ja seejärel <strong>Impordi väljavõte</strong>.",
       "Valige <strong>Vaata impordi üle</strong> ning kontrollige kehtetuid, kahekordseid või vastuolulisi ridu. Parandage vead CSV-failis ja proovige import uuesti. Avage seostamata rida ning valige <strong>Seosta tehinguga</strong> sama konto kanne, millel on sama märgiga summa.",
+      "Kui üks pangarida hõlmab mitut kannet, näiteks ülekannet ja selle teenustasu, valige sellel real <strong>Ühenda tehingud</strong>. Valige samal kontol ja samas valuutas vähemalt kaks sobivat kannet, mille summad koos märkidega annavad täpselt pangarea summa. Valige <strong>Seosta valitud tehingud</strong> ja kinnitage.",
+      "Avage programmi taotlus vastava väljavõtterea lingilt. Võrrelge jaotisi <strong>Enne</strong> ja <strong>Pärast</strong>, et kontrollida mõjutatud kannete kuupäevi ja summasid. Taotluse kinnitamiseks valige selles <strong>Seosta valitud tehingud</strong>.",
       "Valige <strong>Sulge väljavõte</strong>, kui kõik read ja lõppkuupäevani tehtud tehingud on seostatud ning saldod ühtivad. Parandamiseks kasutage viimase suletud väljavõtte juures nuppu <strong>Ava väljavõte uuesti</strong> ja sisestage põhjus. Saate vaadata selle ajalugu ja laadida alles jäänud originaali alla.",
-      "Ava väljavõtte rida ja vaata vastendamise ajaloost tehinguid enne ja pärast muudatust, kasutaja ID-d ning muudatuse aega."
+      "Ava väljavõtte rida ja vaata vastendamise ajaloost tehinguid enne ja pärast muudatust, kasutaja ID-d ning muudatuse aega.",
+      "Ava ühendatud programmi saadetud ettepaneku link. Kontrolli pangaväljavõtte ridu või saldosid ja seejärel kinnita muudatus või lükka see tagasi."
     ]
   },
   "financeTemplates": {

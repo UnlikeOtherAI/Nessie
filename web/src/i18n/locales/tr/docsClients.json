@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Bir banka ekstresinin mutabakatını yapın",
     "steps": [
-      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin.",
+      "<strong>Finans</strong> › <strong>Banka mutabakatı</strong> › <strong>Ekstre içe aktar</strong> bölümünü açın. Hesabı seçin, ekstrenin bitiş tarihini ve bankanın kapanış bakiyesini girin, ardından özgün UTF-8 CSV dosyasını ekleyin. Hesabı <strong>Hesaplar</strong> bölümünde açıp <strong>Banka mutabakatı</strong> seçeneğini de kullanabilirsiniz. İçe aktarma sırasında ve geri döndüğünüzde aynı hesap seçili kalır.",
       "<code>reference,date,description,amount</code> sütunlarını kullanın, tarihleri <code>YYYY-MM-DD</code> biçiminde yazın ve tutarları ondalık nokta ile girin. Giren para için pozitif, çıkan para için negatif tutarlar kullanın.",
+      "Hesapta hareket olmayan bir dönemi kaydetmek için yalnızca yukarıdaki sütun başlıklarını içeren bir CSV dosyası yükleyin. Açık dönem içinde, bu hesap için henüz ekstre kaydedilmemiş bir bitiş tarihi girin. Önceki ekstrenin kapanış bakiyesini, ilk ekstre içinse hesabın açılış bakiyesini girin. Önce <strong>İçe aktarımı gözden geçir</strong>, ardından <strong>Ekstre içe aktar</strong> seçeneğini seçin.",
       "<strong>İçe aktarımı gözden geçir</strong> seçeneğini seçin ve geçersiz, yinelenen veya çakışan satırları kontrol edin. CSV dosyasındaki hataları düzeltin ve içe aktarmayı yeniden deneyin. Eşleşmeyen bir satırı açın ve aynı hesaptaki, aynı işaretli tutara sahip bir kayıt için <strong>İşlemi eşleştir</strong> seçeneğini seçin.",
+      "Tek bir ekstre satırı havale ve işlem ücreti gibi birden fazla kayıt içeriyorsa o satırda <strong>İşlemleri birleştir</strong> seçeneğini seçin. Aynı hesap ve para biriminde, artı veya eksi işaretleriyle toplandığında satırdaki tutara tam olarak eşit olan en az iki uygun kayıt seçin. <strong>Seçilen işlemleri eşleştir</strong> seçeneğini seçip onaylayın.",
+      "Programın isteğini ilgili ekstre satırının bağlantısından açın. Etkilenen kayıtların tarih ve tutarlarını kontrol etmek için <strong>Önce</strong> ile <strong>Sonra</strong> bölümlerini karşılaştırın. İsteği onaylamak için istekteki <strong>Seçilen işlemleri eşleştir</strong> seçeneğini seçin.",
       "Bitiş tarihine kadar tüm satırlar ve işlemler eşleşip bakiyeler uyuştuğunda <strong>Ekstreyi kapat</strong> seçeneğini seçin. Düzeltme yapmak için en son kapatılmış ekstrede <strong>Ekstreyi yeniden aç</strong> seçeneğini kullanın ve bir neden girin. Geçmişini inceleyebilir ve saklanan özgün dosyayı indirebilirsiniz.",
-      "Ekstre satırını açın. Eşleştirme geçmişinde değişiklikten önceki ve sonraki işlemleri, kullanıcı kimliğini ve değişiklik zamanını inceleyin."
+      "Ekstre satırını açın. Eşleştirme geçmişinde değişiklikten önceki ve sonraki işlemleri, kullanıcı kimliğini ve değişiklik zamanını inceleyin.",
+      "Bağlı programın gönderdiği öneri bağlantısını açın. Banka ekstresi satırlarını veya bakiyeleri kontrol edin, ardından değişikliği onaylayın ya da reddedin."
     ]
   },
   "financeTemplates": {

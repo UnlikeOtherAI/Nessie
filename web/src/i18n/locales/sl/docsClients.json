@@ -69,11 +69,15 @@
   "financeBank": {
     "title": "Uskladitev bančnega izpiska",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV.",
+      "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV. Račun lahko odprete tudi v razdelku <strong>Računi</strong> in izberete <strong>Uskladitev z banko</strong>. Isti račun ostane izbran med uvozom in ko se vrnete.",
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
+      "Za obdobje brez prometa na računu naložite datoteko CSV, ki vsebuje samo zgoraj navedene naslove stolpcev. Vnesite končni datum v odprtem obdobju, za katerega še ni shranjenega izpiska za ta račun. Vnesite končno stanje prejšnjega izpiska ali začetno stanje računa, če je to prvi izpisek. Izberite <strong>Preglej uvoz</strong> in nato <strong>Uvozi izpisek</strong>.",
       "Izberite <strong>Preglej uvoz</strong> in preverite neveljavne, podvojene ali nasprotujoče si vrstice. Napake v datoteki CSV popravite in uvoz ponovite. Odprite nepovezano postavko in izberite <strong>Poveži transakcijo</strong> za vnos na istem računu z enakim predznačenim zneskom.",
+      "Če ena vrstica izpiska zajema več vnosov, na primer nakazilo in pripadajočo provizijo, v tej vrstici izberite <strong>Združi transakcije</strong>. Izberite vsaj dva ustrezna vnosa na istem računu in v isti valuti, katerih zneski s predznakom seštejejo natančno v znesek vrstice. Izberite <strong>Poveži izbrane transakcije</strong> in potrdite.",
+      "Odprite zahtevo programa prek povezave do zadevne vrstice izpiska. Primerjajte <strong>Pred spremembo</strong> in <strong>Po spremembi</strong>, da preverite datume in zneske zadevnih vnosov. Za potrditev zahteve v njej izberite <strong>Poveži izbrane transakcije</strong>.",
       "Izberite <strong>Zaključi izpisek</strong>, ko so vse postavke in transakcije do datuma konca povezane ter se stanji ujemata. Za popravek uporabite <strong>Ponovno odpri izpisek</strong> pri zadnjem zaključenem izpisku in navedite razlog. Zgodovino si lahko ogledate in prenesete ohranjeni izvirnik.",
-      "Odprite vrstico izpiska in v zgodovini povezovanja preverite transakcije pred spremembo in po njej, ID uporabnika ter čas spremembe."
+      "Odprite vrstico izpiska in v zgodovini povezovanja preverite transakcije pred spremembo in po njej, ID uporabnika ter čas spremembe.",
+      "Odprite povezavo do predloga iz povezanega programa. Preverite postavke izpiska ali stanja, nato spremembo odobrite ali zavrnite."
     ]
   },
   "financeTemplates": {
