@@ -18,7 +18,7 @@ export const financeProposalStatusKey = {
 
 /** The owning Finance record supplies its strict review schema and record match. */
 export function useFinanceProposalReview<T extends Proposal>({
-  key, listPath, proposalId, schema, matches, onCompleted,
+  key, listPath, proposalId, schema, matches, onCompleted, submitDecision,
 }: {
   key: readonly unknown[]
   listPath: string
@@ -26,6 +26,7 @@ export function useFinanceProposalReview<T extends Proposal>({
   schema: z.ZodType<T>
   matches: (row: T) => boolean
   onCompleted: (row: T) => void
+  submitDecision?: (row: T, decision: 'approved' | 'declined') => Promise<unknown>
 }) {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
@@ -62,8 +63,9 @@ export function useFinanceProposalReview<T extends Proposal>({
     client.setQueryData<Attempt>(attemptKey, { id: row.id, phase: 'sending' })
     setFailure(undefined)
     try {
-      const result = await runInAdmittedTeamContent(scope, async () => schema.parse(
-        await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash,
+      const result = await runInAdmittedTeamContent(scope, async () => schema.parse(submitDecision
+        ? await submitDecision(row, decision)
+        : await api.post(`${path}${row.id}/decision`, { decision, intentHash: row.intentHash,
           ...(declaration === undefined ? {} : { declaration }) })))
       if (!accepted(result) || result.id !== row.id) throw new Error('Proposal scope mismatch')
     } catch (error) {

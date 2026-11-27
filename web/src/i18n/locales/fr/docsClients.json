@@ -3,7 +3,8 @@
     "title": "Gérer les finances de l’équipe",
     "text": [
       "Sélectionnez votre équipe et ouvrez <strong>Finances</strong> dans la navigation principale. Chaque équipe dispose de ses propres données. Vos droits dans cette équipe déterminent ce que vous pouvez consulter et modifier.",
-      "La <strong>Démo avec des exemples</strong> est une visite de 547 écrans avec des données fictives. Dans le livre de trésorerie de l’équipe, vous enregistrez les mouvements d’argent déjà effectués. Même une écriture de virement n’enregistre que le mouvement dans vos livres."
+      "La <strong>Démo avec des exemples</strong> est une visite de 547 écrans avec des données fictives. Dans le livre de trésorerie de l’équipe, vous enregistrez les mouvements d’argent déjà effectués. Même une écriture de virement n’enregistre que le mouvement dans vos livres.",
+      "Si un programme connecté demande un changement de responsabilité pour les livres dans Xero, ouvrez <strong>Applications</strong> › <strong>Xero</strong> › <strong>Vue d’ensemble</strong>. Sélectionnez la connexion d’équipe et vérifiez l’organisation Xero, puis confirmez ou refusez la demande. La finance de Nessie fonctionne sans Xero."
     ],
     "items": [
       "<financeClientBalance>Vérifier le solde d’un client</financeClientBalance>",

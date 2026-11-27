@@ -3,7 +3,8 @@
     "title": "Vinna með fjármál teymisins",
     "text": [
       "Veljið teymi og opnið <strong>Fjármál</strong> í aðalvalmyndinni. Hvert teymi hefur sínar eigin skrár. Aðgangur ykkar í teyminu ákvarðar hvað þið getið séð og breytt.",
-      "<strong>Kynning með dæmagögnum</strong> er 547 skjáa leiðsögn með tilbúnum gögnum. Í sjóðbók teymisins skráið þið peninga sem þegar hafa hreyfst. Jafnvel færsla vegna millifærslu skráir aðeins hreyfinguna í bókhaldi ykkar."
+      "<strong>Kynning með dæmagögnum</strong> er 547 skjáa leiðsögn með tilbúnum gögnum. Í sjóðbók teymisins skráið þið peninga sem þegar hafa hreyfst. Jafnvel færsla vegna millifærslu skráir aðeins hreyfinguna í bókhaldi ykkar.",
+      "Ef tengt forrit biður um breytingu á eignarhaldi bókhalds í Xero skaltu opna <strong>Forrit</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong>. Veldu tengingu teymisins, athugaðu Xero-fyrirtækið og staðfestu eða hafnaðu beiðninni. Fjármál í Nessie virka án Xero."
     ],
     "items": [
       "<financeClientBalance>Athugaðu stöðu viðskiptavinar</financeClientBalance>",

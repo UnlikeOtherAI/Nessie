@@ -12,6 +12,7 @@ import type { AgentAccessScope } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, type HumanAuthorityAdmission, type HumanAuthorityScope } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, FinanceDraftContentSchema } from '@nessie/schemas'
+import { seedPairedBooks } from '../finance-books-paired-fixture.js'
 import { nativeReadFixture } from '../finance-native-read.fixture.js'
 import { nativeReadCommercialContent } from '../finance-native-read-evidence.fixture.js'
 import { finalizeFixtureInvoice, ticketStatement } from '../finance-native-custody.fixture.js'
@@ -24,6 +25,7 @@ import { createRequestHelpers } from '../../src/lib/request-helpers.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { requireSuperAdmin } from '../../src/lib/super-admin.js'
 import { sendApiError } from '../../src/lib/api.js'
+import { registerFinanceBooksRoutes } from '../../src/routes/finance-books.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
 import { registerPolicyRoutes } from '../../src/routes/policy.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
@@ -78,6 +80,7 @@ type FinanceMcpFixtureOptions = {
   port?: number
   browserOrigin?: string
   cashOnly?: boolean
+  withBooks?: boolean
   withSuccessor?: boolean
   localMailbox?: boolean
 }
@@ -144,6 +147,17 @@ const openCompanion = async (options: CompanionOptions, after: Cleanup,
   if (options.documentsOnly) await allow(sibling.id, 'finance_draft', 'view')
   for (const resourceType of siblingGrants)
     for (const action of grants[resourceType]) await allow(sibling.id, resourceType, action)
+
+  const books = options.withBooks
+    ? await seedPairedBooks(prisma, org.id, team.id, userId, f.serviceDeps.encryptionKeyRing) : undefined
+  if (books) {
+    for (const teamId of [team.id, sibling.id]) {
+      for (const action of ['view', 'admin'] as const) await createPolicyRule(prisma, {
+        organizationId: org.id, scope: 'team', scopeId: teamId, resourceType: 'finance_books', action,
+        effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
+      })
+    }
+  }
 
   // The sibling team is a second selected team with its own captured sign-in.
   const siblingSource = AuthorizedActionContextSchema.parse({ actor: actor.actor,
@@ -238,6 +252,7 @@ const openCompanion = async (options: CompanionOptions, after: Cleanup,
     if (options.browserOrigin) registerFinanceJourneyBrowser(server, f, session, port)
     registerFinanceCashRoutes(server, deps, () => reviewed.settlements, () => reviewed.lifecycle,
       () => reviewed.delivery, () => reviewed.association)
+    if (books) registerFinanceBooksRoutes(server, deps, books.service)
     if (options.withSuccessor) registerPolicyRoutes(server, deps)
     registerFinanceClientRoutes(server, deps, f.service)
     registerFinanceDraftRoutes(server, deps, drafts)
@@ -356,7 +371,7 @@ const openCompanion = async (options: CompanionOptions, after: Cleanup,
     }
   }
 
-  return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
+  return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id, books,
     siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, cashFixture,
     restartApi, recoveryPerson, ledgerId: native.ledgerId,
     get invoiceId() { return seededDocuments().invoiceId },

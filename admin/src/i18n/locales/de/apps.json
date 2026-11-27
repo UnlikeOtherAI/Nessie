@@ -709,6 +709,16 @@
     "failed": "Der Zugriff konnte nicht gespeichert werden."
   },
   "books": {
+    "requests": "Anfragen zur Buchführungsverantwortung",
+    "reviewRequest": "Anfrage prüfen",
+    "requestDeclare": "Verantwortung für diese Bücher erklären",
+    "requestRetire": "Verantwortung für diese Bücher beenden",
+    "requestStatus": {
+      "completed": "Abgeschlossen",
+      "declined": "Abgelehnt",
+      "cancelled": "Storniert",
+      "expired": "Abgelaufen"
+    },
     "title": "Eigentum an der Buchhaltung",
     "explanation": "Reservieren Sie diese Xero-Buchhaltung für die Verkaufsdaten des ausgewählten Teams.",
     "connectFirst": "Verbinden Sie ein Xero-Konto und kehren Sie dann hierher zurück, um dessen Buchhaltung zu prüfen.",

@@ -1,12 +1,14 @@
 import type { Prisma, PrismaClient, FinanceBooksBinding as Binding } from '@prisma/client'
 import { FinanceBooksConfigureSchema, FinanceBooksRetireSchema, type AuthorizedActionContext,
   type FinanceBooksSetup, type FinanceBooksConfigure, type FinanceBooksRetire,
-  type FinanceBooksBinding, type FinanceBooksMutation, type FinanceBooksPreparation } from '@nessie/schemas'
+  type FinanceBooksBinding, type FinanceBooksMutation, type FinanceBooksPreparation,
+  type FinanceBooksOwnershipReceipt } from '@nessie/schemas'
 import type { SecretResolver } from '@nessie/mcp-manage'
 import type { XeroHttpOptions } from '@nessie/xero-connect'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 import { booksFailure } from './errors.js'
 import { canAdminBooks, prepareBooksAuthority, requireBooksAccess } from './access.js'
-import { booksHash, currentBooksConnection, observeBooks, sameBooksConnection,
+import { currentBooksConnection, observeBooks, sameBooksConnection,
   type BooksObservation } from './source.js'
 
 const present = (row: Binding): FinanceBooksBinding => ({ generationId: row.id, connectionId: row.connectionId,
@@ -14,6 +16,11 @@ const present = (row: Binding): FinanceBooksBinding => ({ generationId: row.id, 
   retiredAt: row.retiredAt?.toISOString() ?? null })
 const result = (row: Binding, replayed: boolean): FinanceBooksMutation =>
   ({ binding: present(row), replayed, financialReadEnabled: false })
+type BooksApproval = FinanceProposalCommit<FinanceBooksOwnershipReceipt>
+const approvalReceipt = (row: Binding): FinanceBooksOwnershipReceipt => ({
+  generationId: row.id, connectionId: row.connectionId, acceptedAt: row.acceptedAt.toISOString(),
+  retiredAt: row.retiredAt?.toISOString() ?? null, financialReadEnabled: false,
+})
 const subject = (actor: AuthorizedActionContext) => actor.actionContext.uoaIdentity?.subject ?? null
 const scope = (actor: AuthorizedActionContext, connectionId: string) =>
   ({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!, connectionId })
@@ -66,6 +73,19 @@ export const createFinanceBooksService = (deps: { prisma: PrismaClient; secretRe
     const current = await currentBooksConnection(db, actor, connectionId)
     return observeBooks(current, deps.secretResolver, deps.xeroHttp)
   }
+  const reviewed = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext, connectionId: string,
+    preparationId: string, expectedGenerationId: string | null, observation: BooksObservation) => {
+    const preparation = await tx.financeBooksPreparation.findFirst({ where: { id: preparationId,
+      ...scope(actor, connectionId), actorId: actor.actor.actorId, actorSubject: subject(actor) } })
+    if (!preparation) return booksFailure(404, 'preparation_missing')
+    if (preparation.expiresAt.getTime() <= Date.now()) return booksFailure(409, 'preparation_expired')
+    if (preparation.connectionVersion !== observation.source.instance.financeBooksVersion
+      || preparation.nativeBooksId !== observation.books.id
+      || preparation.sourceIdentity !== observation.sourceIdentity
+      || preparation.credentialHash !== observation.credentialHash) return booksFailure(409, 'binding_changed')
+    if (preparation.expectedGenerationId !== expectedGenerationId) return booksFailure(409, 'generation_conflict')
+    return preparation
+  }
   const synchronize = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
     connectionId: string, observation: BooksObservation) => {
     let row = await latest(tx, actor, connectionId)
@@ -116,7 +136,8 @@ export const createFinanceBooksService = (deps: { prisma: PrismaClient; secretRe
           setup: current } satisfies FinanceBooksPreparation
       })
     }),
-    configure: (source: AuthorizedActionContext, connectionId: string, input: FinanceBooksConfigure) =>
+    configure: (source: AuthorizedActionContext, connectionId: string, input: FinanceBooksConfigure,
+      approval?: BooksApproval) =>
       authorized(source, connectionId, true, async actor => {
         input = FinanceBooksConfigureSchema.parse(input)
         const observation = await observed(actor, connectionId)
@@ -133,45 +154,58 @@ export const createFinanceBooksService = (deps: { prisma: PrismaClient; secretRe
             if (original.expectedGenerationId !== input.expectedGenerationId) return booksFailure(409, 'key_conflict')
             if (retry.preparationId !== input.preparationId || retry.connectionId !== connectionId
               || retry.actorSubject !== subject(actor)) return booksFailure(409, 'key_conflict')
+            await approval?.check(tx, true)
             return result(retry, true)
           }
-          const preparation = await tx.financeBooksPreparation.findFirst({ where: { id: input.preparationId,
-            ...scope(actor, connectionId), actorId: actor.actor.actorId, actorSubject: subject(actor) } })
-          if (!preparation) return booksFailure(404, 'preparation_missing')
-          if (preparation.expiresAt.getTime() <= Date.now()) return booksFailure(409, 'preparation_expired')
-          if (preparation.connectionVersion !== current.instance.financeBooksVersion
-            || preparation.nativeBooksId !== observation.books.id
-            || preparation.sourceIdentity !== observation.sourceIdentity
-            || preparation.credentialHash !== booksHash(current.credentialRef)) return booksFailure(409, 'binding_changed')
+          const preparation = await reviewed(tx, actor, connectionId, input.preparationId,
+            input.expectedGenerationId, observation)
           const before = await latest(tx, actor, connectionId)
-          if ((before?.id ?? null) !== input.expectedGenerationId
-            || preparation.expectedGenerationId !== input.expectedGenerationId) return booksFailure(409, 'generation_conflict')
+          if ((before?.id ?? null) !== input.expectedGenerationId) return booksFailure(409, 'generation_conflict')
           if (before && !before.retiredAt) return booksFailure(409, 'already_configured')
           if (await tx.financeBooksBinding.findFirst({ where: { provider: 'xero', nativeBooksId: observation.books.id,
             retiredAt: null }, select: { id: true } })) return booksFailure(409, 'books_claimed')
           if (await tx.financeBooksBinding.findUnique({ where: { preparationId: preparation.id } }))
             return booksFailure(409, 'preparation_used')
           await requireBooksAccess(tx, actor, true)
+          await approval?.check(tx, false)
           const binding = await tx.financeBooksBinding.create({ data: { ...scope(actor, connectionId),
             provider: 'xero', nativeBooksId: observation.books.id, connectionVersion: current.instance.financeBooksVersion,
             sourceIdentity: observation.sourceIdentity, credentialHash: observation.credentialHash,
             preparationId: preparation.id, actorId: actor.actor.actorId, actorSubject: subject(actor),
             key: input.key } })
+          await approval?.complete(tx, approvalReceipt(binding))
           return result(binding, false)
         }, true)
       }),
-    retire: (source: AuthorizedActionContext, connectionId: string, input: FinanceBooksRetire) =>
-      authorized(source, connectionId, true, actor => locked(actor, connectionId, true, null, async tx => {
+    retire: (source: AuthorizedActionContext, connectionId: string, input: FinanceBooksRetire,
+      confirmation?: { preparationId: string; approval: BooksApproval }) =>
+      authorized(source, connectionId, true, async actor => {
         input = FinanceBooksRetireSchema.parse(input)
-        const binding = await tx.financeBooksBinding.findFirst({ where: {
-          id: input.generationId, ...scope(actor, connectionId) } })
-        if (!binding) return booksFailure(404, 'binding_missing')
-        if (binding.retiredAt) return result(binding, true)
-        const current = await latest(tx, actor, connectionId)
-        if (current?.id !== binding.id) return booksFailure(409, 'generation_conflict')
-        await requireBooksAccess(tx, actor, true)
-        return result(await tx.financeBooksBinding.update({ where: { id: binding.id }, data: {
-          retiredAt: new Date(), retirementReason: 'human_retired', retiredBy: actor.actor.actorId } }), false)
-      })),
+        const observation = confirmation ? await observed(actor, connectionId) : null
+        return locked(actor, connectionId, true, observation, async tx => {
+          const binding = await tx.financeBooksBinding.findFirst({ where: {
+            id: input.generationId, ...scope(actor, connectionId) } })
+          if (!binding) return booksFailure(404, 'binding_missing')
+          if (binding.retiredAt) {
+            await confirmation?.approval.check(tx, true)
+            return result(binding, true)
+          }
+          const current = await latest(tx, actor, connectionId)
+          if (current?.id !== binding.id) return booksFailure(409, 'generation_conflict')
+          if (confirmation && observation) {
+            await reviewed(tx, actor, connectionId, confirmation.preparationId, binding.id, observation)
+            if (binding.sourceIdentity !== observation.sourceIdentity
+              || binding.nativeBooksId !== observation.books.id
+              || binding.connectionVersion !== observation.source.instance.financeBooksVersion)
+              return booksFailure(409, 'binding_changed')
+            await confirmation.approval.check(tx, false)
+          }
+          await requireBooksAccess(tx, actor, true)
+          const retired = await tx.financeBooksBinding.update({ where: { id: binding.id }, data: {
+            retiredAt: new Date(), retirementReason: 'human_retired', retiredBy: actor.actor.actorId } })
+          await confirmation?.approval.complete(tx, approvalReceipt(retired))
+          return result(retired, false)
+        })
+      }),
   }
 }

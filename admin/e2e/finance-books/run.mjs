@@ -104,6 +104,34 @@ try {
     } catch (error) {
       await take(page, viewport.width, 'failed-main'); throw error
     } finally { await page.close() }
+    const proposal = await browser.newPage({ viewport })
+    try {
+      await proposal.goto(base + '?mode=proposal')
+      const setup = proposal.getByTestId('finance-books-setup')
+      await setup.getByRole('heading', { name: copy.requests, exact: true }).waitFor()
+      await setup.getByText(copy.requestDeclare, { exact: true }).waitFor()
+      await take(proposal, viewport.width, 'paired-request')
+      await setup.getByRole('button', { name: copy.reviewRequest, exact: true }).click()
+      const checkbox = setup.getByRole('checkbox')
+      await checkbox.waitFor()
+      assert.equal(await checkbox.isChecked(), false)
+      assert.equal(await setup.getByRole('button', { name: copy.save, exact: true }).isEnabled(), false)
+      await checkbox.check()
+      await setup.getByRole('button', { name: copy.save, exact: true }).click()
+      const dialog = proposal.getByRole('dialog')
+      await dialog.getByText('Synthetic studio books', { exact: true }).waitFor()
+      await dialog.getByRole('button', { name: copy.confirmOwnership, exact: true }).click()
+      await setup.getByText(copy.requestStatus.completed, { exact: true }).waitFor()
+      await setup.getByText(copy.configured, { exact: true }).waitFor()
+      const writes = await proposal.evaluate(() => window.__financeBooksFixture.state.calls
+        .filter(call => call.method === 'PUT' || call.path.endsWith('/decision')))
+      assert.equal(writes.length, 1)
+      assert.equal(writes[0].method, 'POST')
+      assert.equal(writes[0].body.exclusiveSalesOwnership, true)
+      await take(proposal, viewport.width, 'paired-completed')
+    } catch (error) {
+      await take(proposal, viewport.width, 'paired-failed'); throw error
+    } finally { await proposal.close() }
     const reasons = { viewDenied: 'viewDenied', adminDenied: 'adminDenied', private: 'connectionMissing',
       missing: 'credentialMissing', rejected: 'credentialRejected', inactive: 'connectionInactive',
       noBooks: 'booksMissing', unauthorized: 'booksNotAuthorized', providerDenied: 'providerDenied', expired: 'preparationExpired' }
