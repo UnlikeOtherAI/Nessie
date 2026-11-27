@@ -1,4 +1,5 @@
 import { FinanceCashAreaSchema, type FinanceCashArea } from '@nessie/schemas/finance-cash'
+import { FinanceLedgerActivityModeSchema } from '@nessie/schemas/finance-general-ledger-statements'
 
 /** Every live Finance screen a person can stand on, including its tab and detail variants. */
 export const FINANCE_HELP_PAGES = [
@@ -6,7 +7,10 @@ export const FINANCE_HELP_PAGES = [
   'suppliers', 'supplier', 'supplierBill', 'reconciliation', 'statementImport', 'statementLine', 'statement',
   'schedules', 'schedule', 'templates', 'template', 'reports', 'preferences', 'clients', 'client',
   'drafts', 'draft', 'issuer', 'invoices', 'invoice', 'invoicePreparations', 'invoicePreparation',
-  'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements', 'settlement', 'unknown',
+  'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements', 'settlement',
+  'ledger', 'ledgerProposal', 'ledgerAccount', 'ledgerHistory', 'ledgerSources', 'ledgerClose', 'ledgerNewJournal',
+  'ledgerJournal',
+  'ledgerStatements', 'ledgerStatementActivity', 'unknown',
 ] as const
 export type FinanceHelpPageId = typeof FINANCE_HELP_PAGES[number]
 
@@ -28,6 +32,10 @@ const cashPage = (segments: string[], query: URLSearchParams): FinanceHelpPageId
   if (!area.success || segments.length > 2) return 'unknown'
   const [, record] = segments
   const pages = cashPages[area.data]
+  if (area.data === 'reports' && !record && query.get('view') === 'accounting') {
+    return query.get('account') && FinanceLedgerActivityModeSchema.safeParse(query.get('mode')).success
+      ? 'ledgerStatementActivity' : 'ledgerStatements'
+  }
   if (!record) return pages.list
   if (area.data === 'reconciliation') {
     if (record === 'import') return 'statementImport'
@@ -46,6 +54,20 @@ const documentPage = (kind: 'invoice' | 'credit', segments: string[]): FinanceHe
   return kind === 'invoice' ? 'invoicePreparations' : 'creditPreparations'
 }
 
+const ledgerPage = ([area, record, ...rest]: string[]): FinanceHelpPageId => {
+  if (rest.length) return 'unknown'
+  if (record) {
+    if (area === 'accounts' && record === 'new') return 'ledgerAccount'
+    if (area === 'journals') return record === 'new' ? 'ledgerNewJournal' : 'ledgerJournal'
+    return 'unknown'
+  }
+  if (!area || area === 'accounts') return 'ledger'
+  if (area === 'history') return 'ledgerHistory'
+  if (area === 'sources') return 'ledgerSources'
+  if (area === 'close') return 'ledgerClose'
+  return 'unknown'
+}
+
 /**
  * The page a live Finance address shows. Only the page's kind comes out: record
  * ids, names and query values never become part of the help a program can read.
@@ -56,6 +78,7 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   if (!section) return 'home'
   const query = new URLSearchParams(search)
   if (section === 'cash') return cashPage(rest, query)
+  if (section === 'general-ledger') return !rest.length && query.get('proposal') ? 'ledgerProposal' : ledgerPage(rest)
   if (section === 'invoices') return documentPage('invoice', rest)
   if (section === 'credits') return documentPage('credit', rest)
   if (section === 'clients') return rest.length === 0 ? 'clients' : rest.length === 5 ? 'client' : 'unknown'

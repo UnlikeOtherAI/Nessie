@@ -7,8 +7,8 @@ import { useSiteAgentCapabilities } from '../../../../hooks/useSiteAgentCapabili
 
 export const FINANCE_PAGE_GUIDE_NAME = 'finance_page_help'
 export const FINANCE_PAGE_GUIDE_DESCRIPTION = 'Read Nessie’s written help for this Finance page: its buttons, tabs '
-  + 'and forms, and where other tasks live (bank statement upload, reconciliation, export, invoices, amounts '
-  + 'clients owe, recording payments). Call it before answering any how-to or where-is question about Finance. '
+  + 'and forms, including reconciliation, receipt categories, cash exports, accounting statements, ledger '
+  + 'source review, approvals, invoices and payments. Call it before answering any how-to or where-is question about Finance. '
   + 'Send no arguments for the page on screen. It returns instructions only, never financial records.'
 
 /**

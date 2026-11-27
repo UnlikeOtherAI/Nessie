@@ -4,6 +4,7 @@ import { bankHelp } from './content-bank'
 import { cashHelp } from './content-cash'
 import { documentHelp } from './content-documents'
 import { financeTaskMap, homeHelp } from './content-home'
+import { ledgerHelp } from './content-ledger'
 import { FINANCE_HELP_PAGES, type FinanceHelpPageId } from './pages'
 
 /** A translator over {@link FinanceHelpKey}s. Web passes i18next; a native client passes its own. */
@@ -21,7 +22,7 @@ export type FinanceHelpModel = {
 }
 
 export const financeHelpContent: Record<FinanceHelpPageId, FinanceHelpPageContent> = {
-  ...homeHelp, ...cashHelp, ...bankHelp, ...documentHelp,
+  ...homeHelp, ...cashHelp, ...bankHelp, ...documentHelp, ...ledgerHelp,
 }
 
 const accessGroup = group('access', [

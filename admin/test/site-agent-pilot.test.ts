@@ -261,6 +261,10 @@ test('specific Finance procedures outrank its refusal splat without exposing rou
   for (const [pathname, template] of [
     ['/finance/live', '/finance/live'],
     ['/finance/live/cash/receipts/private-cash%2Frecord', '/finance/live/cash/:cashArea/:cashRecordId'],
+    ['/finance/live/general-ledger', '/finance/live/general-ledger'],
+    ['/finance/live/general-ledger/sources', '/finance/live/general-ledger/:ledgerArea'],
+    ['/finance/live/general-ledger/accounts/new', '/finance/live/general-ledger/accounts/new'],
+    ['/finance/live/general-ledger/journals/private-journal', '/finance/live/general-ledger/journals/:journalId'],
     ['/finance/live/issuer', '/finance/live/issuer'],
     ['/finance/live/invoices/private-invoice-number', '/finance/live/invoices/:documentId'],
     ['/finance/live/credits/private-credit-number', '/finance/live/credits/:documentId'],

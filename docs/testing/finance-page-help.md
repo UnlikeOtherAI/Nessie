@@ -17,10 +17,8 @@ result of `finance_page_help`. That result is built from translations and a page
 kind. It holds no record id, name, amount, query value or file. The function
 takes no argument for the page on screen, or one page kind from its list.
 
-The assistant cannot read a record, answer how much a client owes or perform a
-Finance write. It can say where the person finds that. No live Finance API route
-calls a model. The `finance_native_read` and `finance_native_recover` worker
-tools have no production adapter, so no agent reads Finance records.
+The page assistant can explain where to find a record and which controls to use.
+Its page guide contains no balances or record details and performs no writes.
 
 ## Automated checks
 
@@ -49,7 +47,7 @@ starts. An address that matches no page says so.
 | Transactions | `/live/cash/transactions` | Record, transfer, filters |
 | Transaction | `/live/cash/transactions/:id` | Categories, links, corrections |
 | Receipts | `/live/cash/receipts` | Add receipt, original file |
-| Expense receipt | `/live/cash/receipts/:id` | Record expense, history |
+| Expense receipt | `/live/cash/receipts/:id` | Enter prices with or without VAT, record the expense |
 | Suppliers | `/live/cash/suppliers` | Add supplier |
 | Supplier | `/live/cash/suppliers/:id` | Bills, balances |
 | Supplier bill | `/live/cash/suppliers/:id?bill=` | Payments and credits |
@@ -61,7 +59,17 @@ starts. An address that matches no page says so.
 | Schedule | `/live/cash/schedules/:id` | Due items, changes |
 | Templates | `/live/cash/templates` | New template |
 | Template | `/live/cash/templates/:id` | Use and change |
-| Reports | `/live/cash/reports` | Period, reports, export |
+| Cash reports | `/live/cash/reports` | Period, cash reports, frozen accountant export |
+| Accounting statements | `/live/cash/reports?view=accounting` | Period, trial balance, profit and loss, balance sheet, prior earnings, pinned links and downloads |
+| Statement account activity | Accounting statements with `account` and an activity `mode` | Open a pinned journal, return to the statement, retry account activity |
+| General ledger | `/live/general-ledger` and `/accounts` | Set up books, chart of accounts, where to find source review and period close |
+| Ledger approval | `/live/general-ledger?proposal=:id` | Review the saved dates, amounts and close coverage, then approve or decline |
+| Add ledger account | `/live/general-ledger/accounts/new` | Account code, name and type |
+| Journals and activity | `/live/general-ledger/history` | Account history, paging, new journals |
+| Source review | `/live/general-ledger/sources` | Posting status, dated source review, exact rates, matching records and adjustments in open periods |
+| Period close | `/live/general-ledger/close` | Review all source types for the selected dates and journal position, acknowledge unposted records, enter the inclusive date and reason |
+| New journal | `/live/general-ledger/journals/new` | Type, accounting date, balanced lines, recovery from a closed date |
+| Posted journal | `/live/general-ledger/journals/:id` | Original and reversal, open-period date and reason |
 | Preferences | `/live/cash/preferences` | Currency, rates, categories |
 | Choose client | `/live/clients` | Search and open |
 | Client Finance | `/live/clients/...` | Client details and records |

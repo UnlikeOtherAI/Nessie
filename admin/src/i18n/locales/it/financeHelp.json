@@ -84,7 +84,8 @@
     "edit": "Corregge i dati finché non c’è una spesa registrata.",
     "void": "L’originale resta. Una spesa registrata riceve anche una registrazione opposta. Prima rimuovi l’abbinamento in «{{reconciliation}}».",
     "lines": "Usa «{{add}}» o «{{edit}}» per inserire quantità, prezzo e imposta per riga.",
-    "download": "Salva il file originale."
+    "download": "Salva il file originale.",
+    "priceBasis": "Scegli «{{inclusive}}» se il prezzo unitario stampato include l’IVA oppure «{{exclusive}}» se il prezzo è al netto dell’IVA. Indica «{{rate}}» quando richiesto."
   },
   "suppliers": {
     "summary": "Le persone e le aziende che il team paga.",
@@ -327,5 +328,57 @@
   },
   "unknown": {
     "summary": "Questo indirizzo di Finanze non corrisponde a nessuna pagina di questo team. Riapri il record dal menu Finanze."
+  },
+  "ledgerHelp": {
+    "summary": "Configura i libri del team, gestisci i conti e contabilizza le scritture.",
+    "setup": "Se i libri sono nuovi, seleziona «{{currency}}» e «{{date}}», quindi configura i libri.",
+    "chart": "Usa «{{add}}» per creare un conto del libro mastro. Nella riga del conto, scegli «{{history}}» per vedere le sue scritture.",
+    "journals": "Usa «{{add}}» per registrare un saldo iniziale, un rateo, una rettifica o una scrittura manuale.",
+    "sourcesLink": "Controlla i record finanziari salvati e il loro stato di contabilizzazione.",
+    "closeLink": "Controlla i libri prima di chiudere un periodo contabile.",
+    "accountSummary": "Aggiungi un conto del libro mastro da usare nelle righe delle scritture.",
+    "account": "Inserisci «{{code}}» e «{{name}}», quindi scegli «{{type}}». Se il codice esiste già, controlla il piano dei conti prima di usarne un altro.",
+    "historySummary": "Trova le scritture contabilizzate e le altre attività. Un collegamento a un conto limita l’elenco a quel conto.",
+    "history": "Apri una scrittura dalla sua riga. Usa «{{older}}» o «{{first}}» per scorrere l’elenco.",
+    "create": "Inizia con il tipo di scrittura adatto all’operazione da registrare.",
+    "sourcesSummary": "Controlla i record finanziari salvati prima di contabilizzarli nel libro mastro.",
+    "sourceType": "Scegli il tipo di record da controllare. Apri un record contabilizzato con «{{journal}}».",
+    "postedLater": "Nel controllo delle fonti di un report datato, indica una scrittura contabilizzata dopo la posizione salvata nel report.",
+    "review": "Se manca un tasso di cambio, registra il tasso esatto per quella data in «{{settings}}». Se i record riguardano lo stesso pagamento o rimborso, controlla «{{counterpart}}» prima di contabilizzare. Per contabilizzare separatamente, scegli «{{separate}}» e indica il motivo.",
+    "post": "Controlla «{{date}}» e «{{description}}». Usa «{{line}}» e imposta «{{account}}» e «{{side}}» per ogni riga. I totali in dare e in avere devono coincidere. Se la data è chiusa, scegli la data di un periodo aperto.",
+    "closeSummary": "Controlla i conti e i record di origine prima di bloccare un periodo.",
+    "beforeClose": "Controlla il periodo e cerca eventuali record in sospeso in «{{sources}}» prima di chiudere.",
+    "close": "Indica «{{date}}» e «{{reason}}». La chiusura blocca definitivamente la data scelta e tutte quelle precedenti.",
+    "newSummary": "Inserisci una scrittura in pareggio nella valuta contabile del team.",
+    "journalKind": "Scegli il tipo di scrittura adatto all’operazione.",
+    "journalSummary": "Consulta conti, date, importi e collegamenti salvati per una scrittura contabilizzata.",
+    "original": "Usa «{{reversal}}» per aprire lo storno dalla scrittura originale. Dallo storno, apri la scrittura originale.",
+    "reverse": "Indica «{{date}}» in un periodo aperto e specifica «{{reason}}». Lo storno contabilizza righe opposte e mantiene la scrittura originale nello storico.",
+    "where": "In Finanze, apri «{{ledger}}». Usa «{{sources}}» per i record salvati o «{{history}}» per le scritture contabilizzate. Trovi le modifiche in sospeso in «{{approvals}}».",
+    "approvalsLink": "Apri una modifica in sospeso per leggere i dettagli salvati prima di decidere.",
+    "approvalSummary": "Controlla una modifica salvata al libro mastro prima di approvarla o rifiutarla.",
+    "approve": "Controlla i dettagli salvati, comprese eventuali righe, date e copertura della chiusura. Approva solo se corrispondono all’operazione che vuoi eseguire.",
+    "decline": "Rifiuta la richiesta se occorre modificare i dettagli salvati.",
+    "viewSaved": "Dopo l’approvazione, apri qui il record risultante quando è disponibile.",
+    "approvalRetry": "Se la richiesta non si carica, prova a riaprire lo stesso esame.",
+    "closeCoverage": "Usa «{{sources}}» per controllare i record non contabilizzati di tutti i tipi di sorgente per le date e la posizione indicate. Se restano record non contabilizzati, conferma il controllo prima della chiusura.",
+    "priorPeriod": "Per una sorgente di un periodo chiuso, usa «{{date}}» in un periodo aperto e indica il motivo. La rettifica mantiene la data originale della sorgente e il suo tasso registrato."
+  },
+  "statementHelp": {
+    "summary": "Consulta un bilancio di verifica, un conto economico o uno stato patrimoniale datato a partire dalle scritture contabilizzate nel libro mastro.",
+    "period": "Imposta «{{from}}» e «{{until}}», quindi applica il periodo. La modifica delle date apre la versione corrente per il nuovo periodo.",
+    "trialBalance": "Controlla i saldi in dare e avere fino alla fine del periodo. Apri la riga di un conto per vederne i movimenti.",
+    "profitAndLoss": "Consulta ricavi e costi per il periodo selezionato. Apri la riga di un conto per vederne i movimenti.",
+    "balanceSheet": "Controlla attività, passività e patrimonio netto alla fine del periodo. Apri «{{prior}}» o «{{period}}» per risalire al risultato.",
+    "sources": "Apri «{{review}}» con le date e la posizione delle scritture del report. «{{later}}» indica un record contabilizzato dopo quella versione.",
+    "pin": "Conserva le date e la posizione delle scritture nel link per riprodurre le stesse cifre dopo ulteriori contabilizzazioni.",
+    "download": "Scarica la versione visualizzata con questo pulsante o «{{json}}». Se il download non riesce, usa di nuovo il pulsante dello stesso formato.",
+    "activityTitle": "Attività del conto",
+    "activitySummary": "Controlla i movimenti del conto selezionato usando le date e la posizione delle scritture del prospetto.",
+    "journal": "Apri la riga di un movimento per vedere la scrittura alla stessa posizione salvata.",
+    "back": "Torna al prospetto mantenendo le date selezionate e la posizione delle scritture.",
+    "retry": "Se l’attività del conto non è disponibile, riprova a caricare la stessa selezione.",
+    "switch": "Scegli questa scheda in Report per consultare i prospetti basati sulle scritture contabilizzate.",
+    "where": "Apri «{{reports}}» e scegli «{{statements}}»."
   }
 }

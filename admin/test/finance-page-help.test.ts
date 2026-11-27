@@ -10,7 +10,7 @@ import { FINANCE_PAGE_GUIDE_DESCRIPTION, financePageGuide }
   from '../src/components/features/finance/help/useFinancePageGuide'
 import i18n from '../src/i18n/i18n'
 import { LANGUAGES } from '../src/i18n/languages'
-import { siteAgentObservationRoots } from '../src/navigation/site-agent-route'
+import { siteAgentObservationRoots, siteAgentOffersRoute } from '../src/navigation/site-agent-route'
 
 const record = '6f1c2f0a-7a5b-4c7e-9d3e-1b2a3c4d5e6f'
 const locales = LANGUAGES.map(language => language.code)
@@ -35,6 +35,22 @@ const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
   ['/finance/live/cash/schedules', '', 'schedules'], [`/finance/live/cash/schedules/${record}`, '', 'schedule'],
   ['/finance/live/cash/templates', '', 'templates'], [`/finance/live/cash/templates/${record}`, '', 'template'],
   ['/finance/live/cash/reports', '', 'reports'], ['/finance/live/cash/preferences', '', 'preferences'],
+  ['/finance/live/cash/reports', '?view=cash', 'reports'],
+  ['/finance/live/cash/reports', '?view=accounting&from=2026-02-01&until=2026-02-28', 'ledgerStatements'],
+  ['/finance/live/cash/reports', '?view=accounting&statement=balance_sheet', 'ledgerStatements'],
+  ['/finance/live/cash/reports', '?view=accounting&statement=earnings&throughSequence=15', 'ledgerStatements'],
+  ...['closing', 'period', 'prior'].map((mode): [string, string, FinanceHelpPageId] =>
+    ['/finance/live/cash/reports', '?view=accounting&account=' + record + '&mode=' + mode, 'ledgerStatementActivity']),
+  ['/finance/live/cash/reports', '?view=accounting&account=' + record, 'ledgerStatements'],
+  ['/finance/live/general-ledger', '', 'ledger'],
+  ['/finance/live/general-ledger', '?proposal=' + record, 'ledgerProposal'],
+  ['/finance/live/general-ledger/accounts', '', 'ledger'],
+  ['/finance/live/general-ledger/accounts/new', '', 'ledgerAccount'],
+  ['/finance/live/general-ledger/history', '?accountId=' + record, 'ledgerHistory'],
+  ['/finance/live/general-ledger/sources', '?from=2026-02-01&until=2026-02-28&throughSequence=15', 'ledgerSources'],
+  ['/finance/live/general-ledger/close', '', 'ledgerClose'],
+  ['/finance/live/general-ledger/journals/new', '', 'ledgerNewJournal'],
+  ['/finance/live/general-ledger/journals/' + record, '?throughSequence=15', 'ledgerJournal'],
   ['/finance/live/clients', '?role=person', 'clients'],
   [`/finance/live/clients/deepcrm/${record}/${record}/${record}/record-1`, '', 'client'],
   ['/finance/live/drafts', '', 'drafts'], [`/finance/live/drafts/${record}`, '?tab=lines', 'draft'],
@@ -50,7 +66,10 @@ const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
 ]
 
 test('every live Finance route and tab variant resolves to its own help page', () => {
-  for (const [path, search, page] of addresses) assert.equal(financeHelpPage(path, search), page, path + search)
+  for (const [path, search, page] of addresses) {
+    assert.equal(financeHelpPage(path, search), page, path + search)
+    assert.equal(siteAgentOffersRoute(path), true, path)
+  }
   assert.deepEqual([...new Set(addresses.map(([, , page]) => page))].sort(), [...FINANCE_HELP_PAGES].sort())
 
   const router = readFileSync(new URL('../src/router.tsx', import.meta.url), 'utf8')
@@ -58,8 +77,11 @@ test('every live Finance route and tab variant resolves to its own help page', (
     .filter(path => path !== '/finance/:screen' && path !== '/finance/live/*')
   assert.ok(routes.length >= 18, 'The router still declares the live Finance routes')
   for (const route of routes) {
-    for (const area of route.includes(':cashArea') ? cashAreas : ['']) {
-      const path = route.replace(':cashArea', area).replace(':provider', 'deepcrm').replace(/:\w+/g, record)
+    const areas = route.includes(':cashArea') ? cashAreas
+      : route.includes(':ledgerArea') ? ['accounts', 'history', 'sources', 'close'] : ['']
+    for (const area of areas) {
+      const path = route.replace(':cashArea', area).replace(':ledgerArea', area)
+        .replace(':provider', 'deepcrm').replace(/:\w+/g, record)
       if (path.includes(`/reports/${record}`) || path.includes(`/preferences/${record}`)) continue
       assert.notEqual(financeHelpPage(path), 'unknown', path)
     }
@@ -100,12 +122,42 @@ test('the help names the control a person sees for the common tasks', () => {
   assert.match(guide('statementImport'), /Import statement/)
   assert.match(guide('statement'), /Close statement/)
   assert.match(guide('reports'), /Freeze export/)
+  assert.match(guide('receipt'), /Price on receipt.{0,120}Including VAT.{0,100}Before VAT/)
   assert.match(guide('settlements'), /Record received money/)
   assert.match(guide('settlement'), /Allocate to an invoice/)
   assert.match(guide('home'), /Bank reconciliation.{0,20}Import statement/)
   assert.match(guide('credit'), /do not yet have a button to allocate or refund/)
   const czech = JSON.stringify(financeHelpGuide('statementImport', 'statementImport', text('cs')))
   assert.match(czech, new RegExp(i18n.getFixedT('cs')('finance:bank.saveImport')))
+})
+
+test('ledger and statement help name posting, export and recovery controls without sharing the report selection', async () => {
+  const t = text('en-GB')
+  const onPage = (page: FinanceHelpPageId) => JSON.stringify(financeHelpGuide(page, page, t).help)
+  assert.match(onPage('ledger'), /Set up books.{0,100}Book currency.{0,40}First accounting date/)
+  assert.match(onPage('ledgerSources'), /Posted after this report.{0,160}saved position/)
+  assert.match(onPage('ledgerSources'), /Reason for the adjustment.{0,200}original source date and its recorded rate/)
+  assert.match(onPage('ledgerNewJournal'), /Debit and credit totals must match.{0,80}open period/)
+  assert.match(onPage('ledgerClose'), /Close period.{0,45}Close through \(inclusive\).{0,40}Reason/)
+  assert.match(onPage('ledgerClose'), /reviewed the unposted source records.{0,140}all source types/)
+  const approval = financeHelpPage('/finance/live/general-ledger', '?proposal=' + record)
+  assert.match(onPage(approval), /Approve.{0,180}Decline.{0,120}View saved record/)
+  assert.equal(onPage(approval).includes(record), false)
+  assert.match(onPage('ledgerJournal'), /View original journal.{0,80}View reversal/)
+  const statement = onPage('ledgerStatements')
+  assert.match(statement, /Apply period.{0,45}From.{0,25}Through/)
+  assert.match(statement, /Balance sheet.{0,150}Prior earnings.{0,45}Period earnings/)
+  assert.match(statement, /Keep this version in the link.{0,200}CSV.{0,100}JSON/)
+  assert.doesNotMatch(statement, /Freeze export/)
+  const current = financeHelpPage('/finance/live/cash/reports', '?view=accounting&account=' + record
+    + '&mode=period&bookId=' + record + '&throughSequence=818241&from=2021-08-17&until=2021-08-31')
+  const result = await financePageGuide(current, t).execute({}, { signal: new AbortController().signal })
+  const guide = JSON.stringify(result)
+  assert.match(guide, /ledgerStatementActivity/)
+  assert.match(guide, /posting row.{0,130}Back to statements.{0,170}Try again/)
+  for (const privateValue of [record, '818241', '2021-08-17', '2021-08-31']) {
+    assert.equal(guide.includes(privateValue), false, 'Help must not contain the selected record or report values')
+  }
 })
 
 test('the assistant page function is small, read-only and free of record values', async () => {

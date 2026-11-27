@@ -84,7 +84,8 @@
     "edit": "Corrige les informations tant qu’aucune dépense n’est comptabilisée.",
     "void": "L’original est conservé. Une dépense comptabilisée reçoit aussi une écriture inverse. Retirez d’abord un rapprochement dans « {{reconciliation}} ».",
     "lines": "Utilisez « {{add}} » ou « {{edit}} » pour saisir quantité, prix et taxe par ligne.",
-    "download": "Enregistre le fichier d’origine."
+    "download": "Enregistre le fichier d’origine.",
+    "priceBasis": "Choisissez « {{inclusive}} » si le prix unitaire imprimé inclut la TVA ou « {{exclusive}} » si le prix est hors TVA. Renseignez « {{rate}} » si nécessaire."
   },
   "suppliers": {
     "summary": "Les personnes et entreprises que l’équipe paie.",
@@ -327,5 +328,57 @@
   },
   "unknown": {
     "summary": "Cette adresse Finances ne correspond à aucune page de cette équipe. Rouvrez la fiche depuis le menu Finances."
+  },
+  "ledgerHelp": {
+    "summary": "Configurez les livres de l’équipe, gérez les comptes et comptabilisez les écritures.",
+    "setup": "Pour de nouveaux livres, renseignez « {{currency}} » et « {{date}} », puis configurez les livres.",
+    "chart": "Utilisez « {{add}} » pour créer un compte du grand livre. Sur la ligne du compte, sélectionnez « {{history}} » pour consulter ses écritures.",
+    "journals": "Utilisez « {{add}} » pour saisir un solde d’ouverture, une régularisation, un ajustement ou une écriture manuelle.",
+    "sourcesLink": "Vérifiez les enregistrements financiers sauvegardés et leur état de comptabilisation.",
+    "closeLink": "Vérifiez les livres avant de clôturer une période comptable.",
+    "accountSummary": "Ajoutez un compte du grand livre pour l’utiliser dans les lignes d’écriture.",
+    "account": "Renseignez « {{code}} » et « {{name}} », puis choisissez « {{type}} ». Si le code existe déjà, consultez le plan comptable avant d’utiliser un autre code.",
+    "historySummary": "Retrouvez les écritures comptabilisées et les autres opérations. Un lien vers un compte filtre la liste sur ce compte.",
+    "history": "Ouvrez une écriture depuis sa ligne. Utilisez « {{older}} » ou « {{first}} » pour parcourir la liste.",
+    "create": "Commencez une écriture en choisissant le type adapté à l’opération.",
+    "sourcesSummary": "Vérifiez les enregistrements financiers sauvegardés avant de les comptabiliser dans le grand livre.",
+    "sourceType": "Choisissez le type d’enregistrement à vérifier. Ouvrez un enregistrement comptabilisé avec « {{journal}} ».",
+    "postedLater": "Dans la vérification des sources d’un rapport daté, l’écriture a été comptabilisée après l’état sauvegardé de ce rapport.",
+    "review": "Si un taux de change manque, renseignez le taux exact à la date voulue dans « {{settings}} ». Si les enregistrements concernent le même paiement ou remboursement, vérifiez « {{counterpart}} » avant de comptabiliser. Pour les comptabiliser séparément, utilisez « {{separate}} » et indiquez un motif.",
+    "post": "Vérifiez « {{date}} » et « {{description}} ». Utilisez « {{line}} », puis renseignez « {{account}} » et « {{side}} » pour chaque ligne. Les totaux des débits et crédits doivent être égaux. Si la date est clôturée, choisissez une date d’une période ouverte.",
+    "closeSummary": "Avant de verrouiller une période, vérifiez les comptes et les enregistrements source.",
+    "beforeClose": "Vérifiez la période et cherchez les enregistrements en attente dans « {{sources}} » avant de clôturer.",
+    "close": "Renseignez « {{date}} » et « {{reason}} ». La clôture verrouille définitivement la date choisie et toutes les dates antérieures.",
+    "newSummary": "Saisissez une écriture équilibrée dans la devise comptable de l’équipe.",
+    "journalKind": "Choisissez le type d’écriture correspondant à l’opération.",
+    "journalSummary": "Consultez les comptes, dates, montants et liens enregistrés pour une écriture comptabilisée.",
+    "original": "Utilisez « {{reversal}} » pour ouvrir la contrepassation depuis l’écriture d’origine. Depuis la contrepassation, ouvrez l’écriture d’origine.",
+    "reverse": "Renseignez « {{date}} » dans une période ouverte et indiquez « {{reason}} ». La contrepassation inverse les lignes et conserve l’écriture d’origine dans l’historique.",
+    "where": "Dans Finances, ouvrez « {{ledger}} ». Utilisez « {{sources}} » pour les enregistrements sauvegardés ou « {{history}} » pour les écritures comptabilisées. Les modifications en attente figurent dans « {{approvals}} ».",
+    "approvalsLink": "Ouvrez une modification en attente pour lire les détails enregistrés avant de prendre une décision.",
+    "approvalSummary": "Vérifiez une modification du grand livre avant de l’approuver ou de la refuser.",
+    "approve": "Vérifiez les détails enregistrés, y compris les éventuelles lignes d’écriture, dates et données de clôture. Approuvez uniquement s’ils correspondent à votre intention.",
+    "decline": "Refusez la demande si les détails enregistrés doivent être modifiés.",
+    "viewSaved": "Après approbation, ouvrez ici l’enregistrement résultant dès qu’il est disponible.",
+    "approvalRetry": "Si la demande ne se charge pas, essayez de rouvrir la même vérification.",
+    "closeCoverage": "Utilisez « {{sources}} » pour vérifier les enregistrements non comptabilisés de tous les types de sources aux dates et à la position indiquées. Confirmez cette vérification avant la clôture si des enregistrements restent en attente.",
+    "priorPeriod": "Pour une source d’une période clôturée, utilisez « {{date}} » dans une période ouverte et renseignez le motif. L’ajustement conserve la date de la source et son taux enregistré."
+  },
+  "statementHelp": {
+    "summary": "Consultez une balance générale, un compte de résultat ou un bilan daté à partir des écritures comptabilisées dans le grand livre.",
+    "period": "Renseignez « {{from}} » et « {{until}} », puis appliquez la période. Un changement de dates ouvre la version actuelle de la nouvelle période.",
+    "trialBalance": "Vérifiez les soldes débiteurs et créditeurs à la fin de la période. Ouvrez la ligne d’un compte pour consulter ses écritures.",
+    "profitAndLoss": "Consultez les produits et charges de la période choisie. Ouvrez la ligne d’un compte pour consulter ses écritures.",
+    "balanceSheet": "Vérifiez les actifs, passifs et capitaux propres à la fin de la période. Ouvrez « {{prior}} » ou « {{period}} » pour retracer les résultats.",
+    "sources": "Ouvrez « {{review}} » avec les dates et la position des écritures du rapport. « {{later}} » signale les enregistrements comptabilisés après cette version.",
+    "pin": "Conservez les dates et la position des écritures dans le lien pour retrouver les mêmes chiffres après de nouvelles comptabilisations.",
+    "download": "Téléchargez la version affichée avec ce bouton ou « {{json}} ». En cas d’échec, utilisez de nouveau le bouton du même format.",
+    "activityTitle": "Activité du compte",
+    "activitySummary": "Vérifiez les écritures du compte sélectionné avec les dates et la position des écritures du rapport.",
+    "journal": "Ouvrez une ligne pour consulter son écriture à la même position enregistrée.",
+    "back": "Revenez à l’état avec les dates sélectionnées et la même position des écritures.",
+    "retry": "Si l’activité du compte est indisponible, essayez de recharger la même sélection.",
+    "switch": "Dans Rapports, sélectionnez cet onglet pour consulter les états issus des écritures comptabilisées.",
+    "where": "Ouvrez « {{reports}} » et choisissez « {{statements}} »."
   }
 }
