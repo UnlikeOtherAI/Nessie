@@ -30,7 +30,7 @@
       "Microsoft'ta oturum açıp onaylayın. Nessie'ye dönersiniz ve hesabınız <strong>Hesaplar</strong> altında listelenir."
     ],
     "after": [
-      "Daha sonra bir izin eklemek için hesabı açın ve yanındaki <strong>Ver</strong> seçeneğini seçin. <strong>Engelle</strong> onu Nessie'de kapatır."
+      "To change erişim later, open hesap’s <strong>Permissions</strong>. Seçiçinde <strong>Grant</strong> içiçinde istek bir permission şuradan Microsoft veya <strong>Block</strong> içiçinde turn it off içinde Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Dosyalar okunur, Nessie'ye kopyalanmaz ve 20 MB'tan büyük bir dosya okunmaz.",
       "Ajanlar yalnızca OneDrive'ınızdaki çalışma kitaplarını değiştirir. SharePoint'teki çalışma kitapları okunabilir ama değiştirilemez.",
       "Nessie Outlook e-postanızı okur ama asla göndermez, taşımaz veya silmez."
+    ]
+  },
+  "recovery": {
+    "title": "Restore erişim veya change Microsoft hesaplar",
+    "items": [
+      "Eğer sizin hesap says <strong>Needs reauthorization</strong>, open it şuradan <strong>Sizin ayarlar › Connected hesaplar</strong>. Under <strong>durum ve data</strong>, choose <strong>Sign içinde içiçinde Microsoft again</strong> ve use same hesap.",
+      "Eğer bir permission says <strong>Needs administrator approval</strong>, ask sizin Microsoft 365 administrator içiçinde approve Nessie for sizin kuruluş. Then return içiçinde <strong>Permissions</strong> ve istek it again.",
+      "Permissions marked <strong>Blocked here</strong> stay blocked after another Microsoft sign-içinde. Seçiçinde <strong>Unblock</strong> içiçinde let ajanlar use one again.",
+      "To connect bir different hesap, open <strong>Apps › Microsoft 365</strong> ve select <strong>Sign içinde ile another Microsoft hesap</strong>.",
+      "To kaldır connection, open hesap şuradan <strong>Sizin ayarlar › Connected hesaplar</strong> ve select <strong>Disconnect</strong> under <strong>durum ve data</strong>. To revoke Nessie’s permission at Microsoft too, kaldır Nessie şuradan sizin Microsoft hesap."
     ]
   }
 }
