@@ -76,6 +76,11 @@ export const AgentsGuidePage = () => {
 
       <h3 id="install-agent">{copy.store.install.title}</h3>
       <RichSteps items={copy.store.install.steps} />
+      <DocFigure
+        alt={copy.store.install.figureAlt}
+        caption={copy.store.install.figureCaption}
+        {...agentMedia.storeChecks}
+      />
       <p><Rich text={copy.store.install.after} /></p>
 
       <h3 id="publish-agent">{copy.store.publish.title}</h3>
