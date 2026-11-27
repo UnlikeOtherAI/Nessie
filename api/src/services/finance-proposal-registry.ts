@@ -8,6 +8,7 @@ import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 import type { FinanceProposalGrantCheck } from './finance-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
+import { financePayableProposalServices as payables } from './finance-payables/proposals.js'
 
 type FinanceProposalRegistration = {
   view: FinanceNativeRequirement
@@ -29,6 +30,12 @@ const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalReg
   [APPROVAL_ACTIONS.financeGeneralLedgerPost]: generalLedgerProposals.post,
   [APPROVAL_ACTIONS.financeGeneralLedgerReverse]: generalLedgerProposals.reverse,
   [APPROVAL_ACTIONS.financeGeneralLedgerClose]: generalLedgerProposals.close,
+  [APPROVAL_ACTIONS.financePayableBill]: payables.bill,
+  [APPROVAL_ACTIONS.financePayableCredit]: payables.credit,
+  [APPROVAL_ACTIONS.financePayablePayment]: payables.payment,
+  [APPROVAL_ACTIONS.financePayableReversal]: payables.reversal,
+  [APPROVAL_ACTIONS.financePayableReverseCredit]: payables.reverseCredit,
+  [APPROVAL_ACTIONS.financePayableVoidBill]: payables.voidBill,
 }
 
 export async function financeProposalFor(db: PrismaClient, actor: AuthorizedActionContext, id: string) {

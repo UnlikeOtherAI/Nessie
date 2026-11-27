@@ -9,6 +9,7 @@ import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashRows } from './read.js'
 import { changeCashTemplate } from './cash-templates.js'
 import { changeCashAccount } from './accounts.js'
+import { saveCashSupplier } from './suppliers.js'
 import { reverseCashEntry } from './reversal.js'
 import { postToCashAccount } from './posting.js'
 import { importBankSource, importLegacyBankLines } from './bank-import.js'
@@ -32,9 +33,7 @@ async function apply(
     case 'renameAccount': case 'archiveAccount': case 'reactivateAccount': return changeCashAccount(tx, bookId, command)
     case 'createTemplate': case 'editTemplate': case 'archiveTemplate': return changeCashTemplate(tx, bookId, command)
     case 'reverseEntry': return reverseCashEntry(tx, bookId, command, key, { allowReceipt: false })
-    case 'supplier': return (await tx.financeCashSupplier.create({
-      data: { bookId, name: command.name, reference: command.reference },
-    })).id
+    case 'supplier': return saveCashSupplier(tx, bookId, command)
     case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
     case 'matchReceipt': case 'detachReceipt': case 'categoriseReceipt':
       return applyCashReceipt(tx, bookId, command, key, actorId)

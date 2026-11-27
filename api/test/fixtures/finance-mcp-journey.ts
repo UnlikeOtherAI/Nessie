@@ -66,7 +66,7 @@ const freePort = () => new Promise<number>((done, failed) => {
 
 type Cleanup = (work: () => unknown) => void
 
-type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string }
+type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string; cashOnly?: boolean }
 
 const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) => {
   assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
@@ -83,11 +83,18 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   const actor = state.actor
   const userId = actor.actor.actorId
 
-  // Committed native documents the program may only read.
-  const invoice = await native.invoice()
-  const credit = await native.credit(invoice, ['10.00', '2.00', '12.00'])
-  const settlement = await native.settlement('50.00')
-  const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
+  async function seedNativeDocuments() {
+    const invoice = await native.invoice()
+    const credit = await native.credit(invoice, ['10.00', '2.00', '12.00'])
+    const settlement = await native.settlement('50.00')
+    const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
+    return { invoice, credit, settlement, allocation }
+  }
+  const documents = options.cashOnly ? null : await seedNativeDocuments()
+  function seededDocuments() {
+    assert.ok(documents, 'Native document fixtures require the complete Finance companion')
+    return documents
+  }
 
   const grants = {
     finance_cash: ['view', 'edit', 'create', 'link', 'revoke'], finance_draft: ['view', 'create', 'edit', 'revoke'],
@@ -242,8 +249,12 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
 
   return { origin, mcpUrl: origin + '/mcp', adminOrigin, organizationId: org.id, teamId: team.id,
     siblingTeamId: sibling.id, tokens, credentialIds, browserToken: session.token, person, accountId,
-    supplierId, ledgerId: native.ledgerId, invoiceId: invoice.id, draftId: invoice.request.draftId,
-    creditId: credit.id, settlementId: settlement.id, allocationId: allocation.id,
+    supplierId, ledgerId: native.ledgerId,
+    get invoiceId() { return seededDocuments().invoice.id },
+    get draftId() { return seededDocuments().invoice.request.draftId },
+    get creditId() { return seededDocuments().credit.id },
+    get settlementId() { return seededDocuments().settlement.id },
+    get allocationId() { return seededDocuments().allocation.id },
     companyObjectId: state.companyObjectId, personObjectId: state.personObjectId,
     evidence: { ticketId: ticket.id, attachmentId: attachment.id },
     draftContent: f.content, crmState: state, prisma, authorize, humanAuthority, lockAudit,
@@ -260,7 +271,8 @@ export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = 
     for (const work of cleanups.splice(0).reverse()) await Promise.resolve().then(work).catch(() => undefined)
   }
   try {
-    return { ...await openCompanion(options, work => { cleanups.push(work) }), close }
+    const opened = await openCompanion(options, work => { cleanups.push(work) })
+    return Object.assign(opened, { close })
   } catch (error) {
     await close()
     throw error

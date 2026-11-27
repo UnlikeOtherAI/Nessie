@@ -121,6 +121,10 @@
     "manage": "Gestionar categorías y etiquetas"
   },
   "cash": {
+    "duplicateSupplier": "Ya existe un proveedor con estos datos.",
+    "supplierReferenceConflict": "Esa referencia pertenece a otro proveedor.",
+    "openExistingSupplier": "Abrir proveedor existente",
+    "supplierReferenceHelp": "Usa una referencia distinta para diferenciar a los proveedores que tengan el mismo nombre.",
     "templateKind": "Tipo de transacción",
     "scheduleKind": "Tipo de transacción programada",
     "receivedAmount": "Importe recibido",
@@ -1563,6 +1567,29 @@
     "reopened": "Reabierto"
   },
   "payables": {
+    "paymentSource": "Origen del pago",
+    "newDebit": "Registrar un nuevo cargo",
+    "linkDebit": "Vincular un cargo registrado",
+    "recordedDebit": "Cargo registrado",
+    "findDebit": "Buscar un cargo",
+    "linkDebitHelp": "Elige un cargo ya registrado para este proveedor. Al vincularlo se actualiza el saldo de la factura y se conserva el movimiento existente.",
+    "detachDebit": "Desvincular el pago",
+    "detachDebitHelp": "Al desvincular el pago se restablece el saldo de la factura y se conserva el cargo original.",
+    "noCashChange": "Sin cambios en el efectivo",
+    "review": {
+      "title": "Aprobaciones de cuentas por pagar",
+      "approve": "Aprobar",
+      "decline": "Rechazar",
+      "pending": "Pendiente de aprobación",
+      "completed": "Registrado",
+      "declined": "Rechazado",
+      "cancelled": "Cancelado",
+      "expired": "Vencido",
+      "resultingOutstanding": "Saldo pendiente tras la aprobación",
+      "originalAdjustment": "Ajuste original",
+      "cashEffect": "Movimiento de efectivo",
+      "openBill": "Abrir factura"
+    },
     "reviewUpdatedBill": "Revisar la factura actualizada",
     "actions": "Acciones",
     "bills": "Facturas de proveedores",
@@ -1586,6 +1613,8 @@
     "voidHelp": "Al anular la factura, su importe deja de estar pendiente. La factura, el justificante y el historial se conservan.",
     "reverseCredit": "Revertir abono de proveedor",
     "kind": {
+      "linkedDebit": "Cargo registrado vinculado",
+      "detachedDebit": "Pago desvinculado",
       "credit_reversal": "Reversión de abono de proveedor",
       "void": "Factura anulada",
       "credit": "Abono del proveedor",

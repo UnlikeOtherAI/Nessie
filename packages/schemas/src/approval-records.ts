@@ -57,6 +57,12 @@ export const APPROVAL_ACTIONS = {
   financeGeneralLedgerPost: 'finance.general_ledger.post',
   financeGeneralLedgerReverse: 'finance.general_ledger.reverse',
   financeGeneralLedgerClose: 'finance.general_ledger.close',
+  financePayableBill: 'finance.payable.bill',
+  financePayableCredit: 'finance.payable.credit',
+  financePayablePayment: 'finance.payable.payment',
+  financePayableReversal: 'finance.payable.reversal',
+  financePayableReverseCredit: 'finance.payable.reverse_credit',
+  financePayableVoidBill: 'finance.payable.void_bill',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -68,6 +74,9 @@ export const FINANCE_PROPOSAL_APPROVAL_ACTIONS = [
   APPROVAL_ACTIONS.financeGeneralLedgerSetup,
   APPROVAL_ACTIONS.financeGeneralLedgerAccount, APPROVAL_ACTIONS.financeGeneralLedgerPost,
   APPROVAL_ACTIONS.financeGeneralLedgerReverse, APPROVAL_ACTIONS.financeGeneralLedgerClose,
+  APPROVAL_ACTIONS.financePayableBill, APPROVAL_ACTIONS.financePayableCredit,
+  APPROVAL_ACTIONS.financePayablePayment, APPROVAL_ACTIONS.financePayableReversal,
+  APPROVAL_ACTIONS.financePayableReverseCredit, APPROVAL_ACTIONS.financePayableVoidBill,
 ] as const
 export type FinanceProposalApprovalAction = (typeof FINANCE_PROPOSAL_APPROVAL_ACTIONS)[number]
 export const isFinanceProposalApprovalAction = (action: string): action is FinanceProposalApprovalAction =>
