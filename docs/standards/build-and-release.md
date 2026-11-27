@@ -432,10 +432,11 @@ live in `executor/windows-common`; run its tests as well as each native host.
   the Claude SDK subpath resolves to `dist/claude-sdk/runtime.d.ts`;
   the vendored billing protocol has its own explicit declaration mapping.
   These explicit entries precede the general workspace wildcard.
-  Admin, team-admin, dashboard and mcp-manage use the same declaration map:
-  checking their transitive dependency implementations exhausted the 5 GiB cap.
+  Admin, executor-manage, team-admin, dashboard and mcp-manage use the same
+  declaration map. Checking their transitive dependency implementations
+  exhausted the 5 GiB cap.
   Their typechecks retain `^typecheck` and require `^build`; the declaration
-  boundary gate also checks the three shared server packages.
+  boundary gate also checks the four shared server packages.
   The worker's focused tool-group harness also inherits the map through its
   separate `tsconfig.typecheck.json`; its gate builds dependencies first and
   the declaration regression resolves that harness's full dependency closure.
