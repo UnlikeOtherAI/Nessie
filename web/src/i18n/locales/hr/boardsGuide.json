@@ -65,7 +65,8 @@
       "<strong>Obriši sve zadatke</strong> briše ploču i sve njezine zadatke, uključujući komentare, nakon druge potvrde. Problemi u GitHubu, Jira, Linearu ili Trellu se ne diraju."
     ],
     "after": [
-      "Projekt uvijek zadržava barem jednu ploču. Kad uklonite zadanu ploču, u isto vrijeme birate novu zadanu."
+      "Sve tri mogućnosti primjenjuju se na cijelu ploču, uključujući arhivirane kartice i kartice skrivene filtrom. Projekt zadržava barem jednu aktivnu ploču. Kada arhivirate ili izbrišete zadanu ploču, odaberite zamjenu. Ako zadanu ploču uklonite premještanjem njezinih kartica, odredište postaje zadano.",
+      "Da biste kasnije premjestili rad iz arhivirane ploče, otvorite projektove <strong>Postavke</strong> → <strong>Ploče</strong> → <strong>Arhivirane ploče</strong> i otvorite njezine postavke. Premješteni izvori ostaju pauzirani."
     ]
   },
   "views": {

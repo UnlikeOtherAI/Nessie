@@ -69,7 +69,6 @@
     "after": [
       "Raspored se sprema na kraju svakog povlačenja ili promjene veličine: redak ispod naslova kaže <strong>Spremanje…</strong>, zatim <strong>Spremljeno</strong>. <strong>Gotovo</strong> samo izlazi iz uređivanja, pa nema što spremati ni odbacivati. Ako je netko drugi promijenio nadzornu ploču dok ste je slagali, redak kaže <strong>Upravo ju je netko drugi ažurirao</strong> i nadzorna ploča se ponovno učitava s njegovom promjenom.",
       "Nadzorna ploča čuva zaseban raspored za široke, srednje i zaslone širine telefona. Slažete onaj koji gledate.",
-      "<strong>Povijest</strong> otvara <strong>Verzije</strong>, popis promjena nadzorne ploče: kad je svaka napravljena, što se promijenilo i je li je napravio agent. Jedno sjedenje preslagivanja broji se kao jedna verzija. Popis je zapis; nema kontrole za vraćanje na raniju verziju.",
       "Nadzorna ploča otvorena uz razgovor slaže se na isti način, s <strong>Uredi raspored</strong> i <strong>Gotovo</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Nadzorna ploča pripada jednom projektu. Članovi projekta te vlasnici i administratori organizacije mogu je otvoriti i njezin razgovor. Nitko u drugom timu je ne vidi.",
       "Mijenjanje nadzorne ploče namijenjeno je osobi koja ju je stvorila te vlasnicima i administratorima organizacije.",
       "Kad se projekt arhivira, njegove nadzorne ploče se i dalje mogu čitati, ali ih nitko ne može uređivati i zadržavaju podatke koje su imale dok se projekt ne vrati.",
-      "Nadzorna ploča izrađuje se samo od osam vrsta widgeta. Ne može pokretati vlastiti kod, učitavati drugu web-stranicu unutar sebe niti uzimati vlastite boje i stil; boje dolaze iz Nessieovog vlastitog skupa.",
-      "Da obrišete nadzornu ploču, odaberite <strong>Uredi</strong>, zatim <strong>Obriši nadzornu ploču</strong> i potvrdite. Time se trajno briše nadzorna ploča, njezin zajednički razgovor i njezina zakazana ažuriranja. Gumb postoji samo za osobe koje ga smiju koristiti."
+      "Nadzorna ploča izrađuje se samo od osam vrsta widgeta. Ne može pokretati vlastiti kod, učitavati drugu web-stranicu unutar sebe niti uzimati vlastite boje i stil; boje dolaze iz Nessieovog vlastitog skupa."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "Ista nadzorna ploča Reliability na telefonu, u jednom stupcu: napomena, zatim number carde za događaje grešaka i padove, svaki s crtom trenda, te za otvorene probleme i izdanja s greškama.",
       "caption": "Na telefonu se widgeti slažu u jedan stupac."
     }
+  },
+  "versions": {
+    "title": "Provjerite što se promijenilo na nadzornoj ploči",
+    "steps": [
+      "Otvorite nadzornu ploču i odaberite <strong>Povijest</strong>.",
+      "U odjeljku <strong>Verzije</strong> provjerite kada se nadzorna ploča promijenila, što se promijenilo i je li promjenu napravio agent."
+    ],
+    "after": [
+      "Jedna sesija premještanja ili promjene veličine widgeta prikazuje se kao jedna verzija. Da biste ponovno promijenili raspored, upotrijebite <strong>Uredi</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Izbrišite nadzornu ploču",
+    "steps": [
+      "Otvorite nadzornu ploču i odaberite <strong>Uredi</strong>.",
+      "Odaberite <strong>Izbriši nadzornu ploču</strong> i potvrdite."
+    ],
+    "after": [
+      "Ovu radnju vide samo osobe s dopuštenjem za brisanje nadzorne ploče. Brisanje trajno uklanja nadzornu ploču, njezin zajednički razgovor i zakazana ažuriranja."
+    ]
   }
 }
