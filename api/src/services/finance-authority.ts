@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, prepareSavedActorHumanAuthority } from '@nessie/runtime'
 import { isLiveCommsTeamMember } from '@nessie/team-admin'
 import { mapUoaMemberRole } from './uoa-roles.js'
+import { pairedFinanceCredentialId, pairedFinanceScopes } from './finance-paired-access.js'
 
 export type FinanceAuthorityFailure = 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'
 export type FinanceAuthorityReject = (failure: FinanceAuthorityFailure) => never
@@ -48,5 +49,8 @@ export const requireFinanceHumanAccess = async (db: PrismaClient | Prisma.Transa
     userId: actor.actor.actorId, uoaTeamRoles: canonical.actionContext.uoaTeamRoles })) return reject('not_found')
   const user = await db.user.findUnique({ where: { id: actor.actor.actorId }, select: { superAdmin: true } })
   if (!user?.superAdmin) return reject('pilot_denied')
+  // A paired program reaches Finance only while its live credential holds a Finance permission the
+  // person chose. Which operations each permission admits is decided by the owning admission.
+  if (pairedFinanceCredentialId(actor) && !(await pairedFinanceScopes(db, actor))?.length) return reject('denied')
   return canonical
 }

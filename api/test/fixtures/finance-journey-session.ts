@@ -12,8 +12,8 @@ import type { createFinanceClientFixture } from '../finance-clients-fixture.js'
 type Fixture = Awaited<ReturnType<typeof createFinanceClientFixture>>
 export const journeyLifetime = 2 * 60 * 60
 
-/** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
-export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>) => {
+/** A real signed person session for the fixture's superuser, admitted the way a browser's would be. */
+export const issueJourneySession = async (f: Fixture) => {
   const secret = randomBytes(32).toString('hex')
   const user = await f.prisma.user.findUniqueOrThrow({ where: { id: f.state.actor.actor.actorId } })
   const identity = f.human.identity
@@ -31,12 +31,17 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
   const authenticate = createRequestAdmission({ authSecret: secret, prisma: f.prisma,
     getAuthorizationToken, isSessionRevokedById: id => isAuthSessionRevoked(f.prisma, id),
     humanAuthority: f.human.admission })
+  return { secret, session, authenticate }
+}
 
-  const fixtureHost = '127.0.0.1:' + process.env.NESSIE_API_PORT
+/** Register the browser doorway and shell reads for an already-issued fixture session. */
+export function registerFinanceJourneyBrowser(app: FastifyInstance, f: Fixture,
+  session: Awaited<ReturnType<typeof issueSessionToken>>, port: string | number | undefined) {
+  const fixtureHost = '127.0.0.1:' + port
   const canStart = (request: FastifyRequest) => request.ip === '127.0.0.1'
     && request.headers.host === fixtureHost
     && ['none', 'same-origin'].includes(String(request.headers['sec-fetch-site']))
-  app.get('/api/finance-journey/start', (request, reply) => {
+  app.get('/api/finance-journey/start', { config: { public: true } }, (request, reply) => {
     if (!canStart(request)) return reply.code(404).send()
     const token = JSON.stringify(session.token)
     const mode = JSON.stringify(JSON.stringify({ mode: 'imported', token: session.token }))
@@ -49,16 +54,6 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
           location.replace('/finance');
         </script>`)
   })
-  app.addHook('preHandler', async (request, reply) => {
-    if (request.routeOptions.config.public === true
-      || request.url === '/api/health' || request.url === '/api/finance-journey/start') return
-    if (!await authenticate(request, reply)) return
-    request.authenticatedWith = 'session'
-    if (request.url.startsWith('/api/tasks') && !['GET', 'HEAD'].includes(request.method)) {
-      return reply.code(405).send()
-    }
-  })
-
   // The Vite entry point mounts the real shell; these thin shell readbacks only describe its synthetic sign-in.
   app.get('/api/auth/me', async (request, reply) => {
     const actor = request.actorContext
@@ -78,6 +73,24 @@ export const installJourneySession = async (app: FastifyInstance, f: Fixture, al
     effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false }))
   app.get('/api/organizations/current', () => createApiResponse(null))
   app.get('/api/health', () => createApiResponse({ ok: true }))
+
+}
+
+/** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
+export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>) => {
+  const { secret, session, authenticate } = await issueJourneySession(f)
+
+  registerFinanceJourneyBrowser(app, f, session, process.env.NESSIE_API_PORT)
+
+  app.addHook('preHandler', async (request, reply) => {
+    if (request.routeOptions.config.public === true
+      || request.url === '/api/health' || request.url === '/api/finance-journey/start') return
+    if (!await authenticate(request, reply)) return
+    request.authenticatedWith = 'session'
+    if (request.url.startsWith('/api/tasks') && !['GET', 'HEAD'].includes(request.method)) {
+      return reply.code(405).send()
+    }
+  })
 
   return {
     prisma: f.prisma, authSecret: secret, encryptionKeyRing: f.serviceDeps.encryptionKeyRing,

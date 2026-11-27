@@ -4,6 +4,7 @@ import { checkPolicy } from '../policy.js'
 import { financePolicyActor, prepareFinanceHumanAuthority, requireFinanceHumanAccess,
   type FinanceAuthorityReject } from '../finance-authority.js'
 import { draftFailure } from './errors.js'
+import { pairedFinanceCredentialId, pairedFinanceScopes } from '../finance-paired-access.js'
 
 const reject: FinanceAuthorityReject = failure => {
   if (failure === 'not_found') return draftFailure(404, 'FINANCE_DRAFT_NOT_FOUND')
@@ -16,6 +17,8 @@ export const financeDraftPolicyActor = financePolicyActor
 export const requireFinanceDraftAccess = async (db: PrismaClient | Prisma.TransactionClient,
   actor: AuthorizedActionContext, action: PolicyAction = 'view'): Promise<AuthorizedActionContext> => {
   const canonical = await requireFinanceHumanAccess(db, actor, reject)
+  if (pairedFinanceCredentialId(actor) && !(await pairedFinanceScopes(db, actor))
+    ?.includes(action === 'view' ? 'finance_read' : 'finance_write')) draftFailure(403, 'FINANCE_DRAFT_SCOPE_MISSING')
   for (const needed of new Set<PolicyAction>(['view', action])) {
     const decision = await checkPolicy(db, financeDraftPolicyActor(canonical), 'finance_draft', needed)
     if (!decision.allowed) draftFailure(403, 'FINANCE_DRAFT_POLICY_DENIED')

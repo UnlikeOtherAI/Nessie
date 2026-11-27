@@ -845,7 +845,9 @@
       "agentsRead": "Leer agentes",
       "agentsWrite": "Crear y cambiar agentes",
       "calendarRead": "Leer el calendario",
-      "calendarWrite": "Cambiar tu calendario"
+      "calendarWrite": "Cambiar tu calendario",
+      "financeRead": "Leer Finanzas",
+      "financeWrite": "Preparar registros financieros"
     },
     "pair": "Vincular un agente",
     "title": "Agentes vinculados",
@@ -957,6 +959,14 @@
       "calendar_write": {
         "label": "Cambiar tu calendario",
         "detail": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y programar reuniones en tu calendario. Los invitados reciben invitaciones. Desactivado hasta que lo actives."
+      },
+      "finance_read": {
+        "label": "Leer Finanzas",
+        "detail": "Ver el libro de caja, los recibos, los extractos bancarios, los informes, los borradores de factura, las facturas, los abonos y los cobros del equipo seleccionado según tus permisos de Finanzas. Los datos de clientes requieren además Leer Clientes. Desactivado hasta que lo actives."
+      },
+      "finance_write": {
+        "label": "Preparar registros financieros",
+        "detail": "Guardar en tu nombre recibos, proveedores, categorías, movimientos programados, conciliaciones, ajustes y exportaciones de informes y borradores de factura. Registrar dinero, cerrar extractos, emitir facturas y abonos y enviarlos sigue siendo cosa tuya. Desactivado hasta que lo actives."
       }
     },
     "revokedAt": "revocado el {{date}}",
