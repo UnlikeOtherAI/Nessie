@@ -2,7 +2,14 @@
   "intro": "Kada agent koristi pregledač — da rezerviše, naruči, objavi ili nešto potraži na sajtu — svaki korak možete pratiti iz razgovora, držati pregledač u sopstvenom prozoru dok radite nešto drugo i preuzeti kontrolu u bilo kom trenutku. Agent čeka dok vi imate kontrolu, a nastavlja kada mu je vratite.",
   "desktop": {
     "title": "Користите Kelpie на рачунару",
-    "text": "Оставите Nessie отворен на Mac рачунару или рачунару са Windows-ом и останите пријављени. Када затражите од агента да прегледа веб на том рачунару, Kelpie се отвара у прозору апликације Nessie. Са телефона напишите име рачунара у поруци или га изаберите са листе прегледача у разговору. На Mac рачунару можете отворити прегледач и из менија за прозоре. Уграђени Kelpie користи исти UnlikeOtherAI налог као Nessie."
+    "text": "Ostavite Nessie otvoren i prijavljen na svom Macu ili Windows PC-ju kako biste agentu dopustili korištenje Kelpieja. Zahtjev možete poslati s drugog uređaja, uključujući telefon. Na Macu možete otvoriti Kelpie i putem Window → Open Browser."
+  },
+  "computer": {
+    "steps": [
+      "U okviru za poruku otvorite <strong>Odaberi preglednik</strong> i pritisnite <strong>Upotrijebi</strong> pored svog računari. Prije slanja zahtjeva proverite izabrani preglednik. Odabir se primjenjuje na poruke koje šaljete u tom razgovoru.",
+      "Ako računar nedostaje, izvan mreže je ili odjavljeno, otvorite Nessie ili Kelpie na njemu i prijavite se istim računom UnlikeOtherAI. Ponovno otvorite birač da biste provjerili je li računar dostupno. Agentu je potreban spreman tekstualni model na tom računaru za izdvajanje informacija pomoću lokalnog AI-ja.",
+      "Da biste promijenili računar, ponovo otvorite birač i izaberite drugo. <strong>Izbriši odabir preglednika</strong> uklanja odabir za buduće poruke. Koristite <strong>Aktivnost u ovom razgovoru</strong> da biste provjerili posao preglednika ili pritisnite <strong>Zaustavi</strong> dok radi."
+    ]
   },
   "where": {
     "title": "Gde ga pronaći",
@@ -63,6 +70,21 @@
     "alt": "Prozor pregledača sa „Vi imate kontrolu“ i dugmetom Vrati Adi, zelenom linijom oko prozora i izabranim sedištem 12A na stranici avio-kompanije.",
     "someone": "Ako red kaže <strong>Neko drugi ima kontrolu</strong>, neka druga osoba koristi pregledač. <strong>Preuzmi kontrolu</strong> ostaje zasivljeno dok ona ne vrati kontrolu."
   },
+  "recovery": {
+    "title": "Obnovite kontrole ako se veza prekine",
+    "items": [
+      "Ako se upravljačka veza prekine, pritisnite <strong>Ponovno poveži</strong>. Provjerite stranicu prije ponavljanja zadnjeg klika ili teksta. Nessie ga ne ponavlja.",
+      "Ako je upravljanje isteklo, ponovo pritisnite <strong>Preuzmi kontrolu</strong>. Ako drugi vaš prozor drži kontrolu, pritisnite <strong>Preuzmi kontrolu ovdje</strong> da biste je premjestili."
+    ]
+  },
+  "handoff": {
+    "title": "Prijavite se kada vam agent preda preglednik",
+    "steps": [
+      "Na kartici za prijavu agenta u razgovoru izaberite <strong>Otvori računar</strong>. Agentov se <strong>Preglednik</strong> otvara i navodi stranice na kojima se trebate prijaviti.",
+      "Prijavite se na svakoj prikazanoj stranici. Lozinke i kodove unesite izravno na stranici.",
+      "Izaberite gumb <strong>Vrati natrag</strong> s nazivom svog agenta. Time odgovarate na karticu kako bi agent mogao nastaviti."
+    ]
+  },
   "signIn": {
     "title": "Prijave i lozinke",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Šta znače reči",
     "note": "Ada je ime agenta u primeru.",
     "items": [
-      { "term": "Ada ima kontrolu", "meaning": "Agent radi u pregledaču. Možete da pratite ili da preuzmete kontrolu." },
-      { "term": "Vi imate kontrolu", "meaning": "Vi koristite pregledač. Agent čeka dok mu ne vratite kontrolu." },
-      { "term": "Vi imate kontrolu u drugom prozoru", "meaning": "Preuzeli ste kontrolu u drugom prozoru ili tabu. <strong>Preuzmi kontrolu ovde</strong> prebacuje je u ovaj." },
-      { "term": "Neko drugi ima kontrolu", "meaning": "Druga osoba koristi pregledač. Možete da pratite dok ne vrati kontrolu." },
-      { "term": "Niko nema kontrolu", "meaning": "Pregledač je otvoren i niko ga ne koristi." },
-      { "term": "Samo pregled", "meaning": "Možete da pratite ovaj pregledač, ali ne i da ga koristite; to može samo njegov privatni vlasnik." },
-      { "term": "Pregledač zatvoren", "meaning": "Agent je završio s pregledačem. Sopstveni prozor se sam zatvara malo kasnije." }
+      {
+        "term": "Ada ima kontrolu",
+        "meaning": "Agent radi u pregledaču. Možete da pratite ili da preuzmete kontrolu."
+      },
+      {
+        "term": "Vi imate kontrolu",
+        "meaning": "Vi koristite pregledač. Agent čeka dok mu ne vratite kontrolu."
+      },
+      {
+        "term": "Vi imate kontrolu u drugom prozoru",
+        "meaning": "Preuzeli ste kontrolu u drugom prozoru ili tabu. <strong>Preuzmi kontrolu ovde</strong> prebacuje je u ovaj."
+      },
+      {
+        "term": "Neko drugi ima kontrolu",
+        "meaning": "Druga osoba koristi pregledač. Možete da pratite dok ne vrati kontrolu."
+      },
+      {
+        "term": "Niko nema kontrolu",
+        "meaning": "Pregledač je otvoren i niko ga ne koristi."
+      },
+      {
+        "term": "Samo pregled",
+        "meaning": "Možete da pratite ovaj pregledač, ali ne i da ga koristite; to može samo njegov privatni vlasnik."
+      },
+      {
+        "term": "Pregledač zatvoren",
+        "meaning": "Agent je završio s pregledačem. Sopstveni prozor se sam zatvara malo kasnije."
+      }
     ]
   },
   "good": {

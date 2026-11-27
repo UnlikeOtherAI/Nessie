@@ -23,6 +23,23 @@
       "Za WhatsApp: WhatsApp Business broj koji možete da potvrdite kada se prijavite preko Meta."
     ]
   },
+  "audience": {
+    "title": "Lični ili timski",
+    "text": [
+      "Kada dodate imejl adresu, broj mobilnog telefona ili WhatsApp broj, Nessie pita <strong>Za koga je ovo?</strong> Izaberite pre nego što ga povežete."
+    ],
+    "items": [
+      "<strong>Lični</strong>, izabran na početku: samo vi možete da čitate i odgovarate. Kanal je označen sa <strong>Samo vi</strong>.",
+      "<strong>Timski</strong>: svi u vašem timu mogu da čitaju i odgovaraju, bez obzira na to kome je razgovor dodeljen. Dodela razgovora pokazuje ko ga vodi."
+    ],
+    "after": [
+      "Pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i ime vašeg tima. Za WhatsApp, dugme glasi <strong>Poveži</strong>.",
+      "Niko drugi ne može da otvori vaš lični kanal: ni osoba kojoj je razgovor dodeljen, ni vlasnik ili administrator organizacije. Njime upravljate samo vi.",
+      "Timskim kanalom upravlja osoba koja ga je povezala, kao i vlasnici i administratori organizacije u timu. Mogu ga ponovo povezati ili prekinuti vezu i birati njegove agente. Prekid veze zaustavlja nove poruke, a ono što tim već ima ostaje timu.",
+      "Razgovori na sajtu, Facebook i Instagram uvek pripadaju timu. Na njima, kao i na timskom sandučetu dodatom iz <strong>Admin</strong> › <strong>Imejl adrese</strong>, odgovaraju osobe pod <strong>Ko može da odgovori</strong>.",
+      "Lični kanal možete kasnije podeliti sa timom. Timski kanal ne može postati lični. Pogledajte <share>Deljenje kanala sa timom</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Postavite razgovor na sajt",
     "steps": [
@@ -95,11 +112,54 @@
       "SMS poruke na timskom broju plaćaju se iz unapred uplaćenih kredita tima. Vaš server mora imati podešeno slanje tekstualnih poruka; ako nema, dijalog to kaže."
     ]
   },
+  "whatsapp": {
+    "title": "Povežite WhatsApp",
+    "text": [
+      "Odgovarajte kupcima koji pišu na vaš WhatsApp Business broj. Prijavljujete se preko Meta, a Nessie proverava broj pre nego što stigne ijedna poruka."
+    ],
+    "steps": [
+      "U <strong>Dodaj kanal</strong>, pritisnite <strong>Poveži</strong> pod <strong>WhatsApp</strong>.",
+      "Pod <strong>Za koga je ovo?</strong>, izaberite <strong>Lični</strong> ili <strong>Timski</strong> i pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i ime vašeg tima.",
+      "Pritisnite <strong>Nastavi sa Meta</strong> i pratite Metine korake da izaberete posao i broj.",
+      "Vratite se u Nessie i proverite broj. Prikazuje se kao <strong>Broj koji se završava na</strong> i poslednje četiri cifre, a pored njega je vaš izbor <strong>Lični</strong> ili <strong>Timski</strong>.",
+      "Ako Meta traži da broj bude registrovan, Nessie traži njegov šestocifreni <strong>WhatsApp PIN</strong>. Ako broj još nema PIN, izaberite ga sada. Pritisnite dugme ponovo da završite."
+    ],
+    "after": [
+      "Kanal se otvara, a nove poruke na broj stižu u Inbox.",
+      "Ako se PIN ne poklapa, Nessie to kaže i nudi <strong>Otvori WhatsApp Manager</strong>, gde ga možete resetovati.",
+      "Ako Nessie kaže <strong>Završavanje podešavanja</strong>, pritisnite <strong>Pokušaj ponovo</strong>. Odgovori ostaju isključeni dok Meta ne potvrdi broj.",
+      "Prijava preko Meta traje 15 minuta. Posle toga, prijavite se ponovo preko Meta.",
+      "Možete da odgovorite u roku od 24 sata od poslednje poruke kupca, tekstom od najviše 4.096 znakova. Posle toga, vaš nacrt ostaje u polju za odgovor, ali <strong>Pošalji</strong> je isključeno dok kupac ponovo ne napiše.",
+      "Fotografije, glasovne poruke, video-snimci i fajlovi koje kupci šalju čuvaju se uz njihovu poruku. Odgovori su samo tekstualni.",
+      "Nessie nikada ne šalje odgovor dvaput. Ako WhatsApp ne potvrdi da je odgovor stigao, poruka prikazuje <strong>Isporuka nije potvrđena</strong>.",
+      "Agenti rade samo na WhatsApp broju povezanom kao <strong>Timski</strong>."
+    ]
+  },
+  "share": {
+    "title": "Deljenje kanala sa timom",
+    "text": [
+      "Lična imejl adresa, broj mobilnog telefona ili WhatsApp broj može postati timski. Deljenje radi u jednom smeru: kanal se ne može ponovo učiniti ličnim."
+    ],
+    "steps": [
+      "Otvorite kanal. Za imejl adresu, otvorite njen meni pod <strong>Inbox</strong> › <strong>Nalozi</strong> i izaberite <strong>Otvori podešavanja sandučeta</strong>, ili ga otvorite iz <strong>Vaša podešavanja</strong> › <strong>Povezani nalozi</strong>. Za broj mobilnog telefona ili WhatsApp, otvorite ga pod <strong>Inbox</strong> › <strong>Nalozi</strong>.",
+      "Pritisnite <strong>Podeli sa</strong> i ime vašeg tima.",
+      "Pročitajte šta tim dobija: ranije i buduće poruke, njihove fajlove i kontakte, i pravo da odgovara. Vaše ranije lične beleške, nacrti i odobrenja ostaju kod vas.",
+      "Ponovo pritisnite <strong>Podeli sa</strong> i ime vašeg tima da potvrdite. <strong>Otkaži</strong> zadržava kanal ličnim."
+    ],
+    "after": [
+      "Za Gmail, Nessie vas može prvo zamoliti da pritisnete <strong>Nastavi sa Google</strong> da biste dozvolili čitanje i slanje pošte. Timski kanal tada radi preko vaše Google veze. Vaše oznake, razgovori sa agentima, Drive i Kalendar ostaju privatni.",
+      "Za svaku drugu imejl adresu, unesite <strong>Lozinku za timsku vezu</strong> i pritisnite <strong>Pošalji verifikacione imejlove</strong>. Nessie šalje jednu poruku na adresu i jednu sa nje. Kada obe stignu, pritisnite <strong>Proveri isporuku</strong>, pa <strong>Podeli sa</strong> i ime vašeg tima.",
+      "Deljenje sandučeta isključuje vaše privatne radnje dolazne pošte u njemu.",
+      "Deljenje mobilnog broja deli njegove poruke sa spoljnim pošiljaocima i odgovore vašeg asistenta na njih, uključujući slobodne termine koje je ponudio. Vaši lični razgovori sa asistentom ostaju privatni. Od tada tim plaća odgovore, pa su mu potrebni unapred uplaćeni krediti i timski agent koji odgovara na broj. Ako nešto od toga nedostaje, dijalog vas traži da to podesite pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>.",
+      "Ako vaš tim već ima kanal za tu imejl adresu, dijalog umesto toga nudi <strong>Otvori timski kanal</strong>, a vaša sopstvena kopija ostaje privatna.",
+      "Ako se odgovor još šalje, sačekajte da se njegov status ažurira, pa podelite."
+    ]
+  },
   "agents": {
     "title": "Izaberite ko odgovara",
     "text": [
       "Na stranici kanala, <strong>Ko može da odgovara</strong> navodi osobe: <strong>Odgovarač</strong> čita i odgovara, a <strong>Menadžer</strong> takođe odlučuje ko ima pristup i kako je kanal podešen. Pritisnite <strong>Dodaj osobu</strong>, izaberite <strong>Ulogu</strong> i pritisnite <strong>Dodaj pristup</strong>.",
-      "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong>, izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara; ostali agenti na njemu pomažu kada se zatraži ili samo čitaju. Svako u timu može u bilo kom trenutku da preuzme razgovor od agenta.",
+      "U odeljku <strong>Agenti</strong> pritisnite <strong>Odaberi agenta</strong>, izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu sastavlja nacrte ili odgovore; drugi agenti u njemu pomažu kada se zatraži ili samo čitaju. Osobe koje mogu odgovarati u kanalu mogu u razgovoru upotrijebiti <strong>Preuzmi</strong>.",
       "Svaki agent na kanalu može da ga čita: razgovore kanala, njegove poruke u svim listama Odlazne pošte, uključujući poslane, i njegove serije masovnih poruka. Čita ih kada ga neko zamoli i u svom planiranom radu. Agent sa ulogom <strong>Samo čita</strong> tu staje. Ostale uloge takođe pomažu, pripremaju nacrte ili odgovaraju.",
       "Kada na kanalu niko ne priprema nacrte niti odgovara, izbornik agenata nudi <strong>Ili angažujte Direktora prodaje koga obezbeđuje Nessie</strong>. Pogledajte <hire>Angažujte agenta koga obezbeđuje Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Dobro je znati",
     "items": [
       "WhatsApp broj koji ovde povežete namenjen je razgovorima. Nije ponuđen za Outreach šablone pod <strong>Pošalji na odobrenje</strong>.",
-      "Facebook, Instagram i WhatsApp dozvoljavaju odgovor u roku od 24 sata od poslednje poruke kupca.",
+      "Odgovori na WhatsAppu dostupni su 24 sata nakon posljednje poruke klijenta. Na Facebooku i Instagramu proverite <strong>Odgovori</strong> na stranici kanala. Ondje se vidi kada ljudi iz vašeg tima mogu odgovarati, do najviše sedam dana.",
       "Agent za razgovor na sajtu čita samo fascikle koje ste izabrali, bez obzira na to šta drugde može da vidi.",
       "Agent šalje najviše 8 automatskih odgovora na sat i 30 dnevno jednom razgovoru.",
       "Imejl adresa koju povežete kao <strong>Lični</strong> ostaje vaša lična pošta, označena sa <strong>Samo vi</strong>. Postaje timski kanal samo ako je podelite."
     ]
   },
-  "audience": {
-    "title": "Lični ili timski",
+  "recovery": {
+    "title": "Obnovite kanal kada se poruke zaustave",
     "text": [
-      "Kada dodate imejl adresu, broj mobilnog telefona ili WhatsApp broj, Nessie pita <strong>Za koga je ovo?</strong> Izaberite pre nego što ga povežete."
+      "Otvorite <strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> i izaberite zahvaćeni kanal. Ako nedostaje kontrola za obnovu, zamolite osobu koja upravlja kanalom da ga provjeri."
     ],
     "items": [
-      "<strong>Lični</strong>, izabran na početku: samo vi možete da čitate i odgovarate. Kanal je označen sa <strong>Samo vi</strong>.",
-      "<strong>Timski</strong>: svi u vašem timu mogu da čitaju i odgovaraju, bez obzira na to kome je razgovor dodeljen. Dodela razgovora pokazuje ko ga vodi."
-    ],
-    "after": [
-      "Pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i ime vašeg tima. Za WhatsApp, dugme glasi <strong>Poveži</strong>.",
-      "Niko drugi ne može da otvori vaš lični kanal: ni osoba kojoj je razgovor dodeljen, ni vlasnik ili administrator organizacije. Njime upravljate samo vi.",
-      "Timskim kanalom upravlja osoba koja ga je povezala, kao i vlasnici i administratori organizacije u timu. Mogu ga ponovo povezati ili prekinuti vezu i birati njegove agente. Prekid veze zaustavlja nove poruke, a ono što tim već ima ostaje timu.",
-      "Razgovori na sajtu, Facebook i Instagram uvek pripadaju timu. Na njima, kao i na timskom sandučetu dodatom iz <strong>Admin</strong> › <strong>Imejl adrese</strong>, odgovaraju osobe pod <strong>Ko može da odgovori</strong>.",
-      "Lični kanal možete kasnije podeliti sa timom. Timski kanal ne može postati lični. Pogledajte <share>Deljenje kanala sa timom</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Povežite WhatsApp",
-    "text": [
-      "Odgovarajte kupcima koji pišu na vaš WhatsApp Business broj. Prijavljujete se preko Meta, a Nessie proverava broj pre nego što stigne ijedna poruka."
-    ],
-    "steps": [
-      "U <strong>Dodaj kanal</strong>, pritisnite <strong>Poveži</strong> pod <strong>WhatsApp</strong>.",
-      "Pod <strong>Za koga je ovo?</strong>, izaberite <strong>Lični</strong> ili <strong>Timski</strong> i pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i ime vašeg tima.",
-      "Pritisnite <strong>Nastavi sa Meta</strong> i pratite Metine korake da izaberete posao i broj.",
-      "Vratite se u Nessie i proverite broj. Prikazuje se kao <strong>Broj koji se završava na</strong> i poslednje četiri cifre, a pored njega je vaš izbor <strong>Lični</strong> ili <strong>Timski</strong>.",
-      "Ako Meta traži da broj bude registrovan, Nessie traži njegov šestocifreni <strong>WhatsApp PIN</strong>. Ako broj još nema PIN, izaberite ga sada. Pritisnite dugme ponovo da završite."
-    ],
-    "after": [
-      "Kanal se otvara, a nove poruke na broj stižu u Inbox.",
-      "Ako se PIN ne poklapa, Nessie to kaže i nudi <strong>Otvori WhatsApp Manager</strong>, gde ga možete resetovati.",
-      "Ako Nessie kaže <strong>Završavanje podešavanja</strong>, pritisnite <strong>Pokušaj ponovo</strong>. Odgovori ostaju isključeni dok Meta ne potvrdi broj.",
-      "Prijava preko Meta traje 15 minuta. Posle toga, prijavite se ponovo preko Meta.",
-      "Možete da odgovorite u roku od 24 sata od poslednje poruke kupca, tekstom od najviše 4.096 znakova. Posle toga, vaš nacrt ostaje u polju za odgovor, ali <strong>Pošalji</strong> je isključeno dok kupac ponovo ne napiše.",
-      "Fotografije, glasovne poruke, video-snimci i fajlovi koje kupci šalju čuvaju se uz njihovu poruku. Odgovori su samo tekstualni.",
-      "Nessie nikada ne šalje odgovor dvaput. Ako WhatsApp ne potvrdi da je odgovor stigao, poruka prikazuje <strong>Isporuka nije potvrđena</strong>.",
-      "Agenti rade samo na WhatsApp broju povezanom kao <strong>Timski</strong>."
-    ]
-  },
-  "share": {
-    "title": "Deljenje kanala sa timom",
-    "text": [
-      "Lična imejl adresa, broj mobilnog telefona ili WhatsApp broj može postati timski. Deljenje radi u jednom smeru: kanal se ne može ponovo učiniti ličnim."
-    ],
-    "steps": [
-      "Otvorite kanal. Za imejl adresu, otvorite njen meni pod <strong>Inbox</strong> › <strong>Nalozi</strong> i izaberite <strong>Otvori podešavanja sandučeta</strong>, ili ga otvorite iz <strong>Vaša podešavanja</strong> › <strong>Povezani nalozi</strong>. Za broj mobilnog telefona ili WhatsApp, otvorite ga pod <strong>Inbox</strong> › <strong>Nalozi</strong>.",
-      "Pritisnite <strong>Podeli sa</strong> i ime vašeg tima.",
-      "Pročitajte šta tim dobija: ranije i buduće poruke, njihove fajlove i kontakte, i pravo da odgovara. Vaše ranije lične beleške, nacrti i odobrenja ostaju kod vas.",
-      "Ponovo pritisnite <strong>Podeli sa</strong> i ime vašeg tima da potvrdite. <strong>Otkaži</strong> zadržava kanal ličnim."
-    ],
-    "after": [
-      "Za Gmail, Nessie vas može prvo zamoliti da pritisnete <strong>Nastavi sa Google</strong> da biste dozvolili čitanje i slanje pošte. Timski kanal tada radi preko vaše Google veze. Vaše oznake, razgovori sa agentima, Drive i Kalendar ostaju privatni.",
-      "Za svaku drugu imejl adresu, unesite <strong>Lozinku za timsku vezu</strong> i pritisnite <strong>Pošalji verifikacione imejlove</strong>. Nessie šalje jednu poruku na adresu i jednu sa nje. Kada obe stignu, pritisnite <strong>Proveri isporuku</strong>, pa <strong>Podeli sa</strong> i ime vašeg tima.",
-      "Deljenje sandučeta isključuje vaše privatne radnje dolazne pošte u njemu.",
-      "Deljenje mobilnog broja deli njegove poruke sa spoljnim pošiljaocima i odgovore vašeg asistenta na njih, uključujući slobodne termine koje je ponudio. Vaši lični razgovori sa asistentom ostaju privatni. Od tada tim plaća odgovore, pa su mu potrebni unapred uplaćeni krediti i timski agent koji odgovara na broj. Ako nešto od toga nedostaje, dijalog vas traži da to podesite pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>.",
-      "Ako vaš tim već ima kanal za tu imejl adresu, dijalog umesto toga nudi <strong>Otvori timski kanal</strong>, a vaša sopstvena kopija ostaje privatna.",
-      "Ako se odgovor još šalje, sačekajte da se njegov status ažurira, pa podelite."
+      "<strong>E-pošta.</strong> U deljenom poštanskom sandučiću proverite <strong>Dolaznu poštu</strong>. Ako piše <strong>Hvatanje koraka</strong>, još je pošte u redu čekanja. Koristite <strong>Sinkroniziraj sada</strong> ako je ponuđeno. Za <strong>Nadzor ulazne pošte zahtijeva pažnju</strong> izaberite nekoga s trenutnim pristupom sandučiću u odeljku <strong>Čita ulaznu poštu kao</strong> ili zamolite trenutačnog nadzornika da se ponovo prijavi. Ako zajedničku Google vezu treba ponovo povezati, zamolite osobu koja ju je podijelila da ponovo poveže svoj Google račun. Za druge zajedničke sandučiće koristite <strong>Otvori postavke sandučića</strong> kada je ponuđeno.",
+      "<strong>Facebook i Instagram.</strong> Provjerite <strong>Dolazne poruke</strong>. Koristite <strong>Pokušaj ponovo</strong> ako davatelj nije dostupan ili kanal zahtijeva pažnju. Ako piše <strong>Potrebno ponovo povezivanje</strong>, koristite <strong>Ponovno poveži</strong>. Kada piše <strong>Primanje poruka</strong>, koristite <strong>Uvezi nedavne razgovore</strong> ako trebate uvesti nedavne poruke.",
+      "<strong>WhatsApp.</strong> Ako je postavljanje prekinuto, otvorite broj i izaberite <strong>Dovrši postavljanje</strong>. Ako postojeći kanal kaže <strong>Potrebno ponovo povezivanje</strong>, izaberite <strong>Ponovno poveži</strong> i u Meti izaberite isti broj da biste zadržali istorija kanala.",
+      "<strong>SMS.</strong> U odeljku <strong>Admin</strong> › <strong>Telefonski brojevi</strong> otvorite broj i proverite njegove <strong>Detalje</strong>. Ako je postavljanje slanja poruka prekinuto, koristite <strong>Nastavi postavljanje</strong> kada je ponuđeno. Ako davatelj nije potvrdio rezultat, koristite <strong>Provjeri status</strong> prije ponovog pokušaja. Ako timska poruka nije uspjela zbog manjka unaprijed plaćenog kredita, dodajte kredit dodijeljenom timu prije ponovog pokušaja.",
+      "<strong>Razgovor na web-mestu.</strong> Otvorite stranicu dizajna razgovora i proverite <strong>Prikaži na svom web-mestu</strong> u odeljku <strong>Postavi na svoje web-mesto</strong>. Ako je uključeno, a posjetitelji i dalje ne vide razgovor, koristite <strong>Kopiraj kod</strong> da biste provjerili ima li web-mesto ugradnju za ovaj razgovor. Otvorite objavljenu stranicu i pošaljite probnu poruku. Provjerite pojavljuje li se u <strong>Klijenti</strong> › <strong>Ulazni spremnik</strong> pod računom tog razgovora."
     ]
   }
 }
