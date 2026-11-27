@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Wer die Abrechnung sehen kann",
+    "text": [
+      "Öffnen Sie <strong>Admin</strong> → <strong>Guthaben und Abrechnung</strong> oder folgen Sie dem Abrechnungslink in einer Benachrichtigung oder einem Zugriffshinweis.",
+      "Organisationsinhaber und Administratoren können die Rechnung, Guthaben, Abonnements und den Zahlungsverlauf für alle Teams der Organisation sehen. Wenn Sie nur ein Team verwalten, wechseln Sie zu diesem Team und öffnen Sie <strong>Guthaben und Abrechnung</strong>, um dessen <strong>Teamnutzung</strong> zu sehen. Nur die für die Organisationsabrechnung zuständigen Personen können das gemeinsame Guthaben einsehen oder Zahlungen vornehmen."
+    ]
+  },
   "setup": {
     "title": "Abrechnung einrichten",
-    "text": [
-      "Öffnen Sie Guthaben & Abrechnung im Admin-Menü oder folgen Sie dem Zugriffshinweis. Eine Person mit Inhaber- oder Abrechnungsrechten für die Organisation wählt die Region, prüft den regulären Tarif und hinterlegt eine Karte."
+    "steps": [
+      "Öffnen Sie als Organisationsinhaber oder Administrator <strong>Guthaben und Abrechnung</strong>. Legen Sie bei Aufforderung die <strong>Abrechnungsregion</strong> fest. Damit wird die Währung festgelegt; später kann sie nicht mehr geändert werden.",
+      "Unter <strong>Ihr Tarif</strong> finden Sie den Preis, separat berechnete Leistungen und mögliche Aktionen. Wenn Sie nach <strong>Zu kaufende Plätze</strong> gefragt werden, geben Sie die Anzahl ein, bevor Sie fortfahren.",
+      "Führen Sie die verfügbare Zahlungsaktion aus, um eine Karte hinzuzufügen oder die Zahlung zu bestätigen. Warten Sie nach der Rückkehr, bis Nessie die Zahlung geprüft hat. Wählen Sie <strong>Erneut prüfen</strong>, falls eine weitere Prüfung nötig ist."
+    ],
+    "after": [
+      "Wenn Sie eine App-Store-Version von Nessie verwenden, öffnen Sie Ihr Team in einem Webbrowser, um Zahlungen vorzunehmen."
     ]
   },
   "seats": {
     "title": "Plätze und Einladungen",
     "text": [
-      "Neue Organisationen und solche, die von kostenlos zu kostenpflichtig wechseln, erhalten 7 Tage kostenlose Plätze für ihre bisherigen Mitglieder. Eine neue Einladung beendet diesen Zeitraum: Alle Plätze, einschließlich des neuen, müssen vor dem Versand bezahlt sein. Bei einem bezahlten Tarif wird der neue Platz beim Versand der Einladung berechnet. Senden Sie eine zurückgehaltene Einladung nach der Zahlung erneut. Die Annahme wird nicht erneut berechnet.",
-      "Wenn das erneute Senden einer Einladung eine Zahlung erfordert, bleibt der Dialog geöffnet und zeigt den nächsten Schritt. Ein Eigentümer oder Administrator der Organisation kann dort Guthaben und Abrechnung öffnen, die Zahlung abschließen und anschließend die Einladung erneut senden. Wenn kein genauer Grund angezeigt wird, prüfen Sie vor dem erneuten Senden der Einladung die Zahlungseinstellungen und erforderlichen Schritte unter Guthaben und Abrechnung."
+      "Die Anzahl benötigter Plätze hängt von Ihrem Tarif ab. Bei einem Tarif mit fester Platzanzahl kann für eine Einladung ein freier Platz erforderlich sein. Wenn Nessie meldet, dass keine Plätze verfügbar sind, brechen Sie eine nicht mehr benötigte Einladung ab oder wenden Sie sich an den Support, um weitere Plätze zu erhalten.",
+      "Wenn zum Senden oder erneuten Senden eine Zahlung erforderlich ist, folgen Sie dem nächsten Schritt in der Einladung. Ein Organisationsinhaber oder Administrator kann <strong>Guthaben und Abrechnung</strong> öffnen, die Zahlung abschließen und anschließend zurückkehren, um die Einladung erneut zu senden."
     ]
   },
   "credits": {
     "title": "Vorausbezahlte Nutzung",
     "text": [
-      "Kaufen Sie Guthaben, bevor Sie KI, Recherche und andere von Nessie bezahlte Dienste nutzen. Eine hinterlegte Karte und kostenlose Plätze enthalten kein Guthaben. Ohne Guthaben startet keine neue kostenpflichtige Arbeit. Aufladen wiederholt sie nicht automatisch. Telefonnummern benötigen ein separates bezahltes Abonnement. Browser über Ihr eigenes Abrechnungskonto und lokale Modelle behalten ihre getrennte Finanzierung.",
-      "Wenn die Credits aufgebraucht sind, sehen alle dieselbe Meldung: Der Organisation sind die Tokens ausgegangen und sie muss Guthaben aufladen. Inhaber und Admins der Organisation erhalten zusätzlich eine Schaltfläche zur Abrechnung; alle anderen werden gebeten, sich an die Administration ihres Teams zu wenden."
+      "Guthaben bezahlt nutzungsabhängige Arbeit wie KI und Cloud-Browser. Prüfen Sie vor kostenpflichtiger Arbeit den <strong>Guthabenstand</strong>. Telefonnummern haben ein separates Abonnement. Die Finanzierung Ihrer Anbieter-Konten und lokalen Modelle bleibt davon unabhängig.",
+      "Wenn das Guthaben aufgebraucht ist, wird Arbeit, für die Guthaben nötig ist, angehalten. Wählen Sie, sofern angeboten, <strong>Guthaben anfordern</strong>, um die Abrechnungsverantwortlichen zu benachrichtigen, oder wenden Sie sich an die Teamadministration. Sobald Guthaben verfügbar ist, wiederholen Sie die Aktion selbst."
+    ]
+  },
+  "topUp": {
+    "title": "Guthaben kaufen oder automatische Aufladung einrichten",
+    "steps": [
+      "Wählen Sie unter <strong>Guthaben und Abrechnung</strong> die Option <strong>Guthaben kaufen</strong> und dann ein verfügbares Angebot.",
+      "Schließen Sie den Kauf im Browser ab. Nachdem Nessie die Zahlung bestätigt hat, prüfen Sie vor dem erneuten Versuch den <strong>Guthabenstand</strong>.",
+      "Öffnen Sie, sofern verfügbar, <strong>Automatische Aufladung</strong>, um festzulegen, wann wie viel Guthaben hinzugefügt wird und welche monatliche Obergrenze gilt."
+    ],
+    "after": [
+      "Wenn sich ein Angebot ändert, wählen Sie <strong>Aktualisierte Optionen prüfen</strong> und treffen Sie Ihre Auswahl erneut. Wenn die automatische Aufladung stoppt, prüfen Sie die Zahlungsmethode und den nächsten Schritt in der Abrechnungsbenachrichtigung."
+    ]
+  },
+  "history": {
+    "title": "Abrechnungszeitraum prüfen oder Rechnung herunterladen",
+    "steps": [
+      "Öffnen Sie <strong>Guthaben und Abrechnung</strong> → <strong>Abrechnungsverlauf</strong>.",
+      "Wählen Sie <strong>Abrechnungszeiträume ansehen</strong> und öffnen Sie den Monat, um die Abonnementkosten, Nutzung und Guthaben für diesen Zeitraum zu sehen.",
+      "Für Zahlungsbelege und rechtliche Dokumente wählen Sie <strong>Rechnungen und Zahlungen</strong>. Wählen Sie einen <strong>Abrechnungsmonat</strong>, öffnen Sie <strong>Rechnung ansehen</strong> und wählen Sie, sofern verfügbar, <strong>Rechtsgültige PDF-Rechnung herunterladen</strong>."
+    ],
+    "after": [
+      "Wenn der Verlauf noch abgeglichen wird, wählen Sie <strong>Verlauf aktualisieren</strong>, um erneut zu prüfen. Wenn getrennte Verläufe für <strong>Live-Abrechnung</strong> und <strong>Sandbox · Testzahlungen</strong> angezeigt werden, wählen Sie den gewünschten Verlauf."
+    ]
+  },
+  "addOns": {
+    "title": "Abonnements und Zusatzleistungen verwalten",
+    "text": [
+      "Wenn unter <strong>Guthaben und Abrechnung</strong> die Option <strong>Abonnements und Zusatzleistungen</strong> erscheint, können Organisationsinhaber und Administratoren verfügbare Angebote und aktuelle Abonnements prüfen. Wenn Sie eine Zusatzleistung kündigen, prüfen Sie <strong>Endet am</strong> und wählen Sie dann <strong>Kündigung bestätigen</strong>."
     ]
   },
   "recovery": {
     "title": "Zugriff wiederherstellen",
     "text": [
-      "Öffnen Sie Meldungen über das Kontomenü oder die Glocke. Dort finden Sie Erinnerungen zur Testphase, Zahlungsfristen und Hinweise zu Ihrem Guthaben.",
-      "Abrechnungsverantwortliche sehen Zahlungsdetails und Fristen; andere Mitglieder werden an die Administration ihrer Organisation verwiesen. Nach der Zahlungsfrist kann niemand in der Organisation Nessie nutzen, bis die Plätze bezahlt sind. Guthaben & Abrechnung und Abmelden bleiben verfügbar. Bezahlen Sie, prüfen Sie erneut und wiederholen Sie dann Ihre ursprüngliche Aktion.",
-      "Auch bei pausiertem Zugriff erreichen Sie nach dem Öffnen oder Neuladen der Teamadresse den Hinweis und Guthaben und Abrechnung."
+      "Öffnen Sie <strong>Benachrichtigungen</strong> über das Kontomenü oder wählen Sie die Glocke, um Erinnerungen zur Testphase, Zahlungsfristen und Guthabenwarnungen zu sehen.",
+      "Wenn das Abonnement nicht bezahlt wurde und der Zugriff pausiert ist, öffnen Sie die Adresse Ihres Teams, um den Hinweis aufzurufen. Die Arbeit des Teams ist gespeichert. Wenn Sie die Abrechnung verwalten, führen Sie die angezeigte Aktion aus, etwa <strong>Zahlungsmethode aktualisieren</strong> oder <strong>Zahlung bestätigen</strong>. Wählen Sie <strong>Erneut prüfen</strong> und kehren Sie zur Arbeit zurück, sobald der Zugriff wiederhergestellt ist.",
+      "Wenn Sie die Abrechnung nicht verwalten, bitten Sie einen Organisationsinhaber oder Administrator, den Zugriff wiederherzustellen."
     ]
   }
 }

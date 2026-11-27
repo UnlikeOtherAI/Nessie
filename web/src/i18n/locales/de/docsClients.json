@@ -41,7 +41,7 @@
     "steps": [
       "Öffnen Sie <strong>Posteingang</strong> › <strong>Nicht zugewiesen</strong>, um zu sehen, was niemand übernommen hat, oder <strong>Meine</strong> für Ihre eigenen. Nutzen Sie <strong>Anzeigen</strong>, um nach <strong>Am längsten wartend</strong> zu sortieren.",
       "Öffnen Sie eine Unterhaltung. Die Angaben des Kunden stehen daneben: sein Datensatz, seine anderen Kanäle sowie seine E-Mail-Adressen und Nummern.",
-      "Drücken Sie die Schaltfläche des Bearbeiters und wählen Sie <strong>Mir zuweisen</strong>, damit das Team weiß, dass es Ihre ist.",
+      "Wenn Sie eine nicht zugewiesene Teamunterhaltung übernehmen, öffnen Sie das Menü für die zuständige Person und wählen Sie <strong>Mir zuweisen</strong>.",
       "Schreiben Sie in das Feld unter <strong>Antworten</strong> und drücken Sie <strong>Senden</strong>. Tippen Sie / ein, um eine gespeicherte Antwort einzufügen. Bei E-Mail schreibt <strong>Mit KI entwerfen</strong> eine erste Fassung, die Sie bearbeiten können.",
       "Wechseln Sie zu <strong>Notiz</strong>, um etwas zu hinterlassen, das nur Ihr Team sieht, und drücken Sie <strong>Notiz hinzufügen</strong>.",
       "Ist alles erledigt, drücken Sie <strong>Lösen</strong>. Warten Sie auf den Kunden, wählen Sie daneben im Pfeil <strong>Wartet auf Kunden</strong>."
@@ -58,7 +58,7 @@
     "title": "Mit dem Agenten einer Unterhaltung arbeiten",
     "text": [
       "Eine Zeile über dem Antwortfeld sagt, was der Agent des Kanals gerade tut: automatisch antworten, Antworten zur Freigabe entwerfen oder warten, bis er gefragt wird. Ist sich der Agent unsicher, sagt er das dort – <em>um Hilfe gebeten</em> –, und die Unterhaltung erscheint im Posteingang.",
-      "Drücken Sie <strong>Übernehmen</strong>, um selbst zu antworten; der Agent antwortet dann in dieser Unterhaltung nicht mehr. Drücken Sie <strong>Automatische Antworten fortsetzen</strong>, um sie zurückzugeben, oder bei E-Mail <strong>Entwürfe fortsetzen</strong>. Ein Entwurf, der auf Sie wartet, hat <strong>Prüfen</strong>. <strong>Agentenaktivität</strong> zeigt alles, was der Agent auf dem Kanal getan hat."
+      "Wählen Sie <strong>Übernehmen</strong>, um selbst zu antworten und den Agent in dieser Unterhaltung zu pausieren. Mit <strong>Automatische Antworten fortsetzen</strong> geben Sie die Unterhaltung zurück. Bei E-Mails wählen Sie <strong>Entwürfe fortsetzen</strong>. Ein Entwurf, der auf Ihre Prüfung wartet, ist mit <strong>Prüfen</strong> markiert."
     ]
   },
   "records": {
@@ -204,6 +204,29 @@
       "Facebook, Instagram und WhatsApp erlauben eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Das Antwortfeld zeigt Ihnen, wann dieses Fenster geschlossen ist.",
       "Unter <strong>Posteingang</strong> › <strong>Konten</strong> erscheinen Ihre persönlichen Kanäle neben den Team-Kanälen, markiert mit <strong>Nur Sie</strong>. Öffnen Sie das Menü eines persönlichen Postfachs und wählen Sie <strong>Postfacheinstellungen öffnen</strong>, um es zu verwalten.",
       "In den Postfacheinstellungen können Sie einem bestimmten Agenten Zugriff geben, die Inhaberschaft an eine andere Person übertragen oder das Postfach mit dem Team teilen. Siehe <share>Einen Kanal mit Ihrem Team teilen</share>. Ein neuer Gmail-Inhaber muss sich anmelden."
+    ]
+  },
+  "assignment": {
+    "title": "Unterhaltung zuweisen",
+    "steps": [
+      "Öffnen Sie <strong>Kunden</strong> › <strong>Posteingang</strong> › <strong>Nicht zugewiesen</strong> und wählen Sie eine Teamunterhaltung aus.",
+      "Öffnen Sie oberhalb der Nachrichten das Menü <strong>Zuständig</strong> und wählen Sie <strong>Mir zuweisen</strong>. Wenn der Agent antwortet und <strong>Übernehmen</strong> angezeigt wird, nutzen Sie diese Option, um die Unterhaltung zu übernehmen und den Agent zu pausieren.",
+      "Um die Unterhaltung einer anderen Person zu übertragen, wählt eine Kanalverwaltung im selben Menü eine antwortberechtigte Person aus. Wählen Sie <strong>Nicht zugewiesen</strong>, um sie in die Warteschlange zurückzulegen."
+    ],
+    "after": [
+      "Unter <strong>Meine</strong> finden Sie Ihnen zugewiesene Unterhaltungen. Die Zuweisung hält fest, wer die Unterhaltung bearbeitet. Wer sie lesen und beantworten darf, legt weiterhin der Kanal fest.",
+      "Bei einem persönlichen Kanal ersetzt <strong>Nur Sie</strong> das Menü für die zuständige Person. Wenn sich eine Zuweisung nicht speichern lässt, aktualisieren Sie die Seite, um zu prüfen, wer die Unterhaltung bearbeitet, und versuchen Sie es erneut."
+    ]
+  },
+  "activity": {
+    "title": "Agent-Aktivität in einem Kanal prüfen",
+    "steps": [
+      "Öffnen Sie die Kanaleinstellungen unter <strong>Admin</strong> › <strong>Kunden</strong> › <strong>Kanäle</strong> und wählen Sie <strong>Agent-Aktivität öffnen</strong>.",
+      "Öffnen Sie unter <strong>Agent-Aktivität</strong> einen Eintrag, um die Arbeit zu lesen und dort angezeigte Genehmigungen zu prüfen. Mit <strong>Nächste Seite</strong> finden Sie ältere Vorgänge.",
+      "Wählen Sie <strong>Zurück zur Agent-Aktivität</strong>, um zur gleichen Verlaufsseite zurückzukehren. Um dem Kunden zu schreiben, öffnen Sie die Unterhaltung im <strong>Posteingang</strong>."
+    ],
+    "after": [
+      "Personen mit Leseberechtigung für die Aktivität können sie ohne Verwaltungsoptionen für Agents öffnen. Im Aktivitätsverlauf gibt es kein Nachrichtenfeld."
     ]
   }
 }

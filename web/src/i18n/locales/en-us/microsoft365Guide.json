@@ -30,7 +30,7 @@
       "Sign in at Microsoft and accept. You come back to Nessie, and your account is listed under <strong>Accounts</strong>."
     ],
     "after": [
-      "To add a permission later, open the account and choose <strong>Grant</strong> beside it. <strong>Block</strong> switches one off in Nessie."
+      "To change access later, open the account’s <strong>Permissions</strong>. Select <strong>Grant</strong> to request a permission from Microsoft or <strong>Block</strong> to turn it off in Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Files are read, not copied into Nessie, and a file over 20 MB is not read.",
       "Agents change workbooks in your OneDrive only. Workbooks in SharePoint can be read but not changed.",
       "Nessie reads your Outlook mail but never sends, moves or deletes it."
+    ]
+  },
+  "recovery": {
+    "title": "Restore access or change Microsoft accounts",
+    "items": [
+      "If your account says <strong>Needs reauthorization</strong>, open it from <strong>Your settings › Connected accounts</strong>. Under <strong>Status and data</strong>, choose <strong>Sign in to Microsoft again</strong> and use the same account.",
+      "If a permission says <strong>Needs administrator approval</strong>, ask your Microsoft 365 administrator to approve Nessie for your organization. Then return to <strong>Permissions</strong> and request it again.",
+      "Permissions marked <strong>Blocked here</strong> stay blocked after another Microsoft sign-in. Select <strong>Unblock</strong> to let agents use one again.",
+      "To connect a different account, open <strong>Apps › Microsoft 365</strong> and select <strong>Sign in with another Microsoft account</strong>.",
+      "To remove the connection, open the account from <strong>Your settings › Connected accounts</strong> and select <strong>Disconnect</strong> under <strong>Status and data</strong>. To revoke Nessie’s permission at Microsoft too, remove Nessie from your Microsoft account."
     ]
   }
 }

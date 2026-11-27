@@ -11,6 +11,23 @@
       "<strong>Inbound.</strong> Nessie is also an MCP <em>server</em>. An agent running somewhere else — Claude Code or Codex on a developer’s machine — can call into your boards and documents. That endpoint is <code>POST /mcp</code>, outside <code>/api</code> on purpose, so the two opposite meanings are not one path segment apart."
     ]
   },
+  "connectService": {
+    "title": "Connect a service in Apps",
+    "steps": [
+      "Open <strong>Apps › Public store</strong> and search for the service. If a provider you trust supplied a remote MCP address, choose <strong>Add a custom app</strong>, paste the HTTPS URL into <strong>App address</strong> and select <strong>Add app</strong>.",
+      "On the app listing, choose <strong>Connect for you</strong> to use it in your own conversations. If the app offers <strong>Connect for a project or channel</strong>, choose it to set up a connection for that project or channel.",
+      "Review the connection and complete the provider’s sign-in. If the app asks for a key, choose <strong>Add the key</strong> and enter it in <strong>API key or token</strong>. Nessie stores it encrypted and does not display it again.",
+      "For a project or channel connection, use <strong>Agents with access</strong> to choose which agents can use it."
+    ]
+  },
+  "reconnectService": {
+    "title": "Repair or disconnect a service",
+    "items": [
+      "If the provider window was blocked, select <strong>Open sign-in ↗</strong> in the connection dialog. Sign in with the account you meant to connect.",
+      "If the connection says <strong>Needs reconnecting</strong>, open it on the app page and select <strong>Reconnect</strong>. Finish the provider’s sign-in or supply a new key if prompted.",
+      "To stop future use of the account through the app, open the connection and choose <strong>Disconnect</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Connecting an MCP server to Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "A <strong>catalog entry</strong> is the definition of a server — its name, its transport, how it authenticates. It is written once and can be shared.",
         "An <strong>instance</strong> is that entry installed at one scope, with the credentials that reach it. Installing the same entry for two different teams produces two instances."
       ],
-      "appStore": "Most people never touch either directly. The doorway in the admin is the app store at <code>/admin/apps</code>: it browses the same catalog with the connection details hidden, and <code>Connect</code> on a listing creates an instance. Operators who want the raw objects use <code>/api/mcp/catalog</code> and <code>/api/mcp/instances</code>.",
+      "appStore": "Open <strong>Apps</strong> to find a listing and manage its connections. Operators can read the underlying entries and instances at <code>/api/mcp/catalog</code> and <code>/api/mcp/instances</code>.",
       "discovery": "If a server is not in the catalog yet, <code>POST /api/mcp/discover</code> takes a URL and reads back what the server says about itself, and <code>POST /api/mcp/library/import</code> pulls an entry from the public server library. A first-run connection can also be created straight from a URL with <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Policy gates</strong> come from policy rules on the <code>tool</code>/<code>invoke</code> pair. A rule that allows an invocation can carry <code>requiresApproval</code>, and without a verified approval the evaluation returns <code>APPROVAL_REQUIRED</code> rather than running. Rules are evaluated deny-first and ordered by scope."
       ],
       "gap": "Which admin screen authors a <code>requiresApproval</code> policy rule for a tool — the data model and the enforcement are both in place, but we could not confirm the screen that writes such a rule."
-    }
-  },
-  "inbound": {
-    "heading": "Connecting an outside agent to Nessie",
-    "intro": "The other direction. Nessie runs an MCP server of its own at <code>POST /mcp</code>, over streamable HTTP, and it is stateless: every call carries its own credential and resolves its own actor, so there is no session to pin a client to one replica. ChatGPT, Claude, Claude Code, Codex or an agent on somebody’s laptop can work on your boards, documents and customers from inside whatever tool that person already uses. The step-by-step for each app is <connect>Connect ChatGPT, Claude and other AI apps</connect>.",
-    "credential": {
-      "heading": "What a paired credential actually is",
-      "intro": "This is the part to get right, because the obvious mental model — an API key with permissions attached — is the wrong one.",
-      "notIdentity": "<strong>A paired credential is never an identity.</strong> It names a human, and every tool call runs as that human, against the same service functions the HTTP routes call. An agent therefore cannot reach anything the person who lent it could not reach by clicking. Scopes only ever narrow that reach; there is no scope that widens it.",
-      "liveness": "Liveness is re-read on every single call, never trusted from the token: revocation, expiry, the user’s token version, their organization membership and their current role. A demotion, a deactivation or a “sign me out everywhere” lands on the agent’s next call rather than at the credential’s expiry.",
-      "token": "The token is opaque, prefixed <code>nag1_</code>, and stored only as a SHA-256 hash. A connection that refreshes lasts until it is revoked or goes 90 days unused; one that does not lasts until the approver’s sign-in ends. It is refused with a specific <code>403</code> on any route other than the MCP endpoint — presenting it elsewhere is not a partial success to retry, which is what keeps “I lent an agent my boards” from meaning “I lent it my account”."
-    },
-    "connect": {
-      "heading": "Two ways to connect",
-      "browser": "An app that can open a browser — ChatGPT, Claude, Claude Code, Codex — uses the MCP authorization profile: OAuth 2.1 with PKCE (S256), dynamic client registration at <code>POST /mcp/oauth/register</code>, refresh tokens and resource indicators. The app sends the person to <code>/settings/security</code>, they choose what it may do and which of their teams it reaches, and the browser goes back to the app with a code. Its access token lasts an hour, and each refresh token works once; the connection lasts until it is revoked or goes 90 days unused.",
-      "device": "A command-line agent controls no browser and can host no callback URL, so it pairs with the device authorization grant (RFC 8628) instead.",
-      "steps": [
-        "The agent calls <code>POST /mcp/auth/device</code> with a <code>clientName</code> and the <code>scopes</code> it wants. It gets back a <code>device_code</code>, a short <code>user_code</code>, a <code>verification_uri</code> and a <code>verification_uri_complete</code> with the code already in the query, plus the poll <code>interval</code> and an <code>expires_in</code>. It prints the URI.",
-        "A person opens that URI while signed in, at <code>/settings/security</code>. They see which agent is asking, whose account it would work as, until when, and exactly what it would be able to do — and they choose <strong>Allow</strong> or <strong>Don’t allow</strong>.",
-        "The agent polls <code>POST /mcp/auth/token</code> with the <code>deviceCode</code>, honouring <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> and <code>access_denied</code>. On success it receives <code>{ access_token, token_type, scope, expires_at }</code>. An agent that started with <code>\"refresh\": true</code> also receives <code>refresh_token</code> and <code>expires_in</code>, refreshes at the same route, and keeps its connection while it is used."
-      ],
-      "humanStep": "Either way there is a human step, because the credential inherits a person’s entitlements, so a person has to choose to lend them. Nothing here mints access from nothing. Connecting can also be switched off for a whole organization at <code>/admin/security?tab=programs</code>, and that answer is checked when somebody allows a connection, not when an agent starts one."
-    },
-    "discovery": {
-      "heading": "Discovery",
-      "chain": "An unauthenticated <code>POST /mcp</code> answers <code>401</code> with a <code>WWW-Authenticate</code> header pointing at <code>/.well-known/oauth-protected-resource</code> (RFC 9728), which names this origin as the authorization server; its metadata at <code>/.well-known/oauth-authorization-server</code> (RFC 8414) names the registration, authorization, token and revocation endpoints. That chain is everything a client needs once it has the address. To find the address from a domain, an agent reads <code>/.well-known/ai-catalog.json</code>, which names the Server Card at <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). The device grant’s endpoints are listed in the protected-resource document under <code>x-nessie-device-authorization</code>.",
-      "alias": "A deployment can also answer at a second, shorter address: Nessie Cloud’s <code>https://nessie.works/mcp</code> is proxied to the API, and a client that came in that way is given that address back as the resource, while signing in stays at the API. A redirect would not do, because a client refuses metadata naming any address but the one it was given. The operator lists these origins in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Scopes and tools",
-      "intro": "Open Settings → Security → Nessie MCP to add the current team to an existing connection. All my teams includes teams you join later. Call <code>nessie_team_list</code> to see your connected teams and <code>nessie_team_target</code> for a team URL or the <code>teamId</code> to pass on a runner call.",
-      "scopeHeader": "Scope",
-      "reachesHeader": "Reaches",
-      "rows": {
-        "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
-        "boardsWrite": "Creating, editing and moving tickets, and everything on them. You can also delete a Nessie ticket permanently.",
-        "documentsRead": "Knowledge spaces, documents and spreadsheets. Ask for tables by project or a range of spreadsheet cells.",
-        "documentsWrite": "Drafting and editing them, and asking to publish one",
-        "clientsRead": "The customer inbox, contacts, contact lists, newsletters and contact forms",
-        "clientsWrite": "Notes, taking, assigning and closing conversations, contact lists and preparing newsletters",
-        "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it",
-        "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control. Never ticked unless the person ticks it",
-        "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
-        "agentsWrite": "Creating agents, changing their instructions and model level, and giving them sub-agents. Never ticked unless the person ticks it",
-        "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
-        "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it"
-      },
-      "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
-      "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."
-    },
-    "publishing": {
-      "heading": "Publishing a document is an approval, never a scope",
-      "rule": "Agents draft; a person publishes. That rule is enforced for Nessie’s own agents by refusing an agent actor outright — but a paired credential resolves as a <em>person</em>, so that refusal cannot catch it. The gate has to be somewhere else.",
-      "approval": "So <code>nessie_doc_publish</code> does not publish. It opens a <code>knowledge.page.publish</code> approval — the same one a Nessie agent opens — and returns <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returns the same request rather than opening a second one. The decision is made the way every other publication decision in Nessie is made: by a person, about that document, at the moment it exists.",
-      "noScope": "<strong>There is deliberately no publish scope.</strong> There was one — a tick at pairing time saying this agent may publish — and it was retired. It decided, once and for ninety days, a question the product asks per document everywhere else, and it decided it before the document existed, so the person ticking it could not know what they were agreeing to publish. <code>nessie_doc_publish</code> needs <code>documents_write</code>, because asking is not free — it reads the page and puts a decision in front of somebody — but that scope grants nothing about publication.",
-      "identities": "Two identities are recorded on the request, and the distinction is load-bearing. The <strong>requester is the credential</strong>, never the human it acts as. The <strong>required approver is that human</strong>, and only they may answer. If the request named the person as its requester, the rule that stops anybody approving their own request would disqualify the one person entitled to decide."
-    },
-    "revoking": {
-      "heading": "Seeing and revoking what is paired",
-      "list": "A person’s own paired agents are listed at <code>/settings/security</code>, with a label and a revoke control for each. An owner or organization admin sees every credential in the organization at <code>/admin/security?tab=programs</code> — what each is called, what it may do, whether it is live, and whose account it borrows — and can revoke any of them. The personal list stays self-only: a list of live credentials is a list of footholds, not general reading.",
-      "audit": "Writes made through a credential are attributed to the borrowing human and carry the credential’s id in the audit metadata, so the log can tell a person’s own edit from one their agent made for them."
-    },
-    "gaps": {
-      "heading": "What is not available yet",
-      "intro": "Being explicit, because the gap between a protocol’s capabilities and a given server’s is where documentation usually lies:",
-      "items": [
-        "Chat, channels, runs and agent management are not exposed over MCP.",
-        "A program prepares a newsletter and a person sends it: nothing sends, schedules or deletes a campaign, and the email itself is written in the designer.",
-        "Linking and merging contacts, CRM schema changes, imports and channel setup stay with a person in the browser.",
-        "The connecting switch is an organization-level setting. Team-level and personal overrides are not something a team or a person can set today."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "In Apps, open Stripe and add a restricted key. To create one in Stripe, open <strong>Developers → API keys → Create secret key</strong>, choose <strong>Sharing with a third-party service</strong> and set its permissions. Nessie asks you to approve each change, including refunds. Nessie only reads with a live key, so use a sandbox key for changes."
+    }
+  },
+  "inbound": {
+    "heading": "Connecting an outside agent to Nessie",
+    "intro": "The other direction. Nessie runs an MCP server of its own at <code>POST /mcp</code>, over streamable HTTP, and it is stateless: every call carries its own credential and resolves its own actor, so there is no session to pin a client to one replica. ChatGPT, Claude, Claude Code, Codex or an agent on somebody’s laptop can work on your boards, documents and customers from inside whatever tool that person already uses. The step-by-step for each app is <connect>Connect ChatGPT, Claude and other AI apps</connect>.",
+    "credential": {
+      "heading": "What a paired credential actually is",
+      "intro": "This is the part to get right, because the obvious mental model — an API key with permissions attached — is the wrong one.",
+      "notIdentity": "<strong>A paired credential is never an identity.</strong> It names a human, and every tool call runs as that human, against the same service functions the HTTP routes call. An agent therefore cannot reach anything the person who lent it could not reach by clicking. Scopes only ever narrow that reach; there is no scope that widens it.",
+      "liveness": "Liveness is re-read on every single call, never trusted from the token: revocation, expiry, the user’s token version, their organization membership and their current role. A demotion, a deactivation or a “sign me out everywhere” lands on the agent’s next call rather than at the credential’s expiry.",
+      "token": "The token is opaque, prefixed <code>nag1_</code>, and stored only as a SHA-256 hash. A connection that refreshes lasts until it is revoked or goes 90 days unused; one that does not lasts until the approver’s sign-in ends. It is refused with a specific <code>403</code> on any route other than the MCP endpoint — presenting it elsewhere is not a partial success to retry, which is what keeps “I lent an agent my boards” from meaning “I lent it my account”."
+    },
+    "connect": {
+      "heading": "Two ways to connect",
+      "browser": "An app that can open a browser — ChatGPT, Claude, Claude Code, Codex — uses the MCP authorization profile: OAuth 2.1 with PKCE (S256), dynamic client registration at <code>POST /mcp/oauth/register</code>, refresh tokens and resource indicators. The app sends the person to <code>/settings/security</code>, they choose what it may do and which of their teams it reaches, and the browser goes back to the app with a code. Its access token lasts an hour, and each refresh token works once; the connection lasts until it is revoked or goes 90 days unused.",
+      "device": "A command-line agent controls no browser and can host no callback URL, so it pairs with the device authorization grant (RFC 8628) instead.",
+      "steps": [
+        "The agent calls <code>POST /mcp/auth/device</code> with a <code>clientName</code> and the <code>scopes</code> it wants. It gets back a <code>device_code</code>, a short <code>user_code</code>, a <code>verification_uri</code> and a <code>verification_uri_complete</code> with the code already in the query, plus the poll <code>interval</code> and an <code>expires_in</code>. It prints the URI.",
+        "A person opens that URI while signed in, at <code>/settings/security</code>. They see which agent is asking, whose account it would work as, until when, and exactly what it would be able to do — and they choose <strong>Allow</strong> or <strong>Don’t allow</strong>.",
+        "The agent polls <code>POST /mcp/auth/token</code> with the <code>deviceCode</code>, honouring <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> and <code>access_denied</code>. On success it receives <code>{ access_token, token_type, scope, expires_at }</code>. An agent that started with <code>\"refresh\": true</code> also receives <code>refresh_token</code> and <code>expires_in</code>, refreshes at the same route, and keeps its connection while it is used."
+      ],
+      "humanStep": "Either way there is a human step, because the credential inherits a person’s entitlements, so a person has to choose to lend them. Nothing here mints access from nothing. Connecting can also be switched off for a whole organization at <code>/admin/security?tab=programs</code>, and that answer is checked when somebody allows a connection, not when an agent starts one."
+    },
+    "discovery": {
+      "heading": "Discovery",
+      "chain": "An unauthenticated <code>POST /mcp</code> answers <code>401</code> with a <code>WWW-Authenticate</code> header pointing at <code>/.well-known/oauth-protected-resource</code> (RFC 9728), which names this origin as the authorization server; its metadata at <code>/.well-known/oauth-authorization-server</code> (RFC 8414) names the registration, authorization, token and revocation endpoints. That chain is everything a client needs once it has the address. To find the address from a domain, an agent reads <code>/.well-known/ai-catalog.json</code>, which names the Server Card at <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). The device grant’s endpoints are listed in the protected-resource document under <code>x-nessie-device-authorization</code>.",
+      "alias": "A deployment can also answer at a second, shorter address: Nessie Cloud’s <code>https://nessie.works/mcp</code> is proxied to the API, and a client that came in that way is given that address back as the resource, while signing in stays at the API. A redirect would not do, because a client refuses metadata naming any address but the one it was given. The operator lists these origins in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Scopes and tools",
+      "intro": "Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
+      "scopeHeader": "Scope",
+      "reachesHeader": "Reaches",
+      "rows": {
+        "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
+        "boardsWrite": "Creating, editing and moving tickets, and everything on them. You can also delete a Nessie ticket permanently.",
+        "documentsRead": "Knowledge spaces, documents and spreadsheets. Ask for tables by project or a range of spreadsheet cells.",
+        "documentsWrite": "Drafting and editing them, and asking to publish one",
+        "clientsRead": "The customer inbox, contacts, contact lists, newsletters and contact forms",
+        "clientsWrite": "Notes, taking, assigning and closing conversations, contact lists and preparing newsletters",
+        "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it",
+        "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control. Never ticked unless the person ticks it",
+        "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
+        "agentsWrite": "Creating agents, changing their instructions and model level, and giving them sub-agents. Never ticked unless the person ticks it",
+        "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
+        "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it"
+      },
+      "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
+      "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."
+    },
+    "publishing": {
+      "heading": "Publishing a document is an approval, never a scope",
+      "rule": "Agents draft; a person publishes. That rule is enforced for Nessie’s own agents by refusing an agent actor outright — but a paired credential resolves as a <em>person</em>, so that refusal cannot catch it. The gate has to be somewhere else.",
+      "approval": "So <code>nessie_doc_publish</code> does not publish. It opens a <code>knowledge.page.publish</code> approval — the same one a Nessie agent opens — and returns <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returns the same request rather than opening a second one. The decision is made the way every other publication decision in Nessie is made: by a person, about that document, at the moment it exists.",
+      "noScope": "<strong>There is deliberately no publish scope.</strong> There was one — a tick at pairing time saying this agent may publish — and it was retired. It decided, once and for ninety days, a question the product asks per document everywhere else, and it decided it before the document existed, so the person ticking it could not know what they were agreeing to publish. <code>nessie_doc_publish</code> needs <code>documents_write</code>, because asking is not free — it reads the page and puts a decision in front of somebody — but that scope grants nothing about publication.",
+      "identities": "Two identities are recorded on the request, and the distinction is load-bearing. The <strong>requester is the credential</strong>, never the human it acts as. The <strong>required approver is that human</strong>, and only they may answer. If the request named the person as its requester, the rule that stops anybody approving their own request would disqualify the one person entitled to decide."
+    },
+    "revoking": {
+      "heading": "Seeing and revoking what is paired",
+      "list": "Open <strong>Your settings › Security › Nessie MCP</strong> to view and revoke your own connections. Organization owners and admins can view and revoke organization connections in <strong>Admin › Security › Nessie MCP</strong>.",
+      "audit": "Writes made through a credential are attributed to the borrowing human and carry the credential’s id in the audit metadata, so the log can tell a person’s own edit from one their agent made for them."
+    },
+    "gaps": {
+      "heading": "What is not available yet",
+      "intro": "Being explicit, because the gap between a protocol’s capabilities and a given server’s is where documentation usually lies:",
+      "items": [
+        "Use Nessie itself to manage channels and their settings.",
+        "A program prepares a newsletter and a person sends it: nothing sends, schedules or deletes a campaign, and the email itself is written in the designer.",
+        "Linking and merging contacts, CRM schema changes, imports and channel setup stay with a person in the browser.",
+        "The connecting switch is an organization-level setting. Team-level and personal overrides are not something a team or a person can set today."
+      ]
     }
   }
 }
