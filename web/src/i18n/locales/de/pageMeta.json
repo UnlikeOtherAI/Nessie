@@ -247,6 +247,11 @@
       "title": "Personen in Ihrem Team",
       "summary": "Sehen Sie, wer in Ihrem Team ist, laden Sie neue Personen ein und verwalten Sie alle Personen in der Organisation."
     },
+    "usingNessie": {
+      "title": "Nessie verwenden",
+      "summary": "Finden Sie, was Sie brauchen, durchsuchen Sie Ihr Team, behalten Sie Benachrichtigungen im Blick und finden Sie Hilfe in Nessie.",
+      "navLabel": "Nessie verwenden"
+    },
     "yourSettings": {
       "navLabel": "Ihre Einstellungen",
       "title": "Ihre Einstellungen",
