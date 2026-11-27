@@ -1,0 +1,312 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { FinanceCashPageSchema, FinanceCashReceiptDetailSchema, FinanceCashReceiptProposalSchema,
+  FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
+import { FinanceCashReceiptCategorySchema } from '@nessie/schemas/finance-cash-receipt-category'
+
+import { openFinanceMcpFixture } from './fixtures/finance-mcp-journey.js'
+
+const section = 'finance'
+const tools = {
+  save: 'nessie_finance_cash_save', changes: 'nessie_finance_change_get',
+  receipt: 'nessie_finance_receipt_get', list: 'nessie_finance_cash_list', original: 'nessie_finance_file_get',
+  category: 'nessie_finance_receipt_category_get', suggest: 'nessie_finance_receipt_category_suggest',
+  handoff: 'nessie_finance_handoff_get',
+  proposal: 'nessie_finance_proposal_get', cancel: 'nessie_finance_proposal_cancel',
+}
+
+const database = process.env.DATABASE_URL && new URL(process.env.DATABASE_URL)
+const readbackDb = Boolean(database && database.hostname === '127.0.0.1'
+  && database.pathname.startsWith('/clients_finance_journey_mcp') && !process.env.CI)
+
+test('paired Finance discovers, recovers and verifies a receipt over Streamable HTTP', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const port = process.env.NESSIE_API_PORT ? Number(process.env.NESSIE_API_PORT) : undefined
+  const fixture = await openFinanceMcpFixture({ port })
+  const clients: Client[] = []
+  t.after(async () => {
+    try { await Promise.all(clients.map(client => client.close())) }
+    finally { await fixture.close() }
+  })
+
+  const upload = {
+    key: randomUUID(),
+    command: {
+      action: 'receipt', label: 'Paired protocol stationery', date: new Date().toISOString().slice(0, 10),
+      money: { currency: 'GBP', amount: '12.34' }, supplierId: null, filename: 'stationery.pdf',
+      mime: 'application/pdf', original: Buffer.from(`%PDF-1.4\n% ${randomUUID()}\n%%EOF\n`).toString('base64'),
+    },
+  }
+  let dropUploadResponse = false
+  let droppedUploadResponse = false
+  const connect = async (token: string, simulateLostUpload = false) => {
+    const client = new Client({ name: 'Finance protocol acceptance', version: '1.0.0' })
+    clients.push(client)
+    await client.connect(new StreamableHTTPClientTransport(new URL(fixture.mcpUrl), {
+      requestInit: { headers: { Authorization: `Bearer ${token}` } },
+      fetch: async (url, init) => {
+        const response = await fetch(url, init)
+        if (simulateLostUpload && dropUploadResponse && !droppedUploadResponse && typeof init?.body === 'string') {
+          const request = JSON.parse(init.body)
+          if (request.method === 'tools/call' && request.params.arguments?.name === tools.save
+            && request.params.arguments.arguments?.key === upload.key) {
+            // Let the server finish this HTTP request, then discard its response at the client boundary.
+            assert.ok(response.ok)
+            await response.arrayBuffer()
+            droppedUploadResponse = true
+            throw new Error('Fixture dropped the first upload response')
+          }
+        }
+        return response
+      },
+    }))
+    return client
+  }
+  const call = async (client: Client, name: string, args: Record<string, unknown> = {}) => {
+    const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 60_000 })
+    const first = result.content[0]
+    assert.ok(first?.type === 'text', name)
+    return { isError: result.isError === true, data: JSON.parse(first.text) }
+  }
+  const run = (client: Client, effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
+    call(client, `nessie_tool_run_${effect}`, { name, arguments: args })
+  const refusal = async (result: ReturnType<typeof call>, expected: Record<string, unknown>) => {
+    const answer = await result
+    assert.equal(answer.isError, true)
+    for (const [key, value] of Object.entries(expected)) assert.deepEqual(answer.data[key], value)
+    return answer.data
+  }
+  const read = async (client: Client, receiptId: string) => {
+    const response = await run(client, 'read', tools.receipt, { receiptId })
+    assert.equal(response.isError, false, JSON.stringify(response.data))
+    return FinanceCashReceiptDetailSchema.parse(response.data)
+  }
+
+  const writer = await connect(fixture.tokens.full, true)
+  const reader = await connect(fixture.tokens.readOnly)
+  const unrelated = await connect(fixture.tokens.noFinance)
+  const sibling = await connect(fixture.tokens.sibling)
+
+  const outerList = await writer.listTools()
+  assert.ok(outerList.tools.some(tool => tool.name === 'nessie_tool_section_list'))
+  assert.ok(!outerList.tools.some(tool => tool.name === tools.save))
+  const sections = await call(writer, 'nessie_tool_section_list')
+  assert.equal(sections.isError, false)
+  assert.ok(sections.data.sections.some((entry: { id: string }) => entry.id === section))
+  const descriptors = await call(writer, 'nessie_tool_section_get', { section })
+  assert.equal(descriptors.isError, false)
+  const expected = { [tools.save]: 'write', [tools.changes]: 'read', [tools.receipt]: 'read',
+    [tools.list]: 'read', [tools.original]: 'read', [tools.handoff]: 'read',
+    [tools.proposal]: 'read', [tools.cancel]: 'write', [tools.category]: 'read', [tools.suggest]: 'write' }
+  for (const [name, effect] of Object.entries(expected)) {
+    const descriptor = descriptors.data.tools.find((entry: { name: string }) => entry.name === name)
+    assert.ok(descriptor, name)
+    assert.equal(descriptor.effect, effect)
+    assert.equal(descriptor.inputSchema.type, 'object')
+  }
+  const save = descriptors.data.tools.find((entry: { name: string }) => entry.name === tools.save).inputSchema
+  assert.equal(save.properties.key.format, 'uuid')
+  const publishedCommand = JSON.stringify(save.properties.command)
+  for (const field of ['postReceipt', 'expectedRevision', 'currency', 'amount', 'original'])
+    assert.ok(publishedCommand.includes(`"${field}"`), `cash save schema is missing ${field}`)
+
+  await refusal(run(writer, 'read', tools.save, upload), { code: 'MCP_TOOL_EFFECT_MISMATCH' })
+  await refusal(run(reader, 'write', tools.save, upload), { scope: 'finance_write' })
+  await refusal(call(reader, tools.save, upload), { scope: 'finance_write' })
+  await refusal(run(unrelated, 'read', tools.changes, { key: upload.key }), { scope: 'finance_read' })
+  const malformed = await writer.callTool({ name: 'nessie_tool_run_write', arguments: {
+    name: tools.save, arguments: { ...upload,
+      command: { ...upload.command, money: { currency: 'GBP', amount: 12.34 } } },
+  } })
+  assert.equal(malformed.isError, true)
+  const validationError = malformed.content[0]
+  assert.ok(validationError?.type === 'text')
+  assert.match(validationError.text, /input validation/i)
+  assert.equal((await run(writer, 'read', tools.changes, { key: upload.key })).data.committed, false)
+
+  dropUploadResponse = true
+  await assert.rejects(run(writer, 'write', tools.save, upload), /Fixture dropped the first upload response/)
+  assert.equal(droppedUploadResponse, true)
+  const recovered = await run(reader, 'read', tools.changes, { key: upload.key })
+  assert.equal(recovered.isError, false, JSON.stringify(recovered.data))
+  assert.equal(recovered.data.committed, true)
+  const receiptId = FinanceCashResultSchema.parse({ key: upload.key, resultId: recovered.data.resultId }).resultId
+  const replayed = await run(writer, 'write', tools.save, upload)
+  assert.equal(replayed.isError, false)
+  assert.deepEqual(FinanceCashResultSchema.parse(replayed.data), { key: upload.key, resultId: receiptId })
+  const changed = { ...upload, command: { ...upload.command, label: 'Changed stationery facts' } }
+  await refusal(run(writer, 'write', tools.save, changed), { code: 'FINANCE_CASH_CONFLICT' })
+  const duplicate = await refusal(run(writer, 'write', tools.save, { ...changed, key: randomUUID() }),
+    { code: 'FINANCE_CASH_DUPLICATE_RECEIPT' })
+  assert.equal(duplicate.receiptId, receiptId)
+
+  const before = await read(reader, receiptId)
+  assert.equal(before.status, 'unposted')
+  assert.equal(before.write, false)
+  assert.equal(before.movement, null)
+  assert.deepEqual(before.money, upload.command.money)
+  const category = await run(reader, 'read', tools.category, { receiptId })
+  assert.equal(category.isError, false, JSON.stringify(category.data))
+  const current = FinanceCashReceiptCategorySchema.parse(category.data)
+  assert.equal(current.receiptId, receiptId)
+  assert.equal(current.write, false)
+  assert.equal(current.applied, null)
+  const operation = await run(reader, 'read', 'nessie_finance_operation_list', {
+    operation: 'receipt.category.suggest', recordId: receiptId,
+  })
+  assert.equal(operation.isError, false)
+  assert.equal(operation.data.operations[0]?.tool, tools.suggest)
+  assert.ok(operation.data.operations[0]?.url.endsWith('/receipts/' + receiptId))
+  await refusal(run(reader, 'write', tools.suggest, { receiptId }), { scope: 'finance_write' })
+  const suggestion = await run(writer, 'write', tools.suggest, { receiptId })
+  assert.equal(suggestion.isError, false, JSON.stringify(suggestion.data))
+  const resultCategory = FinanceCashReceiptCategorySchema.parse(suggestion.data)
+  assert.equal(resultCategory.blocked, 'no_categories')
+  assert.equal(resultCategory.revision, before.revision)
+  assert.equal(resultCategory.applied, null)
+  const file = await run(reader, 'read', tools.original, { kind: 'receipt', recordId: receiptId })
+  assert.equal(file.isError, false, JSON.stringify(file.data))
+  const bytes = Buffer.from(upload.command.original, 'base64')
+  assert.equal(file.data.filename, upload.command.filename)
+  assert.equal(file.data.mime, upload.command.mime)
+  assert.equal(file.data.byteLength, bytes.length)
+  const sha256 = (input: Buffer) => createHash('sha256').update(input).digest('hex')
+  assert.equal(sha256(Buffer.from(file.data.base64, 'base64')), sha256(bytes))
+  const fileAccess = await fixture.prisma.auditLog.findFirst({ where: {
+    organizationId: fixture.organizationId, teamId: fixture.teamId, action: 'finance.paired.read',
+    metadata: { path: ['tool'], equals: tools.original },
+  } })
+  const evidence = fileAccess?.metadata
+  assert.ok(evidence && typeof evidence === 'object' && !Array.isArray(evidence))
+  assert.equal(evidence.agentCredentialId, fixture.credentialIds.readOnly)
+  assert.match(String(evidence.inputSha256), /^[0-9a-f]{64}$/)
+  assert.match(String(evidence.resultSha256), /^[0-9a-f]{64}$/)
+  assert.ok(!JSON.stringify(evidence).includes(upload.command.original))
+
+  for (const [name, args] of [[tools.receipt, { receiptId }],
+    [tools.original, { kind: 'receipt', recordId: receiptId }]] as const) {
+    const denied = await run(sibling, 'read', name, args)
+    assert.equal(denied.isError, true)
+    assert.ok(!JSON.stringify(denied.data).includes(upload.command.label))
+    assert.ok(!JSON.stringify(denied.data).includes(upload.command.original))
+  }
+  assert.equal((await run(sibling, 'read', tools.changes, { key: upload.key })).data.committed, false)
+  const unconnected = await call(writer, 'nessie_tool_run_read', { name: tools.receipt,
+    arguments: { receiptId }, teamId: fixture.siblingTeamId })
+  assert.equal(unconnected.isError, true)
+
+  const posting = { key: randomUUID(), command: { action: 'postReceipt', receiptId,
+    accountId: fixture.accountId, expectedRevision: before.revision, date: upload.command.date } }
+  const handoff = await refusal(run(writer, 'write', tools.save, posting), { code: 'FINANCE_PERSON_REQUIRED',
+    completedBy: 'person', performed: false, handoff: 'approval' })
+  assert.ok(handoff.page.includes(receiptId), 'handoff must open the specific receipt')
+  const proposal = FinanceCashReceiptProposalSchema.parse(handoff.proposal)
+  assert.equal(proposal.status, 'pending')
+  assert.ok(Date.parse(proposal.expiresAt) > Date.now())
+  assert.equal(proposal.review.revision, before.revision)
+  assert.deepEqual(proposal.review.money, before.money)
+  assert.equal(proposal.review.originalSha256, sha256(bytes))
+  const retry = await refusal(run(writer, 'write', tools.save, posting), { code: 'FINANCE_PERSON_REQUIRED' })
+  assert.deepEqual(retry.proposal, proposal)
+  await refusal(run(writer, 'write', tools.save, { ...posting, command: { ...posting.command, date: '2024-01-16' } }),
+    { code: 'FINANCE_CASH_CONFLICT' })
+  const otherTeamProposal = await run(sibling, 'read', tools.proposal, { proposalId: proposal.id })
+  assert.equal(otherTeamProposal.isError, true)
+  assert.ok(!JSON.stringify(otherTeamProposal.data).includes(upload.command.label))
+  assert.equal((await run(writer, 'read', tools.proposal, { proposalId: proposal.id })).data.status, 'pending')
+  assert.equal((await read(reader, receiptId)).status, 'unposted')
+  assert.equal((await run(reader, 'read', tools.changes, { key: proposal.id })).data.committed, false)
+
+  const route = '/api/finance/proposals'
+  const personalReview = await fixture.person('GET', `${route}/${proposal.id}`)
+  assert.equal(personalReview.status, 200)
+  assert.deepEqual(FinanceCashReceiptProposalSchema.parse(personalReview.body?.data), proposal)
+  const programDecision = await fetch(new URL(`${route}/${proposal.id}/decision`, fixture.origin), {
+    method: 'POST', headers: { Authorization: `Bearer ${fixture.tokens.full}`, 'content-type': 'application/json',
+      Origin: fixture.adminOrigin }, body: JSON.stringify({ decision: 'approved', intentHash: proposal.intentHash }),
+  })
+  assert.equal(programDecision.status, 403)
+  const staleReview = await fixture.person('POST', `${route}/${proposal.id}/decision`, {
+    decision: 'approved', intentHash: '0'.repeat(64),
+  })
+  assert.equal(staleReview.status, 409)
+  assert.equal((await read(reader, receiptId)).status, 'unposted')
+
+  const cancelledRequest = await refusal(run(writer, 'write', tools.save, { ...posting, key: randomUUID() }),
+    { code: 'FINANCE_PERSON_REQUIRED' })
+  const cancelled = await run(writer, 'write', tools.cancel, { proposalId: cancelledRequest.proposal.id })
+  assert.equal(cancelled.isError, false)
+  assert.equal(cancelled.data.status, 'cancelled')
+  const declinedRequest = await refusal(run(writer, 'write', tools.save, { ...posting, key: randomUUID() }),
+    { code: 'FINANCE_PERSON_REQUIRED' })
+  const declined = await fixture.person('POST', `${route}/${declinedRequest.proposal.id}/decision`, {
+    decision: 'declined', intentHash: declinedRequest.proposal.intentHash,
+  })
+  assert.equal(declined.status, 200)
+  assert.equal(FinanceCashReceiptProposalSchema.parse(declined.body?.data).status, 'declined')
+  assert.equal((await read(reader, receiptId)).status, 'unposted')
+
+  const decision = { decision: 'approved', intentHash: proposal.intentHash }
+  const confirmed = await fixture.person('POST', `${route}/${proposal.id}/decision`, decision)
+  assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body))
+  const result = FinanceCashReceiptProposalSchema.parse(confirmed.body?.data)
+  assert.equal(result.status, 'completed')
+  assert.ok(result.receipt)
+  assert.deepEqual((await run(writer, 'read', tools.proposal, { proposalId: proposal.id })).data, result)
+  const savedProposal = await run(writer, 'write', tools.save, posting)
+  assert.equal(savedProposal.isError, false)
+  assert.deepEqual(savedProposal.data.proposal, result)
+  assert.deepEqual((await fixture.person('POST', `${route}/${proposal.id}/decision`, decision)).body?.data, result)
+  assert.equal((await run(reader, 'read', tools.changes, { key: result.receipt.key })).data.committed, true)
+  const mutation = await fixture.prisma.financeCashMutation.findFirst({ where: {
+    key: result.receipt.key, book: { organizationId: fixture.organizationId, teamId: fixture.teamId },
+  } })
+  assert.equal(mutation?.actorId, proposal.approverId)
+  const completed = await read(reader, receiptId)
+  assert.equal(completed.status, 'posted')
+  assert.equal(completed.movement?.id, result.receipt.entryId)
+  assert.equal(completed.history.filter(event => event.kind === 'posted').length, 1)
+  const browserReadback = await fixture.person('GET', `/api/finance/cash/receipts/${receiptId}`)
+  assert.equal(browserReadback.status, 200, JSON.stringify(browserReadback.body))
+  const browserReceipt = FinanceCashReceiptDetailSchema.parse(browserReadback.body?.data)
+  assert.deepEqual(browserReceipt.movement, completed.movement)
+  const list = await run(reader, 'read', tools.list, { query: { area: 'receipts', search: upload.command.label } })
+  assert.equal(list.isError, false)
+  assert.deepEqual(FinanceCashPageSchema.parse(list.data).rows.map(row => row.id), [receiptId])
+
+  await fixture.revoke('readOnly')
+  await assert.rejects(read(reader, receiptId), /revoked|unauthori[sz]ed|401/i)
+  assert.equal((await read(writer, receiptId)).status, 'posted')
+
+  const withdrawn = await run(writer, 'write', tools.save, { key: randomUUID(), command: { ...upload.command,
+    label: 'Withdrawn stationery approval', original: Buffer.from(`%PDF-1.4\n% ${randomUUID()}\n%%EOF\n`).toString('base64'),
+  } })
+  assert.equal(withdrawn.isError, false)
+  const withdrawnId = FinanceCashResultSchema.parse(withdrawn.data).resultId
+  const withdrawnReceipt = await read(writer, withdrawnId)
+  const withdrawHandoff = await refusal(run(writer, 'write', tools.save, { key: randomUUID(),
+    command: { ...posting.command, receiptId: withdrawnId, expectedRevision: withdrawnReceipt.revision },
+  }), { code: 'FINANCE_PERSON_REQUIRED' })
+  const interrupted = FinanceCashReceiptProposalSchema.parse(withdrawHandoff.proposal)
+  const renamed = 'Renamed during review'
+  const rename = (old: string, name: string) => fixture.person('POST', '/api/finance/cash', { key: randomUUID(),
+    command: { action: 'renameAccount', accountId: interrupted.review.accountId, expectedName: old, name } })
+  assert.equal((await rename(interrupted.review.accountName, renamed)).status, 200)
+  const changedReview = await fixture.person('POST', `${route}/${interrupted.id}/decision`, {
+    decision: 'approved', intentHash: interrupted.intentHash,
+  })
+  assert.equal(changedReview.status, 409)
+  assert.equal((await rename(renamed, interrupted.review.accountName)).status, 200)
+  await fixture.revoke('full')
+  const refused = await fixture.person('POST', `${route}/${interrupted.id}/decision`, {
+    decision: 'approved', intentHash: interrupted.intentHash,
+  })
+  assert.equal(refused.status, 403)
+  const unchanged = await fixture.person('GET', `/api/finance/cash/receipts/${withdrawnId}`)
+  assert.equal(FinanceCashReceiptDetailSchema.parse(unchanged.body?.data).status, 'unposted')
+})

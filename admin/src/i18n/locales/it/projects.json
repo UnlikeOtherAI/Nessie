@@ -1126,7 +1126,8 @@
     "search": "Cerca ticket…",
     "loading": "Caricamento dei ticket…",
     "error": "Impossibile caricare i ticket.",
-    "closedEpic": "Questo epic è chiuso, quindi non accetta nuovi ticket."
+    "closedEpic": "Questo epic è chiuso, quindi non accetta nuovi ticket.",
+    "typeToSearch": "Digita almeno due caratteri per cercare."
   },
   "taskHierarchy": {
     "parentNotFound": "Questo epic non può contenere il ticket: forse non esiste più, oppure non puoi aprirlo.",

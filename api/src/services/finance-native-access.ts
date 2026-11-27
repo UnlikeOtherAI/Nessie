@@ -7,6 +7,7 @@ import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsu
   recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, matchesConsumedFinanceNativeSourceSelection,
   type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
+import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 import { checkPolicy } from './policy.js'
 import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
 import { financePolicyActor, requireFinanceHumanAccess, type FinanceAuthorityReject } from './finance-authority.js'
@@ -19,7 +20,7 @@ export type FinanceNativeRequirement =
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
   | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
   | { resourceType: 'finance_forecast'; action: 'view' | 'create' }
-  | { resourceType: 'finance_cash'; action: 'view' | 'create' | 'link' }
+  | { resourceType: 'finance_cash'; action: typeof FINANCE_CASH_POLICY_ACTIONS[number] }
 
 /** The only non-view admissions a paired program may ever hold, and only where the writer declares it. */
 const pairedCashPreparation: readonly string[] = ['create', 'edit', 'link']
@@ -33,7 +34,7 @@ export type FinanceNativeAdmissionOptions = {
 const actions = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
-  finance_forecast: ['view', 'create'], finance_cash: ['view', 'create', 'link'],
+  finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const
 export type FinanceNativeAccessReason = 'scope_not_found' | 'authority_denied' | 'authority_unavailable'
   | 'pilot_denied' | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'

@@ -1,6 +1,7 @@
 import type { FinanceCashArea, FinanceCashPage, FinanceCashRow } from '@nessie/schemas/finance-cash'
 import type { FinanceFactGroup, FinanceOption, FinanceWorkspaceModel } from '../../lib/interface/catalogue.generated'
 import { formatNativeSummaryAmount } from '../finance-native-summary/presentation'
+import { bankListPath } from './bank-model'
 
 export type CashText = (key: string) => string
 export const cashAreas = ['accounts', 'transactions', 'receipts', 'suppliers', 'reconciliation', 'schedules', 'templates', 'reports', 'preferences'] as const
@@ -47,6 +48,12 @@ export function cashWorkspaceModel(page: FinanceCashPage, locale: string, t: Cas
     rows: page.rows.map(row => ({ id: row.id, openLabel: row.title, cells: fields.map(key => format(row, key)) })) } }
 }
 
+/** A saved record as a picker names it, with the same dates and amounts its own page shows. */
+export const cashRecordOptionLabel = (row: FinanceCashRow, locale: string) => [row.title,
+  row.date ? cashDateLabel(row.date, locale) : undefined,
+  row.amount && row.currency ? cashMoneyLabel(row.amount, locale, row.currency) : undefined,
+].filter(Boolean).join(' · ')
+
 export function cashAccountModel(row: FinanceCashRow, write: boolean, locale: string, t: CashText, through?: string) {
   const facts: FinanceFactGroup = { id: 'account', title: t('cash.account'), facts: [
     { label: t('cash.status'), value: t('cash.' + cashStatus(row)) },
@@ -55,7 +62,10 @@ export function cashAccountModel(row: FinanceCashRow, write: boolean, locale: st
   ] }
   const management = (['renameAccount', row.archived ? 'reactivateAccount' : 'archiveAccount'] as const)
     .map(id => ({ id, label: t('cash.action.' + id) }))
-  const links: FinanceOption[] = [{ id: cashPagePath('schedules') + '?account=' + row.id, label: cashAreaLabel('schedules', t) }]
+  const links: FinanceOption[] = [
+    { id: bankListPath('unmatched', row.id), label: cashAreaLabel('reconciliation', t) },
+    { id: cashPagePath('schedules') + '?account=' + row.id, label: cashAreaLabel('schedules', t) },
+  ]
   return { title: row.title, facts, management: write ? management : [], links }
 }
 

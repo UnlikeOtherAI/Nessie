@@ -25,7 +25,6 @@
     "exportHelp": "Freeze this period to keep balances, cash entries, rates, bank statement details and source links. Receivables and supplier bills appear when available to you. The file lists excluded sections.",
     "freezeExport": "Freeze export",
     "exportSaved": "Export saved. Choose CSV or JSON to download it.",
-    "exportRetry": "Could not store the retry key. Check that this browser allows local storage and try again.",
     "exportFailed": "The export could not be saved or downloaded. Try again.",
     "recentExports": "Recent frozen exports for this period",
     "csv": "CSV",
@@ -264,7 +263,7 @@
     "voided": "Voided",
     "receiptDetails": "Receipt details",
     "receiptMissing": "This receipt could not be found.",
-    "duplicateReceipt": "This file is already in Receipts. Open the saved receipt to change its details.",
+    "duplicateReceipt": "This file is already in Receipts.",
     "matchedReceipt": "Remove the bank match in Bank reconciliation before voiding this receipt.",
     "receiptCurrency": "Choose an account in the same currency as the receipt.",
     "postReceiptHelp": "Record an expense of {{amount}} from the selected account.",
@@ -280,6 +279,11 @@
       "remove": "Remove line",
       "quantity": "Quantity",
       "unitPrice": "Unit price before tax",
+      "unitPriceLabel": "Unit price",
+      "upgradeRequired": "Update Nessie to view this receipt.",
+      "unitPriceIncludingTax": "Unit price including VAT",
+      "priceBasis": "Price on receipt",
+      "price": { "exclusive": "Before VAT", "inclusive": "Including VAT" },
       "taxTreatment": "Tax treatment",
       "rate": "Tax rate (%)",
       "total": "Line total {{amount}}",
@@ -304,6 +308,33 @@
       "linked": "Linked to an existing expense.",
       "locked": "This expense is in a closed cash period. Reopen the period to unlink the receipt."
     },
+    "receiptCategory": {
+      "title": "Expense category",
+      "reading": "Reading the receipt…",
+      "suggested": "Suggested: {{category}}",
+      "use": "Use {{category}}",
+      "choose": "Choose a category",
+      "chooseAnother": "Choose another category",
+      "change": "Change category",
+      "save": "Save category",
+      "carried": "It will be applied to the expense when you record or link it.",
+      "noMatch": "None of your categories fits this receipt. Choose one yourself.",
+      "unreadable": "This file could not be read. Choose a category yourself, or add a clear photo of the receipt.",
+      "failed": "No suggestion could be made this time. Choose a category yourself, or ask again.",
+      "again": "Suggest again",
+      "noCategories": "Add an expense category to get suggestions for your receipts.",
+      "addCategories": "Add categories",
+      "noModel": "No AI model is set up for this team, so there is no suggestion.",
+      "noPictures": "The team’s AI model cannot read pictures, so there is no suggestion.",
+      "split": "This expense is split across categories. Change them on the transaction.",
+      "amountDiffers": "The file shows {{read}}, but the receipt was saved as {{entered}}. Check the amount.",
+      "dateDiffers": "The file is dated {{read}}, but the receipt was saved as {{entered}}. Check the date.",
+      "source": "Chosen from",
+      "fromSuggestion": "Suggestion"
+    },
+    "receiptFile": "Choose a PDF, JPEG or PNG file up to 5 MiB.",
+    "storageQuota": "The team’s storage is full, so the receipt was not saved. Free some space or ask an administrator to raise the limit, then add it again.",
+    "receiptCredits": "The team has no AI credits left, so no suggestion was made.",
     "receiptHistory": {
       "lines": "Line items edited",
       "matched": "Linked to an existing expense",
@@ -313,7 +344,8 @@
       "edited": "Previous details",
       "posted": "Expense recorded",
       "voided": "Receipt voided",
-      "recordedAt": "Recorded at"
+      "recordedAt": "Recorded at",
+      "categorised": "Category chosen"
     }
   },
   "invoicePresentation": {
@@ -1501,6 +1533,7 @@
     "reopened": "Reopened"
   },
   "payables": {
+    "reviewUpdatedBill": "Review updated bill",
     "actions": "Actions",
     "bills": "Supplier bills",
     "billDetailsLabel": "Supplier bill",

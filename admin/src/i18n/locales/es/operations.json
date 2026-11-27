@@ -389,6 +389,7 @@
     "ruleApplies": "Se aplica a {{roles}} en {{scope}} · prioridad {{priority}}",
     "protectedDeleteBody": "Todas las organizaciones conservan esta regla y se restaurará con la próxima actualización.",
     "ruleDeleteBody": "La regla {{resource}}.{{action}} para {{roles}} dejará de aplicarse de inmediato.",
+    "financeCashReceiptScope": "Se aplica al equipo seleccionado. Las acciones de recibos también requieren Ver. Editar permite añadir y editar recibos, Crear permite registrar gastos, Vincular permite asociar recibos a gastos y Revocar permite anular recibos.",
     "financeNativeScope": "Se aplica al equipo seleccionado. Cada acción tiene su propio permiso; el permiso Ver no es necesario para las demás acciones. No se conceden permisos de forma predeterminada."
   },
   "rootPages": {

@@ -52,6 +52,13 @@ export const useEpicTickets = (epicId: string | null | undefined) => {
 /** Minimum typed characters the search takes as text; fewer lists by filter alone. */
 const MIN_QUERY = 2
 
+/**
+ * Whether the search waits for typed text. The server lists by a board, epic or
+ * parent filter alone; including archived tickets only widens a search.
+ */
+export const ticketSearchNeedsText = (search: TicketSearch, text: string): boolean =>
+  text.trim().length < MIN_QUERY && !search.boardId && search.isEpic === undefined && !search.parentTaskId
+
 /** The tickets a picker offers: the board's epics, or its tickets in no epic, with or without text. */
 export const useTicketSearch = (search: TicketSearch | null, text: string, enabled: boolean) => {
   const apiClient = useApiClient()
@@ -69,7 +76,7 @@ export const useTicketSearch = (search: TicketSearch | null, text: string, enabl
   return useQuery<TaskRecord[]>({
     queryKey: taskKeys.ticketSearch(path),
     queryFn: () => apiClient.get<TaskRecord[]>(path),
-    enabled: enabled && Boolean(search),
+    enabled: enabled && Boolean(search && !ticketSearchNeedsText(search, text)),
     // Typing narrows the same board's list: the last answer stays until the next arrives.
     placeholderData: keepPreviousData,
     staleTime: 15_000,

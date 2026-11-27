@@ -3,6 +3,7 @@ import { FINANCE_CASH_PAGE_SIZE, type FinanceCashQuery } from '@nessie/schemas/f
 import { amountWithCurrency, cashAmount, cashCurrency, cashDate, dayString } from './values.js'
 
 import { readCashAccounts, readCashMovements, type CashRowsResult } from './account-read.js'
+import { loadCashAccount } from './accounts.js'
 import { readBankReconciliation } from './bank-statements.js'
 
 import { readCashTemplates } from './cash-templates.js'
@@ -42,7 +43,12 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       tagIds: q.tagId ? { has: q.tagId } : undefined,
     } : undefined }
   if (q.area === 'transactions') return readCashMovements(db, bookId, q, where)
-  if (q.area === 'reconciliation') return readBankReconciliation(db, bookId, q)
+  if (q.area === 'reconciliation') {
+    const account = q.accountId ? await loadCashAccount(db, bookId, q.accountId) : undefined
+    const result = await readBankReconciliation(db, bookId, q)
+    return account ? { ...result, selectedAccount: { id: account.id, title: account.name,
+      archived: Boolean(account.archivedAt) } } : result
+  }
   if (q.area === 'schedules') return readCashSchedules(db, bookId, q, page)
   if (q.area === 'reports') {
     // Keep net arithmetic in PostgreSQL numeric to retain all minor units.

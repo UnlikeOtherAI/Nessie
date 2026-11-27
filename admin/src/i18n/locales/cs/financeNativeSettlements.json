@@ -101,6 +101,7 @@
     "absent": "Pro tento přesný pokus nebyl nalezen potvrzený záznam. Původní pokus je uchován; opakovat jej lze jen při povoleném zápisu.",
     "unknown": "Výsledek není znám. Původní pokus je uchován; před další akcí ověřte jeho výsledek.",
     "conflict": "Zaznamenaná historie se změnila. Obnovte ji a zkontrolujte nový záměr. Odmítnutý pokus zůstává v historii.",
+    "capacity": "Částka je vyšší než to, co je k dispozici ze zdroje nebo co zbývá uhradit na faktuře. Zkontrolujte částky a nový záznam. Odmítnutý pokus zůstává v historii.",
     "source": "Původní zdroj či cíl není dostupný nebo se změnil. Obnovte přístup a načtěte stav znovu; náhradní zdroj nebyl vybrán.",
     "historical": "Historický stav nelze uznat. Ověřte časy a původní podklady; žádný zůstatek se nepředpokládá.",
     "effectsUnavailable": "Zápisové akce nejsou pro tuto knihu dostupné. Existující historii lze pouze číst.",
