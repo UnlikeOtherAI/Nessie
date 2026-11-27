@@ -6,7 +6,7 @@ export class FinanceCashError extends Error {
   constructor(readonly code: 'invalid' | 'not_found' | 'conflict' | 'account_archived' | 'account_has_schedules'
     | 'duplicate_receipt' | 'receipt_line_total' | 'receipt_upgrade_required' | 'matched_receipt' | 'receipt_currency'
     | 'closed_period' | 'matched_entry' | 'reversed_entry' | 'receipt_file' | 'receipt_credits'
-    | 'storage_quota',
+    | 'storage_quota' | 'duplicate_supplier' | 'supplier_reference_conflict',
     readonly relatedReceiptId?: string) { super(code) }
 }
 export { cashDate, dayString, nextCashDate } from '@nessie/schemas/finance-cash'

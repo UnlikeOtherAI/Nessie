@@ -3,14 +3,16 @@ import test from 'node:test'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { JSDOM } from 'jsdom'
-import { act } from 'react'
+import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { parseTeamId } from '@nessie/schemas'
+import { z } from 'zod'
 import { makeMe } from '../e2e/live-entitlements/data'
 import { LedgerDrafts, LedgerSetupForm } from '../src/components/features/finance/general-ledger/LedgerForms'
 import { LedgerStatementsWorkspace } from '../src/components/features/finance/cash/LedgerStatementsWorkspace'
 import { useFinancePageRead } from '../src/facades/finance-page-read'
+import { useFinanceProposalReview } from '../src/facades/finance-proposals'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { OverlayLayerProvider } from '../src/navigation/overlay-layer'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
@@ -174,7 +176,7 @@ const mountFinanceReaders = (holdTimers = true) => {
     current.set(reader, read)
     return <output>{read.canUse() ? read.data : null}</output>
   }
-  const render = (home = true, teamId = me.context.teamId) => act(async () => {
+  const render = (home = true, teamId = me.context.teamId, extra?: ReactNode) => act(async () => {
     activateTeamContent({ apiOrigin: 'http://localhost', userId: me.user.id,
       organizationId: me.context.organizationId, teamId })
     const value = { me: { ...me, context: { ...me.context, teamId } } } as AuthSessionContextValue
@@ -184,6 +186,7 @@ const mountFinanceReaders = (holdTimers = true) => {
           <OverlayLayerProvider element={getLayer}>
             <ReaderProbe reader="sidebar" />
             {home ? <ReaderProbe reader="home" /> : null}
+            {extra}
           </OverlayLayerProvider>
         </AuthSessionContext.Provider>
       </QueryClientProvider>,
@@ -199,7 +202,7 @@ const mountFinanceReaders = (holdTimers = true) => {
     window.document.dispatchEvent(new window.Event('visibilitychange'))
   })
   return {
-    current, requests, render, flush, waitFor, visibilityChange,
+    current, requests, render, flush, waitFor, visibilityChange, me,
     renew: () => act(async () => { for (const callback of [...renewals.values()]) callback() }),
     expire: () => act(async () => {
       for (const [id, timer] of [...expiries]) {
@@ -226,6 +229,58 @@ const mountFinanceReaders = (holdTimers = true) => {
     },
   }
 }
+
+test('a lost proposal response recovers its durable decision without submitting it again', async () => {
+  const ui = mountFinanceReaders()
+  const shape = z.object({ id: z.string(), organizationId: z.string(), teamId: z.string(),
+    intentHash: z.string(), status: z.enum(['pending', 'completed']) })
+  const record = { id: 'proposal', organizationId: ui.me.context.organizationId, teamId: ui.me.context.teamId,
+    intentHash: 'reviewed-intent', status: 'pending' as const }
+  const reads: string[] = []
+  let posted = 0
+  let refreshed = 0
+  let statusAvailable = false
+  const api = {
+    async get(path: string) {
+      reads.push(path)
+      if (!path.endsWith('/proposal')) return posted ? [] : [record]
+      if (!statusAvailable) throw new TypeError('Readback unavailable')
+      return { ...record, status: 'completed' }
+    },
+    async post() {
+      posted++
+      throw new TypeError('The response was lost after the decision committed')
+    },
+  } as unknown as ApiClient
+  let review: ReturnType<typeof useFinanceProposalReview<z.infer<typeof shape>>> | undefined
+  const Probe = () => {
+    review = useFinanceProposalReview({ key: ['test-approval'], listPath: '/pending', schema: shape,
+      matches: row => row.id === record.id, onCompleted: () => { refreshed++ } })
+    return <output>{review.data?.[0]?.status}</output>
+  }
+  const render = (key: string) => ui.render(false, undefined,
+    <ApiClientProvider client={api}><Probe key={key} /></ApiClientProvider>)
+  try {
+    await render('initial')
+    await ui.waitFor(() => Boolean(review?.canUse() && review.data?.[0]?.status === 'pending'))
+    await act(async () => { await review!.decide(review!.data![0]!, 'approved') })
+    await ui.waitFor(() => review?.isError === true)
+    assert.equal(review!.target, record.id, 'Keep the ID when both the write response and the first readback fail')
+    assert.equal(refreshed, 0)
+    statusAvailable = true
+    await act(async () => { review!.refetch() })
+    await ui.waitFor(() => review?.data?.[0]?.status === 'completed' && refreshed === 1)
+    assert.equal(review!.target, record.id)
+    assert.equal(review!.failure, undefined)
+    assert.ok(reads.includes('/api/finance/proposals/' + record.id))
+    assert.equal(posted, 1)
+    await render('owning-record-refreshed')
+    await ui.waitFor(() => review?.data?.[0]?.status === 'completed')
+    assert.equal(review!.target, record.id)
+    assert.equal(refreshed, 1, 'The accounting record refreshes once, even if that refresh remounts the approval panel')
+    assert.equal(posted, 1)
+  } finally { await ui.close() }
+})
 
 test('a late Finance home reader gets a fresh result while the sidebar request is pending', async t => {
   let now = Date.now()

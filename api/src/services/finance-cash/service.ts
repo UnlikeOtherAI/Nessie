@@ -9,6 +9,7 @@ import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashRows } from './read.js'
 import { changeCashTemplate } from './cash-templates.js'
 import { changeCashAccount } from './accounts.js'
+import { saveCashSupplier } from './suppliers.js'
 import { reverseCashEntry } from './reversal.js'
 import { postToCashAccount } from './posting.js'
 import { importBankSource, importLegacyBankLines } from './bank-import.js'
@@ -32,9 +33,7 @@ async function apply(
     case 'renameAccount': case 'archiveAccount': case 'reactivateAccount': return changeCashAccount(tx, bookId, command)
     case 'createTemplate': case 'editTemplate': case 'archiveTemplate': return changeCashTemplate(tx, bookId, command)
     case 'reverseEntry': return reverseCashEntry(tx, bookId, command, key, { allowReceipt: false })
-    case 'supplier': return (await tx.financeCashSupplier.create({
-      data: { bookId, name: command.name, reference: command.reference },
-    })).id
+    case 'supplier': return saveCashSupplier(tx, bookId, command)
     case 'editReceipt': case 'postReceipt': case 'voidReceipt': case 'setReceiptLines':
     case 'matchReceipt': case 'detachReceipt': case 'categoriseReceipt':
       return applyCashReceipt(tx, bookId, command, key, actorId)
@@ -48,7 +47,7 @@ async function apply(
     case 'import': return importLegacyBankLines(tx, bookId, command)
     case 'statementImport': return importBankSource(tx, bookId, actorId, command.source)
     case 'statementClose': case 'statementReopen': case 'statementCorrect': return changeBankStatement(tx, bookId, actorId, command)
-    case 'match': return matchCashLine(tx, bookId, command, actorId, key)
+    case 'match': case 'matchGroup': return matchCashLine(tx, bookId, command, actorId, key)
     case 'preferences': return (await tx.financeCashBook.update({
       where: { id: bookId }, data: { currency: command.currency, preferencesRevision: { increment: 1 } },
     })).id
@@ -56,7 +55,8 @@ async function apply(
 }
 
 const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
-  'import', 'match', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen', 'statementCorrect',
+  'import', 'match', 'matchGroup', 'matchReceipt', 'detachReceipt', 'statementImport', 'statementClose', 'statementReopen',
+  'statementCorrect',
 ])
 const receiptEditActions: ReadonlySet<FinanceCashCommand['action']> = new Set(['receipt', 'editReceipt', 'setReceiptLines'])
 const receiptReviewActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
@@ -93,7 +93,7 @@ export async function saveFinanceCash(
       const book = await openCashCommand(tx, accesses, key, inputHash)
       await approval?.check(tx, book.bookId, Boolean(book.replayed))
       const resultId = book.replayed ?? await apply(tx, book.bookId, command, key, accesses[0]!.sponsorUserId)
-      await closeCashCommand(tx, accesses, book, key, inputHash, resultId, approval?.complete)
+      await closeCashCommand(tx, accesses, book, key, inputHash, resultId, command.action, approval?.complete)
       return { key, resultId }
     }, { timeout: 30000 })
   } finally { for (const access of accesses) await access.recheckDelivery(db) }

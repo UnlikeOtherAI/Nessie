@@ -26,7 +26,9 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
       "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
-      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić."
+      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić.",
+      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>.",
+      "Aby sprawdzić zapisaną operację, otwórz <strong>Finanse</strong> › <strong>Transakcje</strong> › <strong>Wyszukaj operację finansową</strong> i wprowadź pierwotny klucz. Potrzebujesz uprawnienia do odzyskiwania operacji w wybranym zespole i dostępu do powiązanego rekordu."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik PDF, JPEG lub PNG o wielkości do 5 MiB. Wpisz kwotę i walutę podane na rachunku. Możesz też poprosić o sugestię podczas dodawania paragonu.",
       "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
-      "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>."
+      "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>.",
+      "Przejrzyj wnioski połączonych programów w sekcji <strong>Zatwierdzenia księgi kasowej</strong>."
     ],
     "after": [
       "Administrator może przyznać osobne uprawnienia do dodawania i edytowania dowodów zakupu, księgowania wydatków oraz anulowania dowodów zakupu. Jeśli w Finansach pojawi się opcja ponownego otwarcia duplikatu, otworzy ona dowód zakupu przesłany przez Ciebie.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Śledź faktury dostawców i płatności",
     "steps": [
+      "Użyj innego oznaczenia dla każdego dostawcy o tej samej nazwie.",
       "Otwórz <strong>Finanse</strong> › <strong>Dostawcy</strong>, wybierz dostawcę i kliknij <strong>Zapisz fakturę</strong>. Wprowadź dane faktury i zapisz. Aby zachować oryginał przy fakturze, wybierz niezaksięgowany <strong>Rachunek źródłowy</strong> o tej samej kwocie i walucie. Musi on wskazywać tego samego dostawcę lub mieć puste pole dostawcy. Otwórz rachunek źródłowy, aby pobrać oryginał.",
       "Otwórz zapisaną fakturę w sekcji <strong>Faktury dostawców</strong>. Aby zmniejszyć kwotę do zapłaty, wybierz <strong>Zarejestruj kredyt dostawcy</strong> i wpisz kredyt nie większy niż kwota pozostała do zapłaty. W przypadku środków, które już zapłaciłeś, wybierz <strong>Zarejestruj dokonaną płatność</strong> i wskaż aktywne konto w walucie faktury. Możesz zarejestrować płatność częściową. Zapisanie dodaje wychodzący wpis kasowy o ujemnej kwocie.",
       "Aby poprawić zapis płatności, najpierw usuń dopasowanie do banku z jego wpisu kasowego. W fakturze dostawcy wybierz <strong>Storno wpisu płatności</strong>, podaj powód i użyj daty z otwartego okresu. Płatność i korekta pozostają w historii faktury.",
-      "Aby poprawić notę kredytową dostawcy, <strong>cofnij jej zapis w historii faktury</strong>. Przed <strong>anulowaniem faktury</strong> cofnij powiązane płatności i noty kredytowe. Faktura, dokument źródłowy i historia pozostają zapisane."
+      "Aby poprawić notę kredytową dostawcy, <strong>cofnij jej zapis w historii faktury</strong>. Przed <strong>anulowaniem faktury</strong> cofnij powiązane płatności i noty kredytowe. Faktura, dokument źródłowy i historia pozostają zapisane.",
+      "Gdy połączony program zaproponuje zmianę, otwórz dostawcę lub fakturę. Sprawdź kwoty i ewentualny przepływ pieniędzy, a następnie zatwierdź albo odrzuć propozycję.",
+      "Połącz zaksięgowane obciążenie z fakturą. Odłączenie zachowuje pierwotny zapis."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
       "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
       "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał.",
-      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany."
+      "Otwórz pozycję wyciągu i w historii dopasowań sprawdź transakcje przed zmianą i po niej, identyfikator użytkownika oraz czas zmiany.",
+      "Otwórz link do propozycji z połączonego programu. Sprawdź pozycje wyciągu lub salda, a następnie zatwierdź albo odrzuć zmianę."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Zaplanowane wpisy</strong> › <strong>Nowy harmonogram</strong>. Wybierz aktywne konto i wpisz dodatnią kwotę dla wpływu lub ujemną kwotę dla wypływu.",
       "Ustaw częstotliwość i pierwszą datę. Harmonogram możesz zakończyć w określonym dniu lub po określonej liczbie wystąpień. Przed zapisaniem sprawdź <strong>Najbliższe wystąpienia</strong>.",
-      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć."
+      "Gdy wpis stanie się wymagalny, wybierz <strong>Zaksięguj wpis</strong> i potwierdź rzeczywistą kwotę oraz opis, aby go zaksięgować, albo wybierz <strong>Pomiń wpis</strong>. Za pomocą elementów sterujących harmonogramem edytujesz przyszłe wpisy, wstrzymujesz, wznawiasz lub anulujesz harmonogram. Przy wznowieniu wybierz, czy przejrzeć przegapione terminy, czy je pominąć.",
+      "Połączona aplikacja może poprosić Cię o zaksięgowanie pozycji, której termin już nadszedł. Otwórz harmonogram z prośby i przed podjęciem decyzji sprawdź datę, konta i kwoty. Z ukończonej prośby możesz przejść do zaksięgowanej transakcji."
     ]
   },
   "financeCashReports": {

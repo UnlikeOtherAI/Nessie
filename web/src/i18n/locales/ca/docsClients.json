@@ -26,7 +26,9 @@
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Comptes</strong> i trieu <strong>Afegeix compte</strong>. Introduïu-ne el nom, la moneda, la data d’obertura i el saldo inicial. Utilitzeu un compte actiu per als nous assentaments.",
       "Obriu un compte per revisar-ne les transaccions. Definiu <strong>Fins a</strong> per veure’n el saldo a la data de registre indicada. Trieu <strong>Gestiona el compte</strong> per canviar-ne el nom, arxivar-lo o reactivar-lo. Abans d’arxivar-lo, finalitzeu les programacions que li queden. El compte conserva el seu historial i el seu saldo.",
-      "Des del compte o des de <strong>Transaccions</strong>, obriu l’assentament que voleu corregir. Primer elimineu qualsevol vinculació amb l’extracte bancari i, si es tracta d’una transferència, comproveu els dos comptes. Trieu <strong>Revertir transacció</strong> o <strong>Revertir transferència</strong> i introduïu la data i el motiu. Una reversió de transferència compensa els dos assentaments. Si la transacció procedeix d’un justificant, obriu el justificant per corregir-lo."
+      "Des del compte o des de <strong>Transaccions</strong>, obriu l’assentament que voleu corregir. Primer elimineu qualsevol vinculació amb l’extracte bancari i, si es tracta d’una transferència, comproveu els dos comptes. Trieu <strong>Revertir transacció</strong> o <strong>Revertir transferència</strong> i introduïu la data i el motiu. Una reversió de transferència compensa els dos assentaments. Si la transacció procedeix d’un justificant, obriu el justificant per corregir-lo.",
+      "Revisa les sol·licituds dels programes connectats a <strong>Aprovacions del llibre de caixa</strong>.",
+      "Per comprovar una operació desada, obre <strong>Finances</strong> › <strong>Transaccions</strong> › <strong>Cerca una operació financera</strong> i introdueix la clau original. Cal tenir permís de recuperació d’operacions a l’equip seleccionat i accés de lectura al registre corresponent."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Justificants</strong>. Si cal, afegiu el proveïdor. Després trieu <strong>Afegeix justificant</strong> i adjunteu el PDF, JPEG o PNG original, de fins a 5 MiB. Introduïu l’import i la moneda que apareixen al justificant. També pots demanar un suggeriment quan afegeixes el rebut.",
       "Obriu el justificant desat i trieu <strong>Registra la despesa</strong>. Seleccioneu un compte actiu en la moneda del justificant i introduïu la data real del pagament. Podeu descarregar l’original des del justificant.",
-      "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>."
+      "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>.",
+      "Revisa les sol·licituds dels programes connectats a <strong>Aprovacions del llibre de caixa</strong>."
     ],
     "after": [
       "L’administrador pot concedir permisos per separat per afegir i editar rebuts, registrar despeses o anul·lar rebuts. Si Finances us ofereix tornar a obrir un duplicat, obre el rebut que vau pujar.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Seguir les factures i els pagaments de proveïdors",
     "steps": [
+      "Feu servir una referència diferent per a cada proveïdor que tingui el mateix nom.",
       "Obriu <strong>Finances</strong> › <strong>Proveïdors</strong>, trieu el proveïdor i utilitzeu <strong>Desar factura</strong>. Introduïu les dades de la factura i deseu-la. Per conservar l’original amb la factura, trieu un <strong>Justificant d’origen</strong> no assentat amb el mateix import i la mateixa moneda. Ha d’indicar el mateix proveïdor o deixar-lo en blanc. Obriu el justificant d’origen per descarregar l’original.",
       "Obriu la factura desada a <strong>Factures de proveïdors</strong>. Per reduir l’import pendent, trieu <strong>Registrar crèdit del proveïdor</strong> i introduïu un crèdit fins a l’import pendent. Per als diners que ja heu pagat, trieu <strong>Registrar pagament ja fet</strong> i seleccioneu un compte actiu en la moneda de la factura. Podeu registrar un pagament parcial. En desar, s’afegeix un assentament de caixa de sortida.",
       "Per corregir un registre de pagament, primer elimineu qualsevol conciliació bancària del seu assentament de caixa. A la factura del proveïdor, trieu <strong>Revertir el registre de pagament</strong>, introduïu-ne el motiu i utilitzeu una data d’un període obert. El pagament i la correcció es conserven a l’historial de la factura.",
-      "Per corregir un abonament de proveïdor, <strong>reverteix-lo des de l’activitat de la factura</strong>. Abans <strong>d’anul·lar la factura</strong>, reverteix-ne els pagaments i els abonaments. Es conserven la factura, el justificant original i l’historial."
+      "Per corregir un abonament de proveïdor, <strong>reverteix-lo des de l’activitat de la factura</strong>. Abans <strong>d’anul·lar la factura</strong>, reverteix-ne els pagaments i els abonaments. Es conserven la factura, el justificant original i l’historial.",
+      "Quan un programa connectat proposi un canvi, obriu el proveïdor o la factura. Reviseu els imports i el moviment de diners, i aproveu o rebutgeu la proposta.",
+      "Vinculeu el càrrec registrat a la factura. Desvincular-lo conserva el moviment original."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Utilitzeu les columnes <code>reference,date,description,amount</code>, les dates en format <code>YYYY-MM-DD</code> i els imports amb el punt com a separador decimal. Feu servir imports positius per als ingressos i imports negatius per a les despeses.",
       "Trieu <strong>Revisa la importació</strong> i comproveu les files no vàlides, duplicades o en conflicte. Corregiu els errors del CSV i torneu a provar la importació. Obriu una línia sense vincular i trieu <strong>Vincula la transacció</strong> per a un assentament del mateix compte amb el mateix import i el mateix signe.",
       "Trieu <strong>Tanca l’extracte</strong> quan totes les línies i transaccions fins a la data final estiguin vinculades i els saldos coincideixin. Per fer una correcció, utilitzeu <strong>Reobre l’extracte</strong> a l’últim extracte tancat i introduïu-ne el motiu. Podeu revisar-ne l’historial i descarregar l’original conservat.",
-      "Obriu una línia de l’extracte i consulteu l’historial de conciliació per veure les transaccions abans i després del canvi, l’ID d’usuari i l’hora del canvi."
+      "Obriu una línia de l’extracte i consulteu l’historial de conciliació per veure les transaccions abans i després del canvi, l’ID d’usuari i l’hora del canvi.",
+      "Obriu l’enllaç a la proposta del programa connectat. Reviseu les línies de l’extracte o els saldos i, a continuació, aproveu o rebutgeu el canvi."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Assentaments programats</strong> › <strong>Nova programació</strong>. Trieu un compte actiu i introduïu un import positiu per als ingressos o un import negatiu per a les despeses.",
       "Definiu la freqüència i la primera data. Podeu finalitzar la programació en una data o després d’un nombre d’ocurrències. Comproveu <strong>Properes ocurrències</strong> abans de desar.",
-      "Quan un assentament toqui, trieu <strong>Registra l’assentament</strong> i confirmeu l’import i la descripció reals per comptabilitzar-lo, o trieu <strong>Omet l’assentament</strong>. Utilitzeu els controls de la programació per editar els assentaments futurs, pausar, reprendre o cancel·lar la programació. En reprendre-la, trieu si voleu revisar o ometre les dates perdudes."
+      "Quan un assentament toqui, trieu <strong>Registra l’assentament</strong> i confirmeu l’import i la descripció reals per comptabilitzar-lo, o trieu <strong>Omet l’assentament</strong>. Utilitzeu els controls de la programació per editar els assentaments futurs, pausar, reprendre o cancel·lar la programació. En reprendre-la, trieu si voleu revisar o ometre les dates perdudes.",
+      "Una aplicació connectada et pot demanar que registris un apunt que ja venç. Obre la programació des de la sol·licitud i comprova la data, els comptes i els imports abans de decidir. La sol·licitud completada enllaça amb la transacció registrada."
     ]
   },
   "financeCashReports": {

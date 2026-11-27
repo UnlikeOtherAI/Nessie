@@ -14,7 +14,7 @@ import { calculateReceiptLines, readReceiptLines } from './receipt-lines.js'
 import { cashReceiptMatch, cashReceiptPeriodLocked, receiptBankLine } from './receipt-matching.js'
 import { assertCashPeriodOpen } from './bank-period.js'
 import { carryReceiptCategory, decideReceiptCategory, setExpenseCategory } from './receipt-category.js'
-import { reverseCashEntry } from './reversal.js'
+import { planCashEntryReversal, reverseCashEntry } from './reversal.js'
 import { cashAmount, cashCurrency, cashDate, dayString, entryAmount, FinanceCashError } from './values.js'
 
 type Tx = Prisma.TransactionClient
@@ -31,11 +31,23 @@ const receiptFacts = {
 } satisfies Prisma.FinanceCashReceiptSelect
 type ReceiptRecord = Prisma.FinanceCashReceiptGetPayload<{ select: typeof receiptFacts }>
 type CashEntryCommand = Extract<FinanceCashCommand, { action: 'entry' }>
+type VoidCommand = Extract<ReceiptAction, { action: 'voidReceipt' }>
 
 const hashOriginal = (value: Uint8Array) => createHash('sha256').update(value).digest('hex')
 /** Digest of the downloadable evidence after the organisation's image metadata policy. */
 export const receiptFileSha256 = (receipt: { originalSha256: string; storedSha256: string | null }) =>
   receipt.storedSha256?.replace(/^sha256:/, '') ?? receipt.originalSha256
+
+export async function verifiedReceiptHash(tx: Tx, bookId: string, receiptId: string) {
+  const source = await tx.financeCashReceipt.findUnique({ where: { bookId_id: { bookId, id: receiptId } },
+    select: { original: true, originalSha256: true, attachmentId: true, storedSha256: true } })
+  if (!source) throw new FinanceCashError('not_found')
+  const retainedDigest = receiptFileSha256(source)
+  const hash = source.attachmentId ? retainedDigest : source.original && hashOriginal(source.original)
+  if (!hash || !/^[0-9a-f]{64}$/.test(hash) || retainedDigest && retainedDigest !== hash)
+    throw new FinanceCashError('conflict')
+  return hash
+}
 const currentReceipt = async (tx: Tx, bookId: string, receiptId: string): Promise<ReceiptRecord> => {
   const receipt = await tx.financeCashReceipt.findUnique({
     where: { bookId_id: { bookId, id: receiptId } }, select: receiptFacts,
@@ -136,6 +148,27 @@ async function categoriseReceipt(tx: Tx, bookId: string, receipt: ReceiptRecord,
   return receipt.id
 }
 
+function receiptVoidMovement(receipt: ReceiptRecord, command: VoidCommand) {
+  if (receipt.matchedExisting) throw new FinanceCashError('conflict')
+  const original = receipt.entries[0]
+  if (original?.matchedLine) throw new FinanceCashError('matched_receipt')
+  if (!original) {
+    if (command.date) throw new FinanceCashError('invalid')
+    return null
+  }
+  if (!command.date || command.date < dayString(original.bookedOn)) throw new FinanceCashError('invalid')
+  return { entryId: original.id, date: command.date, description: original.description }
+}
+
+export async function readCashReceiptVoidPlan(tx: Tx, bookId: string, command: VoidCommand) {
+  const receipt = await currentReceipt(tx, bookId, command.receiptId)
+  if (receipt.revision !== command.expectedRevision || receipt.voidedAt || receipt.payableBill)
+    throw new FinanceCashError('conflict')
+  const movement = receiptVoidMovement(receipt, command)
+  const legs = movement ? (await planCashEntryReversal(tx, bookId, movement)).legs : []
+  return { receipt, legs, sha256: await verifiedReceiptHash(tx, bookId, receipt.id) }
+}
+
 export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptAction, key: string, actorId: string) {
   const receipt = await currentReceipt(tx, bookId, command.receiptId)
   if (receipt.revision !== command.expectedRevision || receipt.voidedAt || receipt.payableBill) throw new FinanceCashError('conflict')
@@ -162,16 +195,8 @@ export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptA
       await receiptDetails(tx, bookId, command))
     return receipt.id
   }
-  const original = receipt.entries[0]
-  if (receipt.matchedExisting) throw new FinanceCashError('conflict')
-  if (original?.matchedLine) throw new FinanceCashError('matched_receipt')
-  if (original) {
-    if (!command.date || command.date < dayString(original.bookedOn)) throw new FinanceCashError('invalid')
-    await assertCashPeriodOpen(tx, bookId, original.accountId, cashDate(command.date))
-    await reverseCashEntry(tx, bookId, {
-      entryId: original.id, date: command.date, description: original.description,
-    }, key)
-  } else if (command.date) throw new FinanceCashError('invalid')
+  const movement = receiptVoidMovement(receipt, command)
+  if (movement) await reverseCashEntry(tx, bookId, movement, key)
   await recordReceiptChange(tx, receipt, { kind: 'voided', reason: command.reason }, actorId, { voidedAt: new Date() })
   return receipt.id
 }

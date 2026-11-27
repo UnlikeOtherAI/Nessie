@@ -26,7 +26,9 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Konti</strong>, og vælg <strong>Tilføj konto</strong>. Angiv kontoens navn, valuta, åbningsdato og åbningssaldo. Brug en aktiv konto til nye posteringer.",
       "Åbn en konto for at gennemgå dens transaktioner. Sæt <strong>Til og med</strong> for at se saldoen pr. den valgte bogføringsdato. Vælg <strong>Administrer konto</strong> for at omdøbe, arkivere eller genaktivere den. Afslut kontoens resterende planlagte posteringer, før den arkiveres. Kontoen beholder sin historik og saldo.",
-      "Åbn posteringen, du vil rette, fra kontoen eller fra <strong>Transaktioner</strong>. Fjern først eventuel kontoudtogsmatch, og kontrollér begge konti ved en overførsel. Vælg <strong>Modpostér transaktion</strong> eller <strong>Modpostér overførsel</strong>, og angiv dato og årsag. Modpostering af en overførsel modposterer begge poster. Hvis transaktionen stammer fra en kvittering, skal du åbne kvitteringen for at rette den."
+      "Åbn posteringen, du vil rette, fra kontoen eller fra <strong>Transaktioner</strong>. Fjern først eventuel kontoudtogsmatch, og kontrollér begge konti ved en overførsel. Vælg <strong>Modpostér transaktion</strong> eller <strong>Modpostér overførsel</strong>, og angiv dato og årsag. Modpostering af en overførsel modposterer begge poster. Hvis transaktionen stammer fra en kvittering, skal du åbne kvitteringen for at rette den.",
+      "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>.",
+      "Åbn <strong>Finans</strong> › <strong>Transaktioner</strong> › <strong>Find en finansiel handling</strong>, og indtast den oprindelige handlingsnøgle. Du skal have tilladelse til at finde handlinger i det valgte team og til at se den tilknyttede post."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Tilføj leverandøren, hvis det er nødvendigt, og vælg derefter <strong>Tilføj kvittering</strong>. Vedhæft den originale PDF, JPEG eller PNG på op til 5 MiB. Angiv beløbet og valutaen, som de fremgår af kvitteringen. Du kan også bede om et forslag, når du tilføjer kvitteringen.",
       "Åbn den gemte kvittering, og vælg <strong>Registrér udgift</strong>. Vælg en aktiv konto i kvitteringens valuta, og angiv den faktiske betalingsdato. Du kan hente originalen fra kvitteringen.",
-      "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>."
+      "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>.",
+      "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>."
     ],
     "after": [
       "En administrator kan give særskilt adgang til at tilføje og redigere kvitteringer, registrere udgifter og annullere kvitteringer. Hvis Finans tilbyder at genåbne en dublet, åbnes den kvittering, du uploadede.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Følg leverandørregninger og betalinger",
     "steps": [
+      "Brug en forskellig reference for hver leverandør med samme navn.",
       "Åbn <strong>Økonomi</strong> › <strong>Leverandører</strong>, vælg leverandøren og brug <strong>Gem regning</strong>. Indtast oplysningerne om regningen og gem. For at gemme originalen sammen med regningen skal du vælge en ikke bogført <strong>Kildekvittering</strong> med samme beløb og valuta. Den skal angive samme leverandør eller have leverandørfeltet tomt. Åbn kildekvitteringen for at hente originalen.",
       "Åbn den gemte regning under <strong>Leverandørregninger</strong>. For at reducere det beløb, du skylder, skal du vælge <strong>Registrér leverandørkredit</strong> og indtaste en kredit op til det udestående beløb. For penge, du allerede har betalt, skal du vælge <strong>Registrér allerede foretaget betaling</strong> og vælge en aktiv konto i regningens valuta. Du kan registrere en delbetaling. Ved lagring tilføjes en udgående kontopostering.",
       "For at rette en betalingsregistrering skal du først fjerne eventuel bankmatch fra dens kontopostering. På leverandørregningen skal du vælge <strong>Modpostér betalingsregistrering</strong>, angive en begrundelse og bruge en dato i en åben periode. Betalingen og rettelsen forbliver i regningens historik.",
-      "Ret en leverandørkreditnota ved at <strong>tilbageføre den i fakturaens aktivitet</strong>. Tilbagefør fakturaens betalinger og kreditnotaer, før du <strong>annullerer fakturaen</strong>. Fakturaen, det oprindelige bilag og historikken gemmes."
+      "Ret en leverandørkreditnota ved at <strong>tilbageføre den i fakturaens aktivitet</strong>. Tilbagefør fakturaens betalinger og kreditnotaer, før du <strong>annullerer fakturaen</strong>. Fakturaen, det oprindelige bilag og historikken gemmes.",
+      "Når et tilsluttet program foreslår en ændring, skal du åbne leverandøren eller fakturaen. Tjek beløbene og pengebevægelsen, og godkend eller afvis forslaget.",
+      "Knyt den registrerede hævning til fakturaen. Den oprindelige postering bevares, hvis du fjerner tilknytningen."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "Vælg <strong>Gennemgå import</strong>, og kontrollér eventuelle ugyldige, dublerede eller modstridende rækker. Ret fejlene i CSV-filen, og prøv importen igen. Åbn en ikke-matchet linje, og vælg <strong>Match transaktion</strong> for en postering på samme konto med samme fortegnede beløb.",
       "Vælg <strong>Luk kontoudtog</strong>, når alle linjer og transaktioner frem til slutdatoen er matchet, og saldoerne stemmer overens. For at rette noget skal du bruge <strong>Genåbn kontoudtog</strong> på det seneste lukkede kontoudtog og angive en årsag. Du kan gennemgå dets historik og hente det bevarede original.",
-      "Åbn en kontoudtogslinje, og se matchhistorikken for at finde transaktionerne før og efter ændringen, bruger-id’et og tidspunktet for ændringen."
+      "Åbn en kontoudtogslinje, og se matchhistorikken for at finde transaktionerne før og efter ændringen, bruger-id’et og tidspunktet for ændringen.",
+      "Åbn linket til forslaget fra det tilknyttede program. Kontrollér linjerne på kontoudtoget eller saldiene, og godkend eller afvis ændringen."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Planlagte posteringer</strong> › <strong>Ny plan</strong>. Vælg en aktiv konto, og angiv et positivt beløb for penge ind eller et negativt beløb for penge ud.",
       "Angiv frekvens og første dato. Du kan afslutte planen på en dato eller efter et bestemt antal forekomster. Kontrollér <strong>Næste forekomster</strong>, før du gemmer.",
-      "Når en postering forfalder, skal du vælge <strong>Registrér postering</strong> og bekræfte det faktiske beløb og beskrivelsen for at bogføre den, eller vælge <strong>Spring postering over</strong>. Brug planens knapper til at redigere kommende posteringer, sætte på pause, genoptage eller annullere planen. Når du genoptager, skal du vælge, om de forpassede datoer skal gennemgås eller springes over."
+      "Når en postering forfalder, skal du vælge <strong>Registrér postering</strong> og bekræfte det faktiske beløb og beskrivelsen for at bogføre den, eller vælge <strong>Spring postering over</strong>. Brug planens knapper til at redigere kommende posteringer, sætte på pause, genoptage eller annullere planen. Når du genoptager, skal du vælge, om de forpassede datoer skal gennemgås eller springes over.",
+      "En tilsluttet app kan bede dig bogføre en post, der er forfalden. Åbn planen fra anmodningen, og kontrollér dato, konti og beløb, før du beslutter dig. En gennemført anmodning linker til den bogførte transaktion."
     ]
   },
   "financeCashReports": {

@@ -26,7 +26,9 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Tilit</strong> ja valitse <strong>Lisää tili</strong>. Anna tilin nimi, valuutta, avauspäivä ja alkusaldo. Käytä uusien kirjausten kirjaamiseen aktiivista tiliä.",
       "Avaa tili nähdäksesi sen tapahtumat. Aseta <strong>Päivään asti</strong> nähdäksesi tilin saldon kyseisenä kirjauspäivänä. Valitse <strong>Hallinnoi tiliä</strong> nimetäksesi, arkistoidaksesi tai aktivoidaksesi tilin uudelleen. Lopeta tilin jäljellä olevat ajastukset ennen arkistointia. Tili säilyttää historiansa ja saldonsa.",
-      "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä."
+      "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä.",
+      "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>.",
+      "Tarkista tallennettu toiminto valitsemalla <strong>Talous</strong> › <strong>Tapahtumat</strong> › <strong>Hae taloustoiminto</strong> ja syöttämällä alkuperäinen toimintoavain. Tarvitset valitun tiimin palautusoikeuden sekä oikeuden tarkastella liittyvää tietuetta."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong>. Lisää tarvittaessa toimittaja, valitse sitten <strong>Lisää kuitti</strong> ja liitä alkuperäinen PDF, JPEG tai PNG enintään 5 MiB:n kokoisena. Anna kuitissa näkyvä summa ja valuutta. Voit pyytää ehdotusta myös kuittia lisätessäsi.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse aktiivinen tili, jonka valuutta on kuitin valuutta, ja anna todellinen maksupäivä. Voit ladata alkuperäisen kuitista.",
-      "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>."
+      "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>.",
+      "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>."
     ],
     "after": [
       "Ylläpitäjä voi myöntää erilliset oikeudet kuittien lisäämiseen ja muokkaamiseen, kulujen kirjaamiseen sekä kuittien mitätöintiin. Jos Talous tarjoaa kaksoiskappaleen avaamista, se avaa itse lataamasi kuitin.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Seuraa toimittajalaskuja ja maksuja",
     "steps": [
+      "Käytä eri viitettä jokaiselle samannimiselle toimittajalle.",
       "Avaa <strong>Talous</strong> › <strong>Toimittajat</strong>, valitse toimittaja ja käytä <strong>Tallenna lasku</strong> -toimintoa. Syötä laskun tiedot ja tallenna. Jos haluat säilyttää alkuperäisen laskun laskun yhteydessä, valitse kirjaamaton <strong>Lähdekuitti</strong>, jonka summa ja valuutta ovat samat. Sen on nimettävä sama toimittaja tai toimittajakenttä on tyhjä. Avaa lähdekuitti ladataksesi alkuperäisen.",
       "Avaa tallennettu lasku kohdassa <strong>Toimittajalaskut</strong>. Pienentääksesi maksettavaa summaa valitse <strong>Kirjaa toimittajahyvitys</strong> ja syötä hyvitys enintään avoimen määrän suuruisena. Jo maksetuille summille valitse <strong>Kirjaa tehty maksu</strong> ja valitse aktiivinen tili laskun valuutassa. Voit kirjata osittaisen maksun. Tallennus lisää lähtevän kassakirjauksen.",
       "Maksukirjauksen korjaamiseksi poista ensin kassakirjauksen mahdollinen pankkivastaavuus. Valitse toimittajalaskussa <strong>Kirjaa maksun peruutus</strong>, anna syy ja käytä päivämäärää avoimella jaksolla. Alkuperäinen maksu ja peruutus säilyvät laskun historiassa.",
-      "Korjaa toimittajan hyvityslasku <strong>peruuttamalla se laskun tapahtumahistoriassa</strong>. Peruuta laskun maksut ja hyvitykset ennen <strong>laskun mitätöintiä</strong>. Lasku, alkuperäinen tosite ja historia säilyvät."
+      "Korjaa toimittajan hyvityslasku <strong>peruuttamalla se laskun tapahtumahistoriassa</strong>. Peruuta laskun maksut ja hyvitykset ennen <strong>laskun mitätöintiä</strong>. Lasku, alkuperäinen tosite ja historia säilyvät.",
+      "Kun yhdistetty ohjelma ehdottaa muutosta, avaa toimittaja tai lasku. Tarkista summat ja mahdollinen rahaliike ja hyväksy tai hylkää ehdotus.",
+      "Linkitä kirjattu veloitus laskuun. Linkin irrottaminen säilyttää alkuperäisen kirjauksen."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Käytä sarakkeita <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summat desimaalipisteellä. Käytä positiivisia summia rahan tulolle ja negatiivisia summia rahan lähdölle.",
       "Valitse <strong>Tarkista tuonti</strong> ja tarkista virheelliset, kaksoiskappaleet ja ristiriitaiset rivit. Korjaa virheet CSV-tiedostossa ja yritä tuontia uudelleen. Avaa yhdistämätön rivi ja valitse <strong>Yhdistä tapahtuma</strong> saman tilin kirjaukselle, jonka etumerkillinen summa on sama.",
       "Valitse <strong>Sulje tiliote</strong>, kun kaikki rivit ja loppupäivään asti olevat tapahtumat on yhdistetty ja saldot täsmäävät. Korjataksesi virheen käytä viimeksi suljetulle tiliotteelle kohtaa <strong>Avaa tiliote uudelleen</strong> ja anna syy. Voit tarkastella sen historiaa ja ladata säilytetyn alkuperäisen tiedoston.",
-      "Avaa tiliotteen rivi ja tarkista täsmäytyshistoriasta tapahtumat ennen muutosta ja sen jälkeen, käyttäjätunniste sekä muutoksen ajankohta."
+      "Avaa tiliotteen rivi ja tarkista täsmäytyshistoriasta tapahtumat ennen muutosta ja sen jälkeen, käyttäjätunniste sekä muutoksen ajankohta.",
+      "Avaa yhdistetyn ohjelman lähettämä ehdotuslinkki. Tarkista tiliotteen rivit tai saldot ja hyväksy tai hylkää muutos."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Ajastetut kirjaukset</strong> › <strong>Uusi ajastus</strong>. Valitse aktiivinen tili ja anna positiivinen summa rahan tulolle tai negatiivinen summa rahan lähdölle.",
       "Aseta toistotiheys ja ensimmäinen päivä. Voit lopettaa ajastuksen tiettynä päivänä tai tietyn toistomäärän jälkeen. Tarkista <strong>Seuraavat toistot</strong> ennen tallentamista.",
-      "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät."
+      "Kun kirjaus erääntyy, valitse <strong>Kirjaa merkintä</strong> ja vahvista todellinen summa ja kuvaus merkinnän kirjaamiseksi, tai valitse <strong>Ohita merkintä</strong>. Muokkaa tulevia kirjauksia, keskeytä, jatka tai peruuta ajastus ajastuksen ohjaimilla. Kun jatkat, valitse, tarkistetaanko vai ohitetaanko väliin jääneet päivät.",
+      "Yhdistetty sovellus voi pyytää kirjaamaan erääntyneen tapahtuman. Avaa aikataulu pyynnöstä ja tarkista päivämäärä, tilit ja summat ennen päätöstä. Käsitellystä pyynnöstä pääset kirjattuun tapahtumaan."
     ]
   },
   "financeCashReports": {

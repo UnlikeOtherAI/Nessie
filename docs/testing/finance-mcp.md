@@ -35,15 +35,32 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `categoriseReceipt` | Program | cash view and edit, plus create on a posted expense. The request names the exact linked entry and receipt revision. |
 | `matchReceipt`, `detachReceipt` | Program | cash view and link |
 | `match` | Program | cash link |
+| `matchGroup` | Proposed | Cash view and link. The person reviews the bank line, the previous group and the proposed group. An empty group removes the match. |
 | `supplier`, `createTemplate`, `editTemplate`, `archiveTemplate` | Program | cash create |
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
 | `preferences` | Program | cash create |
-| `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Handoff (posting) | |
+| `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Proposed | The approving person needs cash view and create. |
 | `postReceipt` | Proposed | The approving person needs cash view and create. The proposal keeps the reviewed account, date, amount, revision and file digest. |
-| `voidReceipt`, `postScheduled` | Handoff (posting) | |
-| `statementImport`, `import` | Handoff (permanent bank evidence) | |
-| `statementClose`, `statementReopen`, `statementCorrect` | Handoff (sign-off) | |
+| `voidReceipt` | Proposed | cash view; the person needs cash revoke to approve |
+| `postScheduled` | Proposed | The person approves the current schedule revision and due date before posting. |
+| `statementImport` | Proposed (permanent bank evidence) | cash link |
+| `import` | Legacy normalized-row command | Kept for older signed clients. Live Finance uses `statementImport` and retains the original CSV. |
+| `statementClose`, `statementReopen`, `statementCorrect` | Proposed (sign-off) | cash link |
+
+Cash proposals open on Accounts, Transactions, the original transaction,
+the receipt, the schedule or Bank reconciliation. They retain the amount, date, account, and known evidence for the
+person's decision. A transfer records both account entries and the fee together
+in the cash book. A reversal adds the exact opposite saved entries. A posted
+receipt void keeps its original file and adds the compensation to the cash
+book. A draft receipt void changes the receipt status without posting an entry.
+`proposal_get` returns the approved receipt and its saved record link. The
+receipt key matches the proposal ID, and reusing the original request key
+returns the same proposal. Use `postReceipt` with the receipt revision to
+propose a posting backed by a receipt. A `matchGroup` proposal returns the
+bank-line URL and its exact current and requested transactions. Approval
+records the match or unlink and its history without creating a cash entry.
+Use the proposal ID to recover the committed line after approval.
 
 ## Other changes
 
@@ -55,7 +72,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | Report export | Program | `nessie_finance_report_export` |
 | Invoice draft save, delete | Program | `nessie_finance_draft_save`, `_delete` |
 | Client create and change | Program, with `clients_write` | the Clients CRM record tools |
-| Supplier bill, credit, payment, reversal | Handoff | supplier page |
+| Supplier bill, credit, payment, payment reversal, credit reversal or void | Proposed | `nessie_finance_payable_propose` and the supplier or bill page |
 | Issuer configuration, number series, reconcile | Handoff | issuer page |
 | Invoice and credit prepare, evidence, retention, issue | Handoff | draft, preparation or document page |
 | Settlement, refund, allocation, reversal, association | Handoff | settlement pages |
@@ -78,8 +95,11 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `operation_list` | read | r | | every operation with its class, tool and page |
 | `handoff_get` | read | r | the record's view | handoff with the current record |
 | `cash_list` | read | r | cash view | accounts, transactions, receipts, suppliers, reconciliation, schedules, templates, preferences |
-| `cash_save` | write | w | cash create or link | `{ key, resultId }`, or a handoff |
+| `cash_save` | write | w for preparation, r w for proposals | cash create or link for preparation, cash view for proposals and cash link for bank proposals | `{ key, resultId }`, a scoped proposal, or a link for the person |
+| `proposal_get` | read | r | the record's view | a proposal this connection opened, with its receipt once approved and record links where provided |
+| `proposal_cancel` | write | r w | the record's view | the cancelled proposal |
 | `change_get` | read | r | cash view | whether your `key` committed |
+| `cash_operation_get` | read | r | selected team's Finance operation recovery rule and current source view | exact operation's recorded time and typed record reference |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
 | `receipt_category_get` | read | r | cash view | saved category and current suggestion for the receipt |
 | `receipt_category_suggest` | write | r w | cash view and edit | the configured model's reading or the reason a suggestion is unavailable. A separate `categoriseReceipt` accepts or changes the category. |
@@ -90,6 +110,8 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `label_save` | write | w | cash create | receipt of the change |
 | `classification_save` | write | w | cash create | receipt of the change |
 | `payable_get` | read | r | cash view | supplier bills and balances |
+| `payable_propose` | write | r + w | cash view to propose and the approver's cash create for the effect | retained proposal for a bill, credit, payment, reversal or void |
+| `payable_entries_list` | read | r | cash view | eligible recorded debits for the exact supplier and bill |
 | `reporting_get` | read | r | cash view | settings and rates |
 | `reporting_save` | write | w | cash create | receipt of the change |
 | `conversion_preview` | read | r | cash view | converted amount or missing rate |
@@ -99,7 +121,6 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `ledger_get` | read | r | cash view and any required source policies | chart, statements, pinned account activity and journals, matching payments, source or close review |
 | `ledger_statement_download` | read | r | cash view | the CSV or JSON from Accounting statements for the selected book, period and journal sequence |
 | `ledger_propose` | write | r w | cash view plus source policies where applicable | frozen proposal, human review address, and receipt address after approval |
-| `proposal_get`, `proposal_cancel` | read, write | r, r w | current proposal view policies | status, retained approval receipt, and General ledger links |
 | `client_capability_get` | read | r c | CRM access | binding and record types |
 | `client_search` | read | r c | CRM access | permitted clients |
 | `client_get` | read | r c | CRM access | one current client |
@@ -123,10 +144,33 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 
 ## Recovery and release
 
+- A `postScheduled` command opens an approval under its `key`: the answer carries
+  the exact amounts, accounts and due date, and the schedule page where the
+  person approves or declines (`?proposal=<id>`). Approval records the entry only
+  if the schedule, revision, amounts and the connection's grant are unchanged.
+  Read the decision with `proposal_get` or repeat the original command and key.
+  A completed proposal carries the recorded entry ID and a separate change key
+  for `change_get`. From the schedule, open the recorded transaction to review it.
 - Cash, label, split and reporting changes are idempotent by `key`. After a lost
   answer, call `change_get`, or repeat the same command with the same key. Draft
   saves are read back with `draft_get` and `receiptKey`; native operations with
   `operation_get`.
+- Cash and supplier bill recovery uses the selected team and the signed-in
+  person's own operation key. A separately paired connection for that same
+  person needs its own live Finance read permission. A frozen export receipt
+  also requires current access to any saved receivables. An absent result
+  leaves the outcome unknown. Keep the original key.
+- To let a successor check a key, add a selected-team **Finance operation
+  recovery → View** rule in **Access rules**. The successor also needs **Team
+  cash book → View**, access to any protected report sources, and a live
+  `finance_read` permission for a paired program. In Finance, open
+  **Transactions → Look up a Finance operation**. For a program, call
+  `nessie_finance_cash_operation_get` with the exact original key. It returns
+  the recorded time and a typed reference, without commands, documents,
+  original files or contents. For legacy cash keys with no typed target, an
+  ambiguous key, a different team or denied access, it gives the same
+  unavailable result. The writer or their own paired connection can still
+  check original keys using `change_get`.
 - Each answer is first written to the audit chain as `finance.paired.read` or
   `finance.paired.saved`: credential, tool and SHA-256 of the arguments and the
   answer, never the content. A read that cannot be recorded returns
@@ -165,7 +209,8 @@ Covered operations:
 - receipt capture, replay, conflict, duplicate, original, lines;
 - category, template, schedule, pause, exchange rate, conversion;
 - `postReceipt` handoff, completion on the person's route, readback;
-- split, statement review, person import, match, close handoff, statement file;
+- split, statement review, import and close proposals approved by the person,
+  changed review, retry, decline, cancel, match and grouped match, statement file;
 - report, export, download; person's supplier bill, readback and payment handoff;
 - client binding, search, read; draft save, replay, receipt, preview, evidence,
   file, prepare handoff, delete;
@@ -177,6 +222,12 @@ Covered operations:
 `pnpm --filter @nessie/api dev:finance-mcp` (with `NESSIE_API_PORT`) runs the same
 companion for a separate client. It writes the tokens to an owner-only file under
 `.artifacts/finance-mcp/` and prints only that file's path.
+
+Run `pnpm exec turbo run test:finance-schedule-approval --filter=@nessie/api`
+with a dedicated migrated `clients_finance_journey` database. The SDK and signed
+routes verify grant checks, stale revisions, refusal and withdrawal, and recovery
+after a dropped approval response and API restart. The entry advances the schedule once,
+reduces the live balance, and preserves the older JSON and CSV export bytes.
 
 It proves no live DeepCRM, UnlikeOtherAI, mail or hosted deployment, and no
 third-party MCP client's sign-in flow.

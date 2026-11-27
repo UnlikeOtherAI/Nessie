@@ -26,7 +26,9 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Conturi</strong> și alegeți <strong>Adaugă cont</strong>. Introduceți numele, moneda, data de deschidere și soldul de deschidere. Folosiți un cont activ pentru înregistrările noi.",
       "Deschideți un cont pentru a-i verifica tranzacțiile. Setați <strong>Până la</strong> pentru a vedea soldul de la data respectivă a înregistrării. Alegeți <strong>Gestionează contul</strong> pentru a redenumi, arhiva sau reactiva contul. Încheiați programările rămase înainte de arhivare. Contul își păstrează istoricul și soldul.",
-      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta."
+      "Din cont sau din <strong>Tranzacții</strong>, deschideți înregistrarea pe care doriți să o corectați. Înlăturați mai întâi asocierea cu extrasul bancar, verificând ambele conturi în cazul unui transfer. Alegeți <strong>Stornează tranzacția</strong> sau <strong>Stornează transferul</strong> și introduceți data și motivul. Stornarea unui transfer compensează ambele înregistrări. Dacă tranzacția provine dintr-o chitanță, deschideți chitanța pentru a o corecta.",
+      "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>.",
+      "Pentru a verifica o operațiune salvată, deschideți <strong>Finanțe</strong> › <strong>Tranzacții</strong> › <strong>Caută o operațiune financiară</strong> și introduceți cheia originală. Aveți nevoie de permisiunea de recuperare a operațiunilor în echipa selectată și de acces la înregistrarea aferentă."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Chitanțe</strong>. Adăugați furnizorul dacă este necesar, apoi alegeți <strong>Adaugă chitanță</strong> și atașați originalul în format PDF, JPEG sau PNG, de până la 5 MiB. Introduceți suma și moneda indicate pe chitanță. Poți cere o sugestie și atunci când adaugi chitanța.",
       "Deschideți chitanța salvată și alegeți <strong>Înregistrează cheltuiala</strong>. Selectați un cont activ în moneda chitanței și introduceți data reală a plății. Puteți descărca originalul din chitanță.",
-      "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>."
+      "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>.",
+      "Verifică solicitările programelor conectate în <strong>Aprobări pentru registrul de casă</strong>."
     ],
     "after": [
       "Un administrator poate acorda separat permisiuni pentru adăugarea și editarea chitanțelor, înregistrarea cheltuielilor și anularea chitanțelor. Dacă secțiunea Finanțe oferă opțiunea de a redeschide un duplicat, se deschide chitanța pe care ați încărcat-o.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Urmăriți facturile și plățile furnizorilor",
     "steps": [
+      "Folosiți o referință distinctă pentru fiecare furnizor cu același nume.",
       "Deschideți <strong>Finanțe</strong> › <strong>Furnizori</strong>, alegeți furnizorul și folosiți <strong>Salvați factura</strong>. Introduceți detaliile facturii și salvați. Pentru a păstra originalul împreună cu factura, alegeți o <strong>Chitanță sursă</strong> necontabilizată, cu aceeași sumă și monedă. Aceasta trebuie să indice același furnizor sau să aibă furnizorul necompletat. Deschideți chitanța sursă pentru a descărca originalul.",
       "Deschideți factura salvată din <strong>Facturi de la furnizori</strong>. Pentru a reduce suma datorată, alegeți <strong>Înregistrați o reducere de la furnizor</strong> și introduceți o reducere de cel mult suma restantă. Pentru sumele deja plătite, alegeți <strong>Înregistrați o plată deja efectuată</strong> și selectați un cont activ în moneda facturii. Puteți înregistra o plată parțială. La salvare se adaugă o intrare de numerar de ieșire.",
       "Pentru a corecta o înregistrare de plată, eliminați mai întâi orice corelare bancară din intrarea de numerar aferentă. În factura furnizorului, alegeți <strong>Stornați înregistrarea plății</strong>, introduceți un motiv și folosiți o dată dintr-o perioadă deschisă. Plata și corecția rămân în istoricul facturii.",
-      "Pentru a corecta o notă de credit de la furnizor, <strong>stornați-o din istoricul facturii</strong>. Înainte de <strong>a anula factura</strong>, stornați plățile și notele de credit asociate. Factura, documentul original și istoricul se păstrează."
+      "Pentru a corecta o notă de credit de la furnizor, <strong>stornați-o din istoricul facturii</strong>. Înainte de <strong>a anula factura</strong>, stornați plățile și notele de credit asociate. Factura, documentul original și istoricul se păstrează.",
+      "Când un program conectat propune o modificare, deschideți furnizorul sau factura. Verificați sumele și eventualele mișcări de bani, apoi aprobați sau respingeți propunerea.",
+      "Asociați debitul înregistrat cu factura. La dezasociere se păstrează tranzacția inițială."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Folosiți coloanele <code>reference,date,description,amount</code>, datele în format <code>YYYY-MM-DD</code> și sumele cu punct zecimal. Folosiți sume pozitive pentru banii intrați și sume negative pentru banii ieșiți.",
       "Alegeți <strong>Verifică importul</strong> și controlați rândurile invalide, duplicate sau conflictuale. Corectați erorile din CSV și reluați importul. Deschideți o linie neasociată și alegeți <strong>Asociază tranzacția</strong> pentru o înregistrare din același cont, cu aceeași sumă cu semn.",
       "Alegeți <strong>Închide extrasul</strong> după ce toate liniile și tranzacțiile până la data de sfârșit sunt asociate și soldurile coincid. Pentru o corecție, folosiți <strong>Redeschide extrasul</strong> pe ultimul extras închis și introduceți un motiv. Puteți verifica istoricul și descărca originalul păstrat.",
-      "Deschide un rând din extras și consultă istoricul reconcilierilor pentru a vedea tranzacțiile înainte și după modificare, ID-ul utilizatorului și ora modificării."
+      "Deschide un rând din extras și consultă istoricul reconcilierilor pentru a vedea tranzacțiile înainte și după modificare, ID-ul utilizatorului și ora modificării.",
+      "Deschide linkul către propunerea programului conectat. Verifică pozițiile din extrasul bancar sau soldurile, apoi aprobă ori respinge modificarea."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Înregistrări programate</strong> › <strong>Program nou</strong>. Alegeți un cont activ și introduceți o sumă pozitivă pentru banii intrați sau o sumă negativă pentru banii ieșiți.",
       "Setați frecvența și prima dată. Puteți încheia programarea la o dată sau după un număr de apariții. Verificați <strong>Următoarele apariții</strong> înainte de salvare.",
-      "Când o înregistrare devine scadentă, alegeți <strong>Înregistrează intrarea</strong> și confirmați suma și descrierea reale pentru a o contabiliza, sau alegeți <strong>Omite intrarea</strong>. Folosiți comenzile programării pentru a edita înregistrările viitoare, a le suspenda, a le relua sau a anula programarea. La reluare, alegeți dacă doriți să verificați sau să omiteți datele ratate."
+      "Când o înregistrare devine scadentă, alegeți <strong>Înregistrează intrarea</strong> și confirmați suma și descrierea reale pentru a o contabiliza, sau alegeți <strong>Omite intrarea</strong>. Folosiți comenzile programării pentru a edita înregistrările viitoare, a le suspenda, a le relua sau a anula programarea. La reluare, alegeți dacă doriți să verificați sau să omiteți datele ratate.",
+      "O aplicație conectată îți poate cere să înregistrezi o operațiune ajunsă la termen. Deschide programarea din cerere și verifică data, conturile și sumele înainte de a decide. Din cererea finalizată poți deschide tranzacția înregistrată."
     ]
   },
   "financeCashReports": {

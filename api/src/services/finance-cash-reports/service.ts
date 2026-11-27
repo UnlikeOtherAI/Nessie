@@ -171,26 +171,37 @@ export async function freezeCashReport(db: PrismaClient, actor: AuthorizedAction
   }
 }
 
-export async function readFrozenCashReport(db: PrismaClient, scope: Scope, actor: AuthorizedActionContext, id: string) {
+export async function readFrozenCashReport(db: PrismaClient, scope: Scope, actor: AuthorizedActionContext, id: string,
+  beforeRelease?: (check: () => Promise<void>) => void) {
   const actorId = actor.actor.actorId
   const result = await db.financeCashReportExport.findFirst({
     where: { id, actorId, book: scope }, select: { payload: true },
   })
   if (!result) throw new FinanceCashError('not_found')
-  const snapshot = FinanceCashExportSnapshotSchema.parse(result.payload)
+  return protectFrozenCashReportSources(db, scope, actor, result.payload, beforeRelease)
+}
+
+/** A caller must locate the export under its own authority before checking these retained sources. */
+export async function protectFrozenCashReportSources(db: PrismaClient, scope: Scope, actor: AuthorizedActionContext,
+  payload: Prisma.JsonValue, beforeRelease?: (check: () => Promise<void>) => void) {
+  const snapshot = FinanceCashExportSnapshotSchema.parse(payload)
   if (snapshot.organizationId !== scope.organizationId || snapshot.teamId !== scope.teamId)
     throw new FinanceCashError('not_found')
   if (usesReceivableAuthority(snapshot)) {
     const admissions = await prepareReceivableExport(db, actor)
     if (!admissions) throw new FinanceCashError('not_found')
-    try {
-      if (snapshot.receivables) {
-        const ledger = await db.financeNativeLedger.findFirst({
-          where: { ...scope, id: snapshot.receivables.ledgerId }, select: { id: true },
-        })
-        if (!ledger) throw new FinanceCashError('not_found')
-      }
-    } finally { await requireReceivableExportDelivery(db, admissions) }
+    const recheck = async () => {
+      try {
+        if (snapshot.receivables) {
+          const ledger = await db.financeNativeLedger.findFirst({
+            where: { ...scope, id: snapshot.receivables.ledgerId }, select: { id: true },
+          })
+          if (!ledger) throw new FinanceCashError('not_found')
+        }
+      } finally { await requireReceivableExportDelivery(db, admissions) }
+    }
+    await recheck()
+    beforeRelease?.(recheck)
   }
   return snapshot
 }

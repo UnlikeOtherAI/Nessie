@@ -1,0 +1,25 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { FinanceCashRecoveryKeySchema } from '@nessie/schemas/finance-cash-recovery'
+import { readFinanceCashRecoveryCapability, readFinanceCashSuccessorOperation } from '../services/finance-cash/successor-read.js'
+import { FinanceCashError } from '../services/finance-cash/values.js'
+import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
+import type { RouteDeps } from './types.js'
+
+const path = '/api/finance/cash/operations'
+const empty = z.object({}).strict()
+const paramsSchema = z.object({ key: FinanceCashRecoveryKeySchema }).strict()
+
+export function registerFinanceCashRecoveryRoutes(app: FastifyInstance, deps: RouteDeps) {
+  const run = createFinanceNativeRouteBoundary(deps)
+  app.get(path + '/capability', (request, reply) => run(request, reply, false, async actor => {
+    if (actor.actionContext.agentCredentialId) throw new FinanceCashError('not_found')
+    if (parse(empty, request.query, reply)) return readFinanceCashRecoveryCapability(deps.prisma, actor)
+  }))
+  app.get(path + '/:key', (request, reply) => run(request, reply, false, async actor => {
+    if (actor.actionContext.agentCredentialId) throw new FinanceCashError('not_found')
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(paramsSchema, request.params, reply)
+    if (params) return readFinanceCashSuccessorOperation(deps.prisma, actor, params.key)
+  }))
+}

@@ -26,7 +26,9 @@
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Cuentas</strong> y elija <strong>Añadir cuenta</strong>. Introduzca su nombre, moneda, fecha de apertura y saldo inicial. Utilice una cuenta activa para los nuevos asientos.",
       "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
-      "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo."
+      "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo.",
+      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>.",
+      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Transacciones</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el PDF, JPEG o PNG original, de hasta 5 MiB. Introduzca el importe y la moneda que aparecen en el justificante. También puedes pedir una sugerencia al añadir el recibo.",
       "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
-      "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>."
+      "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>.",
+      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>."
     ],
     "after": [
       "Un administrador puede conceder permisos por separado para añadir y editar recibos, registrar gastos o anular recibos. Si Finanzas ofrece volver a abrir un duplicado, abre el recibo que subiste tú.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Controlar facturas y pagos de proveedores",
     "steps": [
+      "Usa una referencia distinta para cada proveedor que tenga el mismo nombre.",
       "Abra <strong>Finanzas</strong> › <strong>Proveedores</strong>, elija el proveedor y utilice <strong>Guardar factura</strong>. Introduzca los datos de la factura y guárdelos. Para conservar el original junto a la factura, elija un <strong>Justificante original</strong> sin contabilizar con el mismo importe y divisa. Debe indicar el mismo proveedor o dejarlo en blanco. Abra el justificante original para descargar el archivo.",
       "Abra la factura guardada en <strong>Facturas de proveedores</strong>. Para reducir la deuda con el proveedor, elija <strong>Registrar un abono del proveedor</strong> e introduzca un importe de hasta el saldo pendiente. Si ya ha pagado, elija <strong>Registrar un pago ya realizado</strong> y seleccione una cuenta activa en la divisa de la factura. Puede registrar un pago parcial. Al guardar, se añade un movimiento de caja de salida.",
       "Para corregir un registro de pago, primero elimine cualquier correspondencia bancaria de su movimiento de caja. En la factura del proveedor, elija <strong>Revertir el registro del pago</strong>, introduzca un motivo y utilice una fecha de un periodo abierto. El pago y la corrección se mantienen en el historial de la factura.",
-      "En la actividad de la factura, elige <strong>Revertir abono de proveedor</strong> para corregir un abono. Antes de anular una factura, revierte sus pagos y abonos. Después, elige <strong>Anular factura de proveedor</strong>. La factura, el justificante y el historial se conservan."
+      "En la actividad de la factura, elige <strong>Revertir abono de proveedor</strong> para corregir un abono. Antes de anular una factura, revierte sus pagos y abonos. Después, elige <strong>Anular factura de proveedor</strong>. La factura, el justificante y el historial se conservan.",
+      "Cuando un programa conectado proponga un cambio, abre el proveedor o la factura. Revisa los importes y cualquier movimiento de efectivo y aprueba o rechaza la propuesta.",
+      "Vincula el cargo registrado a la factura. Al desvincularlo se conserva el movimiento original."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Use las columnas <code>reference,date,description,amount</code>, con fechas en formato <code>YYYY-MM-DD</code> e importes con punto decimal. Use importes positivos para las entradas de dinero y negativos para las salidas.",
       "Elija <strong>Revisar importación</strong> y compruebe las filas no válidas, duplicadas o en conflicto. Corrija los errores en el CSV y repita la importación. Abra una línea sin conciliar y elija <strong>Conciliar movimiento</strong> para seleccionar un asiento de la misma cuenta con el mismo importe, incluido su signo.",
       "Elija <strong>Cerrar extracto</strong> cuando todas las líneas y movimientos hasta la fecha de cierre estén conciliados y los saldos coincidan. Para realizar una corrección, use <strong>Reabrir extracto</strong> sobre el último extracto cerrado e indique un motivo. Puede consultar su historial y descargar el original conservado.",
-      "Abre una línea del extracto y consulta el Historial de conciliación para ver las transacciones antes y después del cambio, el ID de usuario y la hora del cambio."
+      "Abre una línea del extracto y consulta el Historial de conciliación para ver las transacciones antes y después del cambio, el ID de usuario y la hora del cambio.",
+      "Abre el enlace a la propuesta del programa conectado. Revisa las líneas del extracto o los saldos y aprueba o rechaza el cambio."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Asientos programados</strong> › <strong>Nueva programación</strong>. Elija una cuenta activa e introduzca un importe positivo para las entradas de dinero o negativo para las salidas.",
       "Defina la frecuencia y la primera fecha. Puede finalizar la programación en una fecha concreta o tras un número determinado de ocurrencias. Compruebe <strong>Próximas fechas</strong> antes de guardar.",
-      "Cuando un asiento venza, elija <strong>Registrar asiento</strong> y confirme el importe real y la descripción para contabilizarlo, o elija <strong>Omitir asiento</strong>. Utilice los controles de la programación para editar los asientos futuros, pausar, reanudar o cancelar la programación. Al reanudarla, elija si desea revisar u omitir las fechas perdidas."
+      "Cuando un asiento venza, elija <strong>Registrar asiento</strong> y confirme el importe real y la descripción para contabilizarlo, o elija <strong>Omitir asiento</strong>. Utilice los controles de la programación para editar los asientos futuros, pausar, reanudar o cancelar la programación. Al reanudarla, elija si desea revisar u omitir las fechas perdidas.",
+      "Una aplicación conectada puede pedirte que registres un movimiento cuya fecha ya ha llegado. Abre la programación desde la solicitud y revisa la fecha, las cuentas y los importes antes de decidir. La solicitud completada enlaza con la transacción registrada."
     ]
   },
   "financeCashReports": {

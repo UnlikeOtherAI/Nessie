@@ -6,6 +6,7 @@ import type {
   PolicyScope,
 } from '@nessie/schemas'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
+import { FINANCE_CASH_RECOVERY_RESOURCE } from '@nessie/schemas/finance-cash-recovery'
 
 import { defaultPolicyRuleKind } from './policy-defaults.js'
 
@@ -42,6 +43,7 @@ export const listPolicyRules = async (
     scope?: PolicyScope
     scopeId?: string
     resourceType?: PolicyResourceType
+    financeRecoveryTeamId?: string | null
     cursor?: string
     direction?: PaginationDirection
     limit?: number
@@ -52,6 +54,10 @@ export const listPolicyRules = async (
   if (filters?.scope) where['scope'] = filters.scope
   if (filters?.scopeId) where['scopeId'] = filters.scopeId
   if (filters?.resourceType) where['resourceType'] = filters.resourceType
+  if (filters?.financeRecoveryTeamId !== undefined) where['AND'] = [{ OR: [
+    { resourceType: { not: FINANCE_CASH_RECOVERY_RESOURCE } },
+    ...(filters.financeRecoveryTeamId ? [{ scope: 'team', scopeId: filters.financeRecoveryTeamId }] : []),
+  ] }]
 
   // The total is counted against the same filters but before the cursor is
   // applied: "26–50 of 134" has to mean 134 matching records, not 134 records

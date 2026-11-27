@@ -26,7 +26,9 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>. Ievadiet tā nosaukumu, valūtu, sākuma datumu un sākuma atlikumu. Jaunus ierakstus veidojiet aktīvā kontā.",
       "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
-      "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu."
+      "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu.",
+      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>.",
+      "Lai pārbaudītu saglabātu darbību, atveriet <strong>Finanses</strong> › <strong>Darījumi</strong> › <strong>Atrast finanšu darbību</strong> un ievadiet sākotnējo darbības atslēgu. Vajadzīga atlasītās komandas darbību atgūšanas atļauja un tiesības skatīt saistīto ierakstu."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 5 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
-      "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>."
+      "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",
+      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>."
     ],
     "after": [
       "Administrators var atsevišķi piešķirt tiesības pievienot un rediģēt kvītis, reģistrēt izdevumus un anulēt kvītis. Ja sadaļā Finanses ir iespēja atkārtoti atvērt dublikātu, tiek atvērta jūsu augšupielādētā kvīts.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Izsekojiet piegādātāju rēķinus un maksājumus",
     "steps": [
+      "Katram piegādātājam ar vienādu nosaukumu izmantojiet atšķirīgu atsauci.",
       "Atveriet <strong>Finanses</strong> › <strong>Piegādātāji</strong>, izvēlieties piegādātāju un izmantojiet <strong>Saglabāt rēķinu</strong>. Ievadiet rēķina datus un saglabājiet. Lai oriģinālu glabātu kopā ar rēķinu, izvēlieties neiegrāmatotu <strong>Avota čeku</strong> ar tādu pašu summu un valūtu. Tajā jānorāda tas pats piegādātājs vai jābūt tukšam piegādātāja laukam. Atveriet avota čeku, lai lejupielādētu oriģinālu.",
       "Atveriet saglabāto rēķinu sadaļā <strong>Piegādātāju rēķini</strong>. Lai samazinātu neapmaksāto summu, izvēlieties <strong>Reģistrēt piegādātāja kredītu</strong> un ievadiet kredītu līdz neapmaksātajai summai. Par jau samaksātu naudu izvēlieties <strong>Reģistrēt jau veikto maksājumu</strong> un atlasiet aktīvu kontu rēķina valūtā. Varat reģistrēt daļēju maksājumu. Saglabājot, tiek pievienots izejošs naudas ieraksts.",
       "Lai labotu maksājuma ierakstu, vispirms noņemiet jebkuru bankas atbilstību no tā naudas ieraksta. Piegādātāja rēķinā izvēlieties <strong>Atcelt maksājuma ierakstu</strong>, ievadiet iemeslu un izmantojiet datumu atvērtā periodā. Maksājums un labojums paliek rēķina vēsturē.",
-      "Lai labotu piegādātāja kredītrēķinu, <strong>atceliet tā ierakstu rēķina vēsturē</strong>. Pirms <strong>rēķina anulēšanas</strong> atceliet saistītos maksājumus un kredītrēķinus. Rēķins, sākotnējais dokuments un darbību vēsture tiek saglabāti."
+      "Lai labotu piegādātāja kredītrēķinu, <strong>atceliet tā ierakstu rēķina vēsturē</strong>. Pirms <strong>rēķina anulēšanas</strong> atceliet saistītos maksājumus un kredītrēķinus. Rēķins, sākotnējais dokuments un darbību vēsture tiek saglabāti.",
+      "Ja pievienota programma ierosina izmaiņas, atveriet piegādātāju vai rēķinu. Pārbaudiet summas un naudas kustību, pēc tam apstipriniet vai noraidiet priekšlikumu.",
+      "Saistiet reģistrēto debeta darījumu ar rēķinu. Noņemot saiti, sākotnējais ieraksts tiek saglabāts."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Izmantojiet kolonnas <code>reference,date,description,amount</code>, datumus formātā <code>YYYY-MM-DD</code> un summas ar decimālpunktu. Ienākošajiem maksājumiem izmantojiet pozitīvas summas, bet izejošajiem — negatīvas.",
       "Izvēlieties <strong>Pārskatīt importu</strong> un pārbaudiet nederīgās, dublētās vai konfliktējošās rindas. Izlabojiet kļūdas CSV failā un importējiet atkārtoti. Atveriet nesaskaņoto rindu un izvēlieties <strong>Sasaistīt darījumu</strong> ierakstam tajā pašā kontā ar tādu pašu summu un zīmi.",
       "Izvēlieties <strong>Slēgt izrakstu</strong>, kad visas rindas un darījumi līdz beigu datumam ir sasaistīti un atlikumi sakrīt. Lai veiktu labojumu, pēdējam slēgtajam izrakstam izmantojiet <strong>Atvērt izrakstu atkārtoti</strong> un ievadiet iemeslu. Varat apskatīt tā vēsturi un lejupielādēt saglabāto oriģinālu.",
-      "Atveriet izraksta rindu un sasaistes vēsturē pārskatiet darījumus pirms un pēc izmaiņām, lietotāja ID un izmaiņu laiku."
+      "Atveriet izraksta rindu un sasaistes vēsturē pārskatiet darījumus pirms un pēc izmaiņām, lietotāja ID un izmaiņu laiku.",
+      "Atveriet pieslēgtās programmas nosūtīto priekšlikuma saiti. Pārbaudiet bankas izraksta rindas vai atlikumus, pēc tam apstipriniet vai noraidiet izmaiņas."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Plānotie ieraksti</strong> › <strong>Jauns grafiks</strong>. Izvēlieties aktīvo kontu un ievadiet pozitīvu summu ienākošajam maksājumam vai negatīvu summu izejošajam.",
       "Iestatiet biežumu un pirmo datumu. Grafiku varat izbeigt noteiktā datumā vai pēc noteikta atkārtojumu skaita. Pirms saglabāšanas pārbaudiet <strong>Nākamie atkārtojumi</strong>.",
-      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus."
+      "Kad ieraksts ir jāreģistrē, izvēlieties <strong>Reģistrēt ierakstu</strong> un apstipriniet faktisko summu un aprakstu, lai to reģistrētu, vai izvēlieties <strong>Izlaist ierakstu</strong>. Ar grafika vadības rīkiem varat rediģēt nākotnes ierakstus, apturēt, atsākt vai atcelt grafiku. Atsākot, izvēlieties, vai pārskatīt vai izlaist izlaistos datumus.",
+      "Savienota lietotne var lūgt reģistrēt ierakstu, kam pienācis termiņš. Atveriet grafiku no pieprasījuma un pirms lēmuma pārbaudiet datumu, kontus un summas. Pabeigtais pieprasījums ļauj atvērt reģistrēto darījumu."
     ]
   },
   "financeCashReports": {

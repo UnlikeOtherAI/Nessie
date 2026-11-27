@@ -26,7 +26,9 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Conti</strong> e scegli <strong>Aggiungi conto</strong>. Inserisci nome, valuta, data di apertura e saldo iniziale. Usa un conto attivo per le nuove registrazioni.",
       "Apri un conto per verificarne i movimenti. Imposta <strong>Al</strong> per vedere il saldo alla data di registrazione indicata. Scegli <strong>Gestisci conto</strong> per rinominarlo, archiviarlo o riattivarlo. Termina le pianificazioni residue prima di archiviarlo. Il conto conserva la cronologia e il saldo.",
-      "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo."
+      "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo.",
+      "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>.",
+      "Per verificare un’operazione salvata, apri <strong>Finanze</strong> › <strong>Transazioni</strong> › <strong>Cerca un’operazione finanziaria</strong> e inserisci la chiave originale. Ti servono l’autorizzazione alla ricerca delle operazioni nel team selezionato e il permesso di consultare il record corrispondente."
     ]
   },
   "financeCategories": {
@@ -42,7 +44,8 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in PDF, JPEG o PNG, fino a 5 MiB. Inserisci importo e valuta indicati sul giustificativo. Puoi chiedere un suggerimento anche quando aggiungi la ricevuta.",
       "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
-      "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>."
+      "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>.",
+      "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>."
     ],
     "after": [
       "Un amministratore può assegnare permessi distinti per aggiungere e modificare le ricevute, registrare le spese o annullare le ricevute. Se Finanze propone di riaprire un duplicato, apre la ricevuta che hai caricato tu.",
@@ -62,10 +65,13 @@
   "financeSupplierBills": {
     "title": "Monitorare le fatture dei fornitori e i pagamenti",
     "steps": [
+      "Usa un riferimento distinto per ogni fornitore con lo stesso nome.",
       "Apri <strong>Finanze</strong> › <strong>Fornitori</strong>, scegli il fornitore e usa <strong>Salva fattura</strong>. Inserisci i dati della fattura e salva. Per conservare l'originale insieme alla fattura, scegli un <strong>Giustificativo originale</strong> non registrato con lo stesso importo e la stessa valuta. Deve indicare lo stesso fornitore oppure avere il fornitore vuoto. Apri il giustificativo originale per scaricare il file originale.",
       "Apri la fattura salvata in <strong>Fatture fornitori</strong>. Per ridurre il saldo della fattura, scegli <strong>Registra una nota di credito del fornitore</strong> e inserisci un importo di credito fino all'importo ancora dovuto. Per il denaro già pagato, scegli <strong>Registra un pagamento già effettuato</strong> e seleziona un conto attivo nella valuta della fattura. Puoi registrare un pagamento parziale. Il salvataggio aggiunge un movimento di cassa in uscita.",
       "Per correggere una registrazione di pagamento, rimuovi prima l'eventuale corrispondenza bancaria dal relativo movimento di cassa. Nella fattura del fornitore, scegli <strong>Storna la registrazione del pagamento</strong>, inserisci un motivo e usa una data in un periodo aperto. Il pagamento e la correzione restano nella cronologia della fattura.",
-      "Nell’attività della fattura, scegli <strong>Storna nota di credito del fornitore</strong> per correggere una nota di credito. Prima di annullare una fattura, storna i pagamenti e le note di credito associati. Poi scegli <strong>Annulla fattura del fornitore</strong>. Fattura, giustificativo e cronologia restano disponibili."
+      "Nell’attività della fattura, scegli <strong>Storna nota di credito del fornitore</strong> per correggere una nota di credito. Prima di annullare una fattura, storna i pagamenti e le note di credito associati. Poi scegli <strong>Annulla fattura del fornitore</strong>. Fattura, giustificativo e cronologia restano disponibili.",
+      "Quando un programma collegato propone una modifica, apri il fornitore o la fattura. Controlla gli importi e gli eventuali movimenti di cassa, poi approva o rifiuta la proposta.",
+      "Collega l’addebito registrato alla fattura. Scollegandolo si conserva il movimento originale."
     ]
   },
   "financeBank": {
@@ -75,7 +81,8 @@
       "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
       "Scegli <strong>Verifica importazione</strong> e controlla eventuali righe non valide, duplicate o in conflitto. Correggi gli errori nel CSV e ripeti l'importazione. Apri una riga non abbinata e scegli <strong>Abbina movimento</strong> per un movimento dello stesso conto con lo stesso importo con segno.",
       "Scegli <strong>Chiudi estratto conto</strong> quando tutte le righe e i movimenti fino alla data di chiusura sono abbinati e i saldi coincidono. Per apportare una correzione, usa <strong>Riapri estratto conto</strong> sull'ultimo estratto chiuso e inserisci un motivo. Puoi consultarne la cronologia e scaricare l'originale conservato.",
-      "Apri una riga dell’estratto conto e consulta la cronologia delle riconciliazioni per vedere le transazioni prima e dopo ogni modifica, l’ID utente e l’ora della modifica."
+      "Apri una riga dell’estratto conto e consulta la cronologia delle riconciliazioni per vedere le transazioni prima e dopo ogni modifica, l’ID utente e l’ora della modifica.",
+      "Apri il link alla proposta del programma collegato. Controlla le righe dell’estratto conto o i saldi, poi approva o rifiuta la modifica."
     ]
   },
   "financeTemplates": {
@@ -94,7 +101,8 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Registrazioni pianificate</strong> › <strong>Nuova pianificazione</strong>. Scegli un conto attivo e inserisci un importo positivo per le entrate o negativo per le uscite.",
       "Imposta la frequenza e la data di inizio. Puoi terminare la pianificazione a una data o dopo un certo numero di occorrenze. Verifica <strong>Prossime scadenze</strong> prima di salvare.",
-      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate."
+      "Quando una registrazione è in scadenza, scegli <strong>Registra movimento</strong> e conferma importo e descrizione effettivi per registrarla, oppure scegli <strong>Salta movimento</strong>. Usa i controlli della pianificazione per modificare le registrazioni future, sospendere, riprendere o annullare la pianificazione. Quando la riprendi, scegli se verificare o saltare le date mancate.",
+      "Un’app collegata può chiederti di registrare un movimento arrivato a scadenza. Apri la pianificazione dalla richiesta e controlla la data, i conti e gli importi prima di decidere. La richiesta completata rimanda alla transazione registrata."
     ]
   },
   "financeCashReports": {
