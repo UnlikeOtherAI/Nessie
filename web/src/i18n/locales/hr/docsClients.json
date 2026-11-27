@@ -32,7 +32,8 @@
     "title": "Kategorizacija i označavanje transakcija",
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Postavke</strong> za dodavanje, preimenovanje, arhiviranje ili vraćanje kategorije ili oznake. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodjele. Otvorite kategoriju ili oznaku da biste vidjeli odgovarajuće transakcije.",
-      "U odjeljku <strong>Transakcije</strong> otvorite stavku da biste dodijelili kategorije i oznake. Da biste je podijelili među kategorijama, unesite iznose čiji zbroj odgovara izvornom predznačenom iznosu u valuti transakcije. Stavka čuva povijest ovih promjena."
+      "U odjeljku <strong>Transakcije</strong> otvorite stavku da biste dodijelili kategorije i oznake. Da biste je podijelili među kategorijama, unesite iznose čiji zbroj odgovara izvornom predznačenom iznosu u valuti transakcije. Stavka čuva povijest ovih promjena.",
+      "Povijest kategorija i oznaka prikazuje ID korisnika za svaku novu promjenu."
     ]
   },
   "financeReceipts": {

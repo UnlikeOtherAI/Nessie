@@ -32,7 +32,8 @@
     "title": "Kategorisér og mærk transaktioner",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Indstillinger</strong> for at tilføje, omdøbe, arkivere eller gendanne en kategori eller et mærke. Arkiverede elementer forbliver på eksisterende transaktioner, men kan ikke længere tildeles nye transaktioner. Åbn en kategori eller et mærke for at se de tilsvarende transaktioner.",
-      "Under <strong>Transaktioner</strong> åbnes en post for at tildele kategorier og mærker. Hvis du vil fordele beløbet mellem kategorier, indtastes beløb, der tilsammen svarer til det oprindelige beløb med fortegn i transaktionens valuta. Posten gemmer en historik over disse ændringer."
+      "Under <strong>Transaktioner</strong> åbnes en post for at tildele kategorier og mærker. Hvis du vil fordele beløbet mellem kategorier, indtastes beløb, der tilsammen svarer til det oprindelige beløb med fortegn i transaktionens valuta. Posten gemmer en historik over disse ændringer.",
+      "Historikken for kategorier og mærker viser bruger-id’et for hver ny ændring."
     ]
   },
   "financeReceipts": {

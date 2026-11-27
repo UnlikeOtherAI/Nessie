@@ -32,7 +32,8 @@
     "title": "Beri kategori dan tag pada transaksi",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Preferensi</strong> untuk menambah, mengganti nama, mengarsipkan, atau memulihkan kategori atau tag. Item yang diarsipkan tetap ada pada transaksi yang sudah ada dan tidak dapat ditetapkan untuk transaksi baru. Buka kategori atau tag untuk melihat transaksi yang sesuai.",
-      "Di <strong>Transaksi</strong>, buka entri untuk menetapkan kategori dan tag. Untuk membagi entri ke beberapa kategori, masukkan jumlah yang totalnya sama dengan jumlah bertanda asli dalam mata uang transaksi (positif untuk uang masuk, negatif untuk uang keluar). Entri ini menyimpan riwayat perubahan tersebut."
+      "Di <strong>Transaksi</strong>, buka entri untuk menetapkan kategori dan tag. Untuk membagi entri ke beberapa kategori, masukkan jumlah yang totalnya sama dengan jumlah bertanda asli dalam mata uang transaksi (positif untuk uang masuk, negatif untuk uang keluar). Entri ini menyimpan riwayat perubahan tersebut.",
+      "Riwayat kategori dan tag menampilkan ID pengguna untuk setiap perubahan baru."
     ]
   },
   "financeReceipts": {

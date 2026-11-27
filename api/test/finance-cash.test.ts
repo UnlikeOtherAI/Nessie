@@ -257,19 +257,22 @@ test('team cash book persists movements, matches and originals exactly once and 
         actionContext: { requestId: randomUUID() },
       }))
       const query = FinanceCashQuerySchema.parse({ area: 'reconciliation', lineId: line.id, lineHistoryPage: 1 })
-      assert.deepEqual(await saveFinanceCash(reconnected, retryActor, undoKey, undoMatch), { key: undoKey, resultId: line.id })
+      const retried = await saveFinanceCash(reconnected, retryActor, undoKey, undoMatch)
+      assert.deepEqual(retried, { key: undoKey, resultId: line.id })
       const detail = (await readFinanceCash(reconnected, retryActor, query)).rows[0]
       const posting = { id: eligible.resultId, description: 'Printing', date: yenEntry.date, currency: 'JPY', amount: '-5' }
       assert.equal(detail?.matched, false)
       assert.equal(detail?.matchHistory?.total, 2)
-      assert.deepEqual(detail?.matchHistory?.rows.map(({ at, ...event }) => event), [
+      assert.deepEqual(detail?.matchHistory?.rows.map(({ at: _at, ...event }) => event), [
         { key: undoKey, actorId: user.id, previousEntries: [posting], entries: [] },
         { key: matchKey, actorId: user.id, previousEntries: [], entries: [posting] },
       ])
       assert.ok(detail!.matchHistory!.rows.every(event => Number.isFinite(Date.parse(event.at))))
       assert.deepEqual((await readFinanceCash(reconnected, other, query)).rows, [])
     } finally { await reconnected.$disconnect() }
-    await assert.rejects(db.financeCashBankMatchEvent.updateMany({ where: { lineId: line.id }, data: { actorId: randomUUID() } }))
+    await assert.rejects(db.financeCashBankMatchEvent.updateMany({
+      where: { lineId: line.id }, data: { actorId: randomUUID() },
+    }))
     await assert.rejects(db.financeCashBankMatchEvent.deleteMany({ where: { lineId: line.id } }))
     const secondSchedule = await write({ action: 'schedule', accountId: reserve, description: 'Reserve fees', amount: '-1',
       date: '2024-01-31', interval: 1, unit: 'month', count: 2, endsOn: null })

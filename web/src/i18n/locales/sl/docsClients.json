@@ -32,7 +32,8 @@
     "title": "Razvrstite in označite transakcije",
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Nastavitve</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
-      "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb."
+      "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb.",
+      "V zgodovini kategorij in oznak je pri vsaki novi spremembi prikazan ID uporabnika."
     ]
   },
   "financeReceipts": {

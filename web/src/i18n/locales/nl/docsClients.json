@@ -32,7 +32,8 @@
     "title": "Transacties categoriseren en labelen",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Voorkeuren</strong> om een categorie of label toe te voegen, te hernoemen, te archiveren of te herstellen. Gearchiveerde items blijven gekoppeld aan bestaande transacties en zijn niet beschikbaar voor nieuwe toewijzingen. Open een categorie of label om de bijbehorende transacties te zien.",
-      "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen."
+      "Open in <strong>Transacties</strong> een regel om categorieën en labels toe te wijzen. Om deze over categorieën te verdelen, voer je bedragen in die samen het oorspronkelijke bedrag met teken optellen (positief voor ontvangsten, negatief voor uitgaven) in de valuta van de transactie. De regel bewaart een geschiedenis van deze wijzigingen.",
+      "De geschiedenis van categorieën en tags toont de gebruikers-ID bij elke nieuwe wijziging."
     ]
   },
   "financeReceipts": {

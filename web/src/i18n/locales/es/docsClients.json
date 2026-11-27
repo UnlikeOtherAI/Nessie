@@ -32,7 +32,8 @@
     "title": "Clasificar y etiquetar transacciones",
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Preferencias</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
-      "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios."
+      "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios.",
+      "El historial de categorías y etiquetas muestra el ID de usuario de cada cambio nuevo."
     ]
   },
   "financeReceipts": {
