@@ -1405,6 +1405,13 @@
     "downloadFailed": "The file could not be downloaded. Your draft and file link are unchanged.",
     "previewRequired": "Preview this file before linking. If it cannot be previewed, open the source or choose another file."
   },
+  "bankHistory": {
+    "title": "Match history",
+    "actor": "User ID {{id}}",
+    "before": "Before",
+    "after": "After",
+    "noMatch": "No match"
+  },
   "bank": {
     "unmatched": "Unmatched lines",
     "matched": "Matched lines",

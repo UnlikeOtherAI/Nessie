@@ -1405,6 +1405,13 @@
     "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Ihr Entwurf und die Dateiverknüpfung bleiben unverändert.",
     "previewRequired": "Sehen Sie die Datei vor dem Verknüpfen an. Falls keine Vorschau möglich ist, öffnen Sie die Quelle oder wählen Sie eine andere Datei."
   },
+  "bankHistory": {
+    "title": "Zuordnungsverlauf",
+    "actor": "Benutzer-ID {{id}}",
+    "before": "Vorher",
+    "after": "Nachher",
+    "noMatch": "Keine Zuordnung"
+  },
   "bank": {
     "unmatched": "Nicht zugeordnete Zeilen",
     "matched": "Zugeordnete Zeilen",

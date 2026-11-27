@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Review changes to bank matches",
+  "changes": [
+    "Open a bank statement line to see its previous and new transaction matches, who changed them and when."
+  ]
+}

@@ -68,7 +68,8 @@
       "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8.",
       "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
       "Scegli <strong>Verifica importazione</strong> e controlla eventuali righe non valide, duplicate o in conflitto. Correggi gli errori nel CSV e ripeti l'importazione. Apri una riga non abbinata e scegli <strong>Abbina movimento</strong> per un movimento dello stesso conto con lo stesso importo con segno.",
-      "Scegli <strong>Chiudi estratto conto</strong> quando tutte le righe e i movimenti fino alla data di chiusura sono abbinati e i saldi coincidono. Per apportare una correzione, usa <strong>Riapri estratto conto</strong> sull'ultimo estratto chiuso e inserisci un motivo. Puoi consultarne la cronologia e scaricare l'originale conservato."
+      "Scegli <strong>Chiudi estratto conto</strong> quando tutte le righe e i movimenti fino alla data di chiusura sono abbinati e i saldi coincidono. Per apportare una correzione, usa <strong>Riapri estratto conto</strong> sull'ultimo estratto chiuso e inserisci un motivo. Puoi consultarne la cronologia e scaricare l'originale conservato.",
+      "Apri una riga dell’estratto conto e consulta la cronologia delle riconciliazioni per vedere le transazioni prima e dopo ogni modifica, l’ID utente e l’ora della modifica."
     ]
   },
   "financeTemplates": {
