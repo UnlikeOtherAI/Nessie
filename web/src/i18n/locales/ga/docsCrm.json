@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
     "text": [
-      "Is é an CRM taifead d’fhoirne ar na daoine agus na gnólachtaí a oibríonn sibh leo: a gcuid sonraí, a gcéim saoil, na comhráite a bhí agaibh agus an rud a gheall sibh a dhéanamh ina dhiaidh sin. Éiríonn gach duine a scríobhann chuig cainéal ina theagmhálaí, agus mar sin líonann an taifead é féin de réir mar a scríobhann custaiméirí. Léann agus nuashonraíonn gníomhairí na taifid chéanna, mar an duine ar a bhfuil siad ag obair."
+      "Is é an CRM taifead d’fhoirne ar na daoine agus na gnólachtaí a mbíonn tú ag obair leo. Coinníonn sé a sonraí, céim a saolré, comhráite agus bearta leantacha. Éiríonn daoine a scríobhann chuig cainéil nasctha ina dteagmhálaithe. Is féidir leat teagmhálaí a nascadh le duine atá ann cheana nó duine a chruthú ón teagmhálaí."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Cuir teagmhálaithe leis",
     "text": [
-      "Cuirtear daoine a scríobhann chuig ceann de do chainéil leis féin. Chun an chuid eile a chur leis, brúigh <strong>+</strong> in aice le <strong>Teagmhálaithe</strong> agus roghnaigh <strong>Cuir teagmhálaithe leis</strong>."
+      "Feictear daoine a scríobhann chuig cainéal nasctha mar theagmhálaithe. Chun daoine a chur leis tú féin, brúigh <strong>+</strong> in aice le <strong>Contacts</strong> agus roghnaigh <strong>Add contacts</strong>."
     ],
     "steps": [
       "Faoi <strong>Conas</strong>, roghnaigh <strong>De láimh</strong>, <strong>Iompórtáil</strong> nó <strong>Greamaigh téacs</strong>.",
@@ -48,7 +48,7 @@
     "title": "Oibrigh ar thaifead duine",
     "text": [
       "Oscail duine ó <strong>Daoine</strong>. Taispeánann <strong>Forbhreathnú</strong> cé hé, a leanúintí, an nóta is déanaí agus a gcaidreamh. Is é <strong>Amlíne</strong> an stair: brúigh <strong>Cuir nóta leis</strong>, nó <strong>Logáil idirghníomhaíocht</strong> le haghaidh glao, cruinnithe nó ríomhphoist. Liostálann <strong>Comhráite</strong> gach comhrá leo ar fud na gcainéal, agus coinníonn <strong>Sonraí</strong> a réimsí.",
-      "Brúigh <strong>Cuir leanúint leis</strong> le haghaidh rud le déanamh ar ball; léirítear é faoi <strong>Clients</strong> › <strong>Tascanna</strong>. Chun a chloisteáil nuair a athraíonn taifead, brúigh an cnaipe súile agus roghnaigh <strong>Faire ar athruithe</strong>: abair cé na hathruithe a bhfuil brí leo, agus an seolfaidh sé teachtaireacht chugat nó an insíonn sé do ghníomhaire iad."
+      "Brúigh <strong>Add follow-up</strong> le haghaidh rud le déanamh níos déanaí. Feictear é in <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Taifead duine sa CRM, lena shonraí, a chéim saoil, a leanúintí agus an nóta is déanaí.",
@@ -68,7 +68,7 @@
     "title": "Coinnigh na taifid néata",
     "items": [
       "Liostálann <strong>Níl sé sa CRM agat fós</strong> daoine a scríobh chugat ach nach bhfuil taifead acu. Brúigh <strong>Nasc</strong> chun iad a cheangal leis an duine ceart, nó <strong>Cruthaigh duine</strong>.",
-      "Oscail <strong>Moltaí cumasctha</strong> faoi <strong>Teagmhálaithe</strong>, nó úsáid an cárta ar an <strong>dashboard</strong>. Cuireann gach sraith teagmhálaí i gcomparáid le teagmhálaí eile nó le taifead CRM. Tá a bpictiúir ar gach taobh de na saigheada lárnacha, le bearna shoiléir agus téacs ag síneadh amach. Cabhraíonn an chúis, mar an uimhir ghutháin, an ríomhphost nó an t-ainm chéanna, leat a chinneadh an bhfuil siad mar an gcéanna. Osclaíonn <strong>Cumaisc</strong> athbhreithniú ina roghnaíonn tú cén teagmhálaí le coinneáil; cuireann <strong>Díchumaisc</strong> cumasc ar ais. Osclaíonn <strong>Nasc</strong> an teagmhálaí ionas gur féidir leat a thaifead CRM a roghnú. Scaoileann an cnaipe diúltaithe moladh as an liosta oscailte.",
+      "Oscail <strong>Merge suggestions</strong> faoi <strong>Contacts</strong>, nó úsáid an cárta ar an <strong>Dashboard</strong>. Seiceáil cén fáth ar meaitseáladh na taifid, amhail uimhir theileafóin, seoladh ríomhphoist nó ainm comhroinnte. Osclaíonn <strong>Merge</strong> athbhreithniú ina roghnaíonn tú cén teagmhálaí a choinneáil. Cealaíonn <strong>Unmerge</strong> cumasc. Osclaíonn <strong>Link</strong> an teagmhálaí ionas gur féidir leat a thaifead CRM a roghnú. Díbhe moladh chun é a bhaint den liosta oscailte.",
       "Nuair a lua custaiméir sonra nua i dteachtaireacht — comhghleacaí nua, uimhir ghutháin — tairgeann bloc <strong>Faighte sa teachtaireacht seo</strong> é a chur leis. Brúigh <strong>Cuir leis</strong>, nó diúltaigh dó.",
       "Cuireann <strong>Réimsí</strong>, ag barr Daoine agus Gnólachtaí, ar chumas úinéara nó riarthóra foirne réimsí saincheaptha a chur leis, mar uimhir ballraíochta nó dáta conartha.",
       "Oscail duine nó gnólacht agus roghnaigh <strong>Scrios</strong> ó ghníomhartha an leathanaigh (faoi <strong>Tuilleadh</strong> ar scáileáin chaola). Deimhnigh chun é a bhaint as amharcanna gníomhacha gan é a scriosadh go hiomlán. Is féidir le rialacha caidrimh scrios a bhlocáil nó taifid agus naisc ghaolmhara a bhaint freisin. Is taifid neamhspleácha iad nótaí: úsáid <strong>Oscail taifead</strong> ar iontráil Amlíne chun í a scriosadh ar leithligh.",
@@ -115,8 +115,39 @@
     "items": [
       "Baineann liostaí agus teagmhálaithe leis an bhfoireann roghnaithe. Ní fheiceann foireann eile in d’eagraíocht iad.",
       "Ceanglaíonn teagmhálaithe a chumasctha bainisteoir de gach cainéal a ndeachaigh na teagmhálaithe tríd.",
-      "Ní sheolann iompórtáil teachtaireacht chuig duine ar bith riamh. Ní shroicheann margaíocht daoine ach nuair a dhearbhaítear a dtoiliú ar a dtaifead.",
-      "Úsáideann faire taifid creidmheasanna d’fhoirne chun athruithe a sheiceáil de réir mar a thagann siad."
+      "Ní sheolann iompórtáil teachtaireacht chuig duine ar bith riamh. Ní shroicheann margaíocht daoine ach nuair a dhearbhaítear a dtoiliú ar a dtaifead."
+    ]
+  },
+  "watch": {
+    "title": "Féach ar thaifead CRM le haghaidh athruithe",
+    "steps": [
+      "Oscail an taifead, roghnaigh an cnaipe súl, ansin roghnaigh <strong>Watch changes</strong>.",
+      "Déan cur síos ar na hathruithe atá tábhachtach faoi <strong>What are you looking for?</strong>.",
+      "Faoi <strong>Who should be told?</strong>, roghnaigh <strong>Message me</strong> le haghaidh teachtaireachta i gcomhrá do Chúntóra Phearsanta, nó <strong>Tell an agent</strong> agus roghnaigh an gníomhaire.",
+      "Roghnaigh <strong>Start watching</strong>. Seiceálann an faire athruithe nua as sin amach agus úsáideann sé creidmheasanna d’fhoirne nuair a thagann athruithe."
+    ],
+    "after": [
+      "Úsáid <strong>Pause watch</strong> chun seiceálacha a chur ar fionraí agus <strong>Resume watching</strong> chun tosú arís. Scipeáiltear athruithe a dhéantar agus é ar sos.",
+      "Má fheiceann tú <strong>Watch retrying</strong>, seiceálfaidh Nessie arís go huathoibríoch. Má theastaíonn d’rochtain a athnuachan, sínigh isteach arís, athoscail an taifead agus roghnaigh <strong>Save and resume</strong>. Mura bhfuil an gníomhaire roghnaithe ar fáil, roghnaigh gníomhaire eile nó athraigh go <strong>Message me</strong>.",
+      "Má shábháil duine socruithe níos nuaí agus tú ag cur in eagar, roghnaigh <strong>Reload latest settings</strong>. Cuirtear do chuid athruithe neamhshábháilte ina n-áit."
+    ]
+  },
+  "affiliations": {
+    "title": "Taifead seasamh duine i ngnólacht",
+    "text": [
+      "Úsáid cleamhnas chun ról, teideal poist nó dátaí a thaifeadadh. Is féidir le duine roinnt post a bheith aige, sa ghnólacht céanna san áireamh. Baineann an treoir seo leis nuair atá cineál taifid cleamhnais socraithe ag do CRM."
+    ],
+    "steps": [
+      "Oscail gnólacht ó <strong>Clients</strong> › <strong>Businesses</strong> › <strong>All</strong>, ansin oscail <strong>People</strong> agus roghnaigh <strong>Add affiliation</strong>.",
+      "Faoi <strong>Person</strong>, roghnaigh <strong>Choose a record</strong> agus roghnaigh an duine. Tosaíonn <strong>Name</strong> lena ainm. Cuir in eagar é más mian leat lipéad eile don phost.",
+      "Líon isteach sonraí an phoist, amhail <strong>Role</strong>, <strong>Job title</strong> agus <strong>Start date</strong>, ansin roghnaigh <strong>Add affiliation</strong>.",
+      "Chun poist duine a athbhreithniú, oscail a thaifead agus téigh chuig <strong>Affiliations</strong>. Oscail an post nuair a chríochnaíonn sé, cuir a <strong>End date</strong> isteach agus roghnaigh <strong>End affiliation</strong>. Caithfidh an dáta deiridh a bheith ar an dáta tosaithe nó ina dhiaidh."
+    ]
+  },
+  "createRecovery": {
+    "title": "Aisghabh cruthú taifid a cuireadh isteach air",
+    "text": [
+      "Má deir dialóg cruthaithe go bhfuil an t-iarratas ag fanacht le toradh, úsáid <strong>Retry</strong> sa dialóg sin. Seiceálann Nessie an t-iarratas céanna agus coinníonn sé a shonraí faoi ghlas go dtí go mbíonn an toradh ar eolas aige. Fan leis an toradh bunaidh sula dtosaíonn tú taifead nua."
     ]
   }
 }

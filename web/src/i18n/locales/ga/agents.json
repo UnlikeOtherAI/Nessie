@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "An rochtain a thugann tú dó amháin",
-    "text": "Ní shroicheann gníomhaire aon rud de réir réamhshocraithe seachas uirlisí Nessie féin. Casann tú na haipeanna a fhéadfaidh sé a úsáid air, chomh maith le cibé an féidir leis brabhsálaí na foirne agus ríomhairí a úsáid, agus cibé an bhfuil seoladh ríomhphoist aige. Sábháiltear gach lascaire nuair a bhrúnn tú é, agus míníonn <strong>Seiceáil rochtain</strong> i bhfocail shoiléire cad is féidir leis a rochtain agus cén fáth.",
+    "text": "Ní shroicheann gníomhaire tada de réir réamhshocraithe taobh amuigh d’uirlisí Nessie féin. Cuireann tú na haipeanna a fhéadfaidh sé a úsáid ar siúl, cibé acu is féidir leis brabhsálaí na foirne a úsáid, na ríomhairí ar féidir leis oibriú orthu agus an bhfuil seoladh ríomhphoist aige. Sábhálann gach lasc nuair a bhrúnn tú é. Is féidir le riarthóirí córais UnlikeOtherAI <strong>Check access</strong> a úsáid chun a fháil amach cad is féidir leis an ngníomhaire a bhaint amach agus cén fáth.",
     "figureAlt": "Cluaisín Rochtana gníomhaire, arna oscailt ó chluaisín Ardchéimnithe, le lascaire do gach uirlis agus aip",
     "link": "Féach <guide>conas a roghnú cad is féidir leis a úsáid</guide> agus <browsers>gníomhairí a úsáideann brabhsálaithe</browsers>."
   },

@@ -1,5 +1,5 @@
 {
-  "intro": "Coinníonn do shocruithe an méid atá agatsa amháin: an chuma atá ort, cad a fheiceann d’fhoireann de d’fhéilire, na cuntais a nasc tú agus na heochracha a shábháil tú. Ní féidir le haon duine eile iad a athrú ar do shon.",
+  "intro": "Oscail Do shocruithe chun do phróifíl a athrú, an aip a eagrú agus an chaoi a gcuireann Nessie fógra chugat a roghnú.",
   "sections": {
     "where": {
       "title": "Cá háit a bhfaighidh tú é",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Próifíl</strong> — an chuma atá ort.",
         "<strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong> — do chuntais ríomhphoist agus féilire, agus cad a fheiceann d’fhoireann de d’fhéilire.",
-        "<strong>Fógraí</strong> — cad a shroicheann do chloigín agus do ghléasanna.",
+        "<strong>Appearance</strong> — dathanna, nascleanúint, méid téacs agus socruithe taispeána eile.",
+        "<strong>Notifications</strong> — cé na fógraí a sheachadtar agus cathain.",
         "<strong>Slándáil</strong> → <strong>Eochracha rochtana</strong> — eochracha agus sonraí síniú isteach a sábháladh do chomhtháthuithe."
+      ]
+    },
+    "appearance": {
+      "title": "Athraigh cuma Nessie",
+      "items": [
+        "Oscail <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong> chun <strong>Theme</strong> a roghnú do do chuntas.",
+        "Faoi <strong>Styles</strong>, roghnaigh do <strong>Text size</strong> nó <strong>Navigation style</strong>. Liostaíonn <strong>Classic</strong> comhráite gníomhaire taobh leis an gcomhrá. Liostaíonn <strong>Tree</strong> iad faoin ngníomhaire sa roghchlár clé agus osclaíonn sé doiciméid mar chrann.",
+        "Nuair a thacaíonn an aip leis, athraigh <strong>App icon</strong> faoi <strong>Styles</strong>."
+      ],
+      "after": [
+        "Taispeánann <strong>Agent portraits</strong> socruithe portráid na foirne. Is féidir le húinéirí agus riarthóirí na heagraíochta iad a athrú don fhoireann."
+      ]
+    },
+    "navigation": {
+      "title": "Athordaigh nascleanúint agus cuir aicearraí tionscadail leis",
+      "steps": [
+        "Oscail <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "Tarraing rannán chun é a bhogadh, nó úsáid a rialuithe bogtha suas agus síos.",
+        "Brúigh <strong>Add project</strong>, roghnaigh tionscadal agus brúigh <strong>Add shortcut</strong> chun é a chur i do nascleanúint. Úsáid an rialú bainte in aice leis an aicearra nuair nach bhfuil sé de dhíth ort a thuilleadh."
+      ],
+      "after": [
+        "Sábháiltear d’ord agus d’aicearraí don fhoireann seo agus leanann siad thú trasna gléasanna."
+      ]
+    },
+    "notifications": {
+      "title": "Roghnaigh na fógraí a shroicheann tú",
+      "text": [
+        "Oscail <strong>Your settings</strong> → <strong>Notifications</strong>. Tá na rialuithe céanna ar <strong>Profile</strong>. Sábháiltear athruithe agus tú á ndéanamh."
+      ],
+      "items": [
+        "Faoi <strong>Push</strong>, úsáid <strong>Push enabled</strong> chun seachadadh a rialú. Faoi <strong>Notify me about</strong>, roghnaigh na cineálacha atá uait, amhail <strong>Channel messages</strong> nó <strong>Mentions</strong>. Múch <strong>Show message text</strong> chun téacs teachtaireachta a choinneáil amach as fógraí brú.",
+        "Cas <strong>Quiet hours</strong> air agus roghnaigh <strong>Start</strong>, <strong>End</strong> agus <strong>Time zone</strong> chun seachadadh a chiúnú de réir sceidil.",
+        "Le haghaidh sos trasna do ghléasanna Nessie, úsáid <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Cuireann sé fógraí brú, suaitheantais aipe agus béim neamh-léite ar sos go dtí go múchann tú é.",
+        "Ar bhrabhsálaí tacaithe, cas <strong>Browser notifications</strong> air agus ceadaigh fógraí nuair a iarrann an brabhsálaí. Má chuir tú bac orthu roimhe seo, athraigh an cead i socruithe do bhrabhsálaí."
+      ]
+    },
+    "muteConversation": {
+      "title": "Balbhaigh nó díbhalbhaigh comhrá",
+      "steps": [
+        "Oscail an comhrá agus téigh chuig <strong>Details</strong> → <strong>Notifications</strong>.",
+        "Cas <strong>Mute this conversation</strong> air.",
+        "Chun é a chealú, fill ar shocruithe an chomhrá nó oscail <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> agus brúigh <strong>Unmute</strong> in aice leis."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "In <strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong>, socraíonn <strong>Cad a fheiceann d’fhoireann de d’fhéilire</strong> cé mhéad de d’fhéilire nasctha a fheiceann do chomhghleacaithe. Sábháiltear é nuair a bhrúnn tú agus baineann sé le gach foireann san eagraíocht."
       ],
       "items": [
-        "<strong>Gach rud</strong> — teideal, am agus áit gach imeachta. Ní thaispeántar imeachtaí a mharcáil tú príobháideach ach mar ghnóthach.",
+        "<strong>Teidil, áiteanna agus aíonna</strong> — sonraí imeachta, aíonna san áireamh.",
+        "<strong>Teidil agus áiteanna</strong> — sonraí imeachta gan liosta na n-aíonna. Taispeántar imeachtaí a mharcáil tú mar phríobháideach mar ghnóthach amháin.",
         "<strong>Gnóthach amháin</strong> — cathain atá tú gnóthach, gan faic faoi cad é. Tosaíonn gach duine anseo.",
         "<strong>Faic</strong> — faic de d’fhéilire."
       ],

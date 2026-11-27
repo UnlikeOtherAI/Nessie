@@ -39,7 +39,7 @@
         "Is comhaid .xlsx de leagan is déanaí sábháilte <strong>spreadsheets</strong>, agus is inléite amháin ar an ríomhaire iad. Cuir in eagar in Nessie iad."
       ],
       "after": [
-        "Ní chóipeáiltear: doiciméid féin gníomhairí, doiciméid a roinntear leat ceann ar cheann, doiciméid chartlainne, naisc agus aicearraí, agus comhaid thar 5 GB. Léirítear spreadsheet nua go díreach nuair a shábháiltear a chéad leagan."
+        "Fágann an fillteán amach doiciméid na ngníomhairí féin, doiciméid nach féidir leat a léamh ach trí chomhroinnt aonair, doiciméid chartlainne, naisc, aicearraí, sreangfhrámaí agus comhaid os cionn 5 GB. Sroicheann athruithe scarbhileog an fillteán nuair a shábháiltear an chéad leagan eile."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Socraíonn an sioncrónú an chuid is mó de rudaí leis féin. Nuair nach féidir leis, deir leathanach an tSioncrónaithe <strong>Teastaíonn uait</strong>, agus deir an nóta i Ndoiciméid go dteastaíonn uait ón sioncrónú."
       ],
       "items": [
-        "<strong>Teastaíonn do chinneadh</strong> — athraíodh comhad in dhá áit ag an am céanna. Coinnítear an dá leagan. Brúigh <strong>Coinnigh an ceann liomsa</strong>, <strong>Coinnigh ceann Nessie</strong>, nó <strong>Oscail doiciméad</strong> chun breathnú air ar dtús.",
-        "<strong>Scriosadh ag fanacht leat</strong> — scriosadh go leor comhad ar an ríomhaire ag an am céanna. Coinníonn Nessie iad go dtí go roghnaíonn tú <strong>Cuir na comhaid ar ais</strong> nó <strong>Scrios i Nessie freisin</strong>.",
-        "<strong>Nótaí ón sioncrónú</strong> — an méid a socraigh an sioncrónú leis féin, mar shampla athrú ar chomhad inléite amháin a choinnítear in aice leis. Brúigh <strong>Dún</strong> nuair a léifidh tú ceann."
+        "<strong>Teastaíonn do chinneadh</strong> — mura féidir athruithe ar an dá thaobh a chumasc, fanann leagan Nessie ag an gcosán bunaidh agus sábháiltear d’eagar mar chóip choimhlinte. Úsáid <strong>Open document</strong> chun leagan Nessie a sheiceáil sula roghnaíonn tú <strong>Keep mine</strong> nó <strong>Keep Nessie’s</strong>.",
+        "<strong>Nótaí ón sioncrónú</strong> — seiceáil cad a láimhseáil an sioncrónú. Má chuireann tú comhad inléite amháin in eagar ar do ríomhaire, cuireann an sioncrónú an bunleagan ar ais agus coinníonn sé d’eagar taobh leis. Brúigh <strong>Dismiss</strong> tar éis duit an nóta a léamh."
       ],
       "after": [
         "Tá liosta <strong>Comhaid le seiceáil</strong> ag Nessie Computer féin do na cinntí céanna, agus coinníonn sé comhaid a bhain an sioncrónú faoi <strong>Comhaid scriosta</strong> ar feadh 30 lá."
+      ]
+    },
+    "deletions": {
+      "title": "Scrios comhaid ón bhfillteán sioncronaithe",
+      "text": [
+        "D’fhéadfadh scriosadh comhaid sioncronaithe is féidir leat a chur in eagar é a chartlannú in Nessie freisin. Chun na cóipeanna áitiúla a bhaint agus na doiciméid a choinneáil in Nessie, úsáid <strong>Turn off</strong> sula scriosann tú na cóipeanna."
+      ],
+      "after": [
+        "Má scriosann tú go leor comhad ag an am céanna, seiceáil <strong>Deletions waiting for you</strong> ar an leathanach <strong>Sync</strong>. Roghnaigh <strong>Put the files back</strong> chun na comhaid áitiúla a athchóiriú, nó <strong>Delete in Nessie too</strong> chun an bhaisc a dheimhniú."
       ]
     },
     "stop": {
