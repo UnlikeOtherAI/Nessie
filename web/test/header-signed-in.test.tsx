@@ -32,8 +32,8 @@ const headerWith = (state: LandingTeamsState): string =>
 
 test('before the read settles the top bar offers no door at all', () => {
   const html = headerWith({ settled: false, signedIn: false, teams: [] })
-  assert.ok(!html.includes('Sign in'), 'a signed-in visitor must not glimpse "Sign in"')
-  assert.ok(!html.includes('Your account'))
+  assert.ok(!html.includes(`href="${signInUrl}"`), 'a signed-in visitor must not glimpse the sign-in link')
+  assert.ok(!html.includes(`href="${accountUrl}"`))
 })
 
 test('signed out, the top bar offers Sign in', () => {
