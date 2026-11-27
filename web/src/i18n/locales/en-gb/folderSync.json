@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> become .xlsx files of their latest saved version, and are read-only on the computer. Edit them in Nessie."
       ],
       "after": [
-        "Not copied: agents’ own documents, documents shared with you one by one, archived documents, links and shortcuts, and files over 5 GB. A brand-new spreadsheet appears once its first version is saved."
+        "The folder leaves out agents’ own documents, documents you can only read through an individual share, archived documents, links, shortcuts, wireframes and files over 5 GB. Spreadsheet changes reach the folder when the next version is saved."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Sync settles most things by itself. When it cannot, the Sync page says <strong>Needs you</strong> and the note in Documents says sync needs you."
       ],
       "items": [
-        "<strong>Needs your decision</strong> — a file changed in both places at once. Both versions are kept. Press <strong>Keep mine</strong>, <strong>Keep Nessie’s</strong>, or <strong>Open document</strong> to look first.",
-        "<strong>Deletions waiting for you</strong> — many files were deleted on the computer at once. Nessie keeps them until you choose <strong>Put the files back</strong> or <strong>Delete in Nessie too</strong>.",
-        "<strong>Notes from sync</strong> — what sync settled by itself, such as an edit to a read-only file kept beside it. Press <strong>Dismiss</strong> once you have read one."
+        "<strong>Needs your decision</strong> — if changes on both sides cannot be merged, the Nessie version stays at the original path and your edit is saved as a conflicted copy. Use <strong>Open document</strong> to check the Nessie version before choosing <strong>Keep mine</strong> or <strong>Keep Nessie’s</strong>.",
+        "<strong>Notes from sync</strong> — check what sync handled. If you edit a read-only file on your computer, sync puts the original back and keeps your edit beside it. Press <strong>Dismiss</strong> after reading the note."
       ],
       "after": [
         "Nessie Computer has its own <strong>Files to check</strong> list for the same decisions, and keeps files that sync removed under <strong>Deleted files</strong> for 30 days."
+      ]
+    },
+    "deletions": {
+      "title": "Delete files from the synced folder",
+      "text": [
+        "Deleting a synced file you can edit may also archive it in Nessie. To remove the local copies while keeping the documents in Nessie, use <strong>Turn off</strong> before deleting the copies."
+      ],
+      "after": [
+        "If you delete many files at once, check <strong>Deletions waiting for you</strong> on the <strong>Sync</strong> page. Choose <strong>Put the files back</strong> to restore the local files, or <strong>Delete in Nessie too</strong> to confirm the batch."
       ]
     },
     "stop": {

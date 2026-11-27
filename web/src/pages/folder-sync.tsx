@@ -12,6 +12,7 @@ const sections: GuideSection[] = [
   { id: 'turn-it-on', key: 'turnOn' },
   { id: 'what-is-in-the-folder', key: 'what' },
   { id: 'when-sync-needs-you', key: 'decide' },
+  { id: 'delete-files-from-the-synced-folder', key: 'deletions' },
   { id: 'pause-or-turn-off', key: 'stop' },
   { id: 'words', key: 'words' },
   { id: 'good-to-know', key: 'good' },

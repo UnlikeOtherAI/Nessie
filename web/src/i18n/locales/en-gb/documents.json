@@ -31,6 +31,17 @@
         "<strong>Sort</strong> orders a folder by name, date modified, date created, size or kind. The strip at the bottom counts what is in the folder and shows how much of your organisation’s storage is used."
       ]
     },
+    "search": {
+      "title": "Find a document",
+      "steps": [
+        "Open <strong>Search</strong> in the top bar and type at least two characters.",
+        "Choose <strong>Full text</strong> to look for the words you entered, or <strong>Semantic</strong> to include matches by meaning where available.",
+        "Open a document from the <strong>Knowledge</strong> results. Search uses the selected team and your access."
+      ],
+      "after": [
+        "If an uploaded file is missing from the results, right-click its row and open <strong>Get Info</strong>. <strong>Searchable</strong> shows whether Nessie has indexed it or why it could not."
+      ]
+    },
     "places": {
       "title": "Latest, Shared with me, My Documents, Tables, Agents and spaces",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word documents.</strong> Upload a .docx file to import its text and basic structure into an editable Nessie document. Formatting may differ. The original file stays available to download, even after you edit the document.",
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>.",
-        "<strong>A new version of a file.</strong> Choose <strong>Upload new version…</strong> from the file’s menu. The older versions stay in its history.",
+        "<strong>A new version of a file.</strong> If you edit a file in another app, choose <strong>Upload new version…</strong> from the file’s menu and select the revised file. Its link and version history stay with it.",
         "<strong>Archives.</strong> A .zip or other archive shows its contents with <strong>View archive contents</strong>. <strong>Unarchive</strong> puts them in a new folder beside it."
-      ],
-      "after": [
-        "Search reads the text of what you upload. A file’s <strong>Get Info</strong> says whether it is <strong>Searchable</strong> yet, and why not when it is not — for example, a draft, an image with no text, or a file too large to read."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Save a file from a conversation",
+      "steps": [
+        "Open the attachment in the conversation and press <strong>Save to Docs</strong>.",
+        "Choose a folder you can write to. The saved file takes that folder’s access rules, so check who can read it before saving."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "A wireframe is a clickable sketch of a website or an app: pages you can click between, drawn as <strong>Cards</strong> or <strong>Lines</strong>. Choose <strong>New</strong> → <strong>Wireframe</strong>, then press <strong>Edit with agent</strong> and say what to change; an agent edits it in a conversation that only you see, and everyone who opens the wireframe sees the saved result. <strong>Download .wf.zip</strong> exports it, and uploading that file brings it back as an editable wireframe."
+        "Choose <strong>New</strong> → <strong>Wireframe</strong> to sketch a website or app. Follow links in the preview or use <strong>Files</strong> to jump to a page. Changing <strong>Wireframe style</strong> to <strong>Cards</strong> or <strong>Lines</strong> changes it for everyone who opens the wireframe.",
+        "Press <strong>Edit with agent</strong> and say what to change. The conversation is private to you. Saved edits appear for everyone who can open the wireframe.",
+        "To move a copy, choose <strong>Download .wf.zip</strong>. In the destination folder choose <strong>New</strong> → <strong>Upload…</strong> and select the package. The imported wireframe is editable and includes its shared components."
       ]
     },
     "versions": {
@@ -177,7 +194,8 @@
         "To stop the link working, return to <strong>Sharing…</strong> and turn off <strong>Anyone with the link can view</strong>. Anyone who already has the link can no longer open it."
       ],
       "after": [
-        "An organisation owner or admin can open <strong>Security</strong> › <strong>Document sharing</strong> to control whether sharing by link is allowed and use <strong>Stop sharing</strong> on a link in the selected team."
+        "A link can show later versions of the document. It stops opening if the document is archived, deleted or made sensitive. Moving the document to another team revokes the link.",
+        "An organisation owner or admin can open <strong>Security</strong> → <strong>Document sharing</strong> in the selected team. Turning off link sharing there blocks existing links while the setting is off. To retire a specific URL permanently, choose <strong>Stop sharing</strong> for that link. Sharing the document again creates a new URL."
       ]
     },
     "organise": {
@@ -194,18 +212,29 @@
     "bulk": {
       "title": "Download, move or delete several at once",
       "steps": [
-        "Open the folder and press <strong>Select documents</strong>.",
+        "Open the actual folder and press <strong>Select documents</strong>. On a phone, check its <strong>More</strong> menu. From <strong>Latest</strong> or <strong>Shared with me</strong>, go to the item’s folder first.",
         "Tick the items you want, or <strong>Select all</strong>.",
         "Press <strong>Download ZIP</strong>, <strong>Move to…</strong> or <strong>Delete</strong>."
       ],
       "after": [
-        "A ZIP holds up to 500 items and 60 MiB. Folders come with everything in them that you can see. Documents arrive as Markdown or HTML, spreadsheets as .xlsx, wireframes as .wf.zip and files as they were uploaded. If one item fails to move or delete, the others stay done and you can retry the rest."
+        "You can download items you can read. Moving or deleting them needs write access. If an item fails to move or delete, you can retry the unfinished items from the same folder.",
+        "A ZIP holds up to 500 items and 60 MiB. It includes the contents of selected folders that you can read. Documents arrive as Markdown or HTML, spreadsheets as .xlsx, wireframes as .wf.zip and files in their original format. If the selection is too large, download it in smaller batches."
       ]
     },
     "phone": {
       "title": "On your phone",
       "text": [
         "Documents works the same on a phone. Folders open one at a time; <strong>New</strong> → <strong>Upload…</strong> adds photos and files from the phone to the folder you are in, and <strong>Share link</strong> sends a document through the phone’s share sheet."
+      ]
+    },
+    "download": {
+      "title": "Download a file to your device",
+      "steps": [
+        "Open an uploaded file from <strong>Docs</strong> or a project’s <strong>Docs</strong>, then press <strong>Download</strong>. You can also choose <strong>Download</strong> from the file’s row menu.",
+        "In the Android app, choose a destination folder. In the iPhone or iPad app, choose <strong>Save to Files</strong> in the share sheet. In a browser, the file goes through your browser’s downloads."
+      ],
+      "after": [
+        "If the app asks you to update for downloads, install the update or open Nessie in your browser. For files over 64 MiB, use the browser."
       ]
     },
     "project": {
