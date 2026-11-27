@@ -66,7 +66,8 @@
       "Iftaħ il-fattura maħżuna f'<strong>Fatturi tal-fornituri</strong>. Biex tnaqqas dak li għandek tħallas, agħżel <strong>Irreġistra kreditu tal-fornitur</strong> u daħħal kreditu sa l-ammont li għadu dovut. Għal flus diġà mħallsa, agħżel <strong>Irreġistra ħlas li diġà sar</strong> u agħżel kont attiv bl-istess munita tal-fattura. Tista' tirreġistra ħlas parzjali. Il-ħażna tirreġistra entrata ta' flus li joħorġu.",
       "Biex tikkoreġi rekord ta' ħlas, qabel xejn neħħi kwalunkwe korrispondenza bankarja mill-entrata tal-flus tiegħu. Fil-fattura tal-fornitur, agħżel <strong>Ikkumpensa r-rekord tal-ħlas</strong>, daħħal raġuni u uża data f'perjodu miftuħ. Il-ħlas u l-korrezzjoni jibqgħu fl-istorja tal-fattura.",
       "Biex tikkoreġi nota ta’ kreditu tal-fornitur, <strong>irreġġagħha lura mill-istorja tal-fattura</strong>. Qabel <strong>tannulla l-fattura</strong>, irreġġa’ lura l-pagamenti u n-noti ta’ kreditu marbuta magħha. Il-fattura, l-irċevuta oriġinali u l-istorja jinżammu.",
-      "Meta programm konness jipproponi bidla, iftaħ il-fornitur jew il-fattura. Iċċekkja l-ammonti u kull moviment ta’ flus, imbagħad approva jew irrifjuta l-proposta."
+      "Meta programm konness jipproponi bidla, iftaħ il-fornitur jew il-fattura. Iċċekkja l-ammonti u kull moviment ta’ flus, imbagħad approva jew irrifjuta l-proposta.",
+      "Orbot id-debitu rreġistrat mal-fattura. Id-dħul oriġinali jinżamm jekk tneħħi r-rabta."
     ]
   },
   "financeBank": {

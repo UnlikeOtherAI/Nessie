@@ -66,7 +66,8 @@
       "Shranjeni račun odprite v <strong>Računi dobaviteljev</strong>. Če želite zmanjšati znesek, ki ga dolgujete, izberite <strong>Zabeleži dobropis dobavitelja</strong> in vnesite dobropis do višine neporavnanega zneska. Za denar, ki ste ga že plačali, izberite <strong>Zabeleži že izvedeno plačilo</strong> in izberite aktiven račun v valuti računa. Zabeležite lahko tudi delno plačilo. Shranjevanje doda odhodni denarni zapis.",
       "Če želite popraviti zapis o plačilu, najprej odstranite morebitno bančno ujemanje z njegovim denarnim zapisom. Na računu dobavitelja izberite <strong>Storniraj zapis o plačilu</strong>, ki ustvari protiknjižbo. Vnesite razlog in uporabite datum v odprtem obdobju. Plačilo in popravek ostaneta v zgodovini računa.",
       "Za popravek dobaviteljevega dobropisa ga <strong>stornirajte v zgodovini računa</strong>. Pred <strong>razveljavitvijo računa</strong> stornirajte povezana plačila in dobropise. Račun, izvirno dokazilo in zgodovina ostanejo shranjeni.",
-      "Ko povezani program predlaga spremembo, odprite dobavitelja ali račun. Preverite zneske in morebitni denarni tok ter potrdite ali zavrnite predlog."
+      "Ko povezani program predlaga spremembo, odprite dobavitelja ali račun. Preverite zneske in morebitni denarni tok ter potrdite ali zavrnite predlog.",
+      "Povežite evidentirano bremenitev z računom. Odstranitev povezave ohrani prvotno knjižbo."
     ]
   },
   "financeBank": {

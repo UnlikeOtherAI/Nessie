@@ -12,7 +12,7 @@ export const FinancePayableCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('bill'), supplierId: id, reference, issuedOn: date, dueOn: date,
     money: FinanceMoneySchema, sourceReceiptId: id.optional() }).strict(),
   fence.extend({ action: z.literal('credit'), amount: positive }).strict(),
-  fence.extend({ action: z.literal('payment'), amount: positive, accountId: id }).strict(),
+  fence.extend({ action: z.literal('payment'), amount: positive, accountId: id, existingEntryId: id.optional() }).strict(),
   fence.extend({ action: z.literal('reversal'), adjustmentId: id }).strict(),
   fence.extend({ action: z.literal('reverseCredit'), adjustmentId: id }).strict(),
   fence.extend({ action: z.literal('voidBill') }).strict(),
@@ -24,6 +24,17 @@ export const FinancePayableQuerySchema = z.object({
 }).strict()
 export type FinancePayableQuery = z.infer<typeof FinancePayableQuerySchema>
 export const FinancePayableProposalQuerySchema = FinancePayableQuerySchema.pick({ supplierId: true, billId: true })
+export const FinancePayableEntryQuerySchema = FinancePayableQuerySchema.required({ billId: true }).extend({
+  search: z.string().trim().max(120).default(''),
+}).strict()
+export const FinancePayableEntrySchema = z.object({
+  id, accountId: id, accountName: z.string(), date, bookedOn: date, description: z.string(), money: FinanceMoneySchema,
+}).strict()
+export type FinancePayableEntry = z.infer<typeof FinancePayableEntrySchema>
+export const FinancePayableEntryPageSchema = z.object({
+  organizationId: id, teamId: id, billId: id, page: z.number().int().positive(),
+  total: z.number().int().nonnegative(), entries: z.array(FinancePayableEntrySchema),
+}).strict()
 
 export const FinancePayableEffectReceiptSchema = z.object({
   key: id, billId: id, actorId: id, revision: z.number().int().positive(),
@@ -45,6 +56,7 @@ export const FinancePayableProposalReviewSchema = z.object({
   currentOutstanding: FinanceMoneySchema,
   resultingOutstanding: FinanceMoneySchema,
   cashEffect: FinanceMoneySchema.nullable(),
+  existingDebit: FinancePayableEntrySchema.optional(),
 }).strict()
 
 export const FinancePayableProposalSchema = z.object({
@@ -71,6 +83,7 @@ const adjustment = z.object({
   id, kind: z.enum(['credit', 'payment', 'reversal', 'credit_reversal', 'void']), reference, date, money: FinanceMoneySchema,
   entryId: id.nullable(), canReverse: z.boolean(), reversesReference: reference.optional(),
   operation: z.object({ key: id, actorId: id }).strict().nullable().default(null),
+  allocation: z.boolean().optional(),
 }).strict()
 export const FINANCE_PAYABLE_PAGE_SIZE = 25
 export const FinancePayablePageSchema = z.object({

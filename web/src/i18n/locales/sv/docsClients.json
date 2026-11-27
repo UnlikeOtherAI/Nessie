@@ -66,7 +66,8 @@
       "Öppna den sparade fakturan under <strong>Leverantörsfakturor</strong>. För att minska det du är skyldig väljer du <strong>Registrera leverantörskredit</strong> och anger en kredit upp till det utestående beloppet. För pengar du redan har betalat väljer du <strong>Registrera redan gjord betalning</strong> och väljer ett aktivt konto i fakturans valuta. Du kan registrera en delbetalning. När du sparar läggs en utgående kontopost till.",
       "För att rätta en betalningspost tar du först bort eventuell bankmatchning från dess kontopost. Välj <strong>Motbokför betalningspost</strong> i leverantörsfakturan, ange en anledning och använd ett datum i en öppen period. Betalningen och rättelsen finns kvar i fakturans historik.",
       "Rätta en kreditnota från en leverantör genom att <strong>återföra den i fakturans historik</strong>. Återför fakturans betalningar och kreditnotor innan du <strong>makulerar fakturan</strong>. Fakturan, originalunderlaget och historiken sparas.",
-      "När ett anslutet program föreslår en ändring öppnar du leverantören eller fakturan. Kontrollera beloppen och eventuella betalningsrörelser och godkänn eller avvisa förslaget."
+      "När ett anslutet program föreslår en ändring öppnar du leverantören eller fakturan. Kontrollera beloppen och eventuella betalningsrörelser och godkänn eller avvisa förslaget.",
+      "Koppla den registrerade debiteringen till fakturan. Den ursprungliga bokföringsposten finns kvar om kopplingen tas bort."
     ]
   },
   "financeBank": {

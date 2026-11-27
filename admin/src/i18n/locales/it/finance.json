@@ -1537,6 +1537,15 @@
     "reopened": "Riaperto"
   },
   "payables": {
+    "paymentSource": "Origine del pagamento",
+    "newDebit": "Registra un nuovo addebito",
+    "linkDebit": "Collega un addebito registrato",
+    "recordedDebit": "Addebito registrato",
+    "findDebit": "Cerca un addebito",
+    "linkDebitHelp": "Scegli un addebito già registrato per questo fornitore. Il collegamento aggiorna il saldo della fattura e conserva il movimento esistente.",
+    "detachDebit": "Scollega il pagamento",
+    "detachDebitHelp": "Scollegando il pagamento si ripristina il saldo della fattura e si conserva l’addebito originale.",
+    "noCashChange": "Cassa invariata",
     "review": {
       "title": "Approvazioni dei debiti verso fornitori",
       "approve": "Approva",
@@ -1574,6 +1583,8 @@
     "voidHelp": "L’annullamento rimuove la fattura dal saldo da pagare. Fattura, giustificativo e attività restano disponibili.",
     "reverseCredit": "Storna nota di credito del fornitore",
     "kind": {
+      "linkedDebit": "Addebito registrato collegato",
+      "detachedDebit": "Pagamento scollegato",
       "credit_reversal": "Storno nota di credito del fornitore",
       "void": "Fattura annullata",
       "credit": "Nota di credito del fornitore",

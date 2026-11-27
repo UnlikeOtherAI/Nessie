@@ -1538,6 +1538,15 @@
     "reopened": "Znovu otevřeno"
   },
   "payables": {
+    "paymentSource": "Zdroj platby",
+    "newDebit": "Zaznamenat nový odpis",
+    "linkDebit": "Připojit zaznamenaný odpis",
+    "recordedDebit": "Zaznamenaný odpis",
+    "findDebit": "Najít odpis",
+    "linkDebitHelp": "Vyberte odpis již zaznamenaný u tohoto dodavatele. Připojením se aktualizuje zůstatek faktury a původní odpis zůstane zachován.",
+    "detachDebit": "Odpojit platbu",
+    "detachDebitHelp": "Odpojením se obnoví zůstatek faktury a původní odpis zůstane zachován.",
+    "noCashChange": "Peníze beze změny",
     "review": {
       "title": "Schvalování závazků",
       "approve": "Schválit",
@@ -1575,6 +1584,8 @@
     "voidHelp": "Stornovaná faktura se už nezapočítává do dluhu. Faktura, zdrojový doklad i historie zůstanou uložené.",
     "reverseCredit": "Stornovat dodavatelský dobropis",
     "kind": {
+      "linkedDebit": "Zaznamenaný odpis připojen",
+      "detachedDebit": "Platba odpojena",
       "credit_reversal": "Storno dodavatelského dobropisu",
       "void": "Faktura stornována",
       "credit": "Dobropis dodavatele",

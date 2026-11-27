@@ -23,6 +23,7 @@ const normalize = (command: FinancePayableCommand): FinancePayableCommand => {
   const billId = command.billId.toLowerCase()
   switch (command.action) {
     case 'payment': return { ...command, billId, accountId: command.accountId.toLowerCase(),
+      ...(command.existingEntryId && { existingEntryId: command.existingEntryId.toLowerCase() }),
       amount: new Prisma.Decimal(command.amount).toFixed() }
     case 'credit': return { ...command, billId, amount: new Prisma.Decimal(command.amount).toFixed() }
     case 'reversal': case 'reverseCredit': return { ...command, billId, adjustmentId: command.adjustmentId.toLowerCase() }

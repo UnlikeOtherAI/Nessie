@@ -98,12 +98,12 @@ function PayableRecord({ supplierId, bill }: { supplierId: string; bill: string 
                 onClick={() => { if (query.canUse() && item.cashPath) void open(item.cashPath) }}>
                 {t('payables.openMovement')}</button> : null}
               {item.reversal ? <button type="button" className="admin-button admin-button-secondary"
-                aria-label={t('payables.' + item.reversal) + ' ' + item.label}
+                aria-label={t(item.allocation ? 'payables.detachDebit' : 'payables.' + item.reversal) + ' ' + item.label}
                 onClick={() => {
                   if (!query.canUse() || !item.reversal) return
                   setSaved(false)
-                  setEditor({ action: item.reversal, bill: record, adjustmentId: item.id })
-                }}>{t('payables.' + item.reversal)}</button> : null}
+                  setEditor({ action: item.reversal, bill: record, adjustmentId: item.id, allocation: item.allocation })
+                }}>{t(item.allocation ? 'payables.detachDebit' : 'payables.' + item.reversal)}</button> : null}
             </div>
           } : undefined} />
         </Section>

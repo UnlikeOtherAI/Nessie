@@ -13,6 +13,9 @@ const availableReceiptId = '80027460-3f35-4dcc-9d60-36d4a29ca3c9'
 const linkedReceiptId = '80027460-3f35-4dcc-9d60-36d4a29ca3ca'
 const creditId = '80027460-3f35-4dcc-9d60-36d4a29ca3cb'
 const reversalId = '80027460-3f35-4dcc-9d60-36d4a29ca3cc'
+const recordedEntryId = '80027460-3f35-4dcc-9d60-36d4a29ca3cd'
+const allocationId = '80027460-3f35-4dcc-9d60-36d4a29ca3ce'
+const detachId = '80027460-3f35-4dcc-9d60-36d4a29ca3cf'
 const date = '2026-01-02'
 const supplier = { id: supplierId, name: 'Paper Workshop', reference: 'S-185' }
 const suppliersPath = '/finance/live/cash/suppliers'
@@ -25,6 +28,8 @@ function payableFixture() {
   let adjustment
   let credit
   let creditReversal
+  let allocation
+  let detachment
   let write = true
   let blockPayment = true
   return { ...fixture, readOnly: () => { write = false }, async respond(route, request) {
@@ -32,6 +37,13 @@ function payableFixture() {
     const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
     if (pathname === '/api/mandatory-actions') return json({ data: [] })
     if (pathname === '/api/finance/cash/payables/proposals') return json({ data: [] })
+    if (pathname === '/api/finance/cash/payables/payment-entries') {
+      assert.equal(searchParams.get('supplierId'), supplierId)
+      assert.equal(searchParams.get('billId'), billId)
+      const entries = [{ id: recordedEntryId, accountId, accountName: 'Team current account', date: '2026-02-04',
+        bookedOn: '2026-02-04', description: 'Earlier stationery debit', money: money('2.00') }]
+      return json({ data: { organizationId, teamId, billId, page: 1, total: 1, entries } })
+    }
     if (request.method() === 'GET' && pathname === '/api/finance/cash/reports/overview')
       return json({ data: { organizationId, teamId, through: adjustment?.date ?? date,
         balances: [money(adjustment ? '45.75' : '50.00')] } })
@@ -64,6 +76,23 @@ function payableFixture() {
         assert.equal(command.sourceReceiptId, availableReceiptId)
         bill = { id: billId, reference: command.reference, issuedOn: command.issuedOn, dueOn: command.dueOn,
           sourceReceiptId: command.sourceReceiptId, revision: 1, voidedOn: null, total: command.money, due: command.money }
+      } else if (command.action === 'payment' && command.existingEntryId) {
+        assert.deepEqual(command, {
+          action: 'payment', billId, expectedRevision: 4, date: '2026-02-04', reference: 'Allocated-185',
+          amount: '2.00', accountId, existingEntryId: recordedEntryId,
+        })
+        bill = { ...bill, revision: 5, due: money('4.25') }
+        allocation = { id: allocationId, kind: 'payment', reference: command.reference, date: command.date,
+          money: money(command.amount), entryId: recordedEntryId, allocation: true, canReverse: true }
+      } else if (command.action === 'reversal') {
+        assert.equal(command.expectedRevision, 5)
+        assert.equal(command.adjustmentId, allocationId)
+        assert.equal(command.date, '2026-02-05')
+        bill = { ...bill, revision: 6, due: money('6.25') }
+        allocation = { ...allocation, canReverse: false }
+        detachment = { id: detachId, kind: 'reversal', reference: command.reference, date: command.date,
+          money: allocation.money, entryId: null, allocation: true, canReverse: false,
+          reversesReference: allocation.reference }
       } else if (command.action === 'payment') {
         assert.equal(command.accountId, accountId)
         assert.equal(command.billId, billId)
@@ -95,7 +124,7 @@ function payableFixture() {
     assert.equal(searchParams.get('supplierId'), supplierId)
     const selectedId = searchParams.get('billId')
     assert.ok(!selectedId || selectedId === billId)
-    const activity = [creditReversal, credit, adjustment].filter(Boolean)
+    const activity = [detachment, allocation, creditReversal, credit, adjustment].filter(Boolean)
     return json({ data: { organizationId, teamId, supplier, write, page: 1,
       balances: bill ? [bill.due] : [], bills: bill && !selectedId ? [bill] : [], count: bill && !selectedId ? 1 : 0,
       selectedBill: bill && selectedId ? { ...bill,
@@ -178,6 +207,18 @@ try {
       await page.getByLabel(/^Date/).fill('2026-02-03')
       await button('Reverse supplier credit').click()
       await page.getByText('Supplier credit reversal · Credit-185', { exact: true }).waitFor()
+      await page.getByText('6.25 GBP', { exact: true }).waitFor()
+      await clickHeaderAction('Record payment already made')
+      await page.getByRole('combobox', { name: 'Payment source' }).selectOption('existing')
+      await page.getByRole('combobox', { name: /^Recorded debit/ }).selectOption(recordedEntryId)
+      await page.getByLabel(/^Reference/).fill('Allocated-185')
+      await button('Link a recorded debit').click()
+      await page.getByText('4.25 GBP', { exact: true }).first().waitFor()
+      await button('Detach payment link Allocated-185').click()
+      await page.getByLabel(/^Reason for reversal/).fill('Linked to wrong bill')
+      await page.getByLabel(/^Date/).fill('2026-02-05')
+      await button('Detach payment link').click()
+      await page.getByText('Payment link detached · Allocated-185', { exact: true }).waitFor()
       await page.getByText('6.25 GBP', { exact: true }).waitFor()
       fixture.readOnly()
       await page.reload()

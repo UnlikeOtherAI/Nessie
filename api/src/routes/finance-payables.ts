@@ -1,11 +1,11 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
-import { FinancePayableProposalQuerySchema, FinancePayableQuerySchema,
+import { FinancePayableEntryQuerySchema, FinancePayableProposalQuerySchema, FinancePayableQuerySchema,
   FinancePayableRequestSchema } from '@nessie/schemas/finance-payables'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { listFinancePayableProposals } from '../services/finance-payables/proposals.js'
-import { readFinancePayables, saveFinancePayable } from '../services/finance-payables/service.js'
+import { readFinancePayableEntries, readFinancePayables, saveFinancePayable } from '../services/finance-payables/service.js'
 import type { RouteDeps } from './types.js'
 
 export function registerFinancePayableRoutes(app: FastifyInstance, deps: RouteDeps) {
@@ -18,6 +18,10 @@ export function registerFinancePayableRoutes(app: FastifyInstance, deps: RouteDe
   app.get(base + '/proposals', (request, reply) => run(request, reply, false, actor => {
     const query = parse(FinancePayableProposalQuerySchema, request.query, reply)
     return query ? listFinancePayableProposals(deps.prisma, actor, query) : Promise.resolve()
+  }))
+  app.get(base + '/payment-entries', (request, reply) => run(request, reply, false, actor => {
+    const query = parse(FinancePayableEntryQuerySchema, request.query, reply)
+    return query ? readFinancePayableEntries(deps.prisma, actor, query) : Promise.resolve()
   }))
   app.post(base, (request, reply) => run(request, reply, true, async actor => {
     if (!parse(z.object({}).strict(), request.query, reply)) return

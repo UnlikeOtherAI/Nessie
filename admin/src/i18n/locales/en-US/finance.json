@@ -1537,6 +1537,15 @@
     "reopened": "Reopened"
   },
   "payables": {
+    "paymentSource": "Payment source",
+    "newDebit": "Record a new debit",
+    "linkDebit": "Link a recorded debit",
+    "recordedDebit": "Recorded debit",
+    "findDebit": "Find a debit",
+    "linkDebitHelp": "Choose a debit already recorded for this supplier. Linking updates the bill balance and keeps the existing cash entry.",
+    "detachDebit": "Detach payment link",
+    "detachDebitHelp": "Detaching restores the bill balance and keeps the original cash entry.",
+    "noCashChange": "Cash unchanged",
     "review": {
       "title": "Payable approvals",
       "approve": "Approve",
@@ -1574,6 +1583,8 @@
     "voidHelp": "Voiding removes this bill from what you owe. The bill, source receipt, and activity stay on record.",
     "reverseCredit": "Reverse supplier credit",
     "kind": {
+      "linkedDebit": "Recorded debit linked",
+      "detachedDebit": "Payment link detached",
       "credit_reversal": "Supplier credit reversal",
       "void": "Bill voided",
       "credit": "Supplier credit",

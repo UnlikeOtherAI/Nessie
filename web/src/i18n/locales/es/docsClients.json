@@ -66,7 +66,8 @@
       "Abra la factura guardada en <strong>Facturas de proveedores</strong>. Para reducir la deuda con el proveedor, elija <strong>Registrar un abono del proveedor</strong> e introduzca un importe de hasta el saldo pendiente. Si ya ha pagado, elija <strong>Registrar un pago ya realizado</strong> y seleccione una cuenta activa en la divisa de la factura. Puede registrar un pago parcial. Al guardar, se añade un movimiento de caja de salida.",
       "Para corregir un registro de pago, primero elimine cualquier correspondencia bancaria de su movimiento de caja. En la factura del proveedor, elija <strong>Revertir el registro del pago</strong>, introduzca un motivo y utilice una fecha de un periodo abierto. El pago y la corrección se mantienen en el historial de la factura.",
       "En la actividad de la factura, elige <strong>Revertir abono de proveedor</strong> para corregir un abono. Antes de anular una factura, revierte sus pagos y abonos. Después, elige <strong>Anular factura de proveedor</strong>. La factura, el justificante y el historial se conservan.",
-      "Cuando un programa conectado proponga un cambio, abre el proveedor o la factura. Revisa los importes y cualquier movimiento de efectivo y aprueba o rechaza la propuesta."
+      "Cuando un programa conectado proponga un cambio, abre el proveedor o la factura. Revisa los importes y cualquier movimiento de efectivo y aprueba o rechaza la propuesta.",
+      "Vincula el cargo registrado a la factura. Al desvincularlo se conserva el movimiento original."
     ]
   },
   "financeBank": {

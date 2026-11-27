@@ -66,7 +66,8 @@
       "Abra a fatura guardada em <strong>Faturas de fornecedor</strong>. Para reduzir o valor em dívida, escolha <strong>Registar crédito de fornecedor</strong> e introduza um crédito até ao montante em aberto. Para dinheiro já pago, escolha <strong>Registar pagamento já efetuado</strong> e selecione uma conta ativa na moeda da fatura. Pode registar um pagamento parcial. Ao guardar, é acrescentado um movimento de caixa de saída.",
       "Para corrigir um registo de pagamento, remova primeiro qualquer correspondência bancária do respetivo movimento de caixa. Na fatura do fornecedor, escolha <strong>Estornar registo de pagamento</strong>, introduza um motivo e use uma data num período aberto. O pagamento e a correção ficam no histórico da fatura.",
       "Para corrigir uma nota de crédito de fornecedor, <strong>reverta-a no histórico da fatura</strong>. Antes de <strong>anular a fatura</strong>, reverta os pagamentos e as notas de crédito associados. A fatura, o comprovativo original e o histórico ficam guardados.",
-      "Quando um programa ligado propuser uma alteração, abra o fornecedor ou a fatura. Verifique os montantes e qualquer movimento de caixa e aprove ou recuse a proposta."
+      "Quando um programa ligado propuser uma alteração, abra o fornecedor ou a fatura. Verifique os montantes e qualquer movimento de caixa e aprove ou recuse a proposta.",
+      "Associe um débito registado à fatura. Ao remover a associação, o movimento original é conservado."
     ]
   },
   "financeBank": {
