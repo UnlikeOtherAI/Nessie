@@ -1,5 +1,8 @@
 {
-  "extends": "./tsconfig.json",
+  "extends": [
+    "./tsconfig.json",
+    "../../worker/tsconfig.workspace-declarations.json"
+  ],
   "compilerOptions": {
     "declaration": true,
     "declarationMap": true,

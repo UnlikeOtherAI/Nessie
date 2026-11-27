@@ -1,0 +1,8 @@
+{
+  "component": "FinanceFactGroup",
+  "fields": {
+    "id": "string",
+    "title": "string",
+    "facts": "FinanceFact[]"
+  }
+}

@@ -64,6 +64,89 @@ enum ConversationStackSlot: String, CaseIterable {
   case tabs, transcript, composer
 }
 
+struct FinanceFactGroup: Codable, Hashable {
+  let id: String
+  let title: String
+  let facts: [FinanceFact]
+}
+
+struct FinanceFact: Codable, Hashable {
+  let label: String
+  let value: String
+}
+
+enum FinanceFormControl: String, Codable, Hashable {
+  case text, decimal, calendar, integer, choice, record, attachment, statement
+}
+
+struct FinanceFormField: Codable, Hashable {
+  let id: String
+  let label: String
+  let control: FinanceFormControl
+  let value: String
+  let minDate: String?
+  let currency: String?
+  let decimalPlaces: Int?
+  let maximumAmount: String?
+  let required: Bool
+  let hint: String?
+  let source: String?
+  let options: [FinanceOption]
+  let disabled: Bool?
+  let error: String?
+  let maxLength: Int?
+  let input: String?
+}
+
+struct FinanceFormModel: Codable, Hashable {
+  let title: String
+  let submitLabel: String
+  let fields: [FinanceFormField]
+  let context: String?
+  let notice: String?
+}
+
+struct FinanceOption: Codable, Hashable {
+  let id: String
+  let label: String
+}
+
+struct FinanceSummaryModel: Codable, Hashable {
+  let balances: FinanceTableModel
+  let coverage: String
+  let asOf: String
+  let scheduleTitle: String
+  let scheduleBasis: String
+  let disputeNotice: String?
+  let scheduleNotice: String?
+  let groups: [FinanceFactGroup]
+}
+
+struct FinanceTableColumn: Codable, Hashable {
+  let id: String
+  let label: String
+  let numeric: Bool
+}
+
+struct FinanceTableModel: Codable, Hashable {
+  let title: String
+  let columns: [FinanceTableColumn]
+  let rows: [FinanceTableRow]
+  let emptyLabel: String
+}
+
+struct FinanceTableRow: Codable, Hashable {
+  let id: String
+  let cells: [String]
+  let openLabel: String?
+}
+
+struct FinanceWorkspaceModel: Codable, Hashable {
+  let title: String
+  let actions: [FinanceOption]
+  let table: FinanceTableModel
+}
+
 enum ActivityListSlot: String, CaseIterable {
   case filter, list, pagination
 }

@@ -1,7 +1,8 @@
 # Client profiles and native CRM schemas
 
-Clients → Businesses opens `/comms/businesses`. The directory reads every CRM
-team the person is entitled to see, with an explicit team filter for paging.
+Clients → Businesses opens `/comms/businesses`. The directory reads the selected team through its live membership and CRM
+permissions. An optional team filter must name that same selected team; it
+never widens the boundary to other memberships.
 Add business creates a record in the authenticated current team's DeepCRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
@@ -700,3 +701,9 @@ extension. Do not invent an agent requester, transfer a confirmation's authority
 add local CRM authority or use a privilege fallback. An opaque sealed approval
 state could be retained as operation intent, but that alone would create no
 eligible recipient or approval doorway; this change does not add that contract.
+
+Native schema errors use the same canonical DeepCRM payload classifier as record reads: policy denial remains denied, a missing native object remains not found, and unknown upstream failure remains an upstream error. Finance context does not reinterpret all schema errors as an outage.
+
+## Name search and primary-field redaction
+
+The canonical DeepCRM adapter queries the explicit scalar text or personal-name primary attribute with the native contains operator. That attribute participates in native query policy admission and record-set visibility. Unsupported primary types refuse search. Full-text index membership is not used for the CRM directory or its Finance consumers. Browsing keeps the native page/cursor contract. A primary-redacted record projects its permitted native ID as its derived label; protected primary values cannot reappear through display_name. The shared picker also masks cached labels/callbacks and fences catalog authority revisions.

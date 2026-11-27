@@ -22,6 +22,8 @@ export type SiteAgentHostOptions = {
   mount?: HTMLElement; launcher?: boolean; open?: boolean; assistantName?: string
   presentation?: 'product'; onOpen?: () => void; onDismiss?: () => void; onResourceOpened?: () => void
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
+  /** Transport-safe title for hosts whose visible document title can contain private data. */
+  pageTitle?: () => string
   /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
   pageAddress?: () => string
   /** Explicit site policy; the default permits same-origin destinations only. */
@@ -127,7 +129,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const route = () => options.routeTemplate ? options.routeTemplate() : '/'
   const roots = () => route() ? (options.roots?.() ?? siteAgentHostRoots(document)) : []
   const metadata = (): EmbedPage => ({ instanceId, epoch, routeTemplate: route() ?? '/',
-    title: document.title.slice(0, 200) })
+    title: (options.pageTitle?.() ?? document.title).slice(0, 200) })
   const send = (payload: Record<string, unknown>) => {
     if (!port || disposed) return
     const message = { protocol: SITE_AGENT_EMBED_PROTOCOL, channelId, instanceId, epoch,

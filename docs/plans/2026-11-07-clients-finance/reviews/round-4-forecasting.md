@@ -1,0 +1,29 @@
+# Round 4 — forecast validity and empirical gates
+
+No new contract defect established. The revised design has usable refusal paths for the adversarial sequences below. This closes this review perspective at the design level only; it does not admit a learned model or pass an implementation evaluation.
+
+Reviewed base: 999fdbd9582deac5888488a512f159b127a64036. Assigned isolated worktree: C:/Users/ondre/.t3/worktrees/Nessie/t3-c908cb3d. Branch: t3/forecast-validity-review. Read AGENTS.md, all eight final-contract documents, the three prior forecasting reports and coordinator dispositions. Unslop was read through the UnlikeOtherAI/nessie-skills GitHub connector. Only this report is changed.
+
+## Prior closures
+
+R1-FORECASTING-01–04 remain design-closed: turnover is customer context, real clients cannot receive mock amounts, pipeline requires verified semantic mapping, and the GBP 600 net commercial remainder is separate from GBP 300 gross receivable. R1-FORECASTING-05–07 and R2-FORECASTING-01–04 remain closed through known-time history, disjoint disputed amounts, observed label completeness, paired statistical admission and training-use generation invalidation.
+
+R3-FORECASTING-01 is resolved by forecasting.md, Time boundary contract: local due dates use businessDate while learned horizons use elapsed UTC durations and opening source sequence. R3-FORECASTING-02 is resolved by Learned predictions and release gates: one frozen candidate per untouched final holdout, consumed-holdout registry, access audit and versioned restatement for an unchanged candidate. MONEY-016/017 also address the preceding accounting review's line/tax correction capacity. None of these closures asserts runtime success.
+
+## Challenges applied
+
+1. **Partial components and unresolved clients.** Start with principal GBP 120, one observed payment of 50 from a truncated list, failed credit retrieval and an unresolved CRM reference. A naive schedule would claim 70 or drop the invoice. Operations, Economic completeness, instead forbids exact outstanding until component completeness or authoritative remaining-balance semantics are established. Once complete payment 50 and credit 20 are known, the admitted contribution is 50. Forecasting, Input and output contract, retains it in the permitted team population as unassigned, excluding it from a named client's total until reviewed linking. PROVIDER-012 and FORECAST-015 cover these independent boundaries.
+
+2. **Dispute allocation and correction races.** Start with 100 overdue, 40 disputed, then allocate 20 specifically to undisputed exposure. The oracle is 40 overdue plus 40 disputed, total 80. An unknown split yields unresolved partition rather than guessed classification. A concurrent credit must satisfy transactional capacities and preserve its component history. Operations' correction rules prevent refunds or allocation reversal from restoring correction capacity. FORECAST-016 and MONEY-016/017 supply the relevant unchecked oracles.
+
+3. **Origin ties, late evidence and censoring.** At 15:00, opening 100 less a known pre-origin receipt 20 produces 80 due today; a later receipt 30 supplies the future label. An exact-end receipt is excluded from the elapsed horizon. A later-observed payment cannot rewrite the original feature digest. An ended horizon without the required source watermark remains pending even after the minimum observation lag. Credits alone produce zero cash. FORECAST-017/021 and the separate feature/outcome/observation cutoffs make these sequences consistent, including DST and unpaid exposure.
+
+4. **Permission and population changes.** Train on A/B, revoke B during queued inference, then request an A-only explanation. Filtering B's visible contribution is insufficient: the trained model is invalidated. A generation change between source pages yields retry/incomplete output, never a complete mixed population. Candidate and baselines share exposure/label manifests. Forecasting's training authority contract and FORECAST-019/020 explicitly cover both failures. Deterministic fallback remains subject to current source permission and completeness rules.
+
+5. **Promotion by repeated inspection.** Fail candidate A on holdout H, tune B without changing thresholds, then attempt H again. FORECAST-022 refuses this campaign. Corrected labels for identical A permit a recorded restatement and possible withdrawal, not another tuning opportunity. Thirty debtors, 26 origins and 2,000 resamples do not independently establish statistical support: the frozen executable dependence protocol, paired confidence gate, bias budget and interval score remain prerequisites. An absent protocol blocks holdout access. These numerical product proposals are restrictive but not internally unusable promises of empirical validity.
+
+## Dependency audit and remaining evidence
+
+W07 captures history from its first writes; W09 follows settlement/completeness and shared-view contracts; W10 follows W09 plus matured permitted data. Native issue can be coded before credits but cannot be enabled before the required correction path. Refinement acceptance cases apply through implementation.md's explicit incorporation, despite shorter package-table ID lists. Pipeline restoration after credits, real provider completeness semantics, jurisdiction rules and parser budgets remain deliberate capability prerequisites.
+
+No new evaluation amendment is required by this review. All existing implementation cases remain unchecked. No providers, datasets, model fits, browser flows, builds or servers were exercised. Current Finance remains mock-only; DeepCRM owns CRM, UOA owns human identity, and the existing selected-team guard is accepted. This review establishes documentary consistency for the challenged sequences, with live source identity and statistical execution still unverified.

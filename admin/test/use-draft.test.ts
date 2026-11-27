@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 
-import type { UseDraftOptions, UseDraftResult } from '../src/navigation/useDraft.js'
+import type { UseDraftOptions, UseDraftResult } from '../src/hooks/useDraft.js'
 
 type DraftHarness<T> = {
   current: () => UseDraftResult<T>
@@ -47,7 +47,7 @@ const mountDraft = async <T,>(
   const React = await import('react')
   const { act, createElement: h } = React
   const { createRoot } = await import('react-dom/client')
-  const { useDraft } = await import('../src/navigation/useDraft.js')
+  const { useDraft } = await import('../src/hooks/useDraft.js')
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
   let latest: UseDraftResult<T> | null = null

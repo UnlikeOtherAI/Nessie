@@ -15,7 +15,7 @@ import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
-import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { LocalBackProvider, useLocalBackSnapshot } from '../../src/navigation/LocalBackContext'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { DocxFixture } from './docx-fixture'
 import { WorkbookFixture, workbookClient } from './workbook-fixture'
@@ -63,6 +63,18 @@ const documentPage: KnowledgePageRecord = {
 const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
+  const back = useLocalBackSnapshot()
+  if (new URLSearchParams(location.search).has('privacy')) return (
+    <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
+      <button className="admin-button admin-button-secondary" type="button" onClick={() => openAttachment({
+        ...files[0]!, filename: 'PRIVATE_FINANCE_FILENAME.txt',
+        privateContent: new URLSearchParams(location.search).has('private'),
+        downloadPath: '/api/finance/drafts/10000000-0000-4000-8000-000000000001/files/' + files[0]!.id,
+      })}>Read evidence</button>
+      <output data-testid="attachment-back-label">{back?.active?.label ?? ''}</output>
+      {attachmentViewer}
+    </main>
+  )
   if (workbookMode) return <WorkbookFixture />
   if (new URLSearchParams(location.search).has('docx')) return (
     <KnowledgeProvider spaceId={documentPage.spaceId}><DocxFixture page={documentPage} /></KnowledgeProvider>

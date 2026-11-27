@@ -216,8 +216,12 @@ the modal-owned layer and Back priority. That keeps the doorway visible above
 the dialog while preserving the shared rail and its current-page scope.
 On wide screens, a docked rail over the ordinary page uses the card layer and
 ordinary popover dismissal, below account/team menus. It takes modal ownership
-only while a full-bleed surface covers the document; the existing shared
-full-bleed registration supplies that fact. A permanently modal-owned desktop
+only after the person opens Help from the current covering overlay. The existing
+shared native-chrome suspension registry supplies an opaque overlay lifetime;
+the host captures it at that Help request. An already-open background rail stays
+beneath a newly opened dialog. A newer overlay cannot inherit the previous
+overlay’s Help request, and closing it restores any outer owner. The lifetime
+is client presentation state, never a permission or source-read grant. A permanently modal-owned desktop
 rail would obscure the account dropdown and outrank its Escape handler.
 Menus opened by the native account, team and toolbar controls use the shared
 Popover's `native` layer, above the help drawer and below blocking dialogs.

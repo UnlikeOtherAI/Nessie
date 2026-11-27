@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
 // One state model for every in-page tab strip (docs/navigation/overview.md §1, "Tab
@@ -26,6 +26,8 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 // instead, so a value it does not offer can be shown as an error rather than
 // quietly replaced.
 
+type UpdateSearch = (edit: (params: URLSearchParams) => void) => void
+
 type TabParamOptions = {
   /**
    * Params that belong to one tab rather than to the page — a list's search,
@@ -40,7 +42,7 @@ export const useTabParam = <T extends string>(
   tabs: readonly T[],
   fallback: T,
   { clears }: TabParamOptions = {},
-): [T, (next: T) => void, string | null] => {
+): [T, (next: T) => void, string | null, UpdateSearch] => {
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const raw = searchParams.get(name)
@@ -48,28 +50,29 @@ export const useTabParam = <T extends string>(
     () => (tabs.some((tab) => tab === raw) ? (raw as T) : fallback),
     [fallback, raw, tabs],
   )
-  // The updater form reads the params the router holds right now, so two
-  // strips on one page (a view mode and a filter) cannot overwrite each
-  // other's value with a stale copy, and every other param is carried over.
-  // The entry's `state` is carried too: a tab change alters what the screen
-  // shows, not which entry the reader is standing on.
-  const state = location.state
+  // React Router's functional search setter reads that render's snapshot. Compose
+  // edits from this screen until a new location commits, then use the new URL.
+  const pending = useRef<{ key: string; params: URLSearchParams } | null>(null)
+  const { key, state } = location
+  const updateSearch = useCallback<UpdateSearch>((edit) => {
+    const current = pending.current
+    const params = new URLSearchParams(current?.key === key ? current.params : searchParams)
+    edit(params)
+    pending.current = { key, params }
+    setSearchParams(params, { replace: true, state })
+  }, [key, searchParams, setSearchParams, state])
+
   const select = useCallback(
-    (next: T) => {
-      setSearchParams(
-        (current) => {
-          const params = new URLSearchParams(current)
-          const currentRaw = current.get(name)
-          const previous = tabs.some((tab) => tab === currentRaw) ? currentRaw : fallback
-          if (clears && previous !== next) for (const owned of clears) params.delete(owned)
-          if (next === fallback || !tabs.some((tab) => tab === next)) params.delete(name)
-          else params.set(name, next)
-          return params
-        },
-        { replace: true, state },
-      )
-    },
-    [clears, fallback, name, setSearchParams, state, tabs],
+    (next: T) => updateSearch((params) => {
+      const currentRaw = params.get(name)
+      const previous = tabs.some((tab) => tab === currentRaw) ? currentRaw : fallback
+      if (clears && previous !== next) for (const owned of clears) params.delete(owned)
+      if (next === fallback || !tabs.some((tab) => tab === next)) params.delete(name)
+      else params.set(name, next)
+    }),
+    [clears, fallback, name, tabs, updateSearch],
   )
-  return [active, select, raw]
+
+  // Tab-scoped controls use the same updater so they can run before selection renders.
+  return [active, select, raw, updateSearch]
 }
