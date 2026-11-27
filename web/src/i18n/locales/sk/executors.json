@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Čo je Nessie Computer",
-    "agentHasNoComputer": "Agent v Nessie nemá počítač. Dokáže čítať, čo je v Nessie, rozprávať sa s ľuďmi a volať pripojené nástroje cez sieť — ale nedokáže otvoriť súbor na notebooku, spustiť príkaz ani pozrieť stránku, ktorá existuje iba za prihlásením niekoho iného. Nessie Computer je spôsob, ako mu dať stroj, na ktorom bude pracovať.",
-    "daemon": "Nessie Computer je malá aplikácia, ktorú nainštalujete na počítač, ktorý ovládate. Pripája sa smerom von k vašej inštancii Nessie, dokazuje, ktorý stroj to je, kľúčom, ktorý z hostiteľa nikdy neodíde, a potom ponúka pevnú, pomenovanú množinu operácií — nič iné. Práca prichádza ako jednotlivé podpísané príkazy; výsledky sa vracajú ako ohraničené, štruktúrované potvrdenia. Stroj nikdy neprijíma prichádzajúce spojenie z Nessie.",
-    "isNot": "Stojí za to byť presný v tom, čím Nessie Computer <strong>nie je</strong>, pretože väčšina nástrojov na vzdialený prístup je jedným z týchto vecí a Nessie Computer je úmyselne žiadnym z nich. Nie je tu SSH, žiadny všeobecný vzdialený shell, žiadne pripájanie k terminálovému multiplexeru, ktorý už máte otvorený, žiadny vstup zo strany cloudu ani všeobecný lokálny sieťový proxy. Nie je to server MCP a nie je to kontajner ani cloudové výpočtové prostredie — Nessie tieto už má a sú to iné veci. Počítač je koncový bod s schopnosťami a s uzavretým zoznamom operácií, a tento zoznam je celý povrch.",
+    "agentHasNoComputer": "Nessie Computer umožňuje agentom, ktorých schválite, používať priečinky, programy a AI, ktoré sprístupníte na počítači pod svojou kontrolou.",
+    "daemon": "Nainštalujte ju na počítač, ktorý bude vykonávať prácu, a pripojte ju k svojmu tímu Nessie. Aplikácia sa pripája k Nessie cez internet.",
+    "isNot": "Vy rozhodujete, čo môže tím na tomto počítači používať. Začnite priečinkami a programami potrebnými na prácu.",
     "development": "Ak chcete počítaču zadať programátorskú prácu — tikety, ktoré agent preberá, a relácie Claude Code a Codex, ktoré sledujete a na ktoré odpovedáte v Dev — pozri <development>Vývoj</development>. Ak chcete, aby vaši agenti z neho používali AI — Codex, Claude Code alebo model, ktorý hostujete —, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
     "owner": {
       "heading": "Kto môže používať počítač",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Vlastník",
-          "invoke": "Používa ho, spravuje ho a odpovedá na jeho programátorské relácie a uzatvára ich. Každá relácia na ňom beží ako táto osoba.",
+          "invoke": "Používa ho, spravuje ho a odpovedá na jeho kódovacie sedenia a zatvára ich. Práca používa účet a povolenia nastavené v počítači.",
           "manage": "Pripojenie počítača. Vlastníctvo nikomu inému neprechádza."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Áno",
     "no": "Nie",
     "rows": {
-      "fileRead": "Vypisuje a číta súbory pod jediným koreňom pracovného priestoru zvoleným pri párovaní.",
+      "fileRead": "Zobrazujte zoznam a čítajte súbory v priečinkoch zdieľaných s vybraným tímom.",
       "fileWrite": "Zapisuje do kópie tohto pracovného priestoru pri zápise (copy-on-write). Nikdy neotvára skutočný koreň na zápis.",
       "review": "Hlási, čo zmenil koncept — až 100 relatívnych ciest s druhom a počtom bajtov, plus digest manifestu. Neobsahuje obsah súborov.",
       "stop": "Ukončí reláciu, ktorú vlastní tento beh.",
@@ -66,14 +66,14 @@
     "heading": "Ako to funguje",
     "outbound": {
       "heading": "Spojenie je vždy odchádzajúce",
-      "body": "Nessie Computer vytvára odchádzajúce spojenia HTTPS a WSS k vašej API Nessie a nikam inam. Nessie nikdy nevytáča notebook, nikdy nedrží jeho adresu a nikdy nepovažuje žiadny koncový bod z katalógu za prenosové médium stroja. Preto funguje z domácej siete, za NAT, cez firemný VPN, bez presmerovania portov a bez pravidla prichádzajúceho firewallu — a preto je ukončenie Nessie Computer úplné a okamžité odpojenie.",
+      "body": "Nessie Computer sa pripája k vášmu serveru Nessie. Pri tomto pripojení môžete ponechať prichádzajúce porty brány firewall zatvorené a používať počítač za domácim smerovačom alebo vo firemnej VPN, ktorá povoľuje prístup k Nessie.",
       "https": "Pôvod API musí byť HTTPS. Jedinou výnimkou je loopback adresa pre ľudí, ktorí prevádzkujú Nessie na vlastnom počítači, za vlastnou premennou prostredia; žiadny bežný príznak nepremení produkčný pôvod na obyčajný HTTP."
     },
     "pairing": {
       "heading": "Pripojenie dokazuje stroj a osoba ho potvrdí",
       "twoSided": "Pripojenie je dvojstranný dôkaz. Nessie Computer si od Nessie vyžiada osemmiestny párovací kód, ktorý platí desať minút a funguje raz; Nessie si ponechá iba to, čo potrebuje na nájdenie tohto pokusu. Vypršanie kódu neodpojí už spárovaný počítač.",
       "machine": "Na stroji Nessie Computer vygeneruje pár kľúčov Ed25519, uloží ho do úložiska chráneného operačným systémom, prístupného iba vlastníkovi, a presný podpísaný požiadavok zapíše na disk <em>predtým</em>, než urobí akékoľvek sieťové volanie — takže stratená odpoveď sa môže zopakovať s rovnakým pripraveným kľúčom namiesto tichého pripojenia dvakrát. Nessie ukladá verejný kľúč a jeho odtlačok. Súkromný kľúč nikdy neukladá.",
-      "confirm": "Prihlásená osoba potom zadá kód v Nessie alebo otvorí odkaz aplikácie. Nessie jej ukáže názov počítača a systém a pýta sa <strong>Pripojiť</strong>; nič sa nepotvrdí pred týmto stlačením. Pripojenie sa nikdy nemôže dokončiť z textu chatu ani z prepisu terminálu: vyžaduje úmyselný ľudský úkon vo webovom rozhraní alebo v desktopovej aplikácii.",
+      "confirm": "Otvorte <strong>Pridať počítač</strong> v časti <strong>Počítače</strong> alebo v aplikácii postupujte podľa možnosti <strong>Otvoriť Nessie a dokončiť</strong>. Zadajte kód a pred pripojením skontrolujte zobrazený počítač a tím.",
       "lostKey": "Stroj, ktorý stratí svoj kľúč, nemôže získať späť svoj záznam. Je odpojený a znova pripojený ako nový počítač. Rotácia kľúča je naopak jediná transakcia podpísaná starým aj novým kľúčom."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Inštalácia Nessie Computer a pripojenie tímu",
-    "summary": "Nainštalujte CLI pre Mac pomocou Homebrew, aplikácie pre Mac pomocou casks Homebrew, CLI pre Linux cez APT alebo DNF, alebo Nessie Computer pre Windows cez WinGet. Každý pripojený tím má vlastné oprávnenia uložené na počítači. Nessie riadi prístup v rámci tímu; lokálne zdroje zmeniť nemôže.",
+    "summary": "Stiahnite Nessie Computer pre Mac s Apple silicon alebo Windows x64, prípadne použite balíky x64 pre Debian alebo Fedoru. Každý pripojený tím má vlastné miestne nastavenia. Pomocou Nessie spravujte, kto môže počítač používať, a pomocou Nessie Computer spravujte, ktoré miestne zdroje môžu používať.",
     "guide": "<setup>Návod na inštaláciu</setup> obsahuje presné príkazy, postup s osemmiestnym kódom, lokálne nastavenia, spustenie, aktualizácie a odstránenie.",
     "proven": {
       "heading": "Do akej miery je každá platforma skutočne overená",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Bezpečnosť a obmedzenie",
     "root": {
-      "heading": "Jeden koreň pracovného priestoru a jeho cesta zostáva na stroji",
-      "selection": "Párovanie vyberie presne jeden kanonický koreň pracovného priestoru: jeden adresár, nie množinu priečinkov a nikdy ich najbližšieho spoločného rodiča. Nessie dostane názov základu koreňa, takže osoba môže v rozhraní rozpoznať hranicu; úplná cesta zostáva v stave stroja prístupnom iba vlastníkovi a nikdy sa nenahráva. Zmena koreňa je možná, ale iba potom, čo boli odstránené všetky lokálne koncepty a sandboxy, a vytvára novú revíziu deskriptora, ktorá prechádza rovnakou ľudskou kontrolou ako každá iná zmena politiky. Nikdy nemôže potichu rozšíriť na nadradený adresár.",
+      "heading": "Priečinky, ktoré zdieľate z počítača",
+      "selection": "V Nessie Computer vyberte tím a otvorte <strong>Prístup</strong> › <strong>Priečinky</strong>. Zdieľajte iba priečinky, ktoré tím potrebuje. Sandboxované príkazy, kódovacie sedenia a sandboxovaný prehliadač vyžadujú presne jeden priečinok.",
       "paths": "Operácie so súbormi prijímajú iba relatívne cesty. Odmietajú prechádzanie a každú komponentu symbolického odkazu, znova overujú, že nakonfigurovaný koreň je stále obyčajný adresár, a vracajú ohraničené štruktúrované výsledky bez cesty na hostiteľovi."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Prístup agenta aj zdieľanie sa prejavia okamžite priamo na stránke, bez pokračovania schválením, výzvy na heslo ani kroku čerstvej autentifikácie. Na karte <strong>Agenti</strong> počítača správca zapne alebo vypne prístup agenta k stroju priamo; na karte <strong>Ľudia</strong> dajú osobe Môže používať alebo Správca, alebo rozšíria používanie na projekt či na všetkých v aktuálnom tíme rovnakým spôsobom. Vo vašej vlastnej konverzácii s asistentom — iba tam, nikdy v zdieľanom kanáli, naplánovanej úlohe ani v behu iného agenta — môže asistent namiesto toho pripraviť zmenu prístupu agenta alebo priradenia, ktorá zverejní potvrdzovaciu kartu v tej konverzácii; nič sa nezmení, kým na nej nestlačíte Povoliť prístup, a text chatu sa nikdy nepovažuje za potvrdenie.",
       "password": "Dve zmeny stále vyžadujú, aby ste v okamihu potvrdenia znova zadali svoje aktuálne heslo: priradenie pripravené asistentom, ktoré dáva stroj osobe a nie agentovi; a trvalá politika, ktorá kolegom dovolí spúšťať na ňom príkazy ako jeho vlastníkovi — politika práce s tiketmi bez dozoru. Odpojenie alebo odstránenie stroja úmyselne nič z toho nežiada, pretože vypínač nesmie byť ťažšie dosiahnuteľný než to, čo zastavuje. Zverejnenie skontrolovaného konceptu to vždy vyžaduje. Auditný záznam uvádza konajúcu osobu a zapojenie asistenta oddelene.",
       "states": "Počítač prechádza malou, explicitnou množinou stavov:",
-      "lifecycle": "Ponuka <strong>Vypnúť alebo odstrániť</strong> na stránke počítača obsahuje každú zmenu životného cyklu: <strong>Vypnúť na chvíľu</strong>, <strong>Zapnúť</strong>, <strong>Odpojiť</strong> a <strong>Odstrániť z Nessie</strong>. Vypnutie nechá počítač online, ale zastaví jeho prijímanie príkazov; Nessie ho zobrazí ako <strong>Vypnuté</strong>. Jeho vlastník ho môže pozastaviť aj v samotnom Nessie Computer; Nessie ho potom zobrazí ako <strong>Pozastavené na počítači</strong> a nepošle mu nič, kým sa tam neobnoví. Odpojenie zneplatní jeho poverenia a každý neuzavretý handle kandidáta a nedá sa vrátiť späť — odpojený počítač sa pripojí znova ako nový. Odstrániť robí to isté a navyše odstráni počítač zo zoznamu; na rozdiel od odpojenia sa ponúka bez ohľadu na stav počítača, vrátane nedokončeného a už odpojeného, pretože je to jediný spôsob, ako zo zoznamu odísť. Vyprázdnenie — dokončenie prác, ktoré už má, skôr než prestane prijímať ďalšie — je v protokole skutočný tretí stav a rozhranie ho môže ukázať, ale nič tu ho nespúšťa: iba priame volanie API. Každá potvrdená zmena prístupu a každý prechod životným cyklom, vrátane vyprázdnenia, tiež posunie epochu pripojenia počítača, takže jeho ďalšia riadiaca výzva — najneskôr o sekundu neskôr — zlyhá uzavretím a zastaví každého živého hosťa skôr, než sa môže znova pripojiť. Odvolanie nie je žiadosť, ktorú stroj môže ignorovať."
+      "lifecycle": "Na stránke počítača otvorte <strong>Vypnúť alebo odstrániť</strong>. Pomocou <strong>Dočasne vypnúť</strong> zastavíte novú prácu a pomocou <strong>Zapnúť</strong> ju obnovíte. <strong>Odpojiť</strong> ukončí párovanie. <strong>Odstrániť z Nessie</strong> odstráni počítač aj zo zoznamu. Ak ste ho pozastavili na počítači, obnovte ho tam."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Zastavenie je riadená cesta, ktorú vlastní Nessie Computer, nie zabitie. Dostane signál ukončenia, zastaví každú hosťovskú reláciu, uvoľní svoj lease a skončí. Na Linuxe jednotka čaká pätnásť sekúnd na rozpočet ukončenia desať sekúnd a úmyselne nikdy neeskaluje na nezachytiteľné zabitie — pretože proces zabitý uprostred ukončovania nechá mikro-VM a prekryvnú vrstvu pracovného priestoru bez niečoho, čo by ich vyčistilo. Zastavenie, ktoré visí, je preto viditeľné v <code>systemctl --user status</code>, a nie tiché, a eskalácia je explicitné ľudské rozhodnutie.",
       "linux": "Ak chcete odstrániť balík pre Linux:",
       "windows": "Vo Windows <code>msiexec /x</code> zastaví a odstráni službu, jej položky registra a položku spustenia. Na oboch platformách stav pripojenia úmyselne zostáva — <linuxState/> na Linuxe a <windowsState/> vo Windows. Pripojenie je strojový kľúč a podpísaná revízia politiky a odinštalovanie programu nie je žiadosť o ich zničenie; pri opätovnej inštalácii sa nájdu tam, kde boli. Ak chcete pripojenie zabudnúť, adresár vymažte ručne a počítač odpojte v Nessie, aby ste ho ukončili z druhej strany.",
-      "forget": "Nessie Computer ponúka pre každý tím akciu <strong>Odpojiť</strong> ako samostatnú možnosť: zastaví prácu tohto tímu, odstráni strojový kľúč a výber priečinkov a po jednom potvrdení natrvalo odstráni lokálne kópie konceptov — pričom serverový záznam a jeho auditnú históriu ponechá vlastníkovi, aby ich zachoval alebo odvolal."
+      "forget": "Ak chcete ukončiť prístup tímu z počítača, vyberte tím v Nessie Computer a zvoľte <strong>Odpojiť…</strong>. Tým sa odstráni miestne pripojenie a neschválené zmeny súborov. Ak bol počítač offline, starý záznam sa môže v Nessie stále zobrazovať. Pomocou <strong>Odstrániť z Nessie</strong> na tomto zázname ho odstráňte zo zoznamu."
     },
     "failures": {
       "heading": "Časté chyby",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Nájdite svoje počítače",
+    "text": [
+      "Vyberte tím a potom otvorte <strong>Správa</strong> › <strong>Počítače</strong> alebo otvorte ponuku avatara a vyberte <strong>Vaše nastavenia</strong> › <strong>Vaše počítače</strong>. Ak ste počítač ešte nepripojili, otvorí sa karta inštalácie. Výberom možnosti <strong>Počítače</strong> zobrazíte počítače, ktoré s vami už boli zdieľané.",
+      "Zoznam zobrazuje stav každého počítača, čas posledného zaznamenania, ako ho môžete používať a koľko sedení môžete otvoriť. <strong>Vaše</strong> označuje počítač, ktorý ste pripojili. Pri zdieľanom počítači sa zobrazí jeho vlastník, tím alebo projekt, ak k tejto informácii máte prístup."
+    ],
+    "items": [
+      "Otvorte riadok a zobrazte <strong>Prehľad</strong>, stav pripojenia počítača a jeho možnosti. Pomocou <strong>Sedenia</strong> v hlavičke nájdite sedenia naprieč svojimi počítačmi.",
+      "Pri počítačoch projektu otvorte <strong>Nastavenia</strong> projektu › <strong>Počítače</strong>. Ak zmena miestneho priečinka vyžaduje vaše schválenie, použite nad zoznamom <strong>Skontrolovať úpravy</strong>.",
+      "<strong>Online</strong> znamená, že počítač je pripojený. Na stránke počítača skontrolujte <strong>Ľudia</strong> a <strong>Agenti</strong> a overte prístup. Ak je počítač <strong>Offline</strong> alebo <strong>Vypnuté</strong>, postupujte podľa <recovery>Obnoviť počítač online</recovery>."
+    ]
   }
 }

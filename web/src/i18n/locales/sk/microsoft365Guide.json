@@ -30,7 +30,7 @@
       "Prihláste sa v Microsofte a potvrďte súhlas. Vrátite sa do Nessie a váš účet sa zobrazí v časti <strong>Účty</strong>."
     ],
     "after": [
-      "Ak chcete povolenie pridať neskôr, otvorte účet a vedľa neho zvoľte <strong>Udeliť</strong>. <strong>Zablokovať</strong> ho v Nessie vypne."
+      "Ak chcete prístup zmeniť neskôr, otvorte <strong>Povolenia</strong> účtu. Výberom možnosti <strong>Uděliť</strong> požiadate Microsoft o povolenie alebo možnosťou <strong>Blokovať</strong> ho v Nessie vypnete."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Súbory sa čítajú, nekopírujú sa do Nessie, a súbor väčší ako 20 MB sa nečíta.",
       "Agenti menia len zošity vo vašom OneDrive. Zošity v SharePointe môžu čítať, ale nie meniť.",
       "Nessie číta vašu poštu v Outlooku, ale nikdy ju neodosiela, nepresúva ani nemaže."
+    ]
+  },
+  "recovery": {
+    "title": "Obnovte prístup alebo zmeňte účty Microsoft",
+    "items": [
+      "Ak váš účet uvádza <strong>Vyžaduje opätovnú autorizáciu</strong>, otvorte ho v časti <strong>Vaše nastavenia › Pripojené účty</strong>. V časti <strong>Stav a údaje</strong> vyberte <strong>Znova sa prihlásiť do Microsoftu</strong> a použite rovnaký účet.",
+      "Ak povolenie uvádza <strong>Vyžaduje schválenie správcom</strong>, požiadajte správcu Microsoft 365, aby schválil Nessie pre vašu organizáciu. Potom sa vráťte do <strong>Povolenia</strong> a požiadajte znova.",
+      "Povolenia označené ako <strong>Tu zablokované</strong> zostanú zablokované aj po ďalšom prihlásení do Microsoftu. Vyberte <strong>Odblokovať</strong> a znova umožnite agentom ich používať.",
+      "Ak chcete pripojiť iný účet, otvorte <strong>Aplikácie › Microsoft 365</strong> a vyberte <strong>Prihlásiť sa iným účtom Microsoft</strong>.",
+      "Ak chcete pripojenie odstrániť, otvorte účet v časti <strong>Vaše nastavenia › Pripojené účty</strong> a v časti <strong>Stav a údaje</strong> vyberte <strong>Odpojiť</strong>. Ak chcete odvolať povolenie Nessie aj v Microsofte, odstráňte Nessie zo svojho účtu Microsoft."
     ]
   }
 }

@@ -65,7 +65,8 @@
       "<strong>Odstrániť všetky tikety</strong> odstráni nástenku a všetky jej tikety vrátane komentárov až po druhom potvrdení. Problémy v GitHube, Jire, Linear alebo Trello sa nedotknú."
     ],
     "after": [
-      "Projekt vždy zachováva aspoň jednu nástenku. Keď odstránite predvolenú nástenku, v tom istom čase vyberiete novú predvolenú."
+      "Všetky tri možnosti platia pre celú tabuľu vrátane archivovaných tiketov a tiketov skrytých filtrom. Projekt si ponechá aspoň jednu aktívnu tabuľu. Pri archivácii alebo odstránení predvolenej tabule vyberte náhradu. Ak predvolenú tabuľu odstránite presunutím jej tiketov, cieľ sa stane predvolenou tabuľou.",
+      "Ak chcete neskôr presunúť prácu z archivovanej tabule, prejdite do <strong>Nastavenia</strong> projektu → <strong>Tabule</strong> → <strong>Archivované tabule</strong> a otvorte jej nastavenia. Presunuté zdroje zostanú pozastavené."
     ]
   },
   "views": {
