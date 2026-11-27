@@ -88,7 +88,6 @@
           "when": "Jeden Montag · 08:00",
           "chores": {
             "report": "Wochenbericht an #leadership",
-            "invoices": "Unbezahlte Rechnungen anmahnen",
             "roadmap": "Roadmap-Dokument aktualisieren"
           },
           "chip": "Woche 38 erledigt · nächster Lauf in 7 Tagen"

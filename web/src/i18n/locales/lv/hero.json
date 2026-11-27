@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finanses",
-        "title": "Aizveriet grāmatas bez bezmiega naktīm.",
-        "summary": "Nokavētie rēķini tiek atgādināti katru nedēļu — jūsu tonī.",
-        "stages": ["Pirmdienas pārbaude", "Atrod nokavēto", "Raksta atgādinājumus", "Jūs apstiprināt", "Nauda ienāk"]
+        "title": "Pārskatiet kavētos rēķinus",
+        "summary": "Pievienojiet no Finanšu sadaļas eksportētu failu, lai pārskatītu kavētos rēķinus un sagatavotu maksājuma atgādinājumus.",
+        "stages": ["Pievienojiet eksportēto failu", "Atrod nokavēto", "Raksta atgādinājumus"]
       },
       "operations": {
         "label": "Operācijas",

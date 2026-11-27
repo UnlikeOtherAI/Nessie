@@ -88,7 +88,6 @@
           "when": "Hver mandag · 08:00",
           "chores": {
             "report": "Ukerapport til #leadership",
-            "invoices": "Purr på ubetalte fakturaer",
             "roadmap": "Oppdater veikartet"
           },
           "chip": "Ferdig for uke 38 · neste kjøring om 7 dager"

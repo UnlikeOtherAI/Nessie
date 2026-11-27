@@ -4,6 +4,9 @@ Section 15 adds real worker read/recovery handlers and an API-owned adapter. The
 
 The machine-only owning interface is the worker builtin dispatcher. The proposed contextual entry is an explicitly granted Finance agent in a live selected-team conversation, using exact references from Finance. Parent integration must provide that doorway and verify it before offering these tools. The in-process adapter is required; no service actor, HTTP serialization of an opaque delivery handle, Xero connector or mock source substitutes for it.
 
+The [conversation qualification](finance-ai-services.md#native-source-qualification)
+records the missing aggregate selector and the privacy checks needed at the reply and later-use boundaries.
+
 ## Supported source and tool contracts
 
 finance_native_read accepts only:

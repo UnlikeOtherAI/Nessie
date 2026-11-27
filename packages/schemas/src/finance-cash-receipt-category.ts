@@ -59,4 +59,6 @@ export const FinanceCashReceiptCategorySchema = z.object({
 export type FinanceCashReceiptCategory = z.infer<typeof FinanceCashReceiptCategorySchema>
 
 /** `retry` asks again after a failed attempt; a settled answer for the same input is returned as saved. */
-export const FinanceCashReceiptSuggestionRequestSchema = z.object({ retry: z.boolean() }).strict()
+export const FinanceCashReceiptSuggestionRequestSchema = z.object({
+  retry: z.boolean(), allowImageProcessing: z.literal(true).optional(),
+}).strict()

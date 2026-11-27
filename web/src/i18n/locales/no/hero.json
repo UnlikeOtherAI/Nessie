@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Økonomi",
-        "title": "Lukk regnskapet uten sene kvelder.",
-        "summary": "Forfalte fakturaer purres hver uke, i din tone.",
-        "stages": ["Mandagssjekk", "Finner forfalte", "Skriver purringer", "Du godkjenner", "Pengene kommer inn"]
+        "title": "Se gjennom forfalte fakturaer",
+        "summary": "Legg ved en eksport fra Økonomi for å gå gjennom forfalte fakturaer og skrive utkast til purringer.",
+        "stages": ["Legg ved eksporten", "Finner forfalte", "Skriver purringer"]
       },
       "operations": {
         "label": "Drift",

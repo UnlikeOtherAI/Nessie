@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Finanzen",
-        "title": "Buchhaltung ohne lange Nächte.",
-        "summary": "Überfällige Rechnungen werden jede Woche angemahnt – in Ihrem Ton.",
-        "stages": ["Montagsprüfung", "Findet Überfälliges", "Entwirft Mahnungen", "Sie geben frei", "Geld kommt rein"]
+        "title": "Überfällige Rechnungen prüfen",
+        "summary": "Hängen Sie einen Export aus dem Finanzbereich an, um überfällige Rechnungen zu prüfen und Zahlungserinnerungen zu entwerfen.",
+        "stages": ["Export anhängen", "Findet Überfälliges", "Entwirft Mahnungen"]
       },
       "operations": {
         "label": "Betrieb",

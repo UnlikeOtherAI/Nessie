@@ -63,9 +63,9 @@
       },
       "finance": {
         "label": "Ekonomi",
-        "title": "Bokslut utan sena kvällar.",
-        "summary": "Förfallna fakturor bevakas varje vecka, i din ton.",
-        "stages": ["Måndagskoll", "Hittar förfallna", "Skriver påminnelser", "Du godkänner", "Pengarna kommer in"]
+        "title": "Granska förfallna fakturor",
+        "summary": "Bifoga en export från Ekonomi för att granska förfallna fakturor och ta fram utkast till betalningspåminnelser.",
+        "stages": ["Bifoga exporten", "Hittar förfallna", "Skriver påminnelser"]
       },
       "operations": {
         "label": "Drift",

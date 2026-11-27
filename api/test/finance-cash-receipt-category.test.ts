@@ -23,6 +23,9 @@ test('a suggestion is read once per input and applies only what a person accepts
     assert.deepEqual(before.categories.map(item => item.name), ['Office supplies', 'Travel'],
       'income categories are not offered for an expense receipt')
     assert.equal(f.stub.requests.length, 0, 'reading the category never calls a model')
+    await f.requestSuggestion(receiptId, false, false)
+    assert.equal((await f.category(receiptId)).suggestion, null)
+    assert.equal(f.stub.requests.length, 0, 'image processing needs an explicit person request')
 
     f.stub.reads(taxi)
     const suggested = await f.suggest(receiptId)
@@ -142,7 +145,7 @@ test('missing providers, unreadable files, failures and roles stay actionable', 
 
     f.state.model = { ...f.model, apiKey: undefined }
     assert.equal((await f.suggest(receiptId)).blocked, 'no_model')
-    f.state.model = { ...f.model, serviceId: 'deepseek' }
+    f.state.model = { ...f.model, modelName: 'stub-text' }
     const picture = await f.upload('Photo of a receipt')
     assert.equal((await f.suggest(picture)).blocked, 'model_cannot_read_images')
     assert.equal((await f.category(receiptId)).blocked, null, 'a PDF with text needs no vision')

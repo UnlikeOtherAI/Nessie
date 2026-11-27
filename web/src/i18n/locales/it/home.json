@@ -92,7 +92,6 @@
           "when": "Ogni lunedì · 08:00",
           "chores": {
             "report": "Report settimanale su #leadership",
-            "invoices": "Sollecita le fatture non pagate",
             "roadmap": "Aggiorna il documento della roadmap"
           },
           "chip": "Fatto per la settimana 38 · prossima esecuzione tra 7 giorni"
