@@ -39,7 +39,7 @@
   "financeReceipts": {
     "title": "Archivia e registra un giustificativo di spesa",
     "steps": [
-      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in PDF, JPEG o PNG, fino a 5 MiB. Inserisci importo e valuta indicati sul giustificativo.",
+      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in PDF, JPEG o PNG, fino a 5 MiB. Inserisci importo e valuta indicati sul giustificativo. Puoi chiedere un suggerimento anche quando aggiungi la ricevuta.",
       "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
       "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>."
     ],

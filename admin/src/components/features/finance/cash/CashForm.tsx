@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import type { FinanceCashReceiptDetail, FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashReceiptPath, duplicateCashReceipt } from '../../../../facades/finance-cash/receipts'
@@ -11,6 +12,8 @@ import { cashCommand, InvalidReceiptFile, receiptFileError, type ReceiptFileErro
 import { scheduleFormContext, scheduleFormPreview, scheduleFormValues } from '../../../../facades/finance-cash/schedule-presentation'
 import { useCashLabels } from '../../../../facades/finance-cash/classification-api'
 import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
+import { startCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
+import { assertCurrentTeamContent, readTeamContentContext } from '../../../../lib/team-content-context'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
@@ -28,6 +31,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const api = useApiClient()
+  const queryClient = useQueryClient()
   const scope = useFinancePageAdmission()
   const open = useOpenRoute()
   const fixedAccount = action === 'entry' || action === 'transfer' ? selection : undefined
@@ -71,10 +75,16 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (pending.current || !canUse()) return
+    const uploadScope = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
       const command = await cashCommand(action, values, selection, file, receipt)
-      onSaved((await submitCash(api, command, canUse)).resultId)
+      assertCurrentTeamContent(uploadScope)
+      const { resultId } = await submitCash(api, command, canUse)
+      if (command.action === 'receipt' && values.suggestCategory === 'yes') {
+        startCashReceiptUploadSuggestion(queryClient, api, resultId, uploadScope)
+      }
+      onSaved(resultId)
     } catch (e) {
       if (e instanceof InvalidReceiptFile) {
         setFileError(e.reason)
@@ -121,15 +131,16 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
             error={f.control === 'attachment' && fileError
               ? t(fileError === 'oversized' ? 'cash.originalHint' : 'intakeFiles.' + fileError)
               : undefined}>
-            {f.control === 'choice' ? <Select value={f.value} required={f.required} onChange={e => change(f.id, e.target.value)}>
-              <option value="">{t('cash.choose')}</option>{f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
+            {f.control === 'choice' ? <Select value={f.value} required={f.required}
+              disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError))} onChange={e => change(f.id, e.target.value)}>
+              {f.id !== 'suggestCategory' ? <option value="">{t('cash.choose')}</option> : null}
+              {f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
             </Select> : f.control === 'attachment' ? <Input type="file" accept="application/pdf,image/jpeg,image/png" required
               onChange={e => {
                 const selected = e.target.files?.[0]
                 setFile(selected)
+                change('suggestCategory', 'no')
                 setFileError(selected ? receiptFileError(selected) : undefined)
-                setDuplicate(undefined)
-                setError('')
               }} /> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
               <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}

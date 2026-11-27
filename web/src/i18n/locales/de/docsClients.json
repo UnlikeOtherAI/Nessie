@@ -39,7 +39,7 @@
   "financeReceipts": {
     "title": "Einen Ausgabenbeleg ablegen und verbuchen",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
       "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten."
     ],

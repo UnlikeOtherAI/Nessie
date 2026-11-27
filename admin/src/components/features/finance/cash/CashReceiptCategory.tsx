@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinanceCashReceiptDetail } from '@nessie/schemas/finance-cash'
 import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
-import { requestCashReceiptSuggestion, useCashReceiptCategory } from '../../../../facades/finance-cash/receipt-category'
+import { requestCashReceiptSuggestion, useCashReceiptCategory,
+  useCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
 import { cashReceiptCategoryModel, cashReceiptSuggestionDue } from '../../../../facades/finance-cash/receipt-category-model'
 import { cashPagePath } from '../../../../facades/finance-cash/presentation'
 import { financeField } from '../../../../facades/finance-presentation'
@@ -23,8 +24,10 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
   const api = useApiClient()
   const open = useOpenRoute()
   const query = useCashReceiptCategory(id, receipt?.revision)
+  const uploadSuggestion = useCashReceiptUploadSuggestion(id)
   const view = query.data
   const [requesting, setRequesting] = useState(false)
+  const [requestedManually, setRequestedManually] = useState(false)
   const [requestFailure, setRequestFailure] = useState('')
   const [saveFailure, setSaveFailure] = useState('')
   const [choice, setChoice] = useState<string>()
@@ -33,8 +36,13 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
   // The page's short read lease replaces the data every few seconds; actions use the latest.
   const latest = useRef({ query, canUse })
   latest.current = { query, canUse }
+  const uploadFinished = uploadSuggestion.dataUpdatedAt
+  useEffect(() => {
+    if (uploadFinished) latest.current.query.refetch()
+  }, [uploadFinished])
 
   const request = useCallback(async (retry: boolean) => {
+    setRequestedManually(true)
     setRequesting(true)
     setRequestFailure('')
     try {
@@ -80,10 +88,11 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
     <button type="button" className={secondary + ' self-start'} onClick={query.refetch}>{t('cash.retry')}</button>
   </Section>
   if (!model) return view ? null : <Section title={t('cash.receiptCategory.title')}>
-    <p role="status">{t(requesting || lastReading.current ? 'cash.receiptCategory.reading' : 'cash.loading')}</p>
+    <p role="status">{t(requesting || uploadSuggestion.isFetching || lastReading.current ? 'cash.receiptCategory.reading' : 'cash.loading')}</p>
   </Section>
-  const reading = requesting || model.reading
-  const failure = saveFailure || requestFailure
+  const reading = requesting || uploadSuggestion.isFetching || model.reading
+  const failure = saveFailure || requestFailure || (!requestedManually && uploadSuggestion.isError
+    ? cashErrorKey(uploadSuggestion.error) : '')
   const canSuggest = Boolean(view && cashReceiptSuggestionDue(view))
   const canRetry = model.retry || requestFailure === 'unavailable'
   const { picker, suggestion } = model

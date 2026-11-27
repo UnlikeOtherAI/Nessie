@@ -19,7 +19,7 @@ const actionFields: Record<CashAction, string[]> = {
   createTemplate: ['templateKind', 'name', 'account', 'destination', 'description', 'amount', 'supplier', 'category'],
   editTemplate: ['templateKind', 'name', 'account', 'destination', 'description', 'amount', 'supplier', 'category'],
   archiveTemplate: [], supplier: ['name', 'reference'],
-  receipt: ['original', 'description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount'],
+  receipt: ['original', 'description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount', 'suggestCategory'],
   editReceipt: ['description', 'receiptNumber', 'supplier', 'date', 'currency', 'amount'],
   postReceipt: ['account', 'date'], voidReceipt: ['date', 'reason'],
   import: ['account', 'statement'], match: ['entry'],
@@ -84,6 +84,12 @@ export function cashFormModel(action: CashAction, values: CashValues, t: CashTex
     if (id === 'count') return values.endRule === 'count'
     return true
   }).map(id => {
+    if (id === 'suggestCategory') return {
+      id, label: t('cash.receiptCategory.suggest'), control: 'choice', required: false,
+      value: values[id] || 'no', hint: t('cash.receiptCategory.readNotice'),
+      options: [{ id: 'no', label: t('cash.receiptCategory.skipOnUpload') },
+        { id: 'yes', label: t('cash.receiptCategory.suggest') }],
+    }
     const options: FinanceOption[] = id === 'currency' ? FinanceCurrencySchema.options.map(c => ({ id: c, label: c }))
       : id === 'unit' ? ['day','week','month','year'].map(u => ({ id: u, label: t('cash.' + u) }))
       : id === 'category' ? context?.categories ?? []
