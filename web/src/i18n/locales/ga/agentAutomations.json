@@ -7,6 +7,7 @@
       "Leathanach gníomhaire → <strong>Spreagthaí</strong>: gach rud a dhúisíonn an gníomhaire seo, agus sceidil aon-uaire a bhfuil a n-am imithe cheana, liostaithe faoi <strong>Críochnaithe</strong>. <strong>Iarr … le haghaidh sceidil nua</strong> osclaíonn do chomhrá leis an ngníomhaire, ar féidir leis sceideal a shocrú leis féin; <strong>Cuir spreagadh leat féin</strong> osclaíonn an fhoirm le haghaidh aon chineál spreagtha.",
       "<strong>Admin</strong> → <strong>Uathoibriúcháin</strong> → <strong>Sceidil agus spreagthaí</strong>: gach spreagadh san fhoireann, le scagairí de réir gníomhaire, tionscadail, cineáil agus stádais.",
       "Do chomhrá <strong>Cúntóir Pearsanta</strong> → <strong>Spreagthaí</strong>: na spreagthaí a shocraíonn tú do do chúntóir féin. Ní fheiceann ach tusa iad.",
+      "I gcainéal, oscail <strong>Details</strong> → <strong>Automations</strong> chun a fheiceáil cad atá socraithe don chainéal.",
       "Socruithe colúin de chlár tionscadail, fillteán doiciméad agus socruithe ríomhphoist bosca poist tairiscint na spreagthaí a bhaineann leo: athrú ticéid, athrú doiciméid agus ríomhphost faighte."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Sceidealaigh ó chomhrá",
     "items": [
       "Iarr ar aon ghníomhaire rud a dhéanamh níos déanaí nó arís agus arís eile. Fiafraíonn sé do chrios ama mura bhfuil sé ar eolas aige.",
-      "Iarr air teachtaireacht bheacht a sheoladh ag am socraithe — meabhrúchán, nóta don fhoireann — agus sábhálfaidh sé an teachtaireacht sin focal ar fhocal.",
-      "Fiafraigh “cad atá sceidealaithe agat?” chun iad a liostáil, agus iarr air ceann a chealú chun é a stopadh. Tá siad le feiceáil faoina spreagthaí freisin."
+      "Le haghaidh meabhrúcháin nó nóta foirne, tabhair an téacs cruinn, an ceann scríbe, an t-am agus an crios ama. Mar shampla, iarr air “Seol do nuashonruithe le do thoil” a phostáil anseo gach Aoine ag 15:00 Europe/London. Faigheann gach duine i gcainéal comhroinnte an postáil chéanna ag an am céanna.",
+      "Fiafraigh “cad atá sceidealta agat?” chun an téacs sábháilte agus an chéad seachadadh eile a sheiceáil. Tá na sceidil le feiceáil faoi spreagthaí an ghníomhaire freisin. Chun foclaíocht teachtaireachta cruinne a athrú, iarr ar an ngníomhaire í a chealú agus an leagan nua a shábháil."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Ar chluaisín <strong>Spreagthaí</strong> an ghníomhaire taispeántar na spreagthaí beo i gcónaí, os cionn na gcríochnaithe. Tá liosta na gcríochnaithe leathanaithe; athraigh leathanaigh ag bun an liosta. In <strong>Uathoibriúcháin</strong>, taispeánann an scagaire <strong>Críochnaithe</strong> iad don fhoireann ar fad.",
       "<strong>Scrios spreagadh</strong> baintear go buan é. Ní féidir spreagadh a bhfuil rith déanta aige a scriosadh; cuir ar sos é ina ionad.",
       "Nuair a stopann sceideal leis féin, insíonn a leathanach cén fáth agus cad is féidir a dhéanamh. Tosaíonn <strong>Athúdaraigh</strong> arís é mar thusa, tar éis duit an chúis a dheisiú."
+    ]
+  },
+  "history": {
+    "title": "Seiceáil cén fáth ar rith nó nár rith spreagadh",
+    "steps": [
+      "Oscail an spreagadh de réir ainm. Maidir le sceideal nó eatramh, seiceáil <strong>Next run</strong>. Is féidir le spreagadh a bheith <strong>On</strong> fiú má theip ar a rith deireanach, mar sin seiceáil an toradh is déanaí freisin.",
+      "Faoi <strong>Recent deliveries</strong>, aimsigh am agus foinse na hiarrachta. Ciallaíonn <strong>Delivered</strong> gur thosaigh rith. Seiceáil stádas a rithe agus an comhrá ceann scríbe don toradh. Ciallaíonn <strong>Failed</strong> ar sheachadadh nach raibh an rith in ann tosú. D’fhéadfadh <strong>Skipped</strong> a chiallaíonn nach raibh aon rud le déanamh nó go raibh an rith roimhe fós ar siúl. Léigh an chúis in aice leis an toradh nuair a thaispeántar í.",
+      "Le haghaidh iarracht níos sine, úsáid <strong>Next page</strong> nó athraigh <strong>Items per page</strong>. Má theastaíonn aird ón spreagadh, lean na treoracha ar a leathanach sula mbaineann tú triail eile as."
+    ]
+  },
+  "subscriptions": {
+    "title": "Faigh nuashonruithe gníomhaire trí ríomhphost",
+    "steps": [
+      "Ar leathanach gníomhaire comhroinnte, oscail <strong>Access</strong> agus cuir <strong>Email me what it sends</strong> ar siúl. Tá an lasc ar fáil do ghníomhairí a bhfuil cead acu ríomhphost a sheoladh chuig síntiúsóirí.",
+      "Nuair a sheolann an gníomhaire nuashonrú chuig síntiúsóirí, tagann sé ó sheoladh ríomhphoist an ghníomhaire féin. Má úsáideann an nuashonrú ábhar nach féidir le gach síntiúsóir a léamh, iarrann an gníomhaire athbhreithniú sa chomhrá sula seolann sé é.",
+      "Fill ar <strong>Access</strong> agus múch an lasc chun do nuashonruithe a stopadh. Bainistíonn gach comhghleacaí a shíntiús féin."
     ]
   },
   "words": {

@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Cad chuige a bhfuil tionscadail",
     "text": [
-      "Coinníonn tionscadal píosa oibre amháin ón tús go dtí an deireadh: a chláir agus a thicéid, a dhoiciméid, a chomhráite agus a dhashboards. Oibríonn daoine agus gníomhairí ann taobh le taobh, agus feiceann gach duine a osclaíonn é an pictiúr céanna de cad atá déanta, cad atá déanach agus cé a bhfuil cad aige."
+      "Tugann tionscadal na cláir, ticéid, doiciméid, comhráite agus deaiseanna le chéile le haghaidh píosa oibre amháin."
     ]
   },
   "where": {
     "title": "Cá bhfaighear iad",
     "items": [
       "Liostálann <strong>Tionscadail</strong> sa phríomhnascleanúint na tionscadail i d’fhoireann. Leathnaigh ceann chun a <strong>Forbhreathnú</strong>, <strong>Cláir</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> agus <strong>Socruithe</strong> a bhaint amach.",
-      "Liostálann <strong>Brabhsáil gach tionscadal</strong>, faoin liosta, gach tionscadal in d’eagraíocht, lena n-áirítear iad nach bhfuil tú iontu.",
+      "Taispeánann <strong>Browse all projects</strong>, faoin liosta, tionscadail i d’fhoireann reatha, tionscadail phoiblí nach ndeachaigh tú isteach iontu san áireamh.",
       "Tosaíonn <strong>Tionscadal nua</strong>, faoin liosta, agus <strong>Cruthaigh nua</strong> → <strong>Tionscadal</strong> ceann nua araon.",
-      "Ar ghuthán, osclaíonn tionscadal a bhrú a chlár; tá na codanna eile sa liosta céanna."
+      "Ar ghuthán, úsáid an tionscadal leathnaithe in <strong>Projects</strong> chun a rannán a roghnú."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "An forbhreathnú",
     "text": [
-      "Is é <strong>Forbhreathnú</strong> leathanach tosaigh an tionscadail. Osclaíonn a thíleanna <strong>Cláir</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Cainéil</strong>, <strong>Daoine</strong> agus <strong>Socruithe</strong>, gach ceann acu le comhaireamh gearr: ticéid oscailte, cathain a athraíodh na doiciméid den chéad uair, cé mhéad cainéal agus duine atá ann.",
-      "Faoi na tíleanna, liostálann <strong>Do chuid oibre</strong> na ticéid oscailte a sannadh duitse, le cuntair do <strong>Déanach</strong>, <strong>Práinneach</strong>, <strong>Theip</strong> agus <strong>Ag fanacht le ceadú</strong>. Liostálann <strong>Doiciméid is déanaí</strong> an méid a scríobhadh nó a athraíodh is déanaí."
+      "Is é <strong>Overview</strong> leathanach tosaigh an tionscadail. Osclaíonn a tíleanna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> agus <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Poiblí nó cosanta",
     "items": [
-      "<strong>Poiblí</strong>: is féidir le duine ar bith san eagraíocht an tionscadal a aimsiú agus a oscailt.",
-      "<strong>Cosanta</strong>: ní féidir ach le baill agus riarthóirí é a oscailt. Feiceann daoine eile é le glas faoi <strong>Brabhsáil gach tionscadal</strong>, lena ainm, a thuairisc agus a bhaill, ionas go mbeidh a fhios acu cé a iarrfaidh siad."
+      "Tugann <strong>Public</strong> rochtain do dhaoine san fhoireann reatha ar an tionscadal, faoi réir ceadanna ar a ábhar.",
+      "Tugann <strong>Protected</strong> rochtain do bhaill an tionscadail agus d’úinéirí agus riarthóirí na heagraíochta san fhoireann reatha. Mura ndeachaigh tú isteach ann, úsáid <strong>Search</strong> chun an tionscadal a chuardach de réir ainm. Is féidir leis an toradh an t-ainm, an cur síos agus na baill a thaispeáint ionas go mbeidh a fhios agat cé a iarrfaidh tú."
     ],
     "after": [
       "Athraigh é in <strong>Socruithe</strong> → <strong>Ginearálta</strong> → <strong>Infheictheacht</strong>. Insíonn an leathanach cad a chiallaíonn an t-athrú chomh luath agus a dhéanann tú é."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, comhráite agus dashboards",
     "items": [
-      "Is é <strong>Docs</strong> spás doiciméad an tionscadail féin: nótaí, spreadsheets, comhaid agus fillteáin. Is féidir le duine ar bith a fhéadann an tionscadal a oscailt iad a léamh, agus is féidir le gníomhairí a oibríonn ar thicéid an tionscadail iad a úsáid.",
+      "Roghnaigh <strong>Docs</strong> faoin tionscadal sa bharra taoibh nó óna tíl <strong>Overview</strong> chun a nótaí, scarbhileoga, comhaid agus fillteáin a bhrabhsáil. Féach <documents>Doiciméid</documents> le haghaidh oibriú leo.",
       "Osclaíonn <strong>Cainéil</strong> ar an bhforbhreathnú an comhrá is gnóthaí sa tionscadal. Chun ceann a chur leis, téigh go <strong>Cainéil</strong> sa phríomhnascleanúint, oscail an roghchlár ar líne an tionscadail agus roghnaigh <strong>Cuir cainéal leis an tionscadal</strong>.",
       "Taispeánann <strong>Dashboards</strong> uimhreacha beo ó na seirbhísí a nascann an tionscadal. Tosaigh ceann ó <strong>Dashboard bán</strong>, nó déan cur síos ar an méid ba mhaith leat le <strong>Iarr ar Dhearthóir Dashboard</strong>; féach <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Ainm, cur síos agus pictiúr",
     "text": [
-      "Coinníonn <strong>Socruithe</strong> → <strong>Ginearálta</strong> <strong>Ainm</strong>, <strong>Cur síos</strong> agus <strong>Pictiúr an tionscadail</strong> an tionscadail: emoji nó grianghraf uaslódáilte. Sábháiltear athruithe de réir mar a dhéanann tú iad. Is féidir le gach duine san eagraíocht an t-ainm, an cur síos agus na baill a léamh, fiú i dtionscadal cosanta."
+      "Faoi <strong>Settings</strong> → <strong>General</strong>, athraigh <strong>Name</strong>, <strong>Description</strong> nó <strong>Project picture</strong> an tionscadail. Roghnaigh emoji nó uaslódáil pictiúr. Sábháiltear athruithe agus tú á ndéanamh."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Cas air <strong>Cuir leis an gcliathán/barra cluaisíní</strong>."
     ],
     "after": [
-      "Tá áit dá chuid féin ag an tionscadal anois i do chliathán, nó sa bharra cluaisíní ar ghuthán, lena phictiúr. Is leatsa amháin an aicearra: ní athraíonn sé nascleanúint aon duine eile, agus ní gá duit an tionscadal a athrú chun é a chur leis. Imíonn tionscadal atá cartlannaithe, nó nach féidir leat a oscailt a thuilleadh, as."
+      "Faigheann an tionscadal a iontráil féin i do bharra taoibh nó i mbarra cluaisíní an ghutháin. Múch an lasc chun é a bhaint, nó athordaigh é in <strong>Appearance</strong> → <strong>Sections</strong>. Ar ghuthán, seiceáil <strong>More</strong> má tá an barra cluaisíní lán.",
+      "Is féidir le duine ar bith atá in ann an tionscadal a oscailt a aicearra féin a shocrú. Titeann tionscadal cartlainne nó tionscadal a chailleann tú rochtain air as do nascleanúint."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Dialóg darb ainm Cartlannaigh tionscadal Spring menu launch? ag míniú gur féidir rud ar bith a bhrabhsáil fós ach nach féidir le duine ar bith é a athrú, le cnaipí Cealaigh agus Cartlannaigh an tionscadal.",
       "caption": "Cartlannú a choinníonn rud ar bith inléite."
     }
+  },
+  "activity": {
+    "title": "Aimsigh obair agus doiciméid le déanaí",
+    "items": [
+      "Oscail <strong>Overview</strong> agus féach faoi na tíleanna. Taispeánann <strong>Your work</strong> ticéid oscailte a sannadh duit. Mura bhfuil aon cheann agat, taispeánann an liosta ticéid <strong>To do</strong> má tá siad ann, ansin <strong>Open work</strong>.",
+      "Roghnaigh ticéad chun é a oscailt ar a chlár féin. Úsáid ainmneacha na gclár os cionn an liosta chun an chuid eile den obair a fheiceáil. Cuireann na comhaireamh <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> agus <strong>Awaiting approval</strong> bratach ar obair a dteastaíonn aird uaithi.",
+      "Taispeánann <strong>Latest documents</strong> na doiciméid is déanaí a athraíodh. Roghnaigh ceann chun é a oscailt, nó roghnaigh <strong>Docs</strong> chun fillteáin an tionscadail a bhrabhsáil."
+    ]
   }
 }

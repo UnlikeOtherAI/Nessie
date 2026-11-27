@@ -1,5 +1,5 @@
 {
-  "intro": "Nascann Nessie Computer ríomhaire a rialaíonn tú le Nessie. Suiteáil faoin gcuntas OS a bhfuil a chomhaid agus a chláir le húsáid aige.",
+  "intro": "Suiteáil Nessie Computer ar an meaisín a dhéanfaidh an obair, faoin gcuntas ar leis na fillteáin agus na cláir is mian leat a úsáid. Ceanglaíonn sé le d’fhoireann Nessie. Is socrú fiontraíochta ar leith é ardán Nessie féin a óstáil.",
   "downloads": "Íoslódálacha",
   "guide": "Suiteáil Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer do Windows",
-    "body": "Teastaíonn Windows 10 22H2 nó níos nuaí, x64. Oscail an MSI, ceadaigh an tsuiteáil agus oscail Nessie Computer ó Start. D’fhéadfadh an deilbhín a bheith i measc dheilbhíní folaithe an limistéir fógraí."
+    "body": "Teastaíonn Windows 10 22H2 nó níos déanaí, x64. Oscail an MSI agus seiceáil gurb é UnlikeOtherAI s.r.o. an foilsitheoir sula gceadaíonn tú é. Oscail Nessie Computer ó Start. D’fhéadfadh a dheil a bheith faoi dheilíní folaithe an limistéir fógraí."
   },
-  "linux": "Íoslódáil an pacáiste cuí Linux ón leathanach eisiúintí agus rith an t-ordú ón bhfillteán inar shábháil tú é.",
+  "linux": "Íoslódáil an pacáiste x64 agus rith an t-ordú ón bhfillteán inar shábháil tú é. Úsáideann socrú Linux an líne ordaithe.",
   "debianHeading": "Debian agus Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Teastaíonn systemd ó sheirbhísí cúlra Linux. Cuimsíonn na pacáistí an rith-am; suiteálann APT nó DNF Git agus tmux mar spleáchais.",
+  "linuxServices": "Úsáid an RPM x64 ar Fedora. Teastaíonn systemd ó sheirbhísí cúlra Linux. Áiríonn na pacáistí an runtime, agus suiteálann APT nó DNF Git agus tmux.",
   "cli": "Tar éis na suiteála, oscail teirminéal nua agus seiceáil an t-ordú.",
   "pair": {
     "heading": "Nasc foireann",
-    "intro": "Úsáid an cód san aip chun an ríomhaire a chur leis an bhfoireann atá uait in Nessie. Seiceáil na ceadanna sula dtosaíonn na gníomhairí ag obair. Le haghaidh freastalaí fiontair le seoladh saincheaptha, cóipeáil an seoladh faoi Riarachán › Ríomhairí.",
-    "permissions": "Féadfaidh foireann nua aipeanna ó UnlikeOtherAI, Claude Code, Codex agus T3 Code a reáchtáil; fiafraíonn aon chlár eile díot ar an ríomhaire ar dtús, áit a bhfreagraíonn tú Ceadaigh uair amháin, Ceadaigh i gcónaí nó Ná ceadaigh. Is féidir gach aip áitiúil a shuiteáiltear ar an ríomhaire a úsáid mura gcasann tú as é. Ní socraítear fillteáin, cláir, suíomhanna gréasáin agus aipeanna áitiúla ach ar an ríomhaire seo, faoi Rochtain, agus ní féidir le Nessie iad a athrú. Cinneann Nessie cé na daoine agus na gníomhairí san fhoireann a fhéadfaidh é a úsáid. Tagann athruithe i bhfeidhm láithreach, gan atosú.",
+    "intro": "Sínigh isteach in Nessie agus roghnaigh an fhoireann is mian leat a cheangal. Má óstaíonn d’eagraíocht Nessie, oscail <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong> le haghaidh seoladh a fhreastalaí.",
+    "permissions": "In Nessie Computer, roghnaigh an fhoireann agus oscail <strong>Access</strong>. Cuir na fillteáin a theastaíonn ó ghníomhairí faoi <strong>Folders</strong> leis. Faoi <strong>Programs</strong>, úsáid <strong>Only these programs</strong> chun teorainn a chur leis na cláir a ritheann mar do chuntas. Déan athbhreithniú ar <strong>Websites</strong> agus <strong>Local apps</strong> don fhoireann sin freisin. Ar an líne ordaithe, úsáid na horduithe rochtana thíos. In Nessie, úsáid cluaisíní <strong>People</strong> agus <strong>Agents</strong> an ríomhaire chun cinneadh cé atá in ann é a úsáid.",
     "next": "Ansin, tabhair obair dó: taispeánann <development>Forbairt</development> conas gníomhaire a ligean an ríomhaire a úsáid, ticéid a sheoladh chuige agus a seisiúin chódaithe a fhreagairt. Chun gníomhairí a rith ar Codex, Claude Code nó samhail a óstálann tú ansiúd, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
-    "recovery": "Má chuireann tú an fhoireann chéanna leis arís, coinnítear a nasc agus a ceadanna reatha. Críochnaítear an cealú go huathoibríoch nuair a fhilleann an nasc. Ar Windows, aimsítear Claude Code agus Codex atá suiteáilte trí npm go huathoibríoch."
+    "steps": [
+      "Ar Mac nó Windows, oscail Nessie Computer agus roghnaigh <strong>Add another team</strong>. Cóipeáil an cód ocht ndigit. Maidir le freastalaí na heagraíochta féin, roghnaigh <strong>Own Nessie server</strong> agus cuir a sheoladh isteach ar dtús. Ar Linux, rith an t-ordú thíos.",
+      "In Nessie, téigh chuig <strong>Admin</strong> › <strong>Computers</strong> agus roghnaigh <strong>Add a computer</strong>, nó roghnaigh <strong>Open Nessie to finish</strong> sa dialóg péireála.",
+      "Cuir an cód isteach agus roghnaigh <strong>Continue</strong>. Seiceáil ainm an ríomhaire agus an fhoireann roghnaithe, ansin roghnaigh <strong>Connect</strong>. Oibríonn an cód uair amháin agus téann sé in éag tar éis deich nóiméad. Má théann sé in éag, roghnaigh <strong>Get a new code</strong> in Nessie Computer.",
+      "Coinnigh Nessie Computer oscailte agus an meaisín múscailte fad a thástálann Nessie an ceangal. Nuair a fheiceann tú <strong>Computer connected</strong>, déan athbhreithniú ar na fillteáin agus na cláir a thaispeántar."
+    ],
+    "desktop": "In Nessie Desktop ar Windows nó Linux, má thairgeann an cluaisín suiteála <strong>Connect this computer</strong>, roghnaigh é chun an meaisín atá á úsáid agat a cheangal."
   },
-  "startupHeading": "Tosú, stádas agus nuashonruithe"
+  "startupHeading": "Tosú, stádas agus nuashonruithe",
+  "reconnect": {
+    "title": "Cuir ríomhaire ar ais ar líne",
+    "text": [
+      "Oscail <computers>Computers</computers> in Nessie agus roghnaigh an meaisín. Seiceáil a stádas agus cathain a chonacthas an uair dheireanach é."
+    ],
+    "terms": [
+      {
+        "term": "As líne",
+        "meaning": "Múscail an ríomhaire, seiceáil a cheangal líonra agus oscail Nessie Computer. Roghnaigh an fhoireann lena mbaineann. Má deir sé <strong>Paused</strong>, roghnaigh <strong>Resume</strong>. Má iarrann Nessie Computer ort <strong>Connect again</strong>, lean an leid sin. Ar Linux úsáid <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Múchta",
+        "meaning": "In Nessie, oscail <strong>Turn off or remove</strong> agus roghnaigh <strong>Turn on</strong>. Má cuireadh an ríomhaire ar sos go háitiúil, atosaigh é ar an meaisín."
+      },
+      {
+        "term": "Dícheangailte",
+        "meaning": "Péireáil an meaisín arís. Ní féidir an ceangal roimhe seo ná a cheadanna a atosú."
+      },
+      {
+        "term": "Fadhb",
+        "meaning": "Oscail Nessie Computer ar an meaisín lena mbaineann agus léigh an teachtaireacht don fhoireann sin. Má theip ar athrú socruithe áitiúla, úsáid <strong>Try again</strong> nuair a iarrtar ort."
+      }
+    ],
+    "after": [
+      "Má chuireann tú foireann atá ceangailte cheana leis, osclaíonn Nessie Computer an ceangal atá ann agus coinníonn sé a cheadanna. Má chealaíonn tú péireáil agus tú as líne, is féidir leat an dialóg a dhúnadh. Críochnaíonn cealú nuair a fhilleann an ceangal."
+    ]
+  },
+  "startup": "Ar Mac agus Windows, úsáid <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong> más mian leat go dtosódh sé agus tú ag síniú isteach. Atosaíonn <strong>Restart a team if it stops</strong> ceangal a cuireadh isteach air. Fanann foireann a chuireann tú ar sos ar sos go dtí go n-atosóidh tú í."
 }

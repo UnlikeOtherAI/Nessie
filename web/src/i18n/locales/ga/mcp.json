@@ -11,6 +11,23 @@
       "<strong>Isteach.</strong> Is <em>freastalaí</em> MCP é Nessie freisin. Is féidir le gníomhaire a reáchtáiltear áit eile — Claude Code nó Codex ar ríomhaire forbróra — glaoch isteach ar do chláir agus do dhoiciméid. Is é <code>POST /mcp</code> an críochphointe sin, lasmuigh de <code>/api</code> d’aon ghnó, ionas nach mbeidh an dá bhrí chontrártha ina gcuid cosáin ach céim amháin óna chéile."
     ]
   },
+  "connectService": {
+    "title": "Ceangail seirbhís in Apps",
+    "steps": [
+      "Oscail <strong>Apps › Public store</strong> agus cuardaigh an tseirbhís. Má sholáthair soláthraí a bhfuil muinín agat as seoladh MCP cianda, roghnaigh <strong>Add a custom app</strong>, greamaigh an URL HTTPS in <strong>App address</strong> agus roghnaigh <strong>Add app</strong>.",
+      "Ar liostú na haipe, roghnaigh <strong>Connect for you</strong> chun í a úsáid i do chomhráite féin. Má thairgeann an aip <strong>Connect for a project or channel</strong>, roghnaigh é chun ceangal don tionscadal nó don chainéal sin a shocrú.",
+      "Déan athbhreithniú ar an gceangal agus críochnaigh síniú isteach an tsoláthraí. Má iarrann an aip eochair, roghnaigh <strong>Add the key</strong> agus cuir isteach í in <strong>API key or token</strong>. Stórálann Nessie í criptithe agus ní thaispeánann sé arís í.",
+      "Maidir le ceangal tionscadail nó cainéil, úsáid <strong>Agents with access</strong> chun na gníomhairí is féidir é a úsáid a roghnú."
+    ]
+  },
+  "reconnectService": {
+    "title": "Deisigh nó dícheangail seirbhís",
+    "items": [
+      "Má cuireadh bac ar fhuinneog an tsoláthraí, roghnaigh <strong>Open sign-in ↗</strong> sa dialóg ceangail. Sínigh isteach leis an gcuntas a bhí beartaithe agat a cheangal.",
+      "Má deir an ceangal <strong>Needs reconnecting</strong>, oscail é ar leathanach na haipe agus roghnaigh <strong>Reconnect</strong>. Críochnaigh síniú isteach an tsoláthraí nó tabhair eochair nua má iarrtar ort.",
+      "Chun úsáid an chuntais amach anseo tríd an aip a stopadh, oscail an ceangal agus roghnaigh <strong>Disconnect</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Freastalaí MCP a nascadh le Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "Is é an <strong>iontráil catalóige</strong> sainmhíniú freastalaí — a ainm, a iompar, conas a fhíordheimhníonn sé. Scríobhtar uair amháin é agus is féidir é a roinnt.",
         "Is é <strong>cás</strong> an iontráil sin suiteáilte ag scóip amháin, leis na dintiúir a bhaineann amach chuige. Má shuiteálann tú an iontráil chéanna do dhá fhoireann dhifriúla, is dhá chás a bheidh ann."
       ],
-      "appStore": "Ní théann formhór na ndaoine i ngleic le ceachtar acu go díreach. Is é an doras sa riarachán ná stór na n-aipeanna ag <code>/admin/apps</code>: brabhsálann sé an catalóg chéanna gan na sonraí naisc a thaispeáint, agus cruthaíonn <code>Nasc</code> ar liosta cás. Úsáideann oibreoirí a theastaíonn uathu na rudaí amha <code>/api/mcp/catalog</code> agus <code>/api/mcp/instances</code>.",
+      "appStore": "Oscail <strong>Apps</strong> chun liostú a aimsiú agus a cheangail a bhainistiú. Is féidir le hoibreoirí na hiontrálacha agus na cásanna bunúsacha a léamh ag <code>/api/mcp/catalog</code> agus <code>/api/mcp/instances</code>.",
       "discovery": "Mura bhfuil freastalaí sa chatalóg fós, glacann <code>POST /api/mcp/discover</code> URL agus léann sé ar ais cad a deir an freastalaí faoi féin, agus tarraingíonn <code>POST /api/mcp/library/import</code> iontráil ó leabharlann phoiblí na bhfreastalaí. Is féidir nasc an chéad uair a chruthú go díreach ó URL freisin le <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "Tagann <strong>geataí polasaí</strong> ó rialacha polasaí ar an bpéire <code>tool</code>/<code>invoke</code>. Is féidir le riail a cheadaíonn glao <code>requiresApproval</code> a iompar, agus gan ceadú fíoraithe filleann an mheasúnú <code>APPROVAL_REQUIRED</code> in ionad rith. Déantar rialacha a mheasúnú diúltú ar dtús agus iad ordaithe de réir scóipe."
       ],
       "gap": "Cé an scáileán riarachán a scríobhann riail polasaí <code>requiresApproval</code> d’uirlis — tá an tsamhail sonraí agus an fhorfheidhmiú araon ann, ach ní fhéadfaimid an scáileán a scríobhann a leithéid de riail a dhearbhú."
-    }
-  },
-  "inbound": {
-    "heading": "Gníomhaire seachtrach a nascadh le Nessie",
-    "intro": "An treo eile. Ritheann Nessie freastalaí MCP dá chuid féin ag <code>POST /mcp</code>, thar HTTP sruthaithe, agus tá sé doshonraithe: iompraíonn gach glao a dintiúr féin agus réitíonn sé a ghníomhaí féin, mar sin ní bhfuil seisiún ann le ceangal cliant le hath-chóip amháin. Is féidir le ChatGPT, Claude, Claude Code, Codex nó gníomhaire ar ríomhaire duine éigin oibriú ar do chláir, do dhoiciméid agus do chustaiméirí laistigh den uirlis ar bith a úsáideann an duine sin cheana. Is é an céim ar chéim do gach aip <connect>Nasc ChatGPT, Claude agus aipeanna AI eile</connect>.",
-    "credential": {
-      "heading": "Cad é dintiúr péireáilte i ndáiríre",
-      "intro": "Is é seo an chuid a chaithfidh a bheith ceart, mar is é an tsamhail mheabhrach is soiléire — eochair API le ceadanna ceangailte léi — an tsamhail mhícheart.",
-      "notIdentity": "<strong>Ní féiniúlacht riamh é dintiúr péireáilte.</strong> Ainmníonn sé duine, agus ritheann gach glao uirlise mar an duine sin, i gcoinne na bhfeidhmeanna seirbhíse céanna a ghlaonn na bealaí HTTP orthu. Mar sin ní féidir le gníomhaire rud ar bith a bhaint amach nach bhféadfadh an duine a thug ar iasacht é a bhaint amach trí chliceáil. Ní chúngaíonn scóipeanna an raon sin ach riamh; níl aon scóip ann a leathnaíonn é.",
-      "liveness": "Léitear beocht arís ar gach glao aonair, ní bhíonn muinín as an gcomhartha: cúlghairm, dul in éag, leagan comhartha an úsáideora, a ballraíocht eagraíochta agus a ról reatha. Léirítear díbhoilsiú, díghníomhachtú nó “sínigh amach mé i ngach áit” ar ghlao ar a chéad dul síos an ghníomhaire arís, in ionad ag dul in éag an dintiúir.",
-      "token": "Tá an comhartha doshéanta, réimíreach <code>nag1_</code>, stóráilte mar hais SHA-256 amháin. Maireann nasc a athnuaitear go dtí go gcúlghairtear é nó go bhfuil sé 90 lá gan úsáid; maireann nasc nach athnuaitear go dtí go n-éagann logáil isteach an fhormheastóra. Diúltaítear dó le <code>403</code> ar leith ar aon bhealach seachas críochphointe MCP — ní toradh rathúil páirtiúil é a chur i láthair in áit eile, rud a chosnaíonn “thug mé mo chláir do ghníomhaire” ó bheith ina “thug mé mo chuntas dó”."
-    },
-    "connect": {
-      "heading": "Dhá bhealach chun nascadh",
-      "browser": "Úsáideann aip ar féidir léi brabhsálaí a oscailt — ChatGPT, Claude, Claude Code, Codex — próifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliant dinimiciúil ag <code>POST /mcp/oauth/register</code>, comharthaí athnuachana agus léirithe acmhainne. Seolann an aip an duine chuig <code>/settings/security</code>, roghnaíonn siadsan cad is féidir leis a dhéanamh agus cé dá bhfoirne a shroicheann sé, agus filleann an brabhsálaí ar an aip le cód. Maireann a chomhartha rochtana uair an chloig, agus ní úsáidtear gach comhartha athnuachana ach uair amháin; maireann an nasc go dtí go gcúlghairfear é nó go bhfuil sé 90 lá gan úsáid.",
-      "device": "Ní rialaíonn gníomhaire líne ordaithe brabhsálaí agus ní féidir leis URL glaonna ar ais a óstáil, mar sin péireálann sé leis an deonú údaraithe gléis (RFC 8628) ina ionad.",
-      "steps": [
-        "Glaonn an gníomhaire <code>POST /mcp/auth/device</code> le <code>clientName</code> agus na <code>scopes</code> a theastaíonn uaidh. Faigheann sé <code>device_code</code>, <code>user_code</code> gearr, <code>verification_uri</code> agus <code>verification_uri_complete</code> leis an gcód cheana sa chuardach, chomh maith leis an <code>interval</code> vótála agus <code>expires_in</code>. Priontálann sé an URI.",
-        "Osclaíonn duine an URI sin agus é logáilte isteach, ag <code>/settings/security</code>. Feiceann siad cén gníomhaire atá ag iarraidh, cé a chuntas a oibreodh sé mar, go dtí cathain, agus go díreach cad a bheidh sé in ann a dhéanamh — agus roghnaíonn siad <strong>Ceadaigh</strong> nó <strong>Ná ceadaigh</strong>.",
-        "Vótálann an gníomhaire <code>POST /mcp/auth/token</code> leis an <code>deviceCode</code>, ag urramú <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> agus <code>access_denied</code>. Ar an rath faigheann sé <code>{ access_token, token_type, scope, expires_at }</code>. Faigheann gníomhaire a thosaigh le <code>\"refresh\": true</code> <code>refresh_token</code> agus <code>expires_in</code> freisin, athnuaíonn sé ag an gcéanna críochphointe, agus coinníonn sé a nasc fad a úsáidtear é."
-      ],
-      "humanStep": "Ar aon chuma tá céim dhaonna ann, mar tagann an dintiúr le cearta duine, mar sin caithfidh duine a roghnú iad a thabhairt ar iasacht. Ní chruthaíonn rud ar bith anseo rochtain as nialas. Is féidir nascadh a chasadh as go hiomlán d’eagraíocht ar fad ag <code>/admin/security?tab=programs</code>, agus seiceáiltear an freagra sin nuair a cheadaíonn duine nasc, ní nuair a thosaíonn gníomhaire ar cheann."
-    },
-    "discovery": {
-      "heading": "Aimsiú",
-      "chain": "Freagraíonn <code>POST /mcp</code> neamhfhíordheimhnithe le <code>401</code> agus ceannlíne <code>WWW-Authenticate</code> ag tagairt do <code>/.well-known/oauth-protected-resource</code> (RFC 9728), a ainmníonn an bunús seo mar an fhreastalaí údaraithe; ainmníonn a meiteashonraí ag <code>/.well-known/oauth-authorization-server</code> (RFC 8414) na críochphointí clárúcháin, údaraithe, comhartha agus cúlghairme. Is é an slabhra sin gach a theastaíonn ó chliant nuair a bhíonn an seoladh aige. Chun seoladh a aimsiú ó fhearann, léann gníomhaire <code>/.well-known/ai-catalog.json</code>, a ainmníonn an Server Card ag <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Liostaítear críochphointí an deonaithe ghléis sa doiciméad acmhainne cosanta faoi <code>x-nessie-device-authorization</code>.",
-      "alias": "Is féidir le imlonnú freagairt ag dara seoladh níos giorra freisin: seoltar <code>https://nessie.works/mcp</code> de Nessie Cloud chuig an API trí sheachfhreastalaí, agus tugtar an seoladh sin ar ais mar an acmhainn do chliant a tháinig ar an mbealach sin, agus fanann an logáil isteach ag an API. Ní leor atreorú, mar diúltaíonn cliant do mheiteashonraí a ainmníonn seoladh ar bith ach an ceann a tugadh dó. Liostálann an t-oibreoir na bunúis seo i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Scóipeanna agus uirlisí",
-      "intro": "Cuir foireann leis faoi Socruithe → Slándáil → Nessie MCP. Cuimsíonn Mo chuid foirne ar fad foirne a rachaidh tú isteach iontu níos déanaí. Liostaíonn <code>nessie_team_list</code> na foirne agus tugann <code>nessie_team_target</code> seoladh agus <code>teamId</code> na foirne roghnaithe duit.",
-      "scopeHeader": "Scóip",
-      "reachesHeader": "Sroicheann",
-      "rows": {
-        "boardsRead": "Tionscadail, clár agus ticéid, lena dtuairimí, comhaid, lipéid, cineálacha agus liostaí seiceála",
-        "boardsWrite": "Ticéid a chruthú, a chur in eagar agus a bhogadh, agus gach rud orthu. Is féidir ticéad Nessie a scriosadh go buan freisin.",
-        "documentsRead": "Spásanna eolais, doiciméid agus spreadsheets. Iarr táblaí tionscadail nó raon ceall i scarbhileog.",
-        "documentsWrite": "Iad a dhréachtú agus a chur in eagar, agus iarraidh ar cheann a fhoilsiú",
-        "clientsRead": "Bosca isteach na gcustaiméirí, teagmhálaithe, liostaí teagmhálaithe, nuachlitreacha agus foirmeacha teagmhála",
-        "clientsWrite": "Nótaí, comhráite a ghlacadh, a shannadh agus a dhúnadh, liostaí teagmhálaithe, agus nuachlitreacha a ullmhú",
-        "clientsSend": "Rud ar bith a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chliceáiltear riamh é mura gcliceálann an duine é",
-        "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú. Ní chliceáiltear riamh é mura gcliceálann an duine é",
-        "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
-        "agentsWrite": "Gníomhairí a chruthú, a dtreoracha agus a leibhéal samhla a athrú, agus fo-ghníomhairí a thabhairt dóibh. Ní chliceáiltear riamh é mura gcliceálann an duine é",
-        "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
-        "calendarWrite": "Do uaireanta oibre, am saoire agus cad a fheiceann d'fhoireann de do fhéilire, agus cruinniú a sceidealú ar do fhéilire, rud a sheolann cuireadh chuig a haíonna. Ní chliceáiltear riamh é mura gcliceálann an duine é"
-      },
-      "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
-      "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."
-    },
-    "publishing": {
-      "heading": "Is ceadú é doiciméad a fhoilsiú, ní scóip riamh",
-      "rule": "Dréachtaíonn gníomhairí; foilsíonn duine. Cuirtear an riail sin i bhfeidhm ar ghníomhairí Nessie féin trí ghníomhaí gníomhaire a dhiúltú go hiomlán — ach feictear dintiúr péireáilte mar <em>duine</em>, mar sin ní féidir leis an diúltú sin é a ghabháil. Caithfidh an geata a bheith áit eile.",
-      "approval": "Mar sin ní fhoilsíonn <code>nessie_doc_publish</code>. Osclaíonn sé ceadú <code>knowledge.page.publish</code> — an ceann céanna a osclaíonn gníomhaire Nessie — agus cuireann sé ar ais <code>{ status: \"awaiting_approval\", approvalId }</code>. Nuair a vótáiltear, cuireann sé an iarratas céanna ar ais in ionad ceann eile a oscailt. Déantar an cinneadh ar an mbealach a dhéantar gach cinneadh foilsithe eile in Nessie: ag duine, faoin doiciméad sin, ag an nóiméad a bhfuil sé ann.",
-      "noScope": "<strong>Níl scóip foilsithe ann d’aon ghnó.</strong> Bhí ceann ann — tic ag an bpéireáil ag rá go bhféadfadh an gníomhaire seo foilsiú — agus cuireadh as feidhm é. Chinn sé, uair amháin agus ar feadh nócha lá, ceist a fhiafraíonn an táirge in aon áit eile in aghaidh an doiciméid, agus chinn sé roimh go raibh an doiciméad ann, mar sin ní raibh a fhios ag an duine a rinne an tic cad a bhí siad ag aontú le foilsiú. Teastaíonn <code>documents_write</code> ó <code>nessie_doc_publish</code>, mar nach saor é iarraidh — léann sé an leathanach agus cuireann sé cinneadh os comhair duine — ach ní dheonaíonn an scóip sin rud ar bith maidir le foilsiú.",
-      "identities": "Taifeadtar dhá fhéiniúlacht ar an iarraidh, agus tá an difríocht ríthábhachtach. Is é an <strong>iarrthóir an dintiúr</strong>, ní an duine a ngníomhaíonn sé mar. Is é an <strong>ceadaitheoir riachtanach an duine sin</strong>, agus ní féidir ach leosan freagairt. Dá ngairfeadh an iarraidh an duine mar a iarrthóir, dhícháileodh an riail a chuireann cosc ar dhuine ar bith a iarraidh féin a cheadú an t-aon duine a bhfuil cead aige cinneadh a dhéanamh."
-    },
-    "revoking": {
-      "heading": "Feiceáil agus cúlghairm rud atá péireáilte",
-      "list": "Liostaítear gníomhairí péireáilte duine ag <code>/settings/security</code>, le lipéad agus rialú cúlghairme do gach ceann. Feiceann úinéir nó riarthóir eagraíochta gach dintiúr san eagraíocht ag <code>/admin/security?tab=programs</code> — cad a thugtar air, cad is féidir leis a dhéanamh, an bhfuil sé beo, agus cuntas cé acu a fhaigheann sé ar iasacht — agus is féidir leo aon cheann a chúlghairm. Fanann liosta pearsanta féin-amháin: is liosta de bhunúis ghníomhacha é liosta dintiúr beo, ní léamh ginearálta.",
-      "audit": "Tugtar cuntas ar scríbhinní a dhéantar trí dhintiúr don duine a fuair iasacht air agus iompraíonn siad aitheantas an dintiúir i meiteashonraí an iniúchta, ionas gur féidir leis an log eagar duine a aithint ó cheann a rinne a ghníomhaire dó."
-    },
-    "gaps": {
-      "heading": "Cad nach bhfuil ar fáil fós",
-      "intro": "Go soiléir, mar is iondúil go mbíonn an bhearna idir cumais phrótacail agus cumais freastalaí áirithe ina bhfuil an doiciméadú bréagach:",
-      "items": [
-        "Níl comhrá, cainéil, rití agus bainistíocht gníomhaire nochtaithe thar MCP.",
-        "Ullmhaíonn clár nuachlitir agus seolann duine é: ní sheolann, ní sceidealaíonn agus ní scriosann rud ar bith feachtas, agus scríobhtar an ríomhphost féin sa dearthóir.",
-        "Fanann teagmhálaithe a nascadh agus a chumasctha, athruithe scéimre CRM, iompórtálacha agus socrú cainéal le duine sa bhrabhsálaí.",
-        "Is socrú ar leibhéal na heagraíochta é lasc an nasctha. Ní féidir le foireann ná duine ar leith sáruithe ar leibhéal foirne nó pearsanta a shocrú faoi láthair."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "Oscail Stripe sna haipeanna agus cuir eochair shrianta leis. Chun ceann a chruthú in Stripe, oscail <strong>Developers → API keys → Create secret key</strong>, roghnaigh <strong>Sharing with a third-party service</strong> agus socraigh a cheadanna. Iarrann Nessie ort gach athrú a cheadú, aisíocaíochtaí san áireamh. Ní féidir le Nessie ach léamh a dhéanamh le heochair bheo, mar sin úsáid eochair ón timpeallacht tástála le haghaidh athruithe."
+    }
+  },
+  "inbound": {
+    "heading": "Gníomhaire seachtrach a nascadh le Nessie",
+    "intro": "An treo eile. Ritheann Nessie freastalaí MCP dá chuid féin ag <code>POST /mcp</code>, thar HTTP sruthaithe, agus tá sé doshonraithe: iompraíonn gach glao a dintiúr féin agus réitíonn sé a ghníomhaí féin, mar sin ní bhfuil seisiún ann le ceangal cliant le hath-chóip amháin. Is féidir le ChatGPT, Claude, Claude Code, Codex nó gníomhaire ar ríomhaire duine éigin oibriú ar do chláir, do dhoiciméid agus do chustaiméirí laistigh den uirlis ar bith a úsáideann an duine sin cheana. Is é an céim ar chéim do gach aip <connect>Nasc ChatGPT, Claude agus aipeanna AI eile</connect>.",
+    "credential": {
+      "heading": "Cad é dintiúr péireáilte i ndáiríre",
+      "intro": "Is é seo an chuid a chaithfidh a bheith ceart, mar is é an tsamhail mheabhrach is soiléire — eochair API le ceadanna ceangailte léi — an tsamhail mhícheart.",
+      "notIdentity": "<strong>Ní féiniúlacht riamh é dintiúr péireáilte.</strong> Ainmníonn sé duine, agus ritheann gach glao uirlise mar an duine sin, i gcoinne na bhfeidhmeanna seirbhíse céanna a ghlaonn na bealaí HTTP orthu. Mar sin ní féidir le gníomhaire rud ar bith a bhaint amach nach bhféadfadh an duine a thug ar iasacht é a bhaint amach trí chliceáil. Ní chúngaíonn scóipeanna an raon sin ach riamh; níl aon scóip ann a leathnaíonn é.",
+      "liveness": "Léitear beocht arís ar gach glao aonair, ní bhíonn muinín as an gcomhartha: cúlghairm, dul in éag, leagan comhartha an úsáideora, a ballraíocht eagraíochta agus a ról reatha. Léirítear díbhoilsiú, díghníomhachtú nó “sínigh amach mé i ngach áit” ar ghlao ar a chéad dul síos an ghníomhaire arís, in ionad ag dul in éag an dintiúir.",
+      "token": "Tá an comhartha doshéanta, réimíreach <code>nag1_</code>, stóráilte mar hais SHA-256 amháin. Maireann nasc a athnuaitear go dtí go gcúlghairtear é nó go bhfuil sé 90 lá gan úsáid; maireann nasc nach athnuaitear go dtí go n-éagann logáil isteach an fhormheastóra. Diúltaítear dó le <code>403</code> ar leith ar aon bhealach seachas críochphointe MCP — ní toradh rathúil páirtiúil é a chur i láthair in áit eile, rud a chosnaíonn “thug mé mo chláir do ghníomhaire” ó bheith ina “thug mé mo chuntas dó”."
+    },
+    "connect": {
+      "heading": "Dhá bhealach chun nascadh",
+      "browser": "Úsáideann aip ar féidir léi brabhsálaí a oscailt — ChatGPT, Claude, Claude Code, Codex — próifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliant dinimiciúil ag <code>POST /mcp/oauth/register</code>, comharthaí athnuachana agus léirithe acmhainne. Seolann an aip an duine chuig <code>/settings/security</code>, roghnaíonn siadsan cad is féidir leis a dhéanamh agus cé dá bhfoirne a shroicheann sé, agus filleann an brabhsálaí ar an aip le cód. Maireann a chomhartha rochtana uair an chloig, agus ní úsáidtear gach comhartha athnuachana ach uair amháin; maireann an nasc go dtí go gcúlghairfear é nó go bhfuil sé 90 lá gan úsáid.",
+      "device": "Ní rialaíonn gníomhaire líne ordaithe brabhsálaí agus ní féidir leis URL glaonna ar ais a óstáil, mar sin péireálann sé leis an deonú údaraithe gléis (RFC 8628) ina ionad.",
+      "steps": [
+        "Glaonn an gníomhaire <code>POST /mcp/auth/device</code> le <code>clientName</code> agus na <code>scopes</code> a theastaíonn uaidh. Faigheann sé <code>device_code</code>, <code>user_code</code> gearr, <code>verification_uri</code> agus <code>verification_uri_complete</code> leis an gcód cheana sa chuardach, chomh maith leis an <code>interval</code> vótála agus <code>expires_in</code>. Priontálann sé an URI.",
+        "Osclaíonn duine an URI sin agus é logáilte isteach, ag <code>/settings/security</code>. Feiceann siad cén gníomhaire atá ag iarraidh, cé a chuntas a oibreodh sé mar, go dtí cathain, agus go díreach cad a bheidh sé in ann a dhéanamh — agus roghnaíonn siad <strong>Ceadaigh</strong> nó <strong>Ná ceadaigh</strong>.",
+        "Vótálann an gníomhaire <code>POST /mcp/auth/token</code> leis an <code>deviceCode</code>, ag urramú <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> agus <code>access_denied</code>. Ar an rath faigheann sé <code>{ access_token, token_type, scope, expires_at }</code>. Faigheann gníomhaire a thosaigh le <code>\"refresh\": true</code> <code>refresh_token</code> agus <code>expires_in</code> freisin, athnuaíonn sé ag an gcéanna críochphointe, agus coinníonn sé a nasc fad a úsáidtear é."
+      ],
+      "humanStep": "Ar aon chuma tá céim dhaonna ann, mar tagann an dintiúr le cearta duine, mar sin caithfidh duine a roghnú iad a thabhairt ar iasacht. Ní chruthaíonn rud ar bith anseo rochtain as nialas. Is féidir nascadh a chasadh as go hiomlán d’eagraíocht ar fad ag <code>/admin/security?tab=programs</code>, agus seiceáiltear an freagra sin nuair a cheadaíonn duine nasc, ní nuair a thosaíonn gníomhaire ar cheann."
+    },
+    "discovery": {
+      "heading": "Aimsiú",
+      "chain": "Freagraíonn <code>POST /mcp</code> neamhfhíordheimhnithe le <code>401</code> agus ceannlíne <code>WWW-Authenticate</code> ag tagairt do <code>/.well-known/oauth-protected-resource</code> (RFC 9728), a ainmníonn an bunús seo mar an fhreastalaí údaraithe; ainmníonn a meiteashonraí ag <code>/.well-known/oauth-authorization-server</code> (RFC 8414) na críochphointí clárúcháin, údaraithe, comhartha agus cúlghairme. Is é an slabhra sin gach a theastaíonn ó chliant nuair a bhíonn an seoladh aige. Chun seoladh a aimsiú ó fhearann, léann gníomhaire <code>/.well-known/ai-catalog.json</code>, a ainmníonn an Server Card ag <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Liostaítear críochphointí an deonaithe ghléis sa doiciméad acmhainne cosanta faoi <code>x-nessie-device-authorization</code>.",
+      "alias": "Is féidir le imlonnú freagairt ag dara seoladh níos giorra freisin: seoltar <code>https://nessie.works/mcp</code> de Nessie Cloud chuig an API trí sheachfhreastalaí, agus tugtar an seoladh sin ar ais mar an acmhainn do chliant a tháinig ar an mbealach sin, agus fanann an logáil isteach ag an API. Ní leor atreorú, mar diúltaíonn cliant do mheiteashonraí a ainmníonn seoladh ar bith ach an ceann a tugadh dó. Liostálann an t-oibreoir na bunúis seo i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Scóipeanna agus uirlisí",
+      "intro": "Úsáid <strong>Your settings › Security › Nessie MCP</strong> chun rochtain cláir a athbhreithniú agus d’fhoireann reatha a chur leis. Áiríonn <strong>All my teams</strong> foirne a nglacann tú leo níos déanaí. Úsáid <code>nessie_team_list</code> chun foirne nasctha a fheiceáil agus <code>nessie_team_target</code> chun foireann a chuardach.",
+      "scopeHeader": "Scóip",
+      "reachesHeader": "Sroicheann",
+      "rows": {
+        "boardsRead": "Tionscadail, clár agus ticéid, lena dtuairimí, comhaid, lipéid, cineálacha agus liostaí seiceála",
+        "boardsWrite": "Ticéid a chruthú, a chur in eagar agus a bhogadh, agus gach rud orthu. Is féidir ticéad Nessie a scriosadh go buan freisin.",
+        "documentsRead": "Spásanna eolais, doiciméid agus spreadsheets. Iarr táblaí tionscadail nó raon ceall i scarbhileog.",
+        "documentsWrite": "Iad a dhréachtú agus a chur in eagar, agus iarraidh ar cheann a fhoilsiú",
+        "clientsRead": "Bosca isteach na gcustaiméirí, teagmhálaithe, liostaí teagmhálaithe, nuachlitreacha agus foirmeacha teagmhála",
+        "clientsWrite": "Nótaí, comhráite a ghlacadh, a shannadh agus a dhúnadh, liostaí teagmhálaithe, agus nuachlitreacha a ullmhú",
+        "clientsSend": "Rud ar bith a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
+        "agentsWrite": "Gníomhairí a chruthú, a dtreoracha agus a leibhéal samhla a athrú, agus fo-ghníomhairí a thabhairt dóibh. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
+        "calendarWrite": "Do uaireanta oibre, am saoire agus cad a fheiceann d'fhoireann de do fhéilire, agus cruinniú a sceidealú ar do fhéilire, rud a sheolann cuireadh chuig a haíonna. Ní chliceáiltear riamh é mura gcliceálann an duine é"
+      },
+      "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
+      "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."
+    },
+    "publishing": {
+      "heading": "Is ceadú é doiciméad a fhoilsiú, ní scóip riamh",
+      "rule": "Dréachtaíonn gníomhairí; foilsíonn duine. Cuirtear an riail sin i bhfeidhm ar ghníomhairí Nessie féin trí ghníomhaí gníomhaire a dhiúltú go hiomlán — ach feictear dintiúr péireáilte mar <em>duine</em>, mar sin ní féidir leis an diúltú sin é a ghabháil. Caithfidh an geata a bheith áit eile.",
+      "approval": "Mar sin ní fhoilsíonn <code>nessie_doc_publish</code>. Osclaíonn sé ceadú <code>knowledge.page.publish</code> — an ceann céanna a osclaíonn gníomhaire Nessie — agus cuireann sé ar ais <code>{ status: \"awaiting_approval\", approvalId }</code>. Nuair a vótáiltear, cuireann sé an iarratas céanna ar ais in ionad ceann eile a oscailt. Déantar an cinneadh ar an mbealach a dhéantar gach cinneadh foilsithe eile in Nessie: ag duine, faoin doiciméad sin, ag an nóiméad a bhfuil sé ann.",
+      "noScope": "<strong>Níl scóip foilsithe ann d’aon ghnó.</strong> Bhí ceann ann — tic ag an bpéireáil ag rá go bhféadfadh an gníomhaire seo foilsiú — agus cuireadh as feidhm é. Chinn sé, uair amháin agus ar feadh nócha lá, ceist a fhiafraíonn an táirge in aon áit eile in aghaidh an doiciméid, agus chinn sé roimh go raibh an doiciméad ann, mar sin ní raibh a fhios ag an duine a rinne an tic cad a bhí siad ag aontú le foilsiú. Teastaíonn <code>documents_write</code> ó <code>nessie_doc_publish</code>, mar nach saor é iarraidh — léann sé an leathanach agus cuireann sé cinneadh os comhair duine — ach ní dheonaíonn an scóip sin rud ar bith maidir le foilsiú.",
+      "identities": "Taifeadtar dhá fhéiniúlacht ar an iarraidh, agus tá an difríocht ríthábhachtach. Is é an <strong>iarrthóir an dintiúr</strong>, ní an duine a ngníomhaíonn sé mar. Is é an <strong>ceadaitheoir riachtanach an duine sin</strong>, agus ní féidir ach leosan freagairt. Dá ngairfeadh an iarraidh an duine mar a iarrthóir, dhícháileodh an riail a chuireann cosc ar dhuine ar bith a iarraidh féin a cheadú an t-aon duine a bhfuil cead aige cinneadh a dhéanamh."
+    },
+    "revoking": {
+      "heading": "Feiceáil agus cúlghairm rud atá péireáilte",
+      "list": "Oscail <strong>Your settings › Security › Nessie MCP</strong> chun do cheangail féin a fheiceáil agus a chúlghairm. Is féidir le húinéirí agus riarthóirí na heagraíochta ceangail eagraíochta a fheiceáil agus a chúlghairm in <strong>Admin › Security › Nessie MCP</strong>.",
+      "audit": "Tugtar cuntas ar scríbhinní a dhéantar trí dhintiúr don duine a fuair iasacht air agus iompraíonn siad aitheantas an dintiúir i meiteashonraí an iniúchta, ionas gur féidir leis an log eagar duine a aithint ó cheann a rinne a ghníomhaire dó."
+    },
+    "gaps": {
+      "heading": "Cad nach bhfuil ar fáil fós",
+      "intro": "Go soiléir, mar is iondúil go mbíonn an bhearna idir cumais phrótacail agus cumais freastalaí áirithe ina bhfuil an doiciméadú bréagach:",
+      "items": [
+        "Úsáid Nessie féin chun cainéil agus a socruithe a bhainistiú.",
+        "Ullmhaíonn clár nuachlitir agus seolann duine é: ní sheolann, ní sceidealaíonn agus ní scriosann rud ar bith feachtas, agus scríobhtar an ríomhphost féin sa dearthóir.",
+        "Fanann teagmhálaithe a nascadh agus a chumasctha, athruithe scéimre CRM, iompórtálacha agus socrú cainéal le duine sa bhrabhsálaí.",
+        "Is socrú ar leibhéal na heagraíochta é lasc an nasctha. Ní féidir le foireann ná duine ar leith sáruithe ar leibhéal foirne nó pearsanta a shocrú faoi láthair."
+      ]
     }
   }
 }
