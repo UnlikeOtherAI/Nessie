@@ -25,7 +25,6 @@
     "exportHelp": "Speichern Sie für diesen Zeitraum eine feste Kopie der Kontostände, Buchungen, Wechselkurse, Kontoauszugsdaten und Quelllinks. Forderungen und Lieferantenrechnungen erscheinen, wenn Sie darauf zugreifen können. Die Datei listet ausgeschlossene Abschnitte auf.",
     "freezeExport": "Festen Export speichern",
     "exportSaved": "Export gespeichert. Wählen Sie CSV oder JSON zum Herunterladen.",
-    "exportRetry": "Der Schlüssel für den erneuten Versuch konnte nicht gespeichert werden. Prüfen Sie, ob der Browser lokalen Speicher zulässt, und versuchen Sie es erneut.",
     "exportFailed": "Der Export konnte nicht gespeichert oder heruntergeladen werden. Versuchen Sie es erneut.",
     "recentExports": "Kürzlich gespeicherte Exporte für diesen Zeitraum",
     "csv": "CSV",

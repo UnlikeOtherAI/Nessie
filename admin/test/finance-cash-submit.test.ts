@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict'
+import { test, type TestContext } from 'node:test'
+import type { ApiClient } from '@nessie/client-core'
+import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
+import { submitCash } from '../src/facades/finance-cash/api'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
+
+const confirm: FinanceCashCommand = { action: 'postScheduled', scheduleId: '8d4130bc-d699-4cd2-942d-8d65791f3e7d',
+  expectedDate: '2026-11-27', expectedRevision: 3 }
+
+const admittedDevice = (t: TestContext) => {
+  activateTeamContent({ apiOrigin: '', userId: 'synthetic', organizationId: 'org', teamId: crypto.randomUUID() })
+  const values = new Map<string, string>()
+  Object.assign(globalThis, { window: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) },
+  } } })
+  t.after(() => { Reflect.deleteProperty(globalThis, 'window'); retireTeamContent() })
+  return values
+}
+
+test('a confirmed schedule entry is reported as saved when the page read lapsed while it saved', async t => {
+  const stored = admittedDevice(t)
+  let reading = true
+  const api = { post: async (_path: string, body: { key: string }) => {
+    // The page re-reads periodically and when the tab goes to the background; either can happen mid-save.
+    reading = false
+    return { key: body.key, resultId: '28b2d9cd-8cbe-415d-96ad-d375cddbbf94' }
+  } } as unknown as ApiClient
+  const result = await submitCash(api, confirm, () => reading)
+  assert.equal(result.resultId, '28b2d9cd-8cbe-415d-96ad-d375cddbbf94')
+  assert.equal(stored.size, 0)
+})
+
+test('a lost confirmation is retried with the same key so the schedule posts once', async t => {
+  const stored = admittedDevice(t)
+  const keys: string[] = []
+  const api = { post: async (_path: string, body: { key: string }) => {
+    keys.push(body.key)
+    if (keys.length === 1) throw new TypeError('Load failed')
+    return { key: body.key, resultId: '28b2d9cd-8cbe-415d-96ad-d375cddbbf94' }
+  } } as unknown as ApiClient
+  await assert.rejects(submitCash(api, confirm, () => true), TypeError)
+  assert.equal(stored.size, 1)
+  await submitCash(api, confirm, () => true)
+  assert.equal(keys[1], keys[0])
+  assert.equal(stored.size, 0)
+})
+
+test('nothing is sent for a page that can no longer be read', async t => {
+  admittedDevice(t)
+  let posts = 0
+  const api = { post: async () => { posts++; return {} } } as unknown as ApiClient
+  await assert.rejects(submitCash(api, confirm, () => false), /unavailable/)
+  assert.equal(posts, 0)
+})

@@ -25,7 +25,6 @@
     "exportHelp": "Enregistrez une copie figée des soldes, écritures, taux, données des relevés et liens sources de la période. Les créances et factures fournisseurs sont incluses si vous y avez accès. Le fichier indique les sections exclues.",
     "freezeExport": "Enregistrer une copie figée",
     "exportSaved": "Export enregistré. Choisissez CSV ou JSON pour le télécharger.",
-    "exportRetry": "Impossible d’enregistrer la clé de nouvelle tentative. Vérifiez que le navigateur autorise le stockage local, puis réessayez.",
     "exportFailed": "Impossible d’enregistrer ou de télécharger l’export. Réessayez.",
     "recentExports": "Exports figés récents pour cette période",
     "csv": "CSV",
