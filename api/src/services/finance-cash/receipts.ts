@@ -17,7 +17,7 @@ type Tx = Prisma.TransactionClient
 type ReceiptAction = Extract<FinanceCashCommand, { action: 'receipt' | 'editReceipt' | 'postReceipt' | 'voidReceipt' | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' }>
 const receiptFacts = {
   id: true, label: true, supplierId: true, currency: true, amount: true, issuedOn: true,
-  filename: true, receiptNumber: true, revision: true, voidedAt: true, matchedExisting: true,
+  filename: true, mime: true, receiptNumber: true, revision: true, voidedAt: true, matchedExisting: true,
   lineEvidence: true, lineTotal: true, supplier: { select: { name: true } },
   payableBill: { select: { id: true, supplierId: true } },
   entries: { select: { id: true, accountId: true, description: true, bookedOn: true,
@@ -190,7 +190,8 @@ export async function readCashReceipt(db: PrismaClient, scope: CashBookScope,
       ? { existing: true, locked: await cashReceiptPeriodLocked(tx, book.id, movement) } : undefined
     return FinanceCashReceiptDetailSchema.parse({ ...scope, id: receipt.id, ...snapshot(receipt), write,
       ...(link && { link }), ...(lines && { lines }),
-      revision: receipt.revision, filename: receipt.filename, status: receipt.voidedAt ? 'voided' : movement ? 'posted' : 'unposted',
+      revision: receipt.revision, filename: receipt.filename, originalMime: receipt.mime,
+      status: receipt.voidedAt ? 'voided' : movement ? 'posted' : 'unposted',
       ...(receipt.payableBill && { payableBill: receipt.payableBill }),
       movement: movement ? { id: movement.id, account: movement.account.name, date: dayString(movement.bookedOn),
         matched: Boolean(movement.matchedLine),

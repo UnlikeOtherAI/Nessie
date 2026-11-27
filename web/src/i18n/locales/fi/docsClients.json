@@ -43,7 +43,8 @@
       "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>."
     ],
     "after": [
-      "Jos haluat eritellä kirjaamattoman kuitin, avaa <strong>Rivierät</strong> ja valitse <strong>Lisää kuittirivi</strong> tai <strong>Muokkaa rivejä</strong>. Tarkista ennen kuitin kirjaamista tai linkittämistä, että rivien summa vastaa tallennetun kuitin summaa. Jos sama tiedosto on jo arkistoitu, valitse <strong>Avaa arkistoitu kuitti</strong> ja tarkista alkuperäisen kuitin tiedot."
+      "Jos haluat eritellä kirjaamattoman kuitin, avaa <strong>Rivierät</strong> ja valitse <strong>Lisää kuittirivi</strong> tai <strong>Muokkaa rivejä</strong>. Tarkista ennen kuitin kirjaamista tai linkittämistä, että rivien summa vastaa tallennetun kuitin summaa. Jos sama tiedosto on jo arkistoitu, valitse <strong>Avaa arkistoitu kuitti</strong> ja tarkista alkuperäisen kuitin tiedot.",
+      "Valitse alkuperäinen tiedosto, jos haluat esikatsella tai ladata sen. Jos kuitin yksikköhinta sisältää arvonlisäveron, valitse verollinen hinta ja syötä kuitissa näkyvä hinta."
     ]
   },
   "financeReceiptMatching": {

@@ -43,7 +43,8 @@
       "Pentru a corecta o chitanță contabilizată, înlăturați mai întâi asocierea cu extrasul bancar din tranzacția sa. Deschideți chitanța, alegeți <strong>Anulează chitanța</strong> și indicați motivul și data corecției. Originalul și corecția rămân în <strong>Istoricul chitanțelor</strong>."
     ],
     "after": [
-      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile."
+      "Pentru a detalia o chitanță neînregistrată, deschideți <strong>Poziții</strong> și alegeți <strong>Adăugați linie de chitanță</strong> sau <strong>Editați liniile</strong>. Verificați ca liniile să însumeze suma chitanței salvate înainte de a o înregistra sau lega. Dacă același fișier a fost deja păstrat, alegeți <strong>Deschideți chitanța păstrată</strong> pentru a deschide originalul și a-i verifica detaliile.",
+      "Selectați fișierul original pentru a-l previzualiza sau descărca. Dacă prețul unitar tipărit include TVA, alegeți prețul cu TVA și introduceți prețul tipărit."
     ]
   },
   "financeReceiptMatching": {

@@ -43,7 +43,8 @@
       "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>."
     ],
     "after": [
-      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke."
+      "Če želite razčleniti potrdilo, ki še ni knjiženo, odprite <strong>Postavke</strong> in izberite <strong>Dodaj postavko potrdila</strong> ali <strong>Uredi postavke</strong>. Preverite, ali se postavke seštejejo v znesek shranjenega potrdila, preden ga evidentirate ali povežete. Če je bila ista datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>, da odprete izvirnik in preverite njegove podatke.",
+      "Izberite izvirno datoteko za predogled ali prenos. Če natisnjena cena na enoto vključuje DDV, izberite možnost s DDV in vnesite natisnjeno ceno."
     ]
   },
   "financeReceiptMatching": {

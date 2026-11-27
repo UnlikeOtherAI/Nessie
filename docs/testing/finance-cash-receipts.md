@@ -1,17 +1,19 @@
 # Live expense receipts
 
 Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
-JPEG or PNG and requires the amount shown on the receipt. Open the saved row to
-download the original or correct its details. **Record expense** uses the saved
+JPEG or PNG and requires the amount shown on the receipt. Open the saved row and
+select the original to preview or download it. **Record expense** uses the saved
 amount and currency, and asks for the account and date the payment occurred.
 Open the expense in Transactions from the receipt, or open the receipt from its
 transaction.
 
 For itemised evidence, open **Line items** and choose **Add receipt line**.
-Enter the description, quantity, unit price before tax and the tax treatment
-shown on the original. For **Standard VAT**, include the rate. Save the lines
-and compare their total with the receipt. A mismatch prevents recording or
-linking an expense until you correct the lines or receipt amount. Earlier
+Enter the description, quantity, unit price and tax treatment shown on the
+original. For **Standard VAT**, include the rate. If the printed unit price
+includes VAT, choose **Including VAT** and enter that price. Save or discard
+changes to the lines before recording or linking the expense. A mismatch
+prevents recording or linking an expense until you correct the lines or
+receipt amount. Earlier
 line revisions and the uploaded original remain available.
 
 If a file was already saved with different details, choose **Open kept receipt**
@@ -37,6 +39,12 @@ can be uploaded again with corrected details. Voiding an unposted receipt
 changes its status without creating a ledger entry.
 
 ## Focused checks
+
+The receipt detail route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
+original's media type, tax-inclusive lines and their history. Without the header,
+the response uses the original strict contract. If the current lines or
+requested history include a tax-inclusive price, the original contract returns
+`FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED` with HTTP 426.
 
 Set `DATABASE_URL` to a disposable migrated database with `clients_finance` in
 its name and export `TZ=UTC`. Run the focused suite.

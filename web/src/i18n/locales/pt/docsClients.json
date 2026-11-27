@@ -43,7 +43,8 @@
       "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>."
     ],
     "after": [
-      "Para detalhar um recibo não lançado, abra <strong>Linhas de itens</strong> e escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>. Confirme que as linhas somam o valor do recibo guardado antes de o registar ou associar. Se o mesmo ficheiro já tiver sido guardado, escolha <strong>Abrir recibo guardado</strong> para abrir o original e verificar os respetivos dados."
+      "Para detalhar um recibo não lançado, abra <strong>Linhas de itens</strong> e escolha <strong>Adicionar linha de recibo</strong> ou <strong>Editar linhas</strong>. Confirme que as linhas somam o valor do recibo guardado antes de o registar ou associar. Se o mesmo ficheiro já tiver sido guardado, escolha <strong>Abrir recibo guardado</strong> para abrir o original e verificar os respetivos dados.",
+      "Selecione o ficheiro original para o pré-visualizar ou descarregar. Se o preço unitário impresso incluir IVA, escolha a opção com IVA e introduza o preço indicado."
     ]
   },
   "financeReceiptMatching": {

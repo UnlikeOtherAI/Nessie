@@ -43,7 +43,8 @@
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>."
     ],
     "after": [
-      "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details."
+      "To itemize an unposted receipt, open <strong>Line items</strong> and choose <strong>Add receipt line</strong> or <strong>Edit lines</strong>. Check that the lines add up to the saved receipt amount before you record or link it. If the same file was already kept, choose <strong>Open kept receipt</strong> to open the original and check its details.",
+      "Select the original file to preview or download it. If the printed unit price includes VAT, choose Including VAT and enter the printed price."
     ]
   },
   "financeReceiptMatching": {

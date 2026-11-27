@@ -43,7 +43,8 @@
       "För att korrigera ett bokfört kvitto, ta först bort eventuell matchning mot kontoutdraget för dess transaktion. Öppna kvittot, välj <strong>Makulera kvitto</strong> och ange en anledning och korrigeringsdatum. Originalet och korrigeringen finns kvar i <strong>Kvittohistorik</strong>."
     ],
     "after": [
-      "För att specificera ett ej bokfört kvitto, öppna <strong>Radposter</strong> och välj <strong>Lägg till kvittorad</strong> eller <strong>Redigera rader</strong>. Kontrollera att raderna summerar till det sparade kvittobeloppet innan du registrerar eller kopplar kvittot. Om samma fil redan har sparats, välj <strong>Öppna sparat kvitto</strong> för att öppna originalet och kontrollera uppgifterna."
+      "För att specificera ett ej bokfört kvitto, öppna <strong>Radposter</strong> och välj <strong>Lägg till kvittorad</strong> eller <strong>Redigera rader</strong>. Kontrollera att raderna summerar till det sparade kvittobeloppet innan du registrerar eller kopplar kvittot. Om samma fil redan har sparats, välj <strong>Öppna sparat kvitto</strong> för att öppna originalet och kontrollera uppgifterna.",
+      "Välj originalfilen för att förhandsgranska eller ladda ned den. Om det tryckta styckpriset inkluderar moms väljer du alternativet med moms och anger det tryckta priset."
     ]
   },
   "financeReceiptMatching": {

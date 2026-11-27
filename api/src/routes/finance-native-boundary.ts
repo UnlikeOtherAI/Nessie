@@ -45,6 +45,7 @@ export const sendFinanceNativeTransportError = (reply: FastifyReply, error: unkn
   if (error instanceof FinanceCashError || error instanceof FinanceMoneyError) {
     const reason = error instanceof FinanceCashError ? error.code : 'invalid'
     const code = 'FINANCE_CASH_' + reason.toUpperCase()
+    if (reason === 'receipt_upgrade_required') return sendApiError(reply, 426, code, 'Update Nessie to read this receipt.')
     return sendApiError(reply, reason === 'invalid' || reason === 'receipt_currency' ? 400 : reason === 'not_found' ? 404 : 409, code, code)
   }
   const owned = error instanceof FinanceNativeIssueError ? 'ISSUE_' + error.issueReason.toUpperCase()
