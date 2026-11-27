@@ -33,12 +33,22 @@
         "Otwórz <strong>Tabele</strong> w Dokumentach i naciśnij <strong>Importuj</strong>, albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
         "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
         "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw.",
-        "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij <strong>Importuj</strong>.",
+        "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij przycisk <strong>Import</strong> pokazujący liczbę wierszy. Sprawdź odbiorców tabeli przed importem z ograniczonego dokumentu.",
         "Podczas importu możesz opuścić stronę. Jeśli utracisz dostęp do zespołu, import się zatrzyma. Już zaimportowane wiersze pozostaną w tabeli."
       ],
       "after": [
-        "Po zakończeniu Nessie podaje, ile wierszy zaimportowano. Wiersze z wartością, która nie pasowała do kolumny, są pomijane: <strong>Zobacz dlaczego</strong> wypisuje każdy z powodem, a <strong>Pobierz pominięte wiersze</strong> daje je w pliku do poprawienia.",
-        "Aby dodać wiersze do istniejącej tabeli, otwórz ją i wybierz <strong>Importuj wiersze</strong> z menu <strong>Więcej</strong>. Każda kolumna pliku zostanie dopasowana do kolumny tabeli albo ustawiona na <strong>Nie importuj</strong> lub <strong>Nowa kolumna</strong>."
+        "Po zakończeniu importu sprawdź, ile wierszy zostało zaimportowanych lub pominiętych, a następnie wybierz <strong>Otwórz tabelę</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Napraw i ponownie importuj pominięte wiersze",
+      "steps": [
+        "Na wyniku importu wybierz <strong>Zobacz dlaczego</strong>, aby sprawdzić, które wartości nie pasowały do swoich kolumn. <strong>Pobierz pominięte wiersze</strong> daje raport zgłoszonych błędów jako CSV.",
+        "Popraw pominięte rekordy w źródle. Zapisz plik zawierający tylko te rekordy i nagłówki kolumn. Wiersze już zaimportowane pozostają w tabeli.",
+        "Otwórz tabelę i wybierz <strong>Więcej</strong> → <strong>Importuj wiersze</strong>. Sprawdź, do której kolumny tabeli trafia każda kolumna źródłowa. Wybierz <strong>Nie importuj</strong>, aby pominąć kolumnę, lub <strong>Nowa kolumna</strong>, aby dodać jedną."
+      ],
+      "after": [
+        "Jeśli wynik pokazuje tylko pierwsze pominięte wiersze, użyj oryginalnego pliku, aby sprawdzić dalsze błędy przed ponowną próbą."
       ]
     },
     "edit": {

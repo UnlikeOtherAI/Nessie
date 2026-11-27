@@ -39,7 +39,7 @@
         "<strong>Spreadsheety</strong> stają się plikami .xlsx ze swojej ostatniej zapisanej wersji i są tylko do odczytu na komputerze. Edytuj je w Nessie."
       ],
       "after": [
-        "Nie są kopiowane: własne dokumenty agentów, dokumenty udostępnione tobie pojedynczo, zarchiwizowane dokumenty, linki i skróty oraz pliki większe niż 5 GB. Nowo utworzony spreadsheet pojawi się po zapisaniu jego pierwszej wersji."
+        "Folder pomija dokumenty własne agentów, dokumenty, które możesz tylko czytać przez indywidualne udostępnienie, archiwizowane dokumenty, linki, skróty, wireframes i pliki powyżej 5 GB. Zmiany w arkuszach kalkulacyjnych trafiają do folderu, gdy zapisana jest następna wersja."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synchronizacja sama rozstrzyga większość spraw. Gdy nie może, strona Synchronizacji mówi <strong>Wymaga ciebie</strong>, a notatka w Dokumentach mówi, że synchronizacja wymaga ciebie."
       ],
       "items": [
-        "<strong>Wymaga twojej decyzji</strong> — plik zmienił się w obu miejscach naraz. Obie wersje są zachowane. Naciśnij <strong>Zachowaj moją</strong>, <strong>Zachowaj wersję z Nessie</strong> albo <strong>Otwórz dokument</strong>, by najpierw zajrzeć.",
-        "<strong>Usunięcia czekające na ciebie</strong> — wiele plików zostało usuniętych na komputerze naraz. Nessie je zachowuje, aż wybierzesz <strong>Przywróć pliki</strong> albo <strong>Usuń także w Nessie</strong>.",
-        "<strong>Uwagi z synchronizacji</strong> — to, co synchronizacja sama rozstrzygnęła, na przykład edycję pliku tylko do odczytu zachowaną obok. Naciśnij <strong>Odrzuć</strong>, gdy jedną przeczytasz."
+        "<strong>Needs your decision</strong> — jeśli zmiany po obu stronach nie mogą zostać połączone, wersja Nessie pozostaje na oryginjnym ścieżce i Twoja edycja jest zapisana jako skopiowana konfliktowana. Użyj <strong>Open document</strong>, aby sprawdzić wersję Nessie przed wyborem <strong>Keep mine</strong> lub <strong>Keep Nessie’s</strong>.",
+        "<strong>Noty ze synchronizacji</strong> — sprawdź, co synchronizacja obsłużyła. Jeśli edytujesz plik tylko do odczytu na swoim komputerze, synchronizacja wraca do oryginału i trzyma Twoją edycję obok niego. Naciśnij <strong>Odrzuć</strong> po przeczytaniu noty."
       ],
       "after": [
         "Nessie Computer ma własną listę <strong>Pliki do sprawdzenia</strong> dla tych samych decyzji i zachowuje pliki usunięte przez synchronizację w <strong>Usunięte pliki</strong> przez 30 dni."
+      ]
+    },
+    "deletions": {
+      "title": "Usuń pliki z zsynchronizowanego folderu",
+      "text": [
+        "Usunięcie zsynchronizowanego pliku, który możesz edytować, może również archiwizować go w Nessie. Aby usunąć lokalne kopie, zachowując dokumenty w Nessie, użyj <strong>Wyłącz</strong> przed usunięciem kopii."
+      ],
+      "after": [
+        "Jeśli usuwasz wiele plików jednocześnie, sprawdź <strong>Oczekujące usunięcia</strong> na stronie <strong>Synchronizacja</strong>. Wybierz <strong>Przywróć pliki</strong>, aby przywrócić lokalne pliki, lub <strong>Usuń także w Nessie</strong>, aby potwierdzić partię."
       ]
     },
     "stop": {

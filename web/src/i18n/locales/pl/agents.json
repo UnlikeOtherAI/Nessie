@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Tylko dostęp, który mu dasz",
-    "text": "Agent nie sięga domyślnie po nic poza narzędziami Nessie. Ty włączasz aplikacje, z których może korzystać, to, czy może używać przeglądarki zespołu, komputery, na których może pracować, i to, czy ma adres e-mail. Każdy przełącznik zapisuje się przy naciśnięciu, a <strong>Sprawdź dostęp</strong> prostymi słowami wyjaśnia, do czego agent ma dostęp i dlaczego.",
+    "text": "Agent domyślnie nie ma dostępu do niczego poza własnymi narzędziami Nessie. Włączasz aplikacje, z których może korzystać, możliwość używania przeglądarki zespołu, komputery, na których może pracować, oraz to, czy ma adres e-mail. Każdy przełącznik zapisuje się po jego naciśnięciu. Administratorzy systemu UnlikeOtherAI mogą użyć opcji <strong>Sprawdź dostęp</strong>, aby dowiedzieć się, do czego agent ma dostęp i dlaczego.",
     "figureAlt": "Karta Dostęp agenta, otwarta z karty Zaawansowane, z przełącznikiem dla każdego narzędzia i aplikacji",
     "link": "Zobacz <guide>wybierz, z czego może korzystać</guide> oraz <browsers>agenci z przeglądarkami</browsers>."
   },

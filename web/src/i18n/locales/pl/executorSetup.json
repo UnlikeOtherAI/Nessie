@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer łączy komputer, którym zarządzasz, z Nessie. Zainstaluj go na koncie systemowym, którego pliki i programy ma używać.",
+  "intro": "Zainstaluj Nessie Computer na maszynie, która będzie wykonywać pracę, pod kontem, które posiada foldery i programy, których chcesz używać. Łączy się z Twoim zespołem Nessie. Hostowanie samej platformy Nessie to osobna konfiguracja przedsiębiorstwa.",
   "downloads": "Pliki do pobrania",
   "guide": "Instalacja Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer dla Windows",
-    "body": "Wymaga Windows 10 22H2 lub nowszego, x64. Otwórz MSI, zatwierdź instalację i uruchom Nessie Computer z menu Start. Ikona może być wśród ukrytych ikon obszaru powiadomień."
+    "body": "Wymaga Windows 10 22H2 lub nowszego, x64. Otwórz MSI i sprawdź, że wydawca jest UnlikeOtherAI s.r.o. przed zatwierdzeniem. Otwórz Nessie Computer z Start. Jego ikona może być pod ukrytymi ikonami obszaru powiadomień."
   },
-  "linux": "Pobierz odpowiedni pakiet dla Linuksa ze strony wydań, a następnie uruchom polecenie w folderze, w którym go zapisano.",
+  "linux": "Pobierz pakiet x64 i uruchom komendę z folderu, w którym go zapisałeś. Konfiguracja Linuxa używa wiersza poleceń.",
   "debianHeading": "Debian i Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Usługi działające w tle w Linuksie wymagają systemd. Pakiety zawierają środowisko uruchomieniowe; APT lub DNF instaluje Git i tmux jako zależności.",
+  "linuxServices": "Użyj pakietu x64 RPM na Fedora. Usługi tła Linuxa wymagają systemd. Pakiety zawierają runtime, a APT lub DNF instalują Git i tmux.",
   "cli": "Po instalacji otwórz nowy terminal i sprawdź polecenie.",
   "pair": {
     "heading": "Połącz zespół",
-    "intro": "Użyj kodu z aplikacji, aby dodać komputer do właściwego zespołu w Nessie. Sprawdź uprawnienia, zanim agenci rozpoczną pracę. W przypadku serwera firmowego z własnym adresem skopiuj adres z sekcji Administracja › Komputery.",
-    "permissions": "Nowy zespół może uruchamiać aplikacje UnlikeOtherAI, Claude Code, Codex i T3 Code; każdy inny program najpierw pyta cię na komputerze, gdzie odpowiadasz Zezwól raz, Zezwalaj zawsze albo Nie zezwalaj. Każda lokalna aplikacja zainstalowana na komputerze jest dostępna, dopóki jej nie wyłączysz. Foldery, programy, strony internetowe i lokalne aplikacje ustawia się tylko na tym komputerze, w sekcji Dostęp, i Nessie nie może ich zmienić. Nessie decyduje, którzy ludzie i agenci w zespole mogą z niego korzystać. Zmiany obowiązują od razu, bez ponownego uruchamiania.",
+    "intro": "Zaloguj się do Nessie i wybierz zespół, do którego chcesz się połączyć. Jeśli Twoja organizacja hostuje Nessie, otwórz <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong>, aby uzyskać jego adres serwera.",
+    "permissions": "W Nessie Computer wybierz zespół i otwórz <strong>Access</strong>. Dodaj foldery, których potrzebują agenty, pod <strong>Folders</strong>. Pod <strong>Programs</strong> użyj <strong>Only these programs</strong>, aby ograniczyć, które programy uruchamiają się jako Twoje konto. Przejrzyj <strong>Websites</strong> i <strong>Local apps</strong> dla tego zespołu również. W wierszu poleceń użyj poniższych komend dostępu. W Nessie użyj zakładek <strong>People</strong> i <strong>Agents</strong> komputera, aby zdecydować, kto może go używać.",
     "next": "Następnie zleć mu pracę: <development>Tworzenie oprogramowania</development> pokazuje, jak pozwolić agentowi korzystać z komputera, wysyłać mu zgłoszenia i odpowiadać na jego sesje kodowania. Aby uruchamiać agentów na Codex, Claude Code albo na modelu, który hostujesz na tym komputerze, zobacz <localModels>modele AI na twoich komputerach</localModels>.",
-    "recovery": "Ponowne dodanie tego samego zespołu zachowuje jego istniejące połączenie i uprawnienia. Anulowanie kończy się automatycznie po przywróceniu połączenia. W systemie Windows Claude Code i Codex zainstalowane przez npm są wykrywane automatycznie."
+    "steps": [
+      "Na Macu lub Windows otwórz Nessie Computer i wybierz <strong>Add another team</strong>. Skopiuj ośmiocyfrowy kod. Dla własnego serwera organizacji wybierz <strong>Own Nessie server</strong> i najpierw wprowadź jego adres. Na Linuxie uruchom komendę poniżej.",
+      "W Nessie przejdź do <strong>Admin</strong> › <strong>Computers</strong> i wybierz <strong>Add a computer</strong>, lub wybierz <strong>Open Nessie to finish</strong> w dialogu parowania.",
+      "Wprowadź kod i wybierz <strong>Kontynuuj</strong>. Sprawdź nazwę komputera i wybraną drużynę, a następnie wybierz <strong>Połącz</strong>. Kod działa raz i wygasa po dziesięciu minutach. Jeśli wyga, wybierz <strong>Uzyskaj nowy kod</strong> w Nessie Computer.",
+      "Zostaw Nessie Computer otwarte i urządzenie aktywne, podczas gdy Nessie testuje połączenie. Gdy zobaczysz <strong>Komputer połączony</strong>, przejrzyj pokazane foldery i programy."
+    ],
+    "desktop": "W Nessie Desktop na Windows lub Linux, jeśli zakładka instalacji oferuje <strong>Połącz ten komputer</strong>, wybierz ją, aby połączyć urządzenie, którego używasz."
   },
-  "startupHeading": "Uruchamianie, status i aktualizacje"
+  "startupHeading": "Uruchamianie, status i aktualizacje",
+  "reconnect": {
+    "title": "Przywróć komputer do online",
+    "text": [
+      "Otwórz <computers>Computers</computers> w Nessie i wybierz urządzenie. Sprawdź jego status i kiedy ostatnio było widoczne."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Obudź komputer, sprawdź jego połączenie sieciowe i otwórz Nessie Computer. Wybierz dotknięty zespół. Jeśli wskazuje <strong>Paused</strong>, wybierz <strong>Resume</strong>. Jeśli Nessie Computer poprosi o <strong>Connect again</strong>, postępuj zgodnie z tym żądaniem. Na Linuxie użyj <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Wyłączony",
+        "meaning": "W Nessie otwórz <strong>Turn off or remove</strong> i wybierz <strong>Turn on</strong>. Jeśli komputer był lokalnie wstrzymany, wznow go na maszynie."
+      },
+      {
+        "term": "Odłączony",
+        "meaning": "Ponownie sparuj maszynę. Poprzednie połączenie i jego uprawnienia nie mogą być wznowione."
+      },
+      {
+        "term": "Problem",
+        "meaning": "Otwórz Nessie Computer na dotkniętej maszynie i przeczytaj wiadomość dla tego zespołu. Jeśli lokalna zmiana ustawień nie powiodła się, użyj <strong>Try again</strong>, gdy zostanie wyświetlone."
+      }
+    ],
+    "after": [
+      "Jeśli dodasz zespół, który jest już połączony, Nessie Computer otwiera jego istniejące połączenie i zachowuje jego uprawnienia. Jeśli anulujesz parowanie podczas offline, możesz zamknąć dialog. Anulowanie kończy się, gdy połączenie powróci."
+    ]
+  },
+  "startup": "Na Macu i Windows używaj <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>, jeśli chcesz, aby uruchamiał się przy logowaniu. <strong>Restart a team if it stops</strong> restartuje przerwane połączenie. Zespół, który wstrzymujesz, pozostaje wstrzymany do momentu wznowienia."
 }
