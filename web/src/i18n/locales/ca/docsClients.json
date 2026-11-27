@@ -25,7 +25,8 @@
     "steps": [
       "Obriu <strong>Finances</strong> › <strong>Comptes</strong> i trieu <strong>Afegeix compte</strong>. Introduïu-ne el nom, la moneda, la data d’obertura i el saldo inicial. Utilitzeu un compte actiu per als nous assentaments.",
       "Obriu un compte per revisar-ne les transaccions. Definiu <strong>Fins a</strong> per veure’n el saldo a la data de registre indicada. Trieu <strong>Gestiona el compte</strong> per canviar-ne el nom, arxivar-lo o reactivar-lo. Abans d’arxivar-lo, finalitzeu les programacions que li queden. El compte conserva el seu historial i el seu saldo.",
-      "Des del compte o des de <strong>Transaccions</strong>, obriu l’assentament que voleu corregir. Primer elimineu qualsevol vinculació amb l’extracte bancari i, si es tracta d’una transferència, comproveu els dos comptes. Trieu <strong>Revertir transacció</strong> o <strong>Revertir transferència</strong> i introduïu la data i el motiu. Una reversió de transferència compensa els dos assentaments. Si la transacció procedeix d’un justificant, obriu el justificant per corregir-lo."
+      "Des del compte o des de <strong>Transaccions</strong>, obriu l’assentament que voleu corregir. Primer elimineu qualsevol vinculació amb l’extracte bancari i, si es tracta d’una transferència, comproveu els dos comptes. Trieu <strong>Revertir transacció</strong> o <strong>Revertir transferència</strong> i introduïu la data i el motiu. Una reversió de transferència compensa els dos assentaments. Si la transacció procedeix d’un justificant, obriu el justificant per corregir-lo.",
+      "Per comprovar una operació desada, obre <strong>Finances</strong> › <strong>Transaccions</strong> › <strong>Cerca una operació financera</strong> i introdueix la clau original. Cal tenir permís de recuperació d’operacions a l’equip seleccionat i accés de lectura al registre corresponent."
     ]
   },
   "financeCategories": {

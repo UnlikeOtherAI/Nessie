@@ -86,6 +86,12 @@
     "manage": "Gestisci categorie ed etichette"
   },
   "cash": {
+    "operationLookup": "Cerca un’operazione finanziaria",
+    "operationKey": "Chiave dell’operazione",
+    "operationInvalid": "Inserisci una chiave operazione valida.",
+    "operationUnavailable": "Operazione non disponibile.",
+    "operationRecorded": "Registrata il {{date}}",
+    "operationOpen": "Apri il record",
     "templateKind": "Tipo di transazione",
     "scheduleKind": "Tipo di transazione pianificata",
     "receivedAmount": "Importo ricevuto",

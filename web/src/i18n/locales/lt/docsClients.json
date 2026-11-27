@@ -25,7 +25,8 @@
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos</strong> ir pasirinkite <strong>Pridėti sąskaitą</strong>. Įveskite jos pavadinimą, valiutą, atidarymo datą ir pradinį likutį. Naujiems įrašams naudokite aktyvią sąskaitą.",
       "Atidarykite sąskaitą, kad peržiūrėtumėte jos operacijas. Nustatykite <strong>Iki</strong>, kad matytumėte likutį pagal pasirinktą įrašo datą. Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad ją pervadintumėte, archyvuotumėte arba vėl aktyvuotumėte. Prieš archyvuodami, baikite likusius planus. Sąskaita išlaiko savo istoriją ir likutį.",
-      "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite."
+      "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite.",
+      "Norėdami patikrinti išsaugotą operaciją, atverkite <strong>Finansai</strong> › <strong>Operacijos</strong> › <strong>Rasti finansinę operaciją</strong> ir įveskite pradinį operacijos raktą. Reikia pasirinktos komandos operacijų atkūrimo leidimo ir teisės peržiūrėti susijusį įrašą."
     ]
   },
   "financeCategories": {

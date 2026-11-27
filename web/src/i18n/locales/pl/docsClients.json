@@ -25,7 +25,8 @@
     "steps": [
       "Otwórz <strong>Finanse</strong> › <strong>Konta</strong> i wybierz <strong>Dodaj konto</strong>. Wpisz nazwę, walutę, datę otwarcia i saldo początkowe. Do nowych wpisów używaj aktywnego konta.",
       "Otwórz konto, aby przejrzeć jego transakcje. Ustaw <strong>Do dnia</strong>, aby zobaczyć saldo na wskazaną datę księgowania. Wybierz <strong>Zarządzaj kontem</strong>, aby zmienić nazwę, zarchiwizować lub reaktywować konto. Przed archiwizacją zakończ pozostałe harmonogramy. Konto zachowuje historię i saldo.",
-      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić."
+      "Z poziomu konta lub z <strong>Transakcje</strong> otwórz wpis, który chcesz skorygować. Najpierw usuń ewentualne dopasowanie do wyciągu bankowego, a w przypadku przelewu sprawdź oba konta. Wybierz <strong>Storno transakcji</strong> lub <strong>Storno przelewu</strong> i wpisz datę oraz powód. Storno przelewu równoważy oba wpisy. Jeśli transakcja pochodzi z rachunku, otwórz rachunek, aby go poprawić.",
+      "Aby sprawdzić zapisaną operację, otwórz <strong>Finanse</strong> › <strong>Transakcje</strong> › <strong>Wyszukaj operację finansową</strong> i wprowadź pierwotny klucz. Potrzebujesz uprawnienia do odzyskiwania operacji w wybranym zespole i dostępu do powiązanego rekordu."
     ]
   },
   "financeCategories": {

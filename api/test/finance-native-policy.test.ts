@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type PolicyAction, type PolicyResourceType } from '@nessie/schemas'
 import type { PolicyRuleRow } from '@nessie/team-admin'
-import { checkPolicyBatch, getEffectivePolicy } from '../src/services/policy.js'
+import { checkFinanceCashRecoveryPolicy, checkPolicyBatch, getEffectivePolicy } from '../src/services/policy.js'
 import type { FinanceNativeRequirement } from '../src/services/finance-native-access.js'
 
 const matrix = {
@@ -125,4 +125,18 @@ test('ordinary resource and existing draft/books discovery retain their previous
   assert.equal(result.length, 33)
   assert.equal(result.filter(d => d.decision.allowed).length, 3)
   assert.ok(f.queries[0]!.values.includes('00000000-0000-4000-8000-000000000011'))
+})
+
+test('cash operation recovery discovery and admission require an explicit selected-team rule', async () => {
+  const resourceType = 'finance_cash_recovery'
+  const allow = row({ resourceType, action: 'view' })
+  const other = [row({ ...allow, scope: 'organization', scopeId: actor.tenant.organizationId }),
+    row({ ...allow, scope: 'user', scopeId: actor.actor.actorId }), row({ ...allow, scopeId: 'sibling-team' })]
+  for (const [rules, allowed] of [[other, false], [[...other, allow], true]] as const) {
+    const { prisma } = fixture([...rules])
+    const { decisions } = await getEffectivePolicy(prisma, actor, [resourceType])
+    assert.deepEqual(decisions.map(decision => [decision.action, decision.decision.allowed]), [['view', allowed]])
+    assert.equal((await checkFinanceCashRecoveryPolicy(prisma, actor)).allowed, allowed)
+    assert.equal((await checkFinanceCashRecoveryPolicy(prisma, actor, 'edit')).allowed, false)
+  }
 })

@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { issueSessionToken } from '../../src/auth/session.js'
 import { createApiResponse, sendApiError } from '../../src/lib/api.js'
 import { requireSuperAdmin } from '../../src/lib/super-admin.js'
@@ -13,24 +14,27 @@ type Fixture = Awaited<ReturnType<typeof createFinanceClientFixture>>
 export const journeyLifetime = 2 * 60 * 60
 
 /** A real signed person session for the fixture's superuser, admitted the way a browser's would be. */
-export const issueJourneySession = async (f: Fixture) => {
-  const secret = randomBytes(32).toString('hex')
-  const user = await f.prisma.user.findUniqueOrThrow({ where: { id: f.state.actor.actor.actorId } })
-  const identity = f.human.identity
+export const issueJourneySession = async (f: Fixture, options: {
+  secret?: string; userId?: string; human?: Fixture['human']; admission?: HumanAuthorityAdmission
+} = {}) => {
+  const secret = options.secret ?? randomBytes(32).toString('hex')
+  const user = await f.prisma.user.findUniqueOrThrow({ where: { id: options.userId ?? f.state.actor.actor.actorId } })
+  const human = options.human ?? f.human
+  const identity = human.identity
   const session = await issueSessionToken({ sub: user.id, org: f.org.id, proj: f.team.projectId!,
     team: f.team.id, providerId: 'finance-journey', providerType: 'uoa', roles: ['member'],
     tv: user.tokenVersion, uoaIdentity: identity }, secret, journeyLifetime)
   await recordAuthSession(f.prisma, { sessionId: session.sessionId, userId: user.id })
   await issueRefreshToken(f.prisma, { userId: user.id, organizationId: f.org.id,
     providerId: session.claims.providerId, providerType: 'uoa', sessionId: session.sessionId,
-    ttlSeconds: journeyLifetime, encryption: f.human.encryption, uoaSession: {
-      configUrl: f.human.configUrl, identity, assurance: f.human.proof,
+    ttlSeconds: journeyLifetime, encryption: human.encryption, uoaSession: {
+      configUrl: human.configUrl, identity, assurance: human.proof,
       refreshToken: randomBytes(32).toString('hex'),
       refreshTokenExpiresAt: new Date(session.expiresAt),
     } })
   const authenticate = createRequestAdmission({ authSecret: secret, prisma: f.prisma,
     getAuthorizationToken, isSessionRevokedById: id => isAuthSessionRevoked(f.prisma, id),
-    humanAuthority: f.human.admission })
+    humanAuthority: options.admission ?? human.admission })
   return { secret, session, authenticate }
 }
 

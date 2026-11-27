@@ -25,7 +25,8 @@
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Llogaritë</strong> dhe zgjidhni <strong>Shto llogari</strong>. Shkruani emrin, monedhën, datën e hapjes dhe gjendjen e hapjes. Për regjistrimet e reja përdorni një llogari aktive.",
       "Hapni një llogari për të shqyrtuar transaksionet e saj. Vendosni <strong>Deri më</strong> për ta parë gjendjen sipas asaj date kontabilizimi. Zgjidhni <strong>Menaxho llogarinë</strong> për ta riemërtuar, arkivuar ose riaktivizuar. Mbyllni planifikimet që i mbeten përpara arkivimit. Llogaria ruan historikun dhe gjendjen e saj.",
-      "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar."
+      "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar.",
+      "Për të kontrolluar një veprim të ruajtur, hapni <strong>Financat</strong> › <strong>Transaksionet</strong> › <strong>Kërko një veprim financiar</strong> dhe vendosni çelësin origjinal. Ju duhet leja për rikuperimin e veprimeve në ekipin e zgjedhur dhe leja për të parë regjistrimin përkatës."
     ]
   },
   "financeCategories": {

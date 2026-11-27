@@ -307,6 +307,7 @@
     }
   },
   "policy": {
+    "financeCashRecoveryScope": "Si applica al team selezionato. Il permesso di lettura consente di cercare un’operazione salvata tramite la sua chiave se si può consultare anche il record corrispondente.",
     "financeBooksScope": "Si applica al team selezionato. La configurazione richiede Visualizza, Amministra e accesso separato alle app.",
     "financeDraftScope": "Si applica al team selezionato. Ogni azione sulle bozze richiede il permesso Visualizza; Revoca consente di eliminare le bozze. Per impostazione predefinita non viene concesso alcun permesso.",
     "title": "Regole dei criteri",
@@ -337,6 +338,7 @@
     "invalidEffect": "Scegli un effetto valido.",
     "invalidActor": "Inserisci un ID attore valido.",
     "resource": {
+      "finance_cash_recovery": "Ricerca delle operazioni finanziarie",
       "agent": "Agente",
       "channel": "Canale",
       "project": "Progetto",

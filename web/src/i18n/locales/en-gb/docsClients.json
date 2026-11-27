@@ -25,7 +25,8 @@
     "steps": [
       "Open <strong>Finance</strong> › <strong>Accounts</strong> and choose <strong>Add account</strong>. Enter its name, currency, opening date and opening balance. Use an active account for new entries.",
       "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
-      "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it."
+      "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it.",
+      "To check a saved operation, open <strong>Finance</strong> › <strong>Transactions</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
     ]
   },
   "financeCategories": {

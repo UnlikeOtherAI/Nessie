@@ -8,6 +8,8 @@ import { FinancePayableQuerySchema } from '@nessie/schemas/finance-payables'
 import { z } from 'zod'
 
 import { readFinanceCashChange } from '../../services/finance-cash/change-read.js'
+import { readFinanceCashSuccessorOperation } from '../../services/finance-cash/successor-read.js'
+import { FinanceCashRecoveryKeySchema } from '@nessie/schemas/finance-cash-recovery'
 import { readCashClassification } from '../../services/finance-cash/classification-read.js'
 import { saveCashClassificationChange } from '../../services/finance-cash/classification-write.js'
 import { readCashReceiptMatches } from '../../services/finance-cash/receipt-matching.js'
@@ -104,6 +106,16 @@ export const financeCashTools = (): McpToolDefinition[] => [
       admitAtRelease(session, view)
       return readFinanceCashChange(session.context.prisma, session.actor, input.key as string, session.beforeRelease)
     },
+  }),
+  financeTool({
+    name: 'nessie_finance_cash_operation_get', title: 'Look up a team cash operation', effect: 'read',
+    description: 'Read a cash or supplier bill operation by its original key in the selected team. '
+      + 'Requires the team’s Finance operation recovery grant and current access to the underlying record. '
+      + 'Returns the recorded effect reference and time. Use nessie_finance_change_get for your own changes.',
+    inputSchema: { key: FinanceCashRecoveryKeySchema },
+    scopes: ['finance_read'],
+    run: (session, input) => readFinanceCashSuccessorOperation(session.context.prisma, session.actor,
+      FinanceCashRecoveryKeySchema.parse(input.key), session.beforeRelease),
   }),
   financeTool({
     name: 'nessie_finance_receipt_get', title: 'Read a receipt', effect: 'read',

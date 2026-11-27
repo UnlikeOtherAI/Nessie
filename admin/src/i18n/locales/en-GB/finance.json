@@ -86,6 +86,12 @@
     "manage": "Manage categories and tags"
   },
   "cash": {
+    "operationLookup": "Look up a Finance operation",
+    "operationKey": "Operation key",
+    "operationInvalid": "Enter a valid operation key.",
+    "operationUnavailable": "Operation unavailable.",
+    "operationRecorded": "Recorded on {{date}}",
+    "operationOpen": "Open record",
     "templateKind": "Transaction type",
     "scheduleKind": "Scheduled transaction type",
     "receivedAmount": "Amount received",

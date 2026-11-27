@@ -80,6 +80,7 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `proposal_get` | read | r | resource view | Current proposal status and a completed operation's receipt |
 | `proposal_cancel` | write | r w | resource view | Cancel the connection's pending proposal |
 | `change_get` | read | r | cash view | whether your `key` committed |
+| `cash_operation_get` | read | r | selected team's Finance operation recovery rule and current source view | exact operation's recorded time and typed record reference |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
 | `receipt_match_list` | read | r w | cash view, link | match candidates |
 | `statement_review` | read | r w | cash view, link | parsed rows and problems; nothing imported |
@@ -133,6 +134,17 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
   person needs its own live Finance read permission. A frozen export receipt
   also requires current access to any saved receivables. An absent result
   leaves the outcome unknown. Keep the original key.
+- To let a successor check a key, add a selected-team **Finance operation
+  recovery → View** rule in **Access rules**. The successor also needs **Team
+  cash book → View**, access to any protected report sources, and a live
+  `finance_read` permission for a paired program. In Finance, open
+  **Transactions → Look up a Finance operation**. For a program, call
+  `nessie_finance_cash_operation_get` with the exact original key. It returns
+  the recorded time and a typed reference, without commands, documents,
+  original files or contents. For legacy cash keys with no typed target, an
+  ambiguous key, a different team or denied access, it gives the same
+  unavailable result. The writer or their own paired connection can still
+  check original keys using `change_get`.
 - Each answer is first written to the audit chain as `finance.paired.read` or
   `finance.paired.saved`: credential, tool and SHA-256 of the arguments and the
   answer, never the content. A read that cannot be recorded returns
