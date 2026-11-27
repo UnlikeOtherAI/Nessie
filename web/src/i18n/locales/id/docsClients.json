@@ -6,6 +6,7 @@
       "<strong>Demo dengan contoh data</strong> adalah tur 547 layar dengan data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda."
     ],
     "items": [
+      "<financeClientBalance>Periksa saldo klien</financeClientBalance>",
       "<financeAccounts>Tinjau akun dan koreksi transaksi</financeAccounts>",
       "<financeCategories>Beri kategori dan tag pada transaksi</financeCategories>",
       "<financeReceipts>Simpan dan posting kwitansi pengeluaran</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Rekonsiliasi rekening koran bank",
     "steps": [
-      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli.",
+      "Buka <strong>Keuangan</strong> › <strong>Rekonsiliasi bank</strong> › <strong>Impor rekening koran</strong>. Pilih akun, masukkan tanggal akhir rekening koran dan saldo penutup bank, lalu lampirkan berkas CSV UTF-8 asli. Anda juga bisa membuka rekening dari <strong>Akun</strong>, lalu memilih <strong>Rekonsiliasi bank</strong>. Rekening yang sama tetap dipilih selama impor dan saat Anda kembali.",
       "Gunakan kolom <code>reference,date,description,amount</code>, tanggal dalam format <code>YYYY-MM-DD</code>, dan jumlah dengan titik desimal. Gunakan nilai positif untuk uang masuk dan nilai negatif untuk uang keluar.",
       "Pilih <strong>Tinjau impor</strong> dan periksa baris yang tidak valid, duplikat, atau bertentangan. Perbaiki kesalahan dalam CSV lalu coba impor lagi. Buka baris yang belum cocok dan pilih <strong>Cocokkan transaksi</strong> untuk entri dalam akun yang sama dengan jumlah bertanda yang sama.",
       "Pilih <strong>Tutup rekening koran</strong> setelah semua baris dan transaksi hingga tanggal akhir telah dicocokkan dan saldonya sesuai. Untuk membuat koreksi, gunakan <strong>Buka kembali rekening koran</strong> pada rekening koran tertutup terbaru lalu masukkan alasannya. Anda dapat meninjau riwayatnya dan mengunduh berkas asli yang tersimpan.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Untuk mengirim PDF yang sudah tetap dari persiapan bernomor melalui email, pilih <strong>Kirim PDF melalui email</strong> pada tanggal terbit dokumen (UTC). Pilih kotak surat Mail yang dibagikan dengan tim, lalu periksa penerima, PDF, dan pesan yang tersimpan. Pilih <strong>Tinjau email</strong>, lalu <strong>Kirim email</strong>. Jika hasilnya belum jelas, pilih <strong>Periksa status pengiriman</strong>. Penerimaan oleh server Mail mencatat bukti pengiriman. Kembali ke persiapan untuk memastikan faktur telah diterbitkan."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Periksa saldo klien",
+    "text": [
+      "Buka <strong>Klien</strong>, pilih klien, lalu buka <strong>Keuangan</strong>.",
+      "<strong>Saldo faktur</strong> menunjukkan jumlah yang masih terutang atas faktur yang sudah diterbitkan. <strong>Saldo bersih</strong> menguranginya dengan sisa dana yang belum dialokasikan dari penerimaan dan kredit tercatat untuk debitur yang sama. Setiap mata uang ditampilkan terpisah. Saldo bersih negatif berarti klien mempunyai saldo kredit. Jika catatan yang diperlukan tidak tersedia, saldo bersih tidak dapat ditampilkan.",
+      "Faktur terbuka sebesar 120 GBP dan penerimaan tercatat sebesar 50 GBP yang belum dialokasikan untuk debitur yang sama menghasilkan saldo faktur 120 GBP dan saldo bersih 70 GBP.",
+      "Lihat bagian <strong>Jadwal jatuh tempo kontraktual</strong> untuk memeriksa tunggakan. Jika jumlah tercatat hanya memungkinkan satu pembagian antara bagian yang disengketakan dan yang tidak, bagian yang tidak disengketakan dan sudah lewat jatuh tempo ditampilkan sebagai tunggakan. Jika ada beberapa kemungkinan, pembagian sisa saldo tetap belum dapat ditentukan."
     ]
   },
   "financePayments": {

@@ -6,6 +6,7 @@
       "<strong>Demo s primjerima zapisa</strong> je obilazak od 547 zaslona s izmišljenim podacima. U blagajničkoj knjizi tima bilježite novac koji se već kretao. Čak i unos prijenosa samo bilježi kretanje u vašim knjigama."
     ],
     "items": [
+      "<financeClientBalance>Provjerite saldo klijenta</financeClientBalance>",
       "<financeAccounts>Pregledajte račune i ispravite transakcije</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",
       "<financeReceipts>Pohranite i evidentirajte potvrdu o trošku</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Uskladite izvod banke",
     "steps": [
-      "Otvorite <strong>Financije</strong> › <strong>Usklađivanje banke</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključni saldo banke te priložite izvorni CSV u kodiranju UTF-8.",
+      "Otvorite <strong>Financije</strong> › <strong>Usklađivanje banke</strong> › <strong>Uvezi izvod</strong>. Odaberite račun, unesite datum završetka izvoda i zaključni saldo banke te priložite izvorni CSV u kodiranju UTF-8. Račun možete otvoriti i u odjeljku <strong>Računi</strong>, pa odabrati <strong>Usklađivanje banke</strong>. Isti račun ostaje odabran tijekom uvoza i kada se vratite.",
       "Koristite stupce <code>reference,date,description,amount</code>, datume u obliku <code>YYYY-MM-DD</code> i iznose s decimalnom točkom. Za uplate koristite pozitivne iznose, a za isplate negativne.",
       "Odaberite <strong>Pregledaj uvoz</strong> i provjerite neispravne, duplicirane ili proturječne retke. Ispravite greške u CSV-u i ponovno pokrenite uvoz. Otvorite nepovezani redak i odaberite <strong>Poveži transakciju</strong> za unos na istom računu s istim predznačenim iznosom.",
       "Odaberite <strong>Zatvori izvod</strong> kada su svi redci i transakcije do datuma završetka povezani i salda se podudaraju. Za ispravak upotrijebite <strong>Ponovno otvori izvod</strong> na posljednjem zatvorenom izvodu i unesite razlog. Možete pregledati njegovu povijest i preuzeti zadržani izvornik.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Da biste zaključani PDF iz numerirane pripreme poslali e-poštom, na datum izdavanja dokumenta (UTC) odaberite <strong>Pošalji PDF e-poštom</strong>. Odaberite poštanski sandučić Mail koji dijelite s timom i provjerite spremljenog primatelja, PDF i poruku. Odaberite <strong>Pregledaj e-poruku</strong>, zatim <strong>Pošalji e-poruku</strong>. Ako ishod nije jasan, odaberite <strong>Provjeri status slanja</strong>. Prihvaćanje poruke na poslužitelju e-pošte bilježi dokaz o prijenosu. Vratite se na pripremu i potvrdite izdavanje."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Provjerite saldo klijenta",
+    "text": [
+      "Otvorite <strong>Klijenti</strong>, odaberite klijenta i otvorite <strong>Financije</strong>.",
+      "<strong>Saldo računa</strong> prikazuje nepodmireni iznos izdanih računa. <strong>Neto stanje</strong> od njega oduzima raspoložive neraspoređene iznose primljenih uplata i odobrenja za istog dužnika. Svaka je valuta prikazana zasebno. Negativno neto stanje znači da klijent ima iznos u svoju korist. Ako potrebni podaci nisu dostupni, neto stanje nije dostupno.",
+      "Otvoreni račun od 120 GBP i evidentirana neraspoređena uplata od 50 GBP za istog dužnika daju saldo računa od 120 GBP i neto stanje od 70 GBP.",
+      "Iznose kojima je prošao rok plaćanja provjerite u odjeljku <strong>Ugovoreni rokovi dospijeća</strong>. Ako evidentirani iznosi dopuštaju samo jednu podjelu na sporni i nesporni dio, nesporni dio kojem je prošao rok prikazuje se kao dospio. Ako je moguće više podjela, podjela preostalog salda ostaje nerazjašnjena."
     ]
   },
   "financePayments": {

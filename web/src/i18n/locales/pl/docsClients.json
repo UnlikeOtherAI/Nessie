@@ -6,6 +6,7 @@
       "<strong>Demo z przykładowymi rekordami</strong> to przewodnik składający się z 547 ekranów z fikcyjnymi danymi. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach."
     ],
     "items": [
+      "<financeClientBalance>Sprawdź saldo klienta</financeClientBalance>",
       "<financeAccounts>Przeglądanie kont i korygowanie transakcji</financeAccounts>",
       "<financeCategories>Kategoryzuj i oznaczaj transakcje</financeCategories>",
       "<financeReceipts>Rejestrowanie i księgowanie rachunku za wydatek</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Uzgadnianie wyciągu bankowego",
     "steps": [
-      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8.",
+      "Otwórz <strong>Finanse</strong> › <strong>Uzgadnianie bankowe</strong> › <strong>Importuj wyciąg</strong>. Wybierz konto, wpisz datę końcową wyciągu oraz saldo końcowe banku i załącz oryginalny plik CSV w kodowaniu UTF-8. Możesz też otworzyć konto w sekcji <strong>Konta</strong>, a potem wybrać <strong>Uzgadnianie bankowe</strong>. To samo konto pozostaje wybrane podczas importu i po powrocie.",
       "Użyj kolumn <code>reference,date,description,amount</code>, dat w formacie <code>YYYY-MM-DD</code> oraz kwot z kropką dziesiętną. Używaj dodatnich kwot dla wpływów i ujemnych kwot dla wypływów.",
       "Wybierz <strong>Sprawdź import</strong> i zweryfikuj wiersze nieprawidłowe, zduplikowane lub sprzeczne. Popraw błędy w pliku CSV i ponów import. Otwórz niedopasowaną pozycję i wybierz <strong>Dopasuj transakcję</strong> dla wpisu na tym samym koncie o tej samej kwocie ze znakiem.",
       "Wybierz <strong>Zamknij wyciąg</strong>, gdy wszystkie pozycje i transakcje do daty końcowej są dopasowane, a salda się zgadzają. Aby wprowadzić korektę, użyj <strong>Otwórz wyciąg ponownie</strong> na najnowszym zamkniętym wyciągu i podaj powód. Możesz przeglądać jego historię i pobrać zachowany oryginał.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Aby wysłać ustalony plik PDF z numerowanego przygotowania e-mailem, wybierz <strong>Wyślij PDF e-mailem</strong> w dniu wystawienia dokumentu (UTC). Wybierz skrzynkę Mail udostępnioną zespołowi i sprawdź zapisanego odbiorcę, plik PDF oraz treść wiadomości. Wybierz <strong>Przejrzyj wiadomość</strong>, a następnie <strong>Wyślij wiadomość</strong>. Jeśli wynik jest niejasny, wybierz <strong>Sprawdź status wysyłki</strong>. Przyjęcie wiadomości przez serwer Mail zapisuje dowód przesłania. Wróć do przygotowania, aby potwierdzić wystawienie."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Sprawdź saldo klienta",
+    "text": [
+      "Otwórz <strong>Klienci</strong>, wybierz klienta, a potem otwórz <strong>Finanse</strong>.",
+      "<strong>Saldo faktur</strong> pokazuje kwotę pozostałą do zapłaty na wystawionych fakturach. <strong>Saldo netto</strong> odejmuje od niej dostępne, nierozliczone kwoty z zarejestrowanych wpłat i uznań tego samego dłużnika. Każda waluta jest wyświetlana oddzielnie. Ujemne saldo netto oznacza kwotę na korzyść klienta. Jeśli brakuje niezbędnych danych, saldo netto nie jest dostępne.",
+      "Otwarta faktura na 120 GBP i zarejestrowana nierozliczona wpłata 50 GBP tego samego dłużnika dają saldo faktur 120 GBP i saldo netto 70 GBP.",
+      "Zaległe kwoty znajdziesz w sekcji <strong>Umowne terminy płatności</strong>. Gdy zarejestrowane kwoty pozwalają tylko na jeden podział na część sporną i bezsporną, część bezsporna po terminie płatności jest wyświetlana jako zaległa. Jeśli możliwych jest kilka podziałów, podział pozostałego salda pozostaje nieustalony."
     ]
   },
   "financePayments": {

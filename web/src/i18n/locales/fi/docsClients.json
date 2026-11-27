@@ -6,6 +6,7 @@
       "<strong>Demo esimerkkitiedoilla</strong> on 547-näkymän esittely kuvitteellisella datalla. Tiimin kassakirjaan kirjataan rahaliikenne, joka on jo tapahtunut. Myös siirtokirjaus kirjaa liikkeen ainoastaan omaan kirjanpitoosi."
     ],
     "items": [
+      "<financeClientBalance>Tarkista asiakkaan saldo</financeClientBalance>",
       "<financeAccounts>Tarkista tilit ja korjaa tapahtumat</financeAccounts>",
       "<financeCategories>Tapahtumien luokittelu ja tunnisteet</financeCategories>",
       "<financeReceipts>Arkistoi ja kirjaa menokuitti</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Täsmäytä pankkitiliote",
     "steps": [
-      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto.",
+      "Avaa <strong>Talous</strong> › <strong>Pankkitäsmäytys</strong> › <strong>Tuo tiliote</strong>. Valitse tili, anna tiliotteen loppupäivä ja pankin loppusaldo sekä liitä alkuperäinen UTF-8 CSV -tiedosto. Voit myös avata tilin kohdassa <strong>Tilit</strong> ja valita <strong>Pankkitäsmäytys</strong>. Sama tili pysyy valittuna tuonnin aikana ja kun palaat takaisin.",
       "Käytä sarakkeita <code>reference,date,description,amount</code>, päivämäärät muodossa <code>YYYY-MM-DD</code> ja summat desimaalipisteellä. Käytä positiivisia summia rahan tulolle ja negatiivisia summia rahan lähdölle.",
       "Valitse <strong>Tarkista tuonti</strong> ja tarkista virheelliset, kaksoiskappaleet ja ristiriitaiset rivit. Korjaa virheet CSV-tiedostossa ja yritä tuontia uudelleen. Avaa yhdistämätön rivi ja valitse <strong>Yhdistä tapahtuma</strong> saman tilin kirjaukselle, jonka etumerkillinen summa on sama.",
       "Valitse <strong>Sulje tiliote</strong>, kun kaikki rivit ja loppupäivään asti olevat tapahtumat on yhdistetty ja saldot täsmäävät. Korjataksesi virheen käytä viimeksi suljetulle tiliotteelle kohtaa <strong>Avaa tiliote uudelleen</strong> ja anna syy. Voit tarkastella sen historiaa ja ladata säilytetyn alkuperäisen tiedoston.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Lähetä numeroidusta valmistelusta kiinteä PDF sähköpostitse valitsemalla asiakirjan antopäivänä (UTC) <strong>Lähetä PDF sähköpostitse</strong>. Valitse tiimin kanssa jaettu Mail-postilaatikko ja tarkista tallennettu vastaanottaja, PDF ja viesti. Valitse <strong>Tarkista sähköposti</strong> ja sen jälkeen <strong>Lähetä sähköposti</strong>. Jos lopputulos on epäselvä, valitse <strong>Tarkista lähetyksen tila</strong>. Mail-palvelimen hyväksyntä kirjaa lähetyksen todisteen. Palaa valmisteluun vahvistaaksesi, että asiakirja on annettu."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Tarkista asiakkaan saldo",
+    "text": [
+      "Avaa <strong>Asiakkaat</strong>, valitse asiakas ja avaa <strong>Talous</strong>.",
+      "<strong>Laskusaldo</strong> näyttää annetuista laskuista vielä maksamatta olevan määrän. <strong>Nettosaldo</strong> vähentää siitä saman velallisen kirjattujen maksusuoritusten ja hyvitysten vielä kohdistamattomat, käytettävissä olevat määrät. Jokainen valuutta näkyy erikseen. Negatiivinen nettosaldo tarkoittaa, että asiakkaalla on hyvityssaldoa. Jos tarvittavat tiedot puuttuvat, nettosaldoa ei voi näyttää.",
+      "Jos samalla velallisella on avoin 120 GBP:n lasku ja kirjattu kohdistamaton 50 GBP:n suoritus, laskusaldo on 120 GBP ja nettosaldo 70 GBP.",
+      "Erääntyneet määrät näkyvät kohdassa <strong>Sopimuksen mukaiset eräpäivät</strong>. Jos kirjatuista määristä voidaan johtaa vain yksi jako riitautettuun ja riidattomaan osaan, eräpäivän ohittanut riidaton osuus näkyy erääntyneenä. Jos mahdollisia jakoja on useita, jäljellä olevan saldon jako jää avoimeksi."
     ]
   },
   "financePayments": {

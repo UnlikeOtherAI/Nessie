@@ -6,6 +6,7 @@
       "De <strong>Demo met voorbeeldgegevens</strong> is een rondleiding van 547 schermen met fictieve gegevens. In het kasboek van het team leg je geld vast dat al is verplaatst. Ook een overboeking legt alleen de beweging in je administratie vast."
     ],
     "items": [
+      "<financeClientBalance>Controleer het saldo van een klant</financeClientBalance>",
       "<financeAccounts>Rekeningen controleren en transacties corrigeren</financeAccounts>",
       "<financeCategories>Transacties categoriseren en labelen</financeCategories>",
       "<financeReceipts>Een uitgavenbon opslaan en boeken</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Een bankafschrift afstemmen",
     "steps": [
-      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe.",
+      "Open <strong>Financiën</strong> › <strong>Bankafstemming</strong> › <strong>Afschrift importeren</strong>. Kies de rekening, vul de einddatum van het afschrift en het slotsaldo van de bank in, en voeg het originele UTF-8-CSV-bestand toe. Je kunt de rekening ook openen onder <strong>Rekeningen</strong> en vervolgens <strong>Bankafstemming</strong> kiezen. Dezelfde rekening blijft geselecteerd tijdens het importeren en wanneer je teruggaat.",
       "Gebruik de kolommen <code>reference,date,description,amount</code>, datums in <code>YYYY-MM-DD</code> en bedragen met een decimaalpunt. Gebruik positieve bedragen voor inkomend geld en negatieve bedragen voor uitgaand geld.",
       "Kies <strong>Import controleren</strong> en controleer ongeldige, dubbele of conflicterende regels. Corrigeer fouten in het CSV-bestand en probeer de import opnieuw. Open een niet-gekoppelde regel en kies <strong>Transactie koppelen</strong> voor een boeking op dezelfde rekening met hetzelfde bedrag en hetzelfde plus- of minteken.",
       "Kies <strong>Afschrift afsluiten</strong> zodra alle regels en transacties tot en met de einddatum zijn gekoppeld en de saldi overeenkomen. Om te corrigeren, gebruik je <strong>Afschrift heropenen</strong> bij het laatst afgesloten afschrift en vul je een reden in. Je kunt de geschiedenis bekijken en het bewaarde origineel downloaden.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Om het vaste PDF-bestand uit de genummerde voorbereiding per e-mail te versturen, kies je <strong>PDF per e-mail versturen</strong> op de uitgiftedatum van het document (UTC). Selecteer een met het team gedeelde Mail-postbus en controleer de opgeslagen ontvanger, het PDF-bestand en het bericht. Kies <strong>E-mail controleren</strong> en daarna <strong>E-mail verzenden</strong>. Als het resultaat onduidelijk is, kies je <strong>Verzendstatus controleren</strong>. Acceptatie door de mailserver legt het bewijs van verzending vast. Keer terug naar de voorbereiding om de uitgifte te bevestigen."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Controleer het saldo van een klant",
+    "text": [
+      "Open <strong>Klanten</strong>, selecteer de klant en open <strong>Financiën</strong>.",
+      "Het <strong>Factuursaldo</strong> toont wat er nog openstaat op uitgereikte facturen. Het <strong>Nettosaldo</strong> trekt de beschikbare, nog niet toegewezen bedragen van geregistreerde ontvangsten en creditnota’s voor dezelfde debiteur af. Elke valuta wordt apart weergegeven. Een negatief nettosaldo is een tegoed voor de klant. Als de benodigde gegevens ontbreken, is het nettosaldo niet beschikbaar.",
+      "Met een openstaande factuur van 120 GBP en een geregistreerde, nog niet toegewezen ontvangst van 50 GBP voor dezelfde debiteur is het factuursaldo 120 GBP en het nettosaldo 70 GBP.",
+      "Bekijk achterstallige bedragen onder <strong>Contractuele vervaldata</strong>. Als de geregistreerde bedragen maar één verdeling toelaten tussen het betwiste en het onbetwiste deel, verschijnt het onbetwiste bedrag na de vervaldatum als achterstallig. Als er meerdere verdelingen mogelijk zijn, blijft de verdeling van het resterende saldo onbepaald."
     ]
   },
   "financePayments": {

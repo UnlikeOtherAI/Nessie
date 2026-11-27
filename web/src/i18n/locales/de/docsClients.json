@@ -6,6 +6,7 @@
       "Die <strong>Demo mit Beispieldaten</strong> ist ein Rundgang mit 547 Bildschirmen und fiktiven Daten. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung."
     ],
     "items": [
+      "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
       "<financeReceipts>Einen Ausgabenbeleg ablegen und verbuchen</financeReceipts>",
@@ -69,7 +70,7 @@
   "financeBank": {
     "title": "Einen Kontoauszug abgleichen",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an. Sie können das Konto auch unter <strong>Konten</strong> öffnen und dann <strong>Bankabgleich</strong> wählen. Dasselbe Konto bleibt beim Import und beim Zurückgehen ausgewählt.",
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
       "Wählen Sie <strong>Import prüfen</strong> und kontrollieren Sie ungültige, doppelte oder widersprüchliche Zeilen. Korrigieren Sie Fehler in der CSV-Datei und wiederholen Sie den Import. Öffnen Sie eine nicht zugeordnete Zeile und wählen Sie <strong>Buchung zuordnen</strong> für eine Buchung im selben Konto mit demselben vorzeichenbehafteten Betrag.",
       "Wählen Sie <strong>Kontoauszug abschließen</strong>, sobald alle Zeilen und Transaktionen bis zum Enddatum zugeordnet sind und die Salden übereinstimmen. Für eine Korrektur verwenden Sie <strong>Kontoauszug erneut öffnen</strong> beim zuletzt abgeschlossenen Auszug und geben Sie einen Grund an. Sie können dessen Verlauf einsehen und das aufbewahrte Original herunterladen.",
@@ -127,6 +128,15 @@
     ],
     "after": [
       "Um die festgeschriebene PDF-Datei aus der nummerierten Vorbereitung per E-Mail zu versenden, wählen Sie am Ausstellungsdatum des Dokuments (UTC) <strong>PDF per E-Mail senden</strong>. Wählen Sie ein mit dem Team geteiltes Mail-Postfach aus und prüfen Sie den gespeicherten Empfänger, die PDF-Datei und die Nachricht. Wählen Sie <strong>E-Mail prüfen</strong> und danach <strong>E-Mail senden</strong>. Ist das Ergebnis unklar, wählen Sie <strong>Versandstatus prüfen</strong>. Die Annahme durch den Mailserver dokumentiert den Versandnachweis. Kehren Sie zur Vorbereitung zurück, um die Ausstellung zu bestätigen."
+    ]
+  },
+  "financeClientBalance": {
+    "title": "Den Saldo eines Kunden prüfen",
+    "text": [
+      "Öffnen Sie <strong>Kunden</strong>, wählen Sie den Kunden aus und öffnen Sie <strong>Finanzen</strong>.",
+      "Der <strong>Offene Rechnungsbetrag</strong> zeigt, wie viel auf ausgestellten Rechnungen noch offen ist. Der <strong>Nettosaldo</strong> zieht die verfügbaren, noch nicht zugeordneten Beträge aus Zahlungseingängen und Gutschriften desselben Schuldners ab. Jede Währung wird separat ausgewiesen. Ein negativer Nettosaldo ist ein Guthaben des Kunden. Fehlen die erforderlichen Belege, ist der Nettosaldo nicht verfügbar.",
+      "Bei einer offenen Rechnung über 120 GBP und einem erfassten, noch nicht zugeordneten Zahlungseingang von 50 GBP desselben Schuldners beträgt der offene Rechnungsbetrag 120 GBP und der Nettosaldo 70 GBP.",
+      "Überfällige Beträge finden Sie unter <strong>Vertragliche Fälligkeiten</strong>. Ergibt sich aus den erfassten Beträgen genau eine Aufteilung in einen strittigen und einen unstrittigen Teil, erscheint der unstrittige Betrag nach Ablauf der Zahlungsfrist als überfällig. Bei mehreren möglichen Aufteilungen bleibt die Aufteilung des Restbetrags ungeklärt."
     ]
   },
   "financePayments": {
