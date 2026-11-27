@@ -110,7 +110,10 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
     ])
     return await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } } })
-      if (!book && (query.templateId || query.entryId || (query.area === 'transactions' && query.accountId))) throw new FinanceCashError('not_found')
+      if (!book && (query.templateId || query.entryId ||
+        (query.area === 'transactions' || query.area === 'reconciliation') && query.accountId)) {
+        throw new FinanceCashError('not_found')
+      }
       if (!book && query.area === 'schedules' && query.scheduleId) throw new FinanceCashError('not_found')
       const result = book ? await cashRows(tx, book.id, query) : { total: 0, rows: [] }
       return FinanceCashPageSchema.parse({ ...result, organizationId, teamId, area: query.area, read: true,
