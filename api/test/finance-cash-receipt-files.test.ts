@@ -2,12 +2,63 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
+import { createPolicyRule } from '../src/services/policy-rules.js'
 import { createReceiptCategoryFixture, png, receiptPdf } from './finance-cash-receipt-category.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 
 const skip = !financeNamespaceDbAvailable
+type Fixture = Awaited<ReturnType<typeof createReceiptCategoryFixture>>
 
-test('an upload is admitted by the storage quota, stored once and recoverable', { skip }, async () => {
+const receiptCounts = ({ db, org }: Fixture) => Promise.all([
+  db.financeCashReceipt.count({ where: { book: { organizationId: org.id } } }),
+  db.financeCashReceiptChange.count({ where: { receipt: { book: { organizationId: org.id } } } }),
+  db.financeCashMutation.count({ where: { book: { organizationId: org.id } } }),
+  db.attachment.count({ where: { organizationId: org.id } }),
+  db.storageUsageEvent.count({ where: { organizationId: org.id } }),
+])
+
+test('a receipt commit can take more than five seconds and the same key replays', { skip }, async t => {
+  const f = await createReceiptCategoryFixture()
+  try {
+    const store = f.files.store.bind(f.files)
+    let storageError: unknown
+    const writer = t.mock.method(f.files, 'store', async input => {
+      const onStored = input.onStored!
+      try {
+        return await store({ ...input, onStored: async (tx, attachment, written) => {
+          await tx.$executeRaw`SELECT pg_sleep(5.2)`
+          await onStored(tx, attachment, written)
+        } })
+      } catch (error) { storageError = error; throw error }
+    })
+    const original = await receiptPdf('Slow receipt commit')
+    const key = randomUUID()
+    const command = { action: 'receipt', label: 'Slow receipt commit', date: '2024-01-15', supplierId: null,
+      money: { currency: 'GBP', amount: '12.50' }, filename: 'slow.pdf', mime: 'application/pdf',
+      original: original.toString('base64') }
+    const upload = () => f.post('/api/finance/cash', { key, command })
+    const response = await upload()
+    const errorCode = storageError instanceof Error && 'code' in storageError ? storageError.code : undefined
+    assert.equal(response.statusCode, 200, `${response.body} (${errorCode ?? 'no Prisma error'})`)
+    const receiptId = response.json().data.resultId as string
+    const replay = await upload()
+    assert.equal(replay.statusCode, 200, replay.body)
+    assert.equal(replay.json().data.resultId, receiptId)
+    assert.equal(writer.mock.callCount(), 1)
+    assert.deepEqual(await receiptCounts(f), [1, 1, 1, 1, 1])
+    assert.deepEqual(await f.stored(receiptId), original)
+    const saved = await f.db.financeCashReceipt.findUniqueOrThrow({ where: { id: receiptId },
+      include: { changes: true } })
+    const actorId = f.actors.writer.actor.actorId
+    assert.deepEqual(saved.changes.map(change => [change.kind, change.actorId]), [['saved', actorId]])
+    const mutation = await f.db.financeCashMutation.findUniqueOrThrow({
+      where: { bookId_key: { bookId: saved.bookId, key } },
+    })
+    assert.deepEqual([mutation.resultId, mutation.actorId], [receiptId, actorId])
+  } finally { await f.close() }
+})
+
+test('an upload is admitted by the storage quota, stored once and recoverable', { skip }, async t => {
   const f = await createReceiptCategoryFixture()
   try {
     const organizationId = f.org.id
@@ -21,12 +72,24 @@ test('an upload is admitted by the storage quota, stored once and recoverable', 
       await f.db.attachment.count({ where: { organizationId } })]
 
     const budget = await f.db.budget.create({ data: { organizationId, scopeType: 'team', scopeId: f.team.id,
-      storageLimitBytes: 16n } })
+      storageLimitBytes: 1_000_000n } })
+    const putStream = f.storage.putStream.bind(f.storage)
+    let staged: string | undefined
+    t.mock.method(f.storage, 'putStream', async (storageKey, stream, options) => {
+      const written = await putStream(storageKey, stream, options)
+      if (!staged) {
+        staged = storageKey
+        await f.db.budget.update({ where: { id: budget.id }, data: { storageLimitBytes: 16n } })
+      }
+      return written
+    })
     const key = randomUUID()
     const refused = await upload(key)
     assert.equal(refused.statusCode, 413, refused.body)
     assert.equal(refused.json().error.code, 'FINANCE_CASH_STORAGE_QUOTA')
-    assert.deepEqual(await counts(), [0, 0], 'a refused upload keeps nothing')
+    assert.deepEqual(await receiptCounts(f), [0, 0, 0, 0, 0], 'a refused upload keeps nothing')
+    assert.ok(staged)
+    assert.equal(await f.storage.get(staged), null)
 
     await f.db.budget.update({ where: { id: budget.id }, data: { storageLimitBytes: 1_000_000n } })
     const accepted = await upload(key)
@@ -55,6 +118,31 @@ test('an upload is admitted by the storage quota, stored once and recoverable', 
       isOrganizationAdmin: true }
     assert.equal(await canAccessAttachment(f.db, attachment, reader), false, 'only Finance serves the original')
     assert.equal(await isRelinkableAttachment(f.db, attachment), false)
+  } finally { await f.close() }
+})
+
+test('a receipt grant withdrawn after the bytes are staged leaves no upload', { skip }, async t => {
+  const f = await createReceiptCategoryFixture()
+  try {
+    const putStream = f.storage.putStream.bind(f.storage)
+    let staged: string | undefined
+    t.mock.method(f.storage, 'putStream', async (storageKey, stream, options) => {
+      const written = await putStream(storageKey, stream, options)
+      staged = storageKey
+      const actorId = f.actors.writer.actor.actorId
+      await createPolicyRule(f.db, { organizationId: f.org.id, scope: 'team', scopeId: f.team.id,
+        action: 'edit', resourceType: 'finance_cash', effect: 'deny', createdBy: actorId,
+        bindings: [{ actorType: 'user', actorId }] })
+      return written
+    })
+    const response = await f.send({ action: 'receipt', label: 'Withdrawn receipt grant', date: '2024-01-15',
+      supplierId: null, money: { currency: 'GBP', amount: '12.50' }, filename: 'withdrawn.pdf',
+      mime: 'application/pdf', original: (await receiptPdf()).toString('base64') })
+    assert.equal(response.statusCode, 403, response.body)
+    assert.equal(response.json().error.code, 'FINANCE_NATIVE_POLICY_DENIED')
+    assert.deepEqual(await receiptCounts(f), [0, 0, 0, 0, 0])
+    assert.ok(staged)
+    assert.equal(await f.storage.get(staged), null)
   } finally { await f.close() }
 })
 
