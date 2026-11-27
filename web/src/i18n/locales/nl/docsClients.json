@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Leverancierfacturen en betalingen bijhouden",
     "steps": [
+      "Gebruik een unieke referentie voor elke leverancier met dezelfde naam.",
       "Open <strong>Financiën</strong> › <strong>Leveranciers</strong>, kies de leverancier en gebruik <strong>Factuur opslaan</strong>. Vul de factuurgegevens in en sla op. Om het origineel bij de factuur te bewaren, kies je een niet-geboekte <strong>Bron-bon</strong> met hetzelfde bedrag en dezelfde valuta. Die moet dezelfde leverancier vermelden of de leverancier leeg laten. Open de bron-bon om het origineel te downloaden.",
       "Open de opgeslagen factuur in <strong>Leverancierfacturen</strong>. Om het bedrag dat je verschuldigd bent te verlagen, kies je <strong>Leveranciers-creditering registreren</strong> en vul je een creditering in tot het openstaande bedrag. Voor geld dat je al hebt betaald, kies je <strong>Reeds gedane betaling registreren</strong> en selecteer je een actieve rekening in de valuta van de factuur. Je kunt ook een gedeeltelijke betaling registreren. Bij opslaan wordt een uitgaande kasboeking toegevoegd.",
       "Om een betalingsregistratie te corrigeren, verwijder je eerst de eventuele bankkoppeling van de kasboeking. Kies in de leverancierfactuur <strong>Betalingsregistratie tegenboeken</strong>, geef een reden op en gebruik een datum in een open periode. De betaling en de correctie blijven zichtbaar in de factuurgeschiedenis.",

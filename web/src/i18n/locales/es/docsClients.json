@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Controlar facturas y pagos de proveedores",
     "steps": [
+      "Usa una referencia distinta para cada proveedor que tenga el mismo nombre.",
       "Abra <strong>Finanzas</strong> › <strong>Proveedores</strong>, elija el proveedor y utilice <strong>Guardar factura</strong>. Introduzca los datos de la factura y guárdelos. Para conservar el original junto a la factura, elija un <strong>Justificante original</strong> sin contabilizar con el mismo importe y divisa. Debe indicar el mismo proveedor o dejarlo en blanco. Abra el justificante original para descargar el archivo.",
       "Abra la factura guardada en <strong>Facturas de proveedores</strong>. Para reducir la deuda con el proveedor, elija <strong>Registrar un abono del proveedor</strong> e introduzca un importe de hasta el saldo pendiente. Si ya ha pagado, elija <strong>Registrar un pago ya realizado</strong> y seleccione una cuenta activa en la divisa de la factura. Puede registrar un pago parcial. Al guardar, se añade un movimiento de caja de salida.",
       "Para corregir un registro de pago, primero elimine cualquier correspondencia bancaria de su movimiento de caja. En la factura del proveedor, elija <strong>Revertir el registro del pago</strong>, introduzca un motivo y utilice una fecha de un periodo abierto. El pago y la corrección se mantienen en el historial de la factura.",

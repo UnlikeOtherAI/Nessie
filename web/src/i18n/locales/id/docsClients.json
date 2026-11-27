@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Lacak tagihan dan pembayaran pemasok",
     "steps": [
+      "Gunakan referensi yang berbeda untuk setiap pemasok dengan nama yang sama.",
       "Buka <strong>Keuangan</strong> › <strong>Pemasok</strong>, pilih pemasok, lalu gunakan <strong>Simpan tagihan</strong>. Masukkan rincian tagihan dan simpan. Untuk menyimpan dokumen asli bersama tagihan, pilih <strong>Kwitansi sumber</strong> yang belum diposting dengan jumlah dan mata uang yang sama. Kwitansi tersebut harus mencantumkan pemasok yang sama atau kolom pemasoknya kosong. Buka kwitansi sumber untuk mengunduh dokumen asli.",
       "Buka tagihan yang tersimpan di <strong>Tagihan pemasok</strong>. Untuk mengurangi jumlah yang harus dibayar, pilih <strong>Catat kredit pemasok</strong> dan masukkan kredit hingga jumlah yang belum dibayar. Untuk pembayaran yang sudah dilakukan, pilih <strong>Catat pembayaran yang sudah dilakukan</strong> dan pilih rekening aktif dalam mata uang tagihan. Anda dapat mencatat pembayaran sebagian. Menyimpan akan menambahkan entri kas keluar.",
       "Untuk mengoreksi catatan pembayaran, hapus lebih dulu pencocokan bank dari entri kasnya. Di tagihan pemasok, pilih <strong>Balikkan catatan pembayaran</strong>, masukkan alasan, dan gunakan tanggal dalam periode yang terbuka. Pembayaran dan koreksinya tetap tercatat dalam riwayat tagihan.",

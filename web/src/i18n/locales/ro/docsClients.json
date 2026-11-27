@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Urmăriți facturile și plățile furnizorilor",
     "steps": [
+      "Folosiți o referință distinctă pentru fiecare furnizor cu același nume.",
       "Deschideți <strong>Finanțe</strong> › <strong>Furnizori</strong>, alegeți furnizorul și folosiți <strong>Salvați factura</strong>. Introduceți detaliile facturii și salvați. Pentru a păstra originalul împreună cu factura, alegeți o <strong>Chitanță sursă</strong> necontabilizată, cu aceeași sumă și monedă. Aceasta trebuie să indice același furnizor sau să aibă furnizorul necompletat. Deschideți chitanța sursă pentru a descărca originalul.",
       "Deschideți factura salvată din <strong>Facturi de la furnizori</strong>. Pentru a reduce suma datorată, alegeți <strong>Înregistrați o reducere de la furnizor</strong> și introduceți o reducere de cel mult suma restantă. Pentru sumele deja plătite, alegeți <strong>Înregistrați o plată deja efectuată</strong> și selectați un cont activ în moneda facturii. Puteți înregistra o plată parțială. La salvare se adaugă o intrare de numerar de ieșire.",
       "Pentru a corecta o înregistrare de plată, eliminați mai întâi orice corelare bancară din intrarea de numerar aferentă. În factura furnizorului, alegeți <strong>Stornați înregistrarea plății</strong>, introduceți un motiv și folosiți o dată dintr-o perioadă deschisă. Plata și corecția rămân în istoricul facturii.",

@@ -86,6 +86,10 @@
     "manage": "Spravovat kategorie a štítky"
   },
   "cash": {
+    "duplicateSupplier": "Dodavatel s těmito údaji již existuje.",
+    "supplierReferenceConflict": "Tato reference patří jinému dodavateli.",
+    "openExistingSupplier": "Otevřít stávajícího dodavatele",
+    "supplierReferenceHelp": "Dodavatele se stejným názvem rozlište pomocí jedinečné reference.",
     "templateKind": "Typ transakce",
     "scheduleKind": "Typ naplánované transakce",
     "receivedAmount": "Přijatá částka",

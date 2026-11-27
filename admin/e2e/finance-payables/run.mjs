@@ -31,10 +31,18 @@ function payableFixture() {
     const { pathname, searchParams } = new URL(request.url())
     const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
     if (pathname === '/api/mandatory-actions') return json({ data: [] })
+    if (pathname === '/api/finance/cash/payables/proposals') return json({ data: [] })
     if (request.method() === 'GET' && pathname === '/api/finance/cash/reports/overview')
       return json({ data: { organizationId, teamId, through: adjustment?.date ?? date,
         balances: [money(adjustment ? '45.75' : '50.00')] } })
     if (pathname === '/api/finance/cash') {
+      if (request.method() === 'POST') {
+        assert.deepEqual(request.postDataJSON().command, {
+          action: 'supplier', name: supplier.name, reference: supplier.reference,
+        })
+        const code = 'FINANCE_CASH_DUPLICATE_SUPPLIER'
+        return json({ error: { code, message: code, details: { organizationId, teamId, supplierId } } }, 409)
+      }
       const area = searchParams.get('area')
       const rows = area === 'suppliers' ? [{ id: supplierId, title: supplier.name, reference: supplier.reference }]
         : area === 'receipts' ? [
@@ -128,7 +136,13 @@ try {
         : page.locator('[data-finance-live="home"]:visible').getByRole('button', { name: 'Suppliers', exact: true })
       await doorway.click()
       await page.waitForURL(url => url.pathname === suppliersPath)
-      await button(supplier.name).click()
+      await button('Add supplier').click()
+      await page.getByLabel(/^Name/).fill(supplier.name)
+      await page.getByLabel(/^Reference/).fill(supplier.reference)
+      await page.locator('form').getByRole('button', { name: 'Add supplier', exact: true }).click()
+      await page.getByRole('alert').filter({ hasText: /supplier with these details already exists/ }).waitFor()
+      await button('Open existing supplier').click()
+      await page.waitForURL(url => url.pathname === suppliersPath + '/' + supplierId)
       await button('Save bill').click()
       await page.getByLabel(/^Reference/).fill('INV-185')
       await page.getByLabel(/^Bill date/).fill(date)

@@ -61,6 +61,7 @@
   "financeSupplierBills": {
     "title": "Sekite tiekėjų sąskaitas ir mokėjimus",
     "steps": [
+      "Tiekėjams tuo pačiu pavadinimu naudokite skirtingus nuorodos numerius.",
       "Atidarykite <strong>Finansai</strong> › <strong>Tiekėjai</strong>, pasirinkite tiekėją ir spustelėkite <strong>Išsaugoti sąskaitą</strong>. Įveskite sąskaitos duomenis ir išsaugokite. Norėdami išsaugoti originalą kartu su sąskaita, pasirinkite neįregistruotą <strong>Šaltinio kvitas</strong>, kurio suma ir valiuta sutampa. Jame turi būti nurodytas tas pats tiekėjas arba tiekėjo laukas turi būti tuščias. Atidarykite šaltinio kvitą, kad atsisiųstumėte originalą.",
       "Atidarykite išsaugotą sąskaitą skiltyje <strong>Tiekėjų sąskaitos</strong>. Norėdami sumažinti skolą, pasirinkite <strong>Įregistruoti tiekėjo kreditą</strong> ir įveskite kreditą, ne didesnį nei likusi neapmokėta suma. Jei pinigai jau sumokėti, pasirinkite <strong>Įregistruoti jau atliktą mokėjimą</strong> ir aktyvią sąskaitą sąskaitos valiuta. Galite įregistruoti dalinį mokėjimą. Išsaugojus pridedamas išeinančių pinigų įrašas.",
       "Norėdami pataisyti mokėjimo įrašą, pirmiausia pašalinkite banko atitikmenį iš jo pinigų įrašo. Tiekėjo sąskaitoje pasirinkite <strong>Storninti mokėjimo įrašą</strong>, nurodykite priežastį ir naudokite datą atvirame laikotarpyje. Mokėjimas ir korekcija lieka sąskaitos istorijoje.",

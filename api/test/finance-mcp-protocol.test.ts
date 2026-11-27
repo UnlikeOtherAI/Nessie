@@ -25,6 +25,51 @@ const database = process.env.DATABASE_URL && new URL(process.env.DATABASE_URL)
 const readbackDb = Boolean(database && database.hostname === '127.0.0.1'
   && database.pathname.startsWith('/clients_finance_journey_mcp') && !process.env.CI)
 
+test('paired supplier saves keep existing references and distinguish vendors with the same name', {
+  skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
+}, async t => {
+  const fixture = await openFinanceMcpFixture()
+  const client = new Client({ name: 'Supplier deduplication acceptance', version: '1.0.0' })
+  t.after(async () => {
+    try { await client.close() } finally { await fixture.close() }
+  })
+  await client.connect(new StreamableHTTPClientTransport(new URL(fixture.mcpUrl), {
+    requestInit: { headers: { Authorization: `Bearer ${fixture.tokens.full}` } },
+  }))
+  const input = { action: 'supplier', name: 'Workshop Parts', reference: 'VAT-23' }
+  const save = (command = input, key = randomUUID()) => fixture.person('POST', '/api/finance/cash', { key, command })
+  const key = randomUUID()
+  const original = await save(input, key)
+  assert.equal(original.status, 200)
+  const { resultId } = FinanceCashResultSchema.parse(original.body?.data)
+  assert.deepEqual(await save(input, key), original)
+  const duplicate = { ...input, name: ' workshop  parts ', reference: 'vat-23' }
+  const mcp = await client.callTool({ name: 'nessie_tool_run_write', arguments: {
+    name: tools.save, arguments: { key: randomUUID(), command: duplicate },
+  } })
+  assert.equal(mcp.isError, true)
+  assert.ok(mcp.content[0]?.type === 'text')
+  const refused = JSON.parse(mcp.content[0].text)
+  assert.equal(refused.code, 'FINANCE_CASH_DUPLICATE_SUPPLIER')
+  assert.equal(refused.supplierId, resultId)
+  const referenceCollision = await save({ ...input, name: 'Another workshop' })
+  assert.equal(referenceCollision.status, 409)
+  assert.match(JSON.stringify(referenceCollision.body), /FINANCE_CASH_SUPPLIER_REFERENCE_CONFLICT/)
+  const distinct = await save({ ...input, reference: 'VAT-27' })
+  assert.equal(distinct.status, 200)
+  assert.notEqual(FinanceCashResultSchema.parse(distinct.body?.data).resultId, resultId)
+  const ambiguous = await save({ ...input, reference: '' })
+  assert.equal(ambiguous.status, 409)
+  assert.match(JSON.stringify(ambiguous.body), /FINANCE_CASH_DUPLICATE_SUPPLIER/)
+  assert.ok(!JSON.stringify(ambiguous.body).includes(resultId))
+  const supplierBook = await fixture.prisma.financeCashBook.findUniqueOrThrow({
+    where: { organizationId_teamId: { organizationId: fixture.organizationId, teamId: fixture.teamId } },
+  })
+  assert.equal(await fixture.prisma.financeCashSupplier.count({
+    where: { bookId: supplierBook.id, name: input.name },
+  }), 2)
+})
+
 test('paired payable proposals recover and record six approvals through signed Finance routes', {
   skip: !readbackDb && 'Use an exclusive loopback clients_finance_journey_mcp database',
 }, async t => {
