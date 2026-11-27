@@ -27,6 +27,19 @@ const ledgerOf = (paths: string[]) => {
   return ledger
 }
 
+test('journal Back returns to its report origin or restores pinned history on a cold link', () => {
+  const pathname = '/finance/live/general-ledger/journals/j1'
+  const historyQuery = '?accountId=a1&from=2026-02-01&until=2026-02-28&before=13&throughSequence=15'
+  const report = '/finance/live/cash/reports'
+  const reportQuery = '?view=accounting&from=2026-02-01&until=2026-02-28&throughSequence=15&statement=profit_and_loss&account=a1'
+  assert.deepEqual(resolveBack({ pathname, owners: null,
+    ledger: ledgerOf([report + reportQuery, pathname + '?throughSequence=15']),
+  }), { kind: 'route', label: 'Back', mode: 'pop', to: report, swipeable: true })
+  assert.deepEqual(resolveBack({ pathname, owners: null, ledger: ledgerOf([pathname + historyQuery]),
+  }), { kind: 'route', label: 'Back', mode: 'replace',
+    to: '/finance/live/general-ledger/history' + historyQuery, swipeable: true })
+})
+
 test('an active owner wins Back and carries its swipeability', () => {
   const owner = { active: true, id: 'editor', label: 'Back from page editor', onBack: () => {}, swipeable: false }
   const action = resolveBack({
