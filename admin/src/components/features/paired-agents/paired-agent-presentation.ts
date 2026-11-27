@@ -25,17 +25,22 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'agents_write',
   'calendar_read',
   'calendar_write',
+  'finance_read',
+  'finance_write',
 ]
+
+/** Finance is a platform superuser's pilot: only they are offered its permissions. */
+export const FINANCE_SCOPES: readonly AgentAccessScope[] = ['finance_read', 'finance_write']
 
 /**
  * Customer messages, reading live mailboxes, website operations, coding
- * conversation access, creating or changing agents, and changing a calendar
- * (a meeting invites its guests) require the person to choose each
- * permission. Reading and directing work are separate.
+ * conversation access, creating or changing agents, changing a calendar
+ * (a meeting invites its guests) and either Finance permission require the
+ * person to choose each permission. Reading and directing work are separate.
  */
 export const UNTICKED_SCOPES: readonly AgentAccessScope[] = [
   'clients_send', 'mail_read', 'website_tools', 'coding_sessions_read', 'coding_sessions_execute', 'agents_write',
-  'calendar_write',
+  'calendar_write', ...FINANCE_SCOPES,
 ]
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
@@ -118,7 +123,14 @@ export const describeScopes = (
     : scopes.includes('calendar_read')
       ? t('pairedAgents.scopeSummary.calendarRead')
       : null
-  const labels = [boards, documents, clients, send, mail, website, codingRead, codingExecute, agents, calendar]
+  const finance = scopes.includes('finance_write')
+    ? t('pairedAgents.scopeSummary.financeWrite')
+    : scopes.includes('finance_read')
+      ? t('pairedAgents.scopeSummary.financeRead')
+      : null
+  const labels = [
+    boards, documents, clients, send, mail, website, codingRead, codingExecute, agents, calendar, finance,
+  ]
     .filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')

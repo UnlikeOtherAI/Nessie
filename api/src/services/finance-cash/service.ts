@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceCashPageSchema, type FinanceCashCommand, type FinanceCashQuery } from '@nessie/schemas/finance-cash'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { FinanceNativeAccessError, isFinanceNativePermissionRefusal,
+  prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { isFinanceProgramCashAction } from '@nessie/schemas/finance-intents'
+import { pairedFinanceCredentialId } from '../finance-paired-access.js'
 import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { cashRows } from './read.js'
 import { changeCashTemplate } from './cash-templates.js'
@@ -56,8 +59,11 @@ const bankActions: ReadonlySet<FinanceCashCommand['action']> = new Set([
 export async function saveFinanceCash(
   db: PrismaClient, actor: AuthorizedActionContext, key: string, command: FinanceCashCommand,
 ) {
+  if (pairedFinanceCredentialId(actor) && !isFinanceProgramCashAction(command.action))
+    throw new FinanceNativeAccessError('person_required')
   const action = bankActions.has(command.action) ? 'link' : 'create'
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
   const inputHash = createHash('sha256').update(JSON.stringify(command)).digest('hex')
   try {
@@ -102,12 +108,12 @@ export async function readFinanceCash(db: PrismaClient, actor: AuthorizedActionC
 export async function canUseFinanceCashAction(db: PrismaClient, actor: AuthorizedActionContext,
   action: 'create' | 'link') {
   try {
-    const possible = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action })
+    const possible = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
+      undefined, { pairedPreparation: true })
     await possible.recheckDelivery(db)
     return true
   } catch (error) {
-    if (error instanceof FinanceNativeAccessError
-      && (error.reason === 'policy_denied' || error.reason === 'approval_required')) return false
+    if (isFinanceNativePermissionRefusal(error)) return false
     throw error
   }
 }

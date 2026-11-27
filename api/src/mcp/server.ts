@@ -114,7 +114,7 @@ export const buildNessieMcpServer = (
     },
     {
       instructions: [
-        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites and customer work. Tables are available where enabled.',
+        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
         'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
         'Mail searches live personal and shared mailboxes selected for this program. Clients · Inbox searches customer channel history.',
         'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
@@ -123,6 +123,7 @@ export const buildNessieMcpServer = (
         'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
         'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
         'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
+        'In Finance the person records money, signs off statements, issues invoices and credits and sends them; those tools answer with the page where they do it.',
       ].join('\n'),
     },
   )

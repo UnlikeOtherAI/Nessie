@@ -630,6 +630,41 @@ Nessie calendar tools. Both run in the
 `test:family-calendar` gate
 ([focused gates](../testing/focused-gates/family-calendar.md)).
 
+## Finance
+
+`finance_read` and `finance_write` reach the selected team's live Finance
+through the `finance` section; the inventory, classes and checks are in
+[Finance through MCP](../testing/finance-mcp.md).
+
+- **Both start unticked** (`UNTICKED_SCOPES`) and the consent screen offers them
+  only to a platform superuser, whose pilot Finance is. A request naming no
+  scope lists them like every other workspace scope; nothing is granted without
+  the tick.
+- **A scope adds nothing to the person.** Each call runs the Finance route's
+  own service as the person who approved the credential, and still needs their
+  superuser standing, selected-team membership and exact Finance Access rule.
+  `requireFinanceHumanAccess` and `prepareFinanceNativeAccess` read the live
+  credential row, so revocation, expiry or a removed scope ends reach at once.
+  An in-house agent, tool or delegation carrying a credential id is not a paired
+  person and is refused.
+- **A program prepares; the person posts.** `finance-intents.ts` classifies every
+  command. Recording money, importing or signing off statements, supplier bills,
+  every legal, settlement and numbering change, delivery, PDFs and books
+  ownership answer with a navigation handoff. The services refuse those effects
+  for a paired actor themselves: `saveFinanceCash`, `saveFinancePayable` and books.
+  Every non-view admission refuses a program unless that writer declares
+  `pairedPreparation`, which only cash preparation writers may, so a new writer
+  is closed to programs until somebody decides otherwise.
+- **Evidence, then a last check.** An answer is committed to the audit chain
+  before release, and its resources, sources, credential, scopes, team and person
+  are then proved again. A saved change that no longer passes keeps its receipt
+  for a later admitted read.
+
+A paired program receives Finance as the person's own program, like mail and
+documents: it enters no Nessie room or agent context, so the in-house
+`ConsumedSourceSink` rules for native Finance are unchanged and still refuse
+agent output without a consumed source.
+
 ## Tool sections
 
 A connected app sees seven tools in `tools/list`.
@@ -645,7 +680,7 @@ A connected app sees seven tools in `tools/list`.
    runner to use.
 
 The sections are Projects and tickets, Documents, Tables (when enabled),
-Agents, Calendar, Coding sessions, Website, Mail, Clients · Inbox, Clients · Outbox and email,
+Agents, Calendar, Coding sessions, Finance, Website, Mail, Clients · Inbox, Clients · Outbox and email,
 Clients · People and CRM, Clients · Campaigns, Clients · Channels, and
 Clients · Phone. Document sharing is in Documents.
 

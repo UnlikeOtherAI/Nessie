@@ -5,7 +5,8 @@ import { cashBusinessDate } from '@nessie/schemas/finance-cash'
 import { FINANCE_PAYABLE_PAGE_SIZE, FinancePayablePageSchema, FinancePayableProposalReviewSchema,
   type FinancePayableCommand, type FinancePayableEffectReceipt, type FinancePayableQuery,
 } from '@nessie/schemas/finance-payables'
-import { prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { pairedFinanceCredentialId } from '../finance-paired-access.js'
 import { loadActiveCashAccount } from '../finance-cash/accounts.js'
 import { assertCashPeriodOpen } from '../finance-cash/bank-period.js'
 import { canUseFinanceCashAction } from '../finance-cash/service.js'
@@ -309,6 +310,8 @@ async function apply(tx: Tx, bookId: string, reportingTimezone: string, command:
 
 export async function saveFinancePayable(db: PrismaClient, actor: AuthorizedActionContext, key: string,
   command: FinancePayableCommand, approval?: PayableApproval) {
+  // Every supplier bill change moves what the team owes (finance-intents): the person records it.
+  if (pairedFinanceCredentialId(actor)) throw new FinanceNativeAccessError('person_required')
   const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' })
   const { organizationId, teamId, sponsorUserId } = access
   const receiptAccess = command.action === 'bill' && command.sourceReceiptId

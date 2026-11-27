@@ -1,4 +1,4 @@
-import { createIntlFinanceScheduleCalendar } from '../services/finance-schedule/index.js'
+import { readFinanceReceivablesWindow } from '../services/finance-native-read/schedule-window.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { FINANCE_NATIVE_API_BASE as Base, FinanceNativeTransportSnapshotSchema,
@@ -64,18 +64,8 @@ export const registerFinanceNativeReadRoutes = (app: FastifyInstance, deps: Rout
     const start = query.snapshot.knownThrough
     if (!start || start !== query.snapshot.effectiveThrough) throw new FinanceNativeTransportUnavailable()
     return protect([{ resourceType: 'finance_issuer', action: 'view' }, ...financial,
-      { resourceType: 'finance_forecast', action: 'view' }], async () => {
-      const calendar = createIntlFinanceScheduleCalendar()
-      const first = new Date(start)
-      first.setUTCHours(0, 0, 0, 0)
-      const date = (offset: number) => new Date(first.valueOf() + offset * 86400000).toISOString().slice(0, 10)
-      const read = await readers.getSchedule(actor, { ...query, scheduleAsOfInstant: start,
-        calendar: { timeZone: 'UTC', tzdbVersion: calendar.tzdbVersion, ruleVersion: 'iso8601-calendar-v1' },
-        buckets: Array.from({ length: 4 }, (_, index) => ({
-          id: 'week-' + (index + 1), start: date(index * 7), end: date((index + 1) * 7),
-        })) }, calendar)
-      return { output: read.output, coverage: read.coverage, disputePrefix: read.disputePrefix }
-    })
+      { resourceType: 'finance_forecast', action: 'view' }],
+    () => readFinanceReceivablesWindow(readers, actor, query, start))
   }))
   app.post(Base + '/allocations/query', (request, reply) => boundary(request, reply, true, async (actor, protect) => {
     if (!parse(Empty, request.query, reply)) return undefined
