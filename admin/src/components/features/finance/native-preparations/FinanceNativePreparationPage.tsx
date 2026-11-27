@@ -22,6 +22,7 @@ import { PageBody, Section } from '../../../shared/PageBody'
 import { FinanceHelpLayout } from '../FinanceHelpLayout'
 import { FinanceFacts } from '../FinanceCatalogue'
 import { PreparationEvidence } from './PreparationEvidence'
+import { LegalEvidenceProposals } from './LegalEvidenceProposals'
 import { DocumentProposals } from './DocumentProposals'
 
 const button = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
@@ -37,6 +38,7 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const [params] = useSearchParams()
   const reviewingIssue = FinanceNativeIdSchema.safeParse(params.get('proposal')).success
   const reviewingMail = FinanceNativeIdSchema.safeParse(params.get('mailProposal')).success
+  const reviewingEvidence = FinanceNativeIdSchema.safeParse(params.get('evidenceProposal')).success
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const [confirming, setConfirming] = useState(false)
@@ -108,7 +110,8 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
           facts: [{ label: t('fields.issueDate'), value: detail.issueDate }] }} />
         {!issued && canManage && artifact && !reviewingMail ? <PreparationDelivery detail={detail} artifact={artifact}
           canUse={canUse} onRecorded={reload} /> : null}
-        {!issued && canManage ? <PreparationEvidence detail={detail} artifact={artifact}
+        <LegalEvidenceProposals detail={detail} canManage={canManage} canUse={canUse} onRecorded={reload} />
+        {!issued && canManage && !reviewingEvidence ? <PreparationEvidence detail={detail} artifact={artifact}
           canUse={canUse} onRecorded={reload} declaration={declaration} setDeclaration={setDeclaration} /> : null}
         {records.length > 0 ? <Section title={t('preparation.recordedEvidence')}>
           <div className="grid min-w-0 gap-4">

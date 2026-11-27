@@ -25,7 +25,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_proposal_get', title: 'Check a Finance proposal', effect: 'read',
     description: 'Read a proposal opened by this connection in the selected team. '
-      + 'Open proposals with nessie_finance_cash_save for expense posting or nessie_finance_native_propose for receivables. '
+      + 'Use nessie_finance_operation_list to discover the tool for the Finance action being proposed. '
       + 'A completed answer includes the operation receipt. Pending means this proposal has performed no effect.',
     inputSchema: { proposalId }, scopes: ['finance_read'],
     run: async (session, input) => {
@@ -33,6 +33,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, service.views)
       session.beforeRelease(() => service.requireReadGrant(session.context.prisma, session.actor))
+      session.beforeRelease(async () => { await service.verifyRead?.(session.context.prisma, session.actor, id) })
       return service.read(session.context.prisma, session.actor, id)
     },
   }),
@@ -45,6 +46,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, service.views)
+      session.beforeRelease(async () => { await service.verifyRead?.(session.context.prisma, session.actor, id) })
       return service.cancel(session.context.prisma, session.actor, id)
     },
   }),

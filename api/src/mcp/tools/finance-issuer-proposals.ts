@@ -1,5 +1,6 @@
 import { FinanceNativeSeriesCreateSchema } from '@nessie/schemas'
 import { FinanceNativeIssuerProposalSchema, FinanceNativeIssuerSetupSchema } from '@nessie/schemas/finance-native-operations'
+import { FinanceNativeSetupReconciliationSchema } from '@nessie/schemas/finance-native-setup'
 import { z } from 'zod'
 import { issuerConfigurationProposals, issuerProposalView,
   seriesCreationProposals } from '../../services/finance-native-proposals/issuer.js'
@@ -28,4 +29,16 @@ export const financeIssuerProposalTool = (): McpToolDefinition => financeTool({
       ...(proposal.status === 'pending' ? { code: 'FINANCE_PERSON_REQUIRED',
         error: 'Ask the person to review these exact issuer or numbering details in Finance.' } : {}) }
   }),
+})
+
+export const financeIssuerReconcileTool = (): McpToolDefinition => financeTool({
+  name: 'nessie_finance_issuer_reconcile', title: 'Reconcile the original issuer setup', effect: 'read',
+  description: 'Check whether the exact setup command lost to a different canonical issuer or ledger. '
+    + 'Unresolved is not proof of refusal. Check the original operation receipt before starting another setup.',
+  inputSchema: { command: FinanceNativeIssuerSetupSchema }, scopes: ['finance_read'],
+  run: (session, input) => guardFinance(session,
+    [issuerProposalView, { resourceType: 'finance_issuer', action: 'admin' }], async () =>
+      FinanceNativeSetupReconciliationSchema.parse(await session.finance.native().reconcileFinanceNativeSetup(
+        session.context.prisma, session.actor, FinanceNativeIssuerSetupSchema.parse(input.command))),
+    { inspectIssuerNamespace: true }),
 })

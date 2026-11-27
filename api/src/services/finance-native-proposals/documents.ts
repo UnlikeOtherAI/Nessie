@@ -1,7 +1,8 @@
 import { APPROVAL_ACTIONS, FinanceNativeReceiptSchema, type FinanceNativeMutationResult,
   type FinanceNativeReceipt, type AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeCreditFinalizeSchema, FinanceNativeCreditPrepareSchema, FinanceNativeDocumentProposalReviewSchema,
-  FinanceNativeInvoiceFinalizeSchema, FinanceNativeInvoicePrepareSchema, type FinanceNativeLegalFinalize }
+  FinanceNativeInvoiceFinalizeSchema, FinanceNativeInvoicePrepareSchema, type FinanceNativeLegalFinalize,
+  type FinanceNativeLegalRecordCommand }
   from '@nessie/schemas/finance-native-legal'
 import { z } from 'zod'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
@@ -12,6 +13,7 @@ import { prepareFinanceNativeCredit } from '../finance-native-credit/preparation
 import { lockFinanceDraftTeam } from '../finance-drafts/receipts.js'
 import { readFinanceNativeIssueSnapshot } from '../finance-native-issue/snapshot.js'
 import { loadLegalFacts } from '../finance-native-legal/storage.js'
+import type { financeDocumentLifecycleFor } from '../finance-native-legal/lifecycle.js'
 import { requireLegalAvailabilityForFinalization } from '../finance-native-legal/state.js'
 import { createFinanceProposalService, type FinanceProposalCommit, type FinanceProposalDb } from '../finance-proposals.js'
 
@@ -22,11 +24,12 @@ type Write<C> = (actor: AuthorizedActionContext, command: C,
 export type DocumentProposalPort = {
   reviewInvoice(actor: AuthorizedActionContext, command: Invoice): Promise<unknown>
   reviewCredit(actor: AuthorizedActionContext, query: { ledgerId: string; originalInvoiceId: string }): Promise<unknown>
-  readPreparation(actor: AuthorizedActionContext,
-    query: { ledgerId: string; documentId: string; kind: 'invoice' | 'credit' }): Promise<unknown>
+  readPreparation: ReturnType<typeof financeDocumentLifecycleFor>['readPreparation']
   prepareInvoice: Write<Invoice>
   prepareCredit: Write<Credit>
   finalize: Write<FinanceNativeLegalFinalize>
+  record: Write<FinanceNativeLegalRecordCommand>
+  reviewLegalOriginal(actor: AuthorizedActionContext, command: FinanceNativeLegalRecordCommand): Promise<void>
 }
 export const invoiceProposalView = { resourceType: 'finance_invoice', action: 'view' } as const
 export const creditProposalView = { resourceType: 'finance_credit', action: 'view' } as const

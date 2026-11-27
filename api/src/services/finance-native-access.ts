@@ -31,6 +31,8 @@ export type FinanceNativeAdmissionOptions = {
    * is refused every non-view admission, whatever its person's rules allow.
    */
   pairedPreparation?: boolean
+  /** Protected read of a competing setup namespace. It still checks the current issuer admin rule. */
+  inspectIssuerNamespace?: boolean
 }
 const actions = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
@@ -118,9 +120,11 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
   if (source.actor.actorType === 'agent' && source.actionContext.agentId
     && source.actionContext.agentId !== source.actor.actorId) return fail('delegation_denied')
   const paired = isPairedFinanceHuman(source)
+  const inspectNamespace = options.inspectIssuerNamespace && requirement.resourceType === 'finance_issuer'
+    && requirement.action === 'admin'
   if (source.actionContext.agentCredentialId && !paired) return fail('disclosure_unrepresentable')
   // A program never writes a legal document or moves its money, whatever its person may do.
-  if (paired && requirement.action !== 'view' && !(options.pairedPreparation
+  if (paired && requirement.action !== 'view' && !inspectNamespace && !(options.pairedPreparation
     && requirement.resourceType === 'finance_cash' && pairedCashPreparation.includes(requirement.action)))
     return fail('person_required')
   if (agentId && (!runtime?.runId || !source.actionContext.threadId || !source.actionContext.channelId
@@ -141,7 +145,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     // The existing shared guard supplies canonical roles, live selected-team membership and platform rollout.
     const sponsor = await requireFinanceHumanAccess(client, human, reject)
     if (paired && !(await pairedFinanceScopes(client, original))
-      ?.includes(requirement.action === 'view' ? 'finance_read' : 'finance_write')) return fail('agent_scope_missing')
+      ?.includes(requirement.action === 'view' || inspectNamespace ? 'finance_read' : 'finance_write'))
+      return fail('agent_scope_missing')
     const decision = await checkPolicy(client, financePolicyActor(sponsor),
       requirement.resourceType, requirement.action)
     if (!decision.allowed) return fail(decision.requiresApproval ? 'approval_required' : 'policy_denied')

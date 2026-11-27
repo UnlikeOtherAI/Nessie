@@ -226,6 +226,13 @@
     "occurredAt": "Observed at (UTC)",
     "plannedFor": "Planned for (UTC)",
     "retention": "Retention evidence",
+    "downloadOriginal": "Download original evidence",
+    "retentionReasons": {
+      "statutory_extension": "Statutory extension",
+      "legal_hold": "Legal hold",
+      "unpaid_cz_claim": "Unpaid Czech claim",
+      "cz_claim_settled": "Czech claim settled"
+    },
     "roles": {
       "transaction_responsible": "Responsible for the transaction",
       "accounting_entry_responsible": "Responsible for the accounting entry"

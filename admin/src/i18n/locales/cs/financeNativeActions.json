@@ -226,6 +226,13 @@
     "occurredAt": "Zaznamenáno v (UTC)",
     "plannedFor": "Naplánováno na (UTC)",
     "retention": "Důkaz o uchování",
+    "downloadOriginal": "Stáhnout původní doklad",
+    "retentionReasons": {
+      "statutory_extension": "Prodloužení ze zákona",
+      "legal_hold": "Pozastavení skartace",
+      "unpaid_cz_claim": "Neuhrazená pohledávka v Česku",
+      "cz_claim_settled": "Pohledávka v Česku byla vypořádána"
+    },
     "roles": {
       "transaction_responsible": "Odpovědnost za účetní případ",
       "accounting_entry_responsible": "Odpovědnost za zaúčtování"
