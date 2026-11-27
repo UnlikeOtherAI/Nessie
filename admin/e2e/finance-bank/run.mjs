@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
-import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
+import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
 import { bankFixture, csv, ids, originalName } from './fixture.mjs'
@@ -45,7 +45,9 @@ try {
       await page.goto(adminUrl + '/finance')
       const financeLink = name => page.getByText(name, { exact: true }).filter({ visible: true })
       await financeLink('Accounts').click({ timeout: 120_000 })
-      await page.getByRole('button', { name: 'Team current account', exact: true }).click({ timeout: 120_000 })
+      // Entering Accounts first loads the Finance detail chunk on the split layout.
+      await page.getByRole('button', { name: 'Team current account', exact: true })
+        .click({ timeout: FIRST_PAGE_TIMEOUT_MS })
       await page.waitForURL(url => url.pathname === '/finance/live/cash/accounts/' + ids.account)
       await button('Bank reconciliation').click()
       await page.waitForURL(url => url.pathname === path && url.searchParams.get('account') === ids.account)
