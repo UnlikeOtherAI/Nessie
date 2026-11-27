@@ -74,7 +74,8 @@
       "Uża l-kolonni <code>reference,date,description,amount</code>, id-dati fil-format <code>YYYY-MM-DD</code>, u ammonti b'punt deċimali. Uża ammonti pożittivi għal dħul u ammonti negattivi għal ħruġ.",
       "Agħżel <strong>Irrevedi l-importazzjoni</strong> u iċċekkja kwalunkwe ringiela invalida, duplikata jew kunflittwali. Ikkoreġi l-iżbalji fil-CSV u erġa' pprova l-importazzjoni. Iftaħ linja mhux abbinata u agħżel <strong>Abbina t-tranżazzjoni</strong> għal entrata fl-istess kont bl-istess ammont u bl-istess sinjal.",
       "Agħżel <strong>Agħlaq id-dikjarazzjoni</strong> meta l-linji u t-tranżazzjonijiet kollha sa d-data tat-tmiem ikunu abbinati u l-bilanċi jaqblu. Biex tagħmel korrezzjoni, uża <strong>Erġa' iftaħ id-dikjarazzjoni</strong> fl-aħħar dikjarazzjoni magħluqa u daħħal raġuni. Tista' tirrevedi l-istorja tagħha u tniżżel l-oriġinal miżmum.",
-      "Iftaħ linja tar-rendikont u ara l-istorja tat-tqabbil biex tivverifika t-tranżazzjonijiet qabel u wara l-bidla, l-ID tal-utent u l-ħin tal-bidla."
+      "Iftaħ linja tar-rendikont u ara l-istorja tat-tqabbil biex tivverifika t-tranżazzjonijiet qabel u wara l-bidla, l-ID tal-utent u l-ħin tal-bidla.",
+      "Iftaħ il-link għall-proposta mill-programm konness. Iċċekkja l-entrati tar-rendikont bankarju jew il-bilanċi, imbagħad approva jew irrifjuta l-bidla."
     ]
   },
   "financeTemplates": {

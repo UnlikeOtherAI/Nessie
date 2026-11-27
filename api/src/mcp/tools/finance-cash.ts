@@ -87,8 +87,9 @@ export const financeCashTools = (): McpToolDefinition[] => [
     description: 'Save a cash book change the person can see and undo: ' + FINANCE_PROGRAM_CASH_ACTIONS.join(', ')
       + '. A receipt takes the original PDF, JPEG or PNG as base64. Use a new UUID `key` per change and repeat it '
       + 'only to retry that same change. ' + FINANCE_PERSON_CASH_ACTIONS.join(', ')
-      + ' change recorded money or sign off a period: they are never saved here, and answer with the current '
-      + 'record and the Finance page where the person does it.',
+      + ' change recorded money or sign off a period: they are never saved here. postReceipt and the statement '
+      + 'steps open a proposal the person approves in Finance; the others answer with the current record and the '
+      + 'page where the person does it.',
     inputSchema: { key: id, command: FinanceCashCommandSchema },
     scopes: ['finance_write'],
     run: (session, input) =>
@@ -146,8 +147,8 @@ export const financeCashTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_statement_review', title: 'Check a bank statement file', effect: 'read',
     description: 'Parse a bank CSV (reference, date, description, amount) against one account and report its rows, '
-      + 'duplicates and problems. Nothing is imported: the person imports the file in Finance. Needs the preparation '
-      + 'permission.',
+      + 'duplicates and problems. Nothing is imported: to ask the person to import it, send statementImport through '
+      + 'nessie_finance_cash_save. Needs the preparation permission.',
     inputSchema: { source: FinanceCashStatementInputSchema },
     scopes: ['finance_read', 'finance_write'],
     run: async (session, input) => ({

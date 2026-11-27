@@ -3,14 +3,8 @@ import { FinanceCashReceiptProposalSchema } from '@nessie/schemas/finance-cash'
 
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
-import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
+import { financeProposalStatusKey, useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { Section } from '../../../shared/PageBody'
-
-const statusKey = {
-  pending: 'child.approvalGate.statusPending', completed: 'child.approvalGate.statusApproved',
-  declined: 'child.approvalGate.statusRejected', cancelled: 'child.approvalGate.statusCancelled',
-  expired: 'child.approvalGate.statusExpired',
-} as const
 
 export function CashReceiptProposals({ receiptId, proposalId, revision, canPost, onPosted }: {
   receiptId: string; proposalId?: string; revision: number; canPost: boolean; onPosted: () => void
@@ -33,7 +27,7 @@ export function CashReceiptProposals({ receiptId, proposalId, revision, canPost,
     </div> : null}
     {target && proposals.isLoading ? <p role="status">{t('cash.loading')}</p> : null}
     {proposals.data?.map(row => <div key={row.id} className="grid gap-2">
-      <p role="status">{approval(statusKey[row.status])}</p>
+      <p role="status">{approval(financeProposalStatusKey[row.status])}</p>
       <p>{t('cash.postReceiptHelp', { amount: `${formatNativeSummaryAmount(row.review.money.amount, i18n.language)} ${row.review.money.currency}` })}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         <dt>{t('cash.account')}</dt><dd><bdi>{row.review.accountName}</bdi></dd>

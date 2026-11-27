@@ -74,7 +74,8 @@
       "Notið dálkana <code>reference,date,description,amount</code>, dagsetningar á sniðinu <code>YYYY-MM-DD</code> og upphæðir með tugapunkti. Notið jákvæðar upphæðir fyrir peninga inn og neikvæðar upphæðir fyrir peninga út.",
       "Veljið <strong>Yfirfara innflutning</strong> og athugið ógildar, tvíteknar eða stangast á línur. Leiðréttið villur í CSV-skránni og reynið innflutning aftur. Opnið línu sem ekki er pöruð og veljið <strong>Para færslu</strong> fyrir færslu á sama reikningi með sömu upphæð og sama formerki.",
       "Veljið <strong>Loka yfirliti</strong> þegar allar línur og færslur fram til lokadagsetningar eru paraðar og stöðurnar stemma. Til að gera leiðréttingu skal nota <strong>Opna yfirlit aftur</strong> á síðasta lokaða yfirlitinu og skrá ástæðu. Þið getið skoðað söguna og sótt varðveitta upprunalega skrá.",
-      "Opnaðu línu í bankayfirliti og skoðaðu pörunarsöguna til að sjá færslurnar fyrir og eftir breytinguna, auðkenni notandans og hvenær breytingin var gerð."
+      "Opnaðu línu í bankayfirliti og skoðaðu pörunarsöguna til að sjá færslurnar fyrir og eftir breytinguna, auðkenni notandans og hvenær breytingin var gerð.",
+      "Opnaðu tengilinn á tillöguna frá tengda forritinu. Athugaðu færslurnar á bankayfirlitinu eða stöðurnar og samþykktu síðan eða hafnaðu breytingunni."
     ]
   },
   "financeTemplates": {

@@ -35,6 +35,7 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `categoriseReceipt` | Program | cash view and edit, plus create on a posted expense. The request names the exact linked entry and receipt revision. |
 | `matchReceipt`, `detachReceipt` | Program | cash view and link |
 | `match` | Program | cash link |
+| `matchGroup` | Person | exact bank line in Bank reconciliation |
 | `supplier`, `createTemplate`, `editTemplate`, `archiveTemplate` | Program | cash create |
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
@@ -42,8 +43,9 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Handoff (posting) | |
 | `postReceipt` | Proposed | The approving person needs cash view and create. The proposal keeps the reviewed account, date, amount, revision and file digest. |
 | `voidReceipt`, `postScheduled` | Handoff (posting) | |
-| `statementImport`, `import` | Handoff (permanent bank evidence) | |
-| `statementClose`, `statementReopen`, `statementCorrect` | Handoff (sign-off) | |
+| `statementImport` | Proposed (permanent bank evidence) | cash link |
+| `import` | Handoff (permanent bank evidence) | |
+| `statementClose`, `statementReopen`, `statementCorrect` | Proposed (sign-off) | cash link |
 
 ## Other changes
 
@@ -78,7 +80,9 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `operation_list` | read | r | | every operation with its class, tool and page |
 | `handoff_get` | read | r | the record's view | handoff with the current record |
 | `cash_list` | read | r | cash view | accounts, transactions, receipts, suppliers, reconciliation, schedules, templates, preferences |
-| `cash_save` | write | w | cash create or link | `{ key, resultId }`, or a handoff |
+| `cash_save` | write | w | cash create or link | `{ key, resultId }`, a proposal or a handoff |
+| `proposal_get` | read | r | the record's view | a proposal this connection opened, with its receipt once approved |
+| `proposal_cancel` | write | r w | the record's view | the cancelled proposal |
 | `change_get` | read | r | cash view | whether your `key` committed |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
 | `receipt_category_get` | read | r | cash view | saved category and current suggestion for the receipt |
@@ -161,7 +165,8 @@ Covered operations:
 - receipt capture, replay, conflict, duplicate, original, lines;
 - category, template, schedule, pause, exchange rate, conversion;
 - `postReceipt` handoff, completion on the person's route, readback;
-- split, statement review, person import, match, close handoff, statement file;
+- split, statement review, import and close proposals approved by the person,
+  changed review, retry, decline, cancel, match and grouped match, statement file;
 - report, export, download; person's supplier bill, readback and payment handoff;
 - client binding, search, read; draft save, replay, receipt, preview, evidence,
   file, prepare handoff, delete;
