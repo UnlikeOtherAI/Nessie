@@ -1,14 +1,14 @@
 import { settlementFormPresentation, settlementReviewPresentation } from '../src/facades/finance-native-settlements/presentation'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { ApiClient } from '@nessie/client-core'
+import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import { createFinanceNativeSettlementApiAdapter } from '../src/facades/finance-native-settlements/api'
 import { randomUUID } from 'node:crypto'
 import { makeSettlementFixture, SID } from '../e2e/finance-native-settlements/data'
 import { SettlementContextSchema } from '../src/facades/finance-native-settlements/contracts'
 import { buildSettlementAttempt, buildSettlementRecord, emptySettlementBuffer } from '../src/facades/finance-native-settlements/buffer'
 import { inspectSettlementJournal, matchSettlementReceipt, recoverSettlementAttempt, submitSettlementAttempt,
-  SettlementAttemptSchema, verifySettlementReceipt } from '../src/facades/finance-native-settlements/attempts'
+  SettlementAttemptSchema, SettlementRefusal, verifySettlementReceipt } from '../src/facades/finance-native-settlements/attempts'
 import { readSettlementContext, readSettlementSource, readSettlementInvoice,
   readSettlementInventory, snapshotOfPoint } from '../src/facades/finance-native-settlements/boundary'
 
@@ -206,4 +206,19 @@ test('scoped issuer and settlement capabilities can load together without accept
     ...capabilities, teamId: SID(99),
   }))
   await assert.rejects(() => foreign.context())
+})
+
+test('a kernel refusal releases the attempt, while an uncertain answer keeps it', async () => {
+  const f = await setup()
+  const attempt = buildSettlementAttempt('allocation.create', { ...f.buffer, amount: '40' }, f.context,
+    { current: f.current, source: { kind: 'settlement', settlementId: randomUUID() }, invoiceId: randomUUID() })
+  const answer = (status: number, code: string) => createFinanceNativeSettlementApiAdapter({ post: async () => {
+    throw new ApiClientError(code, code, status)
+  } } as unknown as ApiClient)
+  await assert.rejects(submitSettlementAttempt(answer(409, 'FINANCE_NATIVE_ALLOCATION_CAPACITY_EXCEEDED'), attempt),
+    (error: unknown) => error instanceof SettlementRefusal && error.reason === 'capacity')
+  for (const [status, code] of [[409, 'FINANCE_NATIVE_OPERATION_COLLISION'], [503, 'FINANCE_NATIVE_TRANSACTION_FAILED'],
+    [403, 'FINANCE_NATIVE_AUTHORITY_DENIED']] as const)
+    await assert.rejects(submitSettlementAttempt(answer(status, code), attempt),
+      (error: unknown) => error instanceof ApiClientError && error.code === code)
 })

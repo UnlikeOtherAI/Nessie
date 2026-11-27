@@ -31,7 +31,7 @@ import { mintAgentAccessCredential } from '../../src/services/mcp-agent/agent-cr
 import { createPolicyRule } from '../../src/services/policy-rules.js'
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
-import { issueJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { issueJourneySession, journeyLifetime, registerFinanceJourneyBrowser } from './finance-journey-session.js'
 
 /**
  * A local companion for the Finance MCP endpoint: the production authentication
@@ -65,7 +65,9 @@ const freePort = () => new Promise<number>((done, failed) => {
 
 type Cleanup = (work: () => unknown) => void
 
-const openCompanion = async (options: { port?: number }, after: Cleanup) => {
+type FinanceMcpFixtureOptions = { port?: number; browserOrigin?: string }
+
+const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) => {
   assert.ok(financeMcpDbAvailable && new URL(process.env.DATABASE_URL!).hostname === loopback,
     'The Finance MCP companion requires an exclusive loopback clients_finance_journey database')
   assert.ok(!process.env.CI && process.env.NODE_ENV !== 'production', 'The Finance MCP companion is local-only')
@@ -87,7 +89,7 @@ const openCompanion = async (options: { port?: number }, after: Cleanup) => {
   const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
 
   const grants = {
-    finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
+    finance_cash: ['view', 'edit', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
     finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view'],
     finance_forecast: ['view'],
   } as const
@@ -124,7 +126,10 @@ const openCompanion = async (options: { port?: number }, after: Cleanup) => {
 
   const port = options.port ?? await freePort()
   const origin = `http://${loopback}:${port}`
-  const adminOrigin = `http://${loopback}:1`
+  const adminOrigin = options.browserOrigin ?? `http://${loopback}:1`
+  const browser = new URL(adminOrigin)
+  assert.ok(browser.hostname === loopback && browser.protocol === 'http:' && browser.origin === adminOrigin,
+    'The Finance browser fixture must use an exact loopback HTTP origin')
   const { session, secret, authenticate } = await issueJourneySession(f)
   const base = loadConfig({ argv: [], env: { NESSIE_API_PUBLIC_URL: origin } })
   const config = { ...base, mode: 'hosted' as const,
@@ -153,11 +158,12 @@ const openCompanion = async (options: { port?: number }, after: Cleanup) => {
   const drafts = createFinanceDraftService({ prisma, fileService: files, clients: f.service,
     crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
   const reviewed = financeReviewedFor(f.serviceDeps, files, { encryptionSecret: f.serviceDeps.encryptionKeyRing })
+  if (options.browserOrigin) registerFinanceJourneyBrowser(app, f, session, port)
   registerFinanceCashRoutes(app, deps)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
-  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
+  registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, app.log, {
     clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,
   }))
 
@@ -244,7 +250,7 @@ const openCompanion = async (options: { port?: number }, after: Cleanup) => {
 }
 
 /** Everything opened is closed again, including after a failure part-way through setup. */
-export const openFinanceMcpFixture = async (options: { port?: number } = {}) => {
+export const openFinanceMcpFixture = async (options: FinanceMcpFixtureOptions = {}) => {
   const cleanups: (() => unknown)[] = []
   const close = async () => {
     // Newest first: the server, then the databases and files it served. Synthetic history is partly
@@ -262,7 +268,8 @@ export const openFinanceMcpFixture = async (options: { port?: number } = {}) => 
 const main = async () => {
   const port = Number(process.env.NESSIE_API_PORT)
   assert.ok(Number.isInteger(port) && port > 1024, 'Set NESSIE_API_PORT to a dedicated loopback port')
-  const fixture = await openFinanceMcpFixture({ port })
+  const browserOrigin = process.env.FINANCE_MCP_ADMIN_ORIGIN
+  const fixture = await openFinanceMcpFixture({ port, browserOrigin })
   await mkdir(resolve(repo, '.artifacts', 'finance-mcp'), { recursive: true })
   const directory = await mkdtemp(resolve(repo, '.artifacts', 'finance-mcp', 'run-'))
   const connectionFile = join(directory, 'connection.json')
@@ -270,7 +277,7 @@ const main = async () => {
   await writeFile(connectionFile, JSON.stringify({ mcpUrl, tokens, credentialIds, browserToken }, null, 2),
     { mode: 0o600 })
   process.stdout.write('FINANCE_MCP_READY ' + JSON.stringify({ mcpUrl, connectionFile, teamId, siblingTeamId,
-    accountId, ledgerId }) + '\n')
+    accountId, ledgerId, ...(browserOrigin ? { browserUrl: browserOrigin + '/api/finance-journey/start' } : {}) }) + '\n')
   await new Promise<void>(done => {
     process.once('SIGINT', done)
     process.once('SIGTERM', done)

@@ -25,7 +25,6 @@
     "exportHelp": "Uložte pevnou kopii zůstatků, pohybů, kurzů, údajů o výpisech a odkazů na zdroje za dané období. Pohledávky a dodavatelské faktury jsou součástí exportu, pokud k nim máte přístup. Soubor uvádí vynechané části.",
     "freezeExport": "Uložit pevnou kopii",
     "exportSaved": "Export je uložený. Stáhněte si ho jako CSV nebo JSON.",
-    "exportRetry": "Klíč pro opakování se nepodařilo uložit. Ověřte, že prohlížeč povoluje místní úložiště, a zkuste to znovu.",
     "exportFailed": "Export se nepodařilo uložit nebo stáhnout. Zkuste to znovu.",
     "recentExports": "Nedávné uložené exporty za toto období",
     "csv": "CSV",
@@ -265,7 +264,7 @@
     "voided": "Stornováno",
     "receiptDetails": "Podrobnosti dokladu",
     "receiptMissing": "Doklad se nepodařilo najít.",
-    "duplicateReceipt": "Tento soubor už je v Dokladech. Chcete-li změnit údaje, otevřete uložený doklad.",
+    "duplicateReceipt": "Tento soubor už je v Dokladech.",
     "matchedReceipt": "Před stornováním dokladu zrušte spárování s pohybem v bankovním výpisu v části Párování výpisu.",
     "receiptCurrency": "Vyberte účet ve stejné měně, jaká je uvedena na dokladu.",
     "postReceiptHelp": "Zaúčtujte z vybraného účtu výdaj ve výši {{amount}}.",
@@ -281,6 +280,11 @@
       "remove": "Odebrat položku",
       "quantity": "Množství",
       "unitPrice": "Jednotková cena bez daně",
+      "unitPriceLabel": "Jednotková cena",
+      "upgradeRequired": "Chcete-li zobrazit tuto účtenku, aktualizujte Nessie.",
+      "unitPriceIncludingTax": "Jednotková cena včetně DPH",
+      "priceBasis": "Cena na účtence",
+      "price": { "exclusive": "Bez DPH", "inclusive": "Včetně DPH" },
       "taxTreatment": "Režim zdanění",
       "rate": "Sazba daně (%)",
       "total": "Součet položek {{amount}}",
@@ -305,6 +309,33 @@
       "linked": "Připojeno k zaúčtovanému výdaji.",
       "locked": "Tento výdaj spadá do uzavřeného peněžního období. Pro odpojení účtenky období znovu otevřete."
     },
+    "receiptCategory": {
+      "title": "Kategorie výdaje",
+      "reading": "Čtení dokladu…",
+      "suggested": "Návrh: {{category}}",
+      "use": "Použít kategorii {{category}}",
+      "choose": "Vybrat kategorii",
+      "chooseAnother": "Vybrat jinou kategorii",
+      "change": "Změnit kategorii",
+      "save": "Uložit kategorii",
+      "carried": "Použije se u výdaje, až ho zaúčtujete nebo připojíte.",
+      "noMatch": "K tomuto dokladu se nehodí žádná z vašich kategorií. Vyberte ji sami.",
+      "unreadable": "Soubor se nepodařilo přečíst. Vyberte kategorii sami, nebo nahrajte čitelnou fotografii dokladu.",
+      "failed": "Návrh se tentokrát nepodařilo vytvořit. Vyberte kategorii sami, nebo o návrh požádejte znovu.",
+      "again": "Navrhnout znovu",
+      "noCategories": "Přidejte kategorii výdajů a k dokladům začnete dostávat návrhy.",
+      "addCategories": "Přidat kategorie",
+      "noModel": "Tento tým nemá nastavený žádný model AI, proto není k dispozici návrh.",
+      "noPictures": "Model AI tohoto týmu neumí číst obrázky, proto není k dispozici návrh.",
+      "split": "Tento výdaj je rozdělen do více kategorií. Změňte je u transakce.",
+      "amountDiffers": "V souboru je částka {{read}}, ale doklad je uložen s částkou {{entered}}. Zkontrolujte částku.",
+      "dateDiffers": "Soubor má datum {{read}}, ale doklad je uložen s datem {{entered}}. Zkontrolujte datum.",
+      "source": "Zdroj volby",
+      "fromSuggestion": "Návrh"
+    },
+    "receiptFile": "Vyberte soubor PDF, JPEG nebo PNG o velikosti nejvýše 5 MiB.",
+    "storageQuota": "Úložiště týmu je plné, takže se doklad neuložil. Uvolněte místo nebo požádejte správce o zvýšení limitu a doklad přidejte znovu.",
+    "receiptCredits": "Týmu nezbývají žádné kredity AI, proto návrh nevznikl.",
     "receiptHistory": {
       "lines": "Položky upraveny",
       "matched": "Připojení k zaúčtovanému výdaji",
@@ -314,7 +345,8 @@
       "edited": "Předchozí údaje",
       "posted": "Výdaj zaúčtován",
       "voided": "Doklad stornován",
-      "recordedAt": "Čas záznamu"
+      "recordedAt": "Čas záznamu",
+      "categorised": "Kategorie vybrána"
     }
   },
   "invoicePresentation": {
@@ -1511,6 +1543,7 @@
     "emptyStatement": "Soubor neobsahuje žádné řádky výpisu. Importem uložíte výpis bez pohybů na účtu."
   },
   "payables": {
+    "reviewUpdatedBill": "Zkontrolovat aktualizovanou fakturu",
     "actions": "Akce",
     "bills": "Přijaté faktury",
     "billDetailsLabel": "Přijatá faktura",

@@ -4,7 +4,7 @@ import type { FinanceFormControl, FinanceFormField, FinanceFormModel, FinanceOpt
 import type { CashText } from './presentation'
 
 export type CashAction = Exclude<FinanceCashCommand['action'],
-  `statement${string}` | 'match' | 'matchGroup' | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines'>
+  `statement${string}` | 'match' | 'matchGroup' | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' | 'categoriseReceipt'>
 export type CashValues = Record<string, string>
 type CashFormPresentation = FinanceFormModel & { context?: string; notice?: string }
 export const cashScheduleRecurrenceValues = (values: CashValues) => ({

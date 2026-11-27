@@ -44,7 +44,10 @@
       "Om een geboekte bon te corrigeren, verwijder je eerst de koppeling met een bankafschriftregel bij de transactie. Open de bon, kies <strong>Bon ongeldig maken</strong> en geef een reden en correctiedatum op. Het origineel en de correctie blijven staan in de <strong>Bongeschiedenis</strong>."
     ],
     "after": [
-      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren."
+      "Een beheerder kan afzonderlijke rechten geven voor het toevoegen en bewerken van bonnen, het boeken van uitgaven en het ongeldig maken van bonnen. Wanneer Financiën aanbiedt een duplicaat opnieuw te openen, wordt de bon geopend die je zelf hebt geüpload.",
+      "Om een niet-geboekte bon uit te splitsen, open je <strong>Regels</strong> en kies je <strong>Bonregel toevoegen</strong> of <strong>Regels bewerken</strong>. Controleer of de regels optellen tot het bedrag van de opgeslagen bon voordat je de bon boekt of koppelt. Als hetzelfde bestand al is bewaard, kies je <strong>Bewaarde bon openen</strong> om het origineel te openen en de gegevens te controleren.",
+      "Selecteer het oorspronkelijke bestand om het te bekijken of te downloaden. Als de afgedrukte eenheidsprijs btw bevat, kies je voor inclusief btw en voer je de afgedrukte prijs in.",
+      "Wanneer u een bon zonder categorie opent, leest Nessie die met het AI-model van uw team en stelt een van uw uitgavencategorieën voor. Vergelijk het voorstel met het origineel en accepteer het of kies een andere categorie. De categorie wordt op de uitgave toegepast wanneer u die boekt of koppelt. Voeg eerst uitgavencategorieën toe via <strong>Financiën</strong> › <strong>Voorkeuren</strong>. Kan het bestand niet worden gelezen of is er geen AI-model beschikbaar, kies dan zelf de categorie."
     ]
   },
   "financeReceiptMatching": {

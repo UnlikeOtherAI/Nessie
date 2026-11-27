@@ -20,11 +20,11 @@ test('the actual effective-policy route publishes native supported pairs and tru
   assert.equal(response.statusCode, 200)
   const data = EffectivePolicySchema.parse(response.json().data)
   const native = data.decisions.filter(d => ['finance_issuer', 'finance_invoice', 'finance_credit',
-    'finance_settlement', 'finance_forecast'].includes(d.resourceType))
-  assert.equal(native.length, 14)
-  assert.deepEqual(native.filter(d => d.action === 'edit').map(d => d.resourceType), ['finance_invoice'])
-  assert.deepEqual(native.filter(d => d.action === 'link').map(d => d.resourceType), ['finance_settlement'])
-  const link = native.find(d => d.action === 'link')!
+    'finance_settlement', 'finance_forecast', 'finance_cash'].includes(d.resourceType))
+  assert.equal(native.length, 19)
+  assert.deepEqual(native.filter(d => d.action === 'edit').map(d => d.resourceType), ['finance_invoice', 'finance_cash'])
+  assert.deepEqual(native.filter(d => d.action === 'link').map(d => d.resourceType), ['finance_settlement', 'finance_cash'])
+  const link = native.find(d => d.resourceType === 'finance_settlement' && d.action === 'link')!
   assert.equal(link.decision.allowed, false)
   assert.equal(link.decision.requiresApproval, true)
   assert.equal(link.decision.reasonCode, 'APPROVAL_REQUIRED')

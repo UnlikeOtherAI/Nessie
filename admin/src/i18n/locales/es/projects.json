@@ -1126,7 +1126,8 @@
     "search": "Buscar tareas…",
     "loading": "Cargando tareas…",
     "error": "No se pudieron cargar las tareas.",
-    "closedEpic": "Esta épica está cerrada, así que no acepta tareas nuevas."
+    "closedEpic": "Esta épica está cerrada, así que no acepta tareas nuevas.",
+    "typeToSearch": "Escribe al menos dos caracteres para buscar."
   },
   "taskHierarchy": {
     "parentNotFound": "Esa épica no puede contener esta tarea: quizá ya no existe o no puedes abrirla.",

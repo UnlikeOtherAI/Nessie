@@ -17,7 +17,7 @@ import type { PolicyRule } from '../src/facades/policy/hooks'
 const matrix = {
   finance_issuer: ['view', 'admin'], finance_invoice: ['view', 'create', 'assign', 'edit'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
-  finance_forecast: ['view', 'create'], finance_cash: ['view', 'create', 'link'],
+  finance_forecast: ['view', 'create'], finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
 } as const
 const mount = async (role = 'owner', superAdmin = true) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost:5455/admin/advanced/access-rules',
