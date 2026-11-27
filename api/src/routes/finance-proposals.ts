@@ -79,7 +79,8 @@ export function registerFinanceProposalRoutes(app: FastifyInstance, deps: RouteD
     if (!target || !parse(empty, request.query, reply)) return undefined
     const body = parse(review, request.body, reply)
     if (!body) return undefined
-    const service = await financeProposalFor(deps.prisma, actor, target.proposalId, settlement, lifecycle, mail, association)
+    const service = await financeProposalFor(deps.prisma, actor, target.proposalId,
+      settlement, lifecycle, mail, association)
     return service.decide(deps.prisma, actor, target.proposalId, body.decision, body.intentHash,
       verifyOrigin(deps, actor), body.declaration)
   }))
