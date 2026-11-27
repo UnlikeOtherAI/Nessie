@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Quién puede ver la facturación",
+    "text": [
+      "Abre <strong>Administración</strong> → <strong>Créditos y facturación</strong> o sigue el enlace de facturación de una alerta o aviso de acceso.",
+      "Los propietarios y administradores de la organización pueden ver la factura, los créditos, las suscripciones y el historial de pagos de todos los equipos de la organización. Si solo administras un equipo, cambia a ese equipo y abre <strong>Créditos y facturación</strong> para ver su <strong>Uso del equipo</strong>. Solo los responsables de facturación de la organización pueden ver el saldo compartido o efectuar pagos."
+    ]
+  },
   "setup": {
     "title": "Configurar la facturación",
-    "text": [
-      "Abre Créditos y facturación en el menú de administración o sigue el aviso de acceso. El propietario de la organización o un responsable de facturación elige la región, revisa el plan normal y añade una tarjeta."
+    "steps": [
+      "Como propietario o administrador de la organización, abre <strong>Créditos y facturación</strong>. Si se te solicita, define la <strong>Región de facturación</strong>. Esto establece la moneda y no se puede cambiar más adelante.",
+      "Comprueba <strong>Tu plan</strong> para ver el precio, qué se cobra por separado y qué acciones puedes realizar. Si solicita <strong>Número de puestos que comprar</strong>, introduce el número de puestos antes de continuar.",
+      "Sigue la acción de pago disponible para añadir una tarjeta o aprobar el pago. Al volver, espera a que Nessie compruebe el pago. Usa <strong>Comprobar de nuevo</strong> si necesita otra comprobación."
+    ],
+    "after": [
+      "Si usas una versión de Nessie de una tienda de aplicaciones, abre tu equipo en un navegador web para efectuar pagos."
     ]
   },
   "seats": {
     "title": "Plazas e invitaciones",
     "text": [
-      "Las organizaciones nuevas y las que pasan de gratis a pago reciben 7 días de plazas gratis para sus miembros actuales. Invitar a alguien nuevo termina el periodo gratuito: todas las plazas, incluida la nueva, deben pagarse antes de enviar la invitación. En un plan de pago, la nueva plaza se cobra al enviar la invitación. Tras pagar una invitación retenida, envíala de nuevo. Aceptarla no genera otro cobro.",
-      "Si reenviar una invitación requiere un pago, el diálogo permanece abierto e indica el siguiente paso. Un propietario o administrador de la organización puede abrir Créditos y facturación desde allí, completar el pago y volver a enviar la invitación. Si no se muestra un motivo concreto, revisa la configuración y los pasos pendientes en Créditos y facturación antes de volver a enviar la invitación."
+      "Los requisitos de puestos dependen de tu plan. En un plan con puestos fijos, una invitación puede necesitar un puesto disponible. Si Nessie indica que no queda ninguno, cancela una invitación sin usar o contacta con soporte para obtener más puestos.",
+      "Si enviar o reenviar requiere un pago, sigue el paso siguiente que aparece en la invitación. Un propietario o administrador de la organización puede abrir <strong>Créditos y facturación</strong>, completar el pago, volver y enviar la invitación de nuevo."
     ]
   },
   "credits": {
     "title": "Uso prepagado",
     "text": [
-      "Compra créditos antes de usar IA, investigación y otros servicios que Nessie paga. Una tarjeta guardada y las plazas gratis no incluyen créditos. Sin créditos no empieza ningún trabajo nuevo de pago. Añadir créditos no lo reintenta automáticamente. Los números de teléfono necesitan una suscripción de pago aparte. Los navegadores facturados a tu propia cuenta y los modelos locales mantienen su financiación separada.",
-      "Cuando se agotan los créditos, todo el mundo ve el mismo mensaje: la organización se ha quedado sin tokens y necesita una recarga. Los propietarios y administradores de la organización también reciben un botón para ir a facturación; al resto se le pide que contacte con el administrador de su equipo."
+      "Los créditos pagan el trabajo medido, como la IA y los navegadores en la nube. Comprueba el <strong>Saldo de créditos</strong> antes de iniciar un trabajo de pago. Los números de teléfono tienen una suscripción independiente. Tus propias cuentas de proveedores y modelos locales conservan su propia financiación.",
+      "Cuando se agotan los créditos, se pausa el trabajo que los necesita. Usa <strong>Solicitar créditos</strong>, si aparece, para avisar a un responsable de facturación o contacta con el administrador de tu equipo. Cuando haya créditos disponibles, vuelve a intentar la acción."
+    ]
+  },
+  "topUp": {
+    "title": "Compra créditos o configura la recarga automática",
+    "steps": [
+      "En <strong>Créditos y facturación</strong>, pulsa <strong>Comprar créditos</strong> y elige una oferta disponible.",
+      "Completa el pago en el navegador. Después de que Nessie confirme el pago, comprueba el <strong>Saldo de créditos</strong> antes de volver a intentar el trabajo.",
+      "Cuando esté disponible, abre <strong>Recarga automática</strong> para elegir cuándo añadir créditos, cuántos añadir y el límite mensual."
+    ],
+    "after": [
+      "Si cambia una oferta, pulsa <strong>Revisar opciones actualizadas</strong> y vuelve a elegir. Si se detiene la recarga automática, comprueba el método de pago y la alerta de facturación para ver el siguiente paso."
+    ]
+  },
+  "history": {
+    "title": "Revisa un ciclo de facturación o descarga una factura",
+    "steps": [
+      "Abre <strong>Créditos y facturación</strong> → <strong>Historial de facturación</strong>.",
+      "Pulsa <strong>Ver ciclos de facturación</strong> y abre el mes para consultar los cargos de suscripción, el uso y los créditos de ese periodo.",
+      "Para consultar los registros de pago y los documentos legales, pulsa <strong>Facturas y pagos</strong>. Elige un <strong>Mes del cargo</strong>, abre <strong>Ver factura</strong> y pulsa <strong>Descargar factura legal en PDF</strong> cuando esté disponible."
+    ],
+    "after": [
+      "Si el historial aún se está conciliando, pulsa <strong>Actualizar historial</strong> para volver a comprobarlo. Si ves historiales separados de <strong>Facturación activa</strong> y <strong>Sandbox · pagos de prueba</strong>, elige el que necesites."
+    ]
+  },
+  "addOns": {
+    "title": "Gestiona las suscripciones y los complementos",
+    "text": [
+      "Cuando aparece <strong>Suscripciones y complementos</strong> en <strong>Créditos y facturación</strong>, los propietarios y administradores de la organización pueden revisar las ofertas disponibles y las suscripciones actuales. Si eliges cancelar un complemento, comprueba <strong>Finaliza</strong> y pulsa <strong>Confirmar cancelación</strong>."
     ]
   },
   "recovery": {
     "title": "Recuperar el acceso",
     "text": [
-      "Abre Alertas desde el menú de la cuenta o la campana para ver los recordatorios de la prueba, los plazos de pago y los avisos sobre créditos.",
-      "Los responsables de facturación ven los detalles de pago y los plazos; a los demás miembros se les pide que contacten con el administrador de su organización. Tras la fecha límite, nadie en la organización puede usar Nessie hasta pagar las plazas. Créditos y facturación y Cerrar sesión siguen disponibles. Completa el pago, comprueba de nuevo y repite tu acción original.",
-      "Aunque el acceso esté suspendido, al abrir o recargar la dirección del equipo podrás acceder al aviso y a Créditos y facturación."
+      "Abre <strong>Alertas</strong> desde el menú de la cuenta o usa la campana para ver recordatorios de prueba, fechas límite de pago y avisos de créditos.",
+      "Si la suscripción no se ha pagado y el acceso está pausado, abre la dirección de tu equipo para acceder al aviso. El trabajo del equipo se guarda. Si gestionas la facturación, sigue la acción indicada, como <strong>Actualizar método de pago</strong> o <strong>Aprobar pago</strong>. Pulsa <strong>Comprobar de nuevo</strong> y vuelve a tu trabajo cuando se restaure el acceso.",
+      "Si no gestionas la facturación, pide a un propietario o administrador de la organización que restaure el acceso."
     ]
   }
 }

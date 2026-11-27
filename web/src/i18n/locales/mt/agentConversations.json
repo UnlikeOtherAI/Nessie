@@ -12,6 +12,7 @@
       "Mill-menu tal-messaġġ, ikkopja l-link biex tiftaħ il-messaġġ fit-tim u fil-konverżazzjoni t-tajba, jew immarkah bħala mhux moqri għalik.",
       "Iftaħ <strong>Messaġġi mhux moqrija</strong> f’<strong>Kanali</strong> biex tara l-messaġġi magħduda fit-tab. Jingħaddu biss il-messaġġi mhux moqrija fil-kanali li int membru tagħhom. Kull darba li tissieħeb f’kanal, l-għadd tal-messaġġi mhux moqrija jibda minn żero.",
       "F’<strong>Kanali</strong>, kull taqsima magħluqa turi l-għadd totali ta’ elementi mhux moqrija fiha.",
+      "Fuq iPhone, iftaħ <strong>Kanali</strong> u tektek il-buttuna li tgħum <strong>+</strong> fuq it-tabs ta’ isfel. Agħżel <strong>Messaġġ</strong>, <strong>Proġett</strong>, <strong>Kanal</strong> jew <strong>Aġent</strong>. L-għażla <strong>Biljett</strong> tidher jekk għandek proġett li fih tista’ toħloq biljetti.",
       "Fl-app tal-mowbajl, tektek <strong>Aktar</strong> fil-bar tan-navigazzjoni ta’ isfel. Il-buttuna tal-plus tibqa’ moħbija waqt li l-menu jkun miftuħ.",
       "<strong>Assistent Personali</strong> fil-menu tax-xellug hija l-konversazzjoni ta’ l-assistent tiegħek stess. Itlob lill-assistent ifittex lil xi ħadd fil-lista attwali tal-membri tat-tim.",
       "Kull aġent li titkellem miegħu għandu l-konversazzjonijiet tiegħu taħt ismu fil-menu. <strong>Konversazzjoni ġdida</strong> tibda waħda oħra.",
@@ -27,7 +28,7 @@
     "steps": [
       "Iftaħ l-aġent mill-menu, jew agħfas <strong>Iftaħ konversazzjoni</strong> fuq il-paġna tiegħu.",
       "Il-paġna tal-ftuħ tal-aġent għandha kaxxa tal-messaġġi. Ikteb hemm dak li teħtieġ, bħallikieku qed tikteb lil kollega, u eħmeż fajls jekk jgħinu. Fuq kompjuter tista’ tibda tikteb hekk kif tinfetaħ il-paġna; fuq it-telefon il-kaxxa tinsab fil-qiegħ tal-iskrin. F’Safari fuq l-iPhone, tektek il-kaxxa tal-messaġġ biex tiftaħ it-tastiera. Il-livell taż-żum tal-paġna jibqa’ l-istess.",
-      "Ibgħatha. Dan jibda konversazzjoni ġdida bil-messaġġ tiegħek bħala l-ewwel wieħed, u jiftaħha. Kull konversazzjoni żżomm il-kuntest tagħha, għalhekk suġġett ġdid jinbeda aħjar b’dan il-mod.",
+      "Ibgħatu biex tibda l-konverżazzjoni. Ibda waħda ġdida meta tibdel is-suġġett. Biex tkompli bl-istess kuntest, iftaħ mill-ġdid il-konverżazzjoni ta’ qabel u semmi l-messaġġ jew il-fajl li trid li juża l-aġent.",
       "Jew agħfas mistoqsija taħt <strong>Ipprova tistaqsi</strong> biex tibgħatha bħala l-ewwel messaġġ tiegħek. Sakemm ma titkellimx mal-aġent, joffri mistoqsija waħda; wara dan, tlieta miġbuda mill-konverżazzjonijiet reċenti tiegħek magħha.",
       "Biex tkompli suġġett preċedenti, agħżel il-konverżazzjoni tiegħu mil-lista. <strong>Konversazzjoni ġdida</strong> f’dik il-lista tiftaħ waħda vojta.",
       "L-aġent iwieġeb fil-konversazzjoni. L-istatus tiegħu jidher fil-lista ta’ kull konversazzjoni."
@@ -46,6 +47,7 @@
     ]
   },
   "mentionTeammate": {
+    "openChat": "Fil-kanal, ikklikkja jew tektek l-@isem enfasizzat ta’ membru tat-tim biex tiftaħ konverżazzjoni diretta miegħu.",
     "title": "Semmi lil xi ħadd mit-tim li għadu ma ngħaqadx mal-kanal",
     "intro": "F’post fil-kanal jew fi tweġiba f’ħajta, ittajpja @, agħżel il-persuna u agħfas Ibgħat. Jekk mhix membru tal-kanal, Nessie jurik karta li tara biss int, anke f’kanal pubbliku. Kull għażla tippubblika l-messaġġ oriġinali fejn ktibtu.",
     "choices": [
@@ -70,20 +72,13 @@
       "Il-messaġġi minn webhook iġibu t-tikketta <strong>webhook</strong>, ma jsemmu lil ħadd u ma jibdew l-ebda aġent. Aġent li jiġi mistoqsi dwar wieħed minnhom jaqrah bħala informazzjoni minn għodda, qatt bħala istruzzjoni."
     ]
   },
-  "direct": {
-    "title": "Kellem aġent maqsum waħdek",
-    "intro": "Il-konversazzjoni tiegħek stess ma’ aġent maqsum, miftuħa b’<strong>Iftaħ il-konversazzjoni</strong> fuq il-paġna tiegħu, hija privata għalik. Hemm l-aġent jista’ juża dak li tista’ tuża int stess, basta kull ma jaqra privat hemm ġej minnek.",
+  "participants": {
+    "title": "Immaniġġja min jinsab f’konverżazzjoni u liema twissijiet tirċievi",
     "items": [
-      "<strong>Riċerka.</strong> Jista’ jibda riċerka minn dak li kitbet, jekk jista’ jagħmel riċerka. Dawk biss li jistgħu jaqraw dak li fuqu kienet ibbażata r-riċerka jistgħu jaqraw ir-rapport.",
-      "<strong>Rekords tal-klijenti.</strong> Jekk jista’ juża r-rekords tal-klijenti, jaqrahom bħalek u jista’ jaħżen għalik monitoraġġ fuq rekord. Ibiddel rekord biss meta tkun talbet eżattament dik il-bidla.",
-      "<strong>Dokumenti, tikketti u passi li jmiss.</strong> Meta titlob eżattament dan, jista’ jikkummenta fuq dokument, joħloq jew jaġġorna tikketta, iżid pass li jmiss ta’ klijent jew iħejji messaġġi fl-Outbox."
-    ],
-    "notes": [
-      "Dak li l-aġent jikteb hemm huwa tiegħek sakemm taqsmu. Abbozz jew rapport magħmul mill-konversazzjoni tiegħek tista’ taqrah int, mhux il-bqija tat-tim.",
-      "Minn hemm ma jibgħatx email. Ibgħatha int, jew itlob lill-aġent fil-konversazzjoni ta’ proġett.",
-      "Minn hemm ma jużax il-browser tat-tim.",
-      "Skeda li jagħmel hemm tirrapporta lura f’dik il-konversazzjoni.",
-      "F’kanal privat jew konversazzjoni ta’ grupp, kliem privat ta’ xi ħadd ieħor jista’ jkun fil-ġirja. Allura l-aġent iżommu fejn inkiteb, u dak ta’ fuq ma japplikax."
+      "F’kanal, iftaħ <strong>Dettalji</strong> → <strong>Nies</strong> biex tara min jinsab fil-konverżazzjoni. Jekk tista’ timmaniġġja l-kanal, agħżel <strong>Żid nies</strong> u agħżel membru tat-tim. Biex tneħħi lil xi ħadd, uża <strong>Neħħi mill-kanal</strong> ħdejn ismu.",
+      "Biex tibdel liema aġenti jistgħu jwieġbu, sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong>. In-nies f’messaġġ dirett jibqgħu l-istess. Ibda kanal jekk għandek bżonn iddaħħal aktar nies fid-diskussjoni.",
+      "Biex tikkalma konverżazzjoni impenjattiva, iftaħ <strong>Dettalji</strong> → <strong>Notifiki</strong> u ixgħel <strong>Sieket din il-konverżazzjoni</strong>. Semmi tiegħek xorta jidher fit-twissijiet tiegħek.",
+      "Biex tagħti isem lill-konverżazzjoni li tista’ ssib aktar tard, agħżel <strong>Semmi mill-ġdid</strong> fl-intestatura tagħha. Dan ikun disponibbli għall-persuna li bdiet il-konverżazzjoni u għal min jista’ jimmaniġġja l-kanal tagħha. Biex tibdel isem il-kanal innifsu, iftaħ <strong>Dettalji</strong> → <strong>Ġenerali</strong>."
     ]
   },
   "direct": {
@@ -101,12 +96,23 @@
       "Skeda li jagħmel hemm tirrapporta lura f’dik il-konversazzjoni.",
       "F’kanal privat jew konversazzjoni ta’ grupp, kliem privat ta’ xi ħadd ieħor jista’ jkun fil-ġirja. Allura l-aġent iżommu fejn inkiteb, u dak ta’ fuq ma japplikax."
     ]
+  },
+  "handoffs": {
+    "title": "Kompli ma’ speċjalista",
+    "text": "Meta aġent jgħaddi talba lil ieħor, fittex l-isem tal-ispeċjalista u <strong>Kompli hemm</strong> taħt it-tweġiba tiegħu. Iftaħ dik il-link biex tkompli l-konverżazzjoni tiegħek mal-ispeċjalista. Ibgħat hemm kull dettall ieħor li jeħtieġ l-ispeċjalista."
   },
   "watch": {
     "title": "Araw jaħdem",
     "text": "Waqt li aġent jaħdem, bużżula fl-aħħar tal-konversazzjoni turi ismu u l-aħħar ħsieb tiegħu. Agħfas fuqha biex tiftaħ il-proċess tal-ħsieb: kull pass, kull għodda u kull riżultat s’issa. Il-paġna tal-aġent turi l-istess taħt <strong>Attività</strong> → <strong>Issa stess</strong>.",
     "figureAlt": "Żewġ aġenti jaħdmu: kull bużżula turi l-isem tal-aġent, l-aħħar ħsieb tiegħu, u buttuni ta’ pawża u twaqqif",
     "figureCaption": "Il-bużżula ta’ aġent li qed jaħdem, b’pawża u twaqqif."
+  },
+  "progress": {
+    "title": "Segwi xogħol li jieħu diversi passi",
+    "items": [
+      "Għal xogħol li l-aġent għandu jibqa’ jsegwi bejn il-ħidmiet, agħżel <strong>Issettja għan</strong> fil-kaxxa tal-messaġġ. Iddeskrivi x’jgħodd bħala lest u ibgħat il-messaġġ. Il-karta tal-għan turi l-istat tiegħu u toffri <strong>Pawża</strong>, <strong>Kompli</strong> jew <strong>Waqqaf</strong> meta jkunu disponibbli. Ibgħat segwitu fl-istess konverżazzjoni jekk jinbidlu r-rekwiżiti.",
+      "Meta l-aġent jippubblika karta ta’ lista ta’ xogħol, aqra l-għadd tal-passi kompluti u espandi l-passi li fadal biex tara x’għad fadal. Il-karta taġġorna hekk kif l-aġent jgħaddi mill-lista."
+    ]
   },
   "steer": {
     "title": "Ibdel id-direzzjoni waqt li jaħdem",
@@ -133,9 +139,9 @@
     "title": "Wieġeb dak li jistaqsi",
     "intro": "Qabel azzjoni li teħtieġ persuna, l-aġent jieqaf u jippubblika kartuna fil-konversazzjoni li fiha jkun qed jaħdem. Il-kartuna tgħid x’jixtieq jagħmel u għaliex.",
     "steps": [
-      "Aqra l-kartuna. <strong>Uri d-dettalji</strong> jiftaħ l-email, il-kumment jew il-bidla kollha li jixtieq jagħmel.",
+      "Aqra l-karta. Uża <strong>Uri d-dettalji</strong> fejn ikun offrut biex tispezzjona x’jixtieq jagħmel l-aġent. Jekk ikun qed jitlob jippubblika kumment fuq biljett bi screenshots, iċċekkja l-kumment u l-immaġnijiet qabel tapprova.",
       "Agħfas <strong>Approva</strong>, jew <strong>Ibgħat</strong> għal email, biex tħallih imur ’il quddiem. L-aġent ikompli minn fejn waqaf.",
-      "Agħfas <strong>Ikkanċella</strong> biex tirrifjuta. L-aġent ma jieħux dik l-azzjoni."
+      "Agħfas <strong>Ikkanċella</strong> biex tirrifjuta l-azzjoni proposta. Jekk trid bidla differenti, spjegaha fil-konverżazzjoni biex l-aġent ikun jista’ jħejji proposta ġdida."
     ],
     "notes": [
       "Kull kartuna twieġeb darba. Kartuna li ħadd ma jwieġeb tiskadi, u ma jiġri xejn.",
@@ -177,6 +183,14 @@
       "Meta aġent ma jistax jiftaħ xi ħaġa għax teħtieġ kont, bħal link għal fajl f’repożitorju privat, joffrilek il-konnessjoni f’kartuna. Agħżel l-app u idħol direttament fil-kartuna; int biss tista’ tużaha. Jekk it-talba tiegħek teħtieġ dik il-konnessjoni, l-aġent ikompli hekk kif taħdem.",
       "Il-kartuna tissuġġerixxi apps magħmula jew riveduti minn Nessie, l-apps tal-organizzazzjoni tiegħek stess u apps li diġà qabbadt. App li Nessie ma rrevedietx tiġi ssuġġerita biss meta jippubblikaha l-produttur tas-servizz innifsu, u l-aġent jgħidlek li Nessie ma rrevedietx.",
       "Gmail, Google Calendar, Google Meet u Outlook Mail jinsabu wkoll f'<strong>Apps</strong>, u aġent jista' jissuġġerihom f'din il-kartuna. <strong>Qabbad</strong> jiftaħ il-paġna ta' Google Workspace jew Microsoft 365 f'Nessie, fejn tidħol fil-kont tiegħek. Wara li tqabbad il-kont, l-app Nessie tieħdok lura għall-konversazzjoni li bdejt minnha. L-aġent ma jistenniex sadanittant: għidlu meta l-kont ikun imqabbad u jkompli."
+    ]
+  },
+  "sendFiles": {
+    "title": "Ibgħat u iftaħ fajls fiċ-chat",
+    "steps": [
+      "Fil-kaxxa tal-messaġġ, agħżel <strong>Waħħal fajls</strong>, jew ikaxkar il-fajls fil-konverżazzjoni. Ikteb x’għandu jagħmel l-aġent bihom, imbagħad ibgħat il-messaġġ. Uża <strong>Neħħi</strong> ħdejn fajl biex tneħħih qabel tibgħat.",
+      "Biex tiftaħ fajl li bagħatlek xi ħadd, agħżel ismu fil-messaġġ. Uża <strong>Niżżel</strong> biex iżżomm kopja jew <strong>Issejvja fid-Dokumenti</strong> biex tagħżel folder li tista’ tikteb fih. Agħlaq il-preview biex terġa’ lura għall-messaġġ.",
+      "Jekk Nessie ma setgħetx tikkonferma l-kunsinna, agħżel <strong>Erġa’ pprova tibgħat dan il-messaġġ</strong> fl-ewwel tentattiv. Dan jiċċekkja l-istess tibgħit u jżomm l-annessi tiegħu flimkien."
     ]
   },
   "files": {

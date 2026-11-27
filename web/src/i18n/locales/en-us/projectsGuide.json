@@ -2,16 +2,16 @@
   "purpose": {
     "title": "What projects are for",
     "text": [
-      "A project holds one piece of work from start to finish: its boards and tickets, its documents, its conversations and its dashboards. People and agents work in it side by side, and everyone who opens it sees the same picture of what is done, what is late and who holds what."
+      "A project brings together the boards, tickets, documents, conversations and dashboards for one piece of work."
     ]
   },
   "where": {
     "title": "Where to find them",
     "items": [
       "<strong>Projects</strong> in the main navigation lists the projects in your team. Expand one to reach its <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
-      "<strong>Browse all projects</strong>, under the list, shows every project in your organization, including ones you are not in.",
+      "<strong>Browse all projects</strong>, under the list, shows projects in your current team, including public projects you have not joined.",
       "<strong>New project</strong>, under the list, and <strong>Create new</strong> → <strong>Project</strong> both start a new one.",
-      "On a phone, tapping a project opens its board; the other sections are in the same list."
+      "On a phone, use the expanded project in <strong>Projects</strong> to choose its section."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "The overview",
     "text": [
-      "<strong>Overview</strong> is the project's front page. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> and <strong>Settings</strong>, each with a short count: open tickets, when the documents last changed, how many channels and people there are.",
-      "Below the tiles, <strong>Your work</strong> lists the open tickets assigned to you, with counters for <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong>. <strong>Latest documents</strong> lists what was written or changed most recently."
+      "<strong>Overview</strong> is the project's front page. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> and <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Public or protected",
     "items": [
-      "<strong>Public</strong>: anyone in the organization can find the project and open it.",
-      "<strong>Protected</strong>: only members and administrators can open it. Everyone else sees it with a lock in <strong>Browse all projects</strong>, with its name, description and members, so they know whom to ask."
+      "<strong>Public</strong> gives people in the current team access to the project, subject to permissions on its contents.",
+      "<strong>Protected</strong> gives access to project members and organization owners and admins in the current team. If you have not joined, use <strong>Search</strong> to look up the project by name. The result can show the name, description and members so you know whom to ask."
     ],
     "after": [
       "Change it in <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. The page says what the change means as soon as you make it."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, conversations and dashboards",
     "items": [
-      "<strong>Docs</strong> is the project's own document space: notes, spreadsheets, files and folders. Anyone who can open the project can read them, and agents working on the project's tickets can use them.",
+      "Choose <strong>Docs</strong> under the project in the sidebar or from its <strong>Overview</strong> tile to browse its notes, spreadsheets, files and folders. See <documents>Documents</documents> for working with them.",
       "<strong>Channels</strong> on the overview opens the project's busiest conversation. To add one, go to <strong>Channels</strong> in the main navigation, open the menu on the project's row and choose <strong>Add channel to project</strong>.",
       "<strong>Dashboards</strong> shows live numbers from the services the project connects. Start one from a <strong>Blank dashboard</strong>, or describe what you want with <strong>Ask Dashboard Designer</strong>; see <dashboards>Dashboards</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Name, description and picture",
     "text": [
-      "<strong>Settings</strong> → <strong>General</strong> holds the project's <strong>Name</strong>, <strong>Description</strong> and <strong>Project picture</strong>: an emoji or an uploaded photo. Changes save as you make them. Everyone in the organization can read the name, description and members, even of a protected project."
+      "Under <strong>Settings</strong> → <strong>General</strong>, change the project's <strong>Name</strong>, <strong>Description</strong> or <strong>Project picture</strong>. Choose an emoji or upload a picture. Changes save as you make them."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Turn on <strong>Add to sidebar/tab bar</strong>."
     ],
     "after": [
-      "The project now has its own place in your sidebar, or in the tab bar on a phone, with its picture. The shortcut is yours alone: it changes nobody else's navigation, and you do not need to be able to edit the project to add it. A project that is archived, or that you can no longer open, drops out."
+      "The project gets its own entry in your sidebar or phone tab bar. Turn the switch off to remove it, or reorder it in <strong>Appearance</strong> → <strong>Sections</strong>. On a phone, check <strong>More</strong> if the tab bar is full.",
+      "Anyone who can open the project can set their own shortcut. An archived project or a project you lose access to drops out of your navigation."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "A dialog titled Archive Spring menu launch? explaining that everything can still be browsed but nobody can edit, with Cancel and Archive project buttons.",
       "caption": "Archiving keeps everything readable."
     }
+  },
+  "activity": {
+    "title": "Find recent work and documents",
+    "items": [
+      "Open <strong>Overview</strong> and look below the tiles. <strong>Your work</strong> shows open tickets assigned to you. If you have none, the list shows <strong>To do</strong> tickets if there are any, then <strong>Open work</strong>.",
+      "Choose a ticket to open it on its own board. Use the board names above the list to see the rest of the work. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong> counts flag work that needs attention.",
+      "<strong>Latest documents</strong> shows the most recently changed documents. Choose one to open it, or choose <strong>Docs</strong> to browse the project’s folders."
+    ]
   }
 }

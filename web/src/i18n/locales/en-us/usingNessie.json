@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "Find your way around",
+      "text": [
+        "When you open your team’s Nessie address, you start in <strong>Channels</strong>. Use the navigation on the left on a computer, or the tabs at the bottom on a phone, to move between areas. In a phone browser, check <strong>More</strong> if a tab is out of view.",
+        "Return to <strong>Channels</strong> to <conversations>pick up a conversation</conversations>, open <strong>Projects</strong> to <projects>find a project</projects>, or open <strong>Docs</strong> to <documents>find a file</documents>.",
+        "Use <strong>Recent channels</strong> to jump back to a conversation you visited. On a computer, use <strong>Back</strong> and <strong>Forward</strong> in the top bar to retrace where you’ve been."
+      ]
+    },
+    "search": {
+      "title": "Search your team",
+      "steps": [
+        "Open <strong>Search</strong>. On a computer, use the top bar or press <strong>Ctrl+K</strong> (<strong>⌘K</strong> on a Mac) when the search field is visible. In a phone browser, use <strong>Search</strong> in the bottom navigation.",
+        "Enter at least two characters. Use <strong>Full text</strong> when you know the words to look for. Choose <strong>Semantic</strong> to keep those matches and also find messages, tickets, documents and memories by meaning where available.",
+        "Select a result to open it. From the top-bar results, choose <strong>See all results</strong> to open the full search page."
+      ],
+      "after": [
+        "Search runs in the selected team. If you’re looking for something in another team, switch to that team and search again."
+      ]
+    },
+    "alerts": {
+      "title": "Catch up on alerts",
+      "text": [
+        "The <strong>Alerts</strong> bell shows what needs your attention, such as mentions, invitations and requests for approval. On a computer, select it in the top bar to see recent alerts, then choose <strong>Show all</strong> for the full list. On a phone, go to <strong>Channels</strong> and tap the bell in the header to open the list."
+      ],
+      "items": [
+        "Open an alert to mark it as read and go to the item it refers to.",
+        "Choose <strong>Unread only</strong> on the <strong>Alerts</strong> page to see what’s left. Choose <strong>Mark all read</strong> to clear the unread alerts together."
+      ],
+      "after": [
+        "For unread conversations and replies, open <strong>Unread messages</strong> or <strong>Threads</strong> in <strong>Channels</strong>. See <conversations>read and manage conversations</conversations> for those controls, or <settings>Your settings</settings> for notification preferences."
+      ]
+    },
+    "teams": {
+      "title": "Switch to another team",
+      "text": [
+        "Select your current team’s icon or name to open <strong>Switch team</strong>. Choose the team you want to work in. A tick marks your current team. If Nessie asks you to sign in again or the team doesn’t open, see <switching>Switching teams</switching>."
+      ]
+    },
+    "help": {
+      "title": "Find help or send feedback",
+      "text": [
+        "Search the <docs>Nessie docs</docs> for steps on a task. To report a problem or suggest an improvement, open your account menu and choose <strong>Send feedback</strong>. On a phone, find the account menu at the top of <strong>Channels</strong>."
+      ]
+    }
+  }
+}

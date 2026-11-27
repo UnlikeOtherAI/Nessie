@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Csak a megadott hozzáférések",
-    "text": "Az ügynök alapértelmezés szerint csak a Nessie saját eszközeihez fér hozzá. Ön kapcsolhatja be az általa használható alkalmazásokat, a csapat böngészőjének hozzáférését, azokat a számítógépeket, amelyeken dolgozhat, valamint az e-mail-címét. Minden kapcsoló azonnal mentődik; a <strong>Hozzáférés ellenőrzése</strong> pedig közérthetően elmagyarázza, mihez férhet hozzá és miért.",
+    "text": "Egy ügynök alapértelmezés szerint a Nessie saját eszközein kívül semmihez sem fér hozzá. Bekapcsolhatod az általa használható alkalmazásokat, azt, hogy használhatja-e a csapat böngészőjét, azokat a számítógépeket, amelyeken dolgozhat, valamint azt, hogy legyen-e e-mail-címe. Minden kapcsoló a megnyomásakor mentődik. A UnlikeOtherAI rendszeradminisztrátorai a <strong>Hozzáférés ellenőrzése</strong> lehetőséggel megállapíthatják, mihez férhet hozzá az ügynök, és miért.",
     "figureAlt": "Egy ügynök Hozzáférés lapja, amely az ügynök Speciális lapjáról nyitható, minden eszközhöz és alkalmazáshoz külön kapcsolóval",
     "link": "Nézze meg, hogyan <guide>választhatja ki, mit használhat</guide>, és milyen <browsers>böngészőt használó ügynökök</browsers> vannak."
   },

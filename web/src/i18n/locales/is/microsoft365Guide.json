@@ -30,7 +30,7 @@
       "Skráðu þig inn hjá Microsoft og samþykktu. Þú kemur aftur í Nessie og reikningurinn þinn birtist undir <strong>Reikningar</strong>."
     ],
     "after": [
-      "Til að bæta við heimild síðar opnarðu reikninginn og velur <strong>Veita</strong> við hana. <strong>Loka</strong> slekkur á henni í Nessie."
+      "Til að breyta aðgangi síðar skaltu opna <strong>Permissions</strong> reikningsins. Veldu <strong>Grant</strong> til að biðja Microsoft um heimild eða <strong>Block</strong> til að slökkva á henni í Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Skrár eru lesnar, ekki afritaðar í Nessie, og skrá sem er stærri en 20 MB er ekki lesin.",
       "Umboðsmenn breyta aðeins vinnubókum í OneDrive. Vinnubækur í SharePoint má lesa en ekki breyta.",
       "Nessie les Outlook-póstinn þinn en sendir hann aldrei, færir eða eyðir."
+    ]
+  },
+  "recovery": {
+    "title": "Endurheimtu aðgang eða skiptu um Microsoft-reikninga",
+    "items": [
+      "Ef reikningurinn þinn segir <strong>Needs reauthorization</strong> skaltu opna hann úr <strong>Your settings › Connected accounts</strong>. Undir <strong>Status and data</strong> skaltu velja <strong>Sign in to Microsoft again</strong> og nota sama reikning.",
+      "Ef heimild segir <strong>Needs administrator approval</strong> skaltu biðja Microsoft 365-stjórnanda þinn að samþykkja Nessie fyrir fyrirtækið þitt. Farðu síðan aftur í <strong>Permissions</strong> og biddu um hana aftur.",
+      "Heimildir merktar <strong>Blocked here</strong> verða áfram læstar eftir aðra Microsoft-innskráningu. Veldu <strong>Unblock</strong> til að leyfa umboðsmönnum að nota eina aftur.",
+      "Til að tengja annan reikning skaltu opna <strong>Apps › Microsoft 365</strong> og velja <strong>Sign in with another Microsoft account</strong>.",
+      "Til að fjarlægja tenginguna skaltu opna reikninginn úr <strong>Your settings › Connected accounts</strong> og velja <strong>Disconnect</strong> undir <strong>Status and data</strong>. Til að afturkalla heimild Nessie hjá Microsoft líka skaltu fjarlægja Nessie úr Microsoft-reikningnum þínum."
     ]
   }
 }

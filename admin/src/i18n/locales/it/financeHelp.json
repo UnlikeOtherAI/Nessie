@@ -71,6 +71,7 @@
   "receipts": {
     "summary": "Ricevute di spesa: il file originale e se la spesa è registrata.",
     "add": "Scegli «{{original}}» (PDF, JPEG o PNG fino a 5 MiB), poi inserisci «{{description}}», «{{date}}», «{{currency}}» e «{{amount}}». «{{number}}» e «{{supplier}}» sono facoltativi.",
+    "suggestion": "Nel modulo è preselezionato «{{skip}}». Scegli «{{suggest}}» per richiedere un suggerimento dopo il salvataggio della ricevuta. Apri la ricevuta salvata per verificare e confermare la categoria.",
     "open": "Registrare la spesa, modificare, collegare o annullare la ricevuta.",
     "clientPayments": "Queste ricevute sono spese. Il denaro ricevuto dai clienti si registra in «{{settlements}}».",
     "unposted": "Salvata, ancora senza registrazione.",
@@ -105,7 +106,7 @@
   },
   "supplierBill": {
     "summary": "Una fattura fornitore con pagamenti e accrediti.",
-    "payment": "Per denaro già pagato: «{{reference}}», «{{date}}», «{{amount}}» e «{{account}}». Aggiunge un’uscita di cassa e non invia denaro.",
+    "payment": "Per un pagamento già effettuato, inserisci «{{reference}}». In «{{source}}», scegli «{{link}}» e seleziona il movimento già presente nel libro cassa. Se il pagamento manca dal libro cassa, scegli «{{new}}» e inserisci «{{date}}», «{{amount}}» e «{{account}}».",
     "credit": "Riduce la fattura senza muovere denaro.",
     "reversal": "Accanto a un pagamento in «{{activity}}». Richiede un motivo.",
     "movement": "Mostra il pagamento nel libro cassa."
@@ -159,7 +160,7 @@
   "reconciliation": {
     "summary": "Controllare il libro cassa con gli estratti conto del team.",
     "import": "Il pulsante in alto in questa pagina. Scegli «{{account}}», «{{endDate}}» e «{{closing}}», aggiungi «{{file}}» (o «{{paste}}»), premi «{{review}}», poi «{{save}}».",
-    "unmatched": "Apri una riga. In «{{candidates}}», scegli un movimento non ancora abbinato sullo stesso conto, con uguale importo e segno, e conferma con «{{match}}». Se nessuno è idoneo, cancella la ricerca, usa «{{transactions}}» per registrarlo e torna alla riga.",
+    "unmatched": "Apri una riga. In «{{candidates}}», scegli una transazione non abbinata del conto con lo stesso importo e segno e conferma con «{{match}}». Se nessuna corrisponde, cancella la ricerca e prova «{{combine}}». Se manca un movimento, usa «{{transactions}}».",
     "matched": "Apri una riga, usa «{{view}}» o «{{unmatch}}» e conferma. Se il suo estratto è chiuso, aprilo prima in «{{statements}}», usa «{{reopen}}», indica un motivo e conferma. Se «{{reopen}}» non è disponibile, l’estratto indica: «{{order}}»",
     "statements": "Apri l’estratto conto. Abbina tutte le righe e i movimenti fino alla data di fine e porta «{{difference}}» a zero. La data di fine deve essere successiva a quella dell’ultimo estratto chiuso per il conto. Seleziona «{{close}}» e conferma con lo stesso pulsante."
   },
@@ -168,15 +169,17 @@
     "account": "Il conto di cassa dell’estratto.",
     "endDate": "L’ultimo giorno coperto dall’estratto.",
     "closing": "Il saldo indicato dalla banca quel giorno.",
-    "file": "Un file CSV. Con «{{paste}}» puoi incollarne le righe.",
+    "file": "Carica il CSV o usa «{{paste}}». Per un periodo senza movimenti bancari, includi solo la riga di intestazione.",
     "review": "Controlla le righe e segna ciascuna come «{{new}}» o «{{duplicate}}». Correggi gli errori nel CSV e verifica di nuovo.",
-    "save": "Compare quando «{{review}}» trova righe nuove senza errori. Le salva e apre l’estratto."
+    "save": "Dopo «{{review}}» puoi salvare un estratto conto con nuove righe o con la sola intestazione valida. Per un estratto conto senza movimenti, inserisci una nuova data finale in un periodo aperto e il saldo finale dell’estratto precedente. Per il primo estratto, usa il saldo iniziale del conto."
   },
   "statementLine": {
-    "summary": "Una riga bancaria e il movimento abbinato.",
+    "summary": "Una riga dell’estratto conto e i movimenti di cassa abbinati.",
     "candidates": "Solo movimenti non abbinati di questo conto con stesso importo e segno. Scegline uno e conferma «{{match}}».",
     "find": "Cerca tra quei movimenti.",
-    "missing": "Compare quando nessuno è adatto. Registra lì il movimento mancante e torna a questa riga.",
+    "combine": "Seleziona almeno due movimenti non abbinati dello stesso conto e nella stessa valuta, ad esempio un bonifico e la sua commissione. La somma degli importi con il relativo segno deve coincidere con la riga dell’estratto. Scegli «{{confirm}}» e conferma.",
+    "missing": "Cancella la ricerca e usa «{{combine}}» per verificare se i movimenti sono già registrati. Se ne manca uno, registralo nelle transazioni e torna alla riga dell’estratto conto.",
+    "groupRequest": "Per una richiesta di abbinamento di più movimenti, verifica le date e gli importi in «{{before}}» e «{{after}}». Scegli «{{confirm}}» per accettare la richiesta o «{{decline}}» per mantenere l’abbinamento attuale.",
     "unmatch": "Su una riga abbinata, sceglilo e conferma nella finestra. Se la riga è bloccata, apri prima il suo estratto in «{{statements}}», usa «{{reopen}}», indica un motivo e conferma. Se «{{reopen}}» non è disponibile, l’estratto indica: «{{order}}»",
     "statement": "Il pulsante sotto i dati della riga apre il suo estratto."
   },

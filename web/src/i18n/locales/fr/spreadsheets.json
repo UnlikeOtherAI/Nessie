@@ -25,7 +25,8 @@
         "Lisez la note lorsque l’importation se termine : <strong>Importé sans rien perdre.</strong>, ou une liste de ce que cette version ne peut pas reprendre."
       ],
       "after": [
-        "Les anciens fichiers .xls ne peuvent pas être importés. Ouvrez-les dans Excel, enregistrez-les au format .xlsx et téléversez ce fichier."
+        "Les anciens fichiers .xls ne peuvent pas être importés. Ouvrez-les dans Excel, enregistrez-les au format .xlsx et téléversez ce fichier.",
+        "Pour utiliser la feuille de calcul comme une liste avec des colonnes typées, choisissez <strong>Créer une table à partir de ceci</strong>. <tables>Importez-la dans Tables</tables> pour travailler avec une copie séparée de sa dernière version enregistrée."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Travailler ensemble",
       "text": [
-        "Toute personne qui a le spreadsheet ouvert voit les modifications des autres au moment où elles se produisent, et voit en haut qui y travaille. Si votre connexion est coupée, vous pouvez continuer à saisir : vos modifications attendent, puis sont envoyées dès que vous êtes de nouveau en ligne."
+        "Tout le monde avec la feuille de calcul ouverte voit les modifications des autres au fur et à mesure, et voit qui y est en haut. Si votre connexion tombe, vous pouvez continuer à taper. Nessie envoie vos modifications en attente lorsque vous êtes de nouveau en ligne.",
+        "Si quelqu'un déplace ou supprime des lignes pendant qu'une modification est en attente, Nessie essaie de l'appliquer à la bonne place. Si elle indique qu'une modification n'a pas pu être réappliquée, vérifiez les lignes concernées avant de la saisir à nouveau."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Appuyez sur <strong>Télécharger</strong>."
       ],
       "after": [
-        "Les lignes masquées par un filtre restent masquées dans le fichier, mais le filtre lui-même n’est pas enregistré."
+        "Dans le classeur Excel, les lignes masquées par un filtre restent masquées. Le classeur ne conserve pas les règles de filtre.",
+        "Dans l'application téléphone installée, suivez les <downloads>mêmes étapes de sauvegarde que pour les autres téléchargements Docs</downloads>."
       ]
     },
     "agents": {

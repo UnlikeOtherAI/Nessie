@@ -19,7 +19,7 @@
     "title": "Ennen kuin aloitat",
     "items": [
       "Tiimin postilaatikko, josta lähettää, yhdistettynä kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Vastaukset menevät sinne.",
-      "Kontaktilista. Katso <lists>Kontaktit ja CRM</lists>.",
+      "Yhteystietoluettelo valitsemassasi tiimissä. Katso <lists>Yhteystiedot ja CRM</lists>. Tarkista, että voit lukea vastaanottajat ja lähettää postilaatikosta ennen kampanjan ajoittamista.",
       "Postiosoitteesi kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Lähettäminen</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen."
     ]
   },
@@ -135,6 +135,17 @@
       "Paina <strong>Valitse kuva</strong> millä tahansa lohkolla, jossa on kuva. <strong>Omat kuvat</strong> näyttää tiimin kuvakansion, johon <strong>Lataa</strong> lisää uuden. <strong>Nessien kuvat</strong> ovat käyttöön sallittuja valmiita kuvia, ryhmiteltyinä <strong>Toimialan</strong> mukaan."
     ]
   },
+  "resume": {
+    "title": "Jatka keskeytettyä kampanjaa",
+    "steps": [
+      "Avaa kampanja kohdassa <strong>Uutiskirje</strong> › <strong>Kampanjat</strong>. Jos palveluntarjoajasi pyysi taukoa, raportti näyttää, milloin Nessie yrittää uudelleen. Jos postilaatikko tarvitsee yhteyden uudelleen, tarkista se kohdasta <strong>Järjestelmänvalvoja</strong> › <strong>Sähköpostiosoitteet</strong>.",
+      "Jos raportin mukaan alkuperäinen lähetyslupa ei ole enää saatavilla, paina <strong>Jatka</strong>. Tarvitset pääsyn muihin vastaanottajiin ja luvan lähettääksesi alkuperäisestä postilaatikosta.",
+      "Tarkista sähköpostin, lähettäjän ja jäljellä olevien vastaanottajien määrä kohdassa <strong>Jatka lähettämistä</strong> ja paina sitten <strong>Vahvista ja jatka</strong>. Jos tarkistus vanhenee, vahvista uudelleen. Jos käyttöoikeuksien tarkistus epäonnistuu, kirjaudu tarvittaessa uudelleen sisään, tarkista pääsysi luetteloon ja postilaatikkoon ja yritä uudelleen."
+    ],
+    "after": [
+      "Kampanja jatkuu samalla sähköpostilla. Sähköpostit, jotka on jo lähetetty tai joiden toimitustulos on tuntematon, suljetaan pois uudelleenyrityksestä."
+    ]
+  },
   "report": {
     "title": "Katso, miten kampanja meni",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Saat ilmoituksia uusista tilaajista",
+    "steps": [
+      "Avaa <strong>Asiakkaat</strong> › <strong>Uutiskirje</strong> › <strong>Asetukset</strong> ja etsi <strong>Uusien tilaajien ilmoitukset</strong>.",
+      "Valitse kohdasta <strong>Tell me by</strong>, <strong>Viesti Nessiessä</strong>, <strong>Sähköposti</strong> tai <strong>Älä ilmoita minulle</strong>. Tämä on sinun valintasi valitulle joukkueelle. Hälytykset laskevat ihmiset sen jälkeen, kun he vahvistavat osoitteensa.",
+      "Käytä <strong>Kuinka usein</strong> valitaksesi yksittäisiä ilmoituksia tai tiivistelmää. Jos haluat lähettää viestin Nessiessä, valitse <strong>Viesti lähettäjältä</strong> ja valitse henkilökohtainen avustajasi tai toinen agentti, jonka kanssa voit keskustella tässä tiimissä."
+    ],
+    "after": [
+      "Jos valitsemasi edustaja ei ole käytettävissä, jatka viestien lähettämistä valitsemalla saatavilla oleva edustaja. Sähköpostihälytykset odottavat yhdistetyn tiimin postilaatikkoa ja jatkuvat automaattisesti, kun sellainen on saatavilla."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Keskeytetty",
-        "meaning": "Postipalveluntarjoajasi pyysi taukoa, tai postilaatikkoon ei saatu yhteyttä. Sivu kertoo, milloin jatkuu."
+        "meaning": "Raportti kertoo syyn ja näyttää joko uudelleenyritysajan tai toimenpiteen, joka sinun on suoritettava."
       },
       {
         "term": "Jätetty pois",

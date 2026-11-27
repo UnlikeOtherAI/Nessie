@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "A bhfuil uait sula dtosaíonn tú",
-    "intro": "Tá an treoir seo do chustaiméirí fiontair atá ag féinóstáil ardán Nessie ar bhonneagar a n-eagraíochta. Chun ligean do ghníomhairí oibriú ar do ríomhaire féin, <computers>suiteáil Nessie Computer</computers> agus ceangail le d’fhoireann é ina ionad sin. Teastaíonn na seirbhísí seo a leanas le haghaidh imscaradh fiontair. Chun imscaradh a shocrú lenár dtacaíocht, scríobh chuig <email/>.",
+    "heading": "Óstaigh an t-ardán ar bhonneagar fiontraíochta",
+    "intro": "Is féidir le custaiméirí fiontraíochta ardán Nessie a imscaradh ar bhonneagar a n-eagraíochta. Le haghaidh cabhrach imscartha, scríobh chuig <email/>. Chun ligean do ghníomhairí obair ar do mheaisín féin, <computers>suiteáil Nessie Computer</computers> agus ceangail le d’fhoireann é.",
     "items": [
       "<strong>PostgreSQL le <code>pgvector</code>.</strong> Tá sé riachtanach agus ní féidir rud eile a chur ina ionad — ritheann na haistrithe <code>CREATE EXTENSION vector</code> agus cruthaíonn siad colúin <code>vector(1024)</code>. Úsáideann an timpeallacht táirgthe <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 agus pnpm.</strong> Tógann gach Dockerfile in <code>infrastructure/docker/</code> ar <code>node:22-slim</code>, agus socraíonn an stór leagan a bhainisteora pacáistí sa fhréamhchomhad <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "Ní dhéanann an críochphointe a roghnaíonn tú difear do chuntasaíocht caiteachais Nessie féin — mórleabhar comharthaí gach eagraíochta agus an geata buiséid — agus oibríonn sí ar an mbealach céanna cibé acu atá sannadh sínithe in aghaidh an ghlao cumraithe nó nach bhfuil."
   },
   "signIn": {
-    "mobileLaunch": "Nuair a osclaíonn tú Nessie ar fhón nó ar tháibléad, feicfidh tú íomhá ribíní agus an aip ag tosú.",
+    "mobileLaunch": "Nuair a osclaíonn tú Nessie ar fhón nó ar tháibléad, feicfidh tú íomhá ribíní agus an aip ag tosú. Ar an iPhone, athchóirítear do sheisiún go huathoibríoch nuair a osclaíonn tú na cainéil. Más gá duit síniú isteach arís, osclaíonn an aip an scáileán sínithe isteach. Úsáideann gach cluaisín an seisiún céanna. Úsáid an roghnóir foirne ag an mbarr chun foireann a athrú ar fud na haipe. Má athraíonn tú an téama nó an mód fócais ar ghléas amháin, feicfidh tú an t-athrú ar na gléasanna eile a bhfuil tú sínithe isteach orthu freisin.",
     "heading": "Logáil isteach",
-    "intro": "Fíordheimhníonn Nessie daoine trí UnlikeOtherAI, a bhainistíonn struchtúr na heagraíochta agus na foirne freisin. Taispeánann leathanach logála isteach an chomhéadain riaracháin cnaipe amháin “Login / Register”. Má iarrann Nessie ort síniú isteach nuair a osclaíonn tú an aip ar do ghuthán, úsáid an cuntas atá agat cheana féin.",
+    "intro": "Ar ghuthán nó táibléad, úsáid an cuntas UnlikeOtherAI céanna a úsáideann tú le Nessie Cloud i do bhrabhsálaí.",
     "flow": "Is sreabhadh config-JWT é an comhtháthú seachas OIDC caighdeánach: freastalaíonn an API doiciméad cumraíochta RS256 sínithe ag <code>GET /api/auth/sso/config</code> agus an JWKS comhfhreagrach ag <code>GET /.well-known/jwks.json</code>, iad araon ar óstach an API. Is sraith céimeanna aonuaire é a chur ar bun — gin péire eochracha RSA-2048 agus socraigh <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> agus <code>UOA_CONTACT_EMAIL</code>; cliceáil an cnaipe uair amháin chun iarratas comhtháthaithe a ardú; faigh faomhadh dó, rud a sheolann nasc aonuaire ina bhfuil rún an chliaint chuig an seoladh teagmhála; socraigh <code>UOA_CLIENT_SECRET</code> agus atosaigh an API. Caithfidh an <code>kid</code> a bheith uathúil do gach fearann.",
     "iphoneDuo": "Ar iPhone Duo, oscail agus cas an fón chun Nessie a úsáid sa treoshuíomh portráide nó tírdhreacha. Fanann an scáileán seachtrach sa treoshuíomh portráide. Taispeántar gach rannán atá ar fáil sa bharra taoibh ar an dá scáileán.",
     "switchHeading": "Foirne a athrú",
     "switchSteps": "Roghnaigh deilbhín na foirne in Nessie, ansin roghnaigh foireann ón liosta. Úsáideann Nessie do shíniú isteach reatha nuair a athraíonn tú foireann. Má éilíonn an fhoireann síniú isteach nua, osclaíonn Nessie an leathanach sínithe isteach. Feicfidh tú tic in aice le d’fhoireann reatha.",
-    "switchRecovery": "Fan go n-imeoidh an barra dul chun cinn sula síníonn tú isteach nó sula mbaineann tú triail eile as. Má fheiceann tú earráid cheangail, fan tamall agus bain triail as an bhfoireann a oscailt arís. Ná sínigh isteach arís ach nuair a iarrann Nessie ort é. Mura bhfuil an fhoireann ar fáil, iarr ar riarthóir d’eagraíochta do rochtain a sheiceáil."
+    "switchRecovery": "Fan go n-imeoidh an barra dul chun cinn sula síníonn tú isteach nó sula mbaineann tú triail eile as. Má fheiceann tú earráid cheangail, fan tamall agus bain triail as an bhfoireann a oscailt arís. Ná sínigh isteach arís ach nuair a iarrann Nessie ort é. Mura bhfuil an fhoireann ar fáil, iarr ar riarthóir d’eagraíochta do rochtain a sheiceáil.",
+    "enterpriseHeading": "Cumraigh logáil isteach aonair UnlikeOtherAI"
   },
   "domain": {
     "heading": "É a chur taobh thiar d’fhearann le TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Uasghrádú",
     "steps": "Is éard atá in uasghrádú ná <code>prisma migrate deploy</code> i gcoinne an bhunachair sonraí atá ann, ansin na síolta, ansin <code>reconcile</code>. Na trí ordú céanna leis an gcéad imscaradh.",
-    "appUpdate": "San aip Nessie, oscail roghchlár d’avatár → Nuashonraigh chun nuashonrú atá ar fáil a oscailt arís, fiú tar éis duit Ní anois a roghnú.",
+    "appUpdate": "San aip Nessie, oscail roghchlár d’avatár → Nuashonraigh chun nuashonrú atá ar fáil a oscailt arís, fiú tar éis duit Ní anois a roghnú. Tar éis an nuashonraithe, fanann tú sínithe isteach sa chuntas céanna.",
     "tested": "Déantar an bealach a thástáil mar a dhéanann imscaradh atá ann cheana é seachas i gcoinne bunachar sonraí úr: athchóiríonn CI léargas atá fiche aistriú ar gcúl, aistríonn sé go dtí an ceann reatha é, bailíochtaíonn sé an scéimre agus ritheann sé seiceáil dheataigh ar na croítháblaí. Is foinse uasghrádaithe chruthaithe í aon eisiúint laistigh den fhuinneog sin. Ní féidir fillteáin aistrithe a athrú tar éis iad a thiomnú, agus teipeann céim lint ar an tógáil má athainmnítear, má athuimhrítear, má scriostar nó má athraítear ceann, mar briseann na ceithre ghníomh <code>migrate deploy</code> do bhunachar sonraí a bhfuil an sean-ró taifeadta aige cheana.",
     "parked": "<strong>Cuireann aistriú amháin a theipeann bac ar gach imscaradh ina dhiaidh.</strong> Stopann <code>migrate deploy</code> ag an gcéad teip agus diúltaíonn sé do gach aistriú ina dhiaidh le <code>P3009</code>, mar sin fanann an tsuiteáil ar an sean-eisiúint go dtí go réitíonn duine é de láimh. Chaith timpeallacht táirgthe an tionscadail féin lá ag diúltú do gach imscaradh ar an mbealach seo. Chun ceann a réiteach, deimhnigh gur rolladh an t-aistriú teipthe siar i ndáiríre — níor cheart go mbeadh aon cheann de na hoibiachtaí a chruthaíonn sé ann, agus ba cheart go mbeadh aon rud a athraíonn sé ina bhunfhoirm fós — agus ansin amháin marcáil mar aistriú rollta siar é. Ní oireann aistriú nár cuireadh i bhfeidhm ach go páirteach don réiteach sin.",
     "backupGap": "Níl cúltaca agus athchóiriú don imscaradh Compose féinóstáilte doiciméadaithe sa stór, mar sin ní chuireann an leathanach seo nós imeachta síos dó."
@@ -136,5 +137,25 @@
     "cloud": "Le haghaidh néal bainistithe tá crann Terraform sa stór in <code>infrastructure/terraform/</code> a dhíríonn ar Google Cloud: an API mar sheirbhís Cloud Run le híosmhéid aon ásc amháin — coinníonn sé cliant leanúnach Postgres <code>LISTEN</code> agus ritheann sé scuabthaí cothabhála, mar sin stopann scálú go nialas seachadadh fíor-ama — an worker mar chomhthiomsú worker Cloud Run, mar ní cheanglaíonn sé port agus ní bheadh Service réidh riamh, post aistrithe a rialaíonn gach rolladh amach, Cloud SQL do PostgreSQL 17, agus buicéad GCS a shroichtear tríd an inneall atá comhoiriúnach le S3.",
     "unwalked": "<strong>Tá an bealach sin scríofa, ach níor triaileadh é.</strong> Deir an stór é sin go soiléir, agus déanann an leathanach seo amhlaidh freisin: níl aon tionscadal Google Cloud ann dó, níor pleanáladh ná níor cuireadh aon rud sa chrann i bhfeidhm i gcoinne fíorthionscadail, níl an bealach uaslódála ilchodach chuig GCS tástáilte i gcoinne fíorbhuicéid, níl an cineál acmhainne comhthiomsaithe worker bailíochtaithe, agus is ionadchoinneálaí atá le tomhas é líon na leannlusanna seachfhreastalaí iontaofa ann seachas tomhas. Níl an comhéadan riaracháin ná an suíomh poiblí múnlaithe ann ar chor ar bith. Caith leis mar phointe tosaigh a fhíoraíonn tú, seachas imscaradh a dtacaítear leis.",
     "dataPage": "Tá leathanach ar leith ann faoi cá bhfuil sonraí imscartha, cad a choinníonn na bogearraí agus cad nach gcoinníonn siad d’aon ghnó: <eu>Déanta san AE, agus cá bhfuil do shonraí</eu>."
+  },
+  "hosted": {
+    "title": "Tosaigh le Nessie Cloud",
+    "text": [
+      "Úsáid Nessie Cloud i do bhrabhsálaí. Má thug duine cuireadh duit chuig foireann atá ann cheana, tosaigh lena gcuireadh."
+    ],
+    "steps": [
+      "Roghnaigh <signIn><strong>Sign in</strong></signIn> ar shuíomh Nessie, nó oscail do chuireadh.",
+      "Sínigh isteach trí UnlikeOtherAI. Má tugadh cuireadh duit, úsáid an cuntas a mheaitseálann an cuireadh.",
+      "Oscail an fhoireann inar mian leat obair. Úsáid deil na foirne chun seiceáil cén fhoireann atá roghnaithe."
+    ],
+    "after": [
+      "Chun eagraíocht ar leith a thosú ón taobh istigh de Nessie, oscail roghchlár na foirne agus roghnaigh <strong>Add a team or a family</strong>. Roghnaigh <strong>New organisation</strong>, líon isteach na sonraí agus roghnaigh <strong>Create organisation</strong>. Míníonn <people>treoir na ndaoine</people> conas cuireadh a thabhairt do chomhghleacaithe."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Aimsigh an fhoireann ar tugadh cuireadh duit chuici",
+    "text": [
+      "Mura bhfeiceann tú an fhoireann tar éis síniú isteach, seiceáil gur úsáid tú an cuntas ar tugadh cuireadh dó agus oscail an cuireadh bunaidh arís. Mura féidir leat dul isteach fós, iarr ar an duine a thug cuireadh duit an seoladh agus do rochtain foirne a sheiceáil."
+    ]
   }
 }

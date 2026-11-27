@@ -1,5 +1,5 @@
 {
-  "intro": "Personer viser, hvem der er i det team, du arbejder i. Herfra inviterer du en ny person og følger invitationer, der stadig venter. Organisationens ejere og administratorer administrerer også alle i organisationen på samme side.",
+  "intro": "Log ind på dit team, acceptér en invitation, eller skift til et andet team, du har adgang til. Åbn Personer for at se, hvem der er i det aktuelle team, og hvis du administrerer det, give eller fjerne adgang.",
   "figures": {
     "calendar": {
       "alt": "Siden Kalender med én række pr. person: optaget-blokke, skraveret tid væk og uden for arbejdstid, tre rækker der forklarer, hvorfor ingen kalender vises, og en grøn ledig blok i første række.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Log ind på dit team",
+      "steps": [
+        "Åbn teamadressen, som din organisation gav dig. Hvis du blev inviteret via mail, skal du starte med linket i den mail.",
+        "Tryk på <strong>Kom ind</strong>, når det tilbydes, og følg logintrinnene. Hvis din organisation tilbyder en separat loginmulighed, skal du bruge den.",
+        "Hvis du bliver bedt om at vælge et team, skal du vælge det, du vil åbne. Hvis din enhed tilbyder <strong>Fortsæt i browser</strong>, skal du færdiggøre login dér."
+      ],
+      "after": [
+        "Hvis du ikke kan åbne teamet, skal du kontrollere, at du brugte den konto, din organisation forventer. Hvis du stadig ikke kan komme ind, skal du bede teamadministratoren om at kontrollere din adgang."
+      ]
+    },
+    "switchTeams": {
+      "title": "Skift teams eller konti",
+      "steps": [
+        "Åbn det aktuelle teams navn eller billede for at åbne <strong>Teams</strong>.",
+        "Vælg det team, du vil have. Vælgeren kan indeholde teams fra andre konti, der allerede er logget ind på denne enhed.",
+        "Hvis du vil logge ind med en anden konto, skal du åbne din kontomenu og vælge <strong>Tilføj en anden konto</strong>."
+      ],
+      "after": [
+        "Hvis Nessie beder om yderligere bekræftelse, når du skifter, skal du logge ind igen for det team. Efter skiftet skal du kontrollere teamnavnet, før du åbner Personer eller deler arbejde."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Acceptér en invitation",
+      "steps": [
+        "Åbn invitationsmailen, og følg dens link. Log ind med den mailadresse, der modtog den.",
+        "Hvis du allerede er logget ind med den konto, kan du også åbne <strong>Teams</strong> → <strong>Invitationer</strong> og trykke på <strong>Acceptér</strong> ved siden af teamet.",
+        "Kontrollér teamnavnet, når Nessie åbner det."
+      ],
+      "after": [
+        "Hvis en invitation ikke længere er gyldig, skal du bede personen, der inviterede dig, om at kontrollere <strong>Afventende invitationer</strong> eller sende en ny invitation."
+      ]
+    },
     "where": {
       "title": "Sådan finder du det",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Tryk på en person for at åbne vedkommende.",
-        "Skift deres <strong>Rolle</strong>, eller tryk på <strong>Fjern fra team</strong>. De forlader kun dette team; deres andre teams berøres ikke."
+        "Vælg en <strong>Rolle</strong> for at gemme den med det samme, eller tryk på <strong>Fjern fra team</strong> og bekræft. Fjernelsen gælder kun for dette team."
       ],
       "after": [
         "Du får kun disse funktioner, når du må ændre teamets medlemmer."
@@ -39,11 +72,26 @@
       "steps": [
         "Tryk på <strong>Inviter personer</strong>.",
         "Vælg <strong>Fra din organisation</strong> og søg efter et navn, eller vælg <strong>Inviter via e-mail</strong> og indtast adressen.",
-        "Vælg personen, eller tryk på <strong>Send invitation</strong>. Nogen, der allerede er i din organisation, kommer straks med i teamet. Nogen ny får en e-mail med et link til at deltage."
+        "Vælg et eksisterende medlem for at føje personen til dette team, eller tryk på <strong>Send invitation</strong> for at sende en ny person et link til at deltage via mail."
       ],
       "after": [
-        "En invitation bliver under <strong>Ventende invitationer</strong>, indtil den er accepteret. Åbn den dér for at trykke på <strong>Send igen</strong> eller <strong>Annuller invitation</strong>.",
-        "En ny person har brug for en betalt plads. Se <billing>Pladser og invitationer</billing>."
+        "Åbn teamvælgeren for at acceptere eller afvise en invitation, du har modtaget.",
+        "Åbn invitationen under <strong>Afventende invitationer</strong> for at kontrollere dens team og udløbsdato, når den vises. Hvis du administrerer invitationen, skal du trykke på <strong>Send igen</strong> eller <strong>Annuller invitation</strong>.",
+        "Hvis Nessie beder om betaling eller siger, at der ikke er nogen pladser, skal du se <billing>Pladser og invitationer</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Giv personer automatisk teamadgang",
+      "text": [
+        "Hvis <strong>Automatisk teamadgang efter login</strong> vises under <strong>Admin</strong> → <strong>Personer</strong>, kan du bruge et bekræftet virksomheds-maildomæne til at føje personer til teams, når de logger ind."
+      ],
+      "steps": [
+        "Som organisationsadministrator skal du trykke på <strong>Tilføj et domæne</strong> og indtaste et domæne, som din organisation kontrollerer.",
+        "Tilføj den TXT-post, Nessie giver dig, til din DNS. Tryk på <strong>Kontrollér DNS nu</strong>, og kontrollér igen mindst ti minutter senere.",
+        "Vælg <strong>Teams, der skal føjes personer til</strong>. Slå <strong>Føj automatisk personer fra [domæne] til</strong> til, og bekræft med <strong>Slå til, og føj personer til</strong>."
+      ],
+      "after": [
+        "Personer tilslutter sig som medlemmer af de valgte teams. Eksisterende medlemmer, der matcher, tilføjes i baggrunden, når du slår det til. Hvis du sætter reglen på pause, stoppes tilføjelsen af nye personer. Personer, der allerede har tilsluttet sig, beholder deres adgang."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Åbn <strong>Alle i organisationen</strong> og tryk på en person.",
-        "Skift deres <strong>Organisationsrolle</strong>, eller vælg deres teams under <strong>Teamadgang</strong>.",
+        "Ændr deres <strong>Organisationsrolle</strong>, eller vælg blandt de teams, du administrerer, under <strong>Teamadgang</strong>. Hver ændring gemmes, mens du foretager den.",
         "Tryk på <strong>Deaktiver i organisationen</strong> for at sætte deres adgang til alle teams på pause. Du kan genaktivere dem senere."
       ],
       "after": [
         "For ejere og administratorer viser <strong>Ventende invitationer</strong> invitationerne for alle teams i organisationen, hver med sit teams navn."
+      ]
+    },
+    "accessLevels": {
+      "title": "Vælg det rigtige adgangsniveau",
+      "text": [
+        "Brug <strong>Rolle</strong> under <strong>Medlemmer</strong> for at ændre adgangen i dette team. Brug <strong>Organisationsrolle</strong> under <strong>Alle i organisationen</strong> til ansvar på organisationsniveau. De tilgængelige roller og handlinger afhænger af dine tilladelser."
+      ],
+      "items": [
+        "<strong>Ejer</strong> og <strong>Administrator</strong> er administrationsroller. Organisationsejere og administratorer kan administrere organisationen og, ved hosted fakturering, administrere dens betalinger. En teamadministrationsrolle gælder for det pågældende team.",
+        "<strong>Medlem</strong> er den almindelige rolle for en person, der arbejder i teamet. <strong>Seer</strong>, når den tilbydes, giver mere begrænset adgang.",
+        "<strong>Organisationdækkende</strong> teams omfatter alle i organisationen, herunder fremtidige medlemmer. Deres ejere og administratorer kommer fra organisationen, så Personer har ingen separat medlemsliste for det team."
+      ],
+      "after": [
+        "Skift til det team, arbejdet hører til, før du åbner det. I det team afhænger det stadig af adgangen til projektet, samtalen eller det andet element, hvad en person kan åbne."
       ]
     },
     "inactive": {

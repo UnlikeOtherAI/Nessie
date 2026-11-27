@@ -2,8 +2,8 @@
   "address": {
     "heading": "Adresa",
     "intro": "Fiecare aplicație AI se conectează la Nessie la o singură adresă:",
-    "summary": "Atât le trebuie oricăreia. Autentificarea, înregistrarea aplicației și alegerea a ceea ce poate face se petrec toate în Nessie, pe un ecran care numește aplicația și locul unde vă va trimite înapoi. Nu copiați niciodată o cheie sau un token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> este același server la adresa lui de API, cea pe care o arată Nessie sub Setări › Security; oricare funcționează. Rulați singur Nessie? Folosiți adresa dvs. de API, cu <code>/mcp</code> la sfârșit."
+    "summary": "Pentru o aplicație AI care acceptă MCP la distanță cu OAuth, copiați această adresă. Nessie deschide un ecran de conectare și aprobare care arată aplicația și unde veți reveni.",
+    "apiAddress": "De asemenea, puteți utiliza <code>{{apiEndpoint}}</code>. Pentru o implementare de companie, copiați adresa serverului în <strong>Setările dvs. › Securitate › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Numiți-l <strong>Nessie</strong> și, sub <strong>Conexiune</strong>, introduceți <code>{{endpoint}}</code>.",
       "Alegeți OAuth pentru autentificare. ChatGPT se înregistrează singur la Nessie; nu mai trebuie completat nimic altceva.",
       "Confirmați avertismentul despre serverele personalizate, apoi <strong>Creați ca plugin</strong>.",
-      "ChatGPT deschide Nessie. Autentificați-vă dacă vi se cere, alegeți ce poate face și apăsați <strong>Permite</strong>."
+      "Instalați Nessie din pluginurile dvs. și selectați-l într-o conversație tastând <code>@</code>. Când ChatGPT deschide Nessie, conectați-vă dacă vi se solicită, examinați ce poate face și selectați <strong>Allow</strong>."
     ],
     "plans": "Dacă puteți adăuga un server personalizat depinde de planul dvs. ChatGPT și, într-un spațiu de lucru al companiei, de ce permit administratorii. OpenAI mută uneori aceste comenzi; dacă ale dvs. arată altfel, urmați <openai>pașii actuali ai OpenAI</openai> cu adresa de mai sus."
   },
   "claude": {
-    "intro": "În claude.ai, în aplicația desktop sau în cea mobilă:",
+    "intro": "În Claude pe web sau în Claude Desktop:",
     "steps": [
-      "Mergeți la <strong>Personalizare › Conectori</strong> și selectați <strong>Adăugați un conector personalizat</strong>.",
-      "Introduceți <code>{{endpoint}}</code> ca URL al serverului. Lăsați goale ID-ul și secretul clientului OAuth.",
-      "Dacă Claude vă întreabă cum să se identifice, alegeți <strong>Înregistrează automat</strong>.",
-      "Selectați <strong>Conectați</strong>. Claude deschide Nessie, unde alegeți ce poate face și apăsați <strong>Permite</strong>."
+      "Sub <strong>Customize › Connectors</strong>, selectați <strong>Add</strong> și alegeți opțiunea de conector web personalizat.",
+      "Denumiți conectorul <strong>Nessie</strong>, introduceți <code>{{endpoint}}</code> ca adresă URL și selectați <strong>Continue</strong>.",
+      "Examinați setările detectate. Alegeți <strong>Conectați-vă acum</strong> și <strong>Înregistrați automat</strong> pentru clientul OAuth.",
+      "Finalizați adăugarea conectorului. Când Claude deschide Nessie, examinați accesul și selectați <strong>Allow</strong>."
     ],
     "teamPlans": "Pe un plan Team sau Enterprise, un Proprietar adaugă conectorul o singură dată, sub <strong>Setările organizației › Conectori</strong>, iar fiecare persoană se conectează apoi cu propriul cont Nessie. Ghidul Anthropic: <anthropic>Adăugați un conector care nu se află în catalog</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Ce decideți când vă conectați",
-    "intro": "Aplicația lucrează în Nessie în numele dumneavoastră și ajunge doar la ce puteți ajunge dumneavoastră. Pe ecranul de aprobare alegeți:",
+    "intro": "Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
     "items": [
       "<strong>Ce poate face.</strong> Citi și modifica panouri, citi documente și scrie în ele ca ciorne, citi Clienți, lucra cu Clienți, scrie clienților, opera site-ul web al echipei, citi agenții dumneavoastră și crea și modifica agenți. Mesajele către clienți, operarea site-ului și crearea și modificarea agenților sunt dezactivate dacă nu le activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
-      "<strong>Ce echipe.</strong> Echipa în care sunteți și orice altă echipă a organizației dvs. pe care o bifați. Aplicația lucrează într-o singură echipă pe rând și nu mută nimic între ele."
+      "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe."
     ],
     "lifetime": "O conexiune durează până o revocați sau până când aplicația nu o folosește timp de 90 de zile. De fiecare dată când aplicația o folosește, cele 90 de zile încep din nou."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tichete:</strong> găsește proiecte și panouri, creează, editează și mută tichete, comentează, atașează fișiere și gestionează etichete, tipuri de tichete și liste de verificare.",
       "<strong>Documente:</strong> citește spațiile dvs. de cunoștințe, redactează și editează documente și spreadsheet-uri și vă cere să publicați unul.",
-      "<strong>Clienți:</strong> tot ce se poate face în Clienți: căsuța de intrare pentru e-mail, SMS, Facebook, Instagram și chatul de pe site, Outbox-ul, contactele și fișele clienților, outreach, buletinele informative, formularele, canalele, numerele de telefon și semnătura de e-mail a companiei. Câțiva pași rămân mereu în sarcina ta: autentificarea pe pagina furnizorului, introducerea parolei, plata, partajarea publică a unui document și răspunsul la un card de aprobare."
+      "<strong>Clienți:</strong> citește conversațiile și contactele permise cu clienții, gestionează conversațiile și listele și pregătește buletine informative sau de informare. Răspunsurile clienților și trimiterile de informare au nevoie de <strong>Mesaje clienți</strong>. Trimiterea buletinului informativ rămâne cu o persoană."
     ],
     "phoneVerification": "Pentru a-ți verifica numărul de telefon, deschide linkul oferit de aplicație și introdu codul din SMS în Nessie.",
     "start": "Începeți o conversație cu ceva de genul „listează-mi proiectele Nessie”."
@@ -56,7 +56,7 @@
     "intro": "O aplicație poate căuta și citi căsuțele de e-mail pe care le-ai conectat la Nessie, ca să răspundă la întrebări precum „În care dintre căsuțele mele a ajuns oferta revizuită?”. Deschide <strong>Clienți › Căsuțe de e-mail</strong> și alege <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplicația nu citește niciun e-mail până nu permiți:",
     "items": [
       "<strong>Bifezi tu fiecare căsuță.</strong> Pe ecranul de aprobare, bifează <strong>Citește căsuțele alese</strong>, apoi fiecare căsuță pe care aplicația o poate citi. Vezi adresa fiecăreia și dacă este a ta sau partajată cu echipa. La început nu este bifat nimic, iar fiecare echipă în plus are propria alegere.",
-      "<strong>Nimic nu se adaugă mai târziu.</strong> O căsuță pe care o conectezi după aceea nu este inclusă niciodată. Ca să schimbi lista, revocă aplicația din <strong>Setări › Securitate › Nessie MCP</strong> și conecteaz-o din nou.",
+      "<strong>Schimbați lista cutiei poștale.</strong> Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong>, revocați programul și conectați-l din nou cu noua selecție. Cutiile poștale nou conectate sunt lăsate nebifate.",
       "<strong>Doar citește.</strong> Aplicația poate căuta în căsuțele alese fără să te întrebe de fiecare dată. Nu poate trimite, șterge sau marca e-mailuri ca citite.",
       "<strong>Canalele de e-mail din Clienți sunt separate.</strong> Aplicația citește conversațiile unui canal cu permisiunea <strong>Citește Clienți</strong>, și doar ce a primit Clienți."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",
-    "body": "Fiecare aplicație conectată este listată în Nessie sub <strong>Setări › Securitate › Nessie MCP</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima dată. Revocarea o încheie imediat. Un proprietar al organizației vede fiecare conexiune din organizație și poate dezactiva complet conectarea, sub <strong>Admin › Securitate › Nessie MCP</strong>. Cheile de acces se află în prima filă din Securitate."
+    "body": "Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong> și selectați programul pentru a-și revizui permisiunile și echipele. Selectați <strong>Revoke</strong> pentru a încheia accesul. Proprietarii și administratorii organizațiilor pot gestiona conexiunile organizației în <strong>Admin › Securitate › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Dacă ceva nu merge",
@@ -76,6 +76,12 @@
       "Dacă autentificarea eșuează după aprobare, începeți din nou conectarea din aceeași aplicație. Pentru Claude Code, finalizați autentificarea pe computerul pe care rulează Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Conectați un serviciu pentru agenți din Nessie",
+    "text": [
+      "Pentru a permite agenților din Nessie să utilizeze un serviciu extern, deschideți <strong>Apps</strong>. Urmați pașii de conectare la serviciul <mcp></mcp> pentru a conecta un cont sau pentru a adăuga un server MCP la distanță."
+    ]
+  },
   "discover": {
     "heading": "Pentru agenți și instrumente care descoperă servere",
     "intro": "Nessie publică documentele standard pe care le caută un agent:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> și <code>{{authorizationServer}}</code> — cum vă autentificați (RFC 9728 și RFC 8414). Un apel neautentificat către endpoint-ul MCP indică primul.",
     "registry": "<code>{{registryName}}</code> în registrul oficial MCP.",
     "llms": "<code>{{llms}}</code> — această pagină și restul documentației, pentru a fi citite de un model de limbaj."
+  },
+  "teamAccess": {
+    "title": "Adăugați o echipă la un program conectat",
+    "steps": [
+      "Comutați la echipa pe care doriți să o adăugați.",
+      "Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong>, deschideți programul și selectați butonul <strong>Add</strong> pentru acea echipă.",
+      "Dacă programul poate citi e-mailurile, alegeți cutiile poștale pentru această echipă și selectați <strong>Adaugă echipă cu aceste cutii poștale</strong> sau <strong>Adaugă echipă fără e-mail</strong>."
+    ],
+    "after": [
+      "Pentru a include fiecare echipă pe care o puteți folosi, deschideți programul în echipa la care l-ați conectat și selectați <strong>Permiteți toate echipele</strong> atunci când este disponibil."
+    ]
   }
 }

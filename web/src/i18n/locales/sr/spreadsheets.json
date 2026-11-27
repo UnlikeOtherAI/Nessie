@@ -25,7 +25,8 @@
         "Pročitajte belešku kada se uvoz završi: <strong>Uvezeno bez gubitaka.</strong>, ili spisak svega što ova verzija ne može da prenese."
       ],
       "after": [
-        "Stari .xls fajlovi ne mogu se uvesti. Otvorite ih u Excel-u, sačuvajte kao .xlsx i otpremite taj fajl."
+        "Stari .xls fajlovi ne mogu se uvesti. Otvorite ih u Excel-u, sačuvajte kao .xlsx i otpremite taj fajl.",
+        "Da biste proračunsku tablicu koristili kao spisak s tipiziranim stupcima, izaberite <strong>Izradi tablicu iz ovoga</strong>. <tables>Uvezite je u Tablice</tables> da biste radili s odvojenom kopijom posljednje spremljene verzije."
       ]
     },
     "edit": {
@@ -41,7 +42,8 @@
     "together": {
       "title": "Radite zajedno",
       "text": [
-        "Svi koji imaju spreadsheet otvoren vide tuđe izmene čim se dese i vide ko je u njemu pri vrhu. Ako veza pukne, i dalje možete da kucate: izmene čekaju i šalju se čim ponovo budete na mreži."
+        "Svi koji imaju otvorenu proračunsku tablicu vide promjene drugih čim nastanu i na vrhu vide ko je u njoj. Ako se veza prekine, možete nastaviti tipkati. Nessie šalje promjene iz reda kada ponovo budete na mreži.",
+        "Ako neko premjesti ili izbriše retke dok izmjena čeka, Nessie je pokušava primijeniti na pravo mesto. Ako javi da izmjena nije mogla biti ponovo primijenjena, proverite zahvaćene retke prije ponovog unosa."
       ]
     },
     "versions": {
@@ -63,7 +65,8 @@
         "Pritisnite <strong>Preuzmi</strong>."
       ],
       "after": [
-        "Redovi koje filter sakriva ostaju sakriveni u fajlu, ali sam filter se ne čuva."
+        "U radnoj knjizi programa Excel retci skriveni filtrom ostaju skriveni. Radna knjiga ne zadržava pravila filtra.",
+        "U instaliranoj telefonskoj aplikaciji slijedite <downloads>iste korake spremanja kao za preuzimanja drugih dokumenata</downloads>."
       ]
     },
     "agents": {

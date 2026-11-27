@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Milleks projektid on",
     "text": [
-      "Projekt hoiab ühte tööd algusest lõpuni: selle tahvleid ja pileteid, dokumente, vestlusi ja armatuurlaudu. Inimesed ja agendid töötavad selles kõrvuti ning igaüks, kes seda avab, näeb sama pilti sellest, mis on tehtud, mis on hilinenud ja kes mida kannab."
+      "Projekt koondab ühe tööosa tahvlid, piletid, dokumendid, vestlused ja armatuurlauad."
     ]
   },
   "where": {
     "title": "Kust neid leida",
     "items": [
       "<strong>Projektid</strong> põhinavigatsioonis loetleb sinu meeskonna projektid. Laienda üks, et jõuda selle <strong>Ülevaate</strong>, <strong>Tahvlite</strong>, <strong>Dokumentide</strong>, <strong>Armatuurlaudade</strong> ja <strong>Seadeteni</strong>.",
-      "<strong>Sirvi kõiki projekte</strong>, loendi all, näitab iga projekti sinu organisatsioonis, sealhulgas neid, mille liige sa ei ole.",
+      "Loendi all olev <strong>Browse all projects</strong> näitab sinu praeguse meeskonna projekte, sealhulgas avalikke projekte, millega sa pole liitunud.",
       "<strong>Uus projekt</strong>, loendi all, ja <strong>Loo uus</strong> → <strong>Projekt</strong> alustavad mõlemad uut.",
-      "Telefonis avab projekti puudutamine selle tahvli; teised jaotised on samas loendis."
+      "Telefonis kasuta jaotises <strong>Projects</strong> laiendatud projekti, et valida selle jaotis."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Ülevaade",
     "text": [
-      "<strong>Ülevaade</strong> on projekti esileht. Selle paneelid avavad <strong>Tahvlid</strong>, <strong>Dokumendid</strong>, <strong>Armatuurlauad</strong>, <strong>Kanalid</strong>, <strong>Inimesed</strong> ja <strong>Seaded</strong>, igaüks lühikese arvuga: avatud piletid, millal dokumendid viimati muutusid, mitu kanalit ja inimest on.",
-      "Paneelide all loetleb <strong>Sinu töö</strong> sulle määratud avatud piletid, koos loendurite <strong>Hilinenud</strong>, <strong>Kiire</strong>, <strong>Ebaõnnestunud</strong> ja <strong>Ootab kinnitust</strong>. <strong>Viimased dokumendid</strong> loetleb viimati kirjutatud või muudetud asjad."
+      "<strong>Overview</strong> on projekti avaleht. Selle paanid avavad <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> ja <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Avalik või kaitstud",
     "items": [
-      "<strong>Avalik</strong>: igaüks organisatsioonis saab projekti leida ja avada.",
-      "<strong>Kaitstud</strong>: seda saavad avada ainult liikmed ja administraatorid. Kõik teised näevad seda lukuga jaotises <strong>Sirvi kõiki projekte</strong>, koos nime, kirjelduse ja liikmetega, et nad teaksid, keda küsida."
+      "<strong>Public</strong> annab praeguse meeskonna inimestele projektile juurdepääsu vastavalt selle sisu õigustele.",
+      "<strong>Protected</strong> annab juurdepääsu praeguse meeskonna projektiliikmetele ning organisatsiooni omanikele ja administraatoritele. Kui sa pole liitunud, kasuta projekti nime järgi otsimiseks <strong>Search</strong>-i. Tulemus võib näidata nime, kirjeldust ja liikmeid, et teaksid, kellelt küsida."
     ],
     "after": [
       "Muuda seda jaotises <strong>Seaded</strong> → <strong>Üldine</strong> → <strong>Nähtavus</strong>. Leht ütleb, mida muudatus tähendab, kohe kui selle teed."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumendid, vestlused ja armatuurlauad",
     "items": [
-      "<strong>Dokumendid</strong> on projekti enda dokumendiruum: märkmed, spreadsheetid, failid ja kaustad. Kõik, kes saavad projekti avada, saavad neid lugeda ja projekti piletitel töötavad agendid saavad neid kasutada.",
+      "Vali projekti all külgribal või selle <strong>Overview</strong>-i paanilt <strong>Docs</strong>, et sirvida märkmeid, arvutustabeleid, faile ja kaustu. Nendega töötamiseks vaata <documents>Dokumendid</documents>.",
       "<strong>Kanalid</strong> ülevaates avab projekti kõige aktiivsema vestluse. Selle lisamiseks mine põhinavigatsioonis jaotisse <strong>Kanalid</strong>, ava projekti rea menüü ja vali <strong>Lisa kanal projekti</strong>.",
       "<strong>Armatuurlauad</strong> näitab elavaid numbreid projekti ühendatud teenustest. Alusta tühjast <strong>Tühjast armatuurlaual</strong> või kirjelda, mida tahad, nupuga <strong>Küsi armatuurlaua kujundajalt</strong>; vaata <dashboards>Armatuurlauad</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nimi, kirjeldus ja pilt",
     "text": [
-      "<strong>Seaded</strong> → <strong>Üldine</strong> hoiab projekti <strong>Nimi</strong>, <strong>Kirjeldus</strong> ja <strong>Projekti pilt</strong>: emoji või üleslaaditud foto. Muudatused salvestuvad, kui teed neid. Kõik organisatsioonis saavad lugeda nime, kirjelduse ja liikmeid, isegi kaitstud projekti omi."
+      "Valikus <strong>Settings</strong> → <strong>General</strong> muuda projekti <strong>Name</strong>-i, <strong>Description</strong>-i või <strong>Project picture</strong>-it. Vali emoji või laadi pilt üles. Muudatused salvestuvad tegemise ajal."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Lülita sisse <strong>Lisa külgribale/vahelehtede ribale</strong>."
     ],
     "after": [
-      "Projektil on nüüd oma koht sinu külgribal või telefoni vahelehtede ribal koos oma pildiga. Otsetee on ainult sinu: see ei muuda kellegi teise navigeerimist ja selle lisamiseks ei pea sa projekti saama muuta. Projekt, mis on arhiveeritud või mida sa enam ei saa avada, kaob sealt."
+      "Projekt saab külgribale või telefoni vaheleheribale oma kirje. Selle eemaldamiseks lülita lüliti välja või järjesta see valikus <strong>Appearance</strong> → <strong>Sections</strong> ümber. Telefonis kontrolli <strong>More</strong>, kui vaheleheriba on täis.",
+      "Igaüks, kes saab projekti avada, võib määrata oma otsetee. Arhiveeritud projekt või projekt, millele juurdepääsu kaotad, eemaldatakse navigeerimisest."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Dialoog pealkirjaga Arhiveeri Spring menu launch? selgitab, et kõike saab veel sirvida, kuid keegi ei saa muuta, nuppudega Tühista ja Arhiveeri projekt.",
       "caption": "Arhiveerimine jätab kõik loetavaks."
     }
+  },
+  "activity": {
+    "title": "Leia hiljutine töö ja dokumendid",
+    "items": [
+      "Ava <strong>Overview</strong> ja vaata paanide alla. <strong>Your work</strong> näitab sulle määratud avatud pileteid. Kui neid pole, näitab loend esmalt olemasolu korral <strong>To do</strong>-pileteid ja seejärel <strong>Open work</strong>-i.",
+      "Vali pilet, et avada see eraldi tahvlil. Ülejäänud töö vaatamiseks kasuta loendi kohal olevaid tahvlite nimesid. Arvud <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> ja <strong>Awaiting approval</strong> märgivad tähelepanu vajavat tööd.",
+      "<strong>Latest documents</strong> näitab viimati muudetud dokumente. Ava dokument selle valimisega või vali projekti kaustade sirvimiseks <strong>Docs</strong>."
+    ]
   }
 }

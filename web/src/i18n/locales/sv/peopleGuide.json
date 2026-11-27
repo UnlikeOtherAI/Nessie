@@ -1,5 +1,5 @@
 {
-  "intro": "Personer visar vem som finns i det team du arbetar i. Där bjuder du in någon ny och följer inbjudningar som fortfarande väntar. Ägare och administratörer i organisationen hanterar också alla i organisationen på samma sida.",
+  "intro": "Logga in på ditt team, acceptera en inbjudan eller byt till ett annat team du har åtkomst till. Öppna Personer för att se vilka som ingår i det aktuella teamet och, om du hanterar det, ge eller ta bort åtkomst.",
   "figures": {
     "calendar": {
       "alt": "Sidan Kalender med en rad per person: upptagen tid i färgade block, skrafferad tid utanför arbetstid och när någon är borta, tre rader som säger varför ingen kalender visas, och ett grönt ledigt block på första raden.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Logga in på ditt team",
+      "steps": [
+        "Öppna teamadressen som organisationen gav dig. Om du bjöds in via e-post börjar du med länken i det meddelandet.",
+        "Tryck på <strong>Logga in</strong> när det erbjuds och följ inloggningsstegen. Om organisationen erbjuder ett separat inloggningsalternativ använder du det.",
+        "Om du ombeds välja ett team väljer du det du vill öppna. Om enheten erbjuder <strong>Fortsätt i webbläsaren</strong> slutför du inloggningen där."
+      ],
+      "after": [
+        "Om du inte kan öppna teamet kontrollerar du att du använde kontot som organisationen förväntar sig. Om du fortfarande inte kommer in ber du teamadministratören kontrollera din åtkomst."
+      ]
+    },
+    "switchTeams": {
+      "title": "Byt team eller konto",
+      "steps": [
+        "Öppna det aktuella teamets namn eller bild för att öppna <strong>Team</strong>.",
+        "Välj teamet du vill ha. Väljaren kan innehålla team från andra konton som redan är inloggade på enheten.",
+        "Om du vill logga in med ett annat konto öppnar du kontomenyn och väljer <strong>Lägg till ett annat konto</strong>."
+      ],
+      "after": [
+        "Om Nessie ber om ytterligare verifiering när du byter loggar du in igen för det teamet. Kontrollera teamnamnet innan du öppnar Personer eller delar arbete efter bytet."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Acceptera en inbjudan",
+      "steps": [
+        "Öppna inbjudningsmeddelandet och följ länken. Logga in med e-postadressen som tog emot det.",
+        "Om du redan är inloggad med det kontot kan du också öppna <strong>Team</strong> → <strong>Inbjudningar</strong> och trycka på <strong>Acceptera</strong> bredvid teamet.",
+        "Kontrollera teamnamnet när Nessie öppnar det."
+      ],
+      "after": [
+        "Om en inbjudan inte längre är giltig ber du personen som bjöd in dig kontrollera <strong>Väntande inbjudningar</strong> eller skicka en ny inbjudan."
+      ]
+    },
     "where": {
       "title": "Så hittar du den",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Tryck på en person för att öppna den.",
-        "Ändra deras <strong>Roll</strong>, eller tryck på <strong>Ta bort från team</strong>. De lämnar bara det här teamet; deras andra team påverkas inte."
+        "Välj en <strong>Roll</strong> för att spara den direkt, eller tryck på <strong>Ta bort från teamet</strong> och bekräfta. Borttagningen gäller endast detta team."
       ],
       "after": [
         "Du ser bara dessa reglage när du får ändra teamets medlemmar."
@@ -39,11 +72,26 @@
       "steps": [
         "Tryck på <strong>Bjud in personer</strong>.",
         "Välj <strong>Från din organisation</strong> och sök efter ett namn, eller välj <strong>Bjud in via e-post</strong> och skriv in adressen.",
-        "Välj personen, eller tryck på <strong>Skicka inbjudan</strong>. Någon som redan finns i din organisation går med i teamet direkt. Någon ny får ett e-postmeddelande med en länk för att gå med."
+        "Välj en befintlig medlem för att lägga till personen i teamet, eller tryck på <strong>Skicka inbjudan</strong> för att skicka en länk till en ny person via e-post."
       ],
       "after": [
-        "En inbjudan ligger kvar under <strong>Väntande inbjudningar</strong> tills den accepteras. Öppna den där för att trycka på <strong>Skicka igen</strong> eller <strong>Avbryt inbjudan</strong>.",
-        "En ny person behöver en betald plats. Se <billing>Platser och inbjudningar</billing>."
+        "Öppna teamväljaren för att tacka ja eller nej till en inbjudan du har fått.",
+        "Öppna inbjudan under <strong>Väntande inbjudningar</strong> för att kontrollera team och utgångsdatum när det visas. Om du hanterar inbjudan trycker du på <strong>Skicka igen</strong> eller <strong>Avbryt inbjudan</strong>.",
+        "Om Nessie ber om betalning eller säger att inga platser är tillgängliga läser du <billing>Platser och inbjudningar</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Ge personer automatisk teamåtkomst",
+      "text": [
+        "Om <strong>Automatisk teamåtkomst efter inloggning</strong> visas under <strong>Admin</strong> → <strong>Personer</strong> kan du använda en verifierad företags-e-postdomän för att lägga till personer i team när de loggar in."
+      ],
+      "steps": [
+        "Som organisationsadministratör trycker du på <strong>Lägg till en domän</strong> och anger en domän som organisationen kontrollerar.",
+        "Lägg till TXT-posten som Nessie ger dig i DNS. Tryck på <strong>Kontrollera DNS nu</strong> och kontrollera sedan igen minst tio minuter senare.",
+        "Välj <strong>Team att lägga till personer i</strong>. Slå på <strong>Lägg till personer från [domän] automatiskt</strong> och bekräfta med <strong>Slå på och lägg till personer</strong>."
+      ],
+      "after": [
+        "Personer går med som medlemmar i de valda teamen. Befintliga medlemmar som matchar läggs till i bakgrunden när du slår på regeln. Om du pausar regeln stoppas nya personer från att läggas till. Personer som redan gått med behåller sin åtkomst."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Öppna <strong>Alla i organisationen</strong> och tryck på en person.",
-        "Ändra deras <strong>Roll i organisationen</strong>, eller välj deras team under <strong>Åtkomst till team</strong>.",
+        "Ändra deras <strong>Organisationsroll</strong> eller välj bland teamen du hanterar under <strong>Teamåtkomst</strong>. Varje ändring sparas medan du gör den.",
         "Tryck på <strong>Inaktivera i organisationen</strong> för att pausa deras åtkomst till alla team. Du kan aktivera dem igen senare."
       ],
       "after": [
         "För ägare och administratörer visar <strong>Väntande inbjudningar</strong> inbjudningarna för alla team i organisationen, var och en med teamets namn."
+      ]
+    },
+    "accessLevels": {
+      "title": "Välj rätt åtkomstnivå",
+      "text": [
+        "Använd <strong>Roll</strong> under <strong>Medlemmar</strong> för att ändra åtkomsten i det här teamet. Använd <strong>Organisationsroll</strong> under <strong>Alla i organisationen</strong> för ansvar som gäller hela organisationen. Tillgängliga roller och åtgärder beror på dina behörigheter."
+      ],
+      "items": [
+        "<strong>Ägare</strong> och <strong>Administratör</strong> är hanteringsroller. Organisationsägare och administratörer kan administrera organisationen och, vid molnfakturering, hantera betalningarna. En teamhanteringsroll gäller för det teamet.",
+        "<strong>Medlem</strong> är den vanliga rollen för någon som arbetar i teamet. <strong>Visningsperson</strong>, när den erbjuds, ger mer begränsad åtkomst.",
+        "<strong>Hela organisationen</strong>-team omfattar alla i organisationen, inklusive framtida medlemmar. Deras ägare och administratörer kommer från organisationen, så Personer har ingen separat medlemslista för teamet."
+      ],
+      "after": [
+        "Byt till teamet som arbetet tillhör innan du öppnar det. Inom teamet beror vad någon kan öppna fortfarande på åtkomsten till projektet, konversationen eller det andra objektet."
       ]
     },
     "inactive": {

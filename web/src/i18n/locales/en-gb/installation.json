@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "What you need before you start",
-    "intro": "This guide is for enterprise customers deploying the Nessie platform on their organisation’s infrastructure. To let agents work on your own machine, <computers>install Nessie Computer</computers> and connect it to your team instead. Enterprise deployments need the following services. To set up a deployment with our support, write to <email/>.",
+    "heading": "Host the platform on enterprise infrastructure",
+    "intro": "Enterprise customers can deploy the Nessie platform on their organisation’s infrastructure. For deployment help, write to <email/>. To let agents work on your own machine, <computers>install Nessie Computer</computers> and connect it to your team.",
     "items": [
       "<strong>PostgreSQL with <code>pgvector</code>.</strong> Not optional, and not substitutable — the migrations run <code>CREATE EXTENSION vector</code> and create <code>vector(1024)</code> columns. Production runs <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 and pnpm.</strong> Every Dockerfile in <code>infrastructure/docker/</code> builds on <code>node:22-slim</code>, and the repository pins its package manager in the root <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "Nessie’s own spend accounting — the per-organisation token ledger and the budget gate — is unaffected by which endpoint you point it at, and works identically whether or not signed per-call attribution is configured."
   },
   "signIn": {
-    "mobileLaunch": "When you open Nessie on a phone or tablet, ribbon artwork appears while the app starts.",
+    "mobileLaunch": "When you open Nessie on a phone or tablet, ribbon artwork appears while the app starts. On iPhone, Channels restores your session automatically. If you need to sign in again, the app opens sign-in for you. All tabs use the same sign-in. Use the team selector at the top to change teams across the app. When you change your theme or Focus mode on one device, your other signed-in devices update too.",
     "heading": "Signing in",
-    "intro": "Nessie authenticates people through UnlikeOtherAI, which also manages the organisation and team structure. The admin login page shows a single “Login / Register” button. If Nessie opens on your phone and asks you to sign in, use your existing account.",
+    "intro": "On a phone or tablet, use the same UnlikeOtherAI account you use with Nessie Cloud in your browser.",
     "flow": "The integration is a config-JWT flow rather than standard OIDC: the API serves a signed RS256 config document at <code>GET /api/auth/sso/config</code> and the matching JWKS at <code>GET /.well-known/jwks.json</code>, both on the API host. Standing it up is a one-time sequence — generate an RSA-2048 keypair and set <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> and <code>UOA_CONTACT_EMAIL</code>; click the button once, which raises an integration request; have it approved, which sends a one-time link to the contact address carrying the client secret; set <code>UOA_CLIENT_SECRET</code> and restart the API. The <code>kid</code> must be unique per domain.",
     "iphoneDuo": "On iPhone Duo, unfold and turn the phone to use Nessie in portrait or landscape. The outer display stays in portrait. Both displays show every available destination in the side rail.",
     "switchHeading": "Switching teams",
     "switchSteps": "Select the team icon in Nessie, then choose a team from the list. Nessie uses your current sign-in when you switch teams. If the team needs a new sign-in, Nessie opens the sign-in page. A tick marks your current team.",
-    "switchRecovery": "Wait for the progress bar to disappear before signing in or trying again. If a connection error appears, wait and try the team again. Sign in again only when Nessie asks you to. If the team is unavailable, ask your organisation administrator to check your access."
+    "switchRecovery": "Wait for the progress bar to disappear before signing in or trying again. If a connection error appears, wait and try the team again. Sign in again only when Nessie asks you to. If the team is unavailable, ask your organisation administrator to check your access.",
+    "enterpriseHeading": "Configure UnlikeOtherAI single sign-on"
   },
   "domain": {
     "heading": "Putting it behind a domain, with TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Upgrading",
     "steps": "An upgrade is <code>prisma migrate deploy</code> against the existing database, then the seeds, then <code>reconcile</code>. The same three commands as the first deploy.",
-    "appUpdate": "In the Nessie app, open your avatar menu → Update Nessie to reopen an available update, even after choosing Not now.",
+    "appUpdate": "In the Nessie app, open your avatar menu → Update Nessie to reopen an available update, even after choosing Not now. After the update, you stay signed in to the same account.",
     "tested": "The path is tested for the route an existing deployment actually takes rather than against a fresh database: CI restores a snapshot taken twenty migrations behind, migrates it to the current head, validates the schema and runs a smoke check over the core tables. Any release inside that trailing window is a proven upgrade source. Migration folders are immutable once committed, and a lint step fails the build if one is renamed, renumbered, deleted or modified, because all four break <code>migrate deploy</code> for a database that already recorded the old row.",
     "parked": "<strong>One failed migration parks every deploy after it.</strong> <code>migrate deploy</code> stops at the first failure and refuses every later migration with <code>P3009</code>, so the installation stays on the old release until somebody clears it by hand. The project’s own production spent a day rejecting every deploy this way. Clearing one means confirming the failed migration really did roll back — none of the objects it creates should exist, anything it alters should still be in its original shape — and only then resolving it as rolled back. A migration that half-applied is not a candidate.",
     "backupGap": "Backup and restore for the self-hosted Compose deployment is not documented in the repository, so this page does not describe a procedure for it."
@@ -136,5 +137,25 @@
     "cloud": "For a managed cloud the repository carries a Terraform tree in <code>infrastructure/terraform/</code> targeting Google Cloud: the API as a Cloud Run service with a minimum of one instance — it holds a persistent Postgres <code>LISTEN</code> client and runs maintenance sweeps, so scaling it to zero stops realtime delivery — the worker as a Cloud Run worker pool, because it binds no port and a Service would never become ready, a migrate job that gates every rollout, Cloud SQL for PostgreSQL 17, and a GCS bucket reached through the S3-compatible backend.",
     "unwalked": "<strong>That path is written, not walked.</strong> The repository says so plainly, and so does this page: no Google Cloud project exists for it, nothing in the tree has been planned or applied against a real project, the multipart upload path to GCS is untested against a real bucket, the worker-pool resource type is unvalidated, and the trusted-proxy hop count in it is a placeholder to be measured rather than a measurement. The admin and the public site are not modelled there at all. Treat it as a starting point you verify, not a supported deployment.",
     "dataPage": "Where a deployment’s data lives, what the software holds and what it deliberately does not, is a separate page: <eu>EU made, and where your data lives</eu>."
+  },
+  "hosted": {
+    "title": "Get started with Nessie Cloud",
+    "text": [
+      "Use Nessie Cloud in your browser. If someone invited you to an existing team, start with their invitation."
+    ],
+    "steps": [
+      "Select <signIn><strong>Sign in</strong></signIn> on the Nessie website, or open your invitation.",
+      "Sign in through UnlikeOtherAI. If you were invited, use the account that matches the invitation.",
+      "Open the team you want to work in. Use the team icon to check which team is selected."
+    ],
+    "after": [
+      "To start a separate organisation from inside Nessie, open the team menu and choose <strong>Add a team or a family</strong>. Select <strong>New organisation</strong>, fill in the details and choose <strong>Create organisation</strong>. The <people>People guide</people> explains how to invite teammates."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Find the team you were invited to",
+    "text": [
+      "If you cannot see the team after signing in, check that you used the invited account and open the original invitation again. If you still cannot get in, ask the person who invited you to check the address and your team access."
+    ]
   }
 }

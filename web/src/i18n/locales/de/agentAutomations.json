@@ -7,6 +7,7 @@
       "Seite eines Agenten → <strong>Trigger</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… für einen neuen Zeitplan fragen</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Trigger selbst hinzufügen</strong> öffnet das Formular für jede Art von Trigger.",
       "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Trigger</strong>: alle Trigger des Teams, filterbar nach Agent, Projekt, Typ und Status.",
       "Ihre Unterhaltung mit dem <strong>Personal Assistant</strong> → <strong>Trigger</strong>: die Trigger, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Automatisierungen</strong>, um zu sehen, was für diesen Kanal eingerichtet ist.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Trigger an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
     ]
   },
@@ -49,8 +50,8 @@
     "title": "Aus einer Unterhaltung planen",
     "items": [
       "Bitten Sie einen beliebigen Agenten, etwas später oder regelmäßig zu tun. Kennt er Ihre Zeitzone nicht, fragt er danach.",
-      "Bitten Sie ihn, zu einer festgelegten Zeit eine genaue Nachricht zu senden – eine Erinnerung, eine Notiz für das Team –, und er speichert sie Wort für Wort.",
-      "Fragen Sie „Was hast du geplant?“, um sie aufzulisten, und bitten Sie ihn, eine abzubrechen, um sie zu stoppen. Sie erscheinen außerdem unter seinen Triggern."
+      "Geben Sie für eine Erinnerung oder eine Teamnotiz den genauen Text, das Ziel, die Uhrzeit und die Zeitzone an. Bitten Sie zum Beispiel darum, hier jeden Freitag um 15:00 Uhr Europe/London „Bitte sendet eure Aktualisierungen“ zu veröffentlichen. Alle Personen in einem gemeinsamen Kanal sehen denselben Beitrag zur selben Zeit.",
+      "Fragen Sie „Was hast du geplant?“, um den gespeicherten Text und die nächste Zustellung zu prüfen. Die Zeitpläne erscheinen auch unter den Auslösern des Agents. Wenn Sie den Wortlaut einer bestimmten Nachricht ändern möchten, bitten Sie den Agent, sie abzubrechen und den Ersatz zu speichern."
     ]
   },
   "manage": {
@@ -62,6 +63,22 @@
       "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> sie für das ganze Team.",
       "<strong>Trigger löschen</strong> entfernt ihn endgültig. Ein Trigger, der bereits gelaufen ist, lässt sich nicht löschen; pausieren Sie ihn stattdessen.",
       "Hält ein Zeitplan von selbst an, nennt seine Seite den Grund und was zu tun ist. Wenn Sie die Ursache behoben haben, startet <strong>Erneut autorisieren</strong> ihn wieder in Ihrem Namen."
+    ]
+  },
+  "history": {
+    "title": "Prüfen, warum ein Auslöser ausgeführt wurde oder nicht",
+    "steps": [
+      "Öffnen Sie den Auslöser anhand seines Namens. Prüfen Sie bei einem Zeitplan oder Intervall <strong>Nächste Ausführung</strong>. Ein Auslöser kann <strong>Aktiv</strong> sein, obwohl seine letzte Ausführung fehlgeschlagen ist. Prüfen Sie deshalb auch das jüngste Ergebnis.",
+      "Unter <strong>Letzte Zustellungen</strong> finden Sie Uhrzeit und Quelle des Versuchs. <strong>Zugestellt</strong> bedeutet, dass eine Ausführung gestartet wurde. Prüfen Sie den Ausführungsstatus und die Zielunterhaltung, um das Ergebnis zu sehen. <strong>Fehlgeschlagen</strong> bedeutet, dass die Ausführung nicht starten konnte. <strong>Übersprungen</strong> kann bedeuten, dass nichts zu tun war oder die vorherige Ausführung noch lief. Lesen Sie den Grund neben dem Ergebnis, falls einer angezeigt wird.",
+      "Für einen älteren Versuch wählen Sie <strong>Nächste Seite</strong> oder ändern Sie <strong>Einträge pro Seite</strong>. Wenn der Auslöser Aufmerksamkeit erfordert, folgen Sie den Anweisungen auf seiner Seite, bevor Sie es erneut versuchen."
+    ]
+  },
+  "subscriptions": {
+    "title": "E-Mail-Updates von einem Agent erhalten",
+    "steps": [
+      "Öffnen Sie auf der Seite eines gemeinsam genutzten Agents <strong>Zugriff</strong> und aktivieren Sie <strong>Mich über seine Nachrichten per E-Mail informieren</strong>. Die Option ist für Agents verfügbar, die E-Mails an Abonnenten senden dürfen.",
+      "Wenn der Agent ein Update an Abonnenten sendet, stammt es von seiner eigenen E-Mail-Adresse. Enthält das Update Material, das nicht alle Abonnenten lesen dürfen, bittet der Agent vor dem Versand in der Unterhaltung um eine Prüfung.",
+      "Kehren Sie zu <strong>Zugriff</strong> zurück und deaktivieren Sie die Option, um keine Updates mehr zu erhalten. Jede Person im Team verwaltet ihr eigenes Abonnement."
     ]
   },
   "words": {

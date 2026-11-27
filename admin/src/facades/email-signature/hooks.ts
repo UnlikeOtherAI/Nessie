@@ -1,6 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MailboxSignatureSettingsSchema,
+  NamedSignatureSchema,
+  SignatureCatalogSchema,
+  SignatureChoiceSchema,
+  type NamedSignatureBody,
+  type SignatureCatalog,
   SignatureFieldSchema,
   SignatureOverviewSchema,
   SignatureTemplateSchema,
@@ -13,13 +18,14 @@ import {
   type UpdateSignatureTemplateBody,
 } from '@nessie/schemas'
 
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { emailSignatureKeys } from './keys'
 
 /**
  * Company email signature (docs/plans/2026-10-21-email-signatures.md):
- * one organisation-wide template with admin-defined merge fields, the values a
+ * an organisation default, named templates, admin-defined merge fields, the values a
  * person fills for them, and each mailbox's signature settings.
  */
 
@@ -31,6 +37,55 @@ export const useSignatureOverview = (enabled = true) => {
     enabled,
     queryKey: emailSignatureKeys.overview,
     queryFn: () => client.get(BASE, SignatureOverviewSchema),
+  })
+}
+
+const useSignatureCatalogKey = () => {
+  const { me } = useAuthSession()
+  return emailSignatureKeys.catalog(me?.context.organizationId, me?.context.teamId, me?.user.id)
+}
+
+export const useSignatureCatalog = () => {
+  const client = useApiClient()
+  const queryKey = useSignatureCatalogKey()
+  return useQuery({ queryKey, queryFn: () => client.get(`${BASE}/catalog`, SignatureCatalogSchema),
+    enabled: Boolean(queryKey[4]), placeholderData: undefined })
+}
+
+export const useChooseSignature = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  const key = useSignatureCatalogKey()
+  return useMutation({
+    mutationFn: (signatureId: string | null) =>
+      client.put(`${BASE}/choice`, { signatureId }, undefined, SignatureChoiceSchema),
+    onSuccess: ({ signatureId }) => {
+      cache.setQueryData<SignatureCatalog>(key, (current) => current ? { ...current, signatureId } : current)
+      void cache.invalidateQueries({ queryKey: key })
+    },
+  })
+}
+
+type SignatureWrite = { id: string; template: NamedSignatureBody }
+  | { scope: 'organization' | 'team'; template: NamedSignatureBody }
+
+export const useSaveNamedSignature = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (write: SignatureWrite) => 'id' in write
+      ? client.put(`${BASE}/templates/${encodeURIComponent(write.id)}`, write.template, undefined, NamedSignatureSchema)
+      : client.post(`${BASE}/templates`, write, undefined, NamedSignatureSchema),
+    onSuccess: () => cache.invalidateQueries({ queryKey: emailSignatureKeys.catalogs }),
+  })
+}
+
+export const useDeleteNamedSignature = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => client.delete(`${BASE}/templates/${encodeURIComponent(id)}`),
+    onSuccess: () => void cache.invalidateQueries({ queryKey: emailSignatureKeys.catalogs }),
   })
 }
 

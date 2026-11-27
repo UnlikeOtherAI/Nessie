@@ -71,6 +71,7 @@
   "receipts": {
     "summary": "Účtenky k výdajům: původní soubor a zda je výdaj zaúčtovaný.",
     "add": "Vyberte „{{original}}“ (PDF, JPEG nebo PNG do 5 MiB) a vyplňte „{{description}}“, „{{date}}“, „{{currency}}“ a „{{amount}}“. „{{number}}“ a „{{supplier}}“ jsou nepovinné.",
+    "suggestion": "Ve formuláři je předem vybráno „{{skip}}“. Pokud chcete po uložení účtenky získat návrh, zvolte „{{suggest}}“. Otevřete uloženou účtenku, zkontrolujte kategorii a potvrďte ji.",
     "open": "Výdaj zaúčtujete, účtenku upravíte, spárujete nebo zneplatníte.",
     "clientPayments": "Tyto účtenky jsou výdaje. Peníze přijaté od klientů se zaznamenávají v části „{{settlements}}“.",
     "unposted": "Uloženo, zatím bez peněžního zápisu.",
@@ -105,7 +106,7 @@
   },
   "supplierBill": {
     "summary": "Jedna faktura dodavatele s platbami a dobropisy.",
-    "payment": "Pro už zaplacené peníze: „{{reference}}“, „{{date}}“, „{{amount}}“ a „{{account}}“. Přidá výdaj do peněžní knihy a žádné peníze neposílá.",
+    "payment": "U již provedené platby vyplňte „{{reference}}“. V poli „{{source}}“ zvolte „{{link}}“ a vyberte existující položku peněžní knihy. Pokud v knize platba chybí, zvolte „{{new}}“ a vyplňte „{{date}}“, „{{amount}}“ a „{{account}}“.",
     "credit": "Sníží fakturu bez pohybu peněz.",
     "reversal": "U platby v části „{{activity}}“. Vyžaduje důvod.",
     "movement": "Zobrazí platbu v peněžní knize."
@@ -159,7 +160,7 @@
   "reconciliation": {
     "summary": "Kontrola peněžní knihy proti bankovním výpisům týmu.",
     "import": "Tlačítko v horní části stránky. Zvolte „{{account}}“, „{{endDate}}“ a „{{closing}}“, přidejte „{{file}}“ (nebo „{{paste}}“), stiskněte „{{review}}“ a pak „{{save}}“.",
-    "unmatched": "Otevřete řádek. V části „{{candidates}}“ vyberte nespárovanou transakci na stejném účtu se stejnou částkou včetně znaménka a potvrďte tlačítkem „{{match}}“. Pokud žádná nevyhovuje, vymažte hledaný výraz, zaznamenejte ji přes „{{transactions}}“ a vraťte se k řádku.",
+    "unmatched": "Otevřete řádek. V části „{{candidates}}“ vyberte nespárovanou transakci na tomto účtu se stejnou částkou včetně znaménka a potvrďte pomocí „{{match}}“. Pokud žádná neodpovídá, vymažte hledání a zkuste „{{combine}}“. Pokud položka chybí, použijte „{{transactions}}“.",
     "matched": "Otevřete řádek, použijte „{{view}}“ nebo „{{unmatch}}“ a potvrďte. Je-li jeho výpis uzavřený, nejdřív ho otevřete v části „{{statements}}“, použijte „{{reopen}}“, uveďte důvod a potvrďte. Pokud „{{reopen}}“ chybí, výpis hlásí: „{{order}}“",
     "statements": "Otevřete výpis a spárujte všechny řádky a transakce do data konce výpisu. Hodnota „{{difference}}“ musí být nula. Datum konce musí být pozdější než u posledního uzavřeného výpisu tohoto účtu. Zvolte „{{close}}“ a potvrďte stejným tlačítkem."
   },
@@ -168,15 +169,17 @@
     "account": "Peněžní účet, ke kterému výpis patří.",
     "endDate": "Poslední den, který výpis pokrývá.",
     "closing": "Zůstatek, který banka k tomu dni uvádí.",
-    "file": "Soubor CSV. Volbou „{{paste}}“ můžete řádky místo toho vložit.",
+    "file": "Nahrajte CSV nebo použijte „{{paste}}“. Za období bez pohybu na účtu stačí soubor obsahující pouze řádek záhlaví.",
     "review": "Zkontroluje řádky a každý označí jako „{{new}}“ nebo „{{duplicate}}“. Vypsané chyby opravte v CSV a zkontrolujte znovu.",
-    "save": "Zobrazí se, když „{{review}}“ najde nové řádky a žádné chyby. Uloží je a otevře výpis."
+    "save": "Po kroku „{{review}}“ můžete uložit výpis s novými řádky nebo jen s platným záhlavím. U výpisu bez pohybů zadejte nové koncové datum v otevřeném období a konečný zůstatek předchozího výpisu. U prvního výpisu použijte počáteční zůstatek účtu."
   },
   "statementLine": {
-    "summary": "Jeden bankovní řádek a transakce, se kterou je spárovaný.",
+    "summary": "Řádek bankovního výpisu a položky peněžní knihy, se kterými je spárovaný.",
     "candidates": "Jen nespárované transakce tohoto účtu se stejnou částkou včetně znaménka. Jednu vyberte a potvrďte „{{match}}“.",
     "find": "Hledá mezi těmito transakcemi.",
-    "missing": "Zobrazí se, když žádná nevyhovuje. Chybějící transakci tam zaznamenejte a vraťte se k tomuto řádku.",
+    "combine": "Vyberte alespoň dvě nespárované položky téhož účtu ve stejné měně, například převod a jeho poplatek. Součet částek včetně znamének musí odpovídat částce na řádku výpisu. Zvolte „{{confirm}}“ a potvrďte.",
+    "missing": "Vymažte hledání a pomocí „{{combine}}“ ověřte, zda jsou položky už zapsané. Chybějící položku zaznamenejte v transakcích a vraťte se k řádku výpisu.",
+    "groupRequest": "U žádosti o spárování více položek zkontrolujte data a částky v částech „{{before}}“ a „{{after}}“. Zvolte „{{confirm}}“ pro schválení žádosti nebo „{{decline}}“ pro zachování stávajícího párování.",
     "unmatch": "U spárovaného řádku tuto volbu zvolte a potvrďte v dialogu. Je-li řádek zamčený, nejdřív otevřete jeho výpis v části „{{statements}}“, použijte „{{reopen}}“, uveďte důvod a potvrďte. Pokud „{{reopen}}“ chybí, výpis hlásí: „{{order}}“",
     "statement": "Tlačítko pod údaji řádku otevře jeho výpis."
   },

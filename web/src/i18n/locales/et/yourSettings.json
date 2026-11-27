@@ -1,5 +1,5 @@
 {
-  "intro": "Sinu seadetes on see, mis on ainult sinu: kuidas sa välja paistad, mida su tiim su kalendrist näeb, ühendatud kontod ja salvestatud võtmed. Keegi teine ei saa neid sinu eest muuta.",
+  "intro": "Ava Your settings, et muuta profiili, korraldada rakendust ja valida, kuidas Nessie sind teavitab.",
   "sections": {
     "where": {
       "title": "Kust see leida",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profiil</strong> — kuidas sa välja paistad.",
         "<strong>Ühendatud kontod</strong> → <strong>E-post</strong> — sinu e-posti ja kalendri kontod ning see, mida su tiim su kalendrist näeb.",
-        "<strong>Teatised</strong> — mis jõuab su kellukesse ja seadmetesse.",
+        "<strong>Appearance</strong> — värvid, navigeerimine, teksti suurus ja muud kuvaseaded.",
+        "<strong>Notifications</strong> — millised teavitused kohale jõuavad ja millal.",
         "<strong>Turvalisus</strong> → <strong>Juurdepääsuvõtmed</strong> — integratsioonide jaoks salvestatud võtmed ja sisselogimisandmed."
+      ]
+    },
+    "appearance": {
+      "title": "Muuda Nessie välimust",
+      "items": [
+        "Ava <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, et valida oma kontole <strong>Theme</strong>.",
+        "Valikus <strong>Styles</strong> vali <strong>Text size</strong> või <strong>Navigation style</strong>. <strong>Classic</strong> loetleb agendi vestlused vestluse kõrval. <strong>Tree</strong> loetleb need vasakpoolses menüüs agendi all ja avab dokumendid puuna.",
+        "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i."
+      ],
+      "after": [
+        "<strong>Agent portraits</strong> näitab meeskonna portree seadeid. Organisatsiooni omanikud ja administraatorid saavad neid meeskonna jaoks muuta."
+      ]
+    },
+    "navigation": {
+      "title": "Järjesta navigeerimine ümber ja lisa projektide otseteid",
+      "steps": [
+        "Ava <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Sections</strong>.",
+        "Lohista jaotist selle liigutamiseks või kasuta üles- ja allaliigutamise juhtnuppe.",
+        "Vajuta <strong>Add project</strong>, vali projekt ja vajuta <strong>Add shortcut</strong>, et see navigeerimisse lisada. Kui otseteed enam ei vaja, kasuta selle kõrval eemaldamisjuhtnuppu."
+      ],
+      "after": [
+        "Sinu järjekord ja otseteed salvestatakse selle meeskonna jaoks ning need järgivad sind kõigis seadmetes."
+      ]
+    },
+    "notifications": {
+      "title": "Vali, millised teavitused sinuni jõuavad",
+      "text": [
+        "Ava <strong>Your settings</strong> → <strong>Notifications</strong>. Samad juhtnupud on ka jaotises <strong>Profile</strong>. Muudatused salvestuvad tegemise ajal."
+      ],
+      "items": [
+        "Valikus <strong>Push</strong> kasuta edastamise juhtimiseks <strong>Push enabled</strong>. Valikus <strong>Notify me about</strong> vali soovitud tüübid, näiteks <strong>Channel messages</strong> või <strong>Mentions</strong>. Lülita <strong>Show message text</strong> välja, et tõuketeavitustest sõnumi tekst välja jätta.",
+        "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>.",
+        "Nessie kõigis seadmetes pausi tegemiseks kasuta <strong>Focus mode</strong> → <strong>Pause distractions</strong>. See peatab tõuketeavitused, rakenduse märgid ja lugemata rõhutuse, kuni selle välja lülitad.",
+        "Toetatud brauseris lülita sisse <strong>Browser notifications</strong> ja luba teavitused, kui brauser küsib. Kui blokeerisid need varem, muuda õigust brauseri seadetes."
+      ]
+    },
+    "muteConversation": {
+      "title": "Vaigista vestlus või tühista vaigistus",
+      "steps": [
+        "Ava vestlus ja mine <strong>Details</strong> → <strong>Notifications</strong>.",
+        "Lülita sisse <strong>Mute this conversation</strong>.",
+        "Selle tühistamiseks naase vestluse seadete juurde või ava <strong>Your settings</strong> → <strong>Notifications</strong> → <strong>Muted conversations</strong> ja vajuta selle kõrval <strong>Unmute</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Jaotises <strong>Ühendatud kontod</strong> → <strong>E-post</strong> määrab <strong>Mida su tiim su kalendrist näeb</strong>, kui palju su ühendatud kalendrist kolleegid näevad. See salvestub vajutamisel ja kehtib organisatsiooni kõigile tiimidele."
       ],
       "items": [
-        "<strong>Kõik</strong> — iga sündmuse pealkiri, aeg ja koht. Privaatseks märgitud sündmused paistavad ainult hõivatuna.",
+        "<strong>Pealkirjad, kohad ja külalised</strong> — sündmuse andmed, sealhulgas külalised.",
+        "<strong>Pealkirjad ja kohad</strong> — sündmuse andmed ilma külaliste loendita. Privaatseks märgitud sündmused näitavad ainult hõivatust.",
         "<strong>Ainult hõivatud</strong> — millal oled hõivatud, ja mitte midagi selle kohta, mis see on. Siit alustavad kõik.",
         "<strong>Mitte midagi</strong> — mitte midagi su kalendrist."
       ],

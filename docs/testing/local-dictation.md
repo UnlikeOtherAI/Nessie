@@ -16,6 +16,19 @@ the same controller. The standalone bundle and local window use the microphone
 artwork in `assets/dictation/`; regenerate PNG, ICO and ICNS from its editable
 mark with `node native/dictation/scripts/generate-icons.mjs`.
 
+In the bundled desktop app, change **Your settings → Appearance → Colours**
+with Dictation open. The pages, sidebar and recording bar take the main app's
+colours. The titlebar follows the app's light or dark appearance. Try both
+schemes and a theme with distinct navigation and page colours. Close and reopen Dictation
+to check its first paint. Sign out with Dictation open to check that it no
+longer shows the previous account's colours. The standalone desktop app uses
+its own system-aware library palette.
+
+On iOS and Android, choose a theme in the same Appearance settings and open
+Dictation from **Voice and audio**. Check its background, text, primary
+controls and switches in light and dark themes. On iOS, also open it from the
+dictation keyboard. The account-free app still uses the system palette.
+
 ## Model setup
 
 The shared composer microphone and **Admin → AI Models → Voice and audio → Local English

@@ -71,6 +71,7 @@
   "receipts": {
     "summary": "Expense receipts: the original file and whether the expense is recorded.",
     "add": "Choose the “{{original}}” (PDF, JPEG or PNG up to 5 MiB), then enter “{{description}}”, “{{date}}”, “{{currency}}” and “{{amount}}”. “{{number}}” and “{{supplier}}” are optional.",
+    "suggestion": "The form starts with “{{skip}}”. Choose “{{suggest}}” to request a suggestion after the receipt is saved. Open the saved receipt to review and confirm the category.",
     "open": "Record the expense, edit the receipt, link it or void it.",
     "clientPayments": "These receipts are expenses. Money received from clients is recorded under “{{settlements}}”.",
     "unposted": "Saved, with no cash entry yet.",
@@ -105,7 +106,7 @@
   },
   "supplierBill": {
     "summary": "One supplier bill with its payments and credits.",
-    "payment": "For money already paid: “{{reference}}”, “{{date}}”, “{{amount}}” and “{{account}}”. It adds an outgoing cash entry and sends no money.",
+    "payment": "For a payment already made, enter “{{reference}}”. Under “{{source}}”, choose “{{link}}” and select the existing cash entry. If the payment is missing from the cash book, choose “{{new}}” and enter “{{date}}”, “{{amount}}” and “{{account}}”.",
     "credit": "Reduces the bill without moving money.",
     "reversal": "Beside a payment in “{{activity}}”. It needs a reason.",
     "movement": "Shows the payment in the cash book."
@@ -159,7 +160,7 @@
   "reconciliation": {
     "summary": "Check the cash book against the team’s bank statements.",
     "import": "The button at the top of this page. Choose “{{account}}”, “{{endDate}}” and “{{closing}}”, add the “{{file}}” (or “{{paste}}”), press “{{review}}”, then “{{save}}”.",
-    "unmatched": "Open a line. Under “{{candidates}}”, choose an unmatched transaction in this account with the same signed amount and confirm with “{{match}}”. If none is eligible, clear the search, use “{{transactions}}” to record it, then return to the line.",
+    "unmatched": "Open a line. Under “{{candidates}}”, choose an unmatched transaction in this account with the same signed amount and confirm with “{{match}}”. If none fits, clear the search and check “{{combine}}”. Use “{{transactions}}” if an entry is missing.",
     "matched": "Open a line to use “{{view}}” or “{{unmatch}}”, then confirm. If its statement is closed, first open that statement under “{{statements}}”, use “{{reopen}}”, give a reason and confirm. When “{{reopen}}” is not offered, the statement says: “{{order}}”",
     "statements": "Open the statement. Match every line and transaction through the end date and bring “{{difference}}” to zero. The end date must be later than the account’s last closed statement. Choose “{{close}}” and confirm with the same button."
   },
@@ -168,15 +169,17 @@
     "account": "The cash account the statement belongs to.",
     "endDate": "The last day the statement covers.",
     "closing": "The balance the bank shows on that day.",
-    "file": "A CSV file. “{{paste}}” lets you paste its rows instead.",
+    "file": "Upload the CSV or use “{{paste}}”. For a period without bank activity, include only the header row.",
     "review": "Checks the rows and marks each as “{{new}}” or “{{duplicate}}”. Fix any listed errors in the CSV and review again.",
-    "save": "Shown after “{{review}}” finds new lines and no errors. It saves them and opens the statement."
+    "save": "After “{{review}}”, save a statement that has new lines or just a valid header. For a header alone, use a new end date in an open period and the previous statement’s closing balance, or the account’s opening balance for the first statement."
   },
   "statementLine": {
-    "summary": "One bank line and the transaction it matches.",
+    "summary": "A bank statement line and the cash transactions linked to it.",
     "candidates": "Only unmatched transactions in this account with the same signed amount. Choose one and confirm “{{match}}”.",
     "find": "Searches those transactions.",
-    "missing": "Shown when none is eligible. Record the missing transaction there, then come back to this line.",
+    "combine": "Select at least two unmatched entries from the same account and currency, such as a transfer and its fee. Their signed amounts must add up to the bank line. Choose “{{confirm}}” and confirm.",
+    "missing": "Clear the search and check “{{combine}}” for entries already recorded. If an entry is missing, open Transactions to record it, then return to the bank line.",
+    "groupRequest": "For a request to combine entries, check the dates and amounts under “{{before}}” and “{{after}}”. Choose “{{confirm}}” to accept the request or “{{decline}}” to keep the current match.",
     "unmatch": "On a matched line, choose it and confirm in the dialog. If the line is locked, first open its statement under “{{statements}}”, use “{{reopen}}”, give a reason and confirm. When “{{reopen}}” is not offered, the statement says: “{{order}}”",
     "statement": "The button under the line’s details opens its statement."
   },

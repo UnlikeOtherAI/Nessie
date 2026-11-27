@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "O que é a API",
-    "oneApi": "O Nessie tem uma única API HTTP. A aplicação Web de administração, os clientes para macOS e iOS e o Nessie Computer são todos clientes normais dela, e nada do que podem fazer é acessível por outra via. É uma API JSON sobre um servidor Fastify, não é GraphQL, e não tem um subconjunto «público» separado: a superfície que os seus próprios scripts chamam é a mesma que o produto chama.",
-    "versioning": "Não existe um segmento de versão no caminho. Todas as rotas estão em <code>/api</code>, exceto o endpoint MCP de entrada em <code>POST /mcp</code> e um pequeno número de documentos de descoberta em <code>/.well-known/</code>. A compatibilidade é gerida apenas acrescentando campos, por isso um cliente que ignora o que não reconhece continua a funcionar."
+    "oneApi": "A API HTTP do Nessie retorna JSON. Use as rotas e os formatos de solicitação descritos aqui para integrações que iniciam sessão como uma pessoa.",
+    "versioning": "As rotas HTTP descritas aqui usam <code>/api</code> sem segmento de versão. Os clientes MCP remotos usam <code>POST /mcp</code> e seus documentos de descoberta."
   },
   "baseUrl": {
     "heading": "URL base",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autenticação",
     "intro": "Todos os pedidos fora de um pequeno conjunto de rotas deliberadamente públicas levam um token de acesso no cabeçalho padrão:",
-    "token": "O token é um JWT assinado emitido pela API. É de curta duração — trinta minutos por predefinição (<code>NESSIE_AUTH_TOKEN_TTL</code>) — e é a única credencial que um chamador comum apresenta. <strong>O Nessie não tem chaves de API pessoais de longa duração.</strong> Se quiser que um script chame a API, ele inicia sessão da mesma forma que o navegador de uma pessoa e renova o seu token à medida que trabalha.",
+    "token": "A API emite um token de sessão de curta duração após o início de sessão. Use esse token como sua credencial bearer e renove a sessão conforme necessário. As <strong>chaves de acesso</strong> do Nessie armazenam segredos para ferramentas e integrações. Para acessar a API HTTP, use o fluxo de início de sessão abaixo.",
     "getting": {
       "heading": "Obter um token",
       "session": "<code>POST /api/auth/session</code> cria uma sessão. Responde com o token de acesso e a identidade do chamador, e define o token de renovação como um cookie separado, apenas HTTP.",
-      "modes": "A forma como prova quem é depende de como a instância está implementada. Uma instância em modo <code>local</code> aceita email e palavra-passe. Numa instância <code>hosted</code> ou <code>selfHosted</code>, o início de sessão com palavra-passe é recusado sem mais com <code>403 PASSWORD_AUTH_DISABLED</code>, e a única entrada é o fornecedor de identidade configurado — pelo que a conta nunca pode ganhar um segundo caminho de identidade, mais fraco, ao lado dele."
+      "modes": "Use o provedor de identidade configurado em implantações hospedadas e empresariais. O modo local aceita e-mail e senha apenas para uma conta local em uma organização sem vínculo com uma identidade externa."
     },
     "sso": {
       "heading": "Iniciar sessão através de um fornecedor de identidade",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Renovar uma sessão",
-      "cookie": "O token de renovação nunca aparece num corpo de resposta. É definido como um cookie apenas HTTP com o nome <code>nessie_refresh</code>, restrito ao caminho <code>/api/auth</code>, com uma validade predefinida de trinta dias (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Chamar <code>POST /api/auth/refresh</code> com esse cookie consome-o, emite um novo token de acesso e define um novo cookie no seu lugar — os tokens rodam, por isso um token roubado só é válido até o cliente legítimo renovar de novo.",
+      "cookie": "O token de renovação é definido como um cookie <code>nessie_refresh</code> HTTP-only em <code>/api/auth</code>. Um <code>POST /api/auth/refresh</code> bem-sucedido consome o cookie e emite um novo token de acesso e cookie. Use o cookie mais recente na próxima renovação.",
       "slots": "Um navegador com sessão iniciada em várias contas guarda um cookie desses por início de sessão, com o nome <slotCookie/>, e indica a qual deles um pedido se refere com o cabeçalho <code>x-nessie-account-slot</code>. Um cliente que não envia esse cabeçalho refere-se a <code>nessie_refresh</code>, que é tudo o que um cliente de linha de comandos precisa.",
       "cookieJar": "Por isso, um cliente de linha de comandos precisa de um cookie jar. Com <code>curl</code>, isso é <code>--cookie-jar</code> na chamada de início de sessão e <code>--cookie</code> na renovação, como no exemplo prático abaixo."
     },
@@ -39,6 +39,23 @@
       "heading": "Credenciais que não são tokens de sessão",
       "body": "Existem outras duas credenciais de portador, e nenhuma é uma chave de uso geral. Uma credencial de dispositivo de voz só é aceite nas rotas de chamadas de voz; uma credencial de acesso de agente só é aceite no endpoint MCP. Apresentá-las em qualquer outro sítio é recusado com um <code>403</code> que identifica a credencial, e não é repetido como uma sessão mais fraca — veja <mcp>MCP e ferramentas ligadas</mcp> para saber como a credencial do agente é emitida."
     }
+  },
+  "firstRequest": {
+    "title": "Verifique sua conexão com a API",
+    "text": [
+      "Experimente o endpoint público de integridade para verificar o host da API antes de enviar um token. No hospedagem empresarial, substitua pelo host da API da sua implantação."
+    ],
+    "after": [
+      "Depois de iniciar sessão, chame <code>GET /api/auth/me</code> com seu token bearer de sessão e verifique a identidade e a equipe retornadas antes de ler ou gravar dados da equipe. Mantenha o token bearer e o cookie de renovação no armazenamento privado do cliente. Para um aplicativo de IA que usa MCP, siga <mcp>MCP e ferramentas conectadas</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Recupere o acesso à API",
+    "items": [
+      "Para <code>TOKEN_EXPIRED</code> ou <code>REFRESH_REAUTH_REQUIRED</code> em uma solicitação, tente renovar uma vez usando o cookie de renovação atual. Salve o cookie substituto e use o novo token de acesso.",
+      "Se a renovação pedir um novo início de sessão ou se a sessão tiver sido revogada, inicie sessão novamente. Se o acesso à equipe tiver sido removido, peça ao administrador da equipe para conferir sua associação.",
+      "Para <code>429 RATE_LIMITED</code>, aguarde o tempo indicado em <code>Retry-After</code>. Ao tentar novamente o envio de uma mensagem, reutilize o <code>Idempotency-Key</code> original para evitar publicar uma duplicata."
+    ]
   },
   "envelope": {
     "heading": "O envelope da resposta",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "As famílias de recursos",
-    "intro": "Existem bem mais de mil endpoints, muitos para listar. Agrupam-se em famílias, e, quando conhece o prefixo de uma família, as rotas individuais são previsíveis — uma coleção no prefixo, um registo abaixo dele e ações com nome como subcaminhos <code>POST</code>.",
+    "intro": "Estes prefixos agrupam rotas relacionadas. Use o contrato documentado para a rota específica que você chamar.",
     "columns": {
       "family": "Família",
       "prefix": "Prefixo",

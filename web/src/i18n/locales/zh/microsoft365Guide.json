@@ -30,7 +30,7 @@
       "在 Microsoft 登录并同意。你会回到 Nessie，你的账户会列在 <strong>账户</strong> 下。"
     ],
     "after": [
-      "以后要添加权限，打开账户并选择旁边的 <strong>授予</strong>。<strong>阻止</strong> 会在 Nessie 中关闭该权限。"
+      "以后要更改访问权限，请打开账户的 <strong>Permissions</strong>。选择 <strong>Grant</strong> 向 Microsoft 请求权限，或选择 <strong>Block</strong> 在 Nessie 中关闭权限。"
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "文件只会被读取，不会复制到 Nessie，超过 20 MB 的文件不会被读取。",
       "代理只修改你 OneDrive 中的工作簿。SharePoint 中的工作簿可以读取，但不能修改。",
       "Nessie 会读取你的 Outlook 邮件，但从不发送、移动或删除邮件。"
+    ]
+  },
+  "recovery": {
+    "title": "恢复访问权限或更改 Microsoft 账户",
+    "items": [
+      "如果账户显示 <strong>Needs reauthorization</strong>，请从 <strong>Your settings › Connected accounts</strong> 打开它。在 <strong>Status and data</strong> 下选择 <strong>Sign in to Microsoft again</strong>，并使用同一账户。",
+      "如果权限显示 <strong>Needs administrator approval</strong>，请让 Microsoft 365 管理员为组织批准 Nessie。然后返回 <strong>Permissions</strong> 再次请求。",
+      "标记为 <strong>Blocked here</strong> 的权限在再次登录 Microsoft 后仍会被阻止。选择 <strong>Unblock</strong> 让代理再次使用它。",
+      "要连接其他账户，请打开 <strong>Apps › Microsoft 365</strong>，然后选择 <strong>Sign in with another Microsoft account</strong>。",
+      "要移除连接，请从 <strong>Your settings › Connected accounts</strong> 打开账户，并在 <strong>Status and data</strong> 下选择 <strong>Disconnect</strong>。要同时在 Microsoft 中撤销 Nessie 的权限，请从 Microsoft 账户中移除 Nessie。"
     ]
   }
 }

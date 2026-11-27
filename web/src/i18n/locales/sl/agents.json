@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Samo dostop, ki mu ga dodelite",
-    "text": "Agent privzeto ne doseže ničesar razen Nessiejevih lastnih orodij. Vklopite aplikacije, ki jih sme uporabljati, ali sme uporabljati brskalnik ekipe, računalnike, na katerih sme delati, in ali ima e-poštni naslov. Vsako stikalo se shrani, ko ga pritisnete, <strong>Preveri dostop</strong> pa z lastnimi besedami pojasni, kaj lahko doseže in zakaj.",
+    "text": "Agent privzeto nima dostopa do ničesar zunaj Nessienih lastnih orodij. Vklopite aplikacije, ki jih sme uporabljati, ali sme uporabljati brskalnik ekipe, računalnike, na katerih lahko dela, in ali ima e-poštni naslov. Vsako stikalo se shrani, ko ga pritisnete. Sistemskim skrbnikom UnlikeOtherAI lahko <strong>Preveri dostop</strong> pove, do česa agent lahko dostopa in zakaj.",
     "figureAlt": "Zavihek Dostop agenta, odprt iz zavihka Napredno, s stikalom za vsako orodje in aplikacijo",
     "link": "Glejte <guide>izbiro, kaj sme uporabljati</guide> in <browsers>agente z brskalnikom</browsers>."
   },

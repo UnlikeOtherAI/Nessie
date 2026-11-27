@@ -61,7 +61,7 @@
       "Um documento curto que diga o que vende e o que pode afirmar: produtos, o que fazem, e o que não deve prometer. As mensagens do agente não devem dizer nada que não esteja nele.",
       "O CRM da equipa. Veja <crm>Contactos e o CRM</crm>.",
       "Um canal de email ou um número de telefone nos Clientes, de onde as mensagens sairão. Veja <channels>Canais dos clientes</channels>.",
-      "Um proprietário ou administrador da organização para lhe entregar as ferramentas que só eles podem conceder."
+      "Alguém que possa criar agentes na equipe selecionada, um gerente de canal para adicionar o agente e um proprietário ou administrador para quaisquer ferramentas restritas."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Abra <strong>Admin</strong> › <strong>Loja de Agentes</strong> e, em <strong>Fornecido pelo Nessie</strong>, carregue em <strong>Contratar</strong> no cartão do <strong>Diretor de Vendas</strong>.",
-      "Na página dele, percorra <strong>Primeiros passos</strong>: adicione-o à conversa de um projeto, dê-lhe uma função num canal de Clientes, permita-lhe fazer pesquisas e ler registos de clientes. Cada linha abre o local onde isso se define.",
+      "Na página dele, siga <strong>Primeiros passos</strong>. Adicione-o à conversa de um projeto, atribua-lhe uma função em um canal de Clientes e permita a pesquisa e o acesso aos registros de clientes. Algumas linhas têm uma opção. Outras abrem as configurações relevantes ou informam quem pode ajudar.",
       "Depois dê-lhe a lista em Documentos e o trabalho, como nos passos abaixo."
     ],
     "after": [
-      "Enquanto o Nessie não tiver publicado o método de vendas, o cartão diz que o Diretor de Vendas ainda não está disponível e não pode ser contratado. Mais sobre contratar e cada linha: <hire>Contratar um agente fornecido pelo Nessie</hire>."
+      "Se o cartão disser que o Diretor de vendas está indisponível, crie um agente compartilhado usando a próxima seção. Consulte <hire>Contrate um agente fornecido pelo Nessie</hire> para conhecer os requisitos de contratação."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Palavras erradas? <strong>Devolver ao agente…</strong> com uma nota. O agente lê-a com <strong>Read The Outbox</strong> e devolve uma reescrita marcada como <strong>Reescrita</strong>.",
-      "Provas erradas, como a linha errada ou a empresa errada? Uma reescrita altera apenas o assunto, o texto e a razão, não as provas. Carregue em <strong>Ignorar</strong>, diga ao agente o que estava errado, e peça-lhe que prepare uma substituição como novo pedido, indicando na razão qual a mensagem que substitui. O pedido antigo já tem esse endereço e não o aceita duas vezes. Uma mensagem ignorada fica em <strong>Ignoradas</strong>; é posta de lado, não eliminada."
+      "Evidência errada, como a linha ou a empresa errada? Uma reescrita altera o assunto, o texto e o motivo. Para substituir a evidência, pressione <strong>Ignorar</strong> e peça ao agente uma substituta em uma nova solicitação. Peça que ele nomeie a mensagem antiga no motivo. A solicitação antiga já mantém esse endereço e o rascunho antigo permanece em <strong>Ignoradas</strong>.",
+      "Quando o cliente responder, abra a conversa dele em <strong>Clientes</strong> para <followUp>preparar seu acompanhamento na Caixa de saída</followUp>."
     ],
     "figure": {
       "alt": "A Caixa de saída: emails preparados para rever à esquerda, um aberto à direita com o email primeiro, depois porque é que o agente escolheu essa pessoa, o que encontrou e as provas.",
       "caption": "Cada mensagem preparada mostra as razões e as provas do agente. Ignorar, Devolver ao agente…, Agendar… e Enviar email são todos da pessoa."
     }
+  },
+  "recovery": {
+    "title": "Quando o agente não conseguir concluir",
+    "items": [
+      "Se o agente não conseguir abrir a planilha, confira se você selecionou a equipe correta e compartilhou a pasta em <strong>Agentes com acesso</strong>. Na página do agente, abra <strong>Avançado</strong> → <strong>Acesso</strong> e verifique se <strong>Base de conhecimento</strong> e <strong>Planilhas</strong> estão ativadas. Depois tente novamente uma linha.",
+      "Se <strong>Primeiros passos</strong> disser que a função do canal precisa ser renovada, peça ao gerente desse canal para renová-la. Se o agente puder ler registros de clientes, mas não puder salvar suas descobertas, confira as ferramentas do CRM para criar e atualizar registros e o acesso da pessoa que fez a solicitação.",
+      "Se um e-mail estiver pronto, mas <strong>Enviar e-mail</strong> estiver indisponível, peça a alguém que possa responder no canal para revisá-lo. Para um canal de e-mail <strong>Somente leitura</strong>, ative o envio antes de tentar novamente.",
+      "Depois de uma execução parcial, confira os registros de CRM salvos e a Caixa de saída antes de reiniciar. Informe ao agente quais linhas ainda estão pendentes e reutilize a solicitação original para essas linhas, se ela ainda estiver disponível."
+    ]
   },
   "learn": {
     "title": "Corrija-o uma vez, e guarde a lição",
@@ -239,7 +249,6 @@
     "title": "Bom saber",
     "items": [
       "Preparar não envia nada. Toda a equipa pode ler a Caixa de saída, mas só uma pessoa que consiga responder nesse canal pode enviar as suas mensagens.",
-      "<strong>Verificar acesso</strong> no separador <strong>Acesso</strong> do agente indica, por palavras simples, o que ele consegue alcançar e porquê.",
       "A pesquisa do agente corre no seu modelo e usa os créditos da sua equipa, a menos que o modelo corra num computador seu: veja <localModels>Modelos de IA nos seus próprios computadores</localModels>.",
       "As mensagens da Caixa de saída são para uma pessoa de cada vez. Para enviar a mesma mensagem a uma lista inteira, use um lote de prospeção: veja <outreach>Prospeção e a Caixa de saída</outreach>.",
       "O agente lê a Caixa de saída dos seus canais em todas as listas, incluindo o que foi enviado, se chegou e se o cliente respondeu. O trabalho agendado dele também pode ler Clientes, por isso uma revisão semanal não precisa de ninguém presente. Os registos de clientes no trabalho agendado são lidos como a pessoa que criou a agenda.",

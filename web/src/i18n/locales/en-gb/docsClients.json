@@ -212,7 +212,7 @@
     "steps": [
       "Open <strong>Inbox</strong> › <strong>Unassigned</strong> to see what nobody has taken, or <strong>Mine</strong> for your own. Use <strong>Show</strong> to sort by <strong>Waiting longest</strong>.",
       "Open a conversation. The customer's details are beside it: their record, their other channels and their emails and numbers.",
-      "Press the assignee button and choose <strong>Assign to me</strong>, so the team knows it is yours.",
+      "If you are taking an unassigned team conversation, open the assignee menu and choose <strong>Assign to me</strong>.",
       "Write in the box under <strong>Reply</strong> and press <strong>Send</strong>. Type / to insert a saved reply. On email, <strong>Draft with AI</strong> writes a first version for you to edit.",
       "Switch to <strong>Note</strong> to leave something only your team sees, and press <strong>Add note</strong>.",
       "When it is done, press <strong>Resolve</strong>. If you are waiting for the customer, choose <strong>Waiting on customer</strong> from the arrow beside it."
@@ -229,7 +229,7 @@
     "title": "Work with the agent on a conversation",
     "text": [
       "A line above the reply box says what the channel's agent is doing: replying automatically, drafting replies for approval, or waiting until asked. When the agent is unsure, it says so there — <em>asked for help</em> — and the conversation shows up in the Inbox.",
-      "Press <strong>Take over</strong> to answer yourself; the agent stops replying in that conversation. Press <strong>Resume auto replies</strong> to hand it back, or <strong>Resume drafting</strong> on email. A draft waiting for you has <strong>Review</strong>. <strong>Agent activity</strong> shows everything the agent did on the channel."
+      "Press <strong>Take over</strong> to answer yourself and pause the agent in that conversation. Press <strong>Resume auto replies</strong> to hand it back, or <strong>Resume drafting</strong> on email. A draft waiting for you has <strong>Review</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
-      "An organisation owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent colour, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
-      "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>."
+      "An organisation owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Email signatures</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent colour, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
+      "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
+      "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>.",
+      "Organisation admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram and WhatsApp allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
       "Under <strong>Inbox</strong> › <strong>Accounts</strong>, your personal channels appear beside team channels, marked <strong>Only you</strong>. Open a personal mailbox's menu and choose <strong>Open mailbox settings</strong> to manage it.",
       "In mailbox settings you can allow a specific agent, transfer ownership to another person, or share the mailbox with your team; see <share>Share a channel with your team</share>. A new Gmail owner must sign in."
+    ]
+  },
+  "assignment": {
+    "title": "Assign a conversation",
+    "steps": [
+      "Open <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> and choose a team conversation.",
+      "Open the <strong>Assignee</strong> menu above the messages and choose <strong>Assign to me</strong>. If the agent is answering and you see <strong>Take over</strong>, use that control to claim the conversation and pause the agent.",
+      "To hand the conversation to someone else, a channel manager opens the same menu and chooses a person who can answer. Choose <strong>Unassigned</strong> to return it to the queue."
+    ],
+    "after": [
+      "Use <strong>Mine</strong> to find conversations assigned to you. Assignment records who is handling the conversation. The channel still decides who can read and reply.",
+      "On a personal channel, <strong>Only you</strong> takes the place of the assignee menu. If an assignment fails to save, refresh to see who holds the conversation, then try again."
+    ]
+  },
+  "activity": {
+    "title": "Review agent activity on a channel",
+    "steps": [
+      "Open the channel’s settings from <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> and select <strong>Open agent activity</strong>.",
+      "In <strong>Agent activity</strong>, open a row to read the work and review any approval shown there. Use <strong>Next page</strong> to find older work.",
+      "Select <strong>Back to agent activity</strong> to return to the same page of history. To write to the customer, open the conversation in <strong>Inbox</strong>."
+    ],
+    "after": [
+      "People with access to read activity can open it without the controls for managing agents. The activity history has no message composer."
     ]
   },
   "financeGeneralLedger": {

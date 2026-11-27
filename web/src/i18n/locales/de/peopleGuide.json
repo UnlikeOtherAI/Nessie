@@ -1,5 +1,5 @@
 {
-  "intro": "Unter Personen sehen Sie, wer in dem Team ist, mit dem Sie gerade arbeiten. Von dort laden Sie neue Personen ein und verfolgen Einladungen, die noch offen sind. Eigentümer und Administratoren der Organisation verwalten auf derselben Seite auch alle Personen in der Organisation.",
+  "intro": "Melden Sie sich bei Ihrem Team an, nehmen Sie eine Einladung an oder wechseln Sie zu einem anderen Team, auf das Sie zugreifen dürfen. Öffnen Sie „Personen“, um zu sehen, wer zum aktuellen Team gehört. Wenn Sie das Team verwalten, können Sie dort auch Zugriff gewähren oder entfernen.",
   "figures": {
     "calendar": {
       "alt": "Die Kalenderseite mit einer Zeile pro Person: beschäftigte Blöcke, schraffierte Abwesenheit und Zeit außerhalb der Arbeitszeit, drei Zeilen, die sagen, warum kein Kalender gezeigt wird, und ein grüner freier Block in der ersten Zeile.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Beim Team anmelden",
+      "steps": [
+        "Öffnen Sie die Teamadresse, die Ihnen Ihre Organisation mitgeteilt hat. Wenn Sie per E-Mail eingeladen wurden, folgen Sie zuerst dem Link in der E-Mail.",
+        "Wählen Sie bei entsprechender Aufforderung <strong>Zugang erhalten</strong> und folgen Sie den Anmeldeschritten. Bietet Ihre Organisation eine separate Anmeldeoption an, verwenden Sie diese.",
+        "Wenn Sie ein Team auswählen sollen, wählen Sie das gewünschte Team aus. Bietet Ihr Gerät <strong>Im Browser fortfahren</strong> an, schließen Sie die Anmeldung dort ab."
+      ],
+      "after": [
+        "Wenn Sie das Team nicht öffnen können, prüfen Sie, ob Sie das von Ihrer Organisation vorgesehene Konto verwendet haben. Falls Sie weiterhin keinen Zugang haben, bitten Sie die Teamadministration, Ihren Zugriff zu prüfen."
+      ]
+    },
+    "switchTeams": {
+      "title": "Teams oder Konten wechseln",
+      "steps": [
+        "Öffnen Sie den Namen oder das Bild des aktuellen Teams, um <strong>Teams</strong> zu öffnen.",
+        "Wählen Sie das gewünschte Team aus. Die Auswahl kann auch Teams anderer Konten enthalten, die auf diesem Gerät bereits angemeldet sind.",
+        "Um sich mit einem anderen Konto anzumelden, öffnen Sie das Kontomenü und wählen Sie <strong>Weiteres Konto hinzufügen</strong>."
+      ],
+      "after": [
+        "Wenn Nessie beim Wechsel eine zusätzliche Bestätigung verlangt, melden Sie sich für dieses Team erneut an. Prüfen Sie nach dem Wechsel den Teamnamen, bevor Sie „Personen“ öffnen oder Arbeit teilen."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Einladung annehmen",
+      "steps": [
+        "Öffnen Sie die Einladungs-E-Mail und folgen Sie dem Link. Melden Sie sich mit der E-Mail-Adresse an, an die sie gesendet wurde.",
+        "Wenn Sie bereits mit diesem Konto angemeldet sind, können Sie auch <strong>Teams</strong> → <strong>Einladungen</strong> öffnen und neben dem Team <strong>Annehmen</strong> wählen.",
+        "Prüfen Sie den Teamnamen, wenn Nessie das Team öffnet."
+      ],
+      "after": [
+        "Wenn eine Einladung nicht mehr gültig ist, bitten Sie die einladende Person, <strong>Ausstehende Einladungen</strong> zu prüfen oder eine neue Einladung zu senden."
+      ]
+    },
     "where": {
       "title": "Wo Sie es finden",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Drücken Sie auf eine Person, um sie zu öffnen.",
-        "Ändern Sie deren <strong>Rolle</strong> oder drücken Sie <strong>Aus Team entfernen</strong>. Die Person verlässt nur dieses Team; ihre anderen Teams sind nicht betroffen."
+        "Wählen Sie eine <strong>Rolle</strong>, um sie sofort zu speichern, oder wählen Sie <strong>Aus Team entfernen</strong> und bestätigen Sie. Die Entfernung gilt nur für dieses Team."
       ],
       "after": [
         "Diese Steuerelemente sehen Sie nur, wenn Sie die Mitglieder des Teams ändern dürfen."
@@ -39,11 +72,26 @@
       "steps": [
         "Drücken Sie <strong>Personen einladen</strong>.",
         "Wählen Sie <strong>Aus Ihrer Organisation</strong> und suchen Sie nach einem Namen, oder wählen Sie <strong>Per E-Mail einladen</strong> und geben Sie die Adresse ein.",
-        "Wählen Sie die Person aus oder drücken Sie <strong>Einladung senden</strong>. Wer schon in Ihrer Organisation ist, tritt dem Team sofort bei. Wer neu ist, erhält eine E-Mail mit einem Link zum Beitritt."
+        "Wählen Sie ein bestehendes Mitglied aus, um es diesem Team hinzuzufügen, oder wählen Sie <strong>Einladung senden</strong>, um einer neuen Person per E-Mail einen Beitrittslink zu senden."
       ],
       "after": [
-        "Eine Einladung bleibt unter <strong>Ausstehende Einladungen</strong>, bis sie angenommen wird. Öffnen Sie sie dort, um <strong>Erneut senden</strong> oder <strong>Einladung abbrechen</strong> zu drücken.",
-        "Eine neue Person braucht einen bezahlten Platz. Siehe <billing>Plätze und Einladungen</billing>."
+        "Öffne die Teamauswahl, um eine Einladung anzunehmen oder abzulehnen.",
+        "Öffnen Sie die Einladung unter <strong>Ausstehende Einladungen</strong>, um das Team und, sofern angezeigt, das Ablaufdatum zu prüfen. Wenn Sie die Einladung verwalten, wählen Sie <strong>Erneut senden</strong> oder <strong>Einladung stornieren</strong>.",
+        "Wenn Nessie eine Zahlung verlangt oder meldet, dass keine Plätze verfügbar sind, lesen Sie <billing>Plätze und Einladungen</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Personen automatisch Zugriff auf Teams gewähren",
+      "text": [
+        "Wenn unter <strong>Admin</strong> → <strong>Personen</strong> die Option <strong>Automatischer Teamzugriff nach Anmeldung</strong> erscheint, können Sie über eine bestätigte Firmen-E-Mail-Domain Personen bei der Anmeldung automatisch zu Teams hinzufügen."
+      ],
+      "steps": [
+        "Wählen Sie als Organisationsadministrator <strong>Domain hinzufügen</strong> und geben Sie eine Domain ein, die Ihrer Organisation gehört.",
+        "Fügen Sie den von Nessie bereitgestellten TXT-Eintrag zu Ihrem DNS hinzu. Wählen Sie <strong>DNS jetzt prüfen</strong> und prüfen Sie es frühestens zehn Minuten später erneut.",
+        "Wählen Sie <strong>Teams, zu denen Personen hinzugefügt werden sollen</strong>. Aktivieren Sie <strong>Personen von [domain] automatisch hinzufügen</strong> und bestätigen Sie mit <strong>Aktivieren und Personen hinzufügen</strong>."
+      ],
+      "after": [
+        "Personen treten den ausgewählten Teams als Mitglieder bei. Bereits vorhandene Mitglieder, die die Kriterien erfüllen, werden beim Aktivieren im Hintergrund hinzugefügt. Wenn Sie die Regel pausieren, werden keine neuen Personen hinzugefügt. Bereits beigetretene Personen behalten ihren Zugriff."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Öffnen Sie <strong>Alle in der Organisation</strong> und drücken Sie auf eine Person.",
-        "Ändern Sie deren <strong>Organisationsrolle</strong> oder wählen Sie ihre Teams unter <strong>Teamzugriff</strong>.",
+        "Ändern Sie ihre <strong>Organisationsrolle</strong> oder wählen Sie unter <strong>Teamzugriff</strong> aus den Teams aus, die Sie verwalten. Jede Änderung wird sofort gespeichert.",
         "Drücken Sie <strong>In der Organisation deaktivieren</strong>, um ihren Zugang zu allen Teams zu pausieren. Sie können die Person später wieder reaktivieren."
       ],
       "after": [
         "Für Eigentümer und Administratoren listet <strong>Ausstehende Einladungen</strong> die Einladungen aller Teams der Organisation, jeweils mit dem Namen des Teams."
+      ]
+    },
+    "accessLevels": {
+      "title": "Passende Zugriffsstufe auswählen",
+      "text": [
+        "Verwenden Sie unter <strong>Mitglieder</strong> die Option <strong>Rolle</strong>, um den Zugriff in diesem Team zu ändern. Organisationsweite Aufgaben legen Sie unter <strong>Organisationsrolle</strong> in <strong>Alle Personen der Organisation</strong> fest. Die verfügbaren Rollen und Aktionen hängen von Ihren Berechtigungen ab."
+      ],
+      "items": [
+        "<strong>Inhaber</strong> und <strong>Administrator</strong> sind Verwaltungsrollen. Organisationsinhaber und Administratoren können die Organisation verwalten und bei gehosteter Abrechnung deren Zahlungen. Eine Teamverwaltungsrolle gilt für das jeweilige Team.",
+        "<strong>Mitglied</strong> ist die übliche Rolle für Personen, die im Team arbeiten. <strong>Leseberechtigt</strong> bietet, sofern verfügbar, eingeschränkteren Zugriff.",
+        "Teams für die <strong>gesamte Organisation</strong> umfassen alle Personen der Organisation, einschließlich künftiger Mitglieder. Ihre Inhaber und Administratoren werden aus der Organisation übernommen. Daher gibt es unter „Personen“ keine separate Mitgliederliste für dieses Team."
+      ],
+      "after": [
+        "Wechseln Sie zum Team, zu dem die Arbeit gehört, bevor Sie sie öffnen. Was jemand innerhalb dieses Teams öffnen kann, hängt weiterhin vom Zugriff auf das Projekt, die Unterhaltung oder den jeweiligen Eintrag ab."
       ]
     },
     "inactive": {

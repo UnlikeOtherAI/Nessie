@@ -65,7 +65,8 @@
       "<strong>Kustuta kõik piletid</strong> kustutab tahvli ja kõik selle piletid, kaasa arvatud kommentaarid, pärast teist kinnitust. GitHubi, Jira, Lineari või Trello probleeme ei puudutata."
     ],
     "after": [
-      "Projektil on alati vähemalt üks tahvel. Kui eemaldad vaikimisi tahvli, valid samal ajal uue vaikimisi tahvli."
+      "Kõik kolm valikut kehtivad kogu tahvlile, sealhulgas arhiveeritud piletitele ja filtriga peidetud piletitele. Projektis säilib vähemalt üks aktiivne tahvel. Vaikimisi tahvli arhiveerimisel või kustutamisel vali asendus. Kui eemaldad vaikimisi tahvli piletite teisaldamisega, saab sihtkohast uus vaikimisi tahvel.",
+      "Arhiveeritud tahvlist töö hiljem välja liigutamiseks ava projektis <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> ja ava selle seaded. Teisaldatud allikad jäävad pausile."
     ]
   },
   "views": {

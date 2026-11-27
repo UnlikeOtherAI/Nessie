@@ -3,9 +3,9 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "<strong>Admin</strong> u lijevoj traci → <strong>Agenti</strong>. Spisak ima tri kartice: <strong>Moji</strong>, <strong>Zajednički</strong> i <strong>Ugrađeni</strong>.",
+      "Izaberite svoj tim, zatim otvorite <strong>Admin</strong> → <strong>Agenti</strong>. Upotrijebite <strong>Moji</strong> za svoje privatne agente, <strong>Dijeljeni</strong> za timske agente koje možete vidjeti i <strong>Ugrađeni</strong> za agente uključene u Nessie.",
       "<strong>Novi agent</strong> na vrhu tog spiska, ili meni <strong>Kreiraj</strong> → <strong>Agent</strong>, pokreće novog.",
-      "Izaberite agenta na spisku da otvorite njegovu stranicu. <strong>Otvori razgovor</strong> na toj stranici razgovara s njim.",
+      "Izaberite agenta na spisku da otvorite njegovu stranicu. Ako nudi <strong>Otvori razgovor</strong>, upotrijebite to da razgovarate s njim. Prebacite se na <strong>Prodavnicu agenata</strong> s istog ekrana da pronađete agente koje možete dodati u svoj tim.",
       "U razgovoru s jednim agentom, <strong>Otvori stranicu agenta</strong> u naslovnoj traci otvara njegovu stranicu. Na malom ekranu nalazi se pod <strong>Više radnji na stranici</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Direktor prodaje ne traži ništa od toga."
     }
   },
+  "store": {
+    "title": "Pronađite i dijelite kopije u Prodavnici agenata",
+    "intro": "Prodavnica agenata omogućava da dodate kopiju agenta kojeg je neko objavio ili pripremite jednog od svojih agenata da ga drugi dodaju. Kopija ima vlastite postavke i pristup u timu koji je dodaje.",
+    "install": {
+      "title": "Dodajte agenta kojeg je neko objavio",
+      "figureAlt": "Spisak u Prodavnici agenata s otvorenom karticom Provjere i vidljivim dugmetom Dodaj u moj tim.",
+      "figureCaption": "Otvorite Provjere da vidite kada je spisak provjeren i jesu li ga pregledali Nessiejevi zaposlenici.",
+      "steps": [
+        "Prebacite se na tim kojem agent treba. Otvorite <strong>Admin</strong> → <strong>Agenti</strong> → <strong>Prodavnica agenata</strong> → <strong>Pregledaj</strong>. Pretražujte po imenu ili suzite rezultate pomoću <strong>Kome je namijenjeno</strong> i <strong>Kategorija</strong>.",
+        "Otvorite spisak i pročitajte <strong>Šta je unutra</strong> za tačna uputstva. Pogledajte <strong>Provjere</strong> da vidite šta je provjereno i jesu li ga pregledali Nessiejevi zaposlenici.",
+        "Izaberite <strong>Dodaj u moj tim</strong>. Postavite ime, model i <strong>Ko ga može koristiti</strong>. Izaberite koji neobavezni materijal uključiti i koje alate ili povezane aplikacije smije koristiti. Uputstva su uvijek uključena. U ovom koraku birate hoće li kopija biti privatna ili dijeljena.",
+        "Pritisnite <strong>Dodaj agenta</strong>. Otvorite njegovu karticu <strong>O agentu</strong> i pod <strong>Iz Prodavnice agenata</strong> potražite veze ili odobrenja koja su mu još potrebna. Ako se neke odabrane uspomene nisu učitale, upotrijebite <strong>Učitaj ostatak</strong>."
+      ],
+      "after": "Akreditivi, historija i odobrenja izdavača ostaju uz original. Svi uključeni rasporedi stižu isključeni. Ako se pojavi <strong>Vidi šta se promijenilo</strong>, navodi se novija verzija. Vaša kopija zadržava trenutnu verziju."
+    },
+    "publish": {
+      "title": "Objavite kopiju svog agenta",
+      "steps": [
+        "Otvorite agenta kojim upravljate i izaberite <strong>Objavi u Prodavnici agenata</strong>, ili otvorite <strong>Prodavnica agenata</strong> i izaberite <strong>Objavi svog agenta</strong>.",
+        "Popunite spisak. Pod <strong>Ko ga može dodati</strong> izaberite <strong>Vaš tim</strong> ili <strong>Vaša organizacija</strong>. Vlasnik ili administrator organizacije može izabrati i <strong>Javno</strong> za prijavljene članove širom ovog Nessieja. Javne spiskove moraju pregledati Nessiejevi zaposlenici.",
+        "Pod <strong>Šta se prenosi</strong> izaberite materijal koji želite dijeliti, a zatim izaberite <strong>Pripremi za objavljivanje</strong>. Oba dokumenta s uputstvima su uključena. Izaberite samo dokumente i naučeni materijal koji vaša publika smije čitati.",
+        "Pročitajte pripremljeni tekst. Uredite ili isključite sve što provjere zahtijevaju da popravite. Tamo gdje se od vas traži odluka, pregledajte odlomak prije odobravanja. Objavite kada provjere budu završene ili pošaljite javnu verziju na pregled."
+      ],
+      "after": "Vratite se na <strong>Prodavnica agenata</strong> → <strong>Vaši</strong> da nastavite nacrt ili provjerite prijavu. Na navedenom agentu otvorite <strong>Upravljaj</strong> da objavite novu verziju ili izaberite <strong>Povuci iz prodavnice</strong>. Povlačenje zaustavlja nove instalacije. Već dodate kopije nastavljaju raditi. Ugrađeni agenti, privremeni pomoćnici, agenti vanjskih proizvoda i agenti koji koriste model na vašem računaru ne mogu se objaviti."
+    }
+  },
   "page": {
     "portrait": "Odaberite olovku na portretu agenta da prenesete sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu za taj jedan portret. Pregledajte ga prije spremanja. Novi crtež se naplaćuje timu.",
     "title": "Stranica agenta",
@@ -105,7 +131,7 @@
       "<strong>Okidači</strong> — sve što ga budi: rasporedi, događaji, webhookovi i ručna pokretanja. Pogledajte <automations>okidače i automatizacije</automations>.",
       "<strong>Napredno</strong> — ono što rijetko otvarate: njegovi <strong>Dokumenti</strong>, njegova <strong>Sjećanja</strong>, njegov <strong>Pristup</strong> (šta smije koristiti i ko smije koristiti njega) i njegova <strong>Aktivnost</strong> (razgovori i izvršavanja koja su propala), zatim prekidač za zadatke i brisanje."
     ],
-    "header": "Na vrhu stranice, <strong>Otvori razgovor</strong> razgovara s agentom, a <strong>Objavi u Agent Storeu</strong> nudi njegovu kopiju drugima. Za agenta koji ne možete mijenjati, <strong>Napravi kopiju u svom vlasništvu</strong> pravi vašu kopiju za prilagođavanje. Ispod naziva, na svakoj kartici, stranica pokazuje šta agent radi sada, sa <strong>Zaustavi</strong> dok radi, i ko ga upravlja.",
+    "header": "Na vrhu stranice <strong>Otvori razgovor</strong> je dostupan za agente s kojima možete direktno razgovarati. Ako možete vidjeti dijeljenog agenta, ali ga ne možete uređivati, upotrijebite <strong>Kreiraj kopiju u svom vlasništvu</strong> da napravite vlastitu kopiju. Ispod imena, na svakoj kartici, možete vidjeti šta agent radi i ko njime upravlja. <strong>Zaustavi</strong> se pojavljuje dok radi.",
     "figureAlt": "Stranica agenta na kartici O agentu, s nizom kartica od O agentu do Napredno",
     "figureCaption": "Stranica agenta. Svaka kartica je jedan dio njegovog podešavanja.",
     "assistantTitle": "Zatražite pomoć za izmjenu agenta",
@@ -140,7 +166,8 @@
       "<strong>Upute</strong>, na kartici <strong>O agentu</strong>, su mjesto odakle počinje svako izvršavanje. Recite čemu agent služi, kako treba raditi i kada treba pitati. Čuvaju se kao agentov dokument <code>AGENTS.md</code>. Postavke koje agent nauči iz razgovora ostaju u njegovoj memoriji. Ovdje možete promijeniti njegove trajne upute.",
       "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i način</strong>: kako agent razgovara s ljudima (izaberite stil, na primjer <strong>Kratko i direktno</strong>, pa uredite formulaciju) i glas kojim govori u pozivu. Njegov način rada čuva se u <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov vlastiti prostor za dokumente. Stavite tu referentni materijal, a on ga čita kada radi. Dokument se može dijeliti uže nego sam agent.",
-      "Ne stavljajte tajne u uputstva i dokumente: svako ko može čitati agentove dokumente može ih pročitati."
+      "Ako <strong>O agentu</strong> prikazuje <strong>Potrebno je vratiti obavezna uputstva</strong>, neko je arhivirao datoteku koja je agentu potrebna. Osoba koja upravlja agentom može izabrati <strong>Vrati obaveznu datoteku</strong> da je vrati sa sačuvanom historijom.",
+      "Držite tajne podalje od uputstava i dokumenata. Svako ko može čitati dokumente agenta može ih pročitati."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Sesije programiranja</strong> — zasebne dozvole za čitanje i upravljanje sesijama. Uključivanje dozvole ne čini nepodržanu radnju dostupnom.",
       "<strong>Oblačni pregledač</strong> — omogućava agentu da koristi web stranice u pregledaču tima. Vlasnik organizacije ili administrator ga uključuje. Pogledajte <browsers>agenti s pregledačima</browsers>.",
       "<strong>E-pošta</strong> — daje agentu sopstvenu adresu e-pošte.",
-      "<strong>Računari, aplikacije i istraživanje</strong> — na kojim računarima smije raditi bira se na kartici <strong>Agenti</strong> svakog računara, koje povezane aplikacije na <strong>Agenti s pristupom</strong> svake aplikacije, a istraživanje na stranici usluge za istraživanje. Svaki red vodi tamo.",
+      "<strong>Računari, aplikacije i istraživanje</strong> vode do mjesta na kojima dodjeljujete pristup. Upotrijebite karticu <strong>Agenti</strong> računara, <strong>Agenti s pristupom</strong> aplikacije ili stranicu usluge za istraživanje. Da agentu omogućite korištenje povezanog naloga, slijedite vezu do <strong>Povezani nalozi</strong> i upravljajte pristupom na samom nalogu.",
       "<strong>Kanali u Klijentima</strong> — svaki kanal u Klijentima na kojem je agent u ovom timu: njegova vrsta, uloga agenta na njemu, ima li agent upute za njega, a kod chata na web stranici fascikle iz kojih odgovara i današnji automatski odgovori. Svaki red otvara stranicu kanala, gdje se mijenjaju uloga i upute. Odjeljak takođe kaže: „Kad odgovara posjetiocima web stranice, ovaj agent može koristiti samo izabrane fascikle s odgovorima i alate za odgovaranje kupcima.“"
     ],
-    "check": "<strong>Provjeri pristup</strong> jednostavnim riječima objašnjava čemu agent može pristupiti i zašto.",
+    "check": "Ako imate pristup sistemskog administratora UnlikeOtherAI, <strong>Alati i aplikacije</strong> nude <strong>Provjeri pristup</strong> da vidite čemu agent može pristupiti i zašto.",
     "protected": "Oblačni pregledač, projektni i drugi zaštićeni alati dodjeljuje vlasnik organizacije ili administrator.",
     "figureAlt": "Pristup agenta, otvoren iz Naprednog, s prekidačima za njegove alate i povezane aplikacije",
     "figureCaption": "Pristup: svaki prekidač se čuva čim ga pritisnete."
@@ -300,15 +327,22 @@
       "<strong>Zajednički</strong> — agent može raditi na zajedničkim kanalima. Osobe koje vide te kanale mogu ga pronaći; osobe koje mogu objavljivati tamo mogu ga pozivati. Dodajte ga na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>.",
       "Je li agent privatan ili zajednički bira se pri kreiranju i kasnije se ne može promijeniti."
     ],
-    "ownershipIntro": "<strong>Napredno</strong> → <strong>Pristup</strong> → <strong>Ko ga može koristiti</strong> kaže ko upravlja agentom:",
+    "ownershipIntro": "Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> → <strong>Ko ga može mijenjati</strong> da vidite ko upravlja agentom:",
     "ownership": [
-      "<strong>U vašem vlasništvu</strong> — vi, kao i vlasnici i administratori organizacije, možete ga mijenjati.",
+      "<strong>U vašem vlasništvu</strong> znači da možete mijenjati agenta. Vlasnici i administratori organizacije mogu mijenjati i dijeljenog agenta koji je u vašem vlasništvu.",
       "<strong>Prenesi vlasništvo na tim</strong> — svako ko može doći do agenta preko kanala tada može uređivati njegova uputstva, model, alate i ograničenja. Prikazuje se kao <strong>U vlasništvu tima</strong>.",
       "<strong>Preuzmi vlasništvo</strong> — vraća agenta u vaše vlasništvo, tako da ga možete mijenjati samo vi i vlasnici i administratori organizacije."
     ],
-    "store": "Da biste drugim timovima dali kopiju, objavite je u <strong>Prodavnici agenata</strong> (<strong>Admin</strong> → <strong>Prodavnica agenata</strong>). Objavljivanje pravi pripremljenu kopiju: ko ga instalira dobija nezavisnog agenta u vlasništvu, a vaš agent i njegov pristup ostaju vaši. Da agenta sačuvate kao fajl, otvorite <strong>Napredno</strong> na njegovoj stranici i izaberite <strong>Preuzmi kao paket</strong>. Fajl sadrži agenta i njegove pod-agente, sa uputstvima, postavkama, alatima, dokumentima, obavezama, vještinama i slikama, ali ne i ništa što su agent i njegovi pod-agenti prikupili radeći: nema razgovora, sjećanja, zapisa, prijava ni ključeva.",
+    "store": "Da drugima date kopiju, <store>objavite je u Prodavnici agenata</store>. Da agenta zadržite kao datoteku, otvorite <strong>Napredno</strong> i izaberite <strong>Preuzmi kao paket</strong>. Paket može sadržati njegove pod-agente, uputstva, postavke, dokumente, kontrolne liste, vještine i slike. Razgovori, uspomene, zapisi korisnika, prijave i ključevi ne ulaze u paket.",
     "figureAlt": "Pristup agenta, otvoren iz Naprednog: ko ga može koristiti, ko ga može mijenjati, i dugme Prenesi vlasništvo na tim",
     "figureCaption": "Pristup: ko može koristiti agenta i ko ga može mijenjati."
+  },
+  "supervision": {
+    "title": "Izaberite koje agente nadzirani član može koristiti",
+    "items": [
+      "Administratori tima mogu otvoriti <strong>Admin</strong> → <strong>Ljudi</strong> → <strong>Članovi</strong> u timu člana i izabrati osobu. Pod <strong>Agenti koje smije koristiti</strong> označite agente s kojima smije razgovarati. Ostavite sve kućice prazne da dozvolite sve agente koje inače može koristiti. Njegov Personalni asistent ostaje dostupan. Pogledajte <memberRules>uputstva, radno vrijeme i dozvoljene agente</memberRules>.",
+      "Tamo gdje razgovor potpada pod nadzor, član vidi <strong>Administratori ovog tima mogu čitati ovaj razgovor.</strong> Administratori imaju pristup samo za čitanje kroz <strong>Čitaj razgovore</strong> na stranici člana. Razgovori s Personalnim asistentom člana ostaju privatni. Pogledajte <supervision>kako nadzor funkcioniše</supervision>."
+    ]
   },
   "memories": {
     "title": "Šta pamti",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Vaša</strong> sadrži kako želite da vas tretira i šta je agent naučio s vama. <strong>Podijeljeno s timom</strong> sadrži ono što čuva za sve.",
       "Nešto što usput spomenete o sebi, na primjer način ishrane, sate kada niste tu ili ograničenje potrošnje, pamti se odvojeno od zadatka o kojem ste pitali. Agent to zatim ima na umu kada pitate o nečemu drugom, i to samo kada pitate vi.",
-      "Izaberite sjećanje da vidite gdje je naučeno. <strong>Ispravi</strong> čuva vaš ispravak kao nacrt, a verzija u upotrebi ostaje u upotrebi dok se to ne desi. <strong>Zaboravi</strong> ga uklanja za sve za koje je bilo sačuvano.",
-      "Prekidač <strong>Čuvaj sjećanja za ovog agenta</strong> zaustavlja učenje. Postojeća sjećanja ostaju čitljiva, pa ih i dalje možete zaboraviti.",
+      "Izaberite uspomenu da vidite gdje je naučena. Za naučenu uspomenu, <strong>Ispravi</strong> obično sačuva nacrt dok se trenutna verzija i dalje koristi. Ispravka neprovjerenog lokalnog postupka treba se ponovo provjeriti. Za uspomenu koju ste izričito zatražili da agent sačuva, <strong>Ažuriraj uspomenu</strong> zamjenjuje sačuvanu verziju.",
+      "Isključite <strong>Čuvaj uspomene za ovog agenta</strong> da zaustavite učenje ponovljivih postupaka i korištenje usluge uspomena. I dalje možete čitati ili zaboraviti postojeće uspomene. <strong>Sačuvane uspomene</strong> koje ste tražili da zadrži ostaju dostupne kada je naučena uspomena isključena ili odspojena.",
       "Kada kažete agentu da se nešto što je naučio promijenilo, na primjer novi postupak ili nova vrijednost, on čuva novu verziju i prestaje da koristi staru. Da vidite kako je nešto ranije bilo, pitajte agenta; može navesti ranije verzije s datumima kada su se promijenile."
     ],
-    "note": "Vidite samo sjećanja naučena na mjestima koja možete otvoriti.",
+    "note": "Vidite samo uspomene naučene na mjestima koja možete otvoriti. Upotrijebite Zaboravi da uklonite svaku verziju za sve za koje je sačuvana. Poruke već poslane u razgovorima ostaju tamo.",
     "figureAlt": "Sjećanja agenta, otvorena iz Naprednog: prekidač Čuvaj sjećanja za ovog agenta i liste Vaša i Zajedničko s timom",
     "figureCaption": "Sjećanja: pročitajte, ispravite ili zaboravite ono što je agent naučio."
   },

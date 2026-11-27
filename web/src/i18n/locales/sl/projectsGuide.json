@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Čemu služijo projekti",
     "text": [
-      "Projekt drži en kos dela od začetka do konca: njegove table in naloge, dokumente, pogovore in nadzorne plošče. Ljudje in agenti delajo v njem drug ob drugem, vsak, ki ga odpre, pa vidi isto sliko o tem, kaj je opravljeno, kaj zamuja in kdo kaj drži."
+      "Projekt združuje table, vstopnice, dokumente, pogovore in nadzorne plošče za eno delo."
     ]
   },
   "where": {
     "title": "Kje jih najdete",
     "items": [
       "<strong>Projekti</strong> v glavni navigaciji naštevajo projekte vaše ekipe. Razširite enega, da pridete do njegovega <strong>Pregleda</strong>, <strong>Tabel</strong>, <strong>Dokumentov</strong>, <strong>Nadzornih plošč</strong> in <strong>Nastavitev</strong>.",
-      "<strong>Prebrskaj vse projekte</strong>, pod seznamom, prikaže vsak projekt v vaši organizaciji, tudi tiste, v katerih niste.",
+      "<strong>Prebrskaj vse projekte</strong> pod seznamom prikaže projekte v trenutni ekipi, vključno z javnimi projekti, ki se jim niste pridružili.",
       "<strong>Nov projekt</strong>, pod seznamom, in <strong>Ustvari novo</strong> → <strong>Projekt</strong> začneta novega.",
-      "Na telefonu se ob dotiku projekta odpre njegova tabla; drugi razdelki so na istem seznamu."
+      "V telefonu uporabite razširjeni projekt v razdelku <strong>Projekti</strong>, da izberete njegov odsek."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Pregled",
     "text": [
-      "<strong>Pregled</strong> je naslovna stran projekta. Njegove ploščice odprejo <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Nadzorne plošče</strong>, <strong>Kanale</strong>, <strong>Osebe</strong> in <strong>Nastavitve</strong>, vsaka s kratkim številom: odprte naloge, kdaj so se nazadnje spremenili dokumenti, koliko je kanalov in oseb.",
-      "Pod ploščicami <strong>Vaše delo</strong> našteva odprte naloge, dodeljene vam, s števci za <strong>Zamujeno</strong>, <strong>Nujno</strong>, <strong>Neuspešno</strong> in <strong>Čaka na odobritev</strong>. <strong>Najnovejši dokumenti</strong> našteva, kar je bilo nazadnje napisano ali spremenjeno."
+      "<strong>Pregled</strong> je prva stran projekta. Njegove ploščice odprejo <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Nadzorne plošče</strong>, <strong>Kanale</strong>, <strong>Ljudi</strong> in <strong>Nastavitve</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Javen ali zaščiten",
     "items": [
-      "<strong>Javen</strong>: vsakdo v organizaciji lahko najde projekt in ga odpre.",
-      "<strong>Zaščiten</strong>: projekt lahko odprejo samo člani in skrbniki. Vsi drugi ga vidijo z ključavnico v <strong>Prebrskaj vse projekte</strong>, z imenom, opisom in člani, da vedo, koga vprašati."
+      "<strong>Javno</strong> ljudem v trenutni ekipi omogoči dostop do projekta, odvisno od dovoljenj za njegovo vsebino.",
+      "<strong>Zaščiteno</strong> omogoča dostop članom projekta ter lastnikom in skrbnikom organizacije v trenutni ekipi. Če se niste pridružili, uporabite <strong>Iskanje</strong>, da poiščete projekt po imenu. Rezultat lahko prikaže ime, opis in člane, da veste, koga prositi."
     ],
     "after": [
       "Spremenite v <strong>Nastavitve</strong> → <strong>Splošno</strong> → <strong>Vidnost</strong>. Stran pove, kaj pomeni sprememba, takoj ko jo naredite."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumenti, pogovori in nadzorne plošče",
     "items": [
-      "<strong>Dokumenti</strong> so lastni prostor dokumentov projekta: zapiski, spreadsheeti, datoteke in mape. Vsak, ki lahko odpre projekt, jih lahko bere, agenti, ki delajo na nalogah projekta, pa jih lahko uporabljajo.",
+      "Izberite <strong>Dokumenti</strong> pod projektom v stranski vrstici ali na ploščici <strong>Pregled</strong>, da brskate po njegovih opombah, preglednicah, datotekah in mapah. Za delo z njimi glejte <documents>Dokumenti</documents>.",
       "<strong>Kanali</strong> na pregledu odprejo najbolj zaseden pogovor projekta. Če želite dodati enega, pojdite na <strong>Kanali</strong> v glavni navigaciji, odprite meni vrstice projekta in izberite <strong>Dodaj kanal projektu</strong>.",
       "<strong>Nadzorne plošče</strong> prikazujejo žive številke iz storitev, ki jih projekt poveže. Začnete lahko z <strong>Prazno nadzorno ploščo</strong> ali z opisom, kaj želite videti, z <strong>Vprašaj Oblikovalca nadzornih plošč</strong>; glejte <dashboards>Nadzorne plošče</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Ime, opis in slika",
     "text": [
-      "<strong>Nastavitve</strong> → <strong>Splošno</strong> vsebujejo <strong>Ime</strong> projekta, <strong>Opis</strong> in <strong>Sliko projekta</strong>: emotikon ali naloženo fotografijo. Spremembe se shranijo, takoj ko jih naredite. Vsi v organizaciji lahko preberejo ime, opis in člane, tudi zaščitenega projekta."
+      "Pod <strong>Nastavitve</strong> → <strong>Splošno</strong> spremenite <strong>Ime</strong>, <strong>Opis</strong> ali <strong>Slika projekta</strong>. Izberite emoji ali naložite sliko. Spremembe se shranjujejo sproti."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Vklopite <strong>Dodaj v stransko vrstico/vrstico zavihkov</strong>."
     ],
     "after": [
-      "Projekt ima zdaj svoje mesto v vaši stranski vrstici ali v vrstici zavihkov na telefonu, s svojo sliko. Bližnjica je samo vaša: ne spremeni navigacije nikogar drugega, za njeno dodajanje pa vam ni treba imeti pravice za urejanje projekta. Projekt, ki je arhiviran ali ki ga ne morete več odpreti, izgine."
+      "Projekt dobi svoj vnos v stranski vrstici ali vrstici zavihkov telefona. Izklopite stikalo, da ga odstranite, ali ga preuredite v <strong>Videz</strong> → <strong>Odseki</strong>. V telefonu preverite <strong>Več</strong>, če je vrstica zavihkov polna.",
+      "Vsakdo, ki lahko odpre projekt, lahko nastavi svojo bližnjico. Arhiviran projekt ali projekt, do katerega izgubite dostop, se odstrani iz vaše navigacije."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Pogovorno okno z naslovom Arhiviram zagon Pomladnega menija? ki pojasni, da je vse še mogoče brskati, vendar nihče ne more urejati, z gumboma Prekliči in Arhiviraj projekt.",
       "caption": "Arhiviranje ohrani vse berljivo."
     }
+  },
+  "activity": {
+    "title": "Poiščite nedavno delo in dokumente",
+    "items": [
+      "Odprite <strong>Pregled</strong> in poglejte pod ploščice. <strong>Vaše delo</strong> prikazuje odprte vstopnice, dodeljene vam. Če jih nimate, seznam prikaže <strong>Opravila</strong>, če obstajajo, nato <strong>Odprto delo</strong>.",
+      "Izberite vstopnico, da jo odprete na lastni tabli. Z imeni tabel nad seznamom si oglejte preostalo delo. Števila <strong>Zapadlo</strong>, <strong>Nujno</strong>, <strong>Neuspešno</strong> in <strong>Čaka na odobritev</strong> označujejo delo, ki potrebuje pozornost.",
+      "<strong>Najnovejši dokumenti</strong> prikazujejo nazadnje spremenjene dokumente. Izberite enega, da ga odprete, ali izberite <strong>Dokumenti</strong>, da brskate po mapah projekta."
+    ]
   }
 }

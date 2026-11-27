@@ -89,6 +89,8 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
         return 0
       },
     },
+    financeCashReceipt: { count: async () => 0 },
+    financeCashStatement: { count: async () => 0 },
     toolImageAttachmentRun: { findMany: async () => [] },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {

@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Två olika saker",
+    "title": "Var modellen körs",
     "text": [
-      "Dessa liknar varandra i modellistan, men de är inte samma, och skillnaden spelar roll för vart dina data går."
+      "Välj en anslutning utifrån var du vill att modellen ska bearbeta dina förfrågningar."
     ],
     "terms": [
       {
         "term": "Din egen AI-plan: Codex eller Claude Code",
-        "meaning": "Codex eller Claude Code är installerat och inloggat på din dator. Nessie Computer överlämnar varje förfrågan till det, och programmet skickar den till OpenAI eller Anthropic under din egen plan. Modellen körs i deras moln, inte på din dator. Nessie tar ingen avgift och använder inga teamkrediter för det."
+        "meaning": "Installera och logga in på Codex eller Claude Code på datorn. Nessie Computer lämnar förfrågningar till programmet, som skickar dem till OpenAI eller Anthropic för bearbetning enligt ditt abonnemang."
       },
       {
         "term": "En modell du är värd för: Ollama eller en annan modellserver",
-        "meaning": "Modellens vikter körs på hårdvara du styr: Ollama, eller vilken server som helst som svarar på OpenAI:s chatt-API, till exempel llama.cpp, LM Studio, vLLM eller Strata. Den kan finnas på datorn själv eller på en annan maskin i ditt lokala nätverk. Förfrågningar går från Nessie Computer till den servern och ingenstans annanstans."
+        "meaning": "Kör Ollama eller en OpenAI-kompatibel modellserver, till exempel llama.cpp, LM Studio, vLLM eller Strata, på din maskinvara. Nessie Computer skickar förfrågningar direkt till servern, på samma maskin eller i ditt lokala nätverk."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Admin</strong> › <strong>AI-modeller</strong> › <strong>AI på människors egna datorer</strong>: om personer över huvud taget får använda AI på sina egna datorer. Endast ägare och administratörer i organisationen.",
-      "Nessie Computer på datorn, teamet överst, sedan fliken <strong>AI</strong>: Claude Code och Codex under <strong>På den här datorn</strong>, och <strong>Modellservrar</strong>.",
+      "På Mac och Windows öppnar du Nessie Computer, väljer teamet högst upp och öppnar sedan fliken <strong>AI</strong>. Hitta Claude Code och Codex under <strong>På den här datorn</strong> och servrarna under <strong>Modellservrar</strong>.",
       "Agentens flik <strong>Inställningar</strong> › <strong>Modell</strong>, under <strong>Dina datorer</strong>: där du väljer den.",
       "<strong>Dina inställningar</strong> › <strong>Anslutna konton</strong> › <strong>AI-inferensleverantör</strong>: varje datorns lokala modeller, med <strong>Pausa lokala modeller</strong> och <strong>Koppla bort lokala modeller</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer installerat på datorn och tillagt i teamet du arbetar i. Se <setup>Konfigurera Nessie Computer</setup>.",
       "För en plan: Codex eller Claude Code installerat och inloggat på den datorn.",
-      "För en värdad modell: Ollama eller en annan modellserver igång, med modellen du vill ha inläst. Nessie laddar aldrig ner eller startar en modell åt dig.",
+      "För en modell på din maskinvara startar du Ollama eller modellservern och läser in modellen du vill använda innan du lägger till adressen.",
       "En agent du äger. Bara datorns ägare kan välja dess AI för sina egna agenter."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Kontrollera anslutningar</strong> frågar varje server igen. <strong>Hantera</strong> på en server ändrar dess namn, adress eller nyckel, eller tar bort den.",
-      "Nessie använder de modeller servern säger att den har, med den kontextstorlek och det bildstöd den rapporterar. Adressen bör vara en riktig modellserver på din hårdvara, inte en vidarebefordran till en molntjänst; Nessie kan inte skilja dem åt."
+      "Nessie använder de modeller servern säger att den har, med den kontextstorlek och det bildstöd den rapporterar. Adressen bör vara en riktig modellserver på din hårdvara, inte en vidarebefordran till en molntjänst; Nessie kan inte skilja dem åt.",
+      "Om <strong>Kontrollera anslutningar</strong> fortfarande visar <strong>Offline</strong> öppnar du modellservern och kontrollerar att adress och port stämmer. För en server på en annan dator kontrollerar du adressen från maskinen som kör Nessie Computer."
     ],
     "figure": {
       "alt": "Nessie Computers fliken AI, med formuläret Modellserver öppet: Namn, Serveradress, Var den körs satt till På den här datorn, och en valfri API-nyckel.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Anslut en ChatGPT-plan",
     "text": [
-      "Nessie Computer kan logga in på ett ChatGPT-konto som du äger och använda dess plan för dina egna agenter. Inloggningen och förfrågningarna till OpenAI stannar på din dator. Nessies server schemalägger arbetet och tar emot svaren via datorns anslutning."
+      "Om din installerade Nessie Computer erbjuder <strong>Lägg till ett ChatGPT-abonnemang</strong> kan du ansluta ett ChatGPT-konto du äger för dina egna agenter. Inloggningen och OpenAI-förfrågningarna stannar på datorn. Nessie i molnet schemalägger arbetet och tar emot svaren."
     ],
     "steps": [
       "Öppna Nessie Computer, välj ditt team och öppna fliken <strong>AI</strong>.",
       "Välj <strong>Lägg till en ChatGPT-plan</strong>. Ge anslutningen ett namn som du känner igen, till exempel ”ChatGPT OR Main” eller ”Arbetskonto”.",
-      "Välj <strong>Logga in med ChatGPT</strong>. Nessie Computer upp till version 1.0.40 frågar först om du bekräftar en notis om terminaler och kodverktyg. Senare versioner frågar inte: en plan och dessa verktyg fungerar samtidigt.",
+      "Välj <strong>Logga in med ChatGPT</strong> och följ eventuell bekräftelse som visas av din installerade version.",
       "Din webbläsare öppnar OpenAIs inloggning. Välj kontot med den plan du vill använda och slutför inloggningen.",
       "Gå tillbaka till Nessie Computer. När planen visar <strong>Inloggad</strong> öppnar du Nessies <strong>Dina inställningar</strong> › <strong>Anslutna konton</strong> › <strong>AI-planer</strong>.",
       "Hitta din namngivna ChatGPT-anslutning och välj dess <strong>Modell</strong>. Listan kommer från kontot som är inloggat på din dator; Sol, Terra eller Luna visas till exempel bara om kontot erbjuder dem."
@@ -208,36 +209,50 @@
   "dictation": {
     "title": "Lokal diktering på engelska",
     "text": [
-      "Öppna Admin → AI-modeller → Röst och ljud i den inbyggda Nessie-appen och hämta den kostnadsfria engelska modellen. Appen visar nedladdningens storlek. Tal behandlas på din enhet utan användningsavgifter.",
-      "Tryck på mikrofonen för att diktera. Hämtningen fortsätter när du stänger fönstret så länge Nessie är öppen. På Mac och Windows kan andra appar på datorn använda lokal diktering utan inställningar: de läser adressen och åtkomstnyckeln från en fil som bara ditt konto kan öppna. Stäng av delning eller skapa en ny nyckel under Andra appar i Röst och ljud.",
-      "Öppna diktering och historik för att spela in eller kopiera sparad text. Följ tangentbordsinställningarna på telefoner. På Apple-enheter synkroniseras historiken via iCloud när det är tillgängligt; appen visar status. Även raderingar synkroniseras. Ljud synkroniseras aldrig.",
-      "På Mac och Windows öppnar du användarmenyn längst ned till vänster → Nessie Dictation. På Mac kan du också välja Nessie → Tools → Dictation i menyraden. Den fristående appen Nessie Dictation fungerar även utan konto. Öppna dikteringsfönstret från Röst och ljud på datorn. Sök i historiken och klicka på en transkription för att kopiera den. Öppna inställningarna i sidofältet för att ändra kortkommandot, lagring av historik eller delning med andra appar.",
-      "Vid första användningen på en dator väljer du att aktivera i alla appar för den globala genvägen eller bara i Nessie. Ändra valet under Diktering → Inställningar → Allmänt → Använd diktering i alla appar. Öppna hjälpmedelsinställningarna på Mac för att tillåta inmatning i andra appar. Aktivering startar inte mikrofonen; tillåtelse begärs vid inspelning. Valet gäller bara diktering inbyggd i Nessie. Fristående Nessie Dictation fungerar alltid i alla appar utan reglage. Välj Ändra, tryck Alt+Shift i Windows eller Option+Shift på Mac och släpp båda tangenterna för att spara en genväg utan bokstav.",
-      "Om du vill skriva på datorn från telefonen öppnar du Inställningar → Telefon i dikteringsfönstret och slår på Telefon som tangentbord. Välj Visa parkopplingskod och skanna den med Nessie Dictation på en telefon i samma nätverk, eller ange den sexsiffriga koden och kontrollera att telefonen visar samma fingeravtryck. Varje kod fungerar en gång, i två minuter. Text du skriver på telefonen visas i appen du använder; på en Mac tillåter du först appen under Hjälpmedel. Där tar du också bort en telefon.",
-      "På iOS lägger du till Nessie Dictation under Inställningar → Allmänt → Tangentbord → Tangentbord och tillåter full åtkomst för lokal textöverföring. Spela in i Nessie, gå tillbaka och tryck på texten inom två minuter, även utan historik. Inget kopieras automatiskt. Det går att skriva utan full åtkomst; lösenordsfält använder Apples tangentbord.",
-      "Aktivera tangentbordets mikrofon i fem minuter i tangentbordsinställningarna och återgå till textfältet för att diktera utan att öppna Nessie igen. Spela in, avsluta och avbryt på tangentbordet. Stäng av mikrofonen från båda skärmarna. Ljud mellan diktat kastas; tidsgräns, avbrott och skärmlås stoppar mikrofonen.",
-      "Om anslutningen bryts eller appen stängs fortsätter nedladdningen av modellen där den slutade när Nessie är öppen igen. De färdiga filerna kontrolleras före användning.",
-      "På Android slår du på Nessie Dictation i telefonens tangentbordsinställningar och byter till det i valfritt textfält. Tryck på Diktera, tala och tryck sedan på Stoppa och infoga: ditt tal transkriberas på telefonen och texten hamnar direkt i fältet, utan att du öppnar Nessie. Varje diktering visas också i appens historik, om inte historiken är avstängd. Om tangentbordet visar Tillåt mikrofon eller Konfigurera diktering trycker du på det för att slutföra i appen. Lösenordsfält visar varken diktering eller sparad text."
+      "I den inbyggda Nessie-appen öppnar du <strong>Admin</strong> › <strong>AI-modeller</strong> › <strong>Röst och ljud</strong>. Om <strong>Lokal engelsk diktering</strong> är tillgänglig på enheten laddar du ner modellen och tillåter mikrofonåtkomst när du spelar in första gången. Använd mikrofonen i en konversation för att diktera och granska texten innan du skickar.",
+      "På Mac- och Windows-versioner med <strong>Nessie Diktering</strong> i avatar-menyn väljer du den för att öppna dikteringsfönstret. På Mac kan du också leta under <strong>Nessie</strong> › <strong>Verktyg</strong> efter <strong>Diktering</strong>. Använd en inbyggd app för att konfigurera lokal diktering från webbläsaren.",
+      "Igenkänningen körs på din enhet. En nedladdning fortsätter medan appen är öppen och återupptas när du öppnar den igen. Appen kontrollerar filerna innan modellen blir tillgänglig."
     ]
   },
   "article": {
-    "caption": "En engelsk inspelning blir ett redigerbart utkast. Endast en illustration; sidan använder inte din mikrofon.",
-    "limits": "Diktera på engelska så länge du behöver, i upp till en timme åt gången. Du behöver en 64-bitarsenhet med minst 8 GB minne och 2 GB ledigt lagringsutrymme. Inspelningen stannar på enheten. När du skickar texten gäller samtalets vanliga regler.",
+    "caption": "En engelsk inspelning blir ett redigerbart utkast.",
+    "limits": "Kontrollera nedladdningsstorlek och enhetskrav i appen. Det du skickar följer konversationens vanliga åtkomstregler.",
     "guide": "Ställ in lokal diktering",
     "cta": "Ladda ned Nessie"
   },
   "phoneKeyboard": {
-    "title": "Tangentbord för dator",
+    "title": "Diktera i ett textfält på telefonen",
     "text": [
-      "Öppna Nessie Dictation → Computer keyboard på Android. Starta tangentbordet, gör enheten synlig och godkänn parkopplingen i datorns Bluetooth-inställningar. Välj den datorn här. Diktera en förhandsvisning, kontrollera den och välj Type on computer.",
-      "Använd amerikansk standardlayout med Caps Lock av. Endast utskrivbar ASCII stöds; accenter, emoji och radbrytningar avvisas. Cancel stoppar sändningen; Disconnect eller att lämna appen avslutar anslutningen. Kontrollera delvis inskriven text innan du försöker igen. Fysisk inmatning på PC och Mac har ännu inte verifierats.",
-      "En iPhone kan inte vara ett Bluetooth-tangentbord, så den skriver via Wi‑Fi i stället. Öppna Nessies dikteringsapp på datorn och börja parkoppla en telefon. Öppna Computer keyboard på iPhonen och välj Scan pairing code eller Enter code by hand: välj datorn, kontrollera att fingeravtrycket stämmer och skriv in dess 6-siffriga kod. Håll ned den stora tangenten för att prata, eller tryck för att börja och tryck igen för att sluta; texten går direkt till appen i förgrunden på datorn. Forget computer tar bort parkopplingen."
+      "Om din installerade Nessie-app erbjuder <strong>Tangentbordskonfiguration</strong> i Diktering laddar du ner modellen och tillåter mikrofonåtkomst i Nessie först. Öppna <strong>Tangentbordskonfiguration</strong> för att aktivera tangentbordet.",
+      "På Android aktiverar du <strong>Nessie Diktering</strong> i telefonens tangentbordsinställningar och väljer det i ett textfält. Tryck på <strong>Diktera</strong>, tala och tryck sedan på <strong>Stoppa och infoga</strong>. Om du ser <strong>Tillåt mikrofon</strong> eller <strong>Konfigurera diktering</strong> öppnar du det för att slutföra konfigurationen i Nessie.",
+      "På iPhone lägger du till <strong>Nessie Diktering</strong> under <strong>Inställningar</strong> › <strong>Allmänt</strong> › <strong>Tangentbord</strong> › <strong>Tangentbord</strong> och aktiverar <strong>Tillåt full åtkomst</strong> för diktering. Välj det med jordglobstangenten i ett vanligt textfält. Välj <strong>Diktera i Nessie</strong>, spela in i Nessie och återvänd sedan och tryck på utskriften inom två minuter för att infoga den."
     ]
   },
+  "dictationAppearance": "På Windows och Mac väljer du ett tema under Dina inställningar → Utseende → Färger. Dikteringsfönstret och inspelningsfältet uppdateras medan de är öppna. Diktering använder också samma tema när du öppnar funktionen från Nessie på iOS eller Android.",
   "dictationLibrary": {
     "title": "Anteckningar, ordlista och modeller",
+    "items": [
+      "På Mac eller Windows öppnar du <strong>Anteckningar</strong> › <strong>Ny anteckning</strong> för att skriva ut det mikrofonen hör. Välj <strong>Stoppa och spara</strong> och byt sedan namn på eller kopiera anteckningen. Anteckningar stannar på den här datorn.",
+      "Öppna <strong>Ordlista</strong> och välj <strong>Lägg till ord</strong>. Ange den stavning du föredrar och vid behov de stavningar som diktering vanligtvis ger. Diktering och Anteckningar använder dessa ersättningar på enheten.",
+      "Under <strong>Inställningar</strong> › <strong>Modeller</strong> väljer du <strong>Dina språk</strong> och jämför modellernas betyg. Ett streck betyder att ingen mätning finns. Välj <strong>Ladda ner</strong> för en kompatibel modell och sedan <strong>Använd</strong>. Telefoner använder den engelska modellen."
+    ],
     "text": [
-      "På datorn sparar Notes mikrofontranskriptioner: stoppa inspelningen och byt sedan namn på eller kopiera anteckningen. Anteckningar stannar på enheten. Dictionary ersätter tillagda stavningar med dina valda ord. Välj dina språk i Settings → Models, jämför uppmätta betyg, hämta en kompatibel modell och välj Use. Ett streck betyder att mätning saknas. Katalogen uppdateras automatiskt. Telefoner erbjuder för närvarande den engelska modellen."
+      "Öppna dikteringsfönstret på Mac eller Windows. Använd dessa verktyg när de visas i sidofältet eller under <strong>Inställningar</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Använd diktering i andra skrivbordsappar",
+    "steps": [
+      "Första gången väljer du <strong>Aktivera i alla appar</strong> för den globala genvägen eller <strong>Endast i Nessie</strong>. Ändra det senare under <strong>Inställningar</strong> › <strong>Allmänt</strong> › <strong>Använd diktering i alla appar</strong> i dikteringsfönstret.",
+      "På Mac väljer du <strong>Öppna hjälpmedelsinställningar</strong> och tillåter att Nessie skriver i andra appar. Om inspelningen misslyckas kontrollerar du mikrofonåtkomst i systeminställningarna.",
+      "Placera markören i appen där du vill skriva och använd genvägen som visas i dikteringsinställningarna. Om du vill ange en genväg med enbart modifierare väljer du <strong>Ändra</strong>, trycker på Alt+Skift i Windows eller Option+Skift på Mac och släpper sedan båda tangenterna."
+    ],
+    "after": [
+      "Använd <strong>Historik</strong> för att hitta och kopiera en utskrift. Om du vill ändra hur länge den sparas öppnar du <strong>Inställningar</strong>. På Apple-versioner som stöds visar historiksidan om texten synkroniseras via iCloud. Borttagningar synkroniseras också. Ljudet stannar på enheten.",
+      "På Mac och Windows kan kompatibla lokala appar använda dikteringstjänsten. Under <strong>Röst och ljud</strong> › <strong>Andra appar</strong> stänger du av åtkomsten eller skapar en ny nyckel."
+    ],
+    "text": [
+      "När du ser <strong>Aktivera i alla appar</strong> på Mac eller Windows kan du konfigurera diktering i appen där markören står."
     ]
   }
 }

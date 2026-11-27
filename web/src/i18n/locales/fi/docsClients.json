@@ -212,7 +212,7 @@
     "steps": [
       "Avaa <strong>Postilaatikko</strong> › <strong>Kohdistamattomat</strong> nähdäksesi, mitä kukaan ei ole ottanut, tai <strong>Minun</strong> omasi. Käytä <strong>Näytä</strong>-valikkoa lajitellaksesi kohdan <strong>Odottanut pisimpään</strong> mukaan.",
       "Avaa keskustelu. Asiakkaan tiedot ovat sen vieressä: hänen tietueensa, muut kanavansa sekä sähköpostit ja numerot.",
-      "Paina vastuuhenkilöpainiketta ja valitse <strong>Kohdista minulle</strong>, jotta tiimi tietää, että keskustelu on sinun.",
+      "Jos osallistut määrittämättömään tiimikeskusteluun, avaa saajavalikko ja valitse <strong>Määritä minulle</strong>.",
       "Kirjoita <strong>Vastaus</strong>-kohdan alla olevaan ruutuun ja paina <strong>Lähetä</strong>. Kirjoita / lisätäksesi tallennetun vastauksen. Sähköpostissa <strong>Luonnostele tekoälyllä</strong> kirjoittaa ensimmäisen version, jonka voit muokata.",
       "Vaihda <strong>Muistiinpanoon</strong> jättääksesi jotakin, minkä vain tiimisi näkee, ja paina <strong>Lisää muistiinpano</strong>.",
       "Kun olet valmis, paina <strong>Ratkaise</strong>. Jos odotat asiakasta, valitse <strong>Odotetaan asiakasta</strong> sen vieressä olevasta nuolesta."
@@ -229,7 +229,7 @@
     "title": "Työskentele keskustelun agentin kanssa",
     "text": [
       "Vastauskentän yläpuolella oleva rivi kertoo, mitä kanavan agentti tekee: vastaa automaattisesti, luonnostelee vastauksia hyväksyttäväksi tai odottaa, kunnes sitä pyydetään. Kun agentti ei ole varma, se kertoo siitä siinä — <em>pyysi apua</em> — ja keskustelu ilmestyy postilaatikkoon.",
-      "Paina <strong>Ota haltuun</strong> vastataksesi itse; agentti lakkaa vastaamasta siinä keskustelussa. Paina <strong>Jatka automaattisia vastauksia</strong> antaaksesi sen takaisin, tai sähköpostissa <strong>Jatka luonnostelua</strong>. Sinulle odottava luonnos on merkitty <strong>Tarkista</strong>. <strong>Agentin toiminta</strong> näyttää kaiken, minkä agentti teki kanavalla."
+      "Paina <strong>Ota haltuun</strong> vastataksesi itsellesi ja keskeyttääksesi edustajan kyseisessä keskustelussa. Palauta se painamalla <strong>Jatka automaattisia vastauksia</strong> tai sähköpostissa <strong>Jatka luonnosta</strong>. Sinua odottava luonnos on <strong>Tarkista</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Jos luonnoksessa lukee, että lähettäminen jakaa dokumentin tai videon kohdasta <strong>Dokumentit</strong>, lähettäminen tai ajastaminen luo linkin, jonka kuka tahansa voi avata. Voit estää linkin toimimisen avaamalla <publicDocument>dokumentin jakoasetukset</publicDocument> ja poistamalla käytöstä kohdan <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
-      "Organisaation omistaja tai ylläpitäjä määrittää alatunnisteen kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Yrityksen allekirjoitus</strong>. Aloita mallista tai valitse <strong>Vaihda malli</strong>, valitse sitten asettelu, logo, korostusväri, erotin, linkitetty banneri ja pienellä kirjoitettu osa. Valitse allekirjoituksen tiedoissa kuva, jotta voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>. Ota käyttöön <strong>Käytä kaikissa sähköpostiosoitteissa</strong>, jolloin siitä tulee yrityksen oletus. Jokainen osoite voi tehdä oman valintansa kohdassa <strong>Käytä yrityksen allekirjoitusta</strong>.",
-      "Täytä omat allekirjoitustietosi kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>."
+      "Organisaation omistaja tai ylläpitäjä määrittää alatunnisteen kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Sähköpostin allekirjoitukset</strong>. Aloita mallista tai valitse <strong>Vaihda malli</strong>, valitse sitten asettelu, logo, korostusväri, erotin, linkitetty banneri ja pienellä kirjoitettu osa. Valitse allekirjoituksen tiedoissa kuva, jotta voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>. Ota käyttöön <strong>Käytä kaikissa sähköpostiosoitteissa</strong>, jolloin siitä tulee yrityksen oletus. Jokainen osoite voi tehdä oman valintansa kohdassa <strong>Käytä yrityksen allekirjoitusta</strong>.",
+      "Käytä mahdollisuuksien mukaan alle 100 kt:n allekirjoituskuvia. Latausraja on 500 kt kuvaa kohti.",
+      "Täytä omat allekirjoitustietosi kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>.",
+      "Organisaation ylläpitäjät voivat lisätä allekirjoituksia kaikille ja tiimin ylläpitäjät omalle tiimilleen. Valitse tiimissä käyttämäsi allekirjoitus profiilissasi tai sähköpostia kirjoittaessasi."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram ja WhatsApp sallivat vastauksen vain 24 tunnin sisällä asiakkaan viimeisimmästä viestistä. Vastauskenttä kertoo, kun tämä aika on päättynyt.",
       "Kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong> henkilökohtaiset postilaatikkosi näkyvät tiimikanavien vieressä, merkittynä <strong>Vain sinä</strong>. Avaa postilaatikon valikko ja valitse <strong>Avaa postilaatikon asetukset</strong> sen hallitsemiseksi.",
       "Postilaatikon asetuksissa voit sallia tietyn agentin, siirtää omistajuuden toiselle henkilölle tai jakaa postilaatikon tiimin kanssa; katso <share>Kanavan jakaminen tiimin kanssa</share>. Uuden Gmail-omistajan on kirjauduttava sisään."
+    ]
+  },
+  "assignment": {
+    "title": "Määritä keskustelu",
+    "steps": [
+      "Avaa <strong>Asiakkaat</strong> › <strong>Postilaatikko</strong> › <strong>Unassigned</strong> ja valitse ryhmäkeskustelu.",
+      "Avaa <strong>Assignee</strong>-valikko viestien yläpuolella ja valitse <strong>Assign to me</strong>. Jos agentti vastaa ja näet <strong>Ota haltuunsa</strong>, käytä tätä ohjainta lunastaaksesi keskustelun ja keskeyttääksesi edustajan.",
+      "Jos haluat antaa keskustelun jollekin toiselle, kanavan hallinnoija avaa saman valikon ja valitsee henkilön, joka voi vastata. Palauta se jonoon valitsemalla <strong>Unassigned</strong>."
+    ],
+    "after": [
+      "Käytä <strong>Minun</strong>-kohtaa löytääksesi sinulle määrätyt keskustelut. Tehtävä kirjaa, kuka käsittelee keskustelua. Kanava päättää edelleen, kuka voi lukea ja vastata.",
+      "Henkilökohtaisella kanavalla <strong>Vain sinä</strong> korvaa valtuutetun valikon. Jos tehtävän tallentaminen ei onnistu, päivitä nähdäksesi, kuka keskustelun hallussa on, ja yritä sitten uudelleen."
+    ]
+  },
+  "activity": {
+    "title": "Tarkista agenttitoiminta kanavalla",
+    "steps": [
+      "Avaa kanavan asetukset kohdasta <strong>Järjestelmänvalvoja</strong> › <strong>Asiakkaat</strong> › <strong>Kanavat</strong> ja valitse <strong>Avaa agenttitoiminta</strong>.",
+      "Avaa <strong>Agentin toiminta</strong> -kohdassa rivi lukeaksesi työn ja tarkistamalla mahdolliset hyväksynnät. Käytä <strong>Seuraava sivu</strong> löytääksesi vanhoja töitä.",
+      "Palaa samalle historiasivulle valitsemalla <strong>Takaisin agenttitoimintaan</strong>. Jos haluat kirjoittaa asiakkaalle, avaa keskustelu <strong>Inboxissa</strong>."
+    ],
+    "after": [
+      "Ihmiset, joilla on pääsy lukutoimintoihin, voivat avata sen ilman agenttien hallintaan tarkoitettuja hallintalaitteita. Toimintahistoriassa ei ole viestin kirjoittajaa."
     ]
   },
   "financeGeneralLedger": {

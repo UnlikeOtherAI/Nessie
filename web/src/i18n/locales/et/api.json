@@ -1,8 +1,8 @@
 {
   "what": {
     "heading": "Mis on API",
-    "oneApi": "Nessiel on üks HTTP API. Admini veebirakendus, macOS ja iOS kliendid ning Nessie Computer on kõik tavalised selle kliendid ning mitte midagi, mida nad teha saavad, pole kättesaadav mõnel muul viisil. See on JSON API Fastify serveri kohal, see ei ole GraphQL ja sellel pole eraldi „avalikku“ alamhulka: pind, mida sinu enda skriptid kutsuvad, on see, mida toode kutsub.",
-    "versioning": "Teel ei ole versioonilõiku. Iga marsruut asub aadressi <code>/api</code> all, välja arvatud sissetulev MCP lõpp-punkt <code>POST /mcp</code> ja mõned <code>/.well-known/</code> avastusdokumendid. Ühilduvust hoitakse nii, et lisatakse ainult välju; seega klient, mis ignoreerib seda, mida ei tunne ära, töötab edasi."
+    "oneApi": "Nessie HTTP API tagastab JSON-i. Kasuta siin kirjeldatud marsruute ja päringuvorminguid integratsioonides, mis logivad sisse inimesena.",
+    "versioning": "Siin kirjeldatud HTTP-marsruudid kasutavad <code>/api</code>-t ilma versioonisegmendita. Kaug-MCP kliendid kasutavad <code>POST /mcp</code>-i ja selle avastusdokumente."
   },
   "baseUrl": {
     "heading": "Baas-URL",
@@ -12,11 +12,11 @@
   "auth": {
     "heading": "Autentimine",
     "intro": "Iga päring, mis jääb väikese hulga tahtlikult avalike marsruutide välja, kannab standardses päises juurdepääsutokenit:",
-    "token": "Token on API poolt loodud allkirjastatud JWT. See on lühiajaline — vaikimisi kolmkümmend minutit (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ja see on ainus volitus, mida tavaline kutsuja kunagi esitab. <strong>Nessiel ei ole pikaajalisi isiklikke API-võtmeid.</strong> Kui tahad, et skript API-d kutsuks, logib see sisse samamoodi nagu inimese brauser ja uuendab oma tokenit töö käigus.",
+    "token": "API väljastab pärast sisselogimist lühikese kehtivusajaga seansimärgi. Kasuta seda kandetunnusena ja uuenda seanssi vajaduse korral. Nessie <strong>Access keys</strong> talletab tööriistade ja integratsioonide saladusi. HTTP API kasutamiseks järgi allolevat sisselogimisvoogu.",
     "getting": {
       "heading": "Tokeni hankimine",
       "session": "<code>POST /api/auth/session</code> loob seansi. See vastab juurdepääsutokeni ja kutsuja identiteediga ning seab taastamistokeni eraldi HTTP-only küpsisena.",
-      "modes": "Kuidas oma isikut tõendad, sõltub sellest, kuidas instants on paigaldatud. Instants, mis töötab režiimis <code>local</code>, aktsepteerib e-posti aadressi ja parooli. Režiimis <code>hosted</code> või <code>selfHosted</code> on parooliga sisselogimine keelatud koodiga <code>403 PASSWORD_AUTH_DISABLED</code>, ning ainus sisenemisviis on seadistatud identiteedipakkuja — nii ei saa konto kunagi tekitada selle kõrvale teist, nõrgemat identiteeditee."
+      "modes": "Hostitud ja ettevõtete juurutustes kasuta seadistatud identiteedipakkujat. Kohalik režiim aktsepteerib e-posti ja parooli ainult kohaliku konto puhul organisatsioonis, millel pole välist identiteediseost."
     },
     "sso": {
       "heading": "Sisselogimine identiteedipakkuja kaudu",
@@ -27,7 +27,7 @@
     },
     "renewing": {
       "heading": "Seansi uuendamine",
-      "cookie": "Taastamistoken ei ole kunagi vastuse kehas. See on seatud HTTP-only küpsisena nimega <code>nessie_refresh</code>, mis kehtib teel <code>/api/auth</code>, ja vaikimisi kolmekümne päeva pikkuse eluajaga (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Kui kutsud <code>POST /api/auth/refresh</code> selle küpsisega, tarbitakse see, väljastatakse uus juurdepääsutoken ja seatakse selle asemele uus küpsis — tokenid rotatsioonivad, nii et varastatud token kehtib ainult kuni järgmise päriskliendi värskenduseni.",
+      "cookie": "Uuendamismärk määratakse HTTP-only <code>nessie_refresh</code> küpsisena tee <code>/api/auth</code> all. Edukas <code>POST /api/auth/refresh</code> kasutab küpsise ära ning väljastab uue pääsuloa ja küpsise. Kasuta järgmisel uuendamisel uusimat küpsist.",
       "slots": "Mitme kontoga sisse logitud brauser hoiab iga sisselogimise kohta ühte sellist küpsist nimega <slotCookie/> ja nimetab päringu puhul selle, millest on jutt, päisega <code>x-nessie-account-slot</code>. Klient, kes sellist päist ei saada, on seotud küpsisega <code>nessie_refresh</code>, mis on kõik, mida käsurea klient vajab.",
       "cookieJar": "Käsurea klient vajab seega küpsisekotti. <code>curl</code>-iga on selleks <code>--cookie-jar</code> sisselogimiskutsel ja <code>--cookie</code> värskendusel, nagu allpool näidatud töötavas näites."
     },
@@ -39,6 +39,23 @@
       "heading": "Muud volitused, mis ei ole seansi tokenid",
       "body": "Eksisteerib kaks muud kandjavolitust ja kumbki ei ole üldotstarbeline võti. Häälseadme volitust aktsepteeritakse ainult häälkõnede marsruutidel; agendi juurdepääsuvolitust aktsepteeritakse ainult MCP lõpp-punktil. Kui esitad kumbagi mujal, keeldutakse sellest koodiga <code>403</code>, mis nimetab volituse, ega proovita uuesti nõrgema seansina — vaata, kuidas agendi volitus välja antakse, <mcp>MCP ja ühendatud tööriistad</mcp>."
     }
+  },
+  "firstRequest": {
+    "title": "Kontrolli API-ühendust",
+    "text": [
+      "Proovi avalikku tervisekontrolli lõpp-punkti, et kontrollida API hosti enne märgi saatmist. Ettevõtte hostingu puhul asenda see oma juurutuse API-hostiga."
+    ],
+    "after": [
+      "Pärast sisselogimist kutsu seansikandemärgiga <code>GET /api/auth/me</code> ning kontrolli tagastatud identiteeti ja meeskonda enne meeskonnaandmete lugemist või kirjutamist. Hoia kandemärki ja uuendamisküpsist kliendi privaatses salvestis. MCP-d kasutava AI-rakenduse puhul järgi juhendit <mcp>MCP ja ühendatud tööriistad</mcp>."
+    ]
+  },
+  "recovery": {
+    "title": "Taasta API-juurdepääs",
+    "items": [
+      "Kui päringu vastuseks on <code>TOKEN_EXPIRED</code> või <code>REFRESH_REAUTH_REQUIRED</code>, proovi praeguse uuendamisküpsisega üks kord uuendada. Salvesta asendusküpsis ja kasuta uut pääsuluba.",
+      "Kui uuendamine nõuab sisselogimist või seanss tühistati, alusta sisselogimist uuesti. Kui meeskonna juurdepääs eemaldati, palu meeskonna administraatoril oma liikmesust kontrollida.",
+      "<code>429 RATE_LIMITED</code> korral oota <code>Retry-After</code>-is määratud aeg. Sõnumi esitamise kordamisel kasuta sama algset <code>Idempotency-Key</code>-i, et vältida duplikaadi postitamist."
+    ]
   },
   "envelope": {
     "heading": "Vastuse ümbris",
@@ -87,7 +104,7 @@
   },
   "families": {
     "heading": "Ressursside perekonnad",
-    "intro": "Lõpp-punkte on üle tuhande, mis on loetlemiseks liiga palju. Need on rühmitatud perekondadesse, ja kui tead perekonna eesliidet, on üksikud marsruudid ettenähtavad — kollektsioon eesliite all, kirje selle all ja nimetatud toimingud alamteedena <code>POST</code>-ina.",
+    "intro": "Need eesliited rühmitavad seotud marsruute. Kasuta konkreetse marsruudi puhul dokumenteeritud lepingut.",
     "columns": {
       "family": "Perekond",
       "prefix": "Eesliide",

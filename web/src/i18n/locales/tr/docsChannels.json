@@ -23,6 +23,23 @@
       "WhatsApp için: Meta ile oturum açarken doğrulayabileceğiniz bir WhatsApp Business numarası."
     ]
   },
+  "audience": {
+    "title": "Kişisel mi, ekip mi?",
+    "text": [
+      "Bir e-posta adresi, cep numarası ya da WhatsApp numarası eklediğinizde Nessie <strong>Bu kimin için?</strong> diye sorar. Bağlamadan önce seçin."
+    ],
+    "items": [
+      "<strong>Kişisel</strong>, başlangıçta seçili: yalnızca siz okuyabilir ve yanıtlayabilirsiniz. Kanal <strong>Yalnızca siz</strong> olarak işaretlenir.",
+      "<strong>Ekip</strong>: konuşma kime atanmış olursa olsun ekipteki herkes okuyabilir ve yanıtlayabilir. Bir konuşmayı atamak, onu kimin yürüttüğünü belirtir."
+    ],
+    "after": [
+      "<strong>Benim için bağla</strong> ya da <strong>Şu için bağla</strong> düğmesine ve ekibinizin adına basın. WhatsApp için düğme <strong>Bağla</strong>’dır.",
+      "Kişisel kanalınızı başka kimse açamaz: konuşmanın atandığı kişi de, bir kuruluş sahibi ya da yöneticisi de açamaz. Yalnızca siz yönetirsiniz.",
+      "Bir ekip kanalını, onu bağlayan kişi ve ekipteki kuruluş sahipleri ile yöneticiler yönetir. Yeniden bağlayabilir ya da bağlantısını kesebilir ve ajanlarını seçebilirler. Bağlantıyı kesmek yeni mesajları durdurur; ekibin zaten sahip olduğu şeyler ekipte kalır.",
+      "Web sitesi sohbetleri, Facebook ve Instagram her zaman ekibe aittir. Bunlarda ve <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> üzerinden eklenen ekip posta kutusunda, <strong>Kim yanıtlayabilir</strong> altındaki kişiler yanıt verir.",
+      "Kişisel bir kanalı daha sonra ekiple paylaşabilirsiniz. Bir ekip kanalı kişisel hâle getirilemez. Bkz. <share>Bir kanalı ekibinizle paylaşın</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Web sitenize bir sohbet ekleyin",
     "steps": [
@@ -95,11 +112,54 @@
       "Ekip numarasındaki SMS’ler ekibin önceden ödenmiş kredilerinden ücretlendirilir. Sunucunuzda SMS kurulu olmalıdır; değilse pencere bunu söyler."
     ]
   },
+  "whatsapp": {
+    "title": "WhatsApp’ı bağlayın",
+    "text": [
+      "WhatsApp Business numaranıza mesaj gönderen müşterilerinizi yanıtlayın. Meta ile oturum açarsınız ve herhangi bir mesaj gelmeden önce Nessie numarayı kontrol eder."
+    ],
+    "steps": [
+      "<strong>Kanal ekle</strong> penceresinde <strong>WhatsApp</strong> altındaki <strong>Bağla</strong>’ya basın.",
+      "<strong>Bu kimin için?</strong> altında <strong>Kişisel</strong> ya da <strong>Ekip</strong> seçin ve <strong>Benim için bağla</strong> ya da <strong>Şu için bağla</strong> düğmesine ve ekibinizin adına basın.",
+      "<strong>Meta ile devam et</strong>’e basın ve işletmenizi ile numaranızı seçmek için Meta’nın adımlarını izleyin.",
+      "Nessie’ye geri dönün ve numarayı kontrol edin. <strong>Şununla biten numara</strong> olarak son dört hanesiyle görünür; yanında <strong>Kişisel</strong> ya da <strong>Ekip</strong> seçiminiz yer alır.",
+      "Meta numaranın kaydedilmesini istiyorsa Nessie altı haneli <strong>WhatsApp PIN</strong>’ini sorar. Numaranın henüz PIN’i yoksa şimdi bir tane seçin. Bitirmek için düğmeye yeniden basın."
+    ],
+    "after": [
+      "Kanal açılır ve numaraya gelen yeni mesajlar Gelen kutusu’na düşer.",
+      "PIN eşleşmezse Nessie bunu söyler ve sıfırlayabileceğiniz <strong>WhatsApp Manager’ı aç</strong> seçeneğini sunar.",
+      "Nessie <strong>Kurulum tamamlanıyor</strong> derse <strong>Yeniden dene</strong>’ye basın. Meta numarayı onaylayana kadar yanıtlar kapalı kalır.",
+      "Meta oturumu 15 dakika geçerlidir. Bundan sonra Meta ile yeniden oturum açın.",
+      "Müşterinin son mesajından itibaren 24 saat içinde, en fazla 4.096 karakterlik metinle yanıt verebilirsiniz. Bundan sonra taslağınız yanıt kutusunda kalır, ancak müşteri yeniden yazana kadar <strong>Gönder</strong> kapalıdır.",
+      "Müşterilerin gönderdiği fotoğraflar, sesli mesajlar, videolar ve dosyalar mesajlarıyla birlikte saklanır. Yanıtlar yalnızca metindir.",
+      "Nessie bir yanıtı asla iki kez göndermez. WhatsApp yanıtın ulaştığını doğrulamazsa mesajda <strong>Teslimat doğrulanamadı</strong> görünür.",
+      "Ajanlar yalnızca <strong>Ekip</strong> olarak bağlanmış bir WhatsApp numarasında çalışır."
+    ]
+  },
+  "share": {
+    "title": "Bir kanalı ekibinizle paylaşın",
+    "text": [
+      "Kişisel bir e-posta adresi, cep numarası ya da WhatsApp numarası ekibin olabilir. Paylaşım tek yönlüdür: kanal bir daha kişisel hâle getirilemez."
+    ],
+    "steps": [
+      "Kanalı açın. E-posta adresi için <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altındaki menüsünü açıp <strong>Posta kutusu ayarlarını aç</strong>’ı seçin ya da <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> bölümünden açın. Cep ya da WhatsApp numarası için <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altından açın.",
+      "<strong>Şununla paylaş</strong>’a ve ekibinizin adına basın.",
+      "Ekibin neler alacağını okuyun: önceki ve gelecekteki mesajlar, dosyalar ve kişiler ile yanıtlama hakkı. Önceki özel notlarınız, taslaklarınız ve onaylarınız sizde kalır.",
+      "Onaylamak için <strong>Şununla paylaş</strong>’a ve ekibinizin adına yeniden basın. <strong>İptal</strong>, kanalı kişisel tutar."
+    ],
+    "after": [
+      "Gmail için Nessie önce posta okuma ve gönderme iznini vermeniz için <strong>Google ile devam et</strong>’e basmanızı isteyebilir. Ekip kanalı bundan sonra Google bağlantınız üzerinden çalışır. Etiketleriniz, ajanlarla konuşmalarınız, Drive ve Takvim’iniz özel kalır.",
+      "Diğer e-posta adresleri için <strong>Ekip bağlantısı için parola</strong>’yı girin ve <strong>Doğrulama e-postalarını gönder</strong>’e basın. Nessie adrese bir ileti, adresten de bir ileti gönderir. İkisi de ulaştığında <strong>Teslimatı denetle</strong>’ye, ardından <strong>Şununla paylaş</strong> ve ekibinizin adına basın.",
+      "Bir posta kutusunu paylaşmak, o posta kutusundaki kişisel gelen işlemlerinizi kapatır.",
+      "Bir cep numarasını paylaşmak, SMS’lerini dış gönderenlerle ve asistanınızın onlara verdiği yanıtlarla paylaşır; sunduğu boş zamanlar da dahildir. Asistanınızla kendi konuşmalarınız özel kalır. Bundan sonra yanıtların ücretini ekip öder; bu nedenle önceden ödenmiş krediler ve numaraya yanıt veren bir ekip ajanı gerekir. Bunlardan biri eksikse pencere sizden bunları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında ayarlamanızı ister.",
+      "Ekibinizin o e-posta adresi için zaten bir kanalı varsa pencere bunun yerine <strong>Ekip kanalını aç</strong>’ı önerir; kendi kopyanız özel kalır.",
+      "Bir yanıt hâlâ gönderiliyorsa durumu güncellenene kadar bekleyin, ardından paylaşın."
+    ]
+  },
   "agents": {
     "title": "Kimin yanıt vereceğini seçin",
     "text": [
       "Bir kanalın sayfasında <strong>Kim yanıtlayabilir</strong> kişileri listeler: bir <strong>Yanıtlayıcı</strong> okur ve yanıtlar; bir <strong>Yönetici</strong> ayrıca kimin erişebileceğine ve kanalın nasıl kurulacağına karar verir. <strong>Kişi ekle</strong>’ye basın, bir <strong>Rol</strong> seçin ve <strong>Erişim ekle</strong>’ye basın.",
-      "<strong>Ajanlar</strong> altında <strong>Ajan seç</strong>’e basın, rolünü seçin ve <strong>Ajan ekle</strong>’ye basın. Kanal başına bir ajan taslak hazırlar veya yanıtlar; kanaldaki diğer ajanlar istenince yardım eder ya da yalnızca okur. Ekipteki herkes bir görüşmeyi ondan istediği zaman devralabilir.",
+      "Under <strong>ajanlar</strong>, press <strong>Seçiçinde bir ajan</strong>, pick its rol ve press <strong>Ekleyin ajan</strong>. One ajan per kanal drafts veya replies; other ajanlar üzerinde it yardım when asked veya only read. kişiler who ebilir answer üzerinde kanal ebilir use <strong>Take over</strong> içinde bir konuşma.",
       "Bir kanaldaki her ajan onu okuyabilir: kanalın görüşmelerini, Outbox’ın her listesindeki iletilerini (gönderilmiş olanlar dahil) ve toplu iletişim gruplarını. Bunları biri istediğinde ve zamanlanmış işinde okur. <strong>Yalnızca okur</strong> rolündeki ajan orada durur. Diğer roller ayrıca yardım eder, taslak hazırlar veya yanıtlar.",
       "Kanalda kimse taslak hazırlamıyor veya yanıtlamıyorsa ajan seçici <strong>Veya Nessie’nin sağladığı Satış Direktörünü işe alın</strong> seçeneğini sunar. Bkz. <hire>Nessie’nin sağladığı bir ajanı işe alın</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Bilmeniz iyi olur",
     "items": [
       "Burada bağladığınız bir WhatsApp numarası konuşmalar içindir. <strong>Onaya gönder</strong> altındaki Outreach şablonları için sunulmaz.",
-      "Facebook, Instagram ve WhatsApp, müşterinin son mesajından itibaren 24 saat içinde yanıt verilmesine izin verir.",
+      "WhatsApp replies olur kullanılabilir for 24 hours after customer’s last mesaj. On Facebook ve Instagram, check <strong>Replies</strong> üzerinde kanal sayfa. It shows when kişiler üzerinde sizin ekip ebilir reply for up içiçinde seven days.",
       "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
       "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
       "<strong>Kişisel</strong> olarak bağladığınız bir e-posta adresi kendi postanız olarak kalır ve <strong>Yalnızca siz</strong> olarak işaretlenir. Yalnızca paylaşırsanız bir ekip kanalı olur."
     ]
   },
-  "audience": {
-    "title": "Kişisel mi, ekip mi?",
+  "recovery": {
+    "title": "Recover bir kanal when mesajlar durdur",
     "text": [
-      "Bir e-posta adresi, cep numarası ya da WhatsApp numarası eklediğinizde Nessie <strong>Bu kimin için?</strong> diye sorar. Bağlamadan önce seçin."
+      "Açın <strong>yönetici</strong> › <strong>Clients</strong> › <strong>kanallar</strong> ve choose affected kanal. Eğer bir recovery control olur missing, ask someone who manages kanal içiçinde check it."
     ],
     "items": [
-      "<strong>Kişisel</strong>, başlangıçta seçili: yalnızca siz okuyabilir ve yanıtlayabilirsiniz. Kanal <strong>Yalnızca siz</strong> olarak işaretlenir.",
-      "<strong>Ekip</strong>: konuşma kime atanmış olursa olsun ekipteki herkes okuyabilir ve yanıtlayabilir. Bir konuşmayı atamak, onu kimin yürüttüğünü belirtir."
-    ],
-    "after": [
-      "<strong>Benim için bağla</strong> ya da <strong>Şu için bağla</strong> düğmesine ve ekibinizin adına basın. WhatsApp için düğme <strong>Bağla</strong>’dır.",
-      "Kişisel kanalınızı başka kimse açamaz: konuşmanın atandığı kişi de, bir kuruluş sahibi ya da yöneticisi de açamaz. Yalnızca siz yönetirsiniz.",
-      "Bir ekip kanalını, onu bağlayan kişi ve ekipteki kuruluş sahipleri ile yöneticiler yönetir. Yeniden bağlayabilir ya da bağlantısını kesebilir ve ajanlarını seçebilirler. Bağlantıyı kesmek yeni mesajları durdurur; ekibin zaten sahip olduğu şeyler ekipte kalır.",
-      "Web sitesi sohbetleri, Facebook ve Instagram her zaman ekibe aittir. Bunlarda ve <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> üzerinden eklenen ekip posta kutusunda, <strong>Kim yanıtlayabilir</strong> altındaki kişiler yanıt verir.",
-      "Kişisel bir kanalı daha sonra ekiple paylaşabilirsiniz. Bir ekip kanalı kişisel hâle getirilemez. Bkz. <share>Bir kanalı ekibinizle paylaşın</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "WhatsApp’ı bağlayın",
-    "text": [
-      "WhatsApp Business numaranıza mesaj gönderen müşterilerinizi yanıtlayın. Meta ile oturum açarsınız ve herhangi bir mesaj gelmeden önce Nessie numarayı kontrol eder."
-    ],
-    "steps": [
-      "<strong>Kanal ekle</strong> penceresinde <strong>WhatsApp</strong> altındaki <strong>Bağla</strong>’ya basın.",
-      "<strong>Bu kimin için?</strong> altında <strong>Kişisel</strong> ya da <strong>Ekip</strong> seçin ve <strong>Benim için bağla</strong> ya da <strong>Şu için bağla</strong> düğmesine ve ekibinizin adına basın.",
-      "<strong>Meta ile devam et</strong>’e basın ve işletmenizi ile numaranızı seçmek için Meta’nın adımlarını izleyin.",
-      "Nessie’ye geri dönün ve numarayı kontrol edin. <strong>Şununla biten numara</strong> olarak son dört hanesiyle görünür; yanında <strong>Kişisel</strong> ya da <strong>Ekip</strong> seçiminiz yer alır.",
-      "Meta numaranın kaydedilmesini istiyorsa Nessie altı haneli <strong>WhatsApp PIN</strong>’ini sorar. Numaranın henüz PIN’i yoksa şimdi bir tane seçin. Bitirmek için düğmeye yeniden basın."
-    ],
-    "after": [
-      "Kanal açılır ve numaraya gelen yeni mesajlar Gelen kutusu’na düşer.",
-      "PIN eşleşmezse Nessie bunu söyler ve sıfırlayabileceğiniz <strong>WhatsApp Manager’ı aç</strong> seçeneğini sunar.",
-      "Nessie <strong>Kurulum tamamlanıyor</strong> derse <strong>Yeniden dene</strong>’ye basın. Meta numarayı onaylayana kadar yanıtlar kapalı kalır.",
-      "Meta oturumu 15 dakika geçerlidir. Bundan sonra Meta ile yeniden oturum açın.",
-      "Müşterinin son mesajından itibaren 24 saat içinde, en fazla 4.096 karakterlik metinle yanıt verebilirsiniz. Bundan sonra taslağınız yanıt kutusunda kalır, ancak müşteri yeniden yazana kadar <strong>Gönder</strong> kapalıdır.",
-      "Müşterilerin gönderdiği fotoğraflar, sesli mesajlar, videolar ve dosyalar mesajlarıyla birlikte saklanır. Yanıtlar yalnızca metindir.",
-      "Nessie bir yanıtı asla iki kez göndermez. WhatsApp yanıtın ulaştığını doğrulamazsa mesajda <strong>Teslimat doğrulanamadı</strong> görünür.",
-      "Ajanlar yalnızca <strong>Ekip</strong> olarak bağlanmış bir WhatsApp numarasında çalışır."
-    ]
-  },
-  "share": {
-    "title": "Bir kanalı ekibinizle paylaşın",
-    "text": [
-      "Kişisel bir e-posta adresi, cep numarası ya da WhatsApp numarası ekibin olabilir. Paylaşım tek yönlüdür: kanal bir daha kişisel hâle getirilemez."
-    ],
-    "steps": [
-      "Kanalı açın. E-posta adresi için <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altındaki menüsünü açıp <strong>Posta kutusu ayarlarını aç</strong>’ı seçin ya da <strong>Ayarlarınız</strong> › <strong>Bağlı hesaplar</strong> bölümünden açın. Cep ya da WhatsApp numarası için <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altından açın.",
-      "<strong>Şununla paylaş</strong>’a ve ekibinizin adına basın.",
-      "Ekibin neler alacağını okuyun: önceki ve gelecekteki mesajlar, dosyalar ve kişiler ile yanıtlama hakkı. Önceki özel notlarınız, taslaklarınız ve onaylarınız sizde kalır.",
-      "Onaylamak için <strong>Şununla paylaş</strong>’a ve ekibinizin adına yeniden basın. <strong>İptal</strong>, kanalı kişisel tutar."
-    ],
-    "after": [
-      "Gmail için Nessie önce posta okuma ve gönderme iznini vermeniz için <strong>Google ile devam et</strong>’e basmanızı isteyebilir. Ekip kanalı bundan sonra Google bağlantınız üzerinden çalışır. Etiketleriniz, ajanlarla konuşmalarınız, Drive ve Takvim’iniz özel kalır.",
-      "Diğer e-posta adresleri için <strong>Ekip bağlantısı için parola</strong>’yı girin ve <strong>Doğrulama e-postalarını gönder</strong>’e basın. Nessie adrese bir ileti, adresten de bir ileti gönderir. İkisi de ulaştığında <strong>Teslimatı denetle</strong>’ye, ardından <strong>Şununla paylaş</strong> ve ekibinizin adına basın.",
-      "Bir posta kutusunu paylaşmak, o posta kutusundaki kişisel gelen işlemlerinizi kapatır.",
-      "Bir cep numarasını paylaşmak, SMS’lerini dış gönderenlerle ve asistanınızın onlara verdiği yanıtlarla paylaşır; sunduğu boş zamanlar da dahildir. Asistanınızla kendi konuşmalarınız özel kalır. Bundan sonra yanıtların ücretini ekip öder; bu nedenle önceden ödenmiş krediler ve numaraya yanıt veren bir ekip ajanı gerekir. Bunlardan biri eksikse pencere sizden bunları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında ayarlamanızı ister.",
-      "Ekibinizin o e-posta adresi için zaten bir kanalı varsa pencere bunun yerine <strong>Ekip kanalını aç</strong>’ı önerir; kendi kopyanız özel kalır.",
-      "Bir yanıt hâlâ gönderiliyorsa durumu güncellenene kadar bekleyin, ardından paylaşın."
+      "<strong>e-posta.</strong> On bir paylaşılan mailbox, check <strong>Incoming mail</strong>. Eğer it says <strong>Catching up</strong>, more mail olur queued. Kullanın <strong>Sync now</strong> if offered. İçiçinde <strong>Inbox monitor needs attention</strong>, choose someone ile geçerli mailbox erişim under <strong>Reads incoming mail as</strong> veya ask geçerli monitor içiçinde sign içinde again. Eğer bir paylaşılan Google connection needs reconnecting, ask person who paylaşılan it içiçinde reconnect their Google hesap. İçiçinde other paylaşılan mailboxes, use <strong>Açın mailbox ayarlar</strong> when offered.",
+      "<strong>Facebook ve Instagram.</strong> Kontrol edin <strong>Incoming mesajlar</strong>. Kullanın <strong>Deneyin again</strong> if provider could not olur reached veya kanal needs attention. Eğer it says <strong>Needs reconnecting</strong>, use <strong>Reconnect</strong>. Once it says <strong>Receiving mesajlar</strong>, use <strong>Import recent konuşmalar</strong> if siz need içiçinde bring içinde recent mesajlar.",
+      "<strong>WhatsApp.</strong> Eğer setup olur interrupted, open number ve select <strong>Finish setup</strong>. Eğer bir existing kanal says <strong>Needs reconnecting</strong>, select <strong>Reconnect</strong> ve choose same number içinde Meta içiçinde keep kanal’s history.",
+      "<strong>SMS.</strong> In <strong>yönetici</strong> › <strong>telefon numbers</strong>, open number ve check its <strong>ayrıntılar</strong>. Eğer messaging setup olur interrupted, use <strong>Continue setup</strong> when offered. Eğer provider hasn’t confirmed sonuç, use <strong>Kontrol edin durum</strong> before retrying. Eğer bir ekip metin fails for lack of prepaid credit, ekle credit içiçinde assigned ekip before trying again.",
+      "<strong>Website chat.</strong> Açın chat’s design sayfa ve check <strong>göster üzerinde sizin website</strong> under <strong>Put it üzerinde sizin website</strong>. Eğer it olur üzerinde ve visitors still cannot gör chat, use <strong>kopya code</strong> içiçinde check that site has embed for this chat. Açın published sayfa ve send bir test mesaj. Kontrol edin that it appears içinde <strong>Clients</strong> › <strong>Inbox</strong> under that chat’s hesap."
     ]
   }
 }

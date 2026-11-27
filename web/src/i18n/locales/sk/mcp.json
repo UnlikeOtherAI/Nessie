@@ -11,6 +11,23 @@
       "<strong>Prichádzajúce.</strong> Nessie je tiež server MCP <em>server</em>. Agent bežiaci inde — Claude Code alebo Codex na počítači vývojára — môže volať do vašich nástenok a dokumentov. Tento koncový bod je <code>POST /mcp</code>, mimo <code>/api</code> úmyselne, aby dva opačné významy nebolo dielu jedného segmentu cesty od seba."
     ]
   },
+  "connectService": {
+    "title": "Pripojte službu v Aplikáciách",
+    "steps": [
+      "Otvorte <strong>Aplikácie › Verejný obchod</strong> a vyhľadajte službu. Ak vám poskytovateľ, ktorému dôverujete, dodal vzdialenú adresu MCP, vyberte <strong>Pridať vlastnú aplikáciu</strong>, vložte URL HTTPS do poľa <strong>Adresa aplikácie</strong> a vyberte <strong>Pridať aplikáciu</strong>.",
+      "V zázname aplikácie vyberte <strong>Pripojiť pre seba</strong> a používajte ju vo vlastných konverzáciách. Ak aplikácia ponúka <strong>Pripojiť pre projekt alebo kanál</strong>, vyberte ju a nastavte pripojenie pre daný projekt alebo kanál.",
+      "Skontrolujte pripojenie a dokončite prihlásenie u poskytovateľa. Ak aplikácia požiada o kľúč, vyberte <strong>Pridať kľúč</strong> a zadajte ho do poľa <strong>Kľúč alebo token API</strong>. Nessie ho uloží zašifrovaný a znova ho nezobrazí.",
+      "Pri pripojení projektu alebo kanála pomocou <strong>Agenti s prístupom</strong> vyberte agentov, ktorí ho môžu používať."
+    ]
+  },
+  "reconnectService": {
+    "title": "Opravte alebo odpojte službu",
+    "items": [
+      "Ak bolo okno poskytovateľa zablokované, v dialógu pripojenia vyberte <strong>Otvoriť prihlásenie ↗</strong>. Prihláste sa účtom, ktorý ste chceli pripojiť.",
+      "Ak pripojenie oznámi <strong>Vyžaduje opätovné pripojenie</strong>, otvorte ho na stránke aplikácie a vyberte <strong>Znova pripojiť</strong>. Dokončite prihlásenie u poskytovateľa alebo na výzvu zadajte nový kľúč.",
+      "Ak chcete zastaviť budúce používanie účtu cez aplikáciu, otvorte pripojenie a vyberte <strong>Odpojiť</strong>."
+    ]
+  },
   "outbound": {
     "heading": "Pripojenie servera MCP k Nessie",
     "objects": {
@@ -20,7 +37,7 @@
         "<strong>Položka katalógu</strong> je definícia servera — jeho názov, jeho prenos, ako sa autentifikuje. Zapisuje sa raz a dá sa zdieľať.",
         "<strong>Inštancia</strong> je táto položka nainštalovaná v jednom rozsahu, s poverením, ktoré sa k nej dostane. Inštalácia tej istej položky pre dva rôzne tímy vytvorí dve inštancie."
       ],
-      "appStore": "Väčšina ľudí sa s žiadnym z nich priamo nestretáva. Vstupnými dverami v administrácii je obchod s aplikáciami na <code>/admin/apps</code>: prechádza ten istý katalóg so skrytými údajmi o pripojení a <code>Pripojiť</code> pri položke vytvorí inštanciu. Správcovia, ktorí chcú surové objekty, používajú <code>/api/mcp/catalog</code> a <code>/api/mcp/instances</code>.",
+      "appStore": "Otvorte <strong>Aplikácie</strong> a nájdite záznam či spravujte jeho pripojenia. Prevádzkovatelia môžu čítať základné záznamy a inštancie na <code>/api/mcp/catalog</code> a <code>/api/mcp/instances</code>.",
       "discovery": "Ak server ešte nie je v katalógu, <code>POST /api/mcp/discover</code> prijme URL a vráti, čo o sebe server hovorí, a <code>POST /api/mcp/library/import</code> stiahne položku z verejnej knižnice serverov. Pripojenie pri prvom spustení sa dá tiež vytvoriť priamo z URL cez <code>POST /api/apps/custom</code>."
     },
     "transports": {
@@ -65,77 +82,6 @@
         "<strong>Politické brány</strong> pochádzajú z pravidiel politiky na dvojici <code>tool</code>/<code>invoke</code>. Pravidlo, ktoré volanie povoľuje, môže niesť <code>requiresApproval</code>, a bez overeného schválenia vyhodnotenie vráti <code>APPROVAL_REQUIRED</code> namiesto spustenia. Pravidlá sa vyhodnocujú najprv zákazom a radia sa podľa rozsahu."
       ],
       "gap": "Ktorá obrazovka administrácie píše pravidlo politiky <code>requiresApproval</code> pre nástroj — dátový model aj presadzovanie sú na mieste, ale nedokázali sme potvrdiť obrazovku, ktorá takéto pravidlo zapisuje."
-    }
-  },
-  "inbound": {
-    "heading": "Pripojenie externého agenta k Nessie",
-    "intro": "Opačný smer. Nessie prevádzkuje vlastný server MCP na <code>POST /mcp</code>, cez streamovateľný HTTP, a je bezstavový: každé volanie nesie vlastné poverenie a rieši vlastného aktéra, takže neexistuje relácia, ktorou by sa klient pripojil k jednej replike. ChatGPT, Claude, Claude Code, Codex alebo agent na niekoho notebooku môžu pracovať s vašimi nástenkami, dokumentmi a zákazníkmi zvnútra toho nástroja, ktorý ta osoba už používa. Postup pre každú aplikáciu je v <connect>Pripojte ChatGPT, Claude a ďalšie aplikácie AI</connect>.",
-    "credential": {
-      "heading": "Čo je spárované poverenie v skutočnosti",
-      "intro": "Toto je časť, ktorú treba pochopiť správne, pretože zjavný model v hlave — API kľúč s pripojenými oprávneniami — je nesprávny.",
-      "notIdentity": "<strong>Spárované poverenie nikdy nie je identita.</strong> Pomenúva človeka a každé volanie nástroja beží ako tento človek, proti tým istým servisným funkciám, ktoré volajú HTTP trasy. Agent preto nemôže dosiahnuť nič, čo osoba, ktorá ho požičala, nemohla dosiahnuť kliknutím. Rozsahy dosah iba zužujú; neexistuje rozsah, ktorý by ho rozšíril.",
-      "liveness": "Živosť sa znova číta pri každom jednotlivom volaní, nikdy sa neberie z tokenu: odvolanie, platnosť, verzia tokenu používateľa, jeho členstvo v organizácii a jeho aktuálna rola. Degradácia, deaktivácia alebo „odhlás ma všade“ sa prejaví pri ďalšom volaní agenta, a nie až pri expirácii poverenia.",
-      "token": "Token je nepriehľadný, s predponou <code>nag1_</code> a uložený iba ako hash SHA-256. Pripojenie, ktoré sa obnovuje, trvá, kým je odvolané alebo kým nie je 90 dní používané; pripojenie, ktoré sa neobnovuje, trvá do konca prihlásenia schvaľovateľa. Na akejkoľvek trase okrem koncového bodu MCP sa odmieta konkrétnym <code>403</code> — predloženie inde nie je čiastočný úspech, ktorý by sa mal zopakovať, a to je to, čo bráni tomu, aby „požičal som agentovi svoje nástenky“ znamenalo „požičal som mu svoj účet“."
-    },
-    "connect": {
-      "heading": "Dva spôsoby pripojenia",
-      "browser": "Aplikácia, ktorá dokáže otvoriť prehliadač — ChatGPT, Claude, Claude Code, Codex — používa profil autorizácie MCP: OAuth 2.1 s PKCE (S256), dynamickú registráciu klienta na <code>POST /mcp/oauth/register</code>, obnovovacie tokeny a indikátory zdrojov. Aplikácia pošle osobu na <code>/settings/security</code>, ona vyberie, čo smie robiť a ktorých jej tímov sa to dotkne, a prehliadač sa vráti do aplikácie s kódom. Jej prístupový token platí hodinu a každý obnovovací token funguje iba raz; pripojenie trvá, kým ho zrušíte, alebo kým nie je 90 dní používané.",
-      "device": "Príkazový agent neovláda prehliadač a nemôže hostiť URL spätného volania, preto sa páruje cez autorizačný grant zariadenia (RFC 8628).",
-      "steps": [
-        "Agent volá <code>POST /mcp/auth/device</code> s <code>clientName</code> a <code>scopes</code>, ktoré chce. Dostane späť <code>device_code</code>, krátky <code>user_code</code>, <code>verification_uri</code> a <code>verification_uri_complete</code> s kódom už v dotaze, plus interval dotazovania <code>interval</code> a <code>expires_in</code>. Vypíše URI.",
-        "Osoba otvorí toto URI prihlásená na <code>/settings/security</code>. Vidí, ktorý agent sa pýta, za čí účet by pracoval, dokedy, a presne čo by mohol robiť — a vyberie <strong>Povoliť</strong> alebo <strong>Nepovoliť</strong>.",
-        "Agent dotazuje <code>POST /mcp/auth/token</code> s <code>deviceCode</code> a rešpektuje <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> a <code>access_denied</code>. Pri úspechu dostane <code>{ access_token, token_type, scope, expires_at }</code>. Agent, ktorý začal s <code>\"refresh\": true</code>, dostane aj <code>refresh_token</code> a <code>expires_in</code>, obnovuje sa na tej istej trase a pripojenie si ponecháva, kým ho používa."
-      ],
-      "humanStep": "Tak či tak tu je ľudský krok, pretože poverenie preberá oprávnenia osoby, takže sa osoba musí rozhodnúť, že ich požičia. Nič tu nevytvára prístup z ničoho. Pripájanie sa dá tiež vypnúť pre celú organizáciu na <code>/admin/security?tab=programs</code> a táto odpoveď sa kontroluje, keď niekto pripojenie povoľuje, nie keď agent pripojenie začína."
-    },
-    "discovery": {
-      "heading": "Objavovanie",
-      "chain": "Neoverené <code>POST /mcp</code> odpovedá <code>401</code> s hlavičkou <code>WWW-Authenticate</code>, ktorá ukazuje na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), ten pomenúva tento pôvod ako autorizačný server; jeho metadáta na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) pomenúvajú koncové body registrácie, autorizácie, tokenu a odvolania. Tento reťazec je všetko, čo klient potrebuje, keď má adresu. Aby agent našiel adresu z domény, prečíta <code>/.well-known/ai-catalog.json</code>, ktorý pomenúva Server Card na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Koncové body grantu zariadenia sú uvedené v dokumente chráneného zdroja pod <code>x-nessie-device-authorization</code>.",
-      "alias": "Nasadenie môže odpovedať aj na druhej, kratšej adrese: <code>https://nessie.works/mcp</code> v Nessie Cloud sa preposiela na API a klient, ktorý tadiaľto prišiel, dostane späť túto adresu ako zdroj, pričom prihlásenie zostáva na API. Presmerovanie by nestačilo, pretože klient odmieta metadáta pomenúvajúce inú adresu, ako tú, ktorú dostal. Prevádzkovateľ tieto pôvody uvádza v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
-    },
-    "scopes": {
-      "heading": "Rozsahy a nástroje",
-      "intro": "Tím pridajte v časti Nastavenia → Zabezpečenie → Nessie MCP. Všetky moje tímy zahŕňajú aj tie, ku ktorým sa pridáte neskôr. <code>nessie_team_list</code> zobrazí tímy a <code>nessie_team_target</code> vráti adresu a <code>teamId</code> vybraného tímu.",
-      "scopeHeader": "Rozsah",
-      "reachesHeader": "Dosiahne",
-      "rows": {
-        "boardsRead": "Projekty, nástenky a tikety, s ich komentármi, súbormi, štítkami, typmi a kontrolnými zoznamami",
-        "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko na nich. Tiket v Nessie môžete aj natrvalo odstrániť.",
-        "documentsRead": "Priestory znalostí, dokumenty a spreadsheety. Požiadajte o zoznam tabuliek projektu alebo o prečítanie rozsahu buniek v hárku.",
-        "documentsWrite": "Písanie a úprava týchto a žiadosť o zverejnenie jedného z nich",
-        "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
-        "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",
-        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
-        "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
-        "agentsRead": "Agenti, ktorých vidíte, ako je každý nastavený a ktorým podagentom každý odovzdáva prácu",
-        "agentsWrite": "Vytváranie agentov, úprava ich pokynov a úrovne modelu a priraďovanie podagentov. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
-        "calendarRead": "Kalendár vášho tímu podľa toho, čo každý človek ukazuje, kedy sú ľudia spolu voľní, a vaše vlastné pracovné hodiny a voľno",
-        "calendarWrite": "Vaše vlastné pracovné hodiny, voľno a to, čo váš tím vidí z vášho kalendára, a plánovanie stretnutia vo vašom kalendári, ktoré pozve jeho hostí. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
-      },
-      "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
-      "trackers": "Pre externé sledovače neexistuje samostatná rodina nástrojov. Nástenka je nástenka, či už jej úlohy vznikli v Nessie, alebo sa zrkadlia z Linear, Jira, GitHub alebo Trello, takže jedna sada nástrojov pokrýva obe a každá úloha hovorí, ktorá to je. Líši sa zápis: nástenka zrkadlená z zdroja iba na čítanie odmietne zápis slovami a povie agentovi, že tiket vlastní druhý systém a opakovanie nepomôže."
-    },
-    "publishing": {
-      "heading": "Zverejnenie dokumentu je schválenie, nikdy nie rozsah",
-      "rule": "Agenti navrhujú; zverejňuje osoba. Toto pravidlo sa pre vlastných agentov Nessie presadzuje odmietnutím aktéra-agenta bez výnimky — ale spárované poverenie sa rieši ako <em>osoba</em>, takže toto odmietnutie ho nemôže zachytiť. Brána musí byť inde.",
-      "approval": "Takže <code>nessie_doc_publish</code> nezverejňuje. Otvorí schválenie <code>knowledge.page.publish</code> — rovnaké, aké otvorí agent Nessie — a vráti <code>{ status: \"awaiting_approval\", approvalId }</code>. Dotazovanie vráti tú istú žiadosť namiesto toho, aby otvorilo druhú. Rozhodnutie sa robí tak, ako sa robí každé iné rozhodnutie o zverejnení v Nessie: osobou, o tomto dokumente, v momente, keď existuje.",
-      "noScope": "<strong>Úmyselne neexistuje žiadny rozsah zverejnenia.</strong> Kedysi existoval — zaškrtnutie pri párovaní, ktoré hovorilo, že tento agent môže zverejňovať — a bol zrušený. Raz a na devadesiat dní rozhodoval o otázke, ktorú produkt inde kladie pri každom dokumente, a rozhodoval ju skôr, než dokument existoval, takže osoba, ktorá to zaškrtla, nemohla vedieť, čo schvaľuje na zverejnenie. <code>nessie_doc_publish</code> vyžaduje <code>documents_write</code>, pretože žiadať nie je zadarmo — prečíta stránku a predloží rozhodnutie niekomu —, ale tento rozsah nedáva nič týkajúce sa zverejnenia.",
-      "identities": "Na žiadosti sa zaznamenávajú dve identity a rozdiel je nosný. <strong>Žiadateľom je poverenie</strong>, nikdy človek, za ktorého koná. <strong>Požadovaným schvaľovateľom je ten človek</strong> a iba on môže odpovedať. Ak by žiadosť pomenovala osobu ako žiadateľa, pravidlo, ktoré bráni tomu, aby niekto schválil vlastnú žiadosť, by vylúčilo jedinú osobu oprávnenú rozhodnúť."
-    },
-    "revoking": {
-      "heading": "Videť a odvolať to, čo je spárované",
-      "list": "Spárovaní agenti danej osoby sú uvedení na <code>/settings/security</code>, každý so štítkom a ovládačom odvolania. Vlastník alebo správca organizácie vidí každé poverenie v organizácii na <code>/admin/security?tab=programs</code> — ako sa každé volá, čo smie robiť, či je aktívne a čí účet si požičiava — a môže ktorékoľvek odvolať. Osobný zoznam zostáva iba pre vlastníka: zoznam aktívnych poverení je zoznam bodov opory, nie všeobecné čítanie.",
-      "audit": "Zápisy urobené cez poverenie sa pripisujú človeku, ktorý ho požičal, a v metadátach auditu nesú identifikátor poverenia, takže záznam dokáže rozlíšiť vlastnú úpravu osoby od tej, ktorú za ňu urobil jej agent."
-    },
-    "gaps": {
-      "heading": "Čo ešte nie je dostupné",
-      "intro": "Hovoríme to otvorene, pretože medzera medzi schopnosťami protokolu a schopnosťami daného servera je miesto, kde dokumentácia zvyčajne klame:",
-      "items": [
-        "Chat, kanály, behy a správa agentov nie sú cez MCP vystavené.",
-        "Program pripraví newsletter a osoba ho odošle: nič neodošle, nenaplánuje ani nevymaže kampaň, a samotný e-mail sa píše v dizajnéri.",
-        "Prepájanie a zlučovanie kontaktov, zmeny schémy CRM, importy a nastavenie kanálov zostávajú pri osobe v prehliadači.",
-        "Prepínač pripájania je nastavenie na úrovni organizácie. Prepísania na úrovni tímu a osobné prepísania dnes nemôže nastaviť tím ani osoba."
-      ]
     }
   },
   "officialConnectors": {
@@ -397,6 +343,77 @@
     "stripeApi": {
       "heading": "Stripe",
       "body": "V aplikáciách otvorte Stripe a pridajte obmedzený kľúč. Ak ho chcete vytvoriť v Stripe, otvorte <strong>Developers → API keys → Create secret key</strong>, vyberte <strong>Sharing with a third-party service</strong> a nastavte jeho oprávnenia. Každú zmenu vrátane vrátenia platby schvaľujete v Nessie. S produkčným kľúčom Nessie iba číta, preto na zmeny použite kľúč testovacieho prostredia."
+    }
+  },
+  "inbound": {
+    "heading": "Pripojenie externého agenta k Nessie",
+    "intro": "Opačný smer. Nessie prevádzkuje vlastný server MCP na <code>POST /mcp</code>, cez streamovateľný HTTP, a je bezstavový: každé volanie nesie vlastné poverenie a rieši vlastného aktéra, takže neexistuje relácia, ktorou by sa klient pripojil k jednej replike. ChatGPT, Claude, Claude Code, Codex alebo agent na niekoho notebooku môžu pracovať s vašimi nástenkami, dokumentmi a zákazníkmi zvnútra toho nástroja, ktorý ta osoba už používa. Postup pre každú aplikáciu je v <connect>Pripojte ChatGPT, Claude a ďalšie aplikácie AI</connect>.",
+    "credential": {
+      "heading": "Čo je spárované poverenie v skutočnosti",
+      "intro": "Toto je časť, ktorú treba pochopiť správne, pretože zjavný model v hlave — API kľúč s pripojenými oprávneniami — je nesprávny.",
+      "notIdentity": "<strong>Spárované poverenie nikdy nie je identita.</strong> Pomenúva človeka a každé volanie nástroja beží ako tento človek, proti tým istým servisným funkciám, ktoré volajú HTTP trasy. Agent preto nemôže dosiahnuť nič, čo osoba, ktorá ho požičala, nemohla dosiahnuť kliknutím. Rozsahy dosah iba zužujú; neexistuje rozsah, ktorý by ho rozšíril.",
+      "liveness": "Živosť sa znova číta pri každom jednotlivom volaní, nikdy sa neberie z tokenu: odvolanie, platnosť, verzia tokenu používateľa, jeho členstvo v organizácii a jeho aktuálna rola. Degradácia, deaktivácia alebo „odhlás ma všade“ sa prejaví pri ďalšom volaní agenta, a nie až pri expirácii poverenia.",
+      "token": "Token je nepriehľadný, s predponou <code>nag1_</code> a uložený iba ako hash SHA-256. Pripojenie, ktoré sa obnovuje, trvá, kým je odvolané alebo kým nie je 90 dní používané; pripojenie, ktoré sa neobnovuje, trvá do konca prihlásenia schvaľovateľa. Na akejkoľvek trase okrem koncového bodu MCP sa odmieta konkrétnym <code>403</code> — predloženie inde nie je čiastočný úspech, ktorý by sa mal zopakovať, a to je to, čo bráni tomu, aby „požičal som agentovi svoje nástenky“ znamenalo „požičal som mu svoj účet“."
+    },
+    "connect": {
+      "heading": "Dva spôsoby pripojenia",
+      "browser": "Aplikácia, ktorá dokáže otvoriť prehliadač — ChatGPT, Claude, Claude Code, Codex — používa profil autorizácie MCP: OAuth 2.1 s PKCE (S256), dynamickú registráciu klienta na <code>POST /mcp/oauth/register</code>, obnovovacie tokeny a indikátory zdrojov. Aplikácia pošle osobu na <code>/settings/security</code>, ona vyberie, čo smie robiť a ktorých jej tímov sa to dotkne, a prehliadač sa vráti do aplikácie s kódom. Jej prístupový token platí hodinu a každý obnovovací token funguje iba raz; pripojenie trvá, kým ho zrušíte, alebo kým nie je 90 dní používané.",
+      "device": "Príkazový agent neovláda prehliadač a nemôže hostiť URL spätného volania, preto sa páruje cez autorizačný grant zariadenia (RFC 8628).",
+      "steps": [
+        "Agent volá <code>POST /mcp/auth/device</code> s <code>clientName</code> a <code>scopes</code>, ktoré chce. Dostane späť <code>device_code</code>, krátky <code>user_code</code>, <code>verification_uri</code> a <code>verification_uri_complete</code> s kódom už v dotaze, plus interval dotazovania <code>interval</code> a <code>expires_in</code>. Vypíše URI.",
+        "Osoba otvorí toto URI prihlásená na <code>/settings/security</code>. Vidí, ktorý agent sa pýta, za čí účet by pracoval, dokedy, a presne čo by mohol robiť — a vyberie <strong>Povoliť</strong> alebo <strong>Nepovoliť</strong>.",
+        "Agent dotazuje <code>POST /mcp/auth/token</code> s <code>deviceCode</code> a rešpektuje <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> a <code>access_denied</code>. Pri úspechu dostane <code>{ access_token, token_type, scope, expires_at }</code>. Agent, ktorý začal s <code>\"refresh\": true</code>, dostane aj <code>refresh_token</code> a <code>expires_in</code>, obnovuje sa na tej istej trase a pripojenie si ponecháva, kým ho používa."
+      ],
+      "humanStep": "Tak či tak tu je ľudský krok, pretože poverenie preberá oprávnenia osoby, takže sa osoba musí rozhodnúť, že ich požičia. Nič tu nevytvára prístup z ničoho. Pripájanie sa dá tiež vypnúť pre celú organizáciu na <code>/admin/security?tab=programs</code> a táto odpoveď sa kontroluje, keď niekto pripojenie povoľuje, nie keď agent pripojenie začína."
+    },
+    "discovery": {
+      "heading": "Objavovanie",
+      "chain": "Neoverené <code>POST /mcp</code> odpovedá <code>401</code> s hlavičkou <code>WWW-Authenticate</code>, ktorá ukazuje na <code>/.well-known/oauth-protected-resource</code> (RFC 9728), ten pomenúva tento pôvod ako autorizačný server; jeho metadáta na <code>/.well-known/oauth-authorization-server</code> (RFC 8414) pomenúvajú koncové body registrácie, autorizácie, tokenu a odvolania. Tento reťazec je všetko, čo klient potrebuje, keď má adresu. Aby agent našiel adresu z domény, prečíta <code>/.well-known/ai-catalog.json</code>, ktorý pomenúva Server Card na <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Koncové body grantu zariadenia sú uvedené v dokumente chráneného zdroja pod <code>x-nessie-device-authorization</code>.",
+      "alias": "Nasadenie môže odpovedať aj na druhej, kratšej adrese: <code>https://nessie.works/mcp</code> v Nessie Cloud sa preposiela na API a klient, ktorý tadiaľto prišiel, dostane späť túto adresu ako zdroj, pričom prihlásenie zostáva na API. Presmerovanie by nestačilo, pretože klient odmieta metadáta pomenúvajúce inú adresu, ako tú, ktorú dostal. Prevádzkovateľ tieto pôvody uvádza v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Rozsahy a nástroje",
+      "intro": "Pomocou <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> skontrolujte prístup programu a pridajte aktuálny tím. <strong>Všetky moje tímy</strong> zahŕňa aj tímy, ku ktorým sa pridáte neskôr. Pomocou <code>nessie_team_list</code> zobrazte pripojené tímy a pomocou <code>nessie_team_target</code> vyhľadajte tím.",
+      "scopeHeader": "Rozsah",
+      "reachesHeader": "Dosiahne",
+      "rows": {
+        "boardsRead": "Projekty, nástenky a tikety, s ich komentármi, súbormi, štítkami, typmi a kontrolnými zoznamami",
+        "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko na nich. Tiket v Nessie môžete aj natrvalo odstrániť.",
+        "documentsRead": "Priestory znalostí, dokumenty a spreadsheety. Požiadajte o zoznam tabuliek projektu alebo o prečítanie rozsahu buniek v hárku.",
+        "documentsWrite": "Písanie a úprava týchto a žiadosť o zverejnenie jedného z nich",
+        "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
+        "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",
+        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "agentsRead": "Agenti, ktorých vidíte, ako je každý nastavený a ktorým podagentom každý odovzdáva prácu",
+        "agentsWrite": "Vytváranie agentov, úprava ich pokynov a úrovne modelu a priraďovanie podagentov. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "calendarRead": "Kalendár vášho tímu podľa toho, čo každý človek ukazuje, kedy sú ľudia spolu voľní, a vaše vlastné pracovné hodiny a voľno",
+        "calendarWrite": "Vaše vlastné pracovné hodiny, voľno a to, čo váš tím vidí z vášho kalendára, a plánovanie stretnutia vo vašom kalendári, ktoré pozve jeho hostí. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
+      },
+      "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
+      "trackers": "Pre externé sledovače neexistuje samostatná rodina nástrojov. Nástenka je nástenka, či už jej úlohy vznikli v Nessie, alebo sa zrkadlia z Linear, Jira, GitHub alebo Trello, takže jedna sada nástrojov pokrýva obe a každá úloha hovorí, ktorá to je. Líši sa zápis: nástenka zrkadlená z zdroja iba na čítanie odmietne zápis slovami a povie agentovi, že tiket vlastní druhý systém a opakovanie nepomôže."
+    },
+    "publishing": {
+      "heading": "Zverejnenie dokumentu je schválenie, nikdy nie rozsah",
+      "rule": "Agenti navrhujú; zverejňuje osoba. Toto pravidlo sa pre vlastných agentov Nessie presadzuje odmietnutím aktéra-agenta bez výnimky — ale spárované poverenie sa rieši ako <em>osoba</em>, takže toto odmietnutie ho nemôže zachytiť. Brána musí byť inde.",
+      "approval": "Takže <code>nessie_doc_publish</code> nezverejňuje. Otvorí schválenie <code>knowledge.page.publish</code> — rovnaké, aké otvorí agent Nessie — a vráti <code>{ status: \"awaiting_approval\", approvalId }</code>. Dotazovanie vráti tú istú žiadosť namiesto toho, aby otvorilo druhú. Rozhodnutie sa robí tak, ako sa robí každé iné rozhodnutie o zverejnení v Nessie: osobou, o tomto dokumente, v momente, keď existuje.",
+      "noScope": "<strong>Úmyselne neexistuje žiadny rozsah zverejnenia.</strong> Kedysi existoval — zaškrtnutie pri párovaní, ktoré hovorilo, že tento agent môže zverejňovať — a bol zrušený. Raz a na devadesiat dní rozhodoval o otázke, ktorú produkt inde kladie pri každom dokumente, a rozhodoval ju skôr, než dokument existoval, takže osoba, ktorá to zaškrtla, nemohla vedieť, čo schvaľuje na zverejnenie. <code>nessie_doc_publish</code> vyžaduje <code>documents_write</code>, pretože žiadať nie je zadarmo — prečíta stránku a predloží rozhodnutie niekomu —, ale tento rozsah nedáva nič týkajúce sa zverejnenia.",
+      "identities": "Na žiadosti sa zaznamenávajú dve identity a rozdiel je nosný. <strong>Žiadateľom je poverenie</strong>, nikdy človek, za ktorého koná. <strong>Požadovaným schvaľovateľom je ten človek</strong> a iba on môže odpovedať. Ak by žiadosť pomenovala osobu ako žiadateľa, pravidlo, ktoré bráni tomu, aby niekto schválil vlastnú žiadosť, by vylúčilo jedinú osobu oprávnenú rozhodnúť."
+    },
+    "revoking": {
+      "heading": "Videť a odvolať to, čo je spárované",
+      "list": "Otvorte <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> a zobrazte či odvolajte vlastné pripojenia. Vlastníci a správcovia organizácie môžu zobrazovať a odvolávať pripojenia organizácie v časti <strong>Správa › Zabezpečenie › Nessie MCP</strong>.",
+      "audit": "Zápisy urobené cez poverenie sa pripisujú človeku, ktorý ho požičal, a v metadátach auditu nesú identifikátor poverenia, takže záznam dokáže rozlíšiť vlastnú úpravu osoby od tej, ktorú za ňu urobil jej agent."
+    },
+    "gaps": {
+      "heading": "Čo ešte nie je dostupné",
+      "intro": "Hovoríme to otvorene, pretože medzera medzi schopnosťami protokolu a schopnosťami daného servera je miesto, kde dokumentácia zvyčajne klame:",
+      "items": [
+        "Na spravovanie kanálov a ich nastavení použite samotnú Nessie.",
+        "Program pripraví newsletter a osoba ho odošle: nič neodošle, nenaplánuje ani nevymaže kampaň, a samotný e-mail sa píše v dizajnéri.",
+        "Prepájanie a zlučovanie kontaktov, zmeny schémy CRM, importy a nastavenie kanálov zostávajú pri osobe v prehliadači.",
+        "Prepínač pripájania je nastavenie na úrovni organizácie. Prepísania na úrovni tímu a osobné prepísania dnes nemôže nastaviť tím ani osoba."
+      ]
     }
   }
 }

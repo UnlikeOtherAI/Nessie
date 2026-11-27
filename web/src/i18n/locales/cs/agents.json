@@ -18,7 +18,7 @@
   },
   "access": {
     "title": "Jen přístup, který mu udělíte",
-    "text": "Agent nemá ve výchozím nastavení přístup k ničemu kromě vlastních nástrojů Nessie. Zapnete mu aplikace, které smí používat, přístup k prohlížeči týmu, počítače, na kterých může pracovat, i případnou e-mailovou adresu. Každá volba se uloží hned po kliknutí a funkce <strong>Zkontrolovat přístup</strong> srozumitelně vysvětlí, kam se agent dostane a proč.",
+    "text": "Agent má ve výchozím nastavení přístup jen k vlastním nástrojům Nessie. Zapínáte aplikace, které smí používat, zda smí používat týmový prohlížeč, na kterých počítačích může pracovat a zda má e-mailovou adresu. Každý přepínač se uloží po stisknutí. Systémoví administrátoři UnlikeOtherAI mohou pomocí <strong>Ověřit přístup</strong> zjistit, kam agent dosáhne a proč.",
     "figureAlt": "Karta Přístup agenta, otevřená z karty Pokročilé, s přepínačem pro každý nástroj a aplikaci",
     "link": "Podívejte se, jak <guide>vybrat povolené nástroje</guide> a nastavit <browsers>agenty s prohlížečem</browsers>."
   },

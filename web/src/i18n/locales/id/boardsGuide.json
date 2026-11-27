@@ -65,7 +65,8 @@
       "<strong>Hapus semua tiket</strong> menghapus papan beserta semua tiketnya, termasuk komentar, setelah konfirmasi kedua. Isu di GitHub, Jira, Linear, atau Trello tidak tersentuh."
     ],
     "after": [
-      "Sebuah proyek selalu memiliki setidaknya satu papan. Ketika Anda menghapus papan default, Anda sekaligus memilih papan default yang baru."
+      "Ketiga pilihan berlaku untuk seluruh board, termasuk tiket yang diarsipkan dan tiket yang disembunyikan filter. Proyek mempertahankan setidaknya satu board aktif. Saat mengarsipkan atau menghapus board default, pilih penggantinya. Jika menghapus board default dengan memindahkan tiketnya, tujuan menjadi default.",
+      "Untuk memindahkan pekerjaan keluar dari board yang diarsipkan nanti, buka <strong>Pengaturan</strong> proyek → <strong>Board</strong> → <strong>Board yang diarsipkan</strong> lalu buka pengaturannya. Sumber yang dipindahkan tetap dijeda."
     ]
   },
   "views": {

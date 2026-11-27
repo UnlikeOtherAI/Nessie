@@ -1,5 +1,5 @@
 {
-  "intro": "Setările dvs. cuprind ce este doar al dvs.: cum apăreți, ce vede echipa din calendarul dvs., conturile conectate și cheile salvate. Nimeni altcineva nu le poate schimba în locul dvs.",
+  "intro": "Deschideți Setările dvs. pentru a vă schimba profilul, aranjați aplicația și alegeți cum vă anunță Nessie.",
   "sections": {
     "where": {
       "title": "Unde le găsiți",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — cum apăreți.",
         "<strong>Conturi conectate</strong> → <strong>E-mail</strong> — conturile dvs. de e-mail și calendar și ce vede echipa din calendarul dvs.",
-        "<strong>Notificări</strong> — ce ajunge la clopoțelul și la dispozitivele dvs.",
+        "<strong>Aspect</strong> — culori, navigare, dimensiunea textului și alte setări de afișare.",
+        "<strong>Notificări</strong> — ce notificări sunt livrate și când.",
         "<strong>Securitate</strong> → <strong>Chei de acces</strong> — chei și date de conectare salvate pentru integrări."
+      ]
+    },
+    "appearance": {
+      "title": "Schimbați cum arată Nessie",
+      "items": [
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Colours</strong> pentru a alege o <strong>Theme</strong> pentru contul dvs.",
+        "Sub <strong>Styles</strong>, alegeți <strong>Mărimea textului</strong> sau <strong>Stilul de navigare</strong>. <strong>Classic</strong> listează conversațiile unui agent lângă chat. <strong>Tree</strong> le listează sub agentul din meniul din stânga și deschide documentele ca arbore.",
+        "Acolo unde aplicația o acceptă, schimbați pictograma <strong>App</strong> sub <strong>Styles</strong>."
+      ],
+      "after": [
+        "<strong>Portrete agent </strong> arată setările pentru portrete ale echipei. Proprietarii și administratorii organizației le pot schimba pentru echipă."
+      ]
+    },
+    "navigation": {
+      "title": "Reordonați navigarea și adăugați comenzi rapide pentru proiect",
+      "steps": [
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Aspect</strong> → <strong>Secțiuni</strong>.",
+        "Trageți o secțiune pentru a o muta sau utilizați comenzile de mutare în sus și în jos.",
+        "Apăsați <strong>Add project</strong>, alegeți un proiect și apăsați <strong>Add shortcut</strong> pentru a-l pune în navigare. Utilizați comanda de eliminare de lângă comanda rapidă atunci când nu mai aveți nevoie de ea."
+      ],
+      "after": [
+        "Comanda și comenzile rapide sunt salvate pentru această echipă și vă urmăresc pe toate dispozitivele."
+      ]
+    },
+    "notifications": {
+      "title": "Alegeți ce notificări vă ajung",
+      "text": [
+        "Deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong>. Aceleași controale sunt pe <strong>Profile</strong>. Modificările se salvează pe măsură ce le faci."
+      ],
+      "items": [
+        "Sub <strong>Push</strong>, utilizați <strong>Push activat</strong> pentru a controla livrarea. Sub <strong>Anunțați-mă despre</strong>, alegeți tipurile pe care le doriți, cum ar fi <strong>Mesaje de canal</strong> sau <strong>Mențiuni</strong>. Dezactivați <strong>Afișați textul mesajului</strong> pentru a împiedica textul mesajului din notificările push.",
+        "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program.",
+        "Pentru o pauză pe dispozitivele dvs. Nessie, utilizați <strong>Modul focalizare</strong> → <strong>Întrerupeți distracția </strong>. Întrerupe notificările push, insignele aplicației și accentul necitit până când îl dezactivați.",
+        "Într-un browser acceptat, activați <strong>Notificări pentru browser</strong> și permiteți notificări atunci când browserul vă solicită. Dacă le-ați blocat anterior, modificați permisiunea din setările browserului."
+      ]
+    },
+    "muteConversation": {
+      "title": "Dezactivați sau dezactivați sunetul unei conversații",
+      "steps": [
+        "Deschideți conversația și accesați <strong>Detalii</strong> → <strong>Notificări</strong>.",
+        "Activați <strong>Suprimați această conversație</strong>.",
+        "Pentru a o anula, reveniți la setările conversației sau deschideți <strong>Setările dvs.</strong> → <strong>Notificări</strong> → <strong>Conversații dezactivate</strong> și apăsați <strong>Unmute</strong> lângă el."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "La <strong>Conturi conectate</strong> → <strong>E-mail</strong>, <strong>Ce vede echipa din calendarul dvs.</strong> stabilește cât din calendarul conectat pot vedea colegii. Se salvează când apăsați și se aplică tuturor echipelor organizației."
       ],
       "items": [
-        "<strong>Tot</strong> — titlul, ora și locul fiecărui eveniment. Evenimentele marcate ca private apar doar ca ocupat.",
+        "<strong>Titluri, locuri și invitați</strong> — detalii despre eveniment, inclusiv invitați.",
+        "<strong>Titluri și locuri</strong> — detalii despre eveniment fără lista de invitați. Evenimentele pe care le-ați marcat ca emisiuni private doar ca ocupate.",
         "<strong>Doar ocupat</strong> — când sunteți ocupat, fără nimic despre ce este. Toată lumea pornește de aici.",
         "<strong>Nimic</strong> — nimic din calendarul dvs."
       ],

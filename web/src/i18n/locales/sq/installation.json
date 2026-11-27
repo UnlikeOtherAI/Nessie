@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "Çfarë ju duhet para se të filloni",
-    "intro": "Ky udhëzues është për klientët e ndërmarrjeve që vendosin platformën Nessie në infrastrukturën e organizatës së tyre. Që agjentët të punojnë në kompjuterin tuaj, <computers>instaloni Nessie Computer</computers> dhe lidheni me ekipin tuaj. Vendosjet për ndërmarrje kanë nevojë për shërbimet e mëposhtme. Për të konfiguruar një vendosje me mbështetjen tonë, shkruani te <email/>.",
+    "heading": "Hostoni platformën në infrastrukturë ndërmarrjeje",
+    "intro": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e organizatës së tyre. Për ndihmë me vendosjen, shkruani te <email/>. Për t’i lejuar agjentët të punojnë në makinën tuaj, <computers>instaloni Nessie Computer</computers> dhe lidheni me ekipin tuaj.",
     "items": [
       "<strong>PostgreSQL me <code>pgvector</code>.</strong> Është i domosdoshëm dhe nuk zëvendësohet — migrimet ekzekutojnë <code>CREATE EXTENSION vector</code> dhe krijojnë kolona <code>vector(1024)</code>. Prodhimi përdor <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 dhe pnpm.</strong> Çdo Dockerfile në <code>infrastructure/docker/</code> ndërtohet mbi <code>node:22-slim</code>, dhe depoja përcakton versionin e menaxherit të paketave në <code>package.json</code> në rrënjë (<code>pnpm@10.22.0</code>).",
@@ -92,14 +92,15 @@
     "accounting": "Llogaritja e shpenzimeve të Nessie — regjistri i tokenëve për organizatë dhe kufiri i buxhetit — nuk ndikohet nga endpoint-i i zgjedhur dhe funksionon njësoj me ose pa atribuim të nënshkruar për çdo thirrje."
   },
   "signIn": {
-    "mobileLaunch": "Kur hap Nessie në telefon ose tablet, gjatë nisjes së aplikacionit shfaqet një ilustrim me shirita.",
+    "mobileLaunch": "Kur hap Nessie në telefon ose tablet, gjatë nisjes së aplikacionit shfaqet një ilustrim me shirita. Në iPhone, seanca juaj rikthehet automatikisht kur hapni kanalet. Nëse duhet të hyni përsëri, aplikacioni hap ekranin e hyrjes. Të gjitha skedat përdorin të njëjtën seancë hyrjeje. Zgjidhni ekipin në krye për ta ndryshuar në të gjithë aplikacionin. Kur ndryshoni temën ose mënyrën e përqendrimit në një pajisje, ndryshimi shfaqet edhe në pajisjet e tjera ku keni hyrë në llogari.",
     "heading": "Hyrja",
-    "intro": "Nessie autentikon njerëzit përmes UnlikeOtherAI, që menaxhon edhe strukturën e organizatave dhe ekipeve. Faqja e hyrjes në admin shfaq një buton të vetëm «Login / Register». Nëse Nessie ju kërkon të hyni kur hapni aplikacionin në telefon, përdorni llogarinë që keni tashmë.",
+    "intro": "Në telefon ose tabletë, përdorni të njëjtën llogari UnlikeOtherAI që përdorni me Nessie Cloud në shfletues.",
     "flow": "Integrimi përdor një proces config-JWT dhe jo OIDC standard: API-ja shërben një dokument konfigurimi të nënshkruar me RS256 në <code>GET /api/auth/sso/config</code> dhe JWKS përkatës në <code>GET /.well-known/jwks.json</code>, të dy në hostin e API-së. Konfigurimi bëhet një herë: krijoni një çift çelësash RSA-2048 dhe caktoni <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> dhe <code>UOA_CONTACT_EMAIL</code>; klikoni butonin një herë për të krijuar kërkesën e integrimit; kërkoni miratimin e saj, i cili dërgon një lidhje njëpërdorimëshe me sekretin e klientit në adresën e kontaktit; caktoni <code>UOA_CLIENT_SECRET</code> dhe rinisni API-në. <code>kid</code> duhet të jetë unik për çdo domain.",
     "iphoneDuo": "Në iPhone Duo, hape dhe rrotulloje telefonin për ta përdorur Nessie në orientim vertikal ose horizontal. Ekrani i jashtëm mbetet në orientim vertikal. Në të dy ekranet, të gjitha seksionet e disponueshme shfaqen në shiritin anësor.",
     "switchHeading": "Ndërrimi i ekipit",
     "switchSteps": "Zgjidhni ikonën e ekipit në Nessie, pastaj zgjidhni një ekip nga lista. Kur ndërroni ekip, Nessie përdor sesionin aktual. Nëse ekipi kërkon hyrje të re, Nessie hap faqen e hyrjes. Një shenjë kontrolli tregon ekipin tuaj aktual.",
-    "switchRecovery": "Prisni derisa të zhduket shiriti i përparimit përpara se të hyni ose të provoni përsëri. Nëse shfaqet një gabim lidhjeje, prisni dhe provoni ta hapni sërish ekipin. Hyni sërish vetëm kur Nessie jua kërkon. Nëse ekipi nuk është i disponueshëm, kërkojini administratorit të organizatës të kontrollojë qasjen tuaj."
+    "switchRecovery": "Prisni derisa të zhduket shiriti i përparimit përpara se të hyni ose të provoni përsëri. Nëse shfaqet një gabim lidhjeje, prisni dhe provoni ta hapni sërish ekipin. Hyni sërish vetëm kur Nessie jua kërkon. Nëse ekipi nuk është i disponueshëm, kërkojini administratorit të organizatës të kontrollojë qasjen tuaj.",
+    "enterpriseHeading": "Konfiguroni hyrjen e vetme të UnlikeOtherAI"
   },
   "domain": {
     "heading": "Vendosja pas një domain-i me TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "Përmirësimi",
     "steps": "Përmirësimi kryen <code>prisma migrate deploy</code> mbi bazën ekzistuese, pastaj të dhënat fillestare dhe më pas <code>reconcile</code>. Janë të njëjtat tre komanda si në vendosjen e parë.",
-    "appUpdate": "Në aplikacionin Nessie, hapni menynë e avatarit tuaj → Përditëso për të rihapur një përditësim të disponueshëm, edhe pasi të keni zgjedhur Jo tani.",
+    "appUpdate": "Në aplikacionin Nessie, hapni menynë e avatarit tuaj → Përditëso për të rihapur një përditësim të disponueshëm, edhe pasi të keni zgjedhur Jo tani. Pas përditësimit, mbeteni të identifikuar në të njëjtën llogari.",
     "tested": "Rruga testohet siç e ndjek një vendosje ekzistuese, jo mbi një bazë të re: CI rikthen një snapshot njëzet migrime prapa, e migron në versionin aktual, vërteton skemën dhe kryen një kontroll bazë mbi tabelat kryesore. Çdo version brenda asaj dritareje është një burim i provuar për përmirësim. Dosjet e migrimeve janë të pandryshueshme pas commit-it dhe lint e ndalon ndërtimin nëse njëra riemërtohet, rinumërohet, fshihet ose ndryshohet, sepse secila prej tyre prish <code>migrate deploy</code> për një bazë që e ka regjistruar tashmë rreshtin e vjetër.",
     "parked": "<strong>Një migrim i dështuar bllokon çdo vendosje pas tij.</strong> <code>migrate deploy</code> ndalet te dështimi i parë dhe refuzon çdo migrim të mëvonshëm me <code>P3009</code>, ndaj instalimi mbetet në versionin e vjetër derisa dikush ta zgjidhë manualisht. Vetë prodhimi i projektit kaloi një ditë duke refuzuar çdo vendosje në këtë mënyrë. Për ta zgjidhur, së pari konfirmoni që migrimi i dështuar është kthyer realisht mbrapsht — asnjë objekt që krijon nuk duhet të ekzistojë dhe çdo gjë që ndryshon duhet të jetë në gjendjen fillestare — dhe vetëm atëherë shënojeni si të kthyer mbrapsht. Një migrim i zbatuar pjesërisht nuk mund të trajtohet kështu.",
     "backupGap": "Rezervimi dhe rikthimi për vendosjen Compose të vetë-hostuar nuk dokumentohen në depo, ndaj kjo faqe nuk përshkruan një procedurë."
@@ -136,5 +137,25 @@
     "cloud": "Për një cloud të menaxhuar depoja përmban një pemë Terraform në <code>infrastructure/terraform/</code> për Google Cloud: API-ja si shërbim Cloud Run me të paktën një instancë — ajo mban një klient të përhershëm Postgres <code>LISTEN</code> dhe kryen mirëmbajtje, ndaj ulja në zero ndalon dërgimin në kohë reale — worker si grup worker-ësh Cloud Run, sepse nuk hap port dhe një Service nuk do të bëhej gati, një punë migrimi që kontrollon çdo vendosje, Cloud SQL për PostgreSQL 17 dhe një bucket GCS përmes backend-it të pajtueshëm me S3.",
     "unwalked": "<strong>Kjo rrugë është shkruar, por nuk është provuar.</strong> Depoja e thotë qartë, si edhe kjo faqe: nuk ekziston një projekt Google Cloud për të, asgjë në pemë nuk është planifikuar apo zbatuar në një projekt real, ngarkimi me shumë pjesë në GCS nuk është testuar me një bucket real, lloji i burimit worker-pool nuk është vërtetuar dhe numri i proxy-ve të besuara është një vlerë provizore që duhet matur. Admin dhe faqja publike nuk janë modeluar fare aty. Trajtojeni si pikënisje që duhet ta verifikoni, jo si vendosje të mbështetur.",
     "dataPage": "Ku ndodhen të dhënat e një vendosjeje, çfarë ruan softueri dhe çfarë nuk ruan me qëllim, shpjegohet në një faqe tjetër: <eu>Prodhuar në BE dhe ku ndodhen të dhënat tuaja</eu>."
+  },
+  "hosted": {
+    "title": "Filloni me Nessie Cloud",
+    "text": [
+      "Përdorni Nessie Cloud në shfletuesin tuaj. Nëse dikush ju ka ftuar në një ekip ekzistues, nisni me ftesën e tij."
+    ],
+    "steps": [
+      "Zgjidhni <signIn><strong>Hyr</strong></signIn> në sajtin Nessie ose hapni ftesën tuaj.",
+      "Hyni përmes UnlikeOtherAI. Nëse jeni ftuar, përdorni llogarinë që përputhet me ftesën.",
+      "Hapni ekipin ku dëshironi të punoni. Përdorni ikonën e ekipit për të kontrolluar cili ekip është zgjedhur."
+    ],
+    "after": [
+      "Për të nisur një organizatë të veçantë nga brenda Nessie, hapni menynë e ekipit dhe zgjidhni <strong>Shto një ekip ose familje</strong>. Zgjidhni <strong>Organizatë e re</strong>, plotësoni hollësitë dhe zgjidhni <strong>Krijo organizatë</strong>. <people>Udhëzuesi i personave</people> shpjegon si të ftoni anëtarët e ekipit."
+    ]
+  },
+  "hostedRecovery": {
+    "title": "Gjeni ekipin ku jeni ftuar",
+    "text": [
+      "Nëse nuk e shihni ekipin pas hyrjes, kontrolloni që përdorët llogarinë e ftuar dhe hapeni përsëri ftesën origjinale. Nëse ende nuk mund të hyni, kërkojini personit që ju ftoi të kontrollojë adresën dhe qasjen tuaj në ekip."
+    ]
   }
 }

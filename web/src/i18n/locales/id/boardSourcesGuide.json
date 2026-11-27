@@ -59,7 +59,16 @@
   "linear": {
     "title": "Tim Linear di beberapa papan",
     "text": [
-      "Koneksi Linear dapat mengimpor seluruh tim atau proyek Linear tertentu, dan mengirim setiap proyek ke papannya sendiri, di proyek ini atau proyek lain. Hanya orang yang menghubungkan akun Linear yang dapat mengatur ini. Di papan-papan tersebut, Linear mengelola kolomnya: nama, urutan, dan status baru mengikuti Linear, dan pemindahan menggunakan status Linear yang tepat."
+      "Jika Anda telah menghubungkan akun Linear, buka <strong>Sumber terhubung</strong>, pilih sumber Linear yang tersimpan, lalu cari <strong>Board Linear</strong>. Penyiapan menggunakan akun yang sudah terhubung."
+    ],
+    "steps": [
+      "Di bagian <strong>Yang akan diimpor</strong>, pilih <strong>Seluruh tim Linear</strong> atau <strong>Proyek Linear yang dipilih</strong>. Untuk proyek yang dipilih, centang proyek Linear yang ingin Anda impor.",
+      "Pilih proyek Nessie dan sebuah board untuk setiap rute. Pilih board yang sudah ada dan memenuhi syarat atau <strong>Buat board terpisah</strong>.",
+      "Tetapkan tujuan untuk <strong>Umum</strong> dan <strong>Semua</strong>. Untuk impor seluruh tim, <strong>Umum</strong> menampung isu tanpa rute proyek aktif. <strong>Semua</strong> menampilkan isu yang dapat diakses pembaca di seluruh board yang dirutekan.",
+      "Pilih <strong>Buat board Linear</strong>. Saat Anda kembali ke penyiapan ini, perubahan pada rute tersimpan akan disimpan saat Anda membuatnya."
+    ],
+    "after": [
+      "Linear mengatur nama dan urutan kolom. Untuk memindahkan tiket, seret tiket tersebut atau gunakan bidang <strong>Kolom</strong>. Pilih status saat ini dari alur kerja Linear pada tiket tersebut."
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "Anda juga dapat mengatur aturannya sendiri: <strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Pemicu baru</strong>. Pilih agen, <strong>Peristiwa</strong>, lalu <strong>Isu GitHub baru</strong>.",
       "Hanya isu yang dibuat setelah aturan dipasang yang memenuhi syarat. Mengimpor isu lama, komentar, suntingan, dan pengiriman webhook yang berulang tidak memulai triase lain. Setiap isu yang masuk mendapat percakapannya sendiri di saluran yang dipilih.",
       "Agen dapat membandingkan tiket proyek dan mengubah label, prioritas, komentar, serta status tertutup dari isu yang masuk. Label, komentar, dan penutupan ditulis kembali ke GitHub. Prioritas tetap berada di Nessie. Triase tidak memberi agen akses ke komputer atau memulai pekerjaan implementasi."
+    ]
+  },
+  "githubWorkflow": {
+    "title": "Pindahkan isu GitHub melalui board repositori",
+    "text": [
+      "Board yang didedikasikan untuk satu repositori GitHub dimulai dengan <strong>Terbuka</strong>, <strong>Sedang dikerjakan</strong>, dan <strong>Tertutup</strong>. Jika board sudah berisi tiket lokal atau sumber lain, tata letaknya dipertahankan."
+    ],
+    "items": [
+      "Pindahkan isu ke <strong>Sedang dikerjakan</strong> untuk menambahkan label <code>in-progress</code> di GitHub.",
+      "Pindahkan ke <strong>Terbuka</strong> untuk menghapus label dan membuka kembali isu jika sebelumnya ditutup.",
+      "Pindahkan ke <strong>Tertutup</strong> untuk menghapus label dan menutup isu di GitHub."
+    ],
+    "after": [
+      "Pemindahan ini memerlukan <strong>Baca & tulis</strong>. Saat seseorang menutup isu di GitHub, isu muncul di <strong>Tertutup</strong> terlepas dari cara penutupannya atau apakah masih memiliki label progres."
     ]
   }
 }

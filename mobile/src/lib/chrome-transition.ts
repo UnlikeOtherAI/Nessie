@@ -1,4 +1,4 @@
-import { parseRgb } from './webview-inject'
+import { parseRgb } from './native-colour'
 
 /**
  * The admin animates focus mode's palette rather than snapping to it: a 300ms

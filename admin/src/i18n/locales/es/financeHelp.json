@@ -71,6 +71,7 @@
   "receipts": {
     "summary": "Recibos de gastos: el archivo original y si el gasto está registrado.",
     "add": "Elija «{{original}}» (PDF, JPEG o PNG de hasta 5 MiB) y rellene «{{description}}», «{{date}}», «{{currency}}» y «{{amount}}». «{{number}}» y «{{supplier}}» son opcionales.",
+    "suggestion": "El formulario empieza con «{{skip}}». Elija «{{suggest}}» para pedir una sugerencia después de guardar el recibo. Abra el recibo guardado para revisar la categoría y confirmarla.",
     "open": "Registrar el gasto, editar, vincular o anular el recibo.",
     "clientPayments": "Estos recibos son gastos. El dinero recibido de clientes se registra en «{{settlements}}».",
     "unposted": "Guardado, todavía sin asiento.",
@@ -105,7 +106,7 @@
   },
   "supplierBill": {
     "summary": "Una factura de proveedor con sus pagos y abonos.",
-    "payment": "Para dinero ya pagado: «{{reference}}», «{{date}}», «{{amount}}» y «{{account}}». Añade una salida de caja y no envía dinero.",
+    "payment": "Para un pago ya realizado, introduzca «{{reference}}». En «{{source}}», elija «{{link}}» y seleccione el asiento existente en el libro de caja. Si el pago aún no figura en el libro, elija «{{new}}» e indique «{{date}}», «{{amount}}» y «{{account}}».",
     "credit": "Reduce la factura sin mover dinero.",
     "reversal": "Junto a un pago en «{{activity}}». Requiere un motivo.",
     "movement": "Muestra el pago en el libro de caja."
@@ -159,7 +160,7 @@
   "reconciliation": {
     "summary": "Comprobar el libro de caja con los extractos bancarios del equipo.",
     "import": "El botón en la parte superior de esta página. Elija «{{account}}», «{{endDate}}» y «{{closing}}», añada «{{file}}» (o «{{paste}}»), pulse «{{review}}» y después «{{save}}».",
-    "unmatched": "Abre una línea. En «{{candidates}}», elige una transacción sin conciliar de la misma cuenta y con el mismo importe y signo. Confirma con «{{match}}». Si no hay ninguna válida, borra la búsqueda, usa «{{transactions}}» para registrarla y vuelve a la línea.",
+    "unmatched": "Abra una línea. En «{{candidates}}», seleccione una transacción sin conciliar de esta cuenta con el mismo importe y signo. Confirme con «{{match}}». Si ninguna coincide, borre la búsqueda y pruebe «{{combine}}». Si falta un asiento, use «{{transactions}}».",
     "matched": "Abra una línea, use «{{view}}» o «{{unmatch}}» y confirme. Si su extracto está cerrado, ábralo antes en «{{statements}}», use «{{reopen}}», indique un motivo y confirme. Si no se ofrece «{{reopen}}», el extracto indica: «{{order}}»",
     "statements": "Abre el extracto. Concilia todas las líneas y transacciones hasta la fecha de cierre y comprueba que «{{difference}}» sea cero. La fecha debe ser posterior a la del último extracto cerrado de esa cuenta. Selecciona «{{close}}» y confirma con el mismo botón."
   },
@@ -168,15 +169,17 @@
     "account": "La cuenta de tesorería del extracto.",
     "endDate": "El último día que cubre el extracto.",
     "closing": "El saldo que el banco muestra ese día.",
-    "file": "Un archivo CSV. Con «{{paste}}» puede pegar sus filas.",
+    "file": "Suba el CSV o use «{{paste}}». Para un periodo sin movimientos bancarios, incluya solo la fila de encabezados.",
     "review": "Comprueba las filas y marca cada una como «{{new}}» o «{{duplicate}}». Corrija los errores en el CSV y revise de nuevo.",
-    "save": "Aparece cuando «{{review}}» encuentra líneas nuevas sin errores. Las guarda y abre el extracto."
+    "save": "Tras «{{review}}», puede guardar un extracto con líneas nuevas o solo con un encabezado válido. Para un extracto sin movimientos, indique una nueva fecha final en un periodo abierto y el saldo de cierre del extracto anterior. Para el primero, use el saldo inicial de la cuenta."
   },
   "statementLine": {
-    "summary": "Una línea bancaria y la transacción conciliada.",
+    "summary": "Una línea del extracto bancario y las transacciones de caja vinculadas.",
     "candidates": "Solo transacciones sin conciliar de esta cuenta con el mismo importe y signo. Elija una y confirme «{{match}}».",
     "find": "Busca entre esas transacciones.",
-    "missing": "Aparece cuando ninguna sirve. Registre allí la transacción que falta y vuelva a esta línea.",
+    "combine": "Seleccione al menos dos transacciones sin conciliar de la misma cuenta y moneda, por ejemplo, una transferencia y su comisión. La suma de los importes con su signo debe coincidir con la línea del extracto. Elija «{{confirm}}» y confirme.",
+    "missing": "Borre la búsqueda y compruebe con «{{combine}}» si los asientos ya están registrados. Si falta alguno, regístrelo en Transacciones y vuelva a la línea del extracto.",
+    "groupRequest": "Si recibe una solicitud para conciliar varios asientos, compruebe las fechas y los importes en «{{before}}» y «{{after}}». Elija «{{confirm}}» para aceptar la solicitud o «{{decline}}» para conservar la conciliación actual.",
     "unmatch": "En una línea conciliada, elíjalo y confirme en el cuadro de diálogo. Si la línea está bloqueada, abra antes su extracto en «{{statements}}», use «{{reopen}}», indique un motivo y confirme. Si no se ofrece «{{reopen}}», el extracto indica: «{{order}}»",
     "statement": "El botón bajo los datos de la línea abre su extracto."
   },

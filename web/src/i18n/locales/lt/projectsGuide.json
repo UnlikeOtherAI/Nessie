@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Kam skirti projektai",
     "text": [
-      "Projektas apima vieną darbo dalį nuo pradžios iki pabaigos: jo lentas ir užduotis, dokumentus, pokalbius ir skydelius. Žmonės ir agentai dirba jame greta, o kiekvienas, kas jį atidaro, mato tą patį vaizdą: kas padaryta, kas vėluoja ir kas ką turi."
+      "Projektas suburia lentas, bilietus, dokumentus, pokalbius ir skydelius vienai darbo daliai."
     ]
   },
   "where": {
     "title": "Kur juos rasti",
     "items": [
       "<strong>Projektai</strong> pagrindinėje navigacijoje išvardija jūsų komandos projektus. Išskleiskite vieną, kad pasiektumėte jo <strong>Apžvalgą</strong>, <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong> ir <strong>Nustatymus</strong>.",
-      "<strong>Naršyti visus projektus</strong>, sąrašo apačioje, rodo visus jūsų organizacijos projektus, įskaitant tuos, kuriuose jūs nesate.",
+      "Po sąrašu esantis <strong>Naršyti visus projektus</strong> rodo dabartinės komandos projektus, įskaitant viešus projektus, prie kurių dar neprisijungėte.",
       "<strong>Naujas projektas</strong>, sąrašo apačioje, ir <strong>Kurti naują</strong> → <strong>Projektas</strong> pradeda naują.",
-      "Telefone bakstelėjus projektą atsidaro jo lenta; kitos skiltys yra tame pačiame sąraše."
+      "Telefone išskleistame projekto sąraše skiltyje <strong>Projektai</strong> pasirinkite jo sekciją."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Apžvalga",
     "text": [
-      "<strong>Apžvalga</strong> yra projekto pirmasis puslapis. Jo plytelės atveria <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong>, <strong>Kanalus</strong>, <strong>Žmones</strong> ir <strong>Nustatymus</strong>, kiekviena su trumpu skaičiumi: atviros užduotys, kada paskutinį kartą keitėsi dokumentai, kiek yra kanalų ir žmonių.",
-      "Po plytelėmis <strong>Jūsų darbas</strong> išvardija jums priskirtas atviras užduotis su skaitikliais <strong>Pradelsta</strong>, <strong>Skubu</strong>, <strong>Nepavyko</strong> ir <strong>Laukia patvirtinimo</strong>. <strong>Naujausi dokumentai</strong> išvardija tai, kas buvo parašyta ar pakeista neseniausiai."
+      "<strong>Apžvalga</strong> yra projekto pradinis puslapis. Jo plytelės atidaro <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong>, <strong>Kanalus</strong>, <strong>Žmones</strong> ir <strong>Nustatymus</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Viešas ar apsaugotas",
     "items": [
-      "<strong>Viešas</strong>: bet kas organizacijoje gali rasti projektą ir jį atidaryti.",
-      "<strong>Apsaugotas</strong>: jį gali atidaryti tik nariai ir administratoriai. Visi kiti mato jį su spyna <strong>Naršyti visus projektus</strong>, su pavadinimu, aprašymu ir nariais, kad žinotų, ko klausti."
+      "<strong>Viešas</strong> suteikia dabartinės komandos žmonėms prieigą prie projekto, atsižvelgiant į leidimus jo turiniui.",
+      "<strong>Apsaugotas</strong> suteikia prieigą dabartinės komandos projekto nariams ir organizacijos savininkams bei administratoriams. Jei dar neprisijungėte, naudokite <strong>Paieška</strong>, kad rastumėte projektą pagal pavadinimą. Rezultate gali būti rodomas pavadinimas, aprašymas ir nariai, todėl žinosite, ko paklausti."
     ],
     "after": [
       "Pakeiskite jį <strong>Nustatymai</strong> → <strong>Bendra</strong> → <strong>Matomumas</strong>. Puslapis parodo, ką pakeitimas reiškia, iš karto, kai jį padarote."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumentai, pokalbiai ir skydeliai",
     "items": [
-      "<strong>Docs</strong> yra paties projekto dokumentų erdvė: pastabos, spreadsheets, failai ir aplankai. Visi, kas gali atidaryti projektą, gali juos skaityti, o agentai, dirbantys su projekto užduotimis, gali juos naudoti.",
+      "Šoninėje juostoje arba projekto <strong>Apžvalgos</strong> plytelėje pasirinkite po projektu esančią skiltį <strong>Docs</strong>, kad naršytumėte jo pastabas, spreadsheets, failus ir aplankus. Darbą su jais žr. <documents>Dokumentai</documents>.",
       "<strong>Kanalai</strong> apžvalgoje atveria užimčiausią projekto pokalbį. Norėdami pridėti vieną, eikite į <strong>Kanalai</strong> pagrindinėje navigacijoje, atidarykite meniu projekto eilutėje ir pasirinkite <strong>Pridėti kanalą prie projekto</strong>.",
       "<strong>Skydeliai</strong> rodo gyvus skaičius iš paslaugų, kurias prijungia projektas. Pradėkite nuo <strong>Tuščio skydelio</strong> arba aprašykite, ko norite, su <strong>Klausti Skydelių kūrėjo</strong>; žr. <dashboards>Skydeliai</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Pavadinimas, aprašymas ir paveikslėlis",
     "text": [
-      "<strong>Nustatymai</strong> → <strong>Bendra</strong> talpina projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ir <strong>Projekto paveikslėlį</strong>: jaustuką ar įkeltą nuotrauką. Pakeitimai išsaugomi, kai juos darote. Visi organizacijoje gali perskaityti pavadinimą, aprašymą ir narius, net apsaugoto projekto."
+      "Skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong> pakeiskite projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> arba <strong>Projekto paveikslėlį</strong>. Pasirinkite jaustuką arba įkelkite paveikslėlį. Pakeitimai išsaugomi juos atliekant."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Įjunkite <strong>Pridėti į šoninę juostą / skirtukų juostą</strong>."
     ],
     "after": [
-      "Projektas dabar turi savo vietą jūsų šoninėje juostoje arba telefono skirtukų juostoje su savo paveikslėliu. Spartusis klavišas yra tik jūsų: jis nekeičia kieno nors kito navigacijos, ir pridėti jį nereikia galėti redaguoti projekto. Projektas, kuris yra archyvuotas arba kurio nebegalite atidaryti, iš jo iškrenta."
+      "Projektas gauna atskirą įrašą jūsų šoninėje juostoje arba telefono skirtukų juostoje. Išjunkite jungiklį, kad jį pašalintumėte, arba perrikiuokite skiltyje <strong>Išvaizda</strong> → <strong>Skiltys</strong>. Telefone, jei skirtukų juosta pilna, patikrinkite <strong>Daugiau</strong>.",
+      "Kiekvienas, galintis atidaryti projektą, gali nustatyti savo spartųjį klavišą. Suarchyvuotas projektas arba projektas, prie kurio nebeturite prieigos, pašalinamas iš navigacijos."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Dialogas pavadinimu Archyvuoti Spring menu launch? paaiškinantis, kad viską vis dar galima naršyti, bet niekas negali redaguoti, su mygtukais Atšaukti ir Archyvuoti projektą.",
       "caption": "Archyvavimas palieka viską skaitomą."
     }
+  },
+  "activity": {
+    "title": "Raskite naujausią darbą ir dokumentus",
+    "items": [
+      "Atidarykite <strong>Apžvalgą</strong> ir pažiūrėkite po plytelėmis. <strong>Jūsų darbas</strong> rodo jums priskirtus atvirus bilietus. Jei jų nėra, sąraše rodomi <strong>Atlikti</strong> bilietai, jei tokių yra, tada <strong>Atviras darbas</strong>.",
+      "Pasirinkite bilietą, kad atidarytumėte jį jo lentoje. Kitą darbą pamatysite naudodami virš sąrašo esančius lentų pavadinimus. Skaičiai <strong>Vėluoja</strong>, <strong>Skubu</strong>, <strong>Nepavyko</strong> ir <strong>Laukia patvirtinimo</strong> pažymi darbą, kuriam reikia dėmesio.",
+      "<strong>Naujausi dokumentai</strong> rodo neseniai pakeistus dokumentus. Pasirinkite vieną, kad jį atidarytumėte, arba pasirinkite <strong>Docs</strong>, kad naršytumėte projekto aplankus."
+    ]
   }
 }

@@ -68,9 +68,9 @@
       "summary": "Cara menggunakan Nessie dan agennya, serta menyiapkan dan menghubungkannya ke alat yang sudah Anda gunakan."
     },
     "installation": {
-      "navLabel": "Hosting perusahaan",
-      "title": "Hosting Nessie untuk pelanggan perusahaan",
-      "summary": "Deploy platform Nessie di infrastruktur organisasi Anda untuk penggunaan perusahaan. Untuk menghubungkan komputer pribadi atau tim, instal Nessie Computer."
+      "navLabel": "Mulai",
+      "title": "Mulai menggunakan Nessie",
+      "summary": "Login ke Nessie Cloud, temukan tim Anda, atau terapkan platform Nessie di infrastruktur organisasi sebagai pelanggan enterprise."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Orang",
       "title": "Orang di tim Anda",
       "summary": "Lihat siapa saja di tim Anda, undang orang baru, dan kelola semua orang di organisasi."
+    },
+    "usingNessie": {
+      "title": "Menggunakan Nessie",
+      "summary": "Temukan pekerjaan Anda, cari tim, ikuti peringatan, dan dapatkan bantuan di Nessie.",
+      "navLabel": "Menggunakan Nessie"
     },
     "yourSettings": {
       "navLabel": "Pengaturan Anda",

@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Siapa yang dapat melihat penagihan",
+    "text": [
+      "Buka <strong>Admin</strong> → <strong>Kredit dan penagihan</strong>, atau ikuti tautan penagihan dalam peringatan atau pemberitahuan akses.",
+      "Pemilik dan admin organisasi dapat melihat tagihan, kredit, langganan, dan riwayat pembayaran untuk semua tim dalam organisasi. Jika Anda hanya mengelola sebuah tim, beralih ke tim tersebut lalu buka <strong>Kredit dan penagihan</strong> untuk melihat <strong>Penggunaan tim</strong>. Hanya manajer penagihan organisasi yang dapat melihat saldo bersama atau melakukan pembayaran."
+    ]
+  },
   "setup": {
     "title": "Menyiapkan penagihan",
-    "text": [
-      "Buka Credits & billing di menu admin atau ikuti pemberitahuan akses. Pemilik organisasi atau pengelola penagihan memilih wilayah, meninjau paket reguler, dan menambahkan kartu."
+    "steps": [
+      "Sebagai pemilik atau admin organisasi, buka <strong>Kredit dan penagihan</strong>. Jika diminta, tetapkan <strong>Wilayah penagihan</strong>. Ini menetapkan mata uang dan tidak dapat diubah nanti.",
+      "Periksa <strong>Paket Anda</strong> untuk melihat harga, apa yang ditagihkan secara terpisah, dan tindakan yang dapat Anda lakukan. Jika diminta <strong>Kursi yang akan dibeli</strong>, masukkan jumlah kursi sebelum melanjutkan.",
+      "Ikuti tindakan pembayaran yang tersedia untuk menambahkan kartu atau menyetujui pembayaran. Saat kembali, tunggu Nessie memeriksa pembayaran. Gunakan <strong>Periksa lagi</strong> jika perlu pemeriksaan lain."
+    ],
+    "after": [
+      "Jika Anda menggunakan versi Nessie dari App Store, buka tim Anda di browser web untuk melakukan pembayaran."
     ]
   },
   "seats": {
     "title": "Kursi dan undangan",
     "text": [
-      "Organisasi baru dan yang beralih dari gratis ke berbayar mendapat kursi gratis selama 7 hari untuk anggota saat ini. Mengundang orang baru mengakhiri periode tersebut: semua kursi, termasuk yang baru, harus dibayar sebelum undangan dikirim. Pada paket berbayar, kursi baru ditagih saat undangan dikirim. Setelah membayar undangan yang ditahan, kirim ulang. Penerimaan undangan tidak dikenai biaya lagi.",
-      "Jika pengiriman ulang undangan memerlukan pembayaran, dialog tetap terbuka dan menampilkan langkah berikutnya. Pemilik atau administrator organisasi dapat membuka Kredit dan penagihan, membayar, lalu kembali untuk mengirim ulang undangan. Jika alasan spesifik tidak ditampilkan, periksa pengaturan penagihan dan langkah yang diperlukan di Kredit dan penagihan sebelum mengirim ulang undangan."
+      "Persyaratan kursi bergantung pada paket Anda. Pada paket dengan jumlah kursi tetap, sebuah undangan mungkin memerlukan kursi yang tersedia. Jika Nessie mengatakan tidak ada, batalkan undangan yang tidak digunakan atau hubungi dukungan untuk mendapatkan lebih banyak kursi.",
+      "Jika pengiriman atau pengiriman ulang memerlukan pembayaran, ikuti langkah berikutnya yang ditampilkan dalam undangan. Pemilik atau admin organisasi dapat membuka <strong>Kredit dan penagihan</strong>, menyelesaikan pembayaran, lalu kembali dan mengirim undangan lagi."
     ]
   },
   "credits": {
     "title": "Penggunaan prabayar",
     "text": [
-      "Beli kredit sebelum memakai AI, riset, dan layanan lain yang dibayar Nessie. Kartu tersimpan dan kursi gratis tidak termasuk kredit. Tanpa kredit, pekerjaan berbayar baru tidak dimulai. Menambah kredit tidak mengulanginya secara otomatis. Nomor telepon memerlukan langganan berbayar terpisah. Browser yang ditagih ke akun Anda sendiri dan model lokal tetap menggunakan pendanaan terpisah.",
-      "Saat kredit habis, semua orang melihat pesan yang sama: token organisasi telah habis dan perlu diisi ulang. Pemilik dan admin organisasi juga mendapatkan tombol ke halaman penagihan; yang lain diminta menghubungi admin tim mereka."
+      "Kredit membayar pekerjaan terukur seperti AI dan browser cloud. Periksa <strong>Saldo kredit</strong> sebelum memulai pekerjaan berbayar. Nomor telepon memiliki langganan terpisah. Akun penyedia Anda sendiri dan model lokal memiliki pendanaannya masing-masing.",
+      "Saat kredit habis, pekerjaan yang memerlukan kredit dijeda. Gunakan <strong>Minta kredit</strong> jika tersedia untuk memberi tahu manajer penagihan, atau hubungi admin tim Anda. Setelah kredit tersedia, coba kembali tindakan tersebut sendiri."
+    ]
+  },
+  "topUp": {
+    "title": "Beli kredit atau siapkan pengisian ulang otomatis",
+    "steps": [
+      "Di <strong>Kredit dan penagihan</strong>, tekan <strong>Beli kredit</strong> lalu pilih penawaran yang tersedia.",
+      "Selesaikan pembayaran di browser. Setelah Nessie mengonfirmasi pembayaran, periksa <strong>Saldo kredit</strong> sebelum mencoba lagi.",
+      "Jika tersedia, buka <strong>Pengisian ulang otomatis</strong> untuk memilih kapan kredit ditambahkan, jumlah yang ditambahkan, dan batas bulanan."
+    ],
+    "after": [
+      "Jika penawaran berubah, tekan <strong>Tinjau opsi yang diperbarui</strong> lalu pilih lagi. Jika pengisian ulang otomatis berhenti, periksa metode pembayaran dan peringatan penagihan untuk langkah berikutnya."
+    ]
+  },
+  "history": {
+    "title": "Tinjau siklus penagihan atau unduh faktur",
+    "steps": [
+      "Buka <strong>Kredit dan penagihan</strong> → <strong>Riwayat penagihan</strong>.",
+      "Tekan <strong>Lihat siklus penagihan</strong> lalu buka bulan untuk melihat tagihan langganan, penggunaan, dan kredit pada periode tersebut.",
+      "Untuk catatan pembayaran dan dokumen hukum, tekan <strong>Faktur dan pembayaran</strong>. Pilih <strong>Bulan penagihan</strong>, buka <strong>Lihat faktur</strong>, lalu tekan <strong>Unduh PDF faktur resmi</strong> jika tersedia."
+    ],
+    "after": [
+      "Jika riwayat masih direkonsiliasi, tekan <strong>Segarkan riwayat</strong> untuk memeriksa lagi. Jika Anda melihat riwayat <strong>Penagihan langsung</strong> dan <strong>Sandbox · pembayaran uji</strong> yang terpisah, pilih yang Anda perlukan."
+    ]
+  },
+  "addOns": {
+    "title": "Kelola langganan dan add-on",
+    "text": [
+      "Saat <strong>Langganan & add-on</strong> muncul di <strong>Kredit dan penagihan</strong>, pemilik dan admin organisasi dapat meninjau penawaran yang tersedia dan langganan saat ini. Jika memilih membatalkan add-on, periksa <strong>Berakhir</strong>, lalu tekan <strong>Konfirmasi pembatalan</strong>."
     ]
   },
   "recovery": {
     "title": "Memulihkan akses",
     "text": [
-      "Buka Peringatan dari menu akun atau ikon lonceng untuk melihat pengingat uji coba gratis, tenggat pembayaran, dan peringatan kredit.",
-      "Pengelola penagihan melihat rincian pembayaran dan tenggat; anggota lain diminta menghubungi administrator organisasi. Setelah tenggat, tak seorang pun di organisasi dapat memakai Nessie sampai kursi dibayar. Penagihan dan keluar tetap tersedia. Selesaikan pembayaran, periksa lagi, lalu ulangi tindakan awal.",
-      "Meski akses dijeda, membuka atau memuat ulang alamat tim tetap memungkinkan Anda mengakses pemberitahuan serta Kredit dan penagihan."
+      "Buka <strong>Peringatan</strong> dari menu akun atau gunakan lonceng untuk melihat pengingat uji coba, batas waktu pembayaran, dan peringatan kredit.",
+      "Jika langganan belum dibayar dan akses dijeda, buka alamat tim Anda untuk mencapai pemberitahuan tersebut. Pekerjaan tim tersimpan. Jika Anda mengelola penagihan, ikuti tindakan yang ditampilkan, seperti <strong>Perbarui metode pembayaran</strong> atau <strong>Setujui pembayaran</strong>. Tekan <strong>Periksa lagi</strong> dan kembali bekerja saat akses dipulihkan.",
+      "Jika Anda tidak mengelola penagihan, minta pemilik atau admin organisasi untuk memulihkan akses."
     ]
   }
 }

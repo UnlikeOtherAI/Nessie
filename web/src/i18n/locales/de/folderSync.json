@@ -39,7 +39,7 @@
         "<strong>Spreadsheets</strong> werden zu .xlsx-Dateien ihrer zuletzt gespeicherten Version und sind auf dem Computer schreibgeschützt. Bearbeiten Sie sie in Nessie."
       ],
       "after": [
-        "Nicht kopiert werden: die eigenen Dokumente der Agenten, einzeln mit Ihnen geteilte Dokumente, archivierte Dokumente, Links und Verknüpfungen sowie Dateien über 5 GB. Ein brandneues Spreadsheet erscheint, sobald seine erste Version gespeichert ist."
+        "Der Ordner lässt eigene Dokumente von Agents, Dokumente, die Sie nur über eine individuelle Freigabe lesen können, archivierte Dokumente, Links, Verknüpfungen, Wireframes und Dateien über 5 GB aus. Tabellenänderungen werden in den Ordner übernommen, sobald die nächste Version gespeichert ist."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Die Synchronisation klärt die meisten Dinge von selbst. Wenn sie es nicht kann, zeigt die Seite Synchronisation <strong>Sie werden benötigt</strong>, und der Hinweis in Dokumente sagt, dass die Synchronisation Sie braucht."
       ],
       "items": [
-        "<strong>Ihre Entscheidung nötig</strong> – eine Datei wurde an beiden Orten gleichzeitig geändert. Beide Fassungen bleiben erhalten. Drücken Sie <strong>Meine behalten</strong>, <strong>Nessies behalten</strong> oder <strong>Dokument öffnen</strong>, um zuerst nachzusehen.",
-        "<strong>Löschungen warten auf Sie</strong> – viele Dateien wurden auf dem Computer gleichzeitig gelöscht. Nessie behält sie, bis Sie <strong>Dateien wiederherstellen</strong> oder <strong>In Nessie ebenfalls löschen</strong> wählen.",
-        "<strong>Hinweise der Synchronisation</strong> – was die Synchronisation selbst geklärt hat, etwa eine Bearbeitung einer schreibgeschützten Datei, die daneben aufbewahrt wurde. Drücken Sie <strong>Verwerfen</strong>, sobald Sie einen gelesen haben."
+        "<strong>Entscheidung erforderlich</strong> — lassen sich Änderungen auf beiden Seiten nicht zusammenführen, bleibt die Nessie-Version am ursprünglichen Pfad und Ihre Änderung wird als Konfliktkopie gespeichert. Wählen Sie <strong>Dokument öffnen</strong>, um die Nessie-Version zu prüfen, bevor Sie <strong>Meine Version behalten</strong> oder <strong>Nessies Version behalten</strong> auswählen.",
+        "<strong>Hinweise zur Synchronisierung</strong> — prüfen Sie, was die Synchronisierung erledigt hat. Wenn Sie eine schreibgeschützte Datei auf Ihrem Computer bearbeiten, stellt die Synchronisierung das Original wieder her und speichert Ihre Änderung daneben. Wählen Sie nach dem Lesen des Hinweises <strong>Schließen</strong>."
       ],
       "after": [
         "Nessie Computer hat eine eigene Liste <strong>Zu prüfende Dateien</strong> für dieselben Entscheidungen und bewahrt Dateien, die die Synchronisation entfernt hat, 30 Tage unter <strong>Gelöschte Dateien</strong> auf."
+      ]
+    },
+    "deletions": {
+      "title": "Dateien aus dem synchronisierten Ordner löschen",
+      "text": [
+        "Das Löschen einer synchronisierten Datei, die Sie bearbeiten dürfen, kann sie auch in Nessie archivieren. Um lokale Kopien zu entfernen und die Dokumente in Nessie zu behalten, wählen Sie vor dem Löschen der Kopien <strong>Ausschalten</strong>."
+      ],
+      "after": [
+        "Wenn Sie viele Dateien auf einmal löschen, prüfen Sie auf der Seite <strong>Synchronisierung</strong> den Bereich <strong>Löschungen warten auf Sie</strong>. Wählen Sie <strong>Dateien wiederherstellen</strong>, um lokale Dateien wiederherzustellen, oder <strong>Auch in Nessie löschen</strong>, um den Vorgang zu bestätigen."
       ]
     },
     "stop": {

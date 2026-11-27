@@ -916,7 +916,7 @@
     "subtitle": "Team: {{team}}",
     "tabs": {
       "addresses": "Addresses",
-      "signature": "Company signature"
+      "signature": "Email signatures"
     },
     "add": "Add address",
     "connectPersonal": "Connect personal email",

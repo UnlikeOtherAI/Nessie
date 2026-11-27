@@ -1,7 +1,8 @@
 import {
   GeneralLedgerAccountKindSchema, GeneralLedgerJournalKindSchema, GeneralLedgerSourceKindSchema,
   type GeneralLedgerSourceKind,
-  type GeneralLedgerProposal, type GeneralLedgerSourcePageSchema, type GeneralLedgerWorkspaceSchema,
+  type GeneralLedgerHistorySchema, type GeneralLedgerProposal, type GeneralLedgerSourcePageSchema,
+  type GeneralLedgerWorkspaceSchema,
   type GeneralLedgerCounterpartsSchema, type GeneralLedgerCloseReviewSchema, type GeneralLedgerJournalSchema,
 } from '@nessie/schemas/finance-general-ledger'
 import type { z } from 'zod'
@@ -12,6 +13,48 @@ import { financeAction, financeField, type FinanceField, type FinanceText } from
 type Review = GeneralLedgerProposal['review']
 type JournalLine = Review['lines'][number]
 type SourceRef = NonNullable<Extract<Review['command'], { action: 'post' }>['source']>['primary']
+
+export function ledgerChartTable(
+  accounts: z.infer<typeof GeneralLedgerWorkspaceSchema>['accounts'], t: FinanceText,
+): FinanceTableModel {
+  return {
+    title: t('ledger.accounts'), emptyLabel: t('ledger.noAccounts'),
+    columns: [
+      { id: 'code', label: t('ledger.code'), numeric: false },
+      { id: 'name', label: t('ledger.name'), numeric: false },
+      { id: 'kind', label: t('ledger.accountKind'), numeric: false },
+    ],
+    rows: accounts.map(account => ({
+      id: account.id, openLabel: t('ledger.accountHistory'),
+      cells: [account.code, account.name, t('ledger.' + account.kind)],
+    })),
+  }
+}
+
+export function ledgerHistoryTable(
+  rows: z.infer<typeof GeneralLedgerHistorySchema>['rows'], locale: string, t: FinanceText,
+): FinanceTableModel {
+  return {
+    title: t('ledger.history'), emptyLabel: t('ledger.noHistory'),
+    columns: [
+      { id: 'entry', label: t('ledger.entry'), numeric: false },
+      { id: 'date', label: t('ledger.effectiveDate'), numeric: false },
+      { id: 'recorded', label: t('ledger.recorded'), numeric: false },
+      { id: 'actor', label: t('ledger.actor'), numeric: false },
+    ],
+    rows: rows.map(row => {
+      const entry = [t('ledger.' + (row.journalKind ?? row.action)), row.memo ?? row.account?.name].filter(Boolean).join(' · ')
+      const coverage = row.closeCoverage
+      const description = coverage ? entry + '\n' + t('ledger.closeCoverage', {
+        count: coverage.pending, from: coverage.from, until: coverage.until,
+      }) : entry
+      return {
+        id: row.id, openLabel: row.action === 'post' || row.action === 'reverse' ? t('ledger.viewJournal') : undefined,
+        cells: [description, row.date ?? '', new Date(row.recordedAt).toLocaleString(locale), row.actorId],
+      }
+    }),
+  }
+}
 
 export function ledgerLines(
   lines: readonly JournalLine[], currency: string | undefined, t: FinanceText,

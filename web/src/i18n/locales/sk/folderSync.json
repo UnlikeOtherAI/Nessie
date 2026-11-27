@@ -39,7 +39,7 @@
         "<strong>Spreadsheety</strong> sa stanú súbormi .xlsx ich poslednej uloženej verzie a sú na počítači iba na čítanie. Upravujte ich v Nessie."
       ],
       "after": [
-        "Nekopíruje sa: vlastné dokumenty agentov, dokumenty, ktoré ste dostali zdieľané jednotlivo, archivované dokumenty, odkazy a skratky a súbory väčšie ako 5 GB. Úplne nový spreadsheet sa objaví, keď sa uloží jeho prvá verzia."
+        "Priečinok vynecháva vlastné dokumenty agentov, dokumenty, ktoré môžete čítať iba cez individuálne zdieľanie, archivované dokumenty, odkazy, skratky, wireframy a súbory väčšie ako 5 GB. Zmeny tabuliek sa do priečinka dostanú po uložení ďalšej verzie."
       ]
     },
     "decide": {
@@ -48,12 +48,20 @@
         "Synchronizácia väčšinu vecí vyrieši sama. Keď to nedokáže, stránka Synchronizácia hovorí <strong>Potrebuje vás</strong> a poznámka v Dokumentoch hovorí, že synchronizácia potrebuje vás."
       ],
       "items": [
-        "<strong>Potrebuje vaše rozhodnutie</strong> — súbor sa zmenil na oboch miestach naraz. Obe verzie sa uchovajú. Stlačte <strong>Ponechať moju</strong>, <strong>Ponechať Nessie</strong> alebo <strong>Otvoriť dokument</strong>, ak sa chcete najprv pozrieť.",
-        "<strong>Odstránenia čakajúce na vás</strong> — na počítači sa naraz odstránilo veľa súborov. Nessie ich ponechá, kým nevyberiete <strong>Vrátiť súbory späť</strong> alebo <strong>Odstrániť aj v Nessie</strong>.",
-        "<strong>Poznámky zo synchronizácie</strong> — čo synchronizácia vyriešila sama, napríklad úprava súboru iba na čítanie, ktorý sa uchoval vedľa. Po prečítaní jednej stlačte <strong>Zavrieť</strong>."
+        "<strong>Vyžaduje vaše rozhodnutie</strong> — ak zmeny na oboch stranách nemožno zlúčiť, verzia Nessie zostane na pôvodnej ceste a vaša úprava sa uloží ako konfliktná kópia. Pomocou <strong>Otvoriť dokument</strong> skontrolujte verziu Nessie a potom vyberte <strong>Ponechať moju</strong> alebo <strong>Ponechať Nessie</strong>.",
+        "<strong>Poznámky zo synchronizácie</strong> — skontrolujte, čo synchronizácia vybavila. Ak upravíte súbor iba na čítanie v počítači, synchronizácia vráti originál a vašu úpravu ponechá vedľa neho. Po prečítaní poznámky stlačte <strong>Ignorovať</strong>."
       ],
       "after": [
         "Nessie Computer má vlastný zoznam <strong>Súbory na kontrolu</strong> pre tie isté rozhodnutia a súbory, ktoré synchronizácia odstránila, uchováva pod <strong>Odstránenými súbormi</strong> 30 dní."
+      ]
+    },
+    "deletions": {
+      "title": "Odstráňte súbory zo synchronizovaného priečinka",
+      "text": [
+        "Odstránením synchronizovaného súboru, ktorý môžete upravovať, sa môže archivovať aj v Nessie. Ak chcete odstrániť miestne kópie a ponechať dokumenty v Nessie, pred odstraňovaním kópií použite <strong>Vypnúť</strong>."
+      ],
+      "after": [
+        "Ak odstránite viacero súborov naraz, skontrolujte na stránke <strong>Synchronizácia</strong> možnosť <strong>Odstránenia čakajúce na vás</strong>. Výberom možnosti <strong>Vrátiť súbory späť</strong> obnovíte miestne súbory alebo výberom <strong>Odstrániť aj v Nessie</strong> dávku potvrdíte."
       ]
     },
     "stop": {

@@ -30,7 +30,7 @@
       "Jelentkezzen be a Microsoftnál, és fogadja el. Visszatér a Nessie-be, a fiókja pedig megjelenik a <strong>Fiókok</strong> alatt."
     ],
     "after": [
-      "Ha később engedélyt adna hozzá, nyissa meg a fiókot, és válassza mellette a <strong>Megadás</strong> lehetőséget. A <strong>Letiltás</strong> kikapcsolja a Nessie-ben."
+      "A későbbi hozzáférésmódosításhoz nyisd meg a fiók <strong>Engedélyek</strong> részét. Válaszd az <strong>Engedélyezés</strong> lehetőséget egy engedély Microsofttól való kéréséhez, vagy a <strong>Blokkolás</strong> lehetőséget a Nessie-ben való kikapcsolásához."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "A fájlokat elolvassák, nem másolják a Nessie-be, és a 20 MB-nál nagyobb fájlt nem olvassák el.",
       "Az ügynökök csak a OneDrive-ján lévő munkafüzeteket módosítják. A SharePointban lévő munkafüzeteket olvashatják, de nem módosíthatják.",
       "A Nessie olvassa az Outlook-leveleit, de soha nem küldi el, nem helyezi át és nem törli őket."
+    ]
+  },
+  "recovery": {
+    "title": "Hozzáférés visszaállítása vagy Microsoft-fiókok cseréje",
+    "items": [
+      "Ha a fiókod szerint <strong>Újraengedélyezés szükséges</strong>, nyisd meg a <strong>Saját beállítások › Kapcsolt fiókok</strong> részből. Az <strong>Állapot és adatok</strong> alatt válaszd a <strong>Bejelentkezés újra a Microsoftba</strong> lehetőséget, és használd ugyanazt a fiókot.",
+      "Ha egy engedélynél a <strong>Rendszergazdai jóváhagyás szükséges</strong> látható, kérd meg a Microsoft 365-rendszergazdát, hogy engedélyezze a Nessie-t a szervezeted számára. Ezután térj vissza az <strong>Engedélyek</strong> részhez, és kérd újra.",
+      "A <strong>Blokkolva itt</strong> jelzésű engedélyek egy újabb Microsoft-bejelentkezés után is blokkolva maradnak. Válaszd a <strong>Blokkolás feloldása</strong> lehetőséget, hogy az ügynökök újra használhassák.",
+      "Másik fiók csatlakoztatásához nyisd meg az <strong>Alkalmazások › Microsoft 365</strong> menüt, és válaszd a <strong>Bejelentkezés másik Microsoft-fiókkal</strong> lehetőséget.",
+      "A kapcsolat eltávolításához nyisd meg a fiókot a <strong>Saját beállítások › Kapcsolt fiókok</strong> alatt, és az <strong>Állapot és adatok</strong> részben válaszd a <strong>Leválasztás</strong> lehetőséget. A Nessie Microsoftnál fennálló engedélyének visszavonásához távolítsd el a Nessie-t a Microsoft-fiókodból is."
     ]
   }
 }

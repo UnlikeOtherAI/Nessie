@@ -3,9 +3,9 @@
   "where": {
     "title": "So finden Sie ihn",
     "items": [
-      "<strong>Admin</strong> in der linken Leiste → <strong>Agenten</strong>. Die Liste hat drei Tabs: <strong>Meine</strong>, <strong>Geteilt</strong> und <strong>Eingebaut</strong>.",
+      "Wählen Sie Ihr Team und öffnen Sie dann <strong>Admin</strong> → <strong>Agents</strong>. Unter <strong>Meine</strong> finden Sie Ihre privaten Agents, unter <strong>Geteilt</strong> die für Sie sichtbaren Team-Agents und unter <strong>Integriert</strong> die in Nessie enthaltenen Agents.",
       "<strong>Neuer Agent</strong> oben in dieser Liste oder das Menü <strong>Erstellen</strong> → <strong>Agent</strong> legt einen neuen an.",
-      "Wählen Sie einen Agenten in der Liste, um seine Seite zu öffnen. <strong>Unterhaltung öffnen</strong> auf dieser Seite startet ein Gespräch mit ihm.",
+      "Wählen Sie einen Agent in der Liste aus, um seine Seite zu öffnen. Wenn <strong>Unterhaltung öffnen</strong> angeboten wird, können Sie darüber mit ihm sprechen. Wechseln Sie auf demselben Bildschirm zu <strong>Agent Store</strong>, um Agents zu finden, die Sie Ihrem Team hinzufügen können.",
       "In einer Unterhaltung mit einem Agenten öffnet <strong>Agentenseite öffnen</strong> in der Titelleiste seine Seite. Auf einem kleinen Bildschirm steht sie unter <strong>Weitere Seitenaktionen</strong>."
     ]
   },
@@ -93,6 +93,32 @@
       "note": "Der Vertriebsleiter fragt nichts davon an."
     }
   },
+  "store": {
+    "title": "Kopien im Agent Store finden und teilen",
+    "intro": "Im Agent Store können Sie eine Kopie eines veröffentlichten Agents hinzufügen oder einen eigenen Agent zum Hinzufügen durch andere vorbereiten. Die Kopie hat im Team, das sie hinzufügt, eigene Einstellungen und Zugriffsrechte.",
+    "install": {
+      "title": "Einen veröffentlichten Agent hinzufügen",
+      "figureAlt": "Ein Eintrag im Agent Store mit geöffnetem Tab „Prüfungen“ und sichtbarer Schaltfläche „Zu meinem Team hinzufügen“.",
+      "figureCaption": "Öffnen Sie Prüfungen, um zu sehen, wann der Eintrag geprüft wurde und ob das Nessie-Team ihn begutachtet hat.",
+      "steps": [
+        "Wechseln Sie zu dem Team, das den Agent benötigt. Öffnen Sie <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Durchsuchen</strong>. Suchen Sie nach Namen oder grenzen Sie die Ergebnisse mit <strong>Für wen</strong> und <strong>Kategorie</strong> ein.",
+        "Öffnen Sie den Eintrag und lesen Sie unter <strong>Das ist enthalten</strong> die genauen Anweisungen. Prüfen Sie unter <strong>Prüfungen</strong>, was kontrolliert wurde und ob das Nessie-Team den Eintrag begutachtet hat.",
+        "Wählen Sie <strong>Zu meinem Team hinzufügen</strong>. Legen Sie Name, Modell und <strong>Wer darf es nutzen?</strong> fest. Wählen Sie aus, welche optionalen Inhalte übernommen werden und welche Tools oder verbundenen Apps der Agent verwenden darf. Die Anweisungen werden immer übernommen. Hier legen Sie fest, ob die Kopie privat oder geteilt ist.",
+        "Wählen Sie <strong>Agent hinzufügen</strong>. Öffnen Sie den Tab <strong>Über</strong> und suchen Sie unter <strong>Aus dem Agent Store</strong> nach Verbindungen oder Berechtigungen, die noch fehlen. Wenn ausgewählte Erinnerungen nicht geladen wurden, wählen Sie <strong>Rest laden</strong>."
+      ],
+      "after": "Die Zugangsdaten, der Verlauf und die Berechtigungen der veröffentlichenden Person bleiben beim Original. Übernommene Zeitpläne sind zunächst deaktiviert. Wenn <strong>Änderungen ansehen</strong> erscheint, ist eine neuere Version verfügbar. Ihre Kopie behält ihre aktuelle Version."
+    },
+    "publish": {
+      "title": "Eine Kopie Ihres Agents veröffentlichen",
+      "steps": [
+        "Öffnen Sie einen Agent, den Sie verwalten, und wählen Sie <strong>Im Agent Store veröffentlichen</strong>. Oder öffnen Sie <strong>Agent Store</strong> und wählen Sie <strong>Eigenen Agent veröffentlichen</strong>.",
+        "Füllen Sie den Eintrag aus. Wählen Sie unter <strong>Wer kann ihn hinzufügen?</strong> die Option <strong>Ihr Team</strong> oder <strong>Ihre Organisation</strong>. Organisationsinhaber und Administratoren können außerdem <strong>Öffentlich</strong> wählen, damit angemeldete Mitglieder dieser Nessie-Instanz den Agent hinzufügen können. Öffentliche Einträge müssen vom Nessie-Team geprüft werden.",
+        "Wählen Sie unter <strong>Was wird übernommen?</strong> die Inhalte aus, die Sie teilen möchten, und wählen Sie dann <strong>Für Veröffentlichung vorbereiten</strong>. Beide Anweisungsdokumente sind enthalten. Wählen Sie nur Dokumente und gelerntes Wissen aus, die Ihre Zielgruppe lesen darf.",
+        "Lesen Sie den vorbereiteten Text. Bearbeiten Sie alles, was laut Prüfungen korrigiert werden muss, oder schließen Sie es aus. Wenn Sie um eine Entscheidung gebeten werden, prüfen Sie den Abschnitt, bevor Sie ihn genehmigen. Veröffentlichen Sie den Agent, sobald alle Prüfungen abgeschlossen sind, oder senden Sie eine öffentliche Version zur Prüfung ein."
+      ],
+      "after": "Kehren Sie zu <strong>Agent Store</strong> → <strong>Ihre Einträge</strong> zurück, um einen Entwurf weiterzubearbeiten oder eine Einreichung zu prüfen. Öffnen Sie bei einem gelisteten Agent <strong>Verwalten</strong>, um eine neue Version zu veröffentlichen, oder wählen Sie <strong>Aus dem Store zurückziehen</strong>. Danach sind keine neuen Installationen mehr möglich. Bereits hinzugefügte Kopien funktionieren weiterhin. Integrierte Agents, temporäre Helfer, Agents externer Produkte und Agents, die ein Modell auf Ihrem eigenen Computer verwenden, können nicht veröffentlicht werden."
+    }
+  },
   "page": {
     "portrait": "Wählen Sie den Stift auf dem Porträt eines Agenten, um ein Bild hochzuladen oder ein neues im Porträtstil Ihres Teams zu zeichnen, oder in einem anderen Stil nur für dieses eine Porträt. Sehen Sie es sich vor dem Speichern an. Eine neue Zeichnung wird dem Team berechnet.",
     "title": "Die Seite des Agenten",
@@ -105,7 +131,7 @@
       "<strong>Trigger</strong> — alles, was ihn weckt: Zeitpläne, Ereignisse, Webhooks und manuelle Starts. Siehe <automations>Trigger und Automatisierungen</automations>.",
       "<strong>Erweitert</strong> — was Sie selten öffnen: seine <strong>Dokumente</strong>, seine <strong>Erinnerungen</strong>, sein <strong>Zugriff</strong> (was er verwenden darf und wer ihn verwenden darf) und seine <strong>Aktivität</strong> (Unterhaltungen und Läufe, die fehlgeschlagen sind), dann der To-dos-Schalter und das Löschen des Agenten."
     ],
-    "header": "Oben auf der Seite spricht <strong>Unterhaltung öffnen</strong> mit dem Agenten, und <strong>Im Agent Store veröffentlichen</strong> bietet anderen eine Kopie an. Bei einem Agenten, den Sie nicht ändern können, erstellt <strong>Eigene Kopie anlegen</strong> Ihre eigene Kopie zum Anpassen. Unter dem Namen zeigt die Seite auf jedem Tab, was der Agent gerade tut – mit <strong>Stopp</strong>, während er arbeitet – und wer ihn verwaltet.",
+    "header": "Oben auf der Seite können Sie bei Agents, mit denen Sie direkt sprechen dürfen, <strong>Unterhaltung öffnen</strong> wählen. Wenn Sie einen geteilten Agent ansehen, aber nicht bearbeiten können, wählen Sie <strong>Eigene Kopie erstellen</strong>. Unter dem Namen sehen Sie in jedem Tab, was der Agent tut und wer ihn verwaltet. Während der Agent arbeitet, wird <strong>Stoppen</strong> angezeigt.",
     "figureAlt": "Die Seite eines Agenten auf dem Tab Info mit der Tab-Leiste von Info bis Erweitert",
     "figureCaption": "Die Seite eines Agenten. Jeder Tab ist ein Teil seiner Einrichtung.",
     "assistantTitle": "Hilfe beim Ändern eines Agenten",
@@ -140,7 +166,8 @@
       "<strong>Anweisungen</strong> auf dem Tab <strong>Info</strong> sind der Ausgangspunkt jedes Laufs. Sagen Sie, wofür der Agent da ist, wie er arbeiten soll und wann er nachfragen soll. Sie werden als das Dokument <code>AGENTS.md</code> des Agenten gespeichert. Vorlieben, die der Agent im Gespräch kennenlernt, bleiben im Gedächtnis. Seine dauerhaften Anweisungen ändern Sie hier.",
       "<strong>Weitere Optionen</strong> unter den Anweisungen enthalten <strong>Stimme und Art</strong>: wie der Agent mit Menschen spricht (wählen Sie einen Stil wie <strong>Knapp und direkt</strong> und bearbeiten Sie dann den Wortlaut) und die Stimme, mit der er bei einem Anruf spricht. Seine Arbeitsweise steht in <code>personality.md</code>.",
       "<strong>Erweitert</strong> → <strong>Dokumente</strong> ist der eigene Dokumentenbereich des Agenten. Legen Sie dort Referenzmaterial ab; er liest es, wenn er arbeitet. Ein Dokument lässt sich enger teilen als der Agent selbst.",
-      "Halten Sie Geheimnisse aus Anweisungen und Dokumenten heraus: Jede Person, die die Dokumente des Agenten lesen kann, kann sie auch lesen."
+      "Wenn unter <strong>Über</strong> die Option <strong>Erforderliche Anweisungen wiederherstellen</strong> angezeigt wird, hat jemand eine benötigte Datei archiviert. Die verwaltende Person kann <strong>Erforderliche Datei wiederherstellen</strong> wählen, um sie mitsamt dem gespeicherten Verlauf wiederherzustellen.",
+      "Schreiben Sie keine Geheimnisse in Anweisungen oder Dokumente. Alle Personen, die die Dokumente des Agents lesen können, können auch diese Inhalte lesen."
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>Programmiersitzungen</strong> — getrennte Berechtigungen zum Lesen und Steuern von Sitzungen. Eine Berechtigung macht einen nicht unterstützten Vorgang nicht verfügbar.",
       "<strong>Cloud-Browser</strong> – erlaubt dem Agenten, Websites im Browser des Teams zu nutzen. Ein Organisationsinhaber oder Administrator schaltet ihn ein. Siehe <browsers>Agenten mit Browser</browsers>.",
       "<strong>E-Mail</strong> – gibt dem Agenten eine eigene E-Mail-Adresse.",
-      "<strong>Computer, Apps und Recherche</strong> – auf welchen Computern er arbeiten darf, wählen Sie auf dem Tab <strong>Agenten</strong> des jeweiligen Computers; welche verbundenen Apps, auf dem Tab <strong>Agenten mit Zugriff</strong> der jeweiligen App; die Recherche auf der Seite des Recherchedienstes. Jede Zeile verlinkt dorthin.",
+      "Unter <strong>Computer, Apps und Recherche</strong> finden Sie die Stellen, an denen Sie Zugriff gewähren. Verwenden Sie den Tab <strong>Agents</strong> eines Computers, den Bereich <strong>Agents mit Zugriff</strong> einer App oder die Seite des Recherchedienstes. Soll der Agent ein verbundenes Konto verwenden, folgen Sie dem Link zu <strong>Verbundene Konten</strong> und verwalten Sie den Zugriff direkt beim Konto.",
       "<strong>Clients-Kanäle</strong> – jeder Clients-Kanal, auf dem der Agent in diesem Team ist: seine Art, die Rolle des Agenten dort, ob der Agent Anweisungen dafür hat, und bei einem Website-Chat die Ordner, aus denen er antwortet, sowie die automatischen Antworten von heute. Jede Zeile öffnet die Seite des Kanals, auf der Rolle und Anweisungen geändert werden. Der Bereich sagt außerdem: „Wenn dieser Agent Website-Besuchern antwortet, kann er nur die ausgewählten Antwortordner und die Werkzeuge für Kundenantworten verwenden.“"
     ],
-    "check": "<strong>Zugriff prüfen</strong> erklärt in einfachen Worten, was der Agent erreichen kann und warum.",
+    "check": "Wenn Sie Systemadministratorzugriff bei UnlikeOtherAI haben, können Sie unter <strong>Tools und Apps</strong> mit <strong>Zugriff prüfen</strong> sehen, worauf der Agent zugreifen kann und warum.",
     "protected": "Cloud-Browser, Projekt- und andere geschützte Werkzeuge gewährt ein Organisationsinhaber oder Administrator.",
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert, mit Schaltern für seine Werkzeuge und verbundenen Apps",
     "figureCaption": "Zugriff: Jeder Schalter wird beim Drücken sofort gespeichert."
@@ -300,15 +327,22 @@
       "<strong>Geteilt</strong> – der Agent kann in gemeinsamen Kanälen arbeiten. Personen, die diese Kanäle sehen können, finden ihn; Personen, die dort posten können, können ihn ansprechen. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals zu einem Kanal hinzu.",
       "Ob ein Agent privat oder geteilt ist, wird bei seiner Erstellung festgelegt und lässt sich danach nicht mehr ändern."
     ],
-    "ownershipIntro": "<strong>Erweitert</strong> → <strong>Zugriff</strong> → <strong>Wer ihn verwenden darf</strong> legt fest, wer den Agenten verwaltet:",
+    "ownershipIntro": "Öffnen Sie <strong>Erweitert</strong> → <strong>Zugriff</strong> → <strong>Wer darf es ändern?</strong>, um zu sehen, wer den Agent verwaltet:",
     "ownership": [
-      "<strong>Von Ihnen besessen</strong> – Sie sowie Organisationsinhaber und Administratoren können ihn ändern.",
+      "<strong>Ihnen zugewiesen</strong> bedeutet, dass Sie den Agent ändern können. Organisationsinhaber und Administratoren können auch einen geteilten Agent ändern, der Ihnen gehört.",
       "<strong>Eigentümerschaft an das Team übertragen</strong> – alle, die den Agenten über einen Kanal erreichen können, dürfen dann seine Anweisungen, sein Modell, seine Werkzeuge und Grenzen bearbeiten. Er wird als <strong>Team-Eigentum</strong> angezeigt.",
       "<strong>Eigentümerschaft übernehmen</strong> – macht einen Team-Agenten wieder zu Ihrem, sodass nur Sie sowie Organisationsinhaber und Administratoren ihn bearbeiten können."
     ],
-    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie installiert, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben. Um einen Agenten als Datei aufzubewahren, öffnen Sie auf seiner Seite <strong>Erweitert</strong> und wählen Sie <strong>Als Paket herunterladen</strong>. Die Datei enthält den Agenten und seine Unteragenten mit ihren Anweisungen, Einstellungen, Werkzeugen, Dokumenten, Checklisten, Skills und Bildern. Nicht enthalten ist alles, was der Agent und seine Unteragenten bei der Arbeit gesammelt haben: keine Unterhaltung, keine Erinnerung, keine Datensätze, keine Anmeldung und kein Schlüssel.",
+    "store": "<store>Veröffentlichen Sie den Agent im Agent Store</store>, damit andere eine Kopie erhalten können. Um den Agent als Datei zu behalten, öffnen Sie <strong>Erweitert</strong> und wählen Sie <strong>Als Paket herunterladen</strong>. Das Paket kann Unter-Agents, Anweisungen, Einstellungen, Dokumente, Checklisten, Skills und Bilder enthalten. Unterhaltungen, Erinnerungen, Kundendatensätze, Anmeldedaten und Schlüssel werden nicht übernommen.",
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert: wer ihn verwenden darf, wer ihn ändern darf und die Schaltfläche Eigentum an das Team übertragen",
     "figureCaption": "Zugriff: wer den Agenten verwenden und wer ihn ändern darf."
+  },
+  "supervision": {
+    "title": "Festlegen, welche Agents ein beaufsichtigtes Mitglied nutzen darf",
+    "items": [
+      "Teamadministratoren können im Team des Mitglieds <strong>Admin</strong> → <strong>Personen</strong> → <strong>Mitglieder</strong> öffnen und die Person auswählen. Markieren Sie unter <strong>Erlaubte Agents</strong> die Agents, mit denen sie sprechen darf. Lassen Sie alle Kästchen frei, damit sie alle Agents nutzen kann, auf die sie sonst Zugriff hat. Der persönliche Assistant bleibt verfügbar. Siehe <memberRules>Hinweise zu Richtlinien, Arbeitszeiten und erlaubten Agents</memberRules>.",
+      "Bei beaufsichtigten Unterhaltungen sieht das Mitglied den Hinweis <strong>Administratoren dieses Teams können diese Unterhaltung lesen.</strong> Administratoren haben über <strong>Unterhaltungen lesen</strong> auf der Seite des Mitglieds Nur-Lese-Zugriff. Die Unterhaltungen des persönlichen Assistants des Mitglieds bleiben privat. Siehe <supervision>So funktioniert die Beaufsichtigung</supervision>."
+    ]
   },
   "memories": {
     "title": "Was er sich merkt",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>Ihre</strong> enthalten, wie Sie behandelt werden möchten und was der Agent mit Ihnen gelernt hat. <strong>Mit dem Team geteilt</strong> enthält, was er für alle aufbewahrt.",
       "Was Sie nebenbei über sich erwähnen, etwa eine Ernährungsweise, die Stunden, in denen Sie nicht da sind, oder ein Ausgabenlimit, wird getrennt von der Aufgabe gemerkt, nach der Sie gefragt haben. Der Agent berücksichtigt es dann, wenn Sie nach etwas anderem fragen, und nur, wenn Sie selbst fragen.",
-      "Wählen Sie eine Erinnerung aus, um zu sehen, wo sie entstanden ist. <strong>Korrigieren</strong> speichert Ihre Korrektur als Entwurf; bis dahin bleibt die verwendete Fassung in Gebrauch. <strong>Vergessen</strong> entfernt sie für alle, für die sie aufbewahrt wurde.",
-      "Der Schalter <strong>Erinnerungen für diesen Agenten behalten</strong> beendet das Lernen. Vorhandene Erinnerungen bleiben lesbar, sodass Sie sie weiterhin vergessen lassen können.",
+      "Wählen Sie eine Erinnerung aus, um zu sehen, wo sie entstanden ist. Bei einer gelernten Erinnerung wird mit <strong>Korrigieren</strong> normalerweise ein Entwurf gespeichert, während die aktuelle Version weiterverwendet wird. Eine Korrektur an einem ungeprüften lokalen Verfahren muss erneut geprüft werden. Bei einer Erinnerung, die Sie ausdrücklich speichern ließen, ersetzt <strong>Erinnerung aktualisieren</strong> die gespeicherte Version.",
+      "Deaktivieren Sie <strong>Erinnerungen für diesen Agent behalten</strong>, damit der Agent keine wiederverwendbaren Verfahren mehr lernt und den Erinnerungsdienst nicht mehr nutzt. Vorhandene Erinnerungen können Sie weiterhin lesen oder vergessen. <strong>Gespeicherte Erinnerungen</strong>, die Sie ausdrücklich aufbewahren lassen, bleiben verfügbar, wenn das Lernen deaktiviert oder getrennt ist.",
       "Wenn Sie einem Agenten sagen, dass sich etwas, das er gelernt hat, geändert hat, etwa ein neuer Ablauf oder ein neuer Wert, behält er die neue Fassung und hört auf, die alte zu verwenden. Um zu sehen, wie etwas früher war, fragen Sie den Agenten; er kann die früheren Fassungen mit den Daten ihrer Änderung auflisten."
     ],
-    "note": "Sie sehen nur Erinnerungen, die an Orten entstanden sind, die Sie öffnen können.",
+    "note": "Sie sehen nur Erinnerungen, die an Orten gelernt wurden, die Sie öffnen dürfen. Wählen Sie „Vergessen“, um alle Versionen für alle Personen zu entfernen, für die sie gespeichert wurden. Bereits gesendete Nachrichten bleiben in den Unterhaltungen erhalten.",
     "figureAlt": "Die Erinnerungen eines Agenten, geöffnet über Erweitert: der Schalter Erinnerungen für diesen Agenten behalten sowie die Listen Meine und Mit dem Team geteilt",
     "figureCaption": "Erinnerungen: lesen, korrigieren oder vergessen lassen, was der Agent gelernt hat."
   },

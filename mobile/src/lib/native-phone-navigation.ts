@@ -3,11 +3,18 @@
 // NativePhoneNavigationBridge publishes:
 //   window.__nessieSelectTab(path)  — native tab bar taps (select/reselect)
 //   window.__nessieNativeBack()     — Android hardware Back
-// __nessieSelectTab falls back to the generic __nessieNavigate (a plain push)
-// when the bridge has not mounted yet, so a very early tap still navigates.
-
-export const nativeSelectTabScript = (path: string): string =>
-  `window.__nessieSelectTab ? window.__nessieSelectTab(${JSON.stringify(path)}) : (window.__nessieNavigate ? window.__nessieNavigate(${JSON.stringify(path)}) : (window.location.href = ${JSON.stringify(path)}));`
+// An early tap waits for the router in this document. A later tap supersedes it.
+export const nativeSelectTabScript = (path: string): string => `(function(path){
+  window.__nessiePendingTab=path;
+  if(window.__nessiePendingTabTimer) clearTimeout(window.__nessiePendingTabTimer);
+  function select(attempt){
+    if(window.__nessiePendingTab!==path) return;
+    var navigate=window.__nessieSelectTab || window.__nessieNavigate;
+    if(navigate){window.__nessiePendingTabTimer=0; delete window.__nessiePendingTab; navigate(path);return}
+    if(attempt<100) window.__nessiePendingTabTimer=setTimeout(function(){select(attempt+1)},50);
+  }
+  select(0);
+})(${JSON.stringify(path)});`
 
 export const nativeBackScript = (): string =>
   'window.__nessieNativeBack && window.__nessieNativeBack();'

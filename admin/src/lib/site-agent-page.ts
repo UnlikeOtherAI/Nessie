@@ -3,6 +3,10 @@ import type { SiteAgentResult } from '@nessie/site-agent-browser'
 
 export { siteAgentHostRoots as siteAgentPageRoots } from '@nessie/site-agent-browser'
 
+/** Live Finance exposes its written Help and section navigation to the page assistant. */
+export const isPrivateFinanceSiteAgentRoute = (pathname: string): boolean =>
+  /^\/finance(?:\/live(?:\/|$)|\/?$)/i.test(pathname)
+
 /** The turn owner discards result on epoch change. Never remint refs just returned by page_inspect. */
 export const siteAgentRoundObservation = (
   registry: { inspect: (signal?: AbortSignal) => Promise<SiteAgentResult> },

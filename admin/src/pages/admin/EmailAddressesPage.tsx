@@ -19,6 +19,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { teamAccountsScope, useAccounts } from '../../facades/accounts/hooks'
+import { useSignatureCatalog } from '../../facades/email-signature/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -40,6 +41,8 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
   const isAdmin = useIsOrganizationAdmin()
   const teamId = me?.context.teamId ?? null
   const canManageTeam = isAdmin && Boolean(teamId)
+  const signatures = useSignatureCatalog()
+  const showSignatures = isAdmin || signatures.data?.canManageTeam
   const teams = useTeams()
   const teamName = teams.data?.find((team) => team.id === teamId)?.name
   const shared = useAccounts(teamId ? teamAccountsScope(teamId) : '', canManageTeam)
@@ -52,7 +55,7 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
     refetch: () => canManageTeam ? Promise.all([personal.refetch(), shared.refetch()]) : personal.refetch(),
   }
   const rail = useHelpRail('email-addresses')
-  const [tab, selectTab] = useTabParam('tab', canManageTeam ? EMAIL_TABS : PERSONAL_TABS, 'addresses')
+  const [tab, selectTab] = useTabParam('tab', showSignatures || signatures.isPending ? EMAIL_TABS : PERSONAL_TABS, 'addresses')
   const [connectingPersonal, setConnectingPersonal] = useState(false)
   const actions: PageHeaderAction[] = tab === 'addresses' ? [{
     compact: compactActions,
@@ -93,7 +96,7 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
         title={t('emailAddresses.title')}
       />
       <PageBody>
-        {canManageTeam ? (
+        {showSignatures ? (
           <TabBar
             ariaLabel={t('emailAddresses.title')}
             items={[

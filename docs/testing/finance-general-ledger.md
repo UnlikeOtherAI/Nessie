@@ -52,11 +52,12 @@ receipt in the same transaction. The receipt links to the saved record.
 ## Shared presentation
 
 The web General Ledger consumes the catalogue form, table and fact models for
-journal fields, source review, journal lines and proposal evidence. The ledger
+journal fields, the chart of accounts, audit history, source review, journal lines and proposal evidence. History
+rows carry the saved actor and close coverage. Posting and reversal rows link to the journal. The ledger
 adapter still owns signed requests, draft lifetime, navigation and write-time
 checks. A native adapter still needs to bind journal line editing, counterpart
 selection, period-close acknowledgement and proposal decisions to those
-commands. The web history and chart tables still define their columns locally.
+commands.
 
 ## Focused checks
 

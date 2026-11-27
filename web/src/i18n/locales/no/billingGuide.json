@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Hvem kan se betalingene",
+    "text": [
+      "Åpne <strong>Admin</strong> → <strong>Kreditter og betaling</strong>, eller følg betalingslenken i et varsel eller en tilgangsmelding.",
+      "Organisasjonseiere og administratorer kan se regningen, kreditter, abonnementer og betalingshistorikken for alle team i organisasjonen. Hvis du bare administrerer et team, bytter du til det teamet og åpner <strong>Kreditter og betaling</strong> for å se <strong>Teambruk</strong>. Bare organisasjonens faktureringsansvarlige kan se den delte saldoen eller betale."
+    ]
+  },
   "setup": {
     "title": "Sett opp fakturering",
-    "text": [
-      "Åpne Credits & billing i administratormenyen, eller følg tilgangsmeldingen. En organisasjonseier eller faktureringsansvarlig velger region, gjennomgår den vanlige planen og legger til et kort."
+    "steps": [
+      "Som organisasjonseier eller administrator åpner du <strong>Kreditter og betaling</strong>. Hvis du blir spurt, angir du <strong>Faktureringsregion</strong>. Dette angir valutaen og kan ikke endres senere.",
+      "Sjekk <strong>Din plan</strong> for prisen, hva som faktureres separat og hvilke handlinger du kan utføre. Hvis den spør etter <strong>Plasser å kjøpe</strong>, angir du antallet plasser før du fortsetter.",
+      "Følg den tilgjengelige betalingshandlingen for å legge til et kort eller godkjenne betalingen. Når du kommer tilbake, venter du på at Nessie kontrollerer betalingen. Bruk <strong>Kontroller igjen</strong> hvis den trenger en ny kontroll."
+    ],
+    "after": [
+      "Hvis du bruker en App Store-versjon av Nessie, åpner du teamet ditt i en nettleser for å betale."
     ]
   },
   "seats": {
     "title": "Plasser og invitasjoner",
     "text": [
-      "Nye organisasjoner og de som går fra gratis til betalt, får 7 dager med gratis plasser for sine nåværende medlemmer. Å invitere en ny person avslutter perioden: alle plasser, også den nye, må betales før invitasjonen sendes. På en betalt plan belastes den nye plassen når invitasjonen sendes. Send en tilbakeholdt invitasjon på nytt etter betaling. Aksept belastes ikke på nytt.",
-      "Hvis det kreves betaling for å sende en invitasjon på nytt, forblir dialogen åpen og viser neste trinn. En organisasjonseier eller administrator kan åpne Kreditter og fakturering, betale og komme tilbake for å sende invitasjonen på nytt. Hvis ingen bestemt årsak vises, sjekk faktureringsoppsettet og nødvendige trinn under Kreditter og fakturering før du sender invitasjonen på nytt."
+      "Kravene til plasser avhenger av planen din. På en plan med et fast antall plasser kan en invitasjon trenge en ledig plass. Hvis Nessie sier at det ikke finnes noen, avbryter du en ubrukt invitasjon eller kontakter kundestøtte for flere plasser.",
+      "Hvis sending eller ny sending krever betaling, følger du neste trinn som vises i invitasjonen. En organisasjonseier eller administrator kan åpne <strong>Kreditter og betaling</strong>, fullføre betalingen og deretter gå tilbake og sende invitasjonen på nytt."
     ]
   },
   "credits": {
     "title": "Forhåndsbetalt bruk",
     "text": [
-      "Kjøp kreditter før du bruker KI, undersøkelser og andre tjenester Nessie betaler for. Et lagret kort og gratis plasser inkluderer ikke kreditter. Uten kreditter starter ikke nytt betalt arbeid. Påfyll prøver det ikke automatisk igjen. Telefonnumre krever et eget betalt abonnement. Nettlesere som faktureres til din egen konto og lokale modeller beholder separat finansiering.",
-      "Når kredittene er brukt opp, ser alle den samme meldingen: organisasjonen er tom for tokens og må fylle på. Eiere og administratorer i organisasjonen får også en knapp til fakturering; alle andre blir bedt om å kontakte teamadministratoren sin."
+      "Kreditter betaler for målt arbeid som KI og nettlesere i skyen. Sjekk <strong>Kredittsaldo</strong> før du starter betalt arbeid. Telefonnummerer har et separat abonnement. Dine egne leverandørkontoer og lokale modeller har fortsatt sin egen finansiering.",
+      "Når kredittene tar slutt, settes arbeid som trenger kreditter, på pause. Bruk <strong>Be om kreditter</strong> når det tilbys, for å varsle en faktureringsansvarlig, eller kontakt teamadministratoren. Når kreditter er tilgjengelige, prøver du handlingen på nytt selv."
+    ]
+  },
+  "topUp": {
+    "title": "Kjøp kreditter eller sett opp automatisk påfyll",
+    "steps": [
+      "I <strong>Kreditter og betaling</strong> trykker du på <strong>Kjøp kreditter</strong> og velger et tilgjengelig tilbud.",
+      "Fullfør betalingen i nettleseren. Når Nessie har bekreftet betalingen, sjekker du <strong>Kredittsaldo</strong> før du prøver arbeidet på nytt.",
+      "Når det er tilgjengelig, åpner du <strong>Automatisk påfyll</strong> for å velge når kreditter skal legges til, hvor mye som skal legges til og den månedlige grensen."
+    ],
+    "after": [
+      "Hvis et tilbud endres, trykker du på <strong>Se gjennom oppdaterte alternativer</strong> og velger på nytt. Hvis automatisk påfyll stopper, kontrollerer du betalingsmåten og betalingsvarselet for neste trinn."
+    ]
+  },
+  "history": {
+    "title": "Se gjennom en faktureringsperiode eller last ned en faktura",
+    "steps": [
+      "Åpne <strong>Kreditter og betaling</strong> → <strong>Betalingshistorikk</strong>.",
+      "Trykk på <strong>Vis faktureringsperioder</strong> og åpne måneden for å se abonnementsbelastninger, bruk og kreditter for perioden.",
+      "For betalingsposter og juridiske dokumenter trykker du på <strong>Fakturaer og betalinger</strong>. Velg en <strong>Belastningsmåned</strong>, åpne <strong>Vis faktura</strong> og trykk på <strong>Last ned juridisk faktura som PDF</strong> når det er tilgjengelig."
+    ],
+    "after": [
+      "Hvis historikken fortsatt avstemmes, trykker du på <strong>Oppdater historikk</strong> for å kontrollere igjen. Hvis du ser separat historikk for <strong>Direkte betaling</strong> og <strong>Sandkasse · testbetalinger</strong>, velger du den du trenger."
+    ]
+  },
+  "addOns": {
+    "title": "Administrer abonnementer og tillegg",
+    "text": [
+      "Når <strong>Abonnementer og tillegg</strong> vises i <strong>Kreditter og betaling</strong>, kan organisasjonseiere og administratorer se gjennom tilgjengelige tilbud og gjeldende abonnementer. Hvis du velger å avbryte et tillegg, sjekker du <strong>Slutter</strong> og trykker deretter på <strong>Bekreft avbrytelse</strong>."
     ]
   },
   "recovery": {
     "title": "Gjenopprett tilgang",
     "text": [
-      "Åpne Varsler fra kontomenyen eller bjellen for å se påminnelser om prøveperioden, betalingsfrister og varsler om kreditter.",
-      "Faktureringsansvarlige ser betalingsdetaljer og frister; andre medlemmer blir bedt om å kontakte organisasjonens administrator. Etter fristen kan ingen i organisasjonen bruke Nessie før plassene er betalt. Fakturering og utlogging er fortsatt tilgjengelig. Betal, sjekk igjen og gjenta den opprinnelige handlingen.",
-      "Selv når tilgangen er satt på pause, kan du åpne eller laste inn teamadressen på nytt for å nå varselet og Kreditter og fakturering."
+      "Åpne <strong>Varsler</strong> fra kontomenyen, eller bruk bjellen, for å se påminnelser om prøveperioden, betalingsfrister og kredittvarsler.",
+      "Hvis abonnementet ikke er betalt og tilgangen er satt på pause, åpner du teamets adresse for å komme til varselet. Teamets arbeid er lagret. Hvis du administrerer betalingene, følger du handlingen som vises, for eksempel <strong>Oppdater betalingsmåte</strong> eller <strong>Godkjenn betaling</strong>. Trykk på <strong>Kontroller igjen</strong>, og gå tilbake til arbeidet når tilgangen er gjenopprettet.",
+      "Hvis du ikke administrerer betalingene, ber du en organisasjonseier eller administrator om å gjenopprette tilgangen."
     ]
   }
 }

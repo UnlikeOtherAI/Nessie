@@ -1,5 +1,5 @@
 {
-  "intro": "Vaše nastavitve vsebujejo, kar je samo vaše: kako ste prikazani, kaj vaša ekipa vidi iz vašega koledarja, povezane račune in shranjene ključe. Nihče drug jih ne more spremeniti namesto vas.",
+  "intro": "Odprite Vaše nastavitve, da spremenite profil, uredite aplikacijo in izberete, kako vas Nessie obvešča.",
   "sections": {
     "where": {
       "title": "Kje to najdete",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — kako ste prikazani.",
         "<strong>Povezani računi</strong> → <strong>E-pošta</strong> — vaši poštni in koledarski računi ter to, kaj vaša ekipa vidi iz vašega koledarja.",
-        "<strong>Obvestila</strong> — kaj pride v vaš zvon in na vaše naprave.",
+        "<strong>Videz</strong> — barve, navigacija, velikost besedila in druge nastavitve prikaza.",
+        "<strong>Obvestila</strong> — katera obvestila se dostavijo in kdaj.",
         "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> — ključi in prijave, shranjeni za integracije."
+      ]
+    },
+    "appearance": {
+      "title": "Spremenite videz Nessie",
+      "items": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Barve</strong>, da izberete <strong>Temo</strong> za svoj račun.",
+        "Pod <strong>Slogi</strong> izberite <strong>Velikost besedila</strong> ali <strong>Slog navigacije</strong>. <strong>Klasično</strong> prikaže pogovore agenta ob klepetu. <strong>Drevo</strong> jih prikaže pod agentom v levem meniju in odpre dokumente kot drevo.",
+        "Kjer jo aplikacija podpira, spremenite <strong>Ikono aplikacije</strong> pod <strong>Slogi</strong>."
+      ],
+      "after": [
+        "<strong>Portreti agentov</strong> prikazujejo nastavitve portretov ekipe. Lastniki in skrbniki organizacije jih lahko spremenijo za ekipo."
+      ]
+    },
+    "navigation": {
+      "title": "Preuredite navigacijo in dodajte bližnjice projektov",
+      "steps": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Videz</strong> → <strong>Odseki</strong>.",
+        "Povlecite odsek, da ga premaknete, ali uporabite kontrolnika za premik navzgor in navzdol.",
+        "Pritisnite <strong>Dodaj projekt</strong>, izberite projekt in pritisnite <strong>Dodaj bližnjico</strong>, da ga dodate v navigacijo. Ko bližnjice ne potrebujete več, uporabite kontrolnik za odstranitev ob njej."
+      ],
+      "after": [
+        "Vaš vrstni red in bližnjice se shranijo za to ekipo in vas spremljajo med napravami."
+      ]
+    },
+    "notifications": {
+      "title": "Izberite, katera obvestila dosežejo vas",
+      "text": [
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti."
+      ],
+      "items": [
+        "Pod <strong>Potisna</strong> uporabite <strong>Potisna obvestila omogočena</strong>, da nadzorujete dostavo. Pod <strong>Obvesti me o</strong> izberite želene vrste, na primer <strong>Sporočila kanalov</strong> ali <strong>Omembe</strong>. Izklopite <strong>Prikaži besedilo sporočila</strong>, da besedilo sporočila ne bo v potisnih obvestilih.",
+        "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo.",
+        "Če želite premor v vseh napravah Nessie, uporabite <strong>Način osredotočenosti</strong> → <strong>Začasno ustavi motnje</strong>. Ta ustavi potisna obvestila, značke aplikacije in poudarjanje neprebranih elementov, dokler ga ne izklopite.",
+        "V podprtem brskalniku vklopite <strong>Obvestila brskalnika</strong> in dovolite obvestila, ko jih brskalnik zahteva. Če ste jih prej blokirali, dovoljenje spremenite v nastavitvah brskalnika."
+      ]
+    },
+    "muteConversation": {
+      "title": "Utišajte ali vklopite pogovor",
+      "steps": [
+        "Odprite pogovor in pojdite v <strong>Podrobnosti</strong> → <strong>Obvestila</strong>.",
+        "Vklopite <strong>Utišaj ta pogovor</strong>.",
+        "Če želite to razveljaviti, se vrnite v nastavitve pogovora ali odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong> → <strong>Utišani pogovori</strong> in ob njem pritisnite <strong>Vklopi zvok</strong>."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "V razdelku <strong>Povezani računi</strong> → <strong>E-pošta</strong> nastavitev <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong> določa, koliko vašega povezanega koledarja vidijo sodelavci. Shrani se, ko pritisnete, in velja za vse ekipe organizacije."
       ],
       "items": [
-        "<strong>Vse</strong> — naslov, čas in kraj vsakega dogodka. Dogodki, ki ste jih označili kot zasebne, so prikazani le kot zaseden čas.",
+        "<strong>Naslovi, kraji in gostje</strong> — podrobnosti dogodka, vključno z gosti.",
+        "<strong>Naslovi in kraji</strong> — podrobnosti dogodka brez seznama gostov. Dogodki, ki ste jih označili kot zasebne, so prikazani samo kot zasedeno.",
         "<strong>Samo zasedenost</strong> — kdaj ste zasedeni, in nič o tem, kaj je. Tako začne vsak.",
         "<strong>Nič</strong> — nič iz vašega koledarja."
       ],

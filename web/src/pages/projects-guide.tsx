@@ -8,7 +8,12 @@ import { GuideFigure, GuideSection } from './guide-section'
 // real admin rendered over demo data (admin/e2e/projects-docs).
 
 const media = '/media/projects'
-const tags = linkTags({ boards: '/docs/boards', dashboards: '/docs/dashboards', development: '/docs/development' })
+const tags = linkTags({
+  boards: '/docs/boards',
+  dashboards: '/docs/dashboards',
+  development: '/docs/development',
+  documents: '/docs/documents',
+})
 
 export const ProjectsGuidePage = () => {
   const copy = useCopy('projectsGuide')
@@ -24,6 +29,7 @@ export const ProjectsGuidePage = () => {
       <GuideSection copy={copy.overview} id="the-overview" tags={tags}>
         <GuideFigure copy={figures.overview} picture={{ height: 1000, src: `${media}/overview.webp`, width: 1600 }} />
       </GuideSection>
+      <GuideSection copy={copy.activity} id="find-recent-work-and-documents" tags={tags} />
       <GuideSection copy={copy.people} id="people-and-visibility" tags={tags} />
       <GuideSection copy={copy.addPeople} id="add-or-remove-people" level={3} tags={tags}>
         <GuideFigure copy={figures.people} picture={{ height: 700, src: `${media}/people.webp`, width: 1600 }} />

@@ -3,9 +3,9 @@
   "where": {
     "title": "在哪里找到它",
     "items": [
-      "左侧导航栏中的<strong>管理后台</strong> → <strong>智能体</strong>。列表有三个选项卡：<strong>我的</strong>、<strong>共享</strong>和<strong>内置</strong>。",
+      "选择你的团队，然后打开 <strong>Admin</strong> → <strong>Agents</strong>。使用 <strong>Mine</strong> 查看你的私有代理，使用 <strong>Shared</strong> 查看你可以看到的团队代理，使用 <strong>Built-in</strong> 查看 Nessie 随附的代理。",
       "列表顶部的<strong>新建智能体</strong>，或<strong>创建</strong>菜单 → <strong>智能体</strong>，可以新建一个智能体。",
-      "在列表中选择一个智能体即可打开其页面。该页面上的<strong>打开对话</strong>可以与它交谈。",
+      "在列表中选择一个代理，打开其页面。如果页面提供 <strong>Open conversation</strong>，请使用它与代理对话。从同一屏幕切换到 <strong>Agent Store</strong>，即可查找可以添加到团队的代理。",
       "在只与一个智能体的对话中，标题栏中的<strong>打开智能体页面</strong>可以打开其页面。在小屏幕上，它位于<strong>更多页面操作</strong>之下。"
     ]
   },
@@ -93,6 +93,32 @@
       "note": "销售总监不需要其中任何一项。"
     }
   },
+  "store": {
+    "title": "在 Agent Store 中查找并共享副本",
+    "intro": "Agent Store 允许你添加他人发布的代理副本，也可以准备自己的代理供他人添加。副本在添加它的团队中拥有独立的设置和访问权限。",
+    "install": {
+      "title": "添加他人发布的代理",
+      "figureAlt": "Agent Store 列表已打开 Checks 标签，并显示 Add to my team 按钮。",
+      "figureCaption": "打开 Checks，查看该 listing 何时被检查，以及 Nessie 员工是否审阅过它。",
+      "steps": [
+        "切换到需要该 agent 的团队。打开 <strong>Admin</strong> → <strong>Agents</strong> → <strong>Agent Store</strong> → <strong>Browse</strong>。按名称搜索，或用 <strong>Who it is for</strong> 和 <strong>Category</strong> 缩小结果。",
+        "打开 listing 并阅读 <strong>What's inside</strong>，查看确切指令。查看 <strong>Checks</strong>，了解检查了什么以及 Nessie 员工是否审阅过它。",
+        "选择 <strong>Add to my team</strong>。设置名称、模型和 <strong>Who can use it</strong>。选择要包含的可选材料，以及它可使用的工具或 connected apps。指令始终包含。在此步骤选择该副本是私有还是共享。",
+        "按下 <strong>Add agent</strong>。打开其 <strong>About</strong> 标签，并在 <strong>From the Agent Store</strong> 下查看它仍需的 connections 或 grants。如果你选择的一些 memories 未加载，使用 <strong>Load the rest</strong>。"
+      ],
+      "after": "publisher’s credentials、history 和 grants 仍保留在原始 agent 上。任何包含的 schedules 都会以关闭状态到达。如果出现 <strong>See what changed</strong>，则列出了更新版本。你的 copy 保留其当前版本。"
+    },
+    "publish": {
+      "title": "发布你的 agent 副本",
+      "steps": [
+        "打开你管理的 agent 并选择 <strong>Publish to the Agent Store</strong>，或打开 <strong>Agent Store</strong> 并选择 <strong>Publish your agent</strong>。",
+        "填写 listing。在 <strong>Who can add it</strong> 下，选择 <strong>Your team</strong> 或 <strong>Your organisation</strong>。organisation owner 或 admin 也可以为 signed-in members across this Nessie 选择 <strong>Public</strong>。Public listings 需要 Nessie 员工审阅。",
+        "在 <strong>What travels</strong> 下，选择要分享的 material，然后选择 <strong>Prepare for publishing</strong>。两个 instruction documents 都包含。只选择你的 audience 可阅读的 documents 和 learned material。",
+        "阅读准备好的 text。编辑或排除 checks 要求你修复的任何内容。在你被要求决定时，先审阅 passage 再批准。当 checks 完成时发布，或将 public version 发送审阅。"
+      ],
+      "after": "返回 <strong>Agent Store</strong> → <strong>Yours</strong> 以继续 draft 或检查 submission。在 listed agent 上，打开 <strong>Manage</strong> 以发布新版本，或选择 <strong>Withdraw from the store</strong>。Withdrawal 会停止新 installs。已添加的 copies 继续工作。Built-in agents、temporary helpers、external product agents 和使用你自己电脑上模型的 agents 不能发布。"
+    }
+  },
   "page": {
     "portrait": "点击智能体肖像上的铅笔，即可上传图片，或按团队的肖像风格重新绘制；也可以仅为这一幅肖像选择其他风格。保存前可先预览。新绘制的图片计入团队费用。",
     "title": "智能体的页面",
@@ -105,7 +131,7 @@
       "<strong>触发器</strong>——所有会唤醒它的途径：计划、事件、Webhook 和手动启动。请参阅<automations>触发器与自动化</automations>。",
       "<strong>高级</strong>——较少打开的内容：其<strong>文档</strong>、其<strong>记忆</strong>、其<strong>权限</strong>（它可以使用什么，以及谁可以使用它），以及其<strong>活动</strong>（对话和失败的运行），然后是待办开关和删除。"
     ],
-    "header": "页面顶部，<strong>打开对话</strong>可以与该智能体交谈，<strong>发布到智能体商店</strong>可以向其他人提供它的副本。对于你无法更改的智能体，<strong>创建你拥有的副本</strong>会为你生成一份可自行调整的副本。在名称下方，每个选项卡上都会显示该智能体当前正在做什么（工作时会有<strong>停止</strong>按钮），以及由谁管理它。",
+    "header": "页面顶部，<strong>Open conversation</strong> 可用于你可直接对话的 agents。如果你可以查看 shared agent 但不能编辑它，使用 <strong>Create a copy you own</strong> 创建你自己的 copy。在名称下方，在每个 tab 上，你可以看到 agent 正在做什么以及谁管理它。<strong>Stop</strong> 在它工作时出现。",
     "figureAlt": "智能体页面的“概览”选项卡，一排选项卡从“概览”延伸到“高级”",
     "figureCaption": "智能体的页面。每个选项卡是其设置的一个部分。",
     "assistantTitle": "获取更改智能体的帮助",
@@ -140,7 +166,8 @@
       "<strong>指令</strong>位于<strong>概览</strong>选项卡中，是每次运行的起点。说明智能体的用途、应如何工作，以及何时应当提问。它们会保存为该智能体的 <code>AGENTS.md</code> 文档。智能体会把对话中了解到的偏好保存在记忆中。要更改它长期遵循的指令，请在此处编辑。",
       "指令下方的<strong>更多选项</strong>包含<strong>语气与风格</strong>：智能体与人交谈的方式（可选择如<strong>简洁直接</strong>之类的风格，然后再编辑措辞），以及它通话时所用的声音。它的工作风格保存在 <code>personality.md</code> 中。",
       "<strong>高级</strong> → <strong>文档</strong>是智能体自己的文档空间。将参考资料放在这里，它工作时就会读取。文档的共享范围可以比智能体本身更窄。",
-      "请勿将机密信息放入指令和文档中：任何能阅读智能体文档的人都可以读取它们。"
+      "如果 <strong>About</strong> 显示 <strong>Restore required instructions</strong>，说明有人归档了 agent 需要的 file。管理该 agent 的人可以选择 <strong>Restore required file</strong>，以其保存的 history 恢复它。",
+      "不要将 secrets 放入 instructions 和 documents。任何能读取 agent 的 documents 的人都能读取它们。"
     ]
   },
   "skills": {
@@ -161,10 +188,10 @@
       "<strong>编程会话</strong> — 读取和控制会话需要分别授予权限。开启权限并不会让不受支持的操作变得可用。",
       "<strong>云端浏览器</strong>——允许智能体在团队的浏览器中使用网站。由组织所有者或管理员开启。请参阅<browsers>带浏览器的智能体</browsers>。",
       "<strong>电子邮件</strong>——为智能体提供它自己的电子邮箱地址。",
-      "<strong>电脑、应用与研究</strong>——它可以在哪些电脑上工作，在每台电脑的<strong>智能体</strong>选项卡中选择；哪些已连接的应用可用，在每个应用的<strong>可访问的智能体</strong>中选择；研究权限则在研究服务的页面中设置。每一行都会链接到对应位置。",
+      "<strong>Computers, apps and research</strong> 链接到你授予 access 的位置。使用电脑的 <strong>Agents</strong> tab、app 的 <strong>Agents with access</strong>，或 research service 的 page。要让 agent 使用你连接的 account，请遵循链接到 <strong>Connected accounts</strong>，并在 account 本身管理 access。",
       "<strong>客户渠道</strong>——智能体在此团队中参与的每个客户渠道：渠道类型、智能体在那里的角色、智能体是否有针对该渠道的指令；对于网站聊天，还有它用来作答的文件夹和今天的自动回复。每一行都会打开渠道的页面，角色和指令在那里修改。该部分还会说明：“回答网站访客时，此智能体只能使用所选的回答文件夹和客户回复工具。”"
     ],
-    "check": "<strong>检查权限</strong>会用通俗的语言说明该智能体能访问什么，以及原因。",
+    "check": "如果你有 UnlikeOtherAI system administrator access，<strong>Tools and apps</strong> 提供 <strong>Check access</strong>，以查看 agent 能访问什么以及原因。",
     "protected": "云端浏览器、项目以及其他受保护的工具由组织所有者或管理员授予。",
     "figureAlt": "智能体的“权限”（从“高级”打开），显示其工具和已连接应用的开关",
     "figureCaption": "权限：每个开关在你按下时即会保存。"
@@ -300,15 +327,22 @@
       "<strong>共享</strong>——智能体可以在共享频道中工作。能看到这些频道的人可以找到它；能在其中发帖的人可以直接向它发消息。在频道的<strong>详情</strong> → <strong>智能体</strong>中即可将其添加到频道。",
       "智能体是私有还是共享，在创建时选定，之后无法更改。"
     ],
-    "ownershipIntro": "<strong>高级</strong> → <strong>权限</strong> → <strong>谁可以使用它</strong>说明由谁管理该智能体：",
+    "ownershipIntro": "打开 <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong>，查看谁管理该 agent：",
     "ownership": [
-      "<strong>由你拥有</strong>——你以及组织所有者和管理员可以更改它。",
+      "<strong>Owned by you</strong> 表示你可以更改该 agent。organisation owners 和 admins 也可以更改你拥有的 shared agent。",
       "<strong>将所有权转让给团队</strong>——凡是能通过频道接触到该智能体的人，都可以编辑其指令、模型、工具和限制。它会显示为<strong>团队所有</strong>。",
       "<strong>取得所有权</strong>——将团队所有的智能体重新变为你所有，使只有你以及组织所有者和管理员可以编辑它。"
     ],
-    "store": "若要为其他团队提供副本，请将其发布到<strong>智能体商店</strong>（<strong>管理后台</strong> → <strong>智能体商店</strong>）。发布会生成一份已准备好的副本：安装它的人会获得一个独立的智能体，而你的智能体及其权限仍归你所有。 要将智能体保存为文件，请打开其页面上的<strong>高级</strong>，然后选择<strong>下载为软件包</strong>。文件包含该智能体及其子智能体，以及它们的指令、设置、工具、文档、待办清单、技能和图片；但不包含智能体及其子智能体在工作时收集的任何内容：没有对话、记忆、记录、登录信息或密钥。",
+    "store": "要给其他人一份 copy，<store>publish it in the Agent Store</store>。要将 agent 保留为 file，打开 <strong>Advanced</strong> 并选择 <strong>Download as a package</strong>。package 可以包含其 sub-agents、instructions、settings、documents、checklists、skills 和 pictures。Conversations、memories、customer records、logins 和 keys 不进入 package。",
     "figureAlt": "智能体的“权限”（从“高级”打开）：谁可以使用它、谁可以更改它，以及“将所有权转让给团队”按钮",
     "figureCaption": "权限：谁可以使用该智能体，以及谁可以更改它。"
+  },
+  "supervision": {
+    "title": "选择 supervised member 可以使用的 agents",
+    "items": [
+      "Team admins 可以打开 <strong>Admin</strong> → <strong>People</strong> → <strong>Members</strong>，进入 member 的 team，并选择该 person。在 <strong>Agents they may use</strong> 下，勾选他们可对话的 agents。保持所有框清空，以允许他们否则可使用的所有 agents。他们的 Personal Assistant 保持可用。查看 <memberRules>guidance、hours 和 allowed agents</memberRules>。",
+      "当 conversation 受 supervision 约束时，member 看到 <strong>Admins of this team can read this conversation.</strong> Admins 通过 member 的 page 上的 <strong>Read conversations</strong> 拥有 read-only access。member 自己的 Personal Assistant conversations 保持 private。查看 <supervision>how supervision works</supervision>。"
+    ]
   },
   "memories": {
     "title": "它记住了什么",
@@ -316,11 +350,11 @@
     "items": [
       "<strong>你的</strong>记忆包含你希望被如何对待，以及智能体在与你相处中学到的内容。<strong>与团队共享</strong>的记忆则是它为所有人保留的内容。",
       "你顺便提到的关于自己的情况，例如饮食习惯、不在的时间段或支出上限，会与当时询问的任务分开记住。之后当你询问其他事情时，智能体会把它考虑在内，而且仅在提问的人是你时才这样做。",
-      "选择某条记忆即可查看它是在何处学到的。<strong>更正</strong>会将你的更正保存为草稿，在此之前，正在使用的版本仍保持生效。<strong>遗忘</strong>会为所有为其保留该记忆的人将其删除。",
-      "<strong>为此智能体保留记忆</strong>开关可使其停止学习。现有记忆仍可阅读，因此你仍能将其遗忘。",
+      "选择一个 memory 查看它是在哪里 learned。对于 learned memory，<strong>Correct</strong> 通常保存 draft，而 current version 继续使用。对 unverified local procedure 的 correction 需要再次检查。对于你明确要求 agent 保存的 memory，<strong>Update memory</strong> 会替换 saved version。",
+      "关闭 <strong>Keep memories for this agent</strong>，以停止它学习 reusable procedures 和使用 memory service。你仍可读取或 forget 现有 memories。你要求它保留的 <strong>Saved memories</strong> 在 learned memory 关闭或 disconnected 时仍可用。",
       "当你告诉智能体它学到的某些内容已经改变，例如新的流程或新的数值时，它会保留新版本并停止使用旧版本。如需了解某内容过去是怎样的，请询问智能体；它可以列出早前的版本以及变更日期。"
     ],
-    "note": "你只能看到在你可以打开的地方学到的记忆。",
+    "note": "你只看到在你可打开的地方 learned 的 memories。使用 Forget 删除为所有保留它的人的所有版本。已发送到 conversations 的 messages 仍保留在那里。",
     "figureAlt": "智能体的“记忆”（从“高级”打开）：“为此智能体保留记忆”开关，以及“你的”和“与团队共享”列表",
     "figureCaption": "记忆：阅读、更正或遗忘智能体学到的内容。"
   },

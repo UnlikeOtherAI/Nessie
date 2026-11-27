@@ -31,6 +31,17 @@
         "<strong>Sortieren</strong> ordnet einen Ordner nach Name, Änderungsdatum, Erstelldatum, Größe oder Art. Die Leiste unten zählt, was im Ordner liegt, und zeigt, wie viel vom Speicher Ihrer Organisation belegt ist."
       ]
     },
+    "search": {
+      "title": "Dokument finden",
+      "steps": [
+        "Öffnen Sie oben in der Leiste <strong>Suche</strong> und geben Sie mindestens zwei Zeichen ein.",
+        "Wählen Sie <strong>Volltext</strong>, um nach den eingegebenen Wörtern zu suchen, oder <strong>Semantisch</strong>, um, sofern verfügbar, auch Treffer mit ähnlicher Bedeutung einzubeziehen.",
+        "Öffnen Sie ein Dokument in den Ergebnissen unter <strong>Wissen</strong>. Die Suche verwendet das ausgewählte Team und Ihre Zugriffsrechte."
+      ],
+      "after": [
+        "Wenn eine hochgeladene Datei nicht in den Ergebnissen erscheint, klicken Sie mit der rechten Maustaste auf die Zeile und öffnen Sie <strong>Informationen abrufen</strong>. Unter <strong>Durchsuchbar</strong> sehen Sie, ob Nessie die Datei indexiert hat oder warum dies nicht möglich war."
+      ]
+    },
     "places": {
       "title": "Zuletzt, Mit mir geteilt, Meine Dokumente, Tabellen, Agenten und Bereiche",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word-Dokumente.</strong> Laden Sie eine .docx-Datei hoch, um ihren Text und ihre Grundstruktur in ein bearbeitbares Nessie-Dokument zu übernehmen. Die Formatierung kann abweichen. Die Originaldatei bleibt auch nach dem Bearbeiten des Dokuments zum Herunterladen verfügbar.",
         "<strong>Spreadsheet-Dateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einem Spreadsheet, das Sie bearbeiten können. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textdateien.</strong> Markdown-, HTML- und reine Textdateien lassen sich direkt mit <strong>Markdown bearbeiten</strong>, <strong>HTML bearbeiten</strong> oder <strong>Textdatei bearbeiten</strong> ändern.",
-        "<strong>Eine neue Version einer Datei.</strong> Wählen Sie im Menü der Datei <strong>Neue Version hochladen…</strong>. Die älteren Versionen bleiben in ihrem Verlauf erhalten.",
+        "<strong>Eine neue Dateiversion.</strong> Wenn Sie eine Datei in einer anderen App bearbeiten, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete Datei. Link und Versionsverlauf bleiben erhalten.",
         "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben."
-      ],
-      "after": [
-        "Die Suche liest den Text dessen, was Sie hochladen. <strong>Informationen</strong> einer Datei zeigt, ob sie schon <strong>Durchsuchbar</strong> ist, und wenn nicht, warum – etwa weil es ein Entwurf ist, ein Bild ohne Text oder eine Datei, die zu groß zum Lesen ist."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Datei aus einer Unterhaltung speichern",
+      "steps": [
+        "Öffnen Sie den Anhang in der Unterhaltung und wählen Sie <strong>In Docs speichern</strong>.",
+        "Wählen Sie einen Ordner aus, in den Sie schreiben dürfen. Die gespeicherte Datei übernimmt die Zugriffsregeln dieses Ordners. Prüfen Sie daher vor dem Speichern, wer sie lesen kann."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Ein Wireframe ist eine anklickbare Skizze einer Website oder App: Seiten, zwischen denen Sie klicken können, gezeichnet als <strong>Karten</strong> oder <strong>Linien</strong>. Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong>, drücken Sie dann <strong>Mit Agent bearbeiten</strong> und sagen Sie, was sich ändern soll; ein Agent bearbeitet ihn in einer Unterhaltung, die nur Sie sehen, und jede Person, die den Wireframe öffnet, sieht das gespeicherte Ergebnis. <strong>.wf.zip herunterladen</strong> exportiert ihn, und ein Hochladen dieser Datei bringt ihn als bearbeitbaren Wireframe zurück."
+        "Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong>, um eine Website oder App zu skizzieren. Folgen Sie Links in der Vorschau oder verwenden Sie <strong>Dateien</strong>, um zu einer Seite zu springen. Wenn Sie den <strong>Wireframe-Stil</strong> in <strong>Karten</strong> oder <strong>Linien</strong> ändern, gilt das für alle, die das Wireframe öffnen.",
+        "Wählen Sie <strong>Mit Agent bearbeiten</strong> und beschreiben Sie die gewünschte Änderung. Die Unterhaltung ist nur für Sie sichtbar. Gespeicherte Änderungen werden allen angezeigt, die das Wireframe öffnen können.",
+        "Um eine Kopie zu verschieben, wählen Sie <strong>.wf.zip herunterladen</strong>. Wählen Sie im Zielordner <strong>Neu</strong> → <strong>Hochladen…</strong> und dann das Paket aus. Das importierte Wireframe kann bearbeitet werden und enthält seine gemeinsam genutzten Komponenten."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Die empfangende Person muss sich anmelden und bereits Zugriff haben."
       ]
     },
+    "publicLinks": {
+      "title": "Ein Dokument per Link teilen",
+      "text": [
+        "Teilen Sie ein Dokument oder eine Datei mit einer Person, die kein Nessie-Konto hat. Sie können ein Team- oder Projektdokument teilen, das Sie öffnen und bearbeiten können, oder ein eigenes Dokument unter <strong>Meine Dokumente</strong>, sofern Ihr Team das Teilen per Link erlaubt. Sensible Dokumente und Dokumente, die nur für einen Agenten bestimmt sind, lassen sich so nicht teilen."
+      ],
+      "steps": [
+        "Öffnen Sie das Menü des Dokuments unter <strong>Dokumente</strong> und wählen Sie <strong>Teilen…</strong>.",
+        "Schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein.",
+        "Drücken Sie auf <strong>Kopieren</strong> und senden Sie den Link. Die empfangende Person sieht je nach Dateityp eine Vorschau oder einen Download.",
+        "Damit der Link nicht mehr funktioniert, kehren Sie zu <strong>Teilen…</strong> zurück und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus. Wer den Link bereits hat, kann ihn nicht mehr öffnen."
+      ],
+      "after": [
+        "Ein Link kann auch spätere Versionen des Dokuments anzeigen. Er funktioniert nicht mehr, wenn das Dokument archiviert, gelöscht oder als vertraulich markiert wird. Wird das Dokument in ein anderes Team verschoben, wird der Link widerrufen.",
+        "Organisationsinhaber oder Administratoren können im ausgewählten Team <strong>Sicherheit</strong> → <strong>Dokumentfreigabe</strong> öffnen. Wenn sie die Linkfreigabe dort ausschalten, funktionieren bestehende Links nicht, solange die Einstellung deaktiviert ist. Um eine bestimmte URL dauerhaft stillzulegen, wählen Sie für diesen Link <strong>Freigabe beenden</strong>. Bei erneuter Freigabe des Dokuments wird eine neue URL erstellt."
+      ]
+    },
     "organise": {
       "title": "Umbenennen, verschieben und löschen",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Mehrere auf einmal herunterladen, verschieben oder löschen",
       "steps": [
-        "Öffnen Sie den Ordner und drücken Sie <strong>Dokumente auswählen</strong>.",
+        "Öffnen Sie den betreffenden Ordner und wählen Sie <strong>Dokumente auswählen</strong>. Prüfen Sie auf dem Smartphone das Menü <strong>Mehr</strong>. Wenn Sie von <strong>Zuletzt</strong> oder <strong>Mit mir geteilt</strong> kommen, öffnen Sie zuerst den Ordner des Eintrags.",
         "Setzen Sie den Haken bei den gewünschten Einträgen oder wählen Sie <strong>Alle auswählen</strong>.",
         "Drücken Sie <strong>ZIP herunterladen</strong>, <strong>Verschieben nach…</strong> oder <strong>Löschen</strong>."
       ],
       "after": [
-        "Ein ZIP enthält bis zu 500 Einträge und 60 MiB. Ordner kommen mit allem, was Sie darin sehen dürfen. Dokumente kommen als Markdown oder HTML, Spreadsheets als .xlsx, Wireframes als .wf.zip und Dateien so, wie sie hochgeladen wurden. Lässt sich ein Eintrag nicht verschieben oder löschen, bleiben die anderen erledigt, und Sie können den Rest erneut versuchen."
+        "Sie können Einträge herunterladen, die Sie lesen dürfen. Zum Verschieben oder Löschen benötigen Sie Schreibzugriff. Wenn ein Eintrag nicht verschoben oder gelöscht werden kann, können Sie die noch offenen Einträge im selben Ordner erneut versuchen.",
+        "Eine ZIP-Datei kann bis zu 500 Einträge und 60 MiB enthalten. Sie enthält den Inhalt ausgewählter Ordner, die Sie lesen dürfen. Dokumente werden als Markdown oder HTML gespeichert, Tabellen als .xlsx, Wireframes als .wf.zip und Dateien in ihrem Originalformat. Ist die Auswahl zu groß, laden Sie sie in kleineren Gruppen herunter."
       ]
     },
     "phone": {
       "title": "Auf Ihrem Telefon",
       "text": [
         "Dokumente funktioniert auf einem Telefon genauso. Ordner öffnen sich jeweils einzeln; <strong>Neu</strong> → <strong>Hochladen…</strong> fügt Fotos und Dateien vom Telefon zum Ordner hinzu, in dem Sie sind, und <strong>Link teilen</strong> sendet ein Dokument über das Teilen-Fenster des Telefons."
+      ]
+    },
+    "download": {
+      "title": "Datei auf Ihr Gerät herunterladen",
+      "steps": [
+        "Öffnen Sie unter <strong>Docs</strong> oder unter <strong>Docs</strong> eines Projekts eine hochgeladene Datei und wählen Sie dann <strong>Herunterladen</strong>. Sie können auch im Zeilenmenü der Datei <strong>Herunterladen</strong> wählen.",
+        "Wählen Sie in der Android-App einen Zielordner. Wählen Sie in der iPhone- oder iPad-App im Teilen-Menü <strong>In Dateien sichern</strong>. Im Browser wird die Datei über dessen Downloadfunktion gespeichert."
+      ],
+      "after": [
+        "Wenn die App für Downloads ein Update verlangt, installieren Sie es oder öffnen Sie Nessie im Browser. Für Dateien über 64 MiB verwenden Sie den Browser."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Ihr noch nicht gestarteter Rechercheauftrag ist privat. Die Veröffentlichung auf research.deepwater.live ist standardmäßig ausgeschaltet; wenn Sie sie einschalten, wird der fertige Bericht öffentlich.",
         "Unter Berichtsdetail wählt Dissertation erschöpfende Kapitel mit ausführlicherer Ausarbeitung und Prüfung der Belege. Das kann länger dauern; eine feste Länge gibt es nicht. Die Recherchetiefe bleibt unabhängig. Nur Zusammenfassung überspringt den Abschlussbericht, auch bei Dissertation. Mit DeepWater entscheiden lassen überlassen Sie beide Detaileinstellungen wieder dem Planer."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Teilen Sie ein Dokument oder eine Datei mit einer Person, die kein Nessie-Konto hat. Sie können ein Team- oder Projektdokument teilen, das Sie öffnen und bearbeiten können, oder ein eigenes Dokument unter <strong>Meine Dokumente</strong>, sofern Ihr Team das Teilen per Link erlaubt. Sensible Dokumente und Dokumente, die nur für einen Agenten bestimmt sind, lassen sich so nicht teilen."
-      ],
-      "steps": [
-        "Öffnen Sie das Menü des Dokuments unter <strong>Dokumente</strong> und wählen Sie <strong>Teilen…</strong>.",
-        "Schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein.",
-        "Drücken Sie auf <strong>Kopieren</strong> und senden Sie den Link. Die empfangende Person sieht je nach Dateityp eine Vorschau oder einen Download.",
-        "Damit der Link nicht mehr funktioniert, kehren Sie zu <strong>Teilen…</strong> zurück und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus. Wer den Link bereits hat, kann ihn nicht mehr öffnen."
-      ],
-      "after": [
-        "Ein Inhaber oder Admin der Organisation kann <strong>Sicherheit</strong> › <strong>Dokumentfreigabe</strong> öffnen, um festzulegen, ob Teilen per Link erlaubt ist, und im ausgewählten Team <strong>Teilen beenden</strong> bei einem Link verwenden."
-      ],
-      "title": "Ein Dokument per Link teilen"
     }
   },
   "figures": {

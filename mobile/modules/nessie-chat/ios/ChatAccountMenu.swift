@@ -1,4 +1,6 @@
 import SwiftUI
+import WebKit
+import ImageIO
 
 struct ChatAccountMenu: View {
   @EnvironmentObject private var palette: ChatPalette
@@ -147,7 +149,7 @@ struct ChatAccountMenu: View {
             case .debug:
               if user["superAdmin"].yes { entry("Debug", "ladybug", "/admin/advanced/debug") }
             case .update: EmptyView()
-            case .dictation: EmptyView()
+            case .dictation, .browser: EmptyView()
             }
           }
           Button(role: .destructive) {
@@ -221,6 +223,8 @@ final class ChatPalette: ObservableObject {
     }
     return fallback
   }
+  var focused: Bool { values["focus"] == "true" }
+  var listScheme: ColorScheme { Self.readableInk(on: list) == .white ? .dark : .light }
   var clearance: CGFloat { CGFloat(Double(values["clearance"] ?? "") ?? 0) }
   var list: Color { color("list", default: surface) }
   var ink: Color { color("ink", default: text) }
@@ -277,6 +281,7 @@ struct ChatAvatar: View {
   let name: String
   let photo: String
   var glyph = ""
+  var teamMark = false
   let size: CGFloat
   let background: Color
   var foreground: Color? = nil
@@ -284,6 +289,7 @@ struct ChatAvatar: View {
   var presence: String? = nil
   /// A circle instead of a rounded square: a picture that fills a round bar control.
   var round = false
+  @State private var picture: (source: String, bitmap: UIImage)?
   private var corner: CGFloat { round ? size / 2 : size * 0.26 }
   private var initialsColor: Color {
     foreground
@@ -296,24 +302,18 @@ struct ChatAvatar: View {
       String($0).uppercased()
     }.joined()
   }
+  private var fallback: some View {
+      Group {
+        if teamMark { Image(systemName: "person.3.fill") }
+        else { Text(glyph.isEmpty ? initials : glyph) }
+      }.font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(initialsColor)
+  }
   var body: some View {
     ZStack {
       RoundedRectangle(cornerRadius: corner).fill(background)
-      Text(glyph.isEmpty ? initials : glyph).font(.system(size: size * 0.42, weight: .bold))
-        .foregroundStyle(initialsColor)
-      if let url = URL(string: photo), url.scheme == "https", url.user == nil, url.password == nil {
-        AsyncImage(url: url) { image in
-          image.resizable().scaledToFill()
-        } placeholder: {
-          Color.clear
-        }
-      } else if photo.hasPrefix("data:image/"), let comma = photo.firstIndex(of: ","),
-        photo.count <= 1_500_000,
-        let bytes = Data(base64Encoded: String(photo[photo.index(after: comma)...])),
-        let ui = UIImage(data: bytes)
-      {
-        Image(uiImage: ui).resizable().scaledToFill()
-      }
+      if let image = picture, image.source == photo {
+        Image(uiImage: image.bitmap).renderingMode(.original).resizable().scaledToFill()
+      } else { fallback }
     }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
       .overlay(alignment: .bottomTrailing) {
         if let presence {
@@ -324,5 +324,94 @@ struct ChatAvatar: View {
             .offset(x: round ? -size * 0.03 : 1, y: round ? -size * 0.03 : 1)
         }
       }.accessibilityHidden(true)
+      .task(id: photo) {
+        picture = nil
+        if let bitmap = await ChatAvatarImages.image(photo), !Task.isCancelled {
+          picture = (photo, bitmap)
+        }
+      }
+  }
+}
+
+/// UOA serves generated artwork as SVG. Decode it as an image in WebKit, with no page navigation
+/// or script execution inside the SVG. Photos use UIKit. Both paths produce an ordinary toolbar image.
+@MainActor
+private enum ChatAvatarImages {
+  private static let cache: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 96
+    cache.totalCostLimit = 8 * 1024 * 1024
+    return cache
+  }()
+  private static let session: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    config.httpShouldSetCookies = false
+    config.urlCredentialStorage = nil
+    config.timeoutIntervalForRequest = 15
+    return URLSession(configuration: config)
+  }()
+  private static let vectorRenderer: WKWebView = {
+    let config = WKWebViewConfiguration()
+    config.websiteDataStore = .nonPersistent()
+    return WKWebView(frame: .zero, configuration: config)
+  }()
+
+  static func image(_ source: String) async -> UIImage? {
+    guard !source.isEmpty else { return nil }
+    let limit = 5 * 1024 * 1024
+    let data: Data
+    let type: String
+    if source.hasPrefix("data:image/"), let comma = source.firstIndex(of: ","),
+      source.utf8.count <= 4 * ((limit + 2) / 3) + 80,
+      source[..<comma].hasSuffix(";base64"),
+      let decoded = Data(base64Encoded: String(source[source.index(after: comma)...])) {
+      data = decoded
+      type = String(source[source.index(source.startIndex, offsetBy: 5)..<comma].prefix(while: { $0 != ";" }))
+    } else {
+      guard let url = URL(string: source), url.user == nil, url.password == nil,
+        url.scheme == "https" || (url.scheme == "http" && ["127.0.0.1", "localhost", "::1"].contains(url.host))
+      else { return nil }
+      // Only provider-versioned URLs are immutable. An upload can replace an unversioned URL.
+      let versioned = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains {
+        $0.name == "v" && $0.value?.isEmpty == false
+      } == true
+      if versioned, let image = cache.object(forKey: source as NSString) { return image }
+      guard let (bytes, response) = try? await session.data(from: url),
+        (response as? HTTPURLResponse)?.statusCode == 200, bytes.count <= limit, !Task.isCancelled
+      else { return nil }
+      data = bytes
+      type = response.mimeType ?? ""
+      guard let image = await decode(data, type) else { return nil }
+      if versioned { cache.setObject(image, forKey: source as NSString, cost: 144 * 144 * 4) }
+      return image
+    }
+    return await decode(data, type)
+  }
+
+  private static func decode(_ data: Data, _ type: String) async -> UIImage? {
+    if type != "image/svg+xml" {
+      guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+        let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+          kCGImageSourceCreateThumbnailFromImageAlways: true,
+          kCGImageSourceCreateThumbnailWithTransform: true,
+          kCGImageSourceThumbnailMaxPixelSize: 144,
+        ] as CFDictionary) else { return nil }
+      return UIImage(cgImage: thumb)
+    }
+    let draw = """
+      const img = new Image();
+      img.src = 'data:image/svg+xml;base64,' + encoded;
+      await img.decode();
+      const scale = 144 / Math.max(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/png').split(',')[1];
+      """
+    guard !Task.isCancelled, let png = try? await vectorRenderer.callAsyncJavaScript(draw,
+      arguments: ["encoded": data.base64EncodedString()], in: nil, contentWorld: .defaultClient) as? String,
+      let decoded = Data(base64Encoded: png) else { return nil }
+    return UIImage(data: decoded)
   }
 }

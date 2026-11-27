@@ -61,7 +61,7 @@
       "Et kort dokument, der siger, hvad du sælger, og hvad du må påstå: produkter, hvad de gør, og hvad du ikke må love. Agentens beskeder bør ikke sige noget, der ikke står i det.",
       "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
       "En mailkanal eller et telefonnummer i Clients, som beskederne skal gå ud fra. Se <channels>Kundekanaler</channels>.",
-      "En organisationsejer eller administrator at række hånden til, for de værktøjer, kun de kan tildele."
+      "En person, der kan oprette agenter i det valgte team, en kanaladministrator til at tilføje agenten og en ejer eller administrator for eventuelle begrænsede værktøjer."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "Åbn <strong>Admin</strong> › <strong>Agent Store</strong> og tryk under <strong>Leveret af Nessie</strong> på <strong>Ansæt</strong> på kortet <strong>Salgsdirektør</strong>.",
-      "Gå <strong>Kom i gang</strong> igennem på dens side: føj den til et projekts samtale, giv den en rolle på en Clients-kanal, lad den køre research, og lad den læse kundeposter. Hver række åbner det sted, hvor det indstilles.",
+      "På dens side skal du gå trinnene under <strong>Kom godt i gang</strong> igennem. Føj den til et projekts samtale, giv den en rolle på en kundekanal, og tillad research og adgang til kundeposter. Nogle rækker har en kontakt. Andre åbner de relevante indstillinger eller siger, hvem der kan hjælpe.",
       "Giv den derefter listen i Docs og opgaven, som i trinnene nedenfor."
     ],
     "after": [
-      "Indtil Nessie har udgivet salgsmetoden, siger kortet, at Salgsdirektøren ikke er der endnu, og den kan ikke ansættes. Mere om at ansætte og hver række: <hire>Ansæt en agent, som Nessie leverer</hire>."
+      "Hvis kortet siger, at salgsdirektøren ikke er tilgængelig, skal du oprette en delt agent ved hjælp af næste afsnit. Se <hire>Ansæt en agent, som Nessie leverer</hire> for kravene til ansættelse."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Ordene forkerte? <strong>Send tilbage til agenten…</strong> med en note. Agenten læser den med <strong>Read The Outbox</strong> og returnerer en omskrivning markeret <strong>Omskrevet</strong>.",
-      "Beviset forkert, fx den forkerte række eller den forkerte virksomhed? En omskrivning ændrer kun emnet, teksten og begrundelsen, ikke beviset. Tryk på <strong>Spring over</strong>, fortæl agenten, hvad der var galt, og bed den forberede en erstatning som en ny anmodning, og skriv i begrundelsen, hvilken besked den erstatter. Den gamle anmodning har allerede den adresse og tager den ikke to gange. En sprunget over besked bliver under <strong>Sprunget over</strong>; den er lagt til side, ikke slettet."
+      "Er belægget forkert, f.eks. den forkerte række eller virksomhed? En omskrivning ændrer emne, tekst og begrundelse. Hvis du vil erstatte belægget, skal du trykke på <strong>Spring over</strong> og bede agenten om en erstatning i en ny anmodning. Bed den om at navngive den gamle besked i sin begrundelse. Den gamle anmodning har allerede adressen, og den gamle kladde bliver under <strong>Sprunget over</strong>.",
+      "Når kunden svarer, skal du åbne deres samtale i <strong>Kunder</strong> for at <followUp>forberede din opfølgning i Outbox</followUp>."
     ],
     "figure": {
       "alt": "Udbakken: forberedte mails til gennemgang til venstre, med én åben til højre, der viser mailen først, derefter hvorfor agenten valgte den person, hvad den fandt og dens beviser.",
       "caption": "Hver forberedt besked viser agentens begrundelser og beviser. Spring over, Send tilbage til agenten…, Planlæg… og Send mail er alle personens valg."
     }
+  },
+  "recovery": {
+    "title": "Når agenten ikke kan blive færdig",
+    "items": [
+      "Hvis agenten ikke kan åbne regnearket, skal du kontrollere, at du valgte det rigtige team og delte dets mappe under <strong>Agenter med adgang</strong>. På agentens side skal du åbne <strong>Avanceret</strong> → <strong>Adgang</strong> og kontrollere, at <strong>Vidensbase</strong> og <strong>Regneark</strong> er aktiveret. Prøv derefter én række igen.",
+      "Hvis <strong>Kom godt i gang</strong> siger, at kanalrollen skal fornyes, skal du bede kanalens administrator om at forny den. Hvis agenten kan læse kundeposter, men ikke gemme sine fund, skal du kontrollere CRM-værktøjerne til oprettelse og opdatering af poster samt den anmodende persons adgang.",
+      "Hvis en mail er klar, men <strong>Send mail</strong> ikke er tilgængelig, skal du bede en person, der kan svare i kanalen, om at gennemgå den. For en mailkanal med <strong>Kun læsning</strong> skal du aktivere afsendelse, før du prøver igen.",
+      "Efter en delvis kørsel skal du kontrollere de gemte CRM-poster og Outbox, før du genstarter. Fortæl agenten, hvilke rækker der stadig mangler, og genbrug den oprindelige anmodning for de rækker, hvis den stadig er tilgængelig."
+    ]
   },
   "learn": {
     "title": "Ret den én gang, og behold lektien",
@@ -239,7 +249,6 @@
     "title": "Godt at vide",
     "items": [
       "Forberedelse sender intet. Alle i teamet kan læse Udbakken, men kun en person, der kan svare på den kanal, kan sende dens beskeder.",
-      "<strong>Tjek adgang</strong> på agentens fane <strong>Adgang</strong> siger med almindelige ord, hvad den kan nå, og hvorfor.",
       "Agentens research kører på dens model og bruger dit teams credits, medmindre dens model kører på en af dine computere: se <localModels>AI-modeller på dine egne computere</localModels>.",
       "Udbakkebeskeder er til én person hver. For at sende den samme besked til en hel liste, brug en outreach-batch: se <outreach>Outreach og udbakken</outreach>.",
       "Agenten læser Udbakken for sine kanaler i hver liste, også hvad der blev sendt, om det nåede frem, og om kunden skrev tilbage. Dens planlagte arbejde kan også læse Clients, så en ugentlig gennemgang kræver, at ingen er til stede. Kundeposter læses i planlagt arbejde som den person, der oprettede tidsplanen.",

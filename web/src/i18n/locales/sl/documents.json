@@ -31,6 +31,17 @@
         "<strong>Razvrsti</strong> uredi mapo po imenu, datumu spremembe, datumu ustvarjanja, velikosti ali vrsti. Vrstica na dnu šteje, kaj je v mapi, in prikaže, koliko shrambe vaše organizacije je uporabljene."
       ]
     },
+    "search": {
+      "title": "Poiščite dokument",
+      "steps": [
+        "V zgornji vrstici odprite <strong>Iskanje</strong> in vnesite vsaj dva znaka.",
+        "Izberite <strong>Celotno besedilo</strong>, da poiščete vnesene besede, ali <strong>Semantično</strong>, da vključite ujemanja po pomenu, kjer so na voljo.",
+        "Odprite dokument med rezultati <strong>Znanja</strong>. Iskanje uporablja izbrano ekipo in vaš dostop."
+      ],
+      "after": [
+        "Če naložena datoteka manjka med rezultati, z desno tipko kliknite njeno vrstico in odprite <strong>Pridobi informacije</strong>. <strong>Iskalno</strong> pokaže, ali jo je Nessie indeksirala ali zakaj ni mogla."
+      ]
+    },
     "places": {
       "title": "Nedavno, Deljeno z mano, Moji dokumenti, Tabele, Agenti in prostori",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Dokumenti Word.</strong> Naložite datoteko .docx, da uvozite njeno besedilo in osnovno strukturo v dokument Nessie, ki ga lahko urejate. Oblikovanje se lahko razlikuje. Izvirna datoteka ostane na voljo za prenos tudi po urejanju dokumenta.",
         "<strong>Datoteke spreadsheetov.</strong> Naložena datoteka .xlsx, .csv ali .tsv postane spreadsheet, ki ga tu lahko urejate. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Besedilne datoteke.</strong> Datoteke Markdown, HTML in navadnega besedila je mogoče urejati na mestu z <strong>Uredi Markdown</strong>, <strong>Uredi HTML</strong> ali <strong>Uredi besedilno datoteko</strong>.",
-        "<strong>Nova različica datoteke.</strong> Izberite <strong>Naloži novo različico…</strong> v meniju datoteke. Starejše različice ostanejo v njeni zgodovini.",
+        "<strong>Nova različica datoteke.</strong> Če datoteko uredite v drugi aplikaciji, v njenem meniju izberite <strong>Naloži novo različico…</strong> in izberite popravljeno datoteko. Njena povezava in zgodovina različic ostaneta z njo.",
         "<strong>Arhivi.</strong> Datoteka .zip ali drug arhiv pokaže svojo vsebino z <strong>Poglej vsebino arhiva</strong>. <strong>Razarhiviraj</strong> jo da v novo mapo ob njem."
-      ],
-      "after": [
-        "Iskanje bere besedilo vsega, kar naložite. <strong>Pridobi podatke</strong> o datoteki pove, ali je že <strong>Iskalna</strong>, in zakaj ni, kadar ni – na primer osnutek, slika brez besedila ali datoteka, ki je prevelika za branje."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Shranite datoteko iz pogovora",
+      "steps": [
+        "Odprite prilogo v pogovoru in pritisnite <strong>Shrani v Dokumente</strong>.",
+        "Izberite mapo, v katero lahko pišete. Shranjena datoteka prevzame pravila dostopa te mape, zato pred shranjevanjem preverite, kdo jo lahko bere."
       ]
     },
     "wireframes": {
       "title": "Ogrodja",
       "text": [
-        "Ogrodje je klikabilna skica spletnega mesta ali aplikacije: strani, med katerimi lahko klikate, narisane kot <strong>Kartice</strong> ali <strong>Vrstice</strong>. Izberite <strong>Novo</strong> → <strong>Ogrodje</strong>, nato pritisnite <strong>Uredi z agentom</strong> in povejte, kaj spremeniti; agent ga ureja v pogovoru, ki ga vidite samo vi, vsak, ki odpre ogrodje, pa vidi shranjen rezultat. <strong>Prenesi .wf.zip</strong> ga izvozi, nalaganje te datoteke pa ga vrne kot urejljivo ogrodje."
+        "Izberite <strong>Nova</strong> → <strong>Žični model</strong>, da skicirate spletno mesto ali aplikacijo. Sledite povezavam v predogledu ali uporabite <strong>Datoteke</strong>, da skočite na stran. Če <strong>Slog žičnega modela</strong> spremenite v <strong>Kartice</strong> ali <strong>Črte</strong>, se sprememba prikaže vsem, ki odprejo žični model.",
+        "Pritisnite <strong>Uredi z agentom</strong> in povejte, kaj želite spremeniti. Pogovor je zaseben za vas. Shranjene spremembe se prikažejo vsem, ki lahko odprejo žični model.",
+        "Če želite premakniti kopijo, izberite <strong>Prenesi .wf.zip</strong>. V ciljni mapi izberite <strong>Nova</strong> → <strong>Naloži…</strong> in izberite paket. Uvoženi žični model je mogoče urejati in vključuje njegove skupne komponente."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopiraj povezavo</strong> v meniju dokumenta kopira njegov naslov. <strong>Deli povezavo</strong> na vrhu odprtega dokumenta naredi enako, na telefonu pa odpre lastno okno za deljenje telefona. Prejemnik se mora prijaviti in že imeti dostop."
       ]
     },
+    "publicLinks": {
+      "title": "Deljenje dokumenta s povezavo",
+      "text": [
+        "Delite dokument ali datoteko z nekom, ki nima računa Nessie. Lahko delite dokument ekipe ali projekta, ki ga lahko odprete in urejate, ali dokument, ki ga imate v lasti v <strong>Moji dokumenti</strong>, če ekipa dovoli deljenje s povezavo. Občutljivih dokumentov in dokumentov, zasebnih za agenta, na ta način ni mogoče deliti."
+      ],
+      "steps": [
+        "Odprite meni dokumenta v <strong>Dokumenti</strong> in izberite <strong>Deljenje…</strong>.",
+        "Vklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
+        "Pritisnite <strong>Kopiraj</strong> in pošljite povezavo. Prejemnik vidi predogled ali prenos, odvisno od vrste datoteke.",
+        "Če želite, da se ista povezava neha odpirati, se vrnite v <strong>Deljenje…</strong> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>. Kdor povezavo že ima, je ne more več odpreti."
+      ],
+      "after": [
+        "Povezava lahko prikaže poznejše različice dokumenta. Prenehala se bo odpirati, če je dokument arhiviran, izbrisan ali označen kot občutljiv. Če dokument premaknete v drugo ekipo, se povezava prekliče.",
+        "Lastnik ali skrbnik organizacije lahko v izbrani ekipi odpre <strong>Varnost</strong> → <strong>Skupna raba dokumentov</strong>. Če tam izklopite skupno rabo povezav, obstoječe povezave ne delujejo, dokler je nastavitev izklopljena. Če želite določen URL trajno umakniti, pri tej povezavi izberite <strong>Ustavi skupno rabo</strong>. Ponovna skupna raba dokumenta ustvari nov URL."
+      ]
+    },
     "organise": {
       "title": "Preimenujte, premaknite in izbrišite",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Prenesite, premaknite ali izbrišite več naenkrat",
       "steps": [
-        "Odprite mapo in pritisnite <strong>Izberi dokumente</strong>.",
+        "Odprite dejansko mapo in pritisnite <strong>Izberi dokumente</strong>. V telefonu preverite njegov meni <strong>Več</strong>. Iz razdelkov <strong>Najnovejše</strong> ali <strong>V skupni rabi z mano</strong> najprej pojdite v mapo elementa.",
         "Označite elemente, ki jih želite, ali <strong>Izberi vse</strong>.",
         "Pritisnite <strong>Prenesi ZIP</strong>, <strong>Premakni v…</strong> ali <strong>Izbriši</strong>."
       ],
       "after": [
-        "ZIP vsebuje do 500 elementov in 60 MiB. Mape pridejo z vsem, kar v njih smete videti. Dokumenti prispejo kot Markdown ali HTML, spreadsheeti kot .xlsx, ogrodja kot .wf.zip in datoteke takšne, kot so bile naložene. Če en element ne uspe premakniti ali izbrisati, ostali ostanejo opravljeni in preostale lahko poskusite znova."
+        "Prenesete lahko elemente, ki jih lahko berete. Za premikanje ali brisanje potrebujete dostop za pisanje. Če se element ne premakne ali izbriše, lahko nedokončane elemente znova poskusite iz iste mape.",
+        "ZIP vsebuje do 500 elementov in 60 MiB. Vključuje vsebino izbranih map, ki jih lahko berete. Dokumenti prispejo kot Markdown ali HTML, preglednice kot .xlsx, žični modeli kot .wf.zip, datoteke pa v izvirnem formatu. Če je izbira prevelika, jo prenesite v manjših paketih."
       ]
     },
     "phone": {
       "title": "Na vašem telefonu",
       "text": [
         "Dokumenti na telefonu delujejo enako. Mape se odpirajo ena naenkrat; <strong>Novo</strong> → <strong>Naloži…</strong> doda fotografije in datoteke s telefona v mapo, v kateri ste, <strong>Deli povezavo</strong> pa pošlje dokument prek lastnega okna za deljenje telefona."
+      ]
+    },
+    "download": {
+      "title": "Prenesite datoteko v svojo napravo",
+      "steps": [
+        "Odprite naloženo datoteko v <strong>Dokumentih</strong> ali <strong>Dokumentih</strong> projekta, nato pritisnite <strong>Prenesi</strong>. <strong>Prenesi</strong> lahko izberete tudi v meniju vrstice datoteke.",
+        "V aplikaciji Android izberite ciljno mapo. V aplikaciji iPhone ali iPad na listu za skupno rabo izberite <strong>Shrani v Datoteke</strong>. V brskalniku gre datoteka skozi prenose brskalnika."
+      ],
+      "after": [
+        "Če vas aplikacija za prenose pozove k posodobitvi, jo namestite ali odprite Nessie v brskalniku. Pri datotekah, večjih od 64 MiB, uporabite brskalnik."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Še nezačeto naročilo raziskave je zasebno. Objava na research.deepwater.live je privzeto izklopljena; z vklopom postane končano poročilo javno.",
         "Pri podrobnosti poročila Disertacija izbere izčrpna poglavja z obsežnejšim pisanjem in pregledom dokazov. Lahko traja dlje, brez določene dolžine. Globina raziskave ostaja neodvisna. Samo povzetek preskoči končno poročilo, tudi disertacijo. Naj izbere DeepWater vrne obe nastavitvi podrobnosti načrtovalcu."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Delite dokument ali datoteko z nekom, ki nima računa Nessie. Lahko delite dokument ekipe ali projekta, ki ga lahko odprete in urejate, ali dokument, ki ga imate v lasti v <strong>Moji dokumenti</strong>, če ekipa dovoli deljenje s povezavo. Občutljivih dokumentov in dokumentov, zasebnih za agenta, na ta način ni mogoče deliti."
-      ],
-      "steps": [
-        "Odprite meni dokumenta v <strong>Dokumenti</strong> in izberite <strong>Deljenje…</strong>.",
-        "Vklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
-        "Pritisnite <strong>Kopiraj</strong> in pošljite povezavo. Prejemnik vidi predogled ali prenos, odvisno od vrste datoteke.",
-        "Če želite, da se ista povezava neha odpirati, se vrnite v <strong>Deljenje…</strong> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>. Kdor povezavo že ima, je ne more več odpreti."
-      ],
-      "after": [
-        "Lastnik ali skrbnik organizacije lahko odpre <strong>Varnost</strong> › <strong>Deljenje dokumentov</strong>, kjer nadzoruje, ali je deljenje s povezavo dovoljeno, in v izbrani ekipi uporabi <strong>Ustavi deljenje</strong> pri povezavi."
-      ],
-      "title": "Deljenje dokumenta s povezavo"
     }
   },
   "figures": {

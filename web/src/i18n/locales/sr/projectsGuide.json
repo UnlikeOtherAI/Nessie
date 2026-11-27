@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Čemu služe projekti",
     "text": [
-      "Projekat drži jedan deo posla od početka do kraja: njegove table i zadatke, dokumente, razgovore i kontrolne table. Ljudi i agenti rade u njemu jedni pored drugih, a svako ko ga otvori vidi istu sliku o tome šta je urađeno, šta kasni i ko šta drži."
+      "Projekt objedinjuje ploče, ulaznice, dokumente, razgovore i nadzorne ploče za jedan dio posla."
     ]
   },
   "where": {
     "title": "Gde ih pronaći",
     "items": [
       "<strong>Projekti</strong> u glavnoj navigaciji navodi projekte vašeg tima. Proširite jedan da stignete do njegovog <strong>Pregleda</strong>, <strong>Tabli</strong>, <strong>Dokumenata</strong>, <strong>Kontrolnih tabli</strong> i <strong>Podešavanja</strong>.",
-      "<strong>Pregledaj sve projekte</strong>, ispod spiska, prikazuje svaki projekat vaše organizacije, uključujući i one u kojima niste.",
+      "<strong>Pregledaj sve projekte</strong> ispod spiska prikazuje projekte u trenutačnom timu, uključujući javne projekte kojima se niste pridružili.",
       "<strong>Novi projekat</strong>, ispod spiska, i <strong>Napravi novo</strong> → <strong>Projekat</strong> oboje pokreću novi.",
-      "Na telefonu, dodir na projekat otvara njegovu tablu; ostali odeljci su u istom spisku."
+      "Na telefonu koristite prošireni projekt u odeljku <strong>Projekti</strong> da biste odabrali njegov odeljak."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Pregled",
     "text": [
-      "<strong>Pregled</strong> je naslovna stranica projekta. Njegove pločice otvaraju <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Kontrolne table</strong>, <strong>Kanale</strong>, <strong>Osobe</strong> i <strong>Podešavanja</strong>, svaka sa kratkim brojem: otvoreni zadaci, kada su se dokumenti poslednji put menjali, koliko kanala i ljudi ima.",
-      "Ispod pločica, <strong>Vaš rad</strong> navodi otvorene zadatke dodeljene vama, sa brojačima za <strong>Kasni</strong>, <strong>Hitno</strong>, <strong>Neuspelo</strong> i <strong>Čeka odobrenje</strong>. <strong>Najnoviji dokumenti</strong> navodi ono što je najskorije napisano ili promenjeno."
+      "<strong>Pregled</strong> je početna stranica projekta. Njegove pločice otvaraju <strong>Ploče</strong>, <strong>Dokumente</strong>, <strong>Nadzorne ploče</strong>, <strong>Kanale</strong>, <strong>Osobe</strong> i <strong>Postavke</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Javni ili zaštićeni",
     "items": [
-      "<strong>Javni</strong>: bilo ko u organizaciji može da nađe projekat i da ga otvori.",
-      "<strong>Zaštićeni</strong>: projekat mogu da otvore samo članovi i administratori. Svi ostali ga vide sa katancem u <strong>Pregledaj sve projekte</strong>, sa njegovim imenom, opisom i članovima, pa znaju koga da pitaju."
+      "<strong>Javno</strong> daje osobama u trenutačnom timu pristup projektu, uz poštivanje dozvola za njegov sadržaj.",
+      "<strong>Zaštićeno</strong> daje pristup članovima projekta te vlasnicima i administratorima organizacije u trenutačnom timu. Ako se niste pridružili, koristite <strong>Pretraži</strong> za pronalaženje projekta po nazivu. Rezultat može prikazati naziv, opis i članove kako biste znali koga pitati."
     ],
     "after": [
       "Promenite ga u <strong>Podešavanja</strong> → <strong>Opšte</strong> → <strong>Vidljivost</strong>. Stranica kaže šta promena znači čim je napravite."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumenti, razgovori i kontrolne table",
     "items": [
-      "<strong>Dokumenti</strong> su sopstveni prostor projekta za dokumente: beleške, spreadsheeti, fajlovi i fascikle. Svako ko može da otvori projekat može da ih čita, a agenti koji rade na zadacima projekta mogu da ih koriste.",
+      "Izaberite <strong>Dokumenti</strong> ispod projekta u bočnoj traci ili na njegovoj pločici <strong>Pregled</strong> da biste pregledali beleške, proračunske tablice, datoteke i mape. Pogledajte <documents>Dokumente</documents> za rad s njima.",
       "<strong>Kanali</strong> na pregledu otvaraju najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite meni na redu projekta i izaberite <strong>Dodaj kanal projektu</strong>.",
       "<strong>Kontrolne table</strong> prikazuju žive brojeve iz usluga koje projekat povezuje. Počnite jednu iz <strong>Prazne kontrolne table</strong>, ili opišite šta želite pomoću <strong>Zamolite Dizajnera kontrolnih tabli</strong>; pogledajte <dashboards>Kontrolne table</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Naziv, opis i slika",
     "text": [
-      "<strong>Podešavanja</strong> → <strong>Opšte</strong> sadrži <strong>Naziv</strong> projekta, <strong>Opis</strong> i <strong>Sliku projekta</strong>: emoji ili otpremljenu fotografiju. Izmene se čuvaju dok ih pravite. Svi u organizaciji mogu da pročitaju naziv, opis i članove, čak i zaštićenog projekta."
+      "U odeljku <strong>Postavke</strong> → <strong>Općenito</strong> promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Slika projekta</strong>. Izaberite emoji ili prenesite sliku. Promjene se spremaju čim ih napravite."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Uključite <strong>Dodaj u bočnu traku / traku kartica</strong>."
     ],
     "after": [
-      "Projekat sada ima sopstveno mesto u vašoj bočnoj traci, ili u traci kartica na telefonu, sa svojom slikom. Prečica je samo vaša: ne menja tuđu navigaciju, a ne morate moći da menjate projekat da biste je dodali. Projekat koji je arhiviran, ili koji više ne možete da otvorite, ispada iz nje."
+      "Projekt dobija vlastiti unos u bočnoj traci ili traci kartica telefona. Isključite prekidač da biste ga uklonili ili promijenite njegov redoslijed u odeljku <strong>Izgled</strong> → <strong>Odjeljci</strong>. Na telefonu proverite <strong>Više</strong> ako je traka kartica puna.",
+      "Svako ko može otvoriti projekt može postaviti vlastiti prečac. Arhivirani projekt ili projekt kojem izgubite pristup nestaje iz navigacije."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Dijalog pod naslovom Arhivirati lansiranje prolećnog jelovnika? koji objašnjava da se sve i dalje može pregledati, ali niko ne može menjati, sa dugmadima Otkaži i Arhiviraj projekat.",
       "caption": "Arhiviranje čuva sve čitljivo."
     }
+  },
+  "activity": {
+    "title": "Pronađite nedavni rad i dokumente",
+    "items": [
+      "Otvorite <strong>Pregled</strong> i pogledajte ispod pločica. <strong>Vaš rad</strong> prikazuje otvorene ulaznice dodijeljene vama. Ako ih nemate, spisak prikazuje <strong>Za obaviti</strong> ulaznice ako postoje, a zatim <strong>Otvoren rad</strong>.",
+      "Izaberite ulaznicu da biste je otvorili na vlastitoj ploči. Koristite nazive ploča iznad spiska da biste videli ostatak rada. Brojači <strong>Prekoračeno</strong>, <strong>Hitno</strong>, <strong>Neuspjelo</strong> i <strong>Čeka odobrenje</strong> označavaju rad koji zahtijeva pažnju.",
+      "<strong>Najnoviji dokumenti</strong> prikazuju nedavno promijenjene dokumente. Izaberite jedan da biste ga otvorili ili izaberite <strong>Dokumenti</strong> za pregled mapa projekta."
+    ]
   }
 }

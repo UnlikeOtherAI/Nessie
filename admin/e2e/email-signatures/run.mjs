@@ -30,9 +30,14 @@ const errorResponse = (route, status = 500) => route.fulfill({ status,
   json: { error: { code: status === 404 ? 'NOT_FOUND' : 'UNAVAILABLE', message: 'fixture unavailable' } } })
 let active
 const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
-  const canManage = !['reader', 'compose-member', 'compose-manager-off', 'compose-reader-off'].includes(mode)
+  const canManage = !['reader', 'team-admin', 'named-member', 'compose-member', 'compose-manager-off', 'compose-reader-off'].includes(mode)
   const customAddress = ['mailbox-off', 'compose-manager-off', 'compose-reader-off'].includes(mode)
+  const companyId = '11111111-1111-4111-8111-111111111111'
+  const hasNamed = ['team-admin', 'named-member'].includes(mode)
+  const named = hasNamed ? [{ id: companyId, scope: 'organization', name: 'Acme', bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\n{EMAIL}\n\n**Acme**\n![Acme logo](/api/attachments/' + pictures[0].id + ')',
+    design: null, updatedAt: stamp }] : []
   const state = {
+    signatureId: null,
     template: blankModes.includes(mode) ? '' : template,
     design: null,
     applyToAll: true,
@@ -78,6 +83,32 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       coverage: canManage && mode !== 'coverage-unavailable'
         ? { addresses: 5, signing: state.template ? (state.applyToAll ? 5 : 3) : 0 } : null,
     })
+    if (path === '/api/email-signature/catalog' && method === 'GET') return respond({
+      canManageOrganization: canManage, canManageTeam: canManage || mode === 'team-admin',
+      canChoose: true, templates: named, signatureId: state.signatureId,
+      images: hasNamed ? [{ attachmentId: pictures[0].id, imageId: pictures[0].id,
+        width: pictures[0].width, height: pictures[0].height }] : [],
+    })
+    if (path === '/api/email-signature/choice' && method === 'PUT') {
+      const body = route.request().postDataJSON()
+      state.writes.push({ method, path, body })
+      state.signatureId = body.signatureId
+      return respond(body)
+    }
+    if (path === '/api/email-signature/templates' && method === 'POST') {
+      const body = route.request().postDataJSON()
+      state.writes.push({ method, path, body })
+      const saved = { ...body.template, scope: body.scope, id: '22222222-2222-4222-8222-222222222222', updatedAt: stamp }
+      named.push(saved)
+      return respond(saved)
+    }
+    if (path.startsWith('/api/email-signature/templates/') && method === 'DELETE') {
+      const id = path.split('/').at(-1)
+      state.writes.push({ method, path })
+      if (id === state.signatureId) state.signatureId = null
+      named.splice(named.findIndex((entry) => entry.id === id), 1)
+      return route.fulfill({ status: 204 })
+    }
     if (path === '/api/email-signature/template' && method === 'PUT') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
@@ -191,12 +222,57 @@ try {
   const signed = process.argv.includes('--signed-evidence')
     ? await import('../../../packages/team-admin/dist/email-signature.js') : null
   for (const width of [1280, 390]) {
+    const teamAdmin = await open(browser, width, 'team-admin')
+    await teamAdmin.page.goto(`${ADMIN_URL}/signature-tab`)
+    const library = teamAdmin.page.getByRole('combobox', { name: 'Email signatures' })
+    await library.selectOption({ label: 'Acme' })
+    assert.equal(await teamAdmin.page.getByRole('button', { name: 'Delete signature' }).count(), 0)
+    assert.equal(await teamAdmin.page.getByRole('button', { name: 'Save signature' }).count(), 0)
+    await library.selectOption('team')
+    await teamAdmin.page.getByRole('textbox', { name: 'Signature name' }).fill('Support')
+    await teamAdmin.page.getByRole('button', { name: 'Simple', exact: true }).click()
+    await teamAdmin.page.frameLocator('iframe[title="How it will look"]').getByText('Jana Nováková').waitFor()
+    await teamAdmin.page.getByRole('button', { name: 'Save signature' }).click()
+    await library.locator('option').filter({ hasText: 'Support' }).waitFor({ state: 'attached' })
+    assert.equal(teamAdmin.state.writes.at(-1).body.scope, 'team')
+    await library.selectOption({ label: 'Support' })
+    await teamAdmin.page.getByRole('button', { name: 'Save signature' }).and(teamAdmin.page.locator(':disabled')).waitFor()
+    await screenshot(teamAdmin.page, `named-team-template-${width}`)
+    await teamAdmin.page.getByRole('button', { name: 'Delete signature' }).click()
+    await teamAdmin.page.getByRole('dialog').getByRole('button', { name: 'Delete signature' }).click()
+    await library.locator('option').filter({ hasText: 'Support' }).waitFor({ state: 'detached' })
+    assert.deepEqual(teamAdmin.errors, [])
+    assert.deepEqual(teamAdmin.unexpected, [])
+    await teamAdmin.context.close()
+
+    const member = await open(browser, width, 'named-member')
+    await member.page.goto(`${ADMIN_URL}/compose`)
+    const choice = member.page.getByRole('combobox', { name: 'My signature for this team' })
+    const company = member.page.frameLocator('iframe[title="How it will look"]')
+    await choice.selectOption({ label: 'Acme' })
+    await company.getByText('Acme', { exact: true }).waitFor()
+    await company.getByText('Ada Lovelace').waitFor()
+    const logo = company.getByRole('img', { name: 'Acme logo' })
+    await logo.waitFor()
+    assert.ok(await logo.evaluate((image) => image.decode().then(() => image.naturalWidth > 0)))
+    await screenshot(member.page, `named-composer-choice-${width}`)
+    await member.page.goto(`${ADMIN_URL}/mine`)
+    await choice.waitFor()
+    assert.equal(await choice.inputValue(), '11111111-1111-4111-8111-111111111111')
+    await choice.selectOption('')
+    await company.getByText('Acme', { exact: true }).waitFor({ state: 'detached' })
+    await company.getByText('Ada Lovelace').waitFor()
+    assert.equal(member.state.signatureId, null)
+    assert.deepEqual(member.errors, [])
+    assert.deepEqual(member.unexpected, [])
+    await member.context.close()
+
     // The company template: editor, raw mode, insert field, fields manager, preview.
     const panel = await open(browser, width)
     const { page, state } = panel
     await page.goto(`${ADMIN_URL}/signature-tab`)
     await page.getByRole('button', { name: 'Save signature' }).waitFor()
-    await page.frameLocator('iframe[title="How it will look"]').getByText('Ada Lovelace').waitFor()
+    await page.frameLocator('iframe[title="How it will look"]').getByText('Jana Nováková').waitFor()
     await screenshot(page, `template-${width}`)
     // Raw mode shows the Markdown source; inserting a field drops a {KEY} token.
     await page.getByRole('radio', { name: 'Raw text', exact: true }).click()
@@ -236,7 +312,7 @@ try {
     await unavailable.page.goto(`${ADMIN_URL}/signature-tab`)
     await unavailable.page.getByText('Address count unavailable').waitFor()
     await unavailable.page.frameLocator('iframe[title="How it will look"]')
-      .getByText('Tel: Phone').waitFor()
+      .getByText('Tel: +420 212 345 678').waitFor()
     await screenshot(unavailable.page, `template-coverage-unavailable-${width}`)
     await unavailable.page.getByRole('switch', { name: 'Use on every email address' }).click()
     await unavailable.page.getByRole('button', { name: 'Save signature' }).click()
@@ -359,18 +435,23 @@ try {
         const input = form.locator(`input[type=file][aria-label="${field}"]`)
         const file = { name: `${picture.name}.png`, mimeType: 'image/png', buffer: pictureBytes[index] }
         if (key === 'simple' && index === 0) {
+          await input.setInputFiles({ ...file, buffer: Buffer.alloc(500_001) })
+          await form.getByText('Choose a picture that is 500 KB or smaller.').waitFor()
+          assert.equal(journey.state.writes.length, 0)
           journey.state.failUpload = true
           await input.setInputFiles(file)
           await form.getByText('The picture could not be uploaded. Try again.').waitFor()
           await screenshot(form, `template-upload-retry-${width}`)
+          await input.setInputFiles({ ...file, buffer: Buffer.concat([file.buffer], 500_000) })
+        } else {
+          await input.setInputFiles(file)
         }
-        await input.setInputFiles(file)
       }
       await form.getByRole('textbox', { name: 'Banner link (optional)' }).fill('https://acme.example/news')
       await form.getByRole('textbox', { name: 'Banner description' }).fill('Read the Acme newsletter')
       await form.getByRole('textbox', { name: 'Small print' }).fill('Acme correspondence')
       const preview = form.frameLocator('iframe[title="How it will look"]')
-      await preview.getByText('Ada Lovelace').waitFor()
+      await preview.getByText('Jana Nováková').waitFor()
       await preview.getByRole('img', { name: 'Read the Acme newsletter' }).waitFor()
       await form.getByRole('button', { name: 'Save signature' }).click()
       await form.getByRole('button', { name: 'On for 3 of 5 addresses' }).waitFor()

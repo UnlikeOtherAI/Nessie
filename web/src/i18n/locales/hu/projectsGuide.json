@@ -2,16 +2,16 @@
   "purpose": {
     "title": "Mire valók a projektek",
     "text": [
-      "Egy projekt egy munkát tart a kezdettől a végéig: a táblákat és jegyeket, a dokumentumait, a beszélgetéseit és az irányítópultjait. Az emberek és az ügynökök egymás mellett dolgoznak benne, és aki megnyitja, ugyanazt a képet látja arról, mi van kész, mi késik, és ki mivel foglalkozik."
+      "Egy projekt egy munkadarab tábláit, jegyeit, dokumentumait, beszélgetéseit és irányítópultjait gyűjti össze."
     ]
   },
   "where": {
     "title": "Hol találja őket",
     "items": [
       "A fő navigáció <strong>Projektek</strong> része felsorolja a csapatában lévő projekteket. Bontson ki egyet, és eljut az <strong>Áttekintés</strong>, a <strong>Táblák</strong>, a <strong>Dokumentumok</strong>, az <strong>Irányítópultok</strong> és a <strong>Beállítások</strong> részhez.",
-      "A lista alatt lévő <strong>Összes projekt böngészése</strong> megmutatja a szervezetében lévő összes projektet, még azokat is, amelyekben nincs benne.",
+      "A lista alatt található <strong>Összes projekt böngészése</strong> megmutatja az aktuális csapatod projektjeit, köztük azokat a nyilvános projekteket is, amelyekhez még nem csatlakoztál.",
       "A lista alatti <strong>Új projekt</strong> és az <strong>Új létrehozása</strong> → <strong>Projekt</strong> egyaránt újat indít.",
-      "Telefonon egy projektre koppintva a táblája nyílik meg; a többi szakasz ugyanabban a listában található."
+      "Telefonon a <strong>Projektek</strong> alatt kibontott projekttel válaszd ki annak szakaszát."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "Az áttekintés",
     "text": [
-      "Az <strong>Áttekintés</strong> a projekt címlapja. Csempéi megnyitják a <strong>Táblákat</strong>, a <strong>Dokumentumokat</strong>, az <strong>Irányítópultokat</strong>, a <strong>Csatornákat</strong>, a <strong>Személyeket</strong> és a <strong>Beállításokat</strong>, mindegyiken egy rövid számmal: nyitott jegyek, mikor változtak utoljára a dokumentumok, hány csatorna és személy van.",
-      "A csempék alatt a <strong>Az Ön munkája</strong> felsorolja az Önhöz rendelt nyitott jegyeket, a <strong>Határidő lejárt</strong>, a <strong>Sürgős</strong>, a <strong>Sikertelen</strong> és a <strong>Jóváhagyásra vár</strong> számlálókkal. A <strong>Legutóbbi dokumentumok</strong> a legutóbb írt vagy módosított dolgokat sorolja fel."
+      "Az <strong>Áttekintés</strong> a projekt kezdőlapja. A csempéi megnyitják a <strong>Táblák</strong>, <strong>Dokumentumok</strong>, <strong>Irányítópultok</strong>, <strong>Csatornák</strong>, <strong>Személyek</strong> és <strong>Beállítások</strong> részt."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Nyilvános vagy védett",
     "items": [
-      "<strong>Nyilvános</strong>: a szervezet bármely tagja megtalálhatja és megnyithatja a projektet.",
-      "<strong>Védett</strong>: csak a tagok és az adminisztrátorok nyithatják meg. Mindenki más az <strong>Összes projekt böngészése</strong> részben egy lakattal látja, a nevével, leírásával és tagjaival, így tudja, kitől kérdezzen."
+      "A <strong>Nyilvános</strong> hozzáférést ad az aktuális csapat tagjainak a projekthez, a tartalom engedélyeitől függően.",
+      "A <strong>Védett</strong> hozzáférést ad a projekt tagjainak, valamint az aktuális csapat szervezeti tulajdonosainak és adminisztrátorainak. Ha még nem csatlakoztál, a projekt név szerinti megkereséséhez használd a <strong>Keresés</strong> lehetőséget. A találat megmutathatja a nevet, a leírást és a tagokat, hogy tudd, kitől kérj hozzáférést."
     ],
     "after": [
       "A <strong>Beállítások</strong> → <strong>Általános</strong> → <strong>Láthatóság</strong> alatt módosíthatja. Az oldal azonnal megmondja, mit jelent a változtatás, amint megteszi."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Dokumentumok, beszélgetések és irányítópultok",
     "items": [
-      "A <strong>Dokumentumok</strong> a projekt saját dokumentumtere: jegyzetek, spreadsheetek, fájlok és mappák. Bárki, aki megnyitja a projektet, olvashatja őket, és a projekt jegyein dolgozó ügynökök is használhatják.",
+      "A projekt alatti oldalsávban vagy az <strong>Áttekintés</strong> csempéjén válaszd a <strong>Dokumentumok</strong> lehetőséget a jegyzetek, táblázatok, fájlok és mappák böngészéséhez. A kezelésükhöz lásd a <documents>Dokumentumok</documents> útmutatót.",
       "Az áttekintésen a <strong>Csatornák</strong> a projekt legforgalmasabb beszélgetését nyitja meg. Új hozzáadásához a fő navigáció <strong>Csatornák</strong> részében nyissa meg a projekt sorának menüjét, és válassza a <strong>Csatorna hozzáadása a projekthez</strong> lehetőséget.",
       "Az <strong>Irányítópultok</strong> a projekt csatlakoztatott szolgáltatásaiból származó élő számokat mutatja. Egy <strong>Üres irányítópult</strong>-ból indíthat egyet, vagy leírhatja, mit szeretne a <strong>Kérdezze az Irányítópult-tervezőt</strong> gombbal; lásd: <dashboards>Irányítópultok</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Név, leírás és kép",
     "text": [
-      "A <strong>Beállítások</strong> → <strong>Általános</strong> tartalmazza a projekt <strong>Nevét</strong>, <strong>Leírását</strong> és <strong>Projektképét</strong>: egy emojit vagy egy feltöltött fotót. A módosítások azonnal mentődnek. A szervezet minden tagja olvashatja a nevet, a leírást és a tagokat — még egy védett projektét is."
+      "A <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatod a projekt <strong>Név</strong>, <strong>Leírás</strong> vagy <strong>Projektképe</strong> értékét. Válassz emojit vagy tölts fel képet. A módosítások azonnal mentésre kerülnek."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Kapcsolja be a <strong>Hozzáadás az oldalsávhoz / a lapsorhoz</strong> lehetőséget."
     ],
     "after": [
-      "A projektnek ezután saját helye lesz az oldalsávban, telefonon pedig a lapsorban, a képével együtt. A parancsikon csak az Öné: senki más navigációját nem változtatja meg, és a hozzáadásához nem kell szerkesztési joggal rendelkeznie a projekten. Egy archivált projekt vagy egy olyan, amelyet már nem nyithat meg, kiesik belőle."
+      "A projekt saját bejegyzést kap az oldalsávban vagy a telefon fülsávjában. A kapcsoló kikapcsolásával eltávolíthatod, vagy az <strong>Megjelenés</strong> → <strong>Szakaszok</strong> alatt átrendezheted. Telefonon nézd meg a <strong>Továbbiak</strong> részt, ha megtelt a fülsáv.",
+      "Bárki beállíthatja a saját parancsikonját, aki meg tudja nyitni a projektet. Egy archivált vagy már nem elérhető projekt kikerül a navigációból."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Egy párbeszédablak, amelynek címe: Archiválja a Tavaszi menü indítását? Elmagyarázza, hogy minden továbbra is böngészhető, de senki sem szerkesztheti, a Mégse és a Projekt archiválása gombokkal.",
       "caption": "Az archiválás mindent olvashatóan tart."
     }
+  },
+  "activity": {
+    "title": "Legutóbbi munka és dokumentumok megkeresése",
+    "items": [
+      "Nyisd meg az <strong>Áttekintést</strong>, és nézz a csempék alá. A <strong>Saját munkád</strong> a hozzád rendelt nyitott jegyeket mutatja. Ha nincs ilyen, a lista először a <strong>Teendő</strong> jegyeket, ha vannak, majd a <strong>Nyitott munka</strong> részt mutatja.",
+      "Válassz ki egy jegyet a saját tábláján való megnyitásához. A lista feletti táblanevekkel tekintsd meg a munka többi részét. A <strong>Lejárt</strong>, <strong>Sürgős</strong>, <strong>Sikertelen</strong> és <strong>Jóváhagyásra vár</strong> számok a figyelmet igénylő munkát jelzik.",
+      "A <strong>Legutóbbi dokumentumok</strong> a legutóbb módosított dokumentumokat mutatja. Válassz egyet a megnyitásához, vagy válaszd a <strong>Dokumentumok</strong> lehetőséget a projekt mappáinak böngészéséhez."
+    ]
   }
 }

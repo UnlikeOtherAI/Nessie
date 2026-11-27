@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "화면 둘러보기",
+      "text": [
+        "팀의 Nessie 주소를 열면 <strong>채널</strong>에서 시작합니다. 컴퓨터에서는 왼쪽 탐색을, 휴대폰에서는 하단 탭을 사용해 영역 간을 이동하세요. 휴대폰 브라우저에서 탭이 보이지 않으면 <strong>더 보기</strong>를 확인하세요.",
+        "<strong>채널</strong>로 돌아가 <conversations>대화를 계속하거나</conversations>, <strong>프로젝트</strong>를 열어 <projects>프로젝트를 찾거나</projects>, <strong>문서</strong>를 열어 <documents>파일을 찾으세요</documents>.",
+        "방문했던 대화로 돌아가려면 <strong>최근 채널</strong>을 사용하세요. 컴퓨터에서는 상단 표시줄의 <strong>뒤로</strong> 및 <strong>앞으로</strong>를 사용해 방문한 위치를 다시 따라가세요."
+      ]
+    },
+    "search": {
+      "title": "팀 검색",
+      "steps": [
+        "<strong>검색</strong>을 여세요. 컴퓨터에서는 상단 표시줄을 사용하거나 검색 필드가 보일 때 <strong>Ctrl+K</strong>(Mac에서는 <strong>⌘K</strong>)를 누르세요. 휴대폰 브라우저에서는 하단 탐색의 <strong>검색</strong>을 사용하세요.",
+        "두 글자 이상 입력하세요. 찾을 단어를 알고 있다면 <strong>전체 텍스트</strong>를 사용하세요. 해당 결과를 유지하고 가능한 경우 의미로 메시지, 티켓, 문서 및 메모리도 찾으려면 <strong>의미</strong>를 선택하세요.",
+        "결과를 선택해 여세요. 상단 표시줄 결과에서 전체 검색 페이지를 열려면 <strong>모든 결과 보기</strong>를 선택하세요."
+      ],
+      "after": [
+        "검색은 선택한 팀에서 실행됩니다. 다른 팀에서 무언가를 찾는다면 해당 팀으로 전환한 후 다시 검색하세요."
+      ]
+    },
+    "alerts": {
+      "title": "알림 확인",
+      "text": [
+        "<strong>알림</strong> 종에는 멘션, 초대 및 승인 요청처럼 주의가 필요한 항목이 표시됩니다. 컴퓨터에서는 상단 표시줄에서 선택해 최근 알림을 보고 전체 목록에는 <strong>모두 보기</strong>를 선택하세요. 휴대폰에서는 <strong>채널</strong>로 이동해 헤더의 종을 탭하여 목록을 여세요."
+      ],
+      "items": [
+        "알림을 열어 읽음으로 표시하고 관련 항목으로 이동하세요.",
+        "<strong>알림</strong> 페이지에서 <strong>읽지 않은 항목만</strong>을 선택해 남은 항목을 보세요. 읽지 않은 알림을 한꺼번에 지우려면 <strong>모두 읽음으로 표시</strong>를 선택하세요."
+      ],
+      "after": [
+        "읽지 않은 대화와 답장은 <strong>채널</strong>에서 <strong>읽지 않은 메시지</strong> 또는 <strong>스레드</strong>를 여세요. 이러한 제어 기능은 <conversations>대화 읽기 및 관리</conversations>를, 알림 기본 설정은 <settings>내 설정</settings>을 참조하세요."
+      ]
+    },
+    "teams": {
+      "title": "다른 팀으로 전환",
+      "text": [
+        "현재 팀의 아이콘 또는 이름을 선택해 <strong>팀 전환</strong>을 여세요. 작업할 팀을 선택하세요. 체크 표시가 현재 팀을 나타냅니다. Nessie에서 다시 로그인하라고 요청하거나 팀이 열리지 않으면 <switching>팀 전환</switching>을 참조하세요."
+      ]
+    },
+    "help": {
+      "title": "도움말 찾기 또는 피드백 보내기",
+      "text": [
+        "작업 단계는 <docs>Nessie 문서</docs>에서 검색하세요. 문제를 신고하거나 개선 사항을 제안하려면 계정 메뉴를 열고 <strong>피드백 보내기</strong>를 선택하세요. 휴대폰에서는 <strong>채널</strong> 상단에서 계정 메뉴를 찾으세요."
+      ]
+    }
+  }
+}

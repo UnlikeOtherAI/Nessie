@@ -1,5 +1,5 @@
 {
-  "intro": "„Nessie Computer“ prijungia jūsų valdomą kompiuterį prie „Nessie“. Įdiekite jį pagal tos OS paskyros, kurios failus ir programas jis turi naudoti.",
+  "intro": "Įdiekite Nessie Computer mašinoje, kuri atliks darbą, paskyroje, kuriai priklauso norimi naudoti aplankai ir programos. Jis prisijungia prie jūsų Nessie komandos. Pačios Nessie platformos priegloba yra atskira įmonės sąranka.",
   "downloads": "Atsisiuntimai",
   "guide": "Įdiegti Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "„Nessie Computer“ Windows",
-    "body": "Reikia Windows 10 22H2 arba naujesnės versijos, x64. Atidarykite MSI, patvirtinkite diegimą ir paleiskite Nessie Computer iš meniu Pradėti. Piktograma gali būti tarp paslėptų pranešimų srities piktogramų."
+    "body": "Reikia Windows 10 22H2 arba naujesnės versijos, x64. Atidarykite MSI ir prieš patvirtindami patikrinkite, ar leidėjas yra UnlikeOtherAI s.r.o. Atidarykite Nessie Computer iš pradžios meniu. Jos piktograma gali būti paslėptose pranešimų srities piktogramose."
   },
-  "linux": "Iš leidimų puslapio atsisiųskite tinkamą „Linux“ paketą ir paleiskite komandą aplanke, kuriame jį išsaugojote.",
+  "linux": "Atsisiųskite x64 paketą ir paleiskite komandą iš aplanko, kuriame jį išsaugojote. Linux sąranka naudojama komandinėje eilutėje.",
   "debianHeading": "Debian ir Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux fono paslaugoms reikia systemd. Paketuose yra vykdymo aplinka; APT ar DNF įdiegia Git ir tmux kaip priklausomybes.",
+  "linuxServices": "Fedora naudokite x64 RPM. Linux foninėms paslaugoms reikia systemd. Paketuose yra vykdymo aplinka, o APT arba DNF įdiegia Git ir tmux.",
   "cli": "Įdiegę atidarykite naują terminalą ir patikrinkite komandą.",
   "pair": {
     "heading": "Prijunkite komandą",
-    "intro": "Programoje rodomu kodu pridėkite kompiuterį prie norimos Nessie komandos. Prieš agentams pradedant darbą patikrinkite prieigos leidimus. Jei įmonės serveris turi pasirinktinį adresą, nukopijuokite jį iš Administravimas › Kompiuteriai.",
-    "permissions": "Nauja komanda gali paleisti UnlikeOtherAI, Claude Code, Codex ir T3 Code programėles; bet kuri kita programa kompiuteryje pirmiausia klausia jūsų, kur atsakote Leisti vieną kartą, Visada leisti arba Neleisti. Kiekviena kompiuteryje įdiegta vietinė programėlė naudojama, nebent ją išjungiate. Aplankai, programos, svetainės ir vietinės programėlės nustatomi tik šiame kompiuteryje, skiltyje Prieiga, ir „Nessie“ negali jų pakeisti. „Nessie“ nusprendžia, kurie komandos žmonės ir agentai gali ją naudoti. Pakeitimai įsigalioja iš karto, be paleidimo iš naujo.",
+    "intro": "Prisijunkite prie Nessie ir pasirinkite komandą, kurią norite prijungti. Jei jūsų organizacija talpina Nessie, jos serverio adreso skiltyje atidarykite <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> › <strong>Pridėti kompiuterį</strong>.",
+    "permissions": "Nessie Computer pasirinkite komandą ir atidarykite <strong>Prieiga</strong>. Skiltyje <strong>Aplankai</strong> pridėkite aplankus, kurių reikia agentams. Skiltyje <strong>Programos</strong> naudokite <strong>Tik šios programos</strong>, kad apribotumėte, kurios programos veiks kaip jūsų paskyra. Taip pat peržiūrėkite tos komandos <strong>Svetaines</strong> ir <strong>Vietines programas</strong>. Komandinėje eilutėje naudokite toliau pateiktas prieigos komandas. Nessie naudokite kompiuterio skirtukus <strong>Žmonės</strong> ir <strong>Agentai</strong>, kad nuspręstumėte, kas gali jį naudoti.",
     "next": "Toliau suteikite jam darbo: <development>Programinės įrangos kūrimas</development> parodo, kaip leisti agentui naudoti kompiuterį, siųsti jam užduotis ir atsakyti į jo kodavimo sesijas. Norėdami paleisti agentus su Codex, Claude Code ar jūsų ten talpinamu modeliu, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
-    "recovery": "Dar kartą pridėjus tą pačią komandą, išsaugomas esamas jos ryšys ir leidimai. Atšaukimas automatiškai užbaigiamas, kai ryšys atkuriamas. Sistemoje Windows per npm įdiegti Claude Code ir Codex aptinkami automatiškai."
+    "steps": [
+      "Mac arba Windows kompiuteryje atidarykite Nessie Computer ir pasirinkite <strong>Pridėti kitą komandą</strong>. Nukopijuokite aštuonių skaitmenų kodą. Organizacijos nuosavam serveriui pasirinkite <strong>Nuosavas Nessie serveris</strong> ir pirmiausia įveskite jo adresą. Linux paleiskite toliau pateiktą komandą.",
+      "Nessie eikite į <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> ir pasirinkite <strong>Pridėti kompiuterį</strong> arba susiejimo dialoge pasirinkite <strong>Atidaryti Nessie ir užbaigti</strong>.",
+      "Įveskite kodą ir pasirinkite <strong>Tęsti</strong>. Patikrinkite kompiuterio pavadinimą bei pasirinktą komandą, tada pasirinkite <strong>Prijungti</strong>. Kodas veikia vieną kartą ir baigia galioti po dešimties minučių. Jei jo galiojimas baigėsi, Nessie Computer pasirinkite <strong>Gauti naują kodą</strong>.",
+      "Kol Nessie tikrina ryšį, laikykite Nessie Computer atidarytą, o mašiną – aktyvią. Kai matote <strong>Kompiuteris prijungtas</strong>, peržiūrėkite rodomus aplankus ir programas."
+    ],
+    "desktop": "Nessie Desktop Windows arba Linux programoje, jei diegimo skirtuke siūloma <strong>Prijungti šį kompiuterį</strong>, pasirinkite tai, kad prijungtumėte naudojamą mašiną."
   },
-  "startupHeading": "Paleidimas, būsena ir atnaujinimai"
+  "startupHeading": "Paleidimas, būsena ir atnaujinimai",
+  "reconnect": {
+    "title": "Grąžinkite kompiuterį į tinklą",
+    "text": [
+      "Nessie atidarykite <computers>Kompiuteriai</computers> ir pasirinkite mašiną. Patikrinkite jos būseną ir kada ji paskutinį kartą buvo matoma."
+    ],
+    "terms": [
+      {
+        "term": "Neprisijungęs",
+        "meaning": "Pažadinkite kompiuterį, patikrinkite jo tinklo ryšį ir atidarykite Nessie Computer. Pasirinkite paveiktą komandą. Jei rodoma <strong>Pristabdyta</strong>, pasirinkite <strong>Tęsti</strong>. Jei Nessie Computer prašo <strong>Prisijungti dar kartą</strong>, vykdykite tą nurodymą. Linux naudokite <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Išjungtas",
+        "meaning": "Nessie atidarykite <strong>Išjungti arba pašalinti</strong> ir pasirinkite <strong>Įjungti</strong>. Jei kompiuteris buvo pristabdytas vietoje, tęskite jį mašinoje."
+      },
+      {
+        "term": "Atjungtas",
+        "meaning": "Dar kartą susiekite mašiną. Ankstesnio ryšio ir jo leidimų atnaujinti negalima."
+      },
+      {
+        "term": "Problema",
+        "meaning": "Paveiktoje mašinoje atidarykite Nessie Computer ir perskaitykite tos komandos pranešimą. Jei vietinio nustatymo pakeisti nepavyko, paraginti naudokite <strong>Bandyti dar kartą</strong>."
+      }
+    ],
+    "after": [
+      "Jei pridėsite komandą, kuri jau prijungta, Nessie Computer atidarys esamą jos ryšį ir išlaikys leidimus. Jei neprisijungę atšaukiate susiejimą, dialogą galite uždaryti. Atšaukimas baigiamas, kai ryšys grįžta."
+    ]
+  },
+  "startup": "Mac ir Windows kompiuteriuose naudokite <strong>Nustatymai</strong> › <strong>Atidaryti Nessie Computer prisijungus</strong>, jei norite, kad programa būtų paleista prisijungiant. <strong>Paleisti komandą iš naujo, jei ji sustoja</strong> iš naujo paleidžia nutrauktą ryšį. Pristabdyta komanda lieka pristabdyta, kol ją tęsite."
 }

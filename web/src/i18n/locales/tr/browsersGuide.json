@@ -2,7 +2,14 @@
   "intro": "Bir ajan bir tarayıcı kullandığında — bir web sitesinde rezervasyon yapmak, sipariş vermek, paylaşım yapmak ya da bir şeye bakmak için — her adımı sohbetten izleyebilir, tarayıcıyı başka bir işle uğraşırken kendi penceresinde tutabilir ve istediğiniz an kontrolü devralabilirsiniz. Siz kontrolde olduğunuzda ajan bekler; kontrolü geri verdiğinizde kaldığı yerden devam eder.",
   "desktop": {
     "title": "Kelpie’yi bilgisayarınızda kullanın",
-    "text": "Mac veya Windows bilgisayarınızda Nessie’yi açık, oturumunuzu da etkin bırakın. Bir ajandan o bilgisayarda web’e göz atmasını istediğinizde Kelpie bir Nessie penceresinde açılır. Telefonunuzdan mesajınıza bilgisayarın adını yazın veya konuşmadaki tarayıcı listesinden bilgisayarı seçin. Mac’te tarayıcıyı pencere menüsünden de açabilirsiniz. Yerleşik Kelpie, Nessie’de oturum açtığınız UnlikeOtherAI hesabını kullanır."
+    "text": "Leave Nessie open ve signed içinde üzerinde sizin Mac veya Windows PC içiçinde let ajan use Kelpie there. You ebilir send istek şuradan another device, including sizin telefon. On Mac, siz ebilir also open Kelpie şuradan Window → Açın Browser. Masaüstü uygulamasının hesap menüsünde tarayıcıyı açma seçeneği diktenin yanındadır. Mac’te her iki seçenek de Nessie → Araçlar menüsünde bulunur."
+  },
+  "computer": {
+    "steps": [
+      "In mesaj box, open <strong>Seçiçinde bir browser</strong> ve press <strong>Kullanın</strong> beside sizin computer. Kontrol edin selected browser before sending istek. The choice applies içiçinde mesajlar siz send içinde that konuşma.",
+      "Eğer sizin computer olur missing, offline veya signed out, open Nessie veya Kelpie üzerinde it ve sign içinde ile same UnlikeOtherAI hesap. Açın picker again içiçinde check whether computer olur kullanılabilir. The ajan needs bir ready metin model üzerinde that computer içiçinde extract information ile local AI.",
+      "To switch computers, reopen picker ve choose another. <strong>Clear browser choice</strong> removes selection for future mesajlar. Kullanın <strong>Activity içinde this konuşma</strong> içiçinde check bir browser job veya press <strong>durdur</strong> while it olur çalışıyor."
+    ]
   },
   "where": {
     "title": "Nerede bulunur",
@@ -63,6 +70,21 @@
     "alt": "“Kontrol sizde” yazısı ve bir Ada’ya geri ver düğmesi olan tarayıcı penceresi; pencerenin etrafında yeşil bir çerçeve ve havayolunun sayfasında seçilmiş 12A koltuğu.",
     "someone": "Satırda <strong>Kontrol başka birinde</strong> yazıyorsa, tarayıcıyı başka bir kişi kullanıyordur. <strong>Kontrolü al</strong>, o kişi geri verene kadar soluk kalır."
   },
+  "recovery": {
+    "title": "Recover controls if connection drops",
+    "items": [
+      "Eğer control connection stops, press <strong>Reconnect</strong>. Kontrol edin sayfa before trying last click veya metin again. Nessie does not replay it.",
+      "Eğer control expired, press <strong>Take control</strong> again. Eğer another window of yours holds control, press <strong>Take control here</strong> içiçinde move it."
+    ]
+  },
+  "handoff": {
+    "title": "Sign içinde when ajan hands siz browser",
+    "steps": [
+      "On ajan’s sign-içinde card içinde chat, choose <strong>Açın computer</strong>. The ajan’s <strong>Browser</strong> opens ve lists sites that need siz içiçinde sign içinde.",
+      "Sign içinde üzerinde each site shown. Enter passwords ve codes directly üzerinde sayfa.",
+      "Seçiçinde <strong>Hand back içiçinde</strong> button ile sizin ajan’s ad. Bu answers card so ajan ebilir carry üzerinde."
+    ]
+  },
   "signIn": {
     "title": "Oturumlar ve parolalar",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Sözcüklerin anlamı",
     "note": "Ada, ajanın adının yerine kullanılmıştır.",
     "items": [
-      { "term": "Ada kontrolde", "meaning": "Ajan tarayıcıda çalışıyor. İzleyebilir ya da kontrolü alabilirsiniz." },
-      { "term": "Kontrol sizde", "meaning": "Tarayıcıyı kullanıyorsunuz. Siz geri verene kadar ajan bekler." },
-      { "term": "Kontrol başka bir pencerede", "meaning": "Kontrolü başka bir pencerede ya da sekmede aldınız. <strong>Burada kontrolü al</strong>, kontrolü bu pencereye taşır." },
-      { "term": "Kontrol başka birinde", "meaning": "Tarayıcıyı başka bir kişi kullanıyor. O geri verene kadar izleyebilirsiniz." },
-      { "term": "Kontrol kimsede değil", "meaning": "Tarayıcı açık ve kimse kullanmıyor." },
-      { "term": "Yalnızca görüntüleme", "meaning": "Bu tarayıcıyı izleyebilirsiniz ama kullanamazsınız; yalnızca özel sahibi kullanabilir." },
-      { "term": "Tarayıcı kapatıldı", "meaning": "Ajan tarayıcıyı bitirdi. Kendi penceresi, biraz sonra kendiliğinden kapanır." }
+      {
+        "term": "Ada kontrolde",
+        "meaning": "Ajan tarayıcıda çalışıyor. İzleyebilir ya da kontrolü alabilirsiniz."
+      },
+      {
+        "term": "Kontrol sizde",
+        "meaning": "Tarayıcıyı kullanıyorsunuz. Siz geri verene kadar ajan bekler."
+      },
+      {
+        "term": "Kontrol başka bir pencerede",
+        "meaning": "Kontrolü başka bir pencerede ya da sekmede aldınız. <strong>Burada kontrolü al</strong>, kontrolü bu pencereye taşır."
+      },
+      {
+        "term": "Kontrol başka birinde",
+        "meaning": "Tarayıcıyı başka bir kişi kullanıyor. O geri verene kadar izleyebilirsiniz."
+      },
+      {
+        "term": "Kontrol kimsede değil",
+        "meaning": "Tarayıcı açık ve kimse kullanmıyor."
+      },
+      {
+        "term": "Yalnızca görüntüleme",
+        "meaning": "Bu tarayıcıyı izleyebilirsiniz ama kullanamazsınız; yalnızca özel sahibi kullanabilir."
+      },
+      {
+        "term": "Tarayıcı kapatıldı",
+        "meaning": "Ajan tarayıcıyı bitirdi. Kendi penceresi, biraz sonra kendiliğinden kapanır."
+      }
     ]
   },
   "good": {

@@ -61,7 +61,7 @@
       "Ne sattığınızı ve neyi iddia edebileceğinizi söyleyen kısa bir belge: ürünler, ne yaptıkları ve neyi vaat etmemeniz gerektiği. Ajanın iletileri, onda olmayan hiçbir şeyi söylememelidir.",
       "Ekibin CRM’i. Bkz. <crm>Kişiler ve CRM</crm>.",
       "İletilerin çıkacağı, Clients’ta bir e-posta kanalı ya da telefon numarası. Bkz. <channels>Müşteri kanalları</channels>.",
-      "Yalnızca onların verebileceği araçlar için bir kuruluş sahibi ya da yöneticisi."
+      "Someone who ebilir create ajanlar içinde selected ekip, bir kanal manager içiçinde ekle ajan, ve bir sahip veya yönetici for any restricted tools."
     ]
   },
   "hire": {
@@ -71,11 +71,11 @@
     ],
     "steps": [
       "<strong>Admin</strong> › <strong>Agent Store</strong>’u açın ve <strong>Nessie tarafından sağlanır</strong> altında <strong>Satış Direktörü</strong> kartında <strong>İşe al</strong>’a basın.",
-      "Sayfasında <strong>Başlarken</strong> listesini uygulayın: onu bir projenin görüşmesine ekleyin, bir Clients kanalında rol verin, araştırma yapmasına ve müşteri kayıtlarını okumasına izin verin. Her satır, bunun ayarlandığı yeri açar.",
+      "On its sayfa, çalışma through <strong>Getting başladı</strong>. Ekleyin it içiçinde bir proje’s konuşma, give it bir rol üzerinde bir Clients kanal, ve allow research ve erişim içiçinde client records. Bazı rows have bir switch. Others open relevant ayarlar veya say who ebilir yardım.",
       "Sonra ona Docs’taki listeyi ve işi verin; aşağıdaki adımlardaki gibi."
     ],
     "after": [
-      "Nessie satış yöntemini yayımlayana kadar kart, Satış Direktörünün henüz kullanılamadığını söyler ve işe alınamaz. İşe alma ve her satır hakkında daha fazlası: <hire>Nessie’nin sağladığı bir ajanı işe alın</hire>."
+      "Eğer card says Sales Director olur unavailable, create bir paylaşılan ajan using sonraki section. gör <hire>Hire bir ajan Nessie provides</hire> for hiring requirements."
     ]
   },
   "create": {
@@ -166,12 +166,22 @@
     ],
     "after": [
       "Sözler yanlış mı? Bir notla <strong>Ajana geri gönder…</strong>. Ajan bunu <strong>Read The Outbox</strong> ile okur ve <strong>Yeniden yazıldı</strong> işaretli bir yeniden yazım döndürür.",
-      "Kanıt yanlış mı, örneğin yanlış satır ya da yanlış şirket? Bir yeniden yazım yalnızca konuyu, metni ve nedeni değiştirir, kanıtı değil. <strong>Atla</strong>’ya basın, ajana neyin yanlış olduğunu söyleyin ve yerine geçecek bir iletiyi yeni bir istek olarak hazırlamasını isteyin; nedeninde hangi iletinin yerini aldığını belirterek. Eski istek o adresi zaten tutar ve onu iki kez kabul etmez. Atlanan bir ileti <strong>Atlandı</strong> altında kalır; bir kenara konulmuştur, silinmemiştir."
+      "Evidence wrong, such as wrong row veya wrong company? A rewrite changes subject, metin ve reason. To replace evidence, press <strong>Skip</strong> ve ask ajan for bir replacement içinde bir yeni istek. Ask it içiçinde ad eski mesaj içinde its reason. The eski istek already holds that address, ve eski draft stays under <strong>Skipped</strong>.",
+      "Ne zaman customer replies, open their konuşma içinde <strong>Clients</strong> içiçinde <followUp>prepare sizin follow-up içinde Outbox</followUp>."
     ],
     "figure": {
       "alt": "Outbox: solda incelenecek hazırlanmış e-postalar, sağda açık olan bir tanesi; önce e-posta, ardından ajanın o kişiyi neden seçtiği, neyi bulduğu ve kanıtı.",
       "caption": "Hazırlanan her ileti ajanın nedenlerini ve kanıtını gösterir. Atla, Ajana geri gönder…, Zamanla… ve E-posta gönder hepsi kişinin seçimidir."
     }
+  },
+  "recovery": {
+    "title": "Ne zaman ajan cannot finish",
+    "items": [
+      "Eğer ajan cannot open spreadsheet, check that siz selected right ekip ve paylaşılan its folder under <strong>ajanlar ile erişim</strong>. On ajan’s sayfa, open <strong>Advanced</strong> → <strong>erişim</strong> ve check that <strong>Knowledge base</strong> ve <strong>Spreadsheets</strong> olur enabled. Then try one row again.",
+      "Eğer <strong>Getting başladı</strong> says kanal rol needs renewing, ask that kanal’s manager içiçinde renew it. Eğer ajan ebilir read client records but cannot save its findings, check CRM tools for creating ve updating records ve requesting person’s erişim.",
+      "Eğer bir e-posta olur ready but <strong>Gönderin e-posta</strong> olur unavailable, ask someone who ebilir answer üzerinde kanal içiçinde review it. İçiçinde bir <strong>Okuyun only</strong> e-posta kanal, activate sending before trying again.",
+      "Sonra bir partial run, check saved CRM records ve Outbox before restarting. Tell ajan which rows olur still outstanding ve reuse original istek for those rows if it olur still kullanılabilir."
+    ]
   },
   "learn": {
     "title": "Bir kez düzeltin, dersi saklayın",
@@ -239,7 +249,6 @@
     "title": "Bilmeniz iyi olur",
     "items": [
       "Hazırlamak hiçbir şey göndermez. Ekipteki herkes Outbox’ı okuyabilir, ancak iletilerini yalnızca o kanalda yanıt verebilen bir kişi gönderebilir.",
-      "Ajanın <strong>Erişim</strong> sekmesindeki <strong>Erişimi kontrol et</strong>, neye ulaşabildiğini ve bunun nedenini sade bir dille söyler.",
       "Ajanın araştırması kendi modeli üzerinde çalışır ve ekip kredilerinizi kullanır; modeli sizin bir bilgisayarınızda çalışmadığı sürece. Bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Outbox iletileri her biri bir kişi içindir. Aynı iletiyi bütün bir listeye göndermek için bir toplu iletişim grubu kullanın: bkz. <outreach>Toplu iletişim ve Outbox</outreach>.",
       "Ajan kanallarının Outbox’ını her listede okur; gönderilenler, ulaşıp ulaşmadığı ve müşterinin yanıt yazıp yazmadığı dahil. Zamanlanmış işi de Clients’ı okuyabilir; böylece haftalık bir inceleme için kimsenin başında durması gerekmez. Zamanlanmış işteki müşteri kayıtları, zamanlamayı oluşturan kişi olarak okunur.",

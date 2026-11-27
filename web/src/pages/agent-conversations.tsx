@@ -38,6 +38,7 @@ export const AgentConversationsPage = () => {
       <p>{copy.unread.text}</p>
 
       <h3 id="mention-a-teammate">{copy.mentionTeammate.title}</h3>
+      <p>{copy.mentionTeammate.openChat}</p>
       <p>{copy.mentionTeammate.intro}</p>
       <RichItems items={copy.mentionTeammate.choices} />
       <p>{copy.mentionTeammate.cancel}</p>
@@ -47,14 +48,23 @@ export const AgentConversationsPage = () => {
       <RichSteps items={copy.webhooks.steps} />
       <RichItems items={copy.webhooks.notes} />
 
+      <h2 id="participants-and-notifications">{copy.participants.title}</h2>
+      <RichItems items={copy.participants.items} />
+
       <h2 id="direct-conversations">{copy.direct.title}</h2>
       <p><Rich text={copy.direct.intro} /></p>
       <RichItems items={copy.direct.items} />
       <RichItems items={copy.direct.notes} />
 
+      <h3 id="specialist-handoffs">{copy.handoffs.title}</h3>
+      <p><Rich text={copy.handoffs.text} /></p>
+
       <h2 id="watch">{copy.watch.title}</h2>
       <p><Rich text={copy.watch.text} /></p>
       <DocFigure alt={copy.watch.figureAlt} caption={copy.watch.figureCaption} {...agentMedia.working} />
+
+      <h3 id="goals-and-to-dos">{copy.progress.title}</h3>
+      <RichItems items={copy.progress.items} />
 
       <h2 id="steer">{copy.steer.title}</h2>
       <RichSteps items={copy.steer.steps} />
@@ -80,6 +90,9 @@ export const AgentConversationsPage = () => {
 
       <h3 id="agent-appearance">{copy.appearance.title}</h3>
       <p>{copy.appearance.text}</p>
+
+      <h2 id="send-files">{copy.sendFiles.title}</h2>
+      <RichSteps items={copy.sendFiles.steps} />
 
       <h2 id="files">{copy.files.title}</h2>
       <p><Rich text={copy.files.intro} /></p>

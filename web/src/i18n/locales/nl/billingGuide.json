@@ -1,30 +1,70 @@
 {
+  "access": {
+    "title": "Wie kan facturering zien",
+    "text": [
+      "Open <strong>Admin</strong> → <strong>Credits en facturering</strong>, of volg de factureringslink in een melding of toegangsmelding.",
+      "Eigenaren en beheerders van de organisatie kunnen voor alle teams in de organisatie de factuur, credits, abonnementen en betalingsgeschiedenis zien. Beheer je alleen een team, schakel dan naar dat team en open <strong>Credits en facturering</strong> om het <strong>Teamgebruik</strong> te bekijken. Alleen factureringsbeheerders van de organisatie kunnen het gedeelde saldo zien of betalingen doen."
+    ]
+  },
   "setup": {
     "title": "Facturering instellen",
-    "text": [
-      "Open Credits & billing in het beheermenu of volg de toegangsmelding. Een organisatie-eigenaar of factuurbeheerder kiest de regio, bekijkt het reguliere abonnement en voegt een kaart toe."
+    "steps": [
+      "Open als eigenaar of beheerder van de organisatie <strong>Credits en facturering</strong>. Stel desgevraagd de <strong>Factureringsregio</strong> in. Dit bepaalt de valuta en kan later niet worden gewijzigd.",
+      "Controleer <strong>Je abonnement</strong> voor de prijs, wat apart wordt berekend en welke acties je kunt uitvoeren. Vraagt het om <strong>Te kopen plaatsen</strong>, voer dan het aantal plaatsen in voordat je verdergaat.",
+      "Volg de beschikbare betaalactie om een kaart toe te voegen of de betaling goed te keuren. Wacht bij terugkeer tot Nessie de betaling controleert. Gebruik <strong>Opnieuw controleren</strong> als er nog een controle nodig is."
+    ],
+    "after": [
+      "Gebruik je een App Store-versie van Nessie, open je team dan in een webbrowser om betalingen te doen."
     ]
   },
   "seats": {
     "title": "Plaatsen en uitnodigingen",
     "text": [
-      "Nieuwe organisaties en organisaties die van gratis naar betaald gaan, krijgen 7 dagen gratis plaatsen voor hun huidige leden. Iemand nieuw uitnodigen beëindigt die periode: alle plaatsen, ook de nieuwe, moeten vóór het verzenden betaald zijn. Bij een betaald abonnement wordt de nieuwe plaats bij het verzenden in rekening gebracht. Verstuur een tegengehouden uitnodiging na betaling opnieuw. Accepteren leidt niet tot een tweede betaling.",
-      "Als het opnieuw versturen van een uitnodiging betaling vereist, blijft het venster open en toont het de volgende stap. Een organisatie-eigenaar of beheerder kan Tegoed en facturering openen, betalen en terugkeren om de uitnodiging opnieuw te versturen. Als er geen specifieke reden wordt getoond, controleer dan de factureringsinstellingen en vereiste stappen bij Tegoed en facturering voordat je de uitnodiging opnieuw verstuurt."
+      "De vereisten voor plaatsen hangen af van je abonnement. Bij een abonnement met een vast aantal plaatsen kan een uitnodiging een beschikbare plaats nodig hebben. Zegt Nessie dat er geen zijn, annuleer dan een ongebruikte uitnodiging of neem contact op met support voor meer plaatsen.",
+      "Vraagt het versturen of opnieuw versturen om betaling, volg dan de volgende stap in de uitnodiging. Een eigenaar of beheerder van de organisatie kan <strong>Credits en facturering</strong> openen, de betaling afronden en daarna terugkeren om de uitnodiging opnieuw te versturen."
     ]
   },
   "credits": {
     "title": "Vooraf betaald gebruik",
     "text": [
-      "Koop credits voordat u AI, onderzoek en andere door Nessie betaalde diensten gebruikt. Een opgeslagen kaart en gratis plaatsen bevatten geen credits. Zonder credits begint geen nieuw betaald werk. Credits toevoegen probeert het niet automatisch opnieuw. Telefoonnummers vereisen een apart betaald abonnement. Browsers die op uw eigen account worden gefactureerd en lokale modellen houden hun aparte financiering.",
-      "Als de credits op zijn, ziet iedereen hetzelfde bericht: de organisatie heeft geen tokens meer en moet bijvullen. Eigenaren en beheerders van de organisatie krijgen ook een knop naar facturering; alle anderen wordt gevraagd contact op te nemen met de beheerder van hun team."
+      "Credits betalen voor werk met metingen, zoals AI en cloudbrowsers. Controleer <strong>Creditsaldo</strong> voordat je betaald werk start. Telefoonnummers hebben een afzonderlijk abonnement. Je eigen provideraccounts en lokale modellen hebben hun eigen financiering.",
+      "Wanneer de credits op zijn, wordt werk waarvoor credits nodig zijn gepauzeerd. Gebruik waar dat wordt aangeboden <strong>Credits aanvragen</strong> om een factureringsbeheerder te waarschuwen, of neem contact op met je teambeheerder. Probeer de actie zelf opnieuw zodra er credits beschikbaar zijn."
+    ]
+  },
+  "topUp": {
+    "title": "Credits kopen of automatisch opwaarderen instellen",
+    "steps": [
+      "Druk in <strong>Credits en facturering</strong> op <strong>Credits kopen</strong> en kies een beschikbaar aanbod.",
+      "Rond het afrekenen in de browser af. Controleer nadat Nessie de betaling heeft bevestigd <strong>Creditsaldo</strong> voordat je het werk opnieuw probeert.",
+      "Open waar beschikbaar <strong>Automatisch opwaarderen</strong> om te kiezen wanneer je credits toevoegt, hoeveel je toevoegt en wat het maandelijkse maximum is."
+    ],
+    "after": [
+      "Verandert een aanbod, druk dan op <strong>Bijgewerkte opties bekijken</strong> en kies opnieuw. Stopt automatisch opwaarderen, controleer dan de betaalmethode en de factureringsmelding voor de volgende stap."
+    ]
+  },
+  "history": {
+    "title": "Een factureringsperiode bekijken of een factuur downloaden",
+    "steps": [
+      "Open <strong>Credits en facturering</strong> → <strong>Factureringsgeschiedenis</strong>.",
+      "Druk op <strong>Factureringsperioden bekijken</strong> en open de maand om de abonnementskosten, het gebruik en de credits voor die periode te zien.",
+      "Druk voor betalingsgegevens en juridische documenten op <strong>Facturen en betalingen</strong>. Kies een <strong>Maand van de afschrijving</strong>, open <strong>Factuur bekijken</strong> en druk waar beschikbaar op <strong>Juridische factuur-pdf downloaden</strong>."
+    ],
+    "after": [
+      "Is de geschiedenis nog niet verwerkt, druk dan op <strong>Geschiedenis vernieuwen</strong> om opnieuw te controleren. Zie je afzonderlijke geschiedenissen voor <strong>Live facturering</strong> en <strong>Sandbox · testbetalingen</strong>, kies dan de gewenste."
+    ]
+  },
+  "addOns": {
+    "title": "Abonnementen en add-ons beheren",
+    "text": [
+      "Wanneer <strong>Abonnementen en add-ons</strong> in <strong>Credits en facturering</strong> verschijnt, kunnen eigenaren en beheerders van de organisatie beschikbare aanbiedingen en huidige abonnementen bekijken. Wil je een add-on annuleren, controleer dan <strong>Eindigt</strong> en druk daarna op <strong>Annulering bevestigen</strong>."
     ]
   },
   "recovery": {
     "title": "Toegang herstellen",
     "text": [
-      "Open Meldingen via het accountmenu of het belletje voor herinneringen aan de gratis proefperiode, betaaltermijnen en kredietwaarschuwingen.",
-      "Factuurbeheerders zien betalingsgegevens en deadlines; andere leden worden naar hun organisatiebeheerder verwezen. Na de deadline kan niemand in de organisatie Nessie gebruiken totdat de plaatsen betaald zijn. Facturering en afmelden blijven beschikbaar. Betaal, controleer opnieuw en herhaal uw oorspronkelijke actie.",
-      "Ook bij gepauzeerde toegang kun je via het openen of vernieuwen van het teamadres de melding en Tegoed en facturering bereiken."
+      "Open <strong>Meldingen</strong> via het accountmenu of gebruik het belletje om herinneringen aan proefperioden, betalingsdeadlines en kredietwaarschuwingen te zien.",
+      "Is het abonnement onbetaald en de toegang gepauzeerd, open dan het adres van je team om de melding te bereiken. Het werk van het team is opgeslagen. Beheer je de facturering, volg dan de getoonde actie, zoals <strong>Betaalmethode bijwerken</strong> of <strong>Betaling goedkeuren</strong>. Druk op <strong>Opnieuw controleren</strong> en keer terug naar je werk wanneer de toegang is hersteld.",
+      "Beheer je de facturering niet, vraag dan een eigenaar of beheerder van de organisatie de toegang te herstellen."
     ]
   }
 }

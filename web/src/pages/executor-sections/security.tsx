@@ -10,7 +10,7 @@ export const ExecutorSecurity = () => {
       <h2 id="security">{security.heading}</h2>
 
       <h3 id="workspace-root">{root.heading}</h3>
-      <p>{root.selection}</p>
+      <Para text={root.selection} />
       <p>{root.paths}</p>
 
       <h3 id="drafts-and-promotion">{writes.heading}</h3>

@@ -69,7 +69,6 @@
     "after": [
       "La disposició es desa al final de cada arrossegament o canvi de mida: la línia sota el títol diu <strong>Es desa…</strong>, i després <strong>Desat</strong>. <strong>Fet</strong> només surt de l'edició, de manera que no hi ha res per desar ni descartar. Si algú altre ha canviat el quadre mentre l'ordenaves, la línia diu <strong>Actualitzat per una altra persona just ara</strong> i el quadre es recarrega amb el seu canvi.",
       "Un quadre manté una disposició independent per a pantalles amples, mitjanes i de mida de telèfon. Ordenes la que estàs mirant.",
-      "<strong>Historial</strong> obre <strong>Versions</strong>, la llista de canvis del quadre: quan es va fer cada un, què va canviar, i si el va fer un agent. Una sessió de reordenació compta com una sola versió. La llista és un registre; no té cap control per tornar a una versió anterior.",
       "Un quadre obert al costat d'una conversa s'ordena de la mateixa manera, amb <strong>Edita la disposició</strong> i <strong>Fet</strong>."
     ]
   },
@@ -141,8 +140,7 @@
       "Un quadre pertany a un sol projecte. Els membres del projecte, i els propietaris i administradors de l'organització, el poden obrir i obrir la seva conversa. Ningú d'un altre equip no el veu.",
       "Canviar un quadre és cosa de la persona que l'ha creat i dels propietaris i administradors de l'organització.",
       "Quan un projecte s'arxiva, els seus quadres es poden seguir llegint, però ningú no els pot editar i conserven les dades que tenien fins que el projecte es restaura.",
-      "Un quadre es construeix només amb els vuit tipus de giny. No pot executar codi personalitzat, carregar un altre lloc web dins seu, ni definir els seus propis colors i estils; els colors vénen del conjunt propi de Nessie.",
-      "Per eliminar un quadre, tria <strong>Edita</strong>, després <strong>Elimina el quadre</strong>, i confirma. Això elimina definitivament el quadre, la seva conversa compartida i les seves actualitzacions programades. El botó només hi és per a les persones que tenen permís per eliminar-lo."
+      "Un quadre es construeix només amb els vuit tipus de giny. No pot executar codi personalitzat, carregar un altre lloc web dins seu, ni definir els seus propis colors i estils; els colors vénen del conjunt propi de Nessie."
     ]
   },
   "figures": {
@@ -154,5 +152,25 @@
       "alt": "El mateix quadre Fiabilitat en un telèfon, en una sola columna: la nota, i després les targetes numèriques per a esdeveniments d'error i caigudes, cadascuna amb la seva línia de tendència, i per a incidències obertes i versions amb errors.",
       "caption": "En un telèfon, els ginys s'apilen en una sola columna."
     }
+  },
+  "versions": {
+    "title": "Comprova què ha canviat en un tauler",
+    "steps": [
+      "Obre el tauler i tria <strong>Historial</strong>.",
+      "A <strong>Versions</strong>, comprova quan ha canviat el tauler, què ha canviat i si el canvi l’ha fet un agent."
+    ],
+    "after": [
+      "Una sola sessió de moure o redimensionar ginys apareix com una versió. Per tornar a canviar la disposició, fes servir <strong>Edita</strong>."
+    ]
+  },
+  "deleteDashboard": {
+    "title": "Elimina un tauler",
+    "steps": [
+      "Obre el tauler i tria <strong>Edita</strong>.",
+      "Tria <strong>Elimina el tauler</strong> i confirma-ho."
+    ],
+    "after": [
+      "Només les persones amb permís per eliminar el tauler veuen aquesta acció. En eliminar-lo, se suprimeixen definitivament el tauler, la conversa compartida i les actualitzacions programades."
+    ]
   }
 }

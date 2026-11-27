@@ -71,6 +71,7 @@
   "receipts": {
     "summary": "Ausgabenbelege: die Originaldatei und ob die Ausgabe gebucht ist.",
     "add": "Wählen Sie „{{original}}“ (PDF, JPEG oder PNG bis 5 MiB) und geben Sie „{{description}}“, „{{date}}“, „{{currency}}“ und „{{amount}}“ ein. „{{number}}“ und „{{supplier}}“ sind optional.",
+    "suggestion": "Im Formular ist „{{skip}}“ vorausgewählt. Wählen Sie „{{suggest}}“, um nach dem Speichern des Belegs einen Vorschlag anzufordern. Öffnen Sie den gespeicherten Beleg, um die Kategorie zu prüfen und zu bestätigen.",
     "open": "Ausgabe buchen, Beleg bearbeiten, verknüpfen oder ungültig machen.",
     "clientPayments": "Diese Belege sind Ausgaben. Von Kunden erhaltenes Geld wird unter „{{settlements}}“ erfasst.",
     "unposted": "Gespeichert, noch ohne Buchung.",
@@ -105,7 +106,7 @@
   },
   "supplierBill": {
     "summary": "Eine Lieferantenrechnung mit Zahlungen und Gutschriften.",
-    "payment": "Für bereits gezahltes Geld: „{{reference}}“, „{{date}}“, „{{amount}}“ und „{{account}}“. Bucht einen Geldausgang und überweist nichts.",
+    "payment": "Geben Sie für eine bereits geleistete Zahlung „{{reference}}“ ein. Wählen Sie unter „{{source}}“ die Option „{{link}}“ und den vorhandenen Eintrag im Kassenbuch. Fehlt die Zahlung im Kassenbuch, wählen Sie „{{new}}“ und geben Sie „{{date}}“, „{{amount}}“ und „{{account}}“ an.",
     "credit": "Mindert die Rechnung ohne Geldbewegung.",
     "reversal": "Neben einer Zahlung unter „{{activity}}“. Ein Grund ist erforderlich.",
     "movement": "Zeigt die Zahlung im Kassenbuch."
@@ -159,7 +160,7 @@
   "reconciliation": {
     "summary": "Das Kassenbuch gegen die Kontoauszüge des Teams prüfen.",
     "import": "Die Schaltfläche oben auf dieser Seite. Wählen Sie „{{account}}“, „{{endDate}}“ und „{{closing}}“, fügen Sie „{{file}}“ hinzu (oder „{{paste}}“), dann „{{review}}“ und „{{save}}“.",
-    "unmatched": "Öffnen Sie eine Zeile. Wählen Sie unter „{{candidates}}“ eine nicht zugeordnete Transaktion auf diesem Konto mit demselben Betrag und Vorzeichen und bestätigen Sie mit „{{match}}“. Falls keine passt, leeren Sie die Suche, erfassen Sie sie über „{{transactions}}“ und kehren Sie zur Zeile zurück.",
+    "unmatched": "Öffnen Sie eine Zeile. Wählen Sie unter „{{candidates}}“ eine noch nicht zugeordnete Transaktion dieses Kontos mit gleichem Betrag und Vorzeichen. Bestätigen Sie mit „{{match}}“. Passt keine, leeren Sie die Suche und prüfen Sie „{{combine}}“. Fehlt ein Eintrag, wählen Sie „{{transactions}}“.",
     "matched": "Öffnen Sie eine Zeile, nutzen Sie „{{view}}“ oder „{{unmatch}}“ und bestätigen Sie. Ist ihr Auszug abgeschlossen, öffnen Sie ihn zuerst unter „{{statements}}“, wählen „{{reopen}}“, nennen einen Grund und bestätigen. Wird „{{reopen}}“ nicht angeboten, steht beim Auszug: „{{order}}“",
     "statements": "Öffnen Sie den Auszug. Gleichen Sie alle Zeilen und Transaktionen bis zum Enddatum ab und bringen Sie „{{difference}}“ auf null. Das Enddatum muss nach dem des zuletzt abgeschlossenen Auszugs dieses Kontos liegen. Wählen Sie „{{close}}“ und bestätigen Sie mit derselben Schaltfläche."
   },
@@ -168,15 +169,17 @@
     "account": "Das Geldkonto, zu dem der Auszug gehört.",
     "endDate": "Der letzte Tag, den der Auszug abdeckt.",
     "closing": "Der Saldo, den die Bank an diesem Tag ausweist.",
-    "file": "Eine CSV-Datei. Mit „{{paste}}“ fügen Sie stattdessen die Zeilen ein.",
+    "file": "Laden Sie die CSV-Datei hoch oder wählen Sie „{{paste}}“. Für einen Zeitraum ohne Kontobewegungen genügt die Kopfzeile.",
     "review": "Prüft die Zeilen und markiert jede als „{{new}}“ oder „{{duplicate}}“. Beheben Sie angezeigte Fehler in der CSV und prüfen Sie erneut.",
-    "save": "Erscheint, wenn „{{review}}“ neue Zeilen und keine Fehler findet. Speichert sie und öffnet den Auszug."
+    "save": "Nach „{{review}}“ können Sie einen Auszug mit neuen Zeilen oder nur einer gültigen Kopfzeile speichern. Bei einer reinen Kopfzeile geben Sie ein neues Enddatum im offenen Zeitraum und den Schlusssaldo des vorigen Auszugs an. Beim ersten Auszug gilt der Anfangssaldo des Kontos."
   },
   "statementLine": {
-    "summary": "Eine Bankzeile und die zugeordnete Transaktion.",
+    "summary": "Eine Kontoauszugszeile und die ihr zugeordneten Buchungen im Kassenbuch.",
     "candidates": "Nur nicht zugeordnete Transaktionen dieses Kontos mit gleichem Betrag samt Vorzeichen. Wählen Sie eine und bestätigen Sie „{{match}}“.",
     "find": "Durchsucht diese Transaktionen.",
-    "missing": "Erscheint, wenn keine passt. Erfassen Sie dort die fehlende Transaktion und kehren Sie zu dieser Zeile zurück.",
+    "combine": "Wählen Sie mindestens zwei noch nicht zugeordnete Buchungen desselben Kontos in derselben Währung, etwa eine Überweisung und ihre Gebühr. Die Beträge müssen mit ihren Vorzeichen genau die Auszugszeile ergeben. Wählen Sie „{{confirm}}“ und bestätigen Sie.",
+    "missing": "Leeren Sie die Suche und prüfen Sie über „{{combine}}“, welche Buchungen schon vorliegen. Ergänzen Sie eine fehlende Buchung unter Transaktionen und kehren Sie zur Auszugszeile zurück.",
+    "groupRequest": "Prüfen Sie bei einer Anfrage zur Zuordnung mehrerer Buchungen die Daten und Beträge unter „{{before}}“ und „{{after}}“. Mit „{{confirm}}“ nehmen Sie die Anfrage an. Mit „{{decline}}“ behalten Sie die bisherige Zuordnung.",
     "unmatch": "Bei einer zugeordneten Zeile wählen und im Dialog bestätigen. Ist die Zeile gesperrt, öffnen Sie zuerst ihren Auszug unter „{{statements}}“, wählen „{{reopen}}“, nennen einen Grund und bestätigen. Wird „{{reopen}}“ nicht angeboten, steht beim Auszug: „{{order}}“",
     "statement": "Die Schaltfläche unter den Zeilenangaben öffnet den Auszug."
   },

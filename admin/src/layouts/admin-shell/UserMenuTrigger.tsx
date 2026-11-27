@@ -39,6 +39,7 @@ type UserMenuTriggerProps = {
 type NativePhoneAccountWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
   __nessieToggleAccountMenu?: () => void
+  __nessieOpenWebAccountMenu?: () => void
 }
 
 // The desktop rail is the canonical account control. Other shells only change
@@ -105,16 +106,19 @@ export const UserMenuTrigger = ({
     if (!nativeShellBridge || !isReactNativeWebView()) return undefined
     const target = window as NativePhoneAccountWindow
     target.__nessieToggleAccountMenu = toggle
+    target.__nessieOpenWebAccountMenu = webPopover.open
     return () => {
+      delete target.__nessieOpenWebAccountMenu
       delete target.__nessieToggleAccountMenu
     }
-  }, [nativeShellBridge, toggle])
+  }, [nativeShellBridge, toggle, webPopover.open])
 
   useEffect(() => {
     if (!nativeShellBridge || !isReactNativeWebView() || !me) return
     ;(window as NativePhoneAccountWindow).ReactNativeWebView?.postMessage(
       JSON.stringify({
         type: 'nessie:account',
+        userId: me.user.id,
         userAvatarUrl: resolvedAvatarUrl?.startsWith('blob:') ? nativeAvatarUrl : resolvedAvatarUrl,
         userName: me.user.displayName,
         userPresence: selfPresence?.state ?? 'offline',

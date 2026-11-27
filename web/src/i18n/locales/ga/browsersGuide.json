@@ -2,7 +2,14 @@
   "intro": "Nuair a úsáideann gníomhaire brabhsálaí — chun áirithint a dhéanamh, ordú a chur, postáil nó rud a chuardach ar láithreán gréasáin — is féidir leat gach céim a fheiceáil ón gcomhrá, an brabhsálaí a choinneáil i bhfuinneog dá chuid féin agus tú ag déanamh rud eile, agus seilbh a ghlacadh ag am ar bith. Fanann an gníomhaire agus tusa i seilbh, agus leanann sé ar aghaidh nuair a thugann tú ar ais é.",
   "desktop": {
     "title": "Úsáid Kelpie ar do ríomhaire",
-    "text": "Fág Nessie ar oscailt ar do Mac nó ar do ríomhaire Windows agus fan sínithe isteach. Nuair a iarrann tú ar ghníomhaire an gréasán a bhrabhsáil ar an ríomhaire sin, osclaítear Kelpie i bhfuinneog de chuid Nessie. Ó d’fhón, luaigh ainm an ríomhaire i do theachtaireacht nó roghnaigh é ó liosta na mbrabhsálaithe sa chomhrá. Ar Mac, is féidir leat an brabhsálaí a oscailt ón roghchlár fuinneog freisin. Úsáideann Kelpie an cuntas UnlikeOtherAI a d’úsáid tú chun síniú isteach in Nessie."
+    "text": "Fág Nessie oscailte agus sínithe isteach ar do Mac nó ríomhaire Windows chun ligean don ghníomhaire Kelpie a úsáid ansin. Is féidir leat an t-iarratas a sheoladh ó ghléas eile, do ghuthán san áireamh. Ar Mac, is féidir leat Kelpie a oscailt freisin ó Window → Open Browser. I roghchlár cuntais na haipe deisce, tá an rogha chun an brabhsálaí a oscailt in aice leis an deachtú. Ar Mac, tá an dá rogha faoi Nessie → Uirlisí freisin."
+  },
+  "computer": {
+    "steps": [
+      "Sa bhosca teachtaireachta, oscail <strong>Choose a browser</strong> agus brúigh <strong>Use</strong> in aice le do ríomhaire. Seiceáil an brabhsálaí roghnaithe sula seolann tú an t-iarratas. Baineann an rogha leis na teachtaireachtaí a sheolann tú sa chomhrá sin.",
+      "Má tá do ríomhaire ar iarraidh, as líne nó sínithe amach, oscail Nessie nó Kelpie air agus sínigh isteach leis an gcuntas UnlikeOtherAI céanna. Oscail an roghnóir arís chun seiceáil an bhfuil an ríomhaire ar fáil. Teastaíonn samhail téacs réidh ón ngníomhaire ar an ríomhaire sin chun faisnéis a bhaint le AI áitiúil.",
+      "Chun ríomhairí a athrú, athoscail an roghnóir agus roghnaigh ceann eile. Baineann <strong>Clear browser choice</strong> an rogha do theachtaireachtaí amach anseo. Úsáid <strong>Activity in this conversation</strong> chun jab brabhsálaí a sheiceáil nó brúigh <strong>Stop</strong> agus é ag obair."
+    ]
   },
   "where": {
     "title": "Cá bhfaighear é",
@@ -63,6 +70,21 @@
     "alt": "Fuinneog an bhrabhsálaí le “Tá seilbh agat” agus cnaipe Tabhair ar ais do Ada, imlíne ghlas timpeall na fuinneoige, agus suíochán 12A roghnaithe ar leathanach na haerlíne.",
     "someone": "Má deir an líne <strong>Tá seilbh ag duine eile</strong>, tá duine eile ag úsáid an bhrabhsálaí. Fanann <strong>Glac seilbh</strong> liath go dtí go dtugann siad ar ais é."
   },
+  "recovery": {
+    "title": "Aisghabh na rialuithe má thiteann an ceangal",
+    "items": [
+      "Má stopann an ceangal rialaithe, brúigh <strong>Reconnect</strong>. Seiceáil an leathanach sula mbainfidh tú triail eile as an gcliceáil nó an téacs deireanach. Ní athsheolann Nessie é.",
+      "Má chuaigh an rialú in éag, brúigh <strong>Take control</strong> arís. Má tá fuinneog eile agat i seilbh an rialaithe, brúigh <strong>Take control here</strong> chun é a bhogadh."
+    ]
+  },
+  "handoff": {
+    "title": "Sínigh isteach nuair a thugann an gníomhaire an brabhsálaí duit",
+    "steps": [
+      "Ar chárta sínithe isteach an ghníomhaire sa chomhrá, roghnaigh <strong>Open computer</strong>. Osclaíonn <strong>Browser</strong> an ghníomhaire agus liostálann sé na suíomhanna a dteastaíonn uait síniú isteach iontu.",
+      "Sínigh isteach ar gach suíomh a thaispeántar. Cuir pasfhocail agus cóid isteach go díreach ar an leathanach.",
+      "Roghnaigh an cnaipe <strong>Hand back to</strong> le hainm do ghníomhaire. Freagraíonn sé seo an cárta ionas gur féidir leis an ngníomhaire leanúint ar aghaidh."
+    ]
+  },
   "signIn": {
     "title": "Logálacha isteach agus pasfhocail",
     "items": [
@@ -75,13 +97,34 @@
     "title": "Cad atá i gciall na bhfocal",
     "note": "Is ainm an ghníomhaire é Ada.",
     "items": [
-      { "term": "Tá seilbh ag Ada", "meaning": "Tá an gníomhaire ag obair sa bhrabhsálaí. Is féidir leat féachaint, nó seilbh a ghlacadh." },
-      { "term": "Tá seilbh agat", "meaning": "Tá tú ag úsáid an bhrabhsálaí. Fanann an gníomhaire go dtugann tú ar ais é." },
-      { "term": "Tá seilbh agat i bhfuinneog eile", "meaning": "Ghlac tú seilbh i bhfuinneog nó cluaisín eile. Bogann <strong>Glac seilbh anseo</strong> go dtí an fhuinneog seo é." },
-      { "term": "Tá seilbh ag duine eile", "meaning": "Tá duine eile ag úsáid an bhrabhsálaí. Is féidir leat féachaint go dtí go dtugann siad ar ais é." },
-      { "term": "Níl seilbh ag aon duine", "meaning": "Tá an brabhsálaí oscailte agus níl aon duine ag úsáid é." },
-      { "term": "Féachaint amháin", "meaning": "Is féidir leat an brabhsálaí seo a fhéachaint ach ní féidir leat é a úsáid; ní féidir ach lena úinéir príobháideach é sin a dhéanamh." },
-      { "term": "Brabhsálaí dúnta", "meaning": "Tá an gníomhaire críochnaithe leis an mbrabhsálaí. Dúnann fuinneog dá chuid féin í féin nóiméad ina dhiaidh sin." }
+      {
+        "term": "Tá seilbh ag Ada",
+        "meaning": "Tá an gníomhaire ag obair sa bhrabhsálaí. Is féidir leat féachaint, nó seilbh a ghlacadh."
+      },
+      {
+        "term": "Tá seilbh agat",
+        "meaning": "Tá tú ag úsáid an bhrabhsálaí. Fanann an gníomhaire go dtugann tú ar ais é."
+      },
+      {
+        "term": "Tá seilbh agat i bhfuinneog eile",
+        "meaning": "Ghlac tú seilbh i bhfuinneog nó cluaisín eile. Bogann <strong>Glac seilbh anseo</strong> go dtí an fhuinneog seo é."
+      },
+      {
+        "term": "Tá seilbh ag duine eile",
+        "meaning": "Tá duine eile ag úsáid an bhrabhsálaí. Is féidir leat féachaint go dtí go dtugann siad ar ais é."
+      },
+      {
+        "term": "Níl seilbh ag aon duine",
+        "meaning": "Tá an brabhsálaí oscailte agus níl aon duine ag úsáid é."
+      },
+      {
+        "term": "Féachaint amháin",
+        "meaning": "Is féidir leat an brabhsálaí seo a fhéachaint ach ní féidir leat é a úsáid; ní féidir ach lena úinéir príobháideach é sin a dhéanamh."
+      },
+      {
+        "term": "Brabhsálaí dúnta",
+        "meaning": "Tá an gníomhaire críochnaithe leis an mbrabhsálaí. Dúnann fuinneog dá chuid féin í féin nóiméad ina dhiaidh sin."
+      }
     ]
   },
   "good": {

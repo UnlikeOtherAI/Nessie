@@ -30,7 +30,7 @@
       "Συνδεθείτε στη Microsoft και αποδεχτείτε. Επιστρέφετε στο Nessie και ο λογαριασμός σας εμφανίζεται στους <strong>Λογαριασμούς</strong>."
     ],
     "after": [
-      "Για να προσθέσετε δικαίωμα αργότερα, ανοίξτε τον λογαριασμό και επιλέξτε <strong>Παραχώρηση</strong> δίπλα του. Το <strong>Αποκλεισμός</strong> το απενεργοποιεί στο Nessie."
+      "Στα ελληνικά: To change access later, open the account’s <strong>Permissions</strong>. Select <strong>Grant</strong> to request a permission from Microsoft or <strong>Block</strong> to turn it off in Nessie."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Τα αρχεία διαβάζονται, δεν αντιγράφονται στο Nessie, και αρχείο άνω των 20 MB δεν διαβάζεται.",
       "Οι πράκτορες αλλάζουν μόνο βιβλία εργασίας στο OneDrive σας. Τα βιβλία εργασίας στο SharePoint διαβάζονται, αλλά δεν αλλάζουν.",
       "Το Nessie διαβάζει την αλληλογραφία σας στο Outlook, αλλά ποτέ δεν τη στέλνει, δεν τη μετακινεί και δεν τη διαγράφει."
+    ]
+  },
+  "recovery": {
+    "title": "Επαναφέρετε πρόσβαση ή αλλάξτε λογαριασμούς Microsoft",
+    "items": [
+      "Στα ελληνικά: If your account says <strong>Needs reauthorization</strong>, open it from <strong>Your settings › Connected accounts</strong>. Under <strong>Status and data</strong>, choose <strong>Sign in to Microsoft again</strong> and use the same account.",
+      "Στα ελληνικά: If a permission says <strong>Needs administrator approval</strong>, ask your Microsoft 365 administrator to approve Nessie for your organisation. Then return to <strong>Permissions</strong> and request it again.",
+      "Στα ελληνικά: Permissions marked <strong>Blocked here</strong> stay blocked after another Microsoft sign-in. Select <strong>Unblock</strong> to let agents use one again.",
+      "Στα ελληνικά: To connect a different account, open <strong>Apps › Microsoft 365</strong> and select <strong>Sign in with another Microsoft account</strong>.",
+      "Στα ελληνικά: To remove the connection, open the account from <strong>Your settings › Connected accounts</strong> and select <strong>Disconnect</strong> under <strong>Status and data</strong>. To revoke Nessie’s permission at Microsoft too, remove Nessie from your Microsoft account."
     ]
   }
 }

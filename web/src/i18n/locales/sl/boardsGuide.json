@@ -65,7 +65,8 @@
       "<strong>Izbriši vse naloge</strong> izbriše tablo in vse njene naloge, vključno s komentarji, po drugi potrditvi. Težave v GitHubu, Jiri, Linearju ali Trellu se ne spremenijo."
     ],
     "after": [
-      "Projekt vedno ohrani vsaj eno tablo. Ko odstranite privzeto tablo, hkrati izberete novo privzeto."
+      "Vse tri možnosti veljajo za celotno tablo, vključno z arhiviranimi vstopnicami in vstopnicami, skritimi s filtrom. Projekt ohrani vsaj eno aktivno tablo. Ko arhivirate ali izbrišete privzeto tablo, izberite zamenjavo. Če privzeto tablo odstranite s premikom njenih vstopnic, cilj postane privzeti.",
+      "Če želite pozneje premakniti delo iz arhivirane table, pojdite v projektove <strong>Nastavitve</strong> → <strong>Table</strong> → <strong>Arhivirane table</strong> in odprite njene nastavitve. Premaknjeni viri ostanejo začasno ustavljeni."
     ]
   },
   "views": {

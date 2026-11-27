@@ -68,9 +68,9 @@
       "summary": "Kif taħdem ma’ Nessie u l-aġenti tagħha, twaqqafha u tqabbadha mal-għodod li diġà tuża."
     },
     "installation": {
-      "navLabel": "Hosting għall-intrapriżi",
-      "title": "Hosting ta’ Nessie għall-klijenti intrapriżi",
-      "summary": "Installa l-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tiegħek għall-użu fl-intrapriża. Biex tqabbad kompjuter personali jew tat-tim, installa Nessie Computer minflok."
+      "navLabel": "Ibda",
+      "title": "Ibda b’Nessie",
+      "summary": "Idħol f’Nessie Cloud, sib it-tim tiegħek, jew iddeployja l-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tiegħek bħala klijent tal-intrapriża."
     },
     "api": {
       "navLabel": "API",
@@ -246,6 +246,11 @@
       "navLabel": "Persuni",
       "title": "Persuni fit-tim tiegħek",
       "summary": "Ara min qiegħed fit-tim tiegħek, stieden lil xi ħadd ġdid u immaniġġja lil kulħadd fl-organizzazzjoni."
+    },
+    "usingNessie": {
+      "title": "Uża Nessie",
+      "summary": "Sib ix-xogħol tiegħek, fittex fit-tim tiegħek, aqbad mat-twissijiet u ikseb għajnuna f’Nessie.",
+      "navLabel": "Uża Nessie"
     },
     "yourSettings": {
       "navLabel": "L-impostazzjonijiet tiegħek",

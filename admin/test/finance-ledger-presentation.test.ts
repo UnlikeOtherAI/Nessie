@@ -1,8 +1,30 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ledgerCloseEvidence, ledgerJournalForm, ledgerProposalPresentation, ledgerRecordForm, ledgerSubmit } from '../src/facades/finance-ledger-presentation'
+import { ledgerChartTable, ledgerCloseEvidence, ledgerHistoryTable, ledgerJournalForm,
+  ledgerProposalPresentation, ledgerRecordForm, ledgerSubmit } from '../src/facades/finance-ledger-presentation'
 
 const t = (key: string) => key
+
+test('chart and history rows carry their account, journal doorway and recorded close details', () => {
+  const account = { id: 'expenses', code: '5000', name: 'Office supplies', kind: 'expense' as const }
+  const chart = ledgerChartTable([account], t)
+  assert.deepEqual(chart.rows[0], { id: 'expenses', cells: ['5000', 'Office supplies', 'ledger.expense'], openLabel: 'ledger.accountHistory' })
+  const common = { sequence: '1', actorId: 'reviewer', recordedAt: '2026-02-28T12:30:00Z',
+    account: null, reversesId: null, closeCoverage: null, date: null, memo: null, journalKind: null }
+  const history = ledgerHistoryTable([
+    { ...common, id: 'new-account', action: 'account', account },
+    { ...common, id: 'posting', action: 'post', journalKind: 'manual', memo: 'Paper' },
+    { ...common, id: 'reversal', action: 'reverse', journalKind: 'reversal' },
+    { ...common, id: 'period-close', action: 'close', date: '2026-02-28', memo: 'February',
+      closeCoverage: { pending: 2, from: '2026-02-01', until: '2026-02-28', hash: 'a'.repeat(64) } },
+  ], 'en-GB', (key, values) => values ? [values.count, values.from, values.until].join(' / ') : key)
+  assert.deepEqual(history.rows.map(row => row.openLabel), [undefined, 'ledger.viewJournal', 'ledger.viewJournal', undefined])
+  assert.equal(history.rows[0]?.cells[0], 'ledger.account · Office supplies')
+  assert.equal(history.rows[1]?.cells[0], 'ledger.manual · Paper')
+  assert.deepEqual(history.rows[3]?.cells, [
+    'ledger.close · February\n2 / 2026-02-01 / 2026-02-28', '2026-02-28', new Date(common.recordedAt).toLocaleString('en-GB'), 'reviewer',
+  ])
+})
 
 test('ledger form presenters retain draft values and accounting field order', () => {
   const setup = ledgerRecordForm('setup', { values: new Map([['currency', 'GBP']]), today: '2026-11-27' }, t)

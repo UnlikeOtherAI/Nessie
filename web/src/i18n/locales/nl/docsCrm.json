@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Waarvoor het dient",
     "text": [
-      "De CRM is het overzicht van je team van de personen en bedrijven waarmee je werkt: hun gegevens, hun levensfase, de gesprekken die je hebt gehad en wat je hebt beloofd om daarna te doen. Iedereen die een kanaal een bericht stuurt, wordt een contact, dus het record vult zichzelf terwijl klanten schrijven. Agents lezen en bewerken dezelfde records, namens de persoon voor wie ze werken."
+      "De CRM is het register van je team voor de mensen en bedrijven waarmee je werkt. Het bevat hun gegevens, levensfase, gesprekken en vervolgacties. Mensen die naar verbonden kanalen schrijven, worden contacten. Je kunt een contact aan een bestaande persoon koppelen of vanuit het contact een persoon maken."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Contacten toevoegen",
     "text": [
-      "Personen die een bericht sturen naar een van je kanalen, worden zelf toegevoegd. Om de rest toe te voegen, druk je op <strong>+</strong> naast <strong>Contacten</strong> en kies je <strong>Contacten toevoegen</strong>."
+      "Mensen die naar een verbonden kanaal schrijven, verschijnen als contacten. Druk op <strong>+</strong> naast <strong>Contacten</strong> en kies <strong>Contacten toevoegen</strong> om zelf mensen toe te voegen."
     ],
     "steps": [
       "Kies onder <strong>Hoe</strong> <strong>Met de hand</strong>, <strong>Importeren</strong> of <strong>Tekst plakken</strong>.",
@@ -48,7 +48,7 @@
     "title": "Werk aan het record van een persoon",
     "text": [
       "Open iemand vanuit <strong>Personen</strong>. <strong>Overzicht</strong> toont wie het is, de vervolgacties, de laatste notitie en de relaties. <strong>Tijdlijn</strong> is de geschiedenis: druk op <strong>Notitie toevoegen</strong>, of op <strong>Interactie registreren</strong> voor een telefoontje, afspraak of e-mail. <strong>Gesprekken</strong> toont elk gesprek met hen over alle kanalen heen, en <strong>Details</strong> bevat hun velden.",
-      "Druk op <strong>Vervolgactie toevoegen</strong> voor iets om later te doen; het verschijnt onder <strong>Clients</strong> › <strong>Taken</strong>. Wil je weten wanneer een record verandert, druk dan op de oogknop en kies <strong>Wijzigingen volgen</strong>: zeg welke wijzigingen tellen, en of je een bericht wilt krijgen of een agent wilt laten weten."
+      "Druk op <strong>Vervolgactie toevoegen</strong> voor iets dat later moet gebeuren. Het verschijnt in <strong>Clients</strong> › <strong>Taken</strong>."
     ],
     "figure": {
       "alt": "Het record van een persoon in de CRM, met hun gegevens, levensfase, vervolgacties en laatste notitie.",
@@ -68,7 +68,7 @@
     "title": "Houd de records netjes",
     "items": [
       "<strong>Nog niet in je CRM</strong> toont personen die je hebben geschreven maar nog geen record hebben. Druk op <strong>Koppelen</strong> om ze aan de juiste persoon te hangen, of op <strong>Persoon aanmaken</strong>.",
-      "Open <strong>Samenvoegsuggesties</strong> onder <strong>Contacten</strong>, of gebruik de kaart op het <strong>Dashboard</strong>. Elke rij vergelijkt een contact met een ander contact of een CRM-record. Hun foto’s staan aan weerszijden van de middelste pijlen, met een duidelijke tussenruimte en tekst die naar buiten loopt. De reden, zoals hetzelfde telefoonnummer, e-mail of naam, helpt je beslissen of ze bij elkaar horen. <strong>Samenvoegen</strong> opent een beoordeling waarin je kiest welk contact je behoudt; <strong>Ontkoppelen</strong> maakt een samenvoeging ongedaan. <strong>Koppelen</strong> opent het contact zodat je het CRM-record kunt kiezen. De knop om af te wijzen verwijdert een suggestie uit de open lijst.",
+      "Open <strong>Samenvoegsuggesties</strong> onder <strong>Contacten</strong>, of gebruik de kaart op het <strong>Dashboard</strong>. Controleer waarom de records zijn gekoppeld, zoals een gedeeld telefoonnummer, e-mailadres of naam. <strong>Samenvoegen</strong> opent een controle waarin je kiest welk contact je behoudt. <strong>Samenvoeging ongedaan maken</strong> maakt een samenvoeging ongedaan. <strong>Koppelen</strong> opent het contact zodat je het CRM-record kunt kiezen. Wijs een suggestie af om haar uit de open lijst te verwijderen.",
       "Wanneer een klant in een bericht een nieuw detail noemt — een nieuwe collega, een telefoonnummer — biedt een blok <strong>Gevonden in dit bericht</strong> aan om het toe te voegen. Druk op <strong>Toevoegen</strong>, of wijs het af.",
       "<strong>Velden</strong>, bovenaan Personen en Bedrijven, laat een eigenaar of beheerder van het team aangepaste velden toevoegen, zoals een lidmaatschapsnummer of een contractdatum.",
       "Open een persoon of bedrijf en kies <strong>Verwijderen</strong> uit de paginacties (onder <strong>Meer</strong> op smalle schermen). Bevestig om het uit de actieve weergaven te halen zonder het te wissen. Relatieregels kunnen verwijderen blokkeren of ook verwante records en koppelingen verwijderen. Notities zijn zelfstandige records: gebruik <strong>Record openen</strong> bij een item op de Tijdlijn om het apart te verwijderen.",
@@ -115,8 +115,39 @@
     "items": [
       "Lijsten en contacten horen bij het gekozen team. Een ander team in je organisatie ziet ze niet.",
       "Contacten samenvoegen vraagt een beheerder van elk kanaal waarlangs de contacten zijn gekomen.",
-      "Een import stuurt nooit berichten naar iemand. Marketing bereikt mensen pas nadat hun toestemming op hun record is bevestigd.",
-      "Een recordwatch gebruikt de credits van je team om wijzigingen te controleren zodra ze binnenkomen."
+      "Een import stuurt nooit berichten naar iemand. Marketing bereikt mensen pas nadat hun toestemming op hun record is bevestigd."
+    ]
+  },
+  "watch": {
+    "title": "Een CRM-record op wijzigingen volgen",
+    "steps": [
+      "Open het record, selecteer de oogknop en kies daarna <strong>Wijzigingen volgen</strong>.",
+      "Beschrijf onder <strong>Waar ben je naar op zoek?</strong> welke wijzigingen belangrijk zijn.",
+      "Kies onder <strong>Wie moet dit weten?</strong> <strong>Mij een bericht sturen</strong> voor een bericht in je Personal Assistant-gesprek, of <strong>Een agent informeren</strong> en kies de agent.",
+      "Selecteer <strong>Volgen starten</strong>. De volger controleert vanaf dan nieuwe wijzigingen en gebruikt de credits van je team wanneer er wijzigingen binnenkomen."
+    ],
+    "after": [
+      "Gebruik <strong>Volgen pauzeren</strong> om controles op te schorten en <strong>Volgen hervatten</strong> om opnieuw te beginnen. Wijzigingen tijdens de pauze worden overgeslagen.",
+      "Zie je <strong>Volgen probeert opnieuw</strong>, dan controleert Nessie automatisch nogmaals. Moet je toegang worden vernieuwd, log dan opnieuw in, open het record opnieuw en selecteer <strong>Opslaan en hervatten</strong>. Is de geselecteerde agent niet beschikbaar, kies dan een andere agent of schakel over naar <strong>Mij een bericht sturen</strong>.",
+      "Heeft iemand nieuwere instellingen opgeslagen terwijl je bewerkte, selecteer dan <strong>Nieuwste instellingen laden</strong>. Hiermee vervang je je niet-opgeslagen bewerkingen."
+    ]
+  },
+  "affiliations": {
+    "title": "De functie van iemand bij een bedrijf vastleggen",
+    "text": [
+      "Gebruik een dienstverband om een rol, functietitel of datums vast te leggen. Een persoon kan meerdere functies hebben, ook bij hetzelfde bedrijf. Deze handleiding geldt wanneer je CRM een recordtype voor dienstverbanden heeft ingesteld."
+    ],
+    "steps": [
+      "Open een bedrijf via <strong>Clients</strong> › <strong>Bedrijven</strong> › <strong>Alle</strong>, open daarna <strong>Personen</strong> en selecteer <strong>Dienstverband toevoegen</strong>.",
+      "Selecteer bij <strong>Persoon</strong> <strong>Een record kiezen</strong> en kies de persoon. <strong>Naam</strong> begint met diens naam. Bewerk die als je een ander label voor de functie wilt.",
+      "Vul de functiegegevens in, zoals <strong>Rol</strong>, <strong>Functietitel</strong> en <strong>Startdatum</strong>, en selecteer daarna <strong>Dienstverband toevoegen</strong>.",
+      "Open het record en ga naar <strong>Dienstverbanden</strong> om iemands functies te bekijken. Open de functie wanneer die eindigt, voer de <strong>Einddatum</strong> in en selecteer <strong>Dienstverband beëindigen</strong>. De einddatum moet op of na de startdatum liggen."
+    ]
+  },
+  "createRecovery": {
+    "title": "Een onderbroken recordaanmaak herstellen",
+    "text": [
+      "Zegt een aanmaakvenster dat de aanvraag op een resultaat wacht, gebruik dan <strong>Opnieuw proberen</strong> in dat venster. Nessie controleert dezelfde aanvraag en houdt de details vergrendeld totdat het resultaat bekend is. Wacht op het oorspronkelijke resultaat voordat je een nieuw record start."
     ]
   }
 }

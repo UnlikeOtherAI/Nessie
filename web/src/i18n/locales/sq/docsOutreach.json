@@ -3,7 +3,7 @@
     "title": "Për çfarë shërben",
     "text": [
       "Dy mënyra për t’i shkruar shumë klientëve pa që dikush të shkruajë të njëjtin mesazh dyzet herë. Një <strong>grup përhapjeje</strong> është një mesazh i shkurtër për gjithkënd në një listë kontaktesh, në një kanal tekst ose email, i kontrolluar dhe i dërguar një herë. <strong>Kutia e daljes</strong> mban mesazhet që shkroi një agjent për secilin person veç e veç, si një prezantim për çdo kafene që gjeti, dhe ju i kontrolloni një nga një.",
-      "Asgjë nuk del deri sa një person të shtypë Dërgo ose ta programojë. Për një email të dizajnuar për gjithë një listë, përdorni në vend të kësaj një <newsletters>buletin</newsletters>."
+      "Një person rishikon dhe dërgon ose planifikon çdo grup ose mesazh të Kutisë dalëse te Klientët. Për një email të dizajnuar për një listë të tërë, përdorni një <newsletters>buletin</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Një kanal tekst ose email i lidhur me Klientët, dhe leje për t’u përgjigjur në të. Shihni <channels>Kanalet e klientëve</channels>.",
+      "Një kanal aktiv teksti ose emaili në ekipin tuaj të zgjedhur. Për të dërguar, ju duhet leje për t’iu përgjigjur ose për të menaxhuar atë kanal. Shihni <channels>Kanalet e klientëve</channels>.",
+      "Menaxherët e kanaleve dhe pronarët ose administratorët e organizatës mund të konfigurojnë grupe dhe të redaktojnë shabllone. Anëtarët e ekipit mund t’i lexojnë. Dërgimi ende kërkon qasje në kanal.",
       "Një listë kontaktesh me personat që doni të arrini. Shihni <lists>Kontaktet dhe CRM-ja</lists>.",
-      "Për mesazhe marketingu, pëlqimi i konfirmuar te regjistri i çdo personi. Ata pa të lihen jashtë për ju."
+      "Për mesazhet e marketingut, pëlqimi konfirmohet në regjistrin e secilit person. Personat pa të lihen jashtë. Për të përkthyer një grup, ekipi juaj duhet të ketë të konfiguruar përkthimin."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Jepini një <strong>Emër</strong>. Vetëm ekipi juaj e sheh.",
       "Te <strong>Dërgo nga</strong>, zgjidhni kanalin, dhe te <strong>Te</strong>, listën e kontakteve.",
       "Zgjidhni <strong>Qëllimin</strong>. <strong>Marketingu</strong> arrin vetëm personat me pëlqimin e konfirmuar për marketing. <strong>Shërbimi</strong> është për diçka që njerëzit duhet ta dinë, si një mbyllje, dhe nuk arrin kurrë kë që ka përgjigjur STOP.",
-      "Zgjidhni një shablloni të miratuar, ose zgjidhni <strong>Shkruaj mesazhin tim</strong> dhe shkruajeni. Një email kërkon edhe një <strong>Subjekt</strong>. Shtoni një fushë, si emri, dhe çdo person merr të vetën.",
+      "Zgjidhni një shabllon ose zgjidhni <strong>Shkruaj mesazhin tim</strong>. Një email ka nevojë edhe për një <strong>Subjekt</strong>. Shtoni një fushë si emri për ta personalizuar mesazhin. Një personit që i mungon një fushë e kërkuar i lihet jashtë.",
       "Shtypni <strong>Krijo draftin</strong>. Faqja e grupit hapet dhe ruan çdo ndryshim ndërsa e bëni.",
       "Për t’u arritur çdo personi në gjuhën e vet, aktivizoni <strong>Përkthe për secilin person</strong>. Te <strong>Kur</strong>, zgjidhni <strong>Sapo shtyp Dërgo</strong> ose <strong>Në një kohë që zgjedh unë</strong>.",
       "Shtypni <strong>Shqyrto…</strong>. Nessie lexon listën dhe shfaq kush e merr, kush jo dhe pse, një shembull në çdo gjuhë, dhe koston e vlerësuar.",
@@ -45,11 +46,20 @@
       "caption": "Shqyrtimi tregon saktësisht çfarë do të thotë secila gjuhë, dhe kush është lënë jashtë, përpara se të dalë çdo gjë."
     }
   },
+  "approval": {
+    "title": "Miratoni një grup të propozuar nga një agjent",
+    "steps": [
+      "Nëse agjenti propozon një grup, menaxheri i kanalit i zgjedhur për ta miratuar merr një kartë në bisedë ose në bisedën e tij me <strong>Asistentin personal</strong> nëse nuk mund ta hapë atë dhomë.",
+      "Hapeni kartën si ai menaxher. Prisni që audienca të ngarkohet, pastaj kontrolloni formulimin, mostrat dhe kush do ta marrë. Shtypni <strong>Dërgo</strong> për të miratuar grupin e rishikuar ose <strong>Anulo</strong> për ta refuzuar.",
+      "Nëse lista ose drafti ka ndryshuar, rishikoni versionin aktual para dërgimit. Hapni grupin nga karta e zgjidhur për të kontrolluar dërgimin. Nëse karta thotë se grupi i rishikuar nuk mund të dërgohej, hapeni grupin dhe rishikojeni përsëri."
+    ]
+  },
   "delivery": {
     "title": "Ndiqni një grup ndërsa dërgohet",
     "text": [
       "Hapni grupin nga <strong>Grupet</strong>. Faqja numëron çfarë u dërgua, u përgjigj, dështoi, nuk u dërgua dhe pa konfirmim, dhe <strong>Marrësit</strong> liston çdo person me atë që ndodhi. <strong>Shfaq marrësit</strong> e ngushton listën, dhe një rresht hap bisedën e atij personi.",
-      "Nëse dërgimi ndalet — për shembull, nuk ka mjaftueshëm kredit teksti — faqja thotë pse. Rregulloje dhe shtyp <strong>Vazhdo</strong>. Një pauzë për kufirin e një ofruesi vazhdon vetvetiu. Për të ndaluar një grup, hapni <strong>Më shumë</strong> › <strong>Ndalo dërgimin</strong>; mesazhet e dërguara tashmë nuk mund të tërhiqen."
+      "Nëse mbarojnë kreditë SMS, përdorni <strong>Rimbush</strong> dhe shtypni <strong>Rifillo</strong>. Nëse dërguesi origjinal humbi qasjen, dikush që mund të dërgojë nga kanali mund të shtypë <strong>Rifillo</strong>. Faqja tregon kohën e riprovimit kur ofruesi i kërkon Nessie të ngadalësojë ose kanali është përkohësisht i padisponueshëm.",
+      "Për të ndaluar një grup që po dërgohet, zgjidhni <strong>Më shumë</strong> › <strong>Ndalo dërgimin</strong>. Mesazhet që tashmë i janë dorëzuar ofruesit mund të përfundojnë ende. Për të ndaluar një grup të planifikuar para nisjes, zgjidhni <strong>Më shumë</strong> › <strong>Anulo grupin</strong>. Krijoni një grup të ri nëse dëshironi formulim tjetër."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Kontrolloni çfarë përgatiti një agjent",
     "steps": [
-      "Lejoni një menaxher kanali ta shtojë agjentin e ekipit tuaj te kanali i tekstit ose emailit me <strong>Me kërkesë</strong>. Në një bisedë me atë agjent, kërkojini të përgatisë mesazhe që ju t’i kontrolloni në vend që t’i dërgojë.",
+      "Kërkojini një menaxheri kanali ta shtojë agjentin tuaj të përbashkët në kanalin e emailit me <strong>Sipas kërkesës</strong> ose në kanalin SMS me <strong>Ndihmon kur kërkohet</strong>. Në një bisedë me atë agjent, kërkojini të përgatisë mesazhe për rishikim.",
       "Agjenti publikon një kartelë që thotë sa përgatiti. Shtypni <strong>Shqyrto në Kutinë e daljes</strong>, ose hapni <strong>Klientët</strong> › <strong>Kutia e daljes</strong> › <strong>Për shqyrtim</strong>.",
       "Hapni një mesazh. Mesazhi vjen i pari, me kë është për dhe nga vjen. Më poshtë, <strong>Pse ky mesazh</strong> shfaq pse agjenti i zgjodhi, çfarë gjeti dhe provat.",
       "E keni mbaruar një pjesë të arsyetimit? Shtypni titullin e saj për ta palosur. Mbetet e palosur për çdo mesazh që hapni në këtë pajisje; shtypeni sërish për ta hapur.",
@@ -89,6 +99,17 @@
       "caption": "Çdo mesazh i përgatitur mban arsyet dhe provat e agjentit, që të vendosni shpejt."
     }
   },
+  "followUp": {
+    "title": "Përgatitni një përgjigje në Kutinë dalëse",
+    "steps": [
+      "Hapni bisedën e klientit te <strong>Klientët</strong>. Zgjidhni kanalin e përgjigjes me email ose SMS dhe shkruani përgjigjen.",
+      "Për një bisedë të përshtatshme, shtypni <strong>Përgatit në Kutinë dalëse</strong>. Kjo hap draftin te <strong>Për t’u rishikuar</strong>, ku mund ta kontrolloni para dërgimit.",
+      "Nëse Nessie thotë se drafti mund të ekzistojë tashmë, shtypni <strong>Kontrollo draftin e përgatitur</strong>. Nëse biseda ndryshoi, lexoni mesazhin më të fundit dhe kontrolloni përgjigjen tuaj para se të provoni përsëri."
+    ],
+    "after": [
+      "Nëse butoni nuk është i disponueshëm, kontrolloni që keni shkruar një përgjigje, keni plotësuar çdo fushë të shabllonit dhe keni hequr të gjitha bashkëngjitjet."
+    ]
+  },
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Programuar",
-        "meaning": "Grupi del në kohën që shfaqet. Anuloje për të ndryshuar çdo gjë."
+        "meaning": "Grupi dërgohet në kohën e shfaqur. Anulimi e përfundon atë grup."
       },
       {
         "term": "Duke u dërguar",
@@ -135,7 +156,6 @@
     "items": [
       "Një grup arrin deri në 500 persona, dhe askush nuk merr më shumë se një grup në 24 orë.",
       "Mesazhet tekst marketingu marrin një rresht daljeje, dhe emailet e marketingut një lidhje çregjistrimi, të shtuara për ju.",
-      "Kur një agjent propozon një grup, një menaxher i atij kanali e miraton nga kartela në bisedën e tij.",
       "Mund të konfiguroni grupe WhatsApp dhe të merrni miratimin e shablloneve të tyre, por grupet WhatsApp nuk janë dorëzuar ende. Përdorni tekst ose email për tani.",
       "Kutia e daljes funksionon për kanalet e tekstit dhe emailit. Asistenti personal nuk përgatit mesazhe për Kutinë e daljes; e bën një agjent i kanalit."
     ]

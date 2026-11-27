@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "navigation": {
+      "title": "So finden Sie sich zurecht",
+      "text": [
+        "Wenn Sie die Nessie-Adresse Ihres Teams öffnen, starten Sie unter <strong>Kanäle</strong>. Am Computer wechseln Sie über die Navigation links zwischen den Bereichen, auf dem Handy über die Tabs unten. In einem mobilen Browser sehen Sie unter <strong>Mehr</strong> nach, wenn ein Tab nicht sichtbar ist.",
+        "Gehen Sie zurück zu <strong>Kanäle</strong>, um <conversations>eine Unterhaltung fortzusetzen</conversations>, öffnen Sie <strong>Projekte</strong>, um <projects>ein Projekt zu finden</projects>, oder <strong>Docs</strong>, um <documents>eine Datei zu finden</documents>.",
+        "Mit <strong>Zuletzt verwendete Kanäle</strong> springen Sie zurück zu einer Unterhaltung, die Sie bereits geöffnet hatten. Am Computer können Sie mit <strong>Zurück</strong> und <strong>Vorwärts</strong> in der oberen Leiste Ihre Schritte zurückverfolgen."
+      ]
+    },
+    "search": {
+      "title": "Ihr Team durchsuchen",
+      "steps": [
+        "Öffnen Sie <strong>Suche</strong>. Am Computer nutzen Sie die obere Leiste oder drücken <strong>Strg+K</strong> (<strong>⌘K</strong> auf dem Mac), sobald das Suchfeld sichtbar ist. Im mobilen Browser wählen Sie <strong>Suche</strong> in der unteren Navigation.",
+        "Geben Sie mindestens zwei Zeichen ein. Wählen Sie <strong>Volltext</strong>, wenn Sie nach bestimmten Wörtern suchen. Wenn Sie <strong>Semantisch</strong> wählen, bleiben diese Treffer erhalten und Nessie findet zusätzlich, sofern verfügbar, Nachrichten, Tickets, Dokumente und Erinnerungen nach ihrer Bedeutung.",
+        "Wählen Sie einen Treffer, um ihn zu öffnen. Wählen Sie in den Suchergebnissen der oberen Leiste <strong>Alle Ergebnisse anzeigen</strong>, um die vollständige Suchseite zu öffnen."
+      ],
+      "after": [
+        "Die Suche läuft im ausgewählten Team. Wenn Sie etwas in einem anderen Team suchen, wechseln Sie zu diesem Team und suchen Sie dort erneut."
+      ]
+    },
+    "alerts": {
+      "title": "Benachrichtigungen durchsehen",
+      "text": [
+        "Die Glocke für <strong>Benachrichtigungen</strong> zeigt, worauf Sie achten müssen, etwa Erwähnungen, Einladungen und Freigabeanfragen. Am Computer wählen Sie sie in der oberen Leiste, um die neuesten Benachrichtigungen zu sehen; mit <strong>Alle anzeigen</strong> öffnen Sie die vollständige Liste. Auf dem Handy gehen Sie zu <strong>Kanäle</strong> und tippen auf die Glocke in der Kopfzeile."
+      ],
+      "items": [
+        "Öffnen Sie eine Benachrichtigung, um sie als gelesen zu markieren und den zugehörigen Eintrag aufzurufen.",
+        "Wählen Sie auf der Seite <strong>Benachrichtigungen</strong> <strong>Nur ungelesene</strong>, um zu sehen, was noch offen ist. Mit <strong>Alle als gelesen markieren</strong> markieren Sie alle ungelesenen Benachrichtigungen auf einmal als gelesen."
+      ],
+      "after": [
+        "Bei ungelesenen Unterhaltungen und Antworten öffnen Sie in <strong>Kanäle</strong> <strong>Ungelesene Nachrichten</strong> oder <strong>Threads</strong>. Unter <conversations>Unterhaltungen lesen und verwalten</conversations> finden Sie diese Steuerelemente, unter <settings>Ihren Einstellungen</settings> die Benachrichtigungseinstellungen."
+      ]
+    },
+    "teams": {
+      "title": "Zu einem anderen Team wechseln",
+      "text": [
+        "Wählen Sie das Symbol oder den Namen Ihres aktuellen Teams, um <strong>Team wechseln</strong> zu öffnen. Wählen Sie das Team aus, in dem Sie arbeiten möchten. Ein Häkchen kennzeichnet Ihr aktuelles Team. Wenn Nessie Sie bittet, sich erneut anzumelden, oder sich das Team nicht öffnen lässt, finden Sie Hilfe unter <switching>Teams wechseln</switching>."
+      ]
+    },
+    "help": {
+      "title": "Hilfe finden oder Feedback senden",
+      "text": [
+        "Suchen Sie in der <docs>Nessie-Dokumentation</docs> nach einer Anleitung. Um ein Problem zu melden oder eine Verbesserung vorzuschlagen, öffnen Sie das Kontomenü und wählen Sie <strong>Feedback senden</strong>. Auf dem Handy finden Sie das Kontomenü oben in <strong>Kanäle</strong>."
+      ]
+    }
+  }
+}

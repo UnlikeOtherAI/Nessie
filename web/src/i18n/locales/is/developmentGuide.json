@@ -1,15 +1,15 @@
 {
   "purpose": {
     "title": "Til hvers þetta er",
-    "text": "Hugbúnaðarvinna í Nessie keyrir á tölvum sem þú tengir. Umboðsmaður — oftast sá sem þú kallar CTO — skrifar og skipuleggur verkmiða á verkefnaborði, tekur þá upp þegar þú úthlutar þeim, og vinnur verkið á einni af tölvunum þínum með Claude Code, Codex eða öðru forriti sem er uppsett þar. Þú fylgist með hverri forritunarsetu meðan hún fer fram og svarar því sem hún spyr um, úr vafranum eða símanum þínum."
+    "text": "Hugbúnaðarvinna í Nessie keyrir á tölvum sem þú tengir. Umboðsmaður sem þú gefur CTO-hlutverk getur skipulagt verkmiða á verkefnaborði, tekið að sér úthlutaða vinnu og ræst kóðaaðstoðarmann á tölvu sem hann má nota. Opnaðu tilkynnta lotu í vafranum eða símanum til að fylgjast með vinnunni og svara beiðnum sem þú hefur heimild til að sinna."
   },
   "where": {
     "title": "Hvar þetta er",
     "items": [
       "<strong>CTO-umboðsmaðurinn:</strong> opnaðu hann úr <strong>Umboðsmenn</strong>, eða talaðu við hann í verkefnisrás sem hann er í.",
       "<strong>Vinnuflæði verkmiða:</strong> opnaðu borð verkefnisins, og síðan <strong>Stilla → Stillingar borðs… → Setja upp með Verkefnastjóra</strong>.",
-      "<strong>Forritunarsetur:</strong> <strong>Þróun</strong>, fyrir neðan Verkefni í hliðarstikunni. Sama setusíða opnast úr <strong>Stjórnun › Tölvur</strong> → tölva → <strong>Setur</strong> → <strong>Fylgjast með</strong>.",
-      "<strong>Byrjaðu Codex-setu handvirkt:</strong> <strong>Þróun</strong> → tölva undir <strong>Tölvur</strong> → <strong>Ný seta</strong>. Aðeins sá sem tengdi tölvuna sér hana.",
+      "<strong>Kóðalotur:</strong> <strong>Admin → Computers</strong> → veldu tölvuna → <strong>Sessions</strong> → opnaðu lotuna.",
+      "<strong>Ræstu Codex-lotu sjálf(ur):</strong> ef þú sérð <strong>Dev</strong> í aðalhliðarstikunni skaltu velja tölvuna þína undir <strong>Computers</strong> og ýta á <strong>New session</strong>. Þessi aðgerð er fyrir manneskjuna sem tengdi tölvuna.",
       "<strong>Hver má nota tölvu:</strong> <strong>Stjórnun › Tölvur</strong> → tölvan → <strong>Umboðsmenn</strong> og <strong>Fólk</strong>. Verkefni sýnir tölvur sínar undir <strong>Stillingar › Tölvur</strong>."
     ]
   },
@@ -21,6 +21,11 @@
       "Í Nessie Computer á þeirri tölvu skaltu opna <strong>Aðgang</strong> og bæta möppu verkefnisins við undir <strong>Möppur</strong>. Claude Code, Codex og T3 Code mega keyra strax; önnur forrit spyrja þig fyrst á tölvunni.",
       "Vertu með verkefni með borði fyrir vinnuna. Hver meðlimur verkefnisins getur breytt stillingum borðsins."
     ]
+  },
+  "repositories": {
+    "title": "Notaðu Git-geymslu",
+    "checkout": "Klónaðu geymsluna á tölvunni þar sem kóðaaðstoðarmaðurinn á að keyra. Í Nessie Computer skaltu opna <strong>Access → Folders</strong> og bæta við úttektinni eða möppu sem inniheldur hana. Ef verkefnið felur í sér að ýta út grein eða opna dráttarbeiðni skaltu athuga að tölvureikningurinn geti notað Git-fjartenginguna og að GitHub-reikningur hans hafi nauðsynlegan aðgang að geymslunni.",
+    "issues": "Til að flytja GitHub-mál inn á Nessie-borð skaltu tengja geymsluna undir <strong>Board settings… → Connected sources</strong>. Veldu <strong>Read only</strong> til að fylgjast með málum eða <strong>Read & write</strong> til að senda studdar breytingar til baka. <boardSources>Connect GitHub to a board</boardSources> útskýrir uppsetningu reiknings og heimildir."
   },
   "cto": {
     "title": "Settu upp CTO-umboðsmanninn",
@@ -40,36 +45,36 @@
       "Opnaðu borðið, síðan <strong>Stilla → Stillingar borðs…</strong>, og ýttu á <strong>Setja upp með Verkefnastjóra</strong>.",
       "Segðu Verkefnastjóranum hvað á að gerast — til dæmis „Þegar verkmiða er úthlutað CTO-inum, smíðaðu hann á tölvu, opnaðu pull request og færðu verkmiðann í Yfirferð“. Hann setur upp vinnuflæðið og les það aftur fyrir þig.",
       "Úthlutaðu verkmiða til CTO-ins, eða færðu hann í dálk sem vinnuflæðið tekur upp úr. Vinnan hefst þá: dálkurinn sýnir <strong>Vinnuflæði umboðsmanns: CTO</strong>, og verkmiðinn sýnir umboðsmanninn, stöðu hans og hvenær hann hófst.",
-      "Umboðsmaðurinn opnar forritunarsetu á einni af þeim tölvum sem hann má nota. Hún birtist í <strong>Þróun</strong> strax."
+      "Þegar umboðsmaðurinn opnar kóðalotu skaltu leita að henni undir <strong>Admin → Computers</strong> → tölvan → <strong>Sessions</strong>."
     ],
     "rules": "Ný vinna hefst aðeins þegar manneskja úthlutar verkmiða eða færir hann í upptökudálk. Verkmiðar sem umboðsmaður býr til eða færir sjálfur hefja enga vinnu, þannig að áætlun sem CTO-inn skrifar bíður þín. Að færa verkmiðann í Lokið — eða lokadálk sem vinnuflæðið nefnir — lýkur vinnunni. Þú getur líka sett upp vinnuflæði frá síðu umboðsmannsins: <strong>Tímaáætlun → Bæta við kveikju sjálfur → Breyting á verkmiða</strong>.",
-    "computers": "Sérhver keyrsla er boðin hverri tiltækri tölvu sem umboðsmaðurinn má nota. Ef engin er á netinu getur umboðsmaðurinn valið aðra eða athugað aftur síðar, eins og vinnuflæðið segir til um. Í þínu eigin samtali við CTO-inn geturðu líka einfaldlega beðið hann um að gera eitthvað á einni af tölvum hans; enginn verkmiði þarf til."
+    "computers": "Fyrir tiltekna vél eða úttekt skaltu nefna hvort tveggja í verkmiðanum eða í samtali þínu við CTO. Veldu tölvu sem er á netinu, tiltæk umboðsmanninum og hefur úttektina í leyfðum möppum. Ef hún er ótengd skaltu bíða eftir að hún tengist aftur eða nota aðra tölvu með aðgang að sömu geymslu."
   },
   "dev": {
-    "title": "Fylgstu með og svaraðu í Þróun",
-    "intro": "<strong>Þróun</strong> listar forritunarvinnuna á hverri tölvu sem þú nærð til: vinnu sem umboðsmenn hafa ræst, og vinnu sem þú hefur ræst handvirkt. Opnaðu setu til að sjá samtal hennar og, fyrir venjulegan skipanagluggann, lifandi skjáinn hennar.",
-    "first": "Þar til tölva hefur verið tengd sýnir Þróun einn skjá sem segir það, með hnappi yfir í <strong>Stjórnun › Tölvur</strong>. Þar seturðu upp Nessie Computer og bætir vélinni þinni við.",
-    "sections": "Listinn hefur fjóra hluta. <strong>Tölvur</strong> sýnir hverja vél og hversu mikið af vinnu þinni er á henni; opnaðu hana fyrir mælingar hennar og, á þínum eigin tölvum, mörk Claude Code og Codex. <strong>Virkar setur</strong> sýnir það sem er í gangi, með öllu sem þarfnast þín fyrst. <strong>Aðgerðalausar setur</strong> og <strong>Lokið setur</strong> byrja samanfelldar.",
-    "rollout": "Þróun er að berast til teyma í áföngum. Ef þú sérð hana ekki í hliðarstikunni ennþá skaltu opna <strong>Stjórnun › Tölvur</strong>, velja tölvuna og síðan <strong>Setur → Fylgjast með</strong>: það er sama síðan, með sömu hnöppum."
+    "title": "Finndu lotu og skoðaðu niðurstöður hennar",
+    "intro": "Í <strong>Admin → Computers</strong> skaltu opna <strong>Computer sessions</strong> til að leita yfir tölvur eða velja tölvu og opna flipann <strong>Sessions</strong>. Opnaðu þína eigin lotu eða lotu sem deilt er með þér til að lesa skilaboð hennar og tilkynntar niðurstöður verkfæra eða sjá lifandi skjá fyrir flugstöðvarlotu.",
+    "first": "Ef þú hefur aðgang að <strong>Dev</strong>-forskoðuninni geturðu einnig fundið lotur þar. Til að þrengja listann að einni vél skaltu velja hana undir <strong>Computers</strong> og opna <strong>Computer sessions</strong>.",
+    "sections": "Notaðu <strong>All</strong> til að sjá tilkynntar lotur eftir uppruna eða veldu <strong>Codex</strong> eða <strong>Claude</strong> til að þrengja listann. Notaðu <strong>Load more sessions</strong> ef það birtist. Eldri samtöl gætu vantað ef tölvan hefur ekki enn tilkynnt þau.",
+    "rollout": "Ef <strong>T3</strong> segir að ferill sé ekki tiltækur hefur Nessie enga heimilaða T3-ferla til að sýna þér þar. Skiptu yfir í <strong>All</strong> til að sjá aðrar tilkynntar lotur."
   },
   "start": {
     "title": "Byrjaðu Codex-setu handvirkt",
-    "intro": "Þú þarft ekki verkmiða til að láta Codex vinna. Sá sem tengdi tölvu getur ræst Codex-setu á henni úr Þróun, og Persónulegi aðstoðarmaðurinn þinn ræsir hana fyrir þig.",
+    "intro": "Ef þú hefur Dev-forskoðun geturðu ræst Codex á tölvu sem þú tengdir. Persónulegi aðstoðarmaðurinn þinn sendir ræsingarbeiðnina í þá tölvu.",
     "steps": [
-      "Opnaðu <strong>Þróun</strong>, og síðan tölvuna undir <strong>Tölvur</strong>.",
+      "Opnaðu <strong>Dev</strong> og veldu vélina með úttektinni undir <strong>Computers</strong>.",
       "Ýttu á <strong>Ný seta</strong> efst á síðunni.",
       "Veldu <strong>Möppu</strong> — möppurnar sem þú bættir við í <strong>Aðgangi</strong> Nessie Computer — og, ef verkið er dýpra inni í henni, <strong>Undirmöppu</strong> eins og <code>apps/web</code>.",
       "Lýstu verkefninu undir <strong>Hvað á Codex að gera?</strong> og ýttu á <strong>Ræsa</strong>.",
       "Glugginn sýnir <strong>Ræsir Codex á …</strong>, og opnar síðan setuna. Sendu eftirfylgni, ýttu á <strong>Trufla</strong> til að stöðva umferð, og <strong>Loka</strong> til að ljúka henni, eins og á hvaða setu sem er."
     ],
-    "assistant": "Beiðnin þín birtist í samtali Persónulega aðstoðarmannsins þíns sem þín eigin skilaboð, og aðstoðarmaðurinn svarar þar. Aðstoðarmaðurinn þarf tiltækt líkan áður en hann getur ræst Codex; ef valin staðbundin vél svarar ekki skaltu opna Stillingar → Gerð hjá aðstoðarmanninum og laga tenginguna. Ef hún þarfnast samþykkis þíns fyrst segir glugginn það og tengir á samtalið. Ef Codex fór ekki í gang segir glugginn hvers vegna, og aðstoðarmaðurinn útskýrir það í samtalinu.",
-    "before": "Persónulegi aðstoðarmaðurinn þinn þarf að vera leyfður á tölvunni: á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á honum. Ef <strong>Ný seta</strong> vantar segir síðan í staðinn hvers vegna — til dæmis að tölvan er ótengd eða í bið, eða að Codex er ekki sett upp á henni. Fyrir tölvu sem var tengd áður skaltu opna Stjórnun → Tölvur og staðfesta að hún sé þín ef beðið er um það. Þetta gerir nýjar forritunarlotur mögulegar án þess að veita aðgang að varðveittri sögu."
+    "assistant": "Veldu líkan Persónulega aðstoðarmannsins undir <strong>Settings → Model</strong>. Ef líkanið keyrir á staðbundnum hýsil skaltu athuga að hýsilinn sé á netinu. Ræsingarglugginn notar Codex á völdu tölvunni. Ef ræsingin þarfnast samþykkis eða Nessie getur ekki sagt hvort Codex hafi ræst skaltu velja <strong>Open the conversation</strong> og athuga svar aðstoðarmannsins áður en þú ræsir aftur.",
+    "before": "Leyfðu Persónulega aðstoðarmanninum þínum á tölvunni undir <strong>Agents</strong>. Ef <strong>New session</strong> er ekki tiltækt skaltu fylgja skilaboðunum á síðu tölvunnar. Tengdu ótengda tölvu aftur, haltu áfram með tölvu í bið í Nessie Computer eða bættu við leyfðri möppu ef hennar vantar. Ef ræsingarbeiðnin náði ekki til Nessie og glugginn býður upp á <strong>Try again</strong> skaltu nota það til að reyna sömu beiðni aftur."
   },
   "answer": {
     "title": "Svaraðu því sem seta spyr um",
     "intro": "Forritunaraðstoðarmenn stöðva til að spyrja áður en þeir keyra skipun, breyta skrám, nota verkfæri, þurfa svar eða þurfa lykil. Hver spurning er spjald í lok samtals setunnar.",
     "steps": [
-      "Opnaðu setuna úr <strong>Virkar setur</strong>. Línan hennar segir <strong>Þarfnast samþykkis</strong>, <strong>Er með spurningu</strong> eða <strong>Biður um leyndarmál</strong>.",
+      "Opnaðu lotuna sem er merkt <strong>Needs approval</strong>, <strong>Has a question</strong> eða <strong>Asks for a secret</strong>.",
       "Lestu spjaldið: nákvæmu skipunina og möppuna, skrárnar með <strong>Sýna breytingarnar</strong>, eða spurninguna.",
       "Ýttu á einn af hnöppunum sem aðstoðarmaðurinn býður. Spjaldið segir þegar tölvan hefur tekið við svari þínu.",
       "Til að stýra í staðinn skrifarðu í skilaboðareitinn og ýtir á <strong>Senda</strong>. Á meðan beiðni bíður segir hnappurinn <strong>Hafna og senda</strong>: hann hafnar beiðninni og gefur aðstoðarmanninum skilaboðin þín sem næstu fyrirmæli."
@@ -153,7 +158,7 @@
   },
   "existing": {
     "title": "Claude Code- og Codex-setur þegar á tölvunni þinni",
-    "text": "Nessie finnur líka Claude Code- og Codex-samtölin sem þú hófst handvirkt á tengdri tölvu. Þau birtast í Þróun merkt <strong>ræst utan Nessie</strong>, oftast undir Aðgerðalaus, því tölvan getur ekki alltaf séð hvort þau eru að vinna. Umboðsmenn með aðgang að þeirri tölvu geta lesið þau og sent þeim skilaboð.",
+    "text": "Þegar tengd tölva tilkynnir Claude Code- eða Codex-samtal sem þú byrjaðir þar skaltu leita að því undir <strong>Sessions</strong> á þeirri tölvu. Nessie merkir það <strong>started outside Nessie</strong>. Það getur birst í bið þegar tölvan getur ekki sagt hvort aðstoðarmaðurinn sé að vinna.",
     "switch": "Rofinn er á tölvunni: í Nessie Computer, <strong>Aðgangur → Forritunaraðstoðarmenn → Leyfa umboðsmönnum að lesa og senda skilaboð í Claude Code- og Codex-samtölin þín</strong>. Ef þú slekkur á honum halda samtölin áfram að keyra.",
     "send": "Að senda í þau er tilraunakennt: <strong>Setja í biðröð fyrir Codex</strong> bætir skilaboðunum þínum í biðröð Codex, og <strong>Senda til Claude</strong> nær til Claude Code-setu sem er stillt til að taka við skilaboðum frá Nessie. Nessie getur ekki staðfest hvenær hvort um sig les þau. Beiðni sem bíður í slíku forriti er svarað í því forriti."
   },
@@ -166,7 +171,7 @@
       "Undir <strong>Umboðsmenn</strong> kveikirðu á hverjum umboðsmanni sem má nota hana."
     ],
     "who": "Fólk sem getur notað tölvu getur ræst hvaða umboðsmann sem er leyfður á henni, í eigin vinnu. <strong>Stjórnandi</strong> sér líka um umboðsmenn hennar, deilingu og líftíma. Deiling með teyminu eða verkefni gerir líka stjórnendum teymisins kleift að stjórna henni. Notkun tölvu opnar ekki samtöl annarra á henni.",
-    "drive": "Sérhver seta á tölvu keyrir í nafni þess sem tengdi hana. Sá aðili svarar beiðnum hennar, sendir henni inntak og lokar henni. Fólk sem seta er deild með getur lesið samtalið og spjöldin, án hnappa."
+    "drive": "Ef haus lotunnar býður upp á <strong>Share</strong> skaltu opna það, slá inn netfang áhorfandans og velja <strong>Add viewer</strong>. Áhorfandinn getur opnað lotuna úr <strong>Computer sessions</strong> eða tengli hennar. Áhorfendur geta fylgst með úttakinu og beiðnum. Sá sem stjórnar lotunni sendir inntak og svarar beiðnum."
   },
   "pause": {
     "title": "Settu tölvu í bið eða slökktu á henni",
@@ -200,7 +205,7 @@
       "<strong>Reglurnar eru á tölvunni.</strong> Möppur, forrit, vefsíður og staðbundin forrit eru stillt í Nessie Computer og hvergi annars staðar. Nessie ákveður hvaða manneskjur og umboðsmenn í teyminu mega nota tölvuna.",
       "<strong>Skautsetur er fylgst með, ekki skrifað í.</strong> Venjulegur skipanagluggi sýnir lifandi skjá sinn í Nessie; enginn getur skrifað í hann úr Nessie.",
       "<strong>Hvert teymi stendur eitt.</strong> Tölva tengd einu teymi birtist aldrei í öðru, jafnvel ekki fyrir sama aðila.",
-      "<strong>Að fylgjast með ræsir ekkert.</strong> Að opna setu les hana aðeins. Aðeins sá sem tengdi tölvuna getur ýtt á <strong>Loka</strong>."
+      "<strong>Watching does not start anything.</strong> Opnaðu lotuna til að athuga stöðu hennar. Ef tölvan svarar ekki skaltu bíða eftir að hún tengist aftur áður en þú sendir inntak. Notaðu <strong>Close</strong> ef lotan býður upp á það og þú vilt ljúka henni."
     ],
     "more": "Um hvernig Nessie Computer heldur vél öruggri, sjá <computers>Nessie Computer</computers>. Til að setja það upp, sjá <setup>Settu upp Nessie Computer</setup>. Fyrir stærri myndina, lestu <article>Hugbúnaðarþróun með Nessie</article>."
   },

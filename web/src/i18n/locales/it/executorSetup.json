@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer collega a Nessie un computer che controlli tu. Installalo con l’account del sistema operativo i cui file e programmi deve usare.",
+  "intro": "Installa Nessie Computer sulla macchina che eseguirà il lavoro, sotto l'account che possiede le cartelle e i programmi che vuoi usare. Si connette al tuo team Nessie. L'hosting della piattaforma Nessie stessa è una configurazione enterprise separata.",
   "downloads": "Download",
   "guide": "Installare Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer per Windows",
-    "body": "Richiede Windows 10 22H2 o successivo, x64. Apri il MSI, autorizza l’installazione e apri Nessie Computer da Start. L’icona potrebbe trovarsi tra quelle nascoste nell’area di notifica."
+    "body": "Richiede Windows 10 22H2 o successivo, x64. Apri il MSI e verifica che il publisher sia UnlikeOtherAI s.r.o. prima di approvarlo. Apri Nessie Computer da Start. Il suo icona può essere sotto le icone nascoste dell'area di notifica."
   },
-  "linux": "Scarica il pacchetto Linux adatto dalla pagina delle versioni, poi esegui il comando dalla cartella in cui l’hai salvato.",
+  "linux": "Scarica il pacchetto x64 ed esegui il comando dalla cartella in cui l'hai salvato. La configurazione Linux usa la riga di comando.",
   "debianHeading": "Debian e Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "I servizi in background su Linux richiedono systemd. I pacchetti includono il runtime; APT o DNF installano Git e tmux come dipendenze.",
+  "linuxServices": "Usa l'RPM x64 su Fedora. I servizi di background Linux richiedono systemd. I pacchetti includono il runtime, e APT o DNF installano Git e tmux.",
   "cli": "Dopo l’installazione, apri un nuovo terminale e verifica il comando.",
   "pair": {
     "heading": "Collegare un team",
-    "intro": "Usa il codice mostrato nell’app per aggiungere il computer al team desiderato in Nessie. Controlla i permessi prima che gli agenti lavorino. Per un server aziendale con un indirizzo personalizzato, copia l’indirizzo mostrato in Amministrazione › Computer.",
-    "permissions": "Un nuovo team può eseguire app di UnlikeOtherAI, Claude Code, Codex e T3 Code; qualsiasi altro programma ti chiede prima sul computer, dove rispondi Consenti una volta, Consenti sempre oppure Non consentire. Ogni app locale installata sul computer è utilizzabile finché non la disattivi. Cartelle, programmi, siti web e app locali si impostano solo su questo computer, in Accesso, e Nessie non può modificarli. Nessie decide quali persone e agenti del team possono usarlo. Le modifiche si applicano subito, senza riavviare.",
+    "intro": "Accedi a Nessie e seleziona il team che vuoi connettere. Se la tua organizzazione ospita Nessie, apri <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong> per il suo indirizzo server.",
+    "permissions": "In Nessie Computer, seleziona il team e apri <strong>Access</strong>. Aggiungi le cartelle di cui gli agenti hanno bisogno sotto <strong>Folders</strong>. Sotto <strong>Programs</strong>, usa <strong>Only these programs</strong> per limitare quali programmi eseguono come il tuo account. Rivedi <strong>Websites</strong> e <strong>Local apps</strong> per quel team. Nella riga di comando, usa i comandi di accesso sotto. In Nessie, usa le schede <strong>People</strong> e <strong>Agents</strong> del computer per decidere chi può usarlo.",
     "next": "Poi, dagli del lavoro: <development>Sviluppo</development> mostra come far usare il computer a un agente, inviargli ticket e rispondere alle sue sessioni di programmazione. Per far girare agenti su Codex, Claude Code o un modello che ospiti lì, vedi <localModels>modelli IA sui tuoi computer</localModels>.",
-    "recovery": "Aggiungendo di nuovo lo stesso team, la connessione e le autorizzazioni esistenti vengono mantenute. L’annullamento viene completato automaticamente quando la connessione viene ripristinata. Su Windows, Claude Code e Codex installati tramite npm vengono rilevati automaticamente."
+    "steps": [
+      "Su Mac o Windows, apri Nessie Computer e scegli <strong>Add another team</strong>. Copia il codice a otto cifre. Per il server di un'organizzazione, scegli <strong>Own Nessie server</strong> e inserisci prima il suo indirizzo. Su Linux, esegui il comando sotto.",
+      "In Nessie, vai a <strong>Admin</strong> › <strong>Computers</strong> e scegli <strong>Add a computer</strong>, oppure scegli <strong>Open Nessie to finish</strong> nella finestra di pairing.",
+      "Inserisci il codice e scegli <strong>Continue</strong>. Verifica il nome del computer e il team selezionato, quindi scegli <strong>Connect</strong>. Il codice funziona una volta ed expire dopo dieci minuti. Se expire, scegli <strong>Get a new code</strong> in Nessie Computer.",
+      "Mantieni Nessie Computer aperto e la macchina attiva mentre Nessie testa la connessione. Quando vedi <strong>Computer connected</strong>, rivedi le cartelle e i programmi mostrati."
+    ],
+    "desktop": "In Nessie Desktop su Windows o Linux, se la scheda di installazione offre <strong>Connect this computer</strong>, scegli it per connettere la macchina che stai usando."
   },
-  "startupHeading": "Avvio, stato e aggiornamenti"
+  "startupHeading": "Avvio, stato e aggiornamenti",
+  "reconnect": {
+    "title": "Riconnettere un computer",
+    "text": [
+      "Apri <computers>Computers</computers> in Nessie e seleziona la macchina. Controlla il suo stato e quando è stata vista l'ultima volta."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Sveglia il computer, verifica la connessione di rete e apri Nessie Computer. Seleziona il team interessato. Se indica <strong>In pausa</strong>, scegli <strong>Riprendi</strong>. Se Nessie Computer ti chiede di <strong>Connetti di nuovo</strong>, segui quel prompt. Su Linux usa <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Spento",
+        "meaning": "In Nessie, apri <strong>Spegni o rimuovi</strong> e scegli <strong>Accendi</strong>. Se il computer era in pausa localmente, riprendilo sulla macchina."
+      },
+      {
+        "term": "Disconnesso",
+        "meaning": "Accoppia di nuovo la macchina. La connessione precedente e le sue autorizzazioni non possono essere riprese."
+      },
+      {
+        "term": "Problema",
+        "meaning": "Apri Nessie Computer sulla macchina interessata e leggi il messaggio per quel team. Se una modifica delle impostazioni locali è fallita, usa <strong>Riprova</strong> quando richiesto."
+      }
+    ],
+    "after": [
+      "Se aggiungi un team già connesso, Nessie Computer apre la sua connessione esistente e mantiene le sue autorizzazioni. Se annulli l'accoppiamento mentre sei offline, puoi chiudere il dialogo. L'annullamento termina quando la connessione torna."
+    ]
+  },
+  "startup": "Su Mac e Windows, usa <strong>Impostazioni</strong> › <strong>Apri Nessie Computer quando faccio l'accesso</strong> se vuoi che si avvii all'accesso. <strong>Riavvia un team se si interrompe</strong> riavvia una connessione interrotta. Un team che metti in pausa resta in pausa fino a quando lo riprendi."
 }

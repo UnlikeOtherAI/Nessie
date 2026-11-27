@@ -212,7 +212,7 @@
     "steps": [
       "Atveriet <strong>Iesūtne</strong> › <strong>Nepiešķirtie</strong>, lai redzētu to, ko neviens nav pārņēmis, vai <strong>Mani</strong>, lai redzētu savas. Izmantojiet <strong>Rādīt</strong>, lai kārtotu pēc <strong>Gaida visilgāk</strong>.",
       "Atveriet sarunu. Klienta informācija ir blakus: viņa ieraksts, citi kanāli, e-pasta adreses un numuri.",
-      "Nospiediet izpildītāja pogu un izvēlieties <strong>Piešķirt man</strong>, lai komanda zinātu, ka tā ir jūsu.",
+      "Ja pārņemat nepiešķirtu komandas sarunu, atveriet piešķīrēja izvēlni un izvēlieties <strong>Assign to me</strong>.",
       "Rakstiet lodziņā zem <strong>Atbilde</strong> un nospiediet <strong>Sūtīt</strong>. Ierakstiet /, lai ievietotu saglabātu atbildi. E-pastā <strong>Melnraksts ar MI</strong> uzraksta pirmo versiju, ko jūs rediģējat.",
       "Pārslēdzieties uz <strong>Piezīme</strong>, lai atstātu kaut ko tikai savai komandai, un nospiediet <strong>Pievienot piezīmi</strong>.",
       "Kad tas ir pabeigts, nospiediet <strong>Atrisināt</strong>. Ja gaidāt klientu, bultiņas blakus izvēlieties <strong>Gaida klientu</strong>."
@@ -229,7 +229,7 @@
     "title": "Strādājiet ar aģentu sarunā",
     "text": [
       "Rinda virs atbildes lodziņa saka, ko kanāla aģents dara: atbild automātiski, sagatavo atbildes apstiprināšanai vai gaida, līdz tam lūdz. Kad aģents nav pārliecināts, tas to tur saka — <em>lūdza palīdzību</em> —, un saruna parādās iesūtnē.",
-      "Nospiediet <strong>Pārņemt</strong>, lai atbildētu pats; aģents šajā sarunā pārtrauc atbildēt. Nospiediet <strong>Atsākt automātiskās atbildes</strong>, lai to atdotu atpakaļ, vai e-pastā <strong>Atsākt melnrakstus</strong>. Melnraksts, kas gaida jūs, ir ar <strong>Pārskatīt</strong>. <strong>Aģenta aktivitāte</strong> rāda visu, ko aģents darījis kanālā."
+      "Nospiediet <strong>Take over</strong>, lai atbildētu pats un apturētu aģentu šajā sarunā. Nospiediet <strong>Resume auto replies</strong>, lai to nodotu atpakaļ, vai e-pastā <strong>Resume drafting</strong>. Melnrakstam, kas gaida jūsu pārskatīšanu, ir <strong>Review</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Ja melnrakstā teikts, ka sūtīšana kopīgos dokumentu vai video no <strong>Dokumenti</strong>, nosūtot vai ieplānojot tiek izveidota saite, ko var atvērt ikviens. Lai šo saiti atceltu, atveriet <publicDocument>dokumenta kopīgošanas iestatījumus</publicDocument> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
-      "Organizācijas īpašnieks vai administrators kājeni iestata sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>Uzņēmuma paraksts</strong>. Sāciet no dizaina vai izvēlieties <strong>Mainīt dizainu</strong>, pēc tam izvēlieties izkārtojumu, logotipu, akcentkrāsu, atdalītāju, saistīto baneri un sīko drukātu. Parakstā atlasiet attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>. Ieslēdziet <strong>Izmantot katrā e-pasta adresē</strong>, lai tas kļūtu par uzņēmuma noklusējumu. Katra adrese var izdarīt savu izvēli sadaļā <strong>Lietot uzņēmuma parakstu</strong>.",
-      "Savus parakstu datus aizpildiet sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>."
+      "Organizācijas īpašnieks vai administrators kājeni iestata sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>E-pasta paraksti</strong>. Sāciet no dizaina vai izvēlieties <strong>Mainīt dizainu</strong>, pēc tam izvēlieties izkārtojumu, logotipu, akcentkrāsu, atdalītāju, saistīto baneri un sīko drukātu. Parakstā atlasiet attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>. Ieslēdziet <strong>Izmantot katrā e-pasta adresē</strong>, lai tas kļūtu par uzņēmuma noklusējumu. Katra adrese var izdarīt savu izvēli sadaļā <strong>Lietot uzņēmuma parakstu</strong>.",
+      "Ja iespējams, izmantojiet paraksta attēlus, kas ir mazāki par 100 KB. Augšupielādes ierobežojums ir 500 KB katram attēlam.",
+      "Savus parakstu datus aizpildiet sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>.",
+      "Organizācijas administratori var pievienot parakstus visiem, bet komandas administratori – savai komandai. Izvēlieties šai komandai paredzēto parakstu savā profilā vai rakstot e-pastu."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram un WhatsApp ļauj atbildēt tikai 24 stundu laikā pēc klienta pēdējās ziņas. Atbildes lodziņš jums parāda, kad šis logs ir aizvēries.",
       "Sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> jūsu personīgie kanāli redzami blakus komandas kanāliem, atzīmēti ar <strong>Tikai jums</strong>. Atveriet personīgās pastkastes izvēlni un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, lai to pārvaldītu.",
       "Pastkastes iestatījumos varat piešķirt piekļuvi konkrētam aģentam, nodot īpašumtiesības citai personai vai kopīgot pastkasti ar savu komandu; skatiet <share>Kanāla kopīgošana ar komandu</share>. Jaunajam Gmail īpašniekam ir jāpierakstās."
+    ]
+  },
+  "assignment": {
+    "title": "Piešķiriet sarunu",
+    "steps": [
+      "Atveriet <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> un izvēlieties komandas sarunu.",
+      "Virs ziņām atveriet izvēlni <strong>Assignee</strong> un izvēlieties <strong>Assign to me</strong>. Ja aģents atbild un redzat <strong>Take over</strong>, izmantojiet šo vadīklu, lai pārņemtu sarunu un apturētu aģentu.",
+      "Lai nodotu sarunu citam, kanāla pārvaldītājs atver to pašu izvēlni un izvēlas personu, kas var atbildēt. Izvēlieties <strong>Unassigned</strong>, lai to atgrieztu rindā."
+    ],
+    "after": [
+      "Izmantojiet <strong>Mine</strong>, lai atrastu jums piešķirtās sarunas. Piešķīrums norāda, kas apstrādā sarunu. Kanāls joprojām nosaka, kas drīkst lasīt un atbildēt.",
+      "Personīgajā kanālā <strong>Only you</strong> aizstāj piešķīrēja izvēlni. Ja piešķīrumu neizdodas saglabāt, atsvaidziniet lapu, lai redzētu, kam pieder saruna, un mēģiniet vēlreiz."
+    ]
+  },
+  "activity": {
+    "title": "Pārskatiet aģenta darbības kanālā",
+    "steps": [
+      "Atveriet kanāla iestatījumus sadaļā <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> un atlasiet <strong>Open agent activity</strong>.",
+      "Sadaļā <strong>Agent activity</strong> atveriet rindu, lai izlasītu darbu un pārskatītu tur redzamo apstiprinājumu. Izmantojiet <strong>Next page</strong>, lai atrastu vecāku darbu.",
+      "Atlasiet <strong>Back to agent activity</strong>, lai atgrieztos tajā pašā vēstures lapā. Lai rakstītu klientam, atveriet sarunu sadaļā <strong>Inbox</strong>."
+    ],
+    "after": [
+      "Cilvēki ar piekļuvi darbību lasīšanai var tās atvērt bez aģentu pārvaldības vadīklām. Darbību vēsturē nav ziņu rakstīšanas lauka."
     ]
   },
   "financeGeneralLedger": {

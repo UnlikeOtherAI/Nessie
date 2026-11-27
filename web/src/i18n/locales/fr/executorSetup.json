@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer relie à Nessie un ordinateur que vous contrôlez. Installez-le sous le compte du système d’exploitation dont il doit utiliser les fichiers et les programmes.",
+  "intro": "Installez Nessie Computer sur la machine qui fera le travail, sous le compte qui possède les dossiers et les programmes que vous voulez utiliser. Il se connecte à votre équipe Nessie. Héberger la plateforme Nessie elle-même est une configuration d’entreprise distincte.",
   "downloads": "Téléchargements",
   "guide": "Installer Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer pour Windows",
-    "body": "Nécessite Windows 10 22H2 ou ultérieur, x64. Ouvrez le MSI, autorisez l’installation, puis ouvrez Nessie Computer depuis Démarrer. Son icône peut se trouver parmi les icônes masquées de la zone de notification."
+    "body": "Nécessite Windows 10 22H2 ou plus récent, x64. Ouvrez le MSI et vérifiez que l’éditeur est UnlikeOtherAI s.r.o. avant d’approuver. Ouvrez Nessie Computer depuis Démarrer. Son icône peut se trouver sous les icônes masquées de la zone de notification."
   },
-  "linux": "Téléchargez le paquet Linux adapté depuis la page des versions, puis exécutez la commande dans le dossier où vous l’avez enregistré.",
+  "linux": "Téléchargez le package x64 et exécutez la commande depuis le dossier où vous l’avez enregistré. La configuration Linux utilise la ligne de commande.",
   "debianHeading": "Debian et Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Les services d’arrière-plan Linux exigent systemd. Les paquets incluent l’environnement d’exécution ; APT ou DNF installent Git et tmux comme dépendances.",
+  "linuxServices": "Utilisez le RPM x64 sur Fedora. Les services d’arrière-plan Linux requièrent systemd. Les packages incluent l’exécution, et APT ou DNF installent Git et tmux.",
   "cli": "Après l’installation, ouvrez un nouveau terminal et vérifiez la commande.",
   "pair": {
     "heading": "Connecter une équipe",
-    "intro": "Utilisez le code affiché dans l’application pour ajouter cet ordinateur à l’équipe souhaitée dans Nessie. Vérifiez les autorisations avant de laisser travailler les agents. Pour un serveur d’entreprise avec une adresse personnalisée, copiez l’adresse affichée dans Administration › Ordinateurs.",
-    "permissions": "Une nouvelle équipe peut exécuter des applications d’UnlikeOtherAI, Claude Code, Codex et T3 Code ; tout autre programme vous demande d’abord son accord sur l’ordinateur, où vous répondez Autoriser une fois, Toujours autoriser ou Ne pas autoriser. Chaque application locale installée sur l’ordinateur est utilisable, sauf si vous la désactivez. Les dossiers, programmes, sites web et applications locales se règlent uniquement sur cet ordinateur, sous Accès, et Nessie ne peut pas les modifier. Nessie décide quelles personnes et quels agents de l’équipe peuvent l’utiliser. Les modifications s’appliquent aussitôt, sans redémarrage.",
+    "intro": "Connectez-vous à Nessie et sélectionnez l’équipe que vous voulez connecter. Si votre organisation héberge Nessie, ouvrez <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong> pour son adresse de serveur.",
+    "permissions": "Dans Nessie Computer, sélectionnez l’équipe et ouvrez <strong>Access</strong>. Ajoutez les dossiers dont les agents ont besoin sous <strong>Folders</strong>. Sous <strong>Programs</strong>, utilisez <strong>Only these programs</strong> pour limiter les programmes qui s’exécutent sous votre compte. Passez en revue <strong>Websites</strong> et <strong>Local apps</strong> pour cette équipe aussi. Sur la ligne de commande, utilisez les commandes d’accès ci-dessous. Dans Nessie, utilisez les onglets <strong>People</strong> et <strong>Agents</strong> de l’ordinateur pour décider qui peut l’utiliser.",
     "next": "Ensuite, confiez-lui du travail : <development>Développement</development> montre comment permettre à un agent d’utiliser l’ordinateur, de lui envoyer des tickets et de répondre à ses sessions de code. Pour faire fonctionner des agents avec Codex, Claude Code ou un modèle que vous hébergez sur cet ordinateur, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
-    "recovery": "Ajouter à nouveau la même équipe conserve sa connexion et ses autorisations existantes. L’annulation se termine automatiquement au rétablissement de la connexion. Sous Windows, Claude Code et Codex installés via npm sont détectés automatiquement."
+    "steps": [
+      "Sur Mac ou Windows, ouvrez Nessie Computer et choisissez <strong>Add another team</strong>. Copiez le code à huit chiffres. Pour le serveur propre à une organisation, choisissez <strong>Own Nessie server</strong> et entrez d’abord son adresse. Sur Linux, exécutez la commande ci-dessous.",
+      "Dans Nessie, allez à <strong>Admin</strong> › <strong>Computers</strong> et choisissez <strong>Add a computer</strong>, ou choisissez <strong>Open Nessie to finish</strong> dans la boîte de dialogue de jumelage.",
+      "Entrez le code et choisissez <strong>Continue</strong>. Vérifiez le nom de l’ordinateur et l’équipe sélectionnée, puis choisissez <strong>Connect</strong>. Le code fonctionne une seule fois et expire après dix minutes. S’il expire, choisissez <strong>Get a new code</strong> dans Nessie Computer.",
+      "Gardez Nessie Computer ouvert et la machine éveillée pendant que Nessie teste la connexion. Lorsque vous voyez <strong>Computer connected</strong>, passez en revue les dossiers et les programmes affichés."
+    ],
+    "desktop": "Dans Nessie Desktop sur Windows ou Linux, si l’onglet d’installation propose <strong>Connect this computer</strong>, choisissez-le pour connecter la machine que vous utilisez."
   },
-  "startupHeading": "Démarrage, état et mises à jour"
+  "startupHeading": "Démarrage, état et mises à jour",
+  "reconnect": {
+    "title": "Remettre un ordinateur en ligne",
+    "text": [
+      "Ouvrez <computers>Computers</computers> dans Nessie et sélectionnez la machine. Vérifiez son état et la dernière fois qu’elle a été vue."
+    ],
+    "terms": [
+      {
+        "term": "Hors ligne",
+        "meaning": "Réveillez l’ordinateur, vérifiez sa connexion réseau et ouvrez Nessie Computer. Sélectionnez l’équipe concernée. Si elle indique <strong>Suspendue</strong>, choisissez <strong>Reprendre</strong>. Si Nessie Computer vous demande de <strong>Reconnecter</strong>, suivez cette invitation. Sur Linux, utilisez <code>nessie-computer status</code>."
+      },
+      {
+        "term": "Éteint",
+        "meaning": "Dans Nessie, ouvrez <strong>Éteindre ou supprimer</strong> et choisissez <strong>Activer</strong>. Si l’ordinateur était suspendu localement, reprenez-le sur la machine."
+      },
+      {
+        "term": "Déconnecté",
+        "meaning": "Appariez la machine à nouveau. La connexion précédente et ses autorisations ne peuvent pas être reprises."
+      },
+      {
+        "term": "Problème",
+        "meaning": "Ouvrez Nessie Computer sur la machine concernée et lisez le message de cette équipe. Si une modification des paramètres locaux a échoué, utilisez <strong>Réessayer</strong> lorsque vous y êtes invité."
+      }
+    ],
+    "after": [
+      "Si vous ajoutez une équipe déjà connectée, Nessie Computer ouvre sa connexion existante et conserve ses autorisations. Si vous annulez l’appariement hors ligne, vous pouvez fermer la fenêtre. L’annulation se termine lorsque la connexion revient."
+    ]
+  },
+  "startup": "Sur Mac et Windows, utilisez <strong>Paramètres</strong> › <strong>Ouvrir Nessie Computer à la connexion</strong> si vous voulez qu’il démarre à la connexion. <strong>Redémarrer une équipe si elle s’arrête</strong> redémarre une connexion interrompue. Une équipe que vous suspendez reste suspendue jusqu’à ce que vous la reprenez."
 }

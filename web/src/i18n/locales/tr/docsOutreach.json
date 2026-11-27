@@ -3,7 +3,7 @@
     "title": "Ne için",
     "text": [
       "Hiç kimsenin aynı mesajı kırk kez yazmadan çok sayıda müşteriye yazmanın iki yolu vardır. Bir <strong>toplu iletişim grubu</strong>, bir kişi listesindeki herkese, tek bir kısa mesaj ya da e-posta kanalı üzerinden, bir kez kontrol edilip gönderilen kısa bir iletidir. <strong>Outbox</strong>, bir ajanın her kişi için ayrı ayrı yazdığı iletileri tutar; örneğin bulduğu her kafeye bir tanıtım. Bunları tek tek kontrol edersiniz.",
-      "Bir kişi Gönder’e basmadan ya da zamanlamadan hiçbir şey gitmez. Bütün bir listeye tasarlanmış bir e-posta için bunun yerine bir <newsletters>bülten</newsletters> kullanın."
+      "A person reviews ve sends veya schedules each batch veya Outbox mesaj içinde Clients. İçiçinde bir designed e-posta içiçinde bir whole list, use bir <newsletters>newsletter</newsletters>."
     ]
   },
   "where": {
@@ -19,9 +19,10 @@
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Clients’a bağlı bir kısa mesaj ya da e-posta kanalı ve o kanaldan yanıt verme izni. Bkz. <channels>Müşteri kanalları</channels>.",
+      "An active metin veya e-posta kanal içinde sizin selected ekip. To send, siz need permission içiçinde answer veya yönet that kanal. gör <channels>Customer kanallar</channels>.",
+      "kanal managers ve kuruluş sahipler veya yöneticiler ebilir set up batches ve edit templates. Team members ebilir read them. Sending still requires erişim içiçinde kanal.",
       "Ulaşmak istediğiniz insanlarla bir kişi listesi. Bkz. <lists>Kişiler ve CRM</lists>.",
-      "Pazarlama iletileri için, her kişinin kaydında doğrulanmış onay. Onayı olmayanlar sizin için dışarıda bırakılır."
+      "İçiçinde marketing mesajlar, consent confirmed üzerinde each person's record. kişiler olmadan it olur left out. To translate bir batch, sizin ekip needs translation set up."
     ]
   },
   "batch": {
@@ -31,7 +32,7 @@
       "Bir <strong>Ad</strong> verin. Yalnızca ekibiniz görür.",
       "<strong>Gönderen</strong> altında kanalı, <strong>Kime</strong> altında ise kişi listesini seçin.",
       "<strong>Amaç</strong>’ı seçin. <strong>Pazarlama</strong> yalnızca pazarlama onayı doğrulanmış kişilere ulaşır. <strong>Hizmet</strong>, bir kapanış gibi insanların bilmesi gereken şeyler içindir ve DUR diye yanıt vermiş kimseye asla ulaşmaz.",
-      "Onaylanmış bir şablon seçin ya da <strong>Kendi mesajımı yaz</strong>’ı seçip yazın. Bir e-postanın ayrıca bir <strong>Konu</strong>su da olmalıdır. Örneğin adı gibi bir alan ekleyin; her kişi kendi değerini alır.",
+      "Pick bir template, veya choose <strong>Write my own mesaj</strong>. An e-posta also needs bir <strong>Subject</strong>. Ekleyin bir field such as first ad içiçinde personalise mesaj. A person missing bir gerekli field olur left out.",
       "<strong>Taslak oluştur</strong>’a basın. Grup sayfası açılır ve yaptığınız her değişikliği kaydeder.",
       "Her kişiye kendi dilinde ulaşmak için <strong>Her kişi için çevir</strong>’i açın. <strong>Zamanlama</strong> altında <strong>Gönder’e bastığım anda</strong> ya da <strong>Seçtiğim bir zamanda</strong>’yı seçin.",
       "<strong>İncele…</strong>’ye basın. Nessie listeyi okur; kimin ileti alacağını, kimin almayacağını ve nedenini, her dilde bir örneği ve tahmini maliyeti gösterir.",
@@ -45,11 +46,20 @@
       "caption": "İncele, bir şey gönderilmeden önce her dilin tam olarak ne söyleyeceğini ve kimin dışarıda bırakıldığını gösterir."
     }
   },
+  "approval": {
+    "title": "Approve bir batch proposed by bir ajan",
+    "steps": [
+      "Eğer ajan proposes bir batch, kanal manager chosen içiçinde approve it receives bir card içinde konuşma veya içinde their <strong>Personal Assistant</strong> konuşma if they cannot open that room.",
+      "Açın card as that manager. Bekleyin for audience içiçinde load, then check wording, samples ve who will receive it. Basın <strong>Gönderin</strong> içiçinde approve reviewed batch, veya <strong>Cancel</strong> içiçinde reject it.",
+      "Eğer list veya draft has changed, review geçerli sürüm before sending. Açın batch şuradan resolved card içiçinde check delivery. Eğer card says reviewed batch could not olur sent, open batch ve review it again."
+    ]
+  },
   "delivery": {
     "title": "Bir grup gönderilirken izleyin",
     "text": [
       "Grubu <strong>Gruplar</strong>’dan açın. Sayfa gönderilenleri, yanıtlananları, başarısız olanları, gönderilmeyenleri ve onaylanmayanları sayar; <strong>Alıcılar</strong> her kişiyi ve başına ne olduğunu listeler. <strong>Alıcıları göster</strong> listeyi daraltır ve bir satır o kişinin konuşmasını açar.",
-      "Gönderim durursa — örneğin yeterli kısa mesaj kredisi yoksa — sayfa nedenini söyler. Düzeltin ve <strong>Sürdür</strong>’e basın. Bir sağlayıcının sınırı yüzünden yapılan bir duraklatma kendiliğinden devam eder. Bir grubu durdurmak için <strong>Diğer</strong> › <strong>Göndermeyi durdur</strong>’u açın; zaten gönderilmiş iletiler geri alınamaz."
+      "Eğer SMS credit runs out, use <strong>Top up</strong> ve press <strong>Resume</strong>. Eğer original sender lost erişim, someone who ebilir send şuradan kanal ebilir press <strong>Resume</strong>. The sayfa shows retry saat when provider asks Nessie içiçinde slow down veya kanal olur temporarily unavailable.",
+      "To durdur bir batch already going out, choose <strong>More</strong> › <strong>durdur sending</strong>. mesajlar already handed içiçinde provider ebilir still finish. To durdur bir scheduled batch before it starts, choose <strong>More</strong> › <strong>Cancel batch</strong>. Create bir yeni batch if siz want içiçinde send different wording."
     ]
   },
   "templates": {
@@ -68,7 +78,7 @@
   "outbox": {
     "title": "Bir ajanın hazırladıklarını denetleyin",
     "steps": [
-      "Bir kanal yöneticisinin, ekibinizin ajanını <strong>İstek üzerine</strong> ile kısa mesaj ya da e-posta kanalına eklemesini sağlayın. O ajanla olan bir konuşmada, mesajları göndermek yerine sizin denetlemeniz için hazırlamasını isteyin.",
+      "Have bir kanal manager ekle sizin paylaşılan ajan içiçinde e-posta kanal ile <strong>On istek</strong> veya içiçinde SMS kanal ile <strong>Helps when asked</strong>. In bir konuşma ile that ajan, ask it içiçinde prepare mesajlar for review.",
       "Ajan kaç tane hazırladığını söyleyen bir kart gönderir. <strong>Outbox’ta incele</strong>’ye basın ya da <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong>’i açın.",
       "Bir mesaj açın. Mesaj önce gelir; kime gittiği ve kimden geldiği ile birlikte. Altında <strong>Bu mesaj neden</strong>, ajanın bunları neden seçtiğini, neyi bulduğunu ve kanıtı gösterir.",
       "Akıl yürütmenin bir bölümünü bitirdiniz mi? Başlığına basarak katlayın. Bu cihazda açtığınız her mesaj için katlı kalır; yeniden açmak için tekrar basın.",
@@ -89,6 +99,17 @@
       "caption": "Hazırlanan her ileti ajanın nedenlerini ve kanıtını taşır; böylece hızlıca karar verebilirsiniz."
     }
   },
+  "followUp": {
+    "title": "Prepare bir reply içinde Outbox",
+    "steps": [
+      "Açın customer's konuşma içinde <strong>Clients</strong>. Seçiçinde e-posta veya SMS reply kanal ve write sizin reply.",
+      "İçiçinde bir eligible konuşma, press <strong>Prepare içinde Outbox</strong>. Bu opens draft içinde <strong>To review</strong>, where siz ebilir check it before sending.",
+      "Eğer Nessie says draft ebilir already exist, press <strong>Kontrol edin prepared draft</strong>. Eğer konuşma changed, read en son mesaj ve check sizin reply before trying again."
+    ],
+    "after": [
+      "Eğer button olur unavailable, check that siz have written bir reply, filled içinde every template field ve removed any attachments."
+    ]
+  },
   "words": {
     "title": "Sözcüklerin anlamı",
     "terms": [
@@ -102,7 +123,7 @@
       },
       {
         "term": "Zamanlandı",
-        "meaning": "Grup, gösterilen saatte gider. Bir şeyi değiştirmek için iptal edin."
+        "meaning": "The batch goes out at saat shown. Cancelling ends that batch."
       },
       {
         "term": "Gönderiliyor",
@@ -135,7 +156,6 @@
     "items": [
       "Bir grup en fazla 500 kişiye ulaşır ve kimse 24 saat içinde birden fazla grup almaz.",
       "Pazarlama kısa mesajlarına bir çıkış satırı, pazarlama e-postalarına ise bir abonelikten çıkma bağlantısı, sizin için eklenir.",
-      "Bir ajan bir grup önerdiğinde, o kanalın bir yöneticisi bunu kendi konuşmasındaki karttan onaylar.",
       "WhatsApp grupları kurabilir ve şablonlarının onaylanmasını sağlayabilirsiniz, ancak WhatsApp grupları henüz teslim edilmiyor. Şimdilik kısa mesaj ya da e-posta kullanın.",
       "Outbox, kısa mesaj ve e-posta kanallarında çalışır. Kişisel Asistan Outbox iletileri hazırlamaz; bunu kanaldaki bir ajan yapar."
     ]

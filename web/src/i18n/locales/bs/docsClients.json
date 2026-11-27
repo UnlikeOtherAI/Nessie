@@ -212,7 +212,7 @@
     "steps": [
       "Otvorite <strong>Sanduče</strong> › <strong>Nedodijeljeno</strong> da vidite šta niko nije preuzeo, ili <strong>Moje</strong> za svoje. Koristite <strong>Prikaži</strong> da sortirate po <strong>Najduže čeka</strong>.",
       "Otvorite razgovor. Podaci o kupcu su pored njega: njegov zapis, njegovi drugi kanali, adrese e-pošte i brojevi.",
-      "Pritisnite dugme izvršioca i izaberite <strong>Dodijeli meni</strong>, da tim zna da je vaš.",
+      "Ako preuzimate nedodijeljeni timski razgovor, otvorite meni dodijeljene osobe i izaberite <strong>Dodijeli meni</strong>.",
       "Pišite u polje ispod <strong>Odgovor</strong> i pritisnite <strong>Pošalji</strong>. Ukucajte / da umetnete sačuvani odgovor. Na e-pošti, <strong>Napiši nacrt uz AI</strong> napiše prvu verziju za vas da je uredite.",
       "Pređite na <strong>Bilješku</strong> da ostavite nešto što vidi samo vaš tim, i pritisnite <strong>Dodaj bilješku</strong>.",
       "Kad završite, pritisnite <strong>Riješeno</strong>. Ako čekate kupca, izaberite <strong>Čekam kupca</strong> iz strelice pored njega."
@@ -229,7 +229,7 @@
     "title": "Radite s agentom na razgovoru",
     "text": [
       "Red iznad polja za odgovor kaže šta agent kanala radi: odgovara automatski, priprema nacrte odgovora za odobrenje, ili čeka dok ga ne zamole. Kad agent nije siguran, to kaže tu — <em>zatražio pomoć</em> — i razgovor se pojavljuje u Sandučetu.",
-      "Pritisnite <strong>Preuzmi</strong> da sami odgovorite; agent prestaje odgovarati u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da ga vratite agentu, ili <strong>Nastavi pripremanje nacrta</strong> na e-pošti. Nacrt koji čeka vas ima <strong>Pregled</strong>. <strong>Aktivnost agenta</strong> prikazuje sve što je agent uradio na kanalu."
+      "Pritisnite <strong>Preuzmi</strong> da sami odgovorite i pauzirate agenta u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da ga vratite ili <strong>Nastavi sastavljanje</strong> u e-pošti. Nacrt koji čeka na vas ima <strong>Pregledaj</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Ako nacrt kaže da će slanje podijeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može otvoriti. Da biste zaustavili rad tog linka, otvorite <publicDocument>kontrole dijeljenja dokumenta</publicDocument> i isključite <strong>Svako s linkom može pregledati</strong>.",
-      "Vlasnik ili administrator organizacije podešava podnožje u <strong>Admin</strong> › <strong>E-mail adrese</strong> › <strong>Potpis kompanije</strong>. Počnite od dizajna ili koristite <strong>Promijeni dizajn</strong>, zatim izaberite raspored, logotip, akcentnu boju, razdjelnik, povezani baner i sitan tekst. Izaberite sliku u podacima potpisa da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svakoj e-mail adresi</strong> da potpis postane zadani za kompaniju. Svaka adresa može sama izabrati pod <strong>Koristi potpis kompanije</strong>.",
-      "Unesite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>."
+      "Vlasnik ili administrator organizacije podešava podnožje u <strong>Admin</strong> › <strong>E-mail adrese</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili koristite <strong>Promijeni dizajn</strong>, zatim izaberite raspored, logotip, akcentnu boju, razdjelnik, povezani baner i sitan tekst. Izaberite sliku u podacima potpisa da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svakoj e-mail adresi</strong> da potpis postane zadani za kompaniju. Svaka adresa može sama izabrati pod <strong>Koristi potpis kompanije</strong>.",
+      "Kad god je moguće, koristite slike za potpis manje od 100 KB. Ograničenje za učitavanje je 500 KB po slici.",
+      "Unesite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
+      "Administratori organizacije dodaju potpise za sve, a administratori tima za svoj tim. Izaberite potpis za taj tim u profilu ili pri pisanju e-maila."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram i WhatsApp dozvoljavaju odgovor samo u roku od 24 sata od posljednje poruke kupca. Polje za odgovor kaže kad je taj period istekao.",
       "U odjeljku Klijenti otvorite <strong>Sanduče</strong> › <strong>Nalozi</strong>. Vaši lični sandučići su pored kanala tima, označeni sa <strong>Samo vi</strong>. Postavke sandučića otvorite iz njegovog menija, izborom <strong>Otvori postavke poštanskog sandučeta</strong>.",
       "U postavkama poštanskog sandučića možete dati pristup određenom agentu, prenijeti vlasništvo na drugu osobu ili podijeliti sanduče s timom; pogledajte <share>Podijelite kanal s timom</share>. Novi vlasnik Gmail naloga mora se prijaviti."
+    ]
+  },
+  "assignment": {
+    "title": "Dodijelite razgovor",
+    "steps": [
+      "Otvorite <strong>Klijenti</strong> › <strong>Ulazno</strong> › <strong>Nedodijeljeno</strong> i izaberite timski razgovor.",
+      "Otvorite meni <strong>Dodijeljeno</strong> iznad poruka i izaberite <strong>Dodijeli meni</strong>. Ako agent odgovara i vidite <strong>Preuzmi</strong>, upotrijebite tu kontrolu da preuzmete razgovor i pauzirate agenta.",
+      "Da razgovor predate drugoj osobi, upravljač kanala otvara isti meni i bira osobu koja može odgovarati. Izaberite <strong>Nedodijeljeno</strong> da ga vratite u red."
+    ],
+    "after": [
+      "Upotrijebite <strong>Moji</strong> da pronađete razgovore dodijeljene vama. Dodjela bilježi ko obrađuje razgovor. Kanal i dalje odlučuje ko može čitati i odgovarati.",
+      "Na ličnom kanalu <strong>Samo vi</strong> zamjenjuje meni dodjele. Ako se dodjela ne sačuva, osvježite da vidite ko drži razgovor, zatim pokušajte ponovo."
+    ]
+  },
+  "activity": {
+    "title": "Pregledajte aktivnost agenta na kanalu",
+    "steps": [
+      "Otvorite postavke kanala iz <strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> i izaberite <strong>Otvori aktivnost agenta</strong>.",
+      "U <strong>Aktivnost agenta</strong> otvorite red da pročitate rad i pregledate prikazano odobrenje. Upotrijebite <strong>Sljedeća stranica</strong> da pronađete stariji rad.",
+      "Izaberite <strong>Nazad na aktivnost agenta</strong> da se vratite na istu stranicu historije. Da pišete korisniku, otvorite razgovor u <strong>Ulazno</strong>."
+    ],
+    "after": [
+      "Ljudi s pristupom za čitanje aktivnosti mogu je otvoriti bez kontrola za upravljanje agentima. Historija aktivnosti nema sastavljač poruka."
     ]
   },
   "financeGeneralLedger": {

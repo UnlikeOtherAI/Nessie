@@ -19,7 +19,7 @@
     "title": "Başlamadan önce",
     "items": [
       "Göndermek için, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış bir ekip posta kutusu. Yanıtlar oraya döner.",
-      "Bir kişi listesi. Bkz. <lists>Kişiler ve CRM</lists>.",
+      "A contact list içinde sizin selected ekip. gör <lists>Contacts ve CRM</lists>. Kontrol edin that siz ebilir read recipients ve send şuradan mailbox before siz schedule bir campaign.",
       "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar."
     ]
   },
@@ -135,6 +135,17 @@
       "Resmi olan her blokta <strong>Bir resim seç</strong>’e basın. <strong>Resimleriniz</strong> ekibin resim klasörünü gösterir; burada <strong>Yükle</strong> yeni bir tane ekler. <strong>Nessie’nin resimleri</strong>, <strong>Sektöre</strong> göre gruplanmış, kullanabileceğiniz stok resimlerdir."
     ]
   },
+  "resume": {
+    "title": "Resume bir paused campaign",
+    "steps": [
+      "Açın campaign under <strong>Newsletter</strong> › <strong>Campaigns</strong>. Eğer sizin provider asked for bir pause, report shows when Nessie will try again. Eğer mailbox needs reconnecting, check it under <strong>yönetici</strong> › <strong>e-posta addresses</strong>.",
+      "Eğer report says original send permission olur no longer kullanılabilir, press <strong>Resume</strong>. You need erişim içiçinde remaining recipients ve permission içiçinde send şuradan original mailbox.",
+      "Kontrol edin e-posta, sender ve remaining recipient count içinde <strong>Resume sending</strong>, then press <strong>Confirm ve resume</strong>. Eğer review expires, confirm again. Eğer erişim check fails, sign içinde again if needed, check sizin erişim içiçinde list ve mailbox, ve retry."
+    ],
+    "after": [
+      "The campaign continues ile same e-posta. Emails already sent veya ile bir unknown delivery sonuç olur excluded şuradan retry."
+    ]
+  },
   "report": {
     "title": "Bir kampanyanın nasıl gittiğini görün",
     "text": [
@@ -162,6 +173,17 @@
     ],
     "after": [
       "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir."
+    ]
+  },
+  "subscriberAlerts": {
+    "title": "Get alerts for yeni subscribers",
+    "steps": [
+      "Açın <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>ayarlar</strong> ve find <strong>yeni subscriber alerts</strong>.",
+      "Under <strong>Tell me by</strong>, choose <strong>mesaj içinde Nessie</strong>, <strong>e-posta</strong> veya <strong>Do not alert me</strong>. Bu olur sizin preference for selected ekip. Alerts count kişiler after they confirm their address.",
+      "Kullanın <strong>Nasıl often</strong> içiçinde choose individual alerts veya bir digest. İçiçinde bir mesaj içinde Nessie, use <strong>mesaj şuradan</strong> içiçinde choose sizin Personal Assistant veya another ajan siz ebilir chat ile içinde this ekip."
+    ],
+    "after": [
+      "Eğer sizin chosen ajan becomes unavailable, select bir kullanılabilir ajan içiçinde resume mesajlar. e-posta alerts wait for bir connected ekip mailbox ve resume automatically when one olur kullanılabilir."
     ]
   },
   "contact": {
@@ -193,7 +215,7 @@
       },
       {
         "term": "Duraklatıldı",
-        "meaning": "Posta sağlayıcınız bir duraklatma istedi ya da posta kutusuna ulaşılamadı. Sayfa ne zaman devam edeceğini söyler."
+        "meaning": "The report gives reason ve shows either bir retry saat veya action siz need içiçinde take."
       },
       {
         "term": "Dışarıda bırakıldı",

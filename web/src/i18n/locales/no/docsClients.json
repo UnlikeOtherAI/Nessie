@@ -212,7 +212,7 @@
     "steps": [
       "Åpne <strong>Innboks</strong> › <strong>Ikke tildelt</strong> for å se det ingen har tatt, eller <strong>Mine</strong> for dine egne. Bruk <strong>Vis</strong> for å sortere etter <strong>Venter lengst</strong>.",
       "Åpne en samtale. Kundens detaljer står ved siden av: deres post, deres andre kanaler og deres e-postadresser og numre.",
-      "Trykk på knappen for ansvarlig og velg <strong>Tildel meg</strong>, slik at teamet vet at den er din.",
+      "Hvis du tar en ikke-tildelt teamsamtale, åpner du menyen for ansvarlig og velger <strong>Tilordne til meg</strong>.",
       "Skriv i boksen under <strong>Svar</strong> og trykk på <strong>Send</strong>. Skriv / for å sette inn et lagret svar. På e-post skriver <strong>Lag utkast med KI</strong> en første versjon for deg å redigere.",
       "Bytt til <strong>Notat</strong> for å legge igjen noe bare teamet ditt ser, og trykk på <strong>Legg til notat</strong>.",
       "Når det er gjort, trykk på <strong>Løs</strong>. Hvis du venter på kunden, velg <strong>Venter på kunden</strong> fra pilen ved siden av."
@@ -229,7 +229,7 @@
     "title": "Arbeid med agenten i en samtale",
     "text": [
       "En linje over svarboksen sier hva kanalens agent gjør: svarer automatisk, utarbeider svar for godkjenning, eller venter til den blir bedt om det. Når agenten er usikker, sier den det der – <em>ba om hjelp</em> – og samtalen dukker opp i innboksen.",
-      "Trykk på <strong>Ta over</strong> for å svare selv; agenten slutter å svare i den samtalen. Trykk på <strong>Gjenoppta automatiske svar</strong> for å gi den tilbake, eller <strong>Gjenoppta utkast</strong> på e-post. Et utkast som venter på deg, har <strong>Gjennomgå</strong>. <strong>Agentaktivitet</strong> viser alt agenten har gjort på kanalen."
+      "Trykk på <strong>Ta over</strong> for å svare selv og sette agenten på pause i den samtalen. Trykk på <strong>Gjenoppta automatiske svar</strong> for å gi den tilbake, eller på <strong>Gjenoppta utkast</strong> for e-post. Et utkast som venter på deg, har <strong>Gjennomgå</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
-      "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Firmasignatur</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
-      "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>."
+      "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
+      "Bruk signaturbilder under 100 KB hvis mulig. Opplastingsgrensen er 500 KB per bilde.",
+      "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
+      "Organisasjonsadministratorer kan legge til signaturer for alle, og teamadministratorer kan legge til signaturer for sitt eget team. Velg signaturen din for teamet i profilen din eller når du skriver en e-post."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram og WhatsApp tillater et svar bare innen 24 timer etter kundens siste melding. Svarboksen forteller deg når det vinduet er lukket.",
       "Under <strong>Innboks</strong> › <strong>Kontoer</strong> vises de personlige kanalene dine ved siden av teamkanalene, merket med <strong>Bare deg</strong>. Åpne menyen til en personlig postboks og velg <strong>Åpne postboksinnstillinger</strong> for å administrere den.",
       "I postboksinnstillingene kan du gi en bestemt agent tilgang, overføre eierskapet til en annen person eller dele postboksen med teamet ditt; se <share>Del en kanal med teamet ditt</share>. En ny Gmail-eier må logge inn."
+    ]
+  },
+  "assignment": {
+    "title": "Tildel en samtale",
+    "steps": [
+      "Åpne <strong>Clients</strong> › <strong>Innboks</strong> › <strong>Ikke tildelt</strong> og velg en teamsamtale.",
+      "Åpne menyen <strong>Ansvarlig</strong> over meldingene og velg <strong>Tilordne til meg</strong>. Hvis agenten svarer og du ser <strong>Ta over</strong>, bruker du kontrollen for å ta samtalen og sette agenten på pause.",
+      "Hvis du vil overlate samtalen til noen andre, åpner en kanalansvarlig den samme menyen og velger en person som kan svare. Velg <strong>Ikke tildelt</strong> for å legge den tilbake i køen."
+    ],
+    "after": [
+      "Bruk <strong>Mine</strong> for å finne samtaler som er tildelt deg. Tildelingen registrerer hvem som håndterer samtalen. Kanalen avgjør fortsatt hvem som kan lese og svare.",
+      "På en personlig kanal erstatter <strong>Bare deg</strong> menyen for ansvarlig. Hvis en tildeling ikke lagres, oppdaterer du for å se hvem som har samtalen, og prøver deretter på nytt."
+    ]
+  },
+  "activity": {
+    "title": "Se gjennom agentaktivitet på en kanal",
+    "steps": [
+      "Åpne kanalens innstillinger fra <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> og velg <strong>Åpne agentaktivitet</strong>.",
+      "I <strong>Agentaktivitet</strong> åpner du en rad for å lese arbeidet og se gjennom eventuell godkjenning som vises der. Bruk <strong>Neste side</strong> for å finne eldre arbeid.",
+      "Velg <strong>Tilbake til agentaktivitet</strong> for å gå tilbake til den samme historiesiden. Hvis du vil skrive til kunden, åpner du samtalen i <strong>Innboks</strong>."
+    ],
+    "after": [
+      "Personer med tilgang til å lese aktivitet kan åpne den uten kontrollene for å administrere agenter. Aktivitetshistorikken har ingen meldingsboks."
     ]
   },
   "financeGeneralLedger": {

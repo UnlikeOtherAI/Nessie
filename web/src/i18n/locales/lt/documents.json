@@ -31,6 +31,17 @@
         "<strong>Rūšiuoti</strong> išrikiuoja aplanką pagal pavadinimą, pakeitimo datą, sukūrimo datą, dydį ar tipą. Juosta apačioje suskaičiuoja, kas yra aplanke, ir parodo, kiek organizacijos saugyklos yra panaudota."
       ]
     },
+    "search": {
+      "title": "Raskite dokumentą",
+      "steps": [
+        "Viršutinėje juostoje atidarykite <strong>Paieška</strong> ir įveskite bent du simbolius.",
+        "Pasirinkite <strong>Visas tekstas</strong>, kad ieškotumėte įvestų žodžių, arba <strong>Semantinė</strong>, kad, jei galima, įtrauktumėte pagal reikšmę sutampančius rezultatus.",
+        "Iš <strong>Žinių</strong> rezultatų atidarykite dokumentą. Paieška naudoja pasirinktą komandą ir jūsų prieigą."
+      ],
+      "after": [
+        "Jei įkeltas failas nerodomas rezultatuose, dešiniuoju pelės mygtuku spustelėkite jo eilutę ir atidarykite <strong>Gauti informaciją</strong>. <strong>Ieškomas</strong> parodo, ar Nessie jį indeksavo, arba kodėl to padaryti nepavyko."
+      ]
+    },
     "places": {
       "title": "Naujausi, Bendrinami su manimi, Mano dokumentai, Lentelės, Agentai ir erdvės",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word dokumentai.</strong> Įkelkite .docx failą, kad jo tekstas ir pagrindinė struktūra būtų importuoti į redaguojamą Nessie dokumentą. Formatavimas gali skirtis. Originalų failą galėsite atsisiųsti net ir redagavę dokumentą.",
         "<strong>Spreadsheet failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa spreadsheet, kurį galite redaguoti čia. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstiniai failai.</strong> Markdown, HTML ir paprasto teksto failus galima redaguoti vietoje su <strong>Redaguoti Markdown</strong>, <strong>Redaguoti HTML</strong> ar <strong>Redaguoti tekstinį failą</strong>.",
-        "<strong>Nauja failo versija.</strong> Pasirinkite <strong>Įkelti naują versiją…</strong> iš failo meniu. Senesnės versijos lieka jo istorijoje.",
+        "<strong>Failo nauja versija.</strong> Jei redaguojate failą kitoje programoje, failo meniu pasirinkite <strong>Įkelti naują versiją…</strong> ir pasirinkite pakeistą failą. Jo nuoroda ir versijų istorija lieka kartu.",
         "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>Peržiūrėti archyvo turinį</strong>. <strong>Išarchyvuoti</strong> įdeda juos į naują aplanką šalia jo."
-      ],
-      "after": [
-        "Paieška skaito tai, ką įkeliate. Failo <strong>Gauti informaciją</strong> nurodo, ar jis jau <strong>Ieškomas</strong>, o jei ne — kodėl; pavyzdžiui, juodraštis, paveikslėlis be teksto ar failas, per didelis skaityti."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Išsaugokite failą iš pokalbio",
+      "steps": [
+        "Atidarykite priedą pokalbyje ir paspauskite <strong>Išsaugoti Docs</strong>.",
+        "Pasirinkite aplanką, į kurį galite rašyti. Išsaugotas failas perima to aplanko prieigos taisykles, todėl prieš išsaugodami patikrinkite, kas gali jį skaityti."
       ]
     },
     "wireframes": {
       "title": "Maketai",
       "text": [
-        "Maketas — tai klikinama svetainės ar programėlės eskizas: puslapiai, tarp kurių galima spustelėti, nubrėžti kaip <strong>Kortelės</strong> ar <strong>Eilutės</strong>. Pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong>, tada paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką pakeisti; agentas redaguoja jį pokalbyje, kurį mato tik jūs, o visi, kas atidaro maketą, mato išsaugotą rezultatą. <strong>Atsisiųsti .wf.zip</strong> jį eksportuoja, o įkėlus tą failą jis vėl tampa redaguojamu maketu."
+        "Norėdami nubraižyti svetainę ar programą, pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong>. Peržiūroje sekite nuorodas arba naudokite <strong>Failai</strong>, kad pereitumėte į puslapį. Pakeitus <strong>Maketo stilius</strong> į <strong>Kortelės</strong> ar <strong>Linijos</strong>, jis pakeičiamas visiems, kurie atidaro maketą.",
+        "Paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką pakeisti. Pokalbis privatus jums. Išsaugoti pakeitimai rodomi visiems, galintiems atidaryti maketą.",
+        "Norėdami perkelti kopiją, pasirinkite <strong>Atsisiųsti .wf.zip</strong>. Paskirties aplanke pasirinkite <strong>Naujas</strong> → <strong>Įkelti…</strong> ir pasirinkite paketą. Importuotas maketas yra redaguojamas ir apima jo bendrus komponentus."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Kopijuoti nuorodą</strong> dokumento meniu nukopijuoja jo adresą. <strong>Bendrinti nuorodą</strong> atidaryto dokumento viršuje daro tą patį, o telefone atidaro telefono bendrinimo langą. Gavėjas turi prisijungti ir jau turėti prieigą."
       ]
     },
+    "publicLinks": {
+      "title": "Dokumento bendrinimas nuoroda",
+      "text": [
+        "Bendrinkite dokumentą ar failą su asmeniu, neturinčiu Nessie paskyros. Galite bendrinti komandos ar projekto dokumentą, kurį galite atidaryti ir redaguoti, arba savo dokumentą skiltyje <strong>Mano dokumentai</strong>, jei jūsų komanda leidžia bendrinti nuoroda. Neskelbtini dokumentai ir agento privatūs dokumentai tokiu būdu bendrinti negali."
+      ],
+      "steps": [
+        "Atidarykite dokumento meniu skiltyje <strong>Dokumentai</strong> ir pasirinkite <strong>Bendrinimas…</strong>.",
+        "Įjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
+        "Paspauskite <strong>Kopijuoti</strong> ir išsiųskite nuorodą. Gavėjas, priklausomai nuo failo tipo, pamatys peržiūrą arba galės atsisiųsti failą.",
+        "Kad ta pati nuoroda nebeatsidarytų, grįžkite į <strong>Bendrinimas…</strong> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>. Kas jau turi nuorodą, nebegali jos atidaryti."
+      ],
+      "after": [
+        "Nuoroda gali rodyti vėlesnes dokumento versijas. Ji nebeatsidaro, jei dokumentas suarchyvuotas, ištrintas arba tapo jautrus. Perkėlus dokumentą į kitą komandą nuoroda atšaukiama.",
+        "Organizacijos savininkas arba administratorius pasirinktoje komandoje gali atidaryti <strong>Sauga</strong> → <strong>Dokumentų bendrinimas</strong>. Ten išjungus nuorodų bendrinimą esamos nuorodos blokuojamos, kol nustatymas išjungtas. Norėdami visam laikui panaikinti konkretų URL, pasirinkite tos nuorodos <strong>Stabdyti bendrinimą</strong>. Dar kartą bendrinant dokumentą sukuriamas naujas URL."
+      ]
+    },
     "organise": {
       "title": "Pervadinkite, perkelkite ir ištrinkite",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Atsisiųskite, perkelkite ar ištrinkite kelis vienu metu",
       "steps": [
-        "Atidarykite aplanką ir paspauskite <strong>Pasirinkti dokumentus</strong>.",
+        "Atidarykite tikrąjį aplanką ir paspauskite <strong>Pasirinkti dokumentus</strong>. Telefone patikrinkite jo meniu <strong>Daugiau</strong>. Iš <strong>Naujausi</strong> arba <strong>Bendrinama su manimi</strong> pirmiausia pereikite į elemento aplanką.",
         "Pažymėkite norimus elementus arba <strong>Pasirinkti visus</strong>.",
         "Paspauskite <strong>Atsisiųsti ZIP</strong>, <strong>Perkelti į…</strong> ar <strong>Ištrinti</strong>."
       ],
       "after": [
-        "ZIP talpina iki 500 elementų ir 60 MiB. Aplankai ateina su visu, ką matote jų viduje. Dokumentai ateina kaip Markdown ar HTML, spreadsheets — kaip .xlsx, maketai — kaip .wf.zip, o failai — kaip buvo įkelti. Jei vienas elementas nepavyksta perkelti ar ištrinti, kiti lieka atlikti ir galite bandyti likusius iš naujo."
+        "Galite atsisiųsti elementus, kuriuos galite skaityti. Norint juos perkelti ar ištrinti reikia rašymo prieigos. Jei elemento perkelti ar ištrinti nepavyksta, nebaigtus elementus galite bandyti dar kartą tame pačiame aplanke.",
+        "ZIP faile gali būti iki 500 elementų ir 60 MiB. Jame pateikiamas pasirinkto aplanko, kurį galite skaityti, turinys. Dokumentai pateikiami Markdown arba HTML formatu, spreadsheets – .xlsx, maketai – .wf.zip, o failai – originaliu formatu. Jei pasirinkimas per didelis, atsisiųskite mažesniais paketais."
       ]
     },
     "phone": {
       "title": "Jūsų telefone",
       "text": [
         "Dokumentai telefone veikia taip pat. Aplankai atsidaro po vieną; <strong>Naujas</strong> → <strong>Įkelti…</strong> prideda nuotraukas ir failus iš telefono į aplanką, kuriame esate, o <strong>Bendrinti nuorodą</strong> siunčia dokumentą per telefono bendrinimo langą."
+      ]
+    },
+    "download": {
+      "title": "Atsisiųskite failą į savo įrenginį",
+      "steps": [
+        "Atidarykite įkeltą failą iš <strong>Docs</strong> arba projekto <strong>Docs</strong>, tada paspauskite <strong>Atsisiųsti</strong>. Taip pat galite pasirinkti <strong>Atsisiųsti</strong> failo eilutės meniu.",
+        "Android programoje pasirinkite paskirties aplanką. iPhone arba iPad programoje bendrinimo lape pasirinkite <strong>Išsaugoti į Failus</strong>. Naršyklėje failas siunčiamas per naršyklės atsisiuntimus."
+      ],
+      "after": [
+        "Jei programa prašo atnaujinti, kad galėtumėte atsisiųsti, įdiekite atnaujinimą arba atidarykite Nessie naršyklėje. Didesniems nei 64 MiB failams naudokite naršyklę."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "Dar nepradėta užduotis yra privati. Skelbimas svetainėje research.deepwater.live pagal nutylėjimą išjungtas; jį įjungus baigta ataskaita tampa vieša.",
         "Ataskaitos išsamumo parinktis Disertacija reiškia išsamius skyrius, platesnį teksto rengimą ir įrodymų peržiūrą. Tai gali užtrukti ilgiau, apimtis nėra fiksuota. Tyrimo gylis pasirenkamas atskirai. Tik santrauka praleidžia galutinę ataskaitą, įskaitant disertaciją. Leisti pasirinkti DeepWater grąžina abi išsamumo parinktis planuotojui."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Bendrinkite dokumentą ar failą su asmeniu, neturinčiu Nessie paskyros. Galite bendrinti komandos ar projekto dokumentą, kurį galite atidaryti ir redaguoti, arba savo dokumentą skiltyje <strong>Mano dokumentai</strong>, jei jūsų komanda leidžia bendrinti nuoroda. Neskelbtini dokumentai ir agento privatūs dokumentai tokiu būdu bendrinti negali."
-      ],
-      "steps": [
-        "Atidarykite dokumento meniu skiltyje <strong>Dokumentai</strong> ir pasirinkite <strong>Bendrinimas…</strong>.",
-        "Įjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
-        "Paspauskite <strong>Kopijuoti</strong> ir išsiųskite nuorodą. Gavėjas, priklausomai nuo failo tipo, pamatys peržiūrą arba galės atsisiųsti failą.",
-        "Kad ta pati nuoroda nebeatsidarytų, grįžkite į <strong>Bendrinimas…</strong> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>. Kas jau turi nuorodą, nebegali jos atidaryti."
-      ],
-      "after": [
-        "Organizacijos savininkas ar administratorius gali atidaryti <strong>Saugumas</strong> › <strong>Dokumentų bendrinimas</strong>, kad valdytų, ar leidžiama bendrinti nuoroda, ir pasirinktoje komandoje naudoti <strong>Nustoti bendrinti</strong> nuorodai."
-      ],
-      "title": "Dokumento bendrinimas nuoroda"
     }
   },
   "figures": {

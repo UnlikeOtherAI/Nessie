@@ -144,6 +144,31 @@ test('the help names the control a person sees for the common tasks', () => {
   assert.match(czech, new RegExp(i18n.getFixedT('cs')('finance:bank.saveImport')))
 })
 
+test('the owning page guide covers optional suggestions, existing debits and bank periods without activity', () => {
+  const instructions = (page: FinanceHelpPageId, t: FinanceHelpText) =>
+    financeHelpGuide(page, page, t).help.sections.flatMap(section => section.items).join('\n')
+  for (const locale of locales) {
+    const t = text(locale)
+    const controls: [FinanceHelpPageId, string[]][] = [
+      ['receipts', ['finance:cash.receiptCategory.skipOnUpload', 'finance:cash.receiptCategory.suggest']],
+      ['supplierBill', ['finance:payables.paymentSource', 'finance:payables.linkDebit', 'finance:payables.newDebit',
+        'finance:payables.detachDebit']],
+      ['statementLine', ['finance:bank.combine', 'finance:bank.matchSelected', 'finance:bankHistory.before',
+        'finance:bankHistory.after', 'emailTriggerReplies:decline']],
+    ]
+    for (const [page, keys] of controls) {
+      const rendered = instructions(page, t)
+      for (const key of keys) assert.ok(rendered.includes(t(key)), `${locale} ${page} must name ${key}`)
+    }
+  }
+  const t = text('en-GB')
+  assert.match(instructions('receipts', t), /after the receipt is saved.{0,70}confirm the category/)
+  assert.match(instructions('supplierBill', t), /Link a recorded debit.{0,40}existing cash entry/)
+  assert.match(instructions('statementImport', t), /only the header row/)
+  assert.match(instructions('statementImport', t), /new end date.{0,55}previous statement’s closing balance.{0,40}opening balance/)
+  assert.match(instructions('statementLine', t), /at least two unmatched entries.{0,45}same account and currency/)
+})
+
 test('an observed Finance Help extract is bounded to the guide and cannot dispatch any other capability', async () => {
   const definition = financePageGuide('reports', text('en-GB'))
   const origin = 'https://app.nessie.works'

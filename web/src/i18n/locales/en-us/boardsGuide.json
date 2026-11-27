@@ -65,7 +65,8 @@
       "<strong>Delete all tickets</strong> deletes the board and all its tickets, comments included, after a second confirmation. Issues in GitHub, Jira, Linear or Trello are not touched."
     ],
     "after": [
-      "A project always keeps at least one board. When you remove the default board, you choose the new default at the same time."
+      "All three choices apply to the entire board, including archived tickets and tickets hidden by a filter. A project keeps at least one active board. When you archive or delete the default board, choose a replacement. If you remove the default board by moving its tickets, the destination becomes the default.",
+      "To move work out of an archived board later, go to the project’s <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> and open its settings. Moved sources stay paused."
     ]
   },
   "views": {

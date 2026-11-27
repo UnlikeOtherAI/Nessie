@@ -2,16 +2,16 @@
   "purpose": {
     "title": "À quoi servent les projets",
     "text": [
-      "Un projet regroupe un travail du début à la fin : ses tableaux et tickets, ses documents, ses conversations et ses tableaux de bord. Personnes et agents y travaillent côte à côte, et toute personne qui l’ouvre voit la même image de ce qui est fait, de ce qui accuse du retard et de qui détient quoi."
+      "Un projet réunit les tableaux, les tickets, les documents, les conversations et les tableaux de bord pour une seule partie de travail."
     ]
   },
   "where": {
     "title": "Où les trouver",
     "items": [
       "<strong>Projets</strong> dans la navigation principale liste les projets de votre équipe. Développez-en un pour accéder à sa <strong>Vue d’ensemble</strong>, à ses <strong>Tableaux</strong>, à ses <strong>Docs</strong>, à ses <strong>Tableaux de bord</strong> et à ses <strong>Réglages</strong>.",
-      "<strong>Parcourir tous les projets</strong>, sous la liste, affiche chaque projet de votre organisation, y compris ceux dont vous ne faites pas partie.",
+      "<strong>Browse all projects</strong>, sous la liste, montre les projets de votre équipe actuelle, y compris les projets publics auxquels vous n'avez pas rejoint.",
       "<strong>Nouveau projet</strong>, sous la liste, et <strong>Créer</strong> → <strong>Projet</strong> en démarrent un nouveau.",
-      "Sur un téléphone, appuyer sur un projet ouvre son tableau ; les autres sections se trouvent dans la même liste."
+      "Sur un téléphone, utilisez le projet développé dans <strong>Projects</strong> pour choisir sa section."
     ]
   },
   "before": {
@@ -36,8 +36,7 @@
   "overview": {
     "title": "La vue d’ensemble",
     "text": [
-      "<strong>Vue d’ensemble</strong> est la page d’accueil du projet. Ses tuiles ouvrent <strong>Tableaux</strong>, <strong>Docs</strong>, <strong>Tableaux de bord</strong>, <strong>Canaux</strong>, <strong>Personnes</strong> et <strong>Réglages</strong>, chacune avec un bref compteur : tickets ouverts, date de la dernière modification des documents, nombre de canaux et de personnes.",
-      "Sous les tuiles, <strong>Votre travail</strong> liste les tickets ouverts qui vous sont assignés, avec des compteurs pour <strong>En retard</strong>, <strong>Urgent</strong>, <strong>En échec</strong> et <strong>En attente d’approbation</strong>. <strong>Derniers documents</strong> liste ce qui a été rédigé ou modifié le plus récemment."
+      "<strong>Overview</strong> est la page d'accueil du projet. Ses tuiles ouvrent <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> et <strong>Settings</strong>."
     ]
   },
   "people": {
@@ -60,8 +59,8 @@
   "visibility": {
     "title": "Public ou protégé",
     "items": [
-      "<strong>Public</strong> : toute personne de l’organisation peut trouver le projet et l’ouvrir.",
-      "<strong>Protégé</strong> : seuls les membres et les administrateurs peuvent l’ouvrir. Tous les autres le voient avec un cadenas dans <strong>Parcourir tous les projets</strong>, avec son nom, sa description et ses membres, afin de savoir à qui s’adresser."
+      "<strong>Public</strong> donne aux personnes de l'équipe actuelle accès au projet, sous réserve des permissions sur son contenu.",
+      "<strong>Protégé</strong> donne accès aux membres du projet et aux propriétaires et administrateurs de l'organisation dans l'équipe actuelle. Si vous n'avez pas rejoint, utilisez <strong>Recherche</strong> pour rechercher le projet par nom. Le résultat peut afficher le nom, la description et les membres afin de savoir à qui demander."
     ],
     "after": [
       "Modifiez-la dans <strong>Réglages</strong> → <strong>Général</strong> → <strong>Visibilité</strong>. La page indique aussitôt ce que cette modification signifie."
@@ -77,7 +76,7 @@
   "docs": {
     "title": "Docs, conversations et tableaux de bord",
     "items": [
-      "<strong>Docs</strong> est l’espace de documents propre au projet : notes, spreadsheets, fichiers et dossiers. Toute personne qui peut ouvrir le projet peut les lire, et les agents qui travaillent sur les tickets du projet peuvent les utiliser.",
+      "Choisissez <strong>Docs</strong> sous le projet dans la barre latérale ou depuis son tuile <strong>Vue d'ensemble</strong> pour parcourir ses notes, feuilles de calcul, fichiers et dossiers. Voir <documents>Documents</documents> pour travailler avec eux.",
       "<strong>Canaux</strong> dans la vue d’ensemble ouvre la conversation la plus active du projet. Pour en ajouter une, rendez-vous dans <strong>Canaux</strong> de la navigation principale, ouvrez le menu sur la ligne du projet et choisissez <strong>Ajouter un canal au projet</strong>.",
       "<strong>Tableaux de bord</strong> affiche des chiffres en direct provenant des services que le projet relie. Démarrez-en un à partir d’un <strong>Tableau de bord vierge</strong>, ou décrivez ce que vous voulez avec <strong>Demander à Dashboard Designer</strong> ; voir <dashboards>Tableaux de bord</dashboards>."
     ]
@@ -85,7 +84,7 @@
   "general": {
     "title": "Nom, description et image",
     "text": [
-      "<strong>Réglages</strong> → <strong>Général</strong> contient le <strong>Nom</strong>, la <strong>Description</strong> et l’<strong>Image du projet</strong> : un émoji ou une photo téléversée. Les modifications s’enregistrent au fur et à mesure. Toute personne de l’organisation peut lire le nom, la description et les membres, même d’un projet protégé."
+      "Sous <strong>Paramètres</strong> → <strong>Général</strong>, changez le <strong>Nom</strong>, la <strong>Description</strong> ou la <strong>Image du projet</strong> du projet. Choisissez un emoji ou téléchargez une image. Les modifications sont enregistrées au fur et à mesure."
     ]
   },
   "shortcut": {
@@ -95,7 +94,8 @@
       "Activez <strong>Ajouter à la barre latérale / à la barre d’onglets</strong>."
     ],
     "after": [
-      "Le projet dispose désormais de son propre emplacement dans votre barre latérale, ou dans la barre d’onglets sur un téléphone, avec son image. Le raccourci vous est strictement personnel : il ne modifie la navigation de personne d’autre, et vous n’avez pas besoin de pouvoir modifier le projet pour l’ajouter. Un projet archivé, ou que vous ne pouvez plus ouvrir, disparaît de la liste."
+      "Le projet obtient son propre entrée dans votre barre latérale ou barre d'onglets téléphone. Désactivez l'interrupteur pour le supprimer, ou réorganisez-le dans <strong>Apparence</strong> → <strong>Sections</strong>. Sur un téléphone, vérifiez <strong>Plus</strong> si la barre d'onglets est pleine.",
+      "Toute personne qui peut ouvrir le projet peut définir son propre raccourci. Un projet archivé ou un projet dont vous perdez l'accès disparaît de votre navigation."
     ]
   },
   "archive": {
@@ -151,5 +151,13 @@
       "alt": "Une fenêtre intitulée Archiver le menu de lancement du Printemps ? expliquant que tout reste consultable mais que personne ne peut modifier, avec les boutons Annuler et Archiver le projet.",
       "caption": "Archiver garde tout lisible."
     }
+  },
+  "activity": {
+    "title": "Trouvez le travail récent et les documents",
+    "items": [
+      "Ouvrez <strong>Vue d'ensemble</strong> et regardez sous les tuiles. <strong>Votre travail</strong> affiche les tickets ouverts qui vous sont assignés. Si vous n'en avez aucun, la liste affiche les tickets <strong>À faire</strong> s'il y en a, puis <strong>Travail ouvert</strong>.",
+      "Choisissez un ticket pour l'ouvrir sur son propre tableau. Utilisez les noms de tableau au-dessus de la liste pour voir le reste du travail. Les compteurs <strong>En retard</strong>, <strong>Urgent</strong>, <strong>Échoué</strong> et <strong>En attente d'approbation</strong> signalent le travail qui nécessite une attention.",
+      "<strong>Documents récents</strong> affiche les documents les plus récemment modifiés. Choisissez-en un pour l'ouvrir, ou choisissez <strong>Docs</strong> pour parcourir les dossiers du projet."
+    ]
   }
 }

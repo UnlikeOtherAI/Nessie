@@ -10,6 +10,10 @@ import { GuideSections, type GuideSection } from './guide'
 const sections: GuideSection[] = [
   { id: 'where-to-find-it', key: 'where' },
   { id: 'how-you-appear', key: 'appear' },
+  { id: 'change-appearance', key: 'appearance' },
+  { id: 'arrange-navigation', key: 'navigation' },
+  { id: 'notification-preferences', key: 'notifications' },
+  { id: 'mute-a-conversation', key: 'muteConversation' },
   {
     id: 'your-calendar',
     key: 'calendar',

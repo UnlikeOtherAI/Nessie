@@ -68,9 +68,9 @@
       "summary": "Come lavorare con Nessie e i suoi agenti, configurarli e collegarli agli strumenti che già usi."
     },
     "installation": {
-      "navLabel": "Hosting aziendale",
-      "title": "Hosting di Nessie per clienti aziendali",
-      "summary": "Distribuisci la piattaforma Nessie sull’infrastruttura della tua organizzazione per uso aziendale. Per collegare un computer personale o del team, installa invece Nessie Computer."
+      "navLabel": "Inizia",
+      "title": "Inizia con Nessie",
+      "summary": "Accedi a Nessie Cloud, trova il tuo team o distribuisci la piattaforma Nessie sull'infrastruttura della tua organizzazione come cliente enterprise."
     },
     "api": {
       "navLabel": "API",
@@ -251,6 +251,11 @@
       "navLabel": "Persone",
       "title": "Persone nel tuo team",
       "summary": "Vedi chi fa parte del tuo team, invita qualcuno di nuovo e gestisci tutte le persone dell’organizzazione."
+    },
+    "usingNessie": {
+      "title": "Usare Nessie",
+      "summary": "Trova il tuo lavoro, cerca il tuo team, prendi in considerazione gli avvisi e ottieni aiuto in Nessie.",
+      "navLabel": "Usare Nessie"
     },
     "yourSettings": {
       "navLabel": "Le tue impostazioni",

@@ -212,7 +212,7 @@
     "steps": [
       "Kimsenin almadığı konuşmaları görmek için <strong>Gelen kutusu</strong> › <strong>Atanmamış</strong>’u, kendi konuşmalarınız için <strong>Benim</strong>’i açın. <strong>En uzun süredir bekleyen</strong>’e göre sıralamak için <strong>Göster</strong>’i kullanın.",
       "Bir konuşmayı açın. Müşterinin ayrıntıları yanında durur: kaydı, diğer kanalları, e-posta adresleri ve numaraları.",
-      "Atanan düğmesine basın ve <strong>Bana ata</strong>’yı seçin; böylece ekip bunun sizin olduğunu bilir.",
+      "Eğer siz olur taking bir unassigned ekip konuşma, open assignee menu ve choose <strong>Assign içiçinde me</strong>.",
       "<strong>Yanıt</strong> altındaki kutuya yazın ve <strong>Gönder</strong>’e basın. Kayıtlı bir yanıt eklemek için / yazın. E-postada, <strong>Yapay zekâ ile taslak yaz</strong>, düzenlemeniz için bir ilk sürüm hazırlar.",
       "Yalnızca ekibinizin göreceği bir şey bırakmak için <strong>Not</strong>’a geçin ve <strong>Not ekle</strong>’ye basın.",
       "İş bittiğinde <strong>Çözüldü</strong>’ye basın. Müşteriyi bekliyorsanız, yanındaki oktan <strong>Müşteri bekleniyor</strong>’u seçin."
@@ -229,7 +229,7 @@
     "title": "Bir konuşmadaki ajanla çalışın",
     "text": [
       "Yanıt kutusunun üstündeki bir satır, kanalın ajanının ne yaptığını söyler: otomatik yanıtlıyor, onay için yanıt taslağı hazırlıyor ya da sorulana kadar bekliyor. Ajan emin değilse bunu orada söyler — <em>yardım istedi</em> — ve konuşma Gelen kutusunda görünür.",
-      "Kendiniz yanıtlamak için <strong>Devral</strong>’a basın; ajan o konuşmada yanıt vermeyi durdurur. Geri vermek için <strong>Otomatik yanıtları sürdür</strong>’e, e-postada ise <strong>Taslak hazırlamayı sürdür</strong>’e basın. Sizi bekleyen bir taslakta <strong>İncele</strong> yazar. <strong>Ajan etkinliği</strong>, ajanın kanalda yaptığı her şeyi gösterir."
+      "Basın <strong>Take over</strong> içiçinde answer yourself ve pause ajan içinde that konuşma. Basın <strong>Resume auto replies</strong> içiçinde hand it back, veya <strong>Resume drafting</strong> üzerinde e-posta. A draft waiting for siz has <strong>Review</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Taslakta, gönderimin <strong>Belgeler</strong> içinden bir belgeyi ya da videoyu paylaşacağı yazıyorsa, gönderme ya da planlama herkesin açabileceği bir bağlantı oluşturur. Bu bağlantıyı kaldırmak için <publicDocument>belgenin paylaşım denetimlerini</publicDocument> açın ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın.",
-      "Kuruluşun sahibi ya da yöneticisi, alt bilgiyi <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>Şirket imzası</strong> bölümünde ayarlar. Bir tasarımla başlayın ya da <strong>Tasarımı değiştir</strong> seçeneğini kullanın; ardından düzeni, logoyu, vurgu rengini, ayırıcıyı, bağlantılı afişi ve küçük yazıyı seçin. İmza ayrıntılarında bir resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın. Şirket varsayılanı yapmak için <strong>Tüm e-posta adreslerinde kullan</strong> seçeneğini açın. Her adres, <strong>Şirket imzasını kullan</strong> altında kendi seçimini yapabilir.",
-      "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun."
+      "Kuruluşun sahibi ya da yöneticisi, alt bilgiyi <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>E-posta imzaları</strong> bölümünde ayarlar. Bir tasarımla başlayın ya da <strong>Tasarımı değiştir</strong> seçeneğini kullanın; ardından düzeni, logoyu, vurgu rengini, ayırıcıyı, bağlantılı afişi ve küçük yazıyı seçin. İmza ayrıntılarında bir resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın. Şirket varsayılanı yapmak için <strong>Tüm e-posta adreslerinde kullan</strong> seçeneğini açın. Her adres, <strong>Şirket imzasını kullan</strong> altında kendi seçimini yapabilir.",
+      "Mümkünse imza görsellerini 100 KB altında tutun. Yükleme sınırı görsel başına 500 KB’dir.",
+      "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun.",
+      "Kuruluş yöneticileri herkes için, ekip yöneticileri ise kendi ekipleri için imza ekleyebilir. Ekibiniz için kullanacağınız imzayı profilinizden veya e-posta yazarken seçin."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram ve WhatsApp yalnızca müşterinin son mesajından itibaren 24 saat içinde yanıt verilmesine izin verir. Yanıt kutusu, bu pencere kapandığında size bunu söyler.",
       "<strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altında kişisel kanallarınız, ekip kanallarının yanında <strong>Yalnızca siz</strong> olarak işaretlenmiş görünür. Kişisel bir posta kutusunun menüsünü açıp <strong>Posta kutusu ayarlarını aç</strong>’ı seçerek onu yönetin.",
       "Posta kutusu ayarlarında belirli bir ajana izin verebilir, sahipliği başka bir kişiye devredebilir ya da posta kutusunu <share>Bir kanalı ekibinizle paylaşın</share> bölümünde anlatıldığı gibi ekiple paylaşabilirsiniz. Yeni bir Gmail sahibinin oturum açması gerekir."
+    ]
+  },
+  "assignment": {
+    "title": "Assign bir konuşma",
+    "steps": [
+      "Açın <strong>Clients</strong> › <strong>Inbox</strong> › <strong>Unassigned</strong> ve choose bir ekip konuşma.",
+      "Açın <strong>Assignee</strong> menu above mesajlar ve choose <strong>Assign içiçinde me</strong>. Eğer ajan olur answering ve siz gör <strong>Take over</strong>, use that control içiçinde claim konuşma ve pause ajan.",
+      "To hand konuşma içiçinde someone else, bir kanal manager opens same menu ve chooses bir person who ebilir answer. Seçiçinde <strong>Unassigned</strong> içiçinde return it içiçinde queue."
+    ],
+    "after": [
+      "Kullanın <strong>Mine</strong> içiçinde find konuşmalar assigned içiçinde siz. Assignment records who olur handling konuşma. The kanal still decides who ebilir read ve reply.",
+      "On bir personal kanal, <strong>Yalnızca siz</strong> takes place of assignee menu. Eğer bir assignment fails içiçinde save, refresh içiçinde gör who holds konuşma, then try again."
+    ]
+  },
+  "activity": {
+    "title": "Review ajan activity üzerinde bir kanal",
+    "steps": [
+      "Açın kanal’s ayarlar şuradan <strong>yönetici</strong> › <strong>Clients</strong> › <strong>kanallar</strong> ve select <strong>Açın ajan activity</strong>.",
+      "In <strong>ajan activity</strong>, open bir row içiçinde read çalışma ve review any approval shown there. Kullanın <strong>sonraki sayfa</strong> içiçinde find older çalışma.",
+      "Seçiçinde <strong>Back içiçinde ajan activity</strong> içiçinde return içiçinde same sayfa of history. To write içiçinde customer, open konuşma içinde <strong>Inbox</strong>."
+    ],
+    "after": [
+      "kişiler ile erişim içiçinde read activity ebilir open it olmadan controls for managing ajanlar. The activity history has no mesaj composer."
     ]
   },
   "financeGeneralLedger": {

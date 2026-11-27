@@ -33,12 +33,22 @@
         "Opnaðu <strong>Gagnatöflur</strong> í Skjölum og ýttu á <strong>Flytja inn</strong>, eða notaðu <strong>Búa til töflu úr þessu</strong> á skrá í Skjölum.",
         "Undir <strong>Hvar er listinn?</strong> velurðu <strong>Hlaða upp skrá</strong> fyrir CSV- eða Excel-skrá, eða <strong>Velja úr Skjölum</strong>. Fyrir Excel-skrá með nokkrum blöðum velurðu eitt undir <strong>Hvaða blað?</strong>.",
         "Undir <strong>Yfirfara dálkana</strong> skoðarðu hvern dálk: hvort hann skuli fylgja með, heiti hans og gerð, ásamt þremur sýnishornsgildum. Nessie stingur upp á gerð út frá gildunum og segir hvers vegna, til dæmis „Hvert gildi er dagsetning, þannig að hægt er að raða eftir dagsetningu.“ Breyttu öllu sem er rangt. <strong>Hafa alla með</strong>, <strong>Hafa engan með</strong> og <strong>Finna dálk</strong> hjálpa með breiðar skrár. Ef skráin er ekki með fyrirsagnalínu skaltu slökkva á <strong>Fyrsta línan er fyrirsagnirnar</strong>. Fyrsta línan er þá flutt inn sem lína og dálkarnir heita Dálkur 1, Dálkur 2 og svo framvegis þar til þú endurnefnir þá.",
-        "Settu inn <strong>Heiti töflu</strong>, veldu hver getur séð og breytt henni, og ýttu á <strong>Flytja inn</strong>.",
+        "Gefðu upp <strong>Table name</strong>, veldu hverjir mega sjá og breyta því og ýttu á <strong>Import</strong>-hnappinn sem sýnir fjölda lína. Athugaðu áhorfendahóp töflunnar áður en þú flytur inn úr takmörkuðu skjali.",
         "Þú getur farið af síðunni á meðan innflutningurinn stendur yfir. Ef þú missir aðgang að teyminu stöðvast innflutningurinn. Raðir sem þegar hafa verið fluttar inn verða áfram í töflunni."
       ],
       "after": [
-        "Þegar honum er lokið segir Nessie hversu margar raðir voru fluttar inn. Röðum þar sem gildi passar ekki í dálkinn sinn er sleppt: <strong>Sjá af hverju</strong> listar hverja þeirra með ástæðunni, og <strong>Sækja sleppt raðir</strong> gefur þær sem skrá til að laga.",
-        "Til að bæta röðum við töflu sem þú átt nú þegar opnarðu hana og velur <strong>Flytja inn raðir</strong> í valmyndinni <strong>Meira</strong>. Hver dálkur skrárinnar er paraður við dálk í töflunni, eða stilltur á <strong>Ekki flytja inn</strong> eða <strong>Nýr dálkur</strong>."
+        "Þegar innflutningi lýkur skaltu athuga hversu margar línur voru fluttar inn eða sniðgengnar og velja síðan <strong>Open table</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Lagaðu og reyndu aftur með sniðgengnar línur",
+      "steps": [
+        "Í innflutningsniðurstöðunni skaltu velja <strong>See why</strong> til að athuga hvaða gildi pössuðu ekki í dálka þeirra. <strong>Download the skipped rows</strong> gefur þér tilkynntar villur sem CSV.",
+        "Leiðréttu sniðgengnu færslurnar í uppsprettunni þinni. Vistaðu skrá sem inniheldur aðeins þær færslur og dálkafyrirsagnirnar. Línur sem þegar hafa verið fluttar inn verða áfram í töflunni.",
+        "Opnaðu töfluna og veldu <strong>More</strong> → <strong>Import rows</strong>. Athugaðu í hvaða töfludálk hver uppsprettudálkur fer. Veldu <strong>Don't import</strong> til að sleppa dálki eða <strong>New column</strong> til að bæta við einum."
+      ],
+      "after": [
+        "Ef niðurstaðan sýnir aðeins fyrstu sniðgengnu línurnar skaltu nota upprunalegu skrána til að athuga frekari villur áður en þú reynir aftur."
       ]
     },
     "edit": {

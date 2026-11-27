@@ -212,7 +212,7 @@
     "steps": [
       "Buka <strong>Kotak masuk</strong> › <strong>Belum ditugaskan</strong> untuk melihat apa yang belum diambil siapa pun, atau <strong>Milik saya</strong> untuk milik Anda sendiri. Gunakan <strong>Tampilkan</strong> untuk mengurutkan menurut <strong>Menunggu paling lama</strong>.",
       "Buka sebuah percakapan. Rincian pelanggan berada di sampingnya: catatannya, saluran lainnya, serta email dan nomornya.",
-      "Tekan tombol penerima tugas dan pilih <strong>Tugaskan kepada saya</strong>, agar tim tahu bahwa itu milik Anda.",
+      "Jika Anda mengambil alih percakapan tim yang belum ditugaskan, buka menu penerima tugas lalu pilih <strong>Tugaskan kepada saya</strong>.",
       "Tulis di kotak di bawah <strong>Balasan</strong> dan tekan <strong>Kirim</strong>. Ketik / untuk menyisipkan balasan tersimpan. Pada email, <strong>Susun dengan AI</strong> menulis versi pertama untuk Anda sunting.",
       "Beralih ke <strong>Catatan</strong> untuk meninggalkan sesuatu yang hanya dilihat tim Anda, lalu tekan <strong>Tambah catatan</strong>.",
       "Setelah selesai, tekan <strong>Selesaikan</strong>. Jika Anda sedang menunggu pelanggan, pilih <strong>Menunggu pelanggan</strong> dari panah di sampingnya."
@@ -229,7 +229,7 @@
     "title": "Bekerja dengan agen pada sebuah percakapan",
     "text": [
       "Sebuah baris di atas kotak balasan menyebutkan apa yang sedang dilakukan agen saluran: membalas otomatis, menyusun balasan untuk persetujuan, atau menunggu sampai diminta. Ketika agen ragu, ia menyebutkannya di sana — <em>meminta bantuan</em> — dan percakapan itu muncul di Kotak masuk.",
-      "Tekan <strong>Ambil alih</strong> untuk menjawab sendiri; agen berhenti membalas dalam percakapan itu. Tekan <strong>Lanjutkan balasan otomatis</strong> untuk mengembalikannya, atau <strong>Lanjutkan penyusunan</strong> pada email. Draf yang menunggu Anda memiliki <strong>Tinjau</strong>. <strong>Aktivitas agen</strong> menampilkan semua yang dilakukan agen di saluran."
+      "Tekan <strong>Ambil alih</strong> untuk menjawab sendiri dan menjeda agen dalam percakapan tersebut. Tekan <strong>Lanjutkan balasan otomatis</strong> untuk mengembalikannya, atau <strong>Lanjutkan pembuatan draf</strong> pada email. Draf yang menunggu Anda memiliki <strong>Tinjau</strong>."
     ]
   },
   "records": {
@@ -287,8 +287,10 @@
     ],
     "after": [
       "Jika draf menyatakan bahwa pengiriman akan membagikan dokumen atau video dari <strong>Dokumen</strong>, pengiriman atau penjadwalan membuat tautan yang bisa dibuka siapa pun. Untuk membuat tautan itu tidak berfungsi lagi, buka <publicDocument>kontrol berbagi dokumen</publicDocument> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
-      "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan perusahaan</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
-      "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>."
+      "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan email</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
+      "Jika memungkinkan, gunakan gambar tanda tangan di bawah 100 KB. Batas unggahan adalah 500 KB per gambar.",
+      "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
+      "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email."
     ]
   },
   "translate": {
@@ -375,6 +377,29 @@
       "Facebook, Instagram, dan WhatsApp hanya mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu Anda ketika jendela itu sudah tertutup.",
       "Di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>, saluran pribadi Anda muncul di samping saluran tim, ditandai <strong>Hanya Anda</strong>. Buka menu kotak surat pribadi dan pilih <strong>Buka pengaturan kotak surat</strong> untuk mengelolanya.",
       "Di pengaturan kotak surat, Anda dapat mengizinkan agen tertentu, mengalihkan kepemilikan ke orang lain, atau membagikan kotak surat dengan tim; lihat <share>Bagikan saluran dengan tim Anda</share>. Pemilik Gmail baru harus masuk."
+    ]
+  },
+  "assignment": {
+    "title": "Tugaskan percakapan",
+    "steps": [
+      "Buka <strong>Klien</strong> › <strong>Kotak masuk</strong> › <strong>Belum ditugaskan</strong> lalu pilih percakapan tim.",
+      "Buka menu <strong>Penerima tugas</strong> di atas pesan lalu pilih <strong>Tugaskan kepada saya</strong>. Jika agen sedang menjawab dan Anda melihat <strong>Ambil alih</strong>, gunakan kontrol itu untuk mengambil percakapan dan menjeda agen.",
+      "Untuk menyerahkan percakapan kepada orang lain, pengelola kanal membuka menu yang sama lalu memilih orang yang dapat menjawab. Pilih <strong>Belum ditugaskan</strong> untuk mengembalikannya ke antrean."
+    ],
+    "after": [
+      "Gunakan <strong>Milik saya</strong> untuk menemukan percakapan yang ditugaskan kepada Anda. Penugasan mencatat siapa yang menangani percakapan. Kanal tetap menentukan siapa yang dapat membaca dan membalas.",
+      "Pada kanal pribadi, <strong>Hanya Anda</strong> menggantikan menu penerima tugas. Jika penugasan gagal disimpan, segarkan untuk melihat siapa yang memegang percakapan, lalu coba lagi."
+    ]
+  },
+  "activity": {
+    "title": "Tinjau aktivitas agen di sebuah kanal",
+    "steps": [
+      "Buka pengaturan kanal dari <strong>Admin</strong> › <strong>Klien</strong> › <strong>Kanal</strong> lalu pilih <strong>Buka aktivitas agen</strong>.",
+      "Di <strong>Aktivitas agen</strong>, buka baris untuk membaca pekerjaan dan meninjau persetujuan apa pun yang ditampilkan. Gunakan <strong>Halaman berikutnya</strong> untuk menemukan pekerjaan yang lebih lama.",
+      "Pilih <strong>Kembali ke aktivitas agen</strong> untuk kembali ke halaman riwayat yang sama. Untuk menulis kepada pelanggan, buka percakapan di <strong>Kotak masuk</strong>."
+    ],
+    "after": [
+      "Orang yang memiliki akses untuk membaca aktivitas dapat membukanya tanpa kontrol untuk mengelola agen. Riwayat aktivitas tidak memiliki penyusun pesan."
     ]
   },
   "financeGeneralLedger": {

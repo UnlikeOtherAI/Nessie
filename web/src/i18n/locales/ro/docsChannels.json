@@ -23,6 +23,23 @@
       "Pentru WhatsApp: un număr WhatsApp Business pe care îl puteți verifica la autentificarea cu Meta."
     ]
   },
+  "audience": {
+    "title": "Personal sau echipă",
+    "text": [
+      "Când adăugați o adresă de e-mail, un număr de telefon mobil sau un număr WhatsApp, Nessie vă întreabă <strong>Pentru cine este?</strong> Alegeți înainte de a-l conecta."
+    ],
+    "items": [
+      "<strong>Personal</strong>, selectat implicit: doar dvs. puteți citi și răspunde. Canalul este marcat cu <strong>Doar dvs.</strong>",
+      "<strong>Echipă</strong>: toți din echipa dvs. pot citi și răspunde, indiferent cui este atribuită conversația. Atribuirea unei conversații arată cine se ocupă de ea."
+    ],
+    "after": [
+      "Apăsați <strong>Conectați pentru mine</strong> sau <strong>Conectați pentru</strong> și numele echipei dvs. Pentru WhatsApp, butonul este <strong>Conectați</strong>.",
+      "Nimeni altcineva nu poate deschide canalul dvs. personal: nici persoana căreia i se atribuie o conversație, nici un proprietar sau administrator al organizației. Doar dvs. îl gestionați.",
+      "Un canal al echipei este gestionat de persoana care l-a conectat și de proprietarii și administratorii organizației din echipă. Ei pot să-l reconecteze sau să-l deconecteze și să aleagă agenții lui. Deconectarea oprește mesajele noi, iar ce are deja echipa rămâne la echipă.",
+      "Chaturile de pe site, Facebook și Instagram aparțin întotdeauna echipei. La acestea, și la o cutie poștală comună adăugată din <strong>Admin</strong> › <strong>Adrese de e-mail</strong>, răspund persoanele de sub <strong>Cine poate răspunde</strong>.",
+      "Puteți împărți mai târziu un canal personal cu echipa. Un canal al echipei nu poate deveni personal. Vezi <share>Partajați un canal cu echipa dvs.</share>."
+    ]
+  },
   "websiteChat": {
     "title": "Puneți un chat pe site-ul dvs.",
     "steps": [
@@ -95,11 +112,54 @@
       "SMS-urile de pe un număr al echipei se plătesc din creditele prepaid ale echipei. Serverul dvs. trebuie să aibă configurată mesageria text; dacă nu are, dialogul o spune."
     ]
   },
+  "whatsapp": {
+    "title": "Conectați WhatsApp",
+    "text": [
+      "Răspundeți clienților care scriu pe numărul dvs. WhatsApp Business. Vă autentificați cu Meta, iar Nessie verifică numărul înainte să sosească vreun mesaj."
+    ],
+    "steps": [
+      "În <strong>Adăugați canal</strong>, apăsați <strong>Conectați</strong> la <strong>WhatsApp</strong>.",
+      "Sub <strong>Pentru cine este?</strong>, alegeți <strong>Personal</strong> sau <strong>Echipă</strong> și apăsați <strong>Conectați pentru mine</strong> sau <strong>Conectați pentru</strong> și numele echipei dvs.",
+      "Apăsați <strong>Continuați cu Meta</strong> și urmați pașii Meta pentru a alege afacerea și numărul.",
+      "Înapoi în Nessie, verificați numărul. Apare ca <strong>Număr care se termină în</strong> cu ultimele patru cifre, iar alături alegerea dvs. <strong>Personal</strong> sau <strong>Echipă</strong>.",
+      "Dacă Meta cere ca numărul să fie înregistrat, Nessie cere <strong>PIN-ul WhatsApp</strong> din șase cifre. Dacă numărul nu are încă PIN, alegeți unul acum. Apăsați din nou butonul pentru a finaliza."
+    ],
+    "after": [
+      "Canalul se deschide, iar mesajele noi către număr ajung în Căsuța de intrare.",
+      "Dacă PIN-ul nu se potrivește, Nessie spune asta și oferă <strong>Deschideți WhatsApp Manager</strong>, unde îl puteți reseta.",
+      "Dacă Nessie spune <strong>Finalizare configurare</strong>, apăsați <strong>Reîncercați</strong>. Răspunsurile rămân dezactivate până când Meta confirmă numărul.",
+      "Autentificarea în Meta durează 15 minute. După aceea, autentificați-vă din nou în Meta.",
+      "Puteți răspunde în 24 de ore de la ultimul mesaj al clientului, în text de până la 4.096 de caractere. După aceea, ciorna rămâne în caseta de răspuns, dar <strong>Trimiteți</strong> este dezactivat până când clientul scrie din nou.",
+      "Fotografiile, mesajele vocale, videoclipurile și fișierele trimise de clienți sunt păstrate împreună cu mesajul. Răspunsurile sunt doar text.",
+      "Nessie nu trimite niciodată un răspuns de două ori. Dacă WhatsApp nu confirmă că răspunsul a ajuns, mesajul arată <strong>Livrare neconfirmată</strong>.",
+      "Agenții lucrează doar pe un număr WhatsApp conectat ca <strong>Echipă</strong>."
+    ]
+  },
+  "share": {
+    "title": "Partajați un canal cu echipa dvs.",
+    "text": [
+      "O adresă de e-mail personală, un număr de telefon mobil sau un număr WhatsApp poate deveni al echipei. Partajarea funcționează într-un singur sens: canalul nu mai poate deveni personal."
+    ],
+    "steps": [
+      "Deschideți canalul. Pentru o adresă de e-mail, deschideți meniul ei sub <strong>Căsuța de intrare</strong> › <strong>Conturi</strong> și alegeți <strong>Deschideți setările cutiei poștale</strong>, sau deschideți-l din <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong>. Pentru un număr de telefon mobil sau WhatsApp, deschideți-l sub <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>.",
+      "Apăsați <strong>Partajați cu</strong> și numele echipei dvs.",
+      "Citiți ce primește echipa: mesajele anterioare și viitoare, fișierele și contactele lor și dreptul de a răspunde. Notițele private, ciornele și aprobările anterioare rămân la dvs.",
+      "Apăsați din nou <strong>Partajați cu</strong> și numele echipei dvs. pentru a confirma. <strong>Anulați</strong> păstrează canalul personal."
+    ],
+    "after": [
+      "Pentru Gmail, Nessie vă poate cere mai întâi să apăsați <strong>Continuați cu Google</strong>, pentru a permite citirea și trimiterea e-mailului. Canalul echipei funcționează apoi prin conexiunea dvs. Google. Etichetele, conversațiile cu agenții, Drive și Calendarul rămân private.",
+      "Pentru orice altă adresă de e-mail, introduceți <strong>Parola pentru conexiunea echipei</strong> și apăsați <strong>Trimiteți e-mailurile de verificare</strong>. Nessie trimite un mesaj către adresă și unul de la ea. Când ambele au ajuns, apăsați <strong>Verificați livrarea</strong>, apoi <strong>Partajați cu</strong> și numele echipei dvs.",
+      "Partajarea unei cutii poștale oprește acțiunile dvs. private de primire a e-mailului din ea.",
+      "Partajarea unui număr de telefon mobil împarte mesajele lui cu expeditorii externi și răspunsurile asistentului dvs. către aceștia, inclusiv orele libere pe care le-a propus. Conversațiile dvs. proprii cu asistentul rămân private. De atunci, echipa plătește răspunsurile, deci sunt necesare credite prepaid și un agent al echipei care răspunde pe acel număr. Dacă lipsește ceva, dialogul vă cere să le configurați în <strong>Admin</strong> › <strong>Numere de telefon</strong>.",
+      "Dacă echipa dvs. are deja un canal pentru acea adresă de e-mail, dialogul oferă în schimb <strong>Deschideți canalul echipei</strong>, iar propria dvs. copie rămâne privată.",
+      "Dacă un răspuns este încă trimis, așteptați ca starea lui să se actualizeze, apoi partajați."
+    ]
+  },
   "agents": {
     "title": "Alegeți cine răspunde",
     "text": [
       "Pe pagina unui canal, <strong>Cine poate răspunde</strong> listează persoanele: un <strong>Răspunde</strong> citește și răspunde, iar un <strong>Manager</strong> decide și cine are acces și cum este configurat canalul. Apăsați <strong>Adăugați o persoană</strong>, alegeți un <strong>Rol</strong> și apăsați <strong>Adăugați acces</strong>.",
-      "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong>, alegeți rolul lui și apăsați <strong>Adăugați agent</strong>. Un agent pe canal redactează sau răspunde; ceilalți agenți de pe canal ajută când sunt rugați sau doar citesc. Oricine din echipă poate prelua oricând o conversație de la el.",
+      "Sub <strong>Agents</strong>, apăsați <strong>Alegeți un agent</strong>, alegeți-i rolul și apăsați <strong>Adăugare agent</strong>. Un agent pe canal scrie sau răspunde; alți agenți de pe el ajută atunci când sunt întrebați sau doar citesc. Persoanele care pot răspunde pe canal pot folosi <strong>Take over</strong> într-o conversație.",
       "Orice agent de pe un canal îl poate citi: conversațiile canalului, mesajele lui din fiecare listă a Cutiei de ieșire, inclusiv cele trimise, și loturile lui de outreach. Le citește când cineva îi cere și în munca lui programată. Un agent cu <strong>Doar citire</strong> se oprește aici. Celelalte roluri ajută, redactează sau răspund în plus.",
       "Când nimeni de pe canal nu redactează și nu răspunde, selectorul de agenți oferă <strong>Sau angajați Directorul de vânzări furnizat de Nessie</strong>. Vedeți <hire>Angajați un agent furnizat de Nessie</hire>."
     ],
@@ -175,70 +235,23 @@
     "title": "Bine de știut",
     "items": [
       "Un număr WhatsApp conectat aici este pentru conversații. Nu este oferit pentru șabloanele Outreach de sub <strong>Trimiteți spre aprobare</strong>.",
-      "Facebook, Instagram și WhatsApp permit un răspuns în 24 de ore de la ultimul mesaj al clientului.",
+      "Răspunsurile WhatsApp sunt disponibile timp de 24 de ore după ultimul mesaj al clientului. Pe Facebook și Instagram, verificați <strong>Replies</strong> pe pagina canalului. Afișează când oamenii din echipa dvs. pot răspunde timp de până la șapte zile.",
       "Un agent al chatului de pe site citește doar dosarele pe care le-ați ales, orice ar mai putea vedea în altă parte.",
       "Un agent trimite cel mult 8 răspunsuri automate pe oră și 30 pe zi către o singură conversație.",
       "O adresă de e-mail conectată ca <strong>Personal</strong> rămâne poșta dvs., marcată cu <strong>Doar dvs.</strong> Devine un canal al echipei numai dacă o partajați."
     ]
   },
-  "audience": {
-    "title": "Personal sau echipă",
+  "recovery": {
+    "title": "Recuperați un canal când mesajele se opresc",
     "text": [
-      "Când adăugați o adresă de e-mail, un număr de telefon mobil sau un număr WhatsApp, Nessie vă întreabă <strong>Pentru cine este?</strong> Alegeți înainte de a-l conecta."
+      "Deschideți <strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> și alegeți canalul afectat. Dacă lipsește un control de recuperare, cereți pe cineva care gestionează canalul să îl verifice."
     ],
     "items": [
-      "<strong>Personal</strong>, selectat implicit: doar dvs. puteți citi și răspunde. Canalul este marcat cu <strong>Doar dvs.</strong>",
-      "<strong>Echipă</strong>: toți din echipa dvs. pot citi și răspunde, indiferent cui este atribuită conversația. Atribuirea unei conversații arată cine se ocupă de ea."
-    ],
-    "after": [
-      "Apăsați <strong>Conectați pentru mine</strong> sau <strong>Conectați pentru</strong> și numele echipei dvs. Pentru WhatsApp, butonul este <strong>Conectați</strong>.",
-      "Nimeni altcineva nu poate deschide canalul dvs. personal: nici persoana căreia i se atribuie o conversație, nici un proprietar sau administrator al organizației. Doar dvs. îl gestionați.",
-      "Un canal al echipei este gestionat de persoana care l-a conectat și de proprietarii și administratorii organizației din echipă. Ei pot să-l reconecteze sau să-l deconecteze și să aleagă agenții lui. Deconectarea oprește mesajele noi, iar ce are deja echipa rămâne la echipă.",
-      "Chaturile de pe site, Facebook și Instagram aparțin întotdeauna echipei. La acestea, și la o cutie poștală comună adăugată din <strong>Admin</strong> › <strong>Adrese de e-mail</strong>, răspund persoanele de sub <strong>Cine poate răspunde</strong>.",
-      "Puteți împărți mai târziu un canal personal cu echipa. Un canal al echipei nu poate deveni personal. Vezi <share>Partajați un canal cu echipa dvs.</share>."
-    ]
-  },
-  "whatsapp": {
-    "title": "Conectați WhatsApp",
-    "text": [
-      "Răspundeți clienților care scriu pe numărul dvs. WhatsApp Business. Vă autentificați cu Meta, iar Nessie verifică numărul înainte să sosească vreun mesaj."
-    ],
-    "steps": [
-      "În <strong>Adăugați canal</strong>, apăsați <strong>Conectați</strong> la <strong>WhatsApp</strong>.",
-      "Sub <strong>Pentru cine este?</strong>, alegeți <strong>Personal</strong> sau <strong>Echipă</strong> și apăsați <strong>Conectați pentru mine</strong> sau <strong>Conectați pentru</strong> și numele echipei dvs.",
-      "Apăsați <strong>Continuați cu Meta</strong> și urmați pașii Meta pentru a alege afacerea și numărul.",
-      "Înapoi în Nessie, verificați numărul. Apare ca <strong>Număr care se termină în</strong> cu ultimele patru cifre, iar alături alegerea dvs. <strong>Personal</strong> sau <strong>Echipă</strong>.",
-      "Dacă Meta cere ca numărul să fie înregistrat, Nessie cere <strong>PIN-ul WhatsApp</strong> din șase cifre. Dacă numărul nu are încă PIN, alegeți unul acum. Apăsați din nou butonul pentru a finaliza."
-    ],
-    "after": [
-      "Canalul se deschide, iar mesajele noi către număr ajung în Căsuța de intrare.",
-      "Dacă PIN-ul nu se potrivește, Nessie spune asta și oferă <strong>Deschideți WhatsApp Manager</strong>, unde îl puteți reseta.",
-      "Dacă Nessie spune <strong>Finalizare configurare</strong>, apăsați <strong>Reîncercați</strong>. Răspunsurile rămân dezactivate până când Meta confirmă numărul.",
-      "Autentificarea în Meta durează 15 minute. După aceea, autentificați-vă din nou în Meta.",
-      "Puteți răspunde în 24 de ore de la ultimul mesaj al clientului, în text de până la 4.096 de caractere. După aceea, ciorna rămâne în caseta de răspuns, dar <strong>Trimiteți</strong> este dezactivat până când clientul scrie din nou.",
-      "Fotografiile, mesajele vocale, videoclipurile și fișierele trimise de clienți sunt păstrate împreună cu mesajul. Răspunsurile sunt doar text.",
-      "Nessie nu trimite niciodată un răspuns de două ori. Dacă WhatsApp nu confirmă că răspunsul a ajuns, mesajul arată <strong>Livrare neconfirmată</strong>.",
-      "Agenții lucrează doar pe un număr WhatsApp conectat ca <strong>Echipă</strong>."
-    ]
-  },
-  "share": {
-    "title": "Partajați un canal cu echipa dvs.",
-    "text": [
-      "O adresă de e-mail personală, un număr de telefon mobil sau un număr WhatsApp poate deveni al echipei. Partajarea funcționează într-un singur sens: canalul nu mai poate deveni personal."
-    ],
-    "steps": [
-      "Deschideți canalul. Pentru o adresă de e-mail, deschideți meniul ei sub <strong>Căsuța de intrare</strong> › <strong>Conturi</strong> și alegeți <strong>Deschideți setările cutiei poștale</strong>, sau deschideți-l din <strong>Setările dvs.</strong> › <strong>Conturi conectate</strong>. Pentru un număr de telefon mobil sau WhatsApp, deschideți-l sub <strong>Căsuța de intrare</strong> › <strong>Conturi</strong>.",
-      "Apăsați <strong>Partajați cu</strong> și numele echipei dvs.",
-      "Citiți ce primește echipa: mesajele anterioare și viitoare, fișierele și contactele lor și dreptul de a răspunde. Notițele private, ciornele și aprobările anterioare rămân la dvs.",
-      "Apăsați din nou <strong>Partajați cu</strong> și numele echipei dvs. pentru a confirma. <strong>Anulați</strong> păstrează canalul personal."
-    ],
-    "after": [
-      "Pentru Gmail, Nessie vă poate cere mai întâi să apăsați <strong>Continuați cu Google</strong>, pentru a permite citirea și trimiterea e-mailului. Canalul echipei funcționează apoi prin conexiunea dvs. Google. Etichetele, conversațiile cu agenții, Drive și Calendarul rămân private.",
-      "Pentru orice altă adresă de e-mail, introduceți <strong>Parola pentru conexiunea echipei</strong> și apăsați <strong>Trimiteți e-mailurile de verificare</strong>. Nessie trimite un mesaj către adresă și unul de la ea. Când ambele au ajuns, apăsați <strong>Verificați livrarea</strong>, apoi <strong>Partajați cu</strong> și numele echipei dvs.",
-      "Partajarea unei cutii poștale oprește acțiunile dvs. private de primire a e-mailului din ea.",
-      "Partajarea unui număr de telefon mobil împarte mesajele lui cu expeditorii externi și răspunsurile asistentului dvs. către aceștia, inclusiv orele libere pe care le-a propus. Conversațiile dvs. proprii cu asistentul rămân private. De atunci, echipa plătește răspunsurile, deci sunt necesare credite prepaid și un agent al echipei care răspunde pe acel număr. Dacă lipsește ceva, dialogul vă cere să le configurați în <strong>Admin</strong> › <strong>Numere de telefon</strong>.",
-      "Dacă echipa dvs. are deja un canal pentru acea adresă de e-mail, dialogul oferă în schimb <strong>Deschideți canalul echipei</strong>, iar propria dvs. copie rămâne privată.",
-      "Dacă un răspuns este încă trimis, așteptați ca starea lui să se actualizeze, apoi partajați."
+      "<strong>Email.</strong> Într-o cutie poștală partajată, bifați <strong>Poștă primită</strong>. Dacă scrie <strong>Catching up</strong>, mai multe e-mailuri sunt puse în coadă. Folosiți <strong>Sync acum</strong> dacă este oferit. Pentru că monitorul <strong>Inbox necesită atenție</strong>, alegeți pe cineva cu acces curent la cutia poștală sub <strong>Citește e-mailurile primite ca </strong> sau cereți monitorului curent să se conecteze din nou. Dacă o conexiune Google partajată trebuie reconectată, cereți persoanei care a distribuit-o să reconectați contul Google. Pentru alte cutii poștale partajate, utilizați <strong>Deschideți setările cutiei poștale</strong> atunci când sunt oferite.",
+      "<strong>Facebook și Instagram.</strong> Verificați <strong>Mesaje primite</strong>. Utilizați <strong>Încercați din nou</strong> dacă furnizorul nu a putut fi contactat sau canalul necesită atenție. Dacă scrie <strong>Necesită reconectare</strong>, utilizați <strong>Reconnect</strong>. După ce scrie <strong>Primirea mesajelor</strong>, utilizați <strong>Importați conversații recente</strong> dacă trebuie să introduceți mesaje recente.",
+      "<strong>WhatsApp.</strong> Dacă configurarea a fost întreruptă, deschideți numărul și selectați <strong>Finish setup</strong>. Dacă un canal existent spune că <strong>Necesită reconectare</strong>, selectați <strong>Reconnect</strong> și alegeți același număr în Meta pentru a păstra istoricul canalului.",
+      "<strong>SMS.</strong> În <strong>Admin</strong> › <strong>Numere de telefon</strong>, deschideți numărul și verificați-i <strong>Detalii</strong>. Dacă configurarea mesajelor a fost întreruptă, utilizați <strong>Continuați configurarea</strong> atunci când vi se oferă. Dacă furnizorul nu a confirmat rezultatul, utilizați <strong>Check status</strong> înainte de a reîncerca. Dacă un text de echipă eșuează din lipsă de credit preplătit, adăugați credit echipei alocate înainte de a încerca din nou.",
+      "<strong>Chat pe site.</strong> Deschideți pagina de design a chat-ului și bifați <strong>Show pe site-ul dvs. web</strong> sub <strong>Puneți-l pe site-ul dvs. web</strong>. Dacă este activat și vizitatorii încă nu pot vedea chatul, utilizați <strong>Copy code</strong> pentru a verifica dacă site-ul are încorporarea acestui chat. Deschideți pagina publicată și trimiteți un mesaj de testare. Verificați dacă apare în <strong>Clients</strong> › <strong>Inbox</strong> sub contul respectivului chat."
     ]
   }
 }

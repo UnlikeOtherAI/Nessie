@@ -1,7 +1,7 @@
 {
   "needs": {
-    "heading": "开始之前你需要什么",
-    "intro": "本指南面向在其组织基础设施上部署 Nessie 平台的企业客户。若要让智能体在你自己的机器上工作，请改为<computers>安装 Nessie Computer</computers>，并将其连接到你的团队。企业部署需要以下服务。如需在我们的支持下搭建部署，请写信至 <email/>。",
+    "heading": "在企业基础设施上托管平台",
+    "intro": "企业客户可以在组织自己的基础设施上部署 Nessie 平台。如需部署帮助，请写信给 <email/>。要让代理在你的计算机上工作，请<computers>安装 Nessie Computer</computers>并将其连接到团队。",
     "items": [
       "<strong>带有 <code>pgvector</code> 的 PostgreSQL。</strong>这不是可选项，也无法替代——迁移会执行 <code>CREATE EXTENSION vector</code> 并创建 <code>vector(1024)</code> 列。生产环境运行的是 <code>pgvector/pgvector:pg17</code>。",
       "<strong>Node 22 和 pnpm。</strong><code>infrastructure/docker/</code> 中的每个 Dockerfile 都基于 <code>node:22-slim</code> 构建，并且代码仓库在根目录的 <code>package.json</code> 中固定了其包管理器版本（<code>pnpm@10.22.0</code>）。",
@@ -92,14 +92,15 @@
     "accounting": "Nessie 自身的支出核算——每个组织的令牌账本和预算闸门——不受你指向哪个端点的影响，无论是否配置了按调用签名的归因，其运行方式都完全相同。"
   },
   "signIn": {
-    "mobileLaunch": "在手机或平板电脑上打开 Nessie 时，应用启动期间会显示彩带插画。",
+    "mobileLaunch": "在手机或平板电脑上打开 Nessie 时，应用启动期间会显示彩带插画。 在 iPhone 上打开频道时，应用会自动恢复会话。如果需要重新登录，应用会打开登录界面。 所有标签页共用同一登录状态。在顶部选择团队，即可为整个应用切换团队。 在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",
     "heading": "登录",
-    "intro": "Nessie 通过 UnlikeOtherAI 对人员进行身份验证，UnlikeOtherAI 同时也管理组织和团队结构。管理后台登录页面只显示一个“登录 / 注册”按钮。 如果在手机上打开 Nessie 时系统提示你登录，请使用现有账户。",
+    "intro": "在手机或平板上，使用你在浏览器中使用 Nessie Cloud 时所用的同一个 UnlikeOtherAI 账户。",
     "flow": "该集成采用配置 JWT 流程，而非标准 OIDC：API 在 <code>GET /api/auth/sso/config</code> 提供已签名的 RS256 配置文档，并在 <code>GET /.well-known/jwks.json</code> 提供对应的 JWKS，两者都位于 API 主机上。设置它是一次性的操作流程：生成一个 RSA-2048 密钥对，并设置 <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code> 和 <code>UOA_CONTACT_EMAIL</code>；点击一次按钮，以发起集成请求；等待该请求获批，届时会向联系地址发送一个携带客户端密钥的一次性链接；然后设置 <code>UOA_CLIENT_SECRET</code> 并重新启动 API。每个域名下的 <code>kid</code> 必须唯一。",
     "iphoneDuo": "在 iPhone Duo 上，展开并转动手机，即可横屏或竖屏使用 Nessie。外屏始终保持竖屏。两个显示屏的侧边栏都会显示所有可用的功能入口。",
     "switchHeading": "切换团队",
     "switchSteps": "在 Nessie 中选择团队图标，然后从列表中选择一个团队。切换团队时，Nessie 会使用你当前的登录会话。如果该团队要求重新登录，Nessie 会打开登录页面。当前团队旁会显示勾号。",
-    "switchRecovery": "请等待进度条消失后再登录或重试。如果出现连接错误，请稍等片刻后重试打开团队。仅在 Nessie 提示时重新登录。如果团队不可用，请联系组织管理员检查你的访问权限。"
+    "switchRecovery": "请等待进度条消失后再登录或重试。如果出现连接错误，请稍等片刻后重试打开团队。仅在 Nessie 提示时重新登录。如果团队不可用，请联系组织管理员检查你的访问权限。",
+    "enterpriseHeading": "配置 UnlikeOtherAI 单点登录"
   },
   "domain": {
     "heading": "置于域名之后，并启用 TLS",
@@ -124,7 +125,7 @@
   "upgrading": {
     "heading": "升级",
     "steps": "升级即针对现有数据库执行 <code>prisma migrate deploy</code>，然后执行种子数据，再执行 <code>reconcile</code>。与首次部署相同的三条命令。",
-    "appUpdate": "在 Nessie 应用中，打开头像菜单 → 更新，即可重新打开可用更新，即使之前选择了“暂不更新”。",
+    "appUpdate": "在 Nessie 应用中，打开头像菜单 → 更新，即可重新打开可用更新，即使之前选择了“暂不更新”。更新后，您仍会保持登录同一账户的状态。",
     "tested": "该路径针对现有部署实际采用的路线进行测试，而非针对全新数据库：CI 会恢复一份落后于最新迁移二十个版本的快照，将其迁移到当前最新版本，验证模式，并对核心表运行冒烟检查。在该滚动窗口内的任何发布版本，都是经过验证的升级来源。迁移文件夹一经提交即不可变更，且若某个迁移被重命名、重新编号、删除或修改，lint 步骤会使构建失败——因为这四种操作都会破坏已记录旧记录的数据库上的 <code>migrate deploy</code>。",
     "parked": "<strong>一个迁移失败会使其后的每次部署都被搁置。</strong><code>migrate deploy</code> 会在第一个失败处停止，并以 <code>P3009</code> 拒绝之后的所有迁移，因此安装会停留在旧版本，直到有人手动将其清除。该项目自身的生产环境曾因此在一天内拒绝了每次部署。清除某个迁移，意味着要确认该失败的迁移确实已回滚——它所创建的任何对象都不应存在，它所修改的任何内容也应仍保持其原始形态——然后才能将其标记为已回滚。部分应用的迁移不属于候选范围。",
     "backupGap": "代码仓库中没有记录自托管 Compose 部署的备份与恢复方法，因此本页不提供相关操作流程。"
@@ -136,5 +137,25 @@
     "cloud": "对于托管云，代码仓库在 <code>infrastructure/terraform/</code> 中包含一个面向 Google Cloud 的 Terraform 目录树：API 作为 Cloud Run 服务运行，并保证至少有一个实例——它持有一个持久的 Postgres <code>LISTEN</code> 客户端并运行维护扫描，因此将其缩容至零会停止实时推送；Worker 作为 Cloud Run 工作池运行，因为它不绑定任何端口，若使用服务，它将永远无法就绪；另有一个在每次发布前把关的迁移任务，以及 PostgreSQL 17 版本的 Cloud SQL，以及通过兼容 S3 的后端访问的 GCS 存储桶。",
     "unwalked": "<strong>该路径仅有编写，未经实际验证。</strong>代码仓库对此直言不讳，本页也同样如此：并不存在用于它的 Google Cloud 项目，代码树中的任何内容都未针对真实项目进行规划或应用；对 GCS 的分块上传路径未在真实存储桶上测试；工作池资源类型未经验证；而其中的可信代理跳数只是一个占位值，有待测量，而非已测得的结果。管理后台和公开网站在此完全未建模。请将其视为需要你自行验证的起点，而非受支持的部署方式。",
     "dataPage": "部署的数据存放在哪里、软件保存了什么、又刻意不保存什么，另有一页说明：<eu>欧盟制造，以及你的数据存放位置</eu>。"
+  },
+  "hosted": {
+    "title": "开始使用 Nessie Cloud",
+    "text": [
+      "在浏览器中使用 Nessie Cloud。如果有人邀请你加入现有团队，请先从邀请开始。"
+    ],
+    "steps": [
+      "在 Nessie 网站选择 <signIn><strong>Sign in</strong></signIn>，或打开邀请。",
+      "通过 UnlikeOtherAI 登录。如果你是受邀者，请使用与邀请匹配的账户。",
+      "打开你要工作的团队。使用团队图标检查当前选择的团队。"
+    ],
+    "after": [
+      "要在 Nessie 中创建独立组织，请打开团队菜单并选择 <strong>Add a team or a family</strong>。选择 <strong>New organisation</strong>，填写详细信息并选择 <strong>Create organisation</strong>。<people>People guide</people> 说明如何邀请队友。"
+    ]
+  },
+  "hostedRecovery": {
+    "title": "找到受邀加入的团队",
+    "text": [
+      "如果登录后看不到团队，请确认使用了受邀账户，并再次打开原始邀请。如果仍无法进入，请让邀请者检查地址和你的团队访问权限。"
+    ]
   }
 }

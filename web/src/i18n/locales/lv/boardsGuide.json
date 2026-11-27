@@ -65,7 +65,8 @@
       "<strong>Dzēst visus uzdevumus</strong> dzēš dēli un visus tā uzdevumus, ieskaitot komentārus, pēc otrā apstiprinājuma. Problēmas GitHub, Jira, Linear vai Trello netiek aiztiktas."
     ],
     "after": [
-      "Projektā vienmēr paliek vismaz viens dēlis. Kad dzēšat noklusējuma dēli, jūs tajā pašā laikā izvēlaties jauno noklusējumu."
+      "Visas trīs izvēles attiecas uz visu dēli, tostarp arhivētām biļetēm un biļetēm, ko paslēpis filtrs. Projektā ir vismaz viens aktīvs dēlis. Arhivējot vai dzēšot noklusējuma dēli, izvēlieties aizstājēju. Ja noklusējuma dēli noņemat, pārvietojot tā biļetes, galamērķis kļūst par noklusējuma dēli.",
+      "Lai vēlāk pārvietotu darbu no arhivēta dēļa, dodieties uz projekta <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> un atveriet tā iestatījumus. Pārvietotie avoti paliek apturēti."
     ]
   },
   "views": {

@@ -7,18 +7,18 @@
     ]
   },
   "kinds": {
-    "title": "Dua hal yang berbeda",
+    "title": "Tempat model berjalan",
     "text": [
-      "Keduanya tampak mirip dalam daftar model, tetapi tidak sama, dan perbedaannya penting untuk menentukan ke mana data Anda pergi."
+      "Pilih koneksi berdasarkan tempat Anda ingin model memproses permintaan."
     ],
     "terms": [
       {
         "term": "Paket AI Anda sendiri: Codex atau Claude Code",
-        "meaning": "Codex atau Claude Code terpasang dan sudah masuk di komputer Anda. Nessie Computer menyerahkan setiap permintaan kepadanya, dan program itu mengirimkannya ke OpenAI atau Anthropic di bawah paket Anda sendiri. Model berjalan di cloud mereka, bukan di komputer Anda. Nessie tidak menambahkan biaya dan tidak menggunakan kredit tim untuknya."
+        "meaning": "Instal dan login ke Codex atau Claude Code di komputer Anda. Nessie Computer menyerahkan permintaan ke program tersebut, yang mengirimkannya ke OpenAI atau Anthropic untuk diproses sesuai paket Anda."
       },
       {
         "term": "Model yang Anda host: Ollama atau server model lain",
-        "meaning": "Bobot model berjalan di perangkat keras yang Anda kendalikan: Ollama, atau server apa pun yang menjawab API obrolan OpenAI, seperti llama.cpp, LM Studio, vLLM, atau Strata. Ia dapat berada di komputer itu sendiri atau di mesin lain di jaringan lokal Anda. Permintaan berjalan dari Nessie Computer ke server itu dan tidak ke tempat lain."
+        "meaning": "Jalankan Ollama atau server model yang kompatibel dengan OpenAI seperti llama.cpp, LM Studio, vLLM, atau Strata di perangkat keras Anda. Nessie Computer mengirim permintaan langsung ke server tersebut, di mesin yang sama atau jaringan lokal Anda."
       }
     ],
     "after": [
@@ -29,7 +29,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Admin</strong> › <strong>Model AI</strong> › <strong>AI di komputer milik orang</strong>: apakah orang boleh menggunakan AI di komputer mereka sama sekali. Hanya pemilik dan admin organisasi.",
-      "Nessie Computer di komputer, tim di bagian atas, lalu tab <strong>AI</strong>: Claude Code dan Codex di bawah <strong>Di komputer ini</strong>, dan <strong>Server model</strong>.",
+      "Di Mac dan Windows, buka Nessie Computer, pilih tim di bagian atas, lalu buka tab <strong>AI</strong>. Temukan Claude Code dan Codex di bawah <strong>Di komputer ini</strong>, serta server di bawah <strong>Server model</strong>.",
       "Tab <strong>Pengaturan</strong> agen › <strong>Model</strong>, di bawah <strong>Komputer Anda</strong>: tempat Anda memilihnya.",
       "<strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Penyedia inferensi AI</strong>: model lokal setiap komputer, dengan <strong>Jeda model lokal</strong> dan <strong>Putuskan model lokal</strong>."
     ]
@@ -39,7 +39,7 @@
     "items": [
       "Nessie Computer terpasang di komputer dan ditambahkan ke tim tempat Anda bekerja. Lihat <setup>Siapkan Nessie Computer</setup>.",
       "Untuk paket: Codex atau Claude Code terpasang dan sudah masuk di komputer itu.",
-      "Untuk model yang di-host: Ollama atau server model lain sedang berjalan, dengan model yang Anda inginkan sudah dimuat. Nessie tidak pernah mengunduh atau memulai model untuk Anda.",
+      "Untuk model di perangkat keras Anda, mulai Ollama atau server model lalu muat model yang diinginkan sebelum menambahkan alamatnya.",
       "Agen yang Anda miliki. Hanya pemilik komputer yang dapat memilih AI untuk agen miliknya sendiri."
     ]
   },
@@ -90,7 +90,8 @@
     ],
     "after": [
       "<strong>Periksa koneksi</strong> meminta setiap server lagi. <strong>Kelola</strong> pada sebuah server mengubah nama, alamat, atau kuncinya, atau menghapusnya.",
-      "Nessie menggunakan model yang dikatakan server itu dimilikinya, dengan ukuran konteks dan dukungan gambar yang dilaporkannya. Alamatnya sebaiknya merupakan server model sungguhan di perangkat keras Anda, bukan relay ke layanan cloud; Nessie tidak dapat membedakannya."
+      "Nessie menggunakan model yang dikatakan server itu dimilikinya, dengan ukuran konteks dan dukungan gambar yang dilaporkannya. Alamatnya sebaiknya merupakan server model sungguhan di perangkat keras Anda, bukan relay ke layanan cloud; Nessie tidak dapat membedakannya.",
+      "Jika <strong>Periksa koneksi</strong> masih menampilkan <strong>Offline</strong>, buka server model lalu pastikan alamat dan portnya cocok. Untuk server di komputer lain, periksa alamat dari mesin yang menjalankan Nessie Computer."
     ],
     "figure": {
       "alt": "Tab AI Nessie Computer, dengan formulir Server model terbuka: Nama, Alamat server, Tempat berjalan diatur ke Di komputer ini, dan kunci API opsional.",
@@ -187,12 +188,12 @@
   "chatgpt": {
     "title": "Hubungkan paket ChatGPT",
     "text": [
-      "Nessie Computer dapat masuk ke akun ChatGPT milik Anda dan menggunakan paketnya untuk agen Anda sendiri. Proses masuk dan permintaan ke OpenAI tetap berada di komputer Anda. Server Nessie menjadwalkan pekerjaan dan menerima balasan melalui koneksi komputer."
+      "Jika Nessie Computer yang terinstal menawarkan <strong>Tambah paket ChatGPT</strong>, Anda dapat menghubungkan akun ChatGPT milik Anda untuk agen Anda sendiri. Login dan permintaan OpenAI tetap berada di komputer Anda. Nessie ter-host menjadwalkan pekerjaan dan menerima balasan."
     ],
     "steps": [
       "Buka Nessie Computer, pilih tim, lalu buka tab <strong>AI</strong>.",
       "Pilih <strong>Tambahkan paket ChatGPT</strong>. Beri koneksi itu nama yang Anda kenali, misalnya “ChatGPT OR Main” atau “Akun kerja”.",
-      "Pilih <strong>Masuk dengan ChatGPT</strong>. Nessie Computer hingga versi 1.0.40 pertama-tama meminta Anda mengonfirmasi catatan tentang terminal dan alat pengodean. Versi yang lebih baru tidak memintanya: paket dan alat-alat itu berfungsi secara bersamaan.",
+      "Pilih <strong>Masuk dengan ChatGPT</strong> lalu ikuti konfirmasi yang ditampilkan oleh versi terinstal Anda.",
       "Peramban Anda membuka halaman masuk OpenAI. Pilih akun dengan paket yang ingin Anda gunakan, lalu selesaikan proses masuk.",
       "Kembali ke Nessie Computer. Saat paket menampilkan <strong>Sudah masuk</strong>, buka <strong>Pengaturan Anda</strong> › <strong>Akun terhubung</strong> › <strong>Paket AI</strong> di Nessie.",
       "Temukan koneksi ChatGPT yang sudah Anda beri nama dan pilih <strong>Model</strong>-nya. Daftar ini berasal dari akun yang masuk di komputer Anda; misalnya, Sol, Terra, atau Luna hanya muncul jika akun itu menawarkannya."
@@ -208,36 +209,50 @@
   "dictation": {
     "title": "Dikte bahasa Inggris lokal",
     "text": [
-      "Di aplikasi native Nessie, buka Admin → Model AI → Suara dan audio, lalu unduh model bahasa Inggris gratis. Aplikasi menampilkan ukuran unduhan. Ucapan diproses di perangkat Anda tanpa biaya penggunaan.",
-      "Ketuk mikrofon untuk mendikte. Unduhan terus berjalan setelah jendela ditutup selama Nessie masih terbuka. Di Mac dan Windows, aplikasi lain di komputer dapat memakai dikte lokal tanpa pengaturan: aplikasi membaca alamat dan kunci akses dari file yang hanya dapat dibuka oleh akun Anda. Matikan berbagi atau buat kunci baru di Aplikasi lain pada Suara dan audio.",
-      "Buka dikte dan riwayat untuk merekam atau menyalin teks tersimpan. Di ponsel, ikuti pengaturan papan ketik. Di perangkat Apple, riwayat disinkronkan melalui iCloud jika tersedia; aplikasi menampilkan statusnya. Penghapusan juga disinkronkan. Audio tidak pernah disinkronkan.",
-      "Di Mac dan Windows, buka menu pengguna di kiri bawah → Nessie Dictation. Di Mac, Anda juga dapat memilih Nessie → Tools → Dictation di bar menu. Aplikasi mandiri Nessie Dictation juga dapat digunakan tanpa akun. Di komputer, buka jendela dikte dari Suara dan audio. Telusuri riwayat dan klik transkrip untuk menyalinnya. Buka pengaturan di bilah samping untuk mengubah pintasan, penyimpanan riwayat, atau berbagi dengan aplikasi lain.",
-      "Saat pertama kali digunakan di komputer, pilih aktifkan di semua aplikasi untuk pintasan global, atau hanya di Nessie. Ubah pilihan di Dikte → Pengaturan → Umum → Gunakan dikte di semua aplikasi. Di Mac, buka pengaturan aksesibilitas untuk mengizinkan pengetikan di aplikasi lain. Mengaktifkannya tidak menyalakan mikrofon; izin diminta saat merekam. Pilihan ini hanya untuk dikte bawaan Nessie. Nessie Dictation mandiri selalu berfungsi di semua aplikasi tanpa sakelar. Untuk menyimpan pintasan tanpa huruf, pilih Ubah, tekan Alt+Shift di Windows atau Option+Shift di Mac, lalu lepaskan kedua tombol.",
-      "Untuk mengetik di komputer dari ponsel, buka Pengaturan → Ponsel di jendela dikte lalu aktifkan Ponsel sebagai keyboard. Pilih Tampilkan kode pemasangan dan pindai dengan Nessie Dictation di ponsel pada jaringan yang sama, atau masukkan kode enam digit dan pastikan ponsel menampilkan sidik jari yang sama. Setiap kode berlaku sekali, selama dua menit. Teks yang Anda ketik di ponsel muncul di aplikasi yang sedang Anda pakai; di Mac, izinkan aplikasi terlebih dahulu di Aksesibilitas. Anda juga dapat menghapus ponsel di sana.",
-      "Di iOS, tambahkan Nessie Dictation di Pengaturan → Umum → Papan Ketik → Papan Ketik dan izinkan akses penuh untuk transfer teks lokal. Rekam di Nessie, kembali dan ketuk teks dalam dua menit, meskipun riwayat nonaktif. Tidak ada yang disalin otomatis. Mengetik tetap berfungsi tanpa akses penuh; kolom kata sandi memakai papan ketik Apple.",
-      "Untuk mendikte tanpa membuka Nessie setiap kali, aktifkan mikrofon papan ketik selama lima menit di pengaturan papan ketik, lalu kembali ke kolom teks. Rekam, selesaikan, dan batalkan dari papan ketik. Matikan mikrofon dari salah satu layar. Audio di antara dikte langsung dibuang; batas waktu, interupsi, dan penguncian layar menghentikan mikrofon.",
-      "Jika koneksi terputus atau aplikasi ditutup, unduhan model dilanjutkan dari titik terakhirnya saat Nessie dibuka lagi. File yang sudah selesai diperiksa sebelum digunakan.",
-      "Di Android, aktifkan Nessie Dictation di setelan keyboard ponsel dan beralihlah ke keyboard itu di kolom teks mana pun. Ketuk Diktekan, bicaralah, lalu ketuk Hentikan dan sisipkan: ucapan Anda ditranskripsi di ponsel dan teksnya langsung masuk ke kolom tanpa membuka Nessie. Setiap dikte juga muncul di riwayat aplikasi, kecuali riwayat dinonaktifkan. Jika keyboard menampilkan Izinkan mikrofon atau Siapkan dikte, ketuk untuk menyelesaikannya di aplikasi. Kolom kata sandi tidak menampilkan dikte maupun teks tersimpan."
+      "Di aplikasi Nessie asli, buka <strong>Admin</strong> › <strong>Model AI</strong> › <strong>Suara dan audio</strong>. Jika <strong>Dikte bahasa Inggris lokal</strong> tersedia di perangkat Anda, unduh modelnya dan izinkan akses mikrofon saat pertama kali merekam. Gunakan mikrofon dalam percakapan untuk mendikte lalu tinjau teks sebelum mengirim.",
+      "Pada build Mac dan Windows dengan <strong>Nessie Dictation</strong> di menu avatar, pilih untuk membuka jendela dikte. Di Mac Anda juga dapat membuka <strong>Nessie</strong> › <strong>Alat</strong> lalu mencari <strong>Dikte</strong>. Gunakan aplikasi asli untuk menyiapkan dikte lokal dari browser.",
+      "Pengenalan berjalan di perangkat Anda. Pengunduhan berlanjut saat aplikasi terbuka dan dilanjutkan saat Anda membukanya kembali. Aplikasi memeriksa file sebelum menyediakan model."
     ]
   },
   "article": {
-    "caption": "Rekaman bahasa Inggris menjadi draf yang dapat diedit. Ini hanya ilustrasi; halaman ini tidak menggunakan mikrofon Anda.",
-    "limits": "Diktekan dalam bahasa Inggris selama yang Anda perlukan, hingga satu jam sekali rekam. Diperlukan perangkat 64-bit dengan memori minimal 8 GB dan penyimpanan kosong 2 GB. Rekaman tetap di perangkat Anda. Saat teks dikirim, aturan percakapan yang biasa berlaku.",
+    "caption": "Rekaman berbahasa Inggris menjadi draf yang dapat diedit.",
+    "limits": "Periksa ukuran unduhan dan persyaratan perangkat di aplikasi. Apa yang Anda kirim mengikuti aturan akses percakapan yang biasa.",
     "guide": "Siapkan dikte lokal",
     "cta": "Unduh Nessie"
   },
   "phoneKeyboard": {
-    "title": "Keyboard untuk komputer",
+    "title": "Dikte ke bidang teks di ponsel Anda",
     "text": [
-      "Di Android, buka Nessie Dictation → Computer keyboard. Mulai keyboard, buat perangkat terlihat, lalu setujui penyandingan di pengaturan Bluetooth komputer. Pilih komputer tersebut di sini. Diktekan pratinjau, periksa, lalu pilih Type on computer.",
-      "Gunakan tata letak AS standar dengan Caps Lock nonaktif. Hanya ASCII yang dapat dicetak yang didukung; aksen, emoji, dan baris baru ditolak. Cancel menghentikan pengiriman; Disconnect atau keluar dari aplikasi mengakhiri koneksi. Periksa teks parsial sebelum mencoba lagi. Pengetikan fisik pada PC dan Mac belum diverifikasi.",
-      "iPhone tidak bisa menjadi keyboard Bluetooth, jadi iPhone mengetik melalui Wi‑Fi. Di komputer, buka aplikasi dikte Nessie dan mulai memasangkan ponsel. Di iPhone, buka Computer keyboard lalu pilih Scan pairing code atau Enter code by hand: pilih komputer, pastikan sidik jarinya cocok, lalu ketik kode 6 digitnya. Tahan tombol besar untuk berbicara, atau ketuk untuk mulai dan ketuk lagi untuk selesai; teks langsung masuk ke aplikasi yang sedang di depan pada komputer. Forget computer menghapus pemasangan."
+      "Jika aplikasi Nessie yang terinstal menawarkan <strong>Penyiapan keyboard</strong> di Dikte, unduh model dan izinkan akses mikrofon di Nessie terlebih dahulu. Buka <strong>Penyiapan keyboard</strong> untuk mengaktifkan keyboard.",
+      "Di Android, aktifkan <strong>Nessie Dictation</strong> di pengaturan keyboard ponsel lalu pilih di bidang teks. Ketuk <strong>Dikte</strong>, bicara, lalu ketuk <strong>Hentikan dan sisipkan</strong>. Jika melihat <strong>Izinkan mikrofon</strong> atau <strong>Siapkan dikte</strong>, buka untuk menyelesaikan penyiapan di Nessie.",
+      "Di iPhone, tambahkan <strong>Nessie Dictation</strong> melalui <strong>Pengaturan</strong> › <strong>Umum</strong> › <strong>Keyboard</strong> › <strong>Keyboard</strong> lalu aktifkan <strong>Izinkan Akses Penuh</strong> untuk dikte. Pilih dengan tombol globe di bidang teks biasa. Pilih <strong>Dikte di Nessie</strong>, rekam di Nessie, lalu kembali dan ketuk transkrip dalam dua menit untuk menyisipkannya."
     ]
   },
+  "dictationAppearance": "Di Windows dan Mac, pilih tema di Pengaturan Anda → Tampilan → Warna. Jendela dikte dan bilah rekaman langsung berubah meskipun sedang terbuka. Dikte yang dibuka dari Nessie di iOS atau Android juga menggunakan tema yang sama.",
   "dictationLibrary": {
-    "title": "Catatan, kamus, dan model",
+    "title": "Catatan, Kamus, dan model",
+    "items": [
+      "Di Mac atau Windows, buka <strong>Catatan</strong> › <strong>Catatan baru</strong> untuk mentranskripsikan apa yang didengar mikrofon. Pilih <strong>Hentikan dan simpan</strong>, lalu ganti nama atau salin catatan. Catatan tetap berada di komputer ini.",
+      "Buka <strong>Kamus</strong> lalu pilih <strong>Tambah kata</strong>. Masukkan ejaan pilihan Anda dan, jika perlu, ejaan yang biasanya dihasilkan dikte. Dikte dan Catatan menggunakan penggantian tersebut di perangkat ini.",
+      "Di bawah <strong>Pengaturan</strong> › <strong>Model</strong>, pilih <strong>Bahasa Anda</strong> lalu bandingkan nilai model. Tanda strip berarti tidak ada pengukuran. Pilih <strong>Unduh</strong> untuk model yang kompatibel, lalu <strong>Gunakan</strong>. Ponsel menggunakan model bahasa Inggris."
+    ],
     "text": [
-      "Di komputer, Notes menyimpan transkrip mikrofon: hentikan perekaman, lalu ubah nama atau salin catatan. Catatan tetap di perangkat ini. Dictionary mengganti ejaan yang ditambahkan dengan kata pilihan Anda. Di Settings → Models, pilih bahasa, bandingkan nilai hasil pengukuran, unduh model yang kompatibel, lalu pilih Use. Tanda pisah berarti belum ada pengukuran. Katalog diperbarui otomatis. Ponsel saat ini menyediakan model bahasa Inggris."
+      "Buka jendela dikte di Mac atau Windows. Gunakan alat-alat ini saat muncul di sidebar atau di bawah <strong>Pengaturan</strong>."
+    ]
+  },
+  "desktopDictation": {
+    "title": "Gunakan dikte di aplikasi desktop lain",
+    "steps": [
+      "Saat pertama kali digunakan, pilih <strong>Aktifkan di aplikasi apa pun</strong> untuk pintasan global atau <strong>Hanya di Nessie</strong>. Ubah nanti di jendela dikte melalui <strong>Pengaturan</strong> › <strong>Umum</strong> › <strong>Gunakan dikte di aplikasi apa pun</strong>.",
+      "Di Mac, pilih <strong>Buka pengaturan Aksesibilitas</strong> lalu izinkan Nessie mengetik di aplikasi lain. Jika perekaman gagal, periksa akses mikrofon di pengaturan sistem.",
+      "Letakkan kursor di aplikasi yang ingin Anda ketikkan lalu gunakan pintasan yang ditampilkan di pengaturan Dikte. Untuk menetapkan pintasan yang hanya berupa pengubah, pilih <strong>Ubah</strong>, tekan Alt+Shift di Windows atau Option+Shift di Mac, lalu lepaskan kedua tombol."
+    ],
+    "after": [
+      "Gunakan <strong>Riwayat</strong> untuk menemukan dan menyalin transkrip. Untuk mengubah lama penyimpanannya, buka <strong>Pengaturan</strong>. Pada build Apple yang didukung, layar riwayat menunjukkan apakah teks disinkronkan melalui iCloud. Penghapusan juga disinkronkan. Audio tetap di perangkat.",
+      "Di Mac dan Windows, aplikasi lokal yang kompatibel dapat menggunakan layanan dikte. Di <strong>Suara dan audio</strong> › <strong>Aplikasi lain</strong>, matikan akses atau buat kunci baru."
+    ],
+    "text": [
+      "Saat melihat <strong>Aktifkan di aplikasi apa pun</strong> di Mac atau Windows, Anda dapat menyiapkan dikte dalam aplikasi di posisi kursor Anda."
     ]
   }
 }

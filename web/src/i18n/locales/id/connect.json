@@ -2,8 +2,8 @@
   "address": {
     "heading": "Alamatnya",
     "intro": "Setiap aplikasi AI terhubung ke Nessie di satu alamat:",
-    "summary": "Hanya itu yang dibutuhkan semuanya. Masuk, mendaftarkan aplikasi, dan memilih apa yang boleh dilakukannya, semuanya terjadi di Nessie, pada layar yang menyebutkan nama aplikasi dan ke mana Anda akan dikembalikan. Anda tidak pernah menyalin kunci atau token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> adalah server yang sama pada alamat API-nya, yang ditampilkan Nessie di bawah Pengaturan › Keamanan; keduanya berfungsi. Menjalankan Nessie sendiri? Gunakan alamat API Anda sendiri dengan <code>/mcp</code> di ujungnya."
+    "summary": "Untuk aplikasi AI yang mendukung MCP jarak jauh dengan OAuth, salin alamat ini. Nessie membuka layar login dan persetujuan yang menunjukkan aplikasi dan tujuan Anda akan kembali.",
+    "apiAddress": "Anda juga dapat menggunakan <code>{{apiEndpoint}}</code>. Untuk deployment enterprise, salin alamat server di <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>."
   },
   "chatgpt": {
     "steps": [
@@ -11,17 +11,17 @@
       "Beri nama <strong>Nessie</strong>, dan di bawah <strong>Koneksi</strong> masukkan <code>{{endpoint}}</code>.",
       "Pilih OAuth untuk autentikasi. ChatGPT mendaftarkan dirinya sendiri ke Nessie; tidak ada yang perlu diisi lagi.",
       "Konfirmasi peringatan tentang server kustom, lalu pilih <strong>Buat sebagai plugin</strong>.",
-      "ChatGPT membuka Nessie. Masuk jika diminta, pilih apa yang boleh dilakukannya, lalu tekan <strong>Izinkan</strong>."
+      "Instal Nessie dari plugin Anda lalu pilih dalam percakapan dengan mengetik <code>@</code>. Saat ChatGPT membuka Nessie, login jika diminta, tinjau apa yang boleh dilakukannya, lalu pilih <strong>Izinkan</strong>."
     ],
     "plans": "Apakah Anda dapat menambahkan server kustom bergantung pada paket ChatGPT Anda dan, di ruang kerja perusahaan, pada apa yang diizinkan admin-nya. OpenAI kadang memindahkan kontrol ini; jika tampilan Anda berbeda, ikuti <openai>langkah terbaru dari OpenAI</openai> dengan alamat di atas."
   },
   "claude": {
-    "intro": "Di claude.ai, aplikasi desktop, atau aplikasi seluler:",
+    "intro": "Di Claude di web atau di Claude Desktop:",
     "steps": [
-      "Buka <strong>Kustomisasi › Konektor</strong> dan pilih <strong>Tambahkan konektor kustom</strong>.",
-      "Masukkan <code>{{endpoint}}</code> sebagai URL server. Biarkan ID dan rahasia klien OAuth kosong.",
-      "Jika Claude bertanya bagaimana ia harus mengidentifikasi dirinya, pilih <strong>Daftar otomatis</strong>.",
-      "Pilih <strong>Hubungkan</strong>. Claude membuka Nessie, tempat Anda memilih apa yang boleh dilakukannya lalu menekan <strong>Izinkan</strong>."
+      "Di bawah <strong>Sesuaikan › Konektor</strong>, pilih <strong>Tambah</strong> lalu pilih opsi konektor web khusus.",
+      "Beri nama konektor <strong>Nessie</strong>, masukkan <code>{{endpoint}}</code> sebagai URL, lalu pilih <strong>Lanjutkan</strong>.",
+      "Tinjau pengaturan yang terdeteksi. Pilih <strong>Login sekarang</strong> dan <strong>Daftarkan otomatis</strong> untuk klien OAuth.",
+      "Selesaikan penambahan konektor. Saat Claude membuka Nessie, tinjau akses lalu pilih <strong>Izinkan</strong>."
     ],
     "teamPlans": "Pada paket Team atau Enterprise, Pemilik menambahkan konektor sekali, di bawah <strong>Pengaturan organisasi › Konektor</strong>, dan setiap orang kemudian menghubungkannya dengan akun Nessie mereka sendiri. Panduan Anthropic: <anthropic>Tambahkan konektor yang tidak ada di direktori</anthropic>."
   },
@@ -34,10 +34,10 @@
   },
   "decide": {
     "heading": "Apa yang Anda putuskan saat menghubungkan",
-    "intro": "Aplikasi bekerja di Nessie sebagai Anda, dan hanya menjangkau apa yang dapat Anda jangkau. Pada layar persetujuan, Anda memilih:",
+    "intro": "Di <strong>Hubungkan program</strong>, periksa akun, tim, dan alamat kembali. Lanjutkan hanya jika Anda baru saja memulai koneksi di aplikasi tersebut.",
     "items": [
       "<strong>Apa yang boleh dilakukannya.</strong> Membaca dan mengubah papan, membaca dokumen dan menuliskannya sebagai draf, membaca Klien, bekerja di Klien, mengirim pesan kepada pelanggan, mengoperasikan situs web tim Anda, membaca agen Anda, serta membuat dan mengubah agen. Mengirim pesan kepada pelanggan, mengoperasikan situs web, serta membuat dan mengubah agen dimatikan kecuali Anda mengaktifkannya. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap dokumen.",
-      "<strong>Tim mana.</strong> Tim tempat Anda berada, dan tim lain dalam organisasi Anda yang Anda centang. Aplikasi bekerja di satu tim pada satu waktu dan tidak pernah memindahkan apa pun di antara mereka."
+      "<strong>Tim mana.</strong> Untuk koneksi yang menawarkan pilihan, mulai dengan tim saat ini atau pilih <strong>Semua tim saya</strong>. Ini mencakup tim yang Anda ikuti nanti. Aplikasi bekerja dalam satu tim pada satu waktu dan aturan setiap tim berlaku."
     ],
     "lifetime": "Koneksi berlaku sampai Anda mencabutnya, atau sampai aplikasi tidak menggunakannya selama 90 hari. Setiap kali aplikasi menggunakannya, hitungan 90 hari dimulai lagi."
   },
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tiket:</strong> mencari proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, serta mengelola label, jenis tiket, dan daftar periksa.",
       "<strong>Dokumen:</strong> membaca ruang pengetahuan Anda, membuat draf dan mengedit dokumen serta spreadsheet, dan meminta Anda menerbitkan salah satunya.",
-      "<strong>Klien:</strong> semua yang dapat Anda lakukan di Clients: kotak masuk pelanggan melalui email, SMS, Facebook, Instagram, dan obrolan situs web; Outbox; kontak dan catatan pelanggan; komunikasi dengan pelanggan; buletin; formulir; saluran; nomor telepon; dan tanda tangan email perusahaan. Beberapa langkah selalu dilakukan sendiri: masuk di halaman penyedia, mengetik kata sandi, membayar, membagikan dokumen secara publik, dan menjawab kartu persetujuan."
+      "<strong>Klien:</strong> membaca percakapan pelanggan dan kontak yang diizinkan, mengelola percakapan dan daftar, serta menyiapkan newsletter atau penjangkauan. Balasan pelanggan dan pengiriman penjangkauan memerlukan <strong>Pesan pelanggan</strong>. Pengiriman newsletter tetap dilakukan oleh seseorang."
     ],
     "phoneVerification": "Untuk memverifikasi nomor telepon Anda, buka tautan dari aplikasi dan masukkan kode SMS di Nessie.",
     "start": "Mulailah percakapan dengan sesuatu seperti “daftar proyek Nessie saya”."
@@ -56,7 +56,7 @@
     "intro": "Aplikasi dapat mencari dan membaca kotak surat yang telah Anda hubungkan ke Nessie, untuk menjawab pertanyaan seperti “Kotak masuk mana yang menerima penawaran harga yang direvisi?”. Buka <strong>Klien › Kotak surat</strong> lalu pilih <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikasi tidak membaca email apa pun sampai Anda mengizinkannya:",
     "items": [
       "<strong>Anda mencentang setiap kotak surat.</strong> Di layar persetujuan, centang <strong>Baca kotak surat terpilih</strong>, lalu setiap kotak surat yang boleh dibaca aplikasi. Anda melihat alamat masing-masing dan apakah itu milik Anda atau dibagikan dengan tim. Awalnya tidak ada yang dicentang, dan setiap tim tambahan mendapat pilihannya sendiri.",
-      "<strong>Tidak ada yang ditambahkan kemudian.</strong> Kotak surat yang Anda hubungkan sesudahnya tidak pernah disertakan. Untuk mengubah daftar, cabut aplikasi di <strong>Pengaturan › Keamanan › Nessie MCP</strong> lalu hubungkan lagi.",
+      "<strong>Ubah daftar kotak surat.</strong> Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>, cabut program, lalu hubungkan lagi dengan pilihan baru. Kotak surat yang baru terhubung dibiarkan tidak dicentang.",
       "<strong>Hanya membaca.</strong> Aplikasi dapat mencari di kotak surat terpilih tanpa bertanya setiap kali. Aplikasi tidak dapat mengirim, menghapus, atau menandai email sebagai sudah dibaca.",
       "<strong>Saluran email Klien terpisah.</strong> Aplikasi membaca percakapan saluran dengan izin <strong>Baca Klien</strong>, dan hanya yang telah diterima Klien."
     ],
@@ -64,7 +64,7 @@
   },
   "manage": {
     "heading": "Melihat dan memutus koneksi yang Anda hubungkan",
-    "body": "Setiap aplikasi yang terhubung tercantum di Nessie di bawah <strong>Pengaturan › Keamanan › Nessie MCP</strong>, beserta apa yang boleh dilakukannya, tim mana yang dijangkaunya, dan kapan terakhir digunakan. Cabut akan langsung mengakhirinya. Pemilik organisasi melihat setiap koneksi dalam organisasi, dan dapat mematikan penghubungan sama sekali, di bawah <strong>Admin › Keamanan › Nessie MCP</strong>. Kunci akses ada di tab pertama Keamanan."
+    "body": "Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong> lalu pilih program untuk meninjau izin dan timnya. Pilih <strong>Cabut</strong> untuk mengakhiri akses. Pemilik dan admin organisasi dapat mengelola koneksi organisasi di <strong>Admin › Keamanan › Nessie MCP</strong>."
   },
   "trouble": {
     "heading": "Jika ada yang salah",
@@ -76,6 +76,12 @@
       "Jika proses masuk gagal setelah persetujuan, mulai koneksi lagi dari aplikasi yang sama. Untuk Claude Code, selesaikan proses masuk di komputer yang menjalankan Claude Code."
     ]
   },
+  "externalServices": {
+    "title": "Hubungkan layanan untuk agen di Nessie",
+    "text": [
+      "Untuk memungkinkan agen di dalam Nessie menggunakan layanan eksternal, buka <strong>Aplikasi</strong>. Ikuti <mcp>langkah koneksi layanan</mcp> untuk menghubungkan akun atau menambahkan server MCP jarak jauh."
+    ]
+  },
   "discover": {
     "heading": "Untuk agen dan alat yang menemukan server",
     "intro": "Nessie menerbitkan dokumen standar yang dicari agen:",
@@ -83,5 +89,16 @@
     "oauth": "<code>{{protectedResource}}</code> dan <code>{{authorizationServer}}</code> — cara masuk (RFC 9728 dan RFC 8414). Panggilan tanpa autentikasi ke endpoint MCP mengarahkan ke yang pertama.",
     "registry": "<code>{{registryName}}</code> di Registri MCP resmi.",
     "llms": "<code>{{llms}}</code> — halaman ini dan sisa dokumentasi, untuk dibaca model bahasa."
+  },
+  "teamAccess": {
+    "title": "Tambahkan tim ke program yang terhubung",
+    "steps": [
+      "Beralih ke tim yang ingin Anda tambahkan.",
+      "Buka <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>, buka program tersebut, lalu pilih tombol <strong>Tambah</strong> untuk tim itu.",
+      "Jika program dapat membaca email, pilih kotak surat untuk tim ini lalu pilih <strong>Tambahkan tim dengan kotak surat ini</strong> atau <strong>Tambahkan tim tanpa email</strong>."
+    ],
+    "after": [
+      "Untuk menyertakan setiap tim yang dapat Anda gunakan, buka program di tim tempat Anda menghubungkannya lalu pilih <strong>Izinkan semua tim</strong> jika tersedia."
+    ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "intro": "Persone mostra chi fa parte del team in cui stai lavorando. Da qui puoi invitare qualcuno di nuovo e seguire gli inviti ancora in attesa. Proprietari e amministratori dell’organizzazione gestiscono anche tutte le persone dell’organizzazione nella stessa pagina.",
+  "intro": "Accedi al tuo team, accetta un invito o passa a un altro team a cui puoi accedere. Apri People per vedere chi è nel team attuale e, se lo gestisci, concedi o rimuovi l'accesso.",
   "figures": {
     "calendar": {
       "alt": "La pagina Calendario con una riga per persona: blocchi occupati, tratteggio per le assenze e per il tempo fuori orario di lavoro, tre righe che dicono perché non viene mostrato alcun calendario e un blocco verde libero nella prima riga.",
@@ -11,6 +11,39 @@
     }
   },
   "sections": {
+    "signIn": {
+      "title": "Accedi al tuo team",
+      "steps": [
+        "Apri l'indirizzo del team che ti ha fornito la tua organizzazione. Se sei stato invitato via email, inizia con il collegamento in quella email.",
+        "Premere <strong>Entra</strong> quando viene offerto e seguire i passaggi di accesso. Se la tua organizzazione fornisce un'opzione di accesso separata, usa quella opzione.",
+        "Se ti viene chiesto di scegliere un team, seleziona quello che vuoi aprire. Se il tuo dispositivo offre <strong>Continua nel browser</strong>, completa l'accesso lì."
+      ],
+      "after": [
+        "Se non puoi aprire il team, verifica che hai usato l'account che la tua organizzazione si aspetta. Se ancora non puoi entrare, chiedi all'amministratore del team di verificare il tuo accesso."
+      ]
+    },
+    "switchTeams": {
+      "title": "Passa tra team o account",
+      "steps": [
+        "Aprire il nome o l'immagine del team attuale per aprire <strong>Teams</strong>.",
+        "Seleziona il team che vuoi. Il selettore può includere team da altri account già collegati su questo dispositivo.",
+        "Per accedere con un altro account, apri il menu del tuo account e scegli <strong>Aggiungi un altro account</strong>."
+      ],
+      "after": [
+        "Se Nessie richiede ulteriori verifiche quando passi, accedi di nuovo per quel team. Dopo il passaggio, verifica il nome del team prima di aprire People o condividere lavoro."
+      ]
+    },
+    "acceptInvitation": {
+      "title": "Accetta un invito",
+      "steps": [
+        "Aprire l'email di invito e seguire il suo link. Accedi con l'indirizzo email che l'ha ricevuta.",
+        "Se sei già collegato con quel account, puoi anche aprire <strong>Teams</strong> → <strong>Invitations</strong> e premere <strong>Accetta</strong> accanto al team.",
+        "Verifica il nome del team quando Nessie lo apre."
+      ],
+      "after": [
+        "Se un invito non è più valido, chiedi alla persona che ti ha invitato di verificare <strong>Pending invitations</strong> o di inviare un nuovo invito."
+      ]
+    },
     "where": {
       "title": "Dove trovarlo",
       "items": [
@@ -28,7 +61,7 @@
       ],
       "steps": [
         "Premi su una persona per aprirla.",
-        "Cambia il suo <strong>Ruolo</strong>, oppure premi <strong>Rimuovi dal team</strong>. La persona lascia solo questo team; gli altri team non cambiano."
+        "Scegli un <strong>Ruolo</strong> per salvarlo immediatamente, o premere <strong>Remove from team</strong> e confermare. La rimozione si applica solo a questo team."
       ],
       "after": [
         "Vedi questi controlli solo se puoi modificare i membri del team."
@@ -39,11 +72,26 @@
       "steps": [
         "Premi <strong>Invita persone</strong>.",
         "Scegli <strong>Dalla tua organizzazione</strong> e cerca un nome, oppure scegli <strong>Invita via email</strong> e inserisci l’indirizzo.",
-        "Scegli la persona o premi <strong>Invia invito</strong>. Chi è già nella tua organizzazione entra subito nel team. Chi è nuovo riceve un’email con un link per unirsi."
+        "Seleziona un membro esistente per aggiungerlo a questo team, o premere <strong>Send invitation</strong> per inviare a una nuova persona un link per entrare."
       ],
       "after": [
-        "Un invito resta in <strong>Inviti in attesa</strong> finché non viene accettato. Aprilo lì per premere <strong>Invia di nuovo</strong> o <strong>Annulla invito</strong>.",
-        "Una persona nuova ha bisogno di un posto a pagamento. Vedi <billing>Posti e inviti</billing>."
+        "Apri il selettore dei team per accettare o rifiutare un invito che hai ricevuto.",
+        "Aprire l'invito sotto <strong>Pending invitations</strong> per verificare il team e la data di scadenza quando sono mostrati. Se gestisci quel invito, premere <strong>Resend</strong> o <strong>Cancel invitation</strong>.",
+        "Se Nessie richiede un pagamento o dice che non ci sono posti disponibili, vedere <billing>Seats and invitations</billing>."
+      ]
+    },
+    "automaticAccess": {
+      "title": "Concedere ai persone accesso automatico al team",
+      "text": [
+        "Se <strong>Automatic team access after sign-in</strong> appare sotto <strong>Admin</strong> → <strong>People</strong>, puoi usare un dominio di email aziendale verificato per aggiungere persone ai team quando accedono."
+      ],
+      "steps": [
+        "Come amministratore dell'organizzazione, premere <strong>Add a domain</strong> e inserire un dominio che la tua organizzazione controlla.",
+        "Aggiungere il record TXT che Nessie ti fornisce al tuo DNS. Premere <strong>Check DNS now</strong>, poi verificare di nuovo almeno dieci minuti dopo.",
+        "Scegliere <strong>Teams to add people to</strong>. Attivare <strong>Add people from [domain] automatically</strong> e confermare con <strong>Turn on and add people</strong>."
+      ],
+      "after": [
+        "Le persone entrano come membri dei team scelti. I membri esistenti che corrispondono vengono aggiunti in background quando lo attivi. Mettere in pausa la regola interrompe l'aggiunta di nuove persone. Le persone che hanno già entrato mantengono il loro accesso."
       ]
     },
     "organisation": {
@@ -53,11 +101,25 @@
       ],
       "steps": [
         "Apri <strong>Tutti nell’organizzazione</strong> e premi su una persona.",
-        "Cambia il suo <strong>Ruolo nell’organizzazione</strong>, oppure scegli i suoi team in <strong>Accesso ai team</strong>.",
+        "Cambiare il loro <strong>Organisation role</strong>, o scegliere tra i team che gestisci sotto <strong>Team access</strong>. Ogni modifica viene salvata mentre la fai.",
         "Premi <strong>Disattiva nell’organizzazione</strong> per sospendere il suo accesso a tutti i team. Puoi riattivarla in seguito."
       ],
       "after": [
         "Per proprietari e amministratori, <strong>Inviti in attesa</strong> elenca gli inviti di tutti i team dell’organizzazione, ciascuno con il nome del suo team."
+      ]
+    },
+    "accessLevels": {
+      "title": "Scegliere il livello di accesso giusto",
+      "text": [
+        "Usare <strong>Role</strong> su <strong>Members</strong> per cambiare l'accesso in questo team. Usare <strong>Organisation role</strong> su <strong>Everyone in the organisation</strong> per responsabilità a livello di organizzazione. I ruoli e le azioni disponibili dipendono dalle tue autorizzazioni."
+      ],
+      "items": [
+        "<strong>Owner</strong> e <strong>Admin</strong> sono ruoli di gestione. Gli owner e gli admin dell'organizzazione possono amministrare l'organizzazione e, per il billing ospitato, gestire i suoi pagamenti. Un ruolo di gestione del team si applica a quel team.",
+        "<strong>Member</strong> è il ruolo ordinario per una persona che lavora nel team. <strong>Viewer</strong>, quando offerto, concede un accesso più limitato.",
+        "I team <strong>Organisation-wide</strong> includono tutti nell'organizzazione, inclusi i futuri membri. I loro owner e admin vengono dall'organizzazione, quindi People non ha un elenco di membri separato per quel team."
+      ],
+      "after": [
+        "Passare al team a cui appartiene il lavoro prima di aprirlo. All'interno di quel team, ciò che una persona può aprire dipende ancora dal suo accesso al progetto, alla conversazione o all'altro elemento."
       ]
     },
     "inactive": {

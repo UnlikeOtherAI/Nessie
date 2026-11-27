@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Mihin se on tarkoitettu",
     "text": [
-      "CRM on tiimisi tietue ihmisistä ja yrityksistä, joiden kanssa teet työtä: heidän tietonsa, elinkaarensa vaihe, keskustelut, joita olette käyneet, ja se, mitä olette luvanneet tehdä seuraavaksi. Jokaisesta, joka kirjoittaa kanavalle, tulee kontakti, joten tietue täyttyy itsestään asiakkaiden kirjoittaessa. Agentit lukevat ja päivittävät samoja tietueita sen henkilön nimissä, jota ne palvelevat."
+      "CRM on tiimisi tietue ihmisistä ja yrityksistä, joiden kanssa työskentelet. Se sisältää heidän yksityiskohdat, elinkaarivaiheen, keskustelut ja seurannat. Yhdistetyille kanaville kirjoittavista ihmisistä tulee kontakteja. Voit linkittää yhteystiedon olemassa olevaan henkilöön tai luoda henkilön yhteystiedosta."
     ]
   },
   "where": {
@@ -23,7 +23,7 @@
   "add": {
     "title": "Lisää kontakteja",
     "text": [
-      "Kanaviesi kautta kirjoittavat ihmiset lisätään itsestään. Lisätäksesi muut paina <strong>Kontaktit</strong>-kohdan vieressä <strong>+</strong> ja valitse <strong>Lisää kontakteja</strong>."
+      "Yhdistetylle kanavalle kirjoittavat ihmiset näkyvät yhteyshenkilöinä. Voit lisätä ihmisiä itse painamalla <strong>+</strong>-painiketta <strong>Yhteystiedot</strong>-kohdan vieressä ja valitsemalla <strong>Lisää yhteystietoja</strong>."
     ],
     "steps": [
       "Kohdassa <strong>Miten</strong> valitse <strong>Käsin</strong>, <strong>Tuo</strong> tai <strong>Liitä teksti</strong>.",
@@ -48,7 +48,7 @@
     "title": "Työskentele henkilön tietueen parissa",
     "text": [
       "Avaa joku kohdasta <strong>Henkilöt</strong>. <strong>Yleiskatsaus</strong> näyttää, keitä he ovat, heidän seurantansa, viimeisimmän muistiinpanon ja suhteensa. <strong>Aikajana</strong> on historia: paina <strong>Lisää muistiinpano</strong> tai <strong>Kirjaa vuorovaikutus</strong> puhelulle, tapaamiselle tai sähköpostille. <strong>Keskustelut</strong> listaa kaikki keskustelut heidän kanssaan kanavittain, ja <strong>Tiedot</strong> sisältää heidän kenttänsä.",
-      "Paina <strong>Lisää seuranta</strong> tulevaa tehtävää varten; se ilmestyy kohtaan <strong>Clients</strong> › <strong>Tehtävät</strong>. Kuullaksesi, kun tietue muuttuu, paina silmäpainiketta ja valitse <strong>Seuraa muutoksia</strong>: kerro, mitkä muutokset merkitsevät, ja haluatko, että sinulle viestitään vai kerrotaan agentille."
+      "Paina <strong>Lisää seuranta</strong>, jos haluat tehdä jotain myöhemmin. Se näkyy kohdassa <strong>Asiakkaat</strong> › <strong>Tasks</strong>."
     ],
     "figure": {
       "alt": "Henkilön tietue CRM:ssä, tietoineen, elinkaaren vaiheineen, seurantoineen ja viimeisimpine muistiinpanoineen.",
@@ -68,7 +68,7 @@
     "title": "Pidä tietueet siistinä",
     "items": [
       "<strong>Ei vielä CRM:ssäsi</strong> listaa ihmiset, jotka kirjoittivat sinulle mutta joilla ei ole tietuetta. Paina <strong>Linkitä</strong> liittääksesi heidät oikeaan henkilöön tai <strong>Luo henkilö</strong>.",
-      "Avaa <strong>Yhdistämisehdotukset</strong> kohdasta <strong>Kontaktit</strong> tai käytä <strong>Kojelauta</strong>-sivun korttia. Jokainen rivi vertaa yhteystietoa toiseen yhteystietoon tai CRM-tietueeseen. Niiden kuvat ovat keskinuolten kummallakin puolella, selvällä välillä, ja teksti ulottuu ulospäin. Syy, kuten sama puhelin, sähköposti tai nimi, auttaa päättämään, täsmäävätkö ne. <strong>Yhdistä</strong> avaa tarkistuksen, jossa valitset, minkä yhteystiedon säilytät; <strong>Peru yhdistäminen</strong> kumoaa yhdistämisen. <strong>Linkitä</strong> avaa yhteystiedon, jotta voit valita sen CRM-tietueen. Hylkäyspainike poistaa ehdotuksen avoimesta luettelosta.",
+      "Avaa <strong>Yhdistämisehdotukset</strong> kohdassa <strong>Yhteystiedot</strong> tai käytä korttia <strong>Hallintapaneelissa</strong>. Tarkista, miksi tietueet täsmäytettiin, kuten jaettu puhelinnumero, sähköpostiosoite tai nimi. <strong>Yhdistä</strong> avaa tarkistuksen, jossa voit valita säilytettävän yhteystiedon. <strong>Poista yhdistäminen</strong> kumoaa yhdistämisen. <strong>Linkki</strong> avaa kontaktin, jotta voit valita sen CRM-tietueen. Hylkää ehdotus sen poistamiseksi avoimesta luettelosta.",
       "Kun asiakas mainitsee viestissä uuden tiedon — uuden kollegan tai puhelinnumeron — <strong>Löytyi tästä viestistä</strong> -lohko tarjoaa lisäämistä. Paina <strong>Lisää</strong> tai hylkää se.",
       "<strong>Kentät</strong> Henkilöt- ja Yritykset-sivujen yläreunassa antavat tiimin omistajan tai ylläpitäjän lisätä mukautettuja kenttiä, kuten jäsennumeron tai sopimuspäivän.",
       "Avaa henkilö tai yritys ja valitse sivun toiminnoista <strong>Poista</strong> (kohdassa <strong>Lisää</strong> kapeilla näytöillä). Vahvista poistaaksesi sen aktiivisista näkymistä pyyhkimättä sitä. Suhdesäännöt voivat estää poistamisen tai poistaa myös siihen liittyvät tietueet ja linkit. Muistiinpanot ovat itsenäisiä tietueita: käytä <strong>Avaa tietue</strong> -toimintoa aikajanan merkinnässä poistaaksesi sen erikseen.",
@@ -115,8 +115,39 @@
     "items": [
       "Listat ja kontaktit kuuluvat valittuun tiimiin. Organisaatiosi toinen tiimi ei näe niitä.",
       "Kontaktien yhdistämistä varten tarvitaan jokaisen kanavan, jonka kautta kontaktit tulivat, manageri.",
-      "Tuonti ei lähetä viestejä kenellekään. Markkinointi tavoittaa ihmiset vasta, kun heidän suostumuksensa on vahvistettu heidän tietueessaan.",
-      "Tietueen seuranta käyttää tiimisi krediittejä muutosten tarkistamiseen niiden saapuessa."
+      "Tuonti ei lähetä viestejä kenellekään. Markkinointi tavoittaa ihmiset vasta, kun heidän suostumuksensa on vahvistettu heidän tietueessaan."
+    ]
+  },
+  "watch": {
+    "title": "Katso muutokset CRM-tietueesta",
+    "steps": [
+      "Avaa tietue, valitse silmäpainike ja valitse sitten <strong>Katso muutokset</strong>.",
+      "Kuvaile tärkeitä muutoksia kohdassa <strong>Mitä etsit?</strong>.",
+      "Valitse <strong>Kenelle pitäisi kertoa?</strong> -kohdassa <strong>Viesti minulle</strong>, jos haluat viestiä Personal Assistant -keskustelussasi, tai <strong>Kerro edustajalle</strong> ja valitse edustaja.",
+      "Valitse <strong>Aloita katsominen</strong>. Kello tarkistaa uudet muutokset siitä lähtien ja käyttää tiimisi krediittejä muutosten saapuessa."
+    ],
+    "after": [
+      "Käytä <strong>Keskeytä katselu</strong> keskeyttääksesi tarkistukset ja <strong>Jatka katselua</strong> aloittaaksesi uudelleen. Keskeytetyn aikana tehdyt muutokset ohitetaan.",
+      "Jos näet tekstin <strong>Katso yrittää uudelleen</strong>, Nessie tarkistaa automaattisesti uudelleen. Jos käyttöoikeutesi on uusittava, kirjaudu uudelleen sisään, avaa tietue uudelleen ja valitse <strong>Tallenna ja jatka</strong>. Jos valittu edustaja ei ole käytettävissä, valitse toinen edustaja tai vaihda kohtaan <strong>Lähetä minulle viesti</strong>.",
+      "Jos joku tallensi uudempia asetuksia muokkauksen aikana, valitse <strong>Päivitä uusimmat asetukset</strong>. Tämä korvaa tallentamattomat muokkaukset."
+    ]
+  },
+  "affiliations": {
+    "title": "Tallenna jonkun asema yrityksessä",
+    "text": [
+      "Käytä sidoksissa roolia, tehtävänimikettä tai päivämäärät kirjaamiseen. Henkilö voi toimia useissa tehtävissä, myös samassa yrityksessä. Tämä opas pätee, kun CRM:ssäsi on määritetty kumppanitietuetyyppi."
+    ],
+    "steps": [
+      "Avaa yritys kohdasta <strong>Asiakkaat</strong> › <strong>Yritykset</strong> › <strong>Kaikki</strong>, avaa sitten <strong>Ihmiset</strong> ja valitse <strong>Lisää yhteys</strong>.",
+      "Valitse <strong>Henkilö</strong>-kohdasta <strong>Valitse tietue</strong> ja valitse henkilö. <strong>Nimi</strong> alkaa heidän nimellä. Muokkaa sitä, jos haluat asemalle toisen tunnisteen.",
+      "Täytä tehtävän tiedot, kuten <strong>Rooli</strong>, <strong>Ammattinimike</strong> ja <strong>Aloituspäivä</strong>, ja valitse sitten <strong>Lisää yhteys</strong>.",
+      "Voit tarkastella jonkun asemaa avaamalla hänen tietueensa ja siirtymällä kohtaan <strong>Kumppanuudet</strong>. Avaa asema sen päättyessä, kirjoita sen <strong>lopetuspäivä</strong> ja valitse <strong>Lopeta yhteys</strong>. Päättymispäivän on oltava aloituspäivämäärällä tai sen jälkeen."
+    ]
+  },
+  "createRecovery": {
+    "title": "Palauta keskeytetty tietueen luonti",
+    "text": [
+      "Jos luontivalintaikkunassa sanotaan, että pyyntö odottaa tulosta, käytä valintaikkunassa <strong>Yritä uudelleen</strong>. Nessie tarkistaa saman pyynnön ja pitää sen tiedot lukittuna, kunnes tietää tuloksen. Odota alkuperäistä tulosta ennen uuden ennätyksen aloittamista."
     ]
   }
 }

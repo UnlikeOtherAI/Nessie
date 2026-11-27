@@ -31,6 +31,17 @@
         "<strong>排序</strong>可按名称、修改日期、创建日期、大小或类型对文件夹排序。底部的状态条会统计文件夹中的内容，并显示你组织已使用的存储空间。"
       ]
     },
+    "search": {
+      "title": "查找文档",
+      "steps": [
+        "打开顶部栏中的 <strong>Search</strong>，输入至少两个字符。",
+        "选择 <strong>Full text</strong> 查找输入的词，或选择 <strong>Semantic</strong>，在可用时按含义包含匹配结果。",
+        "从 <strong>Knowledge</strong> 结果中打开文档。搜索使用所选团队和你的访问权限。"
+      ],
+      "after": [
+        "如果上传的文件不在结果中，请右键单击其行并打开 <strong>Get Info</strong>。<strong>Searchable</strong> 会显示 Nessie 是否已将其编入索引，或说明无法索引的原因。"
+      ]
+    },
     "places": {
       "title": "最近、与我共享、我的文档、表格、智能体与空间",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Word 文档。</strong>上传 .docx 文件后，其文本和基本结构会导入为可编辑的 Nessie 文档。格式可能有所不同。即使编辑了文档，仍可下载原始文件。",
         "<strong>Spreadsheet 文件。</strong>上传的 .xlsx、.csv 或 .tsv 文件会变成可在此编辑的 spreadsheet。参阅<spreadsheets>Spreadsheets</spreadsheets>。",
         "<strong>文本文件。</strong>Markdown、HTML 和纯文本文件可以通过<strong>编辑 Markdown</strong>、<strong>编辑 HTML</strong>或<strong>编辑文本文件</strong>就地编辑。",
-        "<strong>文件的新版本。</strong>从文件的菜单中选择<strong>上传新版本…</strong>。较旧的版本会保留在其历史记录中。",
+        "<strong>文件的新版本。</strong> 如果你在其他应用中编辑文件，请从文件菜单选择 <strong>Upload new version…</strong> 并选择修改后的文件。其链接和版本历史会保留。",
         "<strong>压缩包。</strong>.zip 或其他压缩包可通过<strong>查看压缩包内容</strong>显示其内容。<strong>解压</strong>会将其内容放入旁边的一个新文件夹中。"
-      ],
-      "after": [
-        "搜索会读取你上传内容的文本。文件的<strong>获取信息</strong>会说明它是否已可<strong>搜索</strong>；若不可搜索，则会说明原因——例如它是草稿、无文字的图片，或文件过大而无法读取。"
+      ]
+    },
+    "saveAttachment": {
+      "title": "从对话中保存文件",
+      "steps": [
+        "在对话中打开附件并按 <strong>Save to Docs</strong>。",
+        "选择一个你可以写入的文件夹。保存的文件会遵循该文件夹的访问规则，因此保存前请检查谁可以读取它。"
       ]
     },
     "wireframes": {
       "title": "线框图",
       "text": [
-        "线框图是网站或应用的可点击草图：可以在页面之间点击切换，并以<strong>卡片</strong>或<strong>线条</strong>的形式绘制。选择<strong>新建</strong> → <strong>线框图</strong>，然后按下<strong>借助智能体编辑</strong>并说明要更改什么；智能体会在只有你能看到的对话中进行编辑，打开该线框图的每个人都会看到保存后的结果。<strong>下载 .wf.zip</strong>可将其导出，上传该文件则会将其还原为可编辑的线框图。"
+        "选择 <strong>New</strong> → <strong>Wireframe</strong> 来绘制网站或应用草图。在预览中跟随链接，或使用 <strong>Files</strong> 跳到某个页面。将 <strong>Wireframe style</strong> 改为 <strong>Cards</strong> 或 <strong>Lines</strong> 会对所有打开该线框图的人生效。",
+        "按 <strong>Edit with agent</strong> 并说明要更改什么。对话仅你可见。保存的编辑会显示给所有能打开线框图的人。",
+        "要移动副本，请选择 <strong>Download .wf.zip</strong>。在目标文件夹中选择 <strong>New</strong> → <strong>Upload…</strong> 并选择该包。导入的线框图可编辑，并包含其共享组件。"
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "文档菜单中的<strong>复制链接</strong>会复制其地址。已打开文档顶部的<strong>分享链接</strong>功能相同，而在手机上则会打开手机自带的分享面板。收件人需要登录，并且已经有访问权限。"
       ]
     },
+    "publicLinks": {
+      "title": "通过链接分享文档",
+      "text": [
+        "与没有 Nessie 账户的人分享文档或文件。如果你的团队允许通过链接分享，你可以分享自己可以打开和编辑的团队或项目文档，也可以分享你在<strong>我的文档</strong>中拥有的文档。敏感文档以及仅供智能体私用的文档不能以这种方式分享。"
+      ],
+      "steps": [
+        "在<strong>文档</strong>中打开该文档的菜单，选择<strong>分享…</strong>。",
+        "开启<strong>拥有链接的任何人都可以查看</strong>。",
+        "按下<strong>复制</strong>并发送链接。收件人会根据文件类型看到预览或下载。",
+        "要让同一链接停止打开，请返回<strong>分享…</strong>并关闭<strong>拥有链接的任何人都可以查看</strong>。已经拥有该链接的人也将无法再打开它。"
+      ],
+      "after": [
+        "链接可以显示文档的后续版本。文档归档、删除或标记为敏感后，链接将无法打开。将文档移动到另一个团队会撤销链接。",
+        "组织所有者或管理员可以在所选团队中打开 <strong>Security</strong> → <strong>Document sharing</strong>。在设置关闭期间关闭链接共享会阻止现有链接。要永久停用某个 URL，请对该链接选择 <strong>Stop sharing</strong>。再次共享文档会创建新 URL。"
+      ]
+    },
     "organise": {
       "title": "重命名、移动和删除",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "一次下载、移动或删除多项",
       "steps": [
-        "打开该文件夹，然后按下<strong>选择文档</strong>。",
+        "打开实际文件夹并按 <strong>Select documents</strong>。在手机上查看其 <strong>More</strong> 菜单。从 <strong>Latest</strong> 或 <strong>Shared with me</strong> 进入时，先转到项目所在文件夹。",
         "勾选你想要的项目，或选择<strong>全选</strong>。",
         "按下<strong>下载 ZIP</strong>、<strong>移动到…</strong>或<strong>删除</strong>。"
       ],
       "after": [
-        "一个 ZIP 最多包含 500 项、60 MiB。文件夹会附带你有权查看的全部内容。文档以 Markdown 或 HTML 形式提供，spreadsheet 为 .xlsx，线框图为 .wf.zip，文件则保持上传时的原样。如果某一项移动或删除失败，其他项目仍会保持已完成的状态，你可以重试其余项目。"
+        "你可以下载有权读取的项目。移动或删除项目需要写入权限。如果项目移动或删除失败，可以在同一文件夹中重试未完成的项目。",
+        "ZIP 最多包含 500 个项目和 60 MiB。它包含所选文件夹中你有权读取的内容。文档以 Markdown 或 HTML 到达，电子表格为 .xlsx，线框图为 .wf.zip，文件保持原始格式。若选择过大，请分批下载。"
       ]
     },
     "phone": {
       "title": "在你的手机上",
       "text": [
         "“文档”在手机上的使用方式相同。文件夹一次打开一个；<strong>新建</strong> → <strong>上传…</strong>可以将手机中的照片和文件添加到你所在的文件夹，而<strong>分享链接</strong>则会通过手机的分享面板发送文档。"
+      ]
+    },
+    "download": {
+      "title": "将文件下载到设备",
+      "steps": [
+        "从 <strong>Docs</strong> 或项目的 <strong>Docs</strong> 中打开上传的文件，然后按 <strong>Download</strong>。也可以从文件行菜单选择 <strong>Download</strong>。",
+        "在 Android 应用中选择目标文件夹。在 iPhone 或 iPad 应用中，在共享面板选择 <strong>Save to Files</strong>。在浏览器中，文件会通过浏览器下载。"
+      ],
+      "after": [
+        "如果应用要求更新才能下载，请安装更新，或在浏览器中打开 Nessie。对于超过 64 MiB 的文件，请使用浏览器。"
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "尚未启动的研究任务说明是私密的。发布到 research.deepwater.live 的选项默认关闭；启用后，完成的报告将公开。",
         "在报告详细程度中选择“学位论文”，即可采用详尽的章节、更充分的撰写和证据审查。这可能需要更长时间，篇幅并不固定。研究深度仍单独选择。“仅摘要”会跳过最终报告的撰写，包括学位论文。选择“让 DeepWater 决定”会将这两项详细程度设置交还给规划助手。"
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "与没有 Nessie 账户的人分享文档或文件。如果你的团队允许通过链接分享，你可以分享自己可以打开和编辑的团队或项目文档，也可以分享你在<strong>我的文档</strong>中拥有的文档。敏感文档以及仅供智能体私用的文档不能以这种方式分享。"
-      ],
-      "steps": [
-        "在<strong>文档</strong>中打开该文档的菜单，选择<strong>分享…</strong>。",
-        "开启<strong>拥有链接的任何人都可以查看</strong>。",
-        "按下<strong>复制</strong>并发送链接。收件人会根据文件类型看到预览或下载。",
-        "要让同一链接停止打开，请返回<strong>分享…</strong>并关闭<strong>拥有链接的任何人都可以查看</strong>。已经拥有该链接的人也将无法再打开它。"
-      ],
-      "after": [
-        "组织的所有者或管理员可打开<strong>安全</strong> › <strong>文档分享</strong>，控制是否允许通过链接分享，并可对所选团队中的链接使用<strong>停止分享</strong>。"
-      ],
-      "title": "通过链接分享文档"
     }
   },
   "figures": {

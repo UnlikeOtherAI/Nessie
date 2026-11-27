@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Ce este Nessie Computer",
-    "agentHasNoComputer": "Un agent din Nessie nu are computer. Poate citi ce se află în Nessie, poate vorbi cu oamenii și poate apela instrumente conectate prin rețea — dar nu poate deschide un fișier de pe un laptop, nu poate rula o comandă și nu poate vedea o pagină care există doar în spatele autentificării cuiva. Nessie Computer este modul prin care îi dați unuia o mașină pe care să lucreze.",
-    "daemon": "Nessie Computer este o aplicație mică pe care o instalați pe un computer pe care îl controlați. Se conectează spre exterior la instanța dvs. Nessie, dovedește ce mașină este cu o cheie care nu părăsește niciodată gazda și apoi oferă un set fix, numit, de operații — nimic altceva. Lucrul sosește ca instrucțiuni individuale semnate; rezultatele se întorc ca confirmări structurate și delimitate. Mașina nu acceptă niciodată o conexiune de intrare de la Nessie.",
-    "isNot": "Merită să fim preciși în privința a ceea ce <strong>nu</strong> este Nessie Computer, pentru că majoritatea instrumentelor de acces de la distanță sunt unul dintre aceste lucruri, iar Nessie Computer este intenționat niciunul dintre ele. Nu există SSH, nu există un shell de la distanță general, nu există atașare la un multiplexor de terminal pe care îl aveți deja deschis, nicio intrare standard din cloud și niciun proxy general de rețea locală. Nu este un server MCP și nu este un container sau un mediu de execuție în cloud — Nessie are deja acestea, iar sunt altceva. Un computer este un punct final cu capabilități și cu o listă închisă de operații, iar acea listă este întreaga suprafață.",
+    "agentHasNoComputer": "Nessie Computer permite agenților pe care îi aprobați să utilizeze foldere, programe și AI pe care le puneți la dispoziție pe un computer pe care îl controlați.",
+    "daemon": "Instalează-l pe mașina care va face treaba și conectează-l la echipa ta Nessie. Aplicația se conectează la Nessie prin internet.",
+    "isNot": "Tu decizi ce poate folosi echipa pe acel aparat. Începeți cu folderele și programele necesare pentru lucru.",
     "development": "Pentru a da unui computer lucru de programare — tichete pe care le preia un agent, și sesiuni Claude Code și Codex pe care le urmăriți și la care răspundeți în Dezvoltare — vedeți <development>Dezvoltarea</development>. Pentru a permite agenților dvs. să folosească AI de pe el — Codex, Claude Code sau un model pe care îl găzduiți —, vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
     "owner": {
       "heading": "Cine poate folosi un computer",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Proprietarul",
-          "invoke": "Îl folosește, îl gestionează și răspunde sesiunilor sale de programare și le închide. Fiecare sesiune de pe el rulează în numele acestei persoane.",
+          "invoke": "Îl folosește, îl gestionează și răspunde și își închide sesiunile de codare. Work folosește contul și permisiunile setate pe computer.",
           "manage": "Conectarea computerului. Proprietatea nu trece către nimeni altcineva."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Da",
     "no": "Nu",
     "rows": {
-      "fileRead": "Listează și citește fișiere sub singura rădăcină de spațiu de lucru aleasă la asociere.",
+      "fileRead": "Listați și citiți fișierele din folderele partajate cu echipa selectată.",
       "fileWrite": "Scrie într-o schiță copy-on-write a acelui spațiu de lucru. Nu deschide niciodată rădăcina reală pentru scriere.",
       "review": "Raportează ce a modificat schița — până la 100 de căi relative, cu tip și număr de octeți, plus un digest al manifestului. Nu poartă conținutul fișierelor.",
       "stop": "Desființează sesiunea pe care o deține rularea.",
@@ -66,14 +66,14 @@
     "heading": "Cum funcționează",
     "outbound": {
       "heading": "Conexiunea este mereu spre exterior",
-      "body": "Nessie Computer face conexiuni HTTPS și WSS spre exterior către API-ul dvs. Nessie și nimic altceva. Nessie nu formează niciodată un număr către un laptop, nu păstrează nicio adresă pentru el și nu tratează niciodată vreun endpoint din catalog drept transport către o mașină. De aceea funcționează dintr-o rețea de acasă, în spatele NAT-ului, pe un VPN corporativ, fără redirecționare de port și fără regulă de firewall de intrare — și de aceea închiderea Nessie Computer este o deconectare completă și imediată.",
+      "body": "Nessie Computer se conectează la serverul tău Nessie. Pentru acea conexiune, puteți lăsa porturile de firewall de intrare închise și puteți utiliza computerul în spatele unui router de acasă sau pe un VPN al companiei care permite accesul la Nessie.",
       "https": "Originea API-ului trebuie să fie HTTPS. Singura excepție este o adresă de buclă locală pentru persoanele care rulează Nessie pe propriul lor calculator, controlată printr-o variabilă de mediu proprie; niciun flag obișnuit nu transformă o origine de producție în HTTP simplu."
     },
     "pairing": {
       "heading": "Conectarea dovedește o mașină, iar o persoană o confirmă",
       "twoSided": "Conectarea este o dovadă cu două părți. Nessie Computer cere Nessie un cod de asociere din opt cifre, valabil zece minute și folosibil o singură dată; Nessie păstrează doar ce îi trebuie ca să găsească acea încercare. Expirarea codului nu deconectează un computer deja asociat.",
       "machine": "Pe mașină, Nessie Computer generează o pereche de chei Ed25519, o stochează într-un depozit protejat de sistemul de operare, accesibil doar proprietarului, și scrie pe disc cererea semnată exactă <em>înainte</em> să facă orice apel de rețea — astfel încât un răspuns pierdut poate fi reîncercat cu aceeași cheie pregătită, în loc să se conecteze discret de două ori. Nessie stochează cheia publică și amprenta ei. Niciodată nu stochează cheia privată.",
-      "confirm": "O persoană autentificată introduce apoi codul în Nessie sau urmează linkul propriu al aplicației. Nessie îi arată numele computerului și sistemul și cere <strong>Conectați</strong>; nimic nu este revendicat înainte de această apăsare. Conectarea nu poate fi finalizată niciodată din text de chat sau din transcrierea unui terminal: cere o acțiune umană deliberată, în interfața web sau desktop.",
+      "confirm": "Deschideți <strong>Adăugați un computer</strong> în <strong>Computers</strong> sau urmați <strong>Deschideți Nessie pentru a finaliza</strong> din aplicație. Introduceți codul și verificați computerul și echipa afișate înainte de a vă conecta.",
       "lostKey": "O mașină care își pierde cheia nu își poate recupera înregistrarea. Este deconectată și conectată din nou ca un computer nou. Rotația cheii, în schimb, este o singură tranzacție semnată atât de cheia veche, cât și de cea nouă."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Instalarea Nessie Computer și conectarea unei echipe",
-    "summary": "Instalați CLI-ul pentru Mac cu Homebrew, aplicațiile pentru Mac cu cask-uri Homebrew, CLI-ul pentru Linux prin APT sau DNF sau Nessie Computer pentru Windows prin WinGet. Fiecare echipă conectată are propriile permisiuni, stocate pe computer. Nessie controlează accesul în cadrul echipei; nu poate modifica resursele locale.",
+    "summary": "Descărcați Nessie Computer pentru Apple silicon Mac sau x64 Windows sau utilizați pachetele x64 Debian sau Fedora. Fiecare echipă conectată are propriile setări locale. Utilizați Nessie pentru a gestiona cine poate folosi computerul și Nessie Computer pentru a gestiona resursele locale pe care le pot folosi.",
     "guide": "<setup>Ghidul de instalare</setup> conține comenzile exacte, fluxul codului din opt cifre, setările locale, pornirea, actualizările și dezinstalarea.",
     "proven": {
       "heading": "Cât de departe a fost dovedit efectiv fiecare platformă",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Securitate și izolare",
     "root": {
-      "heading": "O singură rădăcină de spațiu de lucru, iar calea ei rămâne pe mașină",
-      "selection": "Asocierea selectează exact o rădăcină canonică de spațiu de lucru: un singur director, nu un set de dosare și niciodată cel mai apropiat părinte comun al lor. Nessie află numele de bază al rădăcinii, astfel încât o persoană să poată recunoaște granița în interfață; calea completă rămâne în starea mașinii, accesibilă doar proprietarului, și nu este urcată niciodată. Schimbarea rădăcinii este posibilă, dar doar după ce au fost șterse toate schițele și sandbox-urile locale, și produce o nouă revizie de descriptor, care trece prin aceeași revizuire umană ca orice altă modificare de politică. Nu se poate lărgi niciodată pe tăcute până la un director părinte.",
+      "heading": "Dosarele pe care le partajați de pe computer",
+      "selection": "În Nessie Computer, alegeți echipa și deschideți <strong>Access</strong> › <strong>Folders</strong>. Partajați numai dosarele de care echipa are nevoie. Comenzile cu nisip, sesiunile de codare și browserul cu nisip necesită exact un folder.",
       "paths": "Operațiile cu fișiere acceptă doar căi relative. Ele resping traversarea și orice componentă de legătură simbolică, reverifică faptul că rădăcina configurată este încă un director obișnuit și returnează rezultate structurate delimitate, fără nicio cale de gazdă."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Accesul agentului și partajarea iau efect amândouă imediat, pe pagina în sine, fără continuare de aprobare, fără solicitare de parolă și fără pas de reautentificare. Pe fila <strong>Agenți</strong> a computerului, un manager activează sau dezactivează direct accesul unui agent la mașină; pe <strong>Persoane</strong> acordă unei persoane Poate folosi sau Admin ori extind folosirea la un proiect sau la toată lumea din echipa curentă, în același mod. În propria conversație cu asistentul personal — doar acolo, niciodată într-un canal partajat, într-un job programat sau în rularea altui agent —, asistentul poate pregăti în schimb o modificare de acces sau de atribuire pentru agent, care postează un card de confirmare în acea conversație; nimic nu se schimbă până nu apăsați Permite accesul pe el, iar textul de chat nu este niciodată o confirmare.",
       "password": "Două modificări cer încă să reintroduceți parola actuală în momentul confirmării: o atribuire pregătită de asistent, care îi dă mașina unei persoane, nu unui agent; și o politică permanentă care permite colegilor să pornească comenzi pe ea în calitate de proprietar — politica de lucru pe tichete fără supraveghere. Deconectarea sau eliminarea unei mașini nu cer deliberat niciuna dintre acestea, pentru că un întrerupător de urgență nu trebuie să fie niciodată mai greu de atins decât ceea ce oprește. Promovarea unei schițe revizuite cere mereu. Jurnalul de audit înregistrează separat persoana care a acționat și implicarea asistentului.",
       "states": "Un computer trece printr-un set mic și explicit de stări:",
-      "lifecycle": "Meniul <strong>Dezactivați sau eliminați</strong> de pe pagina computerului cuprinde fiecare schimbare de ciclu de viață: <strong>Dezactivați deocamdată</strong>, <strong>Activați</strong>, <strong>Deconectați</strong> și <strong>Eliminați din Nessie</strong>. Oprirea lasă computerul online, dar îl face să nu mai accepte comenzi; Nessie îl arată ca <strong>Dezactivat</strong>. Proprietarul îl poate pune pe pauză și în Nessie Computer însuși; Nessie îl arată atunci ca <strong>Pus pe pauză pe computer</strong> și nu îi trimite nimic până când este reluat acolo. Deconectarea invalidează credențialele sale și fiecare mâner de candidat în așteptare și nu poate fi anulată — un computer deconectat se conectează din nou ca unul nou. Eliminarea face la fel și scoate, în plus, computerul din listă; spre deosebire de deconectare, este oferită indiferent de starea computerului, inclusiv a celui neterminat sau deja deconectat, pentru că este singura cale prin care un computer iese din listă. Golirea — terminarea lucrului pe care îl are deja înainte de a mai accepta altul — este o a treia stare reală în protocol, iar interfața o poate arăta, dar nimic de aici nu o pornește: doar un apel direct la API. Fiecare modificare de acces și fiecare tranziție de ciclu de viață confirmată, inclusiv golirea, avansează și epoca de conexiune a computerului, astfel încât următoarea sondare de control — cel mult la o secundă — eșuează în sens restrictiv și oprește fiecare invitat activ înainte ca el să se poată reconecta. Revocarea nu este o cerere pe care mașina o poate ignora."
+      "lifecycle": "Deschideți <strong>Dezactivați sau eliminați</strong> de pe pagina computerului. Utilizați <strong>Dezactivați pentru moment</strong> pentru a opri munca nouă și <strong>Activați</strong> pentru a relua. <strong>Disconnect</strong> încheie împerecherea. <strong>Remove from Nessie</strong> elimină și computerul din listă. Dacă l-ați întrerupt pe computer, reluați-l acolo."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Oprirea este o cale grațioasă, deținută de Nessie Computer, nu un kill. Primește un semnal de terminare, oprește fiecare sesiune invitată, eliberează lease-ul și iese. Pe Linux, unitatea așteaptă cincisprezece secunde pentru un buget de demontare de zece secunde și nu escaladează niciodată la un kill care nu poate fi prins — pentru că un proces omorât în mijlocul demontării lasă un micro-VM și o suprapunere a spațiului de lucru fără nimic care să le curețe. O oprire care se blochează este deci vizibilă în <code>systemctl --user status</code>, în loc să fie tăcută, iar escaladarea este o decizie umană explicită.",
       "linux": "Pentru a elimina pachetul Linux:",
       "windows": "Pe Windows, <code>msiexec /x</code> oprește și elimină serviciul, intrările sale din registru și intrarea de pornire. Pe ambele platforme, starea conexiunii este lăsată intenționat în urmă — <linuxState/> pe Linux și <windowsState/> pe Windows. O conexiune este o cheie de mașină și o revizie semnată a politicii, iar dezinstalarea unui program nu este o cerere de a le distruge; reinstalarea le găsește acolo unde erau. Ștergeți directorul manual ca să uitați o conexiune și deconectați computerul în Nessie ca s-o încheiați și din cealaltă parte.",
-      "forget": "Nessie Computer oferă <strong>Deconectați</strong> pentru fiecare echipă ca acțiune de prim rang: oprește lucrul acelei echipe, elimină cheia mașinii și selecția dosarului și șterge permanent copiile locale ale schiței după o singură confirmare — lăsând înregistrarea de pe server și istoricul de audit pentru ca un proprietar să le păstreze sau să le revoce."
+      "forget": "Pentru a încheia accesul unei echipe de pe computer, selectați acea echipă în Nessie Computer și alegeți <strong>Disconnect...</strong>. Aceasta elimină conexiunea locală și modificările neaprobate ale fișierului. Dacă computerul era offline, vechea înregistrare poate apărea în continuare în Nessie. Utilizați <strong>Remove din Nessie</strong> pe înregistrarea respectivă pentru a o scoate de pe listă."
     },
     "failures": {
       "heading": "Erori frecvente",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Găsiți-vă computerele",
+    "text": [
+      "Selectați-vă echipa, apoi deschideți <strong>Admin</strong> › <strong>Computers</strong> sau deschideți meniul avatar și alegeți <strong>Setările dvs.</strong> › <strong>Computerele dvs.</strong>. Dacă nu ați conectat un computer, veți ajunge pe fila Instalare. Alegeți <strong>Computers</strong> pentru a vedea mașinile deja partajate cu dvs.",
+      "Lista arată starea fiecărui computer, când a fost văzut ultima dată, cum îl puteți utiliza și câte sesiuni puteți deschide. <strong>Yours</strong> identifică un aparat pe care l-ați conectat. Un computer partajat își numește proprietarul, echipa sau proiectul în care aveți acces la acele informații."
+    ],
+    "items": [
+      "Deschideți un rând pentru <strong>Overview</strong>, starea conexiunii computerului și ce poate face acesta. Utilizați <strong>Sessions</strong> în antet pentru a găsi sesiuni pe computerele dvs.",
+      "Pentru computerele unui proiect, deschideți <strong>Settings</strong> › <strong>Computers</strong> ale proiectului respectiv. Dacă o modificare a folderului local necesită aprobarea dvs., utilizați <strong>Review edits</strong> deasupra listei.",
+      "<strong>Online</strong> înseamnă că aparatul este conectat. Verificați <strong>People</strong> și <strong>Agents</strong> pe pagina computerului pentru acces. Dacă aparatul este <strong>Offline</strong> sau <strong>Oprit</strong>, urmați <recovery>Readuceți un computer online</recovery>."
+    ]
   }
 }

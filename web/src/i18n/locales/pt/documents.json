@@ -31,6 +31,17 @@
         "<strong>Ordenar</strong> ordena uma pasta por nome, data de alteração, data de criação, tamanho ou tipo. A faixa em baixo conta o que está na pasta e mostra quanto do armazenamento da sua organização está em uso."
       ]
     },
+    "search": {
+      "title": "Encontre um documento",
+      "steps": [
+        "Abra <strong>Pesquisar</strong> na barra superior e digite pelo menos dois caracteres.",
+        "Escolha <strong>Texto completo</strong> para procurar as palavras inseridas ou <strong>Semântica</strong> para incluir correspondências por significado, quando disponível.",
+        "Abra um documento nos resultados de <strong>Conhecimento</strong>. A pesquisa usa a equipe selecionada e seu acesso."
+      ],
+      "after": [
+        "Se um arquivo carregado estiver ausente dos resultados, clique com o botão direito na linha e abra <strong>Obter informações</strong>. <strong>Pesquisável</strong> mostra se o Nessie o indexou ou por que não conseguiu fazê-lo."
+      ]
+    },
     "places": {
       "title": "Recentes, Partilhados comigo, Os meus documentos, Tabelas, Agentes e espaços",
       "items": [
@@ -101,17 +112,23 @@
         "<strong>Documentos Word.</strong> Carregue um ficheiro .docx para importar o respetivo texto e estrutura básica para um documento Nessie editável. A formatação pode ser diferente. O ficheiro original continua disponível para transferência, mesmo depois de editar o documento.",
         "<strong>Spreadsheets.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se um spreadsheet que pode editar aqui. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Ficheiros de texto.</strong> Ficheiros Markdown, HTML e de texto simples podem ser editados no próprio local com <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> ou <strong>Editar ficheiro de texto</strong>.",
-        "<strong>Uma nova versão de um ficheiro.</strong> Escolha <strong>Carregar nova versão…</strong> no menu do ficheiro. As versões anteriores mantêm-se no seu histórico.",
+        "<strong>Uma nova versão de um arquivo.</strong> Se você editar um arquivo em outro aplicativo, escolha <strong>Carregar nova versão…</strong> no menu do arquivo e selecione o arquivo revisado. O link e o histórico de versões permanecem com ele.",
         "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>Ver conteúdo do arquivo</strong>. <strong>Desarquivar</strong> coloca-o numa nova pasta ao lado."
-      ],
-      "after": [
-        "A pesquisa lê o texto do que carrega. A <strong>Ver informação</strong> de um ficheiro indica se já é <strong>Pesquisável</strong>, e porquê, quando não é — por exemplo, um rascunho, uma imagem sem texto ou um ficheiro demasiado grande para ser lido."
+      ]
+    },
+    "saveAttachment": {
+      "title": "Salve um arquivo de uma conversa",
+      "steps": [
+        "Abra o anexo na conversa e pressione <strong>Salvar em Documentos</strong>.",
+        "Escolha uma pasta na qual você possa escrever. O arquivo salvo assume as regras de acesso dessa pasta, então confira quem pode lê-lo antes de salvar."
       ]
     },
     "wireframes": {
       "title": "Wireframes",
       "text": [
-        "Um wireframe é um esboço clicável de um site ou de uma aplicação: páginas entre as quais se pode clicar, desenhadas como <strong>Cartões</strong> ou <strong>Linhas</strong>. Escolha <strong>Novo</strong> → <strong>Wireframe</strong>, depois carregue em <strong>Editar com agente</strong> e diga o que alterar; um agente edita-o numa conversa que só você vê, e todos os que abrem o wireframe veem o resultado guardado. <strong>Transferir .wf.zip</strong> exporta-o, e carregar esse ficheiro traz de volta um wireframe editável."
+        "Escolha <strong>Nova</strong> → <strong>Wireframe</strong> para esboçar um site ou aplicativo. Siga os links na visualização ou use <strong>Arquivos</strong> para ir a uma página. Alterar o <strong>Estilo do wireframe</strong> para <strong>Cartões</strong> ou <strong>Linhas</strong> altera-o para todas as pessoas que abrirem o wireframe.",
+        "Pressione <strong>Editar com agente</strong> e diga o que deve mudar. A conversa é privada para você. As edições salvas aparecem para todos que podem abrir o wireframe.",
+        "Para mover uma cópia, escolha <strong>Baixar .wf.zip</strong>. Na pasta de destino, escolha <strong>Nova</strong> → <strong>Carregar…</strong> e selecione o pacote. O wireframe importado é editável e inclui seus componentes compartilhados."
       ]
     },
     "versions": {
@@ -165,6 +182,22 @@
         "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. O destinatário precisa de iniciar sessão e já ter acesso."
       ]
     },
+    "publicLinks": {
+      "title": "Partilhar um documento por ligação",
+      "text": [
+        "Partilhe um documento ou ficheiro com alguém que não tem uma conta Nessie. Pode partilhar um documento de equipa ou de projeto que possa abrir e editar, ou um documento seu em <strong>Os meus documentos</strong>, se a sua equipa permitir a partilha por ligação. Os documentos sensíveis e os documentos privados de um agente não podem ser partilhados desta forma."
+      ],
+      "steps": [
+        "Abra o menu do documento em <strong>Documentos</strong> e escolha <strong>Partilha…</strong>.",
+        "Ative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
+        "Carregue em <strong>Copiar</strong> e envie a ligação. O destinatário vê uma pré-visualização ou um download, consoante o tipo de ficheiro.",
+        "Para que a mesma ligação deixe de abrir, volte a <strong>Partilha…</strong> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>. Quem já tiver a ligação já não a consegue abrir."
+      ],
+      "after": [
+        "Um link pode mostrar versões posteriores do documento. Ele deixa de abrir se o documento for arquivado, excluído ou tornado confidencial. Mover o documento para outra equipe revoga o link.",
+        "Um proprietário ou administrador da organização pode abrir <strong>Segurança</strong> → <strong>Compartilhamento de documentos</strong> na equipe selecionada. Desativar o compartilhamento de links ali bloqueia os links existentes enquanto a configuração estiver desativada. Para retirar permanentemente uma URL específica, escolha <strong>Parar compartilhamento</strong> para esse link. Compartilhar o documento novamente cria uma nova URL."
+      ]
+    },
     "organise": {
       "title": "Mudar o nome, mover e eliminar",
       "text": [
@@ -179,18 +212,29 @@
     "bulk": {
       "title": "Transferir, mover ou eliminar vários de uma vez",
       "steps": [
-        "Abra a pasta e carregue em <strong>Selecionar documentos</strong>.",
+        "Abra a pasta real e pressione <strong>Selecionar documentos</strong>. No telefone, confira o menu <strong>Mais</strong>. Em <strong>Recentes</strong> ou <strong>Compartilhados comigo</strong>, vá primeiro para a pasta do item.",
         "Marque os itens que quer, ou <strong>Selecionar tudo</strong>.",
         "Carregue em <strong>Transferir ZIP</strong>, <strong>Mover para…</strong> ou <strong>Eliminar</strong>."
       ],
       "after": [
-        "Um ZIP contém até 500 itens e 60 MiB. As pastas trazem tudo o que nelas pode ver. Os documentos chegam como Markdown ou HTML, os spreadsheets como .xlsx, os wireframes como .wf.zip e os ficheiros tal como foram carregados. Se um item falhar ao mover ou ao eliminar, os outros ficam concluídos e pode repetir o resto."
+        "Você pode baixar itens que pode ler. Movê-los ou excluí-los exige acesso de gravação. Se um item não puder ser movido ou excluído, você poderá tentar novamente os itens não concluídos na mesma pasta.",
+        "Um ZIP comporta até 500 itens e 60 MiB. Ele inclui o conteúdo das pastas selecionadas que você pode ler. Os documentos chegam como Markdown ou HTML, as planilhas como .xlsx, os wireframes como .wf.zip e os arquivos em seu formato original. Se a seleção for grande demais, baixe-a em lotes menores."
       ]
     },
     "phone": {
       "title": "No seu telemóvel",
       "text": [
         "Os Documentos funcionam da mesma forma num telemóvel. As pastas abrem-se uma de cada vez; <strong>Novo</strong> → <strong>Carregar…</strong> acrescenta fotos e ficheiros do telemóvel à pasta em que está, e <strong>Partilhar ligação</strong> envia um documento pela folha de partilha do telemóvel."
+      ]
+    },
+    "download": {
+      "title": "Baixe um arquivo para seu dispositivo",
+      "steps": [
+        "Abra um arquivo carregado em <strong>Documentos</strong> ou nos <strong>Documentos</strong> de um projeto e pressione <strong>Baixar</strong>. Você também pode escolher <strong>Baixar</strong> no menu da linha do arquivo.",
+        "No aplicativo Android, escolha uma pasta de destino. No aplicativo do iPhone ou iPad, escolha <strong>Salvar em Arquivos</strong> na folha de compartilhamento. Em um navegador, o arquivo passa pelos downloads do navegador."
+      ],
+      "after": [
+        "Se o aplicativo pedir uma atualização para downloads, instale-a ou abra o Nessie no navegador. Para arquivos maiores que 64 MiB, use o navegador."
       ]
     },
     "project": {
@@ -280,21 +324,6 @@
         "O pedido ainda não iniciado é privado. A publicação em research.deepwater.live está desativada por predefinição; ativá-la torna público o relatório concluído.",
         "No detalhe do relatório, Dissertação seleciona capítulos exaustivos com redação mais extensa e revisão das evidências. Pode demorar mais, sem uma extensão fixa. A profundidade da pesquisa continua independente. Apenas resumo omite o relatório final, incluindo a dissertação. Deixar o DeepWater escolher devolve as duas opções de detalhe ao planeador."
       ]
-    },
-    "publicLinks": {
-      "text": [
-        "Partilhe um documento ou ficheiro com alguém que não tem uma conta Nessie. Pode partilhar um documento de equipa ou de projeto que possa abrir e editar, ou um documento seu em <strong>Os meus documentos</strong>, se a sua equipa permitir a partilha por ligação. Os documentos sensíveis e os documentos privados de um agente não podem ser partilhados desta forma."
-      ],
-      "steps": [
-        "Abra o menu do documento em <strong>Documentos</strong> e escolha <strong>Partilha…</strong>.",
-        "Ative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
-        "Carregue em <strong>Copiar</strong> e envie a ligação. O destinatário vê uma pré-visualização ou um download, consoante o tipo de ficheiro.",
-        "Para que a mesma ligação deixe de abrir, volte a <strong>Partilha…</strong> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>. Quem já tiver a ligação já não a consegue abrir."
-      ],
-      "after": [
-        "Um proprietário ou administrador da organização pode abrir <strong>Segurança</strong> › <strong>Partilha de documentos</strong> para controlar se a partilha por ligação é permitida e usar <strong>Parar a partilha</strong> numa ligação da equipa selecionada."
-      ],
-      "title": "Partilhar um documento por ligação"
     }
   },
   "figures": {

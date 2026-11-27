@@ -1,9 +1,9 @@
 {
   "what": {
     "heading": "Što je Nessie Computer",
-    "agentHasNoComputer": "Agent u Nessieju nema računalo. Može čitati što je u Nessieju, razgovarati s ljudima i pozivati povezane alate preko mreže — ali ne može otvoriti datoteku na prijenosnom računalu, pokrenuti naredbu niti pogledati stranicu koja postoji samo iza nečije prijave. Nessie Computer je način da mu dadete stroj na kojem će raditi.",
-    "daemon": "Nessie Computer je mala aplikacija koju instalirate na računalo kojim upravljate. Spaja se prema van na vašu Nessie instancu, dokazuje koji je to stroj ključem koji nikad ne napušta domaćina, a zatim nudi fiksan, imenovan skup operacija — ništa drugo. Posao stiže kao pojedinačne potpisane naredbe; rezultati se vraćaju kao ograničeni, strukturirani izvještaji. Stroj nikad ne prihvaća dolaznu vezu iz Nessieja.",
-    "isNot": "Vrijedi biti precizan u tome što Nessie Computer <strong>nije</strong>, jer većina alata za daljinski pristup je jedno od toga, a Nessie Computer namjerno nije nijedno od toga. Nema SSH-a, nema općenite daljinske ljuske, nema priključivanja na multipleksor terminala koji već imate otvoren, nema standardnog unosa iz oblaka i nema općenitog proxyja za lokalnu mrežu. Nije MCP poslužitelj i nije kontejner niti izvršno okruženje u oblaku — Nessie to već ima, i to je nešto drugo. Računalo je krajnja točka s mogućnostima i zatvorenim popisom operacija, a taj popis je cijela površina.",
+    "agentHasNoComputer": "Nessie Computer omogućuje agentima koje odobrite korištenje mapa, programa i AI-ja koji stavite na raspolaganje na računalu kojim upravljate.",
+    "daemon": "Instalirajte ga na računalu koje će obavljati posao i povežite ga sa svojim Nessie timom. Aplikacija se povezuje s Nessiejem putem interneta.",
+    "isNot": "Vi odlučujete što tim može koristiti na tom računalu. Započnite s mapama i programima potrebnima za posao.",
     "development": "Da računalu dodijelite posao programiranja — zadatke koje agent preuzima te sesije Claude Codea i Codexa koje pratite i na koje odgovarate u Devu — pogledajte <development>Razvoj</development>. Da agenti s njega koriste AI — Codex, Claude Code ili model koji hostate — pogledajte <localModels>AI modele na vlastitim računalima</localModels>.",
     "owner": {
       "heading": "Tko može koristiti računalo",
@@ -16,7 +16,7 @@
       "rows": [
         {
           "scope": "Vlasnik",
-          "invoke": "Koristi ga, njime upravlja i odgovara te zatvara njegove sesije programiranja. Svaka sesija na njemu radi u ime ove osobe.",
+          "invoke": "Koristi ga, upravlja njime te odgovara i zatvara njegove sesije kodiranja. Rad koristi račun i dopuštenja postavljena na računalu.",
           "manage": "Povezivanjem računala. Vlasništvo ne prelazi na nikoga drugog."
         },
         {
@@ -49,7 +49,7 @@
     "yes": "Da",
     "no": "Ne",
     "rows": {
-      "fileRead": "Popisuje i čita datoteke ispod jednog korijena radnog prostora odabranog pri uparivanju.",
+      "fileRead": "Navedite i čitajte datoteke u mapama podijeljenima s odabranim timom.",
       "fileWrite": "Piše u kopiju tog radnog prostora s kopiranjem pri pisanju (copy-on-write). Nikad ne otvara stvarni korijen za pisanje.",
       "review": "Izvještava što je nacrt promijenio — do 100 relativnih putanja s vrstom i brojem bajtova, plus digest manifesta. Ne sadrži sadržaj datoteka.",
       "stop": "Ruši sesiju koju taj izvršni zadatak posjeduje.",
@@ -66,14 +66,14 @@
     "heading": "Kako radi",
     "outbound": {
       "heading": "Veza je uvijek odlazna",
-      "body": "Nessie Computer uspostavlja odlazne HTTPS i WSS veze prema vašem Nessie API-ju i ni prema čemu drugom. Nessie nikad ne poziva prijenosno računalo, nikad ne drži njegovu adresu i nikad nijednu krajnju točku kataloga ne tretira kao prijenos prema stroju. Zato radi iz kućne mreže, iza NAT-a, na korporativnom VPN-u, bez prosljeđivanja porta i bez pravila dolaznog vatrozida — i zato je zatvaranje Nessie Computera potpuno i trenutačno prekidanje veze.",
+      "body": "Nessie Computer povezuje se s vašim Nessie poslužiteljem. Za tu vezu ulazne priključke vatrozida možete ostaviti zatvorene i koristiti računalo iza kućnog usmjerivača ili na poslovnom VPN-u koji dopušta pristup Nessieju.",
       "https": "Izvor API-ja mora biti HTTPS. Jedina iznimka je loopback adresa za ljude koji pokreću Nessie na vlastitom stroju, iza vlastite varijable okoline; nijedna obična zastavica ne pretvara produkcijski izvor u običan HTTP."
     },
     "pairing": {
       "heading": "Povezivanje dokazuje stroj, a osoba ga potvrđuje",
       "twoSided": "Povezivanje je dvostrani dokaz. Nessie Computer od Nessieja traži osmeroznamenkasti kod za uparivanje, koji traje deset minuta i vrijedi jednom; Nessie čuva samo ono što mu treba da pronađe taj pokušaj. Istek koda ne prekida vezu s već uparenim računalom.",
       "machine": "Na stroju Nessie Computer generira par ključeva Ed25519, pohranjuje ga u pohranu zaštićenu OS-om, dostupnu samo vlasniku, i zapisuje točan potpisani zahtjev na disk <em>prije</em> bilo kojeg mrežnog poziva — pa se izgubljeni odgovor može ponoviti s istim pripremljenim ključem umjesto da se tiho poveže dvaput. Nessie pohranjuje javni ključ i njegov otisak. Nikad ne pohranjuje privatni ključ.",
-      "confirm": "Prijavljena osoba zatim unosi kod u Nessie ili slijedi poveznicu same aplikacije. Nessie joj prikazuje naziv i sustav računala i traži <strong>Poveži</strong>; ništa se ne tvrdi prije tog pritiska. Povezivanje se nikad ne može dovršiti iz teksta chata ili zapisa terminala: traži namjernu ljudsku radnju u web ili desktop sučelju.",
+      "confirm": "Otvorite <strong>Dodaj računalo</strong> u odjeljku <strong>Računala</strong> ili slijedite <strong>Otvori Nessie za dovršetak</strong> iz aplikacije. Unesite kod i prije povezivanja provjerite prikazano računalo i tim.",
       "lostKey": "Stroj koji izgubi svoj ključ ne može povratiti svoj zapis. Odspaja se i ponovno povezuje kao novo računalo. Rotacija ključa je, s druge strane, jedna transakcija potpisana i starim i novim ključem."
     },
     "descriptor": {
@@ -129,7 +129,7 @@
   },
   "install": {
     "heading": "Instaliranje Nessie Computera i povezivanje tima",
-    "summary": "Instalirajte CLI za Mac pomoću Homebrewa, aplikacije za Mac pomoću Homebrew casks, CLI za Linux putem APT-a ili DNF-a, ili Nessie Computer za Windows pomoću WinGeta. Svaki povezani tim ima vlastita dopuštenja, pohranjena na računalu. Nessie upravlja pristupom unutar tima; ne može mijenjati lokalne resurse.",
+    "summary": "Preuzmite Nessie Computer za Mac s Apple silicijem ili x64 Windows ili upotrijebite x64 pakete za Debian ili Fedoru. Svaki povezani tim ima vlastite lokalne postavke. Upotrijebite Nessie za upravljanje time tko može koristiti računalo, a Nessie Computer za upravljanje lokalnim resursima koje mogu koristiti.",
     "guide": "<setup>Vodič za instalaciju</setup> sadrži točne naredbe, tijek s osmeroznamenkastim kodom, lokalne postavke, pokretanje, ažuriranja i uklanjanje.",
     "proven": {
       "heading": "Koliko je svaka platforma zaista provjerena",
@@ -139,8 +139,8 @@
   "security": {
     "heading": "Sigurnost i izolacija",
     "root": {
-      "heading": "Jedan korijen radnog prostora, a njegova putanja ostaje na stroju",
-      "selection": "Uparivanje odabire točno jedan kanonski korijen radnog prostora: jedan direktorij, a ne skup mapa i nikad njihov najbliži zajednički roditelj. Nessie dobiva samo osnovni naziv korijena, pa osoba u sučelju može prepoznati granicu; puna putanja ostaje u stanju stroja dostupnom samo vlasniku i nikad se ne učitava. Promjena korijena moguća je, ali tek nakon što su uklonjeni svi lokalni nacrti i sandboxi, i stvara novu reviziju deskriptora koja prolazi isti ljudski pregled kao svaka druga promjena pravila. Nikad se tiho ne može proširiti na roditeljski direktorij.",
+      "heading": "Mape koje dijelite s računala",
+      "selection": "U Nessie Computeru odaberite tim i otvorite <strong>Pristup</strong> › <strong>Mape</strong>. Dijelite samo mape koje tim treba. Zaštićene naredbe, sesije kodiranja i zaštićeni preglednik zahtijevaju točno jednu mapu.",
       "paths": "Operacije s datotekama prihvaćaju samo relativne putanje. Odbijaju prolazak kroz direktorije i svaku komponentu simboličke veze, ponovno provjeravaju da je konfigurirani korijen još uvijek obični direktorij i vraćaju ograničene strukturirane rezultate koji ne sadrže putanju domaćina."
     },
     "writes": {
@@ -167,7 +167,7 @@
       "immediate": "Pristup agenta i dijeljenje stupaju na snagu odmah na samoj stranici, bez nastavka odobrenja, upita za lozinku ili koraka ponovne provjere autentičnosti. Na kartici <strong>Agenti</strong> računala upravitelj izravno uključuje ili isključuje agentov pristup stroju; na <strong>Osobe</strong> daje osobi Može koristiti ili Administrator ili proširuje korištenje na projekt ili na sve u trenutnom timu, na isti način. U vlastitom razgovoru s asistentom — samo tamo, nikad u zajedničkom kanalu, zakazanom poslu ili tuđem pokretanju — asistent umjesto toga može pripremiti promjenu pristupa agenta ili dodjele, što u tom razgovoru objavljuje karticu za potvrdu; ništa se ne mijenja dok ne pritisnete Dopusti pristup na njoj, a tekst chata nikad nije potvrda.",
       "password": "Dvije promjene i dalje zahtijevaju da ponovno unesete trenutnu lozinku u trenutku potvrde: dodjelu koju je pripremio asistent, a koja stroj daje osobi, a ne agentu; i stalno pravilo koje kolegama dopušta pokretanje naredbi na njemu u ime vlasnika — pravilo za rad na zadacima bez nadzora. Odspajanje ili uklanjanje stroja namjerno ne traži nijedno od toga, jer prekidač za hitno zaustavljanje nikad ne smije biti teže dostupan od onoga što zaustavlja. Promocija pregledanog nacrta uvijek to traži. Revizijski trag bilježi osobu koja je djelovala i sudjelovanje asistenta zasebno.",
       "states": "Računalo prolazi kroz mali, eksplicitan skup stanja:",
-      "lifecycle": "Izbornik <strong>Isključi ili ukloni</strong> na stranici računala sadrži svaku promjenu životnog ciklusa: <strong>Isključi privremeno</strong>, <strong>Uključi</strong>, <strong>Odspoji</strong> i <strong>Ukloni iz Nessieja</strong>. Isključivanje ostavlja računalo na mreži, ali ga zaustavlja da prima naredbe; Nessie ga prikazuje kao <strong>Isključeno</strong>. Njegov vlasnik ga također može pauzirati u samom Nessie Computeru; Nessie ga tada prikazuje kao <strong>Pauzirano na računalu</strong> i ne šalje mu ništa dok se ondje ne nastavi. Odspajanje poništava njegove vjerodajnice i svaku preostalu ručku kandidata i ne može se poništiti — odspojeno računalo se ponovno povezuje kao novo. Uklanjanje čini isto i uz to računalo miče s popisa; za razliku od odspajanja, nudi se bez obzira na stanje računala, uključujući nedovršeno i već odspojeno, jer je to jedini način da ono napusti popis. Pražnjenje — dovršavanje posla koji već ima prije nego što prestane preuzimati novi — pravo je treće stanje u protokolu, a sučelje ga može prikazati, ali ništa ovdje ga ne pokreće: to čini samo izravan poziv API-ju. Svaka potvrđena promjena pristupa i svaki prijelaz životnog ciklusa, uključujući pražnjenje, također povećava epohu veze računala, pa njegovo sljedeće kontrolno anketiranje — najkasnije sekundu kasnije — ne uspijeva, zaustavlja svakog živog gosta prije nego se može ponovno povezati. Opoziv je zahtjev koji stroj ne smije ignorirati."
+      "lifecycle": "Otvorite <strong>Isključi ili ukloni</strong> na stranici računala. Upotrijebite <strong>Privremeno isključi</strong> da biste zaustavili novi rad i <strong>Uključi</strong> za nastavak. <strong>Odspoji</strong> završava uparivanje. <strong>Ukloni iz Nessieja</strong> uklanja i računalo s popisa. Ako ste ga pauzirali na računalu, nastavite ga ondje."
     }
   },
   "operating": {
@@ -198,7 +198,7 @@
       "stopping": "Zaustavljanje je uredan put kojim upravlja Nessie Computer, a ne ubijanje. Prima signal za prekid, zaustavlja svaku gostujuću sesiju, otpušta svoj zakup i izlazi. Na Linuxu jedinica čeka petnaest sekundi za proračun čišćenja od deset sekundi i namjerno nikad ne eskalira do ubijanja koje se ne može uhvatiti — jer proces ubijen usred čišćenja ostavlja mikro-VM i radni overlay bez ičega što bi ih očistilo. Zaustavljanje koje visi zato je vidljivo u <code>systemctl --user status</code>, a ne tiho, a eskalacija je izričita ljudska odluka.",
       "linux": "Za uklanjanje Linux paketa:",
       "windows": "Na Windowsu <code>msiexec /x</code> zaustavlja i uklanja uslugu, njezine unose u registru i unos pokretanja. Na obje platforme stanje veze namjerno ostaje — <linuxState/> na Linuxu i <windowsState/> na Windowsu. Veza je ključ stroja i potpisana revizija pravila, a deinstaliranje programa nije zahtjev da se oni unište; ponovna instalacija ih nađe tamo gdje su bili. Da zaboravite vezu, ručno izbrišite direktorij, a da je završite s druge strane, odspojite računalo u Nessieju.",
-      "forget": "Nessie Computer nudi <strong>Odspoji</strong> za svaki tim kao radnju prvog reda: zaustavlja rad tog tima, uklanja ključ stroja i odabir mape, i trajno briše lokalne kopije nacrta nakon jedne potvrde — dok ostavlja zapis na poslužitelju i revizijsku povijest da ih vlasnik zadrži ili opozove."
+      "forget": "Da biste završili pristup tima sa stroja, odaberite taj tim u Nessie Computeru i odaberite <strong>Odspoji…</strong>. Time se uklanjaju lokalna veza i neodobrene promjene datoteka. Ako je računalo bilo izvan mreže, stari se zapis i dalje može prikazivati u Nessieju. Upotrijebite <strong>Ukloni iz Nessieja</strong> na tom zapisu da biste ga uklonili s popisa."
     },
     "failures": {
       "heading": "Česte greške",
@@ -233,5 +233,17 @@
         }
       ]
     }
+  },
+  "computers": {
+    "title": "Pronađite svoja računala",
+    "text": [
+      "Odaberite svoj tim, zatim otvorite <strong>Admin</strong> › <strong>Računala</strong> ili otvorite izbornik avatara i odaberite <strong>Vaše postavke</strong> › <strong>Vaša računala</strong>. Ako niste povezali računalo, otvorit će se kartica za instalaciju. Odaberite <strong>Računala</strong> da biste vidjeli strojeve koji su već podijeljeni s vama.",
+      "Popis prikazuje status svakog računala, kada je posljednji put viđeno, kako ga možete koristiti i koliko sesija možete otvoriti. <strong>Vaši</strong> označava stroj koji ste povezali. Zajedničko računalo navodi vlasnika, tim ili projekt kojem imate pristup."
+    ],
+    "items": [
+      "Otvorite redak za <strong>Pregled</strong>, status veze računala i ono što može raditi. Upotrijebite <strong>Sesije</strong> u zaglavlju da biste pronašli sesije na svojim računalima.",
+      "Za računala projekta otvorite njegove <strong>Postavke</strong> › <strong>Računala</strong>. Ako promjena lokalne mape treba vaše odobrenje, upotrijebite <strong>Pregledaj izmjene</strong> iznad popisa.",
+      "<strong>Na mreži</strong> znači da je stroj povezan. Na stranici računala provjerite <strong>Osobe</strong> i <strong>Agenti</strong> za pristup. Ako je stroj <strong>Izvan mreže</strong> ili <strong>Isključen</strong>, slijedite <recovery>Vratite računalo na mrežu</recovery>."
+    ]
   }
 }

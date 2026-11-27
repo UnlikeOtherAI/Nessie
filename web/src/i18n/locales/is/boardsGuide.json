@@ -65,7 +65,8 @@
       "<strong>Eyða öllum verkmiðum</strong> eyðir borðinu og öllum verkmiðum þess, þar með töldum athugasemdum, eftir aðra staðfestingu. Mál í GitHub, Jira, Linear eða Trello eru ekki snert."
     ],
     "after": [
-      "Verkefni heldur alltaf að minnsta kosti einu borði. Þegar þú fjarlægir sjálfgefna borðið velurðu nýtt sjálfgefið borð um leið."
+      "Allir þrír valkostirnir gilda um allt borðið, þar með talda geymda verkmiða og verkmiða sem sía felur. Verkefni heldur að minnsta kosti einu virku borði. Þegar þú geymir eða eyðir sjálfgefna borðinu skaltu velja afleysingu. Ef þú fjarlægir sjálfgefna borðið með því að færa verkmiðana verður áfangastaðurinn sjálfgefinn.",
+      "Til að færa vinnu síðar út úr geymdu borði skaltu fara í <strong>Settings</strong> → <strong>Boards</strong> → <strong>Archived boards</strong> í verkefninu og opna stillingar þess. Færðar uppsprettur eru áfram í bið."
     ]
   },
   "views": {

@@ -1,5 +1,5 @@
 {
-  "intro": "Dine indstillinger rummer det, der kun er dit: hvordan du vises, hvad dit team ser af din kalender, de konti, du har forbundet, og de nøgler, du har gemt. Ingen andre kan ændre dem for dig.",
+  "intro": "Åbn Dine indstillinger for at ændre din profil, arrangere appen og vælge, hvordan Nessie underretter dig.",
   "sections": {
     "where": {
       "title": "Hvor du finder det",
@@ -9,8 +9,51 @@
       "items": [
         "<strong>Profil</strong> — hvordan du vises.",
         "<strong>Forbundne konti</strong> → <strong>E-mail</strong> — dine mail- og kalenderkonti, og hvad dit team ser af din kalender.",
-        "<strong>Notifikationer</strong> — hvad der når din klokke og dine enheder.",
+        "<strong>Udseende</strong> — farver, navigation, tekststørrelse og andre visningsindstillinger.",
+        "<strong>Underretninger</strong> — hvilke underretninger der leveres, og hvornår.",
         "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> — nøgler og logins gemt til integrationer."
+      ]
+    },
+    "appearance": {
+      "title": "Skift, hvordan Nessie ser ud",
+      "items": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Farver</strong> for at vælge et <strong>Tema</strong> til din konto.",
+        "Under <strong>Typografier</strong> skal du vælge din <strong>Tekststørrelse</strong> eller <strong>Navigationsstil</strong>. <strong>Klassisk</strong> viser en agents samtaler ved siden af chatten. <strong>Træ</strong> viser dem under agenten i venstremenuen og åbner dokumenter som et træ.",
+        "Hvis appen understøtter det, kan du ændre <strong>Appikon</strong> under <strong>Typografier</strong>."
+      ],
+      "after": [
+        "<strong>Agentportrætter</strong> viser teamets portrætindstillinger. Organisationsejere og administratorer kan ændre dem for teamet."
+      ]
+    },
+    "navigation": {
+      "title": "Omarrangér navigationen, og tilføj projektgenveje",
+      "steps": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Udseende</strong> → <strong>Sektioner</strong>.",
+        "Træk en sektion for at flytte den, eller brug dens kontroller til at flytte den op og ned.",
+        "Tryk på <strong>Tilføj projekt</strong>, vælg et projekt, og tryk på <strong>Tilføj genvej</strong> for at placere det i din navigation. Brug fjernkontrollen ved siden af genvejen, når du ikke længere har brug for den."
+      ],
+      "after": [
+        "Din rækkefølge og dine genveje gemmes for dette team og følger dig på tværs af enheder."
+      ]
+    },
+    "notifications": {
+      "title": "Vælg, hvilke underretninger der når dig",
+      "text": [
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem."
+      ],
+      "items": [
+        "Under <strong>Push</strong> skal du bruge <strong>Push aktiveret</strong> til at styre leveringen. Under <strong>Giv mig besked om</strong> skal du vælge de typer, du ønsker, f.eks. <strong>Kanalbeskeder</strong> eller <strong>Omtaler</strong>. Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-underretninger.",
+        "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan.",
+        "Hvis du vil sætte alle dine Nessie-enheder på pause, skal du bruge <strong>Fokustilstand</strong> → <strong>Sæt distraktioner på pause</strong>. Den sætter push-underretninger, appbadges og markering af ulæste på pause, indtil du slår den fra.",
+        "I en understøttet browser skal du slå <strong>Browserunderretninger</strong> til og tillade underretninger, når browseren spørger. Hvis du tidligere blokerede dem, skal du ændre tilladelsen i browserens indstillinger."
+      ]
+    },
+    "muteConversation": {
+      "title": "Slå en samtale på lydløs eller til igen",
+      "steps": [
+        "Åbn samtalen, og gå til <strong>Detaljer</strong> → <strong>Notifikationer</strong>.",
+        "Slå <strong>Slå denne samtale på lydløs</strong> til.",
+        "Hvis du vil fortryde det, skal du gå tilbage til samtalens indstillinger eller åbne <strong>Dine indstillinger</strong> → <strong>Underretninger</strong> → <strong>Samtaler på lydløs</strong> og trykke på <strong>Slå lyd til</strong> ved siden af den."
       ]
     },
     "appear": {
@@ -32,7 +75,8 @@
         "Under <strong>Forbundne konti</strong> → <strong>E-mail</strong> bestemmer <strong>Hvad dit team ser af din kalender</strong>, hvor meget af din forbundne kalender dine kolleger kan se. Valget gemmes, når du trykker, og gælder alle teams i organisationen."
       ],
       "items": [
-        "<strong>Alt</strong> — hver begivenheds titel, tid og sted. Begivenheder, du har markeret som private, vises kun som optaget.",
+        "<strong>Titler, steder og gæster</strong> — begivenhedsoplysninger, herunder gæster.",
+        "<strong>Titler og steder</strong> — begivenhedsoplysninger uden gæstelisten. Begivenheder, du har markeret som private, vises kun som optaget.",
         "<strong>Kun optaget</strong> — hvornår du er optaget, og intet om hvad det er. Her starter alle.",
         "<strong>Intet</strong> — intet af din kalender."
       ],

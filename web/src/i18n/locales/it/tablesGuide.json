@@ -33,12 +33,22 @@
         "Apri <strong>Tabelle</strong> in Docs e premi <strong>Importa</strong>, oppure usa <strong>Creane una tabella</strong> su un file in Docs.",
         "Sotto <strong>Dov’è l’elenco?</strong>, scegli <strong>Carica un file</strong> per un CSV o un Excel, oppure <strong>Scegli da Documenti</strong>. Per un Excel con più fogli, sceglierne uno sotto <strong>Quale foglio?</strong>.",
         "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini.",
-        "Indica il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi <strong>Importa</strong>.",
+        "Dai il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi il pulsante <strong>Import</strong> che mostra il numero di righe. Controlla il pubblico della tabella prima di importare da un documento riservato.",
         "Puoi lasciare la pagina durante l’importazione. Se perdi l’accesso al team, l’importazione si interrompe. Le righe già importate restano nella tabella."
       ],
       "after": [
-        "Al termine, Nessie dice quante righe sono state importate. Le righe con un valore che non stava nella sua colonna vengono saltate: <strong>Vedi perché</strong> elenca ciascuna con il motivo, e <strong>Scarica le righe saltate</strong> te le consegna come file da correggere.",
-        "Per aggiungere righe a una tabella che hai già, aprila e scegli <strong>Importa righe</strong> dal menu <strong>Altro</strong>. Ogni colonna del file viene associata a una colonna della tabella, oppure impostata su <strong>Non importare</strong> o <strong>Nuova colonna</strong>."
+        "Quando l'importazione finisce, verifica quante righe sono state importate o saltate, poi scegli <strong>Apri tabella</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Correggi e riprova le righe saltate",
+      "steps": [
+        "Nel risultato dell'importazione, scegli <strong>Vedi perché</strong> per verificare quali valori non hanno adattato le loro colonne. <strong>Scarica le righe saltate</strong> ti dà gli errori segnalati come CSV.",
+        "Correggi i record salati nella tua fonte. Salva un file contenente solo quei record e le intestazioni delle colonne. Le righe già importate restano nella tabella.",
+        "Apri la tabella e scegli <strong>Altro</strong> → <strong>Importa righe</strong>. Controlla quale colonna della tabella ogni colonna della fonte va in. Scegli <strong>Non importare</strong> per lasciare una colonna fuori o <strong>Nuova colonna</strong> per aggiungerne una."
+      ],
+      "after": [
+        "Se il risultato mostra solo le prime righe saltate, usa il file originale per verificare ulteriori errori prima di riprovare."
       ]
     },
     "edit": {

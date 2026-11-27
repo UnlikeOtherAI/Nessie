@@ -1,5 +1,5 @@
 {
-  "intro": "A Nessie Computer összeköti Önnél lévő számítógépét a Nessie-vel. Telepítse abban az operációs rendszer-fiókban, amelynek fájljait és programjait használnia kell.",
+  "intro": "Telepítsd a Nessie Computert azon a gépen, amely elvégzi a munkát, annak a fióknak a neve alatt, amely a használni kívánt mappákat és programokat birtokolja. Az alkalmazás csatlakozik a Nessie-csapathoz. Maga a Nessie-platform hosztolása külön vállalati beállítás.",
   "downloads": "Letöltések",
   "guide": "A Nessie Computer telepítése",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "Nessie Computer Windowsra",
-    "body": "Windows 10 22H2 vagy újabb, x64 szükséges. Nyissa meg az MSI-fájlt, engedélyezze a telepítést, majd indítsa el a Nessie Computert a Start menüből. Az ikon az értesítési terület rejtett ikonjai között lehet."
+    "body": "Windows 10 22H2 vagy újabb, x64 szükséges. Nyisd meg az MSI-t, és jóváhagyás előtt ellenőrizd, hogy a kiadó UnlikeOtherAI s.r.o. Nyisd meg a Nessie Computert a Start menüből. Ikonja az értesítési terület rejtett ikonjai között lehet."
   },
-  "linux": "Töltse le a megfelelő Linux-csomagot a kiadások oldaláról, majd futtassa a parancsot abból a mappából, ahová mentette.",
+  "linux": "Töltsd le az x64-es csomagot, és futtasd a parancsot abból a mappából, ahová mentetted. A Linux beállítása parancssorból történik.",
   "debianHeading": "Debian és Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "A Linux háttérszolgáltatásokhoz systemd szükséges. A csomagok tartalmazzák a futtatókörnyezetet; az APT vagy a DNF a Gitet és a tmuxot függőségként telepíti.",
+  "linuxServices": "Fedora alatt használd az x64 RPM-et. A Linux háttérszolgáltatásaihoz systemd kell. A csomagok tartalmazzák a futtatókörnyezetet, az APT vagy a DNF pedig telepíti a Git-et és a tmuxot.",
   "cli": "A telepítés után nyisson új terminált, és ellenőrizze a parancsot.",
   "pair": {
     "heading": "Csapat csatlakoztatása",
-    "intro": "Az alkalmazásban látható kóddal adja hozzá a számítógépet a kívánt Nessie-csapathoz. Az ügynökök munkája előtt ellenőrizze a jogosultságokat. Egyedi című vállalati szerver esetén másolja ki a címet az Adminisztráció › Számítógépek részből.",
-    "permissions": "Egy új csapat futtathat az UnlikeOtherAI, a Claude Code, a Codex és a T3 Code alkalmazásait; minden más program először a számítógépen kérdez Öntől, ahol egyszer engedélyezheti, mindig engedélyezheti, vagy megtagadhatja. A számítógépre telepített minden helyi alkalmazás használható, hacsak ki nem kapcsolja. A mappákat, programokat, weboldalakat és helyi alkalmazásokat csak ezen a számítógépen, a Hozzáférés alatt lehet beállítani, és a Nessie nem változtathatja meg őket. A Nessie dönti el, mely személyek és ügynökök használhatják a csapaton belül. A módosítások újraindítás nélkül azonnal érvényesek.",
+    "intro": "Jelentkezz be a Nessie-be, és válaszd ki a csatlakoztatni kívánt csapatot. Ha a szervezeted hosztolja a Nessie-t, nyisd meg az <strong>Admin</strong> › <strong>Számítógépek</strong> › <strong>Számítógép hozzáadása</strong> menüt a szerver címéhez.",
+    "permissions": "A Nessie Computerben válaszd ki a csapatot, és nyisd meg a <strong>Hozzáférés</strong> részt. A <strong>Mappák</strong> alatt add hozzá az ügynökök által igényelt mappákat. A <strong>Programok</strong> alatt a <strong>Csak ezek a programok</strong> lehetőséggel korlátozd, mely programok fussanak a fiókod alatt. Ellenőrizd az adott csapat <strong>Webhelyek</strong> és <strong>Helyi alkalmazások</strong> beállításait is. Parancssorban használd az alábbi hozzáférési parancsokat. A Nessie-ben a számítógép <strong>Személyek</strong> és <strong>Ügynökök</strong> lapján döntsd el, ki használhatja.",
     "next": "Ezután adjon neki munkát: a <development>Fejlesztés</development> megmutatja, hogyan engedheti meg egy ügynöknek a számítógép használatát, hogyan küldhet neki jegyeket, és hogyan válaszolhat a kódolási munkameneteire. Ügynökök futtatásához Codexen, Claude Code-on vagy az ott üzemeltetett modelleken lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
-    "recovery": "Ugyanannak a csapatnak az újbóli hozzáadása megőrzi a meglévő kapcsolatát és jogosultságait. A megszakítás automatikusan befejeződik, amikor a kapcsolat helyreáll. Windows rendszeren az npm-en keresztül telepített Claude Code és Codex felismerése automatikus."
+    "steps": [
+      "Macen vagy Windowson nyisd meg a Nessie Computert, és válaszd a <strong>Másik csapat hozzáadása</strong> lehetőséget. Másold ki a nyolc számjegyű kódot. Szervezet saját szerverénél először válaszd a <strong>Saját Nessie-szerver</strong> lehetőséget, és add meg a címét. Linuxon futtasd az alábbi parancsot.",
+      "A Nessie-ben lépj az <strong>Admin</strong> › <strong>Számítógépek</strong> menübe, és válaszd a <strong>Számítógép hozzáadása</strong> lehetőséget, vagy a párosítási párbeszédpanelen válaszd a <strong>Nessie megnyitása a befejezéshez</strong> lehetőséget.",
+      "Írd be a kódot, és válaszd a <strong>Folytatás</strong> lehetőséget. Ellenőrizd a számítógép nevét és a kiválasztott csapatot, majd válaszd a <strong>Csatlakozás</strong> lehetőséget. A kód egyszer használható, és tíz perc után lejár. Ha lejár, a Nessie Computerben válaszd az <strong>Új kód kérése</strong> lehetőséget.",
+      "Hagyd nyitva a Nessie Computert, és tartsd ébren a gépet, amíg a Nessie teszteli a kapcsolatot. Amikor megjelenik a <strong>Számítógép csatlakoztatva</strong> üzenet, nézd át a megjelenő mappákat és programokat."
+    ],
+    "desktop": "Windows vagy Linux Nessie Desktopban, ha a telepítési lap a <strong>Számítógép csatlakoztatása</strong> lehetőséget kínálja, válaszd ezt a használt gép csatlakoztatásához."
   },
-  "startupHeading": "Indítás, állapot és frissítések"
+  "startupHeading": "Indítás, állapot és frissítések",
+  "reconnect": {
+    "title": "Számítógép visszahozása online állapotba",
+    "text": [
+      "Nyisd meg a Nessie-ben a <computers>Számítógépek</computers> részt, és válaszd ki a gépet. Ellenőrizd az állapotát és azt, mikor látta utoljára a rendszer."
+    ],
+    "terms": [
+      {
+        "term": "Offline",
+        "meaning": "Ébreszd fel a számítógépet, ellenőrizd a hálózati kapcsolatát, és nyisd meg a Nessie Computert. Válaszd ki az érintett csapatot. Ha a <strong>Szüneteltetve</strong> látható, válaszd a <strong>Folytatás</strong> lehetőséget. Ha a Nessie Computer a <strong>Csatlakozás újra</strong> lehetőséget kéri, kövesd az utasítást. Linuxon használd a <code>nessie-computer status</code> parancsot."
+      },
+      {
+        "term": "Kikapcsolva",
+        "meaning": "A Nessie-ben nyisd meg a <strong>Kikapcsolás vagy eltávolítás</strong> menüt, és válaszd a <strong>Bekapcsolás</strong> lehetőséget. Ha a számítógépet helyben szüneteltetted, folytasd rajta."
+      },
+      {
+        "term": "Leválasztva",
+        "meaning": "Párosítsd újra a gépet. Az előző kapcsolat és annak engedélyei nem folytathatók."
+      },
+      {
+        "term": "Probléma",
+        "meaning": "Nyisd meg a Nessie Computert az érintett gépen, és olvasd el az adott csapathoz tartozó üzenetet. Ha egy helyi beállítás módosítása sikertelen volt, a kérésnél használd az <strong>Újrapróbálás</strong> lehetőséget."
+      }
+    ],
+    "after": [
+      "Ha már csatlakoztatott csapatot adsz hozzá, a Nessie Computer megnyitja a meglévő kapcsolatát, és megtartja az engedélyeit. Ha offline állapotban megszakítod a párosítást, bezárhatod a párbeszédpanelt. A megszakítás a kapcsolat visszatérésekor fejeződik be."
+    ]
+  },
+  "startup": "Macen és Windowson a <strong>Beállítások</strong> › <strong>Nessie Computer megnyitása bejelentkezéskor</strong> lehetőséget használd, ha azt szeretnéd, hogy bejelentkezéskor induljon. A <strong>Csapat újraindítása leállás esetén</strong> újraindítja a megszakadt kapcsolatot. A szüneteltetett csapat szüneteltetve marad, amíg folytatod."
 }

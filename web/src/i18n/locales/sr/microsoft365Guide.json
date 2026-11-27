@@ -30,7 +30,7 @@
       "Prijavite se kod Microsofta i prihvatite. Vraćate se u Nessie, a vaš nalog je naveden pod <strong>Nalozi</strong>."
     ],
     "after": [
-      "Da kasnije dodate dozvolu, otvorite nalog i pored nje odaberite <strong>Dodeli</strong>. <strong>Blokiraj</strong> je isključuje u Nessieju."
+      "Da biste kasnije promijenili pristup, otvorite <strong>Dozvole</strong> računa. Izaberite <strong>Odobri</strong> da biste od Microsofta zatražili dozvolu ili <strong>Blokiraj</strong> da biste je isključili u Nessieju."
     ]
   },
   "products": {
@@ -77,6 +77,16 @@
       "Datoteke se čitaju, ne kopiraju se u Nessie, a datoteka veća od 20 MB se ne čita.",
       "Agenti menjaju samo radne knjige u vašem OneDriveu. Radne knjige u SharePointu mogu se čitati, ali ne i menjati.",
       "Nessie čita vašu poštu u Outlooku, ali je nikad ne šalje, ne premješta niti briše."
+    ]
+  },
+  "recovery": {
+    "title": "Vratite pristup ili promijenite Microsoftove račune",
+    "items": [
+      "Ako za vaš račun piše <strong>Potrebna je ponovna autorizacija</strong>, otvorite ga u odeljku <strong>Vaše postavke › Povezani računi</strong>. U odeljku <strong>Status i podaci</strong> izaberite <strong>Ponovno se prijavite u Microsoft</strong> i koristite isti račun.",
+      "Ako za dozvolu piše <strong>Potrebno je odobrenje administratora</strong>, zamolite administratora sustava Microsoft 365 da odobri Nessie za vašu organizaciju. Zatim se vratite u <strong>Dozvole</strong> i ponovo je zatražite.",
+      "Dozvole označene kao <strong>Ovdje blokirano</strong> ostaju blokirane i nakon druge prijave u Microsoft. Izaberite <strong>Deblokiraj</strong> da biste agentima ponovo omogućili korištenje.",
+      "Da biste povezali drugi račun, otvorite <strong>Aplikacije › Microsoft 365</strong> i izaberite <strong>Prijavi se drugim Microsoftovim računom</strong>.",
+      "Da biste uklonili vezu, otvorite račun u odeljku <strong>Vaše postavke › Povezani računi</strong> i izaberite <strong>Prekini vezu</strong> pod <strong>Status i podaci</strong>. Da biste opozvali Nessienu dozvolu i u Microsoftu, uklonite Nessie iz svojeg Microsoftova računa."
     ]
   }
 }

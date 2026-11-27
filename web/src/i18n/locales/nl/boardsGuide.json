@@ -65,7 +65,8 @@
       "<strong>Alle tickets verwijderen</strong> verwijdert het bord en al zijn tickets, inclusief opmerkingen, na een tweede bevestiging. Issues in GitHub, Jira, Linear of Trello blijven ongemoeid."
     ],
     "after": [
-      "Een project houdt altijd minstens één bord. Wanneer je het standaardbord verwijdert, kies je tegelijk het nieuwe standaardbord."
+      "Alle drie keuzes gelden voor het hele bord, inclusief gearchiveerde tickets en tickets die door een filter verborgen zijn. Een project houdt minstens één actief bord. Kies een vervanging wanneer je het standaardbord archiveert of verwijdert. Verwijder je het standaardbord door de tickets te verplaatsen, dan wordt de bestemming het standaardbord.",
+      "Wil je later werk uit een gearchiveerd bord verplaatsen, ga dan naar <strong>Instellingen</strong> → <strong>Borden</strong> → <strong>Gearchiveerde borden</strong> van het project en open de instellingen. Verplaatste bronnen blijven gepauzeerd."
     ]
   },
   "views": {

@@ -59,7 +59,16 @@
   "linear": {
     "title": "跨多块看板的 Linear 团队",
     "text": [
-      "Linear 连接可以导入整个团队或选定的 Linear 项目，并将每个项目分配到各自的看板上，既可以在本项目中，也可以在其他项目中。只有连接 Linear 账户的人才能进行此设置。在这些看板上，由 Linear 管理列：列的名称、顺序和新状态都跟随 Linear，移动时使用精确的 Linear 状态。"
+      "如果你已连接 Linear 账户，打开 <strong>Connected sources</strong>，选择已保存的 Linear 来源并找到 <strong>Linear boards</strong>。设置使用已连接的账户。"
+    ],
+    "steps": [
+      "在 <strong>What to import</strong> 下，选择 <strong>Whole Linear team</strong> 或 <strong>Selected Linear projects</strong>。对于选定项目，勾选你想导入的 Linear 项目。",
+      "为每个路线选择 Nessie 项目和一个板。选择一个符合条件的现有板或 <strong>Create a separate board</strong>。",
+      "为 <strong>General</strong> 和 <strong>All</strong> 设置目标。对于整个团队导入，<strong>General</strong> 保存没有活跃项目路线的问题。<strong>All</strong> 显示读者可在路由板中访问的问题。",
+      "选择 <strong>Create Linear boards</strong>。当你返回此设置时，对已保存路线的更改会在你进行时保存。"
+    ],
+    "after": [
+      "Linear 控制列的名称和顺序。要移动一张票，拖动它或使用其 <strong>Column</strong> 字段。从该票的 Linear 工作流中选择一个当前状态。"
     ]
   },
   "remove": {
@@ -103,6 +112,20 @@
       "你也可以自行配置该规则：<strong>管理后台</strong> → <strong>自动化</strong> → <strong>新建触发器</strong>。选择智能体、<strong>事件</strong>，然后选择<strong>新的 GitHub 议题</strong>。",
       "只有在规则安装之后创建的议题才会符合条件。导入较早的议题、评论、编辑以及重复的 Webhook 投递，都不会再次启动分诊。每个到达的议题都会在所选频道中获得自己的对话。",
       "智能体可以比对项目工单，并更改到达议题的标签、优先级、评论以及关闭状态。标签、评论和关闭操作会写回 GitHub。优先级则保留在 Nessie 中。分诊不会授予智能体访问电脑的权限，也不会启动实施工作。"
+    ]
+  },
+  "githubWorkflow": {
+    "title": "在仓库看板中移动 GitHub 问题",
+    "text": [
+      "专用于一个 GitHub 仓库的看板以 <strong>Open</strong>、<strong>In Progress</strong> 和 <strong>Closed</strong> 开始。如果看板已经包含本地票或其他来源，它保留其布局。"
+    ],
+    "items": [
+      "将问题移动到 <strong>In Progress</strong>，以在 GitHub 中添加 <code>in-progress</code> 标签。",
+      "将其移动到 <strong>Open</strong>，以清除标签并在其已关闭时重新打开问题。",
+      "将其移动到 <strong>Closed</strong>，以清除标签并在 GitHub 中关闭该 issue。"
+    ],
+    "after": [
+      "这些移动需要 <strong>Read & write</strong>。当有人在 GitHub 中关闭一个 issue，它会出现在 <strong>Closed</strong>，无论它是如何关闭的或是否仍有进度标签。"
     ]
   }
 }

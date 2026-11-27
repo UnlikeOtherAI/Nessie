@@ -1,5 +1,5 @@
 {
-  "intro": "Nessie Computer 可将你控制的电脑连接到 Nessie。请在应使用其文件和程序的操作系统账户下安装它。",
+  "intro": "在将执行工作的计算机上安装 Nessie Computer，并使用拥有所需文件夹和程序的账户。它会连接到你的 Nessie 团队。托管 Nessie 平台本身是单独的企业设置。",
   "downloads": "下载",
   "guide": "安装 Nessie Computer",
   "macos": {
@@ -9,19 +9,53 @@
   },
   "windows": {
     "heading": "适用于 Windows 的 Nessie Computer",
-    "body": "需要 Windows 10 22H2 或更高版本，x64。打开 MSI，批准安装，然后从开始菜单打开 Nessie Computer。图标可能位于通知区域的隐藏图标中。"
+    "body": "需要 Windows 10 22H2 或更高版本，x64。打开 MSI 并在批准前确认发布者为 UnlikeOtherAI s.r.o.。从开始菜单打开 Nessie Computer。其图标可能位于通知区域的隐藏图标中。"
   },
-  "linux": "从发布页面下载对应的 Linux 软件包，然后在保存软件包的文件夹中运行命令。",
+  "linux": "下载 x64 软件包，并在保存它的文件夹中运行命令。Linux 设置使用命令行。",
   "debianHeading": "Debian 与 Ubuntu",
   "fedoraHeading": "Fedora",
-  "linuxServices": "Linux 后台服务需要 systemd。软件包内含运行时；APT 或 DNF 会将 Git 和 tmux 作为依赖一并安装。",
+  "linuxServices": "在 Fedora 上使用 x64 RPM。Linux 后台服务需要 systemd。软件包包含运行时，APT 或 DNF 会安装 Git 和 tmux。",
   "cli": "安装后，打开新的终端并检查命令。",
   "pair": {
     "heading": "连接团队",
-    "intro": "使用应用中显示的代码，将此电脑添加到 Nessie 中所需的团队。让智能体开始工作前，请检查访问权限。 对于使用自定义地址的企业服务器，请复制“管理 › 计算机”中显示的地址。",
-    "permissions": "新团队可以运行来自 UnlikeOtherAI 的应用、Claude Code、Codex 和 T3 Code；任何其他程序都会先在电脑上询问你，你可以在那里选择允许一次、始终允许或不允许。除非你将其关闭，否则电脑上安装的每个本地应用都可以使用。文件夹、程序、网站和本地应用只能在这台电脑上、在“权限”下设置，Nessie 无法更改它们。Nessie 决定团队中哪些人员和智能体可以使用它。更改会立即生效，无需重新启动。",
+    "intro": "登录 Nessie 并选择要连接的团队。如果你的组织托管 Nessie，请打开 <strong>Admin</strong> › <strong>Computers</strong> › <strong>Add a computer</strong>，填写服务器地址。",
+    "permissions": "在 Nessie Computer 中选择团队并打开 <strong>Access</strong>。在 <strong>Folders</strong> 下添加代理需要的文件夹。在 <strong>Programs</strong> 下使用 <strong>Only these programs</strong> 限制以你的账户运行的程序。也检查该团队的 <strong>Websites</strong> 和 <strong>Local apps</strong>。在命令行中使用下面的访问命令。在 Nessie 中使用计算机的 <strong>People</strong> 和 <strong>Agents</strong> 选项卡决定谁可以使用它。",
     "next": "接下来，为它分配工作：<development>开发</development>说明了如何让智能体使用该电脑、向它发送工单，以及回答其编程会话。若要在那里借助 Codex、Claude Code 或你托管的模型运行智能体，请参阅<localModels>你自己电脑上的 AI 模型</localModels>。",
-    "recovery": "再次添加同一个团队时，会保留其现有连接和权限。连接恢复后，取消操作会自动完成。在 Windows 上，通过 npm 安装的 Claude Code 和 Codex 会被自动识别。"
+    "steps": [
+      "在 Mac 或 Windows 上打开 Nessie Computer，选择 <strong>Add another team</strong>，复制八位代码。对于组织自己的服务器，先选择 <strong>Own Nessie server</strong> 并输入地址。在 Linux 上运行下面的命令。",
+      "在 Nessie 中进入 <strong>Admin</strong> › <strong>Computers</strong> 并选择 <strong>Add a computer</strong>，或在配对对话框中选择 <strong>Open Nessie to finish</strong>。",
+      "输入代码并选择 <strong>Continue</strong>。检查计算机名称和所选团队，然后选择 <strong>Connect</strong>。代码只能使用一次，十分钟后过期。过期后，在 Nessie Computer 中选择 <strong>Get a new code</strong>。",
+      "在 Nessie 测试连接时保持 Nessie Computer 打开并让计算机保持唤醒。看到 <strong>Computer connected</strong> 后，检查显示的文件夹和程序。"
+    ],
+    "desktop": "在 Windows 或 Linux 的 Nessie Desktop 中，如果安装选项卡提供 <strong>Connect this computer</strong>，请选择它来连接当前使用的计算机。"
   },
-  "startupHeading": "启动、状态与更新"
+  "startupHeading": "启动、状态与更新",
+  "reconnect": {
+    "title": "让计算机重新上线",
+    "text": [
+      "在 Nessie 中打开 <computers>Computers</computers> 并选择该计算机。检查其状态和上次看到它的时间。"
+    ],
+    "terms": [
+      {
+        "term": "离线",
+        "meaning": "唤醒计算机，检查网络连接并打开 Nessie Computer。选择受影响的团队。如果显示 <strong>Paused</strong>，请选择 <strong>Resume</strong>。如果 Nessie Computer 要求你 <strong>Connect again</strong>，请按提示操作。在 Linux 上使用 <code>nessie-computer status</code>。"
+      },
+      {
+        "term": "已关闭",
+        "meaning": "在 Nessie 中打开 <strong>Turn off or remove</strong>，然后选择 <strong>Turn on</strong>。如果计算机在本地暂停，请在该计算机上恢复。"
+      },
+      {
+        "term": "已断开",
+        "meaning": "再次配对计算机。之前的连接及其权限无法恢复。"
+      },
+      {
+        "term": "问题",
+        "meaning": "在受影响的计算机上打开 Nessie Computer，阅读该团队的消息。如果本地设置更改失败，请在出现提示时使用 <strong>Try again</strong>。"
+      }
+    ],
+    "after": [
+      "如果添加的团队已经连接，Nessie Computer 会打开现有连接并保留其权限。如果离线时取消配对，可以关闭对话框；连接恢复后取消操作会完成。"
+    ]
+  },
+  "startup": "在 Mac 和 Windows 上，如果希望登录时启动 Nessie Computer，请使用 <strong>Settings</strong> › <strong>Open Nessie Computer when I log in</strong>。<strong>Restart a team if it stops</strong> 会重启中断的连接。暂停的团队会保持暂停，直到你恢复它。"
 }

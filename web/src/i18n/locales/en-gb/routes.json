@@ -40,6 +40,7 @@
   "boards": "boards",
   "board-sources": "board-sources",
   "installation": "installation",
+  "using-nessie": "using-nessie",
   "api": "api",
   "connect": "connect",
   "mcp": "mcp",

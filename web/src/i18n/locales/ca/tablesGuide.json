@@ -33,12 +33,22 @@
         "Obre <strong>Taules</strong> a Docs i prem <strong>Importa</strong>, o fes servir <strong>Fes una taula amb això</strong> en un fitxer de Docs.",
         "A <strong>On és la llista?</strong>, tria <strong>Puja un fitxer</strong> per a un CSV o un Excel, o <strong>Tria de Documents</strong>. Per a un fitxer Excel amb diversos fulls, tria'n un a <strong>Quin full?</strong>.",
         "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis. Si el fitxer no té fila d'encapçalaments, desactiva <strong>La primera fila conté els encapçalaments</strong>. Aleshores la primera fila s'importa com una fila més, i les columnes es diuen Columna 1, Columna 2 i així successivament fins que les canviïs de nom.",
-        "Escriu el <strong>Nom de la taula</strong>, tria qui la pot veure i canviar, i prem <strong>Importa</strong>.",
+        "Indica el <strong>Nom de la taula</strong>, tria qui la pot veure i canviar i prem el botó <strong>Importa</strong> que mostra el recompte de files. Comprova l’audiència de la taula abans d’importar des d’un document restringit.",
         "Pots sortir de la pàgina mentre dura la importació. Si perds l’accés a l’equip, la importació s’atura. Les files que ja s’han importat es queden a la taula."
       ],
       "after": [
-        "Quan acabi, Nessie diu quantes files s'han importat. Les files amb un valor que no encaixa a la seva columna s'ometen: <strong>Mira per què</strong> les llista una per una amb el motiu, i <strong>Descarrega les files omeses</strong> te les dona en un fitxer per corregir.",
-        "Per afegir files a una taula que ja tens, obre-la i tria <strong>Importa files</strong> del menú <strong>Més</strong>. Cada columna del fitxer s'associa a una columna de la taula, o es posa a <strong>No importis</strong> o <strong>Columna nova</strong>."
+        "Quan acabi la importació, comprova quantes files s’han importat o omès i tria <strong>Obre la taula</strong>."
+      ]
+    },
+    "retryImport": {
+      "title": "Corregeix i torna a provar les files omeses",
+      "steps": [
+        "Al resultat de la importació, tria <strong>Veu per què</strong> per comprovar quins valors no encaixaven a les columnes. <strong>Descarrega les files omeses</strong> et dona els errors comunicats en un CSV.",
+        "Corregeix els registres omesos a l’origen. Desa un fitxer que contingui només aquests registres i les capçaleres de columna. Les files que ja s’han importat es queden a la taula.",
+        "Obre la taula i tria <strong>Més</strong> → <strong>Importa files</strong>. Comprova a quina columna de la taula va cada columna d’origen. Tria <strong>No importis</strong> per deixar una columna fora o <strong>Columna nova</strong> per afegir-ne una."
+      ],
+      "after": [
+        "Si el resultat només mostra les primeres files omeses, fes servir el fitxer original per comprovar si hi ha més errors abans de tornar-ho a provar."
       ]
     },
     "edit": {
