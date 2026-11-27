@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { chooseDraftTab } from '../finance-drafts/journeys.mjs'
 import { verifyReceiptLines } from './receipt-lines.mjs'
+import { verifyStatementPeriod } from './statement-period.mjs'
 
 assert.ok(!process.env.CI, 'Finance journey is local-only')
 const port = Number(process.env.NESSIE_ADMIN_PORT)
@@ -33,6 +34,8 @@ try {
       page.setDefaultTimeout(45_000)
       await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       await page.waitForURL(origin + '/finance', { timeout: 120_000 })
+      await verifyStatementPeriod(page, origin)
+      await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
       await verifyReceiptLines(page, width)
       await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
       const drafts = page.getByRole('button', { name: 'Invoice drafts', exact: true })

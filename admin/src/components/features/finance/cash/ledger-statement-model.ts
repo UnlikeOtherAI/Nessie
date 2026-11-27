@@ -1,13 +1,72 @@
-import type { FinanceLedgerActivity, FinanceLedgerStatement } from '@nessie/schemas/finance-general-ledger-statements'
-import type { FinanceTableModel } from '../../../../lib/interface/catalogue.generated'
+import { GENERAL_LEDGER_PATH } from '@nessie/schemas/finance-general-ledger'
+import {
+  FinanceLedgerActivityQuerySchema, FinanceLedgerActivitySchema, FinanceLedgerStatementQuerySchema,
+  type FinanceLedgerActivity, type FinanceLedgerActivityMode, type FinanceLedgerStatement,
+  type FinanceLedgerStatementQuery,
+} from '@nessie/schemas/finance-general-ledger-statements'
+import type { FinanceFormModel, FinanceTableModel } from '../../../../lib/interface/catalogue.generated'
 import type { CashText } from '../../../../facades/finance-cash/presentation'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
 
 export const ledgerStatements = ['trial_balance', 'profit_and_loss', 'balance_sheet', 'earnings'] as const
 export type LedgerStatementKind = typeof ledgerStatements[number]
+export type LedgerPeriodDates = Pick<FinanceLedgerStatementQuery, 'from' | 'until'>
+export const ledgerActivityMode: Record<LedgerStatementKind, FinanceLedgerActivityMode> = {
+  trial_balance: 'closing', profit_and_loss: 'period', balance_sheet: 'closing', earnings: 'prior',
+}
 export const ledgerStatementLabel = (kind: LedgerStatementKind, t: CashText) => t('ledgerStatements.' + kind)
 export const ledgerAccountLabel = (account: { code: string; name: string }) => account.code + ' ' + account.name
 const displayAmount = (amount: string, locale: string) => formatNativeSummaryAmount(amount, locale)
+
+const periodFields = ['from', 'until'] as const
+
+export function ledgerPeriodFormModel(dates: LedgerPeriodDates, t: CashText): FinanceFormModel {
+  return { title: t('cashReports.period'), submitLabel: t('cashReports.apply'),
+    fields: periodFields.map(id => ({
+      id, label: t(id === 'from' ? 'cash.from' : 'cash.to'), control: 'calendar', required: true,
+      value: dates[id], options: [],
+    })) }
+}
+
+export function ledgerStatementSelection(params: URLSearchParams, through: string) {
+  const from = params.get('from')
+  const until = params.get('until')
+  const defaults = { from: through.slice(0, 8) + '01', until: through }
+  const input = { from: from ?? defaults.from, until: until ?? defaults.until,
+    bookId: params.get('bookId') ?? undefined, throughSequence: params.get('throughSequence') ?? undefined }
+  const statement = FinanceLedgerStatementQuerySchema.safeParse(input)
+  const account = FinanceLedgerActivitySchema.shape.account.shape.id.safeParse(params.get('account'))
+  const activity = FinanceLedgerActivityQuerySchema.safeParse({
+    ...input, mode: params.get('mode'), page: params.get('activityPage') ?? undefined,
+  })
+  const target = account.success && activity.success ? { id: account.data, query: activity.data } : null
+  return { key: JSON.stringify([from, until]), dates: statement.success ? statement.data : defaults,
+    statement: statement.data, activity: target }
+}
+
+export function clearLedgerActivity(params: URLSearchParams) {
+  const next = new URLSearchParams(params)
+  for (const key of ['account', 'mode', 'activityPage']) next.delete(key)
+  return next
+}
+
+export function applyLedgerPeriod(params: URLSearchParams, dates: LedgerPeriodDates) {
+  const { success, data } = FinanceLedgerStatementQuerySchema.safeParse({ from: dates.from, until: dates.until })
+  if (!success) return null
+  const next = clearLedgerActivity(params)
+  next.delete('bookId')
+  next.delete('throughSequence')
+  for (const field of periodFields) next.set(field, data[field])
+  return next
+}
+
+export function ledgerActivityJournalPath(activity: FinanceLedgerActivity, lineId: string) {
+  const line = activity.entries.find(entry => entry.id === lineId)
+  if (!line) return null
+  const { account, from, until, throughSequence } = activity
+  const params = new URLSearchParams({ accountId: account.id, from, until, throughSequence })
+  return GENERAL_LEDGER_PATH + '/journals/' + line.journalId + '?' + params.toString()
+}
 
 export function ledgerStatementModel(report: FinanceLedgerStatement, kind: LedgerStatementKind,
   locale: string, t: CashText): FinanceTableModel {
@@ -52,8 +111,11 @@ export function ledgerStatementModel(report: FinanceLedgerStatement, kind: Ledge
   ] }
 }
 
-export function ledgerActivityModel(activity: FinanceLedgerActivity, locale: string, t: CashText): FinanceTableModel {
-  return {
+export function ledgerActivityModel(activity: FinanceLedgerActivity, locale: string,
+  t: (key: string, dates?: LedgerPeriodDates) => string) {
+  const { account, mode, from, until, currency } = activity
+  const amounts = { closing: account.closingAmount, period: account.periodAmount, prior: account.priorAmount }
+  const table: FinanceTableModel = {
     title: ledgerAccountLabel(activity.account), emptyLabel: t('cashReports.noActivity'),
     columns: ['cash.date', 'cash.description', 'ledgerStatements.debit', 'ledgerStatements.credit']
       .map((id, index) => ({ id, label: t(id), numeric: index >= 2 })),
@@ -64,4 +126,6 @@ export function ledgerActivityModel(activity: FinanceLedgerActivity, locale: str
         entry.side === 'debit' ? amount : '', entry.side === 'credit' ? amount : ''] }
     }),
   }
+  return { table, period: t('ledgerStatements.activityPeriod.' + mode, { from, until }),
+    amount: displayAmount(amounts[mode], locale) + ' ' + currency }
 }

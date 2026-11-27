@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
-import {
-  FinanceLedgerActivityQuerySchema, FinanceLedgerStatementQuerySchema, type FinanceLedgerActivityMode,
-  type FinanceLedgerActivityQuery, type FinanceLedgerStatement, type FinanceLedgerStatementQuery,
+import type {
+  FinanceLedgerActivityQuery, FinanceLedgerStatement, FinanceLedgerStatementQuery,
 } from '@nessie/schemas/finance-general-ledger-statements'
 import {
   downloadLedgerStatement, useLedgerActivity, useLedgerStatement,
@@ -11,44 +10,41 @@ import {
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
-import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
+import { useFinancePageAdmission } from '../../../../providers/useFinancePageAdmission'
 import { TabBar } from '../../../primitives/TabBar'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { ReportingForm } from './ReportingForm'
 import {
-  ledgerAccountLabel, ledgerActivityModel, ledgerStatementLabel, ledgerStatementModel,
-  ledgerStatements, type LedgerStatementKind,
+  applyLedgerPeriod, clearLedgerActivity, ledgerActivityJournalPath, ledgerActivityMode, ledgerActivityModel,
+  ledgerPeriodFormModel, ledgerStatementLabel, ledgerStatementModel, ledgerStatementSelection,
+  ledgerStatements, type LedgerPeriodDates,
 } from './ledger-statement-model'
 
 const reportsPath = '/finance/live/cash/reports'
 const ledgerPath = '/finance/live/general-ledger'
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11'
-const statementActivityMode: Record<LedgerStatementKind, FinanceLedgerActivityMode> = {
-  trial_balance: 'closing', profit_and_loss: 'period', balance_sheet: 'closing', earnings: 'prior',
-}
 
-function LedgerPeriodForm({ selection, onApply }: {
-  selection: FinanceLedgerStatementQuery; onApply: (selection: FinanceLedgerStatementQuery) => void
+function LedgerPeriodForm({ periodKey, selection, onApply }: {
+  periodKey: string; selection: LedgerPeriodDates; onApply: (dates: LedgerPeriodDates) => boolean
 }) {
   const { t } = useTranslation('finance')
-  const [dates, setDates] = useState({ from: selection.from, until: selection.until })
-  const [invalid, setInvalid] = useState(false)
-  return <ReportingForm
-    model={{ title: t('cashReports.period'), submitLabel: t('cashReports.apply'),
-      fields: ['from', 'until'].map(id => ({
-        id, label: t(id === 'from' ? 'cash.from' : 'cash.to'), control: 'calendar' as const, required: true,
-        value: id === 'from' ? dates.from : dates.until, options: [],
-      })) }}
-    blank="" busy={false}
-    onChange={(id, value) => { setInvalid(false); setDates(previous => ({ ...previous, [id]: value })) }}
+  const initial: { periodKey: string; draft: LedgerPeriodDates | null; invalid: boolean } = {
+    periodKey, draft: null, invalid: false,
+  }
+  const [editor, setEditor] = useState(initial)
+  // A route change resets the draft without replacing the focused Apply button.
+  if (editor.periodKey !== periodKey) setEditor(initial)
+  const dates = editor.draft ?? selection
+  return <ReportingForm model={ledgerPeriodFormModel(dates, t)} blank="" busy={false}
+    onChange={(id, value) => setEditor(previous => ({
+      ...previous, draft: { ...(previous.draft ?? selection), [id]: value }, invalid: false,
+    }))}
     onSubmit={event => {
       event.preventDefault()
-      const checked = FinanceLedgerStatementQuerySchema.safeParse(dates)
-      if (checked.success) onApply(checked.data)
-      else setInvalid(true)
+      if (!onApply(dates)) setEditor(previous => ({ ...previous, invalid: true }))
     }}>
-    {invalid && <p role="alert">{t('cashReports.invalidPeriod')}</p>}
+    {editor.invalid && <p role="alert">{t('cashReports.invalidPeriod')}</p>}
   </ReportingForm>
 }
 
@@ -65,22 +61,19 @@ function LedgerActivityView({ id, selection, back, changePage }: {
   const open = useOpenRoute()
   const query = useLedgerActivity(id, selection)
   const activity = query.data
-  const accountAmount = activity && (activity.mode === 'closing' ? activity.account.closingAmount
-    : activity.mode === 'period' ? activity.account.periodAmount : activity.account.priorAmount)
+  const model = activity && ledgerActivityModel(activity, i18n.language, t)
   return <>
     <button type="button" className={secondary + ' justify-self-start'} onClick={back}>
       {t('ledgerStatements.back')}
     </button>
-    {query.isError ? <LedgerReadError retry={query.refetch} /> : !activity
+    {query.isError ? <LedgerReadError retry={query.refetch} /> : !activity || !model
       ? <p role="status">{t('cash.loading')}</p>
       : <section className="grid gap-3">
-        <h2 className="text-base font-semibold">{ledgerAccountLabel(activity.account)}</h2>
-        <p>{t('ledgerStatements.activityPeriod.' + activity.mode, { from: activity.from, until: activity.until })}
-          {' · '}<bdi>{formatNativeSummaryAmount(accountAmount ?? '0', i18n.language)} {activity.currency}</bdi></p>
-        <FinanceDataTable model={ledgerActivityModel(activity, i18n.language, t)} onOpen={lineId => {
-          const line = activity.entries.find(item => item.id === lineId)
-          if (line && query.canUse()) void open(ledgerPath + '/journals/' + line.journalId + '?'
-            + new URLSearchParams({ throughSequence: activity.throughSequence }).toString())
+        <h2 className="text-base font-semibold">{model.table.title}</h2>
+        <p>{model.period}{' · '}<bdi>{model.amount}</bdi></p>
+        <FinanceDataTable model={model.table} onOpen={lineId => {
+          const path = ledgerActivityJournalPath(activity, lineId)
+          if (path && query.canUse()) void open(path)
         }} />
         {(activity.page > 1 || activity.hasNext) && <PaginationFooter
           page={activity.page - 1} pageSize={25} pageCount={activity.hasNext ? activity.page + 1 : activity.page}
@@ -144,7 +137,7 @@ function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQ
       return
     }
     const params = new URLSearchParams({
-      view: 'accounting', statement, account, mode: statementActivityMode[statement],
+      view: 'accounting', statement, account, mode: ledgerActivityMode[statement],
     })
     pin(params)
     void open(reportsPath + '?' + params.toString())
@@ -171,40 +164,27 @@ function LedgerStatementView({ selection }: { selection: FinanceLedgerStatementQ
 export function LedgerStatementsWorkspace({ through }: { through: string }) {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
+  const admission = useFinancePageAdmission()
   const [params, setParams] = useSearchParams()
-  const selectionInput = {
-    from: params.get('from') ?? through.slice(0, 8) + '01', until: params.get('until') ?? through,
-    bookId: params.get('bookId') ?? undefined, throughSequence: params.get('throughSequence') ?? undefined,
+  const { key, dates, statement, activity } = ledgerStatementSelection(params, through)
+  const apply = (draft: LedgerPeriodDates) => {
+    const next = applyLedgerPeriod(params, draft)
+    if (!next) return false
+    setParams(next, { replace: true })
+    return true
   }
-  const selection = FinanceLedgerStatementQuerySchema.safeParse(selectionInput)
-  const account = params.get('account')
-  const activity = FinanceLedgerActivityQuerySchema.safeParse({
-    ...selectionInput, mode: params.get('mode'), page: params.get('activityPage') ?? undefined,
-  })
-  const update = (change: (next: URLSearchParams) => void) => {
+  const changePage = (page: number) => {
     const next = new URLSearchParams(params)
-    change(next)
+    next.set('activityPage', String(page))
     setParams(next, { replace: true })
   }
-  const clearAccount = (next: URLSearchParams) =>
-    ['account', 'mode', 'activityPage'].forEach(key => next.delete(key))
-  const apply = ({ from, until }: FinanceLedgerStatementQuery) => update(next => {
-    clearAccount(next)
-    next.delete('bookId'); next.delete('throughSequence')
-    next.set('from', from); next.set('until', until)
-  })
-  const back = () => {
-    const next = new URLSearchParams(params)
-    clearAccount(next)
-    void open(reportsPath + '?' + next.toString(), { replace: true })
-  }
-  if (account && activity.success) return <LedgerActivityView id={account} selection={activity.data}
-    back={back} changePage={page => update(next => next.set('activityPage', String(page)))} />
-  const dates = selection.success ? selection.data : { from: through.slice(0, 8) + '01', until: through }
+  const back = () => { void open(reportsPath + '?' + clearLedgerActivity(params).toString(), { replace: true }) }
+  if (activity) return <LedgerActivityView id={activity.id} selection={activity.query}
+    back={back} changePage={changePage} />
   return <>
     <p>{t('ledgerStatements.coverage')}</p>
-    <LedgerPeriodForm key={dates.from + ':' + dates.until} selection={dates} onApply={apply} />
-    {selection.success ? <LedgerStatementView selection={selection.data} />
+    <LedgerPeriodForm key={admission.identity} periodKey={key} selection={dates} onApply={apply} />
+    {statement ? <LedgerStatementView selection={statement} />
       : <p role="alert">{t('cashReports.invalidPeriod')}</p>}
   </>
 }
