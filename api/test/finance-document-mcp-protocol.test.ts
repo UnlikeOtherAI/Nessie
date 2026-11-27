@@ -12,7 +12,9 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   country + ' invoice and credit numbering, retained evidence, PDF and finalization over paired MCP', {
   skip: (!financeMcpDbAvailable || Boolean(process.env.CI)) && 'Use an exclusive loopback Finance journey database',
 }, async t => {
+  const started = Date.now()
   const f = await openFinanceMcpDocumentFixture(country)
+  t.diagnostic(`Fixture ready in ${Date.now() - started}ms`)
   t.after(f.close)
   async function connect(token: string) {
     const client = new Client({ name: 'Document proposal acceptance', version: '1.0.0' })
@@ -25,20 +27,41 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   const writer = await connect(f.tokens.full)
   const sibling = await connect(f.tokens.sibling)
   const reader = await connect(f.tokens.readOnly)
+  const trace = async <T>(stage: string, work: () => Promise<T>) => {
+    f.diagnostics.reset()
+    const start = Date.now()
+    try {
+      return await work()
+    } catch (cause) {
+      throw new Error(`${stage} failed after ${Date.now() - start}ms: ${JSON.stringify(f.diagnostics.read())}`, { cause })
+    }
+  }
   const run = async (name: string, args: Record<string, unknown>, effect = 'read', client = writer) => {
-    const result = await client.callTool({ name: 'nessie_tool_run_' + effect,
-      arguments: { name: 'nessie_finance_' + name, arguments: args } }, undefined, { timeout: 60_000 })
-    const content = result.content[0]
-    assert.ok(content?.type === 'text')
-    if (!content.text.startsWith('{')) assert.fail(content.text)
-    return { error: result.isError === true, value: JSON.parse(content.text) }
+    const intent = args.intent as { action?: string } | undefined
+    const stage = intent?.action ? name + ' ' + intent.action : name
+    return trace(stage, async () => {
+      const result = await client.callTool({ name: 'nessie_tool_run_' + effect,
+        arguments: { name: 'nessie_finance_' + name, arguments: args } }, undefined, { timeout: 60_000 })
+      const content = result.content[0]
+      assert.ok(content?.type === 'text', 'Expected a structured Finance result')
+      if (!content.text.startsWith('{')) assert.fail('Finance returned a non-JSON response')
+      return { stage, error: result.isError === true, value: JSON.parse(content.text),
+        diagnostics: f.diagnostics.read() }
+    })
   }
   const ok = async (result: ReturnType<typeof run>) => {
     const answer = await result
-    assert.equal(answer.error, false, JSON.stringify(answer.value))
+    assert.equal(answer.error, false,
+      `${answer.stage}: ${answer.value.code ?? 'unknown refusal'} ${JSON.stringify(answer.diagnostics)}`)
     return answer.value
   }
   const recover = (key: string, action: string) => ok(run('operation_get', { ledgerId: f.ledgerId, key, action }))
+  const decide = (action: string, proposalId: string, input: Record<string, unknown>, expect = 200) =>
+    trace('signed decision ' + action, async () => {
+      const answer = await f.person('POST', `/api/finance/proposals/${proposalId}/decision`, input)
+      assert.equal(answer.status, expect, `Signed Finance decision returned HTTP ${answer.status}`)
+      return answer.body?.data
+    })
   const approveEvidence = async (action: 'availability.record' | 'retention.extend',
     command: FinanceNativeLegalRecordCommand) => {
     const args = { intent: { action, command } }
@@ -51,11 +74,10 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     assert.equal(command.statement.target.kind, 'document')
     const operation = command.statement.target.documentKind + '.' + action
     assert.equal((await recover(command.key, operation)).receipt, null)
-    const accepted = await f.person('POST', `/api/finance/proposals/${pending.id}/decision`, {
+    const accepted = await decide(operation, pending.id, {
       decision: 'approved', intentHash: pending.intentHash,
     })
-    assert.equal(accepted.status, 200, JSON.stringify(accepted.body))
-    const done = FinanceNativeEvidenceProposalSchema.parse(accepted.body?.data)
+    const done = FinanceNativeEvidenceProposalSchema.parse(accepted)
     assert.equal(done.status, 'completed')
     assert.ok(done.receipt)
     assert.equal(done.receipt.actor.agentId, null)
@@ -78,14 +100,12 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     assert.equal(pending.review.evidence, null)
     assert.equal(pending.review.statement, null)
     const action = statement.target.documentKind + '.responsibility.record'
-    const attempt = `/api/finance/proposals/${pending.id}/decision`
     const decision = { decision: 'approved', intentHash: pending.intentHash }
-    assert.equal((await f.person('POST', attempt, decision)).status, 400)
+    await decide(action + ' without declaration', pending.id, decision, 400)
     assert.equal((await recover(command.key, action)).receipt, null)
-    const accepted = await f.person('POST', attempt, { ...decision,
+    const accepted = await decide(action, pending.id, { ...decision,
       declaration: { text: statement.statement, source: command.evidence } })
-    assert.equal(accepted.status, 200, JSON.stringify(accepted.body))
-    const done = FinanceNativeEvidenceProposalSchema.parse(accepted.body?.data)
+    const done = FinanceNativeEvidenceProposalSchema.parse(accepted)
     assert.equal(done.status, 'completed')
     assert.ok(done.receipt)
     assert.equal(done.receipt.actor.humanSubject, statement.subject)
@@ -103,11 +123,10 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     assert.equal(pending.review.subjectId, subjectId)
     assert.equal((await recover(command.key, action)).receipt, null)
     assert.deepEqual((await run('document_propose', args, 'write')).value.proposal, pending)
-    const accepted = await f.person('POST', `/api/finance/proposals/${pending.id}/decision`, {
+    const accepted = await decide(action, pending.id, {
       decision: 'approved', intentHash: pending.intentHash,
     })
-    assert.equal(accepted.status, 200, JSON.stringify(accepted.body))
-    const done = FinanceNativeDocumentProposalSchema.parse(accepted.body?.data)
+    const done = FinanceNativeDocumentProposalSchema.parse(accepted)
     assert.equal(done.status, 'completed')
     assert.ok(done.receipt)
     assert.equal(done.receipt.actor.agentId, null)
@@ -158,7 +177,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
 
   const issued = await f.prepareLegalFixture('invoice', invoiceId, async command => ({
     receipt: await approve('invoice.issue', command, invoiceId), replayed: false,
-  }), recordEvidence)
+  }), recordEvidence, frozen)
   assert.equal(issued.receipt.resultId, invoiceId)
   assert.equal(issued.artifact.artifactId, frozen.artifactId)
   await checkFile('invoice', invoiceId, issued.artifact.artifactId, issued.artifact.sha256)
@@ -175,7 +194,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   const creditPdf = await freeze('credit', creditId)
   const corrected = await f.prepareLegalFixture('credit', creditId, async command => ({
     receipt: await approve('credit.issue', command, creditId), replayed: false,
-  }), recordEvidence)
+  }), recordEvidence, creditPdf)
   assert.equal(corrected.artifact.artifactId, creditPdf.artifactId)
   await checkFile('credit', creditId, corrected.artifact.artifactId, corrected.artifact.sha256)
   const creditRead = await ok(run('document_get', { kind: 'credit', documentId: creditId, snapshot: { ledgerId: f.ledgerId } }))

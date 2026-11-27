@@ -19,11 +19,12 @@ export const financeNamespaceDbAvailable = Boolean(process.env.DATABASE_URL
 export const createFinanceClientFixture = async (options: {
   mountRoutes?: boolean
   authorityLifetimeSeconds?: number
+  connectionLimit?: 2 | 3 | 6
   journeyContact?: { id: string; name: string; email: string }
 } = {}) => {
   assert.ok(financeNamespaceDbAvailable, 'Use an exclusive migrated database named clients_finance')
   const url = new URL(process.env.DATABASE_URL!)
-  url.searchParams.set('connection_limit', '6')
+  url.searchParams.set('connection_limit', String(options.connectionLimit ?? 6))
   const prisma = new PrismaClient({ datasources: { db: { url: url.href } } })
   const suffix = randomUUID()
   const user = await prisma.user.create({ data: { uoaSub: 'finance-fixture-' + suffix, superAdmin: true } })
