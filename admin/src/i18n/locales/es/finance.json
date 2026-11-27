@@ -329,6 +329,7 @@
       "fromSuggestion": "Sugerencia"
     },
     "receiptFile": "Elige un archivo PDF, JPEG o PNG de hasta 5 MiB.",
+    "storageQuota": "El almacenamiento del equipo está lleno, así que el recibo no se guardó. Libera espacio o pide a un administrador que amplíe el límite y vuelve a añadirlo.",
     "receiptCredits": "Al equipo no le quedan créditos de IA, así que no se hizo ninguna sugerencia.",
     "receiptHistory": {
       "lines": "Partidas editadas",

@@ -5,6 +5,7 @@ import { cashErrorKey, submitCash } from '../../../../facades/finance-cash/api'
 import { requestCashReceiptSuggestion, useCashReceiptCategory } from '../../../../facades/finance-cash/receipt-category'
 import { cashReceiptCategoryModel, cashReceiptSuggestionDue } from '../../../../facades/finance-cash/receipt-category-model'
 import { cashPagePath } from '../../../../facades/finance-cash/presentation'
+import { financeField } from '../../../../facades/finance-presentation'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { Section } from '../../../shared/PageBody'
@@ -112,8 +113,9 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
       {failure ? <p role="alert">{t('cash.' + failure)}</p> : null}
       {picker && choice !== undefined ? <form className="grid w-full max-w-md gap-3" onSubmit={submit}>
         <fieldset className="grid gap-3" disabled={saving}>
-          <FinanceFieldControl field={{ ...picker.field, value: choice, disabled: saving }}
-            change={(_, value) => setChoice(value)} />
+          <FinanceFieldControl change={(_, value) => setChoice(value)}
+            field={financeField(picker.field.id, picker.field.label, choice, { control: picker.field.control,
+              options: picker.field.options, required: picker.field.required, disabled: saving })} />
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="admin-button admin-button-primary"
               disabled={picker.field.required && !choice}>{picker.submitLabel}</button>
@@ -121,8 +123,9 @@ export function CashReceiptCategory({ id, receipt, canUse, onSaved }: {
           </div>
         </fieldset>
       </form> : <div className="flex flex-wrap gap-2">
-        {picker && suggestion && !reading ? <button type="button" className="admin-button admin-button-primary admin-button-wrap"
-          disabled={saving} onClick={() => { void save(suggestion.category.id) }}>{suggestion.acceptLabel}</button> : null}
+        {picker && suggestion && !reading ? <button type="button" disabled={saving}
+          className="admin-button admin-button-primary admin-button-wrap"
+          onClick={() => { void save(suggestion.category.id) }}>{suggestion.acceptLabel}</button> : null}
         {picker ? <button type="button" className={secondary} disabled={saving}
           onClick={() => { setSaveFailure(''); setChoice(picker.field.value) }}>{picker.openLabel}</button> : null}
         {!reading && (model.retry || requestFailure === 'unavailable') ? <button type="button" className={secondary}

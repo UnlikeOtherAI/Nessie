@@ -329,6 +329,7 @@
       "fromSuggestion": "Suggestion"
     },
     "receiptFile": "Choisissez un fichier PDF, JPEG ou PNG de 5 Mio au maximum.",
+    "storageQuota": "L’espace de stockage de l’équipe est plein, le reçu n’a donc pas été enregistré. Libérez de l’espace ou demandez à un administrateur d’augmenter la limite, puis ajoutez-le à nouveau.",
     "receiptCredits": "L’équipe n’a plus de crédits IA, aucune suggestion n’a donc été faite.",
     "receiptHistory": {
       "lines": "Lignes modifiées",

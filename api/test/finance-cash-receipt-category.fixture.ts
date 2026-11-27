@@ -15,6 +15,7 @@ import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 
 export const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC', 'base64')
 const base = '/api/finance/cash'
@@ -64,6 +65,7 @@ export const createReceiptCategoryFixture = async () => {
   const owner = await db.user.create({ data: { superAdmin: true } })
   const viewer = await db.user.create({ data: { superAdmin: true } })
   const org = await db.organization.create({ data: {} })
+  const receiptFiles = await createReceiptFiles(db)
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Receipt categories' } })
   const team = await db.team.create({ data: { projectId: project.id } })
   const sibling = await db.team.create({ data: { projectId: project.id } })
@@ -90,6 +92,7 @@ export const createReceiptCategoryFixture = async () => {
   registerFinanceCashRoutes(app, { prisma: db, requireActorContext: () => state.actor, requireUserActor: () => true,
     allowedCorsOrigins: new Set(['https://nessie.test']),
     config: { mode: 'local', get model() { return state.model } }, ledgerIdentity: null,
+    fileService: receiptFiles.files,
     parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null, isJsonContentType: () => true,
   } as unknown as RouteDeps)
 
@@ -130,8 +133,13 @@ export const createReceiptCategoryFixture = async () => {
     money: { currency: 'GBP', amount }, filename: mime === 'image/png' ? 'receipt.png' : 'receipt.pdf', mime,
     original: original.toString('base64') })
   const close = async () => {
-    try { await app.close() } finally { await stub.close(); await db.$disconnect() }
+    try { await app.close() } finally { await stub.close(); await db.$disconnect(); await receiptFiles.close() }
   }
-  return { db, app, stub, actors, state, model, post, send, save, label, category, requestSuggestion, suggest,
-    detail, classification, upload, close }
+  const stored = async (receiptId: string) => {
+    const response = await app.inject(base + '/receipts/' + receiptId + '/original')
+    assert.equal(response.statusCode, 200, response.body)
+    return response.rawPayload
+  }
+  return { db, app, stub, actors, state, model, org, team, files: receiptFiles.files, post, send, save, label,
+    category, requestSuggestion, suggest, detail, classification, upload, stored, close }
 }

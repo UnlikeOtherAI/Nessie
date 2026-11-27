@@ -14,7 +14,7 @@ const params = z.object({ id: z.string().uuid() }).strict()
 export function registerFinanceReceiptCategoryRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   const models = (request: FastifyRequest) => ({ prisma: deps.prisma, config: deps.config.model,
-    ledgerIdentity: deps.ledgerIdentity ?? null, logger: request.log })
+    fileService: deps.fileService, ledgerIdentity: deps.ledgerIdentity ?? null, logger: request.log })
   const category = async (request: FastifyRequest, actor: AuthorizedActionContext, receiptId: string) =>
     readCashReceiptCategory(models(request),
       { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, receiptId,

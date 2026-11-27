@@ -5,7 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_RECEIPT_SUGGESTION_CLAIM_MS, FinanceCashReceiptCategorySchema,
   type FinanceReceiptSuggestionBlock } from '@nessie/schemas/finance-cash-receipt-category'
 import { attributionFromActorContext, createInferenceService, isCreditsExhaustedError,
-  resolveRuntimeProvider, type createModelClient, type LedgerIdentityService } from '@nessie/runtime'
+  resolveRuntimeProvider, type createModelClient, type FileService, type LedgerIdentityService } from '@nessie/runtime'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import { readPdfDocumentText } from '@nessie/worker/attachment-content'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
@@ -28,6 +28,7 @@ const PDF_PAGES = 5
 
 export type ReceiptSuggestionDeps = {
   prisma: PrismaClient
+  fileService: FileService
   config: ModelConfig
   ledgerIdentity: LedgerIdentityService | null
   logger: { warn: (bindings: unknown, message: string) => void }
@@ -156,7 +157,7 @@ type Claim = NonNullable<Awaited<ReturnType<typeof claimSuggestion>>>
 
 async function readClaimed(deps: ReceiptSuggestionDeps, actor: AuthorizedActionContext,
   { scope, receipt, categories, model }: Claim): Promise<ReceiptReading> {
-  const original = Buffer.from((await readCashReceiptOriginal(deps.prisma, scope, receipt.id)).original)
+  const { original } = await readCashReceiptOriginal(deps.prisma, scope, receipt.id, deps.fileService)
   const attribution = { ...attributionFromActorContext(actor, { systemComponent: SYSTEM_COMPONENT }),
     teamId: scope.teamId }
   const facts = { description: receipt.label, supplier: receipt.supplier?.name ?? null, categories }

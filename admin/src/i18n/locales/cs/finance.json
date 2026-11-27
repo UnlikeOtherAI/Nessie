@@ -329,6 +329,7 @@
       "fromSuggestion": "Návrh"
     },
     "receiptFile": "Vyberte soubor PDF, JPEG nebo PNG o velikosti nejvýše 5 MiB.",
+    "storageQuota": "Úložiště týmu je plné, takže se doklad neuložil. Uvolněte místo nebo požádejte správce o zvýšení limitu a doklad přidejte znovu.",
     "receiptCredits": "Týmu nezbývají žádné kredity AI, proto návrh nevznikl.",
     "receiptHistory": {
       "lines": "Položky upraveny",
