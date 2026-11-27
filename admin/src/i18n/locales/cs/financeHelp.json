@@ -1,0 +1,384 @@
+{
+  "sections": {
+    "here": "Na této stránce",
+    "forms": "Karty konceptu",
+    "upload": "Nahrání bankovního výpisu",
+    "reconcile": "Spárování a uzavření",
+    "export": "Export pro účetního",
+    "words": "Co znamenají pojmy",
+    "notes": "Dobré vědět",
+    "where": "Kde co najdete",
+    "access": "Přístup a asistent"
+  },
+  "terms": {
+    "openRow": "Otevření řádku",
+    "filters": "Filtry",
+    "links": "Odkazy",
+    "csv": "Formát CSV",
+    "manual": "Nic se nezapíše samo",
+    "clientPayments": "Platby od klientů",
+    "clientPayment": "Platba od klienta",
+    "history": "Zaznamenaná historie",
+    "czech": "České doklady",
+    "draft": "Koncept není faktura",
+    "saving": "Ukládání",
+    "creditAllocation": "Přiřazení dobropisu",
+    "noMoney": "Peníze se nepřevádějí",
+    "lostResponse": "Ztracená odpověď",
+    "access": "Váš přístup",
+    "assistant": "Asistent stránky"
+  },
+  "common": {
+    "search": "Filtruje seznam během psaní. Šipky pod seznamem přepínají stránky.",
+    "access": "Finance zobrazují jen záznamy tohoto týmu, které smíte číst. Pokud stránka nebo tlačítko chybí, váš přístup je nezahrnuje.",
+    "assistant": "Asistent stránky umí tyto kroky vysvětlit a pomůže vám stránku najít. Zde zobrazená jména, částky ani soubory číst nemůže."
+  },
+  "home": {
+    "summary": "Hotovostní zůstatky, co klienti ještě dluží, a cesta ke všem úkolům ve Financích.",
+    "balances": "Zůstatky peněžních účtů. „{{reports}}“ otevře peněžní toky za období a export.",
+    "records": "Řádky otevírají „{{issuer}}“, „{{invoices}}“, „{{credits}}“ a „{{settlements}}“.",
+    "outstanding": "Co klienti dluží na vystavených fakturách po přiřazených příjmech a dobropisech, v každé měně.",
+    "more": "Stránky peněžní knihy, „{{drafts}}“, „{{clients}}“ a ukázka s příklady záznamů."
+  },
+  "accounts": {
+    "summary": "Bankovní a peněžní účty týmu a jejich zůstatky.",
+    "add": "Vyplňte „{{name}}“, „{{currency}}“, „{{date}}“ a „{{opening}}“ a pak zvolte „{{add}}“.",
+    "open": "Zobrazí zůstatek účtu a jeho transakce."
+  },
+  "accountLedger": {
+    "summary": "Jeden účet, jeho zůstatek a transakce.",
+    "entry": "Příjem nebo výdaj na tomto účtu: „{{date}}“, „{{description}}“ a „{{amount}}“ (plus pro příjem, minus pro výdaj).",
+    "transfer": "Vyplňte „{{destination}}“, „{{date}}“ a „{{amount}}“. „{{received}}“ se zobrazí, když se měny liší; „{{fee}}“ je nepovinné.",
+    "manage": "„{{rename}}“, „{{archive}}“ nebo „{{reactivate}}“. Před archivací ukončete budoucí plány.",
+    "schedules": "Zobrazí plánované zápisy tohoto účtu.",
+    "period": "Spolu s polem „{{through}}“ omezí seznam na období a ukáže zůstatek k danému datu."
+  },
+  "transactions": {
+    "summary": "Všechny peněžní zápisy na účtech týmu.",
+    "entry": "Vyplňte „{{account}}“, „{{date}}“, „{{description}}“ a „{{amount}}“ (plus pro příjem, minus pro výdaj). „{{supplier}}“ a „{{receipt}}“ jsou nepovinné.",
+    "transfer": "Zvolte „{{account}}“ a „{{destination}}“, pak „{{date}}“ a „{{amount}}“. „{{received}}“ se zobrazí, když se měny liší; „{{fee}}“ je nepovinné.",
+    "templates": "Uložené údaje pro zápisy, které opakujete.",
+    "filters": "„{{categories}}“, „{{tags}}“ a „{{search}}“ zužují seznam.",
+    "open": "Transakci zařadíte, připojíte k ní účtenku nebo ji stornujete."
+  },
+  "transaction": {
+    "summary": "Jeden peněžní zápis a vše, co je s ním spojené.",
+    "classify": "Zvolte „{{assign}}“ nebo „{{split}}“, přidejte štítky a pak „{{save}}“. „{{history}}“ ukáže dřívější verze.",
+    "findReceipt": "Zobrazuje se u odchozích peněz bez účtenky. Připojí uloženou účtenku se stejnou částkou a měnou, aniž by přidal další zápis.",
+    "reverse": "Přidá opačný zápis a původní zachová. U převodu má tlačítko název „{{reverseTransfer}}“. Nejdřív zrušte bankovní spárování v části „{{reconciliation}}“ a znovu otevřete uzavřené období výpisu.",
+    "links": "Tlačítka otevřou účet, druhou stranu převodu, účtenku nebo fakturu dodavatele."
+  },
+  "receipts": {
+    "summary": "Účtenky k výdajům: původní soubor a zda je výdaj zaúčtovaný.",
+    "add": "Vyberte „{{original}}“ (PDF, JPEG nebo PNG do 5 MiB) a vyplňte „{{description}}“, „{{date}}“, „{{currency}}“ a „{{amount}}“. „{{number}}“ a „{{supplier}}“ jsou nepovinné.",
+    "open": "Výdaj zaúčtujete, účtenku upravíte, spárujete nebo zneplatníte.",
+    "clientPayments": "Tyto účtenky jsou výdaje. Peníze přijaté od klientů se zaznamenávají v části „{{settlements}}“.",
+    "unposted": "Uloženo, zatím bez peněžního zápisu.",
+    "posted": "Existuje výdajový zápis.",
+    "voided": "Uchováno pro historii a už se nepoužívá."
+  },
+  "receipt": {
+    "summary": "Jedna účtenka k výdaji s původním souborem a historií.",
+    "post": "Zvolte „{{account}}“ ve stejné měně a „{{paidDate}}“. Zobrazuje se, dokud nic není zaúčtováno a případné položky dávají částku účtenky.",
+    "match": "Propojí výdaj, který už v peněžní knize je, místo vytvoření nového. „{{detach}}“ propojení zruší.",
+    "edit": "Opraví údaje, dokud není zaúčtovaný výdaj.",
+    "void": "Původní soubor zůstává. Zaúčtovaný výdaj dostane i opačný zápis. Nejdřív zrušte bankovní spárování v části „{{reconciliation}}“.",
+    "lines": "Pomocí „{{add}}“ nebo „{{edit}}“ zadáte množství, cenu a daň po položkách.",
+    "download": "Uloží původní soubor.",
+    "priceBasis": "Pokud vytištěná jednotková cena zahrnuje DPH, vyberte „{{inclusive}}“. U ceny před zdaněním zvolte „{{exclusive}}“. Podle potřeby zadejte „{{rate}}“."
+  },
+  "suppliers": {
+    "summary": "Lidé a firmy, kterým tým platí.",
+    "add": "Vyplňte „{{name}}“ a případně „{{reference}}“.",
+    "open": "Zobrazí faktury dodavatele a co zbývá uhradit."
+  },
+  "supplier": {
+    "summary": "Faktury jednoho dodavatele a neuhrazené částky.",
+    "addBill": "Zaznamená fakturu: „{{reference}}“, „{{issued}}“, „{{due}}“, „{{currency}}“ a „{{amount}}“. „{{source}}“ je nepovinné.",
+    "open": "Otevřete fakturu a použijte „{{payment}}“ nebo „{{credit}}“.",
+    "outstanding": "Neuhrazená částka v každé měně."
+  },
+  "supplierBill": {
+    "summary": "Jedna faktura dodavatele s platbami a dobropisy.",
+    "payment": "Pro už zaplacené peníze: „{{reference}}“, „{{date}}“, „{{amount}}“ a „{{account}}“. Přidá výdaj do peněžní knihy a žádné peníze neposílá.",
+    "credit": "Sníží fakturu bez pohybu peněz.",
+    "reversal": "U platby v části „{{activity}}“. Vyžaduje důvod.",
+    "movement": "Zobrazí platbu v peněžní knize."
+  },
+  "schedules": {
+    "summary": "Zápisy a převody, které jsou splatné k určeným datům.",
+    "add": "Zvolte „{{kind}}“ a „{{account}}“, vyplňte „{{amount}}“ a první „{{date}}“ a nastavte „{{unit}}“, „{{interval}}“ a „{{ends}}“.",
+    "open": "Plán zaznamenáte, upravíte, přeskočíte, pozastavíte nebo zrušíte.",
+    "manual": "Splatný zápis se do peněžní knihy dostane, až když ho zkontrolujete a zaznamenáte."
+  },
+  "schedule": {
+    "summary": "Jeden plán, jeho příští data a co už bylo zaznamenáno.",
+    "post": "Zobrazuje se, když je datum splatné. Zkontrolujte částku a popis a pak zápis zaznamenejte.",
+    "skip": "Posune na další datum a nic nezaznamená.",
+    "pause": "Zadrží budoucí data. „{{resume}}“ se pak zeptá, co se zmeškanými.",
+    "edit": "Mění jen budoucí data.",
+    "cancel": "Odstraní budoucí data.",
+    "history": "Otevřete zaznamenané datum a uvidíte jeho transakci."
+  },
+  "templates": {
+    "summary": "Uložené údaje pro zápisy, které opakujete bez pevných dat.",
+    "add": "Vyplňte „{{kind}}“, „{{name}}“, „{{account}}“ a „{{description}}“. „{{amount}}“, „{{supplier}}“ a „{{category}}“ jsou nepovinné.",
+    "open": "Šablonu použijete, upravíte nebo archivujete."
+  },
+  "template": {
+    "title": "Šablona",
+    "summary": "Jedna uložená sada údajů o transakci.",
+    "use": "Otevře předvyplněnou transakci nebo převod. Nic se nezaznamená, dokud to neuložíte.",
+    "edit": "Změní uložené údaje.",
+    "archive": "Skryje šablonu ze seznamu. Zaznamenané transakce zůstávají."
+  },
+  "reports": {
+    "summary": "Peněžní zůstatky a toky za období a export pro účetního.",
+    "period": "Nastavte „{{from}}“, „{{through}}“ a „{{currency}}“ a zvolte „{{apply}}“.",
+    "flow": "Výběrem řádku měny zúžíte část „{{sources}}“. Otevřením zdrojového zápisu zobrazíte jeho záznam.",
+    "flowType": "Omezí zdrojové zápisy na jeden typ peněžního toku.",
+    "missingRate": "Některé zápisy nemají uložený směnný kurz. Přidejte ho v části „{{preferences}}“.",
+    "freeze": "V části „{{section}}“. Uloží neměnnou kopii období, kterou pak stáhnete jako „{{csv}}“ nebo „{{json}}“.",
+    "recent": "Dřívější kopie stejného období lze stáhnout znovu."
+  },
+  "preferences": {
+    "summary": "Nastavení přehledů, směnné kurzy, kategorie a štítky.",
+    "settings": "Nastavte „{{currency}}“, „{{timeZone}}“ a začátek účetního roku a zvolte „{{save}}“.",
+    "rate": "Zadejte jeden směr k jednomu dni i se zdrojem a zvolte „{{save}}“. U vybraného uloženého kurzu lze použít „{{correct}}“.",
+    "conversion": "„{{preview}}“ ověří částku podle uložených kurzů.",
+    "categories": "Použijte „{{addCategory}}“, v části „{{tags}}“ pak „{{addTag}}“. Lze je přejmenovat nebo archivovat; výběrem názvu zobrazíte jeho transakce."
+  },
+  "bank": {
+    "csv": "CSV v UTF-8 se sloupci reference, date, description a amount. Data ve tvaru RRRR-MM-DD, desetinná tečka, u výdajů znaménko minus. Nejvýše 512 KB a 1 000 řádků."
+  },
+  "reconciliation": {
+    "summary": "Kontrola peněžní knihy proti bankovním výpisům týmu.",
+    "import": "Tlačítko v horní části stránky. Zvolte „{{account}}“, „{{endDate}}“ a „{{closing}}“, přidejte „{{file}}“ (nebo „{{paste}}“), stiskněte „{{review}}“ a pak „{{save}}“.",
+    "unmatched": "Otevřete řádek a vyberte jeho transakci v části „{{candidates}}“.",
+    "matched": "Otevřete řádek, použijte „{{view}}“ nebo „{{unmatch}}“ a potvrďte. Je-li jeho výpis uzavřený, nejdřív ho otevřete v části „{{statements}}“, použijte „{{reopen}}“, uveďte důvod a potvrďte. Pokud „{{reopen}}“ chybí, výpis hlásí: „{{order}}“",
+    "statements": "Otevřete výpis, zkontrolujte zůstatek a použijte „{{close}}“."
+  },
+  "statementImport": {
+    "summary": "Nahrání jednoho bankovního výpisu. Nic se neuloží před posledním tlačítkem.",
+    "account": "Peněžní účet, ke kterému výpis patří.",
+    "endDate": "Poslední den, který výpis pokrývá.",
+    "closing": "Zůstatek, který banka k tomu dni uvádí.",
+    "file": "Soubor CSV. Volbou „{{paste}}“ můžete řádky místo toho vložit.",
+    "review": "Zkontroluje řádky a každý označí jako „{{new}}“ nebo „{{duplicate}}“. Vypsané chyby opravte v CSV a zkontrolujte znovu.",
+    "save": "Zobrazí se, když „{{review}}“ najde nové řádky a žádné chyby. Uloží je a otevře výpis."
+  },
+  "statementLine": {
+    "summary": "Jeden bankovní řádek a transakce, se kterou je spárovaný.",
+    "candidates": "Jen nespárované transakce tohoto účtu se stejnou částkou včetně znaménka. Jednu vyberte a potvrďte „{{match}}“.",
+    "find": "Hledá mezi těmito transakcemi.",
+    "missing": "Zobrazí se, když žádná nevyhovuje. Chybějící transakci tam zaznamenejte a vraťte se k tomuto řádku.",
+    "unmatch": "U spárovaného řádku tuto volbu zvolte a potvrďte v dialogu. Je-li řádek zamčený, nejdřív otevřete jeho výpis v části „{{statements}}“, použijte „{{reopen}}“, uveďte důvod a potvrďte. Pokud „{{reopen}}“ chybí, výpis hlásí: „{{order}}“",
+    "statement": "Tlačítko pod údaji řádku otevře jeho výpis."
+  },
+  "statement": {
+    "summary": "Jeden importovaný výpis a zda souhlasí s peněžní knihou.",
+    "balance": "K uzavření spárujte všechny řádky i transakce do koncového data a dostaňte „{{difference}}“ na nulu.",
+    "close": "Zobrazí se po splnění podmínek. Zamkne spárování a transakce do koncového data.",
+    "correct": "Změní koncové datum nebo konečný zůstatek banky, s důvodem.",
+    "reopen": "Odemkne uzavřené období, s důvodem. Pokud volba chybí, stránka hlásí: „{{order}}“",
+    "lines": "Zobrazí řádky tohoto výpisu, které ještě potřebují spárovat.",
+    "download": "Uloží soubor tak, jak byl importován."
+  },
+  "issuer": {
+    "summary": "Firma, která vystavuje faktury a dobropisy, a jejich číslování.",
+    "identity": "Obchodní název a právní forma, adresa a registrace.",
+    "tax": "Země vystavení, měna, plátcovství DPH a pravidla dokladů.",
+    "save": "Uloží verzi. Neúplné údaje uložit lze, samotné uložení však nikdy neopravňuje k vystavení.",
+    "series": "Faktury a dobropisy potřebují samostatné řady. Použijte „{{create}}“ s prvním nepoužitým číslem. Nic se tím nevystaví.",
+    "recovery": "Když se odpověď ztratí, zjistí, jak dopadl původní požadavek, než to zkusíte znovu."
+  },
+  "documents": {
+    "preparations": "Očíslované doklady, včetně těch, které teprve čekají na vystavení.",
+    "clearFilter": "Zobrazí se, když je seznam omezený na jednoho klienta.",
+    "history": "Jména, adresy a částky odpovídají tomu, co je zaznamenáno na vystaveném dokladu. Aktuální údaje klienta se zde nečtou.",
+    "recovery": "Zjistí, zda byl původní požadavek zaznamenán. Nic nemění."
+  },
+  "invoices": {
+    "summary": "Vystavené faktury evidované ve Financích. Otevřením zjistíte, co se ještě dluží.",
+    "open": "Zobrazí fakturu, dlužnou částku, spory, dobropis a PDF.",
+    "outstanding": "Částka faktury po odečtení přiřazených příjmů a dobropisů."
+  },
+  "invoice": {
+    "summary": "Jedna vystavená faktura a co na ní zbývá uhradit.",
+    "balance": "„{{payments}}“, „{{credits}}“ a „{{due}}“. Dluh snižují jen přiřazení.",
+    "payment": "V části „{{settlements}}“ použijte „{{record}}“, pak tento příjem otevřete a použijte „{{allocate}}“ pro tuto fakturu.",
+    "dispute": "V části „{{disputes}}“: sporné částky, datum, důvod a kde byl spor nahlášen. „{{resolve}}“ spor uzavře.",
+    "credit": "Připraví opravu této faktury. „{{preparations}}“ obsahuje její očíslované dobropisy.",
+    "pdf": "„{{pdf}}“ uloží vystavený doklad."
+  },
+  "credits": {
+    "summary": "Vystavené dobropisy. Otevřením zjistíte, kolik z nich bylo využito.",
+    "open": "Zobrazí opravu, původní fakturu, využití dobropisu a PDF.",
+    "meaning": "Opravuje fakturu. Vystavení, přiřazení a vrácení peněz jsou samostatné kroky."
+  },
+  "credit": {
+    "summary": "Jeden vystavený dobropis a kolik z něj bylo využito.",
+    "original": "Otevře fakturu, kterou tento doklad opravuje.",
+    "balance": "„{{allocated}}“, „{{refunds}}“ a „{{available}}“. Nevyužitý dobropis fakturu neuhradí.",
+    "pdf": "„{{pdf}}“ uloží vystavený doklad.",
+    "allocation": "Stránky Financí zatím nemají tlačítko pro přiřazení nebo vrácení dobropisu."
+  },
+  "invoicePreparations": {
+    "summary": "Očíslované faktury čekající na vystavení i už vystavené."
+  },
+  "creditPreparations": {
+    "summary": "Očíslované dobropisy čekající na vystavení i už vystavené."
+  },
+  "preparations": {
+    "open": "Stáhněte nebo pošlete PDF, přidejte důkazy a dokončete vystavení.",
+    "prepared": "Číslo je rezervované. Vystavení zatím není zaznamenané.",
+    "issued": "Vystavení je zaznamenané ve Financích."
+  },
+  "invoicePreparation": {
+    "title": "Příprava faktury",
+    "summary": "Jedna očíslovaná faktura před vystavením i po něm."
+  },
+  "creditPreparation": {
+    "title": "Příprava dobropisu",
+    "summary": "Jeden očíslovaný dobropis před vystavením i po něm."
+  },
+  "preparation": {
+    "download": "Uloží očíslované PDF.",
+    "email": "Zobrazí se po prvním stažení PDF. Vyberte týmovou schránku, pak „{{review}}“ a „{{send}}“. Odesláním se doklad nevystaví.",
+    "evidence": "Volbou „{{choose}}“ vyberte na tiketu výpověď ve formátu JSON o tom, co se s PDF stalo, a pak „{{record}}“. „{{template}}“ poskytne prázdnou výpověď.",
+    "finalize": "Zobrazí se, když jsou zaznamenané potřebné důkazy. „{{confirm}}“ zaznamená doklad jako vystavený a nic neodesílá.",
+    "openIssued": "Po vystavení otevře vystavený doklad.",
+    "czech": "České doklady navíc nejdřív vyžadují obě prohlášení o odpovědnosti v účetnictví."
+  },
+  "settlements": {
+    "summary": "Peníze přijaté od klientů a jejich přiřazení k fakturám.",
+    "record": "Pro už přijaté peníze. Použijte „{{debtor}}“, zadejte plátce, částku, měnu a datum, pak „{{evidence}}“: vyplňte „{{reference}}“ a „{{use}}“. Dokončete přes „{{review}}“ a „{{confirm}}“.",
+    "open": "Otevřete příjem a použijte „{{allocate}}“ nebo zaznamenejte vratku.",
+    "refresh": "Načte nejnovější zaznamenané příjmy.",
+    "noMoney": "Finance zaznamenávají peníze, které se už pohnuly. Nikomu neúčtují ani neplatí.",
+    "recovery": "Než to zkusíte znovu, použijte „{{recover}}“. Nevytvoří druhý záznam."
+  },
+  "settlement": {
+    "summary": "Jeden příjem: kolik z něj je využito a které faktury uhradil.",
+    "allocate": "Vyberte fakturu stejného dlužníka, zadejte celé peníze nebo jejich část a datum, pak „{{review}}“ a „{{confirm}}“. Nevyužité peníze zůstávají k dispozici.",
+    "reverse": "U přiřazení v části „{{list}}“. Zruší celé přiřazení a vyžaduje důvod.",
+    "refund": "Pro už vrácené peníze. Bankovní referenci zadejte v poli „{{evidence}}“.",
+    "capacity": "Původní částka, co je přiřazené nebo vrácené a co zbývá.",
+    "history": "Ukáže stav, jak byl znám k dřívějšímu okamžiku."
+  },
+  "clients": {
+    "summary": "Vyberte klienta a zobrazte jeho údaje, koncepty faktur a finanční záznamy.",
+    "type": "Přepíná mezi „{{businesses}}“ a „{{people}}“.",
+    "search": "Napište část jména klienta.",
+    "open": "Vyberte přesný záznam. Při shodných jménech porovnejte ID záznamu."
+  },
+  "client": {
+    "summary": "Údaje jednoho klienta z části Klienti a jeho finanční záznamy.",
+    "drafts": "Koncepty faktur tohoto klienta.",
+    "records": "Otevře faktury, dobropisy nebo příjmy omezené na tohoto klienta.",
+    "outstanding": "Co tento klient ještě dluží na vystavených fakturách.",
+    "open": "Tam se mění kontaktní údaje."
+  },
+  "drafts": {
+    "summary": "Koncepty faktur, které nebyly vystaveny.",
+    "add": "Založí koncept.",
+    "open": "Pokračujte v konceptu, nebo si ho přečtěte, pokud ho nesmíte upravovat.",
+    "all": "Zobrazí se, když je seznam omezený na jednoho klienta.",
+    "notInvoice": "Koncept nevytváří fakturu ani dluh. Vystavené faktury najdete v části „{{invoices}}“."
+  },
+  "draft": {
+    "summary": "Vše, co patří na jednu fakturu, než dostane číslo.",
+    "parties": "Použijte „{{billTo}}“, „{{payer}}“ a „{{delivery}}“. „{{copy}}“ převezme aktuální název klienta.",
+    "document": "Měna, zamýšlené datum vystavení a splatnosti, platební podmínky a údaje vystavovatele.",
+    "lines": "Použijte „{{add}}“ a vyplňte popis, množství, jednotkovou cenu, slevu a výpočet daně.",
+    "files": "Volbou „{{choose}}“ vyberte soubor z tiketu v tomto týmu, zobrazte náhled a pak „{{link}}“.",
+    "saving": "Změny se ukládají samy, jakmile jsou povinná pole v pořádku. Pokud se ukládání zastaví, řiďte se zprávou nad konceptem.",
+    "review": "Zobrazuje se u uloženého konceptu. Projděte údaje, použijte „{{check}}“ a pak „{{prepare}}“ pro rezervaci čísla. Seznam je v části „{{preparations}}“.",
+    "delete": "Najdete v nabídce „{{actions}}“ nahoře u konceptu."
+  },
+  "map": {
+    "upload": "Nahrát bankovní výpis",
+    "uploadWhere": "„{{reconciliation}}“ → „{{action}}“.",
+    "reconcile": "Spárovat a uzavřít výpis",
+    "reconcileWhere": "„{{reconciliation}}“: párujte v části „{{unmatched}}“, uzavírejte v části „{{statements}}“.",
+    "unmatch": "Zrušit chybné spárování",
+    "unmatchWhere": "„{{reconciliation}}“ → „{{matched}}“ → řádek → „{{unmatch}}“ a potvrďte. Je-li výpis uzavřený, nejdřív: „{{statements}}“ → daný výpis → „{{reopen}}“, uveďte důvod a potvrďte. Chybí tam „{{reopen}}“? „{{order}}“",
+    "categorise": "Zařadit transakci",
+    "categoriseWhere": "„{{transactions}}“ → transakce → „{{edit}}“, pak „{{save}}“.",
+    "money": "Zaznamenat příjem nebo výdaj",
+    "moneyWhere": "„{{transactions}}“ → „{{entry}}“ nebo „{{transfer}}“.",
+    "expense": "Přidat účtenku k výdaji",
+    "expenseWhere": "„{{receipts}}“ → „{{add}}“, potom na účtence „{{post}}“.",
+    "supplier": "Zadat a uhradit fakturu dodavatele",
+    "supplierWhere": "„{{suppliers}}“ → dodavatel → „{{bill}}“; otevřete fakturu → „{{payment}}“.",
+    "repeat": "Opakovat zápisy",
+    "repeatWhere": "„{{schedules}}“ pro zápisy k datu; „{{templates}}“ (z části „{{transactions}}“) pro opakované údaje.",
+    "invoice": "Fakturovat klientovi",
+    "invoiceWhere": "Nastavte „{{issuer}}“, pak „{{drafts}}“ → „{{add}}“ a u uloženého konceptu „{{review}}“.",
+    "receivable": "Zjistit, co klient dluží",
+    "receivableWhere": "„{{invoices}}“ → faktura → „{{due}}“. Úvod Financí uvádí součet jako „{{outstanding}}“.",
+    "payment": "Zaznamenat platbu od klienta",
+    "paymentWhere": "„{{settlements}}“ → „{{record}}“, vyplňte formulář, „{{review}}“ → „{{confirm}}“. Pak otevřete příjem → „{{allocate}}“ → „{{invoice}}“, zadejte „{{amount}}“ (celou nebo část) a datum → „{{review}}“ → „{{confirm}}“.",
+    "export": "Export pro účetního",
+    "exportWhere": "„{{reports}}“: nastavte data, „{{apply}}“, „{{freeze}}“, pak „{{csv}}“ nebo „{{json}}“.",
+    "pdf": "Získat nebo poslat PDF faktury",
+    "pdfWhere": "Vystavená: „{{invoices}}“ → faktura → „{{pdf}}“. Před vystavením: „{{preparations}}“ → „{{download}}“ nebo „{{email}}“.",
+    "settings": "Kategorie, měna a směnné kurzy",
+    "settingsWhere": "„{{preferences}}“."
+  },
+  "unknown": {
+    "summary": "Tato adresa Financí neodpovídá žádné stránce tohoto týmu. Otevřete záznam znovu z nabídky Financí."
+  },
+  "ledgerHelp": {
+    "summary": "Nastavte účetnictví týmu, spravujte účty a účtujte zápisy.",
+    "setup": "Pokud jsou účetní knihy nové, vyberte „{{currency}}“ a „{{date}}“ a poté je nastavte.",
+    "chart": "Pomocí „{{add}}“ vytvoříte účet hlavní knihy. V řádku účtu zvolte „{{history}}“, chcete-li zobrazit jeho zápisy.",
+    "journals": "Pomocí „{{add}}“ zaúčtujete počáteční zůstatek, časové rozlišení, opravu nebo ruční zápis.",
+    "sourcesLink": "Zkontrolujte uložené finanční záznamy a stav jejich zaúčtování.",
+    "closeLink": "Před uzavřením účetního období zkontrolujte účetní knihy.",
+    "accountSummary": "Přidejte účet hlavní knihy pro použití v řádcích účetního zápisu.",
+    "account": "Zadejte „{{code}}“ a „{{name}}“ a poté vyberte „{{type}}“. Pokud kód již existuje, před použitím jiného zkontrolujte účtový rozvrh.",
+    "historySummary": "Vyhledejte zaúčtované zápisy a další aktivitu. Odkaz na účet omezí seznam na tento účet.",
+    "history": "Otevřete účetní zápis z jeho řádku. V seznamu se pohybujte pomocí „{{older}}“ nebo „{{first}}“.",
+    "create": "Začněte zápis typem, který odpovídá účtované operaci.",
+    "sourcesSummary": "Před zaúčtováním do hlavní knihy zkontrolujte uložené finanční záznamy.",
+    "sourceType": "Vyberte druh záznamu ke kontrole. Zaúčtovaný záznam otevřete pomocí „{{journal}}“.",
+    "postedLater": "Při kontrole zdrojů datovaného výkazu to znamená, že byl účetní zápis zaúčtován až po uloženém stavu výkazu.",
+    "review": "Pokud kurz chybí, zadejte v „{{settings}}“ přesný kurz k příslušnému datu. Pokud záznamy popisují stejnou platbu nebo vratku, před zaúčtováním zkontrolujte „{{counterpart}}“. Pro samostatné zaúčtování vyberte „{{separate}}“ a uveďte důvod.",
+    "post": "Zkontrolujte „{{date}}“ a „{{description}}“. Použijte „{{line}}“ a pro každý řádek vyplňte „{{account}}“ a „{{side}}“. Součty na stranách Má dáti a Dal se musí shodovat. Pokud je datum uzavřené, vyberte datum v otevřeném období.",
+    "closeSummary": "Před uzamčením období zkontrolujte účty a zdrojové záznamy.",
+    "beforeClose": "Před uzavřením zkontrolujte období a v části „{{sources}}“ vyhledejte čekající záznamy.",
+    "close": "Vyplňte „{{date}}“ a „{{reason}}“. Uzavření trvale uzamkne vybrané datum i všechna dřívější data.",
+    "newSummary": "Zadejte vyrovnaný účetní zápis v měně účetních knih týmu.",
+    "journalKind": "Vyberte typ zápisu odpovídající účtované operaci.",
+    "journalSummary": "Prohlédněte si účty, data, částky a odkazy zaúčtovaného zápisu.",
+    "original": "Pomocí „{{reversal}}“ otevřete storno z původního zápisu. Ze storna otevřete původní účetní zápis.",
+    "reverse": "Zadejte „{{date}}“ v otevřeném období a uveďte „{{reason}}“. Storno zaúčtuje řádky na opačné strany a zachová původní zápis v historii.",
+    "where": "Ve Financích otevřete „{{ledger}}“. Uložené záznamy najdete v „{{sources}}“ a zaúčtované zápisy v „{{history}}“. Čekající změny najdete v části „{{approvals}}“.",
+    "approvalsLink": "Otevřete čekající změnu a před rozhodnutím si přečtěte uložené údaje.",
+    "approvalSummary": "Před schválením či zamítnutím zkontrolujte uloženou změnu hlavní knihy.",
+    "approve": "Zkontrolujte uložené údaje včetně případných řádků zápisu, dat a rozsahu uzávěrky. Schvalte jen údaje odpovídající vašemu záměru.",
+    "decline": "Pokud je nutné uložené údaje změnit, žádost zamítněte.",
+    "viewSaved": "Po schválení zde otevřete výsledný uložený záznam, jakmile bude dostupný.",
+    "approvalRetry": "Pokud žádost nelze načíst, zkuste znovu otevřít stejnou kontrolu.",
+    "closeCoverage": "V „{{sources}}“ zkontrolujte nezaúčtované záznamy všech typů pro uvedená data a stav zápisů. Pokud některé záznamy zůstávají nezaúčtované, před uzavřením potvrďte jejich kontrolu.",
+    "priorPeriod": "U zdroje z uzavřeného období zadejte „{{date}}“ v otevřeném období a uveďte důvod. Oprava zachová původní datum zdroje a jeho zaznamenaný kurz."
+  },
+  "statementHelp": {
+    "summary": "Prohlédněte si datovanou obratovou předvahu, výkaz zisku a ztráty nebo rozvahu podle zaúčtovaných zápisů hlavní knihy.",
+    "period": "Nastavte „{{from}}“ a „{{until}}“ a potvrďte období. Změnou dat otevřete aktuální verzi pro nové období.",
+    "trialBalance": "Zkontrolujte zůstatky na stranách Má dáti a Dal ke konci období. Otevřete řádek účtu a zobrazte jeho zápisy.",
+    "profitAndLoss": "Prohlédněte si výnosy a náklady za zvolené období. Otevřete řádek účtu a zobrazte jeho zápisy.",
+    "balanceSheet": "Zkontrolujte aktiva, závazky a vlastní kapitál ke konci období. Pro dohledání výsledku hospodaření otevřete „{{prior}}“ nebo „{{period}}“.",
+    "sources": "Otevřete „{{review}}“ s daty a stavem zápisů výkazu. „{{later}}“ označuje záznam zaúčtovaný až po této verzi.",
+    "pin": "Uložte data a stav zápisů této verze do odkazu. Čísla ve výkazu pak lze z odkazu znovu zobrazit i po dalších zápisech.",
+    "download": "Stáhněte verzi na obrazovce tímto tlačítkem nebo tlačítkem „{{json}}“. Pokud se stahování nezdaří, použijte znovu tlačítko stejného formátu.",
+    "activityTitle": "Aktivita účtu",
+    "activitySummary": "Zkontrolujte zápisy vybraného účtu podle dat a stavu zápisů ve výkazu.",
+    "journal": "Otevřete řádek se zápisem a zobrazte jeho účetní zápis ke stejnému uloženému stavu.",
+    "back": "Vraťte se k výkazu se zvolenými daty a stejným stavem zápisů.",
+    "retry": "Pokud aktivita účtu není dostupná, zkuste znovu načíst stejný výběr.",
+    "switch": "Na této kartě v části Výkazy najdete výkazy založené na zaúčtovaných zápisech.",
+    "where": "Otevřete „{{reports}}“ a zvolte „{{statements}}“."
+  }
+}

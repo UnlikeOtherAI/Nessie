@@ -6,6 +6,7 @@ import { receiptPostingProposals } from '../../services/finance-receipt-proposal
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { admitAtRelease, financePageUrl, financeTool, type FinanceToolSession } from './finance-access.js'
+import { generalLedgerProposalLinks } from './finance-general-ledger.js'
 
 const proposalId = z.string().uuid().transform(value => value.toLowerCase())
 
@@ -32,7 +33,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, [service.view])
-      return service.read(session.context.prisma, session.actor, id)
+      return generalLedgerProposalLinks(session, await service.read(session.context.prisma, session.actor, id))
     },
   }),
   financeTool({
@@ -44,7 +45,7 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, [service.view])
-      return service.cancel(session.context.prisma, session.actor, id)
+      return generalLedgerProposalLinks(session, await service.cancel(session.context.prisma, session.actor, id))
     },
   }),
 ]

@@ -7,7 +7,9 @@ import { GeneralLedgerAccountKindSchema, GeneralLedgerCommandSchema, GeneralLedg
   type GeneralLedgerSourcePageSchema, type GeneralLedgerWorkspaceSchema } from '@nessie/schemas/finance-general-ledger'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
-import { generalLedgerError, useGeneralLedgerSubmit } from '../../../../facades/finance-general-ledger'
+import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview, useGeneralLedgerSubmit }
+  from '../../../../facades/finance-general-ledger'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 export type Workspace = z.infer<typeof GeneralLedgerWorkspaceSchema>
 export type SourceRow = z.infer<typeof GeneralLedgerSourcePageSchema>['rows'][number]
@@ -40,8 +42,8 @@ function useLedgerDraft(key: string) {
 
 const field = (draft: Draft, name: string, fallback = '') => ({ name, defaultValue: draft.fields.get(name) ?? fallback })
 
-function LedgerForm({ canUse, onSaved, read, label, children, draft }: FormAuthority & {
-  read: (values: FormData) => unknown; label: string; children: ReactNode; draft: Draft;
+function LedgerForm({ canUse, onSaved, read, label, children, draft, ready = true }: FormAuthority & {
+  read: (values: FormData) => unknown; label: string; children: ReactNode; draft: Draft; ready?: boolean;
 }) {
   const { t } = useTranslation('finance')
   const submit = useGeneralLedgerSubmit()
@@ -49,7 +51,7 @@ function LedgerForm({ canUse, onSaved, read, label, children, draft }: FormAutho
   const pending = useRef(false)
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending.current || !canUse()) return
+    if (pending.current || !ready || !canUse()) return
     const parsed = GeneralLedgerCommandSchema.safeParse(read(new FormData(event.currentTarget)))
     if (!parsed.success) { setState({ busy: false, error: 'invalid' }); return }
     pending.current = true
@@ -74,7 +76,7 @@ function LedgerForm({ canUse, onSaved, read, label, children, draft }: FormAutho
       {children}
     </fieldset>
     {state.error && <p role="alert">{t('ledger.errors.' + state.error)}</p>}
-    <button type="submit" className={primary + ' justify-self-start'} disabled={state.busy}>{label}</button>
+    <button type="submit" className={primary + ' justify-self-start'} disabled={state.busy || !ready}>{label}</button>
   </form>
 }
 
@@ -117,12 +119,15 @@ export function LedgerJournalForm({ book, accounts, today, source, aliases = [],
   const draft = useLedgerDraft(source?.ref.id ?? 'journal')
   const [lines, setLines] = useState(draft.lines)
   const [counterpart, setCounterpart] = useState(draft.fields.get('alias') ?? '')
+  const priorPeriod = source && book.closedThrough && source.date <= book.closedThrough
   const saveLines = (next: number[]) => { draft.lines = next; setLines(next) }
   const read = (values: FormData) => {
     const alias = aliases.find(row => !row.journalId && row.ref.id === counterpart)
     return {
-      action: 'post', kind: source ? 'manual' : values.get('kind'), date: source?.date ?? values.get('date'), memo: values.get('memo'),
+      action: 'post', kind: priorPeriod ? 'adjustment' : source ? 'manual' : values.get('kind'),
+      date: priorPeriod ? values.get('date') : source?.date ?? values.get('date'), memo: values.get('memo'),
       ...(source && { source: { primary: source.ref, ...(source.rate && { rateId: source.rate.id }),
+        ...(priorPeriod && { priorPeriod: { sourceDate: source.date, reason: values.get('priorPeriodReason') } }),
         ...(alias && { aliases: [alias.ref] }), ...(counterpart === 'separate' && { distinctReason: values.get('distinctReason') }) } }),
       lines: lines.map(index => ({ accountId: values.get('account-' + index), side: values.get('side-' + index),
         amount: String(values.get('amount-' + index) ?? '').trim().replace(separator, '.') })),
@@ -150,6 +155,15 @@ export function LedgerJournalForm({ book, accounts, today, source, aliases = [],
         <option value="separate">{t('ledger.keepSeparate')}</option>
       </Select>
     </FormField>}
+    {priorPeriod && <>
+      <p>{t('ledger.priorPeriodHelp')}</p>
+      <FormField label={t('ledger.effectiveDate')} required>
+        <Input {...field(draft, 'date', today)} type="date" min={book.opensOn} required />
+      </FormField>
+      <FormField label={t('ledger.priorPeriodReason')} required>
+        <Input {...field(draft, 'priorPeriodReason')} maxLength={240} required />
+      </FormField>
+    </>}
     {counterpart === 'separate' && <FormField label={t('ledger.reason')} required>
       <Input {...field(draft, 'distinctReason')} maxLength={240} required />
     </FormField>}
@@ -183,16 +197,45 @@ export function LedgerPeriodForm({ action, book, today, journalId, ...authority 
   action: 'close' | 'reverse'; book: Book; today: string; journalId?: string;
 }) {
   const { t } = useTranslation('finance')
+  const open = useOpenRoute()
   const draft = useLedgerDraft(action)
+  const [closeDate, setCloseDate] = useState(draft.fields.get('date') ?? '')
+  const [acknowledged, setAcknowledged] = useState<string>()
+  const dateEligible = /^\d{4}-\d{2}-\d{2}$/.test(closeDate) && closeDate >= book.opensOn
+    && closeDate <= today && (!book.closedThrough || closeDate > book.closedThrough)
+  const coverage = useGeneralLedgerCloseReview(action === 'close' && dateEligible ? closeDate : undefined)
+  const reviewed = coverage.data?.until === closeDate ? coverage.data : undefined
+  const ready = action !== 'close' || Boolean(reviewed && coverage.canUse()
+    && (!reviewed.pending || acknowledged === reviewed.hash))
   const read = (values: FormData) => ({ action, date: values.get('date'), memo: values.get('memo'),
-    ...(action === 'close' ? { expectedThroughSequence: book.throughSequence } : { journalId }),
+    ...(action === 'close' ? { expectedThroughSequence: book.throughSequence, expectedSourceCoverage: reviewed?.hash } : { journalId }),
   }) as GeneralLedgerCommand
-  return <LedgerForm {...authority} draft={draft}
+  return <LedgerForm {...authority} draft={draft} ready={ready}
+    canUse={() => authority.canUse() && (action !== 'close' || coverage.canUse())}
     label={t(action === 'close' ? 'ledger.closePeriod' : 'ledger.reverseJournal')} read={read}>
     <p>{t(action === 'close' ? 'ledger.closeHelp' : 'ledger.reverseHelp')}</p>
     <FormField label={t(action === 'close' ? 'ledger.closeThrough' : 'ledger.effectiveDate')} required>
-      <Input {...field(draft, 'date')} type="date" min={book.opensOn} max={action === 'close' ? today : undefined} required />
+      <Input {...field(draft, 'date')} type="date" min={book.opensOn} max={action === 'close' ? today : undefined}
+        onChange={event => setCloseDate(event.target.value)} required />
     </FormField>
+    {action === 'close' && dateEligible && <div className="grid justify-items-start gap-2">
+      {reviewed ? <>
+        <p>{t('ledger.closeCoverage', { count: reviewed.pending, from: reviewed.from, until: reviewed.until })}</p>
+        <button type="button" className={secondary} onClick={() => {
+          if (!coverage.canUse()) return
+          void open(generalLedgerPath + '/sources?' + new URLSearchParams({ from: reviewed.from, until: reviewed.until,
+            throughSequence: book.throughSequence }))
+        }}>{t('ledger.sources')}</button>
+        {reviewed.pending > 0 && <label className="flex items-start gap-2">
+          <input type="checkbox" checked={acknowledged === reviewed.hash}
+            onChange={event => setAcknowledged(event.target.checked ? reviewed.hash : undefined)} />
+          {t('ledger.acknowledgeCloseCoverage')}
+        </label>}
+      </> : coverage.error ? <>
+        <p role="alert">{t('ledger.errors.' + generalLedgerError(coverage.error))}</p>
+        <button type="button" className={secondary} onClick={coverage.refetch}>{t('cash.retry')}</button>
+      </> : <p role="status">{t('cash.loading')}</p>}
+    </div>}
     <FormField label={t('ledger.reason')} required><Input {...field(draft, 'memo')} maxLength={240} required /></FormField>
   </LedgerForm>
 }

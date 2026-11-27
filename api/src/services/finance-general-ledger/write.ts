@@ -4,12 +4,14 @@ import { canonicalExecutorJson, type AuthorizedActionContext } from '@nessie/sch
 import { cashBusinessDate, cashDate, dayString } from '@nessie/schemas/finance-cash'
 import { FinanceCurrencySchema, type FinanceCurrency } from '@nessie/schemas/finance-money'
 import { GeneralLedgerRequestSchema, type GeneralLedgerCommand, type GeneralLedgerLine,
-  type GeneralLedgerReceipt } from '@nessie/schemas/finance-general-ledger'
+  type GeneralLedgerReceipt, type GeneralLedgerCloseCoverageSchema } from '@nessie/schemas/finance-general-ledger'
+import type { z } from 'zod'
 import { prepareFinanceNativeAccess, type FinanceNativeRequirement,
   type PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { financeMoneyToMinorUnits } from '../finance-money/index.js'
 import { GeneralLedgerError } from './errors.js'
-import { preparePostingSources, postingSourcePermissions } from './sources.js'
+import { generalLedgerCloseSourceAccess, lockGeneralLedgerSources, preparePostingSources, postingSourcePermissions,
+  readGeneralLedgerCloseCoverage } from './sources.js'
 import type { GeneralLedgerScope } from './report.js'
 
 type Book = { id: string; currency: string; opensOn: Date; organizationId: string; teamId: string }
@@ -31,6 +33,7 @@ export const generalLedgerRequirements = (command: GeneralLedgerCommand): Financ
   { resourceType: 'finance_cash', action: 'view' },
   { resourceType: 'finance_cash', action: command.action === 'close' ? 'link' : 'create' },
   ...(command.action === 'post' && command.source ? postingSourcePermissions(command.source) : []),
+  ...(command.action === 'close' ? generalLedgerCloseSourceAccess : []),
 ]
 
 export function balancedJournalUnits(currency: FinanceCurrency, lines: GeneralLedgerLine[]) {
@@ -45,7 +48,8 @@ export function balancedJournalUnits(currency: FinanceCurrency, lines: GeneralLe
   return debit
 }
 
-async function checkedPosting(tx: Prisma.TransactionClient, book: Book, command: Posting) {
+async function checkedPosting(tx: Prisma.TransactionClient, book: Book, command: Posting,
+  closedThrough: string | null) {
   const currency = FinanceCurrencySchema.parse(book.currency)
   const accountIds = [...new Set(command.lines.map(line => line.accountId))]
   const accounts = await tx.financeGeneralLedgerAccount.findMany({ where: { bookId: book.id, id: { in: accountIds } } })
@@ -53,7 +57,8 @@ async function checkedPosting(tx: Prisma.TransactionClient, book: Book, command:
   if (command.kind === 'opening' && (command.date !== dayString(book.opensOn) || command.source
     || accounts.some(account => account.kind === 'income' || account.kind === 'expense'))) throw new GeneralLedgerError('invalid')
   const units = balancedJournalUnits(currency, command.lines)
-  return command.source ? preparePostingSources(tx, book, command.source, command.date, units) : []
+  return command.source ? preparePostingSources(tx, book, command.source, command.date, units,
+    { closedThrough, adjustment: command.kind === 'adjustment' }) : []
 }
 
 async function reversedLines(tx: Prisma.TransactionClient, book: Book,
@@ -78,10 +83,11 @@ export async function saveGeneralLedger(
   for (const requirement of requirements) accesses.push(await prepareFinanceNativeAccess(db, actor, requirement))
   const { organizationId, teamId, sponsorUserId: actorId } = accesses[0]!
   const scope = { organizationId, teamId }
-  const inputHash = createHash('sha256').update(canonicalExecutorJson(command)).digest('hex')
+  const inputHash = createHash('sha256').update(canonicalExecutorJson(JSON.parse(JSON.stringify(command)))).digest('hex')
   try {
     return await db.$transaction(async tx => {
       await lockGeneralLedger(tx, scope)
+      if (command.action === 'close' || command.action === 'post' && command.source) await lockGeneralLedgerSources(tx, scope)
       for (const access of accesses) await access.lockForCommit(tx)
       for (const access of accesses) await access.consume(tx)
       const finish = async (receipt: GeneralLedgerReceipt, replaying = false) => {
@@ -112,22 +118,29 @@ export async function saveGeneralLedger(
       const sequence = (latest?.sequence ?? 0n) + 1n
       if (command.action === 'setup' && latest) throw new GeneralLedgerError('conflict')
       const details = 'date' in command ? { effectiveOn: cashDate(command.date), memo: command.memo } : {}
+      let closedThrough: string | null = null
       if ('date' in command) {
         const lastClose = await tx.financeGeneralLedgerOperation.findFirst({ where: { bookId, action: 'close' },
           orderBy: { sequence: 'desc' }, select: { effectiveOn: true } })
-        if (lastClose?.effectiveOn && command.date <= dayString(lastClose.effectiveOn)) throw new GeneralLedgerError('closed')
+        closedThrough = lastClose?.effectiveOn ? dayString(lastClose.effectiveOn) : null
+        if (closedThrough && command.date <= closedThrough) throw new GeneralLedgerError('closed')
         if (command.date < dayString(book.opensOn)) throw new GeneralLedgerError('invalid')
       }
       if (command.action === 'close' && (command.expectedThroughSequence !== latest?.sequence.toString()
         || command.date > cashBusinessDate(now, 'UTC'))) throw new GeneralLedgerError('conflict')
+      let closeCoverage: z.infer<typeof GeneralLedgerCloseCoverageSchema> | undefined
+      if (command.action === 'close') {
+        closeCoverage = await readGeneralLedgerCloseCoverage(tx, book, command.date)
+        if (closeCoverage.hash !== command.expectedSourceCoverage) throw new GeneralLedgerError('conflict')
+      }
       if (command.action === 'account') {
         if (await tx.financeGeneralLedgerAccount.findUnique({ where: { bookId_code: { bookId, code: command.code } } }))
           throw new GeneralLedgerError('conflict')
       }
-      const sources = command.action === 'post' ? await checkedPosting(tx, book, command) : []
+      const sources = command.action === 'post' ? await checkedPosting(tx, book, command, closedThrough) : []
       const lines = command.action === 'post' ? command.lines : command.action === 'reverse' ? await reversedLines(tx, book, command) : []
       const operation = await tx.financeGeneralLedgerOperation.create({ data: {
-        bookId, key, sequence, actorId, inputHash, action: command.action, ...details,
+        bookId, key, sequence, actorId, inputHash, action: command.action, ...details, closeCoverage,
         ...(command.action === 'post' ? { journalKind: command.kind } : {}),
         ...(command.action === 'reverse' ? { journalKind: 'reversal', reversesId: command.journalId } : {}),
       } })
