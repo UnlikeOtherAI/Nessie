@@ -19,7 +19,7 @@ check both. The rules are in [paired agents](../standards/paired-agents.md#finan
 | Class | Meaning |
 | --- | --- |
 | Program | A tool saves it; the person can see and undo it |
-| Proposed | A program proposes and the person approves a correlated request. None on this branch |
+| Proposed | A program proposes and the person approves that exact request in Finance |
 | Handoff | Navigation only: `FINANCE_PERSON_REQUIRED` with the current record and page. Nothing is queued; read the record again to see whether it was done |
 | Unavailable | No tool and no handoff |
 
@@ -33,14 +33,17 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | --- | --- | --- |
 | `receipt`, `editReceipt`, `setReceiptLines` | Program | cash create |
 | `matchReceipt`, `detachReceipt`, `match` | Program | cash link |
+| `matchGroup` | Person | exact bank line in Bank reconciliation |
 | `supplier`, `createTemplate`, `editTemplate`, `archiveTemplate` | Program | cash create |
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
 | `preferences` | Program | cash create |
 | `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Handoff (posting) | |
-| `postReceipt`, `voidReceipt`, `postScheduled` | Handoff (posting) | |
-| `statementImport`, `import` | Handoff (permanent bank evidence) | |
-| `statementClose`, `statementReopen`, `statementCorrect` | Handoff (sign-off) | |
+| `postReceipt` | Proposed (posting) | cash create |
+| `voidReceipt`, `postScheduled` | Handoff (posting) | |
+| `statementImport` | Proposed (permanent bank evidence) | cash link |
+| `import` | Handoff (permanent bank evidence) | |
+| `statementClose`, `statementReopen`, `statementCorrect` | Proposed (sign-off) | cash link |
 
 ## Other changes
 
@@ -75,7 +78,9 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `operation_list` | read | r | | every operation with its class, tool and page |
 | `handoff_get` | read | r | the record's view | handoff with the current record |
 | `cash_list` | read | r | cash view | accounts, transactions, receipts, suppliers, reconciliation, schedules, templates, preferences |
-| `cash_save` | write | w | cash create or link | `{ key, resultId }`, or a handoff |
+| `cash_save` | write | w | cash create or link | `{ key, resultId }`, a proposal or a handoff |
+| `proposal_get` | read | r | the record's view | a proposal this connection opened, with its receipt once approved |
+| `proposal_cancel` | write | r w | the record's view | the cancelled proposal |
 | `change_get` | read | r | cash view | whether your `key` committed |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
 | `receipt_match_list` | read | r w | cash view, link | match candidates |
@@ -156,7 +161,8 @@ Covered operations:
 - receipt capture, replay, conflict, duplicate, original, lines;
 - category, template, schedule, pause, exchange rate, conversion;
 - `postReceipt` handoff, completion on the person's route, readback;
-- split, statement review, person import, match, close handoff, statement file;
+- split, statement review, import and close proposals approved by the person,
+  changed review, retry, decline, cancel, match and grouped match, statement file;
 - report, export, download; person's supplier bill, readback and payment handoff;
 - client binding, search, read; draft save, replay, receipt, preview, evidence,
   file, prepare handoff, delete;

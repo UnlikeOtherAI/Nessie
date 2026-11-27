@@ -16,19 +16,22 @@ import { BankLineDetails } from './BankLineDetails'
 import { BankPager, bankPageNumber } from './BankPager'
 import { BankStatementDetails } from './BankStatementDetails'
 import { BankStatementImport } from './BankStatementImport'
+import { BankStatementProposals } from './BankStatementProposals'
 
 export function BankWorkspace({ recordId }: { recordId?: string }) {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
   const [params] = useSearchParams()
   const [tab, setTab, , updateSearch] = useTabParam('tab', bankTabs, 'unmatched', {
-    clears: ['page', 'search', 'statement'],
+    clears: ['page', 'search', 'statement', 'proposal'],
   })
   const page = bankPageNumber(params.get('page'))
   const search = params.get('search') ?? ''
   const startImport = recordId === 'import'
   const filter = z.string().uuid().safeParse(params.get('statement'))
   const statementId = tab !== 'statements' && filter.success ? filter.data : undefined
+  const proposal = z.string().uuid().safeParse(params.get('proposal'))
+  const proposalId = proposal.success ? proposal.data.toLowerCase() : undefined
   const query = useCashPage('reconciliation', page, search, { statementView: tab,
     ...(statementId ? { statementId } : {}),
   }, !recordId || startImport)
@@ -38,7 +41,7 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
   const canWrite = () => Boolean(data?.reconcile && query.canUse())
   const back = () => { void open(recordId ? bankPath + '?tab=' + tab : '/finance') }
   if (recordId && valid) return tab === 'statements'
-    ? <BankStatementDetails key={recordId} id={recordId} />
+    ? <BankStatementDetails key={recordId} id={recordId} proposalId={proposalId} />
     : <BankLineDetails key={recordId} id={recordId} tab={tab} />
 
   const update = (key: string, value: string) => updateSearch(params => {
@@ -61,6 +64,8 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
           <BankStatementImport binding={data} canUse={canWrite}
             onOpen={id => { void open(bankRecordPath(id, 'statements'), { replace: true }) }} />
         </> : <>
+          <BankStatementProposals proposalId={proposalId} canDecide={canWrite} onCompleted={query.refetch}
+            onOpenStatement={id => { if (query.canUse()) void open(bankRecordPath(id, 'statements')) }} />
           <TabBar ariaLabel={t('cash.reconciliation')} touchTarget
             value={tab} onChange={setTab} items={bankTabs.map(value => ({ value, label: t('bank.' + value) }))} />
           {statementId ? <button type="button" className="admin-button admin-button-secondary justify-self-start"

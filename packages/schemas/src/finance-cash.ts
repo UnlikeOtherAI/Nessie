@@ -8,7 +8,7 @@ export { advanceCashSchedule, cashBusinessDate, cashDate, dayString, FinanceCash
   FINANCE_CASH_MAX_RESUME_SKIPS, nextCashDate, previewCashSchedule } from './finance-cash-recurrence.js'
 export type { FinanceCashRecurrence } from './finance-cash-recurrence.js'
 
-import { FINANCE_STATEMENT_MATCH_LIMIT, FinanceCashBankMatchHistorySchema, FinanceCashStatementInputSchema,
+import { cashStatementCommands, FINANCE_STATEMENT_MATCH_LIMIT, FinanceCashBankMatchHistorySchema,
   FinanceCashStatementLineSchema, FinanceCashStatementSchema } from './finance-cash-bank.js'
 export * from './finance-cash-bank.js'
 import { cashReceiptCommands, FinanceCashReceiptStatusSchema } from './finance-cash-receipts.js'
@@ -55,12 +55,7 @@ export const FinanceCashCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('supplier'), name: label, reference: z.string().trim().max(240) }).strict(),
   ...cashReceiptCommands,
   account.extend({ action: z.literal('import'), lines: z.array(FinanceCashStatementLineSchema).min(1).max(1000) }).strict(),
-  z.object({ action: z.literal('statementImport'), source: FinanceCashStatementInputSchema }).strict(),
-  z.object({ action: z.literal('statementClose'), statementId: id, expectedRevision: z.number().int().positive() }).strict(),
-  z.object({ action: z.literal('statementReopen'), statementId: id,
-    expectedRevision: z.number().int().positive(), reason: label }).strict(),
-  z.object({ action: z.literal('statementCorrect'), statementId: id, expectedRevision: z.number().int().positive(),
-    endDate: date, closingAmount: FinanceAmountSchema, reason: label }).strict(),
+  ...cashStatementCommands,
   z.object({ action: z.literal('match'), lineId: id, entryId: optionalId, expectedEntryId: optionalId }).strict(),
   z.object({ action: z.literal('matchGroup'), lineId: id, entryIds: matchedIds, expectedEntryIds: matchedIds }).strict(),
   occurrence.extend({ action: z.literal('schedule'), ...transferTarget, ...FinanceCashRecurrenceFields }).strict(),

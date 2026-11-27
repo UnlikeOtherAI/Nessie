@@ -89,7 +89,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   const allocation = await native.allocate(invoice.id, settlement.id, '50.00')
 
   const grants = {
-    finance_cash: ['view', 'create', 'link'], finance_draft: ['view', 'create', 'edit', 'revoke'],
+    finance_cash: ['view', 'create', 'edit', 'link', 'revoke'], finance_draft: ['view', 'create', 'edit', 'revoke'],
     finance_issuer: ['view'], finance_invoice: ['view'], finance_credit: ['view'], finance_settlement: ['view'],
     finance_forecast: ['view'],
   } as const

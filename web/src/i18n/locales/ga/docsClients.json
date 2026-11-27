@@ -73,7 +73,8 @@
       "Úsáid na colúin <code>reference,date,description,amount</code>, dátaí i bhformáid <code>YYYY-MM-DD</code>, agus méideanna le pointe deachúil. Úsáid méideanna dearfacha le haghaidh airgid isteach agus méideanna diúltacha le haghaidh airgid amach.",
       "Roghnaigh <strong>Athbhreithnigh an iompórtáil</strong> agus seiceáil aon línte neamhbhailí, dúblacha nó contrártha. Ceartaigh earráidí sa CSV agus bain triail eile as an iompórtáil. Oscail líne neamhmheaitseáilte agus roghnaigh <strong>Meaitseáil idirbheart</strong> le haghaidh iontrála sa chuntas céanna leis an méid comharthaithe céanna.",
       "Roghnaigh <strong>Dún an ráiteas</strong> nuair a bheidh na línte go léir agus na hidirbhearta go dtí an dáta deiridh meaitseáilte agus go n-aontaíonn na hiarmhéideanna. Chun ceartú a dhéanamh, úsáid <strong>Athoscail an ráiteas</strong> ar an ráiteas dúnta is déanaí agus cuir isteach cúis. Is féidir leat stair an ráitis a athbhreithniú agus an bunchóip choinnithe a íoslódáil.",
-      "Oscail líne ráitis agus féach ar stair na meaitseála chun na hidirbhearta roimh an athrú agus ina dhiaidh, aitheantas an úsáideora agus am an athraithe a fheiceáil."
+      "Oscail líne ráitis agus féach ar stair na meaitseála chun na hidirbhearta roimh an athrú agus ina dhiaidh, aitheantas an úsáideora agus am an athraithe a fheiceáil.",
+      "Oscail an nasc chuig an togra ón gclár nasctha. Seiceáil línte an ráitis bainc nó na hiarmhéideanna agus ansin ceadaigh nó diúltaigh don athrú."
     ]
   },
   "financeTemplates": {
