@@ -1618,6 +1618,13 @@
     "postedLater": "Contabilizado después de este informe",
     "sourceReportPin": "Estos son los registros actuales. El estado contable se compara con la secuencia de asientos {{sequence}}.",
     "moreMatches": "Hay más registros con la misma fecha e importe. Revisa los registros originales antes de contabilizar.",
+    "proposals": "Aprobaciones del libro mayor",
+    "viewPosting": "Ver registro guardado",
+    "closeCoverage": "Registros sin contabilizar del {{from}} al {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "He revisado los registros sin contabilizar para este cierre.",
+    "priorPeriodHelp": "El registro pertenece a un período cerrado. Contabiliza el ajuste en una fecha de un período abierto e indica el motivo.",
+    "priorPeriodReason": "Motivo del ajuste",
+    "sourceDate": "Fecha original del registro",
     "errors": {
       "invalid": "Comprueba las cuentas, los importes y la fecha contable.",
       "unbalanced": "Los totales del debe y el haber deben coincidir.",

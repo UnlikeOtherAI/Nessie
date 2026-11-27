@@ -1618,6 +1618,13 @@
     "postedLater": "Comptabilisé après ce rapport",
     "sourceReportPin": "Les pièces affichées sont actuelles. L’état de comptabilisation est comparé à la séquence d’écritures {{sequence}}.",
     "moreMatches": "D’autres pièces ont la même date et le même montant. Vérifiez les pièces d’origine avant de comptabiliser.",
+    "proposals": "Approbations du grand livre",
+    "viewPosting": "Voir l’enregistrement sauvegardé",
+    "closeCoverage": "Pièces non comptabilisées du {{from}} au {{until}} ({{count}})",
+    "acknowledgeCloseCoverage": "J’ai vérifié les pièces non comptabilisées pour cette clôture.",
+    "priorPeriodHelp": "Cette pièce relève d’une période clôturée. Comptabilisez l’ajustement à une date d’une période ouverte et indiquez le motif.",
+    "priorPeriodReason": "Motif de l’ajustement",
+    "sourceDate": "Date d’origine de la pièce",
     "errors": {
       "invalid": "Vérifiez les numéros de compte, les montants et la date comptable.",
       "unbalanced": "Les totaux au débit et au crédit doivent être égaux.",

@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Hovedbog",
     "text": [
-      "Åbn <strong>Finance › General ledger</strong>, og vælg valuta og startdato. Tilføj konti, og bogfør startsaldi på den dato. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen."
+      "Åbn <strong>Finance › General ledger</strong>, og vælg valuta og startdato. Tilføj konti, og bogfør startsaldi på den dato. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen.",
+      "Gennemgå forslag fra programmer i hovedbogen. Kontrollér ikke-bogførte bilag før lukning, og bogfør senere reguleringer i en åben periode."
     ]
   }
 }

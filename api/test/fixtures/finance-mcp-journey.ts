@@ -23,6 +23,7 @@ import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { financeReviewedFor } from '../../src/routes/finance-native-composition.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
+import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import { registerMcpEndpointRoutes } from '../../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../../src/routes/types.js'
@@ -162,6 +163,7 @@ const openCompanion = async (options: FinanceMcpFixtureOptions, after: Cleanup) 
   registerFinanceCashRoutes(app, deps)
   registerFinanceClientRoutes(app, deps, f.service)
   registerFinanceDraftRoutes(app, deps, drafts)
+  registerGeneralLedgerRoutes(app, deps)
   registerFinanceNativeRoutes(app, deps, { reviewed: () => reviewed, delivery: () => reviewed.delivery })
   registerMcpEndpointRoutes(app, deps, undefined, null, createMcpFinanceRuntime(deps, {
     clients: () => f.service, drafts: () => drafts, reviewed: () => reviewed, appUrl: async () => adminOrigin,

@@ -6,7 +6,9 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
 import type { GeneralLedgerCommand, GeneralLedgerLine } from '@nessie/schemas/finance-general-ledger'
 import { saveFinanceCash } from '../src/services/finance-cash/service.js'
-import { readGeneralLedgerHistory, readGeneralLedgerJournal } from '../src/services/finance-general-ledger/read.js'
+import { readGeneralLedgerCloseReview, readGeneralLedgerHistory, readGeneralLedgerJournal }
+  from '../src/services/finance-general-ledger/read.js'
+import { readGeneralLedgerProposalReview } from '../src/services/finance-general-ledger/proposal-review.js'
 import { readGeneralLedgerReport } from '../src/services/finance-general-ledger/report.js'
 import { readGeneralLedgerSources } from '../src/services/finance-general-ledger/sources.js'
 import { saveGeneralLedger } from '../src/services/finance-general-ledger/write.js'
@@ -29,6 +31,9 @@ test('posted journals balance statements across cutoffs, enforce close, and acco
         organizationId: org.id, scope: 'team', scopeId: team.id, action, resourceType: 'finance_cash',
         effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }],
       })
+      for (const resourceType of ['finance_invoice', 'finance_credit', 'finance_settlement'] as const)
+        await createPolicyRule(db, { organizationId: org.id, scope: 'team', scopeId: team.id, action: 'view', resourceType,
+          effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }] })
       const scope = { organizationId: org.id, teamId: team.id }
       const actor = await admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({
         actor: { actorType: 'user', actorId: user.id }, tenant: scope, actionContext: { requestId: randomUUID() },
@@ -63,15 +68,33 @@ test('posted journals balance statements across cutoffs, enforce close, and acco
     await assert.rejects(write({ ...accrualCommand, memo: 'Conflicting retry' }, key), { reason: 'conflict' })
     await assert.rejects(write({ ...accrualCommand, lines: [accrualCommand.lines[0]!,
       { accountId: payable, side: 'credit', amount: '59.99' }] }), { reason: 'unbalanced' })
-    const closed = await write({ action: 'close', date: '2026-01-31', memo: 'Review complete', expectedThroughSequence: accrual.sequence })
+    const closeReview = () => db.$transaction(tx => readGeneralLedgerCloseReview(tx, scope, '2026-01-31'))
+    const priorReview = await closeReview()
+    const cashAccount = await saveFinanceCash(db, actor, randomUUID(), { action: 'account', name: 'US bank', date: '2026-01-01',
+      opening: { amount: '0', currency: 'USD' } })
+    const lateCash = await saveFinanceCash(db, actor, randomUUID(), { action: 'entry', accountId: cashAccount.resultId,
+      date: '2026-01-30', description: 'January paper invoice arrived later', amount: '-25', supplierId: null, receiptId: null })
+    const close = { action: 'close', date: '2026-01-31', memo: 'Review complete', expectedThroughSequence: accrual.sequence,
+      expectedSourceCoverage: priorReview.hash } as const
+    await assert.rejects(write(close), { reason: 'conflict' })
+    const updatedReview = await closeReview()
+    assert.equal(updatedReview.pending, 1)
+    assert.notEqual(updatedReview.hash, priorReview.hash)
+    const actualClose = { ...close, expectedSourceCoverage: updatedReview.hash }
+    const preview = await db.$transaction(tx => readGeneralLedgerProposalReview(tx, scope, actualClose))
+    assert.equal(preview.closeCoverage?.pending, 1)
+    const closed = await write(actualClose)
+    const savedClose = await db.$transaction(tx =>
+      readGeneralLedgerHistory(tx, scope, { throughSequence: closed.sequence }, true))
+    assert.deepEqual(savedClose.rows[0]?.closeCoverage, preview.closeCoverage)
+    const otherCashScope = await db.$transaction(tx => readGeneralLedgerCloseReview(tx, other.scope, '2026-01-31'))
+    assert.equal(otherCashScope.pending, 0)
     await assert.rejects(write(accrualCommand), { reason: 'closed' })
     await assert.rejects(write({ action: 'reverse', journalId: accrual.id, date: '2026-01-31', memo: 'Too early' }), { reason: 'closed' })
     const reversal = await write({ action: 'reverse', journalId: accrual.id, date: '2026-02-02', memo: 'Accrual reversal' })
     await assert.rejects(write({ action: 'reverse', journalId: accrual.id, date: '2026-02-03', memo: 'Duplicate' }), { reason: 'conflict' })
     await write({ action: 'post', kind: 'manual', date: '2026-02-01', memo: 'February sale',
       lines: balanced(receivable, income, '200.00') })
-    const cashAccount = await saveFinanceCash(db, actor, randomUUID(), { action: 'account', name: 'US bank', date: '2026-01-01',
-      opening: { amount: '0', currency: 'USD' } })
     const cash = await saveFinanceCash(db, actor, randomUUID(), { action: 'entry', accountId: cashAccount.resultId,
       date: '2026-02-02', description: 'Foreign services', amount: '-24.65', supplierId: null, receiptId: null })
     const selectedCashBook = await db.financeCashBook.findUniqueOrThrow({ where: { organizationId_teamId: scope } })
@@ -93,7 +116,7 @@ test('posted journals balance statements across cutoffs, enforce close, and acco
     assert.equal(historicalSources.rows.find(row => row.ref.id === source.id)?.postedBySequence, false)
     assert.equal((await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry', undefined, {
       from: '2026-01-01', until: '2026-01-31',
-    }))).rows.length, 0)
+    }))).rows.length, 1)
     const supplier = await saveFinanceCash(db, actor, randomUUID(), { action: 'supplier', name: 'Supplier',
       reference: 'Original supplier observation' })
     const bill = await db.financePayableBill.create({ data: {
@@ -154,6 +177,28 @@ test('posted journals balance statements across cutoffs, enforce close, and acco
     assert.deepEqual(first, second)
     assert.deepEqual(approvalChecks, [false, true])
     assert.equal(approvalCompletions, 1)
+
+    const januaryRate = await db.financeExchangeRate.create({ data: { bookId: selectedCashBook.id, fromCurrency: 'USD',
+      toCurrency: 'GBP', effectiveOn: cashDate('2026-01-30'), rate: '0.8', source: 'January bank rate', revision: 1 } })
+    const adjustment = { action: 'post', kind: 'adjustment', date: '2026-02-05', memo: 'Late January source',
+      lines: balanced(expense, bank, '20.00'), source: { primary: { kind: 'cash_entry', id: lateCash.resultId },
+        rateId: januaryRate.id, priorPeriod: { sourceDate: '2026-01-30', reason: 'Document received after close' } } } as const
+    await assert.rejects(write({ ...adjustment, source: { ...adjustment.source, priorPeriod: undefined } }), { reason: 'invalid' })
+    await assert.rejects(write({ ...adjustment, source: { ...adjustment.source, rateId: rate.id } }), { reason: 'unmapped' })
+    await assert.rejects(write({ ...adjustment, date: '2026-01-31' }), { reason: 'closed' })
+    const adjusted = await write(adjustment)
+    await assert.rejects(write(adjustment), { reason: 'conflict' })
+    const evidence = await db.financeGeneralLedgerSource.findFirstOrThrow({ where: { operationId: adjusted.id } })
+    assert.match(JSON.stringify(evidence.evidence), /Document received after close/)
+    assert.match(JSON.stringify(evidence.evidence), /"sourceDate":"2026-01-30"/)
+    const adjustedJournal = await db.$transaction(tx => readGeneralLedgerJournal(tx, scope, adjusted.id))
+    assert.deepEqual(adjustedJournal.journal.priorPeriodSource, adjustment.source.priorPeriod)
+    const january = { from: '2026-01-01', until: '2026-01-31', throughSequence: adjusted.sequence }
+    const afterAdjustment = await db.$transaction(tx => readGeneralLedgerSources(tx, scope, 'cash_entry', undefined, january))
+    const carried = afterAdjustment.rows.find(row => row.ref.id === lateCash.resultId)
+    assert.equal(carried?.journalId, adjusted.id)
+    assert.equal(carried?.postedBySequence, false)
+    assert.deepEqual((await report(january.from, january.until))?.profitAndLoss, { income: '0.00', expense: '60.00', net: '-60.00' })
   } finally {
     // Retain the immutable evidence in the disposable migrated database.
     await db.$disconnect()

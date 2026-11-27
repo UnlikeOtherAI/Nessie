@@ -1,5 +1,6 @@
 import type { FinanceCashCommand } from './finance-cash.js'
 import type { FinanceCashLabelCommand } from './finance-cash-classification.js'
+import { GENERAL_LEDGER_PATH, type GeneralLedgerCommand } from './finance-general-ledger.js'
 import type { FinanceNativeAction } from './finance-native-ledger.js'
 import type { FinancePayableCommand } from './finance-payables.js'
 import type { FinanceReportingCommand } from './finance-reporting.js'
@@ -54,8 +55,13 @@ export const FINANCE_CASH_COMMAND_BOUNDARIES = {
 
 /** Every supplier bill change moves what the team owes. */
 export const FINANCE_PAYABLE_COMMAND_BOUNDARIES = {
-  bill: 'person', credit: 'person', payment: 'person', reversal: 'person',
+  bill: 'person', credit: 'person', reverseCredit: 'person', voidBill: 'person',
+  payment: 'person', reversal: 'person',
 } as const satisfies Record<FinancePayableCommand['action'], FinanceIntentBoundary>
+
+export const FINANCE_GENERAL_LEDGER_COMMAND_BOUNDARIES = {
+  setup: 'person', account: 'person', post: 'person', reverse: 'person', close: 'person',
+} as const satisfies Record<GeneralLedgerCommand['action'], 'person'>
 
 export const FINANCE_LABEL_COMMAND_BOUNDARIES = {
   create: 'program', rename: 'program', archive: 'program', restore: 'program',
@@ -109,7 +115,7 @@ export const FINANCE_PAGE_IDS = [
   'receipt', 'suppliers', 'supplier', 'reconciliation', 'statement', 'schedules', 'schedule', 'templates',
   'template', 'preferences', 'reports', 'issuer', 'invoices', 'invoice', 'invoicePreparations',
   'invoicePreparation', 'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements',
-  'settlement', 'books',
+  'settlement', 'books', 'generalLedger',
 ] as const
 export type FinancePageId = typeof FINANCE_PAGE_IDS[number]
 
@@ -147,6 +153,7 @@ export const FINANCE_PAGE_PATHS: Record<FinancePageId, string> = {
   settlements: '/finance/live/settlements',
   settlement: '/finance/live/settlements/:id',
   books: '/apps',
+  generalLedger: GENERAL_LEDGER_PATH,
 }
 
 /** A record page without its record is the record's own list. */

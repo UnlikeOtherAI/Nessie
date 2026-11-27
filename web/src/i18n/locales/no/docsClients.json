@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Hovedbok",
     "text": [
-      "Åpne <strong>Finance › General ledger</strong>, og velg valuta og startdato. Legg til kontoer og bokfør inngående saldoer på den datoen. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden."
+      "Åpne <strong>Finance › General ledger</strong>, og velg valuta og startdato. Legg til kontoer og bokfør inngående saldoer på den datoen. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden.",
+      "Gå gjennom forslag fra programmer i hovedboken. Kontroller ubokførte bilag før stenging, og bokfør senere korrigeringer i en åpen periode."
     ]
   }
 }

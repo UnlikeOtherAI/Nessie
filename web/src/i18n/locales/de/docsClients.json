@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Hauptbuch",
     "text": [
-      "Öffnen Sie <strong>Finanzen › Hauptbuch</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie die Konten an und buchen Sie die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode."
+      "Öffnen Sie <strong>Finanzen › Hauptbuch</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie die Konten an und buchen Sie die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
+      "Prüfen Sie Vorschläge von Programmen im Hauptbuch. Kontrollieren Sie vor dem Abschluss die noch nicht gebuchten Belege und erfassen Sie spätere Korrekturen in einer offenen Periode."
     ]
   }
 }

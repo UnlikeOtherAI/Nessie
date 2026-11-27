@@ -346,7 +346,8 @@
   "financeGeneralLedger": {
     "title": "Ktieb ġenerali",
     "text": [
-      "Iftaħ <strong>Finance › General ledger</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet u rreġistra l-bilanċi tal-ftuħ f’dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt."
+      "Iftaħ <strong>Finance › General ledger</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet u rreġistra l-bilanċi tal-ftuħ f’dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt.",
+      "Irrevedi l-proposti tal-programmi fil-ktieb ġenerali. Iċċekkja d-dokumenti mhux irreġistrati qabel l-għeluq u rreġistra l-aġġustamenti sussegwenti f’perjodu miftuħ."
     ]
   }
 }

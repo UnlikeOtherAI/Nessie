@@ -1,11 +1,17 @@
-import type { Prisma } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { hashJsonValue } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { cashDate, dayString } from '@nessie/schemas/finance-cash'
 import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
-import type { GeneralLedgerPostingSource, GeneralLedgerSourceKind, GeneralLedgerSourcePageQuery,
-  GeneralLedgerSourceRef } from '@nessie/schemas/finance-general-ledger'
-import type { FinanceNativeRequirement } from '../finance-native-access.js'
+import { GeneralLedgerCloseCoverageSchema, GeneralLedgerSourceKindSchema, type GeneralLedgerPostingSource,
+  type GeneralLedgerSourceKind, type GeneralLedgerSourcePageQuery, type GeneralLedgerSourceRef }
+  from '@nessie/schemas/finance-general-ledger'
+import { isFinanceNativePermissionRefusal, protectFinanceNativeAction,
+  type FinanceNativeRequirement } from '../finance-native-access.js'
+import { lockFinanceNativeLedger, lockFinanceNativeTeamSetup } from '../finance-native-core/transaction.js'
 import { financeMoneyToMinorUnits } from '../finance-money/index.js'
 import { exchangeRateRecord, financeRateBook } from '../finance-reporting/exchange.js'
+import { lockFinancePayableBook } from '../finance-payables/service.js'
 import { GeneralLedgerError } from './errors.js'
 import type { GeneralLedgerScope } from './report.js'
 
@@ -23,6 +29,18 @@ export const postingSourcePermissions = (source: GeneralLedgerPostingSource) => 
   return [...new Set(kinds)].flatMap(generalLedgerSourceAccess)
 }
 
+export const generalLedgerCloseSourceAccess = GeneralLedgerSourceKindSchema.options
+  .flatMap(generalLedgerSourceAccess)
+  .filter((row, index, list) => list.findIndex(other => other.resourceType === row.resourceType) === index)
+
+export async function canReadGeneralLedgerCloseSources(db: PrismaClient, actor: AuthorizedActionContext) {
+  try { return await protectFinanceNativeAction(db, actor, generalLedgerCloseSourceAccess, async () => true) }
+  catch (error) {
+    if (isFinanceNativePermissionRefusal(error)) return false
+    throw error
+  }
+}
+
 type ScopeIds = { cashBookId?: string; nativeLedgerId?: string }
 type RawSource = { id: string; label: string; date: Date; currency: string; amount: Prisma.Decimal;
   cashEntryId?: string | null; transferKey?: string | null; reversesId?: string | null }
@@ -30,6 +48,13 @@ const noSources: RawSource[] = []
 const sourcePage = 40
 const counterpartLimit = 50
 type SourcePeriod = Pick<GeneralLedgerSourcePageQuery, 'from' | 'until' | 'throughSequence'>
+
+export async function lockGeneralLedgerSources(tx: Prisma.TransactionClient, scope: GeneralLedgerScope) {
+  await lockFinancePayableBook(tx, scope)
+  await lockFinanceNativeTeamSetup(tx, scope.organizationId, scope.teamId)
+  const { nativeLedgerId } = await scopedSourceIds(tx, scope)
+  if (nativeLedgerId) await lockFinanceNativeLedger(tx, nativeLedgerId)
+}
 
 async function scopedSourceIds(tx: Prisma.TransactionClient, scope: GeneralLedgerScope): Promise<ScopeIds> {
   const [cash, native] = await Promise.all([
@@ -166,6 +191,7 @@ export async function readGeneralLedgerCounterparts(tx: Prisma.TransactionClient
 export async function preparePostingSources(
   tx: Prisma.TransactionClient, book: GeneralLedgerScope & { id: string; currency: string },
   source: GeneralLedgerPostingSource, date: string, units: bigint,
+  { closedThrough, adjustment }: { closedThrough: string | null; adjustment: boolean },
 ) {
   const scope = await scopedSourceIds(tx, bookScope(book))
   const refs = [source.primary, ...(source.aliases ?? [])]
@@ -194,26 +220,71 @@ export async function preparePostingSources(
   // Resolve payable payments and both legs of a transfer to their saved outgoing cash identity.
   const [canonicalRow] = referenceKey(primary.canonical) === referenceKey(primary.ref) ? [primary.row]
     : await readSources(tx, scope, primary.canonical.kind, { id: primary.canonical.id })
-  if (!canonicalRow || dayString(canonicalRow.date) !== date) throw new GeneralLedgerError('invalid')
+  if (!canonicalRow) throw new GeneralLedgerError('invalid')
+  const sourceDate = dayString(canonicalRow.date)
+  if (source.priorPeriod) {
+    if (!adjustment || !closedThrough || sourceDate !== source.priorPeriod.sourceDate
+      || sourceDate > closedThrough || date <= closedThrough)
+      throw new GeneralLedgerError('invalid')
+  } else if (sourceDate !== date) throw new GeneralLedgerError('invalid')
   const currency = FinanceCurrencySchema.parse(book.currency)
   const sourceMoney = {
     currency: FinanceCurrencySchema.parse(canonicalRow.currency), amount: canonicalRow.amount.abs().toFixed(),
   }
   const rate = source.rateId && await rateFor(tx, scope.cashBookId, canonicalRow, currency, source.rateId)
   if ((sourceMoney.currency !== currency) !== Boolean(rate) || source.rateId && !rate) throw new GeneralLedgerError('unmapped')
-  const result = financeRateBook(rate ? [rate] : []).convert(sourceMoney, currency, date)
+  const result = financeRateBook(rate ? [rate] : []).convert(sourceMoney, currency, sourceDate)
   if (!('money' in result) || financeMoneyToMinorUnits(result.money) !== units) throw new GeneralLedgerError('invalid')
   const identities = [...new Map(sources.flatMap(({ ref, canonical, row }) => [ref, canonical].map(identity =>
     [referenceKey(identity), { kind: identity.kind, sourceId: identity.id, evidence: {
-      reviewedRef: ref, primary: source.primary, date, originalCurrency: row.currency,
+      reviewedRef: ref, primary: source.primary, date, sourceDate, originalCurrency: row.currency,
       originalAmount: row.amount.toFixed(), postingAmount: result.money.amount,
       rate: rate || null, distinctReason: source.distinctReason ?? null,
+      priorPeriodReason: source.priorPeriod?.reason ?? null,
       possibleDuplicates: candidates.slice(0, counterpartLimit).map(candidate => candidate.ref),
     } }] as const))).values()]
   const existing = await tx.financeGeneralLedgerSource.findFirst({ where: { bookId: book.id,
     OR: identities.map(({ kind, sourceId }) => ({ kind, sourceId })) } })
   if (existing) throw new GeneralLedgerError('conflict')
   return identities
+}
+
+/** Enumerate the selected team's saved economic identities through the selected cutoff. */
+export async function readGeneralLedgerCloseCoverage(tx: Prisma.TransactionClient, book: GeneralLedgerScope & {
+  id: string; opensOn: Date;
+}, until: string) {
+  const from = dayString(book.opensOn)
+  if (until < from) throw new GeneralLedgerError('invalid')
+  const scope = await scopedSourceIds(tx, bookScope(book))
+  const pending = new Map<string, { ref: GeneralLedgerSourceRef; date: string; currency: string; amount: string }>()
+  for (const kind of GeneralLedgerSourceKindSchema.options) {
+    let after: string | undefined
+    do {
+      const rows = await readSources(tx, scope, kind, { after, from, until })
+      const page = rows.slice(0, sourcePage)
+      // A payable payment and its cash entry, or either leg of an internal transfer, have one identity.
+      const rowsWithRefs = await Promise.all(page.filter(row => !row.amount.isZero()).map(async row => ({
+        row, ref: await canonicalSource(tx, scope, { kind, id: row.id }, row),
+      })))
+      if (rowsWithRefs.length) {
+        const posted = await tx.financeGeneralLedgerSource.findMany({ where: { bookId: book.id,
+          OR: rowsWithRefs.map(({ ref }) => ({ kind: ref.kind, sourceId: ref.id })),
+          operation: { effectiveOn: { lte: cashDate(until) } },
+        }, select: { kind: true, sourceId: true } })
+        const postedRefs = new Set(posted.map(row => referenceKey({ kind: GeneralLedgerSourceKindSchema.parse(row.kind),
+          id: row.sourceId })))
+        for (const { row, ref } of rowsWithRefs) {
+          const key = referenceKey(ref)
+          if (!postedRefs.has(key) && !pending.has(key)) pending.set(key, { ref, date: dayString(row.date),
+            currency: row.currency, amount: row.amount.toFixed() })
+        }
+      }
+      after = rows.length > sourcePage ? page.at(-1)?.id : undefined
+    } while (after)
+  }
+  const identities = Array.from(pending.keys()).sort().map(key => pending.get(key))
+  return GeneralLedgerCloseCoverageSchema.parse({ from, until, pending: pending.size,
+    hash: hashJsonValue({ from, until, identities }) })
 }
 
 const bookScope = ({ organizationId, teamId }: GeneralLedgerScope) => ({ organizationId, teamId })
@@ -237,7 +308,7 @@ export async function readGeneralLedgerSources(tx: Prisma.TransactionClient, ide
     const [posted, rate] = await Promise.all([
       tx.financeGeneralLedgerSource.findUnique({ where: { bookId_kind_sourceId: {
         bookId: book.id, kind: canonical.kind, sourceId: canonical.id,
-      } }, select: { operationId: true, operation: { select: { sequence: true } } } }),
+      } }, select: { operationId: true, operation: { select: { sequence: true, effectiveOn: true } } } }),
       rateFor(tx, scope.cashBookId, canonicalRow, book.currency),
     ])
     const money = {
@@ -248,7 +319,8 @@ export async function readGeneralLedgerSources(tx: Prisma.TransactionClient, ide
     return { ref, canonical, label: row.label, date: dayString(canonicalRow.date), currency: money.currency,
       amount: canonicalRow.amount.toFixed(), rate: rate && { id: rate.id, value: rate.rate, source: rate.source },
       postingAmount: 'money' in conversion ? conversion.money.amount : null, journalId: posted?.operationId ?? null,
-      postedBySequence: Boolean(posted && (sequence === undefined || posted.operation.sequence <= sequence)) }
+      postedBySequence: Boolean(posted && (sequence === undefined || posted.operation.sequence <= sequence)
+        && (!period.until || posted.operation.effectiveOn && dayString(posted.operation.effectiveOn) <= period.until)) }
   }))
   return { ...identity, rows, next: entries.length > sourcePage ? rows.at(-1)!.ref.id : null }
 }
