@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["As novas exportações incluem os saldos de caixa no início e no fim do período. Os estornos usam a taxa de câmbio da data do lançamento original. O fecho de contas a receber segue o fuso horário do relatório."],
     "title": "Rever relatórios de caixa e bloquear uma exportação para o contabilista",
     "steps": [
       "Em <strong>Finanças</strong>, localize <strong>Saldos de caixa</strong> e escolha <strong>Relatórios</strong>. Defina <strong>De</strong> e <strong>Até</strong>, opcionalmente escolha uma moeda de reporte e selecione <strong>Aplicar período</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "A exportação inclui os detalhes dos extratos bancários que terminam no período selecionado, com ligações para os respetivos originais. Inclui as contas a receber e as faturas de fornecedores até à data de fim, quando disponíveis. A exportação indica as secções que não foi possível incluir. Para transferir uma exportação guardada com contas a receber, é necessário ter acesso a esses registos.",
       "Para uma equipa com contas a receber registadas, pode congelar uma exportação antes de adicionar uma conta de caixa. É necessário ter permissão para ver e criar registos de caixa e ler as contas a receber da equipa."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Mapas contabilísticos",
+    "text": [
+      "Abre Finanças → Relatórios → Mapas contabilísticos e escolhe um período. Abre uma conta para veres os lançamentos que compõem o saldo. Os mapas e os ficheiros descarregados incluem os lançamentos contabilizados até ao número de sequência apresentado."
     ]
   },
   "financeReporting": {

@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { siteAgentCapabilitiesFit } from '@nessie/site-agent-browser'
+import { cashAreas } from '../src/facades/finance-cash/presentation'
+import { financeHelpContent, financeHelpGuide, financeHelpModel, type FinanceHelpText }
+  from '../src/facades/finance-help/model'
+import { FINANCE_HELP_PAGES, financeHelpPage, type FinanceHelpPageId } from '../src/facades/finance-help/pages'
+import { FINANCE_PAGE_GUIDE_DESCRIPTION, financePageGuide }
+  from '../src/components/features/finance/help/useFinancePageGuide'
+import i18n from '../src/i18n/i18n'
+import { LANGUAGES } from '../src/i18n/languages'
+import { siteAgentObservationRoots, siteAgentOffersRoute } from '../src/navigation/site-agent-route'
+
+const record = '6f1c2f0a-7a5b-4c7e-9d3e-1b2a3c4d5e6f'
+const locales = LANGUAGES.map(language => language.code)
+const text = (locale: string) => i18n.getFixedT(locale) as unknown as FinanceHelpText
+
+/** Every live address a person can stand on, with the page whose help it must show. */
+const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
+  ['/finance', '', 'home'], ['/finance/live', '', 'home'],
+  ['/finance/live/cash/accounts', '', 'accounts'],
+  [`/finance/live/cash/accounts/${record}`, '', 'accountLedger'],
+  ['/finance/live/cash/transactions', '?categoryId=' + record, 'transactions'],
+  [`/finance/live/cash/transactions/${record}`, '', 'transaction'],
+  ['/finance/live/cash/receipts', '', 'receipts'], [`/finance/live/cash/receipts/${record}`, '', 'receipt'],
+  ['/finance/live/cash/suppliers', '', 'suppliers'], [`/finance/live/cash/suppliers/${record}`, '', 'supplier'],
+  [`/finance/live/cash/suppliers/${record}`, '?bill=' + record, 'supplierBill'],
+  ['/finance/live/cash/reconciliation', '', 'reconciliation'],
+  ['/finance/live/cash/reconciliation', '?tab=statements', 'reconciliation'],
+  ['/finance/live/cash/reconciliation/import', '?tab=statements', 'statementImport'],
+  [`/finance/live/cash/reconciliation/${record}`, '?tab=unmatched', 'statementLine'],
+  [`/finance/live/cash/reconciliation/${record}`, '?tab=matched', 'statementLine'],
+  [`/finance/live/cash/reconciliation/${record}`, '?tab=statements', 'statement'],
+  ['/finance/live/cash/schedules', '', 'schedules'], [`/finance/live/cash/schedules/${record}`, '', 'schedule'],
+  ['/finance/live/cash/templates', '', 'templates'], [`/finance/live/cash/templates/${record}`, '', 'template'],
+  ['/finance/live/cash/reports', '', 'reports'], ['/finance/live/cash/preferences', '', 'preferences'],
+  ['/finance/live/cash/reports', '?view=cash', 'reports'],
+  ['/finance/live/cash/reports', '?view=accounting&from=2026-02-01&until=2026-02-28', 'ledgerStatements'],
+  ['/finance/live/cash/reports', '?view=accounting&statement=balance_sheet', 'ledgerStatements'],
+  ['/finance/live/cash/reports', '?view=accounting&statement=earnings&throughSequence=15', 'ledgerStatements'],
+  ...['closing', 'period', 'prior'].map((mode): [string, string, FinanceHelpPageId] =>
+    ['/finance/live/cash/reports', '?view=accounting&account=' + record + '&mode=' + mode, 'ledgerStatementActivity']),
+  ['/finance/live/cash/reports', '?view=accounting&account=' + record, 'ledgerStatements'],
+  ['/finance/live/general-ledger', '', 'ledger'],
+  ['/finance/live/general-ledger', '?proposal=' + record, 'ledgerProposal'],
+  ['/finance/live/general-ledger/accounts', '', 'ledger'],
+  ['/finance/live/general-ledger/accounts/new', '', 'ledgerAccount'],
+  ['/finance/live/general-ledger/history', '?accountId=' + record, 'ledgerHistory'],
+  ['/finance/live/general-ledger/sources', '?from=2026-02-01&until=2026-02-28&throughSequence=15', 'ledgerSources'],
+  ['/finance/live/general-ledger/close', '', 'ledgerClose'],
+  ['/finance/live/general-ledger/journals/new', '', 'ledgerNewJournal'],
+  ['/finance/live/general-ledger/journals/' + record, '?throughSequence=15', 'ledgerJournal'],
+  ['/finance/live/clients', '?role=person', 'clients'],
+  [`/finance/live/clients/deepcrm/${record}/${record}/${record}/record-1`, '', 'client'],
+  ['/finance/live/drafts', '', 'drafts'], [`/finance/live/drafts/${record}`, '?tab=lines', 'draft'],
+  ['/finance/live/issuer', '?tab=series', 'issuer'],
+  ['/finance/live/invoices', '', 'invoices'], [`/finance/live/invoices/${record}`, '', 'invoice'],
+  ['/finance/live/invoices/preparations', '', 'invoicePreparations'],
+  [`/finance/live/invoices/preparations/${record}`, '', 'invoicePreparation'],
+  ['/finance/live/credits', '', 'credits'], [`/finance/live/credits/${record}`, '', 'credit'],
+  ['/finance/live/credits/preparations', '', 'creditPreparations'],
+  [`/finance/live/credits/preparations/${record}`, '', 'creditPreparation'],
+  ['/finance/live/settlements', '', 'settlements'], [`/finance/live/settlements/${record}`, '', 'settlement'],
+  ['/finance/live/nonsense', '', 'unknown'], ['/finance/live/cash/nonsense', '', 'unknown'],
+]
+
+test('every live Finance route and tab variant resolves to its own help page', () => {
+  for (const [path, search, page] of addresses) {
+    assert.equal(financeHelpPage(path, search), page, path + search)
+    assert.equal(siteAgentOffersRoute(path), true, path)
+  }
+  assert.deepEqual([...new Set(addresses.map(([, , page]) => page))].sort(), [...FINANCE_HELP_PAGES].sort())
+
+  const router = readFileSync(new URL('../src/router.tsx', import.meta.url), 'utf8')
+  const routes = [...router.matchAll(/path: '(\/finance[^']*)'/g)].map(match => match[1]!)
+    .filter(path => path !== '/finance/:screen' && path !== '/finance/live/*')
+  assert.ok(routes.length >= 18, 'The router still declares the live Finance routes')
+  for (const route of routes) {
+    const areas = route.includes(':cashArea') ? cashAreas
+      : route.includes(':ledgerArea') ? ['accounts', 'history', 'sources', 'close'] : ['']
+    for (const area of areas) {
+      const path = route.replace(':cashArea', area).replace(':ledgerArea', area)
+        .replace(':provider', 'deepcrm').replace(/:\w+/g, record)
+      if (path.includes(`/reports/${record}`) || path.includes(`/preferences/${record}`)) continue
+      assert.notEqual(financeHelpPage(path), 'unknown', path)
+    }
+  }
+})
+
+test('every help page is complete in every language and quotes real control names', () => {
+  const referenced = new Set<string>()
+  for (const content of Object.values(financeHelpContent)) {
+    for (const item of [content.title, content.summary]) referenced.add(item)
+    for (const group of content.groups) {
+      referenced.add(group.title)
+      for (const entry of group.entries) {
+        for (const key of [entry.term, entry.text, ...Object.values(entry.labels)]) referenced.add(key)
+      }
+    }
+  }
+  for (const locale of locales) {
+    for (const key of referenced) assert.ok(i18n.exists(key, { lng: locale }), `${locale} is missing ${key}`)
+    for (const page of FINANCE_HELP_PAGES) {
+      const model = financeHelpModel(page, text(locale))
+      assert.ok(model.groups.length >= 1 && model.summary.length > 20, `${locale} ${page} is empty`)
+      const words = JSON.stringify(model)
+      assert.equal(words.includes('{{'), false, `${locale} ${page} has an unfilled control name`)
+      for (const group of model.groups) {
+        assert.ok(group.facts.length, `${locale} ${page}/${group.id} is empty`)
+        assert.equal(new Set(group.facts.map(fact => fact.label)).size, group.facts.length,
+          `${locale} ${page}/${group.id} repeats a term`)
+      }
+    }
+  }
+})
+
+test('the help names the control a person sees for the common tasks', () => {
+  const t = text('en-GB')
+  const guide = (page: FinanceHelpPageId) => JSON.stringify(financeHelpGuide(page, page, t))
+  assert.match(guide('statementImport'), /Review import/)
+  assert.match(guide('statementImport'), /Import statement/)
+  assert.match(guide('statement'), /Close statement/)
+  assert.match(guide('reports'), /Freeze export/)
+  assert.match(guide('receipt'), /Price on receipt.{0,120}Including VAT.{0,100}Before VAT/)
+  assert.match(guide('settlements'), /Record received money/)
+  assert.match(guide('settlement'), /Allocate to an invoice/)
+  assert.match(guide('home'), /Bank reconciliation.{0,20}Import statement/)
+  assert.match(guide('credit'), /do not yet have a button to allocate or refund/)
+  const czech = JSON.stringify(financeHelpGuide('statementImport', 'statementImport', text('cs')))
+  assert.match(czech, new RegExp(i18n.getFixedT('cs')('finance:bank.saveImport')))
+})
+
+test('ledger and statement help name posting, export and recovery controls without sharing the report selection', async () => {
+  const t = text('en-GB')
+  const onPage = (page: FinanceHelpPageId) => JSON.stringify(financeHelpGuide(page, page, t).help)
+  assert.match(onPage('ledger'), /Set up books.{0,100}Book currency.{0,40}First accounting date/)
+  assert.match(onPage('ledgerSources'), /Posted after this report.{0,160}saved position/)
+  assert.match(onPage('ledgerSources'), /Reason for the adjustment.{0,200}original source date and its recorded rate/)
+  assert.match(onPage('ledgerNewJournal'), /Debit and credit totals must match.{0,80}open period/)
+  assert.match(onPage('ledgerClose'), /Close period.{0,45}Close through \(inclusive\).{0,40}Reason/)
+  assert.match(onPage('ledgerClose'), /reviewed the unposted source records.{0,140}all source types/)
+  const approval = financeHelpPage('/finance/live/general-ledger', '?proposal=' + record)
+  assert.match(onPage(approval), /Approve.{0,180}Decline.{0,120}View saved record/)
+  assert.equal(onPage(approval).includes(record), false)
+  assert.match(onPage('ledgerJournal'), /View original journal.{0,80}View reversal/)
+  const statement = onPage('ledgerStatements')
+  assert.match(statement, /Apply period.{0,45}From.{0,25}Through/)
+  assert.match(statement, /Balance sheet.{0,150}Prior earnings.{0,45}Period earnings/)
+  assert.match(statement, /Keep this version in the link.{0,200}CSV.{0,100}JSON/)
+  assert.doesNotMatch(statement, /Freeze export/)
+  const current = financeHelpPage('/finance/live/cash/reports', '?view=accounting&account=' + record
+    + '&mode=period&bookId=' + record + '&throughSequence=818241&from=2021-08-17&until=2021-08-31')
+  const result = await financePageGuide(current, t).execute({}, { signal: new AbortController().signal })
+  const guide = JSON.stringify(result)
+  assert.match(guide, /ledgerStatementActivity/)
+  assert.match(guide, /posting row.{0,130}Back to statements.{0,170}Try again/)
+  for (const privateValue of [record, '818241', '2021-08-17', '2021-08-31']) {
+    assert.equal(guide.includes(privateValue), false, 'Help must not contain the selected record or report values')
+  }
+})
+
+test('the assistant page function is small, read-only and free of record values', async () => {
+  for (const locale of locales) {
+    const definition = financePageGuide('reconciliation', text(locale))
+    assert.equal(siteAgentCapabilitiesFit([definition]), 'ready')
+    for (const page of FINANCE_HELP_PAGES) {
+      const result = await definition.execute({ page }, { signal: new AbortController().signal })
+      const bytes = new TextEncoder().encode(JSON.stringify(result)).byteLength
+      assert.ok(bytes <= 24_000, `${locale} ${page} guide is ${bytes} bytes`)
+    }
+  }
+  assert.ok(FINANCE_PAGE_GUIDE_DESCRIPTION.length <= 500)
+  const page = financeHelpPage(`/finance/live/cash/suppliers/${record}`, '?bill=' + record)
+  const definition = financePageGuide(page, text('en-GB'))
+  assert.deepEqual(definition.annotations,
+    { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true })
+  assert.equal(definition.pageIndependent, true, 'A live page redraw must not cancel reading written help')
+  const signal = new AbortController().signal
+  const current = await definition.execute({}, { signal }) as ReturnType<typeof financeHelpGuide>
+  assert.equal(current.pageOnScreen, 'supplierBill')
+  assert.equal(current.help.pageId, 'supplierBill')
+  assert.ok('elsewhere' in current, 'A task on another page is still findable')
+  assert.equal(JSON.stringify(current).includes(record), false)
+  const other = await definition.execute({ page: 'reports' }, { signal }) as ReturnType<typeof financeHelpGuide>
+  assert.equal(other.pageOnScreen, 'supplierBill')
+  assert.equal(other.help.pageId, 'reports')
+  for (const page of ['payroll', 'unknown']) {
+    assert.deepEqual(await definition.execute({ page }, { signal }),
+      { status: 'failed', error: 'finance_page_unknown' })
+  }
+  const topics = (definition.inputSchema.properties as { page: { enum: string[] } }).page.enum
+  assert.equal(topics.includes('unknown'), false)
+  assert.equal(topics.length, FINANCE_HELP_PAGES.length - 1)
+  const unmatched = financePageGuide('unknown', text('en-GB'))
+  const shown = await unmatched.execute({}, { signal }) as ReturnType<typeof financeHelpGuide>
+  assert.equal(shown.help.pageId, 'unknown')
+  assert.match(JSON.stringify(shown),
+    /Bank reconciliation.{0,60}Matched lines.{0,200}Statements.{0,80}Reopen statement/)
+})
+
+test('private Finance roots admit the help owner and navigation, never private content', () => {
+  let asked = ''
+  const allowed = { closest: () => null }
+  const withheld = { closest: () => ({}) }
+  const root = { querySelectorAll: (selector: string) => { asked = selector; return [allowed, withheld] } }
+  const roots = siteAgentObservationRoots('/finance/live/cash/accounts', [root as unknown as Element])
+  assert.deepEqual(roots, [allowed])
+  assert.equal(asked, '[data-nessie-finance-navigation], [data-nessie-finance-help]')
+})

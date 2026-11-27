@@ -36,6 +36,20 @@ Open the reported `browserUrl` in an isolated Kelpie partition on dictator. The
 fixture uses only synthetic data. Keep its database and `.artifacts/finance-journey` originals for
 any failure investigation.
 
+## Page assistant with a local model
+
+Set `FINANCE_JOURNEY_MODEL_ORIGIN=http://127.0.0.1:18080` in the API shell to
+add the page assistant. The companion reads the loaded model from `/health` and
+registers the production pilot, frame and chat routes with the production
+decision client. Sign-in, team admission and Ledger billing are stand-ins.
+`FINANCE_JOURNEY_READY` then names the model and a turn log,
+`assistant-turns.jsonl`, in the run directory: the context and functions each
+turn gave the model, and what it called. The log holds the run's synthetic
+data only. Leave the variable unset to check Help when the assistant cannot
+connect. `FINANCE_JOURNEY_LANGUAGE` sets the signed-in person's interface
+language, for example `cs`. What the pages and the assistant should say is in
+[Finance page help](finance-page-help.md).
+
 ## Verify the browser flow
 
 At desktop and phone widths, open **Finance → Receipts** and add a synthetic

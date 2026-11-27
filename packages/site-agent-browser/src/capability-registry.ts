@@ -2,6 +2,12 @@ export const SITE_AGENT_CAPABILITIES_CHANGED = 'nessie:capabilities-changed'
 export type SiteAgentCapabilityDefinition = {
   name: string; description: string; inputSchema: Record<string, unknown>
   annotations?: { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
+  /**
+   * Written content that reads nothing from the page. A read-only function so
+   * marked keeps its observed reference while the page redraws; navigation, a
+   * change to the registered functions and its owner leaving still retire it.
+   */
+  pageIndependent?: boolean
   execute: (input: Record<string, unknown>, options: { signal: AbortSignal }) => unknown | Promise<unknown>
 }
 export type RegisteredSiteAgentCapabilities = {

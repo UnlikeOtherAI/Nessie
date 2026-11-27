@@ -1,4 +1,39 @@
 {
+  "ledgerStatements": {
+    "sources": "Zkontrolovat zdrojové záznamy",
+    "cash": "Přehledy peněžních toků",
+    "title": "Účetní výkazy",
+    "trial_balance": "Předvaha",
+    "profit_and_loss": "Výkaz zisku a ztráty",
+    "balance_sheet": "Rozvaha",
+    "earnings": "Výsledek předchozích období",
+    "total": "Celkem",
+    "debit": "Má dáti",
+    "credit": "Dal",
+    "account_type": "Druh účtu",
+    "asset": "Aktiva",
+    "liability": "Závazky",
+    "equity": "Zaúčtovaný vlastní kapitál",
+    "income": "Výnosy",
+    "expense": "Náklady",
+    "net": "Čistý zisk nebo ztráta",
+    "prior_earnings": "Výsledek předchozích období",
+    "period_earnings": "Výsledek za období",
+    "liabilities_and_equity": "Závazky a vlastní kapitál",
+    "coverage": "Výkazy vycházejí ze zaúčtovaných zápisů v hlavní knize. Peněžní pohyby, faktury a dodavatelské faktury se zde zobrazí po zaúčtování do hlavní knihy.",
+    "position": "{{currency}} · Do pořadového čísla zápisu {{sequence}}",
+    "pin": "Zachovat tuto verzi v odkazu",
+    "download": "Stáhnout účetní výkazy ve formátu {{format}}",
+    "unavailable": "Účetní výkaz nebo pohyby na účtu nejsou dostupné.",
+    "noBook": "Účetní výkazy vyžadují nastavení hlavní knihy.",
+    "ledger": "Hlavní kniha",
+    "back": "Zpět na výkazy",
+    "activityPeriod": {
+      "closing": "Zápisy do {{until}} včetně",
+      "period": "Zápisy od {{from}} do {{until}} včetně",
+      "prior": "Zápisy před {{from}}"
+    }
+  },
   "cashReports": {
     "cashBalances": "Zůstatky peněžních účtů",
     "balanceDate": "Ke dni {{date}}",
@@ -1205,7 +1240,6 @@
     "viewDemo": "Otevřít ukázku Financí",
     "demoLabel": "Ukázka · smyšlená data",
     "intro": "Vyberte klienta a zobrazte jeho údaje a koncepty faktur.",
-    "help": "Vyberte klienta tohoto týmu a zobrazte jeho aktuální údaje z DeepCRM a uložené koncepty faktur. V části Finance otevřete Faktury, kde najdete vystavené doklady a částky k úhradě.",
     "recordsUnavailable": "Finanční záznamy zatím nejsou dostupné.",
     "unnamedClient": "Jméno není dostupné",
     "nativeId": "ID záznamu v CRM",
@@ -1245,7 +1279,6 @@
     "new": "Nový koncept faktury",
     "editorTitle": "Koncept faktury",
     "intro": "Připravte koncept faktury. Změny se automaticky uloží, jakmile jsou všechna povinná pole platná. Koncept nevytváří fakturu ani pohledávku.",
-    "help": "Změny se automaticky ukládají, když jsou všechna povinná pole platná. Pokud je ukládání pozastavené, postupujte podle zprávy nad konceptem. Zkopírovat aktuální jméno do tohoto konceptu nahradí jméno v konceptu aktuálním jménem z Klientů. Koncept nevytváří fakturu ani nezaznamenává dlužnou částku.",
     "clientFilter": "Filtrováno podle odkazu na klienta v této adrese. Aktuální údaje o klientovi nejsou k dispozici.",
     "all": "Zobrazit všechny koncepty",
     "empty": "Zatím žádné koncepty faktur. Začněte vytvořením konceptu faktury.",
@@ -1395,7 +1428,6 @@
       "payer": "Plátce uvedený na tomto konceptu, pokud byl uložen.",
       "deliveryContact": "Kontakt pro doručení uložený na tomto konceptu. Nejde o potvrzení doručení."
     },
-    "inventoryHelp": "Otevřete koncept a pokračujte v úpravách, nebo začněte tlačítkem Nový koncept faktury. Jména odběratelů jsou uloženým obsahem dokumentů. Filtr klienta používá přesný odkaz na klienta z adresy; aktuální údaje z Klientů vyžadují samostatný přístup.",
     "inventoryIntro": "Otevřete koncept faktury a zkontrolujte uložené údaje. Koncept nevytváří fakturu ani nezaznamenává dlužnou částku.",
     "clientFilterNamed": "Koncepty pro {{name}}",
     "savedNamesHint": "Jména odběratelů níže jsou uloženým obsahem dokumentů.",
@@ -1403,8 +1435,7 @@
     "chooseBillTo": "Vybrat odběratele",
     "choosePayer": "Vybrat plátce",
     "chooseDeliveryContact": "Vybrat kontakt pro doručení",
-    "emptyReadOnly": "Zatím žádné koncepty faktur.",
-    "inventoryHelpReadOnly": "Otevřete koncept a zkontrolujte uložené údaje. Jména odběratelů jsou uloženým obsahem dokumentů. Filtr klienta používá přesný odkaz na klienta z adresy; aktuální údaje z Klientů vyžadují samostatný přístup."
+    "emptyReadOnly": "Zatím žádné koncepty faktur."
   },
   "evidence": {
     "title": "Vybrat existující soubor",
@@ -1530,7 +1561,6 @@
       "reopen": "Odemkněte období pro opravy. Předchozí uzavření zůstane v historii.",
       "correct": "Upravte datum konce nebo konečný zůstatek banky. Původní CSV zůstane dostupné."
     },
-    "help": "Importujte výpis k účtu tohoto týmu. Spárujte každý řádek s evidovanou transakcí a uzavřete výpis, až se jeho konečný zůstatek shoduje s pokladní knihou.",
     "reopened": "Znovu otevřeno"
   },
   "payables": {

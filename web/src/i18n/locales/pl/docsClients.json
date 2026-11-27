@@ -97,6 +97,7 @@
     ]
   },
   "financeCashReports": {
+    "text": ["Nowe eksporty zawierają salda środków pieniężnych na początek i koniec okresu. Zapisy odwracające stosują kurs z dnia pierwotnego zapisu. Moment odcięcia należności jest wyznaczany według strefy czasowej raportu."],
     "title": "Przeglądaj raporty kasowe i zamroź eksport dla księgowego",
     "steps": [
       "W sekcji <strong>Finanse</strong> znajdź <strong>Salda kasowe</strong> i wybierz <strong>Raporty</strong>. Ustaw <strong>Od</strong> i <strong>Do</strong>, opcjonalnie wybierz walutę raportowania, a następnie kliknij <strong>Zastosuj okres</strong>.",
@@ -107,6 +108,12 @@
     "after": [
       "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
       "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu."
+    ]
+  },
+  "financeAccountingStatements": {
+    "title": "Zestawienia księgowe",
+    "text": [
+      "Otwórz Finanse → Raporty → Zestawienia księgowe i wybierz okres. Otwórz konto, aby zobaczyć zapisy składające się na jego saldo. Zestawienia i pobrane pliki obejmują zaksięgowane zapisy do wyświetlonego numeru włącznie."
     ]
   },
   "financeReporting": {

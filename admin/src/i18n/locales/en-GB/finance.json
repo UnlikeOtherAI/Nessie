@@ -1,4 +1,39 @@
 {
+  "ledgerStatements": {
+    "sources": "Review source records",
+    "cash": "Cash reports",
+    "title": "Accounting statements",
+    "trial_balance": "Trial balance",
+    "profit_and_loss": "Profit and loss",
+    "balance_sheet": "Balance sheet",
+    "earnings": "Prior earnings",
+    "total": "Total",
+    "debit": "Debit",
+    "credit": "Credit",
+    "account_type": "Account type",
+    "asset": "Assets",
+    "liability": "Liabilities",
+    "equity": "Posted equity",
+    "income": "Income",
+    "expense": "Expenses",
+    "net": "Net profit or loss",
+    "prior_earnings": "Prior earnings",
+    "period_earnings": "Period earnings",
+    "liabilities_and_equity": "Liabilities and equity",
+    "coverage": "These statements use posted general ledger journals. Cash entries, invoices and supplier bills appear here once posted to the ledger.",
+    "position": "{{currency}} · Through journal sequence {{sequence}}",
+    "pin": "Keep this version in the link",
+    "download": "Download accounting statements as {{format}}",
+    "unavailable": "The accounting statement or account activity is unavailable.",
+    "noBook": "Set up the general ledger to run accounting statements.",
+    "ledger": "General ledger",
+    "back": "Back to statements",
+    "activityPeriod": {
+      "closing": "Postings through {{until}}",
+      "period": "Postings from {{from}} through {{until}}",
+      "prior": "Postings before {{from}}"
+    }
+  },
   "cashReports": {
     "cashBalances": "Cash balances",
     "balanceDate": "Through {{date}}",
@@ -1205,7 +1240,6 @@
     "viewDemo": "View Finance demo",
     "demoLabel": "Demo · fictional data",
     "intro": "Choose a client to see their details and invoice drafts.",
-    "help": "Choose a client from this team to see their current DeepCRM details and saved invoice drafts. Open Invoices in Finance to see issued documents and outstanding amounts.",
     "recordsUnavailable": "Financial records are not available yet.",
     "unnamedClient": "Name unavailable",
     "nativeId": "CRM record ID",
@@ -1245,7 +1279,6 @@
     "new": "New invoice draft",
     "editorTitle": "Invoice draft",
     "intro": "Prepare an invoice draft. Changes save automatically when all required fields are valid. A draft does not create an invoice or record an amount due.",
-    "help": "Changes save automatically when all required fields are valid. If saving is paused, follow the message above the draft. Copy current name to this draft replaces the draft name with the current Clients name. A draft does not create an invoice or record an amount due.",
     "clientFilter": "Filtered to the client reference in this link. Current client details are unavailable.",
     "all": "Show all drafts",
     "empty": "No invoice drafts yet. Create an invoice draft to begin.",
@@ -1395,7 +1428,6 @@
       "payer": "The payer named on this draft, if one was saved.",
       "deliveryContact": "The delivery contact saved on this draft. This does not confirm delivery."
     },
-    "inventoryHelp": "Open a draft to continue editing, or choose New invoice draft to start one. Bill-to names are saved document content. A client filter uses the exact client reference in the link; current Clients details require separate access.",
     "inventoryIntro": "Open an invoice draft to review its saved details. A draft does not create an invoice or record an amount due.",
     "clientFilterNamed": "Drafts for {{name}}",
     "savedNamesHint": "Bill-to names below are saved document content.",
@@ -1403,8 +1435,7 @@
     "chooseBillTo": "Choose who to bill",
     "choosePayer": "Choose payer",
     "chooseDeliveryContact": "Choose delivery contact",
-    "emptyReadOnly": "No invoice drafts yet.",
-    "inventoryHelpReadOnly": "Open a draft to review its saved details. Bill-to names are saved document content. A client filter uses the exact client reference in the link; current Clients details require separate access."
+    "emptyReadOnly": "No invoice drafts yet."
   },
   "evidence": {
     "title": "Choose an existing file",
@@ -1529,7 +1560,6 @@
       "reopen": "Unlock this period for corrections. The previous closure stays in the history.",
       "correct": "Update the end date or the bank’s closing balance. The original CSV stays available."
     },
-    "help": "Import a statement for an account in this team. Match each line to a recorded transaction, then close the statement once its closing balance agrees with the cash book.",
     "reopened": "Reopened"
   },
   "payables": {

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { cashBusinessDate } from '@nessie/schemas/finance-cash'
 import type {
   FinanceCashExportPayable, FinanceCashExportSnapshot, FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
@@ -30,8 +31,22 @@ export async function prepareReceivableExport(db: PrismaClient, actor: Authorize
   return admissions
 }
 
+export function cashReportEffectiveThrough(until: string, reportingTimezone: string, savedAt: Date) {
+  if (cashBusinessDate(savedAt, reportingTimezone) <= until) return savedAt.toISOString()
+  const dayMs = 24 * 60 * 60 * 1000
+  // Find the actual local day boundary, including DST transitions and fractional-hour offsets.
+  let lower = cashDate(until).getTime()
+  let upper = lower + 2 * dayMs
+  while (upper - lower > 1) {
+    const middle = Math.floor((lower + upper) / 2)
+    if (cashBusinessDate(new Date(middle), reportingTimezone) <= until) lower = middle
+    else upper = middle
+  }
+  return new Date(lower).toISOString()
+}
+
 export async function exportReceivables(tx: Prisma.TransactionClient, scope: Scope, until: string,
-  savedAt: Date, admitted: boolean): Promise<{
+  reportingTimezone: string, savedAt: Date, admitted: boolean): Promise<{
     receivables: FinanceCashExportSnapshot['receivables']; excluded: Exclusion | null
   }> {
   const excluded = (reason: Exclusion['reason']) =>
@@ -41,8 +56,7 @@ export async function exportReceivables(tx: Prisma.TransactionClient, scope: Sco
     select: { id: true, lastSequence: true } })
   if (!ledger) return excluded('no_native_ledger')
   const knownThrough = savedAt.toISOString()
-  const end = until + 'T23:59:59.999Z'
-  const effectiveThrough = end < knownThrough ? end : knownThrough
+  const effectiveThrough = cashReportEffectiveThrough(until, reportingTimezone, savedAt)
   const point = { ...scope, ledgerId: ledger.id, throughSequence: ledger.lastSequence.toString(),
     knownThrough, effectiveThrough }
   const invoices: NonNullable<FinanceCashExportSnapshot['receivables']>['invoices'] = []

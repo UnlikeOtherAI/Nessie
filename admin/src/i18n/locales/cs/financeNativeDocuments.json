@@ -94,15 +94,6 @@
     "unknown": "K tomuto meznímu okamžiku není viditelné potvrzení zápisu. Operace se ještě může dokončit; ponechte původní pokus.",
     "readOnly": "Ověřuje se pouze původní operace. Finanční akce se neopakuje a její potvrzení se nenahrazuje."
   },
-  "help": {
-    "title": "Čtení nativních dokladů",
-    "history": "Názvy, adresy a přijaté částky na dokladu jsou historické údaje. Tento pohled nenačítá aktuální profily CRM.",
-    "invoice": "Zbývající dluh je evidovaná hrubá částka po odečtení aktivních přiřazení příjmů a dobropisů. Stornovaná přiřazení jsou k vybranému okamžiku vyloučena.",
-    "credit": "Dobropis opravuje původní fakturu. Vystavení dobropisu, jeho přiřazení a zaznamenání vratky jsou různé kroky.",
-    "association": "Ověřené zařazení mění umístění dokladu v seznamu. Původní dluh ani použitelnou hodnotu nikdy nepřevádí na jiného klienta.",
-    "delivery": "Příprava, stažení vystavitelem a zpřístupnění zákazníkovi jsou různé skutečnosti. Tato čtení nedokládají právní doručení ani daňové uznání.",
-    "recovery": "Chybějící nebo zamítnuté čtení potvrzení neruší zapsanou operaci. Ponechte původní klíč a použijte podporovaný postup obnovy."
-  },
   "disputes": {
     "title": "Zaznamenané spory",
     "coverage": "Aktuální spory k této faktuře zaznamenané v Nessie.",
