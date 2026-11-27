@@ -845,7 +845,9 @@
       "agentsRead": "Čtení agentů",
       "agentsWrite": "Vytváření a úpravy agentů",
       "calendarRead": "Čtení kalendáře",
-      "calendarWrite": "Změny vašeho kalendáře"
+      "calendarWrite": "Změny vašeho kalendáře",
+      "financeRead": "Čtení Financí",
+      "financeWrite": "Příprava finančních záznamů"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -957,6 +959,14 @@
       "calendar_write": {
         "label": "Měnit váš kalendář",
         "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky. Vypnuto, dokud tuto možnost nezapnete."
+      },
+      "finance_read": {
+        "label": "Číst Finance",
+        "detail": "Zobrazit pokladní knihu, účtenky, bankovní výpisy, přehledy, koncepty faktur, faktury, dobropisy a úhrady vybraného týmu v rozsahu vašich oprávnění k Financím. Údaje o klientech vyžadují také Číst Klienty. Vypnuto, dokud tuto možnost nezapnete."
+      },
+      "finance_write": {
+        "label": "Připravovat finanční záznamy",
+        "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás. Vypnuto, dokud tuto možnost nezapnete."
       }
     },
     "revokedAt": "odvoláno {{date}}",

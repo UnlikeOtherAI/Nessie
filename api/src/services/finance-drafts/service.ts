@@ -9,6 +9,7 @@ import { FinanceDraftContentSchema, FinanceDraftWriteSchema, FinanceDraftDeleteS
   type FinanceDraftInventoryQuery, type FinanceClientResolution, type FinanceDraftEvidenceQuery,
   FinanceDraftEvidenceSourceSchema, type FinanceDraftEvidenceSource } from '@nessie/schemas'
 import type { createFinanceClientService } from '../finance-clients/service.js'
+import { pairedFinanceAuditMetadata } from '../finance-paired-access.js'
 import { canonicalFinanceCrmEndpoint } from '../finance-clients/namespace.js'
 import { financeDraftPolicyActor, requireFinanceDraftAccess, withFinanceDraftAuthority } from './access.js'
 import { checkPolicy } from '../policy.js'
@@ -137,7 +138,8 @@ export const createFinanceDraftService = (deps: FinanceDraftDeps) => {
         action: deleting ? 'finance.draft.deleted' : row ? 'finance.draft.saved' : 'finance.draft.created',
         resourceType: 'finance_draft', resourceId: input.draftId, outcome: 'success',
         requestId: actor.actionContext.requestId, metadata: { contractVersion: 1, operationId, revision,
-          eventSequence: event.sequence.toString(), inputHash: hash, contentHash: event.contentHash } })
+          eventSequence: event.sequence.toString(), inputHash: hash, contentHash: event.contentHash,
+          ...pairedFinanceAuditMetadata(actor) } })
       const receipt = await financeDraftReceipt(tx, operation)
       await requireFinanceDraftAccess(tx, actor, action)
       return { receipt, replayed: false }

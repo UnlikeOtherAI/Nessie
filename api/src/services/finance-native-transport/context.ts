@@ -3,7 +3,9 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FinanceNativeTransportContextSchema,
   type FinanceNativeTransportRequirement } from '@nessie/schemas/finance-native-transport'
 import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { FinanceNativeAccessError, isFinanceNativePermissionRefusal as policyRefusal,
+  prepareFinanceNativeAccess } from '../finance-native-access.js'
+import { isPairedFinanceHuman } from '../finance-paired-access.js'
 
 const reject = (failure: 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'): never => {
   throw new FinanceNativeAccessError(failure === 'not_found' ? 'scope_not_found'
@@ -11,7 +13,8 @@ const reject = (failure: 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'
 }
 export const requireFinanceNativeTransportHuman = async (db: PrismaClient, source: AuthorizedActionContext) => {
   if (source.actor.actorType !== 'user' || source.actionContext.agentId || source.actionContext.toolId
-    || source.actionContext.agentCredentialId) throw new FinanceNativeAccessError('scope_not_found')
+    || source.actionContext.agentCredentialId && !isPairedFinanceHuman(source))
+    throw new FinanceNativeAccessError('scope_not_found')
   const actor = await prepareFinanceHumanAuthority(source, false, reject)
   return requireFinanceHumanAccess(db, actor, reject)
 }
@@ -24,8 +27,6 @@ const requirements: readonly FinanceNativeTransportRequirement[] = [
   { resourceType: 'finance_settlement', action: 'revoke' }, { resourceType: 'finance_forecast', action: 'view' },
   { resourceType: 'finance_forecast', action: 'create' },
 ]
-const policyRefusal = (error: unknown) => error instanceof FinanceNativeAccessError
-  && (error.reason === 'policy_denied' || error.reason === 'approval_required')
 /** Selected-team discovery is read-only. No view prerequisite is added to independently admitted actions. */
 export const readFinanceNativeTransportContext = async (db: PrismaClient, source: AuthorizedActionContext) => {
   const actor = await requireFinanceNativeTransportHuman(db, source)

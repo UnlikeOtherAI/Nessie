@@ -87,7 +87,8 @@ export async function saveClassification(
 
 export async function saveCashClassificationChange(db: PrismaClient, actor: AuthorizedActionContext,
   key: string, change: Change) {
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' })
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action: 'create' },
+    undefined, { pairedPreparation: true })
   const { organizationId, teamId, sponsorUserId: actorId } = access
   const identity = { organizationId, teamId }
   const inputHash = createHash('sha256').update('cash-classification:').update(JSON.stringify(change)).digest('hex')

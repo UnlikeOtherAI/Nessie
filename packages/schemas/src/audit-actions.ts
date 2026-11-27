@@ -4,6 +4,8 @@ import { FOLDER_SYNC_AUDIT_ACTIONS } from '@nessie/executor-protocol/executor-fo
 
 export const AuditActionSchema = z.enum([
   'finance.draft.created', 'finance.draft.saved', 'finance.draft.deleted',
+  /** What a paired program asked and was answered through the MCP server, as hashes. */
+  'finance.paired.read', 'finance.paired.saved',
   'kb.page.ticket_linked',
   'kb.page.ticket_unlinked',
   'site_agent.procedure_published',
