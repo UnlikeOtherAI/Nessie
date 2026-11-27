@@ -25,7 +25,8 @@
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Akun</strong> lalu pilih <strong>Tambah akun</strong>. Masukkan nama, mata uang, tanggal pembukaan, dan saldo awal. Gunakan akun yang aktif untuk entri baru.",
       "Buka sebuah akun untuk meninjau transaksinya. Atur <strong>Sampai</strong> untuk melihat saldonya pada tanggal pembukuan tersebut. Pilih <strong>Kelola akun</strong> untuk mengganti nama, mengarsipkan, atau mengaktifkan kembali. Akhiri jadwal yang tersisa sebelum mengarsipkan. Akun tetap menyimpan riwayat dan saldonya.",
-      "Dari akun atau <strong>Transaksi</strong>, buka entri yang ingin Anda koreksi. Lepaskan dahulu pencocokan rekening koran bank, dengan memeriksa kedua akun untuk transfer. Pilih <strong>Balik transaksi</strong> atau <strong>Balik transfer</strong>, lalu masukkan tanggal dan alasannya. Pembalikan transfer mengimbangi kedua entri. Jika transaksi berasal dari kwitansi, buka kwitansi tersebut untuk mengoreksinya."
+      "Dari akun atau <strong>Transaksi</strong>, buka entri yang ingin Anda koreksi. Lepaskan dahulu pencocokan rekening koran bank, dengan memeriksa kedua akun untuk transfer. Pilih <strong>Balik transaksi</strong> atau <strong>Balik transfer</strong>, lalu masukkan tanggal dan alasannya. Pembalikan transfer mengimbangi kedua entri. Jika transaksi berasal dari kwitansi, buka kwitansi tersebut untuk mengoreksinya.",
+      "Tinjau permintaan program yang terhubung di <strong>Persetujuan buku kas</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong>. Tambahkan pemasok bila perlu, lalu pilih <strong>Tambah kwitansi</strong> dan lampirkan PDF, JPEG, atau PNG asli, hingga 5 MiB. Masukkan jumlah dan mata uang yang tertera pada kwitansi.",
       "Buka kwitansi yang tersimpan dan pilih <strong>Catat pengeluaran</strong>. Pilih akun yang aktif dalam mata uang kwitansi lalu masukkan tanggal pembayaran yang sebenarnya. Anda dapat mengunduh berkas asli dari kwitansi.",
-      "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>."
+      "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>.",
+      "Tinjau permintaan program yang terhubung di <strong>Persetujuan buku kas</strong>."
     ],
     "after": [
       "Administrator dapat memberikan izin terpisah untuk menambah dan mengedit kuitansi, mencatat pengeluaran, atau membatalkan kuitansi. Jika Keuangan menawarkan untuk membuka kembali duplikat, yang dibuka adalah kuitansi yang Anda unggah.",

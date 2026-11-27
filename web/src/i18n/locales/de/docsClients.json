@@ -25,7 +25,8 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Konten</strong> und wählen Sie <strong>Konto hinzufügen</strong>. Geben Sie Name, Währung, Eröffnungsdatum und Eröffnungssaldo ein. Verwenden Sie für neue Buchungen ein aktives Konto.",
       "Öffnen Sie ein Konto, um seine Transaktionen zu prüfen. Stellen Sie <strong>Bis</strong> ein, um den Saldo zum jeweiligen Buchungsdatum anzuzeigen. Wählen Sie <strong>Konto verwalten</strong>, um es umzubenennen, zu archivieren oder wieder zu aktivieren. Beenden Sie vor dem Archivieren alle verbleibenden Zeitpläne. Das Konto behält seinen Verlauf und seinen Saldo.",
-      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren."
+      "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren.",
+      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
-      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten."
+      "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten.",
+      "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>."
     ],
     "after": [
       "Die Administration kann getrennte Berechtigungen zum Hinzufügen und Bearbeiten von Belegen, zum Erfassen von Ausgaben und zum Stornieren von Belegen vergeben. Wenn Finanzen anbietet, einen doppelten Beleg erneut zu öffnen, öffnet sich der von Ihnen hochgeladene Beleg.",

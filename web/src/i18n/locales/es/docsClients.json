@@ -25,7 +25,8 @@
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Cuentas</strong> y elija <strong>Añadir cuenta</strong>. Introduzca su nombre, moneda, fecha de apertura y saldo inicial. Utilice una cuenta activa para los nuevos asientos.",
       "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
-      "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo."
+      "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo.",
+      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el PDF, JPEG o PNG original, de hasta 5 MiB. Introduzca el importe y la moneda que aparecen en el justificante.",
       "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
-      "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>."
+      "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>.",
+      "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>."
     ],
     "after": [
       "Un administrador puede conceder permisos por separado para añadir y editar recibos, registrar gastos o anular recibos. Si Finanzas ofrece volver a abrir un duplicado, abre el recibo que subiste tú.",

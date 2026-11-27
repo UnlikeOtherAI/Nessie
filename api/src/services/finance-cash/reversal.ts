@@ -3,12 +3,10 @@ import { assertCashPeriodOpen } from './bank-period.js'
 import { cashDate, FinanceCashError } from './values.js'
 
 type Reversal = { entryId: string; date: string; description: string }
-const links = { account: { select: { currency: true } }, payableAdjustment: { select: { id: true } },
+const links = { account: { select: { currency: true, name: true } }, payableAdjustment: { select: { id: true } },
   matchedLine: { select: { id: true } }, reversedBy: { select: { id: true } } } as const
 
-/** Call within a cash book write transaction. All legs share the correction date and mutation key. */
-export async function reverseCashEntry(tx: Prisma.TransactionClient, bookId: string,
-  input: Reversal, key: string,
+export async function planCashEntryReversal(tx: Prisma.TransactionClient, bookId: string, input: Reversal,
   { allowReceipt = true, allowPayable = false }: { allowReceipt?: boolean; allowPayable?: boolean } = {},
 ) {
   const original = await tx.financeCashEntry.findFirst({ where: { bookId, id: input.entryId }, include: links })
@@ -42,12 +40,19 @@ export async function reverseCashEntry(tx: Prisma.TransactionClient, bookId: str
   if (legs.some(leg => bookedOn < leg.bookedOn)) throw new FinanceCashError('invalid')
 
   for (const leg of legs) await assertCashPeriodOpen(tx, bookId, leg.accountId, bookedOn)
+  return { original, source, fee, legs, bookedOn }
+}
 
+/** Call within a cash book write transaction. All legs share the correction date and mutation key. */
+export async function reverseCashEntry(tx: Prisma.TransactionClient, bookId: string,
+  input: Reversal, key: string, options?: { allowReceipt?: boolean; allowPayable?: boolean },
+) {
+  const { original, source, fee, legs, bookedOn } = await planCashEntryReversal(tx, bookId, input, options)
   const resultIds = new Map<string, string>()
   for (const leg of legs) {
     const reversed = await tx.financeCashEntry.create({ data: {
       bookId, accountId: leg.accountId, bookedOn, description: input.description,
-      ...(allowPayable && { supplierId: leg.supplierId }),
+      ...(options?.allowPayable && { supplierId: leg.supplierId }),
       amount: leg.amount.negated(), reversesId: leg.id, transferKey: leg.transferKey && key,
       transferFeeForId: fee?.id === leg.id ? resultIds.get(source.id) : undefined,
     }, select: { id: true } })

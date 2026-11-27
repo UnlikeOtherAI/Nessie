@@ -1563,6 +1563,11 @@
       "reversal": "Storno del pagamento"
     }
   },
+  "cashEffects": {
+    "approvals": "Approvazioni del libro cassa",
+    "transferOnly": "Il trasferimento aggiorna soltanto i saldi registrati nel libro cassa.",
+    "savedRecord": "Visualizza il record salvato"
+  },
   "ledger": {
     "title": "Libro mastro",
     "help": "Imputa le registrazioni secondo il piano dei conti. Controlla i movimenti salvati in Finanza prima di registrarli. I prospetti si basano sulle registrazioni contabilizzate.",

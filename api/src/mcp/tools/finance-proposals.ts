@@ -7,6 +7,7 @@ import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { admitAtRelease, financePageUrl, financeTool, type FinanceToolSession } from './finance-access.js'
 import { generalLedgerProposalLinks } from './finance-general-ledger.js'
+import { cashEffectProposalLinks } from './finance-cash-effect-proposals.js'
 
 const proposalId = z.string().uuid().transform(value => value.toLowerCase())
 
@@ -26,14 +27,15 @@ export const financeProposalTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_proposal_get', title: 'Check a Finance proposal', effect: 'read',
     description: 'Read a proposal opened by this connection in the selected team. '
-      + 'Use nessie_finance_cash_save with postReceipt to open a receipt posting proposal. '
+      + 'Use nessie_finance_cash_save to propose a supported cash change. '
       + 'A completed answer includes the operation receipt. Pending means this proposal has performed no effect.',
     inputSchema: { proposalId }, scopes: ['finance_read'],
     run: async (session, input) => {
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, [service.view])
-      return generalLedgerProposalLinks(session, await service.read(session.context.prisma, session.actor, id))
+      const proposal = await service.read(session.context.prisma, session.actor, id)
+      return cashEffectProposalLinks(session, await generalLedgerProposalLinks(session, proposal))
     },
   }),
   financeTool({
@@ -45,7 +47,8 @@ export const financeProposalTools = (): McpToolDefinition[] => [
       const id = proposalId.parse(input.proposalId)
       const service = await financeProposalFor(session.context.prisma, session.actor, id)
       admitAtRelease(session, [service.view])
-      return generalLedgerProposalLinks(session, await service.cancel(session.context.prisma, session.actor, id))
+      const proposal = await service.cancel(session.context.prisma, session.actor, id)
+      return cashEffectProposalLinks(session, await generalLedgerProposalLinks(session, proposal))
     },
   }),
 ]

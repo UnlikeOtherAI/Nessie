@@ -25,7 +25,8 @@
     "steps": [
       "<strong>Finans</strong> › <strong>Hesaplar</strong> bölümünü açın ve <strong>Hesap ekle</strong> seçeneğini seçin. Hesabın adını, para birimini, açılış tarihini ve açılış bakiyesini girin. Yeni kayıtlar için etkin bir hesap kullanın.",
       "İşlemlerini gözden geçirmek için bir hesabı açın. Bu kayıt tarihindeki bakiyeyi görmek için <strong>Şu tarihe kadar</strong> alanını ayarlayın. Hesabı yeniden adlandırmak, arşivlemek veya yeniden etkinleştirmek için <strong>Hesabı yönet</strong> seçeneğini seçin. Arşivlemeden önce kalan planlı kayıtlarını sonlandırın. Hesap, geçmişini ve bakiyesini korur.",
-      "Hesaptan veya <strong>İşlemler</strong> bölümünden düzeltmek istediğiniz kaydı açın. Önce varsa banka ekstresi eşleşmesini kaldırın ve transfer olup olmadığını görmek için her iki hesabı kontrol edin. <strong>İşlemi ters kaydet</strong> veya <strong>Transferi ters kaydet</strong> seçeneğini seçin, tarihi ve nedeni girin. Transfer ters kaydı, iki kaydı da karşılıklı olarak dengeler. İşlem bir makbuzdan geldiyse, düzeltmek için makbuzu açın."
+      "Hesaptan veya <strong>İşlemler</strong> bölümünden düzeltmek istediğiniz kaydı açın. Önce varsa banka ekstresi eşleşmesini kaldırın ve transfer olup olmadığını görmek için her iki hesabı kontrol edin. <strong>İşlemi ters kaydet</strong> veya <strong>Transferi ters kaydet</strong> seçeneğini seçin, tarihi ve nedeni girin. Transfer ters kaydı, iki kaydı da karşılıklı olarak dengeler. İşlem bir makbuzdan geldiyse, düzeltmek için makbuzu açın.",
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün PDF, JPEG veya PNG dosyasını ekleyin (en fazla 5 MiB). Makbuzda gösterilen tutarı ve para birimini girin.",
       "Kaydedilmiş makbuzu açın ve <strong>Gideri kaydet</strong> seçeneğini seçin. Makbuzun para birimindeki etkin bir hesabı seçin ve gerçek ödeme tarihini girin. Özgün dosyayı makbuzdan indirebilirsiniz.",
-      "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır."
+      "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır.",
+      "Bağlı programların isteklerini <strong>Kasa defteri onayları</strong> bölümünde inceleyin."
     ],
     "after": [
       "Bir yönetici makbuz ekleyip düzenleme, gider kaydetme ve makbuz iptal etme yetkilerini ayrı ayrı verebilir. Finans bir kopyayı yeniden açmayı önerirse sizin yüklediğiniz makbuz açılır.",

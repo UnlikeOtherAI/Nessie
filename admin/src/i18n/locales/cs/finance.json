@@ -1564,6 +1564,11 @@
       "reversal": "Storno platby"
     }
   },
+  "cashEffects": {
+    "approvals": "Schvalování peněžních záznamů",
+    "transferOnly": "Převod mění pouze zůstatky zaznamenané v peněžní knize.",
+    "savedRecord": "Zobrazit uložený záznam"
+  },
   "ledger": {
     "title": "Hlavní kniha",
     "help": "Účtujte podle účtového rozvrhu. Před zaúčtováním zkontrolujte uložené záznamy z Financí. Výkazy vycházejí ze zaúčtovaných zápisů.",

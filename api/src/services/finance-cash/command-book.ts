@@ -15,6 +15,12 @@ export const prepareCashActions = (db: PrismaClient, actor: AuthorizedActionCont
   Promise.all(actions.map(action => prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
     undefined, { pairedPreparation: true })))
 
+export async function lockFinanceCashBook(tx: Prisma.TransactionClient, { organizationId, teamId }: {
+  organizationId: string; teamId: string;
+}) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
+}
+
 /**
  * Inside the writing transaction: serialise the team's cash writes, admit the
  * person under that lock and find what this retry key already produced.
@@ -23,7 +29,7 @@ export async function openCashCommand(tx: Prisma.TransactionClient, accesses: re
   key: string, inputHash: string): Promise<OpenCashCommand> {
   const { organizationId, teamId, sponsorUserId: actorId } = accesses[0]!
   // Also serializes the first write to an empty team's book.
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'finance-cash:' + organizationId + ':' + teamId},0))`
+  await lockFinanceCashBook(tx, { organizationId, teamId })
   for (const access of accesses) await access.lockForCommit(tx)
   for (const access of accesses) await access.consume(tx)
   const book = await tx.financeCashBook.upsert({ where: { organizationId_teamId: { organizationId, teamId } },

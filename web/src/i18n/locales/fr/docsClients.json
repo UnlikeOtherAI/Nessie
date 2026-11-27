@@ -25,7 +25,8 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Comptes</strong> et choisissez <strong>Ajouter un compte</strong>. Saisissez son nom, sa devise, sa date d’ouverture et son solde d’ouverture. Utilisez un compte actif pour les nouvelles écritures.",
       "Ouvrez un compte pour consulter ses opérations. Définissez <strong>Au</strong> pour afficher son solde à la date de comptabilisation choisie. Choisissez <strong>Gérer le compte</strong> pour le renommer, l’archiver ou le réactiver. Mettez fin à ses planifications restantes avant de l’archiver. Le compte conserve son historique et son solde.",
-      "Depuis le compte ou depuis <strong>Transactions</strong>, ouvrez l’écriture à corriger. Supprimez d’abord tout rapprochement avec un relevé bancaire, en vérifiant les deux comptes dans le cas d’un virement. Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>, puis saisissez la date et le motif. L’annulation d’un virement crée une écriture compensatoire de chaque côté. Si l’opération provient d’un justificatif, ouvrez ce justificatif pour le corriger."
+      "Depuis le compte ou depuis <strong>Transactions</strong>, ouvrez l’écriture à corriger. Supprimez d’abord tout rapprochement avec un relevé bancaire, en vérifiant les deux comptes dans le cas d’un virement. Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>, puis saisissez la date et le motif. L’annulation d’un virement crée une écriture compensatoire de chaque côté. Si l’opération provient d’un justificatif, ouvrez ce justificatif pour le corriger.",
+      "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le PDF, JPEG ou PNG d’origine, dans la limite de 5 MiB. Saisissez le montant et la devise indiqués sur le justificatif.",
       "Ouvrez le justificatif enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un compte actif dans la devise du justificatif et saisissez la date de paiement effective. Vous pouvez télécharger l’original depuis le justificatif.",
-      "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>."
+      "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>.",
+      "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>."
     ],
     "after": [
       "Un administrateur peut accorder des droits distincts pour ajouter et modifier des justificatifs, enregistrer des dépenses ou annuler des justificatifs. Si la section Finances propose de rouvrir un doublon, elle ouvre le justificatif que vous avez importé.",

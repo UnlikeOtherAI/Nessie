@@ -1563,6 +1563,11 @@
       "reversal": "Contrepassation de paiement"
     }
   },
+  "cashEffects": {
+    "approvals": "Approbations du livre de caisse",
+    "transferOnly": "Le transfert modifie uniquement les soldes enregistrés dans le livre de caisse.",
+    "savedRecord": "Voir l’enregistrement sauvegardé"
+  },
   "ledger": {
     "title": "Grand livre",
     "help": "Utilisez le plan comptable pour imputer les écritures. Vérifiez les opérations enregistrées dans Finance avant de les comptabiliser. Les rapports reposent sur les écritures comptabilisées.",

@@ -25,7 +25,8 @@
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Contas</strong> e escolha <strong>Adicionar conta</strong>. Introduza o nome, a moeda, a data de abertura e o saldo inicial. Use uma conta ativa para novos lançamentos.",
       "Abra uma conta para rever as suas transações. Defina <strong>Até</strong> para ver o saldo à data de lançamento indicada. Escolha <strong>Gerir conta</strong> para mudar o nome, arquivar ou reativar a conta. Termine os agendamentos restantes antes de arquivar. A conta mantém o histórico e o saldo.",
-      "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir."
+      "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir.",
+      "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Recibos</strong>. Adicione o fornecedor, se necessário, e escolha <strong>Adicionar recibo</strong>. Anexe o PDF, JPEG ou PNG original, até 5 MiB. Introduza o valor e a moeda indicados no recibo.",
       "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma conta ativa na moeda do recibo e introduza a data real do pagamento. Pode transferir o original a partir do recibo.",
-      "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>."
+      "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>.",
+      "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>."
     ],
     "after": [
       "Um administrador pode conceder permissões distintas para adicionar e editar recibos, registar despesas ou anular recibos. Se a área Finanças oferecer a opção de reabrir um duplicado, é aberto o recibo que carregou.",

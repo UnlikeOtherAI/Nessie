@@ -1,8 +1,10 @@
 import { FINANCE_PERSON_CASH_PAGES, type FinancePageId,
   type FinancePersonCashAction } from '@nessie/schemas/finance-intents'
+import { FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 
 import { readCashReceipt } from '../../services/finance-cash/receipts.js'
 import { proposeReceiptPosting } from './finance-proposals.js'
+import { proposeCashEffect } from './finance-cash-effect-proposals.js'
 import { readFinanceCash } from '../../services/finance-cash/service.js'
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { admitAtRelease, FINANCE_CASH_VIEW, financePageUrl, financeRefusal, guardFinance, readCurrentSource,
@@ -119,7 +121,11 @@ export const financePersonStep = async (
 
 export const financeCashPersonStep = (
   session: FinanceToolSession, command: Record<string, unknown> & { action: FinancePersonCashAction }, key: string,
-) => command.action === 'postReceipt'
-  ? proposeReceiptPosting(session, key, command)
-  : financePersonStep(session, 'cash.' + command.action, FINANCE_PERSON_CASH_PAGES[command.action],
+) => {
+  if (command.action === 'postReceipt') return proposeReceiptPosting(session, key, command)
+  if (command.action === 'entry' && command.receiptId)
+    return financePersonStep(session, 'cash.postReceipt', 'receipt', { ...command, key } as FinanceHandoffSubject)
+  if (Object.hasOwn(FinanceCashEffectOperations, command.action)) return proposeCashEffect(session, key, command)
+  return financePersonStep(session, 'cash.' + command.action, FINANCE_PERSON_CASH_PAGES[command.action],
     { ...command, key } as FinanceHandoffSubject)
+}

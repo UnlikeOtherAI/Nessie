@@ -25,7 +25,8 @@
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Računi</strong> i odaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum početka i početni saldo. Za nove unose koristite aktivni račun.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite saldo na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale rasporede. Račun zadržava svoju povijest i saldo.",
-      "S računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite svako poklapanje s izvodom banke, provjeravajući oba računa kod prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storno prijenosa poništava oba unosa. Ako je transakcija nastala iz potvrde, otvorite potvrdu da je ispravite."
+      "S računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite svako poklapanje s izvodom banke, provjeravajući oba računa kod prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storno prijenosa poništava oba unosa. Ako je transakcija nastala iz potvrde, otvorite potvrdu da je ispravite.",
+      "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Potvrde</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj potvrdu</strong> i priložite izvorni PDF, JPEG ili PNG, do 5 MiB. Unesite iznos i valutu prikazane na potvrdi.",
       "Otvorite spremljenu potvrdu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivni račun u valuti potvrde i unesite stvarni datum plaćanja. Izvornik možete preuzeti iz potvrde.",
-      "Za ispravak knjižene potvrde prvo uklonite svako poklapanje s izvodom banke iz njezine transakcije. Otvorite potvrdu, odaberite <strong>Poništi potvrdu</strong> i navedite razlog i datum ispravka. Izvornik i ispravak ostaju u <strong>Povijest potvrda</strong>."
+      "Za ispravak knjižene potvrde prvo uklonite svako poklapanje s izvodom banke iz njezine transakcije. Otvorite potvrdu, odaberite <strong>Poništi potvrdu</strong> i navedite razlog i datum ispravka. Izvornik i ispravak ostaju u <strong>Povijest potvrda</strong>.",
+      "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>."
     ],
     "after": [
       "Administrator može dodijeliti zasebne dozvole za dodavanje i uređivanje računa, knjiženje troškova i poništavanje računa. Ako Financije ponude ponovno otvaranje duplikata, otvorit će račun koji ste vi prenijeli.",

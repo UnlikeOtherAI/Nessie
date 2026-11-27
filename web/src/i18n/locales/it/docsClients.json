@@ -25,7 +25,8 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Conti</strong> e scegli <strong>Aggiungi conto</strong>. Inserisci nome, valuta, data di apertura e saldo iniziale. Usa un conto attivo per le nuove registrazioni.",
       "Apri un conto per verificarne i movimenti. Imposta <strong>Al</strong> per vedere il saldo alla data di registrazione indicata. Scegli <strong>Gestisci conto</strong> per rinominarlo, archiviarlo o riattivarlo. Termina le pianificazioni residue prima di archiviarlo. Il conto conserva la cronologia e il saldo.",
-      "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo."
+      "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo.",
+      "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in PDF, JPEG o PNG, fino a 5 MiB. Inserisci importo e valuta indicati sul giustificativo.",
       "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
-      "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>."
+      "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>.",
+      "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>."
     ],
     "after": [
       "Un amministratore può assegnare permessi distinti per aggiungere e modificare le ricevute, registrare le spese o annullare le ricevute. Se Finanze propone di riaprire un duplicato, apre la ricevuta che hai caricato tu.",

@@ -25,7 +25,8 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>. Ievadiet tā nosaukumu, valūtu, sākuma datumu un sākuma atlikumu. Jaunus ierakstus veidojiet aktīvā kontā.",
       "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
-      "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu."
+      "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu.",
+      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 5 MiB. Ievadiet čekā norādīto summu un valūtu.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
-      "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>."
+      "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",
+      "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>."
     ],
     "after": [
       "Administrators var atsevišķi piešķirt tiesības pievienot un rediģēt kvītis, reģistrēt izdevumus un anulēt kvītis. Ja sadaļā Finanses ir iespēja atkārtoti atvērt dublikātu, tiek atvērta jūsu augšupielādētā kvīts.",

@@ -25,7 +25,8 @@
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Kontoer</strong> og velg <strong>Legg til konto</strong>. Skriv inn navn, valuta, åpningsdato og inngående saldo. Bruk en aktiv konto for nye poster.",
       "Åpne en konto for å gjennomgå transaksjonene. Sett <strong>Til og med</strong> for å se saldoen per bokføringsdato. Velg <strong>Administrer konto</strong> for å gi nytt navn til, arkivere eller aktivere kontoen på nytt. Avslutt gjenværende planer før du arkiverer. Kontoen beholder historikken og saldoen.",
-      "Fra kontoen eller <strong>Transaksjoner</strong> åpner du posten du vil korrigere. Fjern først eventuell kobling til kontoutskriften, og kontroller begge kontoene hvis det gjelder en overføring. Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>, og skriv inn dato og årsak. En reversering av overføring motposterer begge postene. Hvis transaksjonen kom fra en kvittering, åpner du kvitteringen for å korrigere den."
+      "Fra kontoen eller <strong>Transaksjoner</strong> åpner du posten du vil korrigere. Fjern først eventuell kobling til kontoutskriften, og kontroller begge kontoene hvis det gjelder en overføring. Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>, og skriv inn dato og årsak. En reversering av overføring motposterer begge postene. Hvis transaksjonen kom fra en kvittering, åpner du kvitteringen for å korrigere den.",
+      "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>."
     ]
   },
   "financeCategories": {
@@ -41,7 +42,8 @@
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som PDF, JPEG eller PNG, opptil 5 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen.",
       "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en aktiv konto i kvitteringens valuta, og skriv inn den faktiske betalingsdatoen. Du kan laste ned originalen fra kvitteringen.",
-      "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>."
+      "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>.",
+      "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>."
     ],
     "after": [
       "En administrator kan gi separate tilganger til å legge til og redigere kvitteringer, føre utgifter og annullere kvitteringer. Hvis Økonomi tilbyr å åpne et duplikat på nytt, åpnes kvitteringen du selv lastet opp.",

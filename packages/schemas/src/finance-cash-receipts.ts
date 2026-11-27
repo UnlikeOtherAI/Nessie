@@ -53,6 +53,8 @@ export const FinanceCashDuplicateReceiptSchema = z.object({ organizationId: id, 
 
 export const FinanceCashPostReceiptSchema = z.object({ action: z.literal('postReceipt'), receiptId: id,
   expectedRevision: revision, accountId: id, date }).strict()
+export const FinanceCashVoidReceiptSchema = z.object({ action: z.literal('voidReceipt'), receiptId: id,
+  expectedRevision: revision, reason: z.string().trim().min(1).max(500), date: date.optional() }).strict()
 
 export const FinanceCashReceiptPostingReviewSchema = z.object({ receiptId: id, revision, label,
   money: FinanceMoneySchema, originalSha256: z.string().regex(/^[0-9a-f]{64}$/), accountId: id,
@@ -80,8 +82,7 @@ export const cashReceiptCommands = [
     categoryId: id.nullable(), entryId: id.nullable() }).strict(),
   z.object({ action: z.literal('detachReceipt'), receiptId: id, expectedRevision: revision, entryId: id,
     reason: z.string().trim().min(1).max(500) }).strict(),
-  z.object({ action: z.literal('voidReceipt'), receiptId: id, expectedRevision: revision,
-    reason: z.string().trim().min(1).max(500), date: date.optional() }).strict(),
+  FinanceCashVoidReceiptSchema,
 ] as const
 
 const snapshot = details.extend({ receiptNumber, supplier: z.string().nullable() }).strict()

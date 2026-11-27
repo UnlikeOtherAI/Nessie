@@ -39,11 +39,23 @@ chooses a side. `saveFinanceCash` refuses a paired actor's posting itself.
 | `renameAccount`, `archiveAccount`, `reactivateAccount` | Program | cash create |
 | `schedule`, `editSchedule`, `pauseSchedule`, `resumeSchedule`, `skipSchedule`, `stopSchedule` | Program | cash create |
 | `preferences` | Program | cash create |
-| `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Handoff (posting) | |
+| `account` (opening balance), `entry`, `transfer`, `reverseEntry` | Proposed | The approving person needs cash view and create. |
 | `postReceipt` | Proposed | The approving person needs cash view and create. The proposal keeps the reviewed account, date, amount, revision and file digest. |
-| `voidReceipt`, `postScheduled` | Handoff (posting) | |
+| `voidReceipt` | Proposed | cash view; the person needs cash revoke to approve |
+| `postScheduled` | Handoff (posting) | |
 | `statementImport`, `import` | Handoff (permanent bank evidence) | |
 | `statementClose`, `statementReopen`, `statementCorrect` | Handoff (sign-off) | |
+
+Cash proposals open on Accounts, Transactions, the original transaction, or
+the receipt. They retain the amount, date, account, and known evidence for the
+person's decision. A transfer records both account entries and the fee together
+in the cash book. A reversal adds the exact opposite saved entries. A posted
+receipt void keeps its original file and adds the compensation to the cash
+book. A draft receipt void changes the receipt status without posting an entry.
+`proposal_get` returns the approved receipt and its saved record link. The
+receipt key matches the proposal ID, and reusing the original request key
+returns the same proposal. Use `postReceipt` with the receipt revision to
+propose a posting backed by a receipt.
 
 ## Other changes
 
@@ -78,7 +90,7 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `operation_list` | read | r | | every operation with its class, tool and page |
 | `handoff_get` | read | r | the record's view | handoff with the current record |
 | `cash_list` | read | r | cash view | accounts, transactions, receipts, suppliers, reconciliation, schedules, templates, preferences |
-| `cash_save` | write | w | cash create or link | `{ key, resultId }`, or a handoff |
+| `cash_save` | write | w for preparation, r w for proposals | cash create or link for preparation, cash view for proposals | `{ key, resultId }`, a scoped proposal, or a link for the person |
 | `change_get` | read | r | cash view | whether your `key` committed |
 | `receipt_get` | read | r | cash view | receipt, lines, movement, history |
 | `receipt_category_get` | read | r | cash view | saved category and current suggestion for the receipt |
