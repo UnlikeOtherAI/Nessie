@@ -1343,6 +1343,9 @@ button {
   flex: none;
   color: var(--n-sea);
   font-size: 12px;
+  /* Reserve the Font Awesome icon box before its runtime stylesheet loads. */
+  inline-size: 1.25em;
+  block-size: 1em;
 }
 
 [dir="rtl"] .n-footer-feature svg {
