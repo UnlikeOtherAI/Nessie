@@ -12,6 +12,7 @@ import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
 import { IssuerIdentityFields, IssuerTaxFields } from './IssuerFields'
 import { IssuerSeries } from './IssuerSeries'
+import { IssuerProposals } from './IssuerProposals'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start'
 const IssuerEditorPage = ({ gateway }: { gateway: FinanceNativeIssuerGateway }) => {
@@ -42,6 +43,8 @@ const IssuerEditorPage = ({ gateway }: { gateway: FinanceNativeIssuerGateway }) 
       onBack={() => { void open(model.back.path) }} />
     <PageBody>
       <div className="grid min-w-0 gap-6" data-nessie-private>
+        {actions?.view ? <IssuerProposals canConfigure={Boolean(editor.canConfigure)}
+          canCreateSeries={Boolean(editor.canCreateSeries)} refresh={editor.refresh} /> : null}
         {intro ? <>
           <p>{intro}</p>
           {status ? <p role={status.alert ? 'alert' : 'status'}>{status.message}</p> : null}

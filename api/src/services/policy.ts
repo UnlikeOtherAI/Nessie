@@ -31,7 +31,9 @@ const NATIVE_ACTIONS = {
   finance_forecast: ['view', 'create'],
   finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const satisfies {
-  [R in FinanceNativeRequirement['resourceType']]: readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
+  // Draft policy discovery uses the ordinary chain, including its edit and revoke decisions.
+  [R in Exclude<FinanceNativeRequirement['resourceType'], 'finance_draft'>]:
+    readonly Extract<FinanceNativeRequirement, { resourceType: R }>['action'][]
 }
 const FINANCE_ACTIONS = { ...NATIVE_ACTIONS, [recovery]: ['view'] as const }
 type NativeResource = keyof typeof FINANCE_ACTIONS

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { FinanceNativeIdSchema } from '@nessie/schemas'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
 import { useSettlementBinding, useSettlementContext } from '../../../../facades/finance-native-settlements/provider'
 import { readSettlementInventory, readSettlementInventoryLocation,
@@ -18,6 +19,8 @@ import { SettlementState } from './SettlementState'
 import { SettlementActionForm } from './SettlementActionForm'
 import { SettlementDebtor } from './SettlementDebtor'
 import { SettlementOutcome } from './SettlementOutcome'
+import { ApplicationProposals } from './ApplicationProposals'
+import { SettlementProposals } from './SettlementProposals'
 
 export const FinanceNativeSettlementInventory = ({ filter = null }: { filter?: SettlementFilter | null }) => {
   const { t } = useTranslation('financeNativeSettlements')
@@ -41,6 +44,8 @@ const Inventory = ({ context, filter, canUse }: { context: SettlementContext; fi
   const { t, i18n } = useTranslation('financeNativeSettlements')
   const binding = useSettlementBinding()!; const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
+  const proposalId = FinanceNativeIdSchema.safeParse(params.get('proposal'))
+  const applicationProposal = FinanceNativeIdSchema.safeParse(params.get('applicationProposal'))
   const route = readSettlementInventoryLocation(params, context.ledgerId)
   const trail = route?.trail ?? []
   const [recording, setRecording] = useState(false)
@@ -80,6 +85,13 @@ const Inventory = ({ context, filter, canUse }: { context: SettlementContext; fi
           {model.refresh.label}</button>
       </div>
       <SettlementOutcome journal={journal} />
+      {!filter || proposalId.success ? <SettlementProposals ledgerId={context.ledgerId} filter={filter}
+        proposalId={proposalId.success ? proposalId.data : undefined}
+        canRecord={canUse() && context.effects === 'admitted' && context.actions.includes('settlement.record')}
+        onRecorded={refresh} /> : null}
+      {!filter || applicationProposal.success ? <ApplicationProposals context={context} filter={filter}
+        proposalId={applicationProposal.success ? applicationProposal.data : undefined}
+        canUse={canUse} onCompleted={refresh} /> : null}
       {model.recording ? <SettlementActionForm mode="settlement.record" context={context}
         journal={journal} canUse={canUse} /> : null}
       {state ? <SettlementState state={state}

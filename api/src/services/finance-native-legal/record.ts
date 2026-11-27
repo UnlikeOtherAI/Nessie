@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext, FinanceNativeMutationResult } from '@nessie/schemas'
+import type { AuthorizedActionContext, FinanceNativeMutationResult, FinanceNativeReceipt } from '@nessie/schemas'
 import { FinanceNativeLegalRecordCommandSchema, type FinanceNativeLegalArtifact,
   type FinanceNativeLegalRecordCommand, type FinanceNativeLegalSource } from '@nessie/schemas/finance-native-legal'
 import { executeFinanceNativeMutation, financeNativeHash, type FinanceNativeTransaction } from '../finance-native-core/index.js'
@@ -14,6 +14,7 @@ import { isSmtpLegalSource, type FinanceSmtpReceiptEvidence } from './smtp-recei
 import { retainBytes } from './custody.js'
 import { validateLegalAttempt } from './state.js'
 import { refuseLegal as refuse } from './errors.js'
+import type { FinanceProposalCommit } from '../finance-proposals.js'
 
 /** Trusted composition only. Never accept these callbacks, or their results, from a request.
  * The original source fence must participate in canonical source ACL mutation locking.
@@ -37,7 +38,8 @@ export const financeNativeLegalAction = actionFor
 /** Exact original retries enter the kernel before any source/artifact/domain validation. */
 export async function recordFinanceNativeLegalEvidence(db: PrismaClient, actor: AuthorizedActionContext,
   input: unknown, dependencies: FinanceNativeLegalDependencies,
-  runtime?: FinanceNativeRuntime): Promise<FinanceNativeMutationResult> {
+  runtime?: FinanceNativeRuntime, approval?: FinanceProposalCommit<FinanceNativeReceipt>,
+): Promise<FinanceNativeMutationResult> {
   const command = FinanceNativeLegalRecordCommandSchema.parse(input), action = actionFor(command)
   const requirement = action.startsWith('invoice.') ? { resourceType: 'finance_invoice' as const, action: 'create' as const }
     : { resourceType: 'finance_credit' as const, action: 'create' as const }
@@ -125,6 +127,6 @@ export async function recordFinanceNativeLegalEvidence(db: PrismaClient, actor: 
             statement: statement as Prisma.InputJsonValue, source: current.evidence as Prisma.InputJsonValue,
             sourceAttachmentId: current.evidence.attachmentId, operationId: context.operationId } })
         } }
-      } }, runtime)
+      } }, runtime, approval)
   } finally { await access.recheckDelivery(db) }
 }

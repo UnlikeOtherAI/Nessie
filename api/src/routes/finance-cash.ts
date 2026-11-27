@@ -26,7 +26,11 @@ import { registerFinanceCashRecoveryRoutes } from './finance-cash-recovery.js'
 import { registerFinanceReceiptProposalRoutes } from './finance-receipt-proposals.js'
 import { registerFinanceScheduleProposalRoutes } from './finance-schedule-proposals.js'
 import { registerFinanceProposalRoutes } from './finance-proposals.js'
+import type { DocumentProposalPort } from '../services/finance-native-proposals/documents.js'
+import type { MailProposalPort } from '../services/finance-native-proposals/mail.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
+import type { SettlementProposalPort } from '../services/finance-native-proposals/settlement.js'
+import type { AssociationProposalPort } from '../services/finance-native-proposals/debt-adjustments.js'
 import { registerFinanceReceiptCategoryRoutes } from './finance-cash-receipt-category.js'
 import { registerFinanceBankProposalRoutes } from './finance-bank-proposals.js'
 
@@ -37,7 +41,9 @@ const historyQuery = z.object({ page: z.coerce.number().int().min(1).max(1000000
 const receiptReadAccess = [{ resourceType: 'finance_cash', action: 'view' }] as const
 const bookScope = (tenant: { organizationId: string; teamId?: string | null }) =>
   ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
-export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps) {
+export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
+  settlement?: () => SettlementProposalPort, lifecycle?: () => DocumentProposalPort, mail?: () => MailProposalPort,
+  association?: () => AssociationProposalPort) {
   registerFinanceReportingRoutes(app, deps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)
@@ -46,7 +52,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps)
   registerFinanceCashRecoveryRoutes(app, deps)
   registerFinanceReceiptProposalRoutes(app, deps)
   registerFinanceScheduleProposalRoutes(app, deps)
-  registerFinanceProposalRoutes(app, deps)
+  registerFinanceProposalRoutes(app, deps, settlement, lifecycle, mail, association)
   registerFinanceReceiptCategoryRoutes(app, deps)
   registerFinanceBankProposalRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)

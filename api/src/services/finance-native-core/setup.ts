@@ -11,7 +11,8 @@ import { refuseFinanceNativeCore as refuse } from './errors.js'
 export const reconcileFinanceNativeSetup = async (db: PrismaClient, actor: AuthorizedActionContext,
   input: unknown, runtime?: FinanceNativeRuntime) => {
   const command = freezeFinanceNativeIntent(FinanceNativeIssuerSetupSchema.parse(input))
-  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_issuer', action: 'admin' }, runtime)
+  const access = await prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_issuer', action: 'admin' }, runtime,
+    { inspectIssuerNamespace: true })
   const reference = command.configuration.reference
   if (reference.organizationId.toLowerCase() !== access.organizationId.toLowerCase()
     || reference.teamId.toLowerCase() !== access.teamId.toLowerCase()) return refuse('scope_not_found')
